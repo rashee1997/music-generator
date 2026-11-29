@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 122 rows, profile indo_afro_sunrise, 301 ms
+stem gate: 0 FAIL, 0 WARN, 122 rows, profile indo_afro_sunrise, 16177 ms
 [PASS] stem.dc: stem "bansuri": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bansuri": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bansuri": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 146 event(s) rejected as a dense burst, 9 as a steep attack; max cluster span 1.497 ms
@@ -24,7 +24,7 @@ stem gate: 0 FAIL, 0 WARN, 122 rows, profile indo_afro_sunrise, 301 ms
 [PASS] stem.edge: stem "canopy": audible span 0.000-37.630 s against score notes 0.000-37.500 s: leading silence 0 ms, trailing silence -130 ms (limit 25 ms)
 [PASS] stem.tick: stem "canopy": onset autocorrelation 0.81 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 433 strong onset(s) of 442, 204 on the grid, IOI CV 0.103; peak rise 1.76 dB at those onsets over 433 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
 [PASS] stem.dead: stem "canopy": own median -46.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
-[PASS] stem.dc: stem "djembe": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "djembe": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "djembe": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "djembe": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 4 event(s) rejected as a dense burst, 21 as a steep attack; max cluster span 0.544 ms
 [INFO] stem.dropout: stem "djembe": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit

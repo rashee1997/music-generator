@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-28T07:12:05Z",
+  "timestamp": "2026-11-29T13:37:22Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise.wav",
@@ -41,11 +41,11 @@
     "versioned_metadata": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise_v01.json"
   },
   "measurements": {
-    "integrated_lufs": -14.18438893399693,
+    "integrated_lufs": -14.184398964403083,
     "true_peak_dbtp": -1.4998461938367722,
-    "crest_factor_db": 16.141131998328756,
-    "mono_loss_db": -0.5603067208440675,
-    "mono_phone_loss_db": -0.2753379110825487,
+    "crest_factor_db": 16.141150494548167,
+    "mono_loss_db": -0.5603069311529042,
+    "mono_phone_loss_db": -0.27533772690648495,
     "clipped_samples": 0,
     "mean_roughness": 0.0,
     "max_roughness": 0.0,
@@ -54,7 +54,7 @@
     "spiral_strain_end": 0.45
   },
   "ci_summary": {
-    "pass": 191,
+    "pass": 194,
     "warn": 25,
     "fail": 0
   },
@@ -80,11 +80,11 @@
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 36,
-      "pass": 6,
+      "rows": 37,
+      "pass": 9,
       "warn": 9,
       "fail": 0,
-      "info": 21
+      "info": 19
     },
     "unclassified": [
       "ambient_glue",
@@ -229,7 +229,7 @@
     {
       "level": "PASS",
       "check": "stem.dc",
-      "detail": "stem \"djembe\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"djembe\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -1394,22 +1394,27 @@
     {
       "level": "PASS",
       "check": "music21_tonality",
-      "detail": "D major (confidence 0.81) matches target A mixolydian"
+      "detail": "A minor (confidence 0.66) matches target A mixolydian"
     },
     {
-      "level": "INFO",
-      "check": "music21_registers",
-      "detail": "register note: 'int' object has no attribute 'lower'"
+      "level": "PASS",
+      "check": "music21_bass_register",
+      "detail": "bass anchored naturally at MIDI 31 - 62"
     },
     {
-      "level": "INFO",
-      "check": "music21_contour",
-      "detail": "contour note: 'int' object has no attribute 'lower'"
+      "level": "PASS",
+      "check": "music21_voice_separation",
+      "detail": "clean vertical register separation between bass and lead"
+    },
+    {
+      "level": "PASS",
+      "check": "music21_melodic_contour",
+      "detail": "4 unique pitch classes, ambitus 5 semitones (38% rising motion)"
     },
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "508 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "2195 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -1429,22 +1434,22 @@
         "warns": 0,
         "rows": 122,
         "profile": "indo_afro_sunrise",
-        "total_ms": 301.0873379998884,
+        "total_ms": 16177.197235999984,
         "timings": {
-          "bansuri": 0.0,
-          "bass": 0.0,
-          "canopy": 0.0,
-          "djembe": 0.0,
-          "guitar": 0.0,
-          "horns": 0.0,
-          "kit": 0.0,
-          "marimba": 0.0,
-          "shekere": 0.0,
-          "sitar": 0.0,
-          "tabla": 0.0,
-          "tanpura": 0.0,
-          "vocal_group": 0.0,
-          "vocal_lead": 0.0
+          "bansuri": 1307.1965190000014,
+          "bass": 9574.176513999988,
+          "canopy": 9347.165432999987,
+          "djembe": 791.8074839999747,
+          "guitar": 7502.765687999982,
+          "horns": 1133.679767999979,
+          "kit": 638.0765689999919,
+          "marimba": 1397.867400999985,
+          "shekere": 642.9687770000214,
+          "sitar": 1295.335917000017,
+          "tabla": 794.6708059999992,
+          "tanpura": 1854.588726000003,
+          "vocal_group": 2257.0533519999854,
+          "vocal_lead": 1228.1834499999889
         },
         "workers": 3,
         "metrics": [
@@ -1965,18 +1970,18 @@
             "stage": "stem",
             "stem": "djembe",
             "level": "PASS",
-            "value": 2.3809212368710776e-06,
+            "value": 2.3806576374385702e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000997619078763129,
+            "margin": -0.0009976193423625614,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"djembe\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "detail": "stem \"djembe\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -2.4983341707234053e-08,
-              1.2052464436074175e-08
+              -1.0145815356127906e-07,
+              -5.437041231323979e-08
             ],
-            "drift": 2.3809212368710776e-06
+            "drift": 2.3806576374385702e-06
           },
           {
             "row": "stem.clipping",
@@ -3768,8 +3773,8 @@
           }
         ],
         "duration_s": 72.25702947845805,
-        "cached_stems": 14,
-        "measured_stems": 0
+        "cached_stems": 0,
+        "measured_stems": 14
       },
       "mix": {
         "stage": "mix",
@@ -3794,10 +3799,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -14.18438893399693,
+            "value": -14.184398964403083,
             "unit": "LUFS",
             "threshold": -14.0,
-            "margin": -2.31561106600307,
+            "margin": -2.3156010355969165,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-14.2 LUFS vs target -14.0 (tolerance 2.5 LU)"
@@ -3846,10 +3851,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 81.14464940252222,
+            "value": 81.14462164540286,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -69.14464940252222,
+            "margin": -69.14462164540286,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "end level -131.0 dBFS (limit -45), decay over final 300 ms 81.1 dB (limit 12); natural release"
@@ -3872,10 +3877,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 6.773635162855399e-06,
+            "value": 6.7896158250911385e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009932263648371447,
+            "margin": -0.000993210384174909,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
@@ -3885,10 +3890,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 0.11214475379034639,
+            "value": 0.1116680610538765,
             "unit": "BPM",
             "threshold": 2.24,
-            "margin": -2.127855246209654,
+            "margin": -2.1283319389461237,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "measured 111.9 BPM vs 112.0 (tolerance 2.2) from the onset-envelope autocorrelation (peak 3.2x the median); beat tracker said 112.3; four-quarter drift 1.0 BPM reported, not decisive"
@@ -3911,28 +3916,28 @@
                 "start_s": 0.0,
                 "end_s": 17.1429,
                 "energy": 0.32,
-                "level_db": -31.128132101516545
+                "level_db": -31.12822705697388
               },
               {
                 "name": "grove",
                 "start_s": 17.1429,
                 "end_s": 34.2857,
                 "energy": 0.7,
-                "level_db": -21.575014489570815
+                "level_db": -21.57502976198073
               },
               {
                 "name": "high_sun",
                 "start_s": 34.2857,
                 "end_s": 51.4286,
                 "energy": 0.95,
-                "level_db": -15.063147136542733
+                "level_db": -15.063159654972852
               },
               {
                 "name": "golden_hour",
                 "start_s": 51.4286,
                 "end_s": 68.5714,
                 "energy": 0.6,
-                "level_db": -22.11718599135885
+                "level_db": -22.117196886392772
               }
             ]
           }
@@ -4421,6 +4426,12 @@
     {
       "attempt": 57,
       "time": "2026-11-28T07:12:05Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 58,
+      "time": "2026-11-29T13:37:22Z",
       "fails": 0,
       "failing": []
     }

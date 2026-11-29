@@ -76,3 +76,28 @@
 - `scripts/debug_audio.py` was started for these two rows and produced nothing inside 200 s (killed), so the leaves
   below the two rows are named from the row text and the previous diagnosis, not re-measured.
 - Not checked: `listen.py` (nothing was heard), `arc_report.py`, `expression_report.py`.
+
+## State at the 2026-11-29 re-render (render 5, no change to notes or presets)
+
+- Render: `pipeline.py --max-attempts 1 --only stereo`, 373 s. **CERTIFIED PASS, 0 FAIL** (194 PASS, 25 WARN). Stem gate 0 FAIL on
+  122 rows. Only the stereo master was rendered, so `immersive_7_1` was not re-delivered or re-measured. The earlier "2 FAIL, not
+  certified" section above (attempt 3) is superseded by the certified render 4 and by this one.
+- Lint before the render: no FAIL; WARNs for tanpura re-attacks over a still-sounding note, sitar and horns stepwise share
+  (31 %, 39 % against 45 %), bar syncopation 0.12 (pocket 0.4), a roughness forecast at 24 s (554 Hz against 587 Hz).
+- **Emotion arc (new, `arc_report.py --emotion`, trace in `presets/gate/data/emotion.json`, ear model included):**
+  - Section arousal follows the plan's energy exactly: rank correlation +1.00 (dawn -1.18, grove +0.22, high_sun +1.23,
+    golden_hour -0.28 in z); section loudness spreads 14.9 LU; both declared hits (34.3 s, 51.4 s) are followed by a rise of
+    +1.47 and +1.73 z; no repetition (strongest self-correlation -0.01 over 15-30 s). Five flags: 4 ok, groove_lock not measured
+    (the piece's focus is `melody`).
+  - Valence is the weak side: the intent words (joyful, energetic) ask for +0.75, the sections measure -0.28 (dawn) to +0.24.
+    The flag passes because three sections are positive, but only slightly. Audio-only valence is a weak measure; not changed.
+  - Chem rows with the sheet loaded: `chem.reward_build` WARN (rank correlation -0.41 into the 34.3 s hit, want +0.40; the
+    pools peak at 10.8 s, 23 s before the hit), `chem.reward_arrival` WARN (+2.9 dB at the hit, want 3; the second hit at 51.4 s
+    is -2.6 dB), `chem.affiliation` WARN, `chem.motor_drive` WARN (syncopation 0.12 outside 0.4-4.8). Mood signature distance
+    0.20 from joyful/energetic; the gaps are motor_drive (0.20 against 0.76) and affiliation (0.28 against 0.72).
+- **Finding (pre-existing, not changed): `pipeline.py` calls `run_gate(None, ..., score=score)` with no project folder, so the gate
+  runs without the direction sheet.** The log and the certified report at HEAD both contain no `direction.*`, `metadata.*`,
+  `scene.*` or `emotion.arc_*` rows, and the chem rows in the pipeline run read "no hits_at" and "no mood word" (build rank
+  correlation +0.47 there, -0.41 with the sheet). "0 FAIL" therefore does not include the sheet-dependent rows.
+- Not checked: `listen.py` ran only its loudness, true-peak, clipping and length rows (earshot not installed, so feel, pulse,
+  key and instrument checks were skipped); nothing was auditioned; the 7.1 delivery; `rca.py` (no FAIL to diagnose).

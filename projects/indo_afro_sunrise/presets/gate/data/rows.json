@@ -520,18 +520,18 @@
     "stage": "stem",
     "stem": "djembe",
     "level": "PASS",
-    "value": 2.3809212368710776e-06,
+    "value": 2.3806576374385702e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000997619078763129,
+    "margin": -0.0009976193423625614,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"djembe\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+    "detail": "stem \"djembe\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -2.4983341707234053e-08,
-     1.2052464436074175e-08
+     -1.0145815356127906e-07,
+     -5.437041231323979e-08
     ],
-    "drift": 2.3809212368710776e-06
+    "drift": 2.3806576374385702e-06
    },
    {
     "row": "stem.clipping",
@@ -2313,10 +2313,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -14.18438893399693,
+    "value": -14.184398964403083,
     "unit": "LUFS",
     "threshold": -14.0,
-    "margin": -2.31561106600307,
+    "margin": -2.3156010355969165,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-14.2 LUFS vs target -14.0 (tolerance 2.5 LU)"
@@ -2365,10 +2365,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 81.14464940252222,
+    "value": 81.14462164540286,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -69.14464940252222,
+    "margin": -69.14462164540286,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "end level -131.0 dBFS (limit -45), decay over final 300 ms 81.1 dB (limit 12); natural release"
@@ -2391,10 +2391,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 6.773635162855399e-06,
+    "value": 6.7896158250911385e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009932263648371447,
+    "margin": -0.000993210384174909,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
@@ -2404,10 +2404,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 0.11214475379034639,
+    "value": 0.1116680610538765,
     "unit": "BPM",
     "threshold": 2.24,
-    "margin": -2.127855246209654,
+    "margin": -2.1283319389461237,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "measured 111.9 BPM vs 112.0 (tolerance 2.2) from the onset-envelope autocorrelation (peak 3.2x the median); beat tracker said 112.3; four-quarter drift 1.0 BPM reported, not decisive"
@@ -2430,28 +2430,28 @@
       "start_s": 0.0,
       "end_s": 17.1429,
       "energy": 0.32,
-      "level_db": -31.128132101516545
+      "level_db": -31.12822705697388
      },
      {
       "name": "grove",
       "start_s": 17.1429,
       "end_s": 34.2857,
       "energy": 0.7,
-      "level_db": -21.575014489570815
+      "level_db": -21.57502976198073
      },
      {
       "name": "high_sun",
       "start_s": 34.2857,
       "end_s": 51.4286,
       "energy": 0.95,
-      "level_db": -15.063147136542733
+      "level_db": -15.063159654972852
      },
      {
       "name": "golden_hour",
       "start_s": 51.4286,
       "end_s": 68.5714,
       "energy": 0.6,
-      "level_db": -22.11718599135885
+      "level_db": -22.117196886392772
      }
     ]
    }

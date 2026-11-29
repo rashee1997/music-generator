@@ -6,22 +6,22 @@
     "warns": 0,
     "rows": 122,
     "profile": "indo_afro_sunrise",
-    "total_ms": 301.0873379998884,
+    "total_ms": 16177.197235999984,
     "timings": {
-      "bansuri": 0.0,
-      "bass": 0.0,
-      "canopy": 0.0,
-      "djembe": 0.0,
-      "guitar": 0.0,
-      "horns": 0.0,
-      "kit": 0.0,
-      "marimba": 0.0,
-      "shekere": 0.0,
-      "sitar": 0.0,
-      "tabla": 0.0,
-      "tanpura": 0.0,
-      "vocal_group": 0.0,
-      "vocal_lead": 0.0
+      "bansuri": 1307.1965190000014,
+      "bass": 9574.176513999988,
+      "canopy": 9347.165432999987,
+      "djembe": 791.8074839999747,
+      "guitar": 7502.765687999982,
+      "horns": 1133.679767999979,
+      "kit": 638.0765689999919,
+      "marimba": 1397.867400999985,
+      "shekere": 642.9687770000214,
+      "sitar": 1295.335917000017,
+      "tabla": 794.6708059999992,
+      "tanpura": 1854.588726000003,
+      "vocal_group": 2257.0533519999854,
+      "vocal_lead": 1228.1834499999889
     },
     "workers": 3,
     "metrics": [
@@ -542,18 +542,18 @@
         "stage": "stem",
         "stem": "djembe",
         "level": "PASS",
-        "value": 2.3809212368710776e-06,
+        "value": 2.3806576374385702e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.000997619078763129,
+        "margin": -0.0009976193423625614,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"djembe\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+        "detail": "stem \"djembe\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          -2.4983341707234053e-08,
-          1.2052464436074175e-08
+          -1.0145815356127906e-07,
+          -5.437041231323979e-08
         ],
-        "drift": 2.3809212368710776e-06
+        "drift": 2.3806576374385702e-06
       },
       {
         "row": "stem.clipping",
@@ -2345,8 +2345,8 @@
       }
     ],
     "duration_s": 72.25702947845805,
-    "cached_stems": 14,
-    "measured_stems": 0
+    "cached_stems": 0,
+    "measured_stems": 14
   },
   "rows": [
     {
@@ -2477,7 +2477,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"djembe\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"djembe\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
