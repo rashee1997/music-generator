@@ -20,7 +20,13 @@ Per frame of `summary.frame_s` seconds (1 s):
   resolved     share of the excitation in channels whose centre is below `resolved_harmonics` times f0 (harmonics a
                single cochlear filter can separate)
 
-Nothing is stored per sample: only a (frames, channels) matrix per quantity.
+Besides the 1 s frames, one fast series is kept (docs/EMOTION-4-STAGE-AUDIT.md section 3.1): the NAP summed over channels,
+block-averaged to `summary.onset.block` samples (56 Hz), as `drive`, and its Weber edge
+`onset_edge = max(0, dE) / (E + E0)`. The edge is a relative change, so the same click is the same size at any level the hair
+cell passes, and a ripple on a steady drone is small; `E0` is the summed NAP of the faintest tone the model responds to
+(preset `summary.onset.e0`, a starting value). Both are reductions inside the one stream: no second ear pass.
+
+Nothing is stored per sample: only a (frames, channels) matrix per quantity and the 56 Hz drive.
 """
 import numpy as np
 from scipy.signal import butter, sosfilt
@@ -37,13 +43,19 @@ class Summariser:
         self.rough_min = float(s['rough_min_hz'])
         self.floor = float(s['active_floor'])
         self.bp = butter(2, self.band, btype='band', fs=ear.nap_rate, output='sos')
+        o = s['onset']
+        self.edge_block = int(o['block'])
+        self.e0 = float(o['e0'])
+        self.edge_rate = ear.nap_rate / self.edge_block
 
     def run(self, x, chunk_s=None):
         ear = self.ear
         frames = {k: [] for k in ('excitation', 'depth', 'fatigue', 'roughness', 'salience', 'f0_hz', 'resolved')}
         zi = None
         buf_n = buf_d = None
+        drive = []
         for nap, dep in ear.stream(x, chunk_s):
+            drive.append(nap.sum(axis=0, dtype=np.float64))
             buf_n = nap if buf_n is None else np.concatenate([buf_n, nap], axis=1)
             buf_d = dep if buf_d is None else np.concatenate([buf_d, dep], axis=1)
             while buf_n.shape[1] >= self.frame:
@@ -58,7 +70,20 @@ class Summariser:
         out['times_s'] = (np.arange(len(out['fatigue'])) + 0.5) * self.frame / ear.nap_rate
         out['fc_hz'] = ear.fc.copy()
         out['frame_s'] = self.frame / ear.nap_rate
+        out['drive'], out['onset_edge'] = self.edge(np.concatenate(drive) if drive else np.zeros(0))
+        out['edge_rate_hz'] = float(self.edge_rate)
         return out
+
+    def edge(self, e):
+        """(drive, onset_edge) at `edge_rate`: block means of the summed NAP, then the Weber edge of that level."""
+        b = self.edge_block
+        n = len(e) // b
+        if n < 2:
+            return np.zeros(0, dtype=np.float32), np.zeros(0, dtype=np.float32)
+        lvl = e[:n * b].reshape(n, b).mean(axis=1)
+        d = np.diff(lvl, prepend=lvl[0])
+        w = np.maximum(d, 0.0) / (lvl + self.e0)
+        return lvl.astype(np.float32), w.astype(np.float32)
 
     def _frame(self, nap, depth, zi):
         exc = nap.mean(axis=1)

@@ -50,6 +50,14 @@ and low-pass, and two-time-constant divisive adaptation. Rows: `ear.fatigue`, `e
 `ear.pitch_salience`, `ear.iacc`. All are INFO or WARN: starting values calibrated on synthetic fixtures. Known limits: the hair
 cell saturates, so modulation roughness under-reads loud material; pitch salience stops near 700 Hz; fatigue is a proxy.
 
+The same stream also yields a fast series for the chemistry layer (`ear_model/summary.py`): the NAP summed over channels, block-averaged to 56 Hz (`drive`), and its
+**Weber onset edge** `onset_edge = max(0, dE) / (E + E0)`. The edge is a relative change, so the same click gives 0.96-0.99 over 30 dB while the raw difference moves 5x, and
+a slow ripple on a drone gives nothing. A bank of damped Hopf-normal-form resonators on that edge (`chem_model/entrain.py`, `dz/dt = z(alpha + i w - |z|^2) + s`, 0.5-8 Hz, `alpha = -0.2`)
+tracks the pulse; its tempo is a harmonic sum, not the strongest oscillator, because a click train excites 2, 4, 6 and 8 Hz and the band edge wins a plain maximum. The modulation band 30-150 Hz of
+`ear.mod_roughness` is the screams' roughness window (Arnal et al. 2015, fMRI n = 16: the amygdala, not auditory cortex, is sensitive to modulations in that range); the paper shows
+band sensitivity, not level dependence. Uncertainty and surprise enter the chemistry layer through a switch between a saddle (Cheung et al. 2019, abstract level) and each variable's inverted U
+(Gold et al. 2019; their interaction p = 0.06). Details and what was not read: `docs/EMOTION-4-STAGE-AUDIT.md`.
+
 ## Three-front layout with two low-frequency channels
 
 `lrc_lfe2` (L, R, C, LFE1, LFE2) is a project layout, not a BS.2051 system (`knowledgebase/sound-design/layout-3-2.md`). The
@@ -236,3 +244,9 @@ callers the pulse rate rises linearly with temperature (Gerhardt & Doherty 1988)
 - Wilden, I., Herzel, H., Peters, G., & Tembrock, G. (1998). Subharmonics, biphonation, and deterministic chaos in mammal vocalization. *Bioacoustics*, 9, 171-196.
 - Sethares, W. A. (1993). Local consonance and the relationship between timbre and scale. *JASA*, 94, 1218-1228.
 - Witek, M. A. G. et al. (2014). Syncopation, body-movement and pleasure in groove music. *PLoS ONE*, 9(4), e94446.
+- Arnal, L. H., Flinker, A., Kleinschmidt, A., Giraud, A.-L., & Poeppel, D. (2015). Human screams occupy a privileged niche in the communication soundscape. *Current Biology*, 25(15), 2051-2056. doi:10.1016/j.cub.2015.06.043
+- Cheung, V. K. M., Harrison, P. M. C., Meyer, L., Pearce, M. T., Haynes, J.-D., & Koelsch, S. (2019). Uncertainty and surprise jointly predict musical pleasure and amygdala, hippocampus, and auditory cortex activity. *Current Biology*, 29(23), 4084-4092. doi:10.1016/j.cub.2019.09.067 (abstract level)
+- Gold, B. P., Pearce, M. T., Mas-Herrero, E., Dagher, A., & Zatorre, R. J. (2019). Predictability and uncertainty in the pleasure of music: a reward for learning? *J. Neurosci.*, 39(47), 9397-9409. doi:10.1523/JNEUROSCI.0428-19.2019
+- Large, E. W., Herrera, J. A., & Velasco, M. J. (2015). Neural networks for beat perception in musical rhythm. *Frontiers in Systems Neuroscience*, 9, 159. doi:10.3389/fnsys.2015.00159
+- Nozaradan, S., Peretz, I., Missal, M., & Mouraux, A. (2011). Tagging the neuronal entrainment to beat and meter. *J. Neurosci.*, 31(28), 10234-10240. (abstract level)
+- Schubert, E. (2004). Modeling perceived emotion with continuous musical features. *Music Perception*, 21(4), 561-585. (abstract level)

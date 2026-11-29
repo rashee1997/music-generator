@@ -494,6 +494,58 @@ def a_ambient(ctx, row, stem, detail):
                    ['the mix preset: level_by_role.environment, or the bed preset gain (a 3-6 dB lift clears a bed within 3 dB of the floor)'])
 
 
+EMOTION_WHERE = {
+    'flat_arousal': ['plan.sections[].energy against the notes: the density, velocity and register of each section; mastering.section_levels (pattern.velocity_flat, shape.contrast show the same cause in the score)'],
+    'hit_response': ['a real change at the hit (a timbre, the low end, a voice entering, a register jump), not a level nudge: the chem.reward_arrival lever; one channel moving alone is a spike, not a change'],
+    'habituation': ['vary what returns: a section that is a copy (theory.vary_phrase transposes, inverts or displaces a returning phrase), a different density or timbre on the second pass'],
+    'valence_sign': ['the mode and harmony of the sections the intent words name; audio-only valence is a weak measure, so listen (scripts/listen.py) before changing a note'],
+    'groove_lock': ['the section named: a kick or bass that keeps one owner of the low end, a pulse the cell actually states, syncopation inside the Witek window'],
+    'section_emotion': ['the sections the arc names: their arousal order and shape follow the words, so change density, level or register in the notes; the arc and its thresholds are not edited to clear a flag (rule 23)'],
+}
+
+
+def classify_emotion_flag(fid, detail, focus=None, groove_focus=('groove', 'dance')):
+    """(verdict, cause) of one emotion flag, from what it says and what the piece declared. Pure: the verdict follows rule 17d / 20.
+    `mismatch` only where the declaration is the subject (a loop that is the groove); a valence read is `unknown` by the evidence
+    (audio-only valence is weak), never a fault on its own."""
+    if fid == 'habituation':
+        if focus in groove_focus:
+            return MISMATCH, 'the arousal trace repeats and the piece declares a groove: a loop is the subject here (a relaxation needs the user\'s yes, rule 20)'
+        return FAULT, 'the arousal trace repeats more than its own reordered self'
+    if fid == 'valence_sign' or (fid == 'section_emotion' and 'opposite sign' in detail and 'follows the asked' not in detail and 'rank correlation' not in detail and 'arousal follows' not in detail):
+        return UNKNOWN, 'the measured valence disagrees with the words, and audio-only valence is a weak measure: measure more (listen) before editing'
+    cause = {'flat_arousal': 'the sections do not move in level although the plan asks for range',
+             'hit_response': 'a declared hit is not a change the arousal trace (or several channels) can see',
+             'groove_lock': 'a section has no pulse the beat-oscillator bank can lock to',
+             'section_emotion': 'the arousal order or shape does not follow the arc the emotion words ask for'}.get(fid)
+    return (FAULT, cause) if cause else (UNKNOWN, 'no classifier for this flag')
+
+
+def a_emotion(ctx, row, stem, detail):
+    fid = row.split('.', 1)[1] if '.' in row else row
+    focus = (ctx.score or {}).get('focus') if isinstance((ctx.score or {}).get('focus'), str) else None
+    verdict, cause = classify_emotion_flag(fid, detail, focus)
+    ev = [detail]
+    try:
+        import emotion_trace
+        tr = emotion_trace.load(ctx.project)
+        if tr is not None:
+            ev.append(f"trace of {tr['source']['wav']}, {tr['source']['duration_s']:.0f} s, measured on audio {tr['source']['audio_sha1'][:10]}")
+    except Exception:
+        pass
+    return finding(row, stem, verdict, cause, ev, EMOTION_WHERE.get(fid, []))
+
+
+def collect_emotion(ctx):
+    """[(row, None, detail)] for every flag the persisted emotion trace raises (read, not re-measured; no trace means none)."""
+    import emotion_trace
+    tr = emotion_trace.load(ctx.project)
+    if tr is None:
+        return []
+    res = emotion_trace.analyse(tr, emotion_trace.config(ctx.project), emotion_trace.load_arc(ctx.project, tr['plan']))
+    return [('emotion.' + f['id'], None, f['detail']) for f in res['flags'] if f['status'] == 'FLAG']
+
+
 def a_generic(ctx, row, stem, detail):
     t = parse_seconds(detail)
     ev = [detail]
@@ -506,7 +558,8 @@ def a_generic(ctx, row, stem, detail):
 
 ANALYZERS = [('dropout', a_dropout), ('stem.dead', a_stem_level), ('stem.edge', a_stem_level), ('spatial.z_separation', a_zsep),
              ('fold.timbre', a_fold), ('imm.surround_ratio', a_channels), ('imm.height_arc', a_channels), ('channel.', a_channels),
-             ('cochlear_roughness', a_roughness), ('section.energy', a_section_energy), ('ambient_bed', a_ambient)]
+             ('cochlear_roughness', a_roughness), ('section.energy', a_section_energy), ('ambient_bed', a_ambient),
+             ('emotion.', a_emotion)]
 
 
 def analyse(ctx, failures, only=None):
@@ -568,11 +621,13 @@ def main(argv=None):
     ap.add_argument('project')
     ap.add_argument('--log', default=None, help='a pipeline log: its FAIL lines are analysed too')
     ap.add_argument('--formats', action='store_true', help='re-measure the uncertified delivery drafts with the format rows')
+    ap.add_argument('--emotion', action='store_true', help='also analyse the FLAGs of the persisted emotion trace (presets/gate/data/emotion.json); advisory rows, never a failure')
     ap.add_argument('--row', default=None, help='only rows whose name contains this')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
     ctx = Ctx(a.project)
-    findings = analyse(ctx, collect(ctx, a.log, a.formats), a.row)
+    fails = collect(ctx, a.log, a.formats) + (collect_emotion(ctx) if a.emotion else [])
+    findings = analyse(ctx, fails, a.row)
     d = os.path.join(ctx.project, 'presets', 'gate', 'data')
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, 'rca.json'), 'w', encoding='utf-8') as fh:

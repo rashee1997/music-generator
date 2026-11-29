@@ -280,3 +280,8 @@ literature item marked [lit-memory], and anything about what a listener would fe
   is the strongest self-correlation over 15-30 s (a loop's period rarely lands on one lag) and novelty is reported beside it, not
   required, because a periodic trace has periodic novelty; and `groove_lock` uses per-section pulse clarity, since the oscillator
   bank (step 3) does not exist yet.
+
+* **Step 3 (done, 2026-11-29):** the 56 Hz onset edge, `chem_model/entrain.py` (a damped Hopf bank with a harmonic-sum tempo), `chem_model/space.py`
+  (symbolic looming), the predictive-drive and relief elicitors, a time-resolved valence and the relative diagnostics are implemented. What was built, the deviations
+  from section 3 and the measurements are in `docs/EMOTION-4-STAGE-AUDIT.md` section 7. One correction to the "5 flags" of section 3.4: the pinned set of six is unchanged and
+  the new diagnostics live inside it. Steps 4-5 (render the reference projects, DEAM calibration) are still open.

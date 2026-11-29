@@ -19,10 +19,15 @@
     "lag_min_s": 15.0,
     "lag_max_s": 30.0,
     "max_autocorr": 0.8,
+  "min_autocorr": 0.5,
+  "surrogate_n": 24,
+  "surrogate_block_s": 5.0,
+  "surrogate_pct": 95.0,
+  "surrogate_seed": 0,
     "feature_hop_s": 1.0,
     "kernel_half_s": 8.0,
     "taper_eps": 0.25,
-    "why": "[start] the arousal proxy is correlated with itself at every lag from 15 to 30 s (the window the audit proposes, a few bars of a loop); the strongest correlation above 0.8 means the trace repeats. The Pearson correlation is taken on the overlapping segments, so a short piece is not biased low. Novelty is Foote's Gaussian checkerboard over the self-similarity of three 1 s features (loudness, arousal proxy, onset rate), reported for context only: a half-width of 8 s looks for contrast between 8 s blocks and `taper_eps` 0.25 per second puts the kernel edge near 2 % of its centre; the sources give the shape of the kernel, not a size. It is not a condition because a periodic trace has periodic novelty."
+    "why": "[start] the arousal proxy is correlated with itself at every lag from 15 to 30 s (the window the audit proposes, a few bars of a loop); the strongest correlation above 0.8 means the trace repeats. The Pearson correlation is taken on the overlapping segments, so a short piece is not biased low. Novelty is Foote's Gaussian checkerboard over the self-similarity of three 1 s features (loudness, arousal proxy, onset rate), reported for context only: a half-width of 8 s looks for contrast between 8 s blocks and `taper_eps` 0.25 per second puts the kernel edge near 2 % of its centre; the sources give the shape of the kernel, not a size. It is not a condition because a periodic trace has periodic novelty. The limit is relative: the ceiling is the `surrogate_pct` percentile of the same statistic on `surrogate_n` deterministic block-shuffles (blocks of `surrogate_block_s` s, shorter than the lag range, so a loop is broken and the local texture is kept; seed `surrogate_seed`), held between `min_autocorr` and `max_autocorr`: a trace flagged is one that repeats more than its own shuffled self, and it can never be flagged below `min_autocorr` nor excused above `max_autocorr` [start]."
   },
   "valence": {
     "min_abs": 0.05,
@@ -30,11 +35,13 @@
   },
   "groove": {
     "min_pulse": 0.2,
+  "min_lock": 0.2,
+  "lock_frac": 0.5,
     "focus_names": [
       "groove",
       "dance"
     ],
-    "why": "[start] pulse clarity is the peak of the onset train's autocorrelation between 0.3 and 1.2 s (chem_model.features._pulse_clarity), 0 to 1; a section of a groove piece below 0.2 has no pulse a listener could lock to. `focus_names` are the score `focus` values that mean the groove carries the piece. `min_section_s`: a section shorter than 3 s is too short for a 0.3-1.2 s autocorrelation to repeat a few times, so it is not measured.",
+    "why": "[start] pulse clarity is the peak of the onset train's autocorrelation between 0.3 and 1.2 s (chem_model.features._pulse_clarity), 0 to 1; a section of a groove piece below 0.2 has no pulse a listener could lock to. `focus_names` are the score `focus` values that mean the groove carries the piece. `min_lock` and `lock_frac` read the beat-oscillator bank (chem_model.entrain) when the trace has it: a section whose median lock is under `min_lock`, or under `lock_frac` of the piece's own median lock, has lost its pulse [start]. `min_section_s`: a section shorter than 3 s is too short for a 0.3-1.2 s autocorrelation to repeat a few times, so it is not measured.",
     "min_section_s": 3.0
   },
   "loudness": {
@@ -44,6 +51,10 @@
   },
   "emotion_arc": {
     "min_rho": 0.6,
-    "why": "[start] the same floor emotion.arc_arousal ships (rows.json, min_rho 0.6, itself a starting value): the measured arousal of the sections must follow the order of the arousal the piece's own emotion words ask for. A section's valence is compared by sign only, beyond the `valence.min_abs` floor, because audio-only valence is a weak measure (knowledgebase/sound-design/valence-arousal.md)."
+  "lag_max_s": 3.0,
+  "perm_max": 120,
+  "perm_seed": 0,
+  "min_sections": 3,
+    "why": "[start] the same floor emotion.arc_arousal ships (rows.json, min_rho 0.6, itself a starting value): the measured arousal of the sections must follow the order of the arousal the piece's own emotion words ask for. A section's valence is compared by sign only, beyond the `valence.min_abs` floor, because audio-only valence is a weak measure (knowledgebase/sound-design/valence-arousal.md). The shape of the arousal trace is also compared with the piecewise arc the words ask for (best Pearson r over a 0-`lag_max_s` lag, the 1-3 s rating lag of affect-dynamics-sources.md) and with the same arc with its sections reordered (every ordering up to `perm_max`, seeded `perm_seed`): the piece must follow its own order better than the median reordering, and needs `min_sections` sections [start]."
   }
 }

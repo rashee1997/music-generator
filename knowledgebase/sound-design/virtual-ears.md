@@ -4,8 +4,8 @@ title: Virtual ears - cochlear, hair-cell and adaptation model for QA
 domain: sound-design
 status: partly-sourced
 sources: [https://arxiv.org/html/2404.17490v1, https://raw.githubusercontent.com/google/carfac/master/LICENSE, https://github.com/tomstoll/PyZBC2014, https://github.com/mrkrd/cochlea]
-used_by: [scripts/auditory.py, scripts/ear_rows.py, knowledgebase/sound-design/roughness.md, docs/PSYCHOACOUSTICS.md]
-updated: 2026-11-23
+used_by: [scripts/auditory.py, scripts/ear_rows.py, scripts/chem_model/entrain.py, knowledgebase/sound-design/roughness.md, docs/PSYCHOACOUSTICS.md]
+updated: 2026-11-29
 ---
 
 > **Not verified** in one place: `read in source` means the text was read at the cited URL on 2026-11-23;
@@ -38,6 +38,7 @@ ERB rate: `21.4 * log10(0.00437 f + 1)` (Glasberg & Moore 1990), the same formul
 | Resolvability | share of harmonic energy at harmonic numbers below about 8-10 | from memory (Plack, Bernstein & Oxenham); starting value |
 | Interaural correlation | normalised cross-correlation of left and right NAP, lags within 1 ms | standard result |
 | Fatigue | mean depleted fraction of the adaptation store over a 2-5 s window | starting value, no published pass mark for music |
+| Drive and Weber onset edge | the NAP summed over channels, block-averaged to 56 Hz (`drive`); `onset_edge = max(0, dE) / (E + E0)`, `E0` 0.75 = the summed NAP of a -50 dBFS tone through this model | starting value (the Weber form; no psychophysical fraction was read). Measured here: the same click gives 0.956-0.991 from -45 to -15 dBFS while the raw difference grows 5x; a 0.4 dB or 6 dB ripple over 7 s gives under 0.005 |
 
 ## Reference models, and why they are not run on a whole piece
 

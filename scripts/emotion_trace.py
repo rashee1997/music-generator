@@ -20,7 +20,8 @@ a hit declared as silence) is reported as `matches declaration`, never as a defe
 `references/data/presets/gate/chem/emotion_trace.json` (starting values, each with its reason); a project overrides a block by
 name. docs/EMOTION-MODEL-AUDIT.md is the design; knowledgebase/sound-design/affect-dynamics-sources.md says what was read.
 
-Deterministic: no clock, no randomness, floats rounded to the preset's `float_decimals`, keys sorted.
+Deterministic: no clock, floats rounded to the preset's `float_decimals`, keys sorted. The one place that shuffles (the surrogate ceiling of the
+habituation flag, the reordered arcs of `section_emotion`) uses a generator seeded from the preset, so two runs agree.
 """
 import json
 import os
@@ -233,6 +234,13 @@ def build(score, wav, sheet=None, rep=None, summary=None, gp=None):
                       short_hop_s=cfg['loudness']['short_hop_s'], short_term_lufs=np.asarray(blocks.short_term(cfg['loudness']['short_hop_s']), dtype=float)),
         chem=dict(step_s=float(rep['step_s']), proxy=np.asarray(feats['proxy'], dtype=float), pools=pools,
                   measured=dict(feats['measured']),
+                  groove_lock=np.asarray(feats['u']['groove_lock'], dtype=float) if feats['measured'].get('groove_lock') else None,
+                  tempo_hz=np.asarray(feats['entrain']['tempo_hz'], dtype=float) if feats.get('entrain') else None,
+                  onset_edge=np.asarray(feats['u']['onset_edge'], dtype=float) if feats['measured'].get('onset_edge') else None,
+                  looming=np.asarray(feats['u']['looming'], dtype=float) if feats['measured'].get('looming') else None,
+                  relief=np.asarray(feats['u']['relief'], dtype=float),
+                  predictive_drive=np.asarray(feats['u']['predictive_drive'], dtype=float) if feats['measured'].get('predictive_drive') else None,
+                  valence_t=np.asarray(feats['valence_t'], dtype=float) if feats.get('valence_t') is not None else None,
                   arrivals=[dict(at_s=float(a['at_s']), declared=bool(a['declared']), strength=float(a['strength']))
                             for a in feats['arrivals']]),
         affect=dict(names=list(arc['names']), arousal=np.asarray(arc['arousal'], dtype=float),
@@ -347,6 +355,82 @@ def _pulse(on, a, b, min_s):
     return float(cf._pulse_clarity(sel, b - a)) if b - a >= min_s else None
 
 
+def _best_autocorr_shuffled(x, lo, hi, block, n, pct, seed):
+    """The `pct` percentile of the strongest self-correlation in lo..hi frames over `n` block-shuffles of x (seeded)."""
+    a = np.asarray(x, dtype=float)
+    block = max(1, int(block))
+    nb = len(a) // block
+    if nb < 3:
+        return None
+    rng = np.random.default_rng(int(seed))
+    best = []
+    for _ in range(int(n)):
+        order = rng.permutation(nb)
+        sh = np.concatenate([a[i * block:(i + 1) * block] for i in order])
+        r = _autocorr_max(sh, lo, hi)
+        if r is not None:
+            best.append(r[0])
+    return float(np.percentile(best, pct)) if best else None
+
+
+def _channel_rise(series, hop_s, t0, pre_s, post_s, spread):
+    """How far a series rises over a hit: mean of `post_s` after minus mean of `pre_s` before, in robust spreads of the series."""
+    a = np.asarray(series, dtype=float)
+    a = np.where(np.isfinite(a), a, np.nan)
+    if a.size < 8 or np.all(np.isnan(a)):
+        return None
+    i0, i1, i2 = int(max(0.0, t0 - pre_s) / hop_s), int(t0 / hop_s), int((t0 + post_s) / hop_s) + 1
+    pre, post = a[i0:max(i0 + 1, i1)], a[i1:i2]
+    if not len(pre) or not len(post) or np.all(np.isnan(pre)) or np.all(np.isnan(post)):
+        return None
+    sp = max(1.4826 * float(np.nanmedian(np.abs(a - np.nanmedian(a)))), spread)
+    return float((np.nanmean(post) - np.nanmean(pre)) / sp)
+
+
+def _arc_shape(sections, proxy, step, ea):
+    """The piecewise arc the emotion words ask for against the arousal trace, as Pearson r at the best lag (0 to `lag_max_s`), and the
+    median of the same r over reorderings of the sections' asked values (all of them up to `perm_max`, seeded). None under `min_sections`."""
+    secs = [s for s in sections if s.get('want_arousal') is not None]
+    if len(secs) < int(ea['min_sections']):
+        return None
+    n = len(proxy)
+    z = np.asarray(proxy, dtype=float)
+    if np.std(z) < 1e-9:
+        return None
+    lags = range(0, int(ea['lag_max_s'] / step) + 1)
+
+    def target(vals):
+        t = np.full(n, np.nan)
+        for s, v in zip(secs, vals):
+            t[int(s['start_s'] / step):min(n, int(s['end_s'] / step))] = v
+        return t
+
+    def best(t):
+        out = []
+        for lag in lags:
+            a, b = z[lag:], t[:n - lag]
+            m = np.isfinite(b)
+            if m.sum() < 8 or np.std(a[m]) < 1e-9 or np.std(b[m]) < 1e-9:
+                continue
+            out.append((float(np.corrcoef(a[m], b[m])[0, 1]), lag * step))
+        return max(out) if out else None
+
+    want = [s['want_arousal'] for s in secs]
+    obs = best(target(want))
+    if obs is None:
+        return None
+    import itertools
+    perms = list(itertools.permutations(range(len(want)))) if len(want) <= 5 else None
+    if perms is None:
+        rng = np.random.default_rng(int(ea['perm_seed']))
+        perms = [tuple(rng.permutation(len(want))) for _ in range(int(ea['perm_max']))]
+    perms = perms[:int(ea['perm_max'])]
+    rs = [b[0] for b in (best(target([want[i] for i in p])) for p in perms) if b is not None]
+    if not rs:
+        return None
+    return dict(r=obs[0], lag_s=obs[1], median_perm=float(np.median(rs)), n=len(rs))
+
+
 def _row(name, status, detail):
     return dict(id=name, status=status, detail=detail)
 
@@ -394,7 +478,20 @@ def analyse(trace, cfg=None, arc=None):
         rise = float(post[k] - np.mean(pre))
         tail = post[k:]
         silent = any(abs(sh['t'] - t0) <= h['match_s'] and sh.get('silence_after_s') for sh in sheet_hits)
-        hits.append(dict(at_s=t0, lag_s=k * step, rise=rise, relief=float(post[k] - np.min(tail)), declared_silence=bool(silent)))
+        # cross-modal coherence: a change that is real is seen by more than one independent channel (the arousal proxy is one of them)
+        chans = {'proxy': rise}
+        mom = trace['loudness'].get('momentary_lufs')
+        if mom is not None:
+            chans['loudness'] = _channel_rise(mom, trace['loudness']['momentary_hop_s'], t0, h['pre_s'], h['post_s'], 1.0)
+        for key in ('onset_edge', 'groove_lock'):
+            if ch.get(key) is not None:
+                chans[key] = _channel_rise(ch[key], step, t0, h['pre_s'], h['post_s'], 0.05)
+        if trace.get('ear', {}).get('roughness') is not None:
+            chans['roughness'] = _channel_rise(trace['ear']['roughness'], trace['ear'].get('frame_s', 1.0), t0, h['pre_s'], h['post_s'], 0.05)
+        seen = {k: v for k, v in chans.items() if v is not None}
+        rising = [k for k, v in seen.items() if v >= 1.0]
+        hits.append(dict(at_s=t0, lag_s=k * step, rise=rise, relief=float(post[k] - np.min(tail)), declared_silence=bool(silent),
+                         channels=len(seen), rising=rising))
 
     flags = []
     # 1. the piece does not move
@@ -424,7 +521,11 @@ def analyse(trace, cfg=None, arc=None):
         elif quiet:
             flags.append(_row('hit_response', 'matches declaration', 'the weak hit(s) at ' + ', '.join(f'{x["at_s"]:.1f} s' for x in quiet) + ' declare silence_after_s: a cut is not meant to rise'))
         else:
-            flags.append(_row('hit_response', 'ok', f'{len(hits)} declared hit(s), smallest rise {min(x["rise"] for x in hits):+.2f} z'))
+            lone = [x for x in hits if x['channels'] >= 3 and len(x['rising']) <= 1]
+            flags.append(_row('hit_response', 'ok', f'{len(hits)} declared hit(s), smallest rise {min(x["rise"] for x in hits):+.2f} z'
+                              + ('; seen by ' + ', '.join(f'{x["at_s"]:.1f} s: {len(x["rising"])} of {x["channels"]} channels' for x in hits if x["channels"] >= 2)
+                                 if any(x['channels'] >= 2 for x in hits) else '')
+                              + ('; a single channel moves at ' + ', '.join(f'{x["at_s"]:.1f} s' for x in lone) + ' (the others do not follow: a spike, not a change)' if lone else '')))
 
     # 3. it repeats: the arousal trace correlates with itself at some lag in the habituation range. The self-similarity novelty
     # is reported beside it for context; it is not a condition, because a periodic trace has periodic novelty
@@ -447,10 +548,15 @@ def analyse(trace, cfg=None, arc=None):
         ctx = '' if peak is None else f'; largest novelty {peak:.2f} at {int(np.argmax(np.abs(nov)) * hop1)} s'
         if best is None:
             flags.append(_row('habituation', 'not measured', f'the arousal trace is constant or too short for a correlation at {lag_lo:g}-{lag_hi:g} s'))
-        elif best[0] > hb['max_autocorr']:
-            flags.append(_row('habituation', 'FLAG', f'the arousal trace correlates {best[0]:+.2f} with itself {best[1] * hop1:g} s later (> {hb["max_autocorr"]:g}, searched {lag_lo:g}-{lag_hi:g} s): it repeats, so a listener habituates{ctx}'))
         else:
-            flags.append(_row('habituation', 'ok', f'strongest self-correlation {best[0]:+.2f} at {best[1] * hop1:g} s (limit {hb["max_autocorr"]:g}){ctx}'))
+            null = _best_autocorr_shuffled(prox1, lag_lo / hop1, lag_hi / hop1, hb['surrogate_block_s'] / hop1, hb['surrogate_n'],
+                                           hb['surrogate_pct'], hb['surrogate_seed'])
+            ceiling = hb['max_autocorr'] if null is None else min(hb['max_autocorr'], max(hb['min_autocorr'], null))
+            how = f'(ceiling {ceiling:.2f}: ' + ('the preset limit, the piece is too short to shuffle' if null is None else f'its own shuffled self reaches {null:.2f}, held between {hb["min_autocorr"]:g} and {hb["max_autocorr"]:g}') + ')'
+            if best[0] > ceiling:
+                flags.append(_row('habituation', 'FLAG', f'the arousal trace correlates {best[0]:+.2f} with itself {best[1] * hop1:g} s later {how}, searched {lag_lo:g}-{lag_hi:g} s: it repeats more than its own reordered self, so a listener habituates{ctx}'))
+            else:
+                flags.append(_row('habituation', 'ok', f'strongest self-correlation {best[0]:+.2f} at {best[1] * hop1:g} s {how}{ctx}'))
 
     # 4. valence never takes the sign the intent words ask for
     target = aff.get('target_valence')
@@ -472,7 +578,21 @@ def analyse(trace, cfg=None, arc=None):
     else:
         pulses = [(s['name'], s['pulse']) for s in sections if s['pulse'] is not None]
         lost = [(n, p) for n, p in pulses if p < g['min_pulse']]
-        if not pulses:
+        lock = ch.get('groove_lock')
+        if lock is not None:
+            lk = [(s['name'], _mean_over(np.asarray(lock, dtype=float), step, s['start_s'], s['end_s'])) for s in sections
+                  if s['end_s'] - s['start_s'] >= g['min_section_s']]
+            lk = [(n, v) for n, v in lk if v is not None]
+            ref = float(np.median([v for _, v in lk])) if lk else 0.0
+            lost_lk = [(n, v) for n, v in lk if v < g['min_lock'] or v < g['lock_frac'] * ref]
+            if not lk:
+                flags.append(_row('groove_lock', 'not measured', 'no section is long enough for the beat-oscillator bank'))
+            elif lost_lk:
+                flags.append(_row('groove_lock', 'FLAG', f'beat-oscillator lock under {g["min_lock"]:g}, or under {g["lock_frac"]:g} of the piece\'s own median {ref:.2f}, in '
+                                  + ', '.join(f'{n} ({v:.2f})' for n, v in lost_lk) + ': the groove loses its pulse there'))
+            else:
+                flags.append(_row('groove_lock', 'ok', 'beat-oscillator lock ' + ', '.join(f'{n} {v:.2f}' for n, v in lk)))
+        elif not pulses:
             flags.append(_row('groove_lock', 'not measured', 'no section is long enough for a pulse measurement'))
         elif lost:
             flags.append(_row('groove_lock', 'FLAG', 'pulse clarity under ' + f'{g["min_pulse"]:g} in ' + ', '.join(f'{n} ({p:.2f})' for n, p in lost) + ': the groove loses its pulse there'))
@@ -493,19 +613,25 @@ def analyse(trace, cfg=None, arc=None):
         pr = [(s['want_arousal'], s['arousal']) for s in sections if s['want_arousal'] is not None and s['arousal'] is not None]
         if len(pr) >= 3 and np.std([p[0] for p in pr]) > 1e-9 and np.std([p[1] for p in pr]) > 1e-9:
             arc_rho = float(spearmanr([p[0] for p in pr], [p[1] for p in pr])[0])
+        shape = _arc_shape(sections, proxy, step, ea)
         mn = cfg['valence']['min_abs']
         opp = [s for s in sections if s['want_valence'] is not None and s['valence'] is not None
                and abs(s['want_valence']) > mn and abs(s['valence']) > mn and np.sign(s['want_valence']) != np.sign(s['valence'])]
         parts = []
         if arc_rho is not None and arc_rho < ea['min_rho']:
             parts.append(f'arousal follows the asked order at rank correlation {arc_rho:+.2f} (want {ea["min_rho"]:g} or more)')
+        if shape is not None and shape['r'] <= shape['median_perm']:
+            parts.append(f'the arousal trace follows the asked arc at r = {shape["r"]:+.2f} (lag {shape["lag_s"]:g} s), no better than the median of '
+                         f'{shape["n"]} reorderings of its sections ({shape["median_perm"]:+.2f})')
         if opp:
             parts.append('valence has the opposite sign in ' + ', '.join(f'{s["name"]} (asks {"/".join(s["emotions"])} {s["want_valence"]:+.2f}, measures {s["valence"]:+.2f})' for s in opp))
         if parts:
             flags.append(_row('section_emotion', 'FLAG', '; '.join(parts) + '. Audio-only valence is a weak measure: listen before changing notes'))
         else:
-            flags.append(_row('section_emotion', 'ok', 'arousal order ' + ('not measured (under 3 sections)' if arc_rho is None else f'{arc_rho:+.2f}') + '; no section has the opposite valence sign'))
-    return dict(sections=sections, rho=rho, arc_rho=arc_rho, hits=hits, flags=flags, target_valence=target)
+            flags.append(_row('section_emotion', 'ok', 'arousal order ' + ('not measured (under 3 sections)' if arc_rho is None else f'{arc_rho:+.2f}')
+                              + ('' if shape is None else f'; shape r = {shape["r"]:+.2f} against a median {shape["median_perm"]:+.2f} over {shape["n"]} reorderings')
+                              + '; no section has the opposite valence sign'))
+    return dict(sections=sections, rho=rho, arc_rho=arc_rho, arc_shape=shape if arc is not None else None, hits=hits, flags=flags, target_valence=target)
 
 
 def summary_lines(res):

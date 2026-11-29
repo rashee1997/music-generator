@@ -3,8 +3,8 @@ id: affect-dynamics-sources
 title: Time constants, beat oscillators, near-field and novelty - what was read, and what was not
 domain: sound-design
 status: partly-sourced
-sources: [https://pmc.ncbi.nlm.nih.gov/articles/PMC2904901/, https://pmc.ncbi.nlm.nih.gov/articles/PMC2892750, https://pmc.ncbi.nlm.nih.gov/articles/PMC4658578, https://www.audiolabs-erlangen.de/resources/MIR/FMP/C4/C4S4_NoveltySegmentation.html, https://pmc.ncbi.nlm.nih.gov/articles/PMC6623069, https://pmc.ncbi.nlm.nih.gov/articles/PMC3460958]
-used_by: [docs/EMOTION-MODEL-AUDIT.md, knowledgebase/sound-design/valence-arousal.md, scripts/helpers/arc_report.py]
+sources: [https://pmc.ncbi.nlm.nih.gov/articles/PMC4562283, https://pmc.ncbi.nlm.nih.gov/articles/PMC6867811, https://pmc.ncbi.nlm.nih.gov/articles/PMC2904901/, https://pmc.ncbi.nlm.nih.gov/articles/PMC2892750, https://pmc.ncbi.nlm.nih.gov/articles/PMC4658578, https://www.audiolabs-erlangen.de/resources/MIR/FMP/C4/C4S4_NoveltySegmentation.html, https://pmc.ncbi.nlm.nih.gov/articles/PMC6623069, https://pmc.ncbi.nlm.nih.gov/articles/PMC3460958]
+used_by: [docs/EMOTION-4-STAGE-AUDIT.md, docs/EMOTION-MODEL-AUDIT.md, scripts/chem_model/entrain.py, scripts/chem_model/space.py, knowledgebase/sound-design/valence-arousal.md, scripts/helpers/arc_report.py]
 updated: 2026-11-29
 ---
 
@@ -84,9 +84,34 @@ threshold distance may be written into a preset as `[lit]` until the 2012 paper'
 
 The original conference paper was not read; the page above attributes the approach to it and gives the citation.
 
+## 6. Screams and the 30-150 Hz roughness window (Arnal et al. 2015)
+
+| Fact | Evidence |
+|---|---|
+| *Current Biology* 25(15):2051-2056, doi:10.1016/j.cub.2015.06.043. Screams "cluster ... between ~30-150 Hz modulation rates", a window the paper calls roughness and finds little used by speech | read in source (PMC4562283, full text on 2026-11-29) |
+| fMRI, 16 participants, sparse sampling, unpleasantness rated 1-5: unpleasant sounds raised responses in bilateral anterior amygdala and primary auditory cortex; "the amygdala - but not auditory cortex - is specifically sensitive to temporal modulations in the roughness range"; cluster-corrected P < 0.05; **no effect size in the text read** | read in source |
+| Behaviour: roughness of screams vs fear rating r = 0.65, P = 1e-8 (11 participants); roughness vs reaction time r = -0.35, P = 0.005; fear ratings 20 participants (screams vs neutral P = 4e-9); 100 Hz-AM synthetic screams were localised as efficiently as natural ones (P = 0.789; n = 21) | read in source |
+| The number of scream stimuli is in the supplement | not read |
+
+Consequence: `ear_model`'s 30-150 Hz modulation band is the paper's window, and the paper supports band sensitivity of the amygdala. It says nothing about level, so the saturation of the hair cell in the model is not contradicted or supported by it.
+
+## 7. Uncertainty, surprise and pleasure (Gold et al. 2019; Cheung et al. 2019)
+
+| Fact | Evidence |
+|---|---|
+| Gold, Pearce, Mas-Herrero, Dagher & Zatorre, *J. Neurosci.* 39(47):9397-9409 (PMC6867811): IDyOM on monophonic melodies; Study 1 analysed 43 participants, 55 stimuli, 1906 trials; Study 2 27 participants, 12 stimuli. "Significant quadratic effects of IC and entropy on liking that outperformed linear effects" (IC linear beta -0.21, quadratic -0.09, p < 0.001; entropy linear -0.09 p = 0.009, quadratic -0.06 p = 0.003). The IC x entropy interaction: F(1.71, 70.21) = 3.17, partial eta^2 = 0.07, **p = 0.06**, "suggested". No fMRI | first part read in source; the statistics after about 40 k characters came through a model summary of the page |
+| Cheung, Harrison, Meyer, Pearce, Haynes & Koelsch, *Curr. Biol.* 29(23):4084-4092, doi:10.1016/j.cub.2019.09.067: pleasure highest for low uncertainty with high surprise, or high uncertainty with low surprise; amygdala, hippocampus and auditory cortex reflect the interaction, the nucleus accumbens only uncertainty; about 80,000 Billboard chords | abstract only, through search summaries; the coefficients, N and statistics were **not read** (PubMed was not reachable) |
+
+Consequence: a purely linear weight on surprise contradicts both papers (each variable is an inverted U in Gold; the interaction is the finding in Cheung). The repo's `predictive_drive` carries both shapes behind a switch (`saddle`, `inverted_u`) because Cheung's functional form is not known here. Both used a corpus-trained expectation model; `expectation.py` has none.
+
+## 8. What the searches did not return (2026-11-29)
+
+Canzoneri et al. 2012: no distance in cm (the abstract says a limited distance and approaching > receding). Neuhoff 2001: only papers that cite it (looming sounds judged closer and arriving sooner; one later study challenges the adaptive-bias account for a speed prior). Nozaradan et al. 2011: the abstract states SS-EPs at the beat frequency and an added response at the imagined meter frequency; no frequency was read (a "2.4 Hz" recalled from memory is unverified). Schubert 2004: 67 listeners, four Romantic pieces, five features, 33-73 % of variance, loudness dominant for arousal, valence predicted worse; the lag value itself was not found. Boucsein 2012: not read.
+
 # What this changes in the repo
 
 * `docs/EMOTION-MODEL-AUDIT.md` section 2.1: the SCR row now says the response kernel is 0.75 s / 2 s and that 4-12 s is not an
   electrodermal value.
 * The kernel size of a novelty measure over 15-30 s windows (`L`) is a `starting value`; the sources give the shape, not a size.
+* `chem_model/entrain.py` (a damped Hopf bank, `alpha < 0`, no coupling) uses the structure of section 3, not the paper's network; `predictive_drive` and `looming` use sections 7 and 4 as direction only.
 * Do not describe `emotion` rows as "vestibular", "frisson" or "peripersonal" until the sources behind each have been read in full.
