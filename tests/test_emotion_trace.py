@@ -20,6 +20,7 @@ import unittest
 from unittest import mock
 
 import numpy as np
+import shutil
 import soundfile as sf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -104,10 +105,10 @@ class Preset(unittest.TestCase):
             json.dump({'hitt': {'min_rise': 1.0}}, open(p, 'w'))
             with self.assertRaises(et.EmotionTraceError):
                 et.config(d)
-            json.dump({'hit': {'min_rise': 'big'}}, open(p, 'w'))
+            json.dump({'hit': {'min_rise': 'big', 'why': 'x'}}, open(p, 'w'))
             with self.assertRaises(et.EmotionTraceError):
                 et.config(d)
-            json.dump({'hit': {'min_rise': 2.0}}, open(p, 'w'))
+            json.dump({'hit': {'min_rise': 2.0, 'why': 'a measured reason'}}, open(p, 'w'))
             self.assertEqual(et.config(d)['hit']['min_rise'], 2.0)
             self.assertEqual(et.config()['hit']['min_rise'], 0.5)       # the shipped file is untouched
 
@@ -239,7 +240,9 @@ def arc_for(names, valences, arousals):
 def write_arc(project, sections, **top):
     d = os.path.join(project, 'presets', 'gate', 'chem')
     os.makedirs(d, exist_ok=True)
-    json.dump(dict(name='emotion_arc', sections=sections, **top), open(os.path.join(d, 'emotion_arc.json'), 'w'))
+    body = dict(name='emotion_arc', brief='happy upbeat', research=['knowledgebase/sound-design/valence-arousal.md'], sections=sections)
+    body.update(top)
+    json.dump({k: v for k, v in body.items() if v is not None}, open(os.path.join(d, 'emotion_arc.json'), 'w'))
 
 
 PLAN = [dict(name=n) for n in ('build', 'hit', 'tail')]
@@ -278,12 +281,51 @@ class EmotionArc(unittest.TestCase):
             'a section the plan lacks': lambda d: write_arc(d, [dict(ok, section='coda')]),
             'a section twice': lambda d: write_arc(d, [ok, ok]),
             'no sections': lambda d: write_arc(d, []),
+            'no brief': lambda d: write_arc(d, [ok], brief=''),
+            'a brief of spaces': lambda d: write_arc(d, [ok], brief='   '),
+            'no research key': lambda d: write_arc(d, [ok], research=None),
+            'empty research': lambda d: write_arc(d, [ok], research=[]),
+            'research that does not exist': lambda d: write_arc(d, [ok], research=['reports/research_nothing.md']),
         }
         for name, make in cases.items():
             with tempfile.TemporaryDirectory() as d:
                 make(d)
                 with self.assertRaises(et.EmotionTraceError, msg=name):
                     et.load_arc(d, PLAN)
+
+    def test_research_may_be_a_project_note_or_a_repository_note(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'reports'))
+            open(os.path.join(d, 'reports', 'research_x.md'), 'w').write('# note\n')
+            write_arc(d, [dict(section='build', emotions=['calm'], why='w')],
+                      research=['reports/research_x.md', 'knowledgebase/sound-design/valence-arousal.md'])
+            self.assertEqual(len(et.load_arc(d, PLAN)['research']), 2)
+
+    def test_the_arc_carries_the_brief_and_the_research_it_was_loaded_with(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_arc(d, [dict(section='build', emotions=['calm'], why='w')], brief='happy upbeat')
+            a = et.load_arc(d, PLAN)
+            self.assertEqual(a['brief'], 'happy upbeat')
+            self.assertEqual(a['research'], ['knowledgebase/sound-design/valence-arousal.md'])
+
+    def test_the_template_a_new_project_gets_is_refused_until_it_is_filled(self):
+        tpl = os.path.join(HERE, '..', 'templates', 'emotion_arc.json')
+        with tempfile.TemporaryDirectory() as d:
+            dest = os.path.join(d, 'presets', 'gate', 'chem')
+            os.makedirs(dest)
+            shutil.copy(tpl, os.path.join(dest, 'emotion_arc.json'))
+            with self.assertRaises(et.EmotionTraceError):
+                et.load_arc(d, PLAN)
+
+    def test_a_project_threshold_override_needs_its_own_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'presets', 'gate', 'chem'))
+            p = os.path.join(d, 'presets', 'gate', 'chem', 'emotion_trace.json')
+            json.dump({'hit': {'min_rise': 0.9}}, open(p, 'w'))               # the shipped reason must not be inherited
+            with self.assertRaises(et.EmotionTraceError):
+                et.config(d)
+            json.dump({'hit': {'min_rise': 0.9, 'why': 'research_x.md: a 0.9 z rise is the smallest the sheet calls an arrival'}}, open(p, 'w'))
+            self.assertEqual(et.config(d)['hit']['min_rise'], 0.9)
 
     def test_an_arc_that_the_measurement_follows_raises_no_flag(self):
         arc = arc_for('abcd', [0.5, 0.6, 0.7, 0.6], [-0.25, -0.1, 0.55, 0.75])
@@ -331,6 +373,20 @@ class EmotionArc(unittest.TestCase):
             _, res = et.run(score, wav, project)
             self.assertNotEqual(flag(res, 'section_emotion')['status'], 'not measured')
             self.assertEqual(res['sections'][1]['emotions'], ['energetic'])
+
+
+class Scaffold(unittest.TestCase):
+    def test_a_new_project_gets_the_arc_template_and_the_pipeline_refuses_it_until_filled(self):
+        import setup_project
+        with tempfile.TemporaryDirectory() as d:
+            proj = os.path.join(d, 'p')
+            with contextlib.redirect_stdout(io.StringIO()):
+                setup_project.scaffold_project(proj, 'Scaffold Check')
+            made = os.path.join(proj, 'presets', 'gate', 'chem', 'emotion_arc.json')
+            self.assertTrue(os.path.isfile(made))
+            self.assertEqual(open(made).read(), open(os.path.join(HERE, '..', 'templates', 'emotion_arc.json')).read())
+            with self.assertRaises(et.EmotionTraceError):
+                et.load_arc(proj)
 
 
 class IndoAfroSunrise(unittest.TestCase):

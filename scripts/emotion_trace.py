@@ -34,7 +34,8 @@ SCHEMA = 2
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRESET = os.path.join(os.path.dirname(HERE), 'references', 'data', 'presets', 'gate', 'chem', 'emotion_trace.json')
 BLOCKS = ('hit', 'flat', 'habituation', 'valence', 'groove', 'loudness', 'emotion_arc')
-ARC_KEYS = ('name', 'character', 'provenance', 'sections')
+ARC_KEYS = ('name', 'character', 'provenance', 'brief', 'research', 'sections')
+REPO = os.path.dirname(HERE)
 ARC_SECTION_KEYS = ('section', 'emotions', 'why')
 
 
@@ -54,6 +55,9 @@ def config(project_dir=None):
                 over = json.load(fh)
             for block, vals in over.items():
                 if block in BLOCKS and isinstance(vals, dict):
+                    if not str(vals.get('why', '')).strip():
+                        raise EmotionTraceError(f'{own}: block "{block}" changes a threshold and needs its own "why": the '
+                                                f'research note or the measurement that justifies it (AGENTS.md step 4.10)')
                     cfg[block] = {**cfg[block], **vals}
                 elif block not in ('name', 'character', 'provenance', 'float_decimals'):
                     raise EmotionTraceError(f'{own}: unknown key "{block}"; known: {list(BLOCKS)}')
@@ -104,15 +108,21 @@ def arc_path(project_dir):
 
 
 def load_arc(project_dir, plan=None):
-    """The piece's own emotion arc, or None when the project has none: `<project>/presets/gate/chem/emotion_arc.json`,
+    """The piece's own emotion arc, or None when the project has none: `<project>/presets/gate/chem/emotion_arc.json`.
+    AGENTS.md section 2 step 4.10 makes it mandatory for a project.
 
-        {"name": ..., "character": ..., "provenance": ..., "sections": [{"section": "dawn", "emotions": ["calm", "hopeful"], "why": ...}]}
+        {"name": ..., "character": ..., "provenance": ...,
+         "brief": "the user's brief, quoted",
+         "research": ["reports/research_<topic>.md", "knowledgebase/sound-design/valence-arousal.md"],
+         "sections": [{"section": "dawn", "emotions": ["calm", "hopeful"], "why": ...}]}
 
-    A section names the plan section it is for and the emotion words it should carry. The words are the repository's
-    (references/data/presets/intent/): each must resolve to one emotion, and its valence and arousal are read from
-    valence_arousal.json and averaged, so no coordinate is typed here. A section's `why` says what in the sheet or the notes asks
-    for it. Unknown keys, a word that resolves to nothing or to two emotions, a missing `why`, and (with `plan`) a section the
-    plan does not have, are errors, never defaults."""
+    `brief` is the user's own words that ask for the emotions; `research` lists the notes the choice of words and thresholds rests on
+    (each path must exist, under the project or the repository); a section names the plan section it is for and the emotion
+    words it should carry. The words are the repository's (references/data/presets/intent/): each must resolve to one emotion, and
+    its valence and arousal are read from valence_arousal.json and averaged, so no coordinate is typed here. A section's `why` says
+    what in the brief, the sheet or the notes asks for it. Unknown keys, an empty `brief` or `research`, a research path that does
+    not exist, a word that resolves to nothing or to two emotions, a missing `why`, and (with `plan`) a section the plan does not
+    have, are errors, never defaults."""
     if not project_dir or not os.path.isfile(arc_path(project_dir)):
         return None
     import intent
@@ -123,6 +133,15 @@ def load_arc(project_dir, plan=None):
     extra = sorted(set(d) - set(ARC_KEYS))
     if extra:
         raise EmotionTraceError(f'{where}: unknown key(s) {extra}; known: {list(ARC_KEYS)}')
+    if not str(d.get('brief', '')).strip():
+        raise EmotionTraceError(f'{where}: "brief" is empty: quote the user\'s words that ask for these emotions')
+    res = d.get('research')
+    if not isinstance(res, list) or not res or not all(isinstance(r, str) and r.strip() for r in res):
+        raise EmotionTraceError(f'{where}: "research" must list the notes the words and thresholds rest on '
+                                f'(reports/research_<topic>.md, knowledgebase/...)')
+    for r in res:
+        if not (os.path.isfile(os.path.join(project_dir, r)) or os.path.isfile(os.path.join(REPO, r))):
+            raise EmotionTraceError(f'{where}: research note "{r}" does not exist under the project or the repository')
     secs = d.get('sections')
     if not isinstance(secs, list) or not secs:
         raise EmotionTraceError(f'{where}: "sections" must be a non-empty list')
@@ -155,7 +174,7 @@ def load_arc(project_dir, plan=None):
         out.append(dict(section=name, emotions=ids, why=s['why'],
                         valence=float(np.mean([coords[c]['valence'] for c in ids])),
                         arousal=float(np.mean([coords[c]['arousal'] for c in ids]))))
-    return dict(path=where, name=d.get('name'), sections=out)
+    return dict(path=where, name=d.get('name'), brief=d['brief'], research=list(res), sections=out)
 
 
 # ---- measuring -----------------------------------------------------------------------------------------------------

@@ -920,6 +920,9 @@ class MusicPipeline:
             # for arc_report.py --emotion, rca and listen. Advisory by contract: it reads the verdict's inputs, never writes one.
             try:
                 import emotion_trace
+                if not os.path.isfile(emotion_trace.arc_path(project_dir)):
+                    print("  [WARN] emotion_arc.json is missing: a project must declare the emotions each section carries, "
+                          "from its brief and its research (AGENTS.md step 4.10; template templates/emotion_arc.json)")
                 _trace, _res = emotion_trace.run(score, draft_wav, project_dir)
                 print("  [EMOTION] presets/gate/data/emotion.json written (advisory, no row)")
                 for _line in emotion_trace.summary_lines(_res):

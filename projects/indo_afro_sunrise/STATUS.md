@@ -118,3 +118,10 @@
   calm/hopeful (+0.55) and measures -0.28. The other three sections have the right sign but a small size: they measure
   +0.19 to +0.24 against the +0.60 to +0.80 the words ask for. Audio-only valence is a weak measure (mode template minus
   adjacent-pitch-class clash), and nothing was auditioned, so no note was changed.
+
+- **Instructions changed (2026-11-29): the emotion arc is now mandatory for every project** (AGENTS.md step 4.10 and rule 23,
+  SKILL.md step 3c, `references/workflow/emotion-arc.md`, `templates/emotion_arc.json`, scaffolded by `setup_project.py`). This
+  project's `emotion_arc.json` now quotes its brief ("happy upbeat indo afro ...") and cites the research note that carries the
+  "happy upbeat" cues and the two knowledge-base notes; the loader refuses a file without them. Renders 9 and 10 (arc file
+  moved away, then restored): both CERTIFIED PASS; the first printed `[WARN] emotion_arc.json is missing`, the second the
+  `section_emotion` FLAG on dawn. A missing arc does not fail the gate: the check is advisory.
