@@ -22,7 +22,7 @@ POOLS = ('DA_ant', 'DA_con', 'NE', 'CORT', 'OXT', 'END', 'PSNS')
 DIMENSIONS = ('reward_build', 'reward_arrival', 'stress_load', 'affiliation', 'motor_drive', 'recovery', 'arc_variety')
 ELICITORS = ('build', 'proximity', 'tension', 'uncertainty', 'surprise', 'ungrounded', 'roughness', 'fatigue',
              'density', 'low_end', 'vocal', 'legato', 'consonance', 'silence', 'arrival', 'recovery', 'slow_tempo',
-             'pulse')
+             'pulse', 'onset_edge', 'groove_lock', 'predictive_drive', 'looming', 'relief')
 MEASURES = ('stress', 'variety', 'recovery', 'build', 'arrival')
 
 
@@ -79,7 +79,7 @@ def _rate(d, pool, where):
 def model():
     p = presets.get('chem', 'model')
     _keys(p, ('character', 'provenance', 'step_s', 'pools', 'weights', 'elicitors', 'anchors', 'levers',
-              'confidence', 'measures'), 'chem/model')
+              'confidence', 'measures', 'entrain', 'jnd', 'valence'), 'chem/model')
     _text(p, 'character', 'chem/model')
     _text(p, 'provenance', 'chem/model')
     _num(p, 'step_s', 'chem/model', 0.05, 1.0)
@@ -131,6 +131,16 @@ def model():
             if k == 'why' or isinstance(v, str):
                 continue
             _num(cfg, k, f'chem/model.measures.{name}')
+    for block, nums in (('entrain', ('n_osc', 'f_lo_hz', 'f_hi_hz', 'pulse_hi_hz', 'alpha', 'gain', 'harmonics', 'amp_floor')),
+                        ('jnd', ('loudness_db', 'centroid_oct', 'onset_rate_per_s', 'density', 'velocity', 'register_semitones')),
+                        ('valence', ('window_s',))):
+        b = _obj(p.get(block), f'chem/model.{block}')
+        _text(b, 'why', f'chem/model.{block}')
+        _keys(b, nums + ('why',), f'chem/model.{block}')
+        for k in nums:
+            _num(b, k, f'chem/model.{block}', -5.0 if k == 'alpha' else 1e-6, 1e4)
+    if _obj(p['elicitors'].get('predictive_drive'), 'chem/model.elicitors.predictive_drive').get('shape') not in ('saddle', 'inverted_u', 'off'):
+        raise ChemPresetError('chem/model.elicitors.predictive_drive.shape must be saddle, inverted_u or off')
     return p
 
 

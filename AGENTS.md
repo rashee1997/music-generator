@@ -153,7 +153,7 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       Record what you tried with `--record <row>=<lever>=<delta> --outcome <cleared|no change|worse>` so a failed
       experiment is never proposed twice. The engine renders nothing and changes nothing.
 - [ ] **9.4h** **Root cause before any edit, and before any tolerance:** run `python scripts/rca.py <project>` (add `--log <pipeline log>` for a stem row that blocked the
-      mix, and `--formats` for a delivery format that failed its own rows). Where the debug engine answers "which knob moves this number", rca answers
+      mix, `--formats` for a delivery format that failed its own rows, and `--emotion` to read the FLAGs of the emotion trace as causes). Where the debug engine answers "which knob moves this number", rca answers
       "what in the signal or the score made the row fail": the hole's time and what carries the level there, the notes under the high-pass, the pair of parts that
       share the midrange, the fold's band table, the bar's front-to-back series, the partials that beat. Each finding carries a verdict:
       `fault` (fix it in the notes, the presets or the placement; a tolerance change would hide it), `mismatch` (the signal is as written and the row's rule does not fit the

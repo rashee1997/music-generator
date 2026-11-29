@@ -102,5 +102,26 @@ class Findings(unittest.TestCase):
         self.assertEqual(f['verdict'], 'unknown')
 
 
+
+class EmotionFlags(unittest.TestCase):
+    """rca reads the advisory emotion flags: each class must be reachable, and a loop declared as the groove is a mismatch."""
+
+    def test_each_verdict_is_reachable(self):
+        self.assertEqual(rca.classify_emotion_flag('flat_arousal', 'x')[0], rca.FAULT)
+        self.assertEqual(rca.classify_emotion_flag('hit_response', 'x')[0], rca.FAULT)
+        self.assertEqual(rca.classify_emotion_flag('habituation', 'x', focus='melody')[0], rca.FAULT)
+        self.assertEqual(rca.classify_emotion_flag('habituation', 'x', focus='groove')[0], rca.MISMATCH)
+        self.assertEqual(rca.classify_emotion_flag('valence_sign', 'x')[0], rca.UNKNOWN)
+        self.assertEqual(rca.classify_emotion_flag('nonsense', 'x')[0], rca.UNKNOWN)
+
+    def test_section_emotion_valence_alone_is_unknown_and_an_arousal_miss_is_a_fault(self):
+        self.assertEqual(rca.classify_emotion_flag('section_emotion', 'valence has the opposite sign in a (asks calm +0.5, measures -0.2)')[0], rca.UNKNOWN)
+        self.assertEqual(rca.classify_emotion_flag('section_emotion', 'arousal follows the asked order at rank correlation +0.10; valence has the opposite sign in a')[0], rca.FAULT)
+
+    def test_the_analyser_is_registered_for_the_emotion_rows_and_never_tolerance_edits(self):
+        fn = next(f for key, f in rca.ANALYZERS if 'emotion.hit_response'.startswith(key))
+        self.assertIs(fn, rca.a_emotion)
+
+
 if __name__ == '__main__':
     unittest.main()

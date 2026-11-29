@@ -58,4 +58,14 @@ ask the user first (AGENTS.md rule 20).
   opposite sign. Audio-only valence is a weak measure (mode template minus adjacent-pitch-class clash): listen before changing
   notes, say what was not heard, and change the notes, never the arc, to answer a flag.
 
+What the flags read (all inside the same six, never a new gate row; `docs/EMOTION-4-STAGE-AUDIT.md` section 7):
+
+* `habituation` flags a trace that repeats more than its own block-shuffled self (a ceiling between `min_autocorr` and `max_autocorr`), so a loop declared as the groove is a `mismatch` for `rca.py --emotion`, never a fault.
+* `hit_response` says how many independent channels (arousal proxy, loudness, onset edge, beat lock, roughness) rise at a declared hit; one channel alone is a spike, not a change.
+* `groove_lock` uses the beat-oscillator bank's lock per section (`chem_model/entrain.py`) when the trace has it, pulse clarity otherwise.
+* `section_emotion` also compares the arousal trace's shape with the arc the words ask for against reorderings of the same sections.
+* The arousal proxy divides by a JND floor, not only by the piece's own spread: a drone with a 0.4 dB ripple is not a build.
+
+To read the flags as root causes: `python scripts/rca.py projects/<piece> --emotion` (reads `emotion.json`, writes only `rca.*`; a flag is a `fault` in the notes, a `mismatch` where the sheet declares it, or `unknown`; audio-only valence is always `unknown`).
+
 Limits: the layer reports whether the render contains the elicitors the words ask for. It does not say a listener will feel it.

@@ -76,17 +76,25 @@
     }
   },
   "weights": {
-    "DA_ant": {"build": 1.0, "proximity": 1.1, "tension": 0.6, "uncertainty": 0.5, "silence": -0.9},
-    "DA_con": {"arrival": 2.4, "surprise": 0.5, "low_end": 0.3, "vocal": 0.4, "fatigue": -0.5},
-    "NE": {"surprise": 0.8, "roughness": 0.6, "density": 0.6, "low_end": 0.3, "legato": -0.3, "silence": -0.5},
+    "DA_ant": {"build": 1.0, "proximity": 1.1, "tension": 0.6, "uncertainty": 0.5, "silence": -0.9, "looming": 0.4},
+    "DA_con": {"arrival": 2.4, "surprise": 0.0, "predictive_drive": 0.5, "relief": 0.4, "low_end": 0.3, "vocal": 0.4, "fatigue": -0.5},
+    "NE": {"surprise": 0.8, "roughness": 0.6, "density": 0.6, "low_end": 0.3, "legato": -0.3, "silence": -0.5, "onset_edge": 0.3, "looming": 0.5},
     "CORT": {"tension": 0.9, "roughness": 0.5, "ungrounded": 0.6, "consonance": -0.7, "recovery": -0.5, "silence": -0.4},
     "OXT": {"legato": 0.9, "vocal": 0.8, "consonance": 0.6, "slow_tempo": 0.5, "pulse": 0.4, "roughness": -0.5, "surprise": -0.3},
-    "END": {"pulse": 1.0, "low_end": 0.4, "density": 0.5, "arrival": 0.2, "silence": -0.8, "slow_tempo": -0.4},
-    "PSNS": {"recovery": 1.0, "consonance": 0.6, "legato": 0.5, "slow_tempo": 0.5, "tension": -0.5, "arrival": -0.2}
+    "END": {"pulse": 1.0, "groove_lock": 0.5, "low_end": 0.4, "density": 0.5, "arrival": 0.2, "silence": -0.8, "slow_tempo": -0.4},
+    "PSNS": {"recovery": 1.0, "relief": 0.6, "consonance": 0.6, "legato": 0.5, "slow_tempo": 0.5, "tension": -0.5, "arrival": -0.2}
   },
   "elicitors": {
-    "build": {"window_s": [4.0, 12.0], "low_pct": 5.0, "high_pct": 95.0,
-              "why": "[start] a rise over 4-12 s is long enough to be an anticipation and short enough to still point at the arrival."},
+    "build": {"window_s": [4.0, 12.0], "low_pct": 5.0, "high_pct": 95.0, "min_span": 1.0,
+              "why": "[start] a rise over 4-12 s is long enough to be an anticipation and short enough to still point at the arrival. min_span 1.0: a build must climb by at least one JND-floored z of the arousal proxy to reach 1, so a sub-JND ripple on a drone is not stretched to a full build by the percentile scaling (measured: a 0.43 dB drone read build mean 0.35, 36 % of frames above 0.5, before this floor)."},
+    "onset_edge": {"why": "[start] the Weber edge of the ear model's summed NAP at 56 Hz (ear/model.json summary.onset); drives NE a little (a sharp onset alerts) and is the input of the entrainment bank. Relative to the level: the same click gave an edge of 0.956-0.991 over 30 dB (measured)."},
+    "groove_lock": {"why": "[start] how peaked the beat-oscillator bank's tempo salience is (chem_model.entrain); it sits beside `pulse` until a listening or corpus check says which is better. No published weight exists."},
+    "predictive_drive": {"shape": "saddle", "s0": 0.5, "u0": 0.5, "s_star": 0.5, "width": 0.5, "gain": 4.0,
+              "why": "[start] a function of the normalised surprise S and uncertainty U. saddle: gain*(S-s0)*(u0-U) clipped to 0..1, high for high S with low U and for low S with high U, the pattern Cheung et al. 2019 report for liking (abstract level; coefficients not read). inverted_u: 1-((S-s_star)/width)^2, the inverted-U of each variable alone in Gold et al. 2019 (quadratic effects of IC and entropy on liking; their interaction was only p = 0.06). off removes the term. Centres and widths are starting values."},
+    "looming": {"ref_per_s": 1.0, "r0_m": 1.0, "smooth_s": 0.5,
+              "why": "[start] symbolic approach: the sum over moving, non-anchor sources of max(0, -dr/dt)/max(r, r0) from the score's own trajectories (spatial_engine/trajectory.py), 1.0 at a closing speed of ref_per_s m/s at r0. The direction (approach matters more than recession) is supported at abstract level (Neuhoff 2001; Canzoneri et al. 2012); no distance or weight was read, so r0_m is not a peripersonal boundary."},
+    "relief": {"tau_s": 8.0, "window_s": 3.0,
+              "why": "[start] the release after a set-up: `setup` is a leaky integral (tau_s) of the mean of the measured tension, roughness and uncertainty; at each arrival relief is the fall of `setup` over window_s, as a share of the fall a full release would give, times the arrival strength. A hypothesis (Tier C): no source gives this formula."},
     "proximity": {"max_lead_s": 20.0,
                   "why": "[start] the declared arrival is felt inside 20 s; further away the ramp is flat and the pool does not rise."},
     "arrival": {"window_s": 3.0, "loud_ref_db": 6.0, "centroid_ref_oct": 1.0, "density_ref_per_s": 1.0,
@@ -108,6 +116,12 @@
     "low_end": {"midi_below": 48,
                 "why": "[start] below C3 (MIDI 48) is the weight region a body feels rather than hears."}
   },
+  "entrain": {"n_osc": 96, "f_lo_hz": 0.5, "f_hi_hz": 8.0, "pulse_hi_hz": 4.0, "alpha": -0.2, "gain": 1.0, "harmonics": 4, "amp_floor": 0.04,
+              "why": "[start] a bank of driven, damped Hopf-normal-form resonators (dz/dt = z(alpha + i w - |z|^2) + gain*s), log-spaced 0.5-8 Hz, driven by the Weber onset edge. After Large, Herrera & Velasco 2015 (pulse 0.5-4 Hz, subdivisions 4-8 Hz; read in source) but NOT their network: no coupling between oscillators, and alpha < 0 (damped) instead of the critical alpha = 0, so the bank loses a pulse that stops. Tempo is a harmonic sum over the first `harmonics` multiples (a click train at 2 Hz excites 2, 4, 6, 8 Hz and a plain maximum picks the band edge); amp_floor is the oscillator amplitude under which there is no pulse (a 120 BPM click train of unit edges reads 0.17-0.19, measured), set so a pulse that stops is lost within about 7 s at alpha -0.2 (measured: 87 s for clicks that stop at 80 s)."},
+  "jnd": {"loudness_db": 1.0, "centroid_oct": 0.05, "onset_rate_per_s": 0.5, "density": 0.1, "velocity": 0.05, "register_semitones": 1.0,
+              "why": "[start] the smallest change of each arousal-proxy input that counts: its z is (x - median)/max(1.4826 MAD, floor) instead of dividing by the piece's own spread, which stretches a drone's 0.4 dB ripple to a full swing. About 1 dB is the usual order of the level difference limen, not verified in this work; the other floors are choices."},
+  "valence": {"window_s": 8.0,
+              "why": "[start] a sliding chroma window for a time-resolved valence (affect.mode_score minus affect.clash); 8 s is a few bars. Valence from mode is a weak measure (knowledgebase/sound-design/valence-arousal.md)."},
   "measures": {
     "build": {"min_event_strength": 0.2, "why": "the lead time before the strongest declared arrival, and whether the anticipation pool rises through that lead-up; below the event floor there is no arrival to build towards and the row says so [start]"},
     "arrival": {"window_s": 3.0, "why": "[start] contrast is read on 3 s either side of the hit, the shortest span that holds a bar in most tempi"},

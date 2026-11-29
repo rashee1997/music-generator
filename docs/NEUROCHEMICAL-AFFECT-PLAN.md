@@ -496,3 +496,16 @@ regenerated and the diff is **additions only**: no existing default moved.
 `chem.reward_arrival`'s nearest published predictor reaches AUC 0.56-0.60, and 5-10 % of listeners are music-anhedonic,
 so no row here can say a listener will feel anything. The mode/valence readings the model consumes are themselves a
 weak measure. Nothing was auditioned.
+
+---
+
+## 11. Four-stage additions (2026-11-29)
+
+The model above gained five elicitors, all inside `scripts/chem_model/` (one model, one evaluate call, still no row that can FAIL and no new row):
+`onset_edge` (the ear model's Weber edge, `ear/model.json summary.onset`), `groove_lock` (`chem_model/entrain.py`, a bank of damped Hopf resonators read by a harmonic-sum
+tempo), `looming` (`chem_model/space.py`, symbolic from the score's trajectories), `predictive_drive` (a preset switch between the uncertainty x surprise saddle of
+Cheung et al. 2019 and the inverted-U of Gold et al. 2019) and `relief` (the fall of a leaky set-up at an arrival). Their weights are in section `weights` of
+`gate/chem/model.json`: `NE` <- onset_edge, looming; `DA_ant` <- looming; `DA_con` <- predictive_drive, relief (its linear `surprise` weight is now 0.0); `END` <- groove_lock;
+`PSNS` <- relief. The arousal proxy and the `build` scaling take a JND floor (`jnd`, `build.min_span`), and the diagnostics in `emotion_trace.py` are relative (habituation against
+its own block-shuffled self, channel coherence at a hit, the bank's lock per section, the arc's shape against reordered sections). `rca.py --emotion` reads the flags.
+Evidence, measurements, deviations and what stays open: `docs/EMOTION-4-STAGE-AUDIT.md`. Every number is `[start]` except where that document says a measurement fixed it.

@@ -25,6 +25,11 @@ Everything here is a re-reading, not a new signal chain:
     pulse        measured onset periodicity, halved outside the Witek BSI window
     roughness    the ear model's 30-150 Hz modulation index
     fatigue      the ear model's adaptation depth
+    onset_edge   the ear model's Weber onset edge (56 Hz, decimated to the grid by its block maximum)
+    groove_lock  how peaked the beat-oscillator bank's tempo salience is (entrain.py)
+    predictive_drive  the Cheung / Gold function of surprise and uncertainty (saddle or inverted-U, a preset switch)
+    looming      symbolic approach of a moving source, from the score's trajectories (space.py)
+    relief       the fall of the set-up (tension, roughness, uncertainty) at an arrival
 
 A missing input is a zero array plus `measured[name] = False`, never a silent default that looks like a measurement:
 chem_rows names what was not measured, and the pool that wanted it simply loses that term.
@@ -46,6 +51,15 @@ def _z(v):
     a = np.asarray(v, dtype=float)
     s = float(np.std(a))
     return (a - a.mean()) / s if s > 1e-9 else np.zeros_like(a)
+
+
+def _zj(v, floor):
+    """z-score by the median and the robust spread (1.4826 MAD), the spread never under `floor`, the smallest change that
+    counts (chem/model.json `jnd`). A drone's 0.4 dB ripple is then 0.4 of a JND, not one standard deviation of its own."""
+    a = np.asarray(v, dtype=float)
+    med = float(np.median(a)) if a.size else 0.0
+    scale = max(1.4826 * float(np.median(np.abs(a - med))) if a.size else 0.0, float(floor))
+    return (a - med) / scale
 
 
 def _smooth(v, k):
@@ -184,7 +198,7 @@ def _score_series(score, times, step_s, cfg):
         vocal=np.clip(_smooth(vox / step_s, sil_win / step_s), 0.0, 1.0),
         legato=np.clip(leg / np.maximum(fig_cover, 1e-9), 0.0, 1.0),
         consonance=np.clip(1.0 - clash / max(float(cfg['elicitors']['consonance']['clash_ref']), 1e-6), 0.0, 1.0),
-        bpm=bpm, spb=spb, notes=notes, has_figure=any(nt['role'] in ('melody', 'lead', 'vocal') for nt in notes),
+        chroma=chroma, bpm=bpm, spb=spb, notes=notes, has_figure=any(nt['role'] in ('melody', 'lead', 'vocal') for nt in notes),
     )
 
 
@@ -249,10 +263,15 @@ def _audio_series(path, times, step_s):
     n = len(times)
     loud = np.full(n, -70.0)
     cent = np.zeros(n)
+    ild = np.zeros(n)                          # right minus left level in dB per hop: an azimuth cue, reported, not an elicitor
+    st = x if x.ndim == 2 and x.shape[1] >= 2 else None
     for i in range(n):
         seg = mono[i * hop:(i + 1) * hop]
         if len(seg) < 32:
             continue
+        if st is not None:
+            lseg, rseg = st[i * hop:(i + 1) * hop, 0], st[i * hop:(i + 1) * hop, 1]
+            ild[i] = 20.0 * np.log10((float(np.sqrt(np.mean(rseg ** 2))) + 1e-9) / (float(np.sqrt(np.mean(lseg ** 2))) + 1e-9))
         loud[i] = 20.0 * np.log10(float(np.sqrt(np.mean(seg ** 2))) + 1e-12)
         mag = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
         f = np.fft.rfftfreq(len(seg), 1.0 / sr)
@@ -260,7 +279,7 @@ def _audio_series(path, times, step_s):
     on = nc.onsets(x[:n * hop], sr) if n else np.array([])      # nc.onsets takes the (n, channels) signal
     idx = np.clip((np.asarray(on) / step_s).astype(int), 0, max(n - 1, 0)) if len(on) else np.array([], dtype=int)
     rate = np.bincount(idx, minlength=n)[:n] / step_s if n else np.zeros(0)
-    return dict(loud_db=loud, centroid=np.log2(np.maximum(cent, 20.0)), onset_rate=rate,
+    return dict(loud_db=loud, centroid=np.log2(np.maximum(cent, 20.0)), onset_rate=rate, ild_db=ild,
                 pulse=_pulse_clarity(on, n * step_s), duration_s=len(mono) / float(sr))
 
 
@@ -345,10 +364,13 @@ def build(score, path, sheet, summary, cfg, step_s=None):
     audio = _audio_series(path, times, step) if path else None
 
     # one arousal proxy: the measured level/onset/centroid when audio is there, the written density/velocity/register otherwise
+    j = cfg['jnd']
     if audio is not None:
-        proxy = (_z(audio['loud_db']) + _z(audio['onset_rate']) + _z(audio['centroid'])) / 3.0
+        proxy = (_zj(audio['loud_db'], j['loudness_db']) + _zj(audio['onset_rate'], j['onset_rate_per_s'])
+                 + _zj(audio['centroid'], j['centroid_oct'])) / 3.0
     else:
-        proxy = (_z(sf['density']) + _z(sf['vel']) + _z(sf['register'])) / 3.0
+        proxy = (_zj(sf['density'], j['density']) + _zj(sf['vel'], j['velocity'])
+                 + _zj(sf['register'], j['register_semitones'])) / 3.0
 
     arrivals = _arrivals(score, sheet, times, proxy, audio, sf, step, cfg)
     b = cfg['elicitors']['build']
@@ -357,7 +379,8 @@ def build(score, path, sheet, summary, cfg, step_s=None):
     # up with the fast one), which would make anticipation decay exactly where it should be highest.
     climb = fast - _rolling_min(fast, int(float(b['window_s'][1]) / step))
     lo, hi = np.percentile(climb, float(b['low_pct'])), np.percentile(climb, float(b['high_pct']))
-    build_u = np.clip((climb - lo) / (hi - lo), 0.0, 1.0) if hi - lo > 1e-9 else np.zeros(n)
+    span = max(hi - lo, float(b.get('min_span', 0.0)))
+    build_u = np.clip((climb - lo) / span, 0.0, 1.0) if span > 1e-9 else np.zeros(n)
 
     prox = np.zeros(n)
     lead = float(cfg['elicitors']['proximity']['max_lead_s'])
@@ -437,10 +460,91 @@ def build(score, path, sheet, summary, cfg, step_s=None):
         else:
             u[key] = np.zeros(n)
             measured[key] = False
+    # ---- the 56 Hz layers: onset edge, the beat-oscillator bank, symbolic approach, the predictive drive, relief ----
+    entrain_res = None
+    edge = summary.get('onset_edge') if summary is not None else None
+    if edge is not None and len(edge) > 4 and summary.get('edge_rate_hz'):
+        rate = float(summary['edge_rate_hz'])
+        per = max(1, int(round(step * rate)))
+        m = min(n, len(edge) // per)
+        e4 = np.zeros(n)
+        e4[:m] = np.asarray(edge, dtype=float)[:m * per].reshape(m, per).max(axis=1)     # the block maximum: an edge must survive the grid
+        u['onset_edge'] = np.clip(e4, 0.0, 1.0)
+        measured['onset_edge'] = True
+        from . import entrain
+        entrain_res = entrain.analyse(edge, rate, step, n, cfg)
+    else:
+        u['onset_edge'] = np.zeros(n)
+        measured['onset_edge'] = False
+    if entrain_res is not None:
+        u['groove_lock'] = entrain_res['lock']
+        measured['groove_lock'] = True
+    else:
+        u['groove_lock'] = np.zeros(n)
+        measured['groove_lock'] = False
+
+    from . import space
+    loom = space.looming(score, times, cfg)
+    u['looming'] = loom if loom is not None else np.zeros(n)
+    measured['looming'] = loom is not None
+
+    pd = cfg['elicitors']['predictive_drive']
+    if measured['surprise'] and pd['shape'] != 'off':
+        S, U = u['surprise'], u['uncertainty']
+        if pd['shape'] == 'saddle':
+            drive = float(pd['gain']) * (S - float(pd['s0'])) * (float(pd['u0']) - U)
+        else:
+            drive = 1.0 - ((S - float(pd['s_star'])) / float(pd['width'])) ** 2
+        u['predictive_drive'] = np.clip(drive, 0.0, 1.0)
+        measured['predictive_drive'] = True
+    else:
+        u['predictive_drive'] = np.zeros(n)
+        measured['predictive_drive'] = False
+
+    rl = cfg['elicitors']['relief']
+    parts = [u[k] for k in ('tension', 'roughness', 'uncertainty') if measured[k]]
+    relief_u = np.zeros(n)
+    if parts and arrivals:
+        drive_s = np.mean(parts, axis=0)
+        a_ = 1.0 - np.exp(-step / float(rl['tau_s']))
+        setup = np.zeros(n)
+        for i in range(1, n):
+            setup[i] = setup[i - 1] + a_ * (drive_s[i] - setup[i - 1])
+        w = max(1, int(round(float(rl['window_s']) / step)))
+        full = 1.0 - np.exp(-float(rl['window_s']) / float(rl['tau_s']))      # the fall a total release gives over the window
+        for a in arrivals:
+            i0 = int(round(a['at_s'] / step))
+            if i0 < 1 or i0 >= n:
+                continue
+            before = float(setup[max(0, i0 - w):i0 + 1].max())
+            after = float(setup[i0:min(n, i0 + w + 1)].min())
+            if before <= 1e-6:
+                continue
+            amount = clip01(((before - after) / before) / full) * float(a['strength'])
+            dt_ = times - a['at_s']
+            m_ = dt_ >= 0
+            relief_u[m_] = np.maximum(relief_u[m_], amount * np.exp(-dt_[m_] / max(float(rl['window_s']), 1e-6)))
+    u['relief'] = relief_u
+    measured['relief'] = bool(parts)
+
+    # a time-resolved valence (mode minus clash over a sliding chroma window): reported, not an elicitor
+    valence_t = None
+    try:
+        import affect
+        k = max(1, int(round(float(cfg['valence']['window_s']) / step)))
+        cs = np.cumsum(np.vstack([np.zeros((1, 12)), sf['chroma']]), axis=0)
+        valence_t = np.zeros(n)
+        for i in range(n):
+            c = cs[min(n, i + 1)] - cs[max(0, i + 1 - k)]
+            valence_t[i] = affect.mode_score(c) - affect.CLASH_WEIGHT * affect.clash(c) if c.sum() > 1e-9 else 0.0
+    except Exception:
+        valence_t = None
+
     measured['build'] = True
     measured['proximity'] = bool(arrivals and arrivals[0]['declared'])
     measured['arrival'] = True
     measured['recovery'] = True
 
     return dict(times=times, step_s=step, u=u, measured=measured, arrivals=arrivals, proxy=proxy,
-                audio=audio, score=sf, bsi=bsi, bpm=bpm, duration_s=n * step)
+                audio=audio, score=sf, bsi=bsi, bpm=bpm, duration_s=n * step,
+                entrain=entrain_res, valence_t=valence_t)

@@ -137,10 +137,14 @@ def emotion_report(wav, score_path=None, project=None, save=True):
         print(f'rank correlation of section energy with measured arousal: {res["rho"]:+.2f}')
     if res['arc_rho'] is not None:
         print(f'rank correlation of the arousal the emotion words ask for with measured arousal: {res["arc_rho"]:+.2f}')
+    if res.get('arc_shape') is not None:
+        sh = res['arc_shape']
+        print(f'shape of the arousal trace against the asked arc: r = {sh["r"]:+.2f} at lag {sh["lag_s"]:g} s; median over {sh["n"]} reorderings of the sections {sh["median_perm"]:+.2f}')
     if res['target_valence'] is not None:
         print(f'valence the intent words ask for: {res["target_valence"]:+.2f}')
     for h in res['hits']:
         print(f'hit {h["at_s"]:.1f} s: arousal peaks {h["lag_s"]:.2f} s later, rise {h["rise"]:+.2f} z, relief {h["relief"]:+.2f} z'
+              + (f', {len(h["rising"])} of {h["channels"]} channels rise' if h.get('channels', 0) >= 2 else '')
               + ('  (declares silence)' if h['declared_silence'] else ''))
     for f in res['flags']:
         print(f'  {f["status"].upper() if f["status"] == "FLAG" else f["status"]:<20} {f["id"]:<15} {f["detail"]}')

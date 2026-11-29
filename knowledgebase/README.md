@@ -41,7 +41,7 @@ Read one file at a time. `scripts/research_kb.py` pulls the file a piece needs.
 | `sound-design/layout-3-2.md` | Three-front layout with two low-frequency channels: what is and is not a standard, bass management, fold-down | partly-sourced |
 | `sound-design/expectation-idyom.md` | Information content and entropy from a PPM model, and their link to expressive timing | partly-sourced |
 | `sound-design/valence-arousal.md` | Valence and arousal: what an audio arc can say about feeling, the mode templates, the limits of the prediction | unverified |
-| `sound-design/affect-dynamics-sources.md` | What a re-read of the SCR timing, Hopf beat-oscillator, near-field/looming and audio-novelty citations established, and what was not read | partly-sourced |
+| `sound-design/affect-dynamics-sources.md` | What a re-read of the SCR timing, Hopf beat-oscillator, near-field/looming, audio-novelty, scream-roughness (Arnal 2015) and uncertainty-surprise (Gold 2019, Cheung 2019) citations established, and what was not read | partly-sourced |
 | `sound-design/soundfont-banks.md` | The optional SoundFont banks: size, preset order, licence, what each is for, how a track picks one, and the memory cost of loading several | unverified |
 | `sound-design/soundfont-velocity-and-realism.md` | SF2 velocity-to-cutoff, what SF3 is, and orchestral realism techniques; working figures for `velocity_timbre` | partly-sourced |
 | `sound-design/sfx-ambience.md` | Weather, bio-acoustic and street ambience models, and blending laws | unverified |
