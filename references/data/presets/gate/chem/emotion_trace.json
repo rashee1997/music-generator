@@ -7,7 +7,8 @@
     "pre_s": 3.0,
     "post_s": 6.0,
     "min_rise": 0.5,
-    "why": "[start] a hit is read on 3 s before it and 6 s after it: the arrival window of chem/model.json is 3 s, and the response of a rated or felt state trails the event by 1-3 s (affect-dynamics-sources.md, abstract only). `min_rise` is in z units of the arousal proxy (a unit is one standard deviation of the piece's own proxy): a hit whose peak is less than half a standard deviation above the 3 s before it is not a change the trace can see."
+    "why": "[start] a hit is read on 3 s before it and 6 s after it: the arrival window of chem/model.json is 3 s, and the response of a rated or felt state trails the event by 1-3 s (affect-dynamics-sources.md, abstract only). `min_rise` is in z units of the arousal proxy (a unit is one standard deviation of the piece's own proxy): a hit whose peak is less than half a standard deviation above the 3 s before it is not a change the trace can see. `match_s`: a sheet hit within 1 s of an arrival is the same event (the chem grid is 0.25 s and a hit is placed by hand).",
+    "match_s": 1.0
   },
   "flat": {
     "min_energy_range": 0.4,
@@ -33,6 +34,12 @@
       "groove",
       "dance"
     ],
-    "why": "[start] pulse clarity is the peak of the onset train's autocorrelation between 0.3 and 1.2 s (chem_model.features._pulse_clarity), 0 to 1; a section of a groove piece below 0.2 has no pulse a listener could lock to. `focus_names` are the score `focus` values that mean the groove carries the piece."
+    "why": "[start] pulse clarity is the peak of the onset train's autocorrelation between 0.3 and 1.2 s (chem_model.features._pulse_clarity), 0 to 1; a section of a groove piece below 0.2 has no pulse a listener could lock to. `focus_names` are the score `focus` values that mean the groove carries the piece. `min_section_s`: a section shorter than 3 s is too short for a 0.3-1.2 s autocorrelation to repeat a few times, so it is not measured.",
+    "min_section_s": 3.0
+  },
+  "loudness": {
+    "short_hop_s": 0.5,
+    "section_tail_trim_s": 3.0,
+    "why": "[start] the short-term loudness series is read every 0.5 s, the hop arc_report.py has always used; a section's mean stops 3 s before its end because each short-term value covers the 3 s that start at its index (EBU Tech 3341 window, loudness.SHORT_S), exactly as arc_report.py trims it."
   }
 }

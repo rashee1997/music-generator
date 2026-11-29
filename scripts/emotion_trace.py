@@ -33,8 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 SCHEMA = 1
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRESET = os.path.join(os.path.dirname(HERE), 'references', 'data', 'presets', 'gate', 'chem', 'emotion_trace.json')
-SHORT_HOP_S = 0.5            # the short-term loudness series' hop, as arc_report.py has always used
-BLOCKS = ('hit', 'flat', 'habituation', 'valence', 'groove')
+BLOCKS = ('hit', 'flat', 'habituation', 'valence', 'groove', 'loudness')
 
 
 class EmotionTraceError(ValueError):
@@ -147,7 +146,7 @@ def build(score, wav, sheet=None, rep=None, summary=None, gp=None):
                     piece_type=score.get('piece_type'), focus=score.get('focus') if isinstance(score.get('focus'), str) else None),
         loudness=dict(integrated_lufs=float(blocks.integrated()), lra_lu=float(blocks.lra()),
                       momentary_hop_s=blocks.hop / float(blocks.sr), momentary_lufs=blocks._db(blocks.z),
-                      short_hop_s=SHORT_HOP_S, short_term_lufs=np.asarray(blocks.short_term(SHORT_HOP_S), dtype=float)),
+                      short_hop_s=cfg['loudness']['short_hop_s'], short_term_lufs=np.asarray(blocks.short_term(cfg['loudness']['short_hop_s']), dtype=float)),
         chem=dict(step_s=float(rep['step_s']), proxy=np.asarray(feats['proxy'], dtype=float), pools=pools,
                   measured=dict(feats['measured']),
                   arrivals=[dict(at_s=float(a['at_s']), declared=bool(a['declared']), strength=float(a['strength']))
@@ -257,10 +256,10 @@ def _autocorr_max(v, lo, hi):
     return best
 
 
-def _pulse(on, a, b):
+def _pulse(on, a, b, min_s):
     import chem_model.features as cf
     sel = np.asarray([t - a for t in on if a <= t < b], dtype=float)
-    return float(cf._pulse_clarity(sel, b - a)) if b - a >= 3.0 else None
+    return float(cf._pulse_clarity(sel, b - a)) if b - a >= min_s else None
 
 
 def _row(name, status, detail):
@@ -284,9 +283,9 @@ def analyse(trace, cfg=None):
     for s in plan:
         sections.append(dict(name=s['name'], start_s=s['start_s'], end_s=s['end_s'], energy=s['energy'],
                              arousal=a_of.get(s['name']), valence=v_of.get(s['name']),
-                             lufs=_mean_over(short, hop, s['start_s'], max(s['start_s'] + hop, s['end_s'] - 3.0)),
+                             lufs=_mean_over(short, hop, s['start_s'], max(s['start_s'] + hop, s['end_s'] - cfg['loudness']['section_tail_trim_s'])),
                              proxy=_mean_over(proxy, step, s['start_s'], s['end_s']),
-                             pulse=_pulse(on, s['start_s'], s['end_s'])))
+                             pulse=_pulse(on, s['start_s'], s['end_s'], cfg['groove']['min_section_s'])))
     pairs = [(s['energy'], s['arousal']) for s in sections if s['energy'] is not None and s['arousal'] is not None]
     rho = None
     if len(pairs) >= 3 and np.std([p[0] for p in pairs]) > 1e-9 and np.std([p[1] for p in pairs]) > 1e-9:
@@ -308,7 +307,7 @@ def analyse(trace, cfg=None):
         k = int(np.argmax(post))
         rise = float(post[k] - np.mean(pre))
         tail = post[k:]
-        silent = any(abs(sh['t'] - t0) <= 1.0 and sh.get('silence_after_s') for sh in sheet_hits)
+        silent = any(abs(sh['t'] - t0) <= h['match_s'] and sh.get('silence_after_s') for sh in sheet_hits)
         hits.append(dict(at_s=t0, lag_s=k * step, rise=rise, relief=float(post[k] - np.min(tail)), declared_silence=bool(silent)))
 
     flags = []
