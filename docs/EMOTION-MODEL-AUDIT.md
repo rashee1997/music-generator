@@ -73,7 +73,7 @@ symbolically; IACC_E and T60 are not measurable from a finished master as define
 
 | Parameter | Grounding | Verdict |
 |---|---|---|
-| tau_attack 0.3-1.5 s, tau_decay 4-12 s | Plausible against electrodermal response rise (~1-3 s) and recovery (~2-10 s) [lit-memory: Boucsein 2012] and the 1-3 s lag of continuous self-report [lit-memory: Schubert 2004]. Neither measures *music-arousal* tau; one is a skin response, the other a rating lag | **[start]**. Range comes from the literature, the value does not. Keep as a range, ship the geometric mean, label it |
+| tau_attack 0.3-1.5 s, tau_decay 4-12 s | **Checked 2026-11-29** (`knowledgebase/sound-design/affect-dynamics-sources.md`): the skin-conductance impulse response is a Bateman function with tau1 0.75 s and tau2 2 s [read in source, Benedek & Kaernbach, citing Alexander 2005], with SCRs counted 1-3 s after the stimulus; continuous ratings lag the music by about 1-3 s [abstract only, Schubert 2004]. The 0.75 s attack fits; **4-12 s decay is not an electrodermal value** (the skin kernel decays in about 2 s) and no source read measures it | **[start]**. Attack is supported, decay is a modelling choice; label it so |
 | Arousal weights on loudness flux, sub-bass, spectral flux, roughness | No source gives weights. Only a regression on annotated data can (DEAM, 2 Hz arousal; licence to verify) | **Hidden magic numbers.** Fit on DEAM held-out tracks, or fix to equal z-weights and say so |
 | Hopf alpha, coupling, drive gain F | alpha < 0 gives a driven damped resonator, alpha > 0 a self-sustained oscillator [lit-memory: Large & Kolen 1994; Large, Herrera & Velasco 2015 on gradient-frequency networks; Nozaradan 2011 for neural beat/meter tagging]. alpha has no physiological value: it sets the bandwidth (Q) of each resonator | **Design choice disguised as physiology.** Fix it by a *tempo-tracking fixture* (a click train with a known step change must lock within N beats and lose lock when the pulse stops), never by an emotion label |
 | Sub-bass "vestibular" energy | Vestibular/saccular sensitivity needs high SPL at low frequency [lit-memory: Todd & Cody 2000] | **Not measurable from a normalised master.** A -16 LUFS file has no absolute SPL. The repo has a calibration hook (`roughness.calib_spl_db`) but playback level stays unknown. Use as a *relative* low-end share (as `low_end` already does) and drop the "vestibular" claim |
@@ -267,3 +267,16 @@ Checked: the files in section 1 (read in full or in the cited ranges), `chem_mod
 direction-sheet template, plan sections of 12 project scores, and a throwaway cost benchmark (not committed, not the final code).
 Not checked: the quality-gate doc in full, any rendered audio, the ear model's runtime on this machine, any
 literature item marked [lit-memory], and anything about what a listener would feel.
+
+## 6. Status of section 4, steps 1 and 2 (2026-11-29)
+
+* **Step 1 (done, partly):** `knowledgebase/sound-design/affect-dynamics-sources.md` records what was read. Read in source: the SCR
+  response function (Bateman, tau 0.75 s / 2 s, response window 1-3 s), the Large 2015 oscillator equation (alpha = 0 is the Hopf
+  critical point; pulse 0.5-4 Hz), and the Foote checkerboard kernel. Abstract only: Schubert 2004, Nozaradan 2011, Canzoneri 2012,
+  Neuhoff 2001, Large & Kolen 1994 (two pages returned a bot challenge, two hosts are not allowed here). **Corrections to this
+  audit:** the 4-12 s decay constant is not an electrodermal value, and the "about 1 m" peripersonal boundary is unverified.
+* **Step 2 (done):** `scripts/emotion_trace.py` persists the traces to `presets/gate/data/emotion.json` (written by `chem_rows`
+  during the gate pass); `arc_report.py --emotion` reads them. Two deliberate differences from section 3.4: the habituation flag
+  is the strongest self-correlation over 15-30 s (a loop's period rarely lands on one lag) and novelty is reported beside it, not
+  required, because a periodic trace has periodic novelty; and `groove_lock` uses per-section pulse clarity, since the oscillator
+  bank (step 3) does not exist yet.

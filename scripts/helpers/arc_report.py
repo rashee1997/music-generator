@@ -22,6 +22,11 @@ What it prints
 
 The defaults for `--near`, `--gap-lu` and `--gap-s` are starting values, not measured limits: change them to the
 brief. 3 s loudness is EBU Tech 3341 short-term loudness from `scripts/loudness.py`.
+
+    python scripts/helpers/arc_report.py out/master.wav --score scores/<title>_score.json --emotion
+
+`--emotion` adds, after the report above (which is unchanged), the section energy against the measured arousal arc, the valence
+the intent words ask for, the response to each declared hit and five flags (`scripts/emotion_trace.py`). Diagnostic only.
 """
 import argparse
 import json
@@ -96,6 +101,46 @@ def report(wav, score_path=None, near_lu=6.0, gap_lu=12.0, gap_s=4.0):
     return dict(integrated=integrated, top=top, share=share, sections=rows, gaps=gaps)
 
 
+def emotion_report(wav, score_path=None, project=None, save=True):
+    """The `--emotion` section: the sheet's section energy against the measured arousal arc, valence, the response to each
+    declared hit, and five flags for a render that passes the gate and still does not move. Reads the trace the gate left in
+    `<project>/presets/gate/data/emotion.json` when it was measured on this same file; otherwise measures it here (without the
+    ear model, so roughness and fatigue are unmeasured) and, with a project, saves it for the next reader. It reports; it never
+    fails a piece, and a flag whose sheet declares the opposite is printed as `matches declaration`."""
+    import emotion_trace
+    import cut_windows
+    score = json.load(open(score_path, encoding='utf-8')) if score_path else {}
+    project = project or (emotion_trace.project_of(score_path) if score_path else None)
+    sheet = cut_windows.read_sheet(project) if project else {}
+    trace = emotion_trace.load(project, wav) if project else None
+    origin = 'read from presets/gate/data/emotion.json'
+    if trace is None:
+        trace = emotion_trace.build(score, wav, sheet)
+        origin = 'measured now, without the ear model (roughness and fatigue unmeasured)'
+        if project and save:
+            origin += '; saved to ' + os.path.relpath(emotion_trace.save(project, trace), project)
+    res = emotion_trace.analyse(trace, emotion_trace.config(project))
+    print()
+    print(f'emotion arc ({origin})')
+    print(f'{"section":<18}{"energy":>8}{"arousal":>9}{"LUFS":>8}{"valence":>9}{"pulse":>7}')
+    fmt = lambda v, f: ('-' if v is None else format(v, f))
+    for s in res['sections']:
+        print(f'{s["name"]:<18}{fmt(s["energy"], ".2f"):>8}{fmt(s["arousal"], "+.2f"):>9}{fmt(s["lufs"], ".1f"):>8}'
+              f'{fmt(s["valence"], "+.2f"):>9}{fmt(s["pulse"], ".2f"):>7}')
+    if res['rho'] is None:
+        print('rank correlation of section energy with measured arousal: not measured (needs 3 sections with a distinct energy)')
+    else:
+        print(f'rank correlation of section energy with measured arousal: {res["rho"]:+.2f}')
+    if res['target_valence'] is not None:
+        print(f'valence the intent words ask for: {res["target_valence"]:+.2f}')
+    for h in res['hits']:
+        print(f'hit {h["at_s"]:.1f} s: arousal peaks {h["lag_s"]:.2f} s later, rise {h["rise"]:+.2f} z, relief {h["relief"]:+.2f} z'
+              + ('  (declares silence)' if h['declared_silence'] else ''))
+    for f in res['flags']:
+        print(f'  {f["status"].upper() if f["status"] == "FLAG" else f["status"]:<20} {f["id"]:<15} {f["detail"]}')
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('wav')
@@ -103,8 +148,13 @@ def main(argv=None):
     ap.add_argument('--near', type=float, default=6.0, help='LU below the loudest 3 s that count as full pressure')
     ap.add_argument('--gap-lu', type=float, default=12.0, help='LU below the integrated level that count as a gap')
     ap.add_argument('--gap-s', type=float, default=4.0, help='shortest gap to report, in seconds')
+    ap.add_argument('--emotion', action='store_true', help='also print the emotion arc and its five flags (additive; the default output is unchanged)')
+    ap.add_argument('--project', default=None, help='the project folder, for the direction sheet and the saved emotion trace (default: the score\'s project)')
+    ap.add_argument('--no-save', action='store_true', help='with --emotion: do not write the trace measured here to the project')
     a = ap.parse_args(argv)
     report(a.wav, a.score, a.near, a.gap_lu, a.gap_s)
+    if a.emotion:
+        emotion_report(a.wav, a.score, a.project, save=not a.no_save)
     return 0
 
 

@@ -67,4 +67,13 @@ lessons:
   fix: write data files only with yaml.safe_dump (load, change, dump); compare duplicates by overlap on the smaller keyword set, not Jaccard
   avoid: committing a data file or its writer before a round trip (write, check, find) has passed
   evidence: lessons system, 2026-11-28
+- id: P10
+  title: a paper host the fetch tool cannot resolve
+  keywords: [web fetch, allowlist, pmc, ENOTFOUND, curl, captcha, R2, literature, subagent]
+  symptom: web-fetch subagents report getaddrinfo ENOTFOUND for a host the session's network allows
+  cause: the fetch tool resolves hosts on its own; a host added with update_environment is reachable by curl through the proxy but not by that tool, and several journal sites answer an automated client with a bot challenge
+  check: curl -sL -o /dev/null -w '%{http_code}' <url> from Bash; then save the page into its own scratch directory and strip tags with python -I
+  fix: 'do not spawn a second round of fetch agents: curl the page into an empty scratch dir, read the text, quote only what is on it; a page that returns a challenge stays abstract-only in the KB, never circumvent it'
+  avoid: citing a number from a search snippet as read in source; retrying a fetch agent on a host it already failed
+  evidence: '2026-11-29'
 ---
