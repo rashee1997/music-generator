@@ -32,6 +32,7 @@ import threading
 import numpy as np
 
 import compute
+from jit import kernels as _jit
 from phys_core import medium
 from scipy import signal
 
@@ -127,6 +128,11 @@ def encode(bus, s, g):
         if g.ndim == 1:
             _add(bus, a, s[a:b, None] * g[None, :])
             continue
+        if len(g) >= 2:
+            fast = _jit.lerp_encode(s[a:b], g, hop, a)        # one compiled pass; None without Numba (bit-identical)
+            if fast is not None:
+                _add(bus, a, fast)
+                continue
         at = np.arange(a, b) / hop                            # linear between control points
         i = np.minimum(at.astype(np.int64), len(g) - 2)
         fr = np.clip(at - i, 0.0, 1.0).astype(np.float32)[:, None]

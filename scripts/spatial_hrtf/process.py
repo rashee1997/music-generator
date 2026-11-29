@@ -5,6 +5,7 @@
     :context: reset
 
     import numpy as np
+from jit import kernels as _jit
     import matplotlib.pyplot as plt
     plt.rcParams['axes.grid'] = True
 
@@ -384,6 +385,14 @@ def frac_octave_smoothing(a, smoothing_n, WEIGHTED=True):
 
     """
     a = utils.asarray_1d(a)
+    fast = _jit.frac_octave(a, smoothing_n, WEIGHTED)
+    if fast is not None:
+        return fast
+    return _frac_octave_smoothing_py(a, smoothing_n, WEIGHTED)
+
+
+def _frac_octave_smoothing_py(a, smoothing_n, WEIGHTED=True):
+    """The NumPy reference of `frac_octave_smoothing`: what runs without Numba, and what the compiled kernel is tested against."""
     smooth = np.zeros_like(a)
     num_smpls = len(a)
     for idx in range(num_smpls):

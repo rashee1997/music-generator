@@ -5,6 +5,7 @@
     :context: reset
 
     import numpy as np
+from jit import kernels as _jit
     import matplotlib.pyplot as plt
     plt.rcParams['axes.grid'] = True
 
@@ -452,7 +453,10 @@ def pseudo_intensity(ambi_b, win_len=33, f_bp=None, smoothing_order=5,
     I_vec = np.c_[np.zeros(len(ambi_b)),
                   np.zeros(len(ambi_b)), np.zeros(len(ambi_b))]
 
-    if jobs_count == 1:
+    fast = _jit.intensity(W, X, Y, Z, win) if jobs_count == 1 else None
+    if fast is not None:
+        I_vec = fast
+    elif jobs_count == 1:
         # I = p*v for each sample
         for i in range(len(ambi_b) - win_len):
             I_vec[int(i + win_len // 2), :] = np.asarray(

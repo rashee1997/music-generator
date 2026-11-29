@@ -22,6 +22,11 @@ import numpy as np
 from scipy import special as scyspecial
 
 from . import utils, grids
+try:
+    from jit import kernels as _jit_kernels
+    _JIT = True
+except Exception:                      # a render never depends on the compiled kernels
+    _JIT = False
 
 
 try:
@@ -93,6 +98,10 @@ def sh_matrix(N_sph, azi, zen, sh_type='real'):
     """
     azi = utils.asarray_1d(azi)
     zen = utils.asarray_1d(zen)
+    if sh_type == 'real' and _JIT and np.ndim(azi) == 1 and np.shape(azi) == np.shape(zen):
+        fast = _jit_kernels.sh_real(N_sph, azi, zen)          # compiled; None without Numba, then the SciPy path below
+        if fast is not None:
+            return fast
     if azi.ndim == 0:
         Q = 1
     else:

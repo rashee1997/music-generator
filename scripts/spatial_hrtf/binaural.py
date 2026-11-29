@@ -27,6 +27,7 @@ import os
 import numpy as np
 
 import compute
+from jit import kernels as _jit
 from scipy import signal
 
 from . import data, decoder, io, room, sph
@@ -450,10 +451,12 @@ def _stft_place(x, az_t, el_t, order=ORDER, sr=SR, block=1024, hop=256, chunk=12
         for e in (0, 1):
             H = np.fft.rfft(g @ dec[e], nfft, axis=1)                          # (F, nfft/2+1)
             y = np.fft.irfft(X * H, nfft, axis=1)
-            for i0, row in zip(st, y):
-                out[i0:i0 + nfft, e] += row
-        for i0 in st:
-            wsum[i0:i0 + block] += w
+            if not _jit.ola_rows(y, st, out[:, e]):
+                for i0, row in zip(st, y):
+                    out[i0:i0 + nfft, e] += row
+        if not _jit.ola_vec(w, st, wsum):
+            for i0 in st:
+                wsum[i0:i0 + block] += w
     out = out[:len(xp)]
     out /= np.maximum(wsum, 1e-9)[:, None]
     return out[pad:pad + n]

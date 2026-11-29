@@ -117,3 +117,6 @@ assets/soundfonts/LICENSES.md
 # delivered audio: kept on disk next to the project, never committed
 projects/*/deliver/*.wav
 projects/*/deliver/*.mp3
+
+# compiled kernel cache (scripts/jit)
+.jit_cache/

@@ -34,6 +34,7 @@ import soundfile as sf
 from scipy import ndimage, signal
 
 import auditory
+from jit import kernels as _jit
 
 PEAK_FLOOR_BINS = 101       # width of the local floor (median) in bins; the frames are 1 s, so 101 Hz
 # Roughness is measured where the ear is actually sensitive to it. Below 200 Hz a fifth of two fundamentals scores as "rough"
@@ -156,6 +157,9 @@ CHROMA_MIN_TONAL_FRAMES = 4
 def _tonal_frames(mag, floor_bins=CHROMA_PEAK_FLOOR_BINS):
     """Per-frame True where the spectrum holds resolved partials (peaks over a local median floor), for a (bins, frames)
     magnitude spectrogram. Noise of any bandwidth fails: its peaks are only a few dB over their own floor."""
+    fast = _jit.tonal_frames(mag, floor_bins, 10.0 ** (k_PEAK_PROMINENCE_DB() / 20.0), TONAL_MIN_FRACTION)
+    if fast is not None:                       # compiled: the median floor is taken only at local maxima
+        return fast
     peaks_mask = np.zeros(mag.shape, dtype=bool)
     peaks_mask[1:-1] = (mag[1:-1] > mag[:-2]) & (mag[1:-1] > mag[2:])
     floor = ndimage.median_filter(mag, size=(floor_bins, 1), mode='nearest')
