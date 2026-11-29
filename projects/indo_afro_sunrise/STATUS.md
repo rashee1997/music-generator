@@ -105,3 +105,16 @@
   and running the real pipeline. The gate still runs without the sheet (finding above, unchanged).
 - Not checked: `listen.py` ran only its loudness, true-peak, clipping and length rows (earshot not installed, so feel, pulse,
   key and instrument checks were skipped); nothing was auditioned; the 7.1 delivery; `rca.py` (no FAIL to diagnose).
+
+## State at the 2026-11-29 emotions preset (render 8, notes and mix unchanged)
+
+- **New: `presets/gate/chem/emotion_arc.json`** - the emotion words each section should carry, taken from the direction sheet:
+  dawn calm/hopeful, grove playful/joyful, high_sun joyful/energetic, golden_hour tender/hopeful (avoid_feel rules out nostalgic).
+  The valence and arousal each section asks for are read from `references/data/presets/intent/valence_arousal.json`, not typed.
+  The loader rejects unknown keys, a word that is not one emotion, a missing `why`, and a section the plan does not have.
+  The pipeline's `[EMOTION]` stage and `arc_report.py --emotion` compare the measured arc with it (flag `section_emotion`).
+- Render 8 (real pipeline run, `emotion.json` deleted first): CERTIFIED PASS, 0 FAIL, 191 PASS / 25 WARN. The log shows the flag.
+- **Result: `section_emotion` FLAG.** Arousal follows the words: rank correlation +1.00. Valence does not in `dawn`: it asks
+  calm/hopeful (+0.55) and measures -0.28. The other three sections have the right sign but a small size: they measure
+  +0.19 to +0.24 against the +0.60 to +0.80 the words ask for. Audio-only valence is a weak measure (mode template minus
+  adjacent-pitch-class clash), and nothing was auditioned, so no note was changed.

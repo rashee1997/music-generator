@@ -41,5 +41,9 @@
     "short_hop_s": 0.5,
     "section_tail_trim_s": 3.0,
     "why": "[start] the short-term loudness series is read every 0.5 s, the hop arc_report.py has always used; a section's mean stops 3 s before its end because each short-term value covers the 3 s that start at its index (EBU Tech 3341 window, loudness.SHORT_S), exactly as arc_report.py trims it."
+  },
+  "emotion_arc": {
+    "min_rho": 0.6,
+    "why": "[start] the same floor emotion.arc_arousal ships (rows.json, min_rho 0.6, itself a starting value): the measured arousal of the sections must follow the order of the arousal the piece's own emotion words ask for. A section's valence is compared by sign only, beyond the `valence.min_abs` floor, because audio-only valence is a weak measure (knowledgebase/sound-design/valence-arousal.md)."
   }
 }

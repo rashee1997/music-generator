@@ -119,18 +119,24 @@ def emotion_report(wav, score_path=None, project=None, save=True):
         origin = 'measured now, without the ear model (roughness and fatigue unmeasured)'
         if project and save:
             origin += '; saved to ' + os.path.relpath(emotion_trace.save(project, trace), project)
-    res = emotion_trace.analyse(trace, emotion_trace.config(project))
+    arc = emotion_trace.load_arc(project, trace['plan']) if project else None
+    res = emotion_trace.analyse(trace, emotion_trace.config(project), arc)
     print()
     print(f'emotion arc ({origin})')
-    print(f'{"section":<18}{"energy":>8}{"arousal":>9}{"LUFS":>8}{"valence":>9}{"pulse":>7}')
+    has_arc = any(s.get('emotions') for s in res['sections'])
+    print(f'{"section":<18}{"energy":>8}{"arousal":>9}{"LUFS":>8}{"valence":>9}{"pulse":>7}'
+          + (f'{"asks A":>8}{"asks V":>8}  emotions' if has_arc else ''))
     fmt = lambda v, f: ('-' if v is None else format(v, f))
     for s in res['sections']:
         print(f'{s["name"]:<18}{fmt(s["energy"], ".2f"):>8}{fmt(s["arousal"], "+.2f"):>9}{fmt(s["lufs"], ".1f"):>8}'
-              f'{fmt(s["valence"], "+.2f"):>9}{fmt(s["pulse"], ".2f"):>7}')
+              f'{fmt(s["valence"], "+.2f"):>9}{fmt(s["pulse"], ".2f"):>7}'
+              + (f'{fmt(s["want_arousal"], "+.2f"):>8}{fmt(s["want_valence"], "+.2f"):>8}  {"/".join(s["emotions"] or [])}' if has_arc else ''))
     if res['rho'] is None:
         print('rank correlation of section energy with measured arousal: not measured (needs 3 sections with a distinct energy)')
     else:
         print(f'rank correlation of section energy with measured arousal: {res["rho"]:+.2f}')
+    if res['arc_rho'] is not None:
+        print(f'rank correlation of the arousal the emotion words ask for with measured arousal: {res["arc_rho"]:+.2f}')
     if res['target_valence'] is not None:
         print(f'valence the intent words ask for: {res["target_valence"]:+.2f}')
     for h in res['hits']:

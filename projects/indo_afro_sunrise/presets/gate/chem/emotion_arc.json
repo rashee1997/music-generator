@@ -1,0 +1,27 @@
+{
+  "name": "emotion_arc",
+  "character": "The emotion each section of Indo-Afro Sunrise should carry, in the repository's own emotion words. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (the mean of its words); nothing is typed here. arc_report.py --emotion and the pipeline's [EMOTION] stage compare the measured arc with it.",
+  "provenance": "The words are this project's decision, taken from direction/direction_indo_afro_sunrise.json: sections[].music, sections[].role and energy, expression.cues[].arousal, feel (joyful, buoyant, sunlit, warm, communal) and avoid_feel (synthetic, thin, nostalgic, flat). The coordinates are the vocabulary's starting values, not measurements of a listener.",
+  "sections": [
+    {
+      "section": "dawn",
+      "emotions": ["calm", "hopeful"],
+      "why": "the sheet's dawn is energy 0.32 and a low arousal cue: a tanpura drone, two bansuri calls and a shekere from bar 1, the place being established at first light; the piece's intent is joyful, but the opening promises it and does not yet deliver it."
+    },
+    {
+      "section": "grove",
+      "emotions": ["playful", "joyful"],
+      "why": "the sheet's grove is the build (energy 0.7, medium-high): kit, bass, marimba and tabla enter and the flute states the theme in full; feel asks for buoyant and communal."
+    },
+    {
+      "section": "high_sun",
+      "emotions": ["joyful", "energetic"],
+      "why": "the sheet's high_sun is the peak (energy 0.95): brass stabs, sitar sixteenths, the flute an octave up and a crash on the downbeat; these are the piece's own intent words."
+    },
+    {
+      "section": "golden_hour",
+      "emotions": ["tender", "hopeful"],
+      "why": "the sheet's golden_hour is the resolve (energy 0.6): brass out, the flute back down an octave and the drone left alone from bar 30; feel stays warm and sunlit, and avoid_feel rules out nostalgic, so it is tender and hopeful, not wistful."
+    }
+  ]
+}

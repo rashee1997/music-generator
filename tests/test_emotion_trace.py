@@ -4,7 +4,7 @@
 # it under the terms of the GNU Affero General Public License as published
 # by the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
-"""emotion_trace.py and `arc_report.py --emotion`: the persisted traces, the five flags, and that nothing else moved.
+"""emotion_trace.py and `arc_report.py --emotion`: the persisted traces, the six flags, the project's emotion arc, and that nothing else moved.
 
 Each flag is driven with a positive control (a trace that must raise it) and a negative control (one that must not), and with
 the declaration that turns it into `matches declaration`. A flag that cannot fire is not a flag.
@@ -229,7 +229,125 @@ class Flags(unittest.TestCase):
         for f in et.analyse(stub())['flags']:
             self.assertIn(f['status'], ('ok', 'FLAG', 'matches declaration', 'not measured'))
         self.assertEqual([f['id'] for f in et.analyse(stub())['flags']],
-                         ['flat_arousal', 'hit_response', 'habituation', 'valence_sign', 'groove_lock'])
+                         ['flat_arousal', 'hit_response', 'habituation', 'valence_sign', 'groove_lock', 'section_emotion'])
+
+
+def arc_for(names, valences, arousals):
+    return dict(sections=[dict(section=n, emotions=['x'], valence=v, arousal=a, why='w') for n, v, a in zip(names, valences, arousals)])
+
+
+def write_arc(project, sections, **top):
+    d = os.path.join(project, 'presets', 'gate', 'chem')
+    os.makedirs(d, exist_ok=True)
+    json.dump(dict(name='emotion_arc', sections=sections, **top), open(os.path.join(d, 'emotion_arc.json'), 'w'))
+
+
+PLAN = [dict(name=n) for n in ('build', 'hit', 'tail')]
+
+
+class EmotionArc(unittest.TestCase):
+    def test_a_project_without_an_arc_has_none_and_the_flag_says_not_measured(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(et.load_arc(d))
+        self.assertEqual(flag(et.analyse(stub()), 'section_emotion')['status'], 'not measured')
+
+    def test_the_coordinates_come_from_the_vocabulary_and_are_averaged_not_typed(self):
+        import presets
+        co = presets.load('intent')['valence_arousal']['emotions']
+        with tempfile.TemporaryDirectory() as d:
+            write_arc(d, [dict(section='build', emotions=['calm', 'hopeful'], why='w')])
+            s = et.load_arc(d, PLAN)['sections'][0]
+            self.assertEqual(s['emotions'], ['calm', 'hopeful'])
+            self.assertAlmostEqual(s['valence'], (co['calm']['valence'] + co['hopeful']['valence']) / 2)
+            self.assertAlmostEqual(s['arousal'], (co['calm']['arousal'] + co['hopeful']['arousal']) / 2)
+
+    def test_a_synonym_resolves_to_its_emotion(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_arc(d, [dict(section='build', emotions=['Joyful'], why='w')])       # case and spacing are the vocabulary's business
+            self.assertEqual(et.load_arc(d, PLAN)['sections'][0]['emotions'], ['joyful'])
+
+    def test_every_malformed_arc_is_an_error_not_a_default(self):
+        ok = dict(section='build', emotions=['calm'], why='w')
+        cases = {
+            'unknown top key': lambda d: write_arc(d, [ok], mood='x'),
+            'unknown section key': lambda d: write_arc(d, [dict(ok, valence=0.5)]),
+            'a word that is no emotion': lambda d: write_arc(d, [dict(ok, emotions=['zzzz'])]),
+            'a word that is a scene, not an emotion': lambda d: write_arc(d, [dict(ok, emotions=['arrival'])]),
+            'no why': lambda d: write_arc(d, [dict(ok, why=' ')]),
+            'no words': lambda d: write_arc(d, [dict(ok, emotions=[])]),
+            'a section the plan lacks': lambda d: write_arc(d, [dict(ok, section='coda')]),
+            'a section twice': lambda d: write_arc(d, [ok, ok]),
+            'no sections': lambda d: write_arc(d, []),
+        }
+        for name, make in cases.items():
+            with tempfile.TemporaryDirectory() as d:
+                make(d)
+                with self.assertRaises(et.EmotionTraceError, msg=name):
+                    et.load_arc(d, PLAN)
+
+    def test_an_arc_that_the_measurement_follows_raises_no_flag(self):
+        arc = arc_for('abcd', [0.5, 0.6, 0.7, 0.6], [-0.25, -0.1, 0.55, 0.75])
+        res = et.analyse(stub(), arc=arc)
+        self.assertEqual(flag(res, 'section_emotion')['status'], 'ok', flag(res, 'section_emotion')['detail'])
+        self.assertGreater(res['arc_rho'], 0.6)
+        self.assertEqual(res['sections'][0]['want_valence'], 0.5)
+
+    def test_a_section_whose_valence_has_the_opposite_sign_is_flagged_and_named(self):
+        arc = arc_for('abcd', [-0.6, 0.6, 0.7, 0.6], [-0.25, -0.1, 0.55, 0.75])
+        f = flag(et.analyse(stub(), arc=arc), 'section_emotion')
+        self.assertEqual(f['status'], 'FLAG')
+        self.assertIn('a (', f['detail'])
+
+    def test_an_arousal_order_the_music_does_not_follow_is_flagged(self):
+        arc = arc_for('abcd', [0.5, 0.6, 0.7, 0.6], [0.75, 0.55, -0.1, -0.25])
+        res = et.analyse(stub(), arc=arc)
+        self.assertLess(res['arc_rho'], 0)
+        self.assertEqual(flag(res, 'section_emotion')['status'], 'FLAG')
+
+    def test_a_valence_inside_the_neutral_floor_is_not_an_opposite(self):
+        tr = stub()
+        tr['affect']['valence'] = [-0.01, 0.3, 0.4, 0.4]
+        arc = arc_for('abcd', [0.6, 0.6, 0.7, 0.6], [-0.25, -0.1, 0.55, 0.75])
+        self.assertEqual(flag(et.analyse(tr, arc=arc), 'section_emotion')['status'], 'ok')
+
+    def test_the_arc_report_prints_what_each_section_asks_and_reads_the_project_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            project, score_path, wav, _, _ = _project(d)
+            write_arc(project, [dict(section='build', emotions=['calm'], why='w'),
+                                dict(section='hit', emotions=['energetic'], why='w'),
+                                dict(section='tail', emotions=['tender'], why='w')])
+            text = run([wav, '--score', score_path, '--emotion', '--no-save'])
+            self.assertIn('asks A', text)
+            self.assertIn('calm', text)
+            self.assertIn('section_emotion', text)
+            self.assertIn('rank correlation of the arousal the emotion words ask for', text)
+
+    def test_run_passes_the_project_arc_to_the_analysis(self):
+        with tempfile.TemporaryDirectory() as d:
+            project, _, wav, score, _ = _project(d)
+            write_arc(project, [dict(section='build', emotions=['calm'], why='w'),
+                                dict(section='hit', emotions=['energetic'], why='w'),
+                                dict(section='tail', emotions=['tender'], why='w')])
+            _, res = et.run(score, wav, project)
+            self.assertNotEqual(flag(res, 'section_emotion')['status'], 'not measured')
+            self.assertEqual(res['sections'][1]['emotions'], ['energetic'])
+
+
+class IndoAfroSunrise(unittest.TestCase):
+    """The shipped project's own arc must stay valid against its own plan and sheet."""
+
+    def test_its_arc_loads_against_its_plan_and_every_section_has_one(self):
+        root = os.path.join(HERE, '..', 'projects', 'indo_afro_sunrise')
+        score = json.load(open(os.path.join(root, 'scores', 'indo_afro_sunrise_score.json')))
+        plan = et.plan_sections(score)
+        arc = et.load_arc(root, plan)
+        self.assertEqual([s['section'] for s in arc['sections']], [s['name'] for s in plan])
+        sheet = json.load(open(os.path.join(root, 'direction', 'direction_indo_afro_sunrise.json')))
+        self.assertEqual([s['name'] for s in sheet['sections']], [s['name'] for s in plan])
+        asked = [s['arousal'] for s in arc['sections']]
+        energy = [s['energy'] for s in plan]
+        from scipy.stats import spearmanr
+        self.assertEqual(float(spearmanr(asked, energy)[0]), 1.0, 'the words ask for the order the plan promises')
 
 
 class Persistence(unittest.TestCase):
@@ -361,7 +479,7 @@ class ArcReport(unittest.TestCase):
                 r = arc_report.report(wav, score_path)
             self.assertEqual(set(r), {'integrated', 'top', 'share', 'sections', 'gaps'})
 
-    def test_emotion_prints_sections_hits_and_all_five_flags(self):
+    def test_emotion_prints_sections_hits_and_all_six_flags(self):
         with tempfile.TemporaryDirectory() as d:
             _, score_path, wav, _, _ = _project(d)
             text = run([wav, '--score', score_path, '--emotion', '--no-save'])
@@ -369,7 +487,7 @@ class ArcReport(unittest.TestCase):
             for name in ('build', 'hit', 'tail'):
                 self.assertIn(name, text)
             self.assertIn(f'hit {HIT_S:.1f} s', text)
-            for f in ('flat_arousal', 'hit_response', 'habituation', 'valence_sign', 'groove_lock'):
+            for f in ('flat_arousal', 'hit_response', 'habituation', 'valence_sign', 'groove_lock', 'section_emotion'):
                 self.assertIn(f, text)
             self.assertIn('rank correlation', text)
 

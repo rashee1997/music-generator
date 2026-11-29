@@ -33,7 +33,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 SCHEMA = 2
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRESET = os.path.join(os.path.dirname(HERE), 'references', 'data', 'presets', 'gate', 'chem', 'emotion_trace.json')
-BLOCKS = ('hit', 'flat', 'habituation', 'valence', 'groove', 'loudness')
+BLOCKS = ('hit', 'flat', 'habituation', 'valence', 'groove', 'loudness', 'emotion_arc')
+ARC_KEYS = ('name', 'character', 'provenance', 'sections')
+ARC_SECTION_KEYS = ('section', 'emotions', 'why')
 
 
 class EmotionTraceError(ValueError):
@@ -95,6 +97,65 @@ def _round(obj, nd):
     if isinstance(obj, (np.integer,)):
         return int(obj)
     return obj
+
+
+def arc_path(project_dir):
+    return os.path.join(project_dir, 'presets', 'gate', 'chem', 'emotion_arc.json')
+
+
+def load_arc(project_dir, plan=None):
+    """The piece's own emotion arc, or None when the project has none: `<project>/presets/gate/chem/emotion_arc.json`,
+
+        {"name": ..., "character": ..., "provenance": ..., "sections": [{"section": "dawn", "emotions": ["calm", "hopeful"], "why": ...}]}
+
+    A section names the plan section it is for and the emotion words it should carry. The words are the repository's
+    (references/data/presets/intent/): each must resolve to one emotion, and its valence and arousal are read from
+    valence_arousal.json and averaged, so no coordinate is typed here. A section's `why` says what in the sheet or the notes asks
+    for it. Unknown keys, a word that resolves to nothing or to two emotions, a missing `why`, and (with `plan`) a section the
+    plan does not have, are errors, never defaults."""
+    if not project_dir or not os.path.isfile(arc_path(project_dir)):
+        return None
+    import intent
+    import presets
+    where = arc_path(project_dir)
+    with open(where, encoding='utf-8') as fh:
+        d = json.load(fh)
+    extra = sorted(set(d) - set(ARC_KEYS))
+    if extra:
+        raise EmotionTraceError(f'{where}: unknown key(s) {extra}; known: {list(ARC_KEYS)}')
+    secs = d.get('sections')
+    if not isinstance(secs, list) or not secs:
+        raise EmotionTraceError(f'{where}: "sections" must be a non-empty list')
+    coords = (presets.load('intent').get('valence_arousal') or {}).get('emotions') or {}
+    known = {s['name'] for s in plan} if plan else None
+    out, seen = [], set()
+    for i, s in enumerate(secs):
+        extra = sorted(set(s) - set(ARC_SECTION_KEYS))
+        if extra:
+            raise EmotionTraceError(f'{where}: sections[{i}] has unknown key(s) {extra}; known: {list(ARC_SECTION_KEYS)}')
+        name, words = s.get('section'), s.get('emotions')
+        if not isinstance(name, str) or not name:
+            raise EmotionTraceError(f'{where}: sections[{i}] needs a "section" name')
+        if name in seen:
+            raise EmotionTraceError(f'{where}: section "{name}" is listed twice')
+        seen.add(name)
+        if known is not None and name not in known:
+            raise EmotionTraceError(f'{where}: no section "{name}" in the plan; known: {sorted(known)}')
+        if not isinstance(words, list) or not words or not all(isinstance(w, str) for w in words):
+            raise EmotionTraceError(f'{where}: section "{name}" needs a non-empty list of "emotions"')
+        if not str(s.get('why', '')).strip():
+            raise EmotionTraceError(f'{where}: section "{name}" needs a "why" (what in the sheet or the notes asks for these emotions)')
+        ids = []
+        for w in words:
+            hits = sorted({cid for kind, cid in intent.resolve_word(w) if kind == 'emotions'})
+            if len(hits) != 1 or hits[0] not in coords:
+                raise EmotionTraceError(f'{where}: section "{name}": "{w}" resolves to {hits or "nothing"}, not to one emotion '
+                                        f'with coordinates; known: {sorted(coords)}')
+            ids.append(hits[0])
+        out.append(dict(section=name, emotions=ids, why=s['why'],
+                        valence=float(np.mean([coords[c]['valence'] for c in ids])),
+                        arousal=float(np.mean([coords[c]['arousal'] for c in ids]))))
+    return dict(path=where, name=d.get('name'), sections=out)
 
 
 # ---- measuring -----------------------------------------------------------------------------------------------------
@@ -271,8 +332,9 @@ def _row(name, status, detail):
     return dict(id=name, status=status, detail=detail)
 
 
-def analyse(trace, cfg=None):
-    """Sections, hit responses and the five flags of a trace. Pure: the same trace and preset give the same dict."""
+def analyse(trace, cfg=None, arc=None):
+    """Sections, hit responses and the six flags of a trace. `arc` is `load_arc(...)`: the emotions the piece asks for, section by
+    section. Pure: the same trace, preset and arc give the same dict."""
     from scipy.stats import spearmanr
     cfg = cfg or config()
     plan, aff, ch = trace['plan'], trace['affect'], trace['chem']
@@ -397,7 +459,34 @@ def analyse(trace, cfg=None):
             flags.append(_row('groove_lock', 'FLAG', 'pulse clarity under ' + f'{g["min_pulse"]:g} in ' + ', '.join(f'{n} ({p:.2f})' for n, p in lost) + ': the groove loses its pulse there'))
         else:
             flags.append(_row('groove_lock', 'ok', 'pulse clarity ' + ', '.join(f'{n} {p:.2f}' for n, p in pulses)))
-    return dict(sections=sections, rho=rho, hits=hits, flags=flags, target_valence=target)
+    # 6. the piece's own emotion arc (the project's emotion_arc.json): arousal in the order the words ask for, valence of the right sign
+    ea = cfg['emotion_arc']
+    arc_rho = None
+    want = {s['section']: s for s in (arc or {}).get('sections', [])}
+    for s in sections:
+        w = want.get(s['name'])
+        s['emotions'] = w['emotions'] if w else None
+        s['want_arousal'] = w['arousal'] if w else None
+        s['want_valence'] = w['valence'] if w else None
+    if arc is None:
+        flags.append(_row('section_emotion', 'not measured', 'the project has no presets/gate/chem/emotion_arc.json'))
+    else:
+        pr = [(s['want_arousal'], s['arousal']) for s in sections if s['want_arousal'] is not None and s['arousal'] is not None]
+        if len(pr) >= 3 and np.std([p[0] for p in pr]) > 1e-9 and np.std([p[1] for p in pr]) > 1e-9:
+            arc_rho = float(spearmanr([p[0] for p in pr], [p[1] for p in pr])[0])
+        mn = cfg['valence']['min_abs']
+        opp = [s for s in sections if s['want_valence'] is not None and s['valence'] is not None
+               and abs(s['want_valence']) > mn and abs(s['valence']) > mn and np.sign(s['want_valence']) != np.sign(s['valence'])]
+        parts = []
+        if arc_rho is not None and arc_rho < ea['min_rho']:
+            parts.append(f'arousal follows the asked order at rank correlation {arc_rho:+.2f} (want {ea["min_rho"]:g} or more)')
+        if opp:
+            parts.append('valence has the opposite sign in ' + ', '.join(f'{s["name"]} (asks {"/".join(s["emotions"])} {s["want_valence"]:+.2f}, measures {s["valence"]:+.2f})' for s in opp))
+        if parts:
+            flags.append(_row('section_emotion', 'FLAG', '; '.join(parts) + '. Audio-only valence is a weak measure: listen before changing notes'))
+        else:
+            flags.append(_row('section_emotion', 'ok', 'arousal order ' + ('not measured (under 3 sections)' if arc_rho is None else f'{arc_rho:+.2f}') + '; no section has the opposite valence sign'))
+    return dict(sections=sections, rho=rho, arc_rho=arc_rho, hits=hits, flags=flags, target_valence=target)
 
 
 def summary_lines(res):
@@ -424,4 +513,4 @@ def run(score, wav, project_dir):
     rep = chem_model.evaluate(score, wav, sheet, summary, gate_profiles.resolve(score))
     trace = build(score, wav, sheet, rep=rep, summary=summary)
     save(project_dir, trace)
-    return trace, analyse(trace, config(project_dir))
+    return trace, analyse(trace, config(project_dir), load_arc(project_dir, trace['plan']))

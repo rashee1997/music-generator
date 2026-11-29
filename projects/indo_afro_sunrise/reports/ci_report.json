@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-29T14:09:11Z",
+  "timestamp": "2026-11-29T14:34:19Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise.wav",
@@ -26,8 +26,8 @@
     "stems_dir": "/home/user/music-generator/projects/indo_afro_sunrise/stems",
     "stem_count": 14,
     "metadata": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise.json",
-    "version": 3,
-    "versioned_master": "indo_afro_sunrise_v03.wav",
+    "version": 4,
+    "versioned_master": "indo_afro_sunrise_v04.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -38,14 +38,14 @@
       "license",
       "description"
     ],
-    "versioned_metadata": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise_v03.json"
+    "versioned_metadata": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise_v04.json"
   },
   "measurements": {
-    "integrated_lufs": -14.184375710924447,
-    "true_peak_dbtp": -1.4998455785370692,
-    "crest_factor_db": 16.141140832192416,
-    "mono_loss_db": -0.5603067509158679,
-    "mono_phone_loss_db": -0.2753377595120636,
+    "integrated_lufs": -14.18437955608929,
+    "true_peak_dbtp": -1.4998474244363087,
+    "crest_factor_db": 16.141127232911387,
+    "mono_loss_db": -0.5603069520815702,
+    "mono_phone_loss_db": -0.27533781850252703,
     "clipped_samples": 0,
     "mean_roughness": 0.0,
     "max_roughness": 0.0,
@@ -1364,22 +1364,22 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"tanpura\" and \"marimba\" overlap within 4 dB in low-mid, mid, air; separate them with level, pan or a complementary EQ rather than more compression"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:spectral overlap",
-      "detail": "\"marimba\" and \"horns\" overlap within 4 dB in sub, low-mid, mid, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:spectral overlap",
       "detail": "\"bass\" and \"sitar\" overlap within 4 dB in mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
+      "check": "mix:spectral overlap",
+      "detail": "\"bass\" and \"djembe\" overlap within 4 dB in sub, low-mid, mid; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:spectral overlap",
+      "detail": "\"bass\" and \"vocal_group\" overlap within 4 dB in mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "WARN",
       "check": "mix:low-end congestion",
-      "detail": "3 stems carry their weight below 120 Hz (tanpura, bass, kit): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
+      "detail": "3 stems carry their weight below 120 Hz (bass, tanpura, kit): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
     },
     {
       "level": "INFO",
@@ -1429,7 +1429,7 @@
         "warns": 0,
         "rows": 122,
         "profile": "indo_afro_sunrise",
-        "total_ms": 241.816508999932,
+        "total_ms": 560.6044630000042,
         "timings": {
           "bansuri": 0.0,
           "bass": 0.0,
@@ -3794,10 +3794,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -14.184375710924447,
+            "value": -14.18437955608929,
             "unit": "LUFS",
             "threshold": -14.0,
-            "margin": -2.3156242890755525,
+            "margin": -2.31562044391071,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-14.2 LUFS vs target -14.0 (tolerance 2.5 LU)"
@@ -3807,10 +3807,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.4998455785370692,
+            "value": -1.4998474244363087,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": 0.00015442146293076497,
+            "margin": 0.00015257556369130398,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -3846,10 +3846,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 81.14436000203281,
+            "value": 81.14544944561794,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -69.14436000203281,
+            "margin": -69.14544944561794,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "end level -131.0 dBFS (limit -45), decay over final 300 ms 81.1 dB (limit 12); natural release"
@@ -3872,10 +3872,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 6.779541456804893e-06,
+            "value": 6.780202570688477e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009932204585431951,
+            "margin": -0.0009932197974293116,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
@@ -3885,10 +3885,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 0.11167629956348435,
+            "value": 0.11166049838121239,
             "unit": "BPM",
             "threshold": 2.24,
-            "margin": -2.128323700436516,
+            "margin": -2.128339501618788,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "measured 111.9 BPM vs 112.0 (tolerance 2.2) from the onset-envelope autocorrelation (peak 3.2x the median); beat tracker said 112.3; four-quarter drift 1.0 BPM reported, not decisive"
@@ -3911,28 +3911,28 @@
                 "start_s": 0.0,
                 "end_s": 17.1429,
                 "energy": 0.32,
-                "level_db": -31.128204366517203
+                "level_db": -31.128208491887342
               },
               {
                 "name": "grove",
                 "start_s": 17.1429,
                 "end_s": 34.2857,
                 "energy": 0.7,
-                "level_db": -21.57500464882375
+                "level_db": -21.575006787110645
               },
               {
                 "name": "high_sun",
                 "start_s": 34.2857,
                 "end_s": 51.4286,
                 "energy": 0.95,
-                "level_db": -15.063135542762183
+                "level_db": -15.063140037543116
               },
               {
                 "name": "golden_hour",
                 "start_s": 51.4286,
                 "end_s": 68.5714,
                 "energy": 0.6,
-                "level_db": -22.117175291868566
+                "level_db": -22.117178497541726
               }
             ]
           }
@@ -4439,6 +4439,12 @@
     {
       "attempt": 60,
       "time": "2026-11-29T14:09:11Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 61,
+      "time": "2026-11-29T14:34:19Z",
       "fails": 0,
       "failing": []
     }
