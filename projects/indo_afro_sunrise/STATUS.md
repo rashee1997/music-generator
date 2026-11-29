@@ -76,3 +76,52 @@
 - `scripts/debug_audio.py` was started for these two rows and produced nothing inside 200 s (killed), so the leaves
   below the two rows are named from the row text and the previous diagnosis, not re-measured.
 - Not checked: `listen.py` (nothing was heard), `arc_report.py`, `expression_report.py`.
+
+## State at the 2026-11-29 re-render (render 5, no change to notes or presets)
+
+- Render: `pipeline.py --max-attempts 1 --only stereo`, 373 s. **CERTIFIED PASS, 0 FAIL** (194 PASS, 25 WARN). Stem gate 0 FAIL on
+  122 rows. Only the stereo master was rendered, so `immersive_7_1` was not re-delivered or re-measured. The earlier "2 FAIL, not
+  certified" section above (attempt 3) is superseded by the certified render 4 and by this one.
+- Lint before the render: no FAIL; WARNs for tanpura re-attacks over a still-sounding note, sitar and horns stepwise share
+  (31 %, 39 % against 45 %), bar syncopation 0.12 (pocket 0.4), a roughness forecast at 24 s (554 Hz against 587 Hz).
+- **Emotion arc (new, `arc_report.py --emotion`, trace in `presets/gate/data/emotion.json`, ear model included):**
+  - Section arousal follows the plan's energy exactly: rank correlation +1.00 (dawn -1.18, grove +0.22, high_sun +1.23,
+    golden_hour -0.28 in z); section loudness spreads 14.9 LU; both declared hits (34.3 s, 51.4 s) are followed by a rise of
+    +1.47 and +1.73 z; no repetition (strongest self-correlation -0.01 over 15-30 s). Five flags: 4 ok, groove_lock not measured
+    (the piece's focus is `melody`).
+  - Valence is the weak side: the intent words (joyful, energetic) ask for +0.75, the sections measure -0.28 (dawn) to +0.24.
+    The flag passes because three sections are positive, but only slightly. Audio-only valence is a weak measure; not changed.
+  - Chem rows with the sheet loaded: `chem.reward_build` WARN (rank correlation -0.41 into the 34.3 s hit, want +0.40; the
+    pools peak at 10.8 s, 23 s before the hit), `chem.reward_arrival` WARN (+2.9 dB at the hit, want 3; the second hit at 51.4 s
+    is -2.6 dB), `chem.affiliation` WARN, `chem.motor_drive` WARN (syncopation 0.12 outside 0.4-4.8). Mood signature distance
+    0.20 from joyful/energetic; the gaps are motor_drive (0.20 against 0.76) and affiliation (0.28 against 0.72).
+- **Finding (pre-existing, not changed): `pipeline.py` calls `run_gate(None, ..., score=score)` with no project folder, so the gate
+  runs without the direction sheet.** The log and the certified report at HEAD both contain no `direction.*`, `metadata.*`,
+  `scene.*` or `emotion.arc_*` rows, and the chem rows in the pipeline run read "no hits_at" and "no mood word" (build rank
+  correlation +0.47 there, -0.41 with the sheet). "0 FAIL" therefore does not include the sheet-dependent rows.
+- **Fixed afterwards (renders 6 and 7, same notes and presets, both CERTIFIED PASS, 0 FAIL, 191 PASS / 25 WARN):** the pipeline now
+  writes `presets/gate/data/emotion.json` itself (stage after the gate, with the sheet and the ear model) and prints `[EMOTION]`
+  lines; `arc_report.py --emotion` reads it for the published master (matched by decoded samples). Verified by deleting the file
+  and running the real pipeline. The gate still runs without the sheet (finding above, unchanged).
+- Not checked: `listen.py` ran only its loudness, true-peak, clipping and length rows (earshot not installed, so feel, pulse,
+  key and instrument checks were skipped); nothing was auditioned; the 7.1 delivery; `rca.py` (no FAIL to diagnose).
+
+## State at the 2026-11-29 emotions preset (render 8, notes and mix unchanged)
+
+- **New: `presets/gate/chem/emotion_arc.json`** - the emotion words each section should carry, taken from the direction sheet:
+  dawn calm/hopeful, grove playful/joyful, high_sun joyful/energetic, golden_hour tender/hopeful (avoid_feel rules out nostalgic).
+  The valence and arousal each section asks for are read from `references/data/presets/intent/valence_arousal.json`, not typed.
+  The loader rejects unknown keys, a word that is not one emotion, a missing `why`, and a section the plan does not have.
+  The pipeline's `[EMOTION]` stage and `arc_report.py --emotion` compare the measured arc with it (flag `section_emotion`).
+- Render 8 (real pipeline run, `emotion.json` deleted first): CERTIFIED PASS, 0 FAIL, 191 PASS / 25 WARN. The log shows the flag.
+- **Result: `section_emotion` FLAG.** Arousal follows the words: rank correlation +1.00. Valence does not in `dawn`: it asks
+  calm/hopeful (+0.55) and measures -0.28. The other three sections have the right sign but a small size: they measure
+  +0.19 to +0.24 against the +0.60 to +0.80 the words ask for. Audio-only valence is a weak measure (mode template minus
+  adjacent-pitch-class clash), and nothing was auditioned, so no note was changed.
+
+- **Instructions changed (2026-11-29): the emotion arc is now mandatory for every project** (AGENTS.md step 4.10 and rule 23,
+  SKILL.md step 3c, `references/workflow/emotion-arc.md`, `templates/emotion_arc.json`, scaffolded by `setup_project.py`). This
+  project's `emotion_arc.json` now quotes its brief ("happy upbeat indo afro ...") and cites the research note that carries the
+  "happy upbeat" cues and the two knowledge-base notes; the loader refuses a file without them. Renders 9 and 10 (arc file
+  moved away, then restored): both CERTIFIED PASS; the first printed `[WARN] emotion_arc.json is missing`, the second the
+  `section_emotion` FLAG on dawn. A missing arc does not fail the gate: the check is advisory.

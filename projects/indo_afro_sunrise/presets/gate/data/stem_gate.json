@@ -6,7 +6,7 @@
     "warns": 0,
     "rows": 122,
     "profile": "indo_afro_sunrise",
-    "total_ms": 301.0873379998884,
+    "total_ms": 165.934995999919,
     "timings": {
       "bansuri": 0.0,
       "bass": 0.0,
@@ -542,18 +542,18 @@
         "stage": "stem",
         "stem": "djembe",
         "level": "PASS",
-        "value": 2.3809212368710776e-06,
+        "value": 2.3806576374385702e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.000997619078763129,
+        "margin": -0.0009976193423625614,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"djembe\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+        "detail": "stem \"djembe\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          -2.4983341707234053e-08,
-          1.2052464436074175e-08
+          -1.0145815356127906e-07,
+          -5.437041231323979e-08
         ],
-        "drift": 2.3809212368710776e-06
+        "drift": 2.3806576374385702e-06
       },
       {
         "row": "stem.clipping",
@@ -2477,7 +2477,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"djembe\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"djembe\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",

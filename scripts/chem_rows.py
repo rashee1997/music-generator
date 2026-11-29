@@ -26,6 +26,7 @@ Every detail names the confidence tier and the inputs that were actually measure
 score or the presets, never a threshold.
 """
 import os
+import sys
 
 import chem_model
 import chem_model.config as config
@@ -324,6 +325,18 @@ def report_rows(rep, gp, problems=None, wanted=None):
     return out
 
 
+def _persist_trace(score, path, sheet, rep, summary, project_dir):
+    """Keep the traces this pass computed in `<project>/presets/gate/data/emotion.json` for arc_report, rca and listen. It is an
+    artefact, not a row: a failure here is said on stderr and never changes a verdict."""
+    if not (project_dir and path and os.path.isfile(path)):
+        return
+    try:
+        import emotion_trace
+        emotion_trace.save(project_dir, emotion_trace.build(score, path, sheet, rep=rep, summary=summary))
+    except Exception as exc:                      # noqa: BLE001 - advisory artefact, see above
+        print(f'[WARN] emotion.json not written ({type(exc).__name__}: {exc})', file=sys.stderr)
+
+
 def rows(score, path, stems=None, summary=None, project_dir=None):
     """The chem rows for a rendered piece: score, its direction sheet, the master and the ear summary.
 
@@ -346,4 +359,5 @@ def rows(score, path, stems=None, summary=None, project_dir=None):
         rep = chem_model.evaluate(score, path if path and os.path.isfile(path) else None, sheet, summary, gp)
     except Exception as exc:
         return [('INFO', r, f'not measured: the chem model did not run ({type(exc).__name__}: {exc})') for r in want]
+    _persist_trace(score, path, sheet, rep, summary, project_dir)
     return report_rows(rep, gp, problems, want)

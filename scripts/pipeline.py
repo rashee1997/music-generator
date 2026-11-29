@@ -915,6 +915,21 @@ class MusicPipeline:
             except Exception as exc:      # the gate verdict stands even if a figure could not be drawn
                 print(f"  [WARN] gate report figures not written ({exc})")
 
+        if project_dir:
+            # The emotion trace: the arousal/valence arc of this master against the sheet, kept in presets/gate/data/emotion.json
+            # for arc_report.py --emotion, rca and listen. Advisory by contract: it reads the verdict's inputs, never writes one.
+            try:
+                import emotion_trace
+                if not os.path.isfile(emotion_trace.arc_path(project_dir)):
+                    print("  [WARN] emotion_arc.json is missing: a project must declare the emotions each section carries, "
+                          "from its brief and its research (AGENTS.md step 4.10; template templates/emotion_arc.json)")
+                _trace, _res = emotion_trace.run(score, draft_wav, project_dir)
+                print("  [EMOTION] presets/gate/data/emotion.json written (advisory, no row)")
+                for _line in emotion_trace.summary_lines(_res):
+                    print(f"  [EMOTION] {_line}")
+            except Exception as exc:      # a diagnostic must never cost a master
+                print(f"  [WARN] emotion trace skipped ({type(exc).__name__}: {exc})")
+
         if fails and project_dir:
             # The autopsy reads the gate's own numbers, runs only the domains that own a failing row and writes
             # reports/debug_audio.md. It never changes the render, so a diagnostic error cannot cost a master.

@@ -1,0 +1,49 @@
+{
+  "name": "emotion_trace",
+  "character": "The numbers behind scripts/emotion_trace.py and arc_report.py --emotion: how a hit's response is read from the arousal trace, and when a rendered arc is reported as flat, repeating, stuck in valence or without a pulse. Diagnostics only: nothing here can fail a piece, and a flag whose sheet declares the opposite is reported as matching its declaration.",
+  "provenance": "Every number is a starting value [start] chosen so the diagnostics are readable on a 30-180 s cue; none is fitted to annotated data and none is a measurement of a listener. Shapes follow knowledgebase/sound-design/affect-dynamics-sources.md (Foote's checkerboard novelty; a 1-3 s lag between a musical event and a rated response). A project overrides a block by name in <project>/presets/gate/chem/emotion_trace.json.",
+  "float_decimals": 5,
+  "hit": {
+    "pre_s": 3.0,
+    "post_s": 6.0,
+    "min_rise": 0.5,
+    "why": "[start] a hit is read on 3 s before it and 6 s after it: the arrival window of chem/model.json is 3 s, and the response of a rated or felt state trails the event by 1-3 s (affect-dynamics-sources.md, abstract only). `min_rise` is in z units of the arousal proxy (a unit is one standard deviation of the piece's own proxy): a hit whose peak is less than half a standard deviation above the 3 s before it is not a change the trace can see. `match_s`: a sheet hit within 1 s of an arrival is the same event (the chem grid is 0.25 s and a hit is placed by hand).",
+    "match_s": 1.0
+  },
+  "flat": {
+    "min_energy_range": 0.4,
+    "min_spread_lu": 3.0,
+    "why": "[start] a sheet that declares an energy range under 0.4 (on its 0-1 scale) asks for a flat piece, so a flat trace matches the declaration. Above it, section mean short-term loudness spreading by less than 3 LU means the sections do not move in level; EBU Tech 3342 uses 10-95 percentiles of short-term loudness for the loudness range, and a 3 LU spread is a small range by that measure."
+  },
+  "habituation": {
+    "lag_min_s": 15.0,
+    "lag_max_s": 30.0,
+    "max_autocorr": 0.8,
+    "feature_hop_s": 1.0,
+    "kernel_half_s": 8.0,
+    "taper_eps": 0.25,
+    "why": "[start] the arousal proxy is correlated with itself at every lag from 15 to 30 s (the window the audit proposes, a few bars of a loop); the strongest correlation above 0.8 means the trace repeats. The Pearson correlation is taken on the overlapping segments, so a short piece is not biased low. Novelty is Foote's Gaussian checkerboard over the self-similarity of three 1 s features (loudness, arousal proxy, onset rate), reported for context only: a half-width of 8 s looks for contrast between 8 s blocks and `taper_eps` 0.25 per second puts the kernel edge near 2 % of its centre; the sources give the shape of the kernel, not a size. It is not a condition because a periodic trace has periodic novelty."
+  },
+  "valence": {
+    "min_abs": 0.05,
+    "why": "[start] the same floor affect.rows uses before it counts a measured valence as having a sign (affect.py compares abs(valence) with 0.05)."
+  },
+  "groove": {
+    "min_pulse": 0.2,
+    "focus_names": [
+      "groove",
+      "dance"
+    ],
+    "why": "[start] pulse clarity is the peak of the onset train's autocorrelation between 0.3 and 1.2 s (chem_model.features._pulse_clarity), 0 to 1; a section of a groove piece below 0.2 has no pulse a listener could lock to. `focus_names` are the score `focus` values that mean the groove carries the piece. `min_section_s`: a section shorter than 3 s is too short for a 0.3-1.2 s autocorrelation to repeat a few times, so it is not measured.",
+    "min_section_s": 3.0
+  },
+  "loudness": {
+    "short_hop_s": 0.5,
+    "section_tail_trim_s": 3.0,
+    "why": "[start] the short-term loudness series is read every 0.5 s, the hop arc_report.py has always used; a section's mean stops 3 s before its end because each short-term value covers the 3 s that start at its index (EBU Tech 3341 window, loudness.SHORT_S), exactly as arc_report.py trims it."
+  },
+  "emotion_arc": {
+    "min_rho": 0.6,
+    "why": "[start] the same floor emotion.arc_arousal ships (rows.json, min_rho 0.6, itself a starting value): the measured arousal of the sections must follow the order of the arousal the piece's own emotion words ask for. A section's valence is compared by sign only, beyond the `valence.min_abs` floor, because audio-only valence is a weak measure (knowledgebase/sound-design/valence-arousal.md)."
+  }
+}

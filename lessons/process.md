@@ -67,4 +67,22 @@ lessons:
   fix: write data files only with yaml.safe_dump (load, change, dump); compare duplicates by overlap on the smaller keyword set, not Jaccard
   avoid: committing a data file or its writer before a round trip (write, check, find) has passed
   evidence: lessons system, 2026-11-28
+- id: P10
+  title: a paper host the fetch tool cannot resolve
+  keywords: [web fetch, allowlist, pmc, ENOTFOUND, curl, captcha, R2, literature, subagent]
+  symptom: web-fetch subagents report getaddrinfo ENOTFOUND for a host the session's network allows
+  cause: the fetch tool resolves hosts on its own; a host added with update_environment is reachable by curl through the proxy but not by that tool, and several journal sites answer an automated client with a bot challenge
+  check: curl -sL -o /dev/null -w '%{http_code}' <url> from Bash; then save the page into its own scratch directory and strip tags with python -I
+  fix: 'do not spawn a second round of fetch agents: curl the page into an empty scratch dir, read the text, quote only what is on it; a page that returns a challenge stays abstract-only in the KB, never circumvent it'
+  avoid: citing a number from a search snippet as read in source; retrying a fetch agent on a host it already failed
+  evidence: '2026-11-29'
+- id: P11
+  title: a hook tested by calling it, not through the pipeline
+  keywords: [pipeline, hook, integration, project_dir, run_gate, persist, end to end, test the real path]
+  symptom: a new artefact or report that passes its unit tests and is never produced by a real render
+  cause: the pipeline calls run_gate(None, ..., score=score) and passes no project folder, so anything keyed on project_dir inside the gate silently does not run; the unit test passed project_dir by hand
+  check: delete the artefact, run the real pipeline, and look for the file and its log lines
+  fix: hook new stages in pipeline.py, where project_dir is known, and prove them with a real run after deleting the output; identify a published file by its decoded samples, not its bytes or name (certification embeds tags)
+  avoid: calling the function directly and calling it tested
+  evidence: 2026-11-29, emotion.json
 ---
