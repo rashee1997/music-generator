@@ -72,7 +72,7 @@ def stub(**over):
     proxy = np.where(t4 < 30, -1.0, 1.0) + 0.0 * t4
     mom = np.where(np.arange(n10) * 0.1 < 30, -30.0, -20.0)
     tr = dict(schema=et.SCHEMA,
-              source=dict(wav='x.wav', wav_sha1='0', duration_s=60.0, sr=22050, piece_type='p', focus='melody'),
+              source=dict(wav='x.wav', audio_sha1='0', duration_s=60.0, sr=22050, piece_type='p', focus='melody'),
               loudness=dict(integrated_lufs=-25.0, lra_lu=10.0, momentary_hop_s=0.1, momentary_lufs=mom.tolist(),
                             short_hop_s=0.5, short_term_lufs=np.where(np.arange(120) * 0.5 < 30, -30.0, -20.0).tolist()),
               chem=dict(step_s=0.25, proxy=proxy.tolist(), pools={}, measured={},
@@ -267,6 +267,39 @@ class Persistence(unittest.TestCase):
             self.assertIsNotNone(et.load(project, wav))
             _wav(wav, 'flat')                                      # a re-render: same length, other content
             self.assertIsNone(et.load(project, wav))
+
+    def test_a_copy_of_the_master_under_another_name_reads_the_same_trace(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            project, _, wav, score, sheet = _project(d)
+            draft = os.path.join(os.path.dirname(wav), '_draft_p.wav')
+            shutil.copy(wav, draft)
+            et.save(project, et.build(score, draft, sheet))             # the pipeline measures the draft ...
+            self.assertIsNotNone(et.load(project, wav))                  # ... and publishes it as out/<project>.wav
+
+    def test_a_tagged_copy_of_the_same_audio_reads_the_same_trace_and_other_audio_does_not(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            project, _, wav, score, sheet = _project(d)
+            et.save(project, et.build(score, wav, sheet))
+            tagged = os.path.join(d, 'tagged.wav')
+            shutil.copy(wav, tagged)
+            with open(tagged, 'ab') as fh:              # bytes appended after the audio chunk, as a tag writer does
+                fh.write(b'LIST\x04\x00\x00\x00abcd')
+            self.assertNotEqual(open(wav, 'rb').read(), open(tagged, 'rb').read())
+            self.assertIsNotNone(et.load(project, tagged))
+            other = os.path.join(d, 'other.wav')
+            _wav(other, 'flat')
+            self.assertIsNone(et.load(project, other))
+
+    def test_run_is_what_the_pipeline_calls_and_it_writes_the_file_with_the_sheet(self):
+        with tempfile.TemporaryDirectory() as d:
+            project, _, wav, score, sheet = _project(d)
+            trace, res = et.run(score, wav, project)
+            self.assertTrue(os.path.isfile(et.path_for(project)))
+            self.assertTrue(any(a['declared'] for a in trace['chem']['arrivals']), 'the sheet reached the model')
+            self.assertIn('frame_s', trace['ear'])                       # and so did the ear model
+            self.assertTrue(et.summary_lines(res)[0].startswith('section energy'))
 
     def test_a_trace_of_another_schema_is_ignored(self):
         with tempfile.TemporaryDirectory() as d:

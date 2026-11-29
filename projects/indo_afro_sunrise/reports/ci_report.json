@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-29T13:37:22Z",
+  "timestamp": "2026-11-29T14:09:11Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise.wav",
@@ -26,8 +26,8 @@
     "stems_dir": "/home/user/music-generator/projects/indo_afro_sunrise/stems",
     "stem_count": 14,
     "metadata": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise.json",
-    "version": 1,
-    "versioned_master": "indo_afro_sunrise_v01.wav",
+    "version": 3,
+    "versioned_master": "indo_afro_sunrise_v03.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -38,14 +38,14 @@
       "license",
       "description"
     ],
-    "versioned_metadata": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise_v01.json"
+    "versioned_metadata": "/home/user/music-generator/projects/indo_afro_sunrise/out/indo_afro_sunrise_v03.json"
   },
   "measurements": {
-    "integrated_lufs": -14.184398964403083,
-    "true_peak_dbtp": -1.4998461938367722,
-    "crest_factor_db": 16.141150494548167,
-    "mono_loss_db": -0.5603069311529042,
-    "mono_phone_loss_db": -0.27533772690648495,
+    "integrated_lufs": -14.184375710924447,
+    "true_peak_dbtp": -1.4998455785370692,
+    "crest_factor_db": 16.141140832192416,
+    "mono_loss_db": -0.5603067509158679,
+    "mono_phone_loss_db": -0.2753377595120636,
     "clipped_samples": 0,
     "mean_roughness": 0.0,
     "max_roughness": 0.0,
@@ -54,7 +54,7 @@
     "spiral_strain_end": 0.45
   },
   "ci_summary": {
-    "pass": 194,
+    "pass": 191,
     "warn": 25,
     "fail": 0
   },
@@ -80,11 +80,11 @@
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 37,
-      "pass": 9,
+      "rows": 36,
+      "pass": 6,
       "warn": 9,
       "fail": 0,
-      "info": 19
+      "info": 21
     },
     "unclassified": [
       "ambient_glue",
@@ -1369,12 +1369,12 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"bass\" and \"sitar\" overlap within 4 dB in mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"marimba\" and \"horns\" overlap within 4 dB in sub, low-mid, mid, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"bass\" and \"djembe\" overlap within 4 dB in sub, low-mid, mid; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"bass\" and \"sitar\" overlap within 4 dB in mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
@@ -1394,27 +1394,22 @@
     {
       "level": "PASS",
       "check": "music21_tonality",
-      "detail": "A minor (confidence 0.66) matches target A mixolydian"
+      "detail": "D major (confidence 0.81) matches target A mixolydian"
     },
     {
-      "level": "PASS",
-      "check": "music21_bass_register",
-      "detail": "bass anchored naturally at MIDI 31 - 62"
+      "level": "INFO",
+      "check": "music21_registers",
+      "detail": "register note: 'int' object has no attribute 'lower'"
     },
     {
-      "level": "PASS",
-      "check": "music21_voice_separation",
-      "detail": "clean vertical register separation between bass and lead"
-    },
-    {
-      "level": "PASS",
-      "check": "music21_melodic_contour",
-      "detail": "4 unique pitch classes, ambitus 5 semitones (38% rising motion)"
+      "level": "INFO",
+      "check": "music21_contour",
+      "detail": "contour note: 'int' object has no attribute 'lower'"
     },
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "2195 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "508 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -1423,7 +1418,7 @@
     "stopped": null,
     "cache": {
       "dir": "/home/user/music-generator/projects/indo_afro_sunrise/.cache/mix",
-      "hits": 0,
+      "hits": 1,
       "stems": 14
     },
     "stages": {
@@ -1434,22 +1429,22 @@
         "warns": 0,
         "rows": 122,
         "profile": "indo_afro_sunrise",
-        "total_ms": 16177.197235999984,
+        "total_ms": 241.816508999932,
         "timings": {
-          "bansuri": 1307.1965190000014,
-          "bass": 9574.176513999988,
-          "canopy": 9347.165432999987,
-          "djembe": 791.8074839999747,
-          "guitar": 7502.765687999982,
-          "horns": 1133.679767999979,
-          "kit": 638.0765689999919,
-          "marimba": 1397.867400999985,
-          "shekere": 642.9687770000214,
-          "sitar": 1295.335917000017,
-          "tabla": 794.6708059999992,
-          "tanpura": 1854.588726000003,
-          "vocal_group": 2257.0533519999854,
-          "vocal_lead": 1228.1834499999889
+          "bansuri": 0.0,
+          "bass": 0.0,
+          "canopy": 0.0,
+          "djembe": 0.0,
+          "guitar": 0.0,
+          "horns": 0.0,
+          "kit": 0.0,
+          "marimba": 0.0,
+          "shekere": 0.0,
+          "sitar": 0.0,
+          "tabla": 0.0,
+          "tanpura": 0.0,
+          "vocal_group": 0.0,
+          "vocal_lead": 0.0
         },
         "workers": 3,
         "metrics": [
@@ -3773,8 +3768,8 @@
           }
         ],
         "duration_s": 72.25702947845805,
-        "cached_stems": 0,
-        "measured_stems": 14
+        "cached_stems": 14,
+        "measured_stems": 0
       },
       "mix": {
         "stage": "mix",
@@ -3799,10 +3794,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -14.184398964403083,
+            "value": -14.184375710924447,
             "unit": "LUFS",
             "threshold": -14.0,
-            "margin": -2.3156010355969165,
+            "margin": -2.3156242890755525,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-14.2 LUFS vs target -14.0 (tolerance 2.5 LU)"
@@ -3812,10 +3807,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.4998461938367722,
+            "value": -1.4998455785370692,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": 0.00015380616322779872,
+            "margin": 0.00015442146293076497,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -3851,10 +3846,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 81.14462164540286,
+            "value": 81.14436000203281,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -69.14462164540286,
+            "margin": -69.14436000203281,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "end level -131.0 dBFS (limit -45), decay over final 300 ms 81.1 dB (limit 12); natural release"
@@ -3877,10 +3872,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 6.7896158250911385e-06,
+            "value": 6.779541456804893e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000993210384174909,
+            "margin": -0.0009932204585431951,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
@@ -3890,10 +3885,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 0.1116680610538765,
+            "value": 0.11167629956348435,
             "unit": "BPM",
             "threshold": 2.24,
-            "margin": -2.1283319389461237,
+            "margin": -2.128323700436516,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "measured 111.9 BPM vs 112.0 (tolerance 2.2) from the onset-envelope autocorrelation (peak 3.2x the median); beat tracker said 112.3; four-quarter drift 1.0 BPM reported, not decisive"
@@ -3916,28 +3911,28 @@
                 "start_s": 0.0,
                 "end_s": 17.1429,
                 "energy": 0.32,
-                "level_db": -31.12822705697388
+                "level_db": -31.128204366517203
               },
               {
                 "name": "grove",
                 "start_s": 17.1429,
                 "end_s": 34.2857,
                 "energy": 0.7,
-                "level_db": -21.57502976198073
+                "level_db": -21.57500464882375
               },
               {
                 "name": "high_sun",
                 "start_s": 34.2857,
                 "end_s": 51.4286,
                 "energy": 0.95,
-                "level_db": -15.063159654972852
+                "level_db": -15.063135542762183
               },
               {
                 "name": "golden_hour",
                 "start_s": 51.4286,
                 "end_s": 68.5714,
                 "energy": 0.6,
-                "level_db": -22.117196886392772
+                "level_db": -22.117175291868566
               }
             ]
           }
@@ -4432,6 +4427,18 @@
     {
       "attempt": 58,
       "time": "2026-11-29T13:37:22Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 59,
+      "time": "2026-11-29T14:05:18Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 60,
+      "time": "2026-11-29T14:09:11Z",
       "fails": 0,
       "failing": []
     }

@@ -30,7 +30,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-SCHEMA = 1
+SCHEMA = 2
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRESET = os.path.join(os.path.dirname(HERE), 'references', 'data', 'presets', 'gate', 'chem', 'emotion_trace.json')
 BLOCKS = ('hit', 'flat', 'habituation', 'valence', 'groove', 'loudness')
@@ -69,12 +69,16 @@ def config(project_dir=None):
     return cfg
 
 
-def _sha1(path):
+def _audio_sha1(path):
+    """SHA-1 of the decoded samples and the sample rate. Not of the file's bytes: certification embeds metadata tags in the
+    published master, so the draft the pipeline measured and out/<project>.wav differ in bytes and not in sound."""
     import hashlib
+    import soundfile as sf
     h = hashlib.sha1()
-    with open(path, 'rb') as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b''):
-            h.update(chunk)
+    with sf.SoundFile(path) as fh:
+        h.update(f'{fh.samplerate}:{fh.channels}:'.encode())
+        for block in fh.blocks(blocksize=1 << 20, dtype='float32', always_2d=True):
+            h.update(block.tobytes())
     return h.hexdigest()
 
 
@@ -142,7 +146,7 @@ def build(score, wav, sheet=None, rep=None, summary=None, gp=None):
                 ear[k] = np.asarray(summary[k], dtype=float)
     trace = dict(
         schema=SCHEMA,
-        source=dict(wav=os.path.basename(wav), wav_sha1=_sha1(wav), duration_s=dur, sr=int(sr),
+        source=dict(wav=os.path.basename(wav), audio_sha1=_audio_sha1(wav), duration_s=dur, sr=int(sr),
                     piece_type=score.get('piece_type'), focus=score.get('focus') if isinstance(score.get('focus'), str) else None),
         loudness=dict(integrated_lufs=float(blocks.integrated()), lra_lu=float(blocks.lra()),
                       momentary_hop_s=blocks.hop / float(blocks.sr), momentary_lufs=blocks._db(blocks.z),
@@ -176,7 +180,8 @@ def save(project_dir, trace):
 
 def load(project_dir, wav=None):
     """The saved trace, or None when there is none, it is of another schema, or (with `wav`) it was measured on a different
-    file: the master's name and the SHA-1 of its bytes must match, so a re-render never reads the previous render's trace."""
+    file: the SHA-1 of the master's decoded samples must match (not its name or its tags: the pipeline measures a draft that is then published as
+    out/<project>.wav), so a re-render never reads the previous render's trace."""
     p = path_for(project_dir)
     if not os.path.isfile(p):
         return None
@@ -189,7 +194,7 @@ def load(project_dir, wav=None):
         return None
     if wav is not None:
         src = t.get('source') or {}
-        if src.get('wav') != os.path.basename(wav) or src.get('wav_sha1') != _sha1(wav):
+        if src.get('audio_sha1') != _audio_sha1(wav):
             return None
     return t
 
@@ -393,3 +398,30 @@ def analyse(trace, cfg=None):
         else:
             flags.append(_row('groove_lock', 'ok', 'pulse clarity ' + ', '.join(f'{n} {p:.2f}' for n, p in pulses)))
     return dict(sections=sections, rho=rho, hits=hits, flags=flags, target_valence=target)
+
+
+def summary_lines(res):
+    """Short text for a log: the rank correlation, each hit's response and every flag that is not simply ok."""
+    out = []
+    r = res['rho']
+    out.append('section energy against measured arousal: ' + ('not measured' if r is None else f'rank correlation {r:+.2f}'))
+    for h in res['hits']:
+        out.append(f'hit {h["at_s"]:.1f} s: rise {h["rise"]:+.2f} z, peak {h["lag_s"]:.2f} s later')
+    for f in res['flags']:
+        out.append(f'{f["status"]:<19} {f["id"]:<15} {f["detail"]}')
+    return out
+
+
+def run(score, wav, project_dir):
+    """What the pipeline does after the gate: measure the master with the project's direction sheet and the ear model, save
+    `emotion.json`, and return (trace, analysis). The gate verdict is not an input and not an output."""
+    import chem_model
+    import cut_windows
+    import ear_rows
+    import gate_profiles
+    sheet = cut_windows.read_sheet(project_dir)
+    summary = ear_rows.summary_for(wav)
+    rep = chem_model.evaluate(score, wav, sheet, summary, gate_profiles.resolve(score))
+    trace = build(score, wav, sheet, rep=rep, summary=summary)
+    save(project_dir, trace)
+    return trace, analyse(trace, config(project_dir))

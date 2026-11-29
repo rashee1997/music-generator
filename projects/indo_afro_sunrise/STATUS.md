@@ -99,5 +99,9 @@
   runs without the direction sheet.** The log and the certified report at HEAD both contain no `direction.*`, `metadata.*`,
   `scene.*` or `emotion.arc_*` rows, and the chem rows in the pipeline run read "no hits_at" and "no mood word" (build rank
   correlation +0.47 there, -0.41 with the sheet). "0 FAIL" therefore does not include the sheet-dependent rows.
+- **Fixed afterwards (renders 6 and 7, same notes and presets, both CERTIFIED PASS, 0 FAIL, 191 PASS / 25 WARN):** the pipeline now
+  writes `presets/gate/data/emotion.json` itself (stage after the gate, with the sheet and the ear model) and prints `[EMOTION]`
+  lines; `arc_report.py --emotion` reads it for the published master (matched by decoded samples). Verified by deleting the file
+  and running the real pipeline. The gate still runs without the sheet (finding above, unchanged).
 - Not checked: `listen.py` ran only its loudness, true-peak, clipping and length rows (earshot not installed, so feel, pulse,
   key and instrument checks were skipped); nothing was auditioned; the 7.1 delivery; `rca.py` (no FAIL to diagnose).
