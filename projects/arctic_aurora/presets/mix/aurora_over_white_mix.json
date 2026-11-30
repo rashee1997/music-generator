@@ -1,0 +1,7 @@
+{
+  "name": "aurora_over_white_mix",
+  "character": "A 30-second orchestral landscape at 60 bpm: one high glass shimmer, a handpan pulse, low strings and a humming choir. The mix keeps the sub for the cello, leaves 2-6 kHz to the glass, and lets the room do the distance instead of brightening the far parts.",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "note": "only what differs from references/data/mix_defaults.json"
+}

@@ -1,0 +1,39 @@
+{
+  "name": "aurora_over_white_room",
+  "character": "A wide, cold airfield under open sky: a long dark tail (3.2 s) with the high end dying faster than the low, because snow absorbs 10-35 kHz by 0.3-1.6 dB/cm (Capelli et al. 2016); far sources lose their top before they lose their level.",
+  "room": {
+    "rt60": 3.2,
+    "pre_delay_ms": 38.0,
+    "hf_decay": 0.72,
+    "early_level": 0.34
+  },
+  "reflections": {
+    "ground_delay_ms": 6.5,
+    "ground_gain": 0.5,
+    "ground_cutoff_hz": 4500,
+    "lateral_delay_ms": 14.0,
+    "lateral_gain": 0.48,
+    "lateral_cutoff_hz": 3600,
+    "reverb_decay_s": 2.2,
+    "ceiling_delay_ms": 15.0,
+    "ceiling_gain": 0.45,
+    "rear_delay_ms": 24.0,
+    "rear_gain": 0.4
+  },
+  "distance": {
+    "ref_m": 1.5,
+    "falloff": 0.18,
+    "air_damping": 0.4,
+    "min_cutoff_hz": 3200,
+    "reverb_exponent": 0.65,
+    "pre_delay_law": {
+      "base_ms": 32.0,
+      "per_m": 3.5,
+      "max_ms": 30.0
+    }
+  },
+  "binaural": {
+    "bed": false,
+    "spot": true
+  }
+}

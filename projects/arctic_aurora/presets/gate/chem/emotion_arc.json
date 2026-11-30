@@ -1,0 +1,35 @@
+{
+  "name": "emotion_arc",
+  "character": "Still Air is calm and mysterious, the aurora is wonder and dreamy, the return is hopeful and tender: the arc is a widening and a settling, not a build and a drop.",
+  "provenance": "Where the words come from: the brief (quoted below), the direction sheet's sections and feel, and the research notes listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+  "brief": "a 30 sec music real snowy arctic norther light orchestra with new instruments, and creative direction",
+  "research": [
+    "reports/research_arctic_aurora_orchestral_cue.md"
+  ],
+  "sections": [
+    {
+      "section": "Still Air",
+      "emotions": [
+        "calm",
+        "mysterious"
+      ],
+      "why": "the brief's 'snowy arctic' before anything happens: the field is still and the light has not arrived"
+    },
+    {
+      "section": "Aurora",
+      "emotions": [
+        "wonder",
+        "dreamy"
+      ],
+      "why": "the 'northern light' is overhead; wonder is the brief's own subject, dreamy keeps it from becoming epic"
+    },
+    {
+      "section": "White Return",
+      "emotions": [
+        "hopeful",
+        "tender"
+      ],
+      "why": "the return is the same snow, and the brief asks for a real place rather than a threat"
+    }
+  ]
+}

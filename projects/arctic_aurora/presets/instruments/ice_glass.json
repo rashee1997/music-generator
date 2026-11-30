@@ -1,0 +1,72 @@
+{
+  "kind": "instrument",
+  "name": "ice_glass",
+  "engine": "modal/1",
+  "description": "A modelled glass shimmer: friction on free-plate modes, wide and far, with the top mode kept quiet.",
+  "character": "light on ice rather than a bell: a rubbed glass edge that blooms slowly and leaves a long, dark tail.",
+  "range": [
+    72,
+    96
+  ],
+  "sustain": true,
+  "excitation": {
+    "kind": "friction",
+    "beta": 1.3,
+    "speed": 1.0,
+    "amp_exp": 1.0,
+    "slip_hz": 0.0,
+    "slip_depth": 0.0
+  },
+  "modes": {
+    "ratios": [
+      1.0,
+      2.71,
+      5.15,
+      8.34
+    ],
+    "t60": 3.6,
+    "damp_exp": 0.6,
+    "gain_exp": 1.8,
+    "strike_spread": 0.08
+  },
+  "body": {
+    "f1": 220.0,
+    "ratios": [
+      1.0,
+      1.94
+    ],
+    "t60": 0.6,
+    "damp_exp": 0.6
+  },
+  "noise": {
+    "color": "pink",
+    "band": [
+      3000.0,
+      14000.0
+    ],
+    "level_db": -32.0,
+    "tau": 0.08
+  },
+  "velocity": {
+    "attack_shorten": 0.2,
+    "level_exp": 1.1
+  },
+  "sources": [
+    "Adrien 1991, modal synthesis of plates and shells.",
+    "Chladni free circular plate ratios 1 : 2.71 : 5.15 : 8.34.",
+    "Capelli et al. 2016: snow attenuates 10-35 kHz by 0.3-1.6 dB/cm, so the top is kept quiet by gain_exp 1.8."
+  ],
+  "spatial": {
+    "azimuth": -38.0,
+    "elevation": 14.0,
+    "distance": 3.4,
+    "space": "aurora_over_white_room"
+  },
+  "reverb": 0.52,
+  "gain_db": -8.0,
+  "articulation": {
+    "gate": 1.05,
+    "attack_ms": 90,
+    "release_ms": 50
+  }
+}

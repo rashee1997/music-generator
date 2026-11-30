@@ -1,0 +1,8 @@
+file: /workspace/chats/aa69261da1f050d957c1512a/projects/arctic_aurora/out/_draft_arctic_aurora.wav
+duration_s: 32.494
+sample_rate: 44100
+sections:
+  Still Air: 0.00-12.00 s, dyn 0.32
+  Aurora: 12.00-22.00 s, dyn 0.80
+  White Return: 22.00-30.00 s, dyn 0.38
+flagged times: 0

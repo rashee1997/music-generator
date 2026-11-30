@@ -202,7 +202,9 @@ def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
     if problems:
         raise ValueError(f'{p.get("name", "preset")}: ' + '; '.join(problems))
     lo, hi = p['range']
-    if not lo <= float(midi) <= hi:
+    # a humanised note lands a few cents from its written pitch; a model can be tuned that far outside its measured
+    # notes without becoming a different instrument, so the range is a boundary with half a semitone of slack.
+    if not (float(lo) - 0.5) <= float(midi) <= (float(hi) + 0.5):
         raise ValueError(f'{p["name"]}: MIDI {midi:g} is outside its range {lo:g}..{hi:g}; transpose the part or '
                          f'widen the preset range (a model has no samples above or below its measured notes)')
     rng = np.random.default_rng(seed)
@@ -249,7 +251,10 @@ def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
             y[gate:] = 0.0
             a = max(0, gate - rel)
             y[a:gate] *= np.linspace(1.0, 0.0, gate - a) ** 2
-    # a struck note ends in its own decay; a click at the buffer edge would still be audible
+    # a struck note ends in its own decay; a click at the buffer edge would still be audible, and the friction
+    # exciter can start on a step, so both ends get a short ramp.
+    ramp = min(len(y), max(1, int(0.003 * sr)))
+    y[:ramp] *= np.linspace(0.0, 1.0, ramp)
     fade = min(len(y), max(1, int(0.02 * sr)))
     y[-fade:] *= np.linspace(1.0, 0.0, fade)
 

@@ -456,6 +456,21 @@ def track_problems(score, project):
         if is_builtin(tr):
             continue
         inst = tr.get('instrument', '')
+        if str(inst).startswith('synth:'):
+            # A modelled instrument is a preset too, but its name is `synth:<preset>`: the file is
+            # presets/instruments/<preset>.json and the engine validates the physics, not a GM program.
+            import instrument_synth
+            try:
+                vp = instrument_synth.preset(inst)
+            except ValueError as ex:
+                out.append(f'track "{tr.get("name", i)}": {ex}')
+                continue
+            slug = _norm(str(inst).split(':', 1)[1])
+            out += [f'presets/instruments/{slug}.json: {x}' for x in instrument_synth.validate(vp)]
+            if _owned(vp) and _placeholder(vp.get('character')):
+                out.append(f'presets/instruments/{slug}.json: "character" is empty or still the placeholder; '
+                           f'write one sentence on the instrument')
+            continue
         if presets.exact('instruments', inst) is None and presets.exact('vocals', inst) is None:
             near = closest_builtin(inst)
             hint = f'; or use the built-in "{near}"' if near else ''

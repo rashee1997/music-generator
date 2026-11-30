@@ -831,7 +831,8 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         snotes = [dict(n) for n in tr.get('notes', [])]
         ev = hz.humanize_track(snotes, tm, tr.get('humanize', cfg), role=role,
                                seed=seed, ts=tuple(ts), swing=swing, swing_unit=_swing_unit(tr, snotes, swing),
-                               strum_dir=tr.get('strum', 'alt'), part=name)
+                               strum_dir=tr.get('strum', 'alt'), part=name,
+                               articulation=(tr.get('articulation') or p.get('articulation')))
         _record(name, **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
         return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)))
     if raw_inst.startswith('clone:'):                      # user-cloned instrument (clone_instrument.py)

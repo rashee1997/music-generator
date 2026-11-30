@@ -1,0 +1,634 @@
+{
+ "stamp": "20261130T090622",
+ "project": "arctic_aurora",
+ "level": "FAIL",
+ "sources": {
+  "score": "/workspace/chats/aa69261da1f050d957c1512a/projects/arctic_aurora/scores/main_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "rows.json",
+   "stem_gate.json",
+   "waveform.json"
+  ],
+  "stems": "8 processed stems from .cache/mix",
+  "master": "out/_draft_arctic_aurora.wav",
+  "verdict": "2026-11-30T09:04:50Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -1.0,
+   "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 356 event(s) rejected as a dense burst, 48 as a steep attack; max cluster span 1.474 ms"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "section.energy",
+   "value": 1.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master",
+   "stems"
+  ],
+  "skipped": {}
+ },
+ "model": {
+  "first_order": true,
+  "rows": 24,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.ice",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "ice",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "ice high shelf at 5500 Hz: inst_eq[\"synth:ice_glass\"]"
+   },
+   {
+    "id": "hf.lead",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "lead",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "lead high shelf at 5500 Hz: inst_eq[\"violin\"]"
+   },
+   {
+    "id": "note.ice.d",
+    "domain": "stems",
+    "kind": "note_len",
+    "stem": "ice",
+    "current": 4.2,
+    "lo": 4.140000000000001,
+    "hi": 4.26,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "ice written note length (mean 4.2 beats)"
+   }
+  ]
+ },
+ "plan": {
+  "status": "replay",
+  "worst_safety": -1.0,
+  "deltas": {
+   "hf.ice": -9.0
+  },
+  "clearing": {
+   "hf.ice": -9.0
+  },
+  "predicted": {
+   "clicks::-": [
+    -1.0,
+    -1.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.40878946125311294,
+    0.40878946125311294
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09925286265077093,
+    0.09925286265077093
+   ],
+   "stem.dc::ice": [
+    0.09986223142605707,
+    0.09986223142605707
+   ],
+   "stem.clipping::ice": [
+    0.0,
+    0.0
+   ],
+   "stem.clicks::ice": [
+    0.0,
+    0.0
+   ],
+   "stem.dropout::ice": [
+    1.0,
+    1.0
+   ],
+   "stem.cut::ice": [
+    2.0,
+    2.0
+   ],
+   "stem.edge::ice": [
+    1.0,
+    1.0
+   ],
+   "stem.dead::ice": [
+    2.0,
+    2.0
+   ]
+  },
+  "conflicts": [
+   {
+    "lever": "hf.ice",
+    "text": "ice high shelf at 5500 Hz: inst_eq[\"synth:ice_glass\"]",
+    "unit": "dB",
+    "feasible": [
+     9.0,
+     0.0
+    ],
+    "bounds": [
+     -12.0,
+     0.0
+    ],
+    "rows": [
+     {
+      "row": "clicks",
+      "needs": 9.0,
+      "safety": -1.0
+     }
+    ],
+    "why": "ice high shelf at 5500 Hz: inst_eq[\"synth:ice_glass\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
+   }
+  ],
+  "closed": [],
+  "burned": [],
+  "notes": [
+   "no admissible move improves the binding rows: every lever is burned, closed or already optimal",
+   "clearing set read from a replay through the gate's own checker, not from the linear model; the next render is the measurement"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0,
+    "proved": true
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.lead": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -6.0,
+     "hf.lead": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -9.0,
+     "hf.lead": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -6.0,
+     "hf.lead": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -9.0,
+     "hf.lead": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.lead": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -3.0,
+     "hf.lead": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -9.0,
+     "hf.lead": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 1.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.lead": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 1.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -3.0,
+     "hf.lead": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 1.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.lead": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -3.0,
+     "hf.lead": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 0.57,
+    "moves": {
+     "hf.ice": -6.0,
+     "hf.lead": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   }
+  ]
+ },
+ "forensics": [
+  {
+   "t": 21.064,
+   "step": 0.03359,
+   "threshold": 0.02686,
+   "over_threshold_db": 1.94,
+   "z": 10.0,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "ice",
+     "share": 0.781,
+     "signed": -0.02741
+    },
+    {
+     "stem": "lead",
+     "share": 0.215,
+     "signed": -0.00754
+    }
+   ],
+   "raw_step_fs": 0.0392,
+   "notes": []
+  }
+ ],
+ "notes": [
+  "clicks: sham replay (no change) reproduces the gate's 1 event(s) exactly (decomposition R^2 0.988); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 0.6 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.99); gains choir 0.85, harp 2.57, ice 2.67, lead 2.62, low 2.62, pan 2.72, strings 2.71, timpani 2.74",
+  "event 21.064s [single source] ice 78%, lead 22%; step 0.0336 vs threshold 0.0269 (+1.9 dB over)",
+  "risk closure: the levers that move this row belong to ice, so every row of those stems was loaded as a constraint before the plan was solved"
+ ]
+}

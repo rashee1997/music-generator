@@ -1,0 +1,63 @@
+{
+  "kind": "instrument",
+  "name": "snow_handpan",
+  "engine": "modal/1",
+  "description": "A modelled handpan with a longer, softer strike: the pulse under the aurora, doubled by the cello.",
+  "character": "a cold steel tongue drum hit with a gloved hand: round, slightly muffled, ringing longer than it should.",
+  "range": [
+    50,
+    76
+  ],
+  "sustain": false,
+  "excitation": {
+    "kind": "impact",
+    "tau": 0.007
+  },
+  "modes": {
+    "ratios": [
+      1.0,
+      2.0,
+      3.0,
+      4.78,
+      6.31
+    ],
+    "t60": 3.0,
+    "damp_exp": 0.72,
+    "gain_exp": 1.25,
+    "strike_spread": 0.3
+  },
+  "body": {
+    "f1": 98.0,
+    "ratios": [
+      1.0,
+      1.72
+    ],
+    "t60": 0.5,
+    "damp_exp": 0.8
+  },
+  "noise": {
+    "color": "pink",
+    "band": [
+      900.0,
+      7000.0
+    ],
+    "level_db": -36.0,
+    "tau": 0.035
+  },
+  "velocity": {
+    "attack_shorten": 0.45,
+    "level_exp": 1.4
+  },
+  "sources": [
+    "Rossing 2001/2004: handpan note-fields tuned 1:2:3 over a Helmholtz body.",
+    "Sonores Acoustics 2024: measured partials near 1:2:3 and the Gu cavity coupling."
+  ],
+  "spatial": {
+    "azimuth": 26.0,
+    "elevation": 2.0,
+    "distance": 2.2,
+    "space": "aurora_over_white_room"
+  },
+  "reverb": 0.4,
+  "gain_db": -9.0
+}

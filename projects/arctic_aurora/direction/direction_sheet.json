@@ -1,0 +1,445 @@
+{
+  "title": "Aurora Over White",
+  "project": "Freebuff demo cue",
+  "version": 1,
+  "medium": "album / standalone cue",
+  "brief": "\"a 30 sec music real snowy arctic norther light orchestra with new instruments, and creative direction\" - the user's words, verbatim",
+  "audience": "a listener on headphones with no picture: the cue has to place them in the snow in ten seconds",
+  "purpose": "make the cold audible: thin air, a light that moves, and a ground that absorbs the top end",
+  "point_of_view": "standing alone on a snowfield, looking up; no narrator, no hero, no percussion of travel",
+  "job": [
+    "place the listener in open snow before the first bar ends",
+    "let the aurora arrive as a change of register and meter, not as a louder chord",
+    "end on the same cell, quieter, so the piece is a circle rather than a build"
+  ],
+  "story": "Still air and a low drone; a glass shimmer opens above it in 6/8; at twelve seconds the meter limps into 5/4 and the aurora is overhead; at twenty-two the pulse squares to 4/4 and the first cell returns, augmented, thinning to one note.",
+  "duration_s": 30.0,
+  "in_point_s": 0.0,
+  "out_point_s": 30.0,
+  "ending": "tail_out",
+  "feel": [
+    "cold",
+    "luminous",
+    "slow-breathing",
+    "wide",
+    "unsentimental"
+  ],
+  "avoid_feel": [
+    "synthetic",
+    "robotic",
+    "flat",
+    "harsh"
+  ],
+  "sections": [
+    {
+      "name": "Still Air",
+      "start_s": 0.0,
+      "end_s": 12.0,
+      "energy": 0.22,
+      "role": "place",
+      "action": "nothing moves; the snow holds the light",
+      "music": "low cello and contrabass drone, a hummed choir, one glass note at a time in 6/8"
+    },
+    {
+      "name": "Aurora",
+      "start_s": 12.0,
+      "end_s": 22.0,
+      "energy": 0.72,
+      "role": "peak",
+      "action": "the light arrives overhead and will not settle",
+      "music": "meter limps into 5/4; handpan pulse, rising violin line, glass answers; choir opens"
+    },
+    {
+      "name": "White Return",
+      "start_s": 22.0,
+      "end_s": 30.0,
+      "energy": 0.34,
+      "role": "resolve",
+      "action": "the light withdraws; the snow is the same as at the start",
+      "music": "4/4 returns; the first cell augmented and inverted, strings thin to a single D, one glass note left"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "aurora cell",
+      "first_at_s": 2.0,
+      "shape": "D5 F#5 A5 G#5 - tonic, third, fifth, raised fourth: a major arpeggio with one lydian splinter",
+      "returns": "transposed up a fourth and sequenced in the 5/4, then inverted and augmented in the return"
+    }
+  ],
+  "instruments": [
+    "ice",
+    "pan",
+    "low",
+    "strings",
+    "lead",
+    "choir",
+    "harp",
+    "timpani"
+  ],
+  "avoid_sounds": [
+    "trailer braams",
+    "four-on-the-floor kick",
+    "a piercing sine lead",
+    "birdsong",
+    "wind sfx"
+  ],
+  "pulse": "a slow 6/8 breath, a 5/4 limp under the aurora, then square 4/4 for the return",
+  "tempo_bpm": [
+    60,
+    60
+  ],
+  "key": "D",
+  "mode": "lydian",
+  "energy": 0.5,
+  "space": "aurora_over_white_room",
+  "hits_at": [
+    12.0,
+    22.0
+  ],
+  "hits": [
+    {
+      "t": 12.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the meter changes and the low strings move from D to G; the first glass note of the aurora",
+      "why": "the light arriving is a change of bar, not a crash: the hit is the floor moving"
+    },
+    {
+      "t": 22.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the 5/4 squares to 4/4 and the cell returns on D, augmented",
+      "why": "the return has to be felt as relief in the body before it is heard as a theme"
+    }
+  ],
+  "mix_intent": {
+    "hero": "lead",
+    "support": [
+      "low",
+      "strings",
+      "pan",
+      "choir",
+      "harp",
+      "ice",
+      "timpani"
+    ],
+    "sits_under": [],
+    "must_hear": [
+      "the glass shimmer by 2 s",
+      "the meter change at 12 s",
+      "the single D at the end"
+    ],
+    "leave_free_hz": [
+      [
+        2000,
+        6000
+      ]
+    ]
+  },
+  "loudness_lufs": -16.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "web",
+    "output_targets": [
+      "stereo"
+    ]
+  },
+  "references": [
+    "northern-lights photography: green low, red high, no horizon line",
+    "a snowfield's acoustic: muffled top end, long dark tail",
+    "Scandinavian orchestral writing at slow tempo, without a film-trailer build"
+  ],
+  "spatial_staging": {
+    "ice": {
+      "azimuth": -38.0,
+      "elevation": 14.0,
+      "distance": 3.4,
+      "space": "aurora_over_white_room"
+    },
+    "pan": {
+      "azimuth": 26.0,
+      "elevation": 2.0,
+      "distance": 2.2,
+      "space": "aurora_over_white_room"
+    },
+    "low": {
+      "azimuth": 0.0,
+      "elevation": -6.0,
+      "distance": 1.6,
+      "space": "aurora_over_white_room"
+    },
+    "strings": {
+      "azimuth": -12.0,
+      "elevation": 4.0,
+      "distance": 2.6,
+      "space": "aurora_over_white_room"
+    },
+    "lead": {
+      "azimuth": 8.0,
+      "elevation": 8.0,
+      "distance": 2.0,
+      "space": "aurora_over_white_room"
+    },
+    "choir": {
+      "azimuth": 34.0,
+      "elevation": 10.0,
+      "distance": 3.2,
+      "space": "aurora_over_white_room"
+    },
+    "harp": {
+      "azimuth": -24.0,
+      "elevation": 6.0,
+      "distance": 2.8,
+      "space": "aurora_over_white_room"
+    },
+    "timpani": {
+      "azimuth": 0.0,
+      "elevation": -8.0,
+      "distance": 2.2,
+      "space": "aurora_over_white_room"
+    }
+  },
+  "immersive": {
+    "enabled": false,
+    "why": "a two-channel cue; the space is a still field, not a moving camera",
+    "engine": "hoa_bus",
+    "anchors": [],
+    "movers": [],
+    "height": {},
+    "room_changes": [],
+    "must_hear": [],
+    "deliverables": [
+      "stereo"
+    ],
+    "notes": "stereo only: the brief asked for a cue, not an immersive delivery"
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "wonder",
+      "calm"
+    ],
+    "registers": [
+      "cinematic",
+      "orchestral"
+    ],
+    "scenes": [
+      "establish",
+      "reveal"
+    ],
+    "tensions": [],
+    "avoid": [
+      "tense"
+    ]
+  },
+  "piece_type": "aurora_over_white",
+  "gate_reason": "`aurora_over_white` is this project's own profile, cloned from `orchestral`: the piece is judged on an orchestral landscape's rows, and its slow pulse and long tails are the subject, not a fault.",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "fps": null,
+    "cuts": [],
+    "cut_source": null,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only piece: leave enabled false. For a cue against a cut, run scripts/video_score.py and it fills this block."
+  },
+  "notes": "The glass is an interpretation of the light, not a recording of it: auroral sound is disputed (Laine's crackles at ~70 m are corona discharge). No wind SFX was added; the brief asked for music.",
+  "meter": {
+    "plan": "6/8 Still Air (bars 1-4), 5/4 Aurora (bars 5-6), 4/4 White Return (bars 7-8)",
+    "why": "6/8 is breath; the aurora is a 5/4 limp that will not settle; the return is square 4/4 because the snow is still, not because 4/4 is the default"
+  },
+  "harmony_plan": [
+    {
+      "section": "Still Air",
+      "root": "D",
+      "key": "D lydian",
+      "move": "Dmaj7#11 held; no cadence, the #4 (G#) is the light"
+    },
+    {
+      "section": "Aurora",
+      "root": "G",
+      "key": "D lydian",
+      "move": "Gmaj7#11 -> Bm9: a step up and a relative minor, no dominant"
+    },
+    {
+      "section": "White Return",
+      "root": "D",
+      "key": "D lydian",
+      "move": "Dmaj9, open; ends on D with the third, no cadence"
+    }
+  ],
+  "expression": {
+    "sonic_picture": "The first ten seconds are a low D under a hummed choir with one glass note above it; the middle is the same field with a handpan pulse and a violin climbing, the glass answering higher each time; the last note is a single D in the cello with one glass harmonic left hanging in the room.",
+    "performer": "The cellist bows long and evenly, changing bow only at the section turns. The violinist plays the rising line without vibrato until the top note, then lets it bloom. The handpan player strikes with a gloved hand, softer on the off-beats. The choir hums with closed mouths and breathes together.",
+    "producer_moves": [
+      "keep the glass wide and far, never centred",
+      "let the 5/4 arrive as a floor change, not a riser",
+      "ride the room's high end down as the light leaves"
+    ],
+    "anti_generic": "No trailer braam, no four-on-the-floor, no wind SFX, no Shepard riser: the drama is a meter change.",
+    "cues": [
+      {
+        "section": "Still Air",
+        "arousal": "low",
+        "mode_register": "D lydian, low strings and high glass",
+        "tempo_trend": "steady 60",
+        "dynamics": "pp to p",
+        "articulation": "arco, sustained, rubbed glass",
+        "timbre": "dark low end, thin high shimmer"
+      },
+      {
+        "section": "Aurora",
+        "arousal": "mid-high",
+        "mode_register": "D lydian, mid strings and violin",
+        "tempo_trend": "same pulse, 5/4",
+        "dynamics": "mp to mf",
+        "articulation": "legato, struck handpan",
+        "timbre": "wide, bright but not piercing"
+      },
+      {
+        "section": "White Return",
+        "arousal": "low",
+        "mode_register": "D lydian, low cello",
+        "tempo_trend": "steady, 4/4",
+        "dynamics": "p to pp",
+        "articulation": "arco, one glass note",
+        "timbre": "dark, close, snow-muffled"
+      }
+    ],
+    "theme": {
+      "contour": "D-F#-A-G#: up a third, up a third, then a half-step down from the fifth to the raised fourth",
+      "interval_character": "two rising thirds and one semitone; the semitone is the only tension in the cell",
+      "rhythm_cell": "three even notes then a longer one, always starting off the beat",
+      "variation_plan": "statement in 6/8; sequence up a fourth in 5/4 with the semitone delayed; inversion and augmentation in 4/4, ending on D",
+      "why_memorable": "the cell is a major arpeggio with one lydian note; the listener remembers the splinter, and the return inverts it so the same four notes feel colder"
+    }
+  },
+  "idiom": {
+    "tradition": "northern European orchestral landscape writing",
+    "why": "the brief is a place, not a culture: the piece borrows the slow, static orchestral bed of Nordic film music without quoting a folk tune",
+    "conventions": [
+      "sustained string bed with slow harmonic motion",
+      "high harmonics as light, not melody",
+      "no percussion except a single timpani at a turn"
+    ],
+    "avoid_conventions": [
+      "a S\u00e1mi joik melody (not this piece's to use)",
+      "Hollywood braams and risers",
+      "a four-on-the-floor pulse under the aurora"
+    ],
+    "sources": [
+      "reports/research_arctic_aurora_orchestral_cue.md",
+      "orchestral-writing"
+    ],
+    "cues": {
+      "mode": "lydian",
+      "tempo": "60",
+      "articulation": "arco and rubbed glass",
+      "density": "sparse",
+      "ornamentation": "none; the glass is the only colour"
+    }
+  },
+  "instrumentation": {
+    "why": "a low string floor, one high modelled glass for the light, a modelled handpan for the pulse, and a choir for air",
+    "parts": [
+      {
+        "part": "low",
+        "preset": "cello",
+        "family": "bowed",
+        "role": "bass",
+        "why": "the ground; D2 and A2 under everything"
+      },
+      {
+        "part": "strings",
+        "preset": "string_ensemble",
+        "family": "bowed",
+        "role": "pad",
+        "why": "the still air; no melody, just the field"
+      },
+      {
+        "part": "lead",
+        "preset": "violin",
+        "family": "bowed",
+        "role": "melody",
+        "why": "the only human line; it carries the cell in the aurora"
+      },
+      {
+        "part": "choir",
+        "preset": "vocal_hum",
+        "family": "voice",
+        "role": "pad",
+        "why": "breath in the cold; a hum, not words"
+      },
+      {
+        "part": "ice",
+        "preset": "synth:ice_glass",
+        "family": "synth",
+        "role": "texture",
+        "why": "the light: no bank has a glass harmonica, and a recording would claim a sound the aurora may not make"
+      },
+      {
+        "part": "pan",
+        "preset": "synth:snow_handpan",
+        "family": "synth",
+        "role": "arp",
+        "why": "the pulse in 5/4: a handpan has no GM program, and its 1:2:3 tuning is measured"
+      },
+      {
+        "part": "harp",
+        "preset": "harp",
+        "family": "plucked",
+        "role": "arp",
+        "why": "two or three notes of ice at the return"
+      },
+      {
+        "part": "timpani",
+        "preset": "timpani",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "one low hit at each meter change, nothing else"
+      }
+    ],
+    "vocabulary": [
+      "arco",
+      "sul tasto",
+      "harmonics",
+      "hum",
+      "struck",
+      "rubbed"
+    ]
+  },
+  "acoustics": {
+    "why": "a wide open field with a long, dark tail: distance must remove the top end, as snow does",
+    "space": "aurora_over_white_room",
+    "room": {
+      "geometry": "open snowfield, no walls",
+      "rt60_s": 3.2,
+      "materials": [
+        "snow",
+        "ice",
+        "cold air"
+      ]
+    },
+    "sources": [
+      "Capelli et al. 2016 (snow attenuation 0.3-1.6 dB/cm, 10-35 kHz)",
+      "reports/research_arctic_aurora_orchestral_cue.md"
+    ],
+    "measurements": []
+  },
+  "predicted_gate_conflicts": []
+}
