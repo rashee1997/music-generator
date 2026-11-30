@@ -82,6 +82,7 @@
    }
   },
   "stem.dropout": {
+   "relax": "ask",
    "meaning": "a short hole in one stem",
    "params": {
     "min_ms": {
@@ -105,6 +106,7 @@
    }
   },
   "stem.cut": {
+   "relax": "ask",
    "meaning": "a level step with no release at a section boundary or the end",
    "params": {
     "drop_db": {
@@ -122,6 +124,7 @@
    }
   },
   "stem.end": {
+   "relax": "ask",
    "meaning": "a stem truncated at full level",
    "params": {
     "min_decay_db": {
@@ -139,6 +142,7 @@
    }
   },
   "stem.edge": {
+   "relax": "ask",
    "meaning": "a stem starts or stops away from its own score notes",
    "params": {
     "max_silence_ms": {
@@ -150,6 +154,7 @@
    }
   },
   "stem.tick": {
+   "relax": "ask",
    "meaning": "a periodic tick in a stem that should have no beat",
    "params": {
     "rho": {
@@ -191,6 +196,7 @@
    }
   },
   "stem.dead": {
+   "relax": "ask",
    "meaning": "a part missing/dropped against the score dynamics",
    "params": {
     "under_db": {
@@ -222,6 +228,7 @@
    "protected": true
   },
   "stem.dc": {
+   "relax": "ask",
    "meaning": "DC offset on one stem",
    "params": {
     "dc_max": {
@@ -233,6 +240,7 @@
    }
   },
   "stem.flatness": {
+   "relax": "ask",
    "meaning": "a noise burst in a tonal stem",
    "params": {
     "threshold": {
@@ -1138,6 +1146,7 @@
    }
   },
   "imm.foldown": {
+   "relax": "ask",
    "meaning": "mono fold-down level loss",
    "params": {
     "max_lu": {
@@ -1189,6 +1198,7 @@
    }
   },
   "natural.aliasing": {
+   "relax": "ask",
    "meaning": "energy above 15 kHz that a transposed sample should not have (interpolation images)",
    "why": "rendering naturalness (references/instruments-and-vocals/natural-instruments.md, humanization.md)",
    "params": {
@@ -1734,6 +1744,7 @@
    }
   },
   "imm.low_fold": {
+   "relax": "ask",
    "meaning": "mono fold-down loss below the bass corner",
    "params": {
     "max_db": {
@@ -1751,6 +1762,7 @@
    }
   },
   "mix.band_fold": {
+   "relax": "ask",
    "meaning": "mono fold-down loss in each auditory band, 100-5000 Hz",
    "params": {
     "max_db": {
@@ -1821,6 +1833,7 @@
    }
   },
   "lfe.polarity": {
+   "relax": "ask",
    "meaning": "LFE1 and LFE2 are not in opposed polarity",
    "hint": "fix lfe.polarity in the layout, or the bass preset that is inverted",
    "params": {
@@ -1833,6 +1846,7 @@
    }
   },
   "lfe.fold_loss": {
+   "relax": "ask",
    "meaning": "summing the two low-frequency channels into one loses no level in any 1/3 octave",
    "hint": "reduce the decorrelation (stages or max_group_delay_ms) or narrow the stereo bass",
    "params": {
@@ -1857,6 +1871,7 @@
    }
   },
   "front.fold_phantom": {
+   "relax": "ask",
    "meaning": "the centre folded into L and R keeps its interaural time and level cues (measured head set)",
    "hint": "move content off L/R toward C, or lower the inter-channel correlation of L and R",
    "params": {
@@ -2392,10 +2407,12 @@
    }
   },
   "channel.virtual": {
+   "relax": "ask",
    "meaning": "the delivered channels map to the layout the target claims, or to the virtual speaker sphere for AmbiX",
    "why": "per-channel and per-bar delivery QA for any channel count (scripts/channel_qa.py, references/spatial/virtual-speaker-qa.md). A real layout uses its speaker positions; order-5 AmbiX decodes to the 36-point ambix_qa_36 sphere; an undeclared file is still checked per channel."
   },
   "channel.bars": {
+   "relax": "ask",
    "meaning": "an isolated bar where one channel jumps, drops out, flips polarity or swings the spatial balance while the other channels stay still",
    "params": {
     "jump_db": {

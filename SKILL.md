@@ -47,8 +47,20 @@ Follow these steps in order. Never skip steps.
 | 4 | **Create presets** | `python scripts/presets.py scaffold instruments/vocals/environments/calls/sfx <name> --project <dir>`. Every project also has its own mix preset (`scaffold mix <name> --project <dir>`, only what the piece changes; the rest is `references/data/mix_defaults.json`); the gate refuses the shipped default. Each needs unique spatial placement. A `calls` preset is one animal's call as data, played by an environment layer (`"primitive": "animal_call"`). | Presets in project with character, spatial.azimuth/distance |
 | 5 | **Write score** | Create `<dir>/scores/<title>_score.json` (declarative, references presets). Use [`templates/custom_score_template.py`](templates/custom_score_template.py) for exact control. | Valid JSON with tracks referencing presets |
 | 6 | **Render & gate** | `python scripts/pipeline.py <dir>/scores/<title>_score.json --project <dir>` | `out/master.wav` (a copy of the newest version), `out/master_vNN.wav`, `out/versions.json`, `<master>.json` tags, `stems/`, `midi/`, `reports/ci_report.json` with 0 FAIL |
-| 7 | **Revise** | Change ONE lever at a time ([`references/workflow/music-direction-revision.md`](references/workflow/music-direction-revision.md) §6). Re-run step 6 until green (max 5 attempts). Never loosen a threshold on your own: if a row that matters is the obstacle, ask the user first (AGENTS.md rule 20). Revising a certified piece: AGENTS.md rule 21 (a new part, a lifted EQ or a layered hit each move another row). | All gates pass |
+| 7 | **Revise** | Change ONE lever at a time ([`references/workflow/music-direction-revision.md`](references/workflow/music-direction-revision.md) §6). Re-run step 6 until green (max 5 attempts, recorded by `python scripts/gate_guard.py <project>`, which exits 3 with `[STOP]` when the count stops coming down). Never loosen a threshold on your own: a tier-1 row cannot be relaxed at all, and the tier-1 rows `rows.json` marks `"relax": "ask"` are waived only by the user (`gate_profiles.py relax --user-approved`, which writes `"waiver": true`). A tier-2 row that matters asks the user first (AGENTS.md rule 20). Revising a certified piece: AGENTS.md rule 21 (a new part, a lifted EQ or a layered hit each move another row). | All gates pass |
 | 8 | **Listen & deliver** | `python scripts/listen.py out/master.wav --direction direction/<sheet>.json` | Verify and report results |
+
+## Which rows may be relaxed
+
+Every gate row has one of three jobs (`python3 scripts/gate_tiers.py list`, `row <id>`):
+
+| Tier | What it is | What a profile or score may do |
+|---|---|---|
+| 1, invariant | a broken file, delivery or decode | nothing. Twelve rows are `protected`; the 17 marked `"relax": "ask"` (a bank, the engine or a codec can break them) may be waived by the user only, recorded as `"waiver": true` |
+| 2, expressive | a judgement about the piece | relax or skip with a measurement, a reason and an `rca.py` verdict of `mismatch` |
+| 3, advisory | telemetry | nothing to relax: it prints INFO or WARN and never FAILs |
+
+`gate_profiles.py relax` enforces this itself: it refuses a tier-1 row with the reason, and refuses an `ask` row without `--user-approved`. The sheet's `predicted_gate_conflicts` is the one honest way to reach `mismatch` for a row you expect: written before the first render, with the score's sha256, so it cannot be added after the result is known.
 
 ## What the piece is: focus and intent
 

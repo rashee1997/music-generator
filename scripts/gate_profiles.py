@@ -73,7 +73,7 @@ def _load_rows(path=ROWS_PATH):
     rows, sources = {}, {}
     for rid, spec in (doc.get('rows') or {}).items():
         entry = {'meaning': spec.get('meaning', '')}
-        for k in ('protected', 'no_skip', 'hint'):
+        for k in ('protected', 'no_skip', 'hint', 'relax'):
             if spec.get(k):
                 entry[k] = spec[k]
         params, src = {}, {}
@@ -172,6 +172,53 @@ def genre_profile(genre):
 def canonical(rid):
     """The profile row that owns a reported row id (identity when it already is a profile row)."""
     return ALIASES.get(rid, rid)
+
+
+# ---------- who may relax a row ----------
+# A tier-1 row is a fault regardless of genre (scripts/gate_tiers.py). Before this, only the twelve `protected` rows were
+# refused, so 36 of the 48 invariants could be relaxed or skipped by any profile - the quiet way to switch the gate off.
+# The authority is now the row's tier, and a tier-1 row leaves it only by declaring `"relax": "ask"` in rows.json: those
+# are the rows whose failure can come from the render engine, the sample bank or the delivery codec rather than from the
+# written music, and a piece waives one only with the user's approval recorded in the profile (rule 20).
+RELAX_NEVER, RELAX_ASK, RELAX_MEASURE = 'never', 'ask', 'measure'
+
+
+def relax_authority(rid):
+    """What a profile may do with a row: `never` (a tier-1 invariant), `ask` (tier 1, waivable by the user only) or
+    `measure` (tier 2/3: a bounded relaxation with the measurement and a reason).
+
+    The tier is read from the one map that owns it (`references/data/presets/gate/tiers.json`), never copied here, so a
+    row cannot be an invariant for the gate and a judgement for the relaxation route.
+    """
+    rid = canonical(rid)
+    spec = ROWS.get(rid)
+    if spec is None:
+        return RELAX_NEVER
+    if spec.get('protected'):
+        return RELAX_NEVER
+    if spec.get('relax') == RELAX_ASK:
+        return RELAX_ASK
+    try:
+        import gate_tiers
+        tier = gate_tiers.tier_of(rid)
+    except Exception:
+        tier = None
+    return RELAX_NEVER if tier == '1' else RELAX_MEASURE
+
+
+def authority_note(rid):
+    """One sentence on who may relax this row, for a refusal message."""
+    rid = canonical(rid)
+    auth = relax_authority(rid)
+    if ROWS.get(rid, {}).get('protected'):
+        return 'protected: no profile or score can touch it, so the audio is the only fix'
+    if auth == RELAX_NEVER:
+        return ('tier 1 (invariant): no genre, scene or brief makes it acceptable, so nothing may relax or skip it - '
+                'fix the notes, the presets or the placement')
+    if auth == RELAX_ASK:
+        return ('tier 1, waivable only by the user (rule 20): it can fail because of the bank, the engine or the codec '
+                'rather than the music, so ask first and then re-run with --user-approved')
+    return 'tier 2/3: a bounded relaxation with the measurement in the reason'
 
 
 def _pspec(row, name):
@@ -438,13 +485,23 @@ def row_problems(rows, where):
         if mode not in MODES:
             problems.append(f'{where}: {rid}.mode "{mode}" is not one of {MODES}')
             continue
-        extra = [k for k in cfg if k not in ('mode', 'reason', 'fallback') and k not in (ROWS[rid].get('params') or {})]
+        extra = [k for k in cfg if k not in ('mode', 'reason', 'fallback', 'waiver') and k not in (ROWS[rid].get('params') or {})]
         for k in extra:
             problems.append(f'{where}: row "{rid}" has no parameter "{k}". Parameters: {sorted(ROWS[rid].get("params") or {}) or "none"}')
         if ROWS[rid].get('protected'):
             if mode != 'apply' or len(cfg) > (1 if 'mode' in cfg else 0):
                 problems.append(f'{where}: "{rid}" is a protected row: it cannot be relaxed, skipped or retuned by any type of music')
             continue
+        auth = relax_authority(rid)
+        if mode in ('relax', 'skip') and auth == RELAX_NEVER:
+            problems.append(f'{where}: "{rid}" is a tier-1 invariant: no profile or score may relax or skip it ({authority_note(rid)})')
+        elif auth == RELAX_ASK:
+            if mode == 'skip':
+                problems.append(f'{where}: "{rid}" is a tier-1 row waivable only with numbers: a waiver relaxes the figure, '
+                                f'it never skips the row')
+            elif not cfg.get('waiver'):
+                problems.append(f'{where}: "{rid}" is a tier-1 invariant that only the user may waive (rule 20). Ask, then '
+                                f'record the approval with `gate_profiles.py relax --user-approved` (it writes "waiver": true)')
         if mode == 'skip' and ROWS[rid].get('no_skip'):
             problems.append(f'{where}: "{rid}" cannot be skipped (it is the rule that makes the others safe); relax its numbers instead')
         if mode in ('relax', 'skip') and not str(cfg.get('reason', '')).strip():
@@ -809,7 +866,10 @@ def resolve(score):
         errors += row_problems(over, 'score "gate"')
         for rid, cfg in over.items():
             rid = canonical(rid)
-            if rid in ROWS and not ROWS[rid].get('protected'):
+            # an override that the row's own rule refuses does not take effect: a tier-1 row stays judged, and the
+            # error above is the FAIL the report shows. Recording the FAIL but still skipping the row would be the
+            # gate-hack this rule exists to close.
+            if rid in ROWS and not ROWS[rid].get('protected') and not row_problems({rid: cfg}, 'score "gate"'):
                 rows[rid] = presets._deep_merge(rows.get(rid, {}), cfg)
     return Profile(names, how, why, flags, rows, errors, focus, expr, scene)
 
@@ -817,8 +877,10 @@ def resolve(score):
 # ---------- command line ----------
 def _row_line(rid, cfg):
     m = cfg.get('mode', 'apply')
-    nums = ', '.join(f'{k}={v}' for k, v in cfg.items() if k not in ('mode', 'reason', 'fallback'))
-    return f'    {rid:22s} {m:5s} {nums}  - {cfg.get("reason", "")}'
+    if cfg.get('waiver'):
+        m += '+waive'
+    nums = ', '.join(f'{k}={v}' for k, v in cfg.items() if k not in ('mode', 'reason', 'fallback', 'waiver'))
+    return f'    {rid:22s} {m:11s} {nums}  - {cfg.get("reason", "")}'
 
 
 def cmd_list():
@@ -837,7 +899,8 @@ def cmd_list():
 def cmd_rows():
     for rid, r in ROWS.items():
         ps = ', '.join(f'{k}={v[0]} ({v[1]}..{v[2]})' if len(v) == 3 and not isinstance(v[0], str) else f'{k}={"|".join(str(x) for x in v)}' for k, v in (r.get('params') or {}).items())
-        print(f'{rid:22s} {"PROTECTED " if r.get("protected") else ""}{r["meaning"]}' + (f'  [{ps}]' if ps else ''))
+        mark = {'never': 'INVARIANT ', 'ask': 'WAIVER    ', 'measure': ''}[relax_authority(rid)]
+        print(f'{rid:22s} {mark}{r["meaning"]}' + (f'  [{ps}]' if ps else ''))
 
 
 def cmd_explain(score_path):
@@ -878,22 +941,31 @@ def _failing_measurements(project, rid):
     return found
 
 
-def cmd_relax(row, project, sets, reason, profile=None):
+def cmd_relax(row, project, sets, reason, profile=None, user_approved=False):
     """Write a bounded relaxation into the project's own gate profile, only for a row the last render measured as failing.
 
     This is the route the profile exists for (AGENTS 6.3): a number inside the row's range, a reason, and the measurement that
-    justifies it, recorded in the profile so the report lists it as `gate_relax`. It refuses a protected row, a value outside the
-    range, a row that did not fail in the last render, and a reason of fewer than six words. It never skips a row."""
+    justifies it, recorded in the profile so the report lists it as `gate_relax`. It refuses a tier-1 invariant (fix the audio),
+    a tier-1 waivable row without `--user-approved` (rule 20: ask first), a value outside the range, a row that did not fail in
+    the last render, and a reason of fewer than six words. It never skips a row."""
     if not (row and project and sets):
-        print('usage: gate_profiles.py relax <row> --project <dir> --set PARAM=VALUE [--set ...] --reason "<why>"')
+        print('usage: gate_profiles.py relax <row> --project <dir> --set PARAM=VALUE [--set ...] --reason "<why>" [--user-approved]')
         return 2
     rid = canonical(row)
     if rid not in ROWS:
         print(f'unknown row "{row}". Rows: {", ".join(sorted(ROWS))}')
         return 2
+    auth = relax_authority(rid)
     if ROWS[rid].get('protected'):
         print(f'"{rid}" is a protected row: no profile can relax it. Fix the audio.')
         return 1
+    if auth == RELAX_NEVER:
+        print(f'"{rid}" is a tier-1 invariant: no profile can relax it. {authority_note(rid)}')
+        return 1
+    if auth == RELAX_ASK and not user_approved:
+        print(f'"{rid}" is a tier-1 invariant that only the user may waive. Say the row, the measured value and limit, the cost '
+              f'of the fix and what the waiver would hide, get a clear yes, then re-run with --user-approved.')
+        return 2
     params = {}
     for item in sets:
         k, _, v = item.partition('=')
@@ -915,6 +987,8 @@ def cmd_relax(row, project, sets, reason, profile=None):
     doc = json.load(open(path, encoding='utf-8'))
     worst = ', '.join(f'{m[0] or "master"} {m[1]:.3g} {m[2] or ""}'.strip() if isinstance(m[1], (int, float)) else f'{m[0] or "master"}' for m in measured[:4])
     entry = dict(mode='relax', reason=f'{str(reason).strip()} Measured in the last render: {worst}.', **params)
+    if auth == RELAX_ASK:
+        entry['waiver'] = True
     bad = row_problems({rid: entry}, name)
     if bad:
         print('\n'.join(bad))
@@ -923,7 +997,8 @@ def cmd_relax(row, project, sets, reason, profile=None):
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(doc, f, indent=1, ensure_ascii=False)
         f.write('\n')
-    print(f'{name}: {rid} relaxed to {params} ({worst}); the report will list it as gate_relax')
+    how = 'WAIVED (tier-1, user-approved)' if auth == RELAX_ASK else 'relaxed'
+    print(f'{name}: {rid} {how} to {params} ({worst}); the report will list it as gate_relax')
     return 0
 
 
@@ -936,6 +1011,8 @@ def main():
     ap.add_argument('--set', dest='sets', action='append', default=[], metavar='PARAM=VALUE', help='relax: a parameter of the row (repeatable)')
     ap.add_argument('--reason', default='', help='relax: why this piece needs it (the measurement is added from the last render)')
     ap.add_argument('--profile', default=None, help='relax: the project profile to edit (default: the only one)')
+    ap.add_argument('--user-approved', dest='user_approved', action='store_true',
+                    help='relax: the user approved waiving a tier-1 row (rule 20); required for a row rows.json marks relax=ask')
     a = ap.parse_args()
     if a.project:
         presets.add_project(a.project)
@@ -948,7 +1025,7 @@ def main():
     elif a.cmd == 'new':
         print('wrote', presets.scaffold('gate', a.arg, a.project or '.', a.from_name))
     elif a.cmd == 'relax':
-        sys.exit(cmd_relax(a.arg, a.project, a.sets, a.reason, a.profile))
+        sys.exit(cmd_relax(a.arg, a.project, a.sets, a.reason, a.profile, a.user_approved))
     elif a.cmd == 'check':
         bad = problems()
         print('\n'.join(bad) if bad else 'all gate profiles are valid')

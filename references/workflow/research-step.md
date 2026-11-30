@@ -9,6 +9,22 @@ load_when:
 
 # Research step (knowledge base first, then web)
 
+## 1a. The five answers the research must produce (AGENTS 3.7)
+
+Research that only lists sources has not been done. Each pillar below has a home in the work, and a pillar with no answer is a
+question for the user, not a guess in the score:
+
+| Pillar | The question | Where the answer lands |
+|---|---|---|
+| 1. Musical and cultural idiom | what this tradition/genre actually does, and which clichés of it this piece must not do | the sheet's `idiom` (`tradition`, `conventions`, `avoid_conventions`, `cues`, `sources`); `references/scoring/cultural-soul.md` |
+| 2. Instrument and sound-bank feasibility | can the bank make this sound at all, at this range and dynamic? | the sheet's `instrumentation.parts[]` (`family`, `bank`, `range`) and `STATUS.md`'s `[bank]` lines; `scripts/soundbank_audit.py`, `scripts/sfz_catalog.py`, `references/instruments-and-vocals/` |
+| 3. Performance and articulation | how a player makes it, and which humanizer rule carries that | `instrumentation.parts[].articulations`, the score's `humanize` block, `references/mixing/humanization.md` (KTH timing, articulation, dynamics) |
+| 4. Physical acoustic and spatial world | where the sound happens: the room, its tail, what absorbs it, what it travels through | the sheet's `acoustics` (`why`, `space`, `room`, `sources`, `measurements`); `references/spatial/acoustic-laws.md`, the room presets |
+| 5. Knowledge persistence | what is now known that the next piece needs | an edit to `references/` or `knowledgebase/` (with a source, rule 16), or one lesson entry (`lessons.py add`), never a chat message |
+
+The first four become the four blocks of the direction sheet (AGENTS 4.3b) and are validated there
+(`project_gate.research_block_problems`). The fifth is the only one that outlives the piece.
+
 
 0. **Research Preflight (Mandatory before authoring presets or custom scores):**
    Before creating or scaffolding any instrument, vocal style, cultural fusion soul, DSP synthesis model, or ambient soundscape preset, conduct grounded ethnomusicological, acoustic, and environmental research in two distinct, sequential steps:

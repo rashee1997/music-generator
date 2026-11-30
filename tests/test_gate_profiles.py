@@ -525,22 +525,40 @@ class TestRelaxCommand(unittest.TestCase):
         return json.load(open(os.path.join(self.d, 'presets', 'gate', 'mine.json')))
 
     def test_a_measured_failure_is_relaxed_with_its_measurement_in_the_reason(self):
-        rc = gpf.cmd_relax('stem.dead', self.d, ['under_db=16'], 'the escape is a release by design and fades on purpose')
+        # stem.dead is a tier-1 row whose failure can be the bank's (a one-layer sample), so it is waivable by the user only
+        rc = gpf.cmd_relax('stem.dead', self.d, ['under_db=16'], 'the escape is a release by design and fades on purpose',
+                           user_approved=True)
         self.assertEqual(rc, 0)
         row = self.profile()['rows']['stem.dead']
-        self.assertEqual((row['mode'], row['under_db']), ('relax', 16.0))
+        self.assertEqual((row['mode'], row['under_db'], row['waiver']), ('relax', 16.0, True))
         self.assertIn('horns 13.2 dB', row['reason'])
         self.assertEqual(gpf.row_problems(self.profile()['rows'], 'mine'), [])
 
+    def test_a_tier_1_invariant_is_refused(self):
+        json.dump(dict(rows=[dict(row='dropout', stem='pad', level='FAIL', value=0.8, unit='s', detail='hole 0.8 s')]),
+                  open(os.path.join(self.d, 'presets', 'gate', 'data', 'stem_gate.json'), 'w'))
+        self.assertEqual(gpf.cmd_relax('dropout', self.d, ['min_gap_s=0.9'],
+                                       'the pad rests for a moment in the second section', user_approved=True), 1)
+        self.assertEqual(self.profile()['rows'], {})
+
+    def test_a_tier_1_waiver_needs_the_users_approval_first(self):
+        self.assertEqual(gpf.cmd_relax('stem.dead', self.d, ['under_db=16'],
+                                       'the escape is a release by design and fades on purpose'), 2)
+        self.assertEqual(self.profile()['rows'], {})
+        self.assertEqual(gpf.cmd_relax('stem.edge', self.d, ['max_silence_ms=60'],
+                                       'the tail is soft by design here', user_approved=True), 1)
+
     def test_a_row_that_did_not_fail_is_refused(self):
-        self.assertEqual(gpf.cmd_relax('stem.edge', self.d, ['max_silence_ms=60'], 'the tail is soft by design here'), 1)
+        self.assertEqual(gpf.cmd_relax('shape.contrast', self.d, ['min_velocity_delta=10'],
+                                       'the two sections differ in density alone'), 1)
         self.assertEqual(self.profile()['rows'], {})
 
     def test_a_protected_row_is_refused(self):
         self.assertEqual(gpf.cmd_relax('clicks', self.d, ['mad_z=9'], 'a click that the piece does not need to avoid'), 1)
 
     def test_a_number_outside_the_range_is_refused(self):
-        self.assertEqual(gpf.cmd_relax('stem.dead', self.d, ['under_db=99'], 'the escape is a release by design and fades on purpose'), 1)
+        self.assertEqual(gpf.cmd_relax('stem.dead', self.d, ['under_db=99'],
+                                       'the escape is a release by design and fades on purpose', user_approved=True), 1)
         self.assertEqual(self.profile()['rows'], {})
 
     def test_a_project_score_without_piece_type_is_refused_not_inferred(self):
@@ -548,7 +566,7 @@ class TestRelaxCommand(unittest.TestCase):
         self.assertEqual(gpf.project_profile_problems(dict(piece_type='mine', tracks=[]), self.d), [])
 
     def test_a_one_word_reason_is_refused(self):
-        self.assertEqual(gpf.cmd_relax('stem.dead', self.d, ['under_db=16'], 'quiet'), 1)
+        self.assertEqual(gpf.cmd_relax('stem.dead', self.d, ['under_db=16'], 'quiet', user_approved=True), 1)
 
 
 if __name__ == '__main__':

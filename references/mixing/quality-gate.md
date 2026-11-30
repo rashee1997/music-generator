@@ -229,9 +229,7 @@ numbers, come from a **gate profile**: a preset of kind `gate` (`references/data
 - A project profile may not reuse a shipped profile's name (that would retune every piece of that type in the project at once,
   the quiet way to switch the gate off). Give it its own name and `extends` the closest shipped one; the report then says
   which type judged the piece.
-- Hard limits: `loudness`, `true_peak`, `clipping`, `silence`, `clicks`, `channels` are protected (no profile or score can touch them);
-  `roughness`, `ambient_bed`, `modulation_flutter` and `pattern.flags_max` cannot be skipped; every number has a range (a value
-  outside it is an error, because that is loosening, not adapting). A bed may be allowed 6 dB of pump by a profile, never 20. Relax means "a small amount of this is normal", not "off": a dynamics curve that does not move at all is
+- **Hard limits are the tier, not a short list.** Every row has exactly one tier (`references/data/presets/gate/data/tiers.json`, read by `scripts/gate_tiers.py`; the twelve `protected` rows are part of tier 1, not the whole of it). A tier-1 invariant cannot be relaxed or skipped by any profile or score: `loudness`, `true_peak`, `clipping`, `silence`, `clicks`, `channels`, the picture locks, and also `dropout`, `stem.duplicate`, `stem.present`, `end.abrupt`, `cut.hard`, `meta.tags`, `meta.version`, `delivery.*`. Seventeen tier-1 rows are marked `"relax": "ask"` in `rows.json` because a bank, the engine or a codec can break them - `stem.dead` on a one-layer sample, `channel.bars` on a fold, `natural.aliasing` on a synth patch, the `lfe.*` and `mix.band_fold` rows - and only the user can waive one. `roughness`, `ambient_bed`, `modulation_flutter` and `pattern.flags_max` cannot be skipped; every number has a range (a value outside it is an error, because that is loosening, not adapting). A bed may be allowed 6 dB of pump by a profile, never 20. Relax means "a small amount of this is normal", not "off": a dynamics curve that does not move at all is
   still flagged in a dance profile.
 - **The repetition rows count parts, and one row asks for contrast.** `pattern.track_flags_max` fails when a single part carries
   two or more of the pattern flags: one part looping for the whole piece is heard as a loop even when every other part varies, and
@@ -247,12 +245,19 @@ numbers, come from a **gate profile**: a preset of kind `gate` (`references/data
 - **Relaxing is the project profile's job, and it has a command.** After a render has measured a row as failing, and the fix would
   take out what the brief asked for (a release section that is quiet by design, a tail that decays on purpose), write the
   relaxation into the project's own profile:
-  `gate_profiles.py relax <row> --project D --set PARAM=VALUE --reason "<why this piece needs it>"`. It refuses a protected row, a
-  value outside the row's range (`gate_profiles.py rows` lists the ranges), a row that did not fail in the last render, and a
-  one-word reason; it records the measurement in the reason so the report's `gate_relax` line carries it. It is the route for a
-  *mismatch between the row's rule and the brief*. It is not the route for a fault: a click, a hole from a note below the
-  mastering high-pass, a part that is not there. Those are fixed in the notes or the presets. A number a row does not allow
-  (for example a stem that stops 170 ms early, when `stem.edge` allows at most 100 ms) is a fault by definition.
+  `gate_profiles.py relax <row> --project D --set PARAM=VALUE --reason "<why this piece needs it>"`. It refuses a protected row or
+  any tier-1 invariant, a value outside the row's range (`gate_profiles.py rows` lists the ranges, and `gate_tiers.py row <id>`
+  says which tier a row is in), a row that did not fail in the last render, and a one-word reason; it records the measurement in
+  the reason so the report's `gate_relax` line carries it. A tier-1 row marked `"relax": "ask"` is refused as well until you add
+  `--user-approved`, which writes `"waiver": true` beside the number: that is the record of the user's yes, not a note in a chat.
+  It is the route for a *mismatch between the row's rule and the brief*. It is not the route for a fault: a click, a hole from a
+  note below the mastering high-pass, a part that is not there. Those are fixed in the notes or the presets. A number a row does
+  not allow (for example a stem that stops 170 ms early, when `stem.edge` allows at most 100 ms) is a fault by definition.
+- **A prediction made before the render is the only easy route to `mismatch`.** The sheet's `predicted_gate_conflicts` block
+  names the rows the brief is expected to disagree with, with the reason, the expected measurement and the sha256 of the score
+  as written. `rca.py` converts such a row to `mismatch` only while that hash still matches the score that was rendered, and
+  never for a tier-1 row; a prediction whose hash does not match is printed in the evidence and changes no verdict. This is
+  what stops an agent from deciding, after seeing a FAIL, that the row was wrong all along.
 - Commands: `gate_profiles.py list | rows | explain score.json | new <name> --from tense --project D | check`. The project gate runs
   `check`, rejects an unknown `piece_type`, and warns when the type was inferred.
 
@@ -383,8 +388,15 @@ shipped default. Registers whose bands do not overlap give no target and the def
 An agent does not loosen, relax, waive or skip a row on its own judgement (AGENTS.md rule 20). The route is: measure (`rca.py`),
 try the material fix, and where the verdict is `mismatch` or the fix would cost something very important to the piece, ask the
 user with the row, the measured value and limit, the cost of the fix and what the relaxation would hide. On a clear yes, use
-`gate_profiles.py relax` (or a scene `waive_ceiling`) with the measurement and the approval in the reason. Protected rows are
-never loosened.
+`gate_profiles.py relax` - with `--user-approved` when the row is a tier-1 `"ask"` row, which writes `"waiver": true` - or a
+scene `waive_ceiling`, with the measurement and the approval in the reason.
+
+What each answer is worth is decided by the tier, and the tier is not negotiable in the conversation: a protected row and any
+tier-1 row that `rows.json` does not mark `"relax": "ask"` stay as they are even after a yes, because those failures are ones
+the piece can fix (`dropout`, `stem.duplicate`, `meta.tags`, `delivery.channels`, `end.abrupt`). The 17 `ask` rows are the ones
+where the bank, the engine or a codec is the plausible cause, and a waiver there is a fact about the render, recorded per piece.
+Tier 2 is where a musical argument is heard. A loop that keeps not coming down is stopped by `scripts/gate_guard.py`, which
+records the attempt in `presets/gate/data/attempts.json` and exits 3 after five renders without a lower FAIL count.
 
 ### 3k.3 Where a number lives
 

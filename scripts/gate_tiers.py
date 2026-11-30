@@ -112,6 +112,18 @@ def warn_only(path=TIERS_PATH):
     return list(((doc.get('tiers') or {}).get('1') or {}).get('warn_only') or [])
 
 
+def relax_ask(path=TIERS_PATH):
+    """The tier-1 rows `rows.json` marks `"relax": "ask"`: waivable by the user, never silently by a profile.
+
+    These are the invariants whose failure can come from the render engine, the sample bank or the delivery codec rather
+    than from the written music (`stem.dead` on a one-layer GM bank, `channel.bars` on a fold, `natural.aliasing` on a
+    synth patch). They are still tier 1: nothing relaxes them without a recorded user waiver.
+    """
+    import gate_profiles as gp
+    known = set(ids('1', path))
+    return sorted(rid for rid, spec in gp.ROWS.items() if spec.get('relax') == 'ask' and rid in known)
+
+
 def summary(rows, path=TIERS_PATH):
     """{tier: {name, rows, pass, warn, fail, info, unclassified}} for a finished row list, for the scoreboard and
     `reports/ci_report.json`. Rows keep their order inside a tier."""
@@ -175,6 +187,15 @@ def problems(path=TIERS_PATH):
         for rid in (tiers.get(tier) or {}).get('ids') or []:
             if (gp.ROWS.get(rid) or {}).get('protected'):
                 out.append(f'{rid!r} is a protected row: it belongs to tier 1, not tier {tier}')
+    tier1 = set((tiers.get('1') or {}).get('ids') or [])
+    for rid, spec in gp.ROWS.items():
+        if 'relax' not in spec:
+            continue
+        if spec['relax'] != 'ask':
+            out.append(f'{rid!r}: relax must be "ask" (or absent), not {spec["relax"]!r}')
+        elif rid not in tier1:
+            out.append(f'{rid!r} declares relax=ask but is not a tier-1 row: only an invariant needs a user waiver. Rows in '
+                       f'tiers 2 and 3 are already relaxable with a measurement')
     reported = doc.get('reported') or {}
     for rid, tier in reported.items():
         if str(tier) not in TIER_NAMES:
@@ -196,6 +217,10 @@ def cmd_list():
         print(f'  {b["why"]}')
         if b.get('warn_only'):
             print(f'  warn only (physical, verdict not promoted): {", ".join(b["warn_only"])}')
+        if tier == '1':
+            ask = relax_ask()
+            print(f'  waivable by the user only ({len(ask)} of {len(b["ids"])}): {", ".join(ask)}')
+            print(f'  never relaxable ({len(b["ids"]) - len(ask)}): the rest - a fault is fixed in the notes, the presets or the placement')
     print(f'reported without a profile row: {", ".join(sorted(doc.get("reported") or {}))}')
 
 
@@ -207,6 +232,12 @@ def cmd_row(rid):
     doc, _ = _index()
     print(f'{rid}: tier {tier} ({doc["tiers"][tier]["name"]}), blocks: {doc["tiers"][tier]["blocks"]}')
     print(f'  {doc["tiers"][tier]["why"]}')
+    import gate_profiles as gp
+    auth = gp.relax_authority(rid)
+    if auth != gp.RELAX_MEASURE:
+        print(f'  relax: {auth} - {gp.authority_note(rid)}')
+    else:
+        print(f'  relax: measure - a bounded relaxation with the measurement in the reason')
     return 0
 
 

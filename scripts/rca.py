@@ -602,6 +602,83 @@ def collect(ctx, log=None, formats=False):
     return fails
 
 
+def _score_sha(path):
+    """sha256 of the score file as written, or None when it cannot be read."""
+    import hashlib
+    try:
+        with open(path, 'rb') as fh:
+            return hashlib.sha256(fh.read()).hexdigest()
+    except (OSError, TypeError):
+        return None
+
+
+def predictions(project):
+    """{canonical row: prediction} from every direction sheet's `predicted_gate_conflicts`.
+
+    The block is the one place a piece says, before the first render, which rows its own brief is expected to disagree
+    with and why (`references/workflow/research-step.md`, `project_gate.research_block_problems`).
+    """
+    try:
+        import gate_profiles as gp
+    except Exception:
+        gp = None
+    out = {}
+    d = os.path.join(project, 'direction')
+    for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not name.endswith('.json'):
+            continue
+        try:
+            sheet = json.load(open(os.path.join(d, name), encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        for c in sheet.get('predicted_gate_conflicts') or []:
+            if isinstance(c, dict) and c.get('row'):
+                rid = str(c['row'])
+                out[gp.canonical(rid) if gp else rid] = c
+    return out
+
+
+def apply_predictions(findings, ctx):
+    """A row the sheet predicted before the render becomes `mismatch`; a prediction edited afterwards is refused.
+
+    A `mismatch` is the one verdict that makes a bounded relaxation legitimate, so it must not be available after the
+    result is known: it is written down with the sha256 of the score as it stood, and the conversion happens only while
+    that hash still matches. A prediction whose hash does not match is reported as a problem in the evidence and changes
+    no verdict - the piece either re-declares it before the next render or fixes the row.
+    """
+    preds = predictions(ctx.project)
+    if not preds:
+        return findings
+    try:
+        import gate_profiles as gp
+    except Exception:
+        gp = None
+    sha = _score_sha((ctx.case.sources or {}).get('score'))
+    for f in findings:
+        rid = gp.canonical(f['row']) if gp else f['row']
+        pred = preds.get(rid)
+        if pred is None:
+            continue
+        if gp is not None and gp.relax_authority(rid) == gp.RELAX_NEVER:
+            f['evidence'].append('a predicted_gate_conflicts entry names this row, but it is a tier-1 invariant: no '
+                                 'prediction can make a fault a mismatch, so the fix is in the notes, the presets or the placement')
+            continue
+        if sha is None or str(pred.get('score_sha256') or '') != sha:
+            f['evidence'].append('a predicted_gate_conflicts entry names this row, but its score_sha256 does not match the '
+                                 'score as rendered: re-declare it before the next render, never after seeing the result')
+            continue
+        f['predicted'] = str(pred.get('expected') or '')
+        if f['verdict'] == MISMATCH:
+            f['evidence'].append('the sheet predicted this row before the render: ' + f['predicted'])
+            continue
+        f['verdict'] = MISMATCH
+        f['cause'] = 'predicted before the render: ' + str(pred.get('why') or '')
+        f['evidence'].append('predicted_gate_conflicts (written before this render): ' + f['predicted'])
+        f['where'] = ['the prediction holds, so a bounded relaxation is legitimate: gate_profiles.py relax <row> '
+                      '--project <dir> --set PARAM=VALUE --reason "..." (the measurement is added from the last render)'] + list(f['where'])
+    return findings
+
+
 def format_text(findings):
     lines = []
     for f in findings:
@@ -627,7 +704,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     ctx = Ctx(a.project)
     fails = collect(ctx, a.log, a.formats) + (collect_emotion(ctx) if a.emotion else [])
-    findings = analyse(ctx, fails, a.row)
+    findings = apply_predictions(analyse(ctx, fails, a.row), ctx)
     d = os.path.join(ctx.project, 'presets', 'gate', 'data')
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, 'rca.json'), 'w', encoding='utf-8') as fh:

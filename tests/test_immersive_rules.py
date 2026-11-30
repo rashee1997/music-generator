@@ -170,11 +170,15 @@ class TestPresetOwnedSpatial(unittest.TestCase):
     def test_immersive_rows_are_profile_rows(self):
         import gate_profiles as gpf
         for rid in ('imm.cues', 'imm.elevation', 'imm.frontback', 'imm.height_rules', 'imm.band',
-                    'imm.externalization', 'imm.envelopment', 'imm.width', 'imm.foldown',
+                    'imm.externalization', 'imm.envelopment', 'imm.width',
                     'imm.coloration', 'imm.route_parity'):
             self.assertIn(rid, gpf.ROWS, rid)
             self.assertEqual(gpf.row_problems({rid: {'mode': 'relax', 'reason': 'measured exception'}}, 'w'), [], rid)
         self.assertEqual(gpf.row_problems({'imm.band': {'mode': 'relax', 'reason': 'measured', 'min_hf_frac': 0.002}}, 'w'), [])
+        # a fold is a delivery fault, not a musical one: tier 1, waivable by the user only
+        self.assertIn('imm.foldown', gpf.ROWS)
+        self.assertEqual(gpf.relax_authority('imm.foldown'), gpf.RELAX_ASK)
+        self.assertTrue(gpf.row_problems({'imm.foldown': {'mode': 'relax', 'reason': 'measured fold'}}, 'w'))
 
     def test_a_profile_can_skip_an_imm_row_with_a_reason(self):
         import gate_profiles as gpf

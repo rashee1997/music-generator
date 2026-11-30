@@ -106,6 +106,10 @@ The core targets. `listen.py` reads these directly, so fill them with words and 
 | `hits_at` | seconds where a hit, a cut or a reveal must land | `[24.0, 38.0]` |
 | `duration_s` | length the picture needs | `45` |
 | `spatial_staging` | each part's azimuth, elevation and distance; the presets must match | `{"flute": {"azimuth": 0, "distance": 1.4}}` |
+| `idiom` | the tradition this piece writes in, the conventions it follows, the clichés it must not do, and the cues that carry it (`tradition`, `why`, `conventions`, `avoid_conventions`, `cues`, `sources`) | `{"tradition": "western art-music adagio", "avoid_conventions": ["a four-on-the-floor pulse as shorthand for epic"]}` |
+| `instrumentation` | one entry per part: why it carries what it carries, and the `preset`, `family`, `bank`, `role`, `articulations` and `range` that let it | a part whose samples hold nothing above 8 kHz is declared here, not discovered at `realism.air` |
+| `acoustics` | why the space does the job, the room's geometry/`rt60_s`/materials (numbers live in the preset), and the sources or measurement behind them | `{"space": "valley", "room": {"rt60_s": [2.4, 3.2]}, "sources": ["references/spatial/acoustic-laws.md"]}` |
+| `predicted_gate_conflicts` | the rows this brief is expected to disagree with, written **before the first render**, with `why`, `expected` and the score's `score_sha256` | `{"row": "shape.contrast", "why": "the brief holds one mood on purpose", "expected": "~14 dB against a 12 dB floor", "score_sha256": "<64 hex>"}` |
 | `piece_type` | which gate profile judges it; declare it rather than letting keywords guess | `cinematic`, `groove`, `ambient` |
 | `focus` | what carries the piece: a line, a bed, a groove, a surface or a gesture | `drone` for a farewell, `groove` for a beat with no tune |
 | `intent` | what it is, in words the engine owns: emotions, register, scene, tensions, what to avoid | `{"emotions": ["grief"], "scenes": ["farewell"]}` |

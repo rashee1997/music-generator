@@ -85,4 +85,22 @@ lessons:
   fix: hook new stages in pipeline.py, where project_dir is known, and prove them with a real run after deleting the output; identify a published file by its decoded samples, not its bytes or name (certification embeds tags)
   avoid: calling the function directly and calling it tested
   evidence: 2026-11-29, emotion.json
+- id: P12
+  title: a tier that only reports changes nothing
+  keywords: [tier, invariant, relax, waiver, protected, gate-hacking, authority, rows, tiers]
+  symptom: a tier-1 row (a click, a hole, a missing part) relaxed or skipped by a profile, while the report still calls the row an invariant
+  cause: the tier map was read only by the scoreboard, and the relaxation route refused nothing but the twelve protected rows, so 36 of the 48 invariants were relaxable by any profile
+  check: python3 scripts/gate_tiers.py list; then gate_profiles.relax_authority(<row>) - a tier-1 row must come back never or ask
+  fix: 'gate_profiles.relax_authority reads the tier; row_problems refuses a relax or skip it does not allow (including a score''s gate block, which then does not take effect); gate_profiles.py relax needs --user-approved for a relax=ask row, which writes "waiver": true'
+  avoid: 'adding a second list of relaxable rows in Python: the opt-in belongs to rows.json ("relax": "ask"), only on tier-1 rows, where gate_tiers.problems checks it'
+  evidence: 2026-11-30, tests/test_gate_relax_authority.py
+- id: P13
+  title: research that never reaches the gate
+  keywords: [research, idiom, instrumentation, acoustics, prediction, direction sheet, mismatch, score hash, bank]
+  symptom: a research note full of sources, and a piece whose idiom, parts and room are decided at the score - after the gate already said no
+  cause: the sheet had no field for the idiom, the bank's limits, the room's numbers or the rows the brief was expected to disagree with, so step 3.5 decisions ended in a report nothing read
+  check: does the sheet carry idiom, instrumentation, acoustics and predicted_gate_conflicts (AGENTS 4.3b)? project_gate.research_block_problems names what is missing
+  fix: fill the four blocks before the first render; a predicted row needs why, expected and the score's sha256, and rca.py turns it into mismatch only while that hash still matches
+  avoid: writing a prediction after the render - the hash refuses it and the row stays a fault; a tradition with no convention and no anti-pattern is a word, not a direction
+  evidence: 2026-11-30, tests/test_direction_research_blocks.py
 ---

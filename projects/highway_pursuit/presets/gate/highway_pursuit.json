@@ -73,6 +73,7 @@
     },
     "stem.dead": {
       "mode": "relax",
+      "waiver": true,
       "under_db": 15.0,
       "reason": "cymbals in the final 'the_escape' section (sheet energy 0.3) are a fading roll of low-velocity strokes (0.36-0.6) on a one-layer GM sample: the stem sits 13.6 dB under the sheet's energy ratio against the 12 dB limit, in the last section only; the other six sections follow the curve within 3 dB. The notes cannot be louder (velocity 0.4 is already the roll), so the row's expectation does not fit a decaying tail. Measured in the last render: cymbals 13.6 dB, master."
     }

@@ -445,3 +445,37 @@ Risks and answers:
   project or track name in engine code, no relaxation of a row that fails today. A `scene` block is a promise the piece
   is judged against; it can make a piece FAIL that passes now, never the reverse without a `relax` carrying a measurement
   and an `rca` verdict of `mismatch`.
+
+## 6. P0-P3 implemented (2026-11-30): tiers became authority, and research became direction
+
+The tiers landed first as a report (`tiers.json`, `gate_tiers.py`). This pass made them decide something, and closed the
+two holes the audit found: 36 of the 48 invariants were still relaxable because only `protected` was refused, and the
+research that justifies a piece's idiom, parts and room never reached anything the gate could read.
+
+**P0 - the tier decides who may relax a row.** `gate_profiles.relax_authority(row)` returns `never` for a tier-1 row,
+`ask` for the tier-1 rows `rows.json` marks `"relax": "ask"`, and `measure` for tiers 2 and 3. `row_problems` enforces it
+for profiles, for project profiles and for a score's `gate` block (a refused override is reported and does not take
+effect), and `gate_profiles.py relax` refuses a tier-1 row outright and refuses an `ask` row without `--user-approved`,
+which writes `"waiver": true` beside the number. The 17 `ask` rows are the ones whose failure can be the bank, the engine
+or the codec rather than the music (`stem.*`, `natural.aliasing`, `channel.*`, the `lfe.*`/`mix.band_fold` fold rows).
+`gate_tiers.problems` fails an `ask` mark on anything that is not tier 1, so the split cannot drift.
+
+**P1 - the research blocks.** The direction sheet gained `idiom`, `instrumentation`, `acoustics` and
+`predicted_gate_conflicts` (`references/workflow/music-direction.md`, AGENTS 4.3b, checked by
+`project_gate.research_block_problems`). Each is optional so older sheets stay valid, and each must be complete when
+present: a tradition with no convention and no anti-pattern, a part with no reason, a part the sheet never declared, a
+room with no source, a space that disagrees with the sheet's `space`, or a prediction with no score hash is a FAIL.
+
+**P2 - prediction becomes `mismatch`, once.** `rca.apply_predictions` converts a finding to `mismatch` only when the
+sheet predicted the row before the render - proved by the `score_sha256` of the score as written - and never for a
+tier-1 row. A prediction edited after seeing the result is printed in the evidence and changes no verdict. This is the
+only route to `mismatch` that does not depend on the agent's memory of what it believed before the render.
+
+**P3 - the stop condition is a check.** `scripts/gate_guard.py <project>` records each attempt in
+`presets/gate/data/attempts.json` and exits `3` with `[STOP]` after five renders without a lower FAIL count, or
+immediately when a render measures exactly what the last one did. AGENTS 8.2 said this in words; nothing enforced it.
+
+Tests: `tests/test_gate_relax_authority.py`, `tests/test_direction_research_blocks.py`,
+`tests/test_rca_predictions.py`, `tests/test_gate_guard.py`, plus the updated `test_gate_profiles`,
+`test_stem_gate`, `test_immersive_rules` and `test_gate_tiers`. No row default moved, so
+`tests/fixtures/gate/thresholds.json` did not need regenerating.

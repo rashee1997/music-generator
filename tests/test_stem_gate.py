@@ -194,16 +194,21 @@ class ProfileAdoptionTest(unittest.TestCase):
         stems['pad'] = fx.add_noise_burst(stems['pad'])
         return stems
 
-    def test_a_skipped_row_reports_skip_and_does_not_fail(self):
-        score = self.scored({'stem.flatness': {'mode': 'skip', 'reason': 'measured: the pad is deliberately noise'}})
+    def test_a_tier_1_row_cannot_be_skipped_out_of_the_stem_gate(self):
+        # stem.flatness is an invariant: a score block may not switch it off, even with a reason. The profile validation
+        # refuses the block, so the stem gate keeps judging the stem instead of printing SKIPPED.
+        import gate_profiles as gpf
+        block = {'stem.flatness': {'mode': 'skip', 'reason': 'measured: the pad is deliberately noise'}}
+        self.assertTrue(gpf.row_problems(block, 'score "gate"'))
+        score = self.scored(block)
         rows, meta = stem_gate.run_stem_gate(score, self.noisy_pad(), sr=fx.SR, workers=1)
-        fails = _rows(rows)
-        self.assertNotIn('stem.flatness', fails, fails)
-        self.assertTrue([d for l, n, d in rows if n == 'stem.flatness' and 'SKIPPED' in d], rows)
+        self.assertFalse([d for _, n, d in rows if n == 'stem.flatness' and 'SKIPPED' in d], rows)
+        self.assertIn('piece_type', _rows(rows), rows)          # the refusal is a FAIL: the run cannot certify
+        self.assertIn('tier-1 row waivable only with numbers', ' '.join(d for _, n, d in rows if n == 'piece_type'))
         self.assertEqual(meta['profile'], 'melodic')
 
     def test_a_relaxed_parameter_is_the_one_used(self):
-        score = self.scored({'stem.flatness': {'mode': 'relax', 'threshold': 0.35,
+        score = self.scored({'stem.flatness': {'mode': 'relax', 'threshold': 0.35, 'waiver': True,
                                                'reason': 'measured: a noise-based pad reaches 0.19'}})
         rows, meta = stem_gate.run_stem_gate(score, self.noisy_pad(), sr=fx.SR, workers=1)
         self.assertNotIn('stem.flatness', _rows(rows), rows)

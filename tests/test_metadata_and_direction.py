@@ -196,6 +196,7 @@ class StageZeroNeedsAReason(unittest.TestCase):
             base = json.loads(Path(__file__).resolve().parent.parent.joinpath(
                 'templates', 'direction_sheet.json').read_text(encoding='utf-8'))
             base['gate_reason'] = ''
+            base['instrumentation']['parts'][0]['preset'] = 'flute_breathy'      # the one value a piece must measure, not copy
             (proj / 'direction' / 'direction_x.json').write_text(json.dumps(base).replace('TODO', 'filled'), encoding='utf-8')
             problems = project_gate.direction_problems(proj)
             self.assertTrue(any('gate_reason' in p for p in problems), problems)

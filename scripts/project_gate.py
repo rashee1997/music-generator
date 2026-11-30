@@ -54,6 +54,19 @@ HIT_KINDS = ('cut', 'motion', 'musical')
 HIT_SYNC = ('hard', 'soft')
 ENDINGS = ('hard_out', 'tail_out', 'combination')
 
+# The director's research blocks: idiom, instrumentation, acoustics and predicted_gate_conflicts. They are how the
+# research reaches the gate instead of stopping in the report - the idiom says which conventions this piece follows and
+# which it must avoid, the instrumentation says what plays and why that part can exist, the acoustics say where the sound
+# happens and what it is measured against, and the predictions say which rows are expected to disagree with the piece.
+# Checked only when a sheet carries them, so a piece written before the blocks existed stays valid; a piece that carries
+# one must fill it, because a half-written block is a promise nobody can keep.
+IDIOM_KEYS = ('tradition', 'why', 'conventions', 'avoid_conventions', 'sources', 'cues')
+INSTRUMENTATION_KEYS = ('parts', 'why', 'vocabulary')
+PART_KEYS = ('part', 'preset', 'family', 'bank', 'role', 'why', 'articulations', 'range')
+ACOUSTICS_KEYS = ('why', 'space', 'room', 'sources', 'measurements')
+CONFLICT_KEYS = ('row', 'why', 'expected', 'score_sha256')
+SHA256 = re.compile(r'^[0-9a-f]{64}$')
+
 
 _norm = presets._norm          # one implementation, in presets.py
 
@@ -210,6 +223,139 @@ def sheet_shape_problems(sheet):
             bad.append('delivery as an object {format, sample_rate, bit_depth, stage}')
         elif not all(_num(delivery.get(k)) and delivery[k] > 0 for k in ('sample_rate', 'bit_depth') if k in delivery):
             bad.append('delivery.sample_rate and bit_depth are numbers above 0')
+    bad += research_block_problems(sheet)
+    return bad
+
+
+def _text(v):
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _sentences(v):
+    return isinstance(v, list) and bool(v) and all(_text(x) for x in v)
+
+
+def _unknown_keys(block, allowed, where, bad):
+    for k in block:
+        if k not in allowed + ('_source',):
+            bad.append(f'{where} has unknown key "{k}" (known: {", ".join(allowed)})')
+
+
+def research_block_problems(sheet):
+    """Problems in the four research blocks; [] when they are usable or absent (project_gate.sheet_shape_problems)."""
+    bad = []
+    idiom = sheet.get('idiom')
+    if idiom is not None:
+        if not isinstance(idiom, dict):
+            bad.append('idiom as an object {tradition, why, conventions, avoid_conventions, sources}')
+        else:
+            _unknown_keys(idiom, IDIOM_KEYS, 'idiom', bad)
+            for k in ('tradition', 'why'):
+                if not _text(idiom.get(k)):
+                    bad.append(f'idiom.{k} in words: which tradition this piece writes in, and why that one')
+            for k in ('conventions', 'avoid_conventions', 'sources'):
+                if k in idiom and not _sentences(idiom[k]):
+                    bad.append(f'idiom.{k} as a list of sentences')
+            if not (_sentences(idiom.get('conventions')) or _sentences(idiom.get('avoid_conventions'))):
+                bad.append('idiom states no convention and no anti-pattern: a tradition with nothing to follow and nothing '
+                           'to avoid is a word, not a direction')
+            cues = idiom.get('cues')
+            if cues is not None and not isinstance(cues, dict):
+                bad.append('idiom.cues as an object {mode, tempo, articulation, density, ornamentation}')
+
+    instrumentation = sheet.get('instrumentation')
+    if instrumentation is not None:
+        if not isinstance(instrumentation, dict):
+            bad.append('instrumentation as an object {parts: [{part, why, ...}], why}')
+        else:
+            import families as famlib
+            _unknown_keys(instrumentation, INSTRUMENTATION_KEYS, 'instrumentation', bad)
+            if not _text(instrumentation.get('why')):
+                bad.append('instrumentation.why: what this set of parts is for, in one sentence')
+            parts = instrumentation.get('parts')
+            if not isinstance(parts, list) or not parts:
+                bad.append('instrumentation.parts as a non-empty list of {part, why}')
+            else:
+                listed = {_norm(x) for x in (sheet.get('instruments') or []) if _text(x)}
+                seen = set()
+                for i, part in enumerate(parts):
+                    if not isinstance(part, dict):
+                        bad.append(f'instrumentation.parts[{i}] must be an object {{part, why}}')
+                        break
+                    where = f'instrumentation.parts[{i}]'
+                    _unknown_keys(part, PART_KEYS, where, bad)
+                    name = part.get('part')
+                    if not _text(name):
+                        bad.append(f'{where}.part names the track or instrument it is about')
+                        continue
+                    key = _norm(name)
+                    if key in seen:
+                        bad.append(f'{where}: "{name}" is declared twice')
+                    seen.add(key)
+                    if listed and key not in listed and not key.startswith(('env:', 'sfx:')):
+                        bad.append(f'{where}: "{name}" is not in the sheet\'s instruments list ({len(listed)} named); '
+                                   f'the parts and the instruments must agree, or the score adds a part the sheet never decided')
+                    if not _text(part.get('why')):
+                        bad.append(f'{where}.why: why this part carries what it carries (a bank limit, a register, a texture)')
+                    if part.get('family') is not None and part['family'] not in famlib.names():
+                        bad.append(f'{where}.family "{part["family"]}" is not a family '
+                                   f'(known: {", ".join(famlib.names())})')
+                    if part.get('articulations') is not None and not _sentences(part['articulations']):
+                        bad.append(f'{where}.articulations as a list of the articulations actually written')
+            vocab = instrumentation.get('vocabulary')
+            if vocab is not None and not _sentences(vocab):
+                bad.append('instrumentation.vocabulary as a list of the playing terms the score uses')
+
+    acoustics = sheet.get('acoustics')
+    if acoustics is not None:
+        if not isinstance(acoustics, dict):
+            bad.append('acoustics as an object {why, space, room, sources}')
+        else:
+            _unknown_keys(acoustics, ACOUSTICS_KEYS, 'acoustics', bad)
+            if not _text(acoustics.get('why')):
+                bad.append('acoustics.why: what the space does for the piece, in one sentence')
+            if not _sentences(acoustics.get('sources')):
+                bad.append('acoustics.sources: at least one knowledge-base id, measurement or research note the room rests on '
+                           '(a reverb time is cited or measured, never guessed)')
+            room = acoustics.get('room')
+            if room is not None and not isinstance(room, dict):
+                bad.append('acoustics.room as an object (geometry, rt60_s, materials - the numbers live in the preset)')
+            space = acoustics.get('space')
+            sheet_space = sheet.get('space')
+            if _text(space) and _text(sheet_space) and _norm(space) != _norm(sheet_space):
+                bad.append(f'acoustics.space "{space}" is not the sheet\'s space "{sheet_space}": the description and the '
+                           f'preset must name the same room')
+
+    conflicts = sheet.get('predicted_gate_conflicts')
+    if conflicts is not None:
+        import gate_profiles as gp
+        if not isinstance(conflicts, list):
+            bad.append('predicted_gate_conflicts as a list of {row, why, expected, score_sha256} ([] when none is expected)')
+        elif conflicts:
+            seen = set()
+            for i, c in enumerate(conflicts):
+                if not isinstance(c, dict):
+                    bad.append(f'predicted_gate_conflicts[{i}] must be an object {{row, why, expected, score_sha256}}')
+                    break
+                where = f'predicted_gate_conflicts[{i}]'
+                _unknown_keys(c, CONFLICT_KEYS, where, bad)
+                rid = gp.canonical(str(c.get('row') or ''))
+                if rid not in gp.ROWS:
+                    bad.append(f'{where}: "{c.get("row")}" is not a gate row (gate_profiles.py rows lists them)')
+                    continue
+                if rid in seen:
+                    bad.append(f'{where}: {rid} is predicted twice')
+                seen.add(rid)
+                if len(str(c.get('why') or '').split()) < 6:
+                    bad.append(f'{where}.why: what in this piece makes the row likely to fail, in a sentence')
+                if not _text(c.get('expected')):
+                    bad.append(f'{where}.expected: what the measurement is expected to say (the number, not "it fails")')
+                if not SHA256.match(str(c.get('score_sha256') or '')):
+                    bad.append(f'{where}.score_sha256: the sha256 of the score as written, so the prediction cannot be edited '
+                               f'after the render (`sha256sum <score>`); rca.py turns the row into `mismatch` only when it matches')
+                if gp.relax_authority(rid) == gp.RELAX_NEVER:
+                    bad.append(f'{where}: {rid} is a tier-1 invariant, so no prediction makes it a `mismatch`; a fault is '
+                               f'fixed in the notes, the presets or the placement')
     return bad
 
 
