@@ -27,6 +27,7 @@ These are not negotiable.
 | A band the samples lack is not fixed by EQ | An EQ shelf scales what exists. If a part's samples hold nothing above 8 kHz, or no loud layer, say so and use a preset `family`/`air` treatment or a bank that has it (`soundbank_audit.py`). Never name a part in engine code: a preset declares its `family`, the engine reads the family's data. | `realism.air`, `realism.sub_weight`, `preflight.choir_layers` |
 | The emotion arc is declared, from the brief and the research | Every project declares `presets/gate/chem/emotion_arc.json`: the user's brief quoted, the research notes it rests on, and the emotion words each section carries (step 4.10). Words come from `references/data/presets/intent/`; valence and arousal are read from `valence_arousal.json`, never typed. A threshold the project changes (`presets/gate/chem/emotion_trace.json`) carries its own `why` naming the research or the measurement. A flag is answered in the notes, never by editing the arc or a threshold | the loader refuses an invalid file (`emotion_trace.load_arc`); the pipeline prints `[WARN]` for a missing one and `emotion trace skipped` for an invalid one; `section_emotion` in `arc_report.py --emotion` |
 | A piece is directed, not generated | The craft pass (4.9) is written before the first note and reviewed after the render (9.4e). A green gate is not the review: a flat density, a copied bar, two competing leads or a blend that is a medley passes the gate and fails the director. | the written review in `STATUS.md`, `references/workflow/director-craft.md` |
+| **A repeat is not a return** | A motif that returns is developed (a plan from `references/data/presets/development/plans.json`, or the project's own), not copied. The plan is written in STATUS.md and the return is measured. | `feature.theme`, `feature.form` |
 
 ---
 
@@ -80,6 +81,11 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
 - [ ] **4.8** Fill `expression` after reading `references/workflow/music-direction.md` section 2.11, before any note: the `sonic_picture` (what the listener hears in the first ten seconds, the middle and the last note), the `performer` (what a human player does), the `producer_moves`, the `anti_generic` sentence, per-section `cues` (arousal, mode and register, tempo, dynamics, articulation, timbre) and, for a melody piece, the `theme` as a shape with a `variation_plan`. A sheet without it is a WARN (`direction.expression`); a half-written one is a FAIL.
 - [ ] **4.9** Craft pass, after 4.8 and before any note: write the six answers of `references/workflow/director-craft.md` section 1 (the hook, the arc, the density map, the lanes, the contrast, the ending) in `STATUS.md` and in the sheet's existing fields. For a blend of traditions, write the shared core (one tonic, one scale, one pulse) and each tradition's job. A piece whose six answers cannot be written is not decided: do not start the score.
 - [ ] **4.9b** Harmony plan, after 4.9 and before any note: for a piece of 40 s or more with three or more sections, fill the sheet's `harmony_plan` (one entry per section: `root`, `key`, `move` or `counter_hook`, or `pedal: true` with a `why`). A static pedal under a whole piece is a decision to write down, not a default. A hit that must stop the music carries `silence_after_s` (`direction.stinger`). Rows: `direction.harmony_plan`, `direction.stinger`, `realism.harmonic_motion`.
+- [ ] **4.9c** **Development plan, after 4.9b and before any note.** Write how the motif will be developed (statement,
+      sequence, fragmentation, liquidation, return) in `STATUS.md`, and as a plan when the score is built from a motif
+      (`references/data/presets/development/plans.json`; `motivic.develop(motif, name=...)` places it). A motif that
+      returns only as an exact copy is the defect `feature.theme` names: decide the change before the first note, not
+      after the render. `references/scoring/thematic-development.md`
 - [ ] **4.10** **Emotion arc (mandatory), after 4.9b and before any note.** Read `references/workflow/emotion-arc.md`, then fill `<dir>/presets/gate/chem/emotion_arc.json` (scaffolded from `templates/emotion_arc.json`): (a) `brief`: the user's own words that ask for the emotion, quoted; (b) `research`: the notes the words and thresholds rest on (`reports/research_<topic>.md` with its "Decisions taken from this research", `knowledgebase/...`; each path must exist and a TODO stub is not research); (c) `sections`: for each `plan.sections` name, one or two words from `references/data/presets/intent/emotions.json` and a `why` that points at the brief, the sheet or the research. Never type a valence or an arousal, and never choose a word the sheet's `avoid_feel` rules out. A threshold the piece needs different from `references/data/presets/gate/chem/emotion_trace.json` goes in the project's own `emotion_trace.json` with its own `why` naming the research or the measurement, never in Python and never to clear a flag (rule 20 applies). Validate: `python -c "import sys; sys.path.insert(0,'scripts'); import emotion_trace as e; print(e.load_arc('<dir>'))"` prints the arc or the reason it is refused. A piece with no filled arc is not decided: do not start the score.
 
 ### PHASE 5: PRESETS
@@ -135,6 +141,11 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       move its `spatial` place, or lower the loudness target. Another layout is a JSON file in the project's
       `presets/layouts/` and `presets/outputs/`. `references/spatial/immersive-deliverables.md`.
 
+- [ ] **8.6** **Exports, after certification (never part of the verdict).** `python scripts/notation_export.py
+      <score> --musicxml out/<project>.musicxml --midi out/<project>_expressive.mid` for a person; `python
+      scripts/adaptive_export.py <project> --verify` for a game. Report the limits: MusicXML is monophonic per track and
+      skips percussion; the MIDI carries CC11, pitch bends and the tempo map but not the renderer's vibrato; the
+      adaptive manifest is a JSON contract, not a middleware project.
 ### PHASE 9: DELIVER
 - [ ] **9.1** Verify the delivery record: `python scripts/helpers/version_manager.py list --project <dir>`. A project's files are named after its folder: the certified stereo master is `out/<project>.wav`, every certified render is kept as `out/<project>_vNN.wav` with its change in `out/versions.json`, and every other format is `out/<project>_<format>.wav` (for example `night_pursuit_immersive_7_1.wav`). A project certified before this naming keeps its `master.wav` and `master_vNN.wav`; readers find either. Never delete or overwrite a version file or a record.
 - [ ] **9.2** Metadata: the sidecar next to the master (written at certification from `presets/metadata/metadata.json` + the score + the project overrides) carries the standard tags. If a tag is wrong, fix `<dir>/metadata.json` and re-run `python scripts/helpers/ingest_metadata.py out/<project>.wav --project <dir>`; never edit the sidecar by hand.
@@ -219,6 +230,14 @@ Before Phase 4, open every file in the row that matches the request; union sever
 | **Choose/write gate profile** | `references/mixing/quality-gate.md` §3c, `scripts/gate_profiles.py` (list/rows/explain), Section 6 |
 | **Robotic/flat/wrong mood/no beat** | `references/mixing/humanization.md`, `scripts/humanize_engine/`, `references/instruments-and-vocals/natural-instruments.md`, `references/scoring/emotion-and-scoring.md`, `references/workflow/music-direction.md` |
 | **Theatrical / Hollywood / "less synthetic" / orchestral realism / "sounds like MIDI"** | `knowledgebase/sound-design/sample-realism-equations.md`, `knowledgebase/sound-design/low-end-and-virtual-bass.md`, `knowledgebase/sound-design/theatrical-realism.md`, `references/mixing/theatrical-realism.md`, `scripts/realism_report.py`, `references/instruments-and-vocals/soundfont-realism.md`, `references/mixing/humanization.md` |
+| **Theme does not develop / one cell repeated / feature.theme** | `references/scoring/thematic-development.md`, `scripts/motivic.py`, `scripts/features_report.py` |
+| **Two voices / counterpoint / canon / feature.counterpoint** | `references/scoring/counterpoint.md`, `scripts/counterpoint.py` |
+| **Modulation / secondary dominant / cadence / feature.harmony** | `references/scoring/harmonic-function.md`, `scripts/theory.py` |
+| **Meter change / odd meter / metric modulation / tuplets** | `references/workflow/meter-and-tempo.md`, `scripts/meter.py` |
+| **Form / hook return / payoff / feature.form** | `references/scoring/form-and-hook.md`, `scripts/form.py` |
+| **Notation / MusicXML / expressive MIDI / DAW handoff** | `references/workflow/notation-and-midi.md`, `scripts/notation_export.py` |
+| **Game / adaptive / interactive / stems package** | `references/workflow/delivery-adaptive.md`, `scripts/adaptive_export.py` |
+| **Reference track / match a commercial master** | `references/mixing/reference-matching.md`, `scripts/reference_match.py` |
 | **Gate row failed** | `references/mixing/quality-gate.md`, `references/workflow/troubleshooting-and-limits.md`, `references/mixing/debug-engine.md` |
 
 If none match, open `knowledgebase/README.md`, ask the reference finder (`python scripts/find_references.py "<the brief>"`), and record the choice in STATUS.md.
@@ -289,6 +308,40 @@ Full procedure: `references/scoring/cinematic-commercial-grade.md`. Facts and so
 4. **Gate rows and pressure collide on heavy cues** (`master.dc`, `dropout`, `cochlear_roughness`, `z_separation`, `fold.mono`). The table in the reference file lists the fix for each in the piece; none of them is a loosened row.
 5. **Loudness is the medium's**: a trailer is not -16 LUFS. The figures are starting values until the delivery spec is known.
 6. **Name the library's limit.** A free, dry sample library cannot sound like a commercial hybrid score; say so.
+
+## 4c. MUSICAL STRUCTURE (development, counterpoint, meter, form)
+
+A green gate says the render is clean; it does not say the piece argues. These rules make the argument checkable.
+Everything here is tier 3 (advisory): the rows print PASS, WARN or INFO and never FAIL, because none of the numbers
+is calibrated and a form is a decision about the piece.
+
+1. **A repeat is not a return.** `theory.vary_phrase` gives transpose, invert and displace; `scripts/motivic.py` adds
+   retrograde, augmentation, diminution, fragmentation, sequence and expansion/contraction. Write the plan in
+   `STATUS.md` before the first note, place it with `motivic.develop`, and run
+   `python scripts/features_report.py <score> --sheet <sheet>` before the render.
+2. **The motif is measured, not assumed.** `motivic.economy` classifies each later window as exact, transformed or
+   new, and `feature.theme` reports it. A through-composed piece or a loop may legitimately have no return; say so in
+   the sheet, never delete the figure to quiet the row.
+3. **A doubled line is not a second voice.** `scripts/counterpoint.py` measures contrary motion, parallel and direct
+   perfects, crossings, species dissonance, imitation and invertibility, and `make_counterline` writes a first-species
+   line. `feature.counterpoint` compares the two busiest melodic tracks. Fix the notes, not the row.
+4. **Harmony is written, not implied.** `Key.chord` takes secondary dominants (`V/V`, `V7/vi`) and slash basses
+   (`I/E`, `IVmaj7/F`); `cadence_type` names the cadence; `pivot_chords` gives a modulation its shared triads.
+   `feature.harmony` warns when no section says where the harmony turns, or the same move is declared everywhere.
+   `references/scoring/harmonic-function.md`.
+5. **Meter is a plan.** A score may carry `meter_plan` (`[{at_beat, num, den}, ...]`): it must start at 0, increase
+   and use 2, 4, 8 or 16. `scripts/meter.py` validates it, and `bar_map` is the one beat-to-bar map every report and
+   export shares. A score without a plan is one `ts`, exactly as before. `references/workflow/meter-and-tempo.md`.
+6. **The form keeps its promise.** `scripts/form.py` checks that a section declared a return contains one, that the
+   payoff is not an exact copy, and that the figure returns at all (`feature.form`). The director's craft pass decides
+   the form; this only checks that the notes did what the sheet said.
+7. **Hand the piece over.** After certification, `scripts/notation_export.py` writes MusicXML and expressive MIDI
+   (CC11, pitch bends for `c`/`gl`, tempo map); `scripts/adaptive_export.py` writes and validates an adaptive package
+   (sections, layers, parameter curves, bar-quantised transitions, stingers) and verifies loop seams. Neither is part
+   of the gate and neither changes a verdict.
+8. **A reference is a target, not an edit.** `scripts/reference_match.py` measures the gap to a reference master and
+   proposes bounded moves with `"applied": false`. Never apply an EQ or loudness move automatically, and never use EQ
+   to close a loudness-range or width gap. `references/mixing/reference-matching.md`.
 
 ## 5. SFZ orchestra (only when requested)
 

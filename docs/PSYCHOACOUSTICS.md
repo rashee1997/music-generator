@@ -213,6 +213,24 @@ at $f_0/2$ and its odd multiples), biphonation (two unrelated pitches), determin
 Across species the dominant frequency falls with body mass roughly as $M^{-0.4}$ (Fletcher 2004). In cold-blooded
 callers the pulse rate rises linearly with temperature (Gerhardt & Doherty 1988). Code: `scripts/env_engine/calls.py`.
 
+## Musical structure and expectation
+
+The older rows ask whether a render is clean; the structural rows ask whether the notes make an argument. The
+perceptual case is the expectation literature. Meyer (*Emotion and Meaning in Music*, 1956) argued that affect arises
+when a stylistic expectation is delayed, denied or fulfilled; Huron (*Sweet Anticipation*, 2006) gave that account a
+predictive-processing form (imagination, tension, prediction, reaction, appraisal). Chew's spiral array - already the
+engine's tension model - makes the same point geometrically: a phrase's meaning depends on where it sits relative to
+the tonic and to what came before.
+
+Two consequences are measured here. First, a return only pays off if it is recognisable *and* changed: an exact
+repeat is a fulfilled expectation carrying no information, which is why `motivic.economy` separates exact from
+transformed returns. Second, a form is a promise: a section declared a return that contains no return breaks the
+promise the listener was given, which is what `feature.form` reports.
+
+These rows are advisory for a reason. The literature predicts direction, not taste; a through-composed cue, a drone or
+a loop may legitimately have no return. The measurement exists so a decision is written down, not so a generator can
+optimise against a predicted feeling.
+
 ## References
 
 - Allen, J. B., & Berkley, D. A. (1979). Image method for efficiently simulating small-room acoustics. *JASA*, 65, 943-950.
@@ -234,6 +252,7 @@ callers the pulse rate rises linearly with temperature (Gerhardt & Doherty 1988)
 - Lindau, A., Kosanke, L., & Weinzierl, S. (2012). Perceptual evaluation of model- and signal-based predictors of the mixing time in binaural room impulse responses. *JAES*, 60, 887-898.
 - Schörkhuber, C., Zaunschirm, M., & Höldrich, R. (2018). Binaural rendering of Ambisonic signals via magnitude least squares. DAGA 2018.
 - Zotter, F., & Frank, M. (2012). All-round ambisonic panning and decoding. *JAES*, 60, 807-820.
+- Huron, D. (2006). *Sweet Anticipation: Music and the Psychology of Expectation*. MIT Press.
 - Huron, D. (2001). Tone and voice: A derivation of the rules of voice-leading from perceptual principles. *Music Perception*, 19(1), 1-64.
 - Meyer, L. B. (1956). *Emotion and Meaning in Music*. University of Chicago Press.
 - Moore, B. C. J., & Glasberg, B. R. (1983). Suggested formulae for calculating auditory-filter bandwidths and excitation patterns. *JASA*, 74, 750-753.

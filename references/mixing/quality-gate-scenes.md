@@ -1,3 +1,13 @@
+---
+title: The scene gate
+summary: Judging a piece against its own direction sheet - the scene block, the role contract, the scene rows and how a declared rest, hit or dialogue window changes what is measured.
+tags: [gate, scenes, direction, film, game, silence]
+load_when:
+  - a gate row reads an arrangement choice as a defect
+  - a profile needs a scene block
+  - a declared rest, hit or dialogue window is being judged
+---
+
 # The scene gate: judging a piece against its own direction sheet
 
 A whole-piece median cannot tell a climax from a mistake. The gate used to judge roughness, contour, resolution and

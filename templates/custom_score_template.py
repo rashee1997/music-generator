@@ -87,6 +87,12 @@ theme = line((0, 1.5, 'A4'), (1.5, .5, 'B4'), (2, 2, 'D5'),            # bar 1: 
 # a later, higher, fuller restatement (octave up + a third above) of the same theme
 theme_hi = [dict(n, t=n['t'] + 16, p=n['p'] + 12, v=0.7) for n in theme]
 
+# 1b) DEVELOP IT (optional). A written plan turns the theme into an argument: statement, sequence, fragmentation,
+#     liquidation, return. `develop` places the steps one after another and returns the notes plus what landed where.
+#     from motivic import develop
+#     developed, events = develop([dict(n) for n in theme], name='classical_arc', bb=bb, key=KEY)
+#     theme = developed                     # or append only the steps the arrangement has room for
+
 # 2) ACCOMPANIMENT from the chords: voice-lead pads/piano, bass roots, any texture from theory.TEXTURES
 pad, piano, bass = [], [], []
 prev = None
@@ -111,6 +117,7 @@ score = dict(
     title=TITLE, bpm=BPM, ts=[bb, 4], seed=SEED, humanize=HUMANIZE, room=ROOM, dynamics=dynamics,
     ritard=0.4, ritard_beats=6,                                   # slow down at the very end
     master=dict(lufs=LUFS, true_peak=-1.5, tone='warm'),
+    # meter_plan=[dict(at_beat=0, num=4, den=4), dict(at_beat=32, num=7, den=8)],   # optional: meter that changes
     tracks=[
         dict(name='pad',   instrument='slow_strings', role='pad',    notes=pad),
         dict(name='piano', instrument='piano',        role='chord',  notes=piano),

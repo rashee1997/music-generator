@@ -1925,6 +1925,23 @@ def _harmony_rows(score, sheet, out):
         out.append(('PASS', 'direction.harmony_plan', f'{len(plan)} section(s) say where the harmony turns or why it holds'))
 
 
+def _features_rows(score, sheet, out):
+    """Musical structure, advisory (tier 3): does the theme develop, are the voices independent, does the form return,
+    is the meter plan playable, does the harmony move?
+
+    The measurements live in `scripts/features_report.py` (motivic, counterpoint, meter, form). They are telemetry:
+    each row is PASS, WARN or INFO and none of them can FAIL, because none of these numbers has been calibrated on a
+    corpus and a form is a decision about the piece. A crash is reported as INFO rather than breaking the gate.
+    """
+    try:
+        import features_report as fr
+        rows = fr.collect(score, sheet)
+    except Exception as exc:                       # a report must never cost a render its verdict
+        out.append(('INFO', 'feature.report', f'the musical-structure report did not run ({exc})'))
+        return
+    out.extend((r['state'], r['row'], r['message']) for r in rows)
+
+
 def _stinger_rows(score, sheet, out):
     """direction.stinger (advisory): a hit with `silence_after_s` promises that nothing but the room sounds after it. The notes of every
     track except environment and fx must not start inside that window (an impact that glides into its aftermath is not a stop)."""
@@ -1977,6 +1994,7 @@ def direction_rows(score, out, project_dir=None, wav_path=None, mode='full'):
         return
     _expression_rows(score, sheet, out, gp)
     _harmony_rows(score, sheet, out)
+    _features_rows(score, sheet, out)
     _stinger_rows(score, sheet, out)
     if mode == 'full' and wav_path and os.path.isfile(wav_path):
         import affect

@@ -44,11 +44,13 @@ Follow these steps in order. Never skip steps.
 | 3 | **Direction sheet** | Copy `templates/direction_sheet.json` to `<dir>/direction/direction_<title>.json`. Fill all fields per [`references/workflow/music-direction.md`](references/workflow/music-direction.md). For video, run `scripts/video_score.py` first. An immersive piece also fills `immersive` (why the field does a job, anchors and movers, height plan, room changes, deliverables) per [`references/workflow/directing-space.md`](references/workflow/directing-space.md) - the keyframes and rooms themselves stay in the presets. | Complete sheet with job, feel, sections, motifs, hits, mix_intent, spatial_staging, immersive |
 | 3b | **Craft pass** | Before any note, write the six answers of [`references/workflow/director-craft.md`](references/workflow/director-craft.md) §1 (hook, arc, density map, lanes, contrast, ending) in `STATUS.md`. A ringtone, alert or loop also follows [`references/scoring/short-form-and-ringtones.md`](references/scoring/short-form-and-ringtones.md). | Six written answers; the sheet's `expression.anti_generic` filled |
 | 3c | **Emotion arc (mandatory)** | Fill `<dir>/presets/gate/chem/emotion_arc.json` (scaffolded from `templates/emotion_arc.json`) per [`references/workflow/emotion-arc.md`](references/workflow/emotion-arc.md): the user's brief quoted, the research notes it rests on, and one or two words from `references/data/presets/intent/emotions.json` per plan section with a `why`. Valence and arousal are read from the vocabulary, never typed; a changed threshold carries its own `why`. | The loader accepts it; the pipeline prints no `[WARN] emotion_arc.json is missing`; a `section_emotion` FLAG is answered in the notes |
+| 3d | **Musical structure** | Before notes: the development plan (statement, sequence, fragment, liquidation, return) in `STATUS.md`, and `meter_plan` when the form changes meter. Run `python scripts/features_report.py <score> --sheet <sheet>` before the render; it reports theme, counterpoint, harmony, meter and form as tier-3 rows. | The plan written down; no unexplained `feature.*` WARN |
 | 4 | **Create presets** | `python scripts/presets.py scaffold instruments/vocals/environments/calls/sfx <name> --project <dir>`. Every project also has its own mix preset (`scaffold mix <name> --project <dir>`, only what the piece changes; the rest is `references/data/mix_defaults.json`); the gate refuses the shipped default. Each needs unique spatial placement. A `calls` preset is one animal's call as data, played by an environment layer (`"primitive": "animal_call"`). | Presets in project with character, spatial.azimuth/distance |
 | 5 | **Write score** | Create `<dir>/scores/<title>_score.json` (declarative, references presets). Use [`templates/custom_score_template.py`](templates/custom_score_template.py) for exact control. | Valid JSON with tracks referencing presets |
 | 6 | **Render & gate** | `python scripts/pipeline.py <dir>/scores/<title>_score.json --project <dir>` | `out/master.wav` (a copy of the newest version), `out/master_vNN.wav`, `out/versions.json`, `<master>.json` tags, `stems/`, `midi/`, `reports/ci_report.json` with 0 FAIL |
 | 7 | **Revise** | Change ONE lever at a time ([`references/workflow/music-direction-revision.md`](references/workflow/music-direction-revision.md) §6). Re-run step 6 until green (max 5 attempts, recorded by `python scripts/gate_guard.py <project>`, which exits 3 with `[STOP]` when the count stops coming down). Never loosen a threshold on your own: a tier-1 row cannot be relaxed at all, and the tier-1 rows `rows.json` marks `"relax": "ask"` are waived only by the user (`gate_profiles.py relax --user-approved`, which writes `"waiver": true`). A tier-2 row that matters asks the user first (AGENTS.md rule 20). Revising a certified piece: AGENTS.md rule 21 (a new part, a lifted EQ or a layered hit each move another row). | All gates pass |
 | 8 | **Listen & deliver** | `python scripts/listen.py out/master.wav --direction direction/<sheet>.json` | Verify and report results |
+| 8b | **Exports (after certification)** | `python scripts/notation_export.py <score> --musicxml out/<p>.musicxml --midi out/<p>.mid`; `python scripts/adaptive_export.py <project> --verify`. Neither changes the verdict. | MusicXML/MIDI for a person; a validated manifest and clean loop seams for a game |
 
 ## Which rows may be relaxed
 
@@ -117,6 +119,14 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `roles.py` | the one role vocabulary (`python scripts/roles.py` prints it) |
 | `presets.py` | `list`, `show`, `validate`, `scaffold`, `ingest` |
 | `direct.py` | director edits on a score: pulse, lines, arcs, gains, tempo |
+| `motivic.py` | theme transforms, development plans and motif economy (`--list`, `--plan`, `--json`) |
+| `counterpoint.py` | voice-independence checks and a first-species counterline |
+| `meter.py` | `meter_plan` validation, the shared bar map, metric modulation, tuplets |
+| `form.py` | sections, hook returns and the payoff check |
+| `features_report.py` | the five structural rows (tier 3) for one score |
+| `notation_export.py` | MusicXML and expressive MIDI export |
+| `adaptive_export.py` | adaptive package manifest: build, validate, verify loop seams |
+| `reference_match.py` | measure a mix against a reference master and propose (not apply) moves |
 | `listen.py` | earshot readings and measurements against a direction sheet |
 | `research_kb.py` | knowledge-base sections into `reports/research_<topic>.md` |
 | `find_references.py` | the reference finder: `--tags`, `--list`, `--check` |
@@ -236,6 +246,10 @@ exists so the agent can decide values, not so it can be quoted.
 | Mixing/mastering | [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md), `scripts/mixer.py`, `scripts/mix_diagnostics.py` |
 | Gate failures | [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md), `scripts/gate_profiles.py` |
 | Intent, mood words, focus | [`references/workflow/intent-and-focus.md`](references/workflow/intent-and-focus.md), `scripts/intent.py` |
+| Theme development, form, counterpoint, harmony, meter | [`references/scoring/thematic-development.md`](references/scoring/thematic-development.md), [`references/scoring/counterpoint.md`](references/scoring/counterpoint.md), [`references/scoring/harmonic-function.md`](references/scoring/harmonic-function.md), [`references/scoring/form-and-hook.md`](references/scoring/form-and-hook.md), [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md), `scripts/features_report.py` |
+| Notation, MIDI, DAW handoff | [`references/workflow/notation-and-midi.md`](references/workflow/notation-and-midi.md), `scripts/notation_export.py` |
+| Game/adaptive delivery | [`references/workflow/delivery-adaptive.md`](references/workflow/delivery-adaptive.md), `scripts/adaptive_export.py` |
+| Reference-track matching | [`references/mixing/reference-matching.md`](references/mixing/reference-matching.md), `scripts/reference_match.py` |
 
 ## Output Template
 
@@ -254,3 +268,8 @@ Next: <one suggested change>.
 - Headphone spatialization only for presets with `spatial.binaural: true`.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
 - See [`AGENTS.md`](AGENTS.md) for complete rules and [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md) for full limits.
+
+- The structural rows (`feature.*`) are tier 3: they report, never fail, and none of their numbers is calibrated.
+- MusicXML is monophonic per track and skips percussion; expressive MIDI carries CC11, pitch bends and the tempo map,
+  not the renderer's per-note vibrato.
+- The adaptive manifest is a JSON contract, not a Wwise or FMOD project; importing it is a runtime step.

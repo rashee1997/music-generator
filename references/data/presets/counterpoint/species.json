@@ -1,0 +1,17 @@
+{
+  "_source": "Species counterpoint after Fux, Gradus ad Parnassum (1725), with the consonance/dissonance classification standard in the tradition (Piston, Counterpoint; Gauldin, A Practical Approach to Eighteenth-Century Counterpoint). These are STARTING VALUES for a check, not a claim that a species exercise is music.",
+  "species_1": {
+    "what": "note against note: every simultaneity is a consonance",
+    "consonant": [0, 3, 4, 7, 8, 9],
+    "interval_preferences": [4, 3, 8, 9, 5, 12],
+    "passing": false,
+    "why": "a first-species line moves mostly by step and sounds a third, sixth, fifth or octave against the cantus"
+  },
+  "species_2": {
+    "what": "two notes against one: the off-beat may be a passing dissonance",
+    "consonant": [0, 3, 4, 7, 8, 9],
+    "interval_preferences": [4, 3, 8, 9, 5, 12],
+    "passing": true,
+    "why": "the beat is consonant; a stepwise off-beat may pass through a dissonance"
+  }
+}

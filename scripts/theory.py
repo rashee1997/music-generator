@@ -92,7 +92,48 @@ class Key:
         return {(self.tpc + s) % 12 for s in self.scale}
 
     def chord(self, sym):
-        """roman numeral -> dict(root_pc, tones(list of intervals from root), name, pcs(set))"""
+        """roman numeral -> dict(root_pc, tones, name, pcs, and optionally bass_pc/target_pc/function).
+
+        Extensions after the numeral: 7 maj7 m7 9 maj9 add9 sus2 sus4 dim dim7 aug 5 6 (as before).
+        A slash adds either a secondary dominant (a roman-numeral target: `V/V`, `V7/vi`) or a bass note
+        (`I/E`, `IVmaj7/F`). `bass_pc` is the pitch class the bass should take; `function` says which kind
+        the chord is (`diatonic`, `secondary_dominant` or `slash`). An unknown note on the right of the slash
+        is an error, never a silent diatonic chord.
+        """
+        raw = sym.strip()
+        bass_pc = None
+        secondary = None
+        function = 'diatonic'
+        if '/' in raw:
+            left, right = raw.split('/', 1)
+            if re.match(r'(?i)^[b#]?(VII|VI|IV|V|III|II|I)(.*)$', right.strip()):
+                secondary = right.strip()
+                function = 'secondary_dominant'
+            else:
+                note = right.strip()
+                if note not in NOTE_PC:
+                    raise ValueError(f'bad slash chord {sym!r}: {note!r} is neither a roman numeral nor a note name')
+                bass_pc = NOTE_PC[note]
+                function = 'slash'
+            raw = left
+        root, tones = self._symbol(raw)
+        target_pc = None
+        if secondary is not None:
+            target, _ = self._symbol(secondary)
+            target_pc = (self.tpc + target) % 12
+            root = target + 7                      # the dominant of the target: a fifth above it
+            function = 'secondary_dominant'
+        rp = (self.tpc + root) % 12
+        out = dict(sym=sym, root_pc=rp, root_off=root % 12, tones=sorted(set(tones)),
+                   pcs={(rp + t) % 12 for t in tones}, function=function)
+        if bass_pc is not None:
+            out['bass_pc'] = bass_pc
+        if target_pc is not None:
+            out['target_pc'] = target_pc
+        return out
+
+    def _symbol(self, sym):
+        """(root offset from the key's tonic, chord tones from the root) for one numeral and its suffix."""
         m = re.match(r'^([b#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(.*)$', sym.strip())
         if not m:
             raise ValueError(f'bad chord symbol {sym}')
@@ -127,8 +168,57 @@ class Key:
             tones = [t for t in tones if t != 14] + [13]
         if '#11' in s:
             tones = tones + [18]
-        rp = (self.tpc + root) % 12
-        return dict(sym=sym, root_pc=rp, root_off=root, tones=sorted(set(tones)), pcs={(rp + t) % 12 for t in tones})
+        return root, tones
+
+def cadence_type(prev, ch, key, soprano=None):
+    """Name the cadence between two chords: perfect/imperfect authentic, plagal, half, deceptive, or progression.
+
+    `soprano` (a MIDI pitch of the final chord's top voice) separates a perfect authentic cadence - dominant to
+    tonic with the tonic in the soprano - from an imperfect one. Without it the cadence is imperfect, which is the
+    honest answer: the top voice is what makes it perfect.
+    """
+    if prev is None or ch is None:
+        return 'none'
+    tonic = key.tpc
+    dom = (tonic + 7) % 12
+    pr, cr = prev['root_pc'], ch['root_pc']
+    if cr == tonic:
+        if pr == dom:
+            if soprano is not None and int(soprano) % 12 == tonic:
+                return 'perfect_authentic'
+            return 'imperfect_authentic'
+        if pr == (tonic + 5) % 12:
+            return 'plagal'
+        if pr == (tonic + 10) % 12:
+            return 'minor_plagal'
+    if pr == dom and cr == (tonic + 9) % 12:
+        return 'deceptive'
+    if cr == dom:
+        return 'half'
+    return 'progression'
+
+
+def _diatonic_triads(key):
+    """The seven triads of a key as {roman: pitch-class set}, by the mode's own qualities."""
+    out = {}
+    for num in ('I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii'):
+        try:
+            out[num] = frozenset(key.chord(num)['pcs'])
+        except ValueError:
+            continue
+    return out
+
+
+def pivot_chords(key_a, key_b):
+    """Triads shared by two keys: the pivot chords a modulation can use, with both roman numerals."""
+    a = _diatonic_triads(key_a)
+    b = _diatonic_triads(key_b)
+    out = []
+    for ra, pa in a.items():
+        for rb, pb in b.items():
+            if pa == pb:
+                out.append(dict(roman_a=ra, roman_b=rb, pcs=sorted(pa)))
+    return out
 
 
 def parse_progression(key, text):
@@ -237,7 +327,8 @@ def voice_lead(ch, prev, lo=52, hi=76, n=None, open_=False, add_root=False):
 
 
 def bass_note(ch, prev=None, lo=36, hi=50):
-    cands = [m for m in range(lo, hi + 1) if m % 12 == ch['root_pc']]
+    pc = ch.get('bass_pc', ch['root_pc'])
+    cands = [m for m in range(lo, hi + 1) if m % 12 == pc]
     if prev is None:
         return cands[0] if cands else lo
     return min(cands, key=lambda m: abs(m - prev)) if cands else lo

@@ -218,6 +218,12 @@
     "expression.preset": 2,
     "scene.preset": 2,
     "music21_*": 3,
-    "mix:*": 3
+    "mix:*": 3,
+    "feature.theme": 3,
+    "feature.counterpoint": 3,
+    "feature.harmony": 3,
+    "feature.meter": 3,
+    "feature.form": 3,
+    "feature.report": 3
   }
 }

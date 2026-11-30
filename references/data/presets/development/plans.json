@@ -1,0 +1,42 @@
+{
+  "_source": "Development shapes after Schoenberg's Fundamentals of Musical Composition (statement, sequence, liquidation, return) and the verse/chorus practice of popular song. Starting shapes, not measured optima: a plan is a decision, and the report measures whether the notes followed it.",
+  "classical_arc": {
+    "why": "state, sequence twice, liquidate to the head, augment the return: a small sonata-like argument",
+    "steps": [
+      {"kind": "statement"},
+      {"kind": "sequence", "copies": 2, "step_beats": 2, "degrees": -1, "gap_beats": 0},
+      {"kind": "fragment", "at": 0.0, "length": 0.5, "gap_beats": 0},
+      {"kind": "augment", "factor": 2.0, "gap_beats": 0},
+      {"kind": "return", "transform": "invert", "gap_beats": 1}
+    ]
+  },
+  "build_and_payoff": {
+    "why": "repeat at the same level, sequence upward, fragment into a riser, then return in augmentation as the payoff",
+    "steps": [
+      {"kind": "statement"},
+      {"kind": "statement", "gap_beats": 0},
+      {"kind": "sequence", "copies": 2, "step_beats": 2, "semitones": 2, "gap_beats": 0},
+      {"kind": "fragment", "at": 0.0, "length": 0.25, "gap_beats": 0},
+      {"kind": "augment", "factor": 2.0, "gap_beats": 0}
+    ]
+  },
+  "song_hook": {
+    "why": "verse statement, chorus restatement a fourth up, bridge fragmentation, last chorus inverted",
+    "steps": [
+      {"kind": "statement"},
+      {"kind": "transpose", "degrees": 3, "gap_beats": 0},
+      {"kind": "fragment", "at": 0.0, "length": 0.5, "gap_beats": 0},
+      {"kind": "return", "transform": "invert", "gap_beats": 0},
+      {"kind": "statement", "gap_beats": 0}
+    ]
+  },
+  "loop_development": {
+    "why": "a game loop that must repeat without becoming a copy: a short plan that stays inside four bars",
+    "steps": [
+      {"kind": "statement"},
+      {"kind": "displace", "beats": 0.5, "gap_beats": 0},
+      {"kind": "fragment", "at": 0.5, "length": 0.5, "gap_beats": 0},
+      {"kind": "invert", "gap_beats": 0}
+    ]
+  }
+}

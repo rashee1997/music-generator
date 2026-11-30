@@ -1,0 +1,49 @@
+{
+  "_source": "Classical development vocabulary (Schoenberg, Fundamentals of Musical Composition; Schoenberg, The Musical Idea). The 'use' strings are craft guidance, not measurements; the transforms themselves are exact interval/rhythm operations in scripts/motivic.py.",
+  "transforms": {
+    "statement": {
+      "what": "the motif as written",
+      "use": "state it once, clearly, before anything develops: the listener needs a home to leave"
+    },
+    "transpose": {
+      "what": "the same intervals and rhythm, moved in pitch",
+      "use": "a sequence, a new key, or a restatement in a brighter register"
+    },
+    "invert": {
+      "what": "the contour mirrored around an axis; up becomes down at the same intervals",
+      "use": "the strongest 'same but different' return: the shape is recognisable, the direction is not"
+    },
+    "retrograde": {
+      "what": "the phrase played backwards in time",
+      "use": "a closing gesture or a bridge; disguised enough to feel new, linked enough to feel inevitable"
+    },
+    "augment": {
+      "what": "every duration multiplied (usually by 2)",
+      "use": "a climax or a coda: the same theme, slowed, now large"
+    },
+    "diminish": {
+      "what": "every duration multiplied by less than 1 (usually 0.5)",
+      "use": "rising tension, a transition, an anxious middle section"
+    },
+    "fragment": {
+      "what": "one window of the phrase, with its edges trimmed",
+      "use": "liquidation: keep the head of the motif and lose the tail, so the next idea has room"
+    },
+    "sequence": {
+      "what": "the phrase repeated at a fixed time and pitch step",
+      "use": "the engine of a build; two or three entries, never more without a change of direction"
+    },
+    "expand": {
+      "what": "intervals stretched away from the first note; rhythm unchanged",
+      "use": "open the theme out at a arrival, or make a narrow motif fill a register"
+    },
+    "contract": {
+      "what": "intervals pulled toward the first note; rhythm unchanged",
+      "use": "compress the theme before a drop or a final cadence"
+    },
+    "displace": {
+      "what": "the same pitches and rhythm, moved inside the bar",
+      "use": "the same idea heard across the barline: development without new material"
+    }
+  }
+}
