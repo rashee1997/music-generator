@@ -222,6 +222,7 @@ Before Phase 4, open every file in the row that matches the request; union sever
 | **Spatial/3D/headphone** | `references/spatial/spatial-presets-and-scoring.md` |
 | **Immersive/height/surround** | `references/spatial/immersive-spatial.md`, `references/spatial/spatial-presets-and-scoring.md`, `references/spatial/virtual-speaker-qa.md`, `references/mixing/quality-gate-rows.md` §5c |
 | **Mono / 5.1 / any loudspeaker layout / GPU render** | `references/spatial/immersive-deliverables.md`, `references/spatial/virtual-speaker-qa.md`, `references/mixing/quality-gate-rows.md` §5c, `scripts/compute.py` |
+| **An instrument the bank does not have / a modelled colour / `synth:` track** | `references/instruments-and-vocals/virtual-instruments.md`, `scripts/instrument_synth.py`, `references/data/presets/instruments/` |
 | **Clone instrument** | `references/instruments-and-vocals/instrument-cloning.md`, `scripts/clone_instrument.py` |
 | **Extract MIDI/stems** | `references/workflow/extraction.md`, `scripts/extract_pipeline.py` |
 | **Mix/master existing stems** | `references/mixing/mixing-and-mastering.md`, `references/mixing/delivery-standards.md`, `scripts/mixer.py` (facade) and `scripts/mix_engine/`, `scripts/mix_diagnostics.py` |
@@ -342,6 +343,20 @@ is calibrated and a form is a decision about the piece.
 8. **A reference is a target, not an edit.** `scripts/reference_match.py` measures the gap to a reference master and
    proposes bounded moves with `"applied": false`. Never apply an EQ or loudness move automatically, and never use EQ
    to close a loudness-range or width gap. `references/mixing/reference-matching.md`.
+
+9. **The palette is chosen, not inherited.** A General MIDI program is a legitimate choice and a bad default. Before
+   naming instruments, run `python scripts/instrument_synth.py list` and look in the project's `presets/instruments/`:
+   a pitched model (`synth:<name>`) covers a sound no bank has without a recording or a GPU, and a project can add one
+   from a similar instrument's measured physics (declared as an invention). A piece needs one colour it did not
+   inherit - a modelled handpan under a string bed, a glass harmonica answering the piano, a project preset - and the
+   colour is layered with a real section, never left alone in a band. Write the reason per part in
+   `instrumentation.parts[]`; `GM piano because it was first` is not one. A model is seated by register (top mode
+   under about 8 kHz), space and velocity, not by EQ. `references/instruments-and-vocals/virtual-instruments.md`.
+10. **The bar is chosen.** 4/4 is right when the pulse is the subject (a groove, a march, a loop, four-on-the-floor)
+    and a default everywhere else. For breath, a folk idiom, a limp, a ritual or a chase, decide 3/4, 6/8, 5/4, 7/8,
+    12/8 or a mixed plan, write it in the sheet's `meter` block (`{plan, why}`) and, when it changes, as the score's
+    `meter_plan` (`scripts/meter.py`). Change at a section turn, not mid-phrase, and name a metric modulation in
+    `why`. `references/workflow/music-direction.md` section 2.14, `references/workflow/meter-and-tempo.md`.
 
 ## 5. SFZ orchestra (only when requested)
 

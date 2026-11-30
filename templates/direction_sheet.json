@@ -113,6 +113,10 @@
     52,
     60
   ],
+  "meter": {
+    "plan": "4/4",
+    "why": "TODO: which bars the piece is in and why (4/4 when the pulse is the subject; 3/4, 6/8, 5/4, 7/8 or a mixed plan otherwise)"
+  },
   "key": "C",
   "mode": "lydian",
   "energy": 0.3,

@@ -532,7 +532,7 @@ def _timbre_block(tr):
     blk = tr.get('timbre_dynamics') or (inst_cfg or {}).get('timbre_dynamics')
     if not blk:
         return None
-    if raw.startswith(('sfx:', 'env:', 'clone:')):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:')):
         raise ValueError(f'track "{tr.get("name", raw)}": timbre_dynamics is for a played instrument, not {raw}')
     if not isinstance(blk, dict):
         raise ValueError(f'track "{tr.get("name", raw)}": timbre_dynamics must be an object')
@@ -603,7 +603,7 @@ def _register_split(tr):
     if not blk or tr.get('_register_split'):
         return None
     raw = str(tr.get('instrument', 'piano'))
-    if raw.startswith(('sfx:', 'env:', 'clone:')) or tr.get('role') in ('drum', 'environment'):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:')) or tr.get('role') in ('drum', 'environment'):
         return None
     split = int(blk.get('split_pitch', 72))
     notes = [n for n in tr.get('notes', []) if isinstance(n.get('p'), (int, float))]
@@ -617,7 +617,7 @@ def _register_split(tr):
 def _is_sfz_track(tr):
     """True when render_track would take the SFZ path for this track (mirrors its dispatch order)."""
     raw_inst = str(tr.get('instrument', 'piano'))
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:')):
+    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
         return False
     if raw_inst.startswith('sfz:'):
         return True
@@ -734,7 +734,7 @@ def _velocity_timbre(tr):
     if not blk:
         return None
     name = tr.get('name', raw_inst)
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'sfz:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
+    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'sfz:', 'synth:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
         raise ValueError(f'track "{name}": velocity_timbre emulates a SoundFont\'s missing velocity layers; '
                          f'this track is not a plain SoundFont track')
     if not isinstance(blk, dict) or any(k not in VELOCITY_TIMBRE_KEYS for k in blk):
@@ -823,6 +823,17 @@ def _swing_unit(tr, notes, swing):
 
 def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None):
     raw_inst = str(tr.get('instrument', 'piano'))
+    if raw_inst.startswith('synth:'):                      # physically modelled instrument (instrument_synth.py)
+        import instrument_synth as isyn
+        p = isyn.preset(raw_inst)
+        name = tr.get('name', p['name'])
+        role = tr.get('role', 'melody')
+        snotes = [dict(n) for n in tr.get('notes', [])]
+        ev = hz.humanize_track(snotes, tm, tr.get('humanize', cfg), role=role,
+                               seed=seed, ts=tuple(ts), swing=swing, swing_unit=_swing_unit(tr, snotes, swing),
+                               strum_dir=tr.get('strum', 'alt'), part=name)
+        _record(name, **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
+        return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)))
     if raw_inst.startswith('clone:'):                      # user-cloned instrument (clone_instrument.py)
         import clone_instrument as ci
         path = raw_inst.split(':', 1)[1]
@@ -1270,7 +1281,7 @@ def _sfz_patch_id(tr):
         import sfz_libs
         import sfz_render
         raw_inst = str(tr.get('instrument', 'piano'))
-        if raw_inst.startswith(('clone:', 'sfx:', 'env:')):
+        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
             return None
         inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(_name(raw_inst))
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
@@ -1566,6 +1577,12 @@ def _is_sustained(tr):
     """A voice that holds a note until told to stop: a bowed, blown or sung instrument or a pad. A struck, plucked or
     one-shot sound has its own decay and is not cut (its release is the sound)."""
     raw = str((tr or {}).get('instrument', ''))
+    if raw.startswith('synth:'):                       # the preset knows: friction/air holds, an impact decays
+        try:
+            import instrument_synth as isyn
+            return isyn.is_sustained(raw)
+        except Exception:
+            return False
     if raw.startswith(('sfx:', 'env:', 'clone:')) or (tr or {}).get('role') in ('environment', 'fx', 'drum'):
         return False
     try:
@@ -1598,7 +1615,11 @@ def build_stems(score, sfpath=None, seed=None, verbose=True):
     # The caller registers the project (pipeline.py in project mode, run_gate from the score path). This function
     # must not guess one from the working directory: run from the skill folder it would adopt the skill's own
     # presets as a project and demand a per-piece mix preset from a scratch test cue.
-    sfpath = sfpath or sb.ensure_soundfont()
+    # A score played entirely by modelled, cloned, effect or environment tracks needs no bank at all: demanding a
+    # SoundFont for it would fail a piece that never asked one to sing. Any GM or SFZ track still needs the bank.
+    needs_bank = any(not str(t.get('instrument', '')).startswith(('synth:', 'clone:', 'sfx:', 'env:'))
+                     for t in (score.get('tracks') or []) if t.get('notes'))
+    sfpath = sfpath or (sb.ensure_soundfont() if needs_bank else None)
     seed = score.get('seed', 7) if seed is None else seed
     ts = score.get('ts', [4, 4])
     tm = hz.tempo_map_for(score, seed=seed)      # the pipeline's reported duration is built the same way

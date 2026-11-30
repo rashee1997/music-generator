@@ -223,6 +223,15 @@ def sheet_shape_problems(sheet):
             bad.append('delivery as an object {format, sample_rate, bit_depth, stage}')
         elif not all(_num(delivery.get(k)) and delivery[k] > 0 for k in ('sample_rate', 'bit_depth') if k in delivery):
             bad.append('delivery.sample_rate and bit_depth are numbers above 0')
+    meter = sheet.get('meter')
+    if meter is not None:
+        if not isinstance(meter, dict):
+            bad.append('meter as an object {plan, why}')
+        elif not _text(meter.get('why')):
+            bad.append('meter.why: why these bars (4/4 when the pulse is the subject; 3/4, 6/8, 5/4, 7/8 or a '
+                       'mixed plan otherwise)')
+        elif not _text(meter.get('plan')):
+            bad.append('meter.plan: the bars, in words or as a list of [bar, signature]')
     bad += research_block_problems(sheet)
     return bad
 

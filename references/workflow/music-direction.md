@@ -315,3 +315,44 @@ which of its own windows may waive a whole-piece ceiling (`waive_ceiling`), whic
 (`bsi_mode`), whether an unresolved tension is allowed (`huron_resolution_gravity`) and where the piece must actually be
 silent. So write the role you mean: a section called `peak` that is quieter than its build is a promise the music
 breaks.
+
+### 2.14 The palette and the bar are decisions
+
+Two defaults decide a piece before the first note: the General MIDI program that was easiest to name, and 4/4. Both
+are legitimate. Neither is a decision until the sheet says why.
+
+**The palette.** Choose in this order, and write the reason in `instrumentation.parts[]`:
+
+1. **The sound the brief names.** A duduk is a duduk; a pad is not.
+2. **A project preset** in `<project>/presets/instruments/`. A colour the piece needs twice is a preset, not a tweak.
+3. **A shipped virtual instrument** (`python scripts/instrument_synth.py list`): a pitched model with no SoundFont and
+   no recording, played as `synth:<name>`. `handpan` and `glass_harmonica` ship; a project adds its own from a similar
+   instrument's measured physics and says it is an invention.
+4. **An SFZ library**, when the brief asks for real samples.
+5. **A GM program**, when it is the right sound and not merely the first one.
+
+A piece needs one colour it did not inherit. One is enough: a palette of novelties is a medley. Layer the model with
+a real section (a sampled marimba, a bowed line) so room and noise come from players, and never leave a synth part
+alone in a band - it has no body of its own. Seat it by register (top mode under about 8 kHz), then space, then
+velocity; a dry model is a plugin and a flat-velocity model is a test tone.
+
+**The bar.** 4/4 is right when the pulse is the subject: a groove, a march, a loop, a four-on-the-floor cue. It is
+wrong by default for a cue whose job is breath, hesitation, folk idiom or a chase.
+
+| Bars | When it earns its place |
+|---|---|
+| 4/4 | the groove is the piece; a trailer hit on the downbeat; a loop that must line up with picture |
+| 3/4 | a waltz, a lullaby, a carousel, a memory; a phrase that turns every three beats |
+| 6/8 | a barcarolle, a jig, a rocking or limping gait; two groups of three, not three of two |
+| 5/4 | one extra beat that will not resolve; a limp, a threat, a dance that never settles |
+| 7/8 | a chase, a ritual, an asymmetric ostinato (2+2+3 or 3+2+2) |
+| 12/8 | a slow blues, a processional, a wide swing |
+| mixed | a form that changes with its sections: state it as a `meter_plan` |
+
+Write the choice in the sheet's `meter` block (`{"plan": "4/4 for the statement, 7/8 from bar 9", "why": "..."}`) and,
+when it changes, as the score's `meter_plan` (`scripts/meter.py` validates it). Change meter at a section turn, not
+mid-phrase, unless the phrase is built to be cut. A metric modulation (a dotted quarter becoming the new beat) is a
+transition, not an accident: name the old and the new pulse in `why`.
+
+Do not write a 4/4 piece with a 3/4 bridge because the form needed a change of air: that is a bar decision the sheet
+never made. `references/workflow/meter-and-tempo.md` has the numbers and the notation/bar-map consequences.

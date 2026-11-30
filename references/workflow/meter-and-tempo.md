@@ -13,6 +13,28 @@ load_when:
 A score named one `ts`, so a bar was one length from the first note to the last. Real forms change meter. This module
 makes that a validated plan and one shared bar map, instead of each script dividing by four.
 
+## 4/4 is a choice, not a default
+
+A score's `ts` defaults to 4/4 because a bar needs a length, not because the piece asked for four beats. Before the
+first note, the direction sheet's `meter` block says which bars the piece is in and why:
+
+```json
+"meter": {"plan": "4/4 statement, 7/8 chase from bar 9, 4/4 return",
+          "why": "the chase is a 2+2+3 limp; the return has to feel square again"}
+```
+
+Use 4/4 when the pulse is the subject (a groove, a march, a loop, a four-on-the-floor cue). For breath, a folk
+idiom, a limp, a ritual or a chase, another bar is usually the point; the table of what each one does is in
+`music-direction.md` section 2.14. Two rules keep it musical:
+
+- **Change at a section turn.** A meter change mid-phrase is a cut, not a modulation; if the phrase is built to be
+  cut, say so in `why`.
+- **Do not fake a bar.** A 7/8 written as a 4/4 bar with a missing beat plays, but the bar map, the notation export and
+  every section window are then wrong. Write the plan and let `bar_map` own the arithmetic.
+
+The score carries the machine-readable form (`meter_plan`); the sheet carries the reason. A score without a plan
+behaves exactly as before.
+
 ## The plan
 
 ```json

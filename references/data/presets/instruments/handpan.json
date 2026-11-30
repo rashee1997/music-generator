@@ -1,0 +1,41 @@
+{
+  "kind": "instrument",
+  "name": "handpan",
+  "engine": "modal/1",
+  "summary": "A handpan/hang: steel note-fields tuned to 1:2:3 (fundamental, octave, twelfth) over a Helmholtz body.",
+  "range": [48, 79],
+  "sustain": false,
+  "excitation": {
+    "kind": "impact",
+    "tau": 0.006
+  },
+  "modes": {
+    "ratios": [1.0, 2.0, 3.0, 4.78, 6.31],
+    "t60": 2.4,
+    "damp_exp": 0.7,
+    "gain_exp": 1.1,
+    "strike_spread": 0.22
+  },
+  "body": {
+    "f1": 98.0,
+    "ratios": [1.0, 1.72],
+    "t60": 0.45,
+    "damp_exp": 0.8
+  },
+  "noise": {
+    "color": "pink",
+    "band": [1200.0, 9000.0],
+    "level_db": -34.0,
+    "tau": 0.03
+  },
+  "velocity": {
+    "attack_shorten": 0.45,
+    "level_exp": 1.4
+  },
+  "notes": "The first three modes are tuned 1:2:3 on every note-field, so a strike also excites the octave and twelfth note-fields. Modes 4 and 5 are not tuned and sit near 4.8 and 6.3; they are what makes it read as steel rather than a sine chord. The Gu (the central dome) is a Helmholtz resonator near 98 Hz, heard as a boom under the lowest note. Rain/roll playing, not a struck melody, needs separate handling.",
+  "sources": [
+    "Rossing, 'The HANG: A Hand Played Steel Drum', ASA 142nd Meeting (2001): principal modes of each note area in 3:2:1 ratios, 2.5:2:1 or 2.4:2:1 in the highest notes.",
+    "Rossing, 'Acoustics of percussion instruments: an update', Acoustical Science and Technology 25(6) (2004): seven to nine notes around a central Helmholtz resonance; second and third modes tuned to the second and third harmonics.",
+    "Sonores Acoustics, 'Sound of the handpan: analysis and synthesis' (2024): per-note partials near 1:2:3, measured decay times, and the Gu cavity coupling."
+  ]
+}
