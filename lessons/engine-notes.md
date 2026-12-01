@@ -30,4 +30,13 @@ lessons:
   cause: make_sfx.py writes at import
   fix: read values with a throwaway script that parses the file, or put a main guard in the project script
   evidence: '2026-11-28'
+- id: E05
+  title: soundbank_build wrote per-instrument generator indices
+  keywords: [soundbank_build, ibag, igen, generator base, silent preset, segfault, sf2 builder]
+  symptom: a bank built from several programs played the first instrument only; later programs were silent and the player crashed on some
+  cause: each instrument's ibag entries were written with local generator indices, so every program after the first pointed at the first instrument's generators
+  check: render each built program alone and compare its peak with the source's, before trusting a multi-program bank
+  fix: pass the running generator count into the per-instrument writer (gen_base=len(igen)); tests/test_sf2_performance.py renders a bank with several programs
+  avoid: indexing a global table with a list-local index
+  evidence: tests/test_sf2_performance.py, probe of (0,42),(1,42),(2,42) all sounding
 ---
