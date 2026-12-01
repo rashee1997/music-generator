@@ -3,6 +3,7 @@
   "description": "Cellos playing a steady eighth-note pulse on the root and fifth, the engine under the cue.",
   "character": "Cellos playing a steady eighth-note pulse on the root and fifth, the engine under the cue.",
   "gm": "cello",
+  "family": "bowed",
   "role": "ostinato",
   "humanize": {
     "preset": "tight",

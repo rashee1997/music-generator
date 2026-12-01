@@ -3,6 +3,7 @@
   "description": "A harp doubling the arpeggio an octave up, adding sparkle to the orbit section.",
   "character": "A harp doubling the arpeggio an octave up, adding sparkle to the orbit section.",
   "gm": "harp",
+  "family": "plucked",
   "role": "arp",
   "humanize": {
     "preset": "tight",

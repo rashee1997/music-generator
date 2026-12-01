@@ -1,0 +1,20 @@
+{
+ "name": "rca",
+ "findings": [
+  {
+   "row": "tempo.audio",
+   "stem": null,
+   "verdict": "unknown",
+   "cause": "no analyzer for this row yet",
+   "evidence": [
+    "measured 128.5 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.0x the median); beat tracker said 63.8; four-quarter drift 16.4 BPM reported, not decisive"
+   ],
+   "where": [
+    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
+   ],
+   "tolerance": "bounded relaxation exists: tol_bpm 2.0 (range 1.0..5.0), tol_pct 2.0 (range 1.0..5.0), drift_bpm 2.0 (range 1.0..5.0), octave_ok 0.0 (range 0.0..1.0)",
+   "do_next": "the measured tempo disagrees with the declared one: either the tempo map is wrong or the beat tracker locked onto a subdivision - if it is the tracker, record a measured skip with its reason in the score `gate`",
+   "cost": "code"
+  }
+ ]
+}

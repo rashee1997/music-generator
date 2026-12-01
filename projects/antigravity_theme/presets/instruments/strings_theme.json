@@ -3,6 +3,7 @@
   "description": "A string section playing the theme on top of the horn, wide and singing.",
   "character": "A string section playing the theme on top of the horn, wide and singing.",
   "gm": "string_ensemble",
+  "family": "bowed",
   "role": "lead",
   "humanize": {
     "preset": "natural",

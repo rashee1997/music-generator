@@ -3,6 +3,7 @@
   "description": "A pipe organ's low pedal",
   "character": "A pipe organ's low pedal: a sustained root and fifth that never leaves, the floor of the cue.",
   "gm": "church_organ",
+  "family": "keys",
   "role": "drone",
   "humanize": {
     "preset": "natural",

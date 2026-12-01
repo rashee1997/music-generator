@@ -3,6 +3,7 @@
   "description": "A distant choir on open vowels doubling the top of the chord, a human glow in the peak.",
   "character": "A distant choir on open vowels doubling the top of the chord, a human glow in the peak.",
   "gm": "choir_aahs",
+  "family": "voice",
   "role": "pad",
   "humanize": {
     "preset": "natural",

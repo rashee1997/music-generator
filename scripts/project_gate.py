@@ -650,7 +650,8 @@ def staging_report(score, project):
         elif str(inst).startswith('env:'):
             cfg = presets.exact('environments', str(inst)[4:]) or {}
         else:
-            cfg = presets.exact('instruments', inst) or presets.exact('vocals', inst) or {}
+            # find_instrument resolves `synth:<preset>` to the modelled instrument's own file; exact() does not.
+            cfg = presets.find_instrument(inst) or presets.exact('vocals', inst) or {}
         sp = dict(cfg.get('spatial') or {}, **(tr.get('spatial') or {}))
         if not sp:
             out.append(f'staging {tr.get("name", i)}: no spatial block (plain pan)')

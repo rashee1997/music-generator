@@ -36,6 +36,8 @@ import os
 import random
 import sys
 
+import meter
+
 TOP = {'title', 'bpm', 'ts', 'key', 'mode', 'seed', 'score', 'scale', 'shapes', 'voicings', 'lines', 'patterns', 'runs',
        'tracks', 'sections', 'events'}
 EVENT_KEYS = {'track', 'do', 'ref', 'bar', 'bars', 'every', 'skip', 'scale', 'octave', 'vel', 'shift', 'scoop', 'trill',
@@ -68,6 +70,9 @@ class Arranger:
             _need(k in spec, 'arrangement: missing "%s"' % k)
         self.spec = spec
         self.beats_per_bar = float(spec['ts'][0]) * 4.0 / float(spec['ts'][1])
+        self.bar_len = {}          # bar number -> length in quarter-note beats (a section may change the meter)
+        self.bar_at = {}           # bar number -> start beat on the score's clock
+        self.bar_meter = {}        # bar number -> (num, den, beats)
         self.rng = random.Random(spec.get('seed', 0))
         self.pcs = tuple(spec.get('scale', {}).get('pcs', ()))
         self.shapes = spec.get('shapes', {})
@@ -80,20 +85,33 @@ class Arranger:
         self.bar_section = {}
         self.bar_chord = {}
         for sec in spec['sections']:
-            _check_keys(sec, {'name', 'bars', 'energy', 'chords', 'chord_at', 'dyn'}, 'section %s' % sec.get('name'))
+            _check_keys(sec, {'name', 'bars', 'energy', 'chords', 'chord_at', 'dyn', 'meter'}, 'section %s' % sec.get('name'))
             a, z = sec['bars']
+            m = sec.get('meter') or spec['ts']
+            num, den = int(m[0]), int(m[1])
+            beats = meter.beats_per_bar(num, den)      # validates the denominator the engine can divide
             cycle = sec.get('chords') or []
             for i, bar in enumerate(range(a, z + 1)):
                 _need(bar not in self.bar_section, 'section %s: bar %d is in two sections' % (sec['name'], bar))
                 self.bar_section[bar] = sec['name']
+                self.bar_meter[bar] = (num, den, beats)
                 if cycle:
                     self.bar_chord[bar] = cycle[i % len(cycle)]
             for bar, name in (sec.get('chord_at') or {}).items():
                 self.bar_chord[int(bar)] = name
+        # The bar table: every bar number becomes a beat position, walking the bars in order. A section that names its
+        # own meter makes its bars shorter or longer than the piece's `ts`, so nothing may assume (bar - 1) * ts.
+        beat = 0.0
+        for bar in sorted(self.bar_meter):
+            self.bar_at[bar] = beat
+            self.bar_len[bar] = self.bar_meter[bar][2]
+            beat += self.bar_len[bar]
+        self.total_beats = beat
 
     # ------------------------------------------------------------------------------------------------ helpers
     def t(self, bar, beat=0.0):
-        return (bar - 1) * self.beats_per_bar + beat
+        _need(bar in self.bar_at, 'bar %s is outside every section' % bar)
+        return self.bar_at[bar] + beat
 
     def shift(self, p, k):
         _need(self.pcs, 'scale.pcs is needed for run / trill')
@@ -169,14 +187,32 @@ class Arranger:
         jit = pat.get('jitter', {}).get('v', 0)
         until, take = ev.get('until'), ev.get('take')
         lvl = self.level(ev, bar)
+        bar_len = self.bar_len[bar]
+        ring = bool(pat.get('ring'))          # a bed pattern is written to sound across the bar lines; others are not
+        fill = int(pat.get('fill') or 0)      # a held pattern fills this many of the piece's own bars, whatever they measure
         for i, n in enumerate(notes):
             if take is not None and i >= take:
                 break
             if until is not None and n['t'] >= until:
                 continue
+            if n['t'] >= bar_len - 1e-9:
+                # A pattern is written against the meter it was designed for. When the section's bar is shorter, an
+                # event placed past the bar line is not in this bar: it would land inside the next bar's own figure.
+                continue
+            d = n['d']
+            if fill:
+                # A pad written for a 4-beat bar is short in a 3-beat one and ends a beat early in a 5-beat one, and the
+                # gap before the next chord is a dropout. A held pattern says how many bars it holds and the bar table
+                # gives the beats, so the chord reaches its own bar line in every meter.
+                d = max(0.05, sum(self.bar_len.get(bar + i, 0.0) for i in range(fill)) - n['t'])
+            elif not ring and bar_len < self.beats_per_bar - 1e-9:
+                # ...and when the bar is shorter than the meter the pattern was written for, a note that re-articulates
+                # each bar stops at its own bar line, so it does not leave two copies of one pitch overlapping (which
+                # cancels in a sampled part). A bar of the piece's own `ts` keeps the pattern exactly as written.
+                d = min(d, max(0.05, bar_len - n['t']))
             extra = {k: v for k, v in n.items() if k not in ('t', 'd', 'p', 'v')}
             v = n['v'] * lvl + (self.rng.randint(-jit, jit) if jit else 0)
-            self.put(ev['track'], dict(t=self.t(bar, n['t']), d=n['d'], p=self.pitch(n['p'], bar), v=v), extra)
+            self.put(ev['track'], dict(t=self.t(bar, n['t']), d=d, p=self.pitch(n['p'], bar), v=v), extra)
 
     def do_run(self, ev, bar):
         r = dict(self.runs[ev['ref']])
@@ -224,13 +260,15 @@ class Arranger:
 
     def score(self):
         s = self.spec
-        bar_s = self.beats_per_bar * 60.0 / float(s['bpm'])
+        sec_s = 60.0 / float(s['bpm'])
         sections = []
         for sec in s['sections']:
             a, z = sec['bars']
             if 'energy' in sec:
-                sections.append(dict(name=sec['name'], start_bar=a, end_bar=z, start_s=round((a - 1) * bar_s, 4),
-                                     end_s=round(z * bar_s, 4), energy=sec['energy'], dyn=sec.get('dyn', sec['energy'])))
+                sections.append(dict(name=sec['name'], start_bar=a, end_bar=z,
+                                     start_s=round(self.bar_at[a] * sec_s, 4),
+                                     end_s=round((self.bar_at[z] + self.bar_len[z]) * sec_s, 4),
+                                     energy=sec['energy'], dyn=sec.get('dyn', sec['energy'])))
         tracks = []
         for name, cfg in self.tracks.items():
             _check_keys(cfg, {'role', 'lean', 'instrument'}, 'track %s' % name)
@@ -240,6 +278,14 @@ class Arranger:
                 tracks.append(dict(name=name, instrument=cfg.get('instrument', name), role=cfg['role'],
                                    notes=sorted(notes, key=lambda e: (e['t'], str(e['p'])))))
         out = dict(title=s['title'], bpm=float(s['bpm']), ts=s['ts'], key=s['key'], mode=s['mode'])
+        plan, prev = [], None
+        for bar in sorted(self.bar_at):
+            num, den, _ = self.bar_meter[bar]
+            if (num, den) != prev:
+                plan.append(dict(at_beat=round(self.bar_at[bar], 4), num=num, den=den))
+                prev = (num, den)
+        if len(plan) > 1:
+            out['meter_plan'] = plan
         out.update(s.get('score', {}))
         out['plan'] = dict(sections=sections)
         out['tracks'] = tracks

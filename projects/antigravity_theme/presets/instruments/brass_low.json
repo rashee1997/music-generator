@@ -3,6 +3,7 @@
   "description": "A trombone swelling on the chord root at the turning points",
   "character": "A trombone swelling on the chord root at the turning points: weight, not melody.",
   "gm": "trombone",
+  "family": "blown_brass",
   "role": "bass",
   "humanize": {
     "preset": "natural",
@@ -27,7 +28,7 @@
   "reverb": 0.28,
   "articulation": {
     "overlap_ms": 0.0,
-    "gate": 1.0,
+    "gate": 1.09,
     "release_ms": 300.0
   },
   "sources": [

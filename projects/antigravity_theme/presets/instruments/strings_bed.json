@@ -1,8 +1,9 @@
 {
   "name": "strings_bed",
   "description": "Slow-attack strings holding the chords under the theme",
-  "character": "Slow-attack strings holding the chords under the theme: a bed that thickens section by section.",
-  "gm": "slow_strings",
+  "character": "A section of bowed strings holding the chords under the theme: one bow stroke per chord, entering under the previous one (10 % legato) so the bed breathes instead of re-attacking. GM 49 (slow strings) was swapped for GM 48 because its 300 ms internal swell put two spectral-flux lobes on every entry, 90-200 ms apart, which the tick row read as an onset grid; a 40 ms softener keeps the entry soft without a second lobe",
+  "gm": "strings",
+  "family": "bowed",
   "role": "chord",
   "humanize": {
     "preset": "natural",
@@ -27,7 +28,7 @@
   "reverb": 0.32,
   "articulation": {
     "overlap_ms": 0.0,
-    "gate": 1.0,
+    "gate": 1.16,
     "release_ms": 300.0
   },
   "sources": [
@@ -60,5 +61,5 @@
     ],
     "bands": 4
   },
-  "onset_fade_ms": 300.0
+  "onset_fade_ms": 40.0
 }

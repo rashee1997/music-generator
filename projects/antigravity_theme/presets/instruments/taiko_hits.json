@@ -3,6 +3,7 @@
   "description": "Taiko drums on the collision and the turns",
   "character": "Taiko drums on the collision and the turns: a body-sized low hit.",
   "gm": "taiko",
+  "family": "struck_membrane",
   "role": "drum",
   "humanize": {
     "preset": "natural",

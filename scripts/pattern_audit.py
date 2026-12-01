@@ -534,10 +534,12 @@ def harmonic_resolution_feel(score):
                             first_unresolved_info = (t_mel, leap)
 
         violations = unresolved_count + premature_count
+        # The suffix is used by every branch below, including the one taken when there are too few tensions to judge a
+        # ratio: it used to be assigned only inside the ratio branch, and a track with a handful of tensions crashed it.
+        extra = (f'; {premature_count} resolved home inside a scene window that forbids it' if premature_count else '') \
+            + (f'; {relaxed_count} left open inside a role that allows it' if relaxed_count else '')
         if tension_count >= min_tension:
             bad_ratio = violations / tension_count
-            extra = (f'; {premature_count} resolved home inside a scene window that forbids it' if premature_count else '') \
-                + (f'; {relaxed_count} left open inside a role that allows it' if relaxed_count else '')
             if bad_ratio > max_unresolved and not intent['is_tense']:
                 beat, leap = first_unresolved_info or (0.0, 0)
                 rows.append(('FAIL', 'harmonic_resolution_feel',

@@ -3,6 +3,7 @@
   "description": "A close, soft grand piano stating the theme alone in the opening, each note left to ring.",
   "character": "A close, soft grand piano stating the theme alone in the opening, each note left to ring.",
   "gm": "piano",
+  "family": "keys",
   "role": "melody",
   "humanize": {
     "preset": "natural",

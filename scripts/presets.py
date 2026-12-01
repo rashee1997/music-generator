@@ -170,7 +170,14 @@ def _find(kind, name):
 
 
 def find_instrument(name):
-    return _find('instruments', name)
+    """The instrument preset for a track's `instrument`, which may be `synth:<preset>`: a modelled instrument's
+    preset is `presets/instruments/<preset>.json`, so the prefix is stripped here and every reader (the mixer's
+    placement, the gate's staging and masking rows, preflight, the realism report) finds the same file. In project
+    mode `_find` guesses nothing, so without this a `synth:` part mixed as a plain pan with no preset of its own."""
+    s = str(name)
+    if s.lower().startswith('synth:'):
+        s = s.split(':', 1)[1]
+    return _find('instruments', s)
 
 
 def find_vocal(name):

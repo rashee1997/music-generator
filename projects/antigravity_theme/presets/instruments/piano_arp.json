@@ -3,6 +3,7 @@
   "description": "A running sixteenth-note arpeggio on chord tones, an even pulse that keeps going and grows.",
   "character": "A running sixteenth-note arpeggio on chord tones, an even pulse that keeps going and grows.",
   "gm": "piano",
+  "family": "keys",
   "role": "arp",
   "humanize": {
     "preset": "tight",

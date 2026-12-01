@@ -102,6 +102,20 @@ class Sound(unittest.TestCase):
         self.assertGreater(a[int(SR * 1.5):int(SR * 2.0)].max(), 0.01)
         self.assertLess(a[int(SR * 0.9):int(SR * 1.35)].max(), a[int(SR * 1.5):int(SR * 2.0)].max())
 
+    def test_a_synth_instrument_finds_its_preset_in_project_mode(self):
+        """`synth:handpan` must resolve to presets/instruments/handpan.json even when lookup guesses nothing, or the
+        mixer, the gate's staging rows and preflight see a part with no preset (no spatial, no level, no send)."""
+        was = presets.STRICT
+        presets.STRICT = True
+        try:
+            cfg = presets.find_instrument('synth:handpan')
+            self.assertIsInstance(cfg, dict)
+            self.assertEqual(cfg.get('engine'), 'modal/1')
+            self.assertEqual(cfg.get('range'), [48, 79])
+            self.assertIsNone(presets.find_instrument('synth:no_such_instrument'))
+        finally:
+            presets.STRICT = was
+
     def test_the_aliasing_guard_adds_a_noise_bed_and_a_body(self):
         p = isyn.preset('handpan')
         self.assertIn('noise', p)

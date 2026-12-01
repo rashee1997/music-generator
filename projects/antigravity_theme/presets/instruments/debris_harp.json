@@ -3,6 +3,7 @@
   "description": "Harp glissando fragments thrown to the right and up after the impact.",
   "character": "Harp glissando fragments thrown to the right and up after the impact.",
   "gm": "harp",
+  "family": "plucked",
   "role": "arp",
   "humanize": {
     "preset": "tight",

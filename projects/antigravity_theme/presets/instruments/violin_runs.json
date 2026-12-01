@@ -3,6 +3,7 @@
   "description": "A solo violin section tearing up and down the scale",
   "character": "A solo violin section tearing up and down the scale: the high-speed object, an instrument that is also a body moving through the room.",
   "gm": "violin",
+  "family": "bowed",
   "role": "counter",
   "humanize": {
     "preset": "natural",

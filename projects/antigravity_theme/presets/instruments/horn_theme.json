@@ -1,8 +1,9 @@
 {
   "name": "horn_theme",
   "description": "A solo French horn playing the theme in its middle register",
-  "character": "A solo French horn playing the theme in its middle register: warm, round and a little distant.",
+  "character": "A solo French horn playing the theme in its middle register: warm, round and a little distant. The phrase is slurred: notes are held 14 % past their written length, so the line joins the next pitch instead of leaving the gap the humanizer's shortened note would open.",
   "gm": "french_horn",
+  "family": "blown_brass",
   "role": "lead",
   "humanize": {
     "preset": "natural",
@@ -27,7 +28,7 @@
   "reverb": 0.3,
   "articulation": {
     "overlap_ms": 0.0,
-    "gate": 1.0,
+    "gate": 1.14,
     "release_ms": 300.0
   },
   "sources": [

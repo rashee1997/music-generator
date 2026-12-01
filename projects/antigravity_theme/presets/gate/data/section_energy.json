@@ -1,0 +1,71 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.879581914199181,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.37958191419918097,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 0.88 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "Weightless",
+      "start_s": 0.0,
+      "end_s": 15.0,
+      "energy": 0.25,
+      "level_db": -36.98469951694047
+    },
+    {
+      "name": "Ascent",
+      "start_s": 15.0,
+      "end_s": 30.0,
+      "energy": 0.5,
+      "level_db": -26.498192830446506
+    },
+    {
+      "name": "Orbit",
+      "start_s": 30.0,
+      "end_s": 48.75,
+      "energy": 0.8,
+      "level_db": -17.21735580819017
+    },
+    {
+      "name": "Singularity",
+      "start_s": 48.75,
+      "end_s": 58.5938,
+      "energy": 1.0,
+      "level_db": -13.645486910093915
+    },
+    {
+      "name": "Horizon",
+      "start_s": 58.5938,
+      "end_s": 62.3438,
+      "energy": 0.3,
+      "level_db": -20.93072628659054
+    },
+    {
+      "name": "Debris",
+      "start_s": 62.3438,
+      "end_s": 73.5938,
+      "energy": 0.3,
+      "level_db": -30.435269820228783
+    },
+    {
+      "name": "Escape",
+      "start_s": 73.5938,
+      "end_s": 99.8438,
+      "energy": 0.85,
+      "level_db": -18.32334317046905
+    },
+    {
+      "name": "Drift",
+      "start_s": 99.8438,
+      "end_s": 118.5938,
+      "energy": 0.25,
+      "level_db": -28.113118061537694
+    }
+  ]
+}

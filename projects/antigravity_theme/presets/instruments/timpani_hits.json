@@ -3,6 +3,7 @@
   "description": "Timpani on the chord root",
   "character": "Timpani on the chord root: single hits at the turning points and a roll into the peak.",
   "gm": "timpani",
+  "family": "struck_membrane",
   "role": "drum",
   "humanize": {
     "preset": "natural",
