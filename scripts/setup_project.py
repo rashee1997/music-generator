@@ -99,13 +99,14 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     out_dir = proj_dir / 'out'
     spaces_dir = presets_dir / 'spaces'
     mix_dir = presets_dir / 'mix'
+    sf2_dir = presets_dir / 'sf2'            # what the SoundFont renderer does beyond one sample per key (bank_performance.py)
     sfx_dir = presets_dir / 'sfx'            # one-hit effect presets (optional: the shipped defaults work without it)
     video_dir = presets_dir / 'video'        # scoring to picture: probe, direction map, mix, master, mux (scripts/video_score.py)
     gate_dir = presets_dir / 'gate'          # this piece's gate profile (gate_profiles.py new <name> --project <dir>)
     ref_dir = proj_dir / 'reference'         # measured real-sound metrics (reference/<slug>.json), URLs and licences
     slug = ''.join(c if c.isalnum() else '_' for c in title.lower()).strip('_') or 'piece'
 
-    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, sfx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
+    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, sf2_dir, sfx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
         d.mkdir(parents=True, exist_ok=True)
 
     # The emotion arc is mandatory too (AGENTS.md step 4.10). The template is invalid on purpose - an empty brief, no research and
@@ -363,6 +364,17 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                   "note": "list only what differs from references/data/mix_defaults.json; mastering.highpass_hz stays the shipped 24 Hz unless a measured row asks for more"}
     with open(mix_dir / f'{slug}_mix.json', 'w', encoding='utf-8') as f:
         json.dump(mix_preset, f, indent=2)
+    # This piece's declaration of what it needs from a SoundFont bank: round robin, key-off samples, legato transitions,
+    # microphone sets. It is named `performance` so it deep-merges over the shipped defaults of
+    # references/data/presets/sf2/performance.json: write only the blocks this piece changes. An empty file (defaults
+    # only) is correct for a piece that plays the shipped General MIDI bank, which holds none of these.
+    sf2_preset = {"name": "performance",
+                    "character": "ONE SENTENCE: what this piece needs from the bank and why (a repeated line that needs "
+                                 "round robin, a sustaining part that needs key-off samples, a section with two mics)",
+                    "note": "list only what differs from references/data/presets/sf2/performance.json; a feature is "
+                            "inert until a bank built with soundbank_build.py holds its samples"}
+    with open(sf2_dir / 'performance.json', 'w', encoding='utf-8') as f:
+        json.dump(sf2_preset, f, indent=2)
 
     # 3. Generate declarative scores/main_score.json
     score_content = {

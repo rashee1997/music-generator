@@ -137,6 +137,37 @@ Each phase ends with a measurement that can fail, so it cannot pass by claim.
 
 **P5. Re-render both pieces** and report P1 before/after. Re-render cost is about 45 min per 194 s cue with 8-channel delivery; run when no other heavy tool is running.
 
+## 4b. Shipped: the performance features a SoundFont has no generator for
+
+Round robin, key-off samples, legato transitions and microphone sets are now carried by the bank layout and the
+renderer, with every number in JSON (`references/data/presets/sf2/performance.json`, overridden per piece in
+`<project>/presets/sf2/performance.json`; schema and validation in `scripts/bank_performance.py`). The reference is
+`references/instruments-and-vocals/sf2-performance.md`.
+
+| Feature | Bank side (`soundbank_build.py`) | Renderer side (`render_natural.py`) |
+|---|---|---|
+| round robin | one bank per variant behind the same program (grid: `bank + variant * mic_count + mic_index`) | a bank select before the note-on, per pitch, never the same variant twice in a row |
+| key-off | a release set in `banks.release`, keyed by the note it releases | a note-on on a `release.channels` corridor after the note-off, at `gain_db` below it |
+| legato | interval transitions in `banks.legato`, keyed `base_key ± semitones` | the transition carries the attack, the sustain joins `sustain_delay_ms` later from `start_cc` |
+| microphones | a bank per microphone set | one pass per mic, summed with each mic's gain, delay and band edges |
+
+The layout the builder wrote is read back from `<bank>.features.json`, so no bank number is typed twice, and a bank
+without one offers nothing (every existing bank plays exactly as before).
+
+Measured, on synthetic samples (two tones per key, a key-off click and an interval transition), through the shipped
+player and the real render path:
+
+- two banks behind program 42 returned 220 Hz and 880 Hz; a four-note repeated line rendered 220 / 880 / 220 / 880;
+- the key-off set was audible at 3001 Hz in the window after the note-off;
+- a slurred join played its transition sample (733 Hz measured at the join of a whole-tone transition);
+- a microphone set in its own bank played its own recording.
+
+`soundbank_audit.py` now reports `rr_count`, `release_ok`, `legato_ok`, `mic_count`, `attack_ms` and
+`dynamic_range_db` per family, and a piece raises `audit.min_rr` / `audit.require_release` when it depends on one.
+
+What this does not do: the ceiling is still the recordings. A bank built from one close-miked take per key has no
+variant, no key-off and no transition to play, and none of these features was auditioned.
+
 ## 5. Risks
 
 - Adding sub raises `master.dc` and `fold.timbre` risk and the 8-channel render needs about 10 GB; run one heavy job at a time.

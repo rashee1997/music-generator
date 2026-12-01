@@ -66,6 +66,7 @@ KINDS = {
     'outputs': dict(required=[]),              # one deliverable format: channels, order, file, ceiling (scripts/render_targets.py)
     'layouts': dict(required=['channels', 'speakers']),   # where the loudspeakers of a multichannel format sit
     'sfzlib': dict(required=['character', 'licence', 'type']),   # a downloadable SFZ library or engine (scripts/sfz_libs.py)
+    'sf2': dict(required=['character']),        # what the SoundFont renderer does beyond one sample per key (scripts/bank_performance.py)
     'video': dict(required=['character', 'probe', 'direction_map', 'staging', 'mix_preset', 'mix', 'master', 'mux']),   # scoring to picture (scripts/video_score.py)
     'film': dict(required=['character']),      # one concern of film scoring: analysis, mapping, hits, dialogue, delivery
     'ear': dict(required=['character', 'rate_hz', 'channels']),     # parameters of the peripheral auditory model (scripts/ear_model)
@@ -216,6 +217,9 @@ def validate():
                 problems += [f'mix/{name}: {w} ({p.get("_source")})' for w in mix_schema.validate(p)]
             if kind == 'humanize':                    # a groove pocket: unknown limb, bad offset, bad tempo power
                 problems += [f'humanize/{name}: {w} ({p.get("_source")})' for w in humanize_problems(p)]
+            if kind == 'sf2':                         # round robin / release / legato / mics: unknown key, bad range, unknown role
+                import bank_performance
+                problems += [f'sf2/{name}: {w} ({p.get("_source")})' for w in bank_performance.problems(p)]
             if kind == 'fx':                          # the library is self-consistent; a chain names real effects and in-range values
                 import fx_engine
                 if name == 'effects':
@@ -366,6 +370,13 @@ def scaffold(kind, name, project_dir, from_name=None, full=False):
                                    engine='hoa_bus', order=5, anchor_max_span_deg=6.0,
                                    max_deg_per_sec=dict(anchor=10.0, mover=120.0))),
         # "gm" is the General MIDI sound the instrument is built on (see soundbank.py --list); the rest is the staging
+        # the SoundFont renderer's performance features: what a played part gets beyond one sample per key. The shipped
+        # defaults are references/data/presets/sf2/performance.json; a project writes only what its own parts need.
+        'sf2': dict(name=name,
+                      character='ONE SENTENCE: what this piece needs from the bank and why (a repeated line that needs '
+                                'round robin, a sustaining part that needs key-off samples, a section recorded with two mics)',
+                      note='write only what this piece changes, block by block (round_robin, release, legato, mics): a key '
+                           'left out is the shipped default of references/data/presets/sf2/performance.json'),
         'instruments': dict(name=name, description='what it is and how it is played', gm='acoustic_guitar',
                             role='melody', humanize=dict(preset='natural', timing_ms=6.0, drift_ms=6.0, vel_sigma=4.0),
                             spatial=dict(azimuth=0.0, distance=1.5),   # overwritten below with a free spot

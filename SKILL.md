@@ -132,6 +132,9 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `research_kb.py` | knowledge-base sections into `reports/research_<topic>.md` |
 | `find_references.py` | the reference finder: `--tags`, `--list`, `--check` |
 | `soundbank.py` | SoundFont discovery, instrument names and drum keys (`--list`) |
+| `soundbank_build.py` | assemble an SF2 from licensed sample sets, with round-robin variant banks, key-off and legato banks and microphone sets; writes `<bank>.features.json` |
+| `soundbank_audit.py` | measure a bank family by family (`layers`, `centroid_ratio`, `air_db`, `rr_count`, `release_ok`, `legato_ok`, `mic_count`, `attack_ms`, `dynamic_range_db`) and pick a default from the numbers |
+| `bank_performance.py` | the SF2 performance declaration: round robin, key-off, legato and microphone behaviour, from `presets/sf2/` |
 | `world.py` | prints every scale, cycle and genre |
 | `sfx.py` | one-hit effects from presets (`list`, `make`) |
 | `environment.py` | ambience from presets and physical scenes; a `biome/1` preset goes to `scripts/biome/` |
@@ -267,6 +270,7 @@ Next: <one suggested change>.
 ## Notes & Limits
 
 - GM SoundFont used by default; SFZ libraries optional. No sung words in standard synthesis (choirs/hums are textures).
+- A SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/sf2/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/sf2-performance.md`).
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
