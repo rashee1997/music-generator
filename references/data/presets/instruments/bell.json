@@ -1,0 +1,64 @@
+{
+  "kind": "instrument",
+  "name": "bell",
+  "engine": "instrument/2",
+  "summary": "A tuned bell: hum at 0.5, prime 1.0, tierce 1.19, quint 1.5, nominal 2.0 and the upper partials above it, rung by a short strike.",
+  "range": [60, 88],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "metal",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0006
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 8,
+          "ratios": [0.5, 1.0, 1.19, 1.5, 2.0, 2.51, 3.01, 4.0],
+          "t60": 4.5,
+          "damp_exp": 0.45,
+          "gain_exp": 0.85,
+          "strike_spread": 0.08
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.2,
+        "tau_shorten": 0.3
+      }
+    },
+    {
+      "name": "clang",
+      "gain_db": -20.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [2500, 14000],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A bell's partial set is what a bell *is*: the hum sits an octave below the prime, the tierce a minor third above the prime, the quint between, and the nominal two octaves up - which is why a bell sounds minor whatever is written and why ratios start below 1.0 here (the written pitch is the prime). A strike excites all of them at once, so the clang is the excitation and the physics, not a layer added for effect; the upper band decays fastest through damp_exp.",
+  "sources": [
+    "Hibberts, 'Basic principles of bell tuning' (The Sound of Bells): hum two octaves below nominal, prime one octave below nominal, tierce a minor third above the prime. https://www.hibberts.co.uk/basic-principles-of-bell-tuning/",
+    "Berg & Stork / euphonics.org, 'Shells, bells, saws and steel pans': measured bell partial ratios near 0.5, 1, 1.2 and 1.5. https://euphonics.org/3-4-shells-bells-saws-and-steel-pans/",
+    "Rossing, 'Acoustics of percussion instruments: an update' (2004): bell and plate partials and their damping."
+  ]
+}

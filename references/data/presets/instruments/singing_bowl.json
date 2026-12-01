@@ -1,0 +1,85 @@
+{
+  "kind": "instrument",
+  "name": "singing_bowl",
+  "engine": "instrument/2",
+  "summary": "Tibetan bowl: a rubbed rim with two near-identical low modes that beat against each other, a long ring, and a struck option that decays on its own.",
+  "range": [
+    48,
+    72
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "rim",
+      "excite": {
+        "kind": "friction",
+        "beta": 0.5,
+        "speed": 0.12,
+        "amp_exp": 0.4,
+        "slip_hz": "note",
+        "slip_depth": 0.55
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 6,
+          "ratios": [
+            1.0,
+            1.006,
+            2.96,
+            5.41,
+            8.74,
+            12.56
+          ],
+          "t60": 2.2,
+          "damp_exp": 0.35,
+          "gain_exp": 1.25,
+          "strike_spread": 0.04,
+          "t60_at_hz": 261.6
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "brightness": 0.15
+      }
+    },
+    {
+      "name": "touch",
+      "gain_db": -10.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0025
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 3,
+          "ratios": [
+            1.0,
+            1.006,
+            2.71
+          ],
+          "t60": 2.5,
+          "damp_exp": 0.5,
+          "gain_exp": 1.6
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A singing bowl is rubbed, not struck, and the friction repeatedly grabs and releases the rim, which is why a bowl sings for as long as the mallet circles. Two of its low modes are close together and not identical (1.000 and 1.006 here, a beat near 0.5 % of the fundamental): that slow beating is the wobble a listener hears, and it needs both modes to be real, not a tremolo. The bowl is declared struck (`sustain: false`) because the sound outlasts the gesture: a wandering mallet lets go and the rim keeps ringing, which the ring length carries.",
+  "sources": [
+    "Terwagne & Bush, 'Tibetan singing bowls', Nonlinearity / MIT (arXiv:1106.6348): when the bowl is rubbed with a leather-wrapped mallet the lowest mode is excited along with its harmonics; the sound outlasts the stroke. https://arxiv.org/html/1106.6348v1",
+    "Acoustical Society of America, 'Singing bowls' lay paper: the rim's modes and their nodes.",
+    "van den Doel, Kry & Pai (2001): friction excitation from a surface profile."
+  ]
+}

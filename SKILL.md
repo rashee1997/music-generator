@@ -127,7 +127,7 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `notation_export.py` | MusicXML and expressive MIDI export |
 | `adaptive_export.py` | adaptive package manifest: build, validate, verify loop seams |
 | `reference_match.py` | measure a mix against a reference master and propose (not apply) moves |
-| `instrument_synth.py` | pitched instruments from physics with no SoundFont and no recording: `list`, `check`, `note`, `export-sfz` |
+| `instrument_synth.py` | any pitched instrument declared in JSON, no SoundFont and no recording: `list`, `laws`, `check`, `note`, `export-sfz` (engine: `scripts/instrument_engine/`) |
 | `listen.py` | earshot readings and measurements against a direction sheet |
 | `research_kb.py` | knowledge-base sections into `reports/research_<topic>.md` |
 | `find_references.py` | the reference finder: `--tags`, `--list`, `--check` |
@@ -247,7 +247,7 @@ exists so the agent can decide values, not so it can be quoted.
 | Mixing/mastering | [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md), `scripts/mixer.py`, `scripts/mix_diagnostics.py` |
 | Gate failures | [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md), `scripts/gate_profiles.py` |
 | Intent, mood words, focus | [`references/workflow/intent-and-focus.md`](references/workflow/intent-and-focus.md), `scripts/intent.py` |
-| Instrument the bank does not have, a modelled colour, `synth:` | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), `scripts/instrument_synth.py`, `references/data/presets/instruments/` |
+| Instrument the bank does not have, a modelled colour, `synth:` | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), `scripts/instrument_synth.py` (`laws` prints the schema), `scripts/instrument_engine/`, `references/data/presets/instruments/`, [`knowledgebase/sound-design/instrument-acoustics.md`](knowledgebase/sound-design/instrument-acoustics.md) |
 | A default instrument or 4/4 chosen by habit | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), [`references/workflow/music-direction.md`](references/workflow/music-direction.md) section 2.14, [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md) |
 | Theme development, form, counterpoint, harmony, meter | [`references/scoring/thematic-development.md`](references/scoring/thematic-development.md), [`references/scoring/counterpoint.md`](references/scoring/counterpoint.md), [`references/scoring/harmonic-function.md`](references/scoring/harmonic-function.md), [`references/scoring/form-and-hook.md`](references/scoring/form-and-hook.md), [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md), `scripts/features_report.py` |
 | Notation, MIDI, DAW handoff | [`references/workflow/notation-and-midi.md`](references/workflow/notation-and-midi.md), `scripts/notation_export.py` |
@@ -273,7 +273,8 @@ Next: <one suggested change>.
 - See [`AGENTS.md`](AGENTS.md) for complete rules and [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md) for full limits.
 
 - The structural rows (`feature.*`) are tier 3: they report, never fail, and none of their numbers is calibrated.
-- A `synth:` instrument is a physical model, not a recording: it reproduces the family (a handpan, not one maker's), it has no player and no recorded room, and the shipped presets were measured but not auditioned. Say which model played and what was layered with it.
+- A `synth:` instrument is a physical model, not a recording: it reproduces the family (a violin, not one maker's), it has no player and no recorded room, and the shipped presets were measured but not auditioned. Say which model played and what was layered with it.
+- An instrument is JSON, not code: exciter, resonator chain, velocity laws, vibrato and per-register overrides (`instrument/2`). No Python file names an instrument, and a preset without cited `sources` is refused. The facts behind the numbers are `knowledgebase/sound-design/instrument-acoustics.md`, `unconventional-instruments.md` and `modal-synthesis-limits.md`.
 - MusicXML is monophonic per track and skips percussion; expressive MIDI carries CC11, pitch bends and the tempo map,
   not the renderer's per-note vibrato.
 - The adaptive manifest is a JSON contract, not a Wwise or FMOD project; importing it is a runtime step.

@@ -1,0 +1,204 @@
+{
+  "kind": "instrument",
+  "name": "piano",
+  "engine": "instrument/2",
+  "summary": "Hammer on stiff strings: partials stretched by inharmonicity (more in the treble), a prompt attack over a slower aftersound, and the hammer's own noise.",
+  "range": [
+    21,
+    108
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.55
+  },
+  "registers": [
+    {
+      "from": 21,
+      "to": 47,
+      "why": "Bass strings: B about 4e-4 and ten partials inside the band; the longest decay.",
+      "voices": {
+        "strings": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "f1": "note",
+              "n": 10,
+              "ratios": [
+                1.0,
+                2.001,
+                3.002,
+                4.003,
+                5.005,
+                6.007,
+                7.01,
+                8.013,
+                9.016,
+                10.02
+              ],
+              "t60": 6.0,
+              "damp_exp": 0.7,
+              "gain_exp": 0.9,
+              "strike_spread": 0.06
+            }
+          ]
+        }
+      }
+    },
+    {
+      "from": 48,
+      "to": 71,
+      "why": "Middle: B about 1e-3, eight partials, a 4 s fundamental.",
+      "voices": {
+        "strings": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "f1": "note",
+              "n": 8,
+              "ratios": [
+                1.0,
+                2.002,
+                3.005,
+                4.008,
+                5.013,
+                6.018,
+                7.025,
+                8.032
+              ],
+              "t60": 4.0,
+              "damp_exp": 0.7,
+              "gain_exp": 0.9,
+              "strike_spread": 0.06
+            }
+          ]
+        }
+      }
+    },
+    {
+      "from": 72,
+      "to": 108,
+      "why": "Treble: B about 4e-3 and short strings, so four stretched partials - the rest are above the band anyway.",
+      "voices": {
+        "strings": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "f1": "note",
+              "n": 4,
+              "ratios": [
+                1.0,
+                2.016,
+                3.054,
+                4.127
+              ],
+              "t60": 1.8,
+              "damp_exp": 0.7,
+              "gain_exp": 0.9,
+              "strike_spread": 0.06
+            }
+          ]
+        },
+        "aftersound": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "law": "string",
+              "f1": "note",
+              "n": 4,
+              "t60": 9.0,
+              "damp_exp": 0.5,
+              "gain_exp": 1.4
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "voices": [
+    {
+      "name": "strings",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0015
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 8,
+          "ratios": [
+            1.0,
+            2.002,
+            3.005,
+            4.008,
+            5.013,
+            6.018,
+            7.025,
+            8.032
+          ],
+          "t60": 4.0,
+          "damp_exp": 0.7,
+          "gain_exp": 0.9,
+          "strike_spread": 0.06
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.5,
+        "tau_shorten": 0.5
+      }
+    },
+    {
+      "name": "aftersound",
+      "gain_db": -14.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 6,
+          "t60": 9.0,
+          "damp_exp": 0.5,
+          "gain_exp": 1.4
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    },
+    {
+      "name": "hammer",
+      "gain_db": -34.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.002,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1200,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A piano's partials are stretched by the string's stiffness: f_n = n f0 sqrt(1 + B n^2), with B near 4e-4 in the bass and 4e-3 in the treble. The `registers` block carries that, and it is also where the partial count drops in the treble (a C8 string's fourth partial is already at 17 kHz). The slow aftersound is a second voice with a longer, quieter decay: a real piano's note has two decay rates from the coupling between the string and the soundboard. The hammer's noise is a separate burst, and a harder blow both shortens its contact and brightens the partials.",
+  "sources": [
+    "Fletcher & Rossing, The Physics of Musical Instruments (1998): f_n = n f0 sqrt(1 + B n^2), with B from about 4e-4 (bass) to 4e-3 (treble); hammer contact times and the double decay of a struck string.",
+    "Burred, 'Acoustics of the piano' (IRCAM): hammer-string contact as a force pulse and the soundboard's response.",
+    "Keane, 'The physics of the piano' (NZ Acoustics 2004): inharmonicity from string stiffness."
+  ]
+}

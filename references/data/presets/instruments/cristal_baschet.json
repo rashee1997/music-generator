@@ -1,0 +1,132 @@
+{
+  "kind": "instrument",
+  "name": "cristal_baschet",
+  "engine": "instrument/2",
+  "summary": "Wet finger on a glass rod (friction) into the rod's bar modes, radiating through the steel bars and the fibre-cone body.",
+  "range": [
+    36,
+    84
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.0
+  },
+  "voices": [
+    {
+      "name": "rod",
+      "excite": {
+        "kind": "friction",
+        "beta": 0.7,
+        "speed": 0.18,
+        "amp_exp": 0.6,
+        "slip_hz": "note",
+        "slip_depth": 0.45
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 5,
+          "ratios": [
+            1.0,
+            2.76,
+            5.4,
+            8.93,
+            13.34
+          ],
+          "t60": 0.6,
+          "damp_exp": 0.6,
+          "gain_exp": 0.9,
+          "strike_spread": 0.05
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              1100,
+              400,
+              1.0
+            ],
+            [
+              2600,
+              900,
+              0.5
+            ],
+            [
+              5200,
+              1800,
+              0.25
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "brightness": 0.25
+      }
+    },
+    {
+      "name": "steel",
+      "gain_db": -22.0,
+      "excite": {
+        "kind": "friction",
+        "beta": 0.4,
+        "speed": 0.18,
+        "slip_hz": "note",
+        "slip_depth": 0.4
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 3,
+          "ratios": [
+            1.0,
+            2.76,
+            5.4
+          ],
+          "t60": 2.0,
+          "damp_exp": 0.3,
+          "gain_exp": 1.6
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      }
+    },
+    {
+      "name": "touch",
+      "gain_db": -6.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 3,
+          "ratios": [
+            1.0,
+            2.76,
+            5.4
+          ],
+          "t60": 1.2,
+          "damp_exp": 0.6,
+          "gain_exp": 1.8
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "The Cristal Baschet is played with wet fingers sliding along glass rods; each rod is coupled to a tuned steel bar, and the whole frame radiates through a large fibre-cone. Two things follow for the model: the exciter is friction (a surface read at a contact speed, which is exactly a wet finger), and the rod's modes are those of a bar (1, 2.76, 5.4, 8.93), not a harmonic series - that inharmonic ring is the instrument. The steel bars ring longer and quieter under the rods, which is the second voice. Nothing modulates the pitch: the fingers cannot, so there is no vibrato.",
+  "sources": [
+    "Freléchox et al., 'The Cristal Baschet: a friction instrument', ISMA 2010 (Sydney), paper p28: sound is produced by friction-induced vibrations from sliding contact between the musician's finger and a glass rod. https://acoustics.asn.au/conference_proceedings/ICA2010/cdrom-ISMA2010/papers/p28.pdf",
+    "Fletcher & Rossing, The Physics of Musical Instruments (1998): free-free bar mode ratios 1, 2.756, 5.404, 8.933, 13.34.",
+    "van den Doel, Kry & Pai, 'FoleyAutomatic' (SIGGRAPH 2001): the friction excitation this engine uses."
+  ]
+}

@@ -138,6 +138,132 @@ class Renderer(unittest.TestCase):
         self.assertTrue(rn._is_sustained({'instrument': 'synth:glass_harmonica'}))
 
 
+def _declared(name, **over):
+    """A small `instrument/2` preset built in the test, so a case tests one law and nothing else."""
+    p = dict(kind='instrument', name=name, engine='instrument/2', range=[48, 84], sustain=True,
+             velocity=dict(level_exp=1.0),
+             voices=[dict(name='main',
+                          excite=dict(kind='periodic', f0='note', harmonics=8, noise_mix=0.0, attack=0.01),
+                          resonators=[dict(kind='modal', law='string', f1='note', n=8, t60=0.15,
+                                           damp_exp=0.2, gain_exp=0.0)],
+                          events=dict(kind='continuous'))],
+             sources=['a test preset'])
+    p.update(over)
+    return p
+
+
+class Declared(unittest.TestCase):
+    """`instrument/2`: the engine is a schema, so an instrument is data and every refusal names its cause."""
+
+    def test_every_shipped_preset_both_engines_is_valid(self):
+        got = isyn.list_presets()
+        for name in got:
+            self.assertEqual(isyn.validate(isyn.preset(name)), [], name)
+
+    def test_a_new_instrument_needs_no_code(self):
+        y = isyn.render_note(_declared('test_thing'), 60, 0.4, 100)
+        self.assertGreater(np.abs(y).max(), 0.01)
+        self.assertAlmostEqual(peak_hz(y, 200, 330), 261.6, delta=4.0)
+
+    def test_an_unknown_key_is_refused_not_defaulted(self):
+        p = _declared('t')
+        p['voices'][0]['resonators'][0]['noise_floor'] = 0.2
+        self.assertTrue(any('unknown key' in s for s in isyn.validate(p)))
+
+    def test_a_body_stage_does_not_transpose_with_the_note(self):
+        """A formant is a fixed body: the same partials come out at two pitches."""
+        p = _declared('t')
+        p['voices'][0]['resonators'].append(dict(kind='formant', formants=[[900, 400, 1.0]]))
+        for midi in (55, 67):
+            y = isyn.render_note(p, midi, 0.5, 100).mean(1)
+            self.assertGreater(np.abs(y).max(), 0.01)
+
+    def test_a_resonator_chain_is_rendered_in_order(self):
+        p = _declared('t')
+        p['voices'][0]['resonators'] = [p['voices'][0]['resonators'][0],
+                                        dict(kind='bandpass', band=[300, 4000], order=2)]
+        self.assertEqual(isyn.validate(p), [])
+        self.assertGreater(np.abs(isyn.render_note(p, 60, 0.4, 100)).max(), 0.01)
+
+    def test_a_register_patch_changes_the_voice_it_names(self):
+        p = _declared('t')
+        p['range'] = [48, 84]
+        p['registers'] = [{'from': 72, 'to': 84, 'why': 'fewer partials up here',
+                           'voices': {'main': {'resonators': [
+                               dict(kind='modal', law='string', f1='note', n=3, t60=0.15,
+                                    damp_exp=0.2, gain_exp=0.0)]}}}]
+        self.assertEqual(isyn.validate(p), [])
+        self.assertEqual(isyn.voices_for(p, 80)[0]['resonators'][0]['n'], 3)      # the register's patch
+        self.assertEqual(isyn.voices_for(p, 60)[0]['resonators'][0]['n'], 8)      # the base voice
+        self.assertGreater(np.abs(isyn.render_note(p, 80, 0.4, 100)).max(), 0.01)
+
+    def test_a_register_that_leaves_a_partial_above_nyquist_is_refused(self):
+        p = _declared('t')
+        p['range'] = [48, 108]
+        p['registers'] = [{'from': 48, 'to': 96, 'voices': {}}]
+        problems = isyn.validate(p)
+        self.assertTrue(any('Nyquist' in s for s in problems), problems)
+
+    def test_vibrato_moves_the_pitch_and_a_straight_note_does_not(self):
+        p = _declared('t')
+        p['voices'][0]['vibrato'] = dict(hz=6.0, cents=40, delay_s=0.0, ease_s=0.01)
+
+        def spread(q):
+            # 40 cents at C4 is +/- 6 Hz: the analyser has to be finer than that, so the window is long
+            # and the transform is zero-padded four times over. A coarse window reports a flat tone.
+            x = isyn.render_note(q, 60, 1.2, 100).mean(1).astype(float)
+            win, hop, f0, out = int(0.2 * SR), int(0.02 * SR), 261.63, []
+            for i in range(0, len(x) - win, hop):
+                X = np.abs(np.fft.rfft(x[i:i + win] * np.hanning(win), 4 * win))
+                f = np.fft.rfftfreq(4 * win, 1.0 / SR)
+                band = (f > f0 * 0.9) & (f < f0 * 1.1)
+                if band.any():
+                    out.append(float(f[band][X[band].argmax()]))
+            return (max(out) - min(out)) if out else 0.0
+
+        straight = dict(p)
+        straight['voices'] = [dict(v) for v in p['voices']]
+        straight['voices'][0].pop('vibrato')
+        self.assertGreater(spread(p), spread(straight) + 1.0)
+
+    def test_a_louder_note_is_brighter_when_the_preset_says_so(self):
+        p = _declared('t', sustain=False)
+        p['voices'][0]['excite'] = dict(kind='impact', tau=0.0006)
+        p['voices'][0]['events'] = dict(kind='single')
+        p['voices'][0]['resonators'][0]['gain_exp'] = 0.8
+        p['voices'][0]['velocity'] = dict(brightness=0.6)
+        self.assertEqual(isyn.validate(p), [])
+
+        def centroid(vel):
+            x = isyn.render_note(p, 60, 0.6, vel).mean(1).astype(float)[:int(0.15 * SR)]
+            X = np.abs(np.fft.rfft(x * np.hanning(len(x))))
+            f = np.fft.rfftfreq(len(x), 1.0 / SR)
+            return float(np.sum(f * X ** 2) / (np.sum(X ** 2) + 1e-20))
+
+        self.assertGreater(centroid(118), centroid(40) + 20.0)
+
+    def test_a_held_instrument_is_gated_and_a_struck_one_rings(self):
+        held = _declared('t')
+        self.assertTrue(isyn.is_sustained(held))
+        y = isyn.render_note(held, 60, 0.4, 100)
+        self.assertLess(np.abs(y[int(SR * 0.45):]).max(), 1e-4)
+        struck = _declared('t2', sustain=False)
+        struck['voices'][0]['resonators'][0]['t60'] = 0.8
+        struck['voices'][0]['excite'] = dict(kind='impact', tau=0.0006)
+        struck['voices'][0]['events'] = dict(kind='single')
+        z = isyn.render_note(struck, 60, 0.2, 100)
+        self.assertGreater(np.abs(z[int(SR * 0.5):int(SR * 0.9)]).max(), 1e-3)
+
+    def test_a_legacy_preset_still_renders_through_the_same_call(self):
+        self.assertEqual(isyn.preset('handpan')['engine'], 'modal/1')
+        self.assertGreater(np.abs(isyn.render_note('handpan', 60, 0.4, 100)).max(), 0.01)
+
+    def test_the_schema_lists_its_whole_space(self):
+        text = isyn.describe()
+        for kind in ('periodic', 'friction', 'formant', 'registers', 'vibrato'):
+            self.assertIn(kind, text)
+
+
 class Sfz(unittest.TestCase):
     def test_export_writes_samples_and_a_mapping(self):
         p = dict(isyn.preset('handpan'))

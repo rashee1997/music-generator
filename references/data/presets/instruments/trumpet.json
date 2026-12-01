@@ -1,0 +1,105 @@
+{
+  "kind": "instrument",
+  "name": "trumpet",
+  "engine": "instrument/2",
+  "summary": "Lip reed into an open horn: a full harmonic series, a bell formant near 1.2 kHz, and a spectrum that gets much brighter as the player blows harder (brassiness).",
+  "range": [
+    45,
+    82
+  ],
+  "sustain": true,
+  "articulation": "detached",
+  "velocity": {
+    "level_exp": 1.35
+  },
+  "voices": [
+    {
+      "name": "lip",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 24,
+        "noise_mix": 0.02,
+        "attack": 0.025
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 12,
+          "t60": 0.12,
+          "damp_exp": 0.15,
+          "gain_exp": 0.1
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              1200,
+              300,
+              1.0
+            ],
+            [
+              2400,
+              600,
+              0.55
+            ],
+            [
+              4800,
+              1200,
+              0.3
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 4.7,
+        "cents": 15,
+        "delay_s": 0.4,
+        "ease_s": 0.3
+      },
+      "velocity": {
+        "brightness": 0.55
+      }
+    },
+    {
+      "name": "air",
+      "gain_db": -34.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          1200,
+          8000
+        ],
+        "attack": 0.01
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            8000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 6.0
+      }
+    }
+  ],
+  "notes": "A lip reed drives a horn whose resonances are nearly harmonic (an open-conical air column), so the bank uses the string law as the harmonic series. The bell is what makes brass bright and it radiates high frequencies well: the formant stage models that transfer. Brassiness is the whole point of velocity.brightness here - at forte the upper harmonics rise far more than the fundamental, which is a change of timbre and not of volume. attack 25 ms is the lip's own rise; a trombone or horn model takes a longer one.",
+  "sources": [
+    "Wolfe (UNSW), 'Brass instrument (lip reed) acoustics: an introduction': the lips' vibration becomes more nonlinear with effort, so a loud note has far stronger high harmonics ('brassiness'), and a smoothly flaring bell radiates high frequencies well. https://www.phys.unsw.edu.au/jw/brassacoustics.html",
+    "Moore, 'The Acoustics of Brass Musical Instruments', Acoustics Today (2018): the lip reed, the harmonic series, and the bell's radiation.",
+    "Reid (Sound on Sound), 'Synth Secrets: brass and woodwind synthesis': the harmonic-cascade figure used for the brightness law."
+  ]
+}

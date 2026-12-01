@@ -1,0 +1,167 @@
+"""render.py - one note, and one track stem, for both preset engines.
+
+The recipe for one voice (there can be several in an instrument) is the same everywhere:
+
+    exciter -> resonator stage 1 -> stage 2 -> ... -> level (gain_db, velocity laws, control shape)
+
+Nothing here is a catalogue of instruments: the numbers all come from the preset, and the only decisions the
+module makes are physical ones a preset cannot express per note - that a held note is gated at its release,
+that a struck note rings past its written length, and that every note is ramped at both ends so a model never
+clicks.
+"""
+import math
+
+import numpy as np
+
+import sound_model
+from instrument_engine import excite, legacy, preset, resonate, schema
+
+SR = schema.SR
+
+
+def _stereo(y, pan):
+    th = (float(pan) + 1.0) * math.pi / 4.0
+    return np.stack([y * math.cos(th), y * math.sin(th)], 1).astype(np.float32)
+
+
+def _ramps(y):
+    """A 3 ms fade in and a 20 ms fade out: a model's edge is not a sound, it is a buffer end."""
+    ramp = min(len(y), max(1, int(0.003 * SR)))
+    y[:ramp] *= np.linspace(0.0, 1.0, ramp)
+    fade = min(len(y), max(1, int(0.02 * SR)))
+    y[-fade:] *= np.linspace(1.0, 0.0, fade)
+    return y
+
+
+def _gate(y, dur):
+    """A held note stops when it is released: 30 ms of release, then silence."""
+    gate = int(round(float(dur) * SR))
+    rel = max(1, int(0.03 * SR))
+    if gate < len(y):
+        y[gate:] = 0.0
+        a = max(0, gate - rel)
+        y[a:gate] *= np.linspace(1.0, 0.0, gate - a) ** 2
+    return y
+
+
+def ring_s(name_or_preset):
+    """Seconds a struck note still sounds after its written length (0 for a held instrument)."""
+    p = preset.preset(name_or_preset)
+    if p.get('engine') == schema.ENGINE:
+        if preset.is_sustained(p):
+            return 0.0
+        # a chain is built from a *frequency*, so the reference is the middle of the preset's range, not a
+        # MIDI number: `t60_at_hz` reads that frequency and a note number there would give a ten-second tail.
+        mid = int(round((p['range'][0] + p['range'][1]) / 2.0)) if p.get('range') else 60
+        f_ref = preset.note_hz(mid)
+        rings = [resonate.ring_s(resonate.build_chain(v, f_ref), v) for v in p.get('voices') or []]
+        return max(rings) if rings else 0.0
+    return 0.0 if preset.is_sustained(p) else 1.6 * float(p['modes']['t60'])
+
+
+def _voice_audio(voice, f_note, vel, sr, sec, seed, index):
+    """One layer of the instrument, normalized the way its event kind implies, before its own gain."""
+    events = (voice.get('events') or {}).get('kind', 'single')
+    vel_spec = voice.get('velocity')
+    ex, pitch_scale = excite.build_exciter(voice['excite'], vel_spec, f_note, vel)
+    chain = resonate.build_chain(voice, f_note)
+    # a harder strike (or a harder blow) is brighter: with an impact the bank's own mode gains are the spectrum,
+    # so the velocity law steepens the upper-mode damping at low velocity instead of touching the level.
+    v = float(np.clip(float(vel) / 127.0, 0.0, 1.0))
+    brightness = float((vel_spec or {}).get('brightness', 0.0))
+    if brightness:
+        for rs in chain:
+            if rs.get('kind') == 'modal':
+                rs['gain_exp'] = float(rs.get('gain_exp', 1.0)) * (1.0 + brightness * (1.0 - v))
+    rng = np.random.default_rng(np.random.SeedSequence([int(seed) & 0xFFFFFFFF, index, 7]))
+    n = max(1, int(round(sec * sr)))
+    vib = voice.get('vibrato')
+    pitch = float(pitch_scale)
+    if ex['kind'] == 'periodic' and vib:
+        pitch = pitch_scale * excite.pitch_array(vib, sec, sr, n)
+    x = sound_model.excitation(ex, sec, sr, rng, pitch=pitch)
+    y = x
+    for rs in chain:
+        y = sound_model.resonate(y, rs, sr, rng, pitch=1.0)
+    if not len(y):
+        return np.zeros(n)
+    if events == 'continuous':
+        y = y / (np.sqrt(np.mean(y ** 2)) + 1e-12) * 0.25
+    else:
+        y = y / (float(np.abs(y).max()) + 1e-12)
+    ctl = (voice.get('control') or {}).get('gain_db')
+    if ctl:
+        y = y * 10 ** (sound_model.control_db(ctl, len(y), sr, rng) / 20.0)
+    gain_db = float(voice.get('gain_db', 0.0)) + excite.velocity_gain_db(vel_spec, vel)
+    if isinstance(vel_spec, dict) and 'level_exp' in vel_spec:
+        gain_db += 20.0 * math.log10(max(v, 1e-4)) * float(vel_spec['level_exp'])
+    y = y * 10 ** (gain_db / 20.0)
+    if len(y) < n:
+        y = np.concatenate([y, np.zeros(n - len(y))])
+    return y[:n]
+
+
+def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
+    """One note of an `instrument/2` preset as a stereo float32 array."""
+    sustain = preset.is_sustained(p)
+    f_note = preset.note_hz(midi)
+    voices = preset.voices_for(p, midi)
+    rings = [resonate.ring_s(resonate.build_chain(v, f_note), v) for v in voices]
+    ring = max(rings) if rings else 0.2
+    total = (float(dur) + 0.06) if sustain else (max(float(dur), ring) + 0.05)
+    n = max(1, int(round(total * sr)))
+    y = np.zeros(n)
+    for i, voice in enumerate(voices):
+        y += _voice_audio(voice, f_note, vel, sr, total, seed, i)
+    peak = float(np.abs(y).max())
+    if peak > 0:
+        y = y * (0.5 / peak)
+    level_exp = float((p.get('velocity') or {}).get('level_exp', 1.2))
+    y = y * (float(np.clip(float(vel) / 127.0, 0.0, 1.0)) ** level_exp)
+    if sustain:
+        y = _gate(y, dur)
+    peak = float(np.abs(y).max())
+    if peak > 0.98:
+        y = y * (0.95 / peak)
+    return _stereo(_ramps(y), pan)
+
+
+def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
+    """One note as a stereo float32 array, from either engine.
+
+    `dur` is the held time; a struck preset rings on past it. Raises ValueError outside the preset range.
+    """
+    p = preset.preset(name_or_preset)
+    problems = schema.problems(p)
+    if problems:
+        raise ValueError(f'{p.get("name", "preset")}: ' + '; '.join(problems))
+    lo, hi = p['range']
+    # a humanised note lands a few cents from its written pitch; a model can be tuned that far outside its
+    # measured notes without becoming a different instrument, so the range is a boundary with half a semitone
+    # of slack.
+    if not (float(lo) - 0.5) <= float(midi) <= (float(hi) + 0.5):
+        raise ValueError(f'{p["name"]}: MIDI {midi:g} is outside its range {lo:g}..{hi:g}; transpose the part or '
+                         f'widen the preset range (a model has no samples above or below its measured notes)')
+    if p.get('engine') == schema.ENGINE:
+        return render_note_v2(p, midi, dur, vel, sr, seed, pan)
+    return legacy.render_note(p, midi, dur, vel, sr, seed, pan)
+
+
+def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0):
+    """A track stem from humanize.py events ({t, dur, p, v} in seconds/MIDI velocity)."""
+    p = preset.preset(name_or_preset)
+    ring = ring_s(p)
+    end = max((float(e['t']) + max(float(e['dur']), ring) for e in events), default=0.0) + tail
+    buf = np.zeros((int(end * sr) + 1, 2), np.float32)
+    for i, e in enumerate(events):
+        frac = float(e['p']) + float(e.get('c', 0.0)) / 100.0
+        y = render_note(p, frac, float(e['dur']), float(e.get('v', 100)), sr=sr, seed=seed + i,
+                        pan=float(e.get('pan', pan)))
+        i0 = max(0, int(round(float(e['t']) * sr)))
+        take = min(len(y), len(buf) - i0)
+        if take > 0:
+            buf[i0:i0 + take] += y[:take]
+    peak = float(np.abs(buf).max())
+    if peak > 0.98:
+        buf *= 0.95 / peak
+    return buf

@@ -31,6 +31,9 @@ Read one file at a time. `scripts/research_kb.py` pulls the file a piece needs.
 | `media/game-music.md` | Stem layers, transition modes and loop folding | unverified |
 | `media/game-sfx.md` | Hit variation, impact stages, footstep surfaces and interface tones | unverified |
 | `media/video-scoring.md` | Frame-locked tempo, hit windows and voice-over ducking bands | unverified |
+| `sound-design/instrument-acoustics.md` | How real instruments make sound, family by family: excitation, partial ratios, damping, fixed bodies, attack times, loudness as brightness, measured vibrato | partly-sourced |
+| `sound-design/unconventional-instruments.md` | The instruments a bank does not have (theremin, ondes Martenot, Cristal Baschet, musical saw, glass harmonica, singing bowl, waterphone, blaster beam, siren) and what is measured about each | partly-sourced |
+| `sound-design/modal-synthesis-limits.md` | What a modal model can and cannot reproduce, and the arithmetic (impact-pulse reach, Q fill time, Nyquist partial count) that decides it | partly-sourced |
 | `sound-design/low-end-and-virtual-bass.md` | Where a theatrical low end goes missing (master high-pass, the sub row), virtual bass for headphones and small speakers, the theatrical tone | unverified |
 | `sound-design/mixing-techniques.md` | Mixing techniques (parallel and upward compression, de-essing, gates, saturation, mid-side width, ducked delays, resonators) and where each is in the engine | unverified |
 | `sound-design/sample-realism-equations.md` | Why a SoundFont part sounds like MIDI and the per-note laws (brightness and attack follow velocity) that fix part of it, with ensemble-timing and vibrato figures | unverified |

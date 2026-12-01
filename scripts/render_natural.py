@@ -1262,7 +1262,7 @@ _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py'
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
 # loudspeaker, object and ambisonic deliverables, so a fix to one of them used to throw away every cached stem of every project
 _RENDER_PACKAGES = ('vocal_engine', 'phys_core', 'env_engine', 'sfx_engine', 'spatial_hrtf',
-                    'humanize_engine')
+                    'humanize_engine', 'instrument_engine')
 
 
 def _code_hash():

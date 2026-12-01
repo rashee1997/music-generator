@@ -1,0 +1,104 @@
+{
+  "kind": "instrument",
+  "name": "marimba",
+  "engine": "instrument/2",
+  "summary": "Rosewood bar with its first two overtones tuned to a twelfth and two octaves, over a quarter-wave tube that radiates the fundamental, and a felt mallet's own click.",
+  "range": [
+    45,
+    84
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.3
+  },
+  "voices": [
+    {
+      "name": "bar",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 4,
+          "ratios": [
+            1.0,
+            3.92,
+            9.24,
+            16.27
+          ],
+          "t60": 1.86,
+          "damp_exp": 1.0,
+          "gain_exp": 1.15,
+          "strike_spread": 0.12,
+          "t60_at_hz": 261.6
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "tube",
+      "gain_db": -7.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 2,
+          "ratios": [
+            1.0,
+            3.0
+          ],
+          "t60": 0.1,
+          "damp_exp": 1.0,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "mallet",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A marimba bar is a free-free bar and its lower modes are tuned by carving the underside: the fundamental, a mode near 3.9 (a twelfth plus) and one near 9.2 (two octaves and a major third) - the ratios this preset carries. The tube under each bar is a closed quarter-wave resonator tuned to the fundamental, so it is a parallel radiator, not a filter: it is its own voice, which is why the upper bar modes survive here. tau is 0.4 ms because the engine's impact pulse is smooth (a 1-cos contact): its spectrum gives out by roughly 1/tau, so a physically plausible 2-4 ms mallet would excite nothing above 500 Hz. Measure a note before trusting tau.",
+  "sources": [
+    "Rossing, 'Acoustics of percussion instruments: an update', Acoustical Science and Technology 25(6) (2004): the lower three bending modes of a marimba/xylophone bar are tuned, and a quarter-wave tube under the bar amplifies the fundamental.",
+    "Bork, 'Practical tuning of xylophone bars and resonators', Applied Acoustics 46 (1995): bar tuning targets and the closed-tube resonator.",
+    "LibreTexts, 'Basic Acoustics of the Marimba': each pipe is a quarter-wave resonator tuned to the bar's fundamental. https://phys.libretexts.org/Bookshelves/Waves_and_Acoustics/Acoustics/05%3A_Musical_Acoustics_Applications/5.02%3A_Basic_Acoustics_of_the_Marimba"
+  ]
+}

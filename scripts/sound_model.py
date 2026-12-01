@@ -335,7 +335,10 @@ def excitation(ex, dur, sr, rng, pitch=1.0, speed_scale=1.0):
             g0, g1 = ex['glide']
             f = g0 * (g1 / g0) ** (np.arange(n) / max(n - 1, 1)) * pitch
         else:
-            f = np.full(n, f0)
+            # `pitch` may be a multiplier array (a vibrato, a siren curve): a periodic source has to follow it
+            # sample by sample, so the frequency is an array here whenever one was given.
+            f = np.asarray(f0, dtype=float)
+            f = np.full(n, float(f)) if f.ndim == 0 else np.resize(f, n)
         if ex['jitter']:
             f = f * (1 + ex['jitter'] * np.convolve(rng.standard_normal(n), np.ones(max(1, sr // 200)) / max(1, sr // 200), 'same'))
         ph = np.cumsum(2 * np.pi * f / sr)

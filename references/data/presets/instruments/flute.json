@@ -1,0 +1,100 @@
+{
+  "kind": "instrument",
+  "name": "flute",
+  "engine": "instrument/2",
+  "summary": "Air jet into an open pipe: few strong partials, a wide breath layer, a 2.5 kHz air-column colour and a vibrato a player adds after the attack.",
+  "range": [
+    60,
+    96
+  ],
+  "sustain": true,
+  "articulation": "legato",
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "jet",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 10,
+        "noise_mix": 0.3,
+        "attack": 0.025
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 10,
+          "t60": 0.15,
+          "damp_exp": 0.15,
+          "gain_exp": 0.25
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              2500,
+              900,
+              0.6
+            ],
+            [
+              4200,
+              1600,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.5,
+        "cents": 12,
+        "delay_s": 0.3,
+        "ease_s": 0.35
+      },
+      "velocity": {
+        "brightness": 0.35
+      }
+    },
+    {
+      "name": "breath",
+      "gain_db": -26.0,
+      "excite": {
+        "kind": "noise",
+        "color": "white",
+        "band": [
+          1500,
+          12000
+        ],
+        "attack": 0.015
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            11000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 9.0
+      }
+    }
+  ],
+  "notes": "A flute has no reed: the air jet itself is the oscillator, crossing the embouchure and striking the labium, and the jet's turbulence is a large share of the sound. noise_mix 0.3 and a separate white breath layer are that physics rather than a decoration; the breath layer is louder when the note is soft (soft_gain_db), which is where a real flute's air is most exposed. An open-open pipe supports all harmonics, so the series is the string law, quiet at the top (gain_exp 0.25 keeps the few strong partials a flute actually has). Vibrato arrives after 300 ms: a flautist does not start a note with it.",
+  "sources": [
+    "Wolfe (UNSW), 'Flute acoustics: an introduction': the air jet is disturbed at the embouchure, the wave travels along it and deflects it at the labium; the jet's turbulence is audible in the sound. https://newt.phys.unsw.edu.au/jw/fluteacoustics.html",
+    "de la Cuadra, 'Physics, modeling and simulation in flute-like instruments' (CCRMA): jet deflection, the delay along the jet, and attack transients. https://ccrma.stanford.edu/~pdelac/research/MyPublishedPapers/Thesis.pdf",
+    "Verge et al., 'Sound production in recorderlike instruments. II: a simulation model', JASA: the jet model used here."
+  ]
+}

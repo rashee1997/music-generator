@@ -1,0 +1,100 @@
+{
+  "kind": "instrument",
+  "name": "timpani",
+  "engine": "instrument/2",
+  "summary": "Struck kettle: the first four membrane modes at 1, 1.5, 1.98 and 2.44, a long principal, the kettle's air resonance under it and a soft mallet's contact noise.",
+  "range": [
+    38,
+    62
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.4
+  },
+  "voices": [
+    {
+      "name": "head",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0015
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "t60": 2.2,
+          "damp_exp": 0.8,
+          "gain_exp": 1.0,
+          "strike_spread": 0.2,
+          "ratios": [
+            1.0,
+            1.5,
+            1.98,
+            2.44,
+            2.9
+          ]
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "kettle",
+      "gain_db": -4.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.002
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 90.0,
+          "n": 2,
+          "ratios": [
+            1.0,
+            1.7
+          ],
+          "t60": 0.5,
+          "damp_exp": 0.7,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    },
+    {
+      "name": "mallet",
+      "gain_db": -30.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.004,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            300,
+            4000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A circular membrane's modes are not harmonic: 1, 1.59, 2.14 ... in theory, and a real kettle drum gives approximately 1, 1.5, 1.98 and 2.44 at the first four, which is what the mode law and the mixer of a real timpani sound like. The principal is around 150 Hz on a large drum, not a sub. The kettle's air resonance is a fixed, low, short boom (a parallel voice, not a filter after the head). tau 1.5 ms: the engine's smooth impact pulse reaches a couple of kHz at that contact time, which is where the second and third modes live.",
+  "sources": [
+    "Reid (Sound on Sound), 'Synth Secrets: practical percussion synthesis - timpani' (2001), Table 1: the modes of a real kettle drum sit at 1.00, 1.50, 1.98 and 2.44 relative to the principal, and a large drum's principal is near 150 Hz. https://www.soundonsound.com/techniques/practical-percussion-synthesis-timpani",
+    "The Well-Tempered Timpani, 'Significant studies': modes (1,1) (2,1) (3,1) (4,1) (5,1) at about 1, 1.5, 2, 2.44 and 2.9. https://wtt.pauken.org/chapter-3/legacy/2",
+    "Rossing, 'Acoustics of percussion instruments: an update' (2004): membrane modes and the kettle's air cavity."
+  ]
+}
