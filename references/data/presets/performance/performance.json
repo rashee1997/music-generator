@@ -5,32 +5,68 @@
   "note": "Only `name`, `character` and this note are required. A project file of the same name deep-merges over this one, so a piece writes only the keys it changes. `round_robin`, `release`, `legato` and `mics` are block names; an unknown key anywhere is an error (presets.py validate, bank_performance.validate).",
   "round_robin": {
     "enabled": true,
-    "roles": ["melody", "lead", "vocal", "counter", "chord", "arp", "ostinato", "bass", "drum"],
+    "roles": [
+      "melody",
+      "lead",
+      "vocal",
+      "counter",
+      "chord",
+      "arp",
+      "ostinato",
+      "bass",
+      "drum"
+    ],
     "min_gap_s": 0.0,
     "avoid_immediate_repeat": true,
-    "note": "round_robin.roles are the functions whose repeated notes take a fresh variant. A bank declares its variants as several bank numbers behind one GM program (soundbank_build.py `round_robin`), so nothing about the score or the program map changes."
+    "note": "round_robin.roles are the functions whose repeated notes take a fresh variant. A bank declares its variants as several bank numbers behind one GM program (soundbank_build.py `round_robin`), so nothing about the score or the program map changes.",
+    "takes": 1,
+    "variation": 0.12
   },
   "release": {
     "enabled": true,
-    "roles": ["melody", "lead", "vocal", "counter", "chord", "arp", "ostinato", "bass"],
+    "roles": [
+      "melody",
+      "lead",
+      "vocal",
+      "counter",
+      "chord",
+      "arp",
+      "ostinato",
+      "bass"
+    ],
     "gain_db": -6.0,
     "hold_ms": 140.0,
     "delay_ms": 0.0,
     "min_note_s": 0.1,
-    "channels": [14, 15],
+    "channels": [
+      14,
+      15
+    ],
     "note": "A release sample plays on one of `release.channels` (never the note's own channel, so it cannot cut the note it follows) at the note's own pitch, for `hold_ms`, at `gain_db` below it. It is skipped for a note shorter than `min_note_s` (a fast trill has no key-off sample to speak of)."
   },
   "legato": {
     "enabled": true,
-    "roles": ["melody", "lead", "vocal", "counter", "bass"],
-    "articulations": ["legato", "slur"],
+    "roles": [
+      "melody",
+      "lead",
+      "vocal",
+      "counter",
+      "bass"
+    ],
+    "articulations": [
+      "legato",
+      "slur"
+    ],
     "window_s": 0.04,
     "max_interval": 12,
     "crossfade_ms": 30.0,
     "sustain_delay_ms": 40.0,
     "start_cc": 12,
     "hold_ms": 220.0,
-    "channels": [12, 13],
+    "channels": [
+      12,
+      13
+    ],
     "note": "A join is legato when the next note starts within `window_s` of the previous note's end and its `art` is one of `legato.articulations`. The transition sample is keyed by interval (up: legato.base_key + semitones, down: legato.base_key - semitones, up to `max_interval`), and the destination's own sustain joins `sustain_delay_ms` later at `start_cc` of full level, ramping up over `crossfade_ms`."
   },
   "mics": {

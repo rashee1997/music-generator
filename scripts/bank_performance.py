@@ -5,8 +5,8 @@ A SoundFont 2 file is one sample per key per velocity zone: it has no round robi
 transition, and TinySoundFont applies no modulators either. Those features therefore live on the *bank* and on the
 *renderer*, and every number they use is declared in JSON:
 
-  references/data/presets/sf2/performance.json     the shipped defaults (what a piece inherits)
-  <project>/presets/sf2/performance.json           a piece's own values, deep-merged over the shipped ones
+  references/data/presets/performance/performance.json     the shipped defaults (what a piece inherits)
+  <project>/presets/performance/performance.json           a piece's own values, deep-merged over the shipped ones
 
 `presets.py` treats `banks` as a preset kind, so a project overrides any key it wants and inherits the rest, exactly as
 it does for the mix preset. Nothing here decides a number: this module checks a declaration (an unknown key, an
@@ -23,12 +23,12 @@ import os
 import presets
 import roles as rolelib
 
-KIND = 'sf2'                            # the preset kind (presets.py): references/data/presets/sf2/, <project>/presets/sf2/
+KIND = 'performance'                    # the preset kind (presets.py): references/data/presets/performance/, <project>/presets/performance/
 DOC = 'performance'                     # the preset a project overrides by writing a file of this name
 
 BLOCKS = ('round_robin', 'release', 'legato', 'mics', 'audit')
 KEYS = {
-    'round_robin': ('enabled', 'roles', 'min_gap_s', 'avoid_immediate_repeat', 'note'),
+    'round_robin': ('enabled', 'roles', 'min_gap_s', 'avoid_immediate_repeat', 'takes', 'variation', 'note'),
     'release': ('enabled', 'roles', 'gain_db', 'hold_ms', 'delay_ms', 'min_note_s', 'channels', 'note'),
     'legato': ('enabled', 'roles', 'articulations', 'window_s', 'max_interval', 'crossfade_ms', 'sustain_delay_ms',
                'start_cc', 'hold_ms', 'channels', 'note'),
@@ -38,6 +38,8 @@ KEYS = {
 # name -> (low, high, kind). A range is the contract: a number outside it is refused, not clamped.
 RANGES = {
     ('round_robin', 'min_gap_s'): (0.0, 2.0, 'number'),
+    ('round_robin', 'takes'): (1, 16, 'int'),            # a model's variants: another strike, not another recording
+    ('round_robin', 'variation'): (0.0, 0.5, 'number'),   # how far the contact point may move between takes
     ('release', 'gain_db'): (-60.0, 0.0, 'number'),
     ('release', 'hold_ms'): (10.0, 2000.0, 'number'),
     ('release', 'delay_ms'): (0.0, 200.0, 'number'),
@@ -83,7 +85,7 @@ def validate(d):
     articulation that resolves to nothing. Returns a list of sentences (empty = good)."""
     out = []
     if not isinstance(d, dict):
-        return ['an sf2 preset must be a JSON object']
+        return ['a performance preset must be a JSON object']
     unknown = sorted(set(d) - set(BLOCKS) - {'name', 'character', 'note', 'provenance'})
     if unknown:
         out.append(f'unknown block(s) {", ".join(unknown)}; known: {", ".join(BLOCKS)}')
@@ -131,7 +133,7 @@ def validate(d):
 
 
 def problems(p):
-    """The `presets.py validate` hook for the sf2 kind. `_source` is the loader's note of which file supplied the
+    """The `presets.py validate` hook for the performance kind. `_source` is the loader's note of which file supplied the
     preset, not part of the declaration."""
     return validate({k: v for k, v in p.items() if k != '_source'})
 
@@ -170,21 +172,17 @@ def _program_entry(layout, program):
     return progs.get(str(int(program))) if isinstance(progs, dict) else None
 
 
-def for_track(tr, inst_cfg, sf2_path, program):
-    """What this track may use, resolved from the declaration and the bank's own layout.
-
-    Returns {round_robin, release, legato, mics} where each is None (the bank or the declaration does not offer it) or
-    a dict of the numbers that apply. A track's own `sf2` block, or its instrument preset's, overrides the declaration
-    for that part alone: one cello may take round robin while the pad next to it must not.
-    """
+def _merged(tr, inst_cfg):
+    """The declaration for this track: the project's file (or the shipped one) with the track's own `performance` block, or its
+    instrument preset's, over it. Raises on an unknown block, an unknown key inside one, or a value the schema refuses."""
     cfg = doc()
-    over = (tr or {}).get('sf2') or (inst_cfg or {}).get('sf2') or {}
+    over = (tr or {}).get('performance') or (inst_cfg or {}).get('performance') or {}
     if over and not isinstance(over, dict):
-        raise ValueError(f'track "{(tr or {}).get("name", "?")}": sf2 must be an object with block names '
+        raise ValueError(f'track "{(tr or {}).get("name", "?")}": performance must be an object with block names '
                          f'{", ".join(BLOCKS)} (got {type(over).__name__})')
     bad = sorted(set(over) - set(BLOCKS))
     if bad:
-        raise ValueError(f'track "{(tr or {}).get("name", "?")}": sf2 takes only {", ".join(BLOCKS)} '
+        raise ValueError(f'track "{(tr or {}).get("name", "?")}": performance takes only {", ".join(BLOCKS)} '
                          f'(got {", ".join(bad)})')
     merged = {}
     for block in BLOCKS:
@@ -195,14 +193,43 @@ def for_track(tr, inst_cfg, sf2_path, program):
         if isinstance(over.get(block), dict):
             sub_bad = sorted(set(over[block]) - set(KEYS[block]))
             if sub_bad:
-                raise ValueError(f'track "{(tr or {}).get("name", "?")}": sf2.{block} takes only '
+                raise ValueError(f'track "{(tr or {}).get("name", "?")}": performance.{block} takes only '
                                  f'{", ".join(KEYS[block])} (got {", ".join(sub_bad)})')
             base.update(over[block])
         merged[block] = base
     probs = validate({k: v for k, v in merged.items() if k != 'audit'})
     if probs:
-        raise ValueError(f'track "{(tr or {}).get("name", "?")}": sf2 declaration: ' + '; '.join(probs))
+        raise ValueError(f'track "{(tr or {}).get("name", "?")}": performance declaration: ' + '; '.join(probs))
+    return merged
 
+
+def wanted(tr, inst_cfg=None):
+    """{feature: bool}: which of the four the declaration asks of this track, before any bank is looked at.
+
+    A piece that asks for round robin on a bank holding one variant gets the same sample twice, silently. The gate's
+    `preflight.performance_features` compares this with `for_track`, so the asking and the getting are one comparison.
+    """
+    merged = _merged(tr, inst_cfg)
+    role = rolelib.canonical((tr or {}).get('role', 'chord'), default='chord')
+    rr = merged.get('round_robin') or {}
+    rel = merged.get('release') or {}
+    leg = merged.get('legato') or {}
+    mc = merged.get('mics') or {}
+    return dict(round_robin=bool(rr.get('enabled') and role in set(rr.get('roles') or [])),
+                release=bool(rel.get('enabled') and role in set(rel.get('roles') or [])),
+                legato=bool(leg.get('enabled') and role in set(leg.get('roles') or [])
+                            and (leg.get('articulations') or [])),
+                mics=bool(mc.get('enabled')))
+
+
+def for_track(tr, inst_cfg, sf2_path, program):
+    """What this track may use, resolved from the declaration and the bank's own layout.
+
+    Returns {round_robin, release, legato, mics} where each is None (the bank or the declaration does not offer it) or
+    a dict of the numbers that apply. A track's own `performance` block, or its instrument preset's, overrides the declaration
+    for that part alone: one cello may take round robin while the pad next to it must not.
+    """
+    merged = _merged(tr, inst_cfg)
     layout = sidecar(sf2_path)
     entry = _program_entry(layout, program) or {}
     role = rolelib.canonical((tr or {}).get('role', 'chord'), default='chord')
@@ -243,8 +270,74 @@ def for_track(tr, inst_cfg, sf2_path, program):
     return out
 
 
+def explicit_blocks(tr, inst_cfg=None):
+    """The blocks this part or this piece wrote itself, rather than inheriting from the shipped preset.
+
+    A model cannot play a key-off sample or a microphone set, so a shipped `release` that is on for every piece must not
+    turn into a warning on every synth part: only what the piece actually asked for is reported.
+    """
+    asked = set()
+    for src in ((tr or {}).get('performance'), (inst_cfg or {}).get('performance')):
+        if isinstance(src, dict):
+            asked |= {k for k in src if k in BLOCKS}
+    for root in presets.PROJECT_ROOTS:            # a project root is its presets directory (presets.add_project)
+        path = os.path.join(root, KIND, DOC + '.json')
+        if os.path.isfile(path):
+            with open(path, encoding='utf-8') as fh:
+                asked |= {k for k in (json.load(fh) or {}) if k in BLOCKS}
+    return asked
+
+
+def for_model(tr, inst_cfg=None):
+    """What a modelled instrument (`synth:<name>`, instrument_engine) may use.
+
+    A model has no recordings, so two of the four features have nothing to play and are not offered: `release` and
+    `mics`. The other two have a physical meaning in a model and are resolved here: `round_robin` is `takes` variants
+    of the same physics struck (or blown) at a slightly different point, and `legato` is a note joined to the one still
+    sounding instead of re-attacked. Numbers come from the same declaration, so a piece writes them once.
+    """
+    merged = _merged(tr, inst_cfg)
+    role = rolelib.canonical((tr or {}).get('role', 'chord'), default='chord')
+    engine = str((inst_cfg or {}).get('engine') or '')
+    modern = engine != 'modal/1'          # the older model engine has one strike and one attack
+    out = {'round_robin': None, 'legato': None, 'unsupported': []}
+    want = {k: v for k, v in wanted(tr, inst_cfg).items()}
+    rr = merged.get('round_robin') or {}
+    takes = int(rr.get('takes', 1) or 1)
+    if want['round_robin']:
+        if takes > 1 and modern:
+            out['round_robin'] = dict(takes=takes, variation=float(rr.get('variation', 0.0) or 0.0))
+        elif takes > 1:
+            out['unsupported'].append('round_robin')
+    leg = merged.get('legato') or {}
+    arts = {str(a) for a in (leg.get('articulations') or [])}
+    if want['legato']:
+        if modern:
+            out['legato'] = dict(window_s=float(leg.get('window_s', 0.0) or 0.0),
+                                 crossfade_ms=float(leg.get('crossfade_ms', 30.0) or 30.0), articulations=arts)
+        else:
+            out['unsupported'].append('legato')
+    # a model has no recordings to play: a key-off or a microphone set it was asked for is reported, an inherited
+    # default is not, because the piece never asked
+    out['unsupported'] += [f for f in ('release', 'mics') if want[f] and f in explicit_blocks(tr, inst_cfg)]
+    return out
+
+
+def layout_report(sf2_path, program):
+    """What a bank really holds for a programme: {'round_robin': n, 'release': bool, 'legato': bool, 'mics': n}.
+    The gate's `preflight.performance_features` prints these, so a fail names the bank's own numbers instead of a claim."""
+    layout = sidecar(sf2_path)
+    entry = _program_entry(layout, program) or {}
+    rr = [b for b in (entry.get('rr_banks') or []) if b is not None]
+    rel = (layout or {}).get('release') or {}
+    leg = (layout or {}).get('legato') or {}
+    sets = entry.get('mics') or (layout or {}).get('mics') or []
+    return dict(round_robin=len(rr) or 1, release=rel.get('bank') is not None, legato=leg.get('bank') is not None,
+                mics=len([m for m in sets if isinstance(m, dict) and m.get('bank') is not None]))
+
+
 def audit_thresholds():
-    """What a bank must measure to be chosen as a family's default: the `audit` block of the sf2 declaration. Returned
+    """What a bank must measure to be chosen as a family's default: the `audit` block of the performance declaration. Returned
     so `soundbank_audit.choose` reads one declaration instead of its own constants."""
     a = doc().get('audit') or {}
     return dict(min_rr=int(a.get('min_rr', 0)), require_release=bool(a.get('require_release', False)))

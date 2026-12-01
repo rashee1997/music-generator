@@ -140,9 +140,9 @@ Each phase ends with a measurement that can fail, so it cannot pass by claim.
 ## 4b. Shipped: the performance features a SoundFont has no generator for
 
 Round robin, key-off samples, legato transitions and microphone sets are now carried by the bank layout and the
-renderer, with every number in JSON (`references/data/presets/sf2/performance.json`, overridden per piece in
-`<project>/presets/sf2/performance.json`; schema and validation in `scripts/bank_performance.py`). The reference is
-`references/instruments-and-vocals/sf2-performance.md`.
+renderer, with every number in JSON (`references/data/presets/performance/performance.json`, overridden per piece in
+`<project>/presets/performance/performance.json`; schema and validation in `scripts/bank_performance.py`). The reference is
+`references/instruments-and-vocals/performance-features.md`.
 
 | Feature | Bank side (`soundbank_build.py`) | Renderer side (`render_natural.py`) |
 |---|---|---|
@@ -164,6 +164,14 @@ player and the real render path:
 
 `soundbank_audit.py` now reports `rr_count`, `release_ok`, `legato_ok`, `mic_count`, `attack_ms` and
 `dynamic_range_db` per family, and a piece raises `audit.min_rr` / `audit.require_release` when it depends on one.
+
+The same declaration drives a modelled instrument (`synth:<name>`), which has no recordings to alternate: `round_robin`
+becomes `takes` variants of the same physics (the contact point moves between strikes, deterministic from the note's seed
+and its take) and `legato` becomes a note joined to the one still sounding, with no second attack ramp. A key-off or a
+microphone set has nothing to play on a model, so it is reported rather than faked; a model's `voices` are its pickups.
+Measured on `instrument/2` presets: two takes differ (peak delta about 1e-2 of full scale) while one take repeats exactly,
+and a joined note starts at the level the previous stroke had reached instead of fading in. The older `modal/1` engine
+says it cannot, and `preflight.performance_features` names the preset to move to.
 
 What this does not do: the ceiling is still the recordings. A bank built from one close-miked take per key has no
 variant, no key-off and no transition to play, and none of these features was auditioned.

@@ -102,8 +102,8 @@ class Declaration(unittest.TestCase):
     def test_a_project_overrides_only_what_it_writes(self):
         proj = tempfile.mkdtemp()
         try:
-            os.makedirs(os.path.join(proj, 'presets', 'sf2'))
-            with open(os.path.join(proj, 'presets', 'sf2', 'performance.json'), 'w', encoding='utf-8') as fh:
+            os.makedirs(os.path.join(proj, 'presets', 'performance'))
+            with open(os.path.join(proj, 'presets', 'performance', 'performance.json'), 'w', encoding='utf-8') as fh:
                 json.dump({'name': 'performance', 'character': 'this piece slurs its strings',
                            'release': {'gain_db': -12.0}}, fh)
             root = presets.add_project(proj)
@@ -121,12 +121,12 @@ class Declaration(unittest.TestCase):
     def test_presets_validate_checks_the_kind(self):
         proj = tempfile.mkdtemp()
         try:
-            os.makedirs(os.path.join(proj, 'presets', 'sf2'))
-            with open(os.path.join(proj, 'presets', 'sf2', 'bad.json'), 'w', encoding='utf-8') as fh:
+            os.makedirs(os.path.join(proj, 'presets', 'performance'))
+            with open(os.path.join(proj, 'presets', 'performance', 'bad.json'), 'w', encoding='utf-8') as fh:
                 json.dump({'name': 'bad', 'character': 'x', 'legato': {'nope': 1}}, fh)
             root = presets.add_project(proj)
             try:
-                self.assertTrue(any('sf2/bad' in w for w in presets.validate()))
+                self.assertTrue(any('performance/bad' in w for w in presets.validate()))
             finally:
                 if root in presets.PROJECT_ROOTS:
                     presets.PROJECT_ROOTS.remove(root)
@@ -238,13 +238,13 @@ class Resolve(unittest.TestCase):
         self.assertIsNone(p['release'])
 
     def test_a_part_can_switch_one_feature_off(self):
-        p = bp.for_track({'role': 'melody', 'sf2': {'round_robin': {'enabled': False}}}, None, self.path, 42)
+        p = bp.for_track({'role': 'melody', 'performance': {'round_robin': {'enabled': False}}}, None, self.path, 42)
         self.assertIsNone(p['round_robin'])
         self.assertIsNotNone(p['release'])
 
     def test_an_unknown_override_key_is_an_error(self):
         with self.assertRaises(ValueError):
-            bp.for_track({'role': 'melody', 'name': 'vln', 'sf2': {'legatto': {}}}, None, self.path, 42)
+            bp.for_track({'role': 'melody', 'name': 'vln', 'performance': {'legatto': {}}}, None, self.path, 42)
 
 
 class RoundRobin(unittest.TestCase):

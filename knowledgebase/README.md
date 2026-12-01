@@ -35,6 +35,7 @@ Read one file at a time. `scripts/research_kb.py` pulls the file a piece needs.
 | `sound-design/unconventional-instruments.md` | The instruments a bank does not have (theremin, ondes Martenot, Cristal Baschet, musical saw, glass harmonica, singing bowl, waterphone, blaster beam, siren) and what is measured about each | partly-sourced |
 | `sound-design/modal-synthesis-limits.md` | What a modal model can and cannot reproduce, and the arithmetic (impact-pulse reach, Q fill time, Nyquist partial count) that decides it | partly-sourced |
 | `sound-design/low-end-and-virtual-bass.md` | Where a theatrical low end goes missing (master high-pass, the sub row), virtual bass for headphones and small speakers, the theatrical tone | unverified |
+| `sound-design/performance-features.md` | What a sample format does not give you (round robin, key-off, legato, microphones), why a repeated note needs a second take, and the starting values the skill uses | unverified |
 | `sound-design/mixing-techniques.md` | Mixing techniques (parallel and upward compression, de-essing, gates, saturation, mid-side width, ducked delays, resonators) and where each is in the engine | unverified |
 | `sound-design/sample-realism-equations.md` | Why a SoundFont part sounds like MIDI and the per-note laws (brightness and attack follow velocity) that fix part of it, with ensemble-timing and vibrato figures | unverified |
 | `sound-design/audio-cloning.md` | Pitch, timbre, groove and room values read from a recording | unverified |

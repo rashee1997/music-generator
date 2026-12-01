@@ -296,6 +296,19 @@ def program_for(key, resolved, inst_cfg=None, tr=None):
     return resolved
 
 
+def resolve_track(track, inst_cfg=None):
+    """(bank, program, is_drum) a track plays, on the bank its preset names.
+
+    The one place the General MIDI base of a preset, the track's instrument name and the bank's `program_map` are put
+    together, so the renderer and the preflight compare the same programme: `preflight.sf2_features` asks a bank's own
+    layout for the features at the number the render will actually use."""
+    cfg = inst_cfg or {}
+    base = cfg.get('gm') or cfg.get('instrument')
+    name = base or (track or {}).get('instrument', '')
+    resolved = resolve(name)
+    return program_for(bank_key(track, inst_cfg), resolved, inst_cfg, track)
+
+
 def resolve(name):
     """'cello' -> (0, 42, False);  'drums'/'808' -> (128, 25, True);  int -> that GM program."""
     if isinstance(name, int):

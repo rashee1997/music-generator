@@ -21,9 +21,9 @@ what remains in the report.
 | The front of a note is soft | one sample, no attack layer | `enhance_sf2_dynamics` (always on), `onset_fade_ms` only to remove a click |
 | A held note is a flat loop | no per-note evolution | a written dynamics arc, and for sustained parts `per_note_channels` with an `expression` shape and vibrato from the preset |
 | Every note of a line is as if one player | no per-part variation | one track per part (a section is several tracks, each with its own humanise and its own `lean`) |
-| A repeated note is the same recording twice | the format has no round-robin generator | a bank built with variant banks, and `round_robin` in `presets/sf2/` (`sf2-performance.md`) |
-| A released note stops dead | the format has no note-off trigger | a key-off set in its own bank, and `release` in `presets/sf2/` (`sf2-performance.md`) |
-| A slurred pair re-attacks | the format has no legato trigger | interval transitions in their own bank, and `legato` in `presets/sf2/` (`sf2-performance.md`) |
+| A repeated note is the same recording twice | the format has no round-robin generator | a bank built with variant banks, and `round_robin` in `presets/performance/` (`performance-features.md`) |
+| A released note stops dead | the format has no note-off trigger | a key-off set in its own bank, and `release` in `presets/performance/` (`performance-features.md`) |
+| A slurred pair re-attacks | the format has no legato trigger | interval transitions in their own bank, and `legato` in `presets/performance/` (`performance-features.md`) |
 | It is dry | a sample is recorded close | one shared room for every part with the send per role in the mix preset, or a bank with several microphone sets (`mics`) |
 
 ## 2. Velocity as brightness: `velocity_timbre`
@@ -112,8 +112,8 @@ status: `knowledgebase/genre-and-feel/orchestral-writing.md`.
 ## 4c. Performance features the format has no generator for
 
 Round robin, key-off samples, legato transitions and microphone sets are declared in the piece's
-`<project>/presets/sf2/performance.json`, laid out in the bank by `soundbank_build.py`, and reported by `soundbank_audit.py`
-(`rr_count`, `release_ok`, `legato_ok`, `mic_count`). `references/instruments-and-vocals/sf2-performance.md` has the
+`<project>/presets/performance/performance.json`, laid out in the bank by `soundbank_build.py`, and reported by `soundbank_audit.py`
+(`rr_count`, `release_ok`, `legato_ok`, `mic_count`). `references/instruments-and-vocals/performance-features.md` has the
 declaration, the grid the builder writes, what the renderer sends and what a bank with no such samples does (nothing).
 
 ## 5. Report

@@ -889,7 +889,10 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                                strum_dir=tr.get('strum', 'alt'), part=name,
                                articulation=(tr.get('articulation') or p.get('articulation')))
         _record(name, **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
-        return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)))
+        # the same declaration the bank path reads, resolved for a model: takes of the strike and joined notes, and
+        # what this model cannot do at all (a recorded key-off, microphone positions) said rather than faked
+        perf = bank_performance.for_model(tr, p)
+        return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)), performance=perf)
     if raw_inst.startswith('clone:'):                      # user-cloned instrument (clone_instrument.py)
         import clone_instrument as ci
         path = raw_inst.split(':', 1)[1]
@@ -1003,13 +1006,9 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         _record(tr.get('name', inst), vocal=dict(_vinfo['report']))   # the gate's vocal.* rows read this
         return stem
 
-    base = inst_cfg and (inst_cfg.get('gm') or inst_cfg.get('instrument'))   # the GM sound a preset is built on
-    if base:
-        bank, preset, is_drum = sb.resolve(base)
-    else:
-        bank, preset, is_drum = sb.resolve(inst)
-    # a non-default SoundFont may order its presets differently: the preset's (or the track's) `program_map` says where
-    bank, preset, is_drum = sb.program_for(sb.bank_key(tr, inst_cfg), (bank, preset, is_drum), inst_cfg, tr)
+    # the GM sound a preset is built on, then where this bank keeps it (its `program_map`); one call, shared with the
+    # preflight, so the gate asks a bank's layout about the programme the render will use
+    bank, preset, is_drum = sb.resolve_track(tr, inst_cfg)
     # what the bank offers beyond one sample per key: its round-robin variants, its key-off set, its legato transitions
     # and its microphone sets. Every number is a preset (references/data/presets/banks/performance.json, overridden per
     # project); what the bank actually holds is read from the .features.json written beside it.
@@ -1391,7 +1390,7 @@ _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py'
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
                 'family_dsp.py', 'families.py', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
-                '../references/data/presets/sf2/performance.json')   # a family's behaviour is code and data of the stem
+                '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
 # loudspeaker, object and ambisonic deliverables, so a fix to one of them used to throw away every cached stem of every project
 _RENDER_PACKAGES = ('vocal_engine', 'phys_core', 'env_engine', 'sfx_engine', 'spatial_hrtf',

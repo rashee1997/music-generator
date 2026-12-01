@@ -24,10 +24,15 @@ def _stereo(y, pan):
     return np.stack([y * math.cos(th), y * math.sin(th)], 1).astype(np.float32)
 
 
-def _ramps(y):
-    """A 3 ms fade in and a 20 ms fade out: a model's edge is not a sound, it is a buffer end."""
-    ramp = min(len(y), max(1, int(0.003 * SR)))
-    y[:ramp] *= np.linspace(0.0, 1.0, ramp)
+def _ramps(y, attack=True):
+    """A 3 ms fade in and a 20 ms fade out: a model's edge is not a sound, it is a buffer end.
+
+    `attack=False` is a joined note: it was already sounding (a slurred or held continuation), so its own fade in
+    would be a second onset in the middle of one stroke.
+    """
+    ramp = min(len(y), max(1, int(0.003 * SR))) if attack else 0
+    if ramp:
+        y[:ramp] *= np.linspace(0.0, 1.0, ramp)
     fade = min(len(y), max(1, int(0.02 * SR)))
     y[-fade:] *= np.linspace(1.0, 0.0, fade)
     return y
@@ -59,7 +64,7 @@ def ring_s(name_or_preset):
     return 0.0 if preset.is_sustained(p) else 1.6 * float(p['modes']['t60'])
 
 
-def _voice_audio(voice, f_note, vel, sr, sec, seed, index):
+def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0):
     """One layer of the instrument, normalized the way its event kind implies, before its own gain."""
     events = (voice.get('events') or {}).get('kind', 'single')
     vel_spec = voice.get('velocity')
@@ -73,7 +78,17 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index):
         for rs in chain:
             if rs.get('kind') == 'modal':
                 rs['gain_exp'] = float(rs.get('gain_exp', 1.0)) * (1.0 + brightness * (1.0 - v))
-    rng = np.random.default_rng(np.random.SeedSequence([int(seed) & 0xFFFFFFFF, index, 7]))
+    if variation and take:          # take 0 is the instrument as its preset describes it
+        # A modelled instrument has no second recording, so its second take is the same physics struck (or blown) at a
+        # slightly different point: the contact spreads across the modes a little more or less, which is the one thing
+        # that changes between two recordings of one instrument without making it a different instrument. Deterministic
+        # from (seed, voice, take), so a render is repeatable and a mic pass would play the identical notes.
+        rng_t = np.random.default_rng(np.random.SeedSequence([int(seed) & 0xFFFFFFFF, index, 13, int(take)]))
+        for rs in chain:
+            if rs.get('kind') == 'modal':
+                base = float(rs.get('strike_spread', 0.0))
+                rs['strike_spread'] = float(np.clip(base + variation * float(rng_t.uniform(-1.0, 1.0)) * 0.5, 0.0, 2.0))
+    rng = np.random.default_rng(np.random.SeedSequence([int(seed) & 0xFFFFFFFF, index, 7, int(take)]))
     n = max(1, int(round(sec * sr)))
     vib = voice.get('vibrato')
     pitch = float(pitch_scale)
@@ -101,8 +116,12 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index):
     return y[:n]
 
 
-def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
-    """One note of an `instrument/2` preset as a stereo float32 array."""
+def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True):
+    """One note of an `instrument/2` preset as a stereo float32 array.
+
+    `take` is which variant of the strike this is (`round_robin.takes` in the piece's performance preset) and
+    `variation` how far the contact point may move for it; `attack=False` joins the note to one already sounding.
+    """
     sustain = preset.is_sustained(p)
     f_note = preset.note_hz(midi)
     voices = preset.voices_for(p, midi)
@@ -112,7 +131,7 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
     n = max(1, int(round(total * sr)))
     y = np.zeros(n)
     for i, voice in enumerate(voices):
-        y += _voice_audio(voice, f_note, vel, sr, total, seed, i)
+        y += _voice_audio(voice, f_note, vel, sr, total, seed, i, take=take, variation=variation)
     peak = float(np.abs(y).max())
     if peak > 0:
         y = y * (0.5 / peak)
@@ -123,10 +142,10 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
     peak = float(np.abs(y).max())
     if peak > 0.98:
         y = y * (0.95 / peak)
-    return _stereo(_ramps(y), pan)
+    return _stereo(_ramps(y, attack=attack), pan)
 
 
-def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
+def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True):
     """One note as a stereo float32 array, from either engine.
 
     `dur` is the held time; a struck preset rings on past it. Raises ValueError outside the preset range.
@@ -143,20 +162,43 @@ def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0):
         raise ValueError(f'{p["name"]}: MIDI {midi:g} is outside its range {lo:g}..{hi:g}; transpose the part or '
                          f'widen the preset range (a model has no samples above or below its measured notes)')
     if p.get('engine') == schema.ENGINE:
-        return render_note_v2(p, midi, dur, vel, sr, seed, pan)
-    return legacy.render_note(p, midi, dur, vel, sr, seed, pan)
+        return render_note_v2(p, midi, dur, vel, sr, seed, pan, take=take, variation=variation, attack=attack)
+    return legacy.render_note(p, midi, dur, vel, sr, seed, pan)   # the older engine has one take and one attack
 
 
-def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0):
-    """A track stem from humanize.py events ({t, dur, p, v} in seconds/MIDI velocity)."""
+def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, performance=None):
+    """A track stem from humanize.py events ({t, dur, p, v} in seconds/MIDI velocity).
+
+    `performance` is the piece's declaration for this part (bank_performance.for_model): `round_robin.takes` variants
+    and the `variation` the contact point may move, and a `legato` window in which the next note of an articulation is
+    joined to the one still sounding instead of being struck again. An absent block is one take and every note
+    attacked, exactly as before.
+    """
     p = preset.preset(name_or_preset)
+    perf = performance or {}
+    rr = perf.get('round_robin') or {}
+    takes = max(1, int(rr.get('takes', 1)))
+    variation = float(rr.get('variation', 0.0)) if takes > 1 else 0.0
+    leg = perf.get('legato') or {}
+    window = float(leg.get('window_s', 0.0))
+    joined_arts = {str(a) for a in (leg.get('articulations') or [])}
+    sustain = preset.is_sustained(p)          # a struck note's attack is the note: there is nothing to join
+    takes_of = {}                              # pitch -> the variant its last strike used
+    last_end = None                            # when the previous note of this voice stopped
     ring = ring_s(p)
     end = max((float(e['t']) + max(float(e['dur']), ring) for e in events), default=0.0) + tail
     buf = np.zeros((int(end * sr) + 1, 2), np.float32)
     for i, e in enumerate(events):
         frac = float(e['p']) + float(e.get('c', 0.0)) / 100.0
+        pitch = round(frac, 3)
+        take = (takes_of.get(pitch, -1) + 1) % takes if takes > 1 else 0
+        takes_of[pitch] = take
+        # a slur joins the previous note whatever its pitch: on one voice a second pitch is still the same stroke
+        joined = bool(sustain and last_end is not None and window and float(e['t']) - last_end <= window
+                      and str(e.get('art', '')) in joined_arts)
+        last_end = float(e['t']) + float(e['dur'])
         y = render_note(p, frac, float(e['dur']), float(e.get('v', 100)), sr=sr, seed=seed + i,
-                        pan=float(e.get('pan', pan)))
+                        pan=float(e.get('pan', pan)), take=take, variation=variation, attack=not joined)
         i0 = max(0, int(round(float(e['t']) * sr)))
         take = min(len(y), len(buf) - i0)
         if take > 0:
