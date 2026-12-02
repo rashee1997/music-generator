@@ -86,7 +86,7 @@
     "knowledgebase/sound-design/modal-synthesis-limits.md"
   ],
   "spatial": {
-    "azimuth": 148,
+    "azimuth": 112.0,
     "elevation": 26,
     "distance": 4.2,
     "space": "corsair_s_wake_room"

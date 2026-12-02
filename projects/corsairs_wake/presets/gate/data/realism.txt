@@ -1,0 +1,55 @@
+Realism report  89.58 s, 44100 Hz, 12 dry stem(s)
+[WARN] timbre loudness value 1.22  (hf_shift_db=0.22, centroid_quiet_hz=466.9, centroid_loud_hz=537.6)
+         loud and quiet differ mainly in volume
+         target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones
+[WARN] ensemble       value 3  (tracks=3)
+         3 player(s) across 3 section part(s); each section is one player multiplied
+         target: a section part declares 2+ players; a solo declares none
+[PASS] transient      value 0.9798  (onsets=259)
+         attacks vary
+         target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995
+[PASS] depth          value 3.08  (wet_share=0.3296)
+         detail sits in front of the room
+         target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it
+[PASS] low mid        value -5.56  (low_mid_over_sub_db=1.64, low_mid_growth_db=1.99, sub_growth_db=3.12)
+         lean low-mids, sub carries the weight
+         target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak
+[WARN] distance       value 16  (far=2, missing_model=2, predicted_4k_loss_db=0.12)
+         2 far source(s) have no temperature/humidity air model
+         target: a source beyond 4 m uses the ISO 9613-1 air model or says why not
+[WARN] openness       value -2.21
+         the top closes in at density
+         target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece
+[PASS] phrasing       value 4.49  (peak_pct=11.56)
+         bar-scale breathing
+         target: bar-scale tempo deviation 1-8 % over the body, excluding the final ritardando
+[PASS] vibrato        value 1.0  (parts={'choir': 1.0, 'hurdy': 0.5, 'kraken': 1.0})
+         every sustained part moves in pitch
+         target: a sustained part moves 3-9 Hz by 10 cents or more in 30 % of its stable held windows (starting value)
+[PASS] repetition     value 0.0  (parts={'bass': 0.0, 'bells': 0.0, 'choir': 0.0, 'drum': 0.0, 'fiddle': 0.0, 'horn': 0.0, 'iron': 0.0, 'kraken': 0.0, 'plate': 0.0, 'reed': 0.0, 'ticks': 0.0})
+         repeated attacks differ
+         target: under 40 % of a part's same-pitch attacks are the same sample twice (spectral similarity 0.995, starting value)
+[WARN] velocity response value 0.08  (parts={'bass': 0.57, 'bells': 0.26, 'horn': 0.08, 'iron': -0.0, 'reed': -0.14}, centroid_spread_octaves={'bass': 0.186, 'bells': 0.029, 'horn': 0.084, 'iron': 0.341, 'reed': 0.103})
+         4 part(s) get louder but not brighter with velocity (a one-sample layer): bells, horn, iron, reed
+         target: brightness follows written velocity, correlation 0.30 or more once pitch is removed (starting value; the literature reads 0.62 for loudness)
+[PASS] coherence      value 0.72  (mid=0.65)
+         the top of the mix is decorrelated between the channels
+         target: inter-channel coherence 2-8 kHz at most 0.85 (starting value)
+[WARN] sub weight     value -14.7  (loss_db=7.5, carriers=1)
+         1 stem(s) carry the sub (drum) but the master keeps 7.5 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
+         target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value
+[WARN] air            value -47.2  (band_limited=7)
+         8-16 kHz is thin; 7 part(s) hold nothing there in their own samples (bass, bells, choir, drum, horn, iron): EQ cannot add a band the samples lack, so use a preset `air` treatment or a bank that has it
+         target: 8-16 kHz share of the master at least -40 dB; parts with no air in their samples are named (starting value)
+[WARN] dynamic scale  value 3.3  (basis=section means)
+         the loud and the quiet passages are close in level: fortissimo reads polite
+         target: loudest section mean at least 10 dB above the quietest (starting value)
+[PASS] impact attack  value 3.5  (parts=2, soft_attack=0)
+         struck onsets rise fast or carry a click
+         target: a struck part rises in 30 ms or less or carries a click above -18 dB (starting value)
+[N/A ] foreground     not measured
+         the score declares no `foreground` voices
+         target: a voice the score declares in `foreground` is within 12 dB of the loudest part while it plays (starting value)
+[PASS] harmonic motion value 4  (sections=6, moving_bass_sections=6)
+         4 pitch-class change(s) between sections; 6 section(s) move the bass
+         target: a section over 20 s moves the bass or declares a `pedal` (starting value)

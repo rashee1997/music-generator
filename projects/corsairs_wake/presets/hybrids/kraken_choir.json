@@ -3,7 +3,10 @@
   "character": "A choir heard from under the water: a modelled glass friction instrument, struck and rubbed into a dark ringing cloud, with a sampled 'aah' choir inside it. Not a real ensemble; an invented colour built from two layers.",
   "invention": true,
   "sustain": true,
-  "range": [40, 74],
+  "range": [
+    40,
+    74
+  ],
   "layers": [
     {
       "name": "glass",
@@ -25,5 +28,12 @@
   "sources": [
     "knowledgebase/sound-design/unconventional-instruments.md (glass friction instruments)",
     "Chaigne and Kergomard, Acoustics of Musical Instruments (2016): friction-excited glass and the radiation of a ringing solid."
-  ]
+  ],
+  "spatial": {
+    "azimuth": 154.0,
+    "elevation": 22.0,
+    "distance": 5.0,
+    "space": "corsair_s_wake_room",
+    "binaural": true
+  }
 }

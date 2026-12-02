@@ -1,0 +1,57 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.942857142857143,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.44285714285714295,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 0.94 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "sails_up",
+      "start_s": 0.0,
+      "end_s": 11.614,
+      "energy": 0.78,
+      "level_db": -19.857897150791707
+    },
+    {
+      "name": "the_chase",
+      "start_s": 11.614,
+      "end_s": 27.365,
+      "energy": 0.86,
+      "level_db": -17.966649419007876
+    },
+    {
+      "name": "broadside",
+      "start_s": 27.365,
+      "end_s": 42.732,
+      "energy": 0.95,
+      "level_db": -16.57629116799136
+    },
+    {
+      "name": "the_kraken",
+      "start_s": 42.732,
+      "end_s": 56.661,
+      "energy": 0.9,
+      "level_db": -18.578912134794322
+    },
+    {
+      "name": "the_wake",
+      "start_s": 56.661,
+      "end_s": 71.229,
+      "energy": 0.92,
+      "level_db": -17.519419806982455
+    },
+    {
+      "name": "final_charge",
+      "start_s": 71.229,
+      "end_s": 86.079,
+      "energy": 1.0,
+      "level_db": -16.488569507779488
+    }
+  ]
+}

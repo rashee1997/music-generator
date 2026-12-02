@@ -98,7 +98,7 @@
     "knowledgebase/cultures/flutes.md"
   ],
   "spatial": {
-    "azimuth": 96,
+    "azimuth": 148.0,
     "elevation": 30,
     "distance": 3.0,
     "space": "corsair_s_wake_room"

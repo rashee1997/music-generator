@@ -54,7 +54,7 @@
       "name": "broadside",
       "start_s": 27.365,
       "end_s": 42.732,
-      "energy": 0.94,
+      "energy": 0.95,
       "role": "peak",
       "action": "Guns run out and fire; smoke rolls across the deck.",
       "music": "the hook moves up a minor third to F with a major third, the low brass ostinato enters on the downbeat of every bar, the choir is in octaves, the reed whistles a descant, the fiddle takes the hook an octave up."
@@ -63,7 +63,7 @@
       "name": "the_kraken",
       "start_s": 42.732,
       "end_s": 56.661,
-      "energy": 0.97,
+      "energy": 0.9,
       "role": "peak",
       "action": "The water goes black and something answers the guns from below.",
       "music": "the floor drops to an E-flat Phrygian pedal; the fiddle rests for four bars and then plays the cell augmented and rising; the invented kraken choir clusters over it; low brass stabs, a plate wash and the accelerating drum. A tritone is held, never resolved."
@@ -72,7 +72,7 @@
       "name": "the_wake",
       "start_s": 56.661,
       "end_s": 71.229,
-      "energy": 0.9,
+      "energy": 0.92,
       "role": "build",
       "action": "The ship comes out of the swell still moving; the crew finds the wind again.",
       "music": "the hook returns augmented over the unchanged driving pulse, horn and fiddle hand it back and forth at phrase ends, then the theme is stated fast in G minor and climbs to a high D. The density drops one part (kraken choir out) and the register rises."
@@ -80,7 +80,7 @@
     {
       "name": "final_charge",
       "start_s": 71.229,
-      "end_s": 90.0,
+      "end_s": 86.08,
       "energy": 1.0,
       "role": "peak",
       "action": "Full sail at the enemy line; one bar of drums alone, then the last hit.",
@@ -618,7 +618,7 @@
       "space": "corsair_s_wake_room"
     },
     "plate": {
-      "azimuth": 148.0,
+      "azimuth": 112.0,
       "elevation": 26.0,
       "distance": 4.2,
       "space": "corsair_s_wake_room"

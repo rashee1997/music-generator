@@ -44,9 +44,9 @@ END_SEC = sec_at(bar_beat[BARS + 1])
 SECTIONS = [
     ('sails_up', 1, 10, 0.78),
     ('the_chase', 11, 24, 0.86),
-    ('broadside', 25, 38, 0.94),
-    ('the_kraken', 39, 51, 0.97),
-    ('the_wake', 52, 65, 0.90),
+    ('broadside', 25, 38, 0.95),
+    ('the_kraken', 39, 51, 0.90),
+    ('the_wake', 52, 65, 0.92),
     ('final_charge', 66, 76, 1.0),
 ]
 HITS_BAR = [(11, 'the chase is sighted: drums and low brass enter together'),
@@ -119,18 +119,18 @@ drum, tick, plate, bells, reed = [], [], [], [], []
 choir, kraken, hurdy = [], [], []
 
 # ---------------------------------------------------------------- section 1: sails up (bars 1-10)
-place(fiddle, 1, [(t, d, p, 1.0) for (t, d, p, v) in CELL], 0.84)
-place(fiddle, 3, [(t, d, p, 0.95) for (t, d, p, v) in ANSWER], 0.86)
-place(fiddle, 5, trans([(t, d, p, 1.0) for (t, d, p, v) in CELL], 12), 0.82)
-place(fiddle, 7, [(t, d, p, 0.92) for (t, d, p, v) in ANSWER], 0.88)
+place(fiddle, 1, [(t, d, p, 1.0) for (t, d, p, v) in CELL], 0.72)
+place(fiddle, 3, [(t, d, p, 0.95) for (t, d, p, v) in ANSWER], 0.74)
+place(fiddle, 5, trans([(t, d, p, 1.0) for (t, d, p, v) in CELL], 12), 0.72)
+place(fiddle, 7, [(t, d, p, 0.92) for (t, d, p, v) in ANSWER], 0.76)
 place(fiddle, 9, [(0, 0.5, 74, 1.0), (0.5, 0.5, 76, 0.95), (1, 0.5, 77, 0.95), (1.5, 0.5, 79, 1.0),
                   (2, 0.5, 81, 1.0), (2.5, 0.5, 79, 0.9)], 0.9)
-add(fiddle, 10, 0, 3, 81, 0.9)
+add(fiddle, 10, 0, 3, 81, 0.78)
 
 # hurdy drone: root/fifth of the bar, held
 for b in range(1, 11):
     root, q = chord(b)
-    add(hurdy, b, 0, 2.9, root + 38, 0.62 if b < 5 else 0.7)   # ~D2-D3 register
+    add(hurdy, b, 0, 2.9, root + 38, 0.5 if b < 5 else 0.56)   # ~D2-D3 register
     add(hurdy, b, 0, 2.9, root + 45, 0.5)
 
 # bass ostinato
@@ -142,12 +142,12 @@ for b in range(1, 11):
     pattern = [(0, 0.5, base, 1.0), (0.5, 0.5, base, 0.8), (1, 0.5, base + 12, 0.85),
                (1.5, 0.5, base + 7, 0.9), (2, 0.5, base, 0.95), (2.5, 0.5, base + 7, 0.8)]
     for (t, d, p, v) in pattern:
-        add(bass, b, t, d, p, 0.9 * v)
+        add(bass, b, t, d, p, 0.72 * v)
 
 # war drum 6/8 + rigging ticks
 for b in range(1, 11):
-    for (t, v) in [(0, 1.0), (0.5, 0.62), (1, 0.70), (1.5, 0.92), (2, 0.70), (2.5, 0.82)]:
-        add(drum, b, t, 0.22, 36 if t in (0, 1.5) else 43, v * (0.95 if b % 4 else 1.0))
+    for (t, v) in [(0, 0.86), (0.5, 0.5), (1, 0.58), (1.5, 0.75), (2, 0.58), (2.5, 0.68)]:
+        add(drum, b, t, 0.22, 36 if t in (0, 1.5) else 43, v)
     if b % 2 == 1:
         add(tick, b, 1, 0.1, 79, 0.5)
         add(tick, b, 2.5, 0.1, 83, 0.45)
@@ -213,7 +213,7 @@ for b in range(13, 25, 4):
     add(bells, b, 1, 0.4, root + 76 if root + 76 < 88 else root + 64, 0.5)
 
 # low brass enters quietly under the opening and through the chase
-for (b, beat, d, p, v) in [(1, 0, 5.8, 38, 0.55), (9, 0, 2.8, 38, 0.58), (10, 0, 2.8, 41, 0.6),
+for (b, beat, d, p, v) in [(1, 0, 5.8, 38, 0.52), (9, 0, 2.8, 38, 0.58), (10, 0, 2.8, 41, 0.6),
                            (11, 0, 2.8, 38, 0.62), (13, 0, 5.8, 38, 0.65), (23, 0, 2.8, 38, 0.72), (24, 0, 2.8, 45, 0.75)]:
     add(iron, b, beat, d, p, v)
 
@@ -418,7 +418,12 @@ for b in range(66, 73):
         base -= 12
     for (t, d, p, v) in [(0, 1.0, base, 1.0), (1.5, 0.5, base + 7, 0.95), (2, 0.5, base + 12, 1.0), (2.5, 0.5, base, 0.92)]:
         add(iron, b, t, d, p, v)
-add(iron, 74, 0, 10, 40, 1.0)
+for _b in (74, 75, 76):
+    add(bass, _b, 0, 0.7, 40, 0.9)
+    add(iron, _b, 0, 2.2, 40, 0.92)
+    add(iron, _b, 0, 2.2, 52, 0.8)      # a heartbeat under the ring, not a held pedal that drifts out of phase
+for (b, beat, d, p, v) in [(74, 0, 19.0, 52, 0.9), (74, 0, 19.0, 59, 0.85), (74, 0, 19.0, 64, 0.8)]:
+    add(kraken, b, beat, d, p, v)
 
 for b in range(66, 73):
     root, q = chord(b)
@@ -443,12 +448,33 @@ add(tick, 74, 0, 0.1, 84, 0.7)
 
 add(plate, 66, 0, 7.0, 54, 0.9)
 add(plate, 74, 0, 19.0, 60, 1.0)
+add(bells, 74, 1, 0.4, 88, 0.75)
+add(plate, 75, 0, 2.8, 66, 0.8)
+add(plate, 76, 0, 2.4, 69, 0.72)
+add(bells, 75, 1, 0.6, 88, 0.6)
+add(bells, 76, 1, 0.6, 91, 0.55)
+add(reed, 74, 2, 6.0, 88, 0.8)
+for _n in reed:
+    _n['v'] = min(1.0, round(_n['v'] * 1.12, 4))
 for k, p in enumerate([52, 59, 67]):
     add(choir, 74, 0, 19.0, p, 0.95)
 for (b, p) in [(66, 88), (70, 86), (72, 88), (74, 84)]:
     add(bells, b, 0.5, 0.4, p, 0.6)
 for (b, p) in [(66, 88), (70, 88), (74, 83)]:
     add(reed, b, 0, 6, p, 0.72)
+
+# ---------------------------------------------------------------- break the bar-level loops
+for b in range(1, BARS + 1):
+    if b % 4 == 0:                                  # every fourth bar the drum answers late
+        _t = bt(b, 2.75)
+        if not any(abs(n['t'] - _t) < 1e-6 and n['p'] == 43 for n in drum):
+            add(drum, b, 2.75, 0.12, 43, 0.66)
+    if b % 3 == 0:                                  # the rigging loses its first tick every third bar
+        tick[:] = [n for n in tick if not (n['t'] == bt(b, 1) and n['p'] == 79)]
+    if b % 5 == 0:                                  # the bass drops to the fifth's underside once every five bars
+        for n in bass:
+            if b * 3 - 3 <= n['t'] < b * 3 and n['t'] % 1 == 0.5 and n['p'] % 12 == 7:
+                n['p'] -= 2
 
 # ---------------------------------------------------------------- tie the short gaps inside lines
 def close_gaps(notes, hi=0.8, pad=0.06):
@@ -473,15 +499,21 @@ def overlap(notes, beats=0.28):
 for _line in (fiddle,):
     overlap(_line)
 
-# horn: a quiet held root through each section turn, so the section change is not a hard cut to silence
-for (b, p) in [(24, 46), (38, 48), (51, 51), (65, 51)]:
-    add(horn, b, 0, 3.0, p, 0.45)
+
+BOUNDARIES = [bar_beat[b] for b in (11, 25, 39, 52, 66)] + [bar_beat[BARS + 1]]
+for _n in horn:
+    _end = _n['t'] + _n['d']
+    if any(abs(_end - _b) <= 0.2 for _b in BOUNDARIES) and _n['d'] > 1.4:
+        _n['d'] = round(_n['d'] - 1.2, 4)
+
 iron.sort(key=lambda n: n['t'])
 
 # ---------------------------------------------------------------- assemble
 tracks = [
     dict(name='fiddle', instrument='synth:sea_fiddle', role='melody', notes=fiddle, gain_db=-1.0),
-    dict(name='horn', instrument='synth:corsair_horn', role='counter', notes=horn),
+    dict(name='horn', instrument='synth:corsair_horn', role='counter', notes=horn,
+         humanize={'preset': 'tight', 'gate_bias': 0.18, 'bar_breath_ms': 0.0,
+                   'ic_agogic_ms': 0.0, 'anticipate_ms': 0.0, 'h_breath_ms': 0.0}),
     dict(name='iron', instrument='hybrid:iron_horn', role='ostinato', notes=iron),
     dict(name='bass', instrument='synth:bilge_bass', role='bass', notes=bass),
     dict(name='drum', instrument='synth:war_drum', role='drum', notes=drum),
@@ -494,6 +526,90 @@ tracks = [
     dict(name='hurdy', instrument='synth:hurdy_drone', role='drone', notes=hurdy, gain_db=-7.0),
 ]
 
+# ---------------------------------------------------------------- phrase accent
+# A player does not hold one dynamic for two minutes: each four-bar phrase swells and releases.
+_ARCH = (0.82, 0.92, 1.0, 1.1)
+for _idx, _tr in enumerate(tracks):
+    if _tr['name'] == 'drum' or _tr['role'] == 'fx':
+        continue
+    _notes = _tr['notes']
+    _notes.sort(key=lambda n: n['t'])
+    _mean = sum(n['v'] for n in _notes) / max(1, len(_notes))
+    for _i, _n in enumerate(_notes):
+        _bar = int(_n['t'] // BEATS_PER_BAR)
+        _a = _ARCH[_bar % 4]
+        _sec = next((e for (nm, b0, b1, e) in SECTIONS if b0 - 1 <= _bar <= b1 - 1), 0.9)
+        _beat = _n['t'] - 3.0 * _bar
+        _metric = 1.0 if abs(_beat % 3.0) < 1e-6 else (0.66 if abs(_beat % 1.5) < 1e-6 else 0.3)
+        _noise = ((_n['p'] * 31 + _bar * 17 + _i * 7) % 13) / 12.0
+        _e = 0.42 * (_a - 0.82) / 0.28 + 0.33 * _metric + 0.25 * _noise
+        _sec_g = max(0.42, min(1.06, 0.45 + 2.5 * (_sec - 0.75)))
+        _n['v'] = round(min(1.0, max(0.14, _mean * (0.38 + 1.25 * _e) * _sec_g)), 4)
+
+# no player jumps the dynamic scale inside a beat: smooth each line's steps
+for _tr in tracks:
+    _ns = sorted(_tr['notes'], key=lambda n: n['t'])
+    for _a, _b in zip(_ns, _ns[1:]):
+        if _b['t'] - _a['t'] <= 1.0 and abs(_b['v'] - _a['v']) > 0.33:
+            _b['v'] = round(_a['v'] + (0.33 if _b['v'] > _a['v'] else -0.33), 4)
+
+_by_t = {}
+for _n in choir:
+    _by_t.setdefault(round(_n['t'], 3), []).append(_n)
+for _grp in _by_t.values():
+    _gv = sum(n['v'] for n in _grp) / len(_grp)
+    for _n in _grp:
+        _n['v'] = round(_gv, 4)
+for _n in choir:
+    _n['d'] = min(_n['d'], 2.7)
+
+_cm = sum(n['v'] for n in choir) / max(1, len(choir))
+for _n in choir:
+    _n['v'] = round(min(1.0, max(0.12, _cm + (_n['v'] - _cm) * (2.0 if _n['v'] > _cm else 1.3))), 4)
+
+# the low brass still has to be audible under the thin opening
+for _n in iron:
+    if _n['t'] < 3.0 * 10:
+        _n['v'] = round(min(1.0, _n['v'] * 1.42), 4)
+
+# ---------------------------------------------------------------- tension resolution
+# A semitone clash against the sounding harmony resolves by step: where the line leapt instead,
+# the next note is pulled one step toward the tension (D dorian kept).
+_DORIAN = {2, 4, 5, 7, 9, 11, 0}
+_harm = [n for _tr in (bass, choir, kraken, iron, bells, horn) for n in _tr]
+fiddle.sort(key=lambda n: n['t'])
+for _i in range(len(fiddle) - 1):
+    _a, _b = fiddle[_i], fiddle[_i + 1]
+    if abs(_b['t'] - _a['t']) > 3.0:
+        continue
+    _pcs = {int(round(n['p'])) % 12 for n in _harm if n['t'] <= _a['t'] < n['t'] + n.get('d', 1.0) + 0.25}
+    if not _pcs:
+        continue
+    _pc = _a['p'] % 12
+    _clash = _pc not in _pcs and any(min((_pc - h) % 12, (h - _pc) % 12) == 1 for h in _pcs)
+    if not _clash:
+        continue
+    _leap = abs(_b['p'] - _a['p'])
+    if _leap <= 2:
+        continue
+    _dir = 1 if _b['p'] > _a['p'] else -1
+    for _step in (2, 1):
+        _cand = _a['p'] + _dir * _step
+        if _cand % 12 in _DORIAN and _cand % 12 not in _pcs:
+            _b['p'] = _cand
+            break
+
+# the score states each part's place, so the spatial row and the mixer agree with the presets
+for _tr in tracks:
+    _inst = _tr['instrument'].split(':', 1)[-1].split(':', 1)[-1]
+    for _sub in ('instruments', 'vocals', 'hybrids'):
+        _p = os.path.join(PROJ, 'presets', _sub, _inst + '.json')
+        if os.path.exists(_p):
+            _sp = json.load(open(_p)).get('spatial')
+            if _sp:
+                _tr['spatial'] = _sp
+            break
+
 sections = []
 for (name, b0, b1, e) in SECTIONS:
     sections.append(dict(name=name, role=('place' if b0 == 1 else 'build' if e < 0.95 else 'peak'),
@@ -502,7 +618,7 @@ for (name, b0, b1, e) in SECTIONS:
 # sections must not overlap: end_s of one = start_s of next
 for i in range(len(sections) - 1):
     sections[i]['end_s'] = sections[i + 1]['start_s']
-sections[-1]['end_s'] = 90.0
+sections[-1]['end_s'] = round(bar_sec[BARS + 1] + 3.6, 3)
 
 hits = []
 for (b, why) in HITS_BAR:
@@ -510,13 +626,13 @@ for (b, why) in HITS_BAR:
                      sound=why, why=why))
 
 score = dict(
-    title="Corsair's Wake", bpm=152, ts=[6, 8], seed=7713, humanize='natural',
+    title="Corsair's Wake", bpm=167, ts=[6, 8], seed=7713, humanize='natural',
     key='D', mode='dorian',
     tempo_points=[[bar_beat[b], float(t)] for (b, t) in TEMPO],
-    dynamics=[[0, 0.80], [30, 0.88], [72, 0.95], [114, 0.99], [153, 0.90], [195, 1.0], [228, 1.0]],
+    dynamics=[[0, 0.62], [30, 0.78], [72, 0.96], [114, 0.86], [153, 0.95], [195, 1.0], [228, 1.0]],
     space='corsair_s_wake_room', mix_preset='corsair_s_wake_mix',
     output_targets=['stereo'],
-    master=dict(lufs=-14.0, true_peak=-1.0, tone='theatrical', fade_out=4.5),
+    master=dict(lufs=-14.0, true_peak=-1.5, tone='theatrical', fade_out=1.8),
     piece_type='corsair_s_wake', focus='melody',
     intent=dict(emotions=['epic', 'adventure'],
                 registers=['cinematic', 'hybrid'], scenes=['battle', 'build', 'chase'],

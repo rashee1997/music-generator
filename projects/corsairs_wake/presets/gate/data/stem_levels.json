@@ -1,0 +1,463 @@
+{
+  "rows": [
+    {
+      "stem": "bass",
+      "table": [
+        {
+          "section": "sails_up",
+          "start_s": 0.0,
+          "measured_db": -27.13,
+          "expected_db": -21.74,
+          "dyn": 0.78
+        },
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -22.33,
+          "expected_db": -20.9,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -19.52,
+          "expected_db": -20.03,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -20.99,
+          "expected_db": -20.5,
+          "dyn": 0.9
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -19.82,
+          "expected_db": -20.31,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -18.59,
+          "expected_db": -19.59,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "bells",
+      "table": [
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -28.14,
+          "expected_db": -27.76,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -25.94,
+          "expected_db": -26.9,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -28.98,
+          "expected_db": -27.18,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -22.96,
+          "expected_db": -26.45,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "choir",
+      "table": [
+        {
+          "section": "sails_up",
+          "start_s": 0.0,
+          "measured_db": -36.82,
+          "expected_db": -30.09,
+          "dyn": 0.78
+        },
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -29.63,
+          "expected_db": -29.24,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -27.87,
+          "expected_db": -28.38,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -31.06,
+          "expected_db": -28.85,
+          "dyn": 0.9
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -20.48,
+          "expected_db": -28.66,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -22.59,
+          "expected_db": -27.93,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "drum",
+      "table": [
+        {
+          "section": "sails_up",
+          "start_s": 0.0,
+          "measured_db": -23.43,
+          "expected_db": -21.98,
+          "dyn": 0.78
+        },
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -20.62,
+          "expected_db": -21.13,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -20.41,
+          "expected_db": -20.27,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -20.59,
+          "expected_db": -20.74,
+          "dyn": 0.9
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -20.66,
+          "expected_db": -20.54,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -21.07,
+          "expected_db": -19.82,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "fiddle",
+      "table": [
+        {
+          "section": "sails_up",
+          "start_s": 0.0,
+          "measured_db": -16.88,
+          "expected_db": -15.12,
+          "dyn": 0.78
+        },
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -14.13,
+          "expected_db": -14.27,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -14.36,
+          "expected_db": -13.4,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -12.71,
+          "expected_db": -13.87,
+          "dyn": 0.9
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -13.06,
+          "expected_db": -13.68,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -13.42,
+          "expected_db": -12.96,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "horn",
+      "table": [
+        {
+          "section": "sails_up",
+          "start_s": 0.0,
+          "measured_db": -20.97,
+          "expected_db": -16.68,
+          "dyn": 0.78
+        },
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -18.44,
+          "expected_db": -15.84,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -15.23,
+          "expected_db": -14.97,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -15.41,
+          "expected_db": -15.44,
+          "dyn": 0.9
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -15.16,
+          "expected_db": -15.25,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -15.28,
+          "expected_db": -14.53,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "hurdy",
+      "table": [
+        {
+          "section": "sails_up",
+          "start_s": 0.0,
+          "measured_db": -25.47,
+          "expected_db": -25.47,
+          "dyn": 0.78
+        }
+      ]
+    },
+    {
+      "stem": "iron",
+      "table": [
+        {
+          "section": "sails_up",
+          "start_s": 0.0,
+          "measured_db": -46.1,
+          "expected_db": -35.28,
+          "dyn": 0.78
+        },
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -44.18,
+          "expected_db": -34.44,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -23.71,
+          "expected_db": -33.57,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -44.87,
+          "expected_db": -34.04,
+          "dyn": 0.9
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -23.51,
+          "expected_db": -33.85,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -20.91,
+          "expected_db": -33.13,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "kraken",
+      "table": [
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -18.64,
+          "expected_db": -19.02,
+          "dyn": 0.9
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -18.47,
+          "expected_db": -18.11,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "plate",
+      "table": [
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -20.68,
+          "expected_db": -21.76,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -22.7,
+          "expected_db": -20.89,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -21.56,
+          "expected_db": -21.36,
+          "dyn": 0.9
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -18.68,
+          "expected_db": -20.45,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "reed",
+      "table": [
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -18.19,
+          "expected_db": -17.5,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -23.79,
+          "expected_db": -17.97,
+          "dyn": 0.9
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -17.09,
+          "expected_db": -17.78,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -16.9,
+          "expected_db": -17.06,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "ticks",
+      "table": [
+        {
+          "section": "sails_up",
+          "start_s": 0.0,
+          "measured_db": -44.83,
+          "expected_db": -34.2,
+          "dyn": 0.78
+        },
+        {
+          "section": "the_chase",
+          "start_s": 11.614,
+          "measured_db": -36.76,
+          "expected_db": -33.35,
+          "dyn": 0.86
+        },
+        {
+          "section": "broadside",
+          "start_s": 27.365,
+          "measured_db": -33.31,
+          "expected_db": -32.48,
+          "dyn": 0.95
+        },
+        {
+          "section": "the_kraken",
+          "start_s": 42.732,
+          "measured_db": -32.4,
+          "expected_db": -32.95,
+          "dyn": 0.9
+        },
+        {
+          "section": "the_wake",
+          "start_s": 56.661,
+          "measured_db": -32.37,
+          "expected_db": -32.76,
+          "dyn": 0.92
+        },
+        {
+          "section": "final_charge",
+          "start_s": 71.229,
+          "measured_db": -30.22,
+          "expected_db": -32.04,
+          "dyn": 1.0
+        }
+      ]
+    }
+  ]
+}

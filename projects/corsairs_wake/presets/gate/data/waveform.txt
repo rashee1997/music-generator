@@ -1,0 +1,18 @@
+file: /workspace/chats/8e042efc8abec0258141981f/projects/corsairs_wake/out/_draft_corsairs_wake.wav
+duration_s: 89.581
+sample_rate: 44100
+sections:
+  sails_up: 0.00-11.61 s, dyn 0.78
+  the_chase: 11.61-27.36 s, dyn 0.86
+  broadside: 27.36-42.73 s, dyn 0.95
+  the_kraken: 42.73-56.66 s, dyn 0.90
+  the_wake: 56.66-71.23 s, dyn 0.92
+  final_charge: 71.23-86.08 s, dyn 1.00
+flagged times: 7
+  0.035s stem.tick [PASS] choir
+  0.035s stem.tick [PASS] hurdy
+  0.035s stem.tick [PASS] iron
+  0.615s stem.tick [PASS] bass
+  14.338s stem.tick [PASS] bells
+  31.893s stem.tick [PASS] reed
+  42.771s stem.tick [PASS] kraken
