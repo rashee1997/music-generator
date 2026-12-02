@@ -29,8 +29,9 @@ BLOCK = dict(mode='phase', gain=0.6, anchor='bass', window_beats=0.0, cap_ms=25.
 
 
 class CouplingBlock(unittest.TestCase):
-    def test_absent_is_off(self):
-        self.assertEqual(hz.resolve_block({})['mode'], 'off')
+    def test_absent_is_soft_and_an_explicit_off_or_empty_block_is_off(self):
+        soft = hz.resolve_block({})
+        self.assertEqual((soft['mode'], soft['gain']), ('soft', 0.30))         # natural-12: a score that says nothing is lightly coupled
         self.assertEqual(hz.resolve_block({'coupling': {}})['mode'], 'off')
         self.assertEqual(hz.resolve_block({'coupling': {'mode': 'off'}})['mode'], 'off')
 
@@ -212,9 +213,9 @@ class RendererWiring(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertTrue(first[0]['lead'])
 
-    def test_prepass_is_off_when_not_asked(self):
+    def test_prepass_is_off_when_the_score_says_off(self):
         rn = self.rn
-        score = self._score()
+        score = dict(self._score(), coupling={'mode': 'off'})
         tm = hz.tempo_map_for(score, seed=5)
         marked = [(i, t['name'], t) for i, t in enumerate(score['tracks'])]
         rn._reset_stats()

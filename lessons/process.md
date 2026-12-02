@@ -103,4 +103,13 @@ lessons:
   fix: fill the four blocks before the first render; a predicted row needs why, expected and the score's sha256, and rca.py turns it into mismatch only while that hash still matches
   avoid: writing a prediction after the render - the hash refuses it and the row stays a fault; a tradition with no convention and no anti-pattern is a word, not a direction
   evidence: 2026-11-30, tests/test_direction_research_blocks.py
+- id: P14
+  title: a sandbox without the player or the SoundFont
+  keywords: [tinysoundfont, no-deps, pyaudio, SoundFont, ensure_soundfont, tests, baseline, worktree]
+  symptom: tests that render fail with No SoundFont found or no tinysoundfont module
+  cause: tinysoundfont needs pip install --no-deps (its audio dependency does not build) and soundbank.ensure_soundfont() finds the cached GeneralUser GS
+  check: python -c 'import tinysoundfont'; scripts/soundbank.ensure_soundfont()
+  fix: pip install --no-deps tinysoundfont==0.3.7; take the baseline in a git worktree of HEAD so an edit mid-run cannot contaminate it
+  avoid: a baseline run started in the tree you are editing
+  evidence: natural-12 session
 ---

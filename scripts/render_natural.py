@@ -67,6 +67,7 @@ import soundfile as sf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cut_windows
+import bank_performance
 import dsp
 import humanize as hz
 import soundbank as sb
@@ -78,6 +79,8 @@ import mechanics
 import cli_util
 import family_dsp
 import families
+import strike_response
+import hybrid
 
 SR = 44100
 
@@ -413,7 +416,11 @@ class Voice:
         self.prog[ch] = (bank, preset)
 
     def add(self, t, kind, ch, a=0, b=0):
-        order = {'cc': 0, 'bend': 1, 'off': 2, 'on': 3}[kind]
+        """Queue one MIDI event. `prog` is a program change (a=bank, b=preset): it is ordered before everything else at
+        the same sample, because round robin, a key-off sample and a legato transition each need the right bank selected
+        before their note-on. It has to be an event and not a `program()` call: a bank selected while the events are still
+        being built would be the bank every note of the pass plays."""
+        order = {'prog': -1, 'cc': 0, 'bend': 1, 'off': 2, 'on': 3}[kind]
         self.events.append((int(round(t * self.sr * self.os)), order, kind, ch, a, b))
 
     def render(self, tail=2.5):
@@ -424,24 +431,37 @@ class Voice:
             self._release()
 
     def _render(self, tail=2.5):
+        """Generate the whole stem into ONE pre-allocated (samples, 2) float32 buffer.
+
+        The old path appended a `.copy()` of every inter-event block and joined them with `np.concatenate`: two extra
+        passes over the whole stem and a list of one array per event. The buffer is sized from the last event plus the
+        tail, each block is written straight into its slice, and the result is the same samples (tests/test_voice_render.py).
+        """
         ev = sorted(self.events, key=lambda e: (e[0], e[1]))
         s = self.synth
-        chunks, pos = [], 0
+        tail_smp = int(tail * self.sr * self.os)
+        last = ev[-1][0] if ev else 0
+        total_samples = last + tail_smp + 1
+        out = np.zeros((total_samples, 2), dtype=np.float32)
+        pos = 0
         for smp, _, kind, ch, a, b in ev:
             if smp > pos:
-                chunks.append(np.frombuffer(bytes(s.generate(smp - pos)), dtype=np.float32).reshape(-1, 2).copy())
+                n_gen = smp - pos
+                out[pos:smp] = np.frombuffer(bytes(s.generate(n_gen)), dtype=np.float32).reshape(-1, 2)
                 pos = smp
             if kind == 'on':
                 s.noteon(ch, a, b)
+            elif kind == 'prog':
+                s.program_select(ch, self.sfid, a, b)
             elif kind == 'off':
                 s.noteoff(ch, a)
             elif kind == 'cc':
                 s.control_change(ch, a, b)
             elif kind == 'bend':
                 s.pitchbend(ch, a)
-        chunks.append(np.frombuffer(bytes(s.generate(int(tail * self.sr * self.os))), dtype=np.float32).reshape(-1, 2).copy())
+        if tail_smp:
+            out[pos:pos + tail_smp] = np.frombuffer(bytes(s.generate(tail_smp)), dtype=np.float32).reshape(-1, 2)
         s.notes_off() if hasattr(s, 'notes_off') else None
-        out = np.concatenate(chunks) if chunks else np.zeros((1, 2), np.float32)
         if self.os > 1 and len(out):                 # decimate with a real filter: the images stay above Nyquist
             from scipy.signal import resample_poly
             out = resample_poly(out, 1, self.os, axis=0).astype(np.float32)
@@ -532,7 +552,7 @@ def _timbre_block(tr):
     blk = tr.get('timbre_dynamics') or (inst_cfg or {}).get('timbre_dynamics')
     if not blk:
         return None
-    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:')):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:', 'hybrid:')):
         raise ValueError(f'track "{tr.get("name", raw)}": timbre_dynamics is for a played instrument, not {raw}')
     if not isinstance(blk, dict):
         raise ValueError(f'track "{tr.get("name", raw)}": timbre_dynamics must be an object')
@@ -603,7 +623,7 @@ def _register_split(tr):
     if not blk or tr.get('_register_split'):
         return None
     raw = str(tr.get('instrument', 'piano'))
-    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:')) or tr.get('role') in ('drum', 'environment'):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:', 'hybrid:')) or tr.get('role') in ('drum', 'environment'):
         return None
     split = int(blk.get('split_pitch', 72))
     notes = [n for n in tr.get('notes', []) if isinstance(n.get('p'), (int, float))]
@@ -617,7 +637,7 @@ def _register_split(tr):
 def _is_sfz_track(tr):
     """True when render_track would take the SFZ path for this track (mirrors its dispatch order)."""
     raw_inst = str(tr.get('instrument', 'piano'))
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
+    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
         return False
     if raw_inst.startswith('sfz:'):
         return True
@@ -679,6 +699,74 @@ def _register_biome(tr, env_key, seed, t0, span):
         biome_spatial.register(tr.get('name', 'environment'), cfg, seed, SR, t0, span, _PIECE.get('score'))
 
 
+class _RoundRobin:
+    """Which bank a repeated note takes.
+
+    A SoundFont has no round-robin generator, so a bank that holds several recordings of one key lays them out as
+    several *banks* behind one program (soundbank_build.py). This keeps, per pitch, the next variant in turn: a repeated
+    note never takes the same recording twice in a row, and a re-strike closer together than `round_robin.min_gap_s`
+    keeps the variant that is still sounding instead of changing it mid-ring.
+    """
+
+    def __init__(self, block):
+        self.banks = [int(b) for b in block['banks']]
+        self.min_gap = float(block.get('min_gap_s', 0.0))
+        self.cycle = bool(block.get('avoid_immediate_repeat', True))
+        self.turn, self.last_t, self.last = {}, {}, {}
+
+    def pick(self, pitch, t):
+        last = self.last.get(pitch)
+        if last is not None and self.min_gap and t - self.last_t.get(pitch, -1e9) < self.min_gap:
+            return last
+        i = self.turn.get(pitch, 0)
+        b = self.banks[i % len(self.banks)]
+        self.turn[pitch] = (i + 1) % len(self.banks) if self.cycle else i
+        self.last[pitch], self.last_t[pitch] = b, t
+        return b
+
+
+def _mic_treat(x, layer):
+    """One microphone pass: its level, the time it sits later on the timeline, and its own band edges.
+
+    A microphone set is a bank, so the pass is the same performance through that set's samples. What differs here is
+    only what a mic position changes after the sample: its gain, its distance (samples of delay) and the band edges the
+    preset declares (a close mic with its proximity, a room mic with its top end).
+    """
+    if x is None:
+        return x
+    x = np.asarray(x, dtype=np.float32)
+    gain = float(layer.get('gain_db', 0.0))
+    if gain:
+        x = x * float(10.0 ** (gain / 20.0))
+    delay = int(round(float(layer.get('delay_ms', 0.0)) * SR / 1000.0))
+    if delay > 0:
+        x = np.pad(x, ((delay, 0), (0, 0)))
+    for key, kind in (('hpf_hz', 'hp'), ('lpf_hz', 'lp')):
+        if layer.get(key):
+            x = dsp.slope_filter(x, sr=SR, f=float(layer[key]), kind=kind)
+    return x.astype(np.float32)
+
+
+def _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead):
+    """One stem for `hybrid:<name>`: the same part through each layer (a model, a SoundFont program), treated and summed.
+
+    Every layer is an ordinary track (`hybrid.layer_track`), so it takes the whole normal path: its humanizer (same seed, so the layers move
+    like one player), its bank or its model with the mic array. A layer that fails is an error, never a quiet drop."""
+    p = hybrid.preset(tr.get('instrument'))
+    bad = hybrid.problems(p)
+    if bad:
+        raise ValueError(f'hybrid "{hybrid.name_of(tr.get("instrument"))}": ' + '; '.join(bad))
+    parts = []
+    for ly in p['layers']:
+        sub = hybrid.layer_track(tr, ly)
+        if not sub['notes']:
+            continue
+        y = render_track(sub, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)
+        parts.append(hybrid.treat(y, ly, SR))
+    _record(tr.get('name', 'hybrid'), hybrid=[ly['name'] for ly in p['layers']])
+    return hybrid.mix(parts) if parts else np.zeros((SR // 10, 2), np.float32)
+
+
 def render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None):
     """Return stereo float32 stem for one track (list of notes -> audio).
 
@@ -687,6 +775,8 @@ def render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None
     run and a parallel stage would wait on that slot forever instead of reporting the failure.
     """
     try:
+        if hybrid.is_hybrid(tr.get('instrument')):
+            return _apply_variety(tr, _apply_timbre(tr, _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)), tm, seed)
         split = _register_split(tr)
         if split:
             blk, lo, hi = split
@@ -734,7 +824,7 @@ def _velocity_timbre(tr):
     if not blk:
         return None
     name = tr.get('name', raw_inst)
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'sfz:', 'synth:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
+    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'sfz:', 'synth:', 'hybrid:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
         raise ValueError(f'track "{name}": velocity_timbre emulates a SoundFont\'s missing velocity layers; '
                          f'this track is not a plain SoundFont track')
     if not isinstance(blk, dict) or any(k not in VELOCITY_TIMBRE_KEYS for k in blk):
@@ -821,7 +911,7 @@ def _swing_unit(tr, notes, swing):
                             for n in notes)) else 0.5)
 
 
-def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None):
+def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None, mic=None, perf=None):
     raw_inst = str(tr.get('instrument', 'piano'))
     if raw_inst.startswith('synth:'):                      # physically modelled instrument (instrument_synth.py)
         import instrument_synth as isyn
@@ -834,7 +924,10 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                                strum_dir=tr.get('strum', 'alt'), part=name,
                                articulation=(tr.get('articulation') or p.get('articulation')))
         _record(name, **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
-        return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)))
+        # the same declaration the bank path reads, resolved for a model: takes of the strike and joined notes, and
+        # what this model cannot do at all (a recorded key-off, microphone positions) said rather than faked
+        perf = bank_performance.for_model(tr, p)
+        return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)), performance=perf)
     if raw_inst.startswith('clone:'):                      # user-cloned instrument (clone_instrument.py)
         import clone_instrument as ci
         path = raw_inst.split(':', 1)[1]
@@ -948,13 +1041,29 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         _record(tr.get('name', inst), vocal=dict(_vinfo['report']))   # the gate's vocal.* rows read this
         return stem
 
-    base = inst_cfg and (inst_cfg.get('gm') or inst_cfg.get('instrument'))   # the GM sound a preset is built on
-    if base:
-        bank, preset, is_drum = sb.resolve(base)
-    else:
-        bank, preset, is_drum = sb.resolve(inst)
-    # a non-default SoundFont may order its presets differently: the preset's (or the track's) `program_map` says where
-    bank, preset, is_drum = sb.program_for(sb.bank_key(tr, inst_cfg), (bank, preset, is_drum), inst_cfg, tr)
+    # the GM sound a preset is built on, then where this bank keeps it (its `program_map`); one call, shared with the
+    # preflight, so the gate asks a bank's layout about the programme the render will use
+    bank, preset, is_drum = sb.resolve_track(tr, inst_cfg)
+    # what the bank offers beyond one sample per key: its round-robin variants, its key-off set, its legato transitions
+    # and its microphone sets. Every number is a preset (references/data/presets/banks/performance.json, overridden per
+    # project); what the bank actually holds is read from the .features.json written beside it.
+    if perf is None:
+        perf = bank_performance.for_track(tr, inst_cfg, sfpath, preset)
+    if mic is None and perf.get('mics'):
+        # one pass per microphone set, summed: the samples of each mic are its own bank, so a pass is a bank select.
+        # The humanisation is seeded from the track alone, so every pass plays the identical performance.
+        parts = [_mic_treat(_render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead,
+                                          mic=layer, perf=perf), layer)
+                 for layer in perf['mics']['layers']]
+        n = max(len(p) for p in parts)
+        out = np.zeros((n, parts[0].shape[1] if parts[0].ndim > 1 else 1), np.float32)
+        for part in parts:
+            part = part if part.ndim > 1 else part[:, None]
+            out[:len(part)] += part
+        _record(tr.get('name', inst), mics=[layer['name'] for layer in perf['mics']['layers']])
+        return out
+    if mic is not None and mic.get('bank') is not None:
+        bank = int(mic['bank'])
     role = tr.get('role', 'drum' if is_drum else 'chord')
     rng = np.random.default_rng(seed)
     notes = []
@@ -1078,6 +1187,22 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         offs[i] = off
         nxt[e['p']] = e['t']
 
+    # Where a note is joined onto the one before it on a transition sample, and the two MIDI corridors that carry the
+    # key-off and legato passes. Declared in the performance preset; nothing happens without the bank's own samples.
+    leg = perf.get('legato')
+    rel = perf.get('release')
+    joints = {}
+    if leg and leg.get('channels'):
+        for j in range(1, len(ev)):
+            if ev[j].get('art') not in leg['articulations'] or ev[j]['t'] - offs[j - 1] > leg['window_s']:
+                continue
+            iv = int(ev[j]['p']) - int(ev[j - 1]['p'])
+            if iv and abs(iv) <= leg['max_interval']:
+                joints[j] = iv
+    rr = _RoundRobin(perf['round_robin']) if perf.get('round_robin') else None
+    sent_bank = {}
+    leg_turn, rel_turn = [0], [0]
+
     per_note = tr.get('per_note_channels')
     if per_note is None and inst_cfg:
         per_note = inst_cfg.get('sustained') or inst_cfg.get('per_note_channels')
@@ -1111,6 +1236,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
     bloom_start = float(_bloom.get('start_depth', 0.0))
 
     if per_note:
+        strike = strike_response.resolve(tr, inst_cfg, role, expr_kind, tr.get('name', inst))
         pool = [c for c in range(16) if c != 9]
         free_at = {c: -1.0 for c in pool}
         busy_until = {c: -1.0 for c in pool}
@@ -1129,17 +1255,37 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 vox.program(ch, bank, preset)
                 for num, val in ((101, 0), (100, 0), (6, BEND_SEMIS), (38, 0)):      # RPN 0: pitch-bend range
                     vox.add(0.0, 'cc', ch, num, val)
-            dur = max(0.02, float(offs[j] - e['t']))
+            use_bank = rr.pick(e['p'], e['t']) if rr else bank
+            if sent_bank.get(ch, bank) != use_bank:      # a variant is a bank select, ordered before the note-on
+                vox.add(max(0.0, e['t'] - 0.002), 'prog', ch, use_bank, preset)
+                sent_bank[ch] = use_bank
+            joint = joints.get(j)
+            t_on = e['t']
+            if joint:
+                # the transition sample carries the attack, so the sustain joins under it: a section that slurs does
+                # not re-attack every note
+                t_on = e['t'] + leg['sustain_delay_ms'] / 1000.0
+                lc = leg['channels'][leg_turn[0] % len(leg['channels'])]
+                leg_turn[0] += 1
+                key = leg['base_key'] + joint
+                vox.add(max(0.0, e['t'] - 0.002), 'prog', lc, leg['bank'], preset)
+                vox.add(e['t'], 'on', lc, key, e['v'])
+                vox.add(e['t'] + leg['hold_ms'] / 1000.0, 'off', lc, key)
+            dur = max(0.02, float(offs[j] - t_on))
             busy_until[ch] = offs[j]
             free_at[ch] = offs[j] + 0.8
             n_steps = max(2, int(dur / step) + 1)
-            ts_ = e['t'] + np.arange(n_steps) * step
+            ts_ = t_on + np.arange(n_steps) * step
             g = _expr_curve(expr_kind, n_steps, dur, rng)
             if inst in BOWED:                      # a bow change is audible: alternate strokes and dip the first 50 ms
                 if j % 2:
                     fade = np.clip(1.0 - np.arange(n_steps) * step / 0.05, 0.0, 1.0)
                     g = g * (1.0 - 0.06 * fade)
             lv = np.asarray(dyn_level(ts_), dtype=float) * g
+            if joint:
+                xf = max(1e-3, leg['crossfade_ms'] / 1000.0)
+                start = leg['start_cc'] / 127.0
+                lv = lv * (start + (1.0 - start) * np.clip((ts_ - t_on) / xf, 0.0, 1.0))
             # initial state BEFORE the note-on, so it starts at the right level and pitch
             micro_spread = 0.8 if role in ('chord', 'pad') else 3.0     # a chord's notes must not beat against each other
             micro = rng.normal(0, micro_spread) + detune + e.get('c', 0.0)
@@ -1164,11 +1310,20 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             # shimmer (acoustic-voice literature), and a perfectly periodic vibrato is the synth tell
             jitter_cents = float(vib.get('jitter_cents', 0.0))
             shimmer = float(vib.get('shimmer', 0.0))
-            t0 = max(0.0, e['t'] - 0.001)
-            last_cc, last_b = lvl2cc(lv[0]), bend_value(micro + glide)
+            t0 = max(0.0, t_on - 0.001)
+            # a hard strike: a brief pitch rise (string tension) and an open brightness controller (CC74)
+            droop_amp = strike_response.droop_amplitude(strike, e['v']) if strike['droop'] else 0.0
+            droop_tau = float(strike['droop']['tau_s']) if strike['droop'] else 1.0
+            last_cc, last_b = lvl2cc(lv[0]), bend_value(micro + glide + droop_amp)
             vox.add(t0, 'cc', ch, 11, last_cc)
             vox.add(t0, 'bend', ch, last_b)
-            vox.add(e['t'], 'on', ch, e['p'], e['v'])
+            cc74_on = strike['cc74'] is not None
+            if cc74_on:
+                cc74_0 = strike_response.cc74_start(strike, e['v'])
+                k_peak = int(np.argmax(lv))
+                last_74 = cc74_0
+                vox.add(t0, 'cc', ch, int(strike['cc74']['cc']), last_74)
+            vox.add(t_on, 'on', ch, e['p'], e['v'])
             open_p[ch] = e['p']
             for k in range(1, n_steps):
                 t = ts_[k]
@@ -1179,25 +1334,40 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 if cc != last_cc:                 # only changes are sent: a fine step costs nothing on a steady note
                     vox.add(t, 'cc', ch, 11, cc)
                     last_cc = cc
+                if cc74_on:
+                    c74 = cc74_0 if k <= k_peak else strike_response.cc74_value(strike, cc74_0, lv[k], lv[k_peak])
+                    if c74 != last_74:
+                        vox.add(t, 'cc', ch, int(strike['cc74']['cc']), c74)
+                        last_74 = c74
                 age = t - e['t']
+                droop = droop_amp * float(np.exp(-(t - t_on) / droop_tau)) if droop_amp else 0.0
                 slide = glide * (1 - min(age / gs, 1.0)) ** 2 if glide else 0.0
                 if depth > 0 and dur > 0.30 and age > delay * 0.5:
                     ramp = np.clip((age - delay * 0.5) / bloom_ramp_s, 0, 1)
                     if bloom_start:                     # a family bloom: pure at the start, the vibrato warms up to full depth
                         ramp = bloom_start + (1.0 - bloom_start) * ramp
                     osc = np.sin(2 * np.pi * rate * age + phase) if vph is None else vdep[k] * np.sin(vph[k])
-                    cents = (micro + slide + depth * ramp * osc
+                    cents = (micro + slide + droop + depth * ramp * osc
                              + jitter_cents * np.sin(2 * np.pi * 0.9 * age + phase * 1.7))
                     b = bend_value(cents)
                     if b != last_b:
                         vox.add(t, 'bend', ch, b)
                         last_b = b
-                elif glide and age < gs + step:
-                    b = bend_value(micro + slide)
+                elif (glide and age < gs + step) or droop >= 0.05:
+                    b = bend_value(micro + slide + droop)
                     if b != last_b:
                         vox.add(t, 'bend', ch, b)
                         last_b = b
             vox.add(offs[j], 'off', ch, e['p'])
+            if rel and rel.get('channels') and (offs[j] - e['t']) >= rel['min_note_s']:
+                # the key-off sample: its own corridor, so it can never cut the note it follows
+                rc = rel['channels'][rel_turn[0] % len(rel['channels'])]
+                rel_turn[0] += 1
+                t_rel = offs[j] + rel['delay_ms'] / 1000.0
+                rv = int(np.clip(round(e['v'] * 10 ** (rel['gain_db'] / 20.0)), 1, 127))
+                vox.add(max(0.0, t_rel - 0.002), 'prog', rc, rel['bank'], preset + rel['program_offset'])
+                vox.add(t_rel, 'on', rc, e['p'], rv)
+                vox.add(t_rel + rel['hold_ms'] / 1000.0, 'off', rc, e['p'])
             if open_p.get(ch) == e['p']:
                 open_p[ch] = None
         stem = mechanics.add(vox.render(tail=3.0), tr, ev, sr=SR, seed=seed)
@@ -1226,8 +1396,20 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             vox.add(t, 'cc', 0, 11, cc)
             last_cc = cc
     for j, e in enumerate(ev):
+        use_bank = rr.pick(e['p'], e['t']) if rr else bank
+        if sent_bank.get(0, bank) != use_bank:
+            vox.add(max(0.0, e['t'] - 0.002), 'prog', 0, use_bank, preset)
+            sent_bank[0] = use_bank
         vox.add(e['t'], 'on', 0, e['p'], e['v'])
         vox.add(offs[j], 'off', 0, e['p'])
+        if rel and rel.get('channels') and (offs[j] - e['t']) >= rel['min_note_s']:
+            rc = rel['channels'][rel_turn[0] % len(rel['channels'])]
+            rel_turn[0] += 1
+            t_rel = offs[j] + rel['delay_ms'] / 1000.0
+            rv = int(np.clip(round(e['v'] * 10 ** (rel['gain_db'] / 20.0)), 1, 127))
+            vox.add(max(0.0, t_rel - 0.002), 'prog', rc, rel['bank'], preset + rel['program_offset'])
+            vox.add(t_rel, 'on', rc, e['p'], rv)
+            vox.add(t_rel + rel['hold_ms'] / 1000.0, 'off', rc, e['p'])
     stem = mechanics.add(vox.render(tail=3.5), tr, ev, sr=SR, seed=seed)
     fade_ms = float(tr.get('onset_fade_ms') or (inst_cfg or {}).get('onset_fade_ms') or 0.0)
     if fade_ms > 0:   # the preset's own 2-3 ms ramp, for sampled patches that start on a step
@@ -1248,7 +1430,7 @@ def _track_cache_dir():
     return d
 
 
-_RENDERER_VERSION = 'natural-10'   # bump when the renderer changes what a stem sounds like or reports
+_RENDERER_VERSION = 'natural-12'   # bump when the renderer changes what a stem sounds like or reports
 _CODE_HASH = None
 
 
@@ -1257,8 +1439,10 @@ _CODE_HASH = None
 # returned a stale stem from the cache, which is the one thing a cache keyed on code must never do.
 _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py', 'humanize.py', 'vocals.py',
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
-                'soundbank.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
-                'family_dsp.py', 'families.py', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json')   # a family's behaviour is code and data of the stem
+                'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
+                'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py',
+                '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
+                '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
 # loudspeaker, object and ambisonic deliverables, so a fix to one of them used to throw away every cached stem of every project
 _RENDER_PACKAGES = ('vocal_engine', 'phys_core', 'env_engine', 'sfx_engine', 'spatial_hrtf',
@@ -1282,7 +1466,7 @@ def _sfz_patch_id(tr):
         import sfz_libs
         import sfz_render
         raw_inst = str(tr.get('instrument', 'piano'))
-        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
+        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
             return None
         inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(_name(raw_inst))
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
@@ -1319,6 +1503,12 @@ def _preset_fingerprint(tr):
             if cfg:
                 out[kind] = cfg
                 break
+    # round robin, key-off and legato samples, and the microphone sets a bank is mixed from, are presets too: editing
+    # one must not leave a cached stem that was rendered with the old numbers
+    try:
+        out['banks'] = bank_performance.doc()
+    except (KeyError, ValueError):
+        out['banks'] = None
     return out
 
 
@@ -1459,7 +1649,7 @@ def _coupling_prepass(score, tm, marked, cfg, seed, ts, swing):
     block = hz.coupling.resolve_block(score)
     tm.phase_curves = {}
     tm.phase_stats = None
-    if block['mode'] != 'phase':
+    if block['mode'] not in hz.coupling.ACTIVE:
         return
     cache = os.path.join(os.path.dirname(_track_cache_dir()), 'coupling',
                          _coupling_key(score, tm, marked, cfg, seed, ts, swing) + '.json')
@@ -1578,6 +1768,11 @@ def _is_sustained(tr):
     """A voice that holds a note until told to stop: a bowed, blown or sung instrument or a pad. A struck, plucked or
     one-shot sound has its own decay and is not cut (its release is the sound)."""
     raw = str((tr or {}).get('instrument', ''))
+    if hybrid.is_hybrid(raw):                          # the hybrid declares whether it holds a note
+        try:
+            return bool(hybrid.preset(raw).get('sustain'))
+        except ValueError:
+            return False
     if raw.startswith('synth:'):                       # the preset knows: friction/air holds, an impact decays
         try:
             import instrument_synth as isyn

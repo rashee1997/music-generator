@@ -66,12 +66,14 @@ KINDS = {
     'outputs': dict(required=[]),              # one deliverable format: channels, order, file, ceiling (scripts/render_targets.py)
     'layouts': dict(required=['channels', 'speakers']),   # where the loudspeakers of a multichannel format sit
     'sfzlib': dict(required=['character', 'licence', 'type']),   # a downloadable SFZ library or engine (scripts/sfz_libs.py)
+    'performance': dict(required=['character']),   # what a bank or a model does beyond one note per key (scripts/bank_performance.py)
     'video': dict(required=['character', 'probe', 'direction_map', 'staging', 'mix_preset', 'mix', 'master', 'mux']),   # scoring to picture (scripts/video_score.py)
     'film': dict(required=['character']),      # one concern of film scoring: analysis, mapping, hits, dialogue, delivery
     'ear': dict(required=['character', 'rate_hz', 'channels']),     # parameters of the peripheral auditory model (scripts/ear_model)
     'humanize': dict(required=['character']),      # one groove pocket: per-instrument timing and velocity offsets (scripts/humanize_engine/pocket.py)
     'intent': dict(required=['character']),    # the vocabulary a brief is resolved in: emotions, registers, scenes, tensions, synonyms
     'fx': dict(required=['character']),        # the effect library and the named effect chains (scripts/fx_engine)
+    'hybrids': dict(required=['character', 'layers']),   # an instrument of model and SoundFont layers heard as one (scripts/hybrid.py)
     'chem': dict(required=['character']),      # the inferred-neurochemistry model, its mood targets and its genre families (scripts/chem_model)
 }
 
@@ -175,6 +177,8 @@ def find_instrument(name):
     placement, the gate's staging and masking rows, preflight, the realism report) finds the same file. In project
     mode `_find` guesses nothing, so without this a `synth:` part mixed as a plain pan with no preset of its own."""
     s = str(name)
+    if s.lower().startswith('hybrid:'):               # a hybrid is its own preset kind, but readers ask for it as an instrument
+        return exact('hybrids', s.split(':', 1)[1])
     if s.lower().startswith('synth:'):
         s = s.split(':', 1)[1]
     return _find('instruments', s)
@@ -209,6 +213,9 @@ def validate():
             if kind == 'vocals':                      # numbers out of range, unknown style / register / expression / vowel
                 from vocal_engine import config as vcfg
                 problems += [f'vocals/{name}: {w} ({p.get("_source")})' for w in vcfg.validate(p)]
+            if kind == 'hybrids':                     # layers: a model and a SoundFont program, in range, each with a reason
+                import hybrid
+                problems += [f'hybrids/{name}: {w} ({p.get("_source")})' for w in hybrid.problems(p)]
             if kind == 'instruments':                 # which SoundFont plays it, and where in a non-GM bank
                 problems += [f'instruments/{name}: {w} ({p.get("_source")})' for w in soundfont_problems(p)]
             if kind == 'mix':                         # unknown key, bad range, malformed EQ band, unknown profile
@@ -216,6 +223,9 @@ def validate():
                 problems += [f'mix/{name}: {w} ({p.get("_source")})' for w in mix_schema.validate(p)]
             if kind == 'humanize':                    # a groove pocket: unknown limb, bad offset, bad tempo power
                 problems += [f'humanize/{name}: {w} ({p.get("_source")})' for w in humanize_problems(p)]
+            if kind == 'performance':                 # round robin / release / legato / mics: unknown key, bad range, unknown role
+                import bank_performance
+                problems += [f'performance/{name}: {w} ({p.get("_source")})' for w in bank_performance.problems(p)]
             if kind == 'fx':                          # the library is self-consistent; a chain names real effects and in-range values
                 import fx_engine
                 if name == 'effects':
@@ -366,6 +376,13 @@ def scaffold(kind, name, project_dir, from_name=None, full=False):
                                    engine='hoa_bus', order=5, anchor_max_span_deg=6.0,
                                    max_deg_per_sec=dict(anchor=10.0, mover=120.0))),
         # "gm" is the General MIDI sound the instrument is built on (see soundbank.py --list); the rest is the staging
+        # the SoundFont renderer's performance features: what a played part gets beyond one sample per key. The shipped
+        # defaults are references/data/presets/performance/performance.json; a project writes only what its own parts need.
+        'performance': dict(name=name,
+                      character='ONE SENTENCE: what this piece needs from the bank and why (a repeated line that needs '
+                                'round robin, a sustaining part that needs key-off samples, a section recorded with two mics)',
+                      note='write only what this piece changes, block by block (round_robin, release, legato, mics): a key '
+                           'left out is the shipped default of references/data/presets/performance/performance.json'),
         'instruments': dict(name=name, description='what it is and how it is played', gm='acoustic_guitar',
                             role='melody', humanize=dict(preset='natural', timing_ms=6.0, drift_ms=6.0, vel_sigma=4.0),
                             spatial=dict(azimuth=0.0, distance=1.5),   # overwritten below with a free spot

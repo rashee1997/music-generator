@@ -32,6 +32,10 @@ idiom, a limp, a ritual or a chase, another bar is usually the point; the table 
 - **Do not fake a bar.** A 7/8 written as a 4/4 bar with a missing beat plays, but the bar map, the notation export and
   every section window are then wrong. Write the plan and let `bar_map` own the arithmetic.
 
+Write the choice as a procedure, not a habit: run `python scripts/meter.py --suggest "<the brief>"`, pick one, and list two bars you rejected under `meter.considered`
+with `rejected_because` (a 4/4 piece does the same). `feature.meter` warns on a 4/4 with no recorded decision. Idioms and groupings:
+`knowledgebase/genre-and-feel/meter-idioms.md`.
+
 The score carries the machine-readable form (`meter_plan`); the sheet carries the reason. A score without a plan
 behaves exactly as before.
 

@@ -21,7 +21,10 @@ what remains in the report.
 | The front of a note is soft | one sample, no attack layer | `enhance_sf2_dynamics` (always on), `onset_fade_ms` only to remove a click |
 | A held note is a flat loop | no per-note evolution | a written dynamics arc, and for sustained parts `per_note_channels` with an `expression` shape and vibrato from the preset |
 | Every note of a line is as if one player | no per-part variation | one track per part (a section is several tracks, each with its own humanise and its own `lean`) |
-| It is dry | a sample is recorded close | one shared room for every part with the send per role in the mix preset |
+| A repeated note is the same recording twice | the format has no round-robin generator | a bank built with variant banks, and `round_robin` in `presets/performance/` (`performance-features.md`) |
+| A released note stops dead | the format has no note-off trigger | a key-off set in its own bank, and `release` in `presets/performance/` (`performance-features.md`) |
+| A slurred pair re-attacks | the format has no legato trigger | interval transitions in their own bank, and `legato` in `presets/performance/` (`performance-features.md`) |
+| It is dry | a sample is recorded close | one shared room for every part with the send per role in the mix preset, or a bank with several microphone sets (`mics`) |
 
 ## 2. Velocity as brightness: `velocity_timbre`
 
@@ -65,6 +68,21 @@ A preset or a track overrides a field with a block of the same name, or switches
 0.03 to 0.48, flute 0.08 to 0.75, horn -0.16 to 0.41, piano 0.17 to 0.35). Equations, sources and what stays open (legato transitions,
 real round robins, ensemble spread, pitch-dependent attack): `knowledgebase/sound-design/sample-realism-equations.md`.
 
+## 2d. Strike response per note: pitch droop and CC74 (`strike_response`)
+
+A per-note part (microtones, glides, sustained patches, or `per_note_channels: true`) also gets, from each note's written velocity (data:
+`references/data/presets/strike/strike_response.json`, code `scripts/strike_response.py`):
+
+- **Pitch droop.** For a struck or plucked role (`pluck`, `arp`, `ostinato`, `melody`, `lead`, `bass`, or `expression` `pluck` / `mallet`; never a bowed or
+  breath-driven note) above velocity 0.55 the note starts up to `cents` (6.5) sharp and settles with a 45 ms constant:
+  `droop = cents * ((v - 0.55) / 0.45)^2 * exp(-(t - t_on) / 0.045)`. `pitch_droop_cents` on a track or preset overrides the size; `0.0` switches it off.
+- **CC74.** The brightness controller is sent at `floor + span * v^exp` (38 + 89 v^0.85) at the note-on, held until the note's level peaks, then eased
+  down by `decay` as the level falls, on the 6 ms grid and only when the integer changes.
+
+**Measured limit: TinySoundFont ignores CC74** (centroid 2215.93 Hz at CC74 10 and 2215.92 Hz at 127, peak sample difference 3e-5), so on the default GM path the
+per-note brightness is the family's `velocity_brightness` law (section 2c), and CC74 only reaches a patch that maps it (an SFZ with `cutoff_cc74`). Switch it off with
+`"strike_response": {"cutoff_cc74": false}` on a track. The droop is real on both paths (pitch bend). Do not claim a brighter GM note from CC74.
+
 ## 2b. A continuous loudness-timbre coupling: `timbre_dynamics`
 
 `velocity_timbre` splits written velocities into bands. A part whose written velocities already move can instead
@@ -105,6 +123,13 @@ a faster repeated-note run or a longer breathless phrase than a player or sectio
 notes marked legato (`orch.legato`). A section is a track named for one (`strings`, `horns`) or an `ensemble` block;
 mark a deliberate extreme with `"extended_range": true`. Rows and limits: `quality-gate-rows.md` section 7; facts and their
 status: `knowledgebase/genre-and-feel/orchestral-writing.md`.
+
+## 4c. Performance features the format has no generator for
+
+Round robin, key-off samples, legato transitions and microphone sets are declared in the piece's
+`<project>/presets/performance/performance.json`, laid out in the bank by `soundbank_build.py`, and reported by `soundbank_audit.py`
+(`rr_count`, `release_ok`, `legato_ok`, `mic_count`). `references/instruments-and-vocals/performance-features.md` has the
+declaration, the grid the builder writes, what the renderer sends and what a bank with no such samples does (nothing).
 
 ## 5. Report
 

@@ -1,0 +1,35 @@
+{
+  "name": "glass_cello",
+  "character": "A bowed glass instrument that does not exist: the glass harmonica's rubbed-glass shimmer carried on the body of a sampled cello, so the glass sings above middle C and the cello gives it a low chest.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    36,
+    96
+  ],
+  "layers": [
+    {
+      "name": "glass",
+      "source": "model",
+      "instrument": "glass_harmonica",
+      "gain_db": -2.0,
+      "pitch_range": [
+        60,
+        96
+      ],
+      "why": "the rubbed-glass tone of a model, above its own range floor"
+    },
+    {
+      "name": "body",
+      "source": "sf2",
+      "instrument": "cello",
+      "gain_db": -5.0,
+      "hpf_hz": 60,
+      "why": "a real bowed body that carries the low notes and the attack the glass lacks"
+    }
+  ],
+  "sources": [
+    "Rossing, T. D., Science of Percussion Instruments / glass harmonica (friction-excited glass modes), and the shipped glass_harmonica model's sources.",
+    "The cello layer is a General MIDI SoundFont program, not a model."
+  ]
+}

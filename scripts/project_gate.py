@@ -62,7 +62,7 @@ ENDINGS = ('hard_out', 'tail_out', 'combination')
 # one must fill it, because a half-written block is a promise nobody can keep.
 IDIOM_KEYS = ('tradition', 'why', 'conventions', 'avoid_conventions', 'sources', 'cues')
 INSTRUMENTATION_KEYS = ('parts', 'why', 'vocabulary')
-PART_KEYS = ('part', 'preset', 'family', 'bank', 'role', 'why', 'articulations', 'range')
+PART_KEYS = ('part', 'preset', 'family', 'bank', 'role', 'why', 'articulations', 'range', 'backend', 'rejected')
 ACOUSTICS_KEYS = ('why', 'space', 'room', 'sources', 'measurements')
 CONFLICT_KEYS = ('row', 'why', 'expected', 'score_sha256')
 SHA256 = re.compile(r'^[0-9a-f]{64}$')
@@ -309,6 +309,13 @@ def research_block_problems(sheet):
                     if part.get('family') is not None and part['family'] not in famlib.names():
                         bad.append(f'{where}.family "{part["family"]}" is not a family '
                                    f'(known: {", ".join(famlib.names())})')
+                    rej = part.get('rejected')
+                    if rej is not None and not (isinstance(rej, list) and rej and all(
+                            isinstance(r, dict) and _text(r.get('instrument')) and _text(r.get('because')) and set(r) <= {'instrument', 'because'}
+                            for r in rej)):
+                        bad.append(f'{where}.rejected as a list of {{instrument, because}}: the instruments weighed for this part and why each lost')
+                    if part.get('backend') is not None and not _text(part['backend']):
+                        bad.append(f'{where}.backend in words: which engine plays it (synth:<id>, hybrid:<name>, a General MIDI program, sfz:<library>)')
                     if part.get('articulations') is not None and not _sentences(part['articulations']):
                         bad.append(f'{where}.articulations as a list of the articulations actually written')
             vocab = instrumentation.get('vocabulary')
@@ -453,6 +460,18 @@ def track_problems(score, project):
             out += [f'vocals/{_norm(tr["instrument"])}.json: {w}' for w in vcfg.validate(vp)]
             if _owned(vp) and _placeholder(vp.get('character')):
                 out.append(f'vocals/{_norm(tr["instrument"])}.json: "character" is empty or still the placeholder; write one sentence on who sings and how')
+        if str(tr.get('instrument', '')).startswith('hybrid:'):
+            import hybrid
+            slug = str(tr['instrument']).split(':', 1)[1]
+            try:
+                hp = hybrid.preset(tr['instrument'])
+            except ValueError as ex:
+                out.append(f'track "{tr.get("name", i)}": {ex}')
+                continue
+            out += [f'presets/hybrids/{slug}.json: {x}' for x in hybrid.problems(hp)]
+            if _owned(hp) and _placeholder(hp.get('character')):
+                out.append(f'presets/hybrids/{slug}.json: "character" is empty or still the placeholder; write one sentence on the instrument')
+            continue
         if is_builtin(tr):
             continue
         inst = tr.get('instrument', '')

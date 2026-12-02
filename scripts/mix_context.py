@@ -94,7 +94,12 @@ def mix_for(name='default'):
     if name and name not in ('default', None):
         override = {k: v for k, v in presets.get('mix', name).items() if k not in ('name', '_source')}
         base = presets._deep_merge(base, override)
-    return mix_schema.with_defaults(base)
+    merged = mix_schema.with_defaults(base)
+    if base.get('sympathetic_resonance') is None and isinstance(merged.get('sympathetic_resonance'), dict):
+        # the preset never mentioned it: the bed may switch itself on (`auto` in mix_defaults.json). A preset that says
+        # `false` or `{"enabled": false}` has mentioned it and is left alone.
+        merged['sympathetic_resonance']['_omitted'] = True
+    return merged
 
 
 def space_owned(space):

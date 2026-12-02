@@ -1,0 +1,105 @@
+{
+  "kind": "instrument",
+  "name": "santoor",
+  "engine": "instrument/2",
+  "summary": "A hammered dulcimer: courses of three slightly detuned wire strings struck near an eighth of their length by light mallets, over a shallow wooden trapezoid box, with a faint sympathetic shimmer from the unstruck strings.",
+  "range": [48, 86],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "wood_body",
+      "gain_db": -15.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.002,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 182.0,
+          "n": 4,
+          "ratios": [1.0, 2.225, 6.264, 14.725],
+          "t60": 0.22,
+          "damp_exp": 0.5,
+          "gain_exp": 0.35
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "level_exp": 0.8
+      }
+    },
+    {
+      "name": "strings",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0024
+      },
+      "resonators": [
+        {
+          "kind": "waveguide",
+          "f1": "note",
+          "t60": 2.6,
+          "t60_at_hz": 440.0,
+          "decay_scale": 1.0,
+          "strings": 3,
+          "detune_cents": 1.65,
+          "detune_drift_cents": 0.3,
+          "strike_ratio": 0.125,
+          "strike_jitter": 0.06,
+          "stiffness": -0.16,
+          "pitch_droop_cents": 7.5,
+          "roll_min_ms": 0.25,
+          "roll_max_ms": 0.85
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.55,
+        "level_exp": 1.2
+      }
+    },
+    {
+      "name": "sympathetic_shimmer",
+      "gain_db": -24.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0016
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "law": "string",
+          "n": 10,
+          "t60": 4.5,
+          "damp_exp": 0.5,
+          "gain_exp": 0.2,
+          "strike_spread": 0.3
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.4
+      }
+    }
+  ],
+  "notes": "The strings voice is a digital waveguide per string (Karplus-Strong family): a delay line tuned with a first-order Thiran all-pass, a dispersion all-pass for the stiffness of the wire (high partials arrive early, so the overtones are slightly sharp and metallic), a one-pole loss filter that is brighter for a harder strike, and a gain that sets the fundamental's T60. Three strings per course are detuned symmetrically by 1.65 cents with a slow random drift, and the mallet reaches them 0.25-0.85 ms apart, so the course beats and shimmers instead of summing to one sine. The mallet strikes near an eighth of the string length (strike_ratio 0.125), which notches every eighth partial. A hard strike raises the string tension for a moment: the pitch starts up to 7.5 cents sharp and settles over about 45 ms (pitch_droop_cents, velocity-scaled). The body modes (182, 405, 1140, 2680 Hz) and the 1.65-cent detune are STARTING VALUES from the brief of this upgrade, not measurements: measure a santoor recording (scripts/clone_instrument.py, scripts/soundbank_audit.py is for banks only) before treating them as the instrument. The sympathetic voice stands in for the unstruck strings of the neighbouring courses; it is a ring of a string law, not a model of coupled strings. A string pitched by the preset has no key-off sample and no microphone positions.",
+  "sources": [
+    "Smith, J. O., 'Physical Audio Signal Processing' (online book, CCRMA, Stanford): digital waveguide string, loop filter, fractional delay and all-pass interpolation.",
+    "Jaffe, D. A. and Smith, J. O., 'Extensions of the Karplus-Strong plucked-string algorithm', Computer Music Journal 7(2), 56-69 (1983): loop low-pass loss, pick-position comb, tuning with an all-pass.",
+    "Van Duyne, S. A. and Smith, J. O., 'A simplified approach to modeling dispersion caused by stiffness in strings and plates', Proc. ICMC (1994): a first-order all-pass in the loop as string stiffness.",
+    "Bank, B. and Sujbert, L., 'Generation of longitudinal vibration in piano strings: from physics to sound synthesis', J. Acoust. Soc. Am. 117(4), 2268-2278 (2005): tension modulation, a hard strike raises the pitch for a moment.",
+    "Fletcher, N. H. and Rossing, T. D., 'The Physics of Musical Instruments', 2nd ed., Springer (1998), ch. 3 and 12: stiff strings, struck-string spectra and the effect of the strike position."
+  ]
+}

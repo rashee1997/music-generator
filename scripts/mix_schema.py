@@ -127,6 +127,11 @@ RANGES = {
     ('immersive', 'max_elevation'): ('num', 0.0, 90.0),
     ('immersive', 'min_height_tracks'): ('num', 0.0, 24.0),
     ('immersive', 'order'): ('num', 1.0, 7.0),
+    ('stereo_room', 'level_db'): ('db', -60.0, -6.0),
+    ('stereo_room', 'distance_exp'): ('num', 0.0, 2.0),
+    ('stereo_room', 'itd_max_ms'): ('num', 0.0, 0.24),            # a speaker route: more than this combs in mono
+    ('stereo_room', 'itd_crossover_hz'): ('num', 200.0, 3000.0),
+    ('stereo_room', 'reflection_hpf_hz'): ('num', 20.0, 500.0),
     ('sympathetic_resonance', 'low_hz'): ('num', 27.5, 2000.0),
     ('sympathetic_resonance', 'strings'): ('num', 1.0, 24.0),
     ('sympathetic_resonance', 'partials'): ('num', 1.0, 8.0),

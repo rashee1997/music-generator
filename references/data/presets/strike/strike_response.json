@@ -1,0 +1,21 @@
+{
+  "_what": "How a harder strike changes a per-note sampled part: a brief pitch rise (string tension) and a brighter low-pass (MIDI CC74). Read by scripts/strike_response.py; a track or an instrument preset overrides any key with its own `strike_response` block, and `pitch_droop_cents` on a track or preset is the shortcut for pitch_droop.cents (0 switches the droop off).",
+  "pitch_droop": {
+    "cents": 6.5,
+    "vel_floor": 0.55,
+    "tau_s": 0.045,
+    "roles": ["pluck", "arp", "ostinato", "melody", "lead", "bass"],
+    "expressions": ["pluck", "mallet"],
+    "never_expressions": ["bow", "breath"],
+    "provenance": "Starting values. The law (a hard strike of a string raises its tension, so the pitch starts sharp and settles over tens of ms) is Bank and Sujbert, JASA 117(4), 2005, and Legge and Fletcher, JASA 76(1), 1984; the 6.5 cents, the 0.55 velocity floor and the 45 ms constant are not measurements of any one instrument. A bowed or blown note has no struck transient, so it is excluded."
+  },
+  "cutoff_cc74": {
+    "enabled": true,
+    "cc": 74,
+    "floor": 38,
+    "span": 89,
+    "exp": 0.85,
+    "decay": 0.35,
+    "provenance": "Starting values. CC74 is the General MIDI 2 / MIDI 1.0 'brightness' (filter cutoff) controller: value = floor + span * v^exp, then eased down by `decay` of the way as the note's own level falls. MEASURED in this repository: TinySoundFont ignores CC74 (centroid and waveform unchanged with CC74 at 10 and at 127), so on the default GM path the per-note brightness comes from the family's velocity_brightness law (scripts/family_dsp.py); the controller is delivered to a patch that maps it (an SFZ with cutoff=74)."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "bowl_pad",
+  "character": "A sustained instrument that does not exist: a rubbed singing bowl's inharmonic ring floating on a sampled warm pad, so a held note shimmers over a soft bed.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    48,
+    72
+  ],
+  "layers": [
+    {
+      "name": "bowl",
+      "source": "model",
+      "instrument": "singing_bowl",
+      "gain_db": -2.0,
+      "why": "the inharmonic mode structure of a rubbed bowl (Terwagne and Bush)"
+    },
+    {
+      "name": "bed",
+      "source": "sf2",
+      "instrument": "warm_pad",
+      "gain_db": -12.0,
+      "lpf_hz": 4000,
+      "why": "a quiet sampled bed so the bowl never stands alone in its band"
+    }
+  ],
+  "sources": [
+    "Terwagne, D. and Bush, J. W. M., 'Tibetan singing bowls', Nonlinearity (arXiv:1106.6348): the bowl modes of the model layer."
+  ]
+}

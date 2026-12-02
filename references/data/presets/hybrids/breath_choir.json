@@ -1,0 +1,31 @@
+{
+  "name": "breath_choir",
+  "character": "A wind instrument that does not exist: a modelled flute's breathy jet speaking with a sampled choir 'aah' inside the same tube, so a held note breathes and sings at once.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    60,
+    96
+  ],
+  "layers": [
+    {
+      "name": "jet",
+      "source": "model",
+      "instrument": "flute",
+      "gain_db": -3.0,
+      "why": "the air jet and breath noise of a modelled flute, with velocity and takes"
+    },
+    {
+      "name": "voice",
+      "source": "sf2",
+      "instrument": "choir_aahs",
+      "gain_db": -8.0,
+      "delay_ms": 25.0,
+      "lpf_hz": 6000,
+      "why": "a sampled vowel that blooms a little after the jet, softened above 6 kHz"
+    }
+  ],
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998): the modal and string laws behind each model layer."
+  ]
+}

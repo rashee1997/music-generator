@@ -13,7 +13,8 @@
   "mastering": "starting values, except: highpass_hz 24 and order 1 are the long-standing master high-pass (a higher one removes the sub, knowledgebase/sound-design/low-end-and-virtual-bass.md); the theatrical tone and rest_dip are starting values chosen for a chase cue; the loudness profiles are references/data/master_targets.json",
   "theatrical": "starting values, off by default (references/mixing/theatrical-realism.md)",
   "immersive": "starting values for the ambisonic bus (references/spatial/immersive-spatial.md)",
-  "sympathetic_resonance": "starting values",
+  "stereo_room": "starting values (2026-12-02): the two-channel route's shared room. level_db -18 re the dry source is a starting value, not a measurement; itd_max_ms 0.24 and a 1 kHz crossover keep a mono sum within the fold.mono band limit (tests/test_acoustic_realism.py measures it); the 0.66 ms of a real head (Kuhn 1977) is not used on a speaker route, where it would comb in mono.",
+  "sympathetic_resonance": "starting values; `auto` (2026-12-02) is the bed a mix preset that does not mention sympathetic_resonance gets when the score has pitched acoustic parts: -34 dB under what excites it, tuned to the score key and mode, 7 strings x 2 partials. `false` or {\"enabled\": false} in the preset switches it off. Not a measurement of any instrument.",
   "render": "starting values: worker counts and cache settings",
   "role_chains": "starting values: the EQ and compressor each role starts with (references/mixing/mixing-and-mastering.md section 3)",
   "mastering.fx": "mastering.fx (2026-11-28): an fx chain run on the summed master after the tone, glue and width and before the rest dip, virtual bass and limiter; empty by default, so every older master is unchanged."
@@ -649,6 +650,15 @@
    "mover": 120.0
   }
  },
+ "stereo_room": {
+  "enabled": true,
+  "level_db": -18.0,
+  "distance_exp": 0.5,
+  "itd_max_ms": 0.24,
+  "itd_crossover_hz": 1000.0,
+  "reflection_hpf_hz": 120.0,
+  "skip_roles": ["sub", "lfe", "environment"]
+ },
  "sympathetic_resonance": {
   "enabled": false,
   "sources": [],
@@ -659,7 +669,17 @@
   "q": 300.0,
   "level_db": -26.0,
   "width": 0.5,
-  "spatial": {}
+  "spatial": {},
+  "auto": {
+   "enabled": true,
+   "roles": ["melody", "lead", "chord", "arp", "ostinato", "bass"],
+   "tuning": "score_key",
+   "level_db": -34.0,
+   "strings": 7,
+   "partials": 2,
+   "q": 300.0,
+   "width": 0.5
+  }
  },
  "render": {
   "oversample": 2,

@@ -8,6 +8,12 @@
           "centroid_ratio": 1.0,
           "air_db": -49.3,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 111.0,
+          "dynamic_range_db": 9.6,
           "name": "Violin",
           "layers": 0
         },
@@ -16,6 +22,12 @@
           "centroid_ratio": 1.0,
           "air_db": -32.8,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 33.4,
+          "dynamic_range_db": 9.5,
           "name": "Viola",
           "layers": 0
         },
@@ -24,6 +36,12 @@
           "centroid_ratio": 0.988,
           "air_db": -38.1,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 122.2,
+          "dynamic_range_db": 9.7,
           "name": "Cello",
           "layers": 0
         },
@@ -32,6 +50,12 @@
           "centroid_ratio": 1.0,
           "air_db": -43.5,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 156.6,
+          "dynamic_range_db": 9.3,
           "name": "Double Bass",
           "layers": 0
         },
@@ -40,6 +64,12 @@
           "centroid_ratio": 0.999,
           "air_db": -48.0,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 160.0,
+          "dynamic_range_db": 9.8,
           "name": "Fast Strings",
           "layers": 0
         },
@@ -48,6 +78,12 @@
           "centroid_ratio": 1.005,
           "air_db": -48.0,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 167.7,
+          "dynamic_range_db": 9.2,
           "name": "Slow Strings",
           "layers": 0
         }
@@ -55,7 +91,13 @@
       "layers": 0.0,
       "centroid_ratio": 1.0,
       "air_db": -45.75,
-      "sustained": 1.0
+      "sustained": 1.0,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 139.4,
+      "dynamic_range_db": 9.55
     },
     "blown_reed": {
       "programs": [
@@ -64,6 +106,12 @@
           "centroid_ratio": 1.0,
           "air_db": -61.1,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 42.7,
+          "dynamic_range_db": 9.5,
           "name": "Oboe",
           "layers": 0
         },
@@ -72,6 +120,12 @@
           "centroid_ratio": 1.0,
           "air_db": -57.9,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 42.3,
+          "dynamic_range_db": 9.5,
           "name": "English Horn",
           "layers": 0
         },
@@ -80,6 +134,12 @@
           "centroid_ratio": 1.0,
           "air_db": -51.9,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 71.0,
+          "dynamic_range_db": 9.5,
           "name": "Bassoon",
           "layers": 0
         },
@@ -88,6 +148,12 @@
           "centroid_ratio": 1.0,
           "air_db": -92.6,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 60.3,
+          "dynamic_range_db": 9.5,
           "name": "Clarinet",
           "layers": 0
         },
@@ -96,6 +162,12 @@
           "centroid_ratio": 1.0,
           "air_db": -47.7,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 98.5,
+          "dynamic_range_db": 9.5,
           "name": "Flute",
           "layers": 0
         }
@@ -103,7 +175,13 @@
       "layers": 0.0,
       "centroid_ratio": 1.0,
       "air_db": -57.9,
-      "sustained": 1.0
+      "sustained": 1.0,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 60.3,
+      "dynamic_range_db": 9.5
     },
     "blown_brass": {
       "programs": [
@@ -112,6 +190,12 @@
           "centroid_ratio": 1.0,
           "air_db": -40.5,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 58.1,
+          "dynamic_range_db": 9.5,
           "name": "Trumpet",
           "layers": 0
         },
@@ -120,6 +204,12 @@
           "centroid_ratio": 1.0,
           "air_db": -53.2,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 42.0,
+          "dynamic_range_db": 9.5,
           "name": "Trombone",
           "layers": 0
         },
@@ -128,6 +218,12 @@
           "centroid_ratio": 1.0,
           "air_db": -71.2,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 79.6,
+          "dynamic_range_db": 9.5,
           "name": "Tuba",
           "layers": 0
         },
@@ -136,6 +232,12 @@
           "centroid_ratio": 1.339,
           "air_db": -91.2,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 167.2,
+          "dynamic_range_db": 10.8,
           "name": "French Horns",
           "layers": 0
         },
@@ -144,6 +246,12 @@
           "centroid_ratio": 1.0,
           "air_db": -39.1,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 64.3,
+          "dynamic_range_db": 9.5,
           "name": "Brass Section",
           "layers": 0
         }
@@ -151,7 +259,13 @@
       "layers": 0.0,
       "centroid_ratio": 1.0,
       "air_db": -53.2,
-      "sustained": 1.0
+      "sustained": 1.0,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 64.3,
+      "dynamic_range_db": 9.5
     },
     "struck_membrane": {
       "programs": [
@@ -160,6 +274,12 @@
           "centroid_ratio": 1.142,
           "air_db": -63.8,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 2.8,
+          "dynamic_range_db": -3.5,
           "name": "Timpani",
           "layers": 20
         },
@@ -168,6 +288,12 @@
           "centroid_ratio": 0.999,
           "air_db": -70.5,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 7.5,
+          "dynamic_range_db": 9.5,
           "name": "Taiko Drum",
           "layers": 0
         },
@@ -176,6 +302,12 @@
           "centroid_ratio": 0.972,
           "air_db": -63.4,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 1.2,
+          "dynamic_range_db": 17.1,
           "name": "Melodic Tom",
           "layers": 0
         }
@@ -183,7 +315,13 @@
       "layers": 0.0,
       "centroid_ratio": 0.999,
       "air_db": -63.8,
-      "sustained": 1.0
+      "sustained": 1.0,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 2.8,
+      "dynamic_range_db": 9.5
     },
     "struck_pitched": {
       "programs": [
@@ -192,6 +330,12 @@
           "centroid_ratio": 0.963,
           "air_db": -50.7,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 19.3,
+          "dynamic_range_db": 1.4,
           "name": "Grand Piano",
           "layers": 0
         },
@@ -200,6 +344,12 @@
           "centroid_ratio": 1.0,
           "air_db": -70.0,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 9.1,
+          "dynamic_range_db": 9.5,
           "name": "Celeste",
           "layers": 0
         },
@@ -208,6 +358,12 @@
           "centroid_ratio": 1.0,
           "air_db": -32.9,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 10.2,
+          "dynamic_range_db": 9.5,
           "name": "Glockenspiel",
           "layers": 0
         },
@@ -216,6 +372,12 @@
           "centroid_ratio": 1.0,
           "air_db": -67.9,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 45.3,
+          "dynamic_range_db": 9.5,
           "name": "Vibraphone",
           "layers": 0
         },
@@ -224,6 +386,12 @@
           "centroid_ratio": 0.999,
           "air_db": -80.4,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 8.9,
+          "dynamic_range_db": 1.8,
           "name": "Marimba",
           "layers": 0
         },
@@ -232,6 +400,12 @@
           "centroid_ratio": 1.0,
           "air_db": -70.5,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 5.8,
+          "dynamic_range_db": 9.5,
           "name": "Tubular Bells",
           "layers": 0
         }
@@ -239,7 +413,13 @@
       "layers": 0.0,
       "centroid_ratio": 1.0,
       "air_db": -68.95,
-      "sustained": 1.0
+      "sustained": 1.0,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 9.649999999999999,
+      "dynamic_range_db": 9.5
     },
     "plucked": {
       "programs": [
@@ -248,6 +428,12 @@
           "centroid_ratio": 0.991,
           "air_db": -70.1,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 44.4,
+          "dynamic_range_db": 9.5,
           "name": "Nylon Guitar",
           "layers": 0
         },
@@ -256,6 +442,12 @@
           "centroid_ratio": 1.0,
           "air_db": -69.7,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 25.9,
+          "dynamic_range_db": 9.5,
           "name": "Steel Guitar",
           "layers": 0
         },
@@ -264,6 +456,12 @@
           "centroid_ratio": 1.0,
           "air_db": -44.5,
           "sustain_ok": false,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 40.3,
+          "dynamic_range_db": 9.5,
           "name": "Pizzicato Strings",
           "layers": 0
         },
@@ -272,6 +470,12 @@
           "centroid_ratio": 0.996,
           "air_db": -83.0,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 44.3,
+          "dynamic_range_db": 9.5,
           "name": "Orchestral Harp",
           "layers": 0
         },
@@ -280,6 +484,12 @@
           "centroid_ratio": 1.0,
           "air_db": -23.9,
           "sustain_ok": false,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 83.3,
+          "dynamic_range_db": 9.5,
           "name": "Sitar",
           "layers": 0
         }
@@ -287,7 +497,13 @@
       "layers": 0.0,
       "centroid_ratio": 1.0,
       "air_db": -69.7,
-      "sustained": 0.6
+      "sustained": 0.6,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 44.3,
+      "dynamic_range_db": 9.5
     },
     "voice": {
       "programs": [
@@ -296,6 +512,12 @@
           "centroid_ratio": 1.001,
           "air_db": -38.8,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 153.4,
+          "dynamic_range_db": 10.7,
           "name": "Concert Choir",
           "layers": 0
         },
@@ -304,6 +526,12 @@
           "centroid_ratio": 1.0,
           "air_db": -44.9,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 32.9,
+          "dynamic_range_db": 9.5,
           "name": "Voice Oohs",
           "layers": 0
         },
@@ -312,6 +540,12 @@
           "centroid_ratio": 1.0,
           "air_db": -18.5,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 72.9,
+          "dynamic_range_db": 9.5,
           "name": "Synth Voice",
           "layers": 0
         },
@@ -320,6 +554,12 @@
           "centroid_ratio": 1.0,
           "air_db": -41.4,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 30.7,
+          "dynamic_range_db": 9.5,
           "name": "Solo Vox",
           "layers": 0
         }
@@ -327,7 +567,13 @@
       "layers": 0.0,
       "centroid_ratio": 1.0,
       "air_db": -40.099999999999994,
-      "sustained": 1.0
+      "sustained": 1.0,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 52.900000000000006,
+      "dynamic_range_db": 9.5
     },
     "keys": {
       "programs": [
@@ -336,6 +582,12 @@
           "centroid_ratio": 1.0,
           "air_db": -51.9,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 33.3,
+          "dynamic_range_db": 9.5,
           "name": "Tonewheel Organ",
           "layers": 0
         },
@@ -344,6 +596,12 @@
           "centroid_ratio": 1.0,
           "air_db": -56.3,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 184.0,
+          "dynamic_range_db": 9.5,
           "name": "Pipe Organ",
           "layers": 0
         },
@@ -352,6 +610,12 @@
           "centroid_ratio": 1.0,
           "air_db": -70.2,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 37.3,
+          "dynamic_range_db": 9.5,
           "name": "Reed Organ",
           "layers": 0
         },
@@ -360,6 +624,12 @@
           "centroid_ratio": 1.083,
           "air_db": -31.4,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 33.4,
+          "dynamic_range_db": 10.8,
           "name": "Accordion",
           "layers": 0
         }
@@ -367,7 +637,13 @@
       "layers": 0.0,
       "centroid_ratio": 1.0,
       "air_db": -54.099999999999994,
-      "sustained": 1.0
+      "sustained": 1.0,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 35.349999999999994,
+      "dynamic_range_db": 9.5
     },
     "synth": {
       "programs": [
@@ -376,6 +652,12 @@
           "centroid_ratio": 0.979,
           "air_db": -37.4,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 0.0,
+          "dynamic_range_db": 9.3,
           "name": "Square Lead",
           "layers": 0
         },
@@ -384,6 +666,12 @@
           "centroid_ratio": 1.0,
           "air_db": -21.9,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 21.4,
+          "dynamic_range_db": 9.5,
           "name": "Saw Lead",
           "layers": 0
         },
@@ -392,6 +680,12 @@
           "centroid_ratio": 0.999,
           "air_db": -58.7,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 98.2,
+          "dynamic_range_db": 9.6,
           "name": "Fantasia",
           "layers": 0
         },
@@ -400,6 +694,12 @@
           "centroid_ratio": 1.0,
           "air_db": -75.1,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 147.8,
+          "dynamic_range_db": 9.5,
           "name": "Warm Pad",
           "layers": 0
         },
@@ -408,6 +708,12 @@
           "centroid_ratio": 1.0,
           "air_db": -32.9,
           "sustain_ok": true,
+          "rr_count": 0,
+          "release_ok": false,
+          "legato_ok": false,
+          "mic_count": 0,
+          "attack_ms": 79.8,
+          "dynamic_range_db": 9.5,
           "name": "Polysynth",
           "layers": 0
         }
@@ -415,7 +721,13 @@
       "layers": 0.0,
       "centroid_ratio": 1.0,
       "air_db": -37.4,
-      "sustained": 1.0
+      "sustained": 1.0,
+      "rr_count": 0.0,
+      "release_ok": 0.0,
+      "legato_ok": 0.0,
+      "mic_count": 0.0,
+      "attack_ms": 79.8,
+      "dynamic_range_db": 9.5
     }
   }
 }

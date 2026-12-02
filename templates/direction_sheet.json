@@ -115,7 +115,11 @@
   ],
   "meter": {
     "plan": "4/4",
-    "why": "TODO: which bars the piece is in and why (4/4 when the pulse is the subject; 3/4, 6/8, 5/4, 7/8 or a mixed plan otherwise)"
+    "why": "TODO: which bars the piece is in and why (4/4 only when the pulse is the subject; 3/4, 6/8, 5/4, 7/8, 12/8 or a mixed plan otherwise). Run `python scripts/meter.py --suggest \"<the brief>\"` first.",
+    "considered": [
+      {"meter": "TODO: a bar you weighed", "rejected_because": "TODO: what it would have done to this brief, and why it lost"},
+      {"meter": "TODO: a second bar you weighed", "rejected_because": "TODO: the same, for this one"}
+    ]
   },
   "key": "C",
   "mode": "lydian",
@@ -224,6 +228,11 @@
         "family": "blown_reed",
         "role": "melody",
         "why": "the one human breath in the cue: it carries the theme and stops where a player would breathe",
+        "backend": "TODO: which engine plays it: synth:<id>, hybrid:<name>, a General MIDI program (a custom instrument first: python scripts/palette.py --suggest \"<the brief>\")",
+        "rejected": [
+          {"instrument": "TODO: an instrument you weighed for this part", "because": "TODO: what it would have done to this brief"},
+          {"instrument": "TODO: a second one", "because": "TODO: why it lost"}
+        ],
         "articulations": ["legato", "tenuto"],
         "range": "C4-A6: the phrase sits between D5 and A5, where the GM flute has its body"
       },

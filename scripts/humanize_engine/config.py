@@ -19,7 +19,8 @@ PRESETS = {
     # regimes in >100 jazz and rock/pop recordings: a short process below ~8 beats that is much larger in jazz, and a
     # long process above ~8 beats (the shared tempo drift) that is similar across genres. So `timing_ms` is the
     # short, genre-dependent part and `drift_ms` the long, shared one - they are not interchangeable.
-    'tight':   dict(timing_ms=3,  drum_ms=2,  lead_ms=8,  drift_ms=3,  vel_sigma=3, rubato=0.00, wander=0.000, strum_ms=4,  ritard=0.20, accent=0.6, short_share=0.15, vel_arch=5),
+    'tight':   dict(timing_ms=3,  drum_ms=2,  lead_ms=8,  drift_ms=3,  vel_sigma=3, rubato=0.00, wander=0.000, strum_ms=4,  ritard=0.20, accent=0.6, short_share=0.15, vel_arch=5,
+                    anticipate_ms=0.0, bar_breath_ms=0.0, ic_agogic_ms=0.0, ic_vel=0.0),    # a grid groove keeps its grid
     'natural': dict(timing_ms=7,  drum_ms=5,  lead_ms=20, drift_ms=9,  vel_sigma=5, rubato=0.025, wander=0.006, strum_ms=10, ritard=0.35, accent=1.0, short_share=0.22, vel_arch=7),
     'loose':   dict(timing_ms=12, drum_ms=9,  lead_ms=25, drift_ms=15, vel_sigma=7, rubato=0.04, wander=0.010, strum_ms=16, ritard=0.40, accent=1.2, short_share=0.30, vel_arch=11),
     'rubato':  dict(timing_ms=9,  drum_ms=6,  lead_ms=28, drift_ms=12, vel_sigma=6, rubato=0.07, wander=0.015, strum_ms=22, ritard=0.50, accent=0.8, short_share=0.30, vel_arch=10),
@@ -34,7 +35,11 @@ TIMING = dict(note_lag1=0.5, drift_corr_beats=6.0, vel_dur=0.018, tune_drift_cen
               duration_contrast=0.06, double_duration=0.10, faster_uphill_ms=2.0, punctuation_ms=12.0,
               repetition_gap_ms=14.0, high_sharp_cents=1.5, vel_lead_ms=6.0, phrase_tempo_vel=2.0,
               melodic_charge_vel=2.0, melodic_charge_dur=0.015, harmonic_charge_vel=1.5, harmonic_charge_dur=0.010,
-              ic_agogic_ms=0.0, ic_vel=0.0, h_breath_ms=0.0,
+              # Expressive defaults (a version bump of the humanizer, renderer natural-12): a note a little before a strong beat leans
+              # into it, the last note of a bar lets go, and a surprising note is delayed and louder (Huron's ITPRA / IDyOM
+              # surprise, Danielsen et al. on push and pull). Starting values, not measurements of any one player. A score, a groove
+              # preset or a track says `0.0` to switch one off; `tight` does.
+              ic_agogic_ms=12.0, ic_vel=3.5, h_breath_ms=0.0, anticipate_ms=14.0, bar_breath_ms=18.0,
               # tempo-relative short-scale spread and the swing on-beat delay; both 0 = old behaviour
               timing_beat_frac=0.0, timing_cap_ms=40.0, swing_downbeat_ms=0.0)
 

@@ -17,7 +17,7 @@ includes that part's curve, and a part whose curve did not change reuses its aud
 
     "coupling": {"mode": "phase", "gain": 0.6, "anchor": "auto", "window_beats": 2, "cap_ms": 25}
 
-`mode: "off"` (the default) changes nothing. `gain` is the correction gain (a starting value at 0.6, the
+`mode: "off"` changes nothing. A score with no `coupling` key runs `{"mode": "soft", "strength": 0.30}`: the same correction at a gentle gain. `gain` is the correction gain (a starting value at 0.6, the
 value the first-order model predicts for minimal asynchrony variance); `anchor: "auto"` uses the drums,
 then the bass, then the first named part; `window_beats` smooths the curve so a correction does not
 jitter note to note; `cap_ms` bounds what one player can be moved by the coupling.
@@ -26,13 +26,22 @@ import numpy as np
 
 import roles as rolelib
 
-COUPLING_KEYS = ('mode', 'gain', 'anchor', 'window_beats', 'cap_ms')
-MODES = ('off', 'phase')
+COUPLING_KEYS = ('mode', 'gain', 'strength', 'anchor', 'window_beats', 'cap_ms')
+MODES = ('off', 'soft', 'phase')
+ACTIVE = ('soft', 'phase')                  # the modes that correct onsets
+SOFT_STRENGTH = 0.30                        # the gain of a score that says nothing: a light pull, not a lock (starting value)
 
 
 def resolve_block(score):
-    """The validated coupling block of a score; absent -> mode 'off'."""
-    blk = (score or {}).get('coupling') or {}
+    """The validated coupling block of a score.
+
+    No `coupling` key at all -> `soft` at strength 0.30: the players of an ensemble listen to each other, so a score that
+    does not say otherwise gets a light phase correction (a render-version change, natural-12). `{"mode": "off"}` is the
+    old behaviour. `soft` is `phase` with `strength` as its gain; `gain` is the same number for a `phase` block.
+    """
+    blk = (score or {}).get('coupling')
+    if blk is None:
+        blk = dict(mode='soft', strength=SOFT_STRENGTH)
     if not isinstance(blk, dict):
         raise ValueError(f"score.coupling must be an object, got {type(blk).__name__}")
     unknown = sorted(set(blk) - set(COUPLING_KEYS))
@@ -44,6 +53,13 @@ def resolve_block(score):
     gain = float(blk.get('gain', 0.6))
     if not 0.0 <= gain <= 1.5:
         raise ValueError('score.coupling.gain: expected 0..1.5')
+    if 'strength' in blk:
+        strength = float(blk['strength'])
+        if not 0.0 <= strength <= 1.5:
+            raise ValueError('score.coupling.strength: expected 0..1.5')
+        gain = strength
+    elif mode == 'soft':
+        gain = SOFT_STRENGTH
     cap_ms = float(blk.get('cap_ms', 25.0))
     if not 0.0 <= cap_ms <= 80.0:
         raise ValueError('score.coupling.cap_ms: expected 0..80')
@@ -91,7 +107,7 @@ def phase_correction(events_by_part, tm, block=None, roles=None):
     block = block or dict(mode='phase', gain=0.6, anchor='auto', window_beats=2.0, cap_ms=25.0)
     parts = {str(n): sorted(e, key=lambda x: (x['beat'], x['p']))
              for n, e in (events_by_part or {}).items() if e}
-    if str(block.get('mode', 'off')) != 'phase' or len(parts) < 2:
+    if str(block.get('mode', 'off')) not in ACTIVE or len(parts) < 2:
         return {}, dict(mode=str(block.get('mode', 'off')), parts=len(parts),
                         asynchrony_rms_ms_before=None, asynchrony_rms_ms_after=None, mean_abs_ms=None)
     anchor = _pick_anchor(parts, roles, block.get('anchor', 'auto'))
@@ -142,11 +158,11 @@ def phase_correction(events_by_part, tm, block=None, roles=None):
                            max_abs_correction_ms=round(float(np.max(np.abs(corr))) * 1000.0, 3),
                            shared_onsets=int(len(beats)))
     if not stats:
-        return curves, dict(mode='phase', parts=len(parts), asynchrony_rms_ms_before=None,
+        return curves, dict(mode=str(block.get('mode', 'phase')), parts=len(parts), asynchrony_rms_ms_before=None,
                             asynchrony_rms_ms_after=None, mean_abs_ms=None)
     before = float(np.sqrt(np.mean([s['deviation_ms_rms_before'] ** 2 for s in stats.values()])))
     after = float(np.sqrt(np.mean([s['deviation_ms_rms_after'] ** 2 for s in stats.values()])))
-    out = dict(mode='phase', anchor=anchor, parts=len(parts),
+    out = dict(mode=str(block.get('mode', 'phase')), anchor=anchor, parts=len(parts),
                asynchrony_rms_ms_before=round(before, 3), asynchrony_rms_ms_after=round(after, 3),
                mean_abs_ms=round(float(np.mean([s['mean_abs_correction_ms'] for s in stats.values()])), 3),
                per_part=stats)

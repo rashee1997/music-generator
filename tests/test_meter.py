@@ -68,5 +68,59 @@ class Report(unittest.TestCase):
         self.assertTrue(any('not a bar line' in f for f in r['flags']))
 
 
+class Decision(unittest.TestCase):
+    """4/4 has to be a recorded choice; any other bar needs a reason too."""
+    SCORE = dict(ts=[4, 4], tracks=[])
+
+    def _sheet(self, plan='4/4', why='the pulse is the subject: a four-on-the-floor club cue', considered=None):
+        blk = dict(plan=plan, why=why)
+        if considered is not None:
+            blk['considered'] = considered
+        return dict(meter=blk)
+
+    def test_the_template_placeholder_is_not_a_decision(self):
+        self.assertTrue(meter.decision_problems(self._sheet(why='TODO: which bars')))
+        self.assertTrue(meter.decision_problems({}))
+
+    def test_a_flat_4_4_needs_two_bars_it_weighed_and_why_each_lost(self):
+        lost = [dict(meter='7/8', rejected_because='a limp would fight the kick drum the brief asks for'),
+                dict(meter='6/8', rejected_because='the compound swing softens the four-to-the-floor')]
+        self.assertTrue(meter.decision_problems(self._sheet(considered=[])))
+        self.assertTrue(meter.decision_problems(self._sheet(considered=[dict(meter='7/8', rejected_because='no')])))
+        self.assertEqual(meter.decision_problems(self._sheet(considered=lost)), [])
+        self.assertTrue(any('no recorded decision' in f for f in meter.report(self.SCORE, self._sheet(considered=[]))['flags']))
+        self.assertEqual(meter.report(self.SCORE, self._sheet(considered=lost))['flags'], [])
+
+    def test_another_bar_needs_only_a_reason(self):
+        score = dict(ts=[7, 8], tracks=[])
+        self.assertEqual(meter.report(score, self._sheet(plan='7/8', why='a 2+2+3 limp that never lets the chase settle'))['flags'], [])
+        self.assertTrue(meter.report(score, self._sheet(plan='7/8', why='TODO'))['flags'])
+        self.assertEqual(meter.report(score)['flags'], [])          # no sheet to judge: nothing to say about a chosen bar
+
+
+class Suggest(unittest.TestCase):
+    def test_a_chase_is_not_offered_4_4(self):
+        r = meter.suggest('a tense chase through a hostile place, a limping pursuit')
+        meters = {c['meter'] for c in r['candidates']}
+        self.assertTrue({'7/8', '5/4'} <= meters)
+        self.assertNotIn('4/4', meters)
+        self.assertFalse(r['pulse_is_subject'])
+
+    def test_a_club_track_may_keep_4_4_and_says_so(self):
+        r = meter.suggest('four on the floor club track')
+        self.assertTrue(r['pulse_is_subject'])
+        self.assertIn('4/4', {c['meter'] for c in r['candidates']})
+
+    def test_an_unknown_brief_still_gets_three_other_bars(self):
+        r = meter.suggest('a quiet moment')
+        self.assertGreaterEqual(len({c['meter'] for c in r['candidates']}), 3)
+        self.assertNotIn('4/4', {c['meter'] for c in r['candidates']})
+
+    def test_every_idiom_names_its_source_and_a_status(self):
+        for i in meter.idioms()['idioms'] + meter.idioms()['ladder']:
+            self.assertTrue(i.get('source'), i)
+            self.assertIn(i.get('status'), ('cited', 'starting value'), i)
+
+
 if __name__ == '__main__':
     unittest.main()

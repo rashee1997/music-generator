@@ -536,6 +536,91 @@ def full_checks(score, project_dir=None, **kw):
     return rows
 
 
+def performance_rows(score, lookup):
+    """`preflight.performance_features`: the performance features a piece declares against what the part can deliver.
+
+    A declaration is a promise: `round_robin` on a bank with one variant plays the same recording twice, `release` on a
+    bank with no key-off set plays nothing after the note-off, `legato` with no transitions re-attacks every slur, and
+    a modelled instrument asked for a recorded key-off can only ignore it. None of that is audible as a fault, so it
+    would survive every audio row and the whole render. Each track is compared with the same functions the renderer
+    calls (`bank_performance.wanted` / `for_track` for a bank, `for_model` for a model), so the gate and the render
+    cannot disagree about what a track gets.
+    """
+    import bank_performance as bp
+    import soundbank as sb
+    out = []
+    for t in _tracks(score):
+        kind, name = _kind_name(t)
+        raw = str(t.get('instrument', ''))
+        if kind not in ('instrument', 'synth'):
+            continue
+        label = t.get('name', name)
+        if raw.startswith('synth:'):                    # a modelled instrument: no samples, and said so
+            try:
+                import instrument_synth as isyn
+                synth = isyn.preset(raw)
+                want = bp.wanted(t, synth)
+                perf = bp.for_model(t, synth)
+            except (ValueError, KeyError) as exc:
+                out.append(('INFO', 'preflight.performance_features', f'"{label}": {exc}; not checked'))
+                continue
+            asked = [f for f, v in want.items() if v]
+            if not asked:
+                continue
+            granted = [f for f in ('round_robin', 'legato') if perf.get(f)]
+            lost = [f for f in perf.get('unsupported') or [] if f not in granted]
+            if lost:
+                why = []
+                for f in lost:
+                    if f in ('release', 'mics'):
+                        why.append(f'{f} (a model has no recordings: no key-off sample, no microphone positions)')
+                    else:
+                        why.append(f'{f} (the older "modal/1" engine has one strike and one attack: play this part on an '
+                                   f'instrument/2 preset)')
+                out.append(('WARN', 'preflight.performance_features',
+                            f'"{label}": declared but not delivered - ' + '; '.join(why)))
+            if granted:
+                out.append(('PASS', 'preflight.performance_features',
+                            f'"{label}": ' + ', '.join(f'{f}' for f in granted) + f' on a model ("{raw}")'))
+            continue
+        preset = _preset(lookup, kind, name) or {}
+        if preset.get('sfz') or t.get('sfz'):
+            continue                                    # the SFZ path has real layers and its own articulation gate
+        try:
+            want = bp.wanted(t, preset)
+        except ValueError as exc:
+            out.append(('FAIL', 'preflight.performance_features', f'"{label}": {exc}'))
+            continue
+        if not any(want.values()):
+            continue
+        try:
+            path = sb.bank_path(sb.bank_key(t, preset))
+            program = sb.resolve_track(t, preset)[1]
+            got = bp.for_track(t, preset, path, program)
+        except (ValueError, sb.SoundFontMissing) as exc:
+            out.append(('INFO', 'preflight.performance_features', f'"{label}": the bank could not be read ({exc}); not checked'))
+            continue
+        holds = bp.layout_report(path, program)
+        missing = [f for f in ('round_robin', 'release', 'legato', 'mics') if want[f] and not got.get(f)]
+        if missing:
+            detail = {'round_robin': f'{holds["round_robin"]} variant(s) for program {program}',
+                      'release': 'no key-off bank', 'legato': 'no legato bank', 'mics': 'one microphone set'}
+            out.append(('FAIL', 'preflight.performance_features',
+                        f'"{label}": ' + ', '.join(missing) + ' declared, but the bank it plays holds '
+                        + '; '.join(detail[f] for f in missing)
+                        + '. The part would play as if unasked; build the bank with the feature or turn the declaration off'))
+            continue
+        mc = bp.doc().get('mics') or {}
+        if want['mics'] and holds['mics'] > int(mc.get('max_passes', 4)):
+            out.append(('WARN', 'preflight.performance_features',
+                        f'"{label}": {holds["mics"]} microphone sets, max_passes is {int(mc.get("max_passes", 4))}: '
+                        f'the rest are dropped. Raise `mics.max_passes` or build fewer sets'))
+            continue
+        granted = [f'{f}={holds[f]}' for f in ('round_robin', 'release', 'legato', 'mics') if want[f]]
+        out.append(('PASS', 'preflight.performance_features', f'"{label}": ' + ', '.join(granted) + f' from {os.path.basename(path)}'))
+    return out
+
+
 def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, render=None):
     """Every preflight row for this score. `lookup(kind, name)`, `patch_range(block, project)` and `render(name, seconds, sr, seed)`
     are injectable for tests; `probe=False` skips the one-shot renders of preset_probe."""
@@ -553,6 +638,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)
     rows += choir_layer_rows(score, lookup)
+    rows += performance_rows(score, lookup)
     import preflight_levels
     rows += preflight_levels.checks(score)
     import roughness_forecast

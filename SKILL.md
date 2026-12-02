@@ -44,7 +44,7 @@ Follow these steps in order. Never skip steps.
 | 3 | **Direction sheet** | Copy `templates/direction_sheet.json` to `<dir>/direction/direction_<title>.json`. Fill all fields per [`references/workflow/music-direction.md`](references/workflow/music-direction.md). For video, run `scripts/video_score.py` first. An immersive piece also fills `immersive` (why the field does a job, anchors and movers, height plan, room changes, deliverables) per [`references/workflow/directing-space.md`](references/workflow/directing-space.md) - the keyframes and rooms themselves stay in the presets. | Complete sheet with job, feel, sections, motifs, hits, mix_intent, spatial_staging, immersive |
 | 3b | **Craft pass** | Before any note, write the six answers of [`references/workflow/director-craft.md`](references/workflow/director-craft.md) §1 (hook, arc, density map, lanes, contrast, ending) in `STATUS.md`. A ringtone, alert or loop also follows [`references/scoring/short-form-and-ringtones.md`](references/scoring/short-form-and-ringtones.md). | Six written answers; the sheet's `expression.anti_generic` filled |
 | 3c | **Emotion arc (mandatory)** | Fill `<dir>/presets/gate/chem/emotion_arc.json` (scaffolded from `templates/emotion_arc.json`) per [`references/workflow/emotion-arc.md`](references/workflow/emotion-arc.md): the user's brief quoted, the research notes it rests on, and one or two words from `references/data/presets/intent/emotions.json` per plan section with a `why`. Valence and arousal are read from the vocabulary, never typed; a changed threshold carries its own `why`. | The loader accepts it; the pipeline prints no `[WARN] emotion_arc.json is missing`; a `section_emotion` FLAG is answered in the notes |
-| 3d | **Musical structure** | Before notes: the development plan (statement, sequence, fragment, liquidation, return) in `STATUS.md`, and `meter_plan` when the form changes meter. Run `python scripts/features_report.py <score> --sheet <sheet>` before the render; it reports theme, counterpoint, harmony, meter and form as tier-3 rows. | The plan written down; no unexplained `feature.*` WARN |
+| 3d | **Musical structure** | Before notes: the development plan (statement, sequence, fragment, liquidation, return) in `STATUS.md`, the **meter decision** (`python scripts/meter.py --suggest "<the brief>"`; the sheet's `meter.why` and two rejected bars in `meter.considered`; 4/4 only when the pulse is the subject), and `meter_plan` when the form changes meter. Run `python scripts/features_report.py <score> --sheet <sheet>` before the render; it reports theme, counterpoint, harmony, meter and form as tier-3 rows. | The plan written down; no unexplained `feature.*` WARN |
 | 4 | **Create presets** | `python scripts/presets.py scaffold instruments/vocals/environments/calls/sfx <name> --project <dir>`. Every project also has its own mix preset (`scaffold mix <name> --project <dir>`, only what the piece changes; the rest is `references/data/mix_defaults.json`); the gate refuses the shipped default. Each needs unique spatial placement. A `calls` preset is one animal's call as data, played by an environment layer (`"primitive": "animal_call"`). | Presets in project with character, spatial.azimuth/distance |
 | 5 | **Write score** | Create `<dir>/scores/<title>_score.json` (declarative, references presets). Use [`templates/custom_score_template.py`](templates/custom_score_template.py) for exact control. | Valid JSON with tracks referencing presets |
 | 6 | **Render & gate** | `python scripts/pipeline.py <dir>/scores/<title>_score.json --project <dir>` | `out/master.wav` (a copy of the newest version), `out/master_vNN.wav`, `out/versions.json`, `<master>.json` tags, `stems/`, `midi/`, `reports/ci_report.json` with 0 FAIL |
@@ -121,7 +121,8 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `direct.py` | director edits on a score: pulse, lines, arcs, gains, tempo |
 | `motivic.py` | theme transforms, development plans and motif economy (`--list`, `--plan`, `--json`) |
 | `counterpoint.py` | voice-independence checks and a first-species counterline |
-| `meter.py` | `meter_plan` validation, the shared bar map, metric modulation, tuplets |
+| `palette.py` | `--suggest "<brief>"` (anchors, colours, hybrids, wildcards, with scaffold commands), `--report <score>` (different instruments, custom share, reasons) |
+| `meter.py` | `--suggest "<brief>"` (candidate bars by idiom), `meter_plan` validation, the shared bar map, metric modulation, tuplets |
 | `form.py` | sections, hook returns and the payoff check |
 | `features_report.py` | the five structural rows (tier 3) for one score |
 | `notation_export.py` | MusicXML and expressive MIDI export |
@@ -132,6 +133,9 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `research_kb.py` | knowledge-base sections into `reports/research_<topic>.md` |
 | `find_references.py` | the reference finder: `--tags`, `--list`, `--check` |
 | `soundbank.py` | SoundFont discovery, instrument names and drum keys (`--list`) |
+| `soundbank_build.py` | assemble an SF2 from licensed sample sets, with round-robin variant banks, key-off and legato banks and microphone sets; writes `<bank>.features.json` |
+| `soundbank_audit.py` | measure a bank family by family (`layers`, `centroid_ratio`, `air_db`, `rr_count`, `release_ok`, `legato_ok`, `mic_count`, `attack_ms`, `dynamic_range_db`) and pick a default from the numbers |
+| `bank_performance.py` | the performance declaration: round robin, key-off, legato, microphones and a model's takes and joined notes, from `presets/performance/` |
 | `world.py` | prints every scale, cycle and genre |
 | `sfx.py` | one-hit effects from presets (`list`, `make`) |
 | `environment.py` | ambience from presets and physical scenes; a `biome/1` preset goes to `scripts/biome/` |
@@ -248,6 +252,9 @@ exists so the agent can decide values, not so it can be quoted.
 | Gate failures | [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md), `scripts/gate_profiles.py` |
 | Intent, mood words, focus | [`references/workflow/intent-and-focus.md`](references/workflow/intent-and-focus.md), `scripts/intent.py` |
 | Instrument the bank does not have, a modelled colour, `synth:` | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), `scripts/instrument_synth.py` (`laws` prints the schema), `scripts/instrument_engine/`, `references/data/presets/instruments/`, [`knowledgebase/sound-design/instrument-acoustics.md`](knowledgebase/sound-design/instrument-acoustics.md) |
+| An invented or hybrid instrument (model + SoundFont in one stem) | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md) (hybrid section), `scripts/hybrid.py`, `references/data/presets/hybrids/` |
+| Choosing what plays (every piece, before notes) | `python scripts/palette.py --suggest "<the brief>"`, then the sheet's `instrumentation.parts[]` with a `why` and two rejected instruments; `feature.palette` checks it |
+| A world instrument (sitar, oud, kora, taiko...) | [`knowledgebase/world_instruments_db.md`](knowledgebase/world_instruments_db.md), `scripts/helpers/validate_world_instruments.py` (`--list`, `--scaffold <id>`), [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md) |
 | A default instrument or 4/4 chosen by habit | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), [`references/workflow/music-direction.md`](references/workflow/music-direction.md) section 2.14, [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md) |
 | Theme development, form, counterpoint, harmony, meter | [`references/scoring/thematic-development.md`](references/scoring/thematic-development.md), [`references/scoring/counterpoint.md`](references/scoring/counterpoint.md), [`references/scoring/harmonic-function.md`](references/scoring/harmonic-function.md), [`references/scoring/form-and-hook.md`](references/scoring/form-and-hook.md), [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md), `scripts/features_report.py` |
 | Notation, MIDI, DAW handoff | [`references/workflow/notation-and-midi.md`](references/workflow/notation-and-midi.md), `scripts/notation_export.py` |
@@ -267,6 +274,7 @@ Next: <one suggested change>.
 ## Notes & Limits
 
 - GM SoundFont used by default; SFZ libraries optional. No sung words in standard synthesis (choirs/hums are textures).
+- A SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).

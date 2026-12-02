@@ -1,0 +1,103 @@
+{
+  "name": "performance",
+  "character": "What the SoundFont renderer does beyond one sample per key: a repeated note takes the next round-robin variant the bank holds, a released string or key gets its key-off sample, a legato join plays the interval's transition sample instead of a fresh attack, and a bank that holds several microphone sets is mixed from all of them. A feature whose data is absent does nothing at all, so every bank plays exactly as it did before.",
+  "provenance": "Starting values, not measurements: the release hold is the length the renderer keeps a key-off sample alive before it lets it go, the legato window is the gap under which two notes are heard as one stroke, and the crossfade length is the shortest ramp that does not read as a step. A project sets its own numbers in <project>/presets/banks/ - this file is what it inherits.",
+  "note": "Only `name`, `character` and this note are required. A project file of the same name deep-merges over this one, so a piece writes only the keys it changes. `round_robin`, `release`, `legato` and `mics` are block names; an unknown key anywhere is an error (presets.py validate, bank_performance.validate).",
+  "round_robin": {
+    "enabled": true,
+    "roles": [
+      "melody",
+      "lead",
+      "vocal",
+      "counter",
+      "chord",
+      "arp",
+      "ostinato",
+      "bass",
+      "drum"
+    ],
+    "min_gap_s": 0.0,
+    "avoid_immediate_repeat": true,
+    "note": "round_robin.roles are the functions whose repeated notes take a fresh variant. A bank declares its variants as several bank numbers behind one GM program (soundbank_build.py `round_robin`), so nothing about the score or the program map changes.",
+    "takes": 1,
+    "variation": 0.12
+  },
+  "release": {
+    "enabled": true,
+    "roles": [
+      "melody",
+      "lead",
+      "vocal",
+      "counter",
+      "chord",
+      "arp",
+      "ostinato",
+      "bass"
+    ],
+    "gain_db": -6.0,
+    "hold_ms": 140.0,
+    "delay_ms": 0.0,
+    "min_note_s": 0.1,
+    "channels": [
+      14,
+      15
+    ],
+    "note": "A release sample plays on one of `release.channels` (never the note's own channel, so it cannot cut the note it follows) at the note's own pitch, for `hold_ms`, at `gain_db` below it. It is skipped for a note shorter than `min_note_s` (a fast trill has no key-off sample to speak of)."
+  },
+  "legato": {
+    "enabled": true,
+    "roles": [
+      "melody",
+      "lead",
+      "vocal",
+      "counter",
+      "bass"
+    ],
+    "articulations": [
+      "legato",
+      "slur"
+    ],
+    "window_s": 0.04,
+    "max_interval": 12,
+    "crossfade_ms": 30.0,
+    "sustain_delay_ms": 40.0,
+    "start_cc": 12,
+    "hold_ms": 220.0,
+    "channels": [
+      12,
+      13
+    ],
+    "note": "A join is legato when the next note starts within `window_s` of the previous note's end and its `art` is one of `legato.articulations`. The transition sample is keyed by interval (up: legato.base_key + semitones, down: legato.base_key - semitones, up to `max_interval`), and the destination's own sustain joins `sustain_delay_ms` later at `start_cc` of full level, ramping up over `crossfade_ms`."
+  },
+  "mics": {
+    "enabled": true,
+    "max_passes": 4,
+    "note": "A bank that holds more than one microphone set is rendered once per mic and summed (each pass selects that mic's bank). That costs one render per mic, so `max_passes` bounds it; a bank built from a single close recording declares one mic and pays nothing."
+  },
+  "damping": {
+    "enabled": true,
+    "articulations": ["damped", "staccato", "palm", "muted"],
+    "release_t60_s": 0.12,
+    "note": "A modelled struck or plucked part stopped by a hand or palm: a note with one of these articulations dies with this T60 from the moment it is released instead of ringing out. Starting value, not a measurement of any hand."
+  },
+  "mic_array": {
+    "enabled": true,
+    "space": "hall",
+    "reference_m": 0.35,
+    "source_radius_m": 0.15,
+    "directivity_floor_db": -12.0,
+    "room_db": -22.0,
+    "align_to": "stage",
+    "mics": [
+      {"name": "close", "distance_m": 0.35, "azimuth_deg": -12.0, "gain_db": 0.0, "room_gain_db": -6.0, "capsule": "cardioid"},
+      {"name": "stage", "distance_m": 1.8, "azimuth_deg": 28.0, "gain_db": 5.0, "room_gain_db": 0.0, "capsule": "omni"},
+      {"name": "room", "distance_m": 4.5, "azimuth_deg": -50.0, "gain_db": 8.0, "room_gain_db": 3.0, "capsule": "omni"}
+    ],
+    "note": "SIMULATED microphone positions for a modelled instrument (scripts/instrument_engine/mic_array.py), not recordings: level 1/r from reference_m, arrival delay (nearer mics aligned to `align_to`), air absorption, off-axis loss 1.086 (k a sin az)^2 dB from a source radius, the gradient-capsule proximity boost of each mic, ONE room level for the array (`room_db`) shared by every mic, and a coincident (amplitude) pan so the mono sum stays safe. Every number is a starting value (reports/research_natural_modelled_instruments.md). A bank's recorded microphone sets are the separate `mics` block. A project or a track switches it off with `{\"enabled\": false}` or moves the microphones."
+  },
+  "audit": {
+    "min_rr": 0,
+    "require_release": false,
+    "note": "What soundbank_audit.py must find before a bank may be chosen as a family's default. 0 and false are starting values: the shipped banks hold no variants and no release samples, so raising either means only a bank built with them can play."
+  }
+}

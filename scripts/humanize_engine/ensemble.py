@@ -11,6 +11,8 @@ import numpy as np
 
 import roles as rolelib
 
+DEFAULT_ASYNC_MS = 7.5       # the ensemble's stable per-part offset when a score names none (a starting value, not a measurement; ensemble players are never exactly together)
+
 
 ENSEMBLE_KEYS = ('players', 'spread_cents', 'spread_ms', 'vel_spread')
 
@@ -115,7 +117,13 @@ def asynchrony_field(score, seed=1):
     name, family and the seed only: it does not depend on which other tracks exist or on their order, which
     is what lets the renderer cache a stem per track and still keep the ensemble consistent.
     """
-    blk = (score or {}).get('asynchrony') or {}
+    blk = (score or {}).get('asynchrony')
+    if blk is None:
+        # no `asynchrony` key: a multi-part ensemble gets a light stable offset per part (natural-12). One part has nobody to
+        # be asynchronous with, and `{"amount_ms": 0.0}` is the old behaviour.
+        voiced = [t for t in (score or {}).get('tracks', []) or []
+                  if t.get('name') and not str(t.get('instrument', '')).startswith(('env:', 'sfx:'))]
+        blk = dict(amount_ms=DEFAULT_ASYNC_MS) if len(voiced) >= 2 else {}
     if not isinstance(blk, dict):
         raise ValueError(f"score.asynchrony must be an object, got {type(blk).__name__}")
     unknown = sorted(set(blk) - {'amount_ms'})

@@ -24,11 +24,40 @@ There is **no catalogue**. The engine names no instrument; every one is a JSON f
 `references/data/presets/instruments/` (shipped) or `<project>/presets/instruments/` (the project's own, deep-merged over the
 shipped one of the same name). `instrument_synth.py laws` prints the whole declarable space.
 
+## Custom instruments are primary
+
+`knowledgebase/world_instruments_db.md` (generated from `world_instruments_db.json`) lists instruments from eight regions with the `instrument/2` recipe for each. For one marked
+`native_instrument_2` or `waveguide_required`, scaffold the preset (`python scripts/helpers/validate_world_instruments.py --scaffold <id>`; it never overwrites a shipped preset), play it as
+`synth:<id>`, and let the **mic array** (`performance.mic_array`: simulated close, stage and room microphones) place it in a space. The bank sound is the fallback or a layer under it,
+because a one-layer GM sample is dry and the same note every time. `closed_loop_future` entries are played by their approximation and the report says so. Every number in a scaffolded preset
+is a starting value of its mechanism, not a measurement of one instrument: measure a recording before presenting it as the instrument.
+
+## Hybrid and invented instruments (`hybrid:<name>`)
+
+A model has velocity, takes and a placed room but no recorded body; a SoundFont program has a body but is dry and repeats. A **hybrid** plays the same written part
+through both and sums them into ONE stem (`scripts/hybrid.py`, presets in `references/data/presets/hybrids/` or `<project>/presets/hybrids/`), so the mix, the gate and
+the score see one instrument. Use it for an instrument that does not exist: a bowed glass over a cello, a flute that breathes a choir, a handpan with a music-box tick.
+
+```json
+{"character": "...", "invention": true, "sustain": true, "range": [36, 96],
+ "layers": [{"name": "glass", "source": "model", "instrument": "glass_harmonica", "gain_db": -2, "pitch_range": [60, 96], "why": "..."},
+            {"name": "body",  "source": "sf2",   "instrument": "cello", "gain_db": -5, "hpf_hz": 60, "why": "..."}],
+ "sources": ["the physics each model layer rests on"]}
+```
+
+A layer is a `model` (any `instrument/2` or `modal/1` preset, played as `synth:<name>`, through the mic array) or an `sf2` (a General MIDI name). Per layer: `gain_db`,
+`transpose`, `delay_ms`, `hpf_hz`, `lpf_hz`, `velocity_scale`, `pitch_range`, and a `why`. A hybrid must have at least one of each source, a `sources` list and a reason per
+layer, or `presets.py validate` and the project gate refuse it. Every layer plays the same humanized performance (the same seed). Seven ship: `glass_cello`, `breath_choir`,
+`steel_music_box`, `ember_santoor`, `bowl_pad`, `glass_celesta`, `rail_marimba`, built on two invented models, `rail_harp` and `glass_santoor`. An invented model is declared an
+invention in its summary and notes; its decay times and stiffness are starting values for the sound, never measurements of an object. A hybrid is a stem, not a recording of a
+real instrument, and the report says which layers played.
+
 ## Choose the source, in this order
 
 | The brief wants | Use | Why |
 |---|---|---|
-| A sound a bank already has, played normally | GM program, or SFZ if the brief says "real samples" | the sampled instrument is more lifelike than any model |
+| An instrument in the world-instruments database | `synth:<id>` (scaffolded), through the mic array | modelled velocity, takes and a placed room; a sampled one is dry and repeats |
+| A sound a bank already has, played normally, that the database does not cover | GM program, or SFZ if the brief says "real samples" | the sampled instrument is more lifelike than a model of a mechanism nobody researched |
 | A specific recording's character | `clone_instrument.py` (sampler or harmonic) | the measured spectrum of that instrument |
 | A sound no bank has, with measured physics published | `synth:<name>`, a shipped or project preset | the mode ratios are the instrument |
 | A sound only the piece imagines | a project preset built from a similar instrument's declared as an invention | a model can be a new instrument; say it is one |
@@ -110,6 +139,17 @@ refuses a file with no `voices` when a track says `synth:<name>`, rather than re
 5. **Do not EQ a model into shape.** If it is piercing, the top mode is too loud or too high: lower `gain_exp`, drop the top
    ratio, or move the line down.
 
+## A string course: `kind: "waveguide"`
+
+A modal bank rings like a bar or a bell. A struck wire string is better modelled as a loop: `resonators: [{"kind": "waveguide", ...}]` renders a
+**course** of unison strings (`sound_model.waveguide_course`) with an exact-pitch delay line, string stiffness (`stiffness`, -0.25..0), a
+velocity-dependent loss (a harder strike is brighter), the strike position (`strike_ratio`, a comb on the exciter), symmetric unison detune
+(`strings` 1..4, `detune_cents`) and a mallet roll of 0.25-0.85 ms between strings, and a hard strike's pitch rise (`pitch_droop_cents`, velocity-scaled).
+`f1: "note"` puts it on the written pitch; `t60` / `t60_at_hz` / `decay_scale` set the decay. Every number is a preset key with a range
+(`instrument_synth.py laws`); the shipped `santoor.json` is the worked example, and its body modes and detune are **starting values, not measurements**.
+The loop is compiled with numba when it is installed and runs as plain Python when it is not (`scripts/jit_compat.py`; `MUSICGEN_NO_JIT=1` forces the fallback).
+Facts, laws and limits: `knowledgebase/sound-design/waveguide-strings.md`. A waveguide has no key-off sample and no microphone positions (AGENTS.md section 1).
+
 ## Limits, stated
 
 - A model is not the instrument: no player, no maker's voicing, no recorded room, no nonlinear coupling (a wolf note, a cymbal's
@@ -117,7 +157,7 @@ refuses a file with no `voices` when a track says `synth:<name>`, rather than re
 - The engine publishes no listening test. Nothing here was auditioned; the numbers are the evidence.
 - A smooth impact pulse reaches about 1/tau, so `tau` is set for the spectrum a part needs, not from the contact time a
   measurement reports. A sustained model speaks in about `t60/6.9`, so attack and ring are two ends of one number.
-- A glissando inside a note is a pitch curve, which a note cannot ask for; write the slide as two notes or say it is not there.
+- A note's slide (`gl` cents, `gs` seconds: a meend, a bent string, a heel pressed on a head) is a variable-rate read of the rendered note (`instrument_engine.render.glide`, the sampled path's law `cents * (1 - t/gs)^2`): every partial and the body move together, the attack stays put. It cannot move one body formant on its own. A struck or plucked note marked with an articulation of `performance.damping` (`damped`, `staccato`, `palm`, `muted`) is stopped by hand: its ring dies with `release_t60_s` from its end. The humanizer carries `gl`, `gs` and `art` to the model; a bare `damp: true` is not carried.
 - The SFZ export (`export-sfz`) is a sampled snapshot for another renderer, not a licence to call it the real thing.
 - `modal/1` (the two presets shipped before `instrument/2`) is frozen and still renders: a project that already sounds a certain
   way must not change because the engine grew a format.
@@ -127,6 +167,7 @@ refuses a file with no `voices` when a track says `synth:<name>`, rather than re
 - Adrien, J.-M. (1991). *The missing link: modal synthesis.* In *Representations of Musical Signals*, MIT Press.
 - van den Doel, K., Kry, P. G. and Pai, D. K. (2001). *FoleyAutomatic.* SIGGRAPH 2001.
 - Fletcher & Rossing (1998), *The Physics of Musical Instruments*; Rossing (2004), *Acoustics of percussion instruments*.
+- Smith (CCRMA), *Physical Audio Signal Processing*; Jaffe and Smith (1983), *Extensions of the Karplus-Strong plucked-string algorithm*; Van Duyne and Smith (1994), stiffness dispersion by an all-pass.
 - Wolfe (UNSW) pages for clarinet, brass, flute and the bowed string; Moore (2018), *The Acoustics of Brass Musical Instruments*.
 - Full research note: `reports/research_instrument-physics.md`. Facts: `knowledgebase/sound-design/instrument-acoustics.md`,
   `knowledgebase/sound-design/unconventional-instruments.md`, `knowledgebase/sound-design/modal-synthesis-limits.md`.
