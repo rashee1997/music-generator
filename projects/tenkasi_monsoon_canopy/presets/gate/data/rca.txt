@@ -1,0 +1,9 @@
+[FAULT] dropout  -  tail
+    50 ms at 89.025 s (1.30 s before the end); master -72.7 dB there, floor -82.8 dB; carried by bowl -46 dB, tanpura -57 dB, monsoon -72 dB, santoor -119 dB
+      -> tail: 1.30 s before the end of the file: the decay of the last sounds crosses the floor and wobbles around it
+    100 ms at 89.360 s (0.96 s before the end); master -77.6 dB there, floor -82.8 dB; carried by bowl -47 dB, tanpura -62 dB, monsoon -73 dB, santoor -120 dB
+      -> tail: 0.96 s before the end of the file: the decay of the last sounds crosses the floor and wobbles around it
+    fix here: the ending: let the last sounds end on a smooth decay above the floor (a longer final note, the bed level), not the master fade
+    tolerance: bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0), honour_rests True (choices [True])
+    do next (render): a stem or the mix falls to nothing outside a declared rest: check the note durations against the section edge (the renderer clips a note at the bar line), and check the reverb tail
+

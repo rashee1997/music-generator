@@ -1,0 +1,317 @@
+{
+  "rows": [
+    {
+      "stem": "bowl",
+      "table": [
+        {
+          "section": "mist",
+          "start_s": 0.0,
+          "measured_db": -41.59,
+          "expected_db": -45.08,
+          "dyn": 0.15
+        },
+        {
+          "section": "alap",
+          "start_s": 11.25,
+          "measured_db": -40.78,
+          "expected_db": -39.06,
+          "dyn": 0.3
+        },
+        {
+          "section": "tabla_enters",
+          "start_s": 30.0,
+          "measured_db": -38.34,
+          "expected_db": -35.54,
+          "dyn": 0.45
+        },
+        {
+          "section": "jod",
+          "start_s": 45.0,
+          "measured_db": -34.64,
+          "expected_db": -32.34,
+          "dyn": 0.65
+        },
+        {
+          "section": "jhala_tihai",
+          "start_s": 60.0,
+          "measured_db": -31.13,
+          "expected_db": -29.05,
+          "dyn": 0.95
+        },
+        {
+          "section": "release",
+          "start_s": 75.0,
+          "measured_db": -35.91,
+          "expected_db": -42.58,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "glass_santoor",
+      "table": [
+        {
+          "section": "jhala_tihai",
+          "start_s": 60.0,
+          "measured_db": -42.65,
+          "expected_db": -46.14,
+          "dyn": 0.95
+        },
+        {
+          "section": "release",
+          "start_s": 75.0,
+          "measured_db": -58.36,
+          "expected_db": -59.68,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "gong",
+      "table": [
+        {
+          "section": "mist",
+          "start_s": 0.0,
+          "measured_db": -43.17,
+          "expected_db": -51.43,
+          "dyn": 0.15
+        },
+        {
+          "section": "alap",
+          "start_s": 11.25,
+          "measured_db": -44.17,
+          "expected_db": -45.41,
+          "dyn": 0.3
+        },
+        {
+          "section": "tabla_enters",
+          "start_s": 30.0,
+          "measured_db": -45.22,
+          "expected_db": -41.89,
+          "dyn": 0.45
+        },
+        {
+          "section": "jod",
+          "start_s": 45.0,
+          "measured_db": -43.78,
+          "expected_db": -38.7,
+          "dyn": 0.65
+        },
+        {
+          "section": "jhala_tihai",
+          "start_s": 60.0,
+          "measured_db": -39.89,
+          "expected_db": -35.4,
+          "dyn": 0.95
+        },
+        {
+          "section": "release",
+          "start_s": 75.0,
+          "measured_db": -37.23,
+          "expected_db": -48.94,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "monsoon",
+      "table": [
+        {
+          "section": "mist",
+          "start_s": 0.0,
+          "measured_db": -59.74,
+          "expected_db": -61.31,
+          "dyn": 0.15
+        },
+        {
+          "section": "alap",
+          "start_s": 11.25,
+          "measured_db": -53.62,
+          "expected_db": -55.29,
+          "dyn": 0.3
+        },
+        {
+          "section": "tabla_enters",
+          "start_s": 30.0,
+          "measured_db": -53.65,
+          "expected_db": -51.77,
+          "dyn": 0.45
+        },
+        {
+          "section": "jod",
+          "start_s": 45.0,
+          "measured_db": -53.08,
+          "expected_db": -48.57,
+          "dyn": 0.65
+        },
+        {
+          "section": "jhala_tihai",
+          "start_s": 60.0,
+          "measured_db": -48.18,
+          "expected_db": -45.28,
+          "dyn": 0.95
+        },
+        {
+          "section": "release",
+          "start_s": 75.0,
+          "measured_db": -48.08,
+          "expected_db": -58.81,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "santoor",
+      "table": [
+        {
+          "section": "alap",
+          "start_s": 11.25,
+          "measured_db": -23.53,
+          "expected_db": -27.06,
+          "dyn": 0.3
+        },
+        {
+          "section": "tabla_enters",
+          "start_s": 30.0,
+          "measured_db": -22.17,
+          "expected_db": -23.53,
+          "dyn": 0.45
+        },
+        {
+          "section": "jod",
+          "start_s": 45.0,
+          "measured_db": -21.55,
+          "expected_db": -20.34,
+          "dyn": 0.65
+        },
+        {
+          "section": "jhala_tihai",
+          "start_s": 60.0,
+          "measured_db": -25.74,
+          "expected_db": -17.04,
+          "dyn": 0.95
+        },
+        {
+          "section": "release",
+          "start_s": 75.0,
+          "measured_db": -25.49,
+          "expected_db": -30.58,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "tabla_bayan",
+      "table": [
+        {
+          "section": "tabla_enters",
+          "start_s": 30.0,
+          "measured_db": -29.7,
+          "expected_db": -29.2,
+          "dyn": 0.45
+        },
+        {
+          "section": "jod",
+          "start_s": 45.0,
+          "measured_db": -26.98,
+          "expected_db": -26.01,
+          "dyn": 0.65
+        },
+        {
+          "section": "jhala_tihai",
+          "start_s": 60.0,
+          "measured_db": -27.94,
+          "expected_db": -22.71,
+          "dyn": 0.95
+        },
+        {
+          "section": "release",
+          "start_s": 75.0,
+          "measured_db": -25.88,
+          "expected_db": -36.24,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "tabla_dayan",
+      "table": [
+        {
+          "section": "tabla_enters",
+          "start_s": 30.0,
+          "measured_db": -28.85,
+          "expected_db": -30.43,
+          "dyn": 0.45
+        },
+        {
+          "section": "jod",
+          "start_s": 45.0,
+          "measured_db": -28.52,
+          "expected_db": -27.23,
+          "dyn": 0.65
+        },
+        {
+          "section": "jhala_tihai",
+          "start_s": 60.0,
+          "measured_db": -28.49,
+          "expected_db": -23.94,
+          "dyn": 0.95
+        },
+        {
+          "section": "release",
+          "start_s": 75.0,
+          "measured_db": -29.28,
+          "expected_db": -37.47,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "tanpura",
+      "table": [
+        {
+          "section": "mist",
+          "start_s": 0.0,
+          "measured_db": -51.17,
+          "expected_db": -60.54,
+          "dyn": 0.15
+        },
+        {
+          "section": "alap",
+          "start_s": 11.25,
+          "measured_db": -52.65,
+          "expected_db": -54.52,
+          "dyn": 0.3
+        },
+        {
+          "section": "tabla_enters",
+          "start_s": 30.0,
+          "measured_db": -52.5,
+          "expected_db": -51.0,
+          "dyn": 0.45
+        },
+        {
+          "section": "jod",
+          "start_s": 45.0,
+          "measured_db": -52.52,
+          "expected_db": -47.8,
+          "dyn": 0.65
+        },
+        {
+          "section": "jhala_tihai",
+          "start_s": 60.0,
+          "measured_db": -53.08,
+          "expected_db": -44.51,
+          "dyn": 0.95
+        },
+        {
+          "section": "release",
+          "start_s": 75.0,
+          "measured_db": -55.18,
+          "expected_db": -58.04,
+          "dyn": 0.2
+        }
+      ]
+    }
+  ]
+}

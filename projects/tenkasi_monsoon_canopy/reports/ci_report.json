@@ -1,0 +1,2567 @@
+{
+  "timestamp": "2026-12-02T11:21:22Z",
+  "status": "PASSED",
+  "deliverables": {
+    "master_wav": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/out/tenkasi_monsoon_canopy.wav",
+    "midi": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/midi/tenkasi_monsoon_canopy_score.mid",
+    "duration_s": 90.9831746031746,
+    "sample_rate": 44100,
+    "outputs": [
+      "stereo"
+    ],
+    "outputs_skipped": [],
+    "output_files": [],
+    "delivered": [
+      {
+        "name": "stereo",
+        "channels": 2,
+        "layout": null,
+        "renderer": "mix_master",
+        "file": "tenkasi_monsoon_canopy.wav"
+      }
+    ],
+    "certified": [
+      "stereo"
+    ],
+    "stems_dir": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/stems",
+    "stem_count": 8,
+    "metadata": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/out/tenkasi_monsoon_canopy.json",
+    "version": 1,
+    "versioned_master": "tenkasi_monsoon_canopy_v01.wav",
+    "metadata_tagged": [
+      "title",
+      "artist",
+      "genre",
+      "copyright",
+      "comment",
+      "license",
+      "description"
+    ],
+    "versioned_metadata": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/out/tenkasi_monsoon_canopy_v01.json"
+  },
+  "measurements": {
+    "integrated_lufs": -24.000004041006974,
+    "true_peak_dbtp": -3.603630148269954,
+    "crest_factor_db": 24.40348631047921,
+    "mono_loss_db": -0.5494438201545934,
+    "mono_phone_loss_db": -1.476627030017065,
+    "clipped_samples": 0,
+    "mean_roughness": 0.0219,
+    "max_roughness": 0.0603,
+    "witek_bsi": 0.0,
+    "melodic_entropy_bits": 1.86,
+    "spiral_strain_end": 0.34
+  },
+  "ci_summary": {
+    "pass": 100,
+    "warn": 17,
+    "fail": 0
+  },
+  "ci_tiers": {
+    "1": {
+      "name": "invariant",
+      "blocks": "render-and-mix",
+      "rows": 83,
+      "pass": 73,
+      "warn": 2,
+      "fail": 0,
+      "info": 8
+    },
+    "2": {
+      "name": "expressive",
+      "blocks": "certification",
+      "rows": 24,
+      "pass": 19,
+      "warn": 2,
+      "fail": 0,
+      "info": 3
+    },
+    "3": {
+      "name": "advisory",
+      "blocks": "nothing",
+      "rows": 34,
+      "pass": 3,
+      "warn": 11,
+      "fail": 0,
+      "info": 20
+    },
+    "unclassified": [
+      "ambient_glue",
+      "delivery.direction",
+      "focus",
+      "gate_relax",
+      "glides",
+      "mix_preset",
+      "pattern",
+      "piece_type",
+      "sfx_eval",
+      "stereo.correlation"
+    ]
+  },
+  "ci_checks": [
+    {
+      "level": "PASS",
+      "check": "stem.dc",
+      "detail": "stem \"bowl\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clipping",
+      "detail": "stem \"bowl\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clicks",
+      "detail": "stem \"bowl\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dropout",
+      "detail": "stem \"bowl\": longest hole 0 ms (limit 20-1000 ms), floor -84.7 dBFS; 0 hole(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.cut",
+      "detail": "stem \"bowl\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.edge",
+      "detail": "stem \"bowl\": audible span 3.750-90.855 s against score notes 3.750-90.000 s: leading silence 0 ms, trailing silence -855 ms (limit 25 ms)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.tick",
+      "detail": "stem \"bowl\": onset autocorrelation 0.33 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 93 strong onset(s) of 988, 43 on the grid, IOI CV 1.136; peak rise 2.31 dB at those onsets over 93 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dead",
+      "detail": "stem \"bowl\": own median -37.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dc",
+      "detail": "stem \"glass_santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clipping",
+      "detail": "stem \"glass_santoor\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clicks",
+      "detail": "stem \"glass_santoor\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dropout",
+      "detail": "stem \"glass_santoor\": longest hole 0 ms (limit 20-1000 ms), floor -234.8 dBFS; 0 hole(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.cut",
+      "detail": "stem \"glass_santoor\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.edge",
+      "detail": "stem \"glass_santoor\": audible span 59.935-84.915 s against score notes 60.000-84.891 s: leading silence -65 ms, trailing silence -24 ms (limit 25 ms)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dead",
+      "detail": "stem \"glass_santoor\": own median -50.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.flatness",
+      "detail": "stem \"glass_santoor\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dc",
+      "detail": "stem \"gong\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clipping",
+      "detail": "stem \"gong\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clicks",
+      "detail": "stem \"gong\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dropout",
+      "detail": "stem \"gong\": longest hole 0 ms (limit 20-1000 ms), floor -145.5 dBFS; 0 hole(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.cut",
+      "detail": "stem \"gong\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.edge",
+      "detail": "stem \"gong\": audible span 0.000-81.905 s against score notes 0.000-81.844 s: leading silence 0 ms, trailing silence -61 ms (limit 25 ms)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.tick",
+      "detail": "stem \"gong\": onset autocorrelation 0.03 at a 255 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 1040, 1 on the grid, IOI CV 0.104; peak rise 62.06 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dead",
+      "detail": "stem \"gong\": own median -43.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dc",
+      "detail": "stem \"monsoon\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clipping",
+      "detail": "stem \"monsoon\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clicks",
+      "detail": "stem \"monsoon\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dropout",
+      "detail": "stem \"monsoon\": longest hole 0 ms (limit 20-1000 ms), floor -100.0 dBFS; 0 hole(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.cut",
+      "detail": "stem \"monsoon\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.edge",
+      "detail": "stem \"monsoon\": audible span 0.000-90.155 s against score notes 0.000-90.000 s: leading silence 0 ms, trailing silence -155 ms (limit 25 ms)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.tick",
+      "detail": "stem \"monsoon\": onset autocorrelation 0.26 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1371 strong onset(s) of 1676, 471 on the grid, IOI CV 0.617; peak rise 4.43 dB at those onsets over 1371 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dead",
+      "detail": "stem \"monsoon\": own median -53.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dc",
+      "detail": "stem \"santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clipping",
+      "detail": "stem \"santoor\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clicks",
+      "detail": "stem \"santoor\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dropout",
+      "detail": "stem \"santoor\": longest hole 0 ms (limit 20-1000 ms), floor -83.0 dBFS; 0 hole(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.cut",
+      "detail": "stem \"santoor\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.edge",
+      "detail": "stem \"santoor\": audible span 11.190-87.930 s against score notes 11.250-87.919 s: leading silence -60 ms, trailing silence -11 ms (limit 25 ms)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dead",
+      "detail": "stem \"santoor\": own median -23.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.flatness",
+      "detail": "stem \"santoor\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dc",
+      "detail": "stem \"tabla_bayan\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clipping",
+      "detail": "stem \"tabla_bayan\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clicks",
+      "detail": "stem \"tabla_bayan\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+    },
+    {
+      "level": "INFO",
+      "check": "stem.dropout",
+      "detail": "stem \"tabla_bayan\": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit"
+    },
+    {
+      "level": "INFO",
+      "check": "stem.cut",
+      "detail": "stem \"tabla_bayan\": not applied: a percussive stem has no sustained level to cut at a section boundary"
+    },
+    {
+      "level": "INFO",
+      "check": "stem.edge",
+      "detail": "stem \"tabla_bayan\": not applied: a percussive note length is a trigger, not a sound length"
+    },
+    {
+      "level": "INFO",
+      "check": "stem.tick",
+      "detail": "stem \"tabla_bayan\": not applied: a percussive stem is allowed a pulse"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dead",
+      "detail": "stem \"tabla_bayan\": own median -27.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dc",
+      "detail": "stem \"tabla_dayan\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clipping",
+      "detail": "stem \"tabla_dayan\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clicks",
+      "detail": "stem \"tabla_dayan\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+    },
+    {
+      "level": "INFO",
+      "check": "stem.dropout",
+      "detail": "stem \"tabla_dayan\": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit"
+    },
+    {
+      "level": "INFO",
+      "check": "stem.cut",
+      "detail": "stem \"tabla_dayan\": not applied: a percussive stem has no sustained level to cut at a section boundary"
+    },
+    {
+      "level": "INFO",
+      "check": "stem.edge",
+      "detail": "stem \"tabla_dayan\": not applied: a percussive note length is a trigger, not a sound length"
+    },
+    {
+      "level": "INFO",
+      "check": "stem.tick",
+      "detail": "stem \"tabla_dayan\": not applied: a percussive stem is allowed a pulse"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dead",
+      "detail": "stem \"tabla_dayan\": own median -28.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dc",
+      "detail": "stem \"tanpura\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clipping",
+      "detail": "stem \"tanpura\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.clicks",
+      "detail": "stem \"tanpura\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dropout",
+      "detail": "stem \"tanpura\": longest hole 0 ms (limit 20-1000 ms), floor -107.6 dBFS; 0 hole(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.cut",
+      "detail": "stem \"tanpura\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.edge",
+      "detail": "stem \"tanpura\": audible span 0.000-94.360 s against score notes 0.000-93.281 s: leading silence 0 ms, trailing silence -1079 ms (limit 25 ms)"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.dead",
+      "detail": "stem \"tanpura\": own median -52.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve"
+    },
+    {
+      "level": "PASS",
+      "check": "stem.flatness",
+      "detail": "stem \"tanpura\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms"
+    },
+    {
+      "level": "INFO",
+      "check": "piece_type",
+      "detail": "tenkasi_monsoon_canopy (declared)"
+    },
+    {
+      "level": "INFO",
+      "check": "focus",
+      "detail": "judged around a figure, a texture or a drone carrying the scene"
+    },
+    {
+      "level": "INFO",
+      "check": "focus",
+      "detail": "a cue may be led by a line, by a texture or by a held drone; all three are the scene's centre"
+    },
+    {
+      "level": "INFO",
+      "check": "gate_relax",
+      "detail": "pattern.loop_short: min_distinct_frac=0.06 (a cue holds a pad, a drone or an ostinato for a whole section on purpose; 6 % of the bars differing is the floor, so a part that never changes is still flagged while a section-level bed is not)"
+    },
+    {
+      "level": "INFO",
+      "check": "piece_type",
+      "detail": "tenkasi_monsoon_canopy (declared)"
+    },
+    {
+      "level": "INFO",
+      "check": "focus",
+      "detail": "judged around a figure, a texture or a drone carrying the scene"
+    },
+    {
+      "level": "INFO",
+      "check": "focus",
+      "detail": "a cue may be led by a line, by a texture or by a held drone; all three are the scene's centre"
+    },
+    {
+      "level": "INFO",
+      "check": "gate_relax",
+      "detail": "pattern.loop_short: min_distinct_frac=0.06 (a cue holds a pad, a drone or an ostinato for a whole section on purpose; 6 % of the bars differing is the floor, so a part that never changes is still flagged while a section-level bed is not)"
+    },
+    {
+      "level": "PASS",
+      "check": "mix_preset",
+      "detail": "\"tenkasi_monsoon_canopy_mix\" customises 1 mix value(s): note"
+    },
+    {
+      "level": "PASS",
+      "check": "note_collision",
+      "detail": "no pitch is attacked twice on one beat or re-attacked while ringing"
+    },
+    {
+      "level": "PASS",
+      "check": "melodic_contour_feel",
+      "detail": "Track 'santoor' maintains natural melodic arch and stepwise balance (86% conjunct)"
+    },
+    {
+      "level": "PASS",
+      "check": "melodic_contour_feel",
+      "detail": "Track 'glass_santoor' maintains natural melodic arch and stepwise balance (80% conjunct)"
+    },
+    {
+      "level": "PASS",
+      "check": "groove_pocket_lock",
+      "detail": "Rhythmic groove pocket locked (autocorrelation 0.80 >= 0.3)"
+    },
+    {
+      "level": "PASS",
+      "check": "spiral_tension_arc",
+      "detail": "Cadential home resolution confirmed (final tensile strain 0.00 <= 0.51)"
+    },
+    {
+      "level": "WARN",
+      "check": "witek_groove_curve",
+      "detail": "Bar Syncopation Index 0.00/bar is under the pocket 0.4. Add syncopated pickups before strong beats."
+    },
+    {
+      "level": "PASS",
+      "check": "melodic_information_entropy",
+      "detail": "Track 'santoor' melodic information entropy in optimal human cognition corridor (1.86 bits)"
+    },
+    {
+      "level": "PASS",
+      "check": "melodic_information_entropy",
+      "detail": "Track 'glass_santoor' melodic information entropy in optimal human cognition corridor (3.56 bits)"
+    },
+    {
+      "level": "INFO",
+      "check": "expr.tension_ic",
+      "detail": "Track 'santoor': harmonic tension (Chew) and melodic information content per two bars correlate -0.51 over 11 windows"
+    },
+    {
+      "level": "INFO",
+      "check": "expr.ic_profile",
+      "detail": "Track 'santoor': information content mean 1.86 bits, uncertainty mean 1.82 bits; per bar 0.1-5.4 bits over 20 bars; rhythm 1.64 bits"
+    },
+    {
+      "level": "PASS",
+      "check": "expr.surprise_grounded",
+      "detail": "Track 'santoor': 8% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%"
+    },
+    {
+      "level": "INFO",
+      "check": "expr.ic_profile",
+      "detail": "Track 'glass_santoor': information content mean 3.56 bits, uncertainty mean 3.13 bits; per bar 1.0-4.9 bits over 7 bars; rhythm 2.85 bits"
+    },
+    {
+      "level": "PASS",
+      "check": "expr.surprise_grounded",
+      "detail": "Track 'glass_santoor': 36% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%"
+    },
+    {
+      "level": "PASS",
+      "check": "orch.voice_leading",
+      "detail": "2 pair(s) of lines: no parallel fifths or undoubled octaves above the limit"
+    },
+    {
+      "level": "WARN",
+      "check": "pattern",
+      "detail": "tanpura: velocity barely moves (sd 0.03 on a mean of 0.29, 11% of it). Accent by phrase, add ghost notes, swell and fade"
+    },
+    {
+      "level": "WARN",
+      "check": "pattern",
+      "detail": "tabla_bayan: velocity barely moves (sd 0.07 on a mean of 0.51, 13% of it). Accent by phrase, add ghost notes, swell and fade"
+    },
+    {
+      "level": "PASS",
+      "check": "pattern.track_flags_max",
+      "detail": "no part carries more than 1 repetition flags on its own"
+    },
+    {
+      "level": "PASS",
+      "check": "shape.contrast",
+      "detail": "quietest section 'mist' at 40 against loudest 'jhala_tihai' at 65 (spread 25 of 12 MIDI units), density 7.2x (needs 1.6x)"
+    },
+    {
+      "level": "PASS",
+      "check": "glides",
+      "detail": "no bend clipped (range +-12 semitones)"
+    },
+    {
+      "level": "PASS",
+      "check": "channels",
+      "detail": "every microtone note had its own channel"
+    },
+    {
+      "level": "INFO",
+      "check": "expr.agogic_coupling",
+      "detail": "Track 'glass_santoor': onsets/velocities against melodic surprise: timing rho +0.76; velocity rho +0.69 (want at least +0.15)"
+    },
+    {
+      "level": "WARN",
+      "check": "expr.agogic_coupling",
+      "detail": "Track 'santoor': onsets/velocities against melodic surprise: timing rho +0.64; velocity rho -0.06 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
+    },
+    {
+      "level": "PASS",
+      "check": "audio",
+      "detail": "true peak -3.6 dBTP"
+    },
+    {
+      "level": "PASS",
+      "check": "audio",
+      "detail": "loudness -24.0 LUFS vs target -24.0 (-0.0)"
+    },
+    {
+      "level": "PASS",
+      "check": "audio",
+      "detail": "dynamics move (short-term loudness std 8.6 dB, range 23.2 LU)"
+    },
+    {
+      "level": "WARN",
+      "check": "audio",
+      "detail": "mud: 250-500 Hz dominates the bass and mid regions - cut 2-4 dB around 300 Hz on chords/pads"
+    },
+    {
+      "level": "WARN",
+      "check": "audio",
+      "detail": "low end is wide (-6 dB side/mid below 120 Hz) - mono the bass (mono_below)"
+    },
+    {
+      "level": "INFO",
+      "check": "master.micro_dynamics",
+      "detail": "PLR 20.4 LU, PSR 17.8 LU, LRA 16.9 LU, true peak -3.60 dBTP (4x -3.60, 8x -3.60): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+    },
+    {
+      "level": "PASS",
+      "check": "silence",
+      "detail": "no silent gap of 1 s or more in the middle of the piece"
+    },
+    {
+      "level": "PASS",
+      "check": "clicks",
+      "detail": "no click: no single-sample jump above 0.5 FS and no high-pass/LPC impulse event"
+    },
+    {
+      "level": "PASS",
+      "check": "natural_aliasing",
+      "detail": "15-22 kHz holds -92.0 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
+    },
+    {
+      "level": "PASS",
+      "check": "cochlear_roughness",
+      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.022, max 0.060 <= 0.070)"
+    },
+    {
+      "level": "PASS",
+      "check": "render.finite",
+      "detail": "_draft_tenkasi_monsoon_canopy.wav: every sample of every channel is a finite number"
+    },
+    {
+      "level": "PASS",
+      "check": "delivery.true_peak",
+      "detail": "stereo: worst channel true peak -3.6 dBTP (ceiling -1.5 dBTP; per channel -5.5, -3.6)"
+    },
+    {
+      "level": "PASS",
+      "check": "channel.virtual",
+      "detail": "stereo: 2 channel(s); no declared layout, so the checks are per channel (no spatial balance); every channel is finite"
+    },
+    {
+      "level": "PASS",
+      "check": "channel.bars",
+      "detail": "stereo: 25 bars checked on 2 channel(s); no isolated channel jump, dropout, balance swing or polarity conflict in any bar"
+    },
+    {
+      "level": "PASS",
+      "check": "stereo.correlation",
+      "detail": "stereo: inter-channel correlation +0.77 (floor +0.15: below it the centre is cancelling)"
+    },
+    {
+      "level": "PASS",
+      "check": "dropout",
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -83.6 dBFS; 0 hole(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "cut.hard",
+      "detail": "largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    },
+    {
+      "level": "PASS",
+      "check": "end.abrupt",
+      "detail": "end level -144.1 dBFS (limit -45), decay over final 300 ms 65.6 dB (limit 12); natural release"
+    },
+    {
+      "level": "PASS",
+      "check": "clipping",
+      "detail": "0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+    },
+    {
+      "level": "PASS",
+      "check": "master.dc",
+      "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+    },
+    {
+      "level": "PASS",
+      "check": "tempo.audio",
+      "detail": "measured 64.1 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 4.9x the median); beat tracker said 129.2; four-quarter drift 2.3 BPM reported, not decisive"
+    },
+    {
+      "level": "PASS",
+      "check": "section.energy",
+      "detail": "Spearman rho 0.94 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)"
+    },
+    {
+      "level": "PASS",
+      "check": "mix.band_fold",
+      "detail": "no auditory band from 100 to 5000 Hz loses more than 3.5 dB in mono"
+    },
+    {
+      "level": "PASS",
+      "check": "ambient_glue",
+      "detail": "shared acoustic space unified on \"tenkasi_monsoon_canopy_room\" reverb convolution bus"
+    },
+    {
+      "level": "PASS",
+      "check": "ambient_bed",
+      "detail": "ambient stem \"monsoon\" glides smoothly with zero dropouts or pumping (max 0.5s delta: 4.2 dB)"
+    },
+    {
+      "level": "PASS",
+      "check": "sfx_eval",
+      "detail": "track \"monsoon\": no tonal excess, no cycle, transients vary, centroid 1961 Hz, crest 40.0"
+    },
+    {
+      "level": "PASS",
+      "check": "intent.vocabulary",
+      "detail": "emotions=['wonder', 'calm'], registers=['film_underscore'], scenes=['establish', 'reveal']"
+    },
+    {
+      "level": "PASS",
+      "check": "intent.avoid",
+      "detail": "4 gesture(s) measured clear: four_on_floor, sudden_loud, bright_staccato, major_cadence"
+    },
+    {
+      "level": "PASS",
+      "check": "balance",
+      "detail": "every accompaniment stem sits within its role allowance of the lead"
+    },
+    {
+      "level": "INFO",
+      "check": "spatial.z_separation",
+      "detail": "20 competing pair(s) carry no declared staging (a test-mode cue has no presets), so their separation is not judged; a project places every part in a preset"
+    },
+    {
+      "level": "PASS",
+      "check": "spectral.equal_loudness",
+      "detail": "highest ear-weighted 2500-5000 Hz excess is +1.4 dB on \"tabla_bayan\" (warn 6): no stem spikes in the 2.5-5 kHz sensitivity zone"
+    },
+    {
+      "level": "INFO",
+      "check": "harmonic_concordance",
+      "detail": "ambient track \"monsoon\" is broadband (2 of 972 frames hold resolved harmonics, so its pitch classes are noise): a semitone clash is not measurable here"
+    },
+    {
+      "level": "INFO",
+      "check": "kick_grid",
+      "detail": "23% of kick transients within 40 ms of 64 BPM grid (loose / humanized swing)"
+    },
+    {
+      "level": "PASS",
+      "check": "erb_binaural_masking",
+      "detail": "Lead vocal/melody has clear auditory separation across all 8 ERB critical bands (250-4000 Hz)"
+    },
+    {
+      "level": "INFO",
+      "check": "masking.excess",
+      "detail": "the beds sit above the figure in 4000-5600 Hz +4.1 dB, 5600-8000 Hz +1.8 dB, 80-120 Hz +1.5 dB (band-level masking proxy; a report, not a threshold)"
+    },
+    {
+      "level": "INFO",
+      "check": "ear.fatigue",
+      "detail": "adaptation index peaks at 0.38 (warn above 0.6 for 5 s at stable loudness)"
+    },
+    {
+      "level": "WARN",
+      "check": "ear.mod_roughness",
+      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 31 frames from 31 s (peak 1.00). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
+    },
+    {
+      "level": "INFO",
+      "check": "ear.masking",
+      "detail": "\"santoor\" holds at least 50% of the neural activity in its own channels in 88% of its active frames (want 70%); median share 0.65"
+    },
+    {
+      "level": "INFO",
+      "check": "ear.pitch_salience",
+      "detail": "\"santoor\" keeps its pitch (salience >= 0.25, same f0 within 6 %) in 66% of its pitched frames (want 50%)"
+    },
+    {
+      "level": "INFO",
+      "check": "ear.iacc",
+      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.64 (window 0.1..0.98, reported only: the piece is not immersive)"
+    },
+    {
+      "level": "INFO",
+      "check": "chem.model",
+      "detail": "7 inferred pools at 0.25 s steps, tiers DA_ant B, DA_con B, NE B, CORT C, OXT C, END C, PSNS C; every constant is a starting value and no chem row can FAIL. A row says the arc contains (or lacks) the elicitors of a reward cycle: anticipation, consummation, load, warmth, drive, recovery. It does not say a listener will feel anything (docs/NEUROCHEMICAL-AFFECT-PLAN.md)"
+    },
+    {
+      "level": "WARN",
+      "check": "chem.reward_build",
+      "detail": "there is no measurable change at the strongest measured change at 74.5 s (the sheet declares no hits_at) to build towards (the change measures below the event floor), so the anticipation has nothing to earn. 0.0 s lead, peak 0.50. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+    },
+    {
+      "level": "WARN",
+      "check": "chem.reward_arrival",
+      "detail": "the consummation pool peaks at 0.12 at 92.8 s (want 0.5); the hit changes the level by -4.8 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
+    },
+    {
+      "level": "INFO",
+      "check": "chem.stress_load",
+      "detail": "tension is carried and released: load averages 0.24, 0.0 s unresolved, 100% of peaks resolve. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, surprise, consonance"
+    },
+    {
+      "level": "WARN",
+      "check": "chem.affiliation",
+      "detail": "warmth averages 0.33 (want 0.45). Lever: give the lead a singable legato contour, add a voice or a hum, or slow the harmonic rhythm. Tier C (peripheral oxytocin assays disagree: Ooishi 2017 raised it, group singing lowered it); inputs: legato, vocal, consonance, slow_tempo, pulse"
+    },
+    {
+      "level": "WARN",
+      "check": "chem.motor_drive",
+      "detail": "the drive pool averages 0.21 (want 0.4); bar syncopation 0.00 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.08 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+    },
+    {
+      "level": "INFO",
+      "check": "chem.recovery",
+      "detail": "the piece comes down: 81% below its peak, load ends at 0.02, arousal at 0.40. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
+    },
+    {
+      "level": "WARN",
+      "check": "chem.arc_variety",
+      "detail": "only 2 of 7 pools move (want 3). Lever: change the state between sections and delete a duplicate arrival. Reads the traced pools, not the listener; a second identical arrival releases less because the availability pool is spent (the anti-cliche term in gate/chem/model.json)"
+    },
+    {
+      "level": "INFO",
+      "check": "chem.mood_connection",
+      "detail": "not measured: no mood word in the sheet or the score resolves to an intent emotion. Declare intent.emotions in the direction sheet (or meta.emotion in the score) so the signature can be compared with a mood target"
+    },
+    {
+      "level": "INFO",
+      "check": "chem.genre_connection",
+      "detail": "genre \"undeclared\" maps to the \"default\" family, which sets no constraint: the signature is reported by the rows above. Declare meta.genre, or add the genre to gate/chem/genres.json"
+    },
+    {
+      "level": "WARN",
+      "check": "modulation_flutter",
+      "detail": "\"santoor\" (melody) swings 0.22 of its level at 6-25 Hz (around 31.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
+    },
+    {
+      "level": "INFO",
+      "check": "delivery.direction",
+      "detail": "no project folder, so no direction sheet: the delivery is not judged against one"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:mud",
+      "detail": "energy below 400 Hz is +4.6 dB over 400 Hz-4 kHz; \"santoor\" contributes most. A cut near 250-350 Hz or a higher high-pass is the usual fix"
+    },
+    {
+      "level": "INFO",
+      "check": "mix:dull top",
+      "detail": "1.2-4 kHz is -20.2 dB under the mids: the mix may read as dark or distant; that can be deliberate"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:spectral overlap",
+      "detail": "\"gong\" and \"tanpura\" overlap within 4 dB in sub, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:spectral overlap",
+      "detail": "\"santoor\" and \"glass_santoor\" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:spectral overlap",
+      "detail": "\"tabla_dayan\" and \"tabla_bayan\" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "INFO",
+      "check": "mix:reverb buildup",
+      "detail": "6 stems route to the shared room; if the mix reads as washy, lower the return (mix.reverb_return) before shortening the room"
+    },
+    {
+      "level": "INFO",
+      "check": "music21_tonality",
+      "detail": "modal center analyzed as G major (correlation 0.65)"
+    },
+    {
+      "level": "INFO",
+      "check": "music21_registers",
+      "detail": "register note: 'int' object has no attribute 'lower'"
+    },
+    {
+      "level": "INFO",
+      "check": "music21_contour",
+      "detail": "contour note: 'int' object has no attribute 'lower'"
+    },
+    {
+      "level": "PASS",
+      "check": "music21_harmonic_rhythm",
+      "detail": "231 vertical harmonic slices analyzed across multi-track arrangement"
+    }
+  ],
+  "mode": "project",
+  "gate": {
+    "mode": "full",
+    "stopped": null,
+    "cache": {
+      "dir": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/.cache/mix",
+      "hits": 0,
+      "stems": 8
+    },
+    "stages": {
+      "stem": {
+        "stage": "stem",
+        "mode": "full",
+        "fails": 0,
+        "warns": 0,
+        "rows": 68,
+        "profile": "tenkasi_monsoon_canopy",
+        "total_ms": 3571.6523590000406,
+        "timings": {
+          "bowl": 1224.744223000016,
+          "glass_santoor": 739.6962830000575,
+          "gong": 1234.15033699996,
+          "monsoon": 1283.556310999984,
+          "santoor": 631.1174789999541,
+          "tabla_bayan": 373.24510099995223,
+          "tabla_dayan": 384.44033400003264,
+          "tanpura": 804.11597300008
+        },
+        "workers": 3,
+        "metrics": [
+          {
+            "row": "stem.dc",
+            "stage": "stem",
+            "stem": "bowl",
+            "level": "PASS",
+            "value": 8.663061236926901e-07,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.0009991336938763072,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"bowl\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "channel_means": [
+              -4.600988402867832e-13,
+              -3.0162529063577713e-13
+            ],
+            "drift": 8.663061236926901e-07
+          },
+          {
+            "row": "stem.clipping",
+            "stage": "stem",
+            "stem": "bowl",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"bowl\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)",
+            "flat_runs": 0
+          },
+          {
+            "row": "stem.clicks",
+            "stage": "stem",
+            "stem": "bowl",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"bowl\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
+            "mad_count": 0,
+            "lpc_count": 0,
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
+          },
+          {
+            "row": "stem.dropout",
+            "stage": "stem",
+            "stem": "bowl",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 20.0,
+            "margin": -20.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"bowl\": longest hole 0 ms (limit 20-1000 ms), floor -84.7 dBFS; 0 hole(s)",
+            "holes": []
+          },
+          {
+            "row": "stem.cut",
+            "stage": "stem",
+            "stem": "bowl",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"bowl\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+            "drops": [
+              12.4,
+              12.6
+            ],
+            "exempted": []
+          },
+          {
+            "row": "stem.edge",
+            "stage": "stem",
+            "stem": "bowl",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 25.0,
+            "margin": -25.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"bowl\": audible span 3.750-90.855 s against score notes 3.750-90.000 s: leading silence 0 ms, trailing silence -855 ms (limit 25 ms)",
+            "head_ms": 0.0,
+            "tail_ms": -855.0,
+            "fail": false
+          },
+          {
+            "row": "stem.tick",
+            "stage": "stem",
+            "stem": "bowl",
+            "level": "PASS",
+            "value": 0.3299976400026757,
+            "unit": "rho",
+            "threshold": 0.35,
+            "margin": -0.020002359997324304,
+            "worst_times_s": [
+              3.7849
+            ],
+            "calibrated": false,
+            "detail": "stem \"bowl\": onset autocorrelation 0.33 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 93 strong onset(s) of 988, 43 on the grid, IOI CV 1.136; peak rise 2.31 dB at those onsets over 93 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00",
+            "periodic": false,
+            "period_ms": 92.87981859410431,
+            "events": 93,
+            "cv": 1.1361387223658796,
+            "grid_matched": 43,
+            "tempogram_ratio": 0.7618719392621933,
+            "plp_ratio": 0.9999999999982209,
+            "rise_db": 2.305,
+            "rise_onsets": 93
+          },
+          {
+            "row": "stem.dead",
+            "stage": "stem",
+            "stem": "bowl",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"bowl\": own median -37.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve",
+            "fail": false,
+            "table": [
+              {
+                "section": "mist",
+                "start_s": 0.0,
+                "measured_db": -41.59,
+                "expected_db": -45.08,
+                "dyn": 0.15
+              },
+              {
+                "section": "alap",
+                "start_s": 11.25,
+                "measured_db": -40.78,
+                "expected_db": -39.06,
+                "dyn": 0.3
+              },
+              {
+                "section": "tabla_enters",
+                "start_s": 30.0,
+                "measured_db": -38.34,
+                "expected_db": -35.54,
+                "dyn": 0.45
+              },
+              {
+                "section": "jod",
+                "start_s": 45.0,
+                "measured_db": -34.64,
+                "expected_db": -32.34,
+                "dyn": 0.65
+              },
+              {
+                "section": "jhala_tihai",
+                "start_s": 60.0,
+                "measured_db": -31.13,
+                "expected_db": -29.05,
+                "dyn": 0.95
+              },
+              {
+                "section": "release",
+                "start_s": 75.0,
+                "measured_db": -35.91,
+                "expected_db": -42.58,
+                "dyn": 0.2
+              }
+            ],
+            "dead": false
+          },
+          {
+            "row": "stem.dc",
+            "stage": "stem",
+            "stem": "glass_santoor",
+            "level": "PASS",
+            "value": 2.0769498114033048e-07,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.0009997923050188598,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"glass_santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "channel_means": [
+              1.32691996156619e-13,
+              1.1319066677156805e-13
+            ],
+            "drift": 2.0769498114033048e-07
+          },
+          {
+            "row": "stem.clipping",
+            "stage": "stem",
+            "stem": "glass_santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"glass_santoor\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)",
+            "flat_runs": 0
+          },
+          {
+            "row": "stem.clicks",
+            "stage": "stem",
+            "stem": "glass_santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"glass_santoor\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
+            "mad_count": 0,
+            "lpc_count": 0,
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
+          },
+          {
+            "row": "stem.dropout",
+            "stage": "stem",
+            "stem": "glass_santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 20.0,
+            "margin": -20.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"glass_santoor\": longest hole 0 ms (limit 20-1000 ms), floor -234.8 dBFS; 0 hole(s)",
+            "holes": []
+          },
+          {
+            "row": "stem.cut",
+            "stage": "stem",
+            "stem": "glass_santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"glass_santoor\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+            "drops": [
+              17.6,
+              13.2
+            ],
+            "exempted": []
+          },
+          {
+            "row": "stem.edge",
+            "stage": "stem",
+            "stem": "glass_santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 25.0,
+            "margin": -25.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"glass_santoor\": audible span 59.935-84.915 s against score notes 60.000-84.891 s: leading silence -65 ms, trailing silence -24 ms (limit 25 ms)",
+            "head_ms": -65.0,
+            "tail_ms": -24.4,
+            "fail": false
+          },
+          {
+            "row": "stem.dead",
+            "stage": "stem",
+            "stem": "glass_santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"glass_santoor\": own median -50.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve",
+            "fail": false,
+            "table": [
+              {
+                "section": "jhala_tihai",
+                "start_s": 60.0,
+                "measured_db": -42.65,
+                "expected_db": -46.14,
+                "dyn": 0.95
+              },
+              {
+                "section": "release",
+                "start_s": 75.0,
+                "measured_db": -58.36,
+                "expected_db": -59.68,
+                "dyn": 0.2
+              }
+            ],
+            "dead": false
+          },
+          {
+            "row": "stem.flatness",
+            "stage": "stem",
+            "stem": "glass_santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "flatness",
+            "threshold": 0.1,
+            "margin": -0.1,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"glass_santoor\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
+            "windows": 0
+          },
+          {
+            "row": "stem.dc",
+            "stage": "stem",
+            "stem": "gong",
+            "level": "PASS",
+            "value": 2.3565351755134436e-07,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.0009997643464824486,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"gong\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "channel_means": [
+              1.6735680067308872e-07,
+              1.3822313617271327e-07
+            ],
+            "drift": 2.3565351755134436e-07
+          },
+          {
+            "row": "stem.clipping",
+            "stage": "stem",
+            "stem": "gong",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"gong\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)",
+            "flat_runs": 0
+          },
+          {
+            "row": "stem.clicks",
+            "stage": "stem",
+            "stem": "gong",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"gong\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
+            "mad_count": 0,
+            "lpc_count": 0,
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
+          },
+          {
+            "row": "stem.dropout",
+            "stage": "stem",
+            "stem": "gong",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 20.0,
+            "margin": -20.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"gong\": longest hole 0 ms (limit 20-1000 ms), floor -145.5 dBFS; 0 hole(s)",
+            "holes": []
+          },
+          {
+            "row": "stem.cut",
+            "stage": "stem",
+            "stem": "gong",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"gong\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+            "drops": [
+              12.3,
+              12.5,
+              12.4
+            ],
+            "exempted": []
+          },
+          {
+            "row": "stem.edge",
+            "stage": "stem",
+            "stem": "gong",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 25.0,
+            "margin": -25.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"gong\": audible span 0.000-81.905 s against score notes 0.000-81.844 s: leading silence 0 ms, trailing silence -61 ms (limit 25 ms)",
+            "head_ms": 0.0,
+            "tail_ms": -61.3,
+            "fail": false
+          },
+          {
+            "row": "stem.tick",
+            "stage": "stem",
+            "stem": "gong",
+            "level": "PASS",
+            "value": 0.03358672841436371,
+            "unit": "rho",
+            "threshold": 0.35,
+            "margin": -0.31641327158563626,
+            "worst_times_s": [
+              11.2849
+            ],
+            "calibrated": false,
+            "detail": "stem \"gong\": onset autocorrelation 0.03 at a 255 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 1040, 1 on the grid, IOI CV 0.104; peak rise 62.06 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
+            "periodic": false,
+            "period_ms": 255.41950113378687,
+            "events": 5,
+            "cv": 0.1042369187714674,
+            "grid_matched": 1,
+            "tempogram_ratio": 0.9972850546017055,
+            "plp_ratio": 0.9999999999981959,
+            "rise_db": 62.057,
+            "rise_onsets": 5
+          },
+          {
+            "row": "stem.dead",
+            "stage": "stem",
+            "stem": "gong",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"gong\": own median -43.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve",
+            "fail": false,
+            "table": [
+              {
+                "section": "mist",
+                "start_s": 0.0,
+                "measured_db": -43.17,
+                "expected_db": -51.43,
+                "dyn": 0.15
+              },
+              {
+                "section": "alap",
+                "start_s": 11.25,
+                "measured_db": -44.17,
+                "expected_db": -45.41,
+                "dyn": 0.3
+              },
+              {
+                "section": "tabla_enters",
+                "start_s": 30.0,
+                "measured_db": -45.22,
+                "expected_db": -41.89,
+                "dyn": 0.45
+              },
+              {
+                "section": "jod",
+                "start_s": 45.0,
+                "measured_db": -43.78,
+                "expected_db": -38.7,
+                "dyn": 0.65
+              },
+              {
+                "section": "jhala_tihai",
+                "start_s": 60.0,
+                "measured_db": -39.89,
+                "expected_db": -35.4,
+                "dyn": 0.95
+              },
+              {
+                "section": "release",
+                "start_s": 75.0,
+                "measured_db": -37.23,
+                "expected_db": -48.94,
+                "dyn": 0.2
+              }
+            ],
+            "dead": false
+          },
+          {
+            "row": "stem.dc",
+            "stage": "stem",
+            "stem": "monsoon",
+            "level": "PASS",
+            "value": 2.3705711649998693e-07,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.0009997629428835,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"monsoon\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "channel_means": [
+              -1.5345220129896644e-10,
+              -4.458870494067782e-10
+            ],
+            "drift": 2.3705711649998693e-07
+          },
+          {
+            "row": "stem.clipping",
+            "stage": "stem",
+            "stem": "monsoon",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"monsoon\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)",
+            "flat_runs": 0
+          },
+          {
+            "row": "stem.clicks",
+            "stage": "stem",
+            "stem": "monsoon",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"monsoon\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
+            "mad_count": 0,
+            "lpc_count": 0,
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
+          },
+          {
+            "row": "stem.dropout",
+            "stage": "stem",
+            "stem": "monsoon",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 20.0,
+            "margin": -20.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"monsoon\": longest hole 0 ms (limit 20-1000 ms), floor -100.0 dBFS; 0 hole(s)",
+            "holes": []
+          },
+          {
+            "row": "stem.cut",
+            "stage": "stem",
+            "stem": "monsoon",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"monsoon\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+            "drops": [
+              13.7,
+              12.2,
+              14.3,
+              17.9,
+              21.6,
+              12.1,
+              17.2,
+              25.5
+            ],
+            "exempted": []
+          },
+          {
+            "row": "stem.edge",
+            "stage": "stem",
+            "stem": "monsoon",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 25.0,
+            "margin": -25.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"monsoon\": audible span 0.000-90.155 s against score notes 0.000-90.000 s: leading silence 0 ms, trailing silence -155 ms (limit 25 ms)",
+            "head_ms": 0.0,
+            "tail_ms": -155.0,
+            "fail": false
+          },
+          {
+            "row": "stem.tick",
+            "stage": "stem",
+            "stem": "monsoon",
+            "level": "PASS",
+            "value": 0.25862097806478856,
+            "unit": "rho",
+            "threshold": 0.35,
+            "margin": -0.09137902193521141,
+            "worst_times_s": [
+              0.0348
+            ],
+            "calibrated": false,
+            "detail": "stem \"monsoon\": onset autocorrelation 0.26 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1371 strong onset(s) of 1676, 471 on the grid, IOI CV 0.617; peak rise 4.43 dB at those onsets over 1371 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00",
+            "periodic": false,
+            "period_ms": 104.48979591836735,
+            "events": 1371,
+            "cv": 0.6165838732147713,
+            "grid_matched": 471,
+            "tempogram_ratio": 0.7687849213186231,
+            "plp_ratio": 0.9999999999980443,
+            "rise_db": 4.429,
+            "rise_onsets": 1371
+          },
+          {
+            "row": "stem.dead",
+            "stage": "stem",
+            "stem": "monsoon",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"monsoon\": own median -53.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve",
+            "fail": false,
+            "table": [
+              {
+                "section": "mist",
+                "start_s": 0.0,
+                "measured_db": -59.74,
+                "expected_db": -61.31,
+                "dyn": 0.15
+              },
+              {
+                "section": "alap",
+                "start_s": 11.25,
+                "measured_db": -53.62,
+                "expected_db": -55.29,
+                "dyn": 0.3
+              },
+              {
+                "section": "tabla_enters",
+                "start_s": 30.0,
+                "measured_db": -53.65,
+                "expected_db": -51.77,
+                "dyn": 0.45
+              },
+              {
+                "section": "jod",
+                "start_s": 45.0,
+                "measured_db": -53.08,
+                "expected_db": -48.57,
+                "dyn": 0.65
+              },
+              {
+                "section": "jhala_tihai",
+                "start_s": 60.0,
+                "measured_db": -48.18,
+                "expected_db": -45.28,
+                "dyn": 0.95
+              },
+              {
+                "section": "release",
+                "start_s": 75.0,
+                "measured_db": -48.08,
+                "expected_db": -58.81,
+                "dyn": 0.2
+              }
+            ],
+            "dead": false
+          },
+          {
+            "row": "stem.dc",
+            "stage": "stem",
+            "stem": "santoor",
+            "level": "PASS",
+            "value": 5.887448705506099e-06,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.000994112551294494,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
+            "channel_means": [
+              2.1077433401672257e-12,
+              1.790644767404603e-13
+            ],
+            "drift": 5.887448705506099e-06
+          },
+          {
+            "row": "stem.clipping",
+            "stage": "stem",
+            "stem": "santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"santoor\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)",
+            "flat_runs": 0
+          },
+          {
+            "row": "stem.clicks",
+            "stage": "stem",
+            "stem": "santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"santoor\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
+            "mad_count": 0,
+            "lpc_count": 0,
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
+          },
+          {
+            "row": "stem.dropout",
+            "stage": "stem",
+            "stem": "santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 20.0,
+            "margin": -20.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"santoor\": longest hole 0 ms (limit 20-1000 ms), floor -83.0 dBFS; 0 hole(s)",
+            "holes": []
+          },
+          {
+            "row": "stem.cut",
+            "stage": "stem",
+            "stem": "santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"santoor\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+            "drops": [],
+            "exempted": []
+          },
+          {
+            "row": "stem.edge",
+            "stage": "stem",
+            "stem": "santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 25.0,
+            "margin": -25.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"santoor\": audible span 11.190-87.930 s against score notes 11.250-87.919 s: leading silence -60 ms, trailing silence -11 ms (limit 25 ms)",
+            "head_ms": -60.0,
+            "tail_ms": -11.2,
+            "fail": false
+          },
+          {
+            "row": "stem.dead",
+            "stage": "stem",
+            "stem": "santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"santoor\": own median -23.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+            "fail": false,
+            "table": [
+              {
+                "section": "alap",
+                "start_s": 11.25,
+                "measured_db": -23.53,
+                "expected_db": -27.06,
+                "dyn": 0.3
+              },
+              {
+                "section": "tabla_enters",
+                "start_s": 30.0,
+                "measured_db": -22.17,
+                "expected_db": -23.53,
+                "dyn": 0.45
+              },
+              {
+                "section": "jod",
+                "start_s": 45.0,
+                "measured_db": -21.55,
+                "expected_db": -20.34,
+                "dyn": 0.65
+              },
+              {
+                "section": "jhala_tihai",
+                "start_s": 60.0,
+                "measured_db": -25.74,
+                "expected_db": -17.04,
+                "dyn": 0.95
+              },
+              {
+                "section": "release",
+                "start_s": 75.0,
+                "measured_db": -25.49,
+                "expected_db": -30.58,
+                "dyn": 0.2
+              }
+            ],
+            "dead": false
+          },
+          {
+            "row": "stem.flatness",
+            "stage": "stem",
+            "stem": "santoor",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "flatness",
+            "threshold": 0.1,
+            "margin": -0.1,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"santoor\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
+            "windows": 0
+          },
+          {
+            "row": "stem.dc",
+            "stage": "stem",
+            "stem": "tabla_bayan",
+            "level": "PASS",
+            "value": 5.915242758959622e-06,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.0009940847572410404,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tabla_bayan\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
+            "channel_means": [
+              2.8174373940933484e-11,
+              1.794107470830377e-11
+            ],
+            "drift": 5.915242758959622e-06
+          },
+          {
+            "row": "stem.clipping",
+            "stage": "stem",
+            "stem": "tabla_bayan",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tabla_bayan\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)",
+            "flat_runs": 0
+          },
+          {
+            "row": "stem.clicks",
+            "stage": "stem",
+            "stem": "tabla_bayan",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tabla_bayan\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
+            "mad_count": 0,
+            "lpc_count": 0,
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
+          },
+          {
+            "row": "stem.dropout",
+            "stage": "stem",
+            "stem": "tabla_bayan",
+            "level": "INFO",
+            "value": 0.0,
+            "unit": "",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "skipped": true,
+            "detail": "stem \"tabla_bayan\": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit"
+          },
+          {
+            "row": "stem.cut",
+            "stage": "stem",
+            "stem": "tabla_bayan",
+            "level": "INFO",
+            "value": 0.0,
+            "unit": "",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "skipped": true,
+            "detail": "stem \"tabla_bayan\": not applied: a percussive stem has no sustained level to cut at a section boundary"
+          },
+          {
+            "row": "stem.edge",
+            "stage": "stem",
+            "stem": "tabla_bayan",
+            "level": "INFO",
+            "value": 0.0,
+            "unit": "",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "skipped": true,
+            "detail": "stem \"tabla_bayan\": not applied: a percussive note length is a trigger, not a sound length"
+          },
+          {
+            "row": "stem.tick",
+            "stage": "stem",
+            "stem": "tabla_bayan",
+            "level": "INFO",
+            "value": 0.0,
+            "unit": "",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "skipped": true,
+            "detail": "stem \"tabla_bayan\": not applied: a percussive stem is allowed a pulse"
+          },
+          {
+            "row": "stem.dead",
+            "stage": "stem",
+            "stem": "tabla_bayan",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tabla_bayan\": own median -27.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
+            "fail": false,
+            "table": [
+              {
+                "section": "tabla_enters",
+                "start_s": 30.0,
+                "measured_db": -29.7,
+                "expected_db": -29.2,
+                "dyn": 0.45
+              },
+              {
+                "section": "jod",
+                "start_s": 45.0,
+                "measured_db": -26.98,
+                "expected_db": -26.01,
+                "dyn": 0.65
+              },
+              {
+                "section": "jhala_tihai",
+                "start_s": 60.0,
+                "measured_db": -27.94,
+                "expected_db": -22.71,
+                "dyn": 0.95
+              },
+              {
+                "section": "release",
+                "start_s": 75.0,
+                "measured_db": -25.88,
+                "expected_db": -36.24,
+                "dyn": 0.2
+              }
+            ],
+            "dead": false
+          },
+          {
+            "row": "stem.dc",
+            "stage": "stem",
+            "stem": "tabla_dayan",
+            "level": "PASS",
+            "value": 3.626385875679543e-06,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.0009963736141243205,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tabla_dayan\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "channel_means": [
+              -7.549129407322848e-12,
+              -4.530585236114675e-12
+            ],
+            "drift": 3.626385875679543e-06
+          },
+          {
+            "row": "stem.clipping",
+            "stage": "stem",
+            "stem": "tabla_dayan",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tabla_dayan\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)",
+            "flat_runs": 0
+          },
+          {
+            "row": "stem.clicks",
+            "stage": "stem",
+            "stem": "tabla_dayan",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tabla_dayan\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
+            "mad_count": 0,
+            "lpc_count": 0,
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
+          },
+          {
+            "row": "stem.dropout",
+            "stage": "stem",
+            "stem": "tabla_dayan",
+            "level": "INFO",
+            "value": 0.0,
+            "unit": "",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "skipped": true,
+            "detail": "stem \"tabla_dayan\": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit"
+          },
+          {
+            "row": "stem.cut",
+            "stage": "stem",
+            "stem": "tabla_dayan",
+            "level": "INFO",
+            "value": 0.0,
+            "unit": "",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "skipped": true,
+            "detail": "stem \"tabla_dayan\": not applied: a percussive stem has no sustained level to cut at a section boundary"
+          },
+          {
+            "row": "stem.edge",
+            "stage": "stem",
+            "stem": "tabla_dayan",
+            "level": "INFO",
+            "value": 0.0,
+            "unit": "",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "skipped": true,
+            "detail": "stem \"tabla_dayan\": not applied: a percussive note length is a trigger, not a sound length"
+          },
+          {
+            "row": "stem.tick",
+            "stage": "stem",
+            "stem": "tabla_dayan",
+            "level": "INFO",
+            "value": 0.0,
+            "unit": "",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "skipped": true,
+            "detail": "stem \"tabla_dayan\": not applied: a percussive stem is allowed a pulse"
+          },
+          {
+            "row": "stem.dead",
+            "stage": "stem",
+            "stem": "tabla_dayan",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tabla_dayan\": own median -28.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
+            "fail": false,
+            "table": [
+              {
+                "section": "tabla_enters",
+                "start_s": 30.0,
+                "measured_db": -28.85,
+                "expected_db": -30.43,
+                "dyn": 0.45
+              },
+              {
+                "section": "jod",
+                "start_s": 45.0,
+                "measured_db": -28.52,
+                "expected_db": -27.23,
+                "dyn": 0.65
+              },
+              {
+                "section": "jhala_tihai",
+                "start_s": 60.0,
+                "measured_db": -28.49,
+                "expected_db": -23.94,
+                "dyn": 0.95
+              },
+              {
+                "section": "release",
+                "start_s": 75.0,
+                "measured_db": -29.28,
+                "expected_db": -37.47,
+                "dyn": 0.2
+              }
+            ],
+            "dead": false
+          },
+          {
+            "row": "stem.dc",
+            "stage": "stem",
+            "stem": "tanpura",
+            "level": "PASS",
+            "value": 1.880088782182392e-07,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.0009998119911217818,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tanpura\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "channel_means": [
+              1.316960553652195e-08,
+              1.1202107855374476e-08
+            ],
+            "drift": 1.880088782182392e-07
+          },
+          {
+            "row": "stem.clipping",
+            "stage": "stem",
+            "stem": "tanpura",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tanpura\": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)",
+            "flat_runs": 0
+          },
+          {
+            "row": "stem.clicks",
+            "stage": "stem",
+            "stem": "tanpura",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tanpura\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
+            "mad_count": 0,
+            "lpc_count": 0,
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
+          },
+          {
+            "row": "stem.dropout",
+            "stage": "stem",
+            "stem": "tanpura",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 20.0,
+            "margin": -20.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tanpura\": longest hole 0 ms (limit 20-1000 ms), floor -107.6 dBFS; 0 hole(s)",
+            "holes": []
+          },
+          {
+            "row": "stem.cut",
+            "stage": "stem",
+            "stem": "tanpura",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tanpura\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+            "drops": [],
+            "exempted": []
+          },
+          {
+            "row": "stem.edge",
+            "stage": "stem",
+            "stem": "tanpura",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 25.0,
+            "margin": -25.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tanpura\": audible span 0.000-94.360 s against score notes 0.000-93.281 s: leading silence 0 ms, trailing silence -1079 ms (limit 25 ms)",
+            "head_ms": 0.0,
+            "tail_ms": -1078.7,
+            "fail": false
+          },
+          {
+            "row": "stem.dead",
+            "stage": "stem",
+            "stem": "tanpura",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tanpura\": own median -52.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve",
+            "fail": false,
+            "table": [
+              {
+                "section": "mist",
+                "start_s": 0.0,
+                "measured_db": -51.17,
+                "expected_db": -60.54,
+                "dyn": 0.15
+              },
+              {
+                "section": "alap",
+                "start_s": 11.25,
+                "measured_db": -52.65,
+                "expected_db": -54.52,
+                "dyn": 0.3
+              },
+              {
+                "section": "tabla_enters",
+                "start_s": 30.0,
+                "measured_db": -52.5,
+                "expected_db": -51.0,
+                "dyn": 0.45
+              },
+              {
+                "section": "jod",
+                "start_s": 45.0,
+                "measured_db": -52.52,
+                "expected_db": -47.8,
+                "dyn": 0.65
+              },
+              {
+                "section": "jhala_tihai",
+                "start_s": 60.0,
+                "measured_db": -53.08,
+                "expected_db": -44.51,
+                "dyn": 0.95
+              },
+              {
+                "section": "release",
+                "start_s": 75.0,
+                "measured_db": -55.18,
+                "expected_db": -58.04,
+                "dyn": 0.2
+              }
+            ],
+            "dead": false
+          },
+          {
+            "row": "stem.flatness",
+            "stage": "stem",
+            "stem": "tanpura",
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "flatness",
+            "threshold": 0.1,
+            "margin": -0.1,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "stem \"tanpura\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
+            "windows": 0
+          }
+        ],
+        "sections": [
+          {
+            "name": "mist",
+            "start_s": 0.0,
+            "end_s": 11.25,
+            "dyn": 0.15
+          },
+          {
+            "name": "alap",
+            "start_s": 11.25,
+            "end_s": 30.0,
+            "dyn": 0.3
+          },
+          {
+            "name": "tabla_enters",
+            "start_s": 30.0,
+            "end_s": 45.0,
+            "dyn": 0.45
+          },
+          {
+            "name": "jod",
+            "start_s": 45.0,
+            "end_s": 60.0,
+            "dyn": 0.65
+          },
+          {
+            "name": "jhala_tihai",
+            "start_s": 60.0,
+            "end_s": 75.0,
+            "dyn": 0.95
+          },
+          {
+            "name": "release",
+            "start_s": 75.0,
+            "end_s": 90.0,
+            "dyn": 0.2
+          }
+        ],
+        "duration_s": 101.1240589569161,
+        "cached_stems": 0,
+        "measured_stems": 8
+      },
+      "mix": {
+        "stage": "mix",
+        "fails": 0,
+        "warns": 17,
+        "metrics": [
+          {
+            "row": "clicks",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "events",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": true,
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
+          },
+          {
+            "row": "loudness",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": -24.000004041006974,
+            "unit": "LUFS",
+            "threshold": -24.0,
+            "margin": -2.4999959589930256,
+            "worst_times_s": [],
+            "calibrated": true,
+            "detail": "-24.0 LUFS vs target -24.0 (tolerance 2.5 LU)"
+          },
+          {
+            "row": "true peak",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": -3.603630148269954,
+            "unit": "dBTP",
+            "threshold": -1.5,
+            "margin": -2.103630148269954,
+            "worst_times_s": [],
+            "calibrated": true,
+            "detail": "-3.60 dBTP vs ceiling -1.5"
+          },
+          {
+            "row": "dropout",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "ms",
+            "threshold": 20.0,
+            "margin": -20.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -83.6 dBFS; 0 hole(s)"
+          },
+          {
+            "row": "cut.hard",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -12.0,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+          },
+          {
+            "row": "end.abrupt",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": 65.61769515445191,
+            "unit": "dB",
+            "threshold": 12.0,
+            "margin": -53.61769515445191,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "end level -144.1 dBFS (limit -45), decay over final 300 ms 65.6 dB (limit 12); natural release"
+          },
+          {
+            "row": "clipping",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": 0.0,
+            "unit": "samples",
+            "threshold": 0.0,
+            "margin": 0.0,
+            "worst_times_s": [],
+            "calibrated": true,
+            "detail": "0 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+          },
+          {
+            "row": "master.dc",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": 5.062295669260638e-06,
+            "unit": "FS",
+            "threshold": 0.001,
+            "margin": -0.0009949377043307393,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+          },
+          {
+            "row": "tempo.audio",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": 0.1120684813021029,
+            "unit": "BPM",
+            "threshold": 2.0,
+            "margin": -1.887931518697897,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "measured 64.1 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 4.9x the median); beat tracker said 129.2; four-quarter drift 2.3 BPM reported, not decisive"
+          },
+          {
+            "row": "section.energy",
+            "stage": "mix",
+            "stem": null,
+            "level": "PASS",
+            "value": 0.942857142857143,
+            "unit": "rho",
+            "threshold": 0.5,
+            "margin": 0.44285714285714295,
+            "worst_times_s": [],
+            "calibrated": false,
+            "detail": "Spearman rho 0.94 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+            "table": [
+              {
+                "name": "mist",
+                "start_s": 0.0,
+                "end_s": 11.25,
+                "energy": 0.15,
+                "level_db": -56.57327120964101
+              },
+              {
+                "name": "alap",
+                "start_s": 11.25,
+                "end_s": 30.0,
+                "energy": 0.3,
+                "level_db": -42.20260570845912
+              },
+              {
+                "name": "tabla_enters",
+                "start_s": 30.0,
+                "end_s": 45.0,
+                "energy": 0.45,
+                "level_db": -32.61143412807244
+              },
+              {
+                "name": "jod",
+                "start_s": 45.0,
+                "end_s": 60.0,
+                "energy": 0.65,
+                "level_db": -26.78838044508061
+              },
+              {
+                "name": "jhala_tihai",
+                "start_s": 60.0,
+                "end_s": 75.0,
+                "energy": 0.95,
+                "level_db": -32.46709218353779
+              },
+              {
+                "name": "release",
+                "start_s": 75.0,
+                "end_s": 90.0,
+                "energy": 0.2,
+                "level_db": -47.05496972033659
+              }
+            ]
+          }
+        ],
+        "images": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/presets/gate/figures"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "time": "2026-12-02T09:50:08Z",
+      "fails": 6,
+      "failing": [
+        "stem.edge: stem \"bowl\": audible span 3.705-89.765 s against score notes 3.750-90.000 s: leading silence -45 ms, trailing silence 235 ms (limit 25 ms)",
+        "stem.dead: stem \"bowl\": own median -43.0 dBFS, worst section shortfall 20.9 dB (limit 12 dB), active sections 4; dropped in a section",
+        "stem.edge: stem \"glass_santoor\": audible span 59.930-84.945 s against score notes 60.000-87.188 s: leading silence -70 ms, trailing silence 2243 ms (limit 25 ms)",
+        "stem.edge: stem \"gong\": audible span 0.000-81.890 s against score notes 0.000-90.000 s: leading silence 0 ms, trailing silence 8110 ms (limit 25 ms)",
+        "stem.dead: stem \"gong\": own median -43.6 dBFS, worst section shortfall 69.5 dB (limit 12 dB), active sections 4; dropped in a section",
+        "stem.edge: stem \"santoor\": audible span 11.195-88.730 s against score notes 11.250-90.000 s: leading silence -55 ms, trailing silence 1270 ms (limit 25 ms)"
+      ]
+    },
+    {
+      "attempt": 2,
+      "time": "2026-12-02T09:51:26Z",
+      "fails": 4,
+      "failing": [
+        "stem.dead: stem \"bowl\": own median -39.2 dBFS, worst section shortfall 16.5 dB (limit 12 dB), active sections 6; dropped in a section",
+        "stem.edge: stem \"glass_santoor\": audible span 59.935-84.935 s against score notes 60.000-86.250 s: leading silence -65 ms, trailing silence 1315 ms (limit 25 ms)",
+        "stem.dead: stem \"monsoon\": own median -57.5 dBFS, worst section shortfall 14.0 dB (limit 12 dB), active sections 6; dropped in a section",
+        "stem.dead: stem \"santoor\": own median -22.2 dBFS, worst section shortfall 12.2 dB (limit 12 dB), active sections 5; dropped in a section"
+      ]
+    },
+    {
+      "attempt": 3,
+      "time": "2026-12-02T09:52:45Z",
+      "fails": 3,
+      "failing": [
+        "stem.dropout: stem \"bowl\": longest hole 295 ms (limit 20-1000 ms), floor -86.8 dBFS; 1 hole(s)",
+        "stem.cut: stem \"bowl\": largest un-recovered step 15.7 dB over ~10 ms (limit 12 dB), 3 location(s) near a boundary/end",
+        "stem.dropout: stem \"santoor\": longest hole 30 ms (limit 20-1000 ms), floor -82.9 dBFS; 1 hole(s)"
+      ]
+    },
+    {
+      "attempt": 4,
+      "time": "2026-12-02T09:53:37Z",
+      "fails": 1,
+      "failing": [
+        "stem.dropout: stem \"santoor\": longest hole 40 ms (limit 20-1000 ms), floor -82.4 dBFS; 1 hole(s)"
+      ]
+    },
+    {
+      "attempt": 5,
+      "time": "2026-12-02T09:54:20Z",
+      "fails": 2,
+      "failing": [
+        "stem.dropout: stem \"santoor\": longest hole 35 ms (limit 20-1000 ms), floor -82.5 dBFS; 1 hole(s)",
+        "stem.edge: stem \"santoor\": audible span 11.185-88.380 s against score notes 11.250-88.688 s: leading silence -65 ms, trailing silence 308 ms (limit 25 ms)"
+      ]
+    },
+    {
+      "attempt": 6,
+      "time": "2026-12-02T09:55:34Z",
+      "fails": 1,
+      "failing": [
+        "stem.edge: stem \"santoor\": audible span 11.190-87.435 s against score notes 11.250-88.219 s: leading silence -60 ms, trailing silence 784 ms (limit 25 ms)"
+      ]
+    },
+    {
+      "attempt": 7,
+      "time": "2026-12-02T09:56:41Z",
+      "fails": 2,
+      "failing": [
+        "stem.dropout: stem \"santoor\": longest hole 35 ms (limit 20-1000 ms), floor -82.6 dBFS; 1 hole(s)",
+        "stem.edge: stem \"santoor\": audible span 11.190-87.325 s against score notes 11.250-88.125 s: leading silence -60 ms, trailing silence 800 ms (limit 25 ms)"
+      ]
+    },
+    {
+      "attempt": 8,
+      "time": "2026-12-02T11:13:52Z",
+      "fails": 6,
+      "failing": [
+        "pattern: 4 repetition or flatness flags: the piece reads as a loop, not a composition",
+        "pattern.track_flags_max: 'glass_santoor' carries 2 of the flags on its own (limit 2): one part doing the same thing for the whole piece is heard as a loop even when every other part varies",
+        "silence: silent gap of 1 s or more at 86.8s (under -60 dBFS)",
+        "dropout: longest hole 100 ms (limit 20-1000 ms), floor -82.8 dBFS; 2 hole(s)",
+        "ambient_bed: ambient stem \"monsoon\" drops out to silence at 8.0s",
+        "ambient_bed: rapid gain pumping on \"monsoon\" (5.1 dB jump at 10.5s, limit 4.2). Smooth ducker release or use sigmoid crossfade"
+      ]
+    },
+    {
+      "attempt": 9,
+      "time": "2026-12-02T11:16:35Z",
+      "fails": 2,
+      "failing": [
+        "stem.edge: stem \"glass_santoor\": audible span 59.945-84.900 s against score notes 60.000-84.938 s: leading silence -55 ms, trailing silence 38 ms (limit 25 ms)",
+        "stem.edge: stem \"santoor\": audible span 11.190-87.930 s against score notes 11.250-88.031 s: leading silence -60 ms, trailing silence 101 ms (limit 25 ms)"
+      ]
+    },
+    {
+      "attempt": 10,
+      "time": "2026-12-02T11:21:22Z",
+      "fails": 0,
+      "failing": []
+    }
+  ]
+}

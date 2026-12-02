@@ -1,0 +1,100 @@
+{
+  "kind": "instrument",
+  "name": "tenkasi_glass_santoor",
+  "engine": "instrument/2",
+  "summary": "INVENTED: a hammered dulcimer strung with very stiff, glassy strings and struck with hard rods, with a sympathetic ring taken from a singing bowl's modes.",
+  "range": [
+    55,
+    91
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "strings",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0009
+      },
+      "resonators": [
+        {
+          "kind": "waveguide",
+          "f1": "note",
+          "t60": 5.0,
+          "t60_at_hz": 440.0,
+          "decay_scale": 1.0,
+          "strings": 3,
+          "detune_cents": 2.2,
+          "detune_drift_cents": 0.4,
+          "strike_ratio": 0.1,
+          "strike_jitter": 0.06,
+          "stiffness": -0.24,
+          "pitch_droop_cents": 3.0,
+          "roll_min_ms": 0.25,
+          "roll_max_ms": 0.85
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.5,
+        "level_exp": 1.2
+      }
+    },
+    {
+      "name": "glass_ring",
+      "gain_db": -16.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0012
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 6,
+          "ratios": [
+            1.0,
+            1.006,
+            2.96,
+            5.41,
+            8.74,
+            12.56
+          ],
+          "t60": 3.0,
+          "t60_at_hz": 261.6,
+          "damp_exp": 0.35,
+          "gain_exp": 1.25,
+          "strike_spread": 0.1
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3
+      }
+    }
+  ],
+  "notes": "An instrument that does not exist: the santoor's struck strings at the very stiff end of the waveguide's stiffness range (-0.24 of -0.25), so the overtones run sharp and glassy, played with hard rods (0.9 ms), over a ring whose partial ratios are the shipped singing-bowl preset's (Terwagne and Bush). Every number besides those ratios is a STARTING VALUE chosen for the sound, not a measurement of any object.",
+  "sources": [
+    "Smith, J. O., Physical Audio Signal Processing (CCRMA online book): the waveguide string with a dispersion all-pass for stiffness.",
+    "Van Duyne, S. A. and Smith, J. O., 'A simplified approach to modeling dispersion caused by stiffness in strings and plates', Proc. ICMC (1994).",
+    "Terwagne, D. and Bush, J. W. M., 'Tibetan singing bowls', Nonlinearity (arXiv:1106.6348): the mode structure of a rubbed bowl, used here for the ring partial ratios."
+  ],
+  "character": "INVENTED: a glass-stringed santoor that doubles the santoor an octave up in the jhala so the strike has a cold, crystalline halo.",
+  "family": "struck_pitched",
+  "spatial": {
+    "azimuth": -40,
+    "elevation": 6,
+    "distance": 3.4
+  },
+  "performance": {
+    "mic_array": {
+      "setup": "solo_stage"
+    }
+  }
+}

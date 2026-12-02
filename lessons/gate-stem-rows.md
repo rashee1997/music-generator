@@ -56,4 +56,14 @@ lessons:
   cause: not found; it goes away with the family's saturator off (drive_k 0). A synthetic note did not reproduce it
   fix: 'override the preset with velocity_brightness {drive_k: 0.0} (only on a preset that declares a family; an override with no family raises KeyError h_lo)'
   evidence: 'indo finger_bass, 2026-11-28. Open: engine-notes E02'
+- id: S07
+  title: a struck part's last notes fail stem.edge and stem.dropout because a model's ring is shorter than the written note
+  keywords: [stem.edge, stem.dropout, modelled, struck, santoor, release, tail, audible]
+  rows: [stem.edge, stem.dropout, dropout, silence]
+  symptom: a modelled struck part's stem is audible 0.1-0.8 s shorter than its last written note, or a 35-100 ms hole opens between two sparse strikes
+  cause: the model decays about 13 dB/s and reaches the floor (-82 dBFS) in about 4 s whatever d says; stems/*.wav are trimmed to the active part (offset in stems/stems.json); rca.py reads processed stems and the master, which do not exist while the stem gate blocks
+  check: read stems/<part>.wav at stems.json start_s plus local time, 5 ms RMS frames, find where the decay crosses the floor
+  fix: space strikes closer than the ring-to-floor time and write the last note's d to the measured audible ring (stem.edge reports it)
+  avoid: relaxing stem.edge or stem.dropout (tier 1)
+  evidence: tenkasi_monsoon_canopy renders 4-10, 2026-12-02
 ---

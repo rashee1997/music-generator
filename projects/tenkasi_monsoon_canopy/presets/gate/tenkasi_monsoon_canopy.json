@@ -1,5 +1,5 @@
 {
- "name": "tenkasi_monsoon_canopy",
- "character": "ONE SENTENCE: why this piece is judged by these rows and where it departs from `cinematic` (fill before the first render; the project gate blocks a placeholder)",
- "extends": "cinematic"
+  "name": "tenkasi_monsoon_canopy",
+  "character": "A ninety-second film-underscore cue with one melody over a drone, a tala pulse and a living environment bed: judged on the cinematic rows, with a held drone and one crest, where nothing is relaxed in advance.",
+  "extends": "cinematic"
 }

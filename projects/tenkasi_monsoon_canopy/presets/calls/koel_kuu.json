@@ -1,0 +1,218 @@
+{
+ "name": "koel_kuu",
+ "character": "The Asian koel's accelerating, rising kuu series of eight notes, a far morning voice of the monsoon.",
+ "elements": {
+  "k0": {
+   "f0_hz": [
+    [
+     0,
+     1200
+    ],
+    [
+     0.35,
+     1350
+    ]
+   ],
+   "ms": [
+    380,
+    420
+   ],
+   "harmonics": 4,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "k1": {
+   "f0_hz": [
+    [
+     0,
+     1260
+    ],
+    [
+     0.35,
+     1410
+    ]
+   ],
+   "ms": [
+    368,
+    408
+   ],
+   "harmonics": 4,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "k2": {
+   "f0_hz": [
+    [
+     0,
+     1320
+    ],
+    [
+     0.35,
+     1470
+    ]
+   ],
+   "ms": [
+    356,
+    396
+   ],
+   "harmonics": 4,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "k3": {
+   "f0_hz": [
+    [
+     0,
+     1380
+    ],
+    [
+     0.35,
+     1530
+    ]
+   ],
+   "ms": [
+    344,
+    384
+   ],
+   "harmonics": 4,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "k4": {
+   "f0_hz": [
+    [
+     0,
+     1440
+    ],
+    [
+     0.35,
+     1590
+    ]
+   ],
+   "ms": [
+    332,
+    372
+   ],
+   "harmonics": 4,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "k5": {
+   "f0_hz": [
+    [
+     0,
+     1500
+    ],
+    [
+     0.35,
+     1650
+    ]
+   ],
+   "ms": [
+    320,
+    360
+   ],
+   "harmonics": 4,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "k6": {
+   "f0_hz": [
+    [
+     0,
+     1560
+    ],
+    [
+     0.35,
+     1710
+    ]
+   ],
+   "ms": [
+    308,
+    348
+   ],
+   "harmonics": 4,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "k7": {
+   "f0_hz": [
+    [
+     0,
+     1620
+    ],
+    [
+     0.35,
+     1770
+    ]
+   ],
+   "ms": [
+    296,
+    336
+   ],
+   "harmonics": 4,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  }
+ },
+ "sequence": [
+  [
+   "k0",
+   1,
+   1
+  ],
+  [
+   "k1",
+   1,
+   1
+  ],
+  [
+   "k2",
+   1,
+   1
+  ],
+  [
+   "k3",
+   1,
+   1
+  ],
+  [
+   "k4",
+   1,
+   1
+  ],
+  [
+   "k5",
+   1,
+   1
+  ],
+  [
+   "k6",
+   1,
+   1
+  ],
+  [
+   "k7",
+   1,
+   1
+  ]
+ ],
+ "gap_ms": [
+  110,
+  160
+ ],
+ "bouts_per_min": 1.4,
+ "individuals": 2,
+ "sources": [
+  "No measurement found: ESTIMATE rising 8-note kuu series, 0.4 s notes, 1200-1787 Hz range from one old paper (low trust), accelerating gaps (research note, decision 1)",
+  "reports/research_tenkasi_birds.md"
+ ]
+}

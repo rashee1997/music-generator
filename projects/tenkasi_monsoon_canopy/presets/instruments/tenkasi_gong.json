@@ -1,0 +1,93 @@
+{
+  "kind": "instrument",
+  "name": "tenkasi_gong",
+  "summary": "Gong Ageng (gamelan): Very deep, with a long, swelling, slowly decaying body.",
+  "engine": "instrument/2",
+  "range": [
+    28,
+    45
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "metal",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0006
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 9,
+          "ratios": [
+            1.0,
+            1.49,
+            1.648,
+            1.964,
+            2.433,
+            2.482,
+            2.591,
+            2.632,
+            3.822
+          ],
+          "t60": 7.746,
+          "damp_exp": 0.45,
+          "gain_exp": 0.85,
+          "strike_spread": 0.08
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.2,
+        "tau_shorten": 0.3
+      }
+    },
+    {
+      "name": "clang",
+      "gain_db": -20.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2500,
+            14000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A padded beater strikes a bossed bronze gong or kettle. Strongly inharmonic modes of a curved metal plate; slow decay.  Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+    "knowledgebase/cultures/world-other.md (repository note, status unverified)",
+    "reports/research_world_instruments_east_southeast_asia.md (Balinese gong ageng wadon modes; second-hand, from search summaries, not read in full)"
+  ],
+  "character": "A deep bossed gong struck once in a long swell, the slow breath under the mist and the release.",
+  "family": "struck_pitched",
+  "spatial": {
+    "azimuth": 92,
+    "elevation": 0,
+    "distance": 7.0
+  },
+  "performance": {
+    "mic_array": {
+      "setup": "drone_distant"
+    }
+  }
+}
