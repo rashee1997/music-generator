@@ -1,50 +1,50 @@
 Realism report  126.2 s, 44100 Hz, 17 dry stem(s)
-[PASS] timbre loudness value 2.93  (hf_shift_db=6.11, centroid_quiet_hz=436.5, centroid_loud_hz=611.9)
+[PASS] timbre loudness value 3.11  (hf_shift_db=12.04, centroid_quiet_hz=430.2, centroid_loud_hz=615.5)
          timbre follows loudness
          target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones
 [WARN] ensemble       value 7  (tracks=7)
          7 player(s) across 7 section part(s); each section is one player multiplied
          target: a section part declares 2+ players; a solo declares none
-[PASS] transient      value 0.979  (onsets=195)
+[PASS] transient      value 0.9932  (onsets=214)
          attacks vary
          target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995
-[WARN] depth          value -9.21  (wet_share=0.8929)
+[WARN] depth          value -8.91  (wet_share=0.8861)
          either a wash or no room at all
          target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it
-[PASS] low mid        value -0.52  (low_mid_over_sub_db=16.58, low_mid_growth_db=8.43, sub_growth_db=7.98)
-         lean low-mids, sub carries the weight
+[WARN] low mid        value 1.08  (low_mid_over_sub_db=12.23, low_mid_growth_db=9.29, sub_growth_db=6.84)
+         low-mids thicken or grow into the peak
          target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak
 [WARN] distance       value 17  (far=3, missing_model=3, predicted_4k_loss_db=0.27)
          3 far source(s) have no temperature/humidity air model
          target: a source beyond 4 m uses the ISO 9613-1 air model or says why not
-[PASS] openness       value 13.35
+[PASS] openness       value 19.51
          air survives the peak
          target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece
 [WARN] phrasing       value 0.0  (peak_pct=0.0)
          metronomic at the bar
          target: bar-scale tempo deviation 1-8 % over the body, excluding the final ritardando
-[WARN] vibrato        value 0.21  (parts={'brass_low': 0.06, 'choir_oohs': 1.0, 'horn_theme': 0.22, 'organ_chords': 0.17, 'organ_pedal': 0.07, 'piano_theme': 0.21, 'strings_bed': 0.81, 'strings_theme': 0.65})
-         5 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): brass_low, horn_theme, organ_chords, organ_pedal, piano_theme
+[WARN] vibrato        value 0.47  (parts={'brass_low': 0.06, 'choir_oohs': 1.0, 'horn_theme': 0.27, 'organ_chords': 0.83, 'organ_pedal': 0.52, 'piano_theme': 0.05, 'strings_bed': 1.0, 'strings_theme': 0.43})
+         3 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): brass_low, horn_theme, piano_theme
          target: a sustained part moves 3-9 Hz by 10 cents or more in 30 % of its stable held windows (starting value)
-[PASS] repetition     value 0.04  (parts={'brass_low': 0.0, 'cello_pulse': 0.0, 'choir_oohs': 0.0, 'debris_harp': 0.0, 'glass_debris': 0.0, 'harp_arp': 0.0, 'horn_theme': 0.0, 'organ_chords': 0.0, 'organ_pedal': 0.0, 'pan_clock': 0.0, 'piano_arp': 0.0, 'piano_theme': 0.04, 'strings_bed': 0.0, 'strings_theme': 0.0, 'taiko_hits': 0.0, 'timpani_hits': 0.0, 'violin_runs': 0.0})
+[PASS] repetition     value 0.17  (parts={'brass_low': 0.0, 'cello_pulse': 0.0, 'choir_oohs': 0.0, 'debris_harp': 0.17, 'glass_debris': 0.0, 'harp_arp': 0.0, 'horn_theme': 0.01, 'organ_chords': 0.0, 'organ_pedal': 0.0, 'pan_clock': 0.0, 'piano_arp': 0.0, 'piano_theme': 0.06, 'strings_bed': 0.0, 'strings_theme': 0.0, 'taiko_hits': 0.0, 'timpani_hits': 0.0, 'violin_runs': 0.0})
          repeated attacks differ
          target: under 40 % of a part's same-pitch attacks are the same sample twice (spectral similarity 0.995, starting value)
-[WARN] velocity response value 0.14  (parts={'brass_low': 0.08, 'cello_pulse': 0.28, 'debris_harp': 0.27, 'glass_debris': 0.13, 'horn_theme': -0.23, 'organ_pedal': 0.39, 'pan_clock': 0.14, 'piano_theme': 0.35, 'strings_theme': -0.35}, centroid_spread_octaves={'brass_low': 0.344, 'cello_pulse': 0.411, 'debris_harp': 0.099, 'glass_debris': 0.228, 'horn_theme': 0.215, 'organ_pedal': 0.353, 'pan_clock': 0.021, 'piano_theme': 0.105, 'strings_theme': 0.199})
-         7 part(s) get louder but not brighter with velocity (a one-sample layer): brass_low, cello_pulse, debris_harp, glass_debris, horn_theme, pan_clock
+[WARN] velocity response value 0.19  (parts={'brass_low': 0.54, 'cello_pulse': 0.19, 'debris_harp': 0.02, 'glass_debris': 0.13, 'horn_theme': 0.32, 'organ_pedal': 0.57, 'pan_clock': 0.14, 'piano_theme': 0.0, 'strings_theme': 0.22}, centroid_spread_octaves={'brass_low': 0.103, 'cello_pulse': 0.176, 'debris_harp': 0.033, 'glass_debris': 0.228, 'horn_theme': 0.106, 'organ_pedal': 0.298, 'pan_clock': 0.021, 'piano_theme': 0.014, 'strings_theme': 0.136})
+         6 part(s) get louder but not brighter with velocity (a one-sample layer): cello_pulse, debris_harp, glass_debris, pan_clock, piano_theme, strings_theme
          target: brightness follows written velocity, correlation 0.30 or more once pitch is removed (starting value; the literature reads 0.62 for loudness)
-[PASS] coherence      value 0.45  (mid=0.48)
+[PASS] coherence      value 0.55  (mid=0.48)
          the top of the mix is decorrelated between the channels
          target: inter-channel coherence 2-8 kHz at most 0.85 (starting value)
-[WARN] sub weight     value -22.5  (loss_db=21.1, carriers=1)
-         1 stem(s) carry the sub (taiko_hits) but the master keeps 21.1 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
+[WARN] sub weight     value -22.4  (loss_db=17.0, carriers=2)
+         2 stem(s) carry the sub (organ_pedal, taiko_hits) but the master keeps 17.0 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
          target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value
-[PASS] air            value -39.9  (band_limited=7)
-         the top octave is present
+[WARN] air            value -49.4  (band_limited=9)
+         8-16 kHz is thin; 9 part(s) hold nothing there in their own samples (brass_low, cello_pulse, choir_oohs, harp_arp, organ_pedal, piano_arp): EQ cannot add a band the samples lack, so use a preset `air` treatment or a bank that has it
          target: 8-16 kHz share of the master at least -40 dB; parts with no air in their samples are named (starting value)
-[PASS] dynamic scale  value 17.4  (basis=section means)
+[PASS] dynamic scale  value 20.4  (basis=section means)
          a wide gap between the quiet and the loud passages
          target: loudest section mean at least 10 dB above the quietest (starting value)
-[PASS] impact attack  value 10.9  (parts=2, soft_attack=0)
+[PASS] impact attack  value 11.4  (parts=2, soft_attack=0)
          struck onsets rise fast or carry a click
          target: a struck part rises in 30 ms or less or carries a click above -18 dB (starting value)
 [N/A ] foreground     not measured

@@ -7,10 +7,10 @@
       "stems": 17
     },
     "1_timbre_loudness": {
-      "value": 2.93,
-      "hf_shift_db": 6.11,
-      "centroid_quiet_hz": 436.5,
-      "centroid_loud_hz": 611.9,
+      "value": 3.11,
+      "hf_shift_db": 12.04,
+      "centroid_quiet_hz": 430.2,
+      "centroid_loud_hz": 615.5,
       "verdict": "PASS",
       "note": "timbre follows loudness"
     },
@@ -21,14 +21,14 @@
       "note": "7 player(s) across 7 section part(s); each section is one player multiplied"
     },
     "3_transient": {
-      "value": 0.979,
-      "onsets": 195,
+      "value": 0.9932,
+      "onsets": 214,
       "verdict": "PASS",
       "note": "attacks vary"
     },
     "4_depth": {
-      "value": -9.21,
-      "wet_share": 0.8929,
+      "value": -8.91,
+      "wet_share": 0.8861,
       "verdict": "WARN",
       "note": "either a wash or no room at all"
     },
@@ -41,7 +41,7 @@
       "note": "3 far source(s) have no temperature/humidity air model"
     },
     "7_openness": {
-      "value": 13.35,
+      "value": 19.51,
       "verdict": "PASS",
       "note": "air survives the peak"
     },
@@ -53,43 +53,43 @@
       "note": "metronomic at the bar"
     },
     "5_low_mid": {
-      "value": -0.52,
-      "low_mid_over_sub_db": 16.58,
-      "low_mid_growth_db": 8.43,
-      "sub_growth_db": 7.98,
-      "verdict": "PASS",
-      "note": "lean low-mids, sub carries the weight"
+      "value": 1.08,
+      "low_mid_over_sub_db": 12.23,
+      "low_mid_growth_db": 9.29,
+      "sub_growth_db": 6.84,
+      "verdict": "WARN",
+      "note": "low-mids thicken or grow into the peak"
     },
     "9_vibrato": {
-      "value": 0.21,
+      "value": 0.47,
       "parts": {
         "brass_low": 0.06,
         "choir_oohs": 1.0,
-        "horn_theme": 0.22,
-        "organ_chords": 0.17,
-        "organ_pedal": 0.07,
-        "piano_theme": 0.21,
-        "strings_bed": 0.81,
-        "strings_theme": 0.65
+        "horn_theme": 0.27,
+        "organ_chords": 0.83,
+        "organ_pedal": 0.52,
+        "piano_theme": 0.05,
+        "strings_bed": 1.0,
+        "strings_theme": 0.43
       },
       "verdict": "WARN",
-      "note": "5 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): brass_low, horn_theme, organ_chords, organ_pedal, piano_theme"
+      "note": "3 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): brass_low, horn_theme, piano_theme"
     },
     "10_repetition": {
-      "value": 0.04,
+      "value": 0.17,
       "parts": {
         "brass_low": 0.0,
         "cello_pulse": 0.0,
         "choir_oohs": 0.0,
-        "debris_harp": 0.0,
+        "debris_harp": 0.17,
         "glass_debris": 0.0,
         "harp_arp": 0.0,
-        "horn_theme": 0.0,
+        "horn_theme": 0.01,
         "organ_chords": 0.0,
         "organ_pedal": 0.0,
         "pan_clock": 0.0,
         "piano_arp": 0.0,
-        "piano_theme": 0.04,
+        "piano_theme": 0.06,
         "strings_bed": 0.0,
         "strings_theme": 0.0,
         "taiko_hits": 0.0,
@@ -100,59 +100,59 @@
       "note": "repeated attacks differ"
     },
     "11_velocity_response": {
-      "value": 0.14,
+      "value": 0.19,
       "parts": {
-        "brass_low": 0.08,
-        "cello_pulse": 0.28,
-        "debris_harp": 0.27,
+        "brass_low": 0.54,
+        "cello_pulse": 0.19,
+        "debris_harp": 0.02,
         "glass_debris": 0.13,
-        "horn_theme": -0.23,
-        "organ_pedal": 0.39,
+        "horn_theme": 0.32,
+        "organ_pedal": 0.57,
         "pan_clock": 0.14,
-        "piano_theme": 0.35,
-        "strings_theme": -0.35
+        "piano_theme": 0.0,
+        "strings_theme": 0.22
       },
       "centroid_spread_octaves": {
-        "brass_low": 0.344,
-        "cello_pulse": 0.411,
-        "debris_harp": 0.099,
+        "brass_low": 0.103,
+        "cello_pulse": 0.176,
+        "debris_harp": 0.033,
         "glass_debris": 0.228,
-        "horn_theme": 0.215,
-        "organ_pedal": 0.353,
+        "horn_theme": 0.106,
+        "organ_pedal": 0.298,
         "pan_clock": 0.021,
-        "piano_theme": 0.105,
-        "strings_theme": 0.199
+        "piano_theme": 0.014,
+        "strings_theme": 0.136
       },
       "verdict": "WARN",
-      "note": "7 part(s) get louder but not brighter with velocity (a one-sample layer): brass_low, cello_pulse, debris_harp, glass_debris, horn_theme, pan_clock"
+      "note": "6 part(s) get louder but not brighter with velocity (a one-sample layer): cello_pulse, debris_harp, glass_debris, pan_clock, piano_theme, strings_theme"
     },
     "12_coherence": {
-      "value": 0.45,
+      "value": 0.55,
       "mid": 0.48,
       "verdict": "PASS",
       "note": "the top of the mix is decorrelated between the channels"
     },
     "13_sub_weight": {
-      "value": -22.5,
-      "loss_db": 21.1,
-      "carriers": 1,
+      "value": -22.4,
+      "loss_db": 17.0,
+      "carriers": 2,
       "verdict": "WARN",
-      "note": "1 stem(s) carry the sub (taiko_hits) but the master keeps 21.1 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+      "note": "2 stem(s) carry the sub (organ_pedal, taiko_hits) but the master keeps 17.0 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
     },
     "14_air": {
-      "value": -39.9,
-      "band_limited": 7,
-      "verdict": "PASS",
-      "note": "the top octave is present"
+      "value": -49.4,
+      "band_limited": 9,
+      "verdict": "WARN",
+      "note": "8-16 kHz is thin; 9 part(s) hold nothing there in their own samples (brass_low, cello_pulse, choir_oohs, harp_arp, organ_pedal, piano_arp): EQ cannot add a band the samples lack, so use a preset `air` treatment or a bank that has it"
     },
     "15_dynamic_scale": {
-      "value": 17.4,
+      "value": 20.4,
       "basis": "section means",
       "verdict": "PASS",
       "note": "a wide gap between the quiet and the loud passages"
     },
     "16_impact_attack": {
-      "value": 10.9,
+      "value": 11.4,
       "parts": 2,
       "soft_attack": 0,
       "verdict": "PASS",
