@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02T11:48:09Z",
+  "timestamp": "2026-12-02T12:54:29Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/out/tenkasi_monsoon_canopy.wav",
@@ -26,8 +26,8 @@
     "stems_dir": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/stems",
     "stem_count": 8,
     "metadata": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/out/tenkasi_monsoon_canopy.json",
-    "version": 1,
-    "versioned_master": "tenkasi_monsoon_canopy_v01.wav",
+    "version": 2,
+    "versioned_master": "tenkasi_monsoon_canopy_v02.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -37,33 +37,33 @@
       "license",
       "description"
     ],
-    "versioned_metadata": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/out/tenkasi_monsoon_canopy_v01.json"
+    "versioned_metadata": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/out/tenkasi_monsoon_canopy_v02.json"
   },
   "measurements": {
-    "integrated_lufs": -24.000003126635885,
-    "true_peak_dbtp": -3.989120563152783,
-    "crest_factor_db": 23.86924321281688,
-    "mono_loss_db": -0.5546443073449172,
-    "mono_phone_loss_db": -1.0919897368290097,
+    "integrated_lufs": -23.99322538272136,
+    "true_peak_dbtp": -3.0820070709548446,
+    "crest_factor_db": 25.342804423693526,
+    "mono_loss_db": -0.7031044303305125,
+    "mono_phone_loss_db": -0.8636325175660935,
     "clipped_samples": 0,
-    "mean_roughness": 0.0196,
-    "max_roughness": 0.0696,
+    "mean_roughness": 0.0225,
+    "max_roughness": 0.0686,
     "witek_bsi": 0.0,
     "melodic_entropy_bits": 1.87,
     "spiral_strain_end": 0.27
   },
   "ci_summary": {
     "pass": 100,
-    "warn": 19,
+    "warn": 16,
     "fail": 0
   },
   "ci_tiers": {
     "1": {
       "name": "invariant",
       "blocks": "render-and-mix",
-      "rows": 83,
+      "rows": 82,
       "pass": 73,
-      "warn": 2,
+      "warn": 1,
       "fail": 0,
       "info": 8
     },
@@ -79,11 +79,11 @@
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 34,
+      "rows": 31,
       "pass": 3,
-      "warn": 12,
+      "warn": 10,
       "fail": 0,
-      "info": 19
+      "info": 18
     },
     "unclassified": [
       "ambient_glue",
@@ -277,7 +277,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"santoor\": longest hole 0 ms (limit 20-1000 ms), floor -81.3 dBFS; 0 hole(s)"
+      "detail": "stem \"santoor\": longest hole 0 ms (limit 20-1000 ms), floor -83.9 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -287,12 +287,12 @@
     {
       "level": "PASS",
       "check": "stem.edge",
-      "detail": "stem \"santoor\": audible span 11.195-89.420 s against score notes 11.250-89.438 s: leading silence -55 ms, trailing silence 17 ms (limit 25 ms)"
+      "detail": "stem \"santoor\": audible span 11.185-89.785 s against score notes 11.250-89.438 s: leading silence -65 ms, trailing silence -347 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"santoor\": own median -23.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"santoor\": own median -28.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
@@ -577,22 +577,17 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "true peak -4.0 dBTP"
+      "detail": "true peak -3.1 dBTP"
     },
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "loudness -24.0 LUFS vs target -24.0 (-0.0)"
+      "detail": "loudness -24.0 LUFS vs target -24.0 (+0.0)"
     },
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "dynamics move (short-term loudness std 8.0 dB, range 24.1 LU)"
-    },
-    {
-      "level": "WARN",
-      "check": "audio",
-      "detail": "mud: 250-500 Hz dominates the bass and mid regions - cut 2-4 dB around 300 Hz on chords/pads"
+      "detail": "dynamics move (short-term loudness std 8.0 dB, range 25.0 LU)"
     },
     {
       "level": "WARN",
@@ -602,7 +597,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 20.0 LU, PSR 16.9 LU, LRA 12.4 LU, true peak -3.99 dBTP (4x -3.99, 8x -3.99): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 20.9 LU, PSR 17.1 LU, LRA 12.3 LU, true peak -3.08 dBTP (4x -3.09, 8x -3.08): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -617,12 +612,12 @@
     {
       "level": "PASS",
       "check": "natural_aliasing",
-      "detail": "15-22 kHz holds -91.0 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
+      "detail": "15-22 kHz holds -88.5 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
     },
     {
       "level": "PASS",
       "check": "cochlear_roughness",
-      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.020, max 0.070 <= 0.070)"
+      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.022, max 0.069 <= 0.070)"
     },
     {
       "level": "PASS",
@@ -632,7 +627,7 @@
     {
       "level": "PASS",
       "check": "delivery.true_peak",
-      "detail": "stereo: worst channel true peak -4.0 dBTP (ceiling -1.5 dBTP; per channel -4.0, -5.2)"
+      "detail": "stereo: worst channel true peak -3.1 dBTP (ceiling -1.5 dBTP; per channel -3.1, -5.2)"
     },
     {
       "level": "PASS",
@@ -647,12 +642,12 @@
     {
       "level": "PASS",
       "check": "stereo.correlation",
-      "detail": "stereo: inter-channel correlation +0.77 (floor +0.15: below it the centre is cancelling)"
+      "detail": "stereo: inter-channel correlation +0.71 (floor +0.15: below it the centre is cancelling)"
     },
     {
       "level": "PASS",
       "check": "dropout",
-      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -81.6 dBFS; 0 hole(s)"
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -81.4 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -672,17 +667,17 @@
     {
       "level": "PASS",
       "check": "master.dc",
-      "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+      "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
       "check": "tempo.audio",
-      "detail": "measured 64.5 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 5.1x the median); beat tracker said 129.2; four-quarter drift 52.6 BPM reported, not decisive"
+      "detail": "measured 64.3 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 4.3x the median); beat tracker said 123.0; four-quarter drift 49.2 BPM reported, not decisive"
     },
     {
       "level": "PASS",
       "check": "section.energy",
-      "detail": "Spearman rho 1.00 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)"
+      "detail": "Spearman rho 0.94 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)"
     },
     {
       "level": "PASS",
@@ -747,32 +742,32 @@
     {
       "level": "INFO",
       "check": "masking.excess",
-      "detail": "the beds sit above the figure in 80-120 Hz +3.0 dB, 4000-5600 Hz +2.8 dB, 5600-8000 Hz +2.1 dB (band-level masking proxy; a report, not a threshold)"
+      "detail": "the beds sit above the figure in 80-120 Hz +1.4 dB (band-level masking proxy; a report, not a threshold)"
     },
     {
       "level": "INFO",
       "check": "ear.fatigue",
-      "detail": "adaptation index peaks at 0.40 (warn above 0.6 for 5 s at stable loudness)"
+      "detail": "adaptation index peaks at 0.45 (warn above 0.6 for 5 s at stable loudness)"
     },
     {
       "level": "WARN",
       "check": "ear.mod_roughness",
-      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 31 frames from 31 s (peak 1.00). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
+      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 21 frames from 48 s (peak 1.00). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
     },
     {
       "level": "INFO",
       "check": "ear.masking",
-      "detail": "\"santoor\" holds at least 50% of the neural activity in its own channels in 90% of its active frames (want 70%); median share 0.65"
+      "detail": "\"santoor\" holds at least 50% of the neural activity in its own channels in 96% of its active frames (want 70%); median share 0.73"
     },
     {
       "level": "INFO",
       "check": "ear.pitch_salience",
-      "detail": "\"santoor\" keeps its pitch (salience >= 0.25, same f0 within 6 %) in 58% of its pitched frames (want 50%)"
+      "detail": "\"santoor\" keeps its pitch (salience >= 0.25, same f0 within 6 %) in 68% of its pitched frames (want 50%)"
     },
     {
       "level": "INFO",
       "check": "ear.iacc",
-      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.62 (window 0.1..0.98, reported only: the piece is not immersive)"
+      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.68 (window 0.1..0.98, reported only: the piece is not immersive)"
     },
     {
       "level": "INFO",
@@ -782,37 +777,37 @@
     {
       "level": "WARN",
       "check": "chem.reward_build",
-      "detail": "there is no measurable change at the strongest measured change at 66.5 s (the sheet declares no hits_at) to build towards (the change measures below the event floor), so the anticipation has nothing to earn. 0.0 s lead, peak 0.61. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "there is no measurable change at the strongest measured change at 48.2 s (the sheet declares no hits_at) to build towards (the change measures below the event floor), so the anticipation has nothing to earn. 0.0 s lead, peak 0.62. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
       "level": "WARN",
       "check": "chem.reward_arrival",
-      "detail": "the consummation pool peaks at 0.10 at 92.8 s (want 0.5); the hit changes the level by -1.6 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
+      "detail": "the consummation pool peaks at 0.10 at 92.8 s (want 0.5); the hit changes the level by -1.0 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
     },
     {
       "level": "WARN",
       "check": "chem.stress_load",
-      "detail": "21.0 s of it is carried with no fall inside the settle window (want 8 s); only 25% of its peaks resolve (want 60%). Lever: resolve the dominant, thin the cluster, or add a breath where the roughness runs. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, surprise, consonance"
+      "detail": "23.8 s of it is carried with no fall inside the settle window (want 8 s); only 33% of its peaks resolve (want 60%). Lever: resolve the dominant, thin the cluster, or add a breath where the roughness runs. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, surprise, consonance"
     },
     {
       "level": "WARN",
       "check": "chem.affiliation",
-      "detail": "warmth averages 0.33 (want 0.45). Lever: give the lead a singable legato contour, add a voice or a hum, or slow the harmonic rhythm. Tier C (peripheral oxytocin assays disagree: Ooishi 2017 raised it, group singing lowered it); inputs: legato, vocal, consonance, slow_tempo, pulse"
+      "detail": "warmth averages 0.34 (want 0.45). Lever: give the lead a singable legato contour, add a voice or a hum, or slow the harmonic rhythm. Tier C (peripheral oxytocin assays disagree: Ooishi 2017 raised it, group singing lowered it); inputs: legato, vocal, consonance, slow_tempo, pulse"
     },
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "the drive pool averages 0.21 (want 0.4); bar syncopation 0.00 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.07 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "the drive pool averages 0.23 (want 0.4); bar syncopation 0.00 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.10 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "INFO",
       "check": "chem.recovery",
-      "detail": "the piece comes down: 71% below its peak, load ends at 0.01, arousal at 0.30. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
+      "detail": "the piece comes down: 66% below its peak, load ends at 0.02, arousal at 0.29. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
     },
     {
       "level": "WARN",
       "check": "chem.arc_variety",
-      "detail": "only 2 of 7 pools move (want 3). Lever: change the state between sections and delete a duplicate arrival. Reads the traced pools, not the listener; a second identical arrival releases less because the availability pool is spent (the anti-cliche term in gate/chem/model.json)"
+      "detail": "only 1 of 7 pools move (want 3). Lever: change the state between sections and delete a duplicate arrival. Reads the traced pools, not the listener; a second identical arrival releases less because the availability pool is spent (the anti-cliche term in gate/chem/model.json)"
     },
     {
       "level": "INFO",
@@ -827,7 +822,7 @@
     {
       "level": "WARN",
       "check": "modulation_flutter",
-      "detail": "\"santoor\" (melody) swings 0.23 of its level at 6-25 Hz (around 48.5s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
+      "detail": "\"santoor\" (melody) swings 0.46 of its level at 6-25 Hz (around 64.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
     },
     {
       "level": "INFO",
@@ -836,23 +831,8 @@
     },
     {
       "level": "WARN",
-      "check": "mix:mud",
-      "detail": "energy below 400 Hz is +3.4 dB over 400 Hz-4 kHz; \"santoor\" contributes most. A cut near 250-350 Hz or a higher high-pass is the usual fix"
-    },
-    {
-      "level": "INFO",
-      "check": "mix:dull top",
-      "detail": "1.2-4 kHz is -18.5 dB under the mids: the mix may read as dark or distant; that can be deliberate"
-    },
-    {
-      "level": "WARN",
       "check": "mix:spectral overlap",
       "detail": "\"gong\" and \"tanpura\" overlap within 4 dB in sub, low-mid, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:spectral overlap",
-      "detail": "\"glass_santoor\" and \"santoor\" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
@@ -867,7 +847,7 @@
     {
       "level": "INFO",
       "check": "music21_tonality",
-      "detail": "modal center analyzed as G major (correlation 0.65)"
+      "detail": "modal center analyzed as G major (correlation 0.64)"
     },
     {
       "level": "INFO",
@@ -882,7 +862,7 @@
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "236 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "234 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -891,7 +871,7 @@
     "stopped": null,
     "cache": {
       "dir": "/home/user/music-generator/projects/tenkasi_monsoon_canopy/.cache/mix",
-      "hits": 0,
+      "hits": 1,
       "stems": 8
     },
     "stages": {
@@ -902,16 +882,16 @@
         "warns": 0,
         "rows": 68,
         "profile": "tenkasi_monsoon_canopy",
-        "total_ms": 3777.3094039999933,
+        "total_ms": 4071.6536119999773,
         "timings": {
-          "bowl": 1326.1165750000146,
-          "glass_santoor": 776.5268090000177,
-          "gong": 1268.3778599999869,
-          "monsoon": 1643.5614669999836,
-          "santoor": 1016.0751290000007,
-          "tabla_bayan": 364.6270390000268,
-          "tabla_dayan": 422.3175010000091,
-          "tanpura": 696.7303079999851
+          "bowl": 0.0,
+          "glass_santoor": 0.0,
+          "gong": 0.0,
+          "monsoon": 0.0,
+          "santoor": 1064.9642390000054,
+          "tabla_bayan": 0.0,
+          "tabla_dayan": 0.0,
+          "tanpura": 0.0
         },
         "workers": 3,
         "metrics": [
@@ -1613,18 +1593,18 @@
             "stage": "stem",
             "stem": "santoor",
             "level": "PASS",
-            "value": 9.26084525445971e-06,
+            "value": 5.0880468620715245e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009907391547455404,
+            "margin": -0.0009949119531379284,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"santoor\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
             "channel_means": [
-              -3.4129175132292956e-12,
-              -1.9850415094944173e-12
+              -3.9113579652581045e-12,
+              -3.1959970596384903e-12
             ],
-            "drift": 9.26084525445971e-06
+            "drift": 5.0880468620715245e-06
           },
           {
             "row": "stem.clipping",
@@ -1669,7 +1649,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"santoor\": longest hole 0 ms (limit 20-1000 ms), floor -81.3 dBFS; 0 hole(s)",
+            "detail": "stem \"santoor\": longest hole 0 ms (limit 20-1000 ms), floor -83.9 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -1684,7 +1664,10 @@
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"santoor\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
-            "drops": [],
+            "drops": [
+              18.3,
+              14.2
+            ],
             "exempted": []
           },
           {
@@ -1692,15 +1675,15 @@
             "stage": "stem",
             "stem": "santoor",
             "level": "PASS",
-            "value": 17.499999999998295,
+            "value": 0.0,
             "unit": "ms",
             "threshold": 25.0,
-            "margin": -7.500000000001705,
+            "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"santoor\": audible span 11.195-89.420 s against score notes 11.250-89.438 s: leading silence -55 ms, trailing silence 17 ms (limit 25 ms)",
-            "head_ms": -55.0,
-            "tail_ms": 17.5,
+            "detail": "stem \"santoor\": audible span 11.185-89.785 s against score notes 11.250-89.438 s: leading silence -65 ms, trailing silence -347 ms (limit 25 ms)",
+            "head_ms": -65.0,
+            "tail_ms": -347.5,
             "fail": false
           },
           {
@@ -1714,42 +1697,42 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"santoor\": own median -23.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+            "detail": "stem \"santoor\": own median -28.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "alap",
                 "start_s": 11.25,
-                "measured_db": -22.54,
-                "expected_db": -26.92,
+                "measured_db": -27.84,
+                "expected_db": -32.0,
                 "dyn": 0.3
               },
               {
                 "section": "tabla_enters",
                 "start_s": 30.0,
-                "measured_db": -22.57,
-                "expected_db": -23.39,
+                "measured_db": -28.48,
+                "expected_db": -28.48,
                 "dyn": 0.45
               },
               {
                 "section": "jod",
                 "start_s": 45.0,
-                "measured_db": -24.8,
-                "expected_db": -20.2,
+                "measured_db": -29.48,
+                "expected_db": -25.28,
                 "dyn": 0.65
               },
               {
                 "section": "jhala_tihai",
                 "start_s": 60.0,
-                "measured_db": -23.39,
-                "expected_db": -16.9,
+                "measured_db": -25.94,
+                "expected_db": -21.99,
                 "dyn": 0.95
               },
               {
                 "section": "release",
                 "start_s": 75.0,
-                "measured_db": -28.82,
-                "expected_db": -30.44,
+                "measured_db": -31.37,
+                "expected_db": -35.52,
                 "dyn": 0.2
               }
             ],
@@ -2279,13 +2262,13 @@
           }
         ],
         "duration_s": 101.11403628117914,
-        "cached_stems": 0,
-        "measured_stems": 8
+        "cached_stems": 7,
+        "measured_stems": 1
       },
       "mix": {
         "stage": "mix",
         "fails": 0,
-        "warns": 19,
+        "warns": 16,
         "metrics": [
           {
             "row": "clicks",
@@ -2305,10 +2288,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -24.000003126635885,
+            "value": -23.99322538272136,
             "unit": "LUFS",
             "threshold": -24.0,
-            "margin": -2.4999968733641147,
+            "margin": -2.4932253827213593,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-24.0 LUFS vs target -24.0 (tolerance 2.5 LU)"
@@ -2318,13 +2301,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -3.989120563152783,
+            "value": -3.0820070709548446,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -2.489120563152783,
+            "margin": -1.5820070709548446,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "-3.99 dBTP vs ceiling -1.5"
+            "detail": "-3.08 dBTP vs ceiling -1.5"
           },
           {
             "row": "dropout",
@@ -2337,7 +2320,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -81.6 dBFS; 0 hole(s)"
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -81.4 dBFS; 0 hole(s)"
           },
           {
             "row": "cut.hard",
@@ -2357,10 +2340,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 66.54034901407803,
+            "value": 66.45689258994392,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -54.54034901407803,
+            "margin": -54.45689258994392,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "end level -143.8 dBFS (limit -45), decay over final 300 ms 66.5 dB (limit 12); natural release"
@@ -2383,81 +2366,81 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 5.5439087058072894e-06,
+            "value": 1.5839676889069915e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009944560912941928,
+            "margin": -0.000998416032311093,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+            "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
           },
           {
             "row": "tempo.audio",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 0.5163060696364141,
+            "value": 0.3277271915842874,
             "unit": "BPM",
             "threshold": 2.0,
-            "margin": -1.4836939303635859,
+            "margin": -1.6722728084157126,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "measured 64.5 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 5.1x the median); beat tracker said 129.2; four-quarter drift 52.6 BPM reported, not decisive"
+            "detail": "measured 64.3 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 4.3x the median); beat tracker said 123.0; four-quarter drift 49.2 BPM reported, not decisive"
           },
           {
             "row": "section.energy",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 1.0,
+            "value": 0.942857142857143,
             "unit": "rho",
             "threshold": 0.5,
-            "margin": 0.5,
+            "margin": 0.44285714285714295,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "Spearman rho 1.00 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+            "detail": "Spearman rho 0.94 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
             "table": [
               {
                 "name": "mist",
                 "start_s": 0.0,
                 "end_s": 11.25,
                 "energy": 0.15,
-                "level_db": -56.13318097242143
+                "level_db": -56.24495717172987
               },
               {
                 "name": "alap",
                 "start_s": 11.25,
                 "end_s": 30.0,
                 "energy": 0.3,
-                "level_db": -41.206262314935756
+                "level_db": -42.191261049390235
               },
               {
                 "name": "tabla_enters",
                 "start_s": 30.0,
                 "end_s": 45.0,
                 "energy": 0.45,
-                "level_db": -31.07919980678728
+                "level_db": -33.24863646326335
               },
               {
                 "name": "jod",
                 "start_s": 45.0,
                 "end_s": 60.0,
                 "energy": 0.65,
-                "level_db": -30.006949175102775
+                "level_db": -30.404049173845838
               },
               {
                 "name": "jhala_tihai",
                 "start_s": 60.0,
                 "end_s": 75.0,
                 "energy": 0.95,
-                "level_db": -29.7562302781696
+                "level_db": -29.015016053137636
               },
               {
                 "name": "release",
                 "start_s": 75.0,
                 "end_s": 90.0,
                 "energy": 0.2,
-                "level_db": -42.204572663382535
+                "level_db": -42.05645988069658
               }
             ]
           }
@@ -2584,6 +2567,12 @@
     {
       "attempt": 13,
       "time": "2026-12-02T11:48:09Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 14,
+      "time": "2026-12-02T12:54:29Z",
       "fails": 0,
       "failing": []
     }

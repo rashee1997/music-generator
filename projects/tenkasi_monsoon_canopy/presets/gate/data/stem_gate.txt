@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 3777 ms
+stem gate: 0 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 4072 ms
 [PASS] stem.dc: stem "bowl": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bowl": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bowl": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -34,10 +34,10 @@ stem gate: 0 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 3777 ms
 [PASS] stem.dc: stem "santoor": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "santoor": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "santoor": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "santoor": longest hole 0 ms (limit 20-1000 ms), floor -81.3 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "santoor": longest hole 0 ms (limit 20-1000 ms), floor -83.9 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "santoor": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "santoor": audible span 11.195-89.420 s against score notes 11.250-89.438 s: leading silence -55 ms, trailing silence 17 ms (limit 25 ms)
-[PASS] stem.dead: stem "santoor": own median -23.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "santoor": audible span 11.185-89.785 s against score notes 11.250-89.438 s: leading silence -65 ms, trailing silence -347 ms (limit 25 ms)
+[PASS] stem.dead: stem "santoor": own median -28.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "santoor": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "tabla_bayan": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "tabla_bayan": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)

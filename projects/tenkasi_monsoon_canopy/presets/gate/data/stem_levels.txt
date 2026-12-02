@@ -19,11 +19,11 @@ monsoon,tabla_enters,-52.93,-48.52,0.45
 monsoon,jod,-49.27,-45.32,0.65
 monsoon,jhala_tihai,-49.63,-42.03,0.95
 monsoon,release,-41.46,-55.56,0.2
-santoor,alap,-22.54,-26.92,0.3
-santoor,tabla_enters,-22.57,-23.39,0.45
-santoor,jod,-24.8,-20.2,0.65
-santoor,jhala_tihai,-23.39,-16.9,0.95
-santoor,release,-28.82,-30.44,0.2
+santoor,alap,-27.84,-32.0,0.3
+santoor,tabla_enters,-28.48,-28.48,0.45
+santoor,jod,-29.48,-25.28,0.65
+santoor,jhala_tihai,-25.94,-21.99,0.95
+santoor,release,-31.37,-35.52,0.2
 tabla_bayan,tabla_enters,-28.43,-28.87,0.45
 tabla_bayan,jod,-28.22,-25.67,0.65
 tabla_bayan,jhala_tihai,-26.02,-22.38,0.95

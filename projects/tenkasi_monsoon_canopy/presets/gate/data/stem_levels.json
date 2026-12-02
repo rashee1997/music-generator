@@ -166,36 +166,36 @@
         {
           "section": "alap",
           "start_s": 11.25,
-          "measured_db": -22.54,
-          "expected_db": -26.92,
+          "measured_db": -27.84,
+          "expected_db": -32.0,
           "dyn": 0.3
         },
         {
           "section": "tabla_enters",
           "start_s": 30.0,
-          "measured_db": -22.57,
-          "expected_db": -23.39,
+          "measured_db": -28.48,
+          "expected_db": -28.48,
           "dyn": 0.45
         },
         {
           "section": "jod",
           "start_s": 45.0,
-          "measured_db": -24.8,
-          "expected_db": -20.2,
+          "measured_db": -29.48,
+          "expected_db": -25.28,
           "dyn": 0.65
         },
         {
           "section": "jhala_tihai",
           "start_s": 60.0,
-          "measured_db": -23.39,
-          "expected_db": -16.9,
+          "measured_db": -25.94,
+          "expected_db": -21.99,
           "dyn": 0.95
         },
         {
           "section": "release",
           "start_s": 75.0,
-          "measured_db": -28.82,
-          "expected_db": -30.44,
+          "measured_db": -31.37,
+          "expected_db": -35.52,
           "dyn": 0.2
         }
       ]
