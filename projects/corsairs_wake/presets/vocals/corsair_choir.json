@@ -144,7 +144,7 @@
       }
     ]
   },
-  "gain_db": -9.0,
+  "gain_db": -13.0,
   "reverb": 0.42,
   "spatial": {
     "azimuth": 0.0,

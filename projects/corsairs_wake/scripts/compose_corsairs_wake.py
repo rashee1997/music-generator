@@ -152,6 +152,11 @@ for b in range(1, 11):
         add(tick, b, 1, 0.1, 79, 0.5)
         add(tick, b, 2.5, 0.1, 83, 0.45)
 
+
+# choir: a distant whisper of the crew from bar 5, so the choir exists from the first section
+for (b, p, v) in [(5, 72, 0.58), (8, 69, 0.6), (9, 74, 0.62)]:
+    add(choir, b, 0, 6.0, p, v)
+
 # ---------------------------------------------------------------- section 2: the chase (bars 11-24)
 place(fiddle, 11, [(t, d, p, 1.0) for (t, d, p, v) in CELL], 0.9)
 place(fiddle, 13, [(t, d, p, 0.98) for (t, d, p, v) in ANSWER], 0.92)
@@ -206,6 +211,11 @@ add(plate, 11, 0, 5.5, 55, 0.7)
 for b in range(13, 25, 4):
     root, q = chord(b)
     add(bells, b, 1, 0.4, root + 76 if root + 76 < 88 else root + 64, 0.5)
+
+# low brass enters quietly under the opening and through the chase
+for (b, beat, d, p, v) in [(1, 0, 5.8, 38, 0.55), (9, 0, 2.8, 38, 0.58), (10, 0, 2.8, 41, 0.6),
+                           (11, 0, 2.8, 38, 0.62), (13, 0, 5.8, 38, 0.65), (23, 0, 2.8, 38, 0.72), (24, 0, 2.8, 45, 0.75)]:
+    add(iron, b, beat, d, p, v)
 
 # ---------------------------------------------------------------- section 3: broadside (bars 25-38)
 place(fiddle, 25, trans([(t, d, p, 1.0) for (t, d, p, v) in CELL], 3), 0.95)
@@ -310,6 +320,17 @@ for b in range(39, 52):
     if b % 2 == 0:
         add(tick, b, 0.5, 0.1, 81, 0.4)
 
+# the crew keeps singing under the kraken (low, behind the glass choir)
+for b in (39, 41, 43, 45, 47, 49):
+    root, q = chord(b)
+    add(choir, b, 0, 5.8, root + 48, 0.55)
+    add(choir, b, 0, 5.8, root + 55, 0.5)
+
+# horn: two long answers over the Eb pedal, so it does not drop out of the section
+place(horn, 47, [(0, 2.5, 51), (2.5, 0.5, 58)], 0.68)
+place(horn, 49, [(0, 2.5, 58), (2.5, 0.5, 59)], 0.72)
+add(horn, 51, 0, 3, 59, 0.7)
+
 # fiddle: rests, then augmented cell, then cluster rise
 add(fiddle, 43, 0, 3, 75, 0.9)   # Eb5
 add(fiddle, 44, 0, 3, 78, 0.9)   # Gb5
@@ -397,7 +418,7 @@ for b in range(66, 73):
         base -= 12
     for (t, d, p, v) in [(0, 1.0, base, 1.0), (1.5, 0.5, base + 7, 0.95), (2, 0.5, base + 12, 1.0), (2.5, 0.5, base, 0.92)]:
         add(iron, b, t, d, p, v)
-add(iron, 74, 0, 19, 40, 1.0)
+add(iron, 74, 0, 10, 40, 1.0)
 
 for b in range(66, 73):
     root, q = chord(b)
@@ -429,6 +450,34 @@ for (b, p) in [(66, 88), (70, 86), (72, 88), (74, 84)]:
 for (b, p) in [(66, 88), (70, 88), (74, 83)]:
     add(reed, b, 0, 6, p, 0.72)
 
+# ---------------------------------------------------------------- tie the short gaps inside lines
+def close_gaps(notes, hi=0.8, pad=0.06):
+    notes.sort(key=lambda n: (n['t'], n['p']))
+    for a, b in zip(notes, notes[1:]):
+        if b['t'] <= a['t'] + 1e-6:
+            continue
+        gap = b['t'] - (a['t'] + a['d'])
+        if 0.0 < gap <= hi:
+            a['d'] = round(max(a['d'], b['t'] - a['t'] - pad), 4)
+
+
+for _line in (fiddle, horn, iron):
+    close_gaps(_line)
+
+def overlap(notes, beats=0.28):
+    notes.sort(key=lambda n: (n['t'], n['p']))
+    for a, b in zip(notes, notes[1:]):
+        if b['t'] > a['t'] + 1e-6 and b['t'] - a['t'] < a['d'] + 1.0:
+            a['d'] = round(max(a['d'], b['t'] - a['t'] + beats), 4)
+
+for _line in (fiddle,):
+    overlap(_line)
+
+# horn: a quiet held root through each section turn, so the section change is not a hard cut to silence
+for (b, p) in [(24, 46), (38, 48), (51, 51), (65, 51)]:
+    add(horn, b, 0, 3.0, p, 0.45)
+iron.sort(key=lambda n: n['t'])
+
 # ---------------------------------------------------------------- assemble
 tracks = [
     dict(name='fiddle', instrument='synth:sea_fiddle', role='melody', notes=fiddle, gain_db=-1.0),
@@ -440,7 +489,7 @@ tracks = [
     dict(name='plate', instrument='synth:storm_plate', role='fx', notes=plate, gain_db=-8.0),
     dict(name='bells', instrument='synth:tide_bells', role='arp', notes=bells, gain_db=-9.0),
     dict(name='reed', instrument='synth:chant_reed', role='texture', notes=reed, gain_db=-4.0),
-    dict(name='choir', instrument='corsair_choir', role='pad', notes=choir),
+    dict(name='choir', instrument='corsair_choir', role='pad', notes=choir, gain_db=-4.0),
     dict(name='kraken', instrument='hybrid:kraken_choir', role='pad', notes=kraken, gain_db=-5.0),
     dict(name='hurdy', instrument='synth:hurdy_drone', role='drone', notes=hurdy, gain_db=-7.0),
 ]
