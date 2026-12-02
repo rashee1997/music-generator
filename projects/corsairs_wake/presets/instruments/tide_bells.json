@@ -1,0 +1,83 @@
+{
+  "kind": "instrument",
+  "name": "tide_bells",
+  "engine": "instrument/2",
+  "summary": "A struck bronze bell plate with seven inharmonic partials, a decay that shortens as the note rises, and a short metallic air burst.",
+  "range": [
+    55,
+    91
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.3
+  },
+  "voices": [
+    {
+      "name": "bronze",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.001
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "t60": 1.4,
+          "damp_exp": 0.85,
+          "gain_exp": 1.0,
+          "strike_spread": 0.3,
+          "ratios": [
+            1.0,
+            2.0,
+            2.76,
+            4.07,
+            5.43,
+            6.8,
+            8.2
+          ]
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.3
+      }
+    },
+    {
+      "name": "air",
+      "gain_db": -26.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.002,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            3000,
+            12000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A bell's partials are not a harmonic series: the bank uses ratios in the region a struck bronze plate produces, with damp_exp so the high partials leave first. t60 1.4 s is a plate hung on a frame, not a church bell; the burst is the mallet's metallic contact.",
+  "sources": [
+    "Rossing, 'Acoustics of percussion instruments: an update' (2004): bells and plates have inharmonic partial sets and faster decay in the upper modes.",
+    "knowledgebase/sound-design/instrument-acoustics.md"
+  ],
+  "spatial": {
+    "azimuth": -118,
+    "elevation": 40,
+    "distance": 3.6,
+    "space": "corsair_s_wake_room"
+  },
+  "character": "A bright, slightly out-of-tune bell that glints above the tutti without sounding like a glockenspiel; a colour, never a tune."
+}

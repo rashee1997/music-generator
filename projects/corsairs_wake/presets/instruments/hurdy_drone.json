@@ -1,0 +1,112 @@
+{
+  "kind": "instrument",
+  "name": "hurdy_drone",
+  "engine": "instrument/2",
+  "summary": "A bowed drone course played by a rosined wheel, approximated: a periodic wheel-driven string bank with a second buzzing voice that stands in for the trompette. The nonlinear bridge buzz of a real hurdy-gurdy is not simulated.",
+  "range": [
+    36,
+    64
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "wheel",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 26,
+        "noise_mix": 0.05,
+        "attack": 0.06,
+        "jitter": 0.01
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 12,
+          "t60": 0.35,
+          "damp_exp": 0.12,
+          "gain_exp": 0.05
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              500,
+              300,
+              1.0
+            ],
+            [
+              1400,
+              700,
+              0.6
+            ],
+            [
+              2600,
+              1200,
+              0.5
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.2,
+        "cents": 10,
+        "delay_s": 0.5,
+        "ease_s": 0.3
+      },
+      "velocity": {
+        "brightness": 0.25
+      }
+    },
+    {
+      "name": "buzz",
+      "gain_db": -18.0,
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 30,
+        "noise_mix": 0.35,
+        "attack": 0.02,
+        "am_hz": 7.5,
+        "am_depth": 0.5
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            700,
+            4000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "brightness": 0.3
+      }
+    }
+  ],
+  "notes": "The world-instruments database marks the hurdy-gurdy `closed_loop_future`: its trompette is a loose bridge buzz triggered by wheel speed, a nonlinear contact this engine does not simulate. This preset is the documented approximation - a wheel-driven string bank plus an amplitude-modulated buzz voice - and the report says so. It is not a hurdy-gurdy model and is not presented as one.",
+  "sources": [
+    "knowledgebase/world_instruments_db.md (hurdy_gurdy: closed_loop_future, the trompette is a nonlinear contact)",
+    "Wolfe (UNSW), 'The bowed string': a rosined wheel drives the string by stick-slip, as a bow does.",
+    "knowledgebase/sound-design/modal-synthesis-limits.md"
+  ],
+  "spatial": {
+    "azimuth": -64,
+    "elevation": 6,
+    "distance": 2.2,
+    "space": "corsair_s_wake_room"
+  },
+  "character": "A rough, continuous drone with a faint buzz on top, the sound of a wheel turning under the whole cue."
+}

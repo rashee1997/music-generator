@@ -1,0 +1,107 @@
+stem gate: 3 FAIL, 0 WARN, 106 rows, profile corsair_s_wake, 1198 ms
+[PASS] stem.dc: stem "bass": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00002 (limit 0.001)
+[PASS] stem.clipping: stem "bass": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "bass": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "bass": longest hole 0 ms (limit 20-1000 ms), floor -64.3 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "bass": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "bass": audible span 0.000-79.335 s against score notes 0.000-78.449 s: leading silence 0 ms, trailing silence -886 ms (limit 25 ms)
+[PASS] stem.dead: stem "bass": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[INFO] stem.flatness: stem "bass": librosa missing: flatness row not measured
+[PASS] stem.dc: stem "bells": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "bells": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "bells": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "bells": longest hole 0 ms (limit 20-1000 ms), floor -161.2 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "bells": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "bells": audible span 14.265-80.995 s against score notes 14.333-79.777 s: leading silence -68 ms, trailing silence -1218 ms (limit 25 ms)
+[INFO] stem.tick: stem "bells": librosa missing: tick row not measured
+[PASS] stem.dead: stem "bells": own median -22.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[INFO] stem.flatness: stem "bells": librosa missing: flatness row not measured
+[PASS] stem.dc: stem "choir": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00002 (limit 0.001)
+[FAIL] stem.clipping: stem "choir": 4 sample(s) at/above 0.999 FS, 1 flat-top run(s)
+[PASS] stem.clicks: stem "choir": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "choir": longest hole 0 ms (limit 20-1000 ms), floor -66.6 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "choir": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "choir": audible span 0.000-88.500 s against score notes 4.707-86.119 s: leading silence -4707 ms, trailing silence -2381 ms (limit 25 ms)
+[INFO] stem.tick: stem "choir": librosa missing: tick row not measured
+[PASS] stem.dead: stem "choir": own median -21.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[INFO] stem.flatness: stem "choir": librosa missing: flatness row not measured
+[PASS] stem.vocal: vocal stem: DC 0.00002, 0 click event(s)
+[PASS] stem.dc: stem "drum": channel mean(s) -0.00001, -0.00001 FS, 1 s drift 0.00003 (limit 0.001)
+[PASS] stem.clipping: stem "drum": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "drum": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[INFO] stem.dropout: stem "drum": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+[INFO] stem.cut: stem "drum": not applied: a percussive stem has no sustained level to cut at a section boundary
+[INFO] stem.edge: stem "drum": not applied: a percussive note length is a trigger, not a sound length
+[INFO] stem.tick: stem "drum": not applied: a percussive stem is allowed a pulse
+[PASS] stem.dead: stem "drum": own median -20.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[PASS] stem.dc: stem "fiddle": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "fiddle": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "fiddle": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "fiddle": longest hole 0 ms (limit 20-1000 ms), floor -58.2 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "fiddle": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "fiddle": audible span 0.000-86.965 s against score notes 0.000-86.119 s: leading silence 0 ms, trailing silence -846 ms (limit 25 ms)
+[PASS] stem.dead: stem "fiddle": own median -12.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[INFO] stem.flatness: stem "fiddle": librosa missing: flatness row not measured
+[PASS] stem.dc: stem "horn": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
+[PASS] stem.clipping: stem "horn": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "horn": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[FAIL] stem.dropout: stem "horn": longest hole 35 ms (limit 20-1000 ms), floor -61.2 dBFS; 3 hole(s)
+[FAIL] stem.cut: stem "horn": largest un-recovered step 18.0 dB over ~10 ms (limit 12 dB), 3 location(s) near a boundary/end; 10 drop(s) skipped inside 5 intentional cut window(s) (first at 11.575 s)
+[PASS] stem.edge: stem "horn": audible span 4.680-87.325 s against score notes 4.707-86.119 s: leading silence -27 ms, trailing silence -1206 ms (limit 25 ms)
+[PASS] stem.dead: stem "horn": own median -15.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[INFO] stem.flatness: stem "horn": librosa missing: flatness row not measured
+[PASS] stem.dc: stem "hurdy": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "hurdy": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "hurdy": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "hurdy": longest hole 0 ms (limit 20-1000 ms), floor -63.5 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "hurdy": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 5 drop(s) skipped inside 5 intentional cut window(s) (first at 11.640 s)
+[PASS] stem.edge: stem "hurdy": audible span 0.000-11.665 s against score notes 0.000-11.609 s: leading silence 0 ms, trailing silence -56 ms (limit 25 ms)
+[INFO] stem.tick: stem "hurdy": librosa missing: tick row not measured
+[PASS] stem.dead: stem "hurdy": own median -19.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[INFO] stem.flatness: stem "hurdy": librosa missing: flatness row not measured
+[PASS] stem.dc: stem "iron": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "iron": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "iron": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "iron": longest hole 0 ms (limit 20-1000 ms), floor -90.0 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "iron": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "iron": audible span 0.000-82.945 s against score notes 0.000-82.840 s: leading silence 0 ms, trailing silence -105 ms (limit 25 ms)
+[INFO] stem.tick: stem "iron": librosa missing: tick row not measured
+[PASS] stem.dead: stem "iron": own median -32.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[PASS] stem.dc: stem "kraken": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00002 (limit 0.001)
+[PASS] stem.clipping: stem "kraken": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "kraken": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "kraken": longest hole 0 ms (limit 20-1000 ms), floor -184.8 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "kraken": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "kraken": audible span 42.610-57.235 s against score notes 42.761-56.619 s: leading silence -151 ms, trailing silence -616 ms (limit 25 ms)
+[INFO] stem.tick: stem "kraken": librosa missing: tick row not measured
+[PASS] stem.dead: stem "kraken": own median -16.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[INFO] stem.flatness: stem "kraken": librosa missing: flatness row not measured
+[PASS] stem.vocal: vocal stem: DC 0.00002, 0 click event(s)
+[INFO] stem.dc: stem "plate": not applied: a one-shot effect stem has no sustained baseline to drift
+[PASS] stem.clipping: stem "plate": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "plate": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "plate": longest hole 0 ms (limit 20-1000 ms), floor -209.7 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "plate": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[INFO] stem.edge: stem "plate": not applied: a one-shot effect note length is a trigger, not a sound length
+[INFO] stem.tick: stem "plate": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+[PASS] stem.dead: stem "plate": own median -21.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dc: stem "reed": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "reed": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "reed": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "reed": longest hole 0 ms (limit 20-1000 ms), floor -213.0 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "reed": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "reed": audible span 31.845-81.575 s against score notes 31.852-81.495 s: leading silence -7 ms, trailing silence -80 ms (limit 25 ms)
+[INFO] stem.tick: stem "reed": librosa missing: tick row not measured
+[PASS] stem.dead: stem "reed": own median -19.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dc: stem "ticks": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "ticks": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "ticks": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[INFO] stem.dropout: stem "ticks": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+[INFO] stem.cut: stem "ticks": not applied: a percussive stem has no sustained level to cut at a section boundary
+[INFO] stem.edge: stem "ticks": not applied: a percussive note length is a trigger, not a sound length
+[INFO] stem.tick: stem "ticks": not applied: a percussive stem is allowed a pulse
+[PASS] stem.dead: stem "ticks": own median -29.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[INFO] piece_type: corsair_s_wake (declared)
+[INFO] focus: judged around a figure, a texture or a drone carrying the scene
+[INFO] focus: a cue may be led by a line, by a texture or by a held drone; all three are the scene's centre
+[INFO] gate_relax: pattern.loop_short: min_distinct_frac=0.06 (a cue holds a pad, a drone or an ostinato for a whole section on purpose; 6 % of the bars differing is the floor, so a part that never changes is still flagged while a section-level bed is not)

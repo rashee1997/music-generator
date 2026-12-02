@@ -1,0 +1,39 @@
+{
+  "name": "iron_horn",
+  "character": "A low brass section with iron in it: a modelled trumpet played an octave above the written line for the attack and the brassiness, with a sampled trombone section at written pitch for the body. One stem, two layers; the model leads the front, the sample carries the weight.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    34,
+    72
+  ],
+  "layers": [
+    {
+      "name": "iron",
+      "source": "model",
+      "instrument": "trumpet",
+      "transpose": 12,
+      "gain_db": -2.0,
+      "why": "the lip-reed attack, bell formant and velocity-driven brassiness, placed in the trumpet's own register so every note has a defined front",
+      "pitch_range": [
+        40,
+        82
+      ]
+    },
+    {
+      "name": "section",
+      "source": "sf2",
+      "instrument": "trombone",
+      "gain_db": -7.0,
+      "delay_ms": 9.0,
+      "hpf_hz": 45.0,
+      "lpf_hz": 7000.0,
+      "why": "a sampled trombone section gives the low brass the body and ensemble width a single model cannot; it blooms 9 ms after the model's attack"
+    }
+  ],
+  "sources": [
+    "Wolfe (UNSW), 'Brass instrument (lip reed) acoustics': the lip reed and the bell's radiation, which the model layer reproduces.",
+    "Moore, 'The Acoustics of Brass Musical Instruments', Acoustics Today (2018).",
+    "knowledgebase/sound-design/instrument-acoustics.md"
+  ]
+}

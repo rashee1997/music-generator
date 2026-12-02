@@ -1,0 +1,61 @@
+{
+  "name": "emotion_arc",
+  "character": "Six sections of an accelerating pirate adventure theme: each section names the two emotions it must carry, chosen from the repository vocabulary and justified by the brief's demand for epic momentum with no slow section.",
+  "provenance": "The brief is quoted below. The words come from references/data/presets/intent/emotions.json and the cues behind each section are written in the direction sheet's expression.cues. Valence and arousal are read from references/data/presets/intent/valence_arousal.json, not typed here.",
+  "brief": "create 90 sec epic pirates of the Caribbean like theme , but should be unique use full creative direction, full custom instruments with hybrid approach, don't made slow fucks , just want full epic cinematic scoring",
+  "research": [
+    "reports/research_epic_pirate_adventure_hybrid_orchestral.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md",
+    "knowledgebase/genre-and-feel/meter-idioms.md"
+  ],
+  "sections": [
+    {
+      "section": "sails_up",
+      "emotions": [
+        "adventure",
+        "wonder"
+      ],
+      "why": "the brief wants the piece moving from the first bar: adventure is the opening of a journey, and wonder is the scale of the sea and the ship landing before anything else does"
+    },
+    {
+      "section": "the_chase",
+      "emotions": [
+        "epic",
+        "determined"
+      ],
+      "why": "the pulse becomes the subject and the hook is sequenced upward; the sheet's section music says the chase is on and the bass pushes eighths"
+    },
+    {
+      "section": "broadside",
+      "emotions": [
+        "epic",
+        "energetic"
+      ],
+      "why": "the first full tutti with low brass on every downbeat and the theme in F with a major third: the arrival the brief's 'full epic cinematic' asks for"
+    },
+    {
+      "section": "the_kraken",
+      "emotions": [
+        "dark_epic",
+        "tense"
+      ],
+      "why": "the E-flat Phrygian pedal and the glass cluster are power aimed at the listener, not triumph; the tritone is never resolved, which is what makes it tense"
+    },
+    {
+      "section": "the_wake",
+      "emotions": [
+        "epic",
+        "passionate"
+      ],
+      "why": "the theme returns augmented with the fiddle at the top of its range over the unchanged pulse; the brief forbids a slow aftermath, so the section stays epic rather than reflective"
+    },
+    {
+      "section": "final_charge",
+      "emotions": [
+        "epic",
+        "joyful"
+      ],
+      "why": "the whole-tone lift and the tutti are the peak the brief asks for; the final hit is left unresolved, so the triumph is the charge itself rather than a settled victory"
+    }
+  ]
+}

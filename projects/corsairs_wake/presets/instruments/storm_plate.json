@@ -1,0 +1,95 @@
+{
+  "kind": "instrument",
+  "name": "storm_plate",
+  "engine": "instrument/2",
+  "summary": "A large hammered metal plate: white-noise excitation into seven inharmonic plate modes with a long, damped wash and a high sizzle layer.",
+  "range": [
+    50,
+    76
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "wash",
+      "excite": {
+        "kind": "noise",
+        "color": "white",
+        "band": [
+          400,
+          14000
+        ],
+        "attack": 0.04
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "t60": 2.8,
+          "damp_exp": 0.25,
+          "gain_exp": 0.95,
+          "strike_spread": 0.2,
+          "ratios": [
+            1.0,
+            1.41,
+            1.93,
+            2.71,
+            3.76,
+            4.9,
+            6.2
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "sizzle",
+      "gain_db": -18.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          6000,
+          15000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            6000,
+            16000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "brightness": 0.2
+      }
+    }
+  ],
+  "notes": "A plate's modes are strongly inharmonic, so the bank uses hand-set ratios and lets damp_exp take the top away faster than the body. Noise, not an impact, is the exciter: a cymbal's sound is the whole plate being set ringing by a broadband strike, and the long t60 is the wash. A cymbal's nonlinear wash is not modelled; the sizzle layer stands in for the top octave.",
+  "sources": [
+    "Rossing, 'Acoustics of percussion instruments: an update' (2004): cymbals and plates have inharmonic, densely spaced modes and a broadband excitation.",
+    "knowledgebase/sound-design/instrument-acoustics.md",
+    "knowledgebase/sound-design/modal-synthesis-limits.md"
+  ],
+  "spatial": {
+    "azimuth": 148,
+    "elevation": 26,
+    "distance": 4.2,
+    "space": "corsair_s_wake_room"
+  },
+  "character": "A storm-coloured cymbal swell: no clear pitch, a long ragged tail and a bright spray on top that opens the top of the mix."
+}

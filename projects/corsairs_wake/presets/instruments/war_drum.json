@@ -1,0 +1,107 @@
+{
+  "kind": "instrument",
+  "name": "war_drum",
+  "engine": "instrument/2",
+  "summary": "A large war frame drum struck with a hard mallet: five membrane modes from 1 to 3.16, a short skin-noise contact and a shallow shell under it.",
+  "range": [
+    31,
+    52
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.45
+  },
+  "voices": [
+    {
+      "name": "head",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0016
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "t60": 0.55,
+          "damp_exp": 0.8,
+          "gain_exp": 1.0,
+          "strike_spread": 0.28,
+          "ratios": [
+            1.0,
+            1.59,
+            2.14,
+            2.65,
+            3.16
+          ]
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.35,
+        "tau_shorten": 0.45
+      }
+    },
+    {
+      "name": "skin",
+      "gain_db": -20.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.0035,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            150,
+            4500
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    },
+    {
+      "name": "shell",
+      "gain_db": -12.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 160.0,
+          "n": 2,
+          "ratios": [
+            1.0,
+            1.72
+          ],
+          "t60": 0.22,
+          "damp_exp": 0.7,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A circular membrane is inharmonic. The bank uses hand-set ratios close to the first modes of a struck frame drum rather than a harmonic series, with the upper modes damped much faster than the principal. tau 1.6 ms puts the impact's spectrum a couple of kHz up, where the second and third modes live; the skin noise is a separate short burst because a mallet's contact is broadband, not a mode.",
+  "sources": [
+    "Rossing, 'Acoustics of percussion instruments: an update' (2004): membrane modes are not harmonic; the first modes of a struck circular membrane sit near 1, 1.59, 2.14, 2.30 and 2.65.",
+    "Reid (Sound on Sound), 'Synth Secrets: practical percussion synthesis' (2001): membrane ratios and the role of a short contact pulse in the spectrum.",
+    "knowledgebase/sound-design/instrument-acoustics.md"
+  ],
+  "spatial": {
+    "azimuth": -32,
+    "elevation": 0,
+    "distance": 2.8,
+    "space": "corsair_s_wake_room"
+  },
+  "character": "A deep frame drum with a hard, wet slap and a short body, played in a 6/8 pattern that pushes rather than rings."
+}

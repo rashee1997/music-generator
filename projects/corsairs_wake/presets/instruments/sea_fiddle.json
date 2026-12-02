@@ -1,0 +1,158 @@
+{
+  "kind": "instrument",
+  "name": "sea_fiddle",
+  "engine": "instrument/2",
+  "summary": "A hardanger-leaning sea fiddle: a Helmholtz bowed-string source through 14 string modes and a bright bridge-hill body, with rosin hair under it. Modelled, not sampled.",
+  "range": [
+    55,
+    94
+  ],
+  "sustain": true,
+  "articulation": "legato",
+  "velocity": {
+    "level_exp": 1.12
+  },
+  "registers": [
+    {
+      "from": 84,
+      "to": 94,
+      "why": "A 14-mode string bank aliases above A5; the top of the fiddle keeps 8 modes, where a real string's upper partials have already left the useful band.",
+      "voices": {
+        "gut": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "law": "string",
+              "f1": "note",
+              "n": 8,
+              "t60": 0.18,
+              "damp_exp": 0.25,
+              "gain_exp": 0.0,
+              "strike_spread": 0.04
+            },
+            {
+              "kind": "formant",
+              "formants": [
+                [
+                  300,
+                  280,
+                  1.0
+                ],
+                [
+                  950,
+                  2400,
+                  0.5
+                ],
+                [
+                  3200,
+                  2000,
+                  1.05
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "voices": [
+    {
+      "name": "gut",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 24,
+        "noise_mix": 0.03,
+        "attack": 0.012,
+        "jitter": 0.005
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 14,
+          "t60": 0.18,
+          "damp_exp": 0.25,
+          "gain_exp": 0.0,
+          "strike_spread": 0.04
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              300,
+              280,
+              1.0
+            ],
+            [
+              950,
+              2400,
+              0.5
+            ],
+            [
+              3200,
+              2000,
+              1.05
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.8,
+        "cents": 22,
+        "delay_s": 0.18,
+        "ease_s": 0.25
+      },
+      "velocity": {
+        "brightness": 0.38
+      }
+    },
+    {
+      "name": "rosin",
+      "gain_db": -28.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          2500,
+          10000
+        ],
+        "attack": 0.01
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            10000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 10.0
+      }
+    }
+  ],
+  "notes": "The steady motion of a bowed string is a Helmholtz sawtooth, so a periodic source with 1/h partials drives a string-mode bank and the body is a series formant stage. The 2.5-3.2 kHz bridge hill is what keeps the fiddle audible over drums; rosin is its own noise voice so it disappears at forte (soft_gain_db), as a bow's surface noise does. Every number is a starting value of the mechanism, not a measurement of one maker's instrument.",
+  "sources": [
+    "Wolfe (UNSW), 'The bowed string': bowing maintains a rich harmonic spectrum while a plucked string's high partials fade first. https://phys.unsw.edu.au/jw/Bows.html",
+    "Fletcher & Rossing, The Physics of Musical Instruments, 2nd ed. (1998): bowed-string spectra fall about 6 dB/octave; a good violin body dips between 1 and 2 kHz and peaks broadly near 3 kHz.",
+    "knowledgebase/sound-design/instrument-acoustics.md",
+    "knowledgebase/sound-design/modal-synthesis-limits.md"
+  ],
+  "spatial": {
+    "azimuth": -8,
+    "elevation": 8,
+    "distance": 1.6,
+    "space": "corsair_s_wake_room"
+  },
+  "character": "A solo fiddle played hard across the strings: wire-bright at the bridge with a scratch of rosin, built to cut over war drums and low brass."
+}

@@ -1,0 +1,16 @@
+{
+  "overrides": {
+    "artist": "Rasheed H",
+    "album": "Corsair's Wake",
+    "publisher": "Independent",
+    "copyright": "(C) 2026 Rasheed H",
+    "licence": "All rights reserved",
+    "comment": "Original epic hybrid-orchestral pirate adventure theme in 6/8, D dorian, modelled instruments and hybrids"
+  },
+  "derive_from_score": {
+    "title": true,
+    "genre": true,
+    "comment": true,
+    "year": true
+  }
+}

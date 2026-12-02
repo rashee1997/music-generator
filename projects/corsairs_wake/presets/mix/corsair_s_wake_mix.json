@@ -1,0 +1,27 @@
+{
+  "name": "corsair_s_wake_mix",
+  "character": "A widescreen orchestral-hybrid action cue: modelled fiddle and horns in front, waveguide bass and modelled drums holding the floor, a layered choir behind, and one shared deck room that keeps every modelled part in the same place. Dense at the peaks, never washed.",
+  "lead_carve": {
+    "enabled": true,
+    "from_intent": true
+  },
+  "mastering": {
+    "highpass_hz": 24.0,
+    "highpass_order": 1,
+    "tone": "theatrical"
+  },
+  "space": {
+    "send_by_role": {
+      "melody": 0.20,
+      "counter": 0.24,
+      "ostinato": 0.18,
+      "bass": 0.10,
+      "drum": 0.16,
+      "pad": 0.34,
+      "drone": 0.26,
+      "arp": 0.30,
+      "texture": 0.28,
+      "fx": 0.32
+    }
+  }
+}
