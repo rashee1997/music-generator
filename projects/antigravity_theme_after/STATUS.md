@@ -104,3 +104,16 @@ Built from the same arrangement as the original, in two certified stages.
 
 Next lever for the low end: the 80 Hz third-order master high-pass was set for the GM organ pedal's `master.dc`; with the
 sampled organ and trombone it removes the 60-100 Hz weight they now carry. Measure `master.dc` with it lowered.
+
+## One score, two ways (renderer natural-14)
+
+The same score certified in both sampling modes (`pipeline.py --sampling`, `scripts/sampling.py`):
+
+| Mode | Gate | Loudness | 8-16 kHz share |
+|---|---|---|---|
+| `--sampling gm` (every part on GeneralUser GS, with each preset's `velocity_timbre`) | 213 PASS, 33 WARN, 0 FAIL | -14.25 LUFS | -49.4 dB |
+| `--sampling recorded` (VSCO 2 CE through the native sampler) | 213 PASS, 36 WARN, 0 FAIL | -14.29 LUFS | -39.9 dB |
+
+Failure log: the first GM-mode render raised in `render_natural._velocity_timbre` (a preset with an `sfz` block was
+refused the GM emulation even when it played GM); the guard now follows the sampling decision. The delivered master in
+`out/` is the recorded-mode render.

@@ -3,69 +3,69 @@
   "stage": "mix",
   "stem": null,
   "level": "PASS",
-  "value": 0.879581914199181,
+  "value": 0.9036800488347748,
   "unit": "rho",
   "threshold": 0.5,
-  "margin": 0.37958191419918097,
+  "margin": 0.4036800488347748,
   "worst_times_s": [],
   "calibrated": false,
-  "detail": "Spearman rho 0.88 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "detail": "Spearman rho 0.90 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
   "table": [
     {
       "name": "Weightless",
       "start_s": 0.0,
       "end_s": 15.0,
       "energy": 0.25,
-      "level_db": -37.359194235162065
+      "level_db": -35.80754287508794
     },
     {
       "name": "Ascent",
       "start_s": 15.0,
       "end_s": 30.0,
       "energy": 0.5,
-      "level_db": -26.97459857011765
+      "level_db": -23.95216664081968
     },
     {
       "name": "Orbit",
       "start_s": 30.0,
       "end_s": 48.75,
       "energy": 0.8,
-      "level_db": -16.877651892072727
+      "level_db": -19.147283616887385
     },
     {
       "name": "Singularity",
       "start_s": 48.75,
       "end_s": 58.5938,
       "energy": 1.0,
-      "level_db": -13.457141649206605
+      "level_db": -12.945355307014196
     },
     {
       "name": "Horizon",
       "start_s": 58.5938,
       "end_s": 62.3438,
       "energy": 0.3,
-      "level_db": -21.488954832659026
+      "level_db": -21.75290186703122
     },
     {
       "name": "Debris",
       "start_s": 62.3438,
       "end_s": 73.5938,
       "energy": 0.3,
-      "level_db": -30.092316245155114
+      "level_db": -29.066926286718722
     },
     {
       "name": "Escape",
       "start_s": 73.5938,
       "end_s": 99.8438,
       "energy": 0.85,
-      "level_db": -18.31063973621166
+      "level_db": -17.316643846774117
     },
     {
       "name": "Drift",
       "start_s": 99.8438,
       "end_s": 118.5938,
       "energy": 0.25,
-      "level_db": -28.167943049764357
+      "level_db": -28.000820545157534
     }
   ]
 }

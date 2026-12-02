@@ -1,5 +1,5 @@
 {
-  "duration_s": 126.19730158730158,
+  "duration_s": 126.19727891156462,
   "sections": [
     {
       "name": "Weightless",
@@ -54,13 +54,13 @@
     [
       0.0348,
       "stem.tick",
-      "organ_pedal",
+      "pan_clock",
       "PASS"
     ],
     [
-      0.0348,
+      0.0929,
       "stem.tick",
-      "pan_clock",
+      "organ_pedal",
       "PASS"
     ],
     [
@@ -70,7 +70,7 @@
       "PASS"
     ],
     [
-      15.0465,
+      15.0698,
       "stem.tick",
       "strings_bed",
       "PASS"
@@ -88,15 +88,9 @@
       "PASS"
     ],
     [
-      30.0234,
-      "stem.tick",
-      "organ_chords",
-      "PASS"
-    ],
-    [
       30.035,
       "stem.tick",
-      "harp_arp",
+      "organ_chords",
       "PASS"
     ],
     [
@@ -106,13 +100,19 @@
       "PASS"
     ],
     [
+      30.0698,
+      "stem.tick",
+      "harp_arp",
+      "PASS"
+    ],
+    [
       62.3688,
       "stem.tick",
       "glass_debris",
       "PASS"
     ],
     [
-      65.4338,
+      65.4454,
       "stem.tick",
       "debris_harp",
       "PASS"
