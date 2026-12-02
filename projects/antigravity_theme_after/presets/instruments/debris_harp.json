@@ -1,0 +1,73 @@
+{
+  "name": "debris_harp",
+  "description": "Harp glissando fragments thrown to the right and up after the impact.",
+  "character": "Harp glissando fragments thrown to the right and up after the impact.",
+  "gm": "harp",
+  "family": "plucked",
+  "role": "arp",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 6.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": 20.0,
+    "elevation": 30.0,
+    "distance": 1.2,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 1.0,
+      "keyframes": [
+        {
+          "bar": 17,
+          "azimuth": 20,
+          "elevation": 30.0,
+          "distance": 1.2
+        },
+        {
+          "bar": 24,
+          "azimuth": 120,
+          "elevation": 35,
+          "distance": 7.0
+        },
+        {
+          "bar": 32,
+          "azimuth": 120,
+          "elevation": 35,
+          "distance": 7.0
+        }
+      ]
+    }
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 200
+    }
+  ],
+  "gain_db": -8,
+  "reverb": 0.2,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  },
+  "sources": [
+    "KB cinematic-hybrid-scoring (a pulse that keeps going, low brass and sub weight at the turning points, the last section a peak or a cliff: its section 2) | the part's job in the cue",
+    "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
+    "MEASURED: spatial.z_separation read debris_harp 15 degrees from piano_arp; STARTING VALUE: debris_harp elevation 30 to 40, at least 15 degrees above the piano arpeggio's 8",
+    "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch Harp, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units. trim_db +2.4 dB MEASURED: integrated loudness of the raw native stem -51.31 LUFS against -48.87 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over."
+  ],
+  "mechanics_class": "plucked",
+  "sfz": {
+    "library": "vsco2_ce",
+    "patch": "Harp",
+    "engine": "native",
+    "vel_xfade": 16,
+    "trim_db": 2.4,
+    "tail_s": 3.0
+  }
+}

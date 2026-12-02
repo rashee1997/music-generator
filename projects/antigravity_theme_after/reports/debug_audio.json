@@ -1,0 +1,144 @@
+{
+ "stamp": "20261130T204005",
+ "project": "antigravity_theme",
+ "level": "FAIL",
+ "sources": {
+  "score": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\antigravity_theme\\scores\\antigravity_score.json",
+  "gate_data": [
+   "emotion.json",
+   "level.json",
+   "rca.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "17 processed stems from .cache/mix",
+  "master": "out\\_draft_antigravity_theme.wav",
+  "verdict": "2026-11-30T14:28:36Z"
+ },
+ "binding": [
+  {
+   "row": "tempo.audio",
+   "stem": null,
+   "level": "FAIL",
+   "value": 64.47165743855095,
+   "threshold": 2.0,
+   "unit": "BPM",
+   "safety": -62.4717,
+   "detail": "measured 128.5 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.0x the median); beat tracker said 63.8; four-quarter drift 16.4 BPM reported, not decisive"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [],
+  "skipped": {
+   "stems": 16
+  }
+ },
+ "model": {
+  "first_order": true,
+  "rows": 0,
+  "levers": []
+ },
+ "plan": {
+  "status": "no rows",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {},
+  "conflicts": [],
+  "closed": [],
+  "burned": [],
+  "notes": [],
+  "experiments": []
+ },
+ "forensics": [],
+ "notes": [
+  "tempo.audio: no domain module examines this row yet"
+ ]
+}
