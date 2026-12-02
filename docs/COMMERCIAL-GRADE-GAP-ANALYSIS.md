@@ -96,7 +96,8 @@ recordings.
    spectral distance.
 3. **Expressive vibrato and attack model**: rate/depth random walk per note, spectral (formant) vibrato, attack noise
    bursts whose length and level follow velocity.
-4. **A neural or hybrid stage** (section 4) for the instruments where physics is too expensive.
+4. **Spectral modelling from recordings** (section 4): for instruments where physics is too expensive or too hard to
+   tune, analyse real notes into sinusoids + noise at several dynamics and resynthesise them. CPU only, no neural model.
 
 ---
 
@@ -167,29 +168,45 @@ and phrase-level automation of expression (CC1/CC11 drawn per phrase, as a mocku
   gestures, drum grooves per genre, trailer and game-loop forms, voicing rules per register and dynamic, with
   variation operators. The agent chooses and develops; the library supplies idiomatic surface.
 - **Generate many, keep the best.** Produce several candidate themes or sections, score them with the existing
-  feature reports *and* a learned listener (CLAP/MERT-style embedding distance to reference cues the user approves),
-  keep the best, then develop it.
+  feature reports (`features_report.py`, `expression_report.py`, bar-copy share, harmonic motion) *and* a DSP
+  comparison with reference cues the user approves (`reference_match.py`: loudness arc, spectrum, density, onset
+  rate), keep the best, then develop it. All CPU, no model.
 - **Make musical rows matter.** Promote `feature.theme`, `feature.form`, harmonic motion and bar-copy share to tier 2
   with real thresholds, so a boring piece fails the same way a clipped one does.
-- **Install the ears** (earshot or another audio-text model) and require one reference comparison per piece.
-- **Optional: a symbolic music model** (a fine-tuned ABC/MIDI generator) to propose continuations and
-  orchestrations the agent then edits, instead of the agent inventing every note.
+- **Require one reference comparison per piece** with the DSP measures above. Optional, only if wanted: earshot's
+  audio-text and tagger models are inference-only and small enough to run on CPU (seconds per clip; measure before
+  relying on it). Nothing in this list needs it.
+- **Rule-based variation generators instead of a music model**: the idiom library's operators (sequence, invert,
+  fragment, re-voice, re-rhythm, re-orchestrate) driven by a seeded Markov/grammar chooser propose variants the agent
+  then edits. Deterministic, CPU, no training.
 
 ---
 
-## 4. The modern techniques not used at all
+## 4. CPU-only techniques that give recorded realism (no neural models)
 
-| Technique | What it does | Status here |
-|---|---|---|
-| Neural MIDI-to-audio (MIDI-DDSP, CoSaRef 2025, TokenSynth 2025) | renders a score as realistic instrument audio with performance detail; MIDI-DDSP was rated more realistic than a professional concatenative sampler in its listening study | none |
-| Diffusion refinement of a sampler render (CoSaRef) | takes a concatenative (sample) render and refines it toward real recordings | none; would sit after `render_natural` |
-| Timbre transfer (DDSP, RAVE) | turns a synth/model line into a recorded-sounding instrument | none |
-| Text/audio-conditioned music models (open: Stable Audio Open, MusicGen) | textures, risers, hybrid layers, sound design beds | none (all SFX procedural) |
-| Learned audio embeddings for evaluation (CLAP, MERT) | measure distance to reference tracks and to a text description | `listen.py` designed for earshot, never installed |
+Constraint: no neural model in the default path; anything optional must run on CPU. Every technique below is
+classical DSP, runs on CPU, and most of the work is offline analysis done once per instrument.
 
-A realistic target architecture: **symbolic composition (agent + idiom library) → expressive performance model →
-multi-layer sample or neural renderer → measured-IR room → mix with automation → master**. The repository is strong
-at the ends (planning, gating, mastering, delivery formats) and weakest in the middle three boxes.
+| Technique | What it does | CPU cost | Status here |
+|---|---|---|---|
+| **Multi-layer samples with velocity crossfade** | real pp/mf/ff recordings, crossfaded by velocity and by CC1 inside a held note (mockup practice) | lowest: playback + a gain curve | engine supports layers (`soundbank_build`, SFZ `xfin/xfout`); no layered bank installed |
+| **Phase-aligned layer morphing** | crossfade between dynamic layers after aligning their phase, so a swell has no comb/phasing (the "sample-morphing" half of SWAM's description) | low | none |
+| **Concatenative synthesis with transition units** | play recorded note-to-note transitions (legato, portamento, repetition) cut from real phrases, chosen by interval and speed | low | `legato_ok` contract exists; no transition samples |
+| **Spectral modelling (sinusoids + noise, Serra's SMS)** | analyse real notes at several dynamics into partial tracks + a noise envelope; resynthesise with any pitch, length, vibrato, dynamic interpolated between analysed layers | offline analysis once; playback = additive + filtered noise, numba-fast | `clone_instrument.py`/`sound_fit.py` do part of the analysis; no per-dynamic partial tables or noise residual |
+| **Commuted synthesis (body IR)** | convolve the string/bore excitation with a measured body impulse response | one FFT convolution per note | none (body = 3 formant peaks) |
+| **Measured hall IRs** | convolution with real stage/hall responses, per seat | one FFT convolution per send | synthetic noise IR only |
+| **Behavioural expression models** | rule-based vibrato rate/depth walk, bow/breath pressure curves, attack noise by velocity, fitted to recordings | negligible | partial (sine vibrato, fixed attack) |
+
+The one neural approach that would fit the constraint, only if ever wanted: a DDSP-style decoder (harmonic + noise
+synthesiser driven by a small network) is light; the 2021 DDSP paper shipped it as a real-time plug-in, which is
+CPU-class. Diffusion refinement (CoSaRef), codec language models (TokenSynth) and text-to-music models are GPU-scale
+and are **out of scope**. Spectral modelling above gives most of DDSP's benefit (recorded spectra, interpolated
+dynamics) without any network.
+
+A realistic CPU target architecture: **symbolic composition (agent + idiom library) → rule-based performance model →
+multi-layer samples, or spectral-modelled / body-IR instruments → measured-IR room → mix with automation → master**.
+The repository is strong at the ends (planning, gating, mastering, delivery formats) and weakest in the middle three
+boxes.
 
 ---
 
@@ -233,10 +250,10 @@ engines. The gap is source quality and musical authorship, not infrastructure.
 | 2 | Measured, licence-clear hall IRs (several stages, mic sets) replacing `make_ir` noise tails for the default spaces | 2 | low-medium |
 | 3 | Agent workflow split: one-page composer brief first, compliance after; musical rows to tier 2 | 3b.1, 3b.3 | low (docs + tiers.json) |
 | 4 | Phrase DSL / ABC input + executable idiom and orchestration library | 3b.2, 3b.5 | medium-high |
-| 5 | Install ears (audio-text model) + reference comparison per piece; generate-many-keep-best | 3b.4 | medium |
+| 5 | DSP reference comparison per piece + generate-many-keep-best with rule-based variation (no model) | 3b.4 | medium |
 | 6 | `body_ir` stage + fit all 16 models to recordings + expressive vibrato/attack | 1b | medium |
 | 7 | Phrase-level CC automation (layer crossfade, expression) drawn from the score's phrases | 1a, 2 | medium |
-| 8 | Neural renderer or diffusion refinement as an optional backend (MIDI-DDSP-style or CoSaRef-style) | 1, 4 | high; needs GPU |
+| 8 | Spectral-modelling instrument backend (per-dynamic partial tables + noise residual analysed from CC0 recordings, numba playback) and phase-aligned layer morphing | 1, 4 | medium-high; CPU only |
 | 9 | Wwise/FMOD export, platform loudness, 48 kHz default for media | 6 | medium |
 
 ---
