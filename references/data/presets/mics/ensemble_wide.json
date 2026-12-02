@@ -1,0 +1,36 @@
+{
+  "character": "A group playing together: a pair of omnis on the stage and one in the room, no close microphone, for a blended picture.",
+  "space": "hall",
+  "reference_m": 0.35,
+  "source_radius_m": 0.4,
+  "directivity_floor_db": -9.0,
+  "room_db": -20.0,
+  "align_to": "",
+  "mics": [
+    {
+      "name": "stage_left",
+      "distance_m": 2.0,
+      "azimuth_deg": -45.0,
+      "gain_db": 6.0,
+      "room_gain_db": 0.0,
+      "capsule": "omni"
+    },
+    {
+      "name": "stage_right",
+      "distance_m": 2.0,
+      "azimuth_deg": 45.0,
+      "gain_db": 6.0,
+      "room_gain_db": 0.0,
+      "capsule": "omni"
+    },
+    {
+      "name": "room",
+      "distance_m": 5.0,
+      "azimuth_deg": 0.0,
+      "gain_db": 9.0,
+      "room_gain_db": 3.0,
+      "capsule": "omni"
+    }
+  ],
+  "provenance": "Starting values for a simulated microphone array (scripts/instrument_engine/mic_array.py): none is a measurement of a room or a microphone. Coincident (amplitude) pans only, so the mono sum stays within the fold limit."
+}

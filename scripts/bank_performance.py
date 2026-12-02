@@ -34,7 +34,7 @@ KEYS = {
                'start_cc', 'hold_ms', 'channels', 'note'),
     'mics': ('enabled', 'max_passes', 'note'),
     # simulated microphone positions of a MODELLED instrument (instrument_engine/mic_array.py); `mics` above is a bank's recorded sets
-    'mic_array': ('enabled', 'mics', 'space', 'reference_m', 'source_radius_m', 'directivity_floor_db', 'room_db', 'align_to', 'note'),
+    'mic_array': ('enabled', 'setup', 'mics', 'space', 'reference_m', 'source_radius_m', 'directivity_floor_db', 'room_db', 'align_to', 'note'),
     # a modelled struck or plucked part stopped by hand: notes with one of these articulations die with this T60 at their end
     'damping': ('enabled', 'articulations', 'release_t60_s', 'note'),
     'audit': ('min_rr', 'require_release', 'note'),
@@ -330,7 +330,10 @@ def for_model(tr, inst_cfg=None):
         out['damping'] = dict(articulations=set(str(a) for a in (dm.get('articulations') or [])), release_t60_s=float(dm.get('release_t60_s', 0.12)))
     ma = merged.get('mic_array') or {}
     if ma.get('enabled') and modern:
-        out['mic_array'] = {k: v for k, v in ma.items() if k not in ('enabled', 'note')}
+        from instrument_engine import mic_array as _ma
+        own = (((tr or {}).get('performance') or (inst_cfg or {}).get('performance') or {}).get('mic_array')) or {}
+        ma = _ma.resolve(ma, own if isinstance(own, dict) else {})        # a named setup replaces the default microphones
+        out['mic_array'] = {k: v for k, v in ma.items() if k not in ('enabled', 'note', 'setup')}
     # a model has no recordings to play: a key-off or a microphone set it was asked for is reported, an inherited
     # default is not, because the piece never asked
     out['unsupported'] += [f for f in ('release', 'mics') if want[f] and f in explicit_blocks(tr, inst_cfg)]

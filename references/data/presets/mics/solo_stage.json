@@ -1,0 +1,36 @@
+{
+  "character": "A solo melodic instrument in a hall: a close cardioid for the attack, an omni on the stage and an omni in the room, time-aligned to the stage pair.",
+  "space": "hall",
+  "reference_m": 0.35,
+  "source_radius_m": 0.15,
+  "directivity_floor_db": -12.0,
+  "room_db": -22.0,
+  "align_to": "stage",
+  "mics": [
+    {
+      "name": "close",
+      "distance_m": 0.35,
+      "azimuth_deg": -12.0,
+      "gain_db": 0.0,
+      "room_gain_db": -6.0,
+      "capsule": "cardioid"
+    },
+    {
+      "name": "stage",
+      "distance_m": 1.8,
+      "azimuth_deg": 28.0,
+      "gain_db": 5.0,
+      "room_gain_db": 0.0,
+      "capsule": "omni"
+    },
+    {
+      "name": "room",
+      "distance_m": 4.5,
+      "azimuth_deg": -50.0,
+      "gain_db": 8.0,
+      "room_gain_db": 3.0,
+      "capsule": "omni"
+    }
+  ],
+  "provenance": "Starting values for a simulated microphone array (scripts/instrument_engine/mic_array.py): none is a measurement of a room or a microphone. Coincident (amplitude) pans only, so the mono sum stays within the fold limit."
+}

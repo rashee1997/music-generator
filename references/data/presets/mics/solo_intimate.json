@@ -1,0 +1,28 @@
+{
+  "character": "A quiet solo instrument close up: one cardioid a hand's length away and a faint room behind it, for a dry, present tone.",
+  "space": "hall",
+  "reference_m": 0.35,
+  "source_radius_m": 0.15,
+  "directivity_floor_db": -12.0,
+  "room_db": -30.0,
+  "align_to": "",
+  "mics": [
+    {
+      "name": "close",
+      "distance_m": 0.3,
+      "azimuth_deg": -8.0,
+      "gain_db": 0.0,
+      "room_gain_db": -6.0,
+      "capsule": "cardioid"
+    },
+    {
+      "name": "air",
+      "distance_m": 1.2,
+      "azimuth_deg": 20.0,
+      "gain_db": 2.0,
+      "room_gain_db": 0.0,
+      "capsule": "omni"
+    }
+  ],
+  "provenance": "Starting values for a simulated microphone array (scripts/instrument_engine/mic_array.py): none is a measurement of a room or a microphone. Coincident (amplitude) pans only, so the mono sum stays within the fold limit."
+}

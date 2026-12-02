@@ -30,7 +30,28 @@ import dsp
 C = 343.0
 CAPSULES = ('omni', 'cardioid', 'figure8')
 MIC_KEYS = ('name', 'distance_m', 'azimuth_deg', 'gain_db', 'room_gain_db', 'capsule')
-BLOCK_KEYS = ('enabled', 'mics', 'space', 'reference_m', 'source_radius_m', 'directivity_floor_db', 'room_db', 'align_to', 'note')
+BLOCK_KEYS = ('enabled', 'setup', 'mics', 'space', 'reference_m', 'source_radius_m', 'directivity_floor_db', 'room_db', 'align_to', 'note')
+SETUP_DROP = ('name', 'character', 'provenance', 'note', '_source')
+
+
+def resolve(block, explicit=None):
+    """A `mic_array` block with its named setup laid under it.
+
+    `setup: "<name>"` names a preset in references/data/presets/mics/ (or the project's own). The setup REPLACES the default microphones; any
+    key the piece wrote itself (`explicit`: the track's or instrument preset's own block) is laid over the setup. An unknown setup is an error."""
+    import presets
+    out = dict(block or {})
+    name = (explicit or {}).get('setup') or out.get('setup')
+    if not name:
+        return out
+    s = presets.exact('mics', name)
+    if s is None:
+        raise ValueError(f'unknown mic setup "{name}"; known: {", ".join(sorted(presets.load('mics'))) or "none"}')
+    base = {k: v for k, v in s.items() if k not in SETUP_DROP}
+    base.update({k: v for k, v in (explicit or {}).items() if k != 'setup'})
+    base['enabled'] = out.get('enabled', True) if 'enabled' not in (explicit or {}) else explicit['enabled']
+    base['setup'] = name
+    return base
 MAX_PROXIMITY_DB = 12.0
 
 
@@ -42,6 +63,11 @@ def _balance(x, pan):
 def problems(cfg, where='mic_array'):
     """Every reason a `mic_array` block cannot be used (empty = good)."""
     out = []
+    if (cfg or {}).get('setup') is not None:
+        try:
+            cfg = resolve(cfg, cfg)
+        except ValueError as exc:
+            return [f'{where}: {exc}']
     mics = (cfg or {}).get('mics')
     if not isinstance(mics, list) or not mics:
         return [f'{where}.mics must be a non-empty list of microphones']

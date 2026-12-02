@@ -1,0 +1,36 @@
+{
+  "character": "A hand drum: a close cardioid on the head, an overhead omni above the player and a room omni, so the stroke is present and the tail is in the air.",
+  "space": "hall",
+  "reference_m": 0.35,
+  "source_radius_m": 0.2,
+  "directivity_floor_db": -9.0,
+  "room_db": -24.0,
+  "align_to": "overhead",
+  "mics": [
+    {
+      "name": "close",
+      "distance_m": 0.3,
+      "azimuth_deg": -15.0,
+      "gain_db": 0.0,
+      "room_gain_db": -8.0,
+      "capsule": "cardioid"
+    },
+    {
+      "name": "overhead",
+      "distance_m": 1.0,
+      "azimuth_deg": 18.0,
+      "gain_db": 3.0,
+      "room_gain_db": 0.0,
+      "capsule": "omni"
+    },
+    {
+      "name": "room",
+      "distance_m": 3.5,
+      "azimuth_deg": -45.0,
+      "gain_db": 6.0,
+      "room_gain_db": 3.0,
+      "capsule": "omni"
+    }
+  ],
+  "provenance": "Starting values for a simulated microphone array (scripts/instrument_engine/mic_array.py): none is a measurement of a room or a microphone. Coincident (amplitude) pans only, so the mono sum stays within the fold limit."
+}
