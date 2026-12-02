@@ -1,14 +1,60 @@
 {
   "name": "emotion_arc",
-  "character": "The emotion each section of this piece should carry, in the repository's emotion words, taken from the user's brief and checked against the research notes. Write this sentence for the piece.",
-  "provenance": "Where the words come from: the brief (quoted below), the direction sheet's sections and feel, and the research notes listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
-  "brief": "",
-  "research": [],
+  "character": "A monsoon dawn seen from the air: calm and then wonder as the raga opens and the rain arrives, reaching majesty at the tihai and settling into calm again.",
+  "provenance": "The brief (quoted) and the three research notes; valence and arousal come from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+  "brief": "it's for drone shot video, 90 sec audio it will be breath taking audio",
+  "research": [
+    "reports/research_tenkasi_monsoon_ambience.md",
+    "reports/research_tenkasi_birds.md",
+    "reports/research_tenkasi_santoor_tabla_idiom.md"
+  ],
   "sections": [
     {
-      "section": "<a name from the score's plan.sections>",
-      "emotions": ["<one or two words from references/data/presets/intent/emotions.json>"],
-      "why": "<what in the brief, the sheet or the notes asks for these emotions in this section>"
+      "section": "mist",
+      "emotions": [
+        "calm",
+        "mysterious"
+      ],
+      "why": "The brief's aerial opening over cloud; the research gives a low drone and a distant gong with no pulse."
+    },
+    {
+      "section": "alap",
+      "emotions": [
+        "calm",
+        "dreamy"
+      ],
+      "why": "An unmetred alap with single struck notes (research_tenkasi_santoor_tabla_idiom decisions): slow and open."
+    },
+    {
+      "section": "tabla_enters",
+      "emotions": [
+        "wonder"
+      ],
+      "why": "The pulse arrives with the rain and the camera opens over the canopy: the sheet's picture action for this section."
+    },
+    {
+      "section": "jod",
+      "emotions": [
+        "wonder",
+        "hopeful"
+      ],
+      "why": "The pulse doubles and the line climbs toward the crest (sheet's jod: eighths and a climbing sequence)."
+    },
+    {
+      "section": "jhala_tihai",
+      "emotions": [
+        "wonder",
+        "epic"
+      ],
+      "why": "The brief's 'breath taking': the crest with the jhala and the tihai landing on sam at 75 s."
+    },
+    {
+      "section": "release",
+      "emotions": [
+        "calm",
+        "tender"
+      ],
+      "why": "The sheet's release: the tonic held, the forest remaining, the picture fading into cloud."
     }
   ]
 }

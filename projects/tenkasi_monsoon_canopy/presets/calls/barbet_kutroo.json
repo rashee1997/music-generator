@@ -1,0 +1,51 @@
+{
+ "name": "barbet_kutroo",
+ "character": "A barbet's monotonous two-part 'ku-troo', repeated in long runs from a treetop, a monsoon-season voice.",
+ "elements": {
+  "ku": {
+   "f0_hz": 1100,
+   "ms": [
+    90,
+    110
+   ],
+   "harmonics": 3,
+   "rolloff": 2.0,
+   "attack": 0.1,
+   "release": 0.3
+  },
+  "troo": {
+   "f0_hz": [
+    [
+     0,
+     900
+    ],
+    [
+     1,
+     880
+    ]
+   ],
+   "ms": [
+    140,
+    160
+   ],
+   "harmonics": 3,
+   "rolloff": 2.0,
+   "attack": 0.1,
+   "release": 0.35
+  }
+ },
+ "sequence": [
+  "ku",
+  "troo"
+ ],
+ "gap_ms": [
+  250,
+  400
+ ],
+ "bouts_per_min": 50.0,
+ "individuals": 2,
+ "individual_spread": 0.04,
+ "sources": [
+  "No measurement found: ESTIMATE ku 0.1 s at 1.1 kHz then troo 0.15 s at 0.9 kHz, about 50 per minute in runs of 20-60 (reports/research_tenkasi_birds.md decision 7); the run structure is applied by bouts_per_min only"
+ ]
+}

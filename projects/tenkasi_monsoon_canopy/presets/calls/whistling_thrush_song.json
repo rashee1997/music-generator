@@ -1,0 +1,75 @@
+{
+ "name": "whistling_thrush_song",
+ "character": "The Malabar whistling thrush: slow tonal phrases gliding between about 1.5 and 3.5 kHz, sung from a stream bank.",
+ "elements": {
+  "up": {
+   "f0_hz": [
+    [
+     0,
+     1500
+    ],
+    [
+     1,
+     2600
+    ]
+   ],
+   "ms": [
+    600,
+    900
+   ],
+   "harmonics": 3,
+   "rolloff": 2.2,
+   "attack": 0.15,
+   "release": 0.3,
+   "vibrato_hz": 7,
+   "vibrato_cents": 25
+  },
+  "down": {
+   "f0_hz": [
+    [
+     0,
+     3300
+    ],
+    [
+     1,
+     1900
+    ]
+   ],
+   "ms": [
+    500,
+    1200
+   ],
+   "harmonics": 3,
+   "rolloff": 2.2,
+   "attack": 0.1,
+   "release": 0.35
+  }
+ },
+ "sequence": [
+  [
+   "up",
+   1,
+   2
+  ],
+  [
+   "down",
+   1,
+   2
+  ],
+  [
+   "up",
+   1,
+   1
+  ]
+ ],
+ "gap_ms": [
+  1000,
+  3000
+ ],
+ "bouts_per_min": 2.0,
+ "individuals": 1,
+ "individual_spread": 0.05,
+ "sources": [
+  "No measurement found: ESTIMATE tonal phrases 0.3-1.5 s gliding between 1.5 and 3.5 kHz, 3-8 phrases per song, from reports/research_tenkasi_birds.md decision 5; contour, lengths and rates not measured"
+ ]
+}

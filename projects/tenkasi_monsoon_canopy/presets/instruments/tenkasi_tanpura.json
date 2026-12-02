@@ -1,0 +1,95 @@
+{
+  "kind": "instrument",
+  "name": "tenkasi_tanpura",
+  "summary": "APPROXIMATION (physics the engine lacks): Tanpura: A continuous, shimmering harmonic cloud: the jivari thread makes the upper partials swell and fade.",
+  "engine": "instrument/2",
+  "range": [
+    36,
+    67
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "strings",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.002
+      },
+      "resonators": [
+        {
+          "kind": "waveguide",
+          "f1": "note",
+          "t60": 7.9,
+          "t60_at_hz": 440.0,
+          "decay_scale": 1.0,
+          "strings": 1,
+          "detune_cents": 0.0,
+          "detune_drift_cents": 0.0,
+          "strike_ratio": 0.1,
+          "strike_jitter": 0.06,
+          "stiffness": -0.05,
+          "pitch_droop_cents": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.5,
+        "level_exp": 1.2
+      }
+    },
+    {
+      "name": "body",
+      "gain_db": -15.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.002,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 130.8,
+          "n": 3,
+          "ratios": [
+            1.0,
+            2.2,
+            6.3
+          ],
+          "t60": 0.2,
+          "damp_exp": 0.5,
+          "gain_exp": 0.35
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "level_exp": 0.8
+      }
+    }
+  ],
+  "notes": "APPROXIMATION: this is a stand-in recipe, not a model of the instrument. A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length. A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body. The jivari bridge thread changes the bridge contact over each cycle and makes the partials bloom; that nonlinear bridge contact is not in the waveguide loop. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
+    "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+  ],
+  "character": "A tanpura stand-in (APPROXIMATION: the jivari thread is not modelled) holding the Sa and Pa drone as a continuous plucked cloud.",
+  "family": "plucked",
+  "spatial": {
+    "azimuth": -62,
+    "elevation": 0,
+    "distance": 4.2
+  },
+  "performance": {
+    "mic_array": {
+      "setup": "drone_distant"
+    }
+  }
+}

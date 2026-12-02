@@ -1,0 +1,68 @@
+{
+ "name": "peafowl_may_awe",
+ "character": "The Indian peafowl's two-element may-awe call, a rising 550-650 Hz then 800-1000 Hz shout heard from a far ridge.",
+ "elements": {
+  "may": {
+   "f0_hz": [
+    [
+     0,
+     550
+    ],
+    [
+     1,
+     650
+    ]
+   ],
+   "ms": [
+    330,
+    370
+   ],
+   "harmonics": 6,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "awe": {
+   "f0_hz": [
+    [
+     0,
+     800
+    ],
+    [
+     1,
+     1000
+    ]
+   ],
+   "ms": [
+    500,
+    600
+   ],
+   "harmonics": 6,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  }
+ },
+ "sequence": [
+  [
+   "may",
+   1,
+   1
+  ],
+  [
+   "awe",
+   1,
+   1
+  ]
+ ],
+ "gap_ms": [
+  60,
+  120
+ ],
+ "bouts_per_min": 2.5,
+ "individuals": 2,
+ "sources": [
+  "No measurement found: ESTIMATE two-element may-awe contour 550-650 then 800-1000 Hz, harmonics 1-6, 2-6 calls per minute near dusk and before storms (research note, decision 8); every number is an estimate",
+  "reports/research_tenkasi_birds.md"
+ ]
+}

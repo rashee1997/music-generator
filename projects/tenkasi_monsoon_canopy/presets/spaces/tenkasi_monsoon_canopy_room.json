@@ -1,39 +1,43 @@
 {
-  "name": "tenkasi_monsoon_canopy_room",
-  "character": "ONE SENTENCE: the place and why its tail, walls and distance law suit this piece",
-  "room": {
-    "rt60": 2.3,
-    "pre_delay_ms": 24,
-    "hf_decay": 0.55,
-    "early_level": 0.4
-  },
-  "reflections": {
-    "ground_delay_ms": 6.5,
-    "ground_gain": 0.5,
-    "ground_cutoff_hz": 4500,
-    "lateral_delay_ms": 14.0,
-    "lateral_gain": 0.48,
-    "lateral_cutoff_hz": 3600,
-    "reverb_decay_s": 2.2,
-    "ceiling_delay_ms": 15.0,
-    "ceiling_gain": 0.45,
-    "rear_delay_ms": 24.0,
-    "rear_gain": 0.4
-  },
-  "distance": {
-    "ref_m": 1.5,
-    "falloff": 0.18,
-    "air_damping": 0.4,
-    "min_cutoff_hz": 3200,
-    "reverb_exponent": 0.65,
-    "pre_delay_law": {
-      "base_ms": 32.0,
-      "per_m": 3.5,
-      "max_ms": 30.0
-    }
-  },
-  "binaural": {
-    "bed": false,
-    "spot": true
+ "name": "tenkasi_monsoon_canopy_room",
+ "character": "Open air over a wet forested scarp: a long, dark, high-damped tail from canopy and valley walls, with weak ground and no ceiling bounce, for instruments heard across the clearing a drone looks down on.",
+ "room": {
+  "rt60": 1.8,
+  "pre_delay_ms": 28,
+  "hf_decay": 0.5,
+  "early_level": 0.3
+ },
+ "reflections": {
+  "ground_delay_ms": 6.5,
+  "ground_gain": 0.3,
+  "ground_cutoff_hz": 4500,
+  "lateral_delay_ms": 14.0,
+  "lateral_gain": 0.35,
+  "lateral_cutoff_hz": 3600,
+  "reverb_decay_s": 1.8,
+  "ceiling_delay_ms": 15.0,
+  "ceiling_gain": 0.05,
+  "rear_delay_ms": 24.0,
+  "rear_gain": 0.3
+ },
+ "distance": {
+  "ref_m": 1.5,
+  "falloff": 0.18,
+  "air_damping": 0.4,
+  "min_cutoff_hz": 3200,
+  "reverb_exponent": 0.65,
+  "pre_delay_law": {
+   "base_ms": 32.0,
+   "per_m": 3.5,
+   "max_ms": 30.0
   }
+ },
+ "binaural": {
+  "bed": false,
+  "spot": true
+ },
+ "sources": [
+  "No measurement found: ESTIMATE: a tropical-forest RT60 was not found (Nemeth 2006 is qualitative); 1.8 s with high-frequency decay 0.5 is a starting value inside the 1.5-2.8 s open-forest range of references/spatial/environments-as-presets.md; measure with York OpenAIR forest IRs or a field sweep",
+  "reports/research_tenkasi_monsoon_ambience.md, Space preset section"
+ ]
 }

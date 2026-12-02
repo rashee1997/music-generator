@@ -1,0 +1,38 @@
+{
+ "name": "bush_frog_chorus",
+ "character": "A chorus of bush frogs: pulsed chirps of 0.1-0.4 s near 3 kHz from many independent voices, each at a fixed pitch.",
+ "elements": {
+  "chirp": {
+   "f0_hz": 3000,
+   "ms": [
+    100,
+    400
+   ],
+   "harmonics": 3,
+   "rolloff": 1.5,
+   "pulse_hz": 45,
+   "pulse_duty": 0.5,
+   "attack": 0.05,
+   "release": 0.2
+  }
+ },
+ "sequence": [
+  [
+   "chirp",
+   2,
+   5
+  ]
+ ],
+ "gap_ms": [
+  120,
+  300
+ ],
+ "bouts_per_min": 14.0,
+ "individuals": 8,
+ "individual_spread": 0.1,
+ "rate_per_c": 0.04,
+ "temp_ref_c": 20.0,
+ "sources": [
+  "No measurement found: ESTIMATE pulsed chirps 0.1-0.4 s at 2.5-4.5 kHz, a fixed pitch per individual and varied timing (structure after Bee et al. in reports/research_tenkasi_birds.md decision 9); the pulse rate is an estimate"
+ ]
+}

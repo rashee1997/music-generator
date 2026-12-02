@@ -1,0 +1,285 @@
+{
+ "name": "tenkasi_monsoon",
+ "description": "Southwest-monsoon morning over the forested Western Ghats scarp near Tenkasi, heard from a drone above the canopy.",
+ "character": "Heavy monsoon rain on a leaf canopy, a tall waterfall and a stream below, wind in the crowns, a far peafowl, koel and hawk-cuckoo, a near thrush and barbet, a frog and cicada bed; every level is an ESTIMATE against the rain bed.",
+ "atmosphere": {
+  "temp_c": 19,
+  "rh": 96
+ },
+ "sources": [
+  "tenkasi_rain_on_canopy",
+  "tenkasi_waterfall_and_stream",
+  "tenkasi_canopy_wind",
+  "tenkasi_frog_and_cicada_bed",
+  "tenkasi_native_bird_calls"
+ ],
+ "layers": [
+  {
+   "name": "canopy_rain",
+   "primitive": "rain_physical",
+   "gain_db": -20,
+   "kind": "bed",
+   "surface": "leaf",
+   "rate_mm_h": 38,
+   "decorrelate": 0.9,
+   "spatial": {
+    "field": true
+   },
+   "gain_curve": [
+    [
+     0,
+     -5
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     60,
+     6
+    ],
+    [
+     75,
+     7
+    ],
+    [
+     90,
+     -2
+    ]
+   ]
+  },
+  {
+   "name": "canopy_drip",
+   "primitive": "impulse_cluster",
+   "gain_db": -31,
+   "kind": "bed",
+   "event_rate": 14,
+   "freq_low": 900,
+   "freq_high": 2600,
+   "decay_ms": 26,
+   "decorrelate": 0.9,
+   "gain_curve": [
+    [
+     0,
+     -5
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     60,
+     6
+    ],
+    [
+     75,
+     7
+    ],
+    [
+     90,
+     -2
+    ]
+   ]
+  },
+  {
+   "name": "waterfall",
+   "primitive": "water_flow",
+   "gain_db": -25,
+   "kind": "bed",
+   "swell_period_s": 9.0,
+   "low_cutoff_hz": 260,
+   "foam_cutoff_hz": 3000,
+   "hf_damp": 0.7,
+   "spatial": {
+    "azimuth": -62,
+    "distance": 180
+   },
+   "gain_curve": [
+    [
+     0,
+     -5
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     60,
+     6
+    ],
+    [
+     75,
+     7
+    ],
+    [
+     90,
+     -2
+    ]
+   ]
+  },
+  {
+   "name": "stream",
+   "primitive": "water_flow",
+   "gain_db": -35,
+   "kind": "bed",
+   "swell_period_s": 4.0,
+   "low_cutoff_hz": 500,
+   "foam_cutoff_hz": 4200,
+   "spatial": {
+    "azimuth": 48,
+    "distance": 90
+   }
+  },
+  {
+   "name": "canopy_wind",
+   "primitive": "noise_bed",
+   "gain_db": -31,
+   "kind": "bed",
+   "low_hz": 120,
+   "high_hz": 1800,
+   "mod_rate_hz": 0.07,
+   "mod_depth": 0.3,
+   "mod_turbulence": 0.8,
+   "decorrelate": 0.8,
+   "gain_curve": [
+    [
+     0,
+     -5
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     60,
+     6
+    ],
+    [
+     75,
+     7
+    ],
+    [
+     90,
+     -2
+    ]
+   ]
+  },
+  {
+   "name": "cicadas",
+   "primitive": "stridulation_bed",
+   "gain_db": -34,
+   "kind": "bed",
+   "low_hz": 2700,
+   "high_hz": 6600,
+   "pulse_rate_hz": 38,
+   "pulse_depth": 0.6,
+   "spatial": {
+    "azimuth": 160,
+    "distance": 70
+   }
+  },
+  {
+   "name": "peafowl",
+   "primitive": "animal_call",
+   "gain_db": -20,
+   "kind": "spot",
+   "call": "peafowl_may_awe",
+   "first_s": 11,
+   "bouts_per_min": 2.5,
+   "individuals": 2,
+   "spatial": {
+    "azimuth": -128,
+    "distance": 130
+   }
+  },
+  {
+   "name": "koel",
+   "primitive": "animal_call",
+   "gain_db": -24,
+   "kind": "spot",
+   "call": "koel_kuu",
+   "first_s": 6,
+   "bouts_per_min": 1.6,
+   "individuals": 2,
+   "spatial": {
+    "azimuth": 70,
+    "distance": 70
+   }
+  },
+  {
+   "name": "hawk_cuckoo",
+   "primitive": "animal_call",
+   "gain_db": -24,
+   "kind": "spot",
+   "call": "hawk_cuckoo",
+   "first_s": 29,
+   "bouts_per_min": 1.0,
+   "individuals": 1,
+   "spatial": {
+    "azimuth": -30,
+    "distance": 55
+   }
+  },
+  {
+   "name": "whistling_thrush",
+   "primitive": "animal_call",
+   "gain_db": -28,
+   "kind": "spot",
+   "call": "whistling_thrush_song",
+   "first_s": 38,
+   "bouts_per_min": 2.0,
+   "individuals": 1,
+   "spatial": {
+    "azimuth": -85,
+    "distance": 25
+   }
+  },
+  {
+   "name": "barbet",
+   "primitive": "animal_call",
+   "gain_db": -28,
+   "kind": "spot",
+   "call": "barbet_kutroo",
+   "first_s": 18,
+   "bouts_per_min": 1.5,
+   "individuals": 2,
+   "spatial": {
+    "azimuth": 120,
+    "distance": 40
+   }
+  },
+  {
+   "name": "frogs",
+   "primitive": "animal_call",
+   "gain_db": -32,
+   "kind": "bed",
+   "call": "bush_frog_chorus",
+   "first_s": 1,
+   "spatial": {
+    "azimuth": -150,
+    "distance": 60
+   }
+  }
+ ],
+ "blending": {
+  "overall_gain_db": -18.0,
+  "high_pass_hz": 40
+ },
+ "note": "Every level, band and call rate is an ESTIMATE; the atmosphere (19 C, 96 % RH) applies ISO 9613-1 absorption. No field recording was measured."
+}
