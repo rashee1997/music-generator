@@ -1230,9 +1230,15 @@ def main():
                          'immersive_5_1, immersive_5_1_2, immersive_5_1_4, immersive_7_1, immersive_7_1_2, immersive_7_1_4, ambix, '
                          'adm_bw64, stereo_48k, or all')
     ap.add_argument('--gate-workers', type=int, default=None, help='Threads for the per-stem gate rows (default: most cores, see resources.py, or $GATE_WORKERS)')
+    ap.add_argument('--sampling', choices=('auto', 'recorded', 'gm'), default=None,
+                    help='How the parts with an sfz block play, overriding the score\'s "sampling": auto (the recorded library '
+                         'when installed, else the part\'s GM program, reported), recorded (the library is required), gm (the '
+                         'GM SoundFont for every part). scripts/sampling.py')
     a = ap.parse_args()
     if a.gate_workers:
         os.environ['GATE_WORKERS'] = str(a.gate_workers)
+    if a.sampling:
+        os.environ['MUSICGEN_SAMPLING'] = a.sampling
     sys.stdout.reconfigure(line_buffering=True)     # a redirected log must show each stage as it runs
     for w in envcheck.mismatches():
         print(f"  [WARN] package: {w}")

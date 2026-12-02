@@ -8,7 +8,7 @@ robin, keyswitches, key and duration splits, and held notes of any length.
 ## 1. The block
 
 Every default below is data: `references/data/presets/sampler/sampler.json` (`defaults`, and `steady` for the held-note
-loop), with its provenance; a project overrides a key in its own `presets/sampler/sampler.json`, a block for one part.
+loop), with its provenance; a project overrides a key in its own presets folder (`sampler/sampler.json` under it), a block for one part.
 
 ```json
 "sfz": {"library": "vsco2_ce", "patch": "ViolinEnsSusVib", "engine": "native",
@@ -28,6 +28,23 @@ loop), with its provenance; a project overrides a key in its own `presets/sample
 | `splits` | other patches that take notes first: `keys` [lo, hi] and an optional `min_dur_s` | none |
 | `loop` | loop the steady part of a recording under a note held past it; `false` plays the recording as it is | `auto` |
 | `trim_db` | the stem level, set from a measurement (section 4) | 0 |
+
+## 1b. Recorded or General MIDI: one score, both ways
+
+`scripts/sampling.py` decides, for every part with an `sfz` block, which engine plays it. The mode comes from
+`pipeline.py --sampling`, else the score's `"sampling"`, else `auto`:
+
+| Mode | A part with an installed library | A part whose library is not installed |
+|---|---|---|
+| `auto` | plays the recording | plays the preset's `gm` program; printed, in the render report, `preflight.sampling` WARN |
+| `recorded` | plays the recording | the project gate blocks with the install command |
+| `gm` | plays the preset's `gm` program | plays the preset's `gm` program |
+
+A block's `"fallback": "gm"` lets that part fall back even in `recorded` mode. A library that is installed but has no patch
+of the named name is an error in every mode: a typo never changes the sound. Every sampled preset keeps a `gm` program and
+the GM-only realism keys (`velocity_timbre`, the `family` laws): the recorded path ignores them, the GM path needs them.
+`preflight.sampling` FAILs a part that would fall back with no `gm` program. The stem cache keeps the two renders of a part
+apart, so switching modes never returns the other mode's audio.
 
 ## 2. What each feature does to the sound
 

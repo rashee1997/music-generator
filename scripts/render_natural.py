@@ -635,14 +635,18 @@ def _register_split(tr):
 
 
 def _is_sfz_track(tr):
-    """True when render_track would take the SFZ path for this track (mirrors its dispatch order)."""
-    raw_inst = str(tr.get('instrument', 'piano'))
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
-        return False
-    if raw_inst.startswith('sfz:'):
-        return True
-    inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(_name(raw_inst))
-    return bool(tr.get('sfz') or (inst_cfg and inst_cfg.get('sfz')))
+    """True when render_track would play this track from its recorded library (sampling.decide: the score's or the
+    run's `sampling` mode, and whether the library is installed)."""
+    import sampling
+    return sampling.decide(tr)['play'] == 'recorded'
+
+
+def _gm_fallback_note(name, decision):
+    """A sampled part played by its GM program: said on the console and in the report, never silent."""
+    _record(name, sampling='gm', sampling_reason=decision['reason'])
+    _count('sampling_gm')
+    if decision['mode'] != 'gm':
+        sys.stderr.write(f'[sampling] "{name}": {decision["reason"]}\n')
 
 
 def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, quality=10, polyphony=256):
@@ -824,9 +828,13 @@ def _velocity_timbre(tr):
     if not blk:
         return None
     name = tr.get('name', raw_inst)
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'sfz:', 'synth:', 'hybrid:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
+    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
         raise ValueError(f'track "{name}": velocity_timbre emulates a SoundFont\'s missing velocity layers; '
-                         f'this track is not a plain SoundFont track')
+                         f'this track is not a SoundFont track')
+    if raw_inst.startswith('sfz:') or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
+        import sampling
+        if sampling.decide(tr, inst_cfg)['play'] == 'recorded':
+            return None                    # the recording has its own layers; the block is for the part's GM side
     if not isinstance(blk, dict) or any(k not in VELOCITY_TIMBRE_KEYS for k in blk):
         raise ValueError(f'track "{name}": velocity_timbre takes only {", ".join(VELOCITY_TIMBRE_KEYS)} (got {blk!r})')
     pts = blk.get('points')
@@ -955,23 +963,32 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             out[i0:i0 + len(seg)] += seg[:, None]
         _record(tr.get('name', name), sfx=name, hits=len(tr.get('notes', [])))
         return out
+    import sampling
+    decision = sampling.decide(tr)                          # recorded library or GM program (scripts/sampling.py)
     sfz_tried = False
     if raw_inst.startswith('sfz:'):                        # a track played by an SFZ library (sfz_render.py)
-        out = _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, None)
-        if out is not None:
-            return out
+        if decision['play'] == 'recorded':
+            out = _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, None)
+            if out is not None:
+                return out
+        else:
+            _gm_fallback_note(tr.get('name', raw_inst), decision)
         sfz_tried = True
-        raw_inst = 'piano'                                 # fallback "gm" was set and the library is missing: reported by _sfz_track
+        raw_inst = 'piano'                                 # a shorthand part has no GM program of its own: preflight.sampling says so
     inst = _name(raw_inst)
     inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(inst)
     vocal_cfg = presets.find_vocal(raw_inst) or presets.find_vocal(inst)
     if not sfz_tried and (tr.get('sfz') or (inst_cfg and inst_cfg.get('sfz'))):
-        out = _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg)
-        if out is not None:
-            return out
+        if decision['play'] == 'recorded':
+            out = _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg)
+            if out is not None:
+                return out
+        else:
+            _gm_fallback_note(tr.get('name', raw_inst), decision)
         base_gm = (inst_cfg or {}).get('gm') or (inst_cfg or {}).get('instrument')
         inst_cfg = dict(inst_cfg or {}, gm=base_gm or ('violin' if tr.get('role') in ('melody', 'counter') else 'piano'))
         inst_cfg.pop('sfz', None)
+        tr = {k: v for k, v in tr.items() if k != 'sfz'}
 
     env_name = tr.get('environment') or (inst_cfg and inst_cfg.get('environment'))
     if raw_inst.startswith('env:') or tr.get('role') == 'environment' or env_name:
@@ -1430,7 +1447,7 @@ def _track_cache_dir():
     return d
 
 
-_RENDERER_VERSION = 'natural-13'   # bump when the renderer changes what a stem sounds like or reports (13: native SFZ sampler when sfizz is absent)
+_RENDERER_VERSION = 'natural-14'   # bump when the renderer changes what a stem sounds like or reports (14: sampling modes, a missing library plays GM in auto)
 _CODE_HASH = None
 
 
@@ -1441,7 +1458,7 @@ _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py'
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
                 'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py', 'spectral_model.py',
-                'engine_data.py', '../references/data/presets/sampler/sampler.json',
+                'engine_data.py', 'sampling.py', '../references/data/presets/sampler/sampler.json',
                 '../references/data/presets/spectral/spectral.json',
                 '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
                 '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
@@ -1467,6 +1484,7 @@ def _sfz_patch_id(tr):
     try:
         import sfz_libs
         import sfz_render
+        import sampling
         raw_inst = str(tr.get('instrument', 'piano'))
         if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
             return None
@@ -1474,6 +1492,8 @@ def _sfz_patch_id(tr):
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
         if not blk:
             return None
+        if sampling.decide(tr, inst_cfg)['play'] == 'gm':
+            return 'gm'                                   # the same notes on the GM program: a different stem
         for lib, patch in sfz_libs.block_choices(blk):
             if not lib or not patch:
                 continue
@@ -1808,6 +1828,8 @@ def _apply_hard_cuts(name, stem, tr, tm, cuts):
 def build_stems(score, sfpath=None, seed=None, verbose=True):
     """Humanize + render every track. Returns (stems dict name->(N,2) float32, meta, tempo map)."""
     _PIECE['score'] = score                            # an environment track's ecology reads the piece it sits in
+    import sampling
+    sampling.use_score(score)                          # recorded libraries or GM programs for the sampled parts
     from biome import spatial as _biome_spatial
     _biome_spatial.clear()
     # The caller registers the project (pipeline.py in project mode, run_gate from the score path). This function

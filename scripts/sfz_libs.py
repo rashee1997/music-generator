@@ -687,8 +687,19 @@ def score_blocks(score):
     return out
 
 
+def _recorded_only(score, project):
+    """The score with only the tracks that will play their recorded library (sampling.decide): in `gm` mode none, in
+    `auto` mode those whose library is installed, in `recorded` mode every sampled track."""
+    import sampling
+    keep = [t for t in score.get('tracks', []) if sampling.decide(t, score=score, project=project)['play'] == 'recorded']
+    return dict(score, tracks=keep)
+
+
 def sfz_problems(score, project):
-    """Project gate: an SFZ track needs its library, its patch (or one of its alternatives) and an engine. Messages carry the fix command."""
+    """Project gate: a track that will play its recorded library needs the library, its patch (or one of its
+    alternatives) and, for `"engine": "sfizz"`, the binary. Messages carry the fix command. In `auto` sampling a missing
+    library is not a problem (the part plays its GM program and `sfz_warnings` says so); in `recorded` it is."""
+    score = _recorded_only(score, project)
     out = []
     with_alternatives = {t for t, b in score_blocks(score) if b.get('alternatives')}
     for track, blk in score_blocks(score):
@@ -721,7 +732,15 @@ def sfz_problems(score, project):
 
 
 def sfz_warnings(score, project):
+    import sampling
     out, seen = [], set()
+    if sampling.mode(score) != 'gm':
+        for t in score.get('tracks', []):
+            d = sampling.decide(t, score=score, project=project)
+            if d['play'] == 'gm':
+                prog = sampling.gm_program(t) or 'piano'
+                out.append(f'track "{t.get("name", t.get("instrument"))}": {d["reason"]}; it plays GM "{prog}". Install the '
+                           f'library for the recorded sound, or set "sampling": "gm" to make the choice explicit')
     reg = registry()
     for track, lib, ref in score_refs(score):
         e = reg.get(presets._norm(lib))

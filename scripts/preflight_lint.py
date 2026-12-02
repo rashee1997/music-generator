@@ -19,6 +19,8 @@ audio row, what here catches it or why only audio can.
 
 Rows
     preflight.range         FAIL  a note is above or below the sampled range of its SFZ patch (or of its key splits)
+    preflight.sampling      PASS  a sampled part plays its recorded library; WARN it falls back to its GM program (auto
+                                  sampling, library not installed); FAIL it would fall back and names no GM program
     preflight.composer_brief WARN no direction/composer_brief.json; FAIL an incomplete brief or a hook not played where it
                                   says; WARN a part that repeats more than max_copy_share of its bars exactly
     preflight.sfx_length    FAIL  a one-shot's event is cut before its sound has played 75 % of its length (the cut is a click)
@@ -183,6 +185,9 @@ def range_rows(score, lookup, patch_range, project_dir):
         block = (preset or {}).get('sfz')
         if not block:
             continue
+        import sampling
+        if sampling.mode(score) == 'gm':
+            continue                                    # every part plays its GM program: no patch range applies
         rng = patch_range(block, project_dir)
         if not rng:
             out.append(('INFO', 'preflight.range', f'"{t["name"]}": the range of patch "{block.get("patch")}" could not be read (library not installed?); not checked'))
@@ -631,6 +636,30 @@ def performance_rows(score, lookup):
     return out
 
 
+def sampling_rows(score, project_dir):
+    """`preflight.sampling`: which engine plays each part that has an `sfz` block (scripts/sampling.py), so a render on a
+    machine without the libraries says so before it starts, and a fallback never lands on a guessed program."""
+    import sampling
+    out = []
+    for t in _tracks(score):
+        d = sampling.decide(t, score=score, project=project_dir)
+        if d['play'] is None:
+            continue
+        name = t.get('name', t.get('instrument'))
+        if d['play'] == 'recorded':
+            out.append(('PASS', 'preflight.sampling', f'"{name}": recorded library ({d["reason"]}), mode {d["mode"]}'))
+            continue
+        prog = sampling.gm_program(t)
+        if not prog:
+            out.append(('FAIL', 'preflight.sampling', f'"{name}": plays GM ({d["reason"]}) but its preset names no "gm" '
+                        f'program: add one, so the fallback is a decision and not a guessed piano'))
+        elif d['mode'] == 'gm':
+            out.append(('PASS', 'preflight.sampling', f'"{name}": GM "{prog}" (sampling: gm)'))
+        else:
+            out.append(('WARN', 'preflight.sampling', f'"{name}": {d["reason"]}; plays GM "{prog}"'))
+    return out
+
+
 def brief_rows(score, project_dir):
     """`preflight.composer_brief`: the one page the piece is composed from (AGENTS.md section 1b), and whether the score
     realises it. No project, no row; a project with no brief is a WARN, so a piece written before the brief existed still
@@ -682,6 +711,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += master_highpass_rows(score)
     rows += choir_layer_rows(score, lookup)
     rows += performance_rows(score, lookup)
+    rows += sampling_rows(score, project_dir)
     rows += brief_rows(score, project_dir)
     import preflight_levels
     rows += preflight_levels.checks(score)

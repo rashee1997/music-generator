@@ -263,7 +263,8 @@ class GateAndRefs(Base):
         return {'tracks': [{'name': 'v', 'instrument': inst, 'role': 'melody', 'notes': []}]}
 
     def test_missing_library_is_an_error_with_the_fix(self):
-        out = sl.sfz_problems(self.score(), self.proj)
+        # in `recorded` sampling a missing library blocks; in `auto` the part plays its GM program (test_sampling_modes.py)
+        out = sl.sfz_problems(dict(self.score(), sampling='recorded'), self.proj)
         self.assertTrue(any('sfz_libs.py get fake' in p for p in out), out)
 
     def test_installed_library_passes_but_engine_is_required(self):

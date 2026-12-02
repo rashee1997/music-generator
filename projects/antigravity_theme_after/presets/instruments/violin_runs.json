@@ -113,7 +113,8 @@
     "KB cinematic-hybrid-scoring (a pulse that keeps going, low brass and sub weight at the turning points, the last section a peak or a cliff: its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
     "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch ViolinEnsSpic with SViolinSpic above 86, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units. trim_db -4.2 dB MEASURED: integrated loudness of the raw native stem -21.57 LUFS against -25.82 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over.",
-    "STARTING VALUE: a run note held 0.6 s or longer is bowed (the sustain patch), shorter notes are spiccato; above D6 the solo violin plays (the VSCO section is sampled to D6, key 86)."
+    "STARTING VALUE: a run note held 0.6 s or longer is bowed (the sustain patch), shorter notes are spiccato; above D6 the solo violin plays (the VSCO section is sampled to D6, key 86).",
+    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library)."
   ],
   "mechanics_class": "plucked",
   "sfz": {
@@ -148,5 +149,26 @@
         ]
       }
     ]
+  },
+  "velocity_timbre": {
+    "points": [
+      [
+        25,
+        1800
+      ],
+      [
+        60,
+        3200
+      ],
+      [
+        100,
+        6500
+      ],
+      [
+        127,
+        9500
+      ]
+    ],
+    "bands": 4
   }
 }

@@ -280,7 +280,7 @@ Next: <one suggested change>.
 
 ## Notes
 
-- Orchestral parts play a multisampled library (`vsco2_ce`, CC0) through the native CPU sampler; the GM SoundFont plays the parts no library holds. No sung words in standard synthesis (choirs/hums are textures).
+- Orchestral parts play a multisampled library (`vsco2_ce`, CC0) through the native CPU sampler; the GM SoundFont plays the parts no library holds. One score renders both ways: `pipeline.py --sampling auto|recorded|gm` (`scripts/sampling.py`, `preflight.sampling`). No sung words in standard synthesis (choirs/hums are textures).
 - A GM SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.

@@ -405,11 +405,17 @@ An orchestral part (strings, brass, woodwinds, harp, timpani, piano, organ) play
 sampler before a General MIDI program. `vsco2_ce` (CC0) is the first library to reach for; `sso`, `vcsl` and the catalogued
 pianos play the same way. A part the libraries do not hold (a choir, a world instrument) stays on its own engine.
 
+**Every sampled part keeps its GM program** (`gm` in the preset, with its `velocity_timbre`), because one score renders
+both ways (`scripts/sampling.py`): `"sampling"` in the score or `pipeline.py --sampling` is `auto` (the default: the
+recording when the library is installed, else the GM program, printed and named by `preflight.sampling`), `recorded` (the
+library is required: use it for a delivery) or `gm` (every part on the SoundFont: a draft, or a machine without the
+libraries). A library that is installed but lacks the named patch is an error in every mode, never a fallback.
+
 1. **Say what plays** - name the library, its licence and the engine in the report and in each preset's `sources`.
 2. **Install in the project** - `sfz_libs.py get vsco2_ce --project <dir> --part core,strings,brass,keys,percussion --yes`
    (git, only the folders asked for). The library lives in `<dir>/libs/sfz/` and is never committed.
 3. **Read patches first** - `sfz_libs.py find vsco2_ce <words>`; one patch per articulation (sustain, spiccato, pizzicato,
-   tremolo). Wrong patch = error, no silent fallback to GM.
+   tremolo). Wrong patch = error, no fallback to GM.
 4. **Cover the range** - `preflight.range` reads the patch and its `splits`: a section to its top note, a solo patch above.
 5. **Expression is the curve** - write the score's or the track's `dynamics`; on sustained parts set `dyn_xfade: true` so a
    crescendo changes the recording, not only the level.
@@ -417,7 +423,8 @@ pianos play the same way. A part the libraries do not hold (a choir, a world ins
    choice (`references/spatial/measured-rooms.md`). Dry samples are a bug.
 7. **Measure the level** - render with `trim_db: 0`, compare the stem's loudness with the level the part needs, write the
    difference as `trim_db` with both numbers in `sources`.
-8. **Render via pipeline only** - `pipeline.py <score> --project <dir>`.
+8. **Render via pipeline only** - `pipeline.py <score> --project <dir>`; certify a delivery with `--sampling recorded`, and
+   say in the report which engine played every part (the render report's `sampling` entries, `preflight.sampling`).
 9. **Alternatives** - a block may list `alternatives` (`[{"library", "patch"}]`); the first installed plays, and the render
    says which. `python scripts/sfz_catalog.py recommend <score> --project <dir>` shows what a score could use. An entry with
    `verified: false` has an unread licence: open its page first.
