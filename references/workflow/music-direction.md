@@ -371,7 +371,7 @@ transition, not an accident: name the old and the new pulse in `why`.
 5. Change at a section turn with a `meter_plan`; a metric modulation names the old and the new pulse.
 
 `feature.meter` (`features_report.py`) warns when a 4/4 piece has no recorded decision or a non-4/4 piece has no reason. Idioms and groupings:
-`knowledgebase/genre-and-feel/meter-idioms.md`; the candidates are data in `references/data/presets/meter/idioms.json` (a project extends it in `presets/meter/idioms.json`).
+`knowledgebase/genre-and-feel/meter-idioms.md`; the candidates are data in `references/data/presets/meter/idioms.json` (a project extends it with its own meter idioms file under its presets).
 
 Do not write a 4/4 piece with a 3/4 bridge because the form needed a change of air: that is a bar decision the sheet
 never made. `references/workflow/meter-and-tempo.md` has the numbers and the notation/bar-map consequences.

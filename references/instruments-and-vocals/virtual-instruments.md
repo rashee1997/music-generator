@@ -26,7 +26,7 @@ shipped one of the same name). `instrument_synth.py laws` prints the whole decla
 
 ## Custom instruments are primary
 
-`knowledgebase/world_instruments_db.md` (generated from `world_instruments_db.json`) lists 91 instruments from eight regions with the `instrument/2` recipe for each. For one marked
+`knowledgebase/world_instruments_db.md` (generated from `world_instruments_db.json`) lists instruments from eight regions with the `instrument/2` recipe for each. For one marked
 `native_instrument_2` or `waveguide_required`, scaffold the preset (`python scripts/helpers/validate_world_instruments.py --scaffold <id>`; it never overwrites a shipped preset), play it as
 `synth:<id>`, and let the **mic array** (`performance.mic_array`: simulated close, stage and room microphones) place it in a space. The bank sound is the fallback or a layer under it,
 because a one-layer GM sample is dry and the same note every time. `closed_loop_future` entries are played by their approximation and the report says so. Every number in a scaffolded preset
