@@ -26,6 +26,15 @@ def _defaults(rs):
 def build_stage(stage, f_note):
     """One stage as `sound_model.resonate` takes it, with the note's pitch substituted."""
     rs = _defaults(stage)
+    if rs['kind'] == 'waveguide':
+        # a string course sits on the written pitch (`f1: "note"`) or on a fixed frequency, and its T60 may follow 1/f like a bar's
+        f1 = rs.get('f1', 'note')
+        rs['f1'] = float(f_note) if f1 == 'note' or f1 is None else float(f1)
+        ref = rs.pop('t60_at_hz', None)
+        if ref:
+            rs['t60'] = float(rs.get('t60', 2.4)) * (float(ref) / max(rs['f1'], 1e-6))
+        rs['t60'] = min(rs['t60'], sound_model.MAX_RING_S)
+        return rs
     if rs['kind'] == 'modal':
         f1 = rs.get('f1', 'note')
         rs['f1'] = float(f_note) if f1 == 'note' else float(f1)
@@ -59,6 +68,8 @@ def ring_s(chain, voice=None):
     for rs in chain:
         if rs.get('kind') == 'modal':
             ring = max(ring, float(rs.get('t60', 0.3)) * 1.6)
+        elif rs.get('kind') == 'waveguide':
+            ring = max(ring, float(rs.get('t60', 2.4)) * float(rs.get('decay_scale', 1.0)) * 1.6)
     if voice and voice.get('ring_s') is not None:
         ring = max(ring, float(voice['ring_s']))
     return min(max(ring, 0.15), 12.0)

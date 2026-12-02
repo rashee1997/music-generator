@@ -37,4 +37,13 @@ lessons:
   cause: no contrast
   fix: about 24 s of alarm, radio, pulse and one low note; one declared second of nothing before the second peak; the second peak louder than the first
   evidence: web research note (Violet Recording, Scripps)
+- id: A06
+  title: every piece lands in 4/4
+  keywords: [meter, 4/4, time signature, flat, default, odd meter, 7/8, 6/8, 5/4, groove, bar]
+  symptom: a cue about a limp, a chase, a lullaby or a ritual is written in a flat 4/4 because nobody chose the bar
+  cause: ts defaults to 4/4 and the sheet's meter block was left at its template text
+  check: python scripts/meter.py score.json (feature.meter) and the sheet's meter.why / meter.considered
+  fix: run meter.py --suggest with the brief, pick one bar and a grouping (2+2+3, 3+2, 3+3+2), write why and two rejected bars, use a meter_plan at a section turn
+  avoid: a 7/8 written as a 4/4 bar with a missing beat; a 3/4 bridge added because the form wanted air
+  evidence: natural-12 meter upgrade
 ---

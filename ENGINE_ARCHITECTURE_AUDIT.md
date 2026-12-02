@@ -967,3 +967,20 @@ def master_chain(x, m, sr=SR, ctx=None):
 * All findings are from source reading. No render was produced for this audit, so the audible magnitude of each item is **not measured here**; the engine's own docstrings record the measurements it relies on (centroid invariance with velocity, oversampling image reduction, AllRAD2 vs AllRAD power spread).
 * Line numbers refer to the working tree of this branch; a rebase may shift them.
 * Behaviours gated on external data (`.features.json`, SFZ libraries, HRTF downloads, `sfizz_render`) are described as the code reads them; whether a given project actually holds that data was not verified per project.
+
+---
+
+### Status after the `sf2-realism` upgrades (2026-12-02, renderer `natural-12`)
+
+The audit above is a read-only snapshot of the earlier tree. These items were acted on; the measured limits are stated, not hidden.
+
+| Audit finding | What changed | Where | Measured / limit |
+|---|---|---|---|
+| `Voice._render` copied every block and concatenated (render cost) | one pre-allocated `(total, 2)` float32 buffer, slice-assigned | `render_natural.py` `Voice._render` | same samples as the old path (`tests/test_acoustic_realism.py` VoiceRender); one extra silent sample at the end |
+| No velocity to pitch-droop; no velocity to cutoff envelope (section 3, "Verdict") | per-note pitch droop and CC74, data in `references/data/presets/strike/strike_response.json` | `scripts/strike_response.py`, `render_natural.py` per-note loop | droop is real on every path. **TinySoundFont ignores CC74** (centroid 2215.93 vs 2215.92 Hz at CC74 10 vs 127), so on GM it only reaches an SFZ patch that maps it |
+| No Karplus-Strong / digital waveguide string | `kind: "waveguide"` resonator, a unison course with Thiran tuning, stiffness all-pass, velocity loss, strike comb, roll, droop; `santoor` preset | `sound_model.py`, `instrument_engine/`, `jit_compat.py` | pitch within 0.3 cent at MIDI 50-84; numba loop 54x faster than the Python fallback; body modes and detune are starting values |
+| Rigid defaults: anticipation, breath, expectation coupling, asynchrony (P-list) | `anticipate_ms` 14, `bar_breath_ms` 18, `ic_agogic_ms` 12, `ic_vel` 3.5, soft coupling 0.30, asynchrony 7.5 ms; `tight` keeps 0 | `humanize_engine/` | a version bump, each switched off by zero or `off` |
+| Sympathetic resonance off unless asked | an omitted block gets a -34 dB bed tuned to the score's key and mode | `mix_context.mix_for`, `mix_engine/theatrical.py`, `mix_defaults.json` | `false` still switches it off |
+| Stereo route is amplitude pan only; no ITD, no shared room (section 5.13) | micro-ITD (<= 0.24 ms, below 1 kHz) and early reflections from the space, `stereo_room` | `mix_engine/placement.py` | mono sum within 1 dB per band (limit 6 dB) over three spaces x seven azimuths x three distances |
+
+Not changed: the sample player is still one layer per key on the GM path (a velocity-layered bank is `soundbank_build.py`), no HRTF on the speaker route, no coupled-string model in the loop, and nothing was auditioned.

@@ -68,6 +68,21 @@ A preset or a track overrides a field with a block of the same name, or switches
 0.03 to 0.48, flute 0.08 to 0.75, horn -0.16 to 0.41, piano 0.17 to 0.35). Equations, sources and what stays open (legato transitions,
 real round robins, ensemble spread, pitch-dependent attack): `knowledgebase/sound-design/sample-realism-equations.md`.
 
+## 2d. Strike response per note: pitch droop and CC74 (`strike_response`)
+
+A per-note part (microtones, glides, sustained patches, or `per_note_channels: true`) also gets, from each note's written velocity (data:
+`references/data/presets/strike/strike_response.json`, code `scripts/strike_response.py`):
+
+- **Pitch droop.** For a struck or plucked role (`pluck`, `arp`, `ostinato`, `melody`, `lead`, `bass`, or `expression` `pluck` / `mallet`; never a bowed or
+  breath-driven note) above velocity 0.55 the note starts up to `cents` (6.5) sharp and settles with a 45 ms constant:
+  `droop = cents * ((v - 0.55) / 0.45)^2 * exp(-(t - t_on) / 0.045)`. `pitch_droop_cents` on a track or preset overrides the size; `0.0` switches it off.
+- **CC74.** The brightness controller is sent at `floor + span * v^exp` (38 + 89 v^0.85) at the note-on, held until the note's level peaks, then eased
+  down by `decay` as the level falls, on the 6 ms grid and only when the integer changes.
+
+**Measured limit: TinySoundFont ignores CC74** (centroid 2215.93 Hz at CC74 10 and 2215.92 Hz at 127, peak sample difference 3e-5), so on the default GM path the
+per-note brightness is the family's `velocity_brightness` law (section 2c), and CC74 only reaches a patch that maps it (an SFZ with `cutoff_cc74`). Switch it off with
+`"strike_response": {"cutoff_cc74": false}` on a track. The droop is real on both paths (pitch bend). Do not claim a brighter GM note from CC74.
+
 ## 2b. A continuous loudness-timbre coupling: `timbre_dynamics`
 
 `velocity_timbre` splits written velocities into bands. A part whose written velocities already move can instead

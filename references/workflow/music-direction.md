@@ -324,6 +324,7 @@ are legitimate. Neither is a decision until the sheet says why.
 **The palette.** Choose in this order, and write the reason in `instrumentation.parts[]`:
 
 1. **The sound the brief names.** A duduk is a duduk; a pad is not.
+1b. **A custom instrument of the database** (`knowledgebase/world_instruments_db.md`): for a named instrument it lists as modelled, scaffold `synth:<id>` and use it as the primary, through the simulated mic array; GM and SFZ come after it.
 2. **A project preset** in `<project>/presets/instruments/`. A colour the piece needs twice is a preset, not a tweak.
 3. **A shipped virtual instrument** (`python scripts/instrument_synth.py list`): a pitched model with no SoundFont and
    no recording, played as `synth:<name>`. `handpan` and `glass_harmonica` ship; a project adds its own from a similar
@@ -353,6 +354,17 @@ Write the choice in the sheet's `meter` block (`{"plan": "4/4 for the statement,
 when it changes, as the score's `meter_plan` (`scripts/meter.py` validates it). Change meter at a section turn, not
 mid-phrase, unless the phrase is built to be cut. A metric modulation (a dotted quarter becoming the new beat) is a
 transition, not an accident: name the old and the new pulse in `why`.
+
+**The three-bars procedure (mandatory, before any note).** 4/4 is what a piece falls into when nobody chooses, so choosing is a written act:
+
+1. `python scripts/meter.py --suggest "<the brief in plain words>"` lists bars by the brief's own words (and always at least three distinct meters, 4/4 only when the idiom makes the pulse the subject).
+2. Pick one and write it in `meter.plan` with a `why` that says what the bar does to *this* brief: the limp, the sway, the lean, the breath, never "it fits".
+3. List two bars you weighed and rejected under `meter.considered` (`meter`, `rejected_because`). A 4/4 piece does the same: a groove, a march or a loop says so in `why`, and still lists two.
+4. Odd inside a square bar is also a decision: a 3+3+2 accent grid in 4/4, a 2+2+3 ostinato under 7/8, a 3+2 phrase over 5/4. Write the grouping, not just the bar.
+5. Change at a section turn with a `meter_plan`; a metric modulation names the old and the new pulse.
+
+`feature.meter` (`features_report.py`) warns when a 4/4 piece has no recorded decision or a non-4/4 piece has no reason. Idioms and groupings:
+`knowledgebase/genre-and-feel/meter-idioms.md`; the candidates are data in `references/data/presets/meter/idioms.json` (a project extends it in `presets/meter/idioms.json`).
 
 Do not write a 4/4 piece with a 3/4 bridge because the form needed a change of air: that is a bar decision the sheet
 never made. `references/workflow/meter-and-tempo.md` has the numbers and the notation/bar-map consequences.

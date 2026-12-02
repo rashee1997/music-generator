@@ -43,6 +43,7 @@ from scipy.signal import lfilter, sosfilt, butter
 
 from phys_core import excite as _excite
 from phys_core import resonate as _resonate
+from jit_compat import njit
 
 SR = 44100
 MAX_WORK = 6e8              # estimated multiply-adds for one render (about 10 s of CPU on a laptop); above this the model is refused
@@ -73,6 +74,14 @@ RESONATOR = {
     'bandpass': dict(band=(300.0, 3000.0), order=(2, 1, 8)),
     'formant': dict(formants=None),
     'bubble': dict(radius_mm=None, f_hz=None, t60=(0.03, 0.002, 2.0), rise=(0.1, 0.0, 2.0)),
+    # a course of struck strings (waveguide_course): every number below is a default the preset may override
+    'waveguide': dict(f1=(440.0, 20.0, 4000.0), t60=(2.4, 0.05, MAX_RING_S), decay_scale=(1.0, 0.1, 4.0),
+                      strings=(3, 1, 4), detune_cents=(1.6, 0.0, 25.0), detune_drift_cents=(0.3, 0.0, 5.0),
+                      strike_ratio=(0.125, 0.02, 0.5), strike_jitter=(0.06, 0.0, 0.5),
+                      stiffness=(-0.16, -0.25, 0.0), pitch_droop_cents=(7.5, 0.0, 50.0), droop_tau=(0.045, 0.005, 0.5),
+                      droop_vel_floor=(0.55, 0.0, 0.95),
+                      roll_min_ms=(0.25, 0.0, 5.0), roll_max_ms=(0.85, 0.0, 5.0),
+                      bright_floor=(0.14, 0.02, 0.9), bright_span=(0.34, 0.0, 0.9), bright_exp=(1.2, 0.2, 4.0)),
     'none': dict(),
 }
 EVENTS = {
@@ -262,6 +271,8 @@ def _ring_s(rs):
         return min(MAX_RING_S, rs['t60'] * 1.2)
     if rs['kind'] == 'bubble':
         return min(1.0, rs['t60'] * 1.2)
+    if rs['kind'] == 'waveguide':
+        return min(MAX_RING_S, rs['t60'] * rs['decay_scale'] * 1.2)
     return 0.15
 
 
@@ -273,7 +284,7 @@ def work_estimate(model):
         ex = _d(v['excite'], EXCITE)
         rs = _d(v.get('resonator', {'kind': 'none'}), RESONATOR) | {'kind': v.get('resonator', {'kind': 'none'})['kind']}
         ev = _d(v.get('events', {'kind': 'single'}), EVENTS) | {'kind': v.get('events', {'kind': 'single'})['kind']}
-        modes = rs['n'] if rs['kind'] == 'modal' else 2
+        modes = rs['n'] if rs['kind'] == 'modal' else (3 * int(rs['strings']) if rs['kind'] == 'waveguide' else 2)
         if ev['kind'] == 'continuous':
             total += modes * sec * SR * 4
             continue
@@ -419,18 +430,136 @@ def modal_bank(x, rs, sr, rng, pitch=1.0):
     return y
 
 
+
+# ------------------------------------------------------------------------------------------------ waveguide strings
+@njit(fastmath=True)
+def _waveguide_string_jit(x, f0, sr, comp, stiffness, brightness, loop_gain, droop_cents, droop_tau, n_out):
+    """One struck string as a digital waveguide (Smith 1992, Karplus-Strong family), `n_out` samples.
+
+    The loop is: a delay line of N samples, a first-order Thiran all-pass for the fractional part, a first-order
+    dispersion all-pass (string stiffness), a one-pole low-pass (the string's frequency-dependent loss) and a gain
+    that sets the fundamental's T60. `x` is injected into the loop every sample.
+
+      Thiran:      H(z) = (c + z^-1) / (1 + c z^-1),   c = (1 - d) / (1 + d)   -> a delay of d samples at DC
+      dispersion:  the same section with the stiffness coefficient a < 0; high partials arrive early (sharp, metallic)
+      loss:        y[n] = b y_in[n] + (1 - b) y[n-1]  with b = brightness, a harder strike is brighter
+      pitch:       the loop delay is sr/f(t) - `comp`, where `comp` is the phase delay the two filters add at f0 and
+                   f(t) = f0 * 2^(droop_cents * exp(-t/droop_tau) / 1200): the tension of a hard strike, easing off
+    """
+    out = np.zeros(n_out)
+    nbuf = int(sr / max(f0, 1.0)) + 16
+    buf = np.zeros(nbuf)
+    wp = 0
+    ln2_1200 = 0.5776226504666211e-3          # ln(2)/1200
+    th_x1 = 0.0
+    th_y1 = 0.0
+    ds_x1 = 0.0
+    ds_y1 = 0.0
+    lp_y1 = 0.0
+    for n in range(n_out):
+        t = n / sr
+        cents = droop_cents * np.exp(-t / droop_tau) if droop_cents != 0.0 else 0.0
+        f = f0 * np.exp(cents * ln2_1200)
+        dt = sr / f - comp
+        if dt < 1.6:
+            dt = 1.6
+        if dt > nbuf - 3:
+            dt = nbuf - 3
+        ni = int(dt - 0.5)
+        d = dt - ni                           # in [0.5, 1.5): the range where a first-order Thiran section is well behaved
+        c = (1.0 - d) / (1.0 + d)
+        u = buf[(wp - ni) % nbuf]
+        v = c * u + th_x1 - c * th_y1         # Thiran all-pass
+        th_x1 = u
+        th_y1 = v
+        w = stiffness * v + ds_x1 - stiffness * ds_y1   # dispersion all-pass
+        ds_x1 = v
+        ds_y1 = w
+        lp_y1 = brightness * w + (1.0 - brightness) * lp_y1   # loop loss
+        s = x[n] + loop_gain * lp_y1 if n < x.shape[0] else loop_gain * lp_y1
+        buf[wp] = s
+        wp = (wp + 1) % nbuf
+        out[n] = s
+    return out
+
+
+def _phase_delay(num, den, w):
+    """Phase delay in samples of the first-order section (num, den) at radian frequency w."""
+    z = np.exp(-1j * w)
+    h = (num[0] + num[1] * z) / (den[0] + den[1] * z)
+    return float(-np.angle(h) / w)
+
+
+def _loop_budget(f0, sr, stiffness, brightness, t60):
+    """(comp, loop_gain): the phase delay the loop filters add at f0, and the loop gain that gives the fundamental `t60`."""
+    w0 = 2.0 * math.pi * f0 / sr
+    comp = (_phase_delay([brightness, 0.0], [1.0, -(1.0 - brightness)], w0)
+            + _phase_delay([stiffness, 1.0], [1.0, stiffness], w0))
+    z = np.exp(-1j * w0)
+    lp_mag = abs(brightness / (1.0 - (1.0 - brightness) * z))
+    want = 10.0 ** (-3.0 / (max(t60, 1e-3) * f0))           # -60 dB over t60, one trip round the loop per period
+    return comp, float(min(want / max(lp_mag, 1e-6), 0.99995))
+
+
+def waveguide_course(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
+    """A course of `strings` unison strings struck together by the exciter `x`; returns len(x) samples.
+
+    - strike position: the exciter is combed, x[n] - x[n - beta T], which is the (1 - z^-beta T) of a string plucked at the
+      fraction beta of its length: modes with a node there are not excited. `strike_jitter` moves beta a little per hit.
+    - unison: each string sits `detune_cents` apart (symmetric about the written pitch) plus a slow random drift, so the
+      course beats and shimmers instead of summing to one sine.
+    - mallet roll: a hammer does not strike the strings at one instant; string k is struck `roll_min_ms`-`roll_max_ms`
+      after string k-1.
+    - hard strike: sharper (pitch droop, `pitch_droop_cents` x ((v - floor)/(1 - floor))^2) and brighter (loss b) and,
+      through `stiffness`, a little more inharmonic.
+    """
+    n = len(x)
+    f1 = float(rs['f1']) * float(pitch)
+    if n == 0 or f1 <= 0 or f1 >= sr / 4:
+        return np.zeros(n)
+    v = float(np.clip(vel_norm, 0.0, 1.0))
+    ns = int(rs['strings'])
+    bright = float(np.clip(rs['bright_floor'] + rs['bright_span'] * v ** rs['bright_exp'], 0.05, 0.65))
+    stiff = float(np.clip(rs['stiffness'] * (0.6 + 0.4 * v), -0.25, 0.0))
+    floor = float(rs['droop_vel_floor'])
+    droop = float(rs['pitch_droop_cents']) * (max(v - floor, 0.0) / max(1.0 - floor, 1e-6)) ** 2
+    t60 = float(rs['t60']) * float(rs['decay_scale'])
+    beta = float(np.clip(rs['strike_ratio'] * (1.0 + rs['strike_jitter'] * rng.standard_normal()), 0.02, 0.5))
+    comb = max(1, int(round(beta * sr / f1)))
+    xc = x.astype(float).copy()
+    xc[comb:] -= x[:-comb] if comb < n else 0.0
+    offs = np.linspace(-1.0, 1.0, ns) if ns > 1 else np.zeros(1)
+    lo, hi = sorted((float(rs['roll_min_ms']), float(rs['roll_max_ms'])))
+    gaps = rng.uniform(lo, hi, max(ns - 1, 0)) * 1e-3
+    start = np.concatenate([[0.0], np.cumsum(gaps)])
+    y = np.zeros(n)
+    for k in range(ns):
+        cents = offs[k] * float(rs['detune_cents']) + float(rs['detune_drift_cents']) * rng.standard_normal()
+        fk = f1 * 2.0 ** (cents / 1200.0)
+        comp, lg = _loop_budget(fk, sr, stiff, bright, t60)
+        lag = int(round(start[k] * sr))
+        xk = np.concatenate([np.zeros(lag), xc])[:n] if lag else xc
+        y += _waveguide_string_jit(np.ascontiguousarray(xk), fk, float(sr), comp, stiff, bright, lg,
+                                   droop, float(rs['droop_tau']), n)
+    return y / ns
+
+
 def bubble_event(rs, dur, sr, pitch=1.0):
     """Minnaert bubble: f = 3.26 / r (r in metres), a decaying sine whose pitch rises a little (the bubble shrinks as it rings)."""
     f_hz = rs['f_hz'] if rs.get('f_hz') else 3.26 / (float(rs['radius_mm']) * 1e-3)
     return _resonate.bubble(f_hz, rs['t60'], dur, sr, rs['rise'], pitch)
 
 
-def resonate(x, rs, sr, rng, pitch=1.0):
+def resonate(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
+    """One resonator stage. `vel_norm` (0..1) is the note's velocity: only a stage whose physics depends on how hard it is
+    struck (a waveguide string) reads it."""
     k = rs['kind']
     if k == 'none':
         return x
     if k == 'modal':
         return modal_bank(x, rs, sr, rng, pitch)
+    if k == 'waveguide':
+        return waveguide_course(x, rs, sr, rng, pitch, vel_norm)
     if k == 'bandpass':
         lo, hi = rs['band']
         return _band(x, [lo * pitch, hi * pitch], sr, int(rs['order']))

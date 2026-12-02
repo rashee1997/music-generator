@@ -22,6 +22,7 @@ Read one file at a time. `scripts/research_kb.py` pulls the file a piece needs.
 | `genre-and-feel/cinematic-hybrid-scoring.md` | Pressure carriers, tension devices, trailer shape, film-music loudness figures and sample-library realism | partly-sourced |
 | `genre-and-feel/emotion-cues.md` | Which musical cues carry emotion (mode, tempo, register, dynamics, articulation, timbre), their direction of effect, and why valence is hard to measure | partly-sourced |
 | `genre-and-feel/commercial-promo.md` | Commercial tempo, ducking and voice-over rules, musical-theatre build | unverified |
+| `genre-and-feel/meter-idioms.md` | Bars to weigh before the first note, by idiom and feeling, with their groupings and the three-bars procedure | partly-sourced |
 | `genre-and-feel/dynamic-flow.md` | Section flow rules and lo-fi, ambient, horror, jazz, rock and game values | unverified |
 | `genre-and-feel/short-form-functional-music.md` | Phone-speaker band, hook and alert length, alarm and wake-up findings, and the working figures for a ringtone or alarm | partly-sourced |
 | `genre-and-feel/orchestral-writing.md` | Playable ranges, polyphony and note rates for orchestral parts a SoundFont plays, parallel fifths and octaves, legato overlap | partly-sourced |
@@ -34,6 +35,8 @@ Read one file at a time. `scripts/research_kb.py` pulls the file a piece needs.
 | `sound-design/instrument-acoustics.md` | How real instruments make sound, family by family: excitation, partial ratios, damping, fixed bodies, attack times, loudness as brightness, measured vibrato | partly-sourced |
 | `sound-design/unconventional-instruments.md` | The instruments a bank does not have (theremin, ondes Martenot, Cristal Baschet, musical saw, glass harmonica, singing bowl, waterphone, blaster beam, siren) and what is measured about each | partly-sourced |
 | `sound-design/modal-synthesis-limits.md` | What a modal model can and cannot reproduce, and the arithmetic (impact-pulse reach, Q fill time, Nyquist partial count) that decides it | partly-sourced |
+| `world_instruments_db.md` | 91 world instruments by Hornbostel-Sachs class and region: how each makes sound, the `instrument/2` recipe that models it, feasibility, and the DSP roadmap (generated from `world_instruments_db.json`) | partly-sourced |
+| `sound-design/waveguide-strings.md` | Struck and plucked strings as digital waveguides: loop tuning, stiffness, loss, strike position, unison courses, hard-strike pitch rise | partly-sourced |
 | `sound-design/low-end-and-virtual-bass.md` | Where a theatrical low end goes missing (master high-pass, the sub row), virtual bass for headphones and small speakers, the theatrical tone | unverified |
 | `sound-design/performance-features.md` | What a sample format does not give you (round robin, key-off, legato, microphones), why a repeated note needs a second take, and the starting values the skill uses | unverified |
 | `sound-design/mixing-techniques.md` | Mixing techniques (parallel and upward compression, de-essing, gates, saturation, mid-side width, ducked delays, resonators) and where each is in the engine | unverified |

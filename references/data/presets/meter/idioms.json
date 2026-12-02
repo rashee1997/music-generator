@@ -1,0 +1,43 @@
+{
+  "_what": "Candidate bars for a brief, by the words it uses. Read by `scripts/meter.py suggest`; a project overrides or extends it in <project>/presets/meter/idioms.json. Every entry names where its grouping comes from. `status: starting value` means common practice that the repository's knowledge base does not state; say so in the sheet instead of presenting it as established.",
+  "rule": "4/4 is chosen, not inherited. It is right when the pulse is the subject; for every other brief, write at least two other bars you weighed and why each lost (`meter.considered` in the sheet).",
+  "ladder": [
+    {"meter": "3/4", "grouping": "3", "does": "a phrase that turns every three beats: a waltz, a lullaby, a memory, a carousel", "source": "references/workflow/music-direction.md section 2.14", "status": "starting value"},
+    {"meter": "6/8", "grouping": "3+3", "does": "two groups of three: a rocking or limping gait, a jig, a barcarolle", "source": "references/workflow/music-direction.md section 2.14", "status": "starting value"},
+    {"meter": "5/4", "grouping": "3+2", "does": "one extra beat that will not resolve: a limp, a threat, a dance that never settles", "source": "references/workflow/music-direction.md section 2.14; knowledgebase/media/game-music.md (5/4 = 3+2)", "status": "starting value"},
+    {"meter": "7/8", "grouping": "2+2+3", "does": "a chase, a ritual, an asymmetric ostinato", "source": "knowledgebase/cultures/world-other.md section 4.2 (Rachenitsa 2+2+3, Lesnoto 3+2+2)", "status": "cited"},
+    {"meter": "12/8", "grouping": "3+3+3+3", "does": "a slow blues, a processional, a wide swing, a bell timeline", "source": "knowledgebase/cultures/african.md (the 12/8 bell pattern)", "status": "cited"}
+  ],
+  "idioms": [
+    {"id": "waltz_lullaby", "words": ["waltz", "lullaby", "carousel", "memory", "nostalgic", "music box", "tender", "childhood"],
+     "meters": [{"meter": "3/4", "grouping": "3", "feel": "one long pulse per bar, the first beat leans"}, {"meter": "6/8", "grouping": "3+3", "feel": "the same tune rocking in two"}],
+     "pulse_is_subject": false, "source": "references/workflow/music-direction.md section 2.14", "status": "starting value"},
+    {"id": "chase_ritual", "words": ["chase", "pursuit", "ritual", "hunt", "escape", "run", "frantic", "stalk", "stalking", "limp", "threat", "hostile"],
+     "meters": [{"meter": "7/8", "grouping": "2+2+3", "feel": "a limp that keeps falling forward"}, {"meter": "5/4", "grouping": "3+2", "feel": "one beat too many to settle"}, {"meter": "6/8", "grouping": "3+3", "feel": "a gallop in two"}],
+     "pulse_is_subject": false, "source": "knowledgebase/cultures/world-other.md section 4.2; references/workflow/music-direction.md section 2.14", "status": "cited"},
+    {"id": "balkan_aksak", "words": ["balkan", "bulgarian", "macedonian", "romani", "aksak", "limping", "folk dance", "brass band"],
+     "meters": [{"meter": "7/8", "grouping": "2+2+3", "feel": "Rachenitsa: quick, quick, slow"}, {"meter": "7/8", "grouping": "3+2+2", "feel": "Lesnoto: slow, quick, quick"}],
+     "pulse_is_subject": false, "source": "knowledgebase/cultures/world-other.md section 4.2", "status": "cited"},
+    {"id": "carnatic_tamil", "words": ["tamil", "carnatic", "tala", "kuthu", "chapu", "kanakku", "south indian", "konnakol"],
+     "meters": [{"meter": "7/8", "grouping": "3+2+2", "feel": "Misra Chapu: a hypnotic forward tumble"}, {"meter": "5/8", "grouping": "2+3", "feel": "Khanda Chapu: urgent, driving"}, {"meter": "6/8", "grouping": "3+3", "feel": "Tisra: the compound swing under a Kuthu"}],
+     "pulse_is_subject": false, "source": "knowledgebase/cultures/indian-film-fusion.md (Misra Chapu 3+2+2, Khanda Chapu 2+3); knowledgebase/cultures/tamil.md", "status": "cited"},
+    {"id": "hindustani", "words": ["hindustani", "teentaal", "taal", "raga", "north indian", "tabla"],
+     "meters": [{"meter": "16/16", "grouping": "4+4+4+4", "feel": "Teentaal: sixteen matras, the sam and the khali are the structure (write it as 4/4 x4 bars and say so)"}],
+     "pulse_is_subject": false, "source": "knowledgebase/cultures/pan-indian.md (teentaal_16)", "status": "cited"},
+    {"id": "african_compound", "words": ["african", "afro", "mbira", "bell", "agbadza", "polyrhythm", "tribal", "drum circle", "kushaura", "chimurenga"],
+     "meters": [{"meter": "12/8", "grouping": "3+3+3+3", "feel": "the standard bell timeline; the pulse is felt in 4 or in 3 against 2"}, {"meter": "6/8", "grouping": "3+3", "feel": "the same cycle at half length"}],
+     "pulse_is_subject": false, "source": "knowledgebase/cultures/african.md", "status": "cited"},
+    {"id": "arabic_gulf_maghreb", "words": ["arabic", "khaleeji", "gulf", "chaabi", "gnawa", "iraqi", "desert", "oud", "samri", "lewa"],
+     "meters": [{"meter": "6/8", "grouping": "3+3", "feel": "the rolling compound swing"}, {"meter": "12/8", "grouping": "3+3+3+3", "feel": "Iraqi Chobi, Moroccan Chaabi, Gnawa"}],
+     "pulse_is_subject": false, "source": "knowledgebase/cultures/arabic.md", "status": "cited"},
+    {"id": "japanese_taiko", "words": ["taiko", "matsuri", "japanese festival", "ji-uchi"],
+     "meters": [{"meter": "12/8", "grouping": "3+3+3+3", "feel": "Ji-uchi: the don-oko swing"}],
+     "pulse_is_subject": false, "source": "knowledgebase/cultures/chinese-japanese.md", "status": "cited"},
+    {"id": "breath_hesitation", "words": ["breath", "breathing", "hesitation", "unsettled", "uneasy", "suspense", "ambient", "floating", "wonder", "dawn", "mist", "awe"],
+     "meters": [{"meter": "5/4", "grouping": "3+2", "feel": "a phrase that leans and hangs"}, {"meter": "3/4", "grouping": "3", "feel": "a pulse that rocks without driving"}, {"meter": "mixed", "grouping": "4/4 then 3/4 at the turn", "feel": "plan it as a meter_plan, change at a section turn"}],
+     "pulse_is_subject": false, "source": "references/workflow/music-direction.md section 2.14", "status": "starting value"},
+    {"id": "pulse_is_the_subject", "words": ["groove", "four on the floor", "edm", "house", "techno", "trance", "march", "loop", "trailer hit", "club", "dance floor", "trap", "drill"],
+     "meters": [{"meter": "4/4", "grouping": "4", "feel": "the pulse is the subject; say so in `why`"}, {"meter": "4/4", "grouping": "3+3+2", "feel": "a 4/4 bar with a dem-dem-dem accent grid (a tresillo): odd inside, square outside"}],
+     "pulse_is_subject": true, "source": "AGENTS.md section 4 (EDM); references/workflow/music-direction.md section 2.14", "status": "starting value"}
+  ]
+}

@@ -22,10 +22,12 @@ def run(cfg, role='melody'):
 
 
 class Phrasing(unittest.TestCase):
-    def test_default_is_unchanged_and_unknown_keys_still_fail(self):
+    def test_default_is_the_documented_starting_value_and_unknown_keys_still_fail(self):
         a = run({'preset': 'natural'})
-        b = run({'preset': 'natural', 'anticipate_ms': 0.0, 'bar_breath_ms': 0.0})
+        b = run({'preset': 'natural', 'anticipate_ms': 14.0, 'bar_breath_ms': 18.0})      # natural-12 defaults, written out
         self.assertEqual([e['t'] for e in a], [e['t'] for e in b])
+        z = run({'preset': 'natural', 'anticipate_ms': 0.0, 'bar_breath_ms': 0.0})
+        self.assertNotEqual([e['t'] for e in a], [e['t'] for e in z])                    # and zero switches them off
         with self.assertRaises(ValueError):
             run({'anticipate': 20})
 

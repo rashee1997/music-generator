@@ -97,7 +97,7 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0
     x = sound_model.excitation(ex, sec, sr, rng, pitch=pitch)
     y = x
     for rs in chain:
-        y = sound_model.resonate(y, rs, sr, rng, pitch=1.0)
+        y = sound_model.resonate(y, rs, sr, rng, pitch=1.0, vel_norm=v)
     if not len(y):
         return np.zeros(n)
     if events == 'continuous':
@@ -203,6 +203,10 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
         take = min(len(y), len(buf) - i0)
         if take > 0:
             buf[i0:i0 + take] += y[:take]
+    if perf.get('mic_array'):
+        # the part as heard through the declared (simulated) microphones, not as the instrument's own pressure
+        from instrument_engine import mic_array
+        buf = mic_array.apply(buf, perf['mic_array'], sr)
     peak = float(np.abs(buf).max())
     if peak > 0.98:
         buf *= 0.95 / peak

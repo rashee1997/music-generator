@@ -39,4 +39,13 @@ lessons:
   fix: pass the running generator count into the per-instrument writer (gen_base=len(igen)); tests/test_sf2_performance.py renders a bank with several programs
   avoid: indexing a global table with a list-local index
   evidence: tests/test_sf2_performance.py, probe of (0,42),(1,42),(2,42) all sounding
+- id: E06
+  title: CC74 does nothing in TinySoundFont
+  keywords: [CC74, filter cutoff, brightness, TinySoundFont, velocity, SF2, SFZ, sfizz, inert]
+  symptom: a per-note CC74 cutoff envelope is sent and the GM note does not get brighter
+  cause: TinySoundFont does not implement CC74; only a patch that maps cutoff to CC74 (an SFZ) responds
+  check: render one note with CC74 10 and 127 and compare the spectral centroid (2215.93 vs 2215.92 Hz measured)
+  fix: per-note brightness on GM comes from family velocity_brightness; CC74 is delivered to SFZ; say which ran
+  avoid: claiming a brighter GM note from CC74
+  evidence: natural-12 strike_response
 ---

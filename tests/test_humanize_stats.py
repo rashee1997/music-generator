@@ -30,7 +30,8 @@ import humanize as hz  # noqa: E402
 
 FLAT = dict(timing_ms=0, drum_ms=0, lead_ms=0, drift_ms=0, vel_sigma=0, rubato=0.0, wander=0.0,
             strum_ms=0, ritard=0.0, accent=0.0, note_lag1=0.0, vel_dur=0.0, tune_drift_cents=0.0,
-            just_ratio=0.0, subdiv_push_ms=0.0)
+            just_ratio=0.0, subdiv_push_ms=0.0,
+            anticipate_ms=0.0, bar_breath_ms=0.0, ic_agogic_ms=0.0, ic_vel=0.0)     # natural-12 made these default on: a flat part is flat
 
 
 def _notes(n=16, v=0.7, p=60, step=1.0):
@@ -201,12 +202,14 @@ class ExpectationCouplingTests(unittest.TestCase):
         cfg = dict(FLAT, **kw)
         return hz.humanize_track(self.notes(), self.tm(), cfg, role='melody', seed=3, key='C')
 
-    def test_defaults_are_off_and_leave_the_output_identical(self):
-        for k in ('ic_agogic_ms', 'ic_vel', 'h_breath_ms'):
-            self.assertEqual(hz.TIMING[k], 0.0)
-        a = self.play()
+    def test_defaults_are_the_natural_12_values_and_zero_leaves_the_output_identical(self):
+        self.assertEqual((hz.TIMING['ic_agogic_ms'], hz.TIMING['ic_vel'], hz.TIMING['h_breath_ms']), (12.0, 3.5, 0.0))
+        a = self.play()                                   # FLAT switches the expectation coupling off
         b = self.play(ic_agogic_ms=0.0, ic_vel=0.0, h_breath_ms=0.0)
         self.assertEqual(a, b)
+        on = hz.humanize_track(self.notes(), self.tm(), {k: v for k, v in FLAT.items() if k not in ('ic_agogic_ms', 'ic_vel')},
+                               role='melody', seed=3, key='C')
+        self.assertNotEqual(a, on)                        # left to the defaults the line does lean on its surprises
 
     def test_off_never_touches_the_expectation_model(self):
         import expectation

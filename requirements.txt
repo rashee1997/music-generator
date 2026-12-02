@@ -35,6 +35,9 @@ h5py==3.16.0
 requests==2.34.2
 resampy==0.4.3
 
+# Optional speed-up: numba compiles the waveguide string loop (scripts/jit_compat.py). Without it the same code runs as plain Python, about 50x slower on that loop.
+numba>=0.60
+
 # Not listed on purpose: tinysoundfont==0.3.7 (the sample player). It must be installed with --no-deps,
 # because its optional audio-playback dependency needs system libraries. setup_project.py does that step.
 

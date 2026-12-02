@@ -104,7 +104,12 @@ class ParityTests(unittest.TestCase):
     """The split changed no behaviour: same score, preset, role and seed -> the same events."""
 
     def test_the_five_frozen_outputs(self):
-        for name, got in _parity_hashes().items():
+        # the frozen hashes are the engine's output with the pre-natural-12 timing defaults; the expressive defaults (anticipation, bar breath,
+        # expectation coupling) are switched off for this comparison so it still guards the engine path itself
+        legacy = dict(anticipate_ms=0.0, bar_breath_ms=0.0, ic_agogic_ms=0.0, ic_vel=0.0)
+        with mock.patch.dict(hz.TIMING, legacy):
+            hashes = _parity_hashes()
+        for name, got in hashes.items():
             self.assertEqual(got, PARITY[name], f'{name}: the engine output changed')
 
 
@@ -235,10 +240,11 @@ class AsynchronyTests(unittest.TestCase):
         self.assertEqual(a.asynchrony, b.asynchrony)
         self.assertIsNotNone(a.asynchrony_sig)
 
-    def test_absent_or_zero_means_no_field(self):
-        tm = hz.tempo_map_for(dict(self.SCORE, asynchrony=None), seed=5)
-        self.assertEqual(tm.asynchrony, {})
-        self.assertIsNone(tm.asynchrony_sig)
+    def test_absent_is_a_light_default_field_and_zero_means_no_field(self):
+        score = {k: v for k, v in self.SCORE.items() if k != 'asynchrony'}
+        tm = hz.tempo_map_for(score, seed=5)                       # natural-12: three named parts, no block -> 7.5 ms
+        self.assertEqual(set(tm.asynchrony), {'bass', 'vln', 'kit'})
+        self.assertIsNotNone(tm.asynchrony_sig)
         tm0 = hz.tempo_map_for(dict(self.SCORE, asynchrony=dict(amount_ms=0.0)), seed=5)
         self.assertEqual(tm0.asynchrony, {})
 

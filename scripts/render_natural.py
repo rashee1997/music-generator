@@ -79,6 +79,7 @@ import mechanics
 import cli_util
 import family_dsp
 import families
+import strike_response
 
 SR = 44100
 
@@ -429,12 +430,23 @@ class Voice:
             self._release()
 
     def _render(self, tail=2.5):
+        """Generate the whole stem into ONE pre-allocated (samples, 2) float32 buffer.
+
+        The old path appended a `.copy()` of every inter-event block and joined them with `np.concatenate`: two extra
+        passes over the whole stem and a list of one array per event. The buffer is sized from the last event plus the
+        tail, each block is written straight into its slice, and the result is the same samples (tests/test_voice_render.py).
+        """
         ev = sorted(self.events, key=lambda e: (e[0], e[1]))
         s = self.synth
-        chunks, pos = [], 0
+        tail_smp = int(tail * self.sr * self.os)
+        last = ev[-1][0] if ev else 0
+        total_samples = last + tail_smp + 1
+        out = np.zeros((total_samples, 2), dtype=np.float32)
+        pos = 0
         for smp, _, kind, ch, a, b in ev:
             if smp > pos:
-                chunks.append(np.frombuffer(bytes(s.generate(smp - pos)), dtype=np.float32).reshape(-1, 2).copy())
+                n_gen = smp - pos
+                out[pos:smp] = np.frombuffer(bytes(s.generate(n_gen)), dtype=np.float32).reshape(-1, 2)
                 pos = smp
             if kind == 'on':
                 s.noteon(ch, a, b)
@@ -446,9 +458,9 @@ class Voice:
                 s.control_change(ch, a, b)
             elif kind == 'bend':
                 s.pitchbend(ch, a)
-        chunks.append(np.frombuffer(bytes(s.generate(int(tail * self.sr * self.os))), dtype=np.float32).reshape(-1, 2).copy())
+        if tail_smp:
+            out[pos:pos + tail_smp] = np.frombuffer(bytes(s.generate(tail_smp)), dtype=np.float32).reshape(-1, 2)
         s.notes_off() if hasattr(s, 'notes_off') else None
-        out = np.concatenate(chunks) if chunks else np.zeros((1, 2), np.float32)
         if self.os > 1 and len(out):                 # decimate with a real filter: the images stay above Nyquist
             from scipy.signal import resample_poly
             out = resample_poly(out, 1, self.os, axis=0).astype(np.float32)
@@ -1201,6 +1213,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
     bloom_start = float(_bloom.get('start_depth', 0.0))
 
     if per_note:
+        strike = strike_response.resolve(tr, inst_cfg, role, expr_kind, tr.get('name', inst))
         pool = [c for c in range(16) if c != 9]
         free_at = {c: -1.0 for c in pool}
         busy_until = {c: -1.0 for c in pool}
@@ -1275,9 +1288,18 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             jitter_cents = float(vib.get('jitter_cents', 0.0))
             shimmer = float(vib.get('shimmer', 0.0))
             t0 = max(0.0, t_on - 0.001)
-            last_cc, last_b = lvl2cc(lv[0]), bend_value(micro + glide)
+            # a hard strike: a brief pitch rise (string tension) and an open brightness controller (CC74)
+            droop_amp = strike_response.droop_amplitude(strike, e['v']) if strike['droop'] else 0.0
+            droop_tau = float(strike['droop']['tau_s']) if strike['droop'] else 1.0
+            last_cc, last_b = lvl2cc(lv[0]), bend_value(micro + glide + droop_amp)
             vox.add(t0, 'cc', ch, 11, last_cc)
             vox.add(t0, 'bend', ch, last_b)
+            cc74_on = strike['cc74'] is not None
+            if cc74_on:
+                cc74_0 = strike_response.cc74_start(strike, e['v'])
+                k_peak = int(np.argmax(lv))
+                last_74 = cc74_0
+                vox.add(t0, 'cc', ch, int(strike['cc74']['cc']), last_74)
             vox.add(t_on, 'on', ch, e['p'], e['v'])
             open_p[ch] = e['p']
             for k in range(1, n_steps):
@@ -1289,21 +1311,27 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 if cc != last_cc:                 # only changes are sent: a fine step costs nothing on a steady note
                     vox.add(t, 'cc', ch, 11, cc)
                     last_cc = cc
+                if cc74_on:
+                    c74 = cc74_0 if k <= k_peak else strike_response.cc74_value(strike, cc74_0, lv[k], lv[k_peak])
+                    if c74 != last_74:
+                        vox.add(t, 'cc', ch, int(strike['cc74']['cc']), c74)
+                        last_74 = c74
                 age = t - e['t']
+                droop = droop_amp * float(np.exp(-(t - t_on) / droop_tau)) if droop_amp else 0.0
                 slide = glide * (1 - min(age / gs, 1.0)) ** 2 if glide else 0.0
                 if depth > 0 and dur > 0.30 and age > delay * 0.5:
                     ramp = np.clip((age - delay * 0.5) / bloom_ramp_s, 0, 1)
                     if bloom_start:                     # a family bloom: pure at the start, the vibrato warms up to full depth
                         ramp = bloom_start + (1.0 - bloom_start) * ramp
                     osc = np.sin(2 * np.pi * rate * age + phase) if vph is None else vdep[k] * np.sin(vph[k])
-                    cents = (micro + slide + depth * ramp * osc
+                    cents = (micro + slide + droop + depth * ramp * osc
                              + jitter_cents * np.sin(2 * np.pi * 0.9 * age + phase * 1.7))
                     b = bend_value(cents)
                     if b != last_b:
                         vox.add(t, 'bend', ch, b)
                         last_b = b
-                elif glide and age < gs + step:
-                    b = bend_value(micro + slide)
+                elif (glide and age < gs + step) or droop >= 0.05:
+                    b = bend_value(micro + slide + droop)
                     if b != last_b:
                         vox.add(t, 'bend', ch, b)
                         last_b = b
@@ -1379,7 +1407,7 @@ def _track_cache_dir():
     return d
 
 
-_RENDERER_VERSION = 'natural-11'   # bump when the renderer changes what a stem sounds like or reports
+_RENDERER_VERSION = 'natural-12'   # bump when the renderer changes what a stem sounds like or reports
 _CODE_HASH = None
 
 
@@ -1389,7 +1417,8 @@ _CODE_HASH = None
 _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py', 'humanize.py', 'vocals.py',
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
-                'family_dsp.py', 'families.py', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
+                'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py',
+                '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
                 '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
 # loudspeaker, object and ambisonic deliverables, so a fix to one of them used to throw away every cached stem of every project
@@ -1597,7 +1626,7 @@ def _coupling_prepass(score, tm, marked, cfg, seed, ts, swing):
     block = hz.coupling.resolve_block(score)
     tm.phase_curves = {}
     tm.phase_stats = None
-    if block['mode'] != 'phase':
+    if block['mode'] not in hz.coupling.ACTIVE:
         return
     cache = os.path.join(os.path.dirname(_track_cache_dir()), 'coupling',
                          _coupling_key(score, tm, marked, cfg, seed, ts, swing) + '.json')

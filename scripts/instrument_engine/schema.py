@@ -23,7 +23,7 @@ ENGINES = (ENGINE_LEGACY, ENGINE)
 # under a bow, an electronic oscillator), which is what a sustained instrument needs.
 EXCITERS = ('impact', 'friction', 'burst', 'noise')
 EXCITERS_V2 = EXCITERS + ('periodic',)
-RESONATORS_V2 = ('modal', 'formant', 'bandpass', 'none')
+RESONATORS_V2 = ('modal', 'waveguide', 'formant', 'bandpass', 'none')
 LAWS = ('string', 'tube_closed', 'bar', 'membrane', 'power', 'free', 'custom')
 EVENTS_V2 = ('continuous', 'single')
 
@@ -45,6 +45,10 @@ EXCITE_PARAMS = {
 }
 RESONATOR_PARAMS = {
     'modal': {'law', 'f1', 'ratios', 'n', 't60', 't60_at_hz', 'damp_exp', 'gain_exp', 'strike_spread'},
+    # a course of struck strings: unison strings, strike position, stiffness, hard-strike pitch droop (sound_model.waveguide_course)
+    'waveguide': {'f1', 't60', 't60_at_hz', 'decay_scale', 'strings', 'detune_cents', 'detune_drift_cents',
+                  'strike_ratio', 'strike_jitter', 'stiffness', 'pitch_droop_cents', 'droop_tau', 'droop_vel_floor',
+                  'roll_min_ms', 'roll_max_ms', 'bright_floor', 'bright_span', 'bright_exp'},
     'formant': {'formants'},
     'bandpass': {'band', 'order'},
     'none': set(),
@@ -398,6 +402,8 @@ def _resonator_problems(rs, rng, where):
                     if f_hi * top_ratio >= SR / 2 - 200:
                         out.append(f'{where}: the top mode of the highest note reaches the Nyquist frequency; lower "range" '
                                    f'or drop "n" (top note {f_hi:.0f} Hz x {top_ratio:g} = {f_hi * top_ratio:.0f} Hz)')
+    elif kind == 'waveguide':
+        out += _waveguide_problems(rs, rng, where)
     elif kind == 'formant':
         fm = rs.get('formants')
         if not (isinstance(fm, list) and fm and all(
@@ -410,6 +416,34 @@ def _resonator_problems(rs, rng, where):
             out.append(f'{where}.band must be [low_hz, high_hz]')
         if 'order' in rs and not _in(rs['order'], 1, 8):
             out.append(f'{where}.order must be from 1 to 8')
+    return out
+
+
+def _waveguide_problems(rs, rng, where):
+    """A waveguide course's numbers: each one is bounded by the table the renderer reads, so a preset cannot carry one
+    the kernel would clamp silently, and the highest note must leave the loop a usable delay line."""
+    import sound_model
+    out = []
+    spec = sound_model.RESONATOR['waveguide']
+    for k, v in rs.items():
+        d = spec.get(k)
+        if k in ('kind', 't60_at_hz', 'f1') or not (isinstance(d, tuple) and len(d) == 3):
+            continue
+        if not _num(v) or not d[1] <= v <= d[2]:
+            out.append(f'{where}.{k}={v!r}: needs a number from {d[1]} to {d[2]}')
+    if 'strings' in rs and rs['strings'] != int(rs['strings']):
+        out.append(f'{where}.strings: a whole number of unison strings, 1 to 4')
+    f1 = rs.get('f1', 'note')
+    _note_or_number(f1, 20.0, 4000.0, f'{where}.f1', out)
+    if 't60_at_hz' in rs and not _in(rs['t60_at_hz'], 10.0, 12000.0):
+        out.append(f'{where}.t60_at_hz: the frequency at which "t60" holds, in Hz (the decay follows 1/f)')
+    if rs.get('roll_min_ms', 0.0) > rs.get('roll_max_ms', 1.0) and _num(rs.get('roll_min_ms')) and _num(rs.get('roll_max_ms')):
+        out.append(f'{where}: roll_min_ms must not exceed roll_max_ms')
+    if rng and f1 == 'note':
+        f_hi = 440.0 * 2 ** ((rng[1] - 69) / 12.0)
+        if f_hi > SR / 6.0:                       # the loop needs a few samples of delay beyond its own filters
+            out.append(f'{where}: the highest note ({f_hi:.0f} Hz) leaves the waveguide loop too short at {SR} Hz; '
+                       f'lower "range" (top limit {SR / 6.0:.0f} Hz)')
     return out
 
 
@@ -430,6 +464,7 @@ def work_estimate(p, dur):
             stages = _resonator_list(v)
             modes = sum(int(rs.get('n') or len(rs.get('ratios') or [1])) for rs in stages if rs.get('kind') == 'modal')
             modes += 2 * sum(1 for rs in stages if rs.get('kind') == 'formant')
+            modes += sum(3 * int(rs.get('strings', 3)) for rs in stages if rs.get('kind') == 'waveguide')
             total += max(1, modes) * dur * SR * 4
     else:
         modes = len(((p.get('modes') or {}).get('ratios')) or [1])

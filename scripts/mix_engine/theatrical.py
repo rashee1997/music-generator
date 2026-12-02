@@ -122,19 +122,60 @@ def theatrical_multichannel(x, sr=SR, cfg=None, skip=()):
     return y.astype(np.float32)
 
 
+def _auto_sympathetic(cfg, score, specs, processed):
+    """The bed a mix preset gets when it never mentioned `sympathetic_resonance` (`auto` in mix_defaults.json), or None.
+
+    Only a preset that left the block out (`_omitted`, set by mix_context.mix_for) qualifies, and only a score with at
+    least one pitched part in the `auto.roles`; a preset that says `false` or `enabled: false` is respected."""
+    auto = cfg.get('auto') or {}
+    if not cfg.get('_omitted') or not auto.get('enabled'):
+        return None
+    roles = set(auto.get('roles') or [])
+    if not any(k in processed and sp.get('role') in roles for k, sp in specs.items()):
+        return None
+    out = {k: v for k, v in cfg.items() if k not in ('auto', '_omitted')}
+    out.update({k: v for k, v in auto.items() if k not in ('enabled', 'roles')})
+    out.update(enabled=True, sources=sorted(roles))
+    return out
+
+
+def _key_strings(score, cfg):
+    """Frequencies of the sympathetic strings for `tuning: "score_key"`: the pitch classes of the score's key and mode,
+    tonic first, placed upward from `low_hz`, at most `strings` of them. [] when the score has no key this module can read."""
+    import theory
+    tonic, mode = score.get('key'), score.get('mode')
+    if not tonic or not mode:
+        return []
+    try:
+        pcs = [(theory.NOTE_PC[tonic] + s) % 12 for s in theory.MODES[mode]]
+    except KeyError:
+        return []
+    base = 69.0 + 12.0 * np.log2(float(cfg['low_hz']) / 440.0)
+    return [440.0 * 2.0 ** ((np.ceil((base - pc) / 12.0) * 12.0 + pc - 69.0) / 12.0) for pc in pcs[:int(cfg['strings'])]]
+
+
 def sympathetic_bed(score, processed, specs, mx, sr=SR):
     """The stereo bed of the mix preset's `sympathetic_resonance` block, or None when it is off or has nothing to
     ring with. One fixed tuning for the piece, so nothing is retuned or crossfaded while it plays."""
     cfg = mx.get('sympathetic_resonance') or {}
     if not cfg.get('enabled'):
-        return None
+        cfg = _auto_sympathetic(cfg, score, specs, processed)
+        if cfg is None:
+            return None
     want = set(cfg.get('sources') or [])
     names = [k for k, sp in specs.items() if k in processed and (
         (k in want or sp.get('role') in want) if want else sp.get('role') not in ('drum', 'percussion', 'environment'))]
     if not names:
         return None
     tuning = cfg.get('tuning', 'score_scale')
-    if tuning == 'score_scale':
+    freqs = []
+    if tuning == 'score_key':
+        freqs = _key_strings(score, cfg)
+        if not freqs:                       # no key this module can read: fall back to what the notes play
+            tuning = 'score_scale'
+    if tuning == 'score_key':
+        pass
+    elif tuning == 'score_scale':
         import cli_util
         weight = np.zeros(12)
         for tr in score.get('tracks', []):
@@ -150,7 +191,7 @@ def sympathetic_bed(score, processed, specs, mx, sr=SR):
     elif isinstance(tuning, (list, tuple)):
         freqs = [float(f) for f in tuning]
     else:
-        raise ValueError(f'sympathetic_resonance.tuning must be "score_scale" or a list of Hz (got {tuning!r})')
+        raise ValueError(f'sympathetic_resonance.tuning must be "score_scale", "score_key" or a list of Hz (got {tuning!r})')
     freqs = [f * h for f in freqs for h in range(1, int(cfg['partials']) + 1)]
     src = np.sum([to_stereo(processed[k]) for k in names], axis=0).mean(axis=1)
     y = dsp.resonator_bank(src, sr, freqs, float(cfg['q']))

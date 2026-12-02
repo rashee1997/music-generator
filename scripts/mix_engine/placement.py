@@ -237,8 +237,10 @@ def _place(name, x, spec, mx, sr):
                                         acoustic_space=space_arg, externalize=True,
                                         proximity_db=p_db, proximity_hz=p_hz,
                                         er_distance_exponent=sp_cfg.get('er_distance_exponent'), sr=sr)
-    # A. distance air absorption
     own_distance = spec.get('scene_distance_m') is not None
+    room = _stereo_room_cfg(mx, spec, sp, binaural, own_distance)
+    dry_mono = x.mean(axis=1) if room else None        # the source as the room hears it: before the distance laws
+    # A. distance air absorption
     if not binaural and not own_distance and dist > ref_d and sp.get('air_absorption', True):
         x = _air_absorb(x, sp, dist, ref_d, damp, min_cut, sr)
     # B. 1/r direct level (in place from here on: this stem's buffer is already private to this mix)
@@ -259,6 +261,86 @@ def _place(name, x, spec, mx, sr):
     pan_val = float(sp.get('pan', np.clip(np.sin(np.radians(az)), -1.0, 1.0))) * (1.0 - spread)
     if not binaural:
         x = _pan_inplace(x, pan_val, sp.get('pan_law', spec.get('pan_law', 'legacy')))
+        if room:
+            x = _stereo_room(x, dry_mono, pan_val, az, el, dist, ref_d, room, space_arg, sr)
+    return x
+
+
+def _stereo_room_cfg(mx, spec, sp, binaural, own_distance):
+    """The mix preset's `stereo_room` block when this stem takes part in the shared room, else None.
+
+    The two-channel speaker route used to be amplitude panning only, so each part sat in its own dry place and the room was
+    one reverb return they all fed alike. A part now also gets a little time difference between the channels and the same
+    few early reflections of the score's space. It does not take part when: the block is off, the part says
+    `spatial.stereo_room: false`, it is a sub / LFE / environment part (a role in `skip_roles`), it has its own binaural route,
+    or a physical scene already propagated it."""
+    cfg = mx.get('stereo_room') or {}
+    if not cfg.get('enabled') or binaural or own_distance or sp.get('stereo_room') is False:
+        return None
+    role = str(spec.get('role') or '').lower()
+    if role in {str(r).lower() for r in (cfg.get('skip_roles') or [])}:
+        return None
+    return cfg
+
+
+def fractional_delay(x, samples):
+    """`x` delayed by `samples` (>= 0, may be fractional) with a 4-point Lagrange interpolator; same length."""
+    n = len(x)
+    d = float(samples)
+    k = int(np.floor(d))
+    f = d - k
+    if d <= 0.0:
+        return x
+    # Lagrange weights for taps at offsets k-1, k, k+1, k+2 (the fractional part sits between k and k+1)
+    w = np.array([-f * (f - 1.0) * (f - 2.0) / 6.0, (f + 1.0) * (f - 1.0) * (f - 2.0) / 2.0,
+                  -(f + 1.0) * f * (f - 2.0) / 2.0, (f + 1.0) * f * (f - 1.0) / 6.0])
+    out = np.zeros_like(x)
+    for tap, wt in zip(range(k - 1, k + 3), w):
+        if 0 <= tap < n:                    # a tap before the start reads silence
+            out[tap:] += wt * x[:n - tap]
+    return out
+
+
+def micro_itd(x, pan, itd_max_ms, crossover_hz, sr):
+    """A speaker-safe interaural time difference: the far channel is delayed by `itd_max_ms * |pan|` (<= 0.24 ms), and only below
+    `crossover_hz`. Time difference is the localisation cue below about 1.5 kHz (duplex theory); above it a delay would only
+    comb the mono sum, so the far channel keeps its high band undelayed:  far = x + (delay(lp(x)) - lp(x)),  lp = one pole.
+    `pan` > 0 puts the source on the right, so the left channel is the far one."""
+    tau = float(itd_max_ms) * 1e-3 * min(abs(float(pan)), 1.0) * sr
+    if tau <= 0.0 or len(x) == 0:
+        return x
+    j = 0 if pan > 0 else 1
+    ch = np.asarray(x[:, j], dtype=np.float64)
+    a = float(np.exp(-2.0 * np.pi * float(crossover_hz) / sr))
+    from scipy.signal import lfilter
+    lp = lfilter([1.0 - a], [1.0, -a], ch)
+    x[:, j] = (ch + fractional_delay(lp, tau) - lp).astype(x.dtype)
+    return x
+
+
+def _stereo_room(x, dry_mono, pan, az, el, dist, ref_d, cfg, space_arg, sr):
+    """The micro-ITD and the early-reflection pair of the score's space, added to a panned stereo stem (in place).
+
+    The reflections are `spatial.synthesize_early_reflections` of the dry source, `level_db` under it and scaled by
+    (dist / ref_d) ** distance_exp (a farther source has a higher room-to-direct ratio). They are a few quiet delayed copies
+    of the same signal on both channels, so they sum to mono as a ripple of a fraction of a dB, never a cancellation."""
+    import spatial
+    x = micro_itd(x, pan, cfg['itd_max_ms'], cfg['itd_crossover_hz'], sr)
+    refl_cfg = space_arg if isinstance(space_arg, dict) else (resolve_space(space_arg).get('reflections')
+                                                              or spatial.ACOUSTIC_SPACES.get(space_arg))
+    if not refl_cfg or len(dry_mono) == 0:
+        return x
+    full = {**spatial.ACOUSTIC_SPACES['outdoor_open'], **refl_cfg}
+    rl, rr = spatial.synthesize_early_reflections(np.asarray(dry_mono, dtype=np.float32), az, dist, full,
+                                                  elevation_deg=el, sr=sr)
+    g = 10.0 ** (float(cfg['level_db']) / 20.0) * float(np.clip(dist / max(ref_d, 1e-6), 0.5, 2.0)) ** float(cfg['distance_exp'])
+    refl = np.stack([rl, rr], 1).astype(np.float32)
+    hpf = float(cfg.get('reflection_hpf_hz', 0.0))
+    if hpf > 0.0:                      # a delayed copy of the low end would comb on a small speaker and load the sub rows
+        import dsp
+        refl = dsp.slope_filter(refl, sr=sr, f=hpf, kind='hp', order=2)
+    n = min(len(x), len(refl))
+    x[:n] += np.float32(g) * refl[:n]
     return x
 
 

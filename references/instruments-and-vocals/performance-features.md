@@ -110,15 +110,19 @@ part whose bank holds more than one set.
 
 ## 4. The modelled path (`synth:<name>`)
 
-A model has no second recording, no key-off sample and no microphone positions, so two of the four have nothing to play
-and two have a physical meaning that the engine already carries:
+A model has no second recording, no key-off sample and no *recorded* microphone set, so two of the four have nothing to play
+and two have a physical meaning that the engine already carries. A fifth block, `mic_array`, simulates microphone *positions* (below):
 
 | Feature | On a model | Where |
 |---|---|---|
 | `round_robin` | `takes` variants of the same physics: the contact point moves a little between strikes, which is what changes between two recordings of one instrument without making it a different one. Deterministic from the note's seed and its take, so a render repeats exactly | `round_robin.takes`, `.variation`; `instrument_engine/render.py` |
 | `legato` | a note whose articulation is listed and whose start is within `window_s` of the previous note's end joins the one still sounding: no second attack ramp, on the same voice whatever the pitch | `legato.window_s`, `.articulations` |
 | `release` | not offered. A held model stops at its gate with the preset's release; there is no key-off recording to place | — |
-| `mics` | not offered as samples. A model's own `voices` are its pickups, and a second one is written in the instrument preset, not here | the instrument preset |
+| `mics` | not offered as samples: a model has no recorded microphone sets | — |
+| `mic_array` | **simulated** microphone positions: for each mic a level (1/r from `reference_m`), a delay (mics are not time-aligned unless `align`), air absorption, a narrower beam for the highs off axis (`directivity_hz`, `off_axis_rolloff`), proximity bass on a close mic, the space's early reflections at `room_db` (the reverberant field does not fall with distance) and a coincident amplitude pan, so the sum stays mono-safe. On by default for a model (close 0.35 m, stage 1.8 m, room 4.5 m); `{"enabled": false}` switches it off | `performance.mic_array`; `instrument_engine/mic_array.py` |
+
+`mic_array` is not a recording and is never reported as one. It is the part of a multi-mic sound that is geometry. What it cannot give: the body radiation of a real
+instrument (each mic hears the same source), a real room's late field (the mix's `space` supplies the tail), or the noise and bleed of other players.
 
 The older preset engine (`modal/1`: handpan, glass harmonica) has one strike and one attack, so a piece that asks it for
 takes or joins is told to play that part on an `instrument/2` preset.

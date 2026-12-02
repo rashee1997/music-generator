@@ -24,9 +24,14 @@ A score without `meter_plan` behaves exactly as before: one `ts` for the whole p
 """
 import argparse
 import json
+import os
+import re
 import sys
 
 DENOMINATORS = (2, 4, 8, 16)
+IDIOMS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'references', 'data', 'presets', 'meter', 'idioms.json')
+MIN_WHY = 24                       # a reason shorter than this is a word, not a decision
+MIN_CONSIDERED = 2                 # the bars a piece in 4/4 says it weighed and why each lost
 
 
 def beats_per_bar(num, den=4):
@@ -153,9 +158,14 @@ def report(score, sheet=None):
     out['plan'] = plan
     bars = bar_map(score)
     out['bars'] = len(bars)
-    if len(plan) == 1:
-        out['flags'].append(f"one meter for the whole piece ({plan[0]['num']}/{plan[0]['den']}): declare `meter_plan` "
-                            "when the form changes meter")
+    decided = decision_problems(sheet)
+    if len(plan) == 1 and plan[0]['num'] == 4 and plan[0]['den'] == 4:
+        # 4/4 is the default every piece falls into: it has to be a recorded choice, not an absence of one
+        if decided:
+            out['flags'].append('one meter for the whole piece (4/4) and no recorded decision: ' + '; '.join(decided)
+                                + ". Run `python scripts/meter.py suggest \"<the brief>\"` and write the sheet's `meter` block")
+    elif decided and sheet is not None:
+        out['flags'].append(f"meter {plan[0]['num']}/{plan[0]['den']} has no recorded reason: " + '; '.join(decided))
     starts = {round(b['start_beat'], 6) for b in bars}
     for sec in (sheet or {}).get('sections') or []:
         at = _section_start_beat(score, sec)
@@ -163,6 +173,78 @@ def report(score, sheet=None):
             name = sec.get('name') or sec.get('id') or '?'
             out['flags'].append(f'section {name!r} starts at beat {at:g}, which is not a bar line')
     return out
+
+
+def decision_problems(sheet):
+    """What the sheet's `meter` block still lacks to be a decision: a real `why`, and (for 4/4) the bars it weighed.
+
+    Empty = decided. `plan` may say 4/4, but only with a reason that is not the template's TODO and at least
+    `MIN_CONSIDERED` alternatives, each with the reason it lost; a pulse-is-the-subject piece writes that in `why`."""
+    blk = (sheet or {}).get('meter')
+    if not isinstance(blk, dict):
+        return ['the sheet has no `meter` block']
+    out = []
+    why = str(blk.get('why') or '').strip()
+    if not why or why.upper().startswith('TODO') or len(why) < MIN_WHY:
+        out.append('`meter.why` is empty, a TODO or too short to be a reason')
+    cons = blk.get('considered')
+    plan = str(blk.get('plan') or '')
+    if plan.strip().startswith('4/4') and '/' not in plan.replace('4/4', ''):
+        good = [c for c in (cons or []) if isinstance(c, dict) and c.get('meter') and len(str(c.get('rejected_because') or '').strip()) >= 12]
+        if len(good) < MIN_CONSIDERED:
+            out.append(f'4/4 only: `meter.considered` needs {MIN_CONSIDERED} other bars with `rejected_because` '
+                       '(a groove, march or loop says so in `why` and still lists two)')
+    return out
+
+
+def idioms(project=None):
+    """The idiom table, with the project's own `presets/meter/idioms.json` laid over it (its entries win by `id`)."""
+    with open(IDIOMS, encoding='utf-8') as fh:
+        doc = json.load(fh)
+    if project:
+        extra = os.path.join(project, 'presets', 'meter', 'idioms.json')
+        if os.path.exists(extra):
+            with open(extra, encoding='utf-8') as fh:
+                mine = json.load(fh)
+            by_id = {i['id']: i for i in doc['idioms']}
+            by_id.update({i['id']: i for i in mine.get('idioms', [])})
+            doc['idioms'] = list(by_id.values())
+            doc['ladder'] = mine.get('ladder', doc['ladder'])
+    return doc
+
+
+def suggest(brief, project=None, n=3):
+    """Candidate bars for a brief: the idioms whose words it uses, then the ladder, never fewer than `n` distinct meters.
+
+    Returns {"candidates": [{meter, grouping, feel, why_listed, source, status}], "pulse_is_subject": bool, "rule": str}.
+    4/4 appears only when the brief's idiom says the pulse is the subject; otherwise it is the baseline the others must beat,
+    and the sheet records why each lost."""
+    doc = idioms(project)
+    text = ' ' + re.sub(r'[^a-z0-9/+ ]+', ' ', str(brief).lower()) + ' '
+    hits = []
+    for idm in doc['idioms']:
+        got = [w for w in idm['words'] if f' {w} ' in text or (len(w) > 4 and w in text)]
+        if got:
+            hits.append((len(got), idm, got))
+    hits.sort(key=lambda h: -h[0])
+    cands, seen = [], set()
+
+    def add(m, why, src, status):
+        key = (m['meter'], m['grouping'])
+        if key in seen:
+            return
+        seen.add(key)
+        cands.append(dict(meter=m['meter'], grouping=m['grouping'], feel=m.get('feel') or m.get('does'), why_listed=why,
+                          source=src, status=status))
+    for _, idm, got in hits:
+        for m in idm['meters']:
+            add(m, f"the brief says {', '.join(got)} ({idm['id']})", idm['source'], idm['status'])
+    pulse = bool(hits) and all(h[1]['pulse_is_subject'] for h in hits)
+    for m in doc['ladder']:
+        if len({c['meter'] for c in cands}) >= n:
+            break
+        add(m, 'the ladder: a bar this brief did not rule out', m['source'], m['status'])
+    return dict(candidates=cands, pulse_is_subject=pulse, rule=doc['rule'])
 
 
 def _section_start_beat(score, sec):
@@ -186,7 +268,20 @@ def main(argv=None):
     ap.add_argument('--score', help='score JSON to validate and map')
     ap.add_argument('--json', action='store_true')
     ap.add_argument('--bars', action='store_true', help='print every bar')
+    ap.add_argument('--suggest', metavar='BRIEF', help='candidate bars for a brief (and what the sheet must record)')
+    ap.add_argument('--project', help='project folder whose presets/meter/idioms.json extends the idiom table')
     a = ap.parse_args(argv)
+    if a.suggest:
+        r = suggest(a.suggest, a.project)
+        if a.json:
+            print(json.dumps(r, indent=2))
+            return 0
+        print(r['rule'])
+        for c in r['candidates']:
+            print(f"  {c['meter']:>6}  {c['grouping']:<10} {c['feel']}  [{c['status']}; {c['source']}]  <- {c['why_listed']}")
+        print('Write the winner as the sheet\'s `meter.plan` (and `meter_plan` if it changes); list two you rejected under '
+              '`meter.considered` with `rejected_because`.' + ('' if not r['pulse_is_subject'] else ' This brief makes the pulse the subject: say so in `why`.'))
+        return 0
     if not a.score:
         ap.print_help()
         return 0

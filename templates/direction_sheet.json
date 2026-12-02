@@ -115,7 +115,11 @@
   ],
   "meter": {
     "plan": "4/4",
-    "why": "TODO: which bars the piece is in and why (4/4 when the pulse is the subject; 3/4, 6/8, 5/4, 7/8 or a mixed plan otherwise)"
+    "why": "TODO: which bars the piece is in and why (4/4 only when the pulse is the subject; 3/4, 6/8, 5/4, 7/8, 12/8 or a mixed plan otherwise). Run `python scripts/meter.py --suggest \"<the brief>\"` first.",
+    "considered": [
+      {"meter": "TODO: a bar you weighed", "rejected_because": "TODO: what it would have done to this brief, and why it lost"},
+      {"meter": "TODO: a second bar you weighed", "rejected_because": "TODO: the same, for this one"}
+    ]
   },
   "key": "C",
   "mode": "lydian",

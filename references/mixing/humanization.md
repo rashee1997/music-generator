@@ -299,6 +299,18 @@ print(hz.humanize_metrics({'lead': events}, tm))                                
 Note fields you can set by hand: `"art": "staccato"|"legato"`, `"v"` (0..1), `"d"` (beats). Role names: melody counter chord pad bass arp drum fx.
 `humanize_track` also takes `mood=`, `swing='auto'`, `key=` and `chord_roots=` when a caller has them outside a score.
 
+## 5b. Defaults that changed in renderer natural-12 (switch each off by saying zero or off)
+
+| Key | Was | Now | Off |
+|---|---|---|---|
+| `anticipate_ms`, `bar_breath_ms` | 0 | 14 ms, 18 ms | `0.0` in the preset, track or score `humanize`; `tight` is 0 |
+| `ic_agogic_ms`, `ic_vel` | 0 | 12 ms, 3.5 (expectation: a surprising note is delayed and louder) | `0.0`; `tight` is 0 |
+| `score.coupling` (absent) | off | `{"mode": "soft", "strength": 0.30}`: phase correction toward the anchor at a gentle gain | `{"mode": "off"}` |
+| `score.asynchrony` (absent) | none | `{"amount_ms": 7.5}` for two or more named parts | `{"amount_ms": 0.0}` |
+
+This is a version bump: every cached stem is re-rendered (`_RENDERER_VERSION` is `natural-12`) and a certified piece sounds a little different on its next render.
+The numbers are starting values, not measurements of a player. `expr.agogic_coupling` is advisory (INFO or WARN, never FAIL).
+
 ## 6. The six acoustic laws
 
 Humanizing is not enough on its own: `scripts/pattern_audit.py` also checks the score's construction, because no
@@ -310,9 +322,9 @@ own mean (sd at least 5 %), so a quiet shaker and a loud snare are held to the s
 
 ---
 
-## Anticipation and bar breath (opt-in)
+## Anticipation and bar breath (on by default since renderer natural-12)
 
 `anticipate_ms` leans an off-beat note that sits within 0.76 beat before the next bar line or the middle of the bar a few ms early (0.6-1.4 x the
 value, drawn from the track's generator); `bar_breath_ms` lets the last note of a bar go early and delays the first note of the next bar by 35 % of it,
-and the legato rule does not close that gap. Both default to 0 and draw nothing then, so an existing track plays exactly as before. Starting values:
-anticipate 20-40 ms, breath 60-120 ms. Roles: figure roles, counter, arp, chord, ostinato.
+and the legato rule does not close that gap. Both now default to 14 ms and 18 ms (in `TIMING`); a groove preset, a score's `humanize` block or a track says `0.0` to switch one off, and the `tight` preset does,
+so a grid groove keeps its grid. Louder studies of push and pull use anticipate 20-40 ms, breath 60-120 ms; the defaults are deliberately subtle starting values. Roles: figure roles, counter, arp, chord, ostinato.

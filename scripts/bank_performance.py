@@ -26,13 +26,15 @@ import roles as rolelib
 KIND = 'performance'                    # the preset kind (presets.py): references/data/presets/performance/, <project>/presets/performance/
 DOC = 'performance'                     # the preset a project overrides by writing a file of this name
 
-BLOCKS = ('round_robin', 'release', 'legato', 'mics', 'audit')
+BLOCKS = ('round_robin', 'release', 'legato', 'mics', 'mic_array', 'audit')
 KEYS = {
     'round_robin': ('enabled', 'roles', 'min_gap_s', 'avoid_immediate_repeat', 'takes', 'variation', 'note'),
     'release': ('enabled', 'roles', 'gain_db', 'hold_ms', 'delay_ms', 'min_note_s', 'channels', 'note'),
     'legato': ('enabled', 'roles', 'articulations', 'window_s', 'max_interval', 'crossfade_ms', 'sustain_delay_ms',
                'start_cc', 'hold_ms', 'channels', 'note'),
     'mics': ('enabled', 'max_passes', 'note'),
+    # simulated microphone positions of a MODELLED instrument (instrument_engine/mic_array.py); `mics` above is a bank's recorded sets
+    'mic_array': ('enabled', 'mics', 'space', 'reference_m', 'directivity_hz', 'off_axis_rolloff', 'align', 'note'),
     'audit': ('min_rr', 'require_release', 'note'),
 }
 # name -> (low, high, kind). A range is the contract: a number outside it is refused, not clamped.
@@ -101,6 +103,9 @@ def validate(d):
             out.append(f'{block}: unknown key(s) {", ".join(bad)}; known: {", ".join(KEYS[block])}')
         if 'enabled' in blk and not isinstance(blk['enabled'], bool):
             out.append(f'{block}.enabled must be true or false')
+        if block == 'mic_array' and blk.get('enabled'):
+            from instrument_engine import mic_array as _ma
+            out += _ma.problems(blk)
         for (b, k), (lo, hi, kind) in RANGES.items():
             if b != block or k not in blk:
                 continue
@@ -300,7 +305,7 @@ def for_model(tr, inst_cfg=None):
     role = rolelib.canonical((tr or {}).get('role', 'chord'), default='chord')
     engine = str((inst_cfg or {}).get('engine') or '')
     modern = engine != 'modal/1'          # the older model engine has one strike and one attack
-    out = {'round_robin': None, 'legato': None, 'unsupported': []}
+    out = {'round_robin': None, 'legato': None, 'mic_array': None, 'unsupported': []}
     want = {k: v for k, v in wanted(tr, inst_cfg).items()}
     rr = merged.get('round_robin') or {}
     takes = int(rr.get('takes', 1) or 1)
@@ -317,6 +322,9 @@ def for_model(tr, inst_cfg=None):
                                  crossfade_ms=float(leg.get('crossfade_ms', 30.0) or 30.0), articulations=arts)
         else:
             out['unsupported'].append('legato')
+    ma = merged.get('mic_array') or {}
+    if ma.get('enabled') and modern:
+        out['mic_array'] = {k: v for k, v in ma.items() if k not in ('enabled', 'note')}
     # a model has no recordings to play: a key-off or a microphone set it was asked for is reported, an inherited
     # default is not, because the piece never asked
     out['unsupported'] += [f for f in ('release', 'mics') if want[f] and f in explicit_blocks(tr, inst_cfg)]

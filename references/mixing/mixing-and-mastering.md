@@ -210,6 +210,18 @@ by the mixed stems of `sources` (track names or roles; empty means everything ex
 
 The tuning does not follow the chords: real sympathetic strings are tuned to the scale and left alone.
 
+**A bed that switches itself on** (`sympathetic_resonance.auto`, since natural-12). A mix preset that never mentions `sympathetic_resonance`, mixing a score with at least one
+`melody`, `lead`, `chord`, `arp`, `ostinato` or `bass` part, gets a quiet bed: `tuning: "score_key"` (the pitch classes of the score's `key` and `mode`, tonic first, from `low_hz`),
+7 strings x 2 partials, `level_db` -34. `"sympathetic_resonance": false` or `{"enabled": false}` in the preset switches it off, `{"enabled": true, ...}` takes over the block, and `auto.enabled: false`
+in a project's defaults changes the default. The bed is a resonator bank on the mixed stems, not a model of coupled strings.
+
+**The stereo room** (`stereo_room`, on by default since natural-12). On the plain two-channel route a part with a `spatial` block used to be amplitude pan only. It now also gets (a) a
+speaker-safe time difference: the far channel is delayed by `itd_max_ms * |pan|` (at most **0.24 ms**, schema-capped) below `itd_crossover_hz` (1 kHz) only, because above it a delay
+combs the mono sum; and (b) the early reflections of the score's space (`spatial.synthesize_early_reflections`, from the space preset's `reflections` or the named `ACOUSTIC_SPACES` entry),
+`level_db` (-18) under the dry source (high-passed at `reflection_hpf_hz`, 120 Hz, so the room adds no low end) and scaled by (distance / reference)^`distance_exp`. Skipped for roles in `skip_roles` (`sub`, `lfe`, `environment`), a part with
+`spatial.stereo_room: false`, any binaural, trajectory or ambisonic route, a physical scene, and a mono deliverable. Measured with the gate's own `fold_timbre`: the mono sum stays within
+1 dB per auditory band of the same mix without the room (three spaces, seven azimuths, three distances); the `fold.mono` limit is 6 dB. `tests/test_acoustic_realism.py` (StereoRoom).
+
 **Brightness that follows level** (`dynamic_tilt` on a track or an instrument preset). A SoundFont stem always gets
 it; an SFZ stem gets it when the block is present, for a library with a single velocity layer:
 `{"low_hz": 1500, "span_hz": 2600, "floor": 0.55, "curve": 1.2}`. The corner is `low_hz` plus `span_hz` times the mean
