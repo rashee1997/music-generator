@@ -49,7 +49,8 @@ So the music comes first and the compliance work follows it:
    (`scripts/idioms.py`, `references/data/presets/idioms/`). Try several developments of the hook and keep the best few
    (`scripts/candidates.py`), then choose and say why.
 3. **Check the realisation:** `composer_brief.py check <project> --score <score>` - the hook is where the brief says, and
-   no part repeats more than half its bars exactly unless the brief lists it in `copy_ok`.
+   no part repeats more than half its bars exactly unless the brief lists it in `copy_ok`. Stage 2 runs the same check on
+   every render as `preflight.composer_brief`. `references/workflow/compose-first.md`
 4. **Real sources where they exist.** An orchestral part plays a multisampled library through the native CPU sampler
    (`sfz` block, `"engine": "native"`, velocity and expression crossfades; `vsco2_ce` is CC0) before a GM program; a
    space that has a measured impulse response declares it (`room.ir`, with source and licence); a modelled solo part can
@@ -254,12 +255,14 @@ Before Phase 4, open every file in the row that matches the request; union sever
 | **Choosing the palette / which instruments play (every piece: step 4.9e)** | `scripts/palette.py` (`--suggest`, `--report`), `references/data/presets/palette/moods.json`, `knowledgebase/world_instruments_db.md`, `references/data/presets/hybrids/`, `references/workflow/music-direction.md` section 2.14 |
 | **An invented, unconventional or hybrid instrument (model + SoundFont)** | `references/instruments-and-vocals/virtual-instruments.md` (the hybrid section), `scripts/hybrid.py`, `references/data/presets/hybrids/` |
 | **A world or traditional instrument (any named in `knowledgebase/world_instruments_db.md`)** | `knowledgebase/world_instruments_db.md`, `knowledgebase/world_instruments_db.json`, `scripts/helpers/validate_world_instruments.py --list`, `references/instruments-and-vocals/virtual-instruments.md` |
+| **Composing: the brief, motifs, development, accompaniment figures (every piece: section 1b)** | `references/workflow/compose-first.md`, `scripts/composer_brief.py`, `scripts/phrase.py`, `scripts/idioms.py`, `references/data/presets/idioms/`, `scripts/candidates.py` |
+| **A real room / measured reverb / impulse response, or a modelled body / spectral model / expressive vibrato** | `references/spatial/measured-rooms.md`, `scripts/mix_engine/measured_ir.py`, `scripts/helpers/ir_convert.py`, `scripts/spectral_model.py` |
 | **An instrument the bank does not have / a modelled colour / `synth:` track** | `references/instruments-and-vocals/virtual-instruments.md`, `knowledgebase/sound-design/waveguide-strings.md` (a struck or plucked string: `kind: waveguide`, `santoor`), `scripts/instrument_synth.py` (`laws` prints the schema), `references/data/presets/instruments/`, `knowledgebase/sound-design/instrument-acoustics.md` |
 | **Clone instrument** | `references/instruments-and-vocals/instrument-cloning.md`, `scripts/clone_instrument.py` |
 | **Extract MIDI/stems** | `references/workflow/extraction.md`, `scripts/extract_pipeline.py` |
 | **Mix/master existing stems** | `references/mixing/mixing-and-mastering.md`, `references/mixing/delivery-standards.md`, `scripts/mixer.py` (facade) and `scripts/mix_engine/`, `scripts/mix_diagnostics.py` |
 | **Mix issues/strategy questions** | `references/mixing/mixing-and-mastering.md` §6,§8b, `scripts/mix_schema.py`, `scripts/mix_bench.py` |
-| **Full orchestra/SFZ/real samples/library by name, or a natural SoundFont sound** | Section 5 below + `references/instruments-and-vocals/soundfont-realism.md`, `references/instruments-and-vocals/performance-features.md`, `knowledgebase/sound-design/soundfont-velocity-and-realism.md`, `references/instruments-and-vocals/sfz-libraries.md`, `references/instruments-and-vocals/natural-instruments.md`, `references/mixing/mixing-and-mastering.md` |
+| **Full orchestra/SFZ/real samples/library by name, or a natural SoundFont sound** | Section 5 below + `references/instruments-and-vocals/native-sampler.md`, `references/instruments-and-vocals/soundfont-realism.md`, `references/instruments-and-vocals/performance-features.md`, `knowledgebase/sound-design/soundfont-velocity-and-realism.md`, `references/instruments-and-vocals/sfz-libraries.md`, `references/instruments-and-vocals/natural-instruments.md`, `references/mixing/mixing-and-mastering.md` |
 | **Choose/write gate profile** | `references/mixing/quality-gate.md` §3c, `scripts/gate_profiles.py` (list/rows/explain), Section 6 |
 | **Robotic/flat/wrong mood/no beat** | `references/mixing/humanization.md`, `scripts/humanize_engine/`, `references/instruments-and-vocals/natural-instruments.md`, `references/scoring/emotion-and-scoring.md`, `references/workflow/music-direction.md` |
 | **Theatrical / Hollywood / "less synthetic" / orchestral realism / "sounds like MIDI"** | `knowledgebase/sound-design/sample-realism-equations.md`, `knowledgebase/sound-design/low-end-and-virtual-bass.md`, `knowledgebase/sound-design/theatrical-realism.md`, `references/mixing/theatrical-realism.md`, `scripts/realism_report.py`, `references/instruments-and-vocals/soundfont-realism.md`, `references/mixing/humanization.md` |
@@ -277,10 +280,14 @@ If none match, open `knowledgebase/README.md`, ask the reference finder (`python
 
 ---
 
-## 3b. SFZ natural rendering (only when requested)
+## 3b. SFZ natural rendering
 
-The SFZ path (`scripts/sfz_render.py`) is not the GM path with better samples: it has one MIDI channel and a different set of
-levers. Using GM habits on an SFZ track is what leaves it sounding like a sample player.
+An `sfz` block plays through one of two engines (`"engine"`): the **native CPU sampler** (`scripts/sampler_engine/`, the
+default whenever the block does not ask for sfizz) or `sfizz_render`. Both read the same library; the native one adds an
+equal-power crossfade between recorded dynamics (`vel_xfade`), a dynamics curve that moves the recorded layer inside a held
+note (`dyn_xfade`, `dyn_depth`), key and duration `splits`, round robin and steady-part looping of held notes
+(`references/instruments-and-vocals/native-sampler.md`). The SFZ path is not the GM path with better samples: it has a
+different set of levers. Using GM habits on an SFZ track is what leaves it sounding like a sample player.
 
 | The SFZ path does | The SFZ path ignores (GM-only) |
 |---|---|
@@ -290,6 +297,7 @@ levers. Using GM habits on an SFZ track is what leaves it sounding like a sample
 | `keyswitches` driven by each note's `art` | microtonal `c`, the `gl`/`gs` glide |
 | slurred legato: 25 ms overlap, -20 c glide, vel x0.88, 25 ms partial ramp | round-robin choice from the score |
 | `trim_db`, `dc_hp_hz`, `attack_fade_s` measured per project | `dsp.enhance_sf2_dynamics` (dynamic tilt and saturation) - GM only |
+| native: velocity and expression crossfades, `splits`, cents offsets (`c`) | native: slurred-legato overlap (the sfizz path's) |
 
 1. **Patch and articulation before notes.** Pick the patch per articulation (sustain, staccato, marcato, pizzicato, tremolo,
    legato, key-switch) and mark the notes `"art"`. One sustain patch playing a whole part, attacks included, is the SFZ tell.
@@ -390,21 +398,31 @@ is calibrated and a form is a decision about the piece.
     `meter_plan` (`scripts/meter.py`). Change at a section turn, not mid-phrase, and name a metric modulation in
     `why`. `references/workflow/music-direction.md` section 2.14, `references/workflow/meter-and-tempo.md`.
 
-## 5. SFZ orchestra (only when requested)
+## 5. Multisampled orchestra (the default for orchestral parts)
 
-Default is the GM SoundFont. Use SFZ only when the user says "real samples", "full orchestra", "SFZ", or names a library.
+An orchestral part (strings, brass, woodwinds, harp, timpani, piano, organ) plays a multisampled library through the native
+sampler before a General MIDI program. `vsco2_ce` (CC0) is the first library to reach for; `sso`, `vcsl` and the catalogued
+pianos play the same way. A part the libraries do not hold (a choir, a world instrument) stays on its own engine.
 
-1. **State upfront** - Say it's free multisampled (Sonatina SSO), better than GM, not commercial, played by `sfizz_render`. Size ~1.4GB total.
-2. **Install in project only** - `sfz_libs.py engine --project <dir>`, then `sfz_libs.py get sso --parts ... --project <dir>`. Verify with `sfz_libs.py check sso --project <dir>` shows 0 missing. Long downloads in background.
-3. **Read patches first** - `sfz_libs.py find sso <words>`. Each is instrument preset with `sfz` block. Wrong patch = error, no silent fallback to gm unless user accepts mixed sound.
-4. **Own mix/space** - SFZ bright at 3-5kHz and dry. Soften per instrument with `inst_eq`, seat with azimuth/distance, add reverb. Dry SFZ = bug. Naturalness levers: Section 3b.
-5. **Fresh project** - NEVER run `setup_project.py --new-project` on folder with existing presets (overwrites mix). Create folders manually or use fresh folder.
-6. **Check ranges** - Verify patch range before writing notes. Notes outside range silent/stretched.
-7. **Render via pipeline only** - `pipeline.py <score> --project <dir>`, never shortcut renderer. Measure stems - SFZ quiet (-19 to -28dB), set `trim_db` by measurement.
-8. **Report fully** - Library name + license, parts installed, "not auditioned" unless listened.
-9. **No library is required** - A preset's `sfz` block may list `alternatives` (`[{"library", "patch"}]`); the first one installed plays, and the render says which. `python scripts/sfz_catalog.py recommend <score> --project <dir>` shows what a score is missing and which of the 14 catalogued libraries could fill it; `list`, `info`, `search` and `install` are there too. An entry with `verified: false` has an unread licence: open its page first.
+1. **Say what plays** - name the library, its licence and the engine in the report and in each preset's `sources`.
+2. **Install in the project** - `sfz_libs.py get vsco2_ce --project <dir> --part core,strings,brass,keys,percussion --yes`
+   (git, only the folders asked for). The library lives in `<dir>/libs/sfz/` and is never committed.
+3. **Read patches first** - `sfz_libs.py find vsco2_ce <words>`; one patch per articulation (sustain, spiccato, pizzicato,
+   tremolo). Wrong patch = error, no silent fallback to GM.
+4. **Cover the range** - `preflight.range` reads the patch and its `splits`: a section to its top note, a solo patch above.
+5. **Expression is the curve** - write the score's or the track's `dynamics`; on sustained parts set `dyn_xfade: true` so a
+   crescendo changes the recording, not only the level.
+6. **Own space** - seat each part with azimuth and distance, and give the piece a room; a measured room IR is the first
+   choice (`references/spatial/measured-rooms.md`). Dry samples are a bug.
+7. **Measure the level** - render with `trim_db: 0`, compare the stem's loudness with the level the part needs, write the
+   difference as `trim_db` with both numbers in `sources`.
+8. **Render via pipeline only** - `pipeline.py <score> --project <dir>`.
+9. **Alternatives** - a block may list `alternatives` (`[{"library", "patch"}]`); the first installed plays, and the render
+   says which. `python scripts/sfz_catalog.py recommend <score> --project <dir>` shows what a score could use. An entry with
+   `verified: false` has an unread licence: open its page first.
+10. **Fresh project** - never run `setup_project.py --new-project` on a folder with presets (it overwrites the mix).
 
-`sfizz_render` needs `--use-eot` or it renders forever past the end; `scripts/sfz_render.py` passes it with a timeout. Do not call the binary directly without both.
+With `"engine": "sfizz"`, `sfizz_render` needs `--use-eot` or it renders forever past the end; `scripts/sfz_render.py` passes it with a timeout. Do not call the binary directly without both.
 
 ---
 
@@ -554,7 +572,7 @@ Rules:
 
 23. **The emotion arc is declared before the notes, from the brief and the research.** A project that has no `emotion_arc.json`, or whose file quotes no brief, cites no research note that exists, or names a word the vocabulary does not resolve, has not decided what the piece should feel like (step 4.10). Valence and arousal come from the vocabulary, a changed threshold carries its own `why`, and a `section_emotion` FLAG is answered in the notes and said in the report: the arc and the thresholds are not edited to clear it. Today the check is advisory (a pipeline `[WARN]`, no gate row), because shipped projects predate it; do not read a green gate as a filled arc.
 
-24. **The realism defaults (renderer natural-12) are data, each with an off switch, and each has a stated limit.** (a) Per-note parts bend a hard strike sharp and send CC74 from `references/data/presets/strike/strike_response.json` (`pitch_droop_cents: 0` or `strike_response: {pitch_droop: false, cutoff_cc74: false}` on a track); **TinySoundFont ignores CC74 (measured)**, so never claim a brighter GM note from it: the per-note brightness there is the family's `velocity_brightness`. (b) A struck or plucked string with no bank sample is a `kind: "waveguide"` resonator (`santoor`); say it is a model, with starting-value body modes. (c) The two-channel route gets a micro-ITD (at most 0.24 ms, below 1 kHz) and the space's early reflections (`stereo_room` in the mix preset, `spatial.stereo_room: false` per part); the mono sum was measured within 1 dB per band. (d) A mix preset that never mentions `sympathetic_resonance` gets a -34 dB bed tuned to the score's key and mode; `false` switches it off. (e) A modelled part is heard through `performance.mic_array` (on by default: close, stage and room microphones; `{"enabled": false}` on a track switches it off; the microphones are a named setup from `references/data/presets/mics/`, chosen per instrument with `"performance": {"mic_array": {"setup": "<name>"}}`): simulated positions, coincident pan so the mono sum stays within the fold limit. (f) A modelled note slides when it carries `gl` / `gs` (a variable-rate pitch curve, all partials together) and is stopped by hand when its articulation is in `performance.damping` (`damped`, `staccato`, `palm`, `muted`); neither was delivered before natural-12. (g) The humanizer's expressive defaults and soft coupling are listed in `references/mixing/humanization.md` section 5b. A change to any of these defaults bumps `_RENDERER_VERSION` and is reported, because a certified piece sounds different on its next render.
+24. **The realism defaults (renderer natural-13) are data, each with an off switch, and each has a stated limit.** (a) Per-note parts bend a hard strike sharp and send CC74 from `references/data/presets/strike/strike_response.json` (`pitch_droop_cents: 0` or `strike_response: {pitch_droop: false, cutoff_cc74: false}` on a track); **TinySoundFont ignores CC74 (measured)**, so never claim a brighter GM note from it: the per-note brightness there is the family's `velocity_brightness`. (b) A struck or plucked string with no bank sample is a `kind: "waveguide"` resonator (`santoor`); say it is a model, with starting-value body modes. (c) The two-channel route gets a micro-ITD (at most 0.24 ms, below 1 kHz) and the space's early reflections (`stereo_room` in the mix preset, `spatial.stereo_room: false` per part); the mono sum was measured within 1 dB per band. (d) A mix preset that never mentions `sympathetic_resonance` gets a -34 dB bed tuned to the score's key and mode; `false` switches it off. (e) A modelled part is heard through `performance.mic_array` (on by default: close, stage and room microphones; `{"enabled": false}` on a track switches it off; the microphones are a named setup from `references/data/presets/mics/`, chosen per instrument with `"performance": {"mic_array": {"setup": "<name>"}}`): simulated positions, coincident pan so the mono sum stays within the fold limit. (f) A modelled note slides when it carries `gl` / `gs` (a variable-rate pitch curve, all partials together) and is stopped by hand when its articulation is in `performance.damping` (`damped`, `staccato`, `palm`, `muted`); neither was delivered before natural-12. (g) The humanizer's expressive defaults and soft coupling are listed in `references/mixing/humanization.md` section 5b. (h) Renderer natural-13: an `sfz` block plays through the native CPU sampler unless it says `"engine": "sfizz"`, with an equal-power crossfade between recorded dynamics (`vel_xfade` 16) and steady-part looping of held notes; `dyn_xfade` and `splits` are opt-in per block. A change to any of these defaults bumps `_RENDERER_VERSION` and is reported, because a certified piece sounds different on its next render.
 
 ---
 

@@ -173,3 +173,47 @@ class TestBrief(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestBriefPreflight(unittest.TestCase):
+    """stage 2 reads the brief: none is a WARN, an incomplete one or an unplayed hook is a FAIL, copies are a WARN."""
+
+    def project(self, brief=None):
+        d = tempfile.mkdtemp(prefix='briefproj_')
+        os.makedirs(os.path.join(d, 'direction'))
+        if brief is not None:
+            with open(os.path.join(d, 'direction', 'composer_brief.json'), 'w') as fh:
+                json.dump(brief, fh)
+        return d
+
+    def score(self):
+        return {'ts': [4, 4], 'tracks': [{'name': 'horn', 'instrument': 'horn', 'notes': phrase.compile_spec(SPEC)['horn']},
+                                         {'name': 'loop', 'instrument': 'piano', 'notes': [dict(t=4 * k, d=1, p=60, v=0.5) for k in range(16)]}]}
+
+    def states(self, rows):
+        return [r[0] for r in rows if r[1] == 'preflight.composer_brief']
+
+    def test_no_brief_is_a_warning(self):
+        import preflight_lint
+        self.assertEqual(self.states(preflight_lint.brief_rows(self.score(), self.project())), ['WARN'])
+
+    def test_complete_brief_passes_and_names_the_copy(self):
+        import preflight_lint
+        rows = preflight_lint.brief_rows(self.score(), self.project(TestBrief().brief()))
+        st = self.states(rows)
+        self.assertNotIn('FAIL', st)
+        self.assertIn('PASS', st)
+        self.assertTrue(any(r[0] == 'WARN' and 'loop' in r[2] for r in rows))
+
+    def test_incomplete_brief_or_missing_hook_fails(self):
+        import preflight_lint
+        b = TestBrief().brief()
+        b['bold_choices'] = b['bold_choices'][:1]
+        self.assertIn('FAIL', self.states(preflight_lint.brief_rows(self.score(), self.project(b))))
+        b = TestBrief().brief()
+        b['hook']['at_bar'] = 30
+        self.assertIn('FAIL', self.states(preflight_lint.brief_rows(self.score(), self.project(b))))
+
+    def test_no_project_no_row(self):
+        import preflight_lint
+        self.assertEqual(preflight_lint.brief_rows(self.score(), None), [])

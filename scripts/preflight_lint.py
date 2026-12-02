@@ -18,7 +18,9 @@ preset_probe.py (probe.*: each one-shot effect rendered once). `checks()` runs a
 audio row, what here catches it or why only audio can.
 
 Rows
-    preflight.range         FAIL  a note is above or below the sampled range of its SFZ patch (it plays silent or stretched)
+    preflight.range         FAIL  a note is above or below the sampled range of its SFZ patch (or of its key splits)
+    preflight.composer_brief WARN no direction/composer_brief.json; FAIL an incomplete brief or a hook not played where it
+                                  says; WARN a part that repeats more than max_copy_share of its bars exactly
     preflight.sfx_length    FAIL  a one-shot's event is cut before its sound has played 75 % of its length (the cut is a click)
     preflight.section_edge  WARN  a sparse sound starts in one section and its tail runs into another that has none of its events
     preflight.unison        WARN  two instruments hold the same pitch above middle C for three beats or more (beating, roughness)
@@ -27,6 +29,7 @@ Rows
 
 The limits are starting values taken from the failures above, not measured limits. A row that does not apply says so as INFO.
 """
+import json
 import os
 import re
 
@@ -628,6 +631,39 @@ def performance_rows(score, lookup):
     return out
 
 
+def brief_rows(score, project_dir):
+    """`preflight.composer_brief`: the one page the piece is composed from (AGENTS.md section 1b), and whether the score
+    realises it. No project, no row; a project with no brief is a WARN, so a piece written before the brief existed still
+    renders and is told what it is missing."""
+    if not project_dir:
+        return []
+    import composer_brief
+    path = os.path.join(str(project_dir), 'direction', 'composer_brief.json')
+    if not os.path.exists(path):
+        return [('WARN', 'preflight.composer_brief', 'no direction/composer_brief.json: write the idea, the hook, the form, the '
+                 'orchestration and three bold choices before the notes (scripts/composer_brief.py)')]
+    try:
+        with open(path, encoding='utf-8') as fh:
+            brief = json.load(fh)
+    except ValueError as exc:
+        return [('FAIL', 'preflight.composer_brief', f'composer_brief.json is not valid JSON: {exc}')]
+    out = [('FAIL', 'preflight.composer_brief', p) for p in composer_brief.problems(brief)]
+    if out:
+        return out
+    rep = composer_brief.realised(brief, score)
+    h = brief['hook']
+    if not rep['hook_found']:
+        out.append(('FAIL', 'preflight.composer_brief', f'the hook is declared on "{h["track"]}" at bar {h["at_bar"]}, but that '
+                    f'track plays nothing in that bar: move the hook or correct the brief'))
+    else:
+        out.append(('PASS', 'preflight.composer_brief', f'brief complete; the hook plays on "{h["track"]}" at bar {h["at_bar"]}'))
+    for name in rep['copy_heavy']:
+        out.append(('WARN', 'preflight.composer_brief', f'"{name}": {rep["copy_share"][name]:.0%} of its bars repeat an earlier '
+                    f'bar exactly (limit {rep["max_copy_share"]:.0%}); vary it (scripts/idioms.py, scripts/candidates.py) or '
+                    f'list it in the brief\'s copy_ok'))
+    return out
+
+
 def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, render=None):
     """Every preflight row for this score. `lookup(kind, name)`, `patch_range(block, project)` and `render(name, seconds, sr, seed)`
     are injectable for tests; `probe=False` skips the one-shot renders of preset_probe."""
@@ -646,6 +682,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += master_highpass_rows(score)
     rows += choir_layer_rows(score, lookup)
     rows += performance_rows(score, lookup)
+    rows += brief_rows(score, project_dir)
     import preflight_levels
     rows += preflight_levels.checks(score)
     import roughness_forecast

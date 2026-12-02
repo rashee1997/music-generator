@@ -1,0 +1,78 @@
+# Measured rooms and modelled bodies
+
+The shared reverb of a piece can be a recorded room impulse response instead of the synthetic tail, and a modelled
+instrument can carry a dense body response. Both are preset data; neither is a script.
+
+## 1. A measured room
+
+A space preset (`presets/spaces/<name>.json`) adds an `ir` block to its `room`:
+
+```json
+"room": {"rt60": 2.1, "pre_delay_ms": 30, "hf_decay": 0.5, "early_level": 0.35,
+         "ir": {"file": "ir/detmold_konzerthaus_seat163_symphonic.wav",
+                "source": "Detmold SRIR v01, Konzerthaus, stage to seat 163, symphony condition",
+                "licence": "CC BY 4.0", "direct_cut_ms": 2.5}}
+```
+
+`file` is relative to the project's `presets/spaces/` (or absolute). `source` and `licence` are required.
+
+At load (`scripts/mix_engine/measured_ir.py`) the file is resampled to the engine rate, the direct sound is removed (the dry
+stem already carries it), the tail is cut where it meets the measurement's noise floor, and the result is normalised to unit
+energy, the same convention as the synthetic IR, so a mix preset's send levels keep their meaning. Every send in the piece
+goes through it: the stereo route and the ambisonic route share `reverb_bus`.
+
+Keep `rt60` equal to the measured value: rows and the late-field geometry read it.
+
+## 2. From an array recording to a stereo IR
+
+Room databases are often recorded with an open array of omni capsules. `scripts/helpers/ir_convert.py` decodes one to a
+first-order virtual cardioid pair: W is the mean of the capsules, Y the integrated left-minus-right pressure gradient,
+L = (W + Y) / 2 and R = (W - Y) / 2.
+
+```
+python scripts/helpers/ir_convert.py array.wav presets/spaces/ir/hall.wav --order front,back,right,left,top,bottom --spacing 0.1
+```
+
+Write the source file, the condition and the conversion in a `README.md` beside the IR, with the licence's credit line.
+Measure the result before using it: `measured_ir.t30(channel, sr)` gives the reverberation time.
+
+## 3. A modelled body
+
+An `instrument/2` voice can end in a `body` stage (`scripts/sound_model.py`):
+
+```json
+{"kind": "body", "modes_per_khz": 40, "band": [200, 6000], "q": 30, "tilt_db_per_oct": -3, "seed": 5, "mix": 0.7}
+```
+
+A statistical body is a set of resonances spread evenly in hertz, so they crowd together towards the top as a violin or
+guitar body's modes do, with random gains under a spectral tilt. A measured body is `{"kind": "body", "file": "...",
+"source": "...", "licence": "...", "mix": 1.0}`. The stage replaces a handful of formant peaks with the dense colour of a
+wooden or metal body. Its numbers are starting values unless the preset cites a measurement.
+
+## 4. Spectral modelling from recordings
+
+`scripts/spectral_model.py` analyses recorded notes into partial tracks and a noise envelope, and resynthesises them:
+
+```
+python scripts/spectral_model.py analyse note_p.wav --midi 76 --vel 40 -o presets/instruments/spectral/violin_E5_p.json
+```
+
+A preset with `"engine": "spectral/1"` lists its analyses (`file`, `midi`, `vel`), a `vibrato`, `release_s` and
+`noise_gain_db`. The engine picks the analysed pitch nearest a note and the two dynamics around its velocity,
+interpolates them in decibels, reads the spectral envelope at each output partial's own frequency (so the body stays where
+the body is when the note is transposed or bent by vibrato), loops the sustain part of the analysis for a held note, and
+adds the noise from its band envelopes. On a recorded violin-section note the resynthesis matches the recording's
+long-term spectrum within a few decibels.
+
+## 5. Vibrato that a player plays
+
+A voice's `vibrato` (both engines) takes, besides `hz`, `cents`, `delay_s` and `ease_s`:
+
+| Key | Range | Does |
+|---|---|---|
+| `rate_jitter` | 0-0.5 | share of the rate that wanders, a seeded random walk |
+| `depth_jitter` | 0-1 | share of the depth that wanders |
+| `jitter_s` | 0.05-5 s | how fast they wander |
+| `am_db` | 0-12 dB | level that moves with the vibrato's phase |
+
+A preset without them plays exactly as before.

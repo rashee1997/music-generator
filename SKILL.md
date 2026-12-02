@@ -38,6 +38,7 @@ Follow these steps in order. Never skip steps.
 | Step | Action | Output | Check |
 |---|---|---|---|
 | 1 | **Create project** | `python scripts/setup_project.py --new-project <dir> --title "<Title>" [--genre orchestral|rock_band|hiphop|jazz_ensemble|world_percussion|game_loop|dance|ambient|cinematic]` (`--genre` makes the project gate profile extend a shipped genre profile; `--media game|film` seeds the register and loudness of a game or film-scene score from `references/data/media/` (see `python scripts/media_profile.py`); add `--ambience` only if requested; `--new-film <dir> --fps 25` for a reel) | Project structure with direction/, presets/, scores/, out/, reports/, STATUS.md |
+| 1b | **Compose first** | Write `<dir>/direction/composer_brief.json` (idea, hook, form, orchestration, three bold choices, the generic version it is not) per [`references/workflow/compose-first.md`](references/workflow/compose-first.md); write motifs and figures as phrases (`scripts/phrase.py`, `scripts/idioms.py`), try several developments (`scripts/candidates.py`) and keep the best | `python scripts/composer_brief.py check <dir> [--score <score>]` passes; stage 2 prints `preflight.composer_brief` |
 | 2 | **Research** | `python scripts/research_kb.py <dir> --topic "<topic>" --tags <tags>`. Add web sources via TinyFish (see the `use-tinyfish` skill). For ambience/effects, use `--sounds` and document real references with licenses/measurements. | `reports/research_<topic>.md` with KB citations and sources |
 | 2a | **Lessons** | `python scripts/lessons.py find "<brief and expected hard parts>"`; on any failing row `lessons.py suggest --log <log>` before changing anything; after a fix `lessons.py update|add` (AGENTS.md rule 22) | The lesson ids you applied |
 | 2b | **Load references** | `python scripts/find_references.py "<the brief in plain words>" --top 5`. Then open only the files it returns, and inside them only the sections it names. | The list of files you will actually open, and why |
@@ -145,7 +146,11 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `video-mixer/deliver/reel.py` | place certified cues on a reel, one program, one verdict (`--mux`) |
 | `clone_instrument.py` | clone an instrument from a recording, export an SFZ |
 | `extract_pipeline.py` | song to MIDI and stems: `setup`, `run`, `status`, `kb` |
-| `sfz_libs.py`, `sfz_render.py` | optional SFZ libraries and the renderer that plays them |
+| `sfz_libs.py`, `sfz_render.py` | SFZ libraries (install per project) and the renderer that plays them |
+| `sampler_engine/` | the native CPU sampler: velocity and expression crossfades between recorded dynamics, round robin, keyswitches, key and duration splits, held notes looped in the steady part |
+| `spectral_model.py` | `analyse` a recorded note into partials and noise; `spectral/1` presets resynthesise any pitch, length, dynamic and vibrato from recordings |
+| `phrase.py`, `idioms.py`, `candidates.py`, `composer_brief.py` | compose first: motifs and developments as phrases, orchestral figures varied on every repeat, ranked developments, the one-page brief and its check |
+| `helpers/ir_convert.py`, `mix_engine/measured_ir.py` | a measured room impulse response as the shared reverb (array recordings decoded to a cardioid pair) |
 | `sfz_catalog.py` | the catalog of 14 open SFZ libraries: list, search, recommend what a score is missing, install, `alternatives` fallback chain |
 | `helpers/version_manager.py` | the delivery record (`list --project <dir>`) |
 | `helpers/ingest_metadata.py` | rewrite the tags beside a master |
@@ -246,7 +251,9 @@ exists so the agent can decide values, not so it can be quoted.
 | A place by its physics (biome) | [`references/spatial/biomes.md`](references/spatial/biomes.md) |
 | Effects on a part (riser, downlifter, tape stop, reverse swell, freeze, pass-by, Pedalboard plugins, a VST3) | [`references/sound-design/fx-engine.md`](references/sound-design/fx-engine.md), `scripts/fx_engine/` |
 | SFX/ambience/foley | [`references/sound-design/sound-effects.md`](references/sound-design/sound-effects.md), [`references/spatial/physical-scene.md`](references/spatial/physical-scene.md), [`references/spatial/environments-as-presets.md`](references/spatial/environments-as-presets.md) |
-| SFZ orchestra | [`references/instruments-and-vocals/sfz-libraries.md`](references/instruments-and-vocals/sfz-libraries.md), `scripts/sfz_libs.py` |
+| Orchestra on real samples | [`references/instruments-and-vocals/native-sampler.md`](references/instruments-and-vocals/native-sampler.md), [`references/instruments-and-vocals/sfz-libraries.md`](references/instruments-and-vocals/sfz-libraries.md), `scripts/sfz_libs.py` |
+| A measured room, a modelled body, a spectral model | [`references/spatial/measured-rooms.md`](references/spatial/measured-rooms.md) |
+| Composing the piece | [`references/workflow/compose-first.md`](references/workflow/compose-first.md) |
 | Instrument cloning/extraction | [`references/instruments-and-vocals/instrument-cloning.md`](references/instruments-and-vocals/instrument-cloning.md), [`references/workflow/extraction.md`](references/workflow/extraction.md) |
 | Mixing/mastering | [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md), `scripts/mixer.py`, `scripts/mix_diagnostics.py` |
 | Gate failures | [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md), `scripts/gate_profiles.py` |
@@ -271,10 +278,10 @@ Not checked: taste, real-instrument realism, fit in final video.
 Next: <one suggested change>.
 ```
 
-## Notes & Limits
+## Notes
 
-- GM SoundFont used by default; SFZ libraries optional. No sung words in standard synthesis (choirs/hums are textures).
-- A SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
+- Orchestral parts play a multisampled library (`vsco2_ce`, CC0) through the native CPU sampler; the GM SoundFont plays the parts no library holds. No sung words in standard synthesis (choirs/hums are textures).
+- A GM SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
