@@ -1,5 +1,5 @@
 {
-  "duration_s": 90.9831746031746,
+  "duration_s": 91.03997732426303,
   "sections": [
     {
       "name": "mist",
@@ -42,20 +42,26 @@
     [
       0.0348,
       "stem.tick",
+      "gong",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
       "monsoon",
       "PASS"
     ],
     [
-      3.7849,
+      3.7732,
       "stem.tick",
       "bowl",
       "PASS"
     ],
     [
-      11.2849,
-      "stem.tick",
-      "gong",
-      "PASS"
+      90.47,
+      "dropout",
+      "master",
+      "FAIL"
     ]
   ]
 }

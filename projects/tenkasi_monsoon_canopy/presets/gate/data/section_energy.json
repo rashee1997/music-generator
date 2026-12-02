@@ -16,42 +16,42 @@
       "start_s": 0.0,
       "end_s": 11.25,
       "energy": 0.15,
-      "level_db": -56.57327120964101
+      "level_db": -54.056674859768684
     },
     {
       "name": "alap",
       "start_s": 11.25,
       "end_s": 30.0,
       "energy": 0.3,
-      "level_db": -42.20260570845912
+      "level_db": -43.016173111207294
     },
     {
       "name": "tabla_enters",
       "start_s": 30.0,
       "end_s": 45.0,
       "energy": 0.45,
-      "level_db": -32.61143412807244
+      "level_db": -31.058985256718117
     },
     {
       "name": "jod",
       "start_s": 45.0,
       "end_s": 60.0,
       "energy": 0.65,
-      "level_db": -26.78838044508061
+      "level_db": -29.384525161208543
     },
     {
       "name": "jhala_tihai",
       "start_s": 60.0,
       "end_s": 75.0,
       "energy": 0.95,
-      "level_db": -32.46709218353779
+      "level_db": -30.321111890976393
     },
     {
       "name": "release",
       "start_s": 75.0,
       "end_s": 90.0,
       "energy": 0.2,
-      "level_db": -47.05496972033659
+      "level_db": -43.81341634613248
     }
   ]
 }

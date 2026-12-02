@@ -1,5 +1,5 @@
 {
- "stamp": "20261202T111352",
+ "stamp": "20261202T113140",
  "project": "tenkasi_monsoon_canopy",
  "level": "FAIL",
  "sources": {
@@ -20,18 +20,18 @@
   ],
   "stems": "8 processed stems from .cache/mix",
   "master": "out/_draft_tenkasi_monsoon_canopy.wav",
-  "verdict": "2026-12-02T09:56:41Z"
+  "verdict": "2026-12-02T11:21:22Z"
  },
  "binding": [
   {
    "row": "dropout",
    "stem": null,
    "level": "FAIL",
-   "value": 99.99999999999432,
+   "value": 24.999999999991473,
    "threshold": 20.0,
    "unit": "ms",
-   "safety": -4.0,
-   "detail": "longest hole 100 ms (limit 20-1000 ms), floor -82.8 dBFS; 2 hole(s)"
+   "safety": -0.25,
+   "detail": "longest hole 25 ms (limit 20-1000 ms), floor -82.0 dBFS; 1 hole(s)"
   }
  ],
  "advisory": [
@@ -161,8 +161,8 @@
   "clearing": {},
   "predicted": {
    "dropout::-": [
-    -3.999999999999716,
-    -3.999999999999716
+    -0.24999999999957367,
+    -0.24999999999957367
    ],
    "clicks::-": [
     0.0,
@@ -173,8 +173,8 @@
     0.02
    ],
    "true peak::-": [
-    1.0951236105175042,
-    1.0951236105175042
+    1.0004900809152177,
+    1.0004900809152177
    ],
    "cut.hard::-": [
     2.0,
@@ -189,8 +189,8 @@
     0.0
    ],
    "master.dc::-": [
-    0.09948308966561438,
-    0.09948308966561438
+    0.09979499432204977,
+    0.09979499432204977
    ]
   },
   "conflicts": [],
@@ -203,6 +203,6 @@
  },
  "forensics": [],
  "notes": [
-  "dropout has 2 event(s) at 89.025s, 89.360s; the transient is bowl 51%, monsoon 31%, tanpura 18%"
+  "dropout has 1 event(s) at 90.470s; the transient is bowl 96%, tanpura 4%, gong 0%"
  ]
 }

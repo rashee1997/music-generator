@@ -6,43 +6,43 @@
         {
           "section": "mist",
           "start_s": 0.0,
-          "measured_db": -41.59,
-          "expected_db": -45.08,
+          "measured_db": -36.47,
+          "expected_db": -44.36,
           "dyn": 0.15
         },
         {
           "section": "alap",
           "start_s": 11.25,
-          "measured_db": -40.78,
-          "expected_db": -39.06,
+          "measured_db": -38.74,
+          "expected_db": -38.34,
           "dyn": 0.3
         },
         {
           "section": "tabla_enters",
           "start_s": 30.0,
-          "measured_db": -38.34,
-          "expected_db": -35.54,
+          "measured_db": -37.81,
+          "expected_db": -34.82,
           "dyn": 0.45
         },
         {
           "section": "jod",
           "start_s": 45.0,
-          "measured_db": -34.64,
-          "expected_db": -32.34,
+          "measured_db": -36.34,
+          "expected_db": -31.63,
           "dyn": 0.65
         },
         {
           "section": "jhala_tihai",
           "start_s": 60.0,
-          "measured_db": -31.13,
-          "expected_db": -29.05,
+          "measured_db": -30.28,
+          "expected_db": -28.33,
           "dyn": 0.95
         },
         {
           "section": "release",
           "start_s": 75.0,
-          "measured_db": -35.91,
-          "expected_db": -42.58,
+          "measured_db": -33.15,
+          "expected_db": -41.87,
           "dyn": 0.2
         }
       ]
@@ -53,15 +53,15 @@
         {
           "section": "jhala_tihai",
           "start_s": 60.0,
-          "measured_db": -42.65,
-          "expected_db": -46.14,
+          "measured_db": -41.74,
+          "expected_db": -45.64,
           "dyn": 0.95
         },
         {
           "section": "release",
           "start_s": 75.0,
-          "measured_db": -58.36,
-          "expected_db": -59.68,
+          "measured_db": -58.26,
+          "expected_db": -59.17,
           "dyn": 0.2
         }
       ]
@@ -72,43 +72,43 @@
         {
           "section": "mist",
           "start_s": 0.0,
-          "measured_db": -43.17,
-          "expected_db": -51.43,
+          "measured_db": -42.67,
+          "expected_db": -50.7,
           "dyn": 0.15
         },
         {
           "section": "alap",
           "start_s": 11.25,
-          "measured_db": -44.17,
-          "expected_db": -45.41,
+          "measured_db": -45.41,
+          "expected_db": -44.68,
           "dyn": 0.3
         },
         {
           "section": "tabla_enters",
           "start_s": 30.0,
-          "measured_db": -45.22,
-          "expected_db": -41.89,
+          "measured_db": -44.04,
+          "expected_db": -41.16,
           "dyn": 0.45
         },
         {
           "section": "jod",
           "start_s": 45.0,
-          "measured_db": -43.78,
-          "expected_db": -38.7,
+          "measured_db": -42.81,
+          "expected_db": -37.96,
           "dyn": 0.65
         },
         {
           "section": "jhala_tihai",
           "start_s": 60.0,
-          "measured_db": -39.89,
-          "expected_db": -35.4,
+          "measured_db": -36.15,
+          "expected_db": -34.67,
           "dyn": 0.95
         },
         {
           "section": "release",
           "start_s": 75.0,
-          "measured_db": -37.23,
-          "expected_db": -48.94,
+          "measured_db": -38.59,
+          "expected_db": -48.2,
           "dyn": 0.2
         }
       ]
@@ -166,36 +166,36 @@
         {
           "section": "alap",
           "start_s": 11.25,
-          "measured_db": -23.53,
-          "expected_db": -27.06,
+          "measured_db": -23.66,
+          "expected_db": -26.65,
           "dyn": 0.3
         },
         {
           "section": "tabla_enters",
           "start_s": 30.0,
-          "measured_db": -22.17,
-          "expected_db": -23.53,
+          "measured_db": -21.88,
+          "expected_db": -23.13,
           "dyn": 0.45
         },
         {
           "section": "jod",
           "start_s": 45.0,
-          "measured_db": -21.55,
-          "expected_db": -20.34,
+          "measured_db": -24.46,
+          "expected_db": -19.93,
           "dyn": 0.65
         },
         {
           "section": "jhala_tihai",
           "start_s": 60.0,
-          "measured_db": -25.74,
-          "expected_db": -17.04,
+          "measured_db": -23.13,
+          "expected_db": -16.64,
           "dyn": 0.95
         },
         {
           "section": "release",
           "start_s": 75.0,
-          "measured_db": -25.49,
-          "expected_db": -30.58,
+          "measured_db": -19.57,
+          "expected_db": -30.17,
           "dyn": 0.2
         }
       ]
@@ -206,29 +206,29 @@
         {
           "section": "tabla_enters",
           "start_s": 30.0,
-          "measured_db": -29.7,
-          "expected_db": -29.2,
+          "measured_db": -29.02,
+          "expected_db": -29.35,
           "dyn": 0.45
         },
         {
           "section": "jod",
           "start_s": 45.0,
-          "measured_db": -26.98,
-          "expected_db": -26.01,
+          "measured_db": -28.77,
+          "expected_db": -26.16,
           "dyn": 0.65
         },
         {
           "section": "jhala_tihai",
           "start_s": 60.0,
-          "measured_db": -27.94,
-          "expected_db": -22.71,
+          "measured_db": -25.92,
+          "expected_db": -22.86,
           "dyn": 0.95
         },
         {
           "section": "release",
           "start_s": 75.0,
-          "measured_db": -25.88,
-          "expected_db": -36.24,
+          "measured_db": -26.45,
+          "expected_db": -36.4,
           "dyn": 0.2
         }
       ]
@@ -239,29 +239,29 @@
         {
           "section": "tabla_enters",
           "start_s": 30.0,
-          "measured_db": -28.85,
-          "expected_db": -30.43,
+          "measured_db": -29.75,
+          "expected_db": -31.88,
           "dyn": 0.45
         },
         {
           "section": "jod",
           "start_s": 45.0,
-          "measured_db": -28.52,
-          "expected_db": -27.23,
+          "measured_db": -29.25,
+          "expected_db": -28.69,
           "dyn": 0.65
         },
         {
           "section": "jhala_tihai",
           "start_s": 60.0,
-          "measured_db": -28.49,
-          "expected_db": -23.94,
+          "measured_db": -30.52,
+          "expected_db": -25.39,
           "dyn": 0.95
         },
         {
           "section": "release",
           "start_s": 75.0,
-          "measured_db": -29.28,
-          "expected_db": -37.47,
+          "measured_db": -32.99,
+          "expected_db": -38.93,
           "dyn": 0.2
         }
       ]
@@ -272,43 +272,43 @@
         {
           "section": "mist",
           "start_s": 0.0,
-          "measured_db": -51.17,
-          "expected_db": -60.54,
+          "measured_db": -50.02,
+          "expected_db": -60.41,
           "dyn": 0.15
         },
         {
           "section": "alap",
           "start_s": 11.25,
-          "measured_db": -52.65,
-          "expected_db": -54.52,
+          "measured_db": -51.96,
+          "expected_db": -54.39,
           "dyn": 0.3
         },
         {
           "section": "tabla_enters",
           "start_s": 30.0,
-          "measured_db": -52.5,
-          "expected_db": -51.0,
+          "measured_db": -52.94,
+          "expected_db": -50.87,
           "dyn": 0.45
         },
         {
           "section": "jod",
           "start_s": 45.0,
-          "measured_db": -52.52,
-          "expected_db": -47.8,
+          "measured_db": -53.84,
+          "expected_db": -47.67,
           "dyn": 0.65
         },
         {
           "section": "jhala_tihai",
           "start_s": 60.0,
-          "measured_db": -53.08,
-          "expected_db": -44.51,
+          "measured_db": -55.18,
+          "expected_db": -44.38,
           "dyn": 0.95
         },
         {
           "section": "release",
           "start_s": 75.0,
-          "measured_db": -55.18,
-          "expected_db": -58.04,
+          "measured_db": -49.03,
+          "expected_db": -57.91,
           "dyn": 0.2
         }
       ]
