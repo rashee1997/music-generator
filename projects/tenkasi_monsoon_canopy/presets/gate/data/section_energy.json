@@ -3,55 +3,55 @@
   "stage": "mix",
   "stem": null,
   "level": "PASS",
-  "value": 0.942857142857143,
+  "value": 1.0,
   "unit": "rho",
   "threshold": 0.5,
-  "margin": 0.44285714285714295,
+  "margin": 0.5,
   "worst_times_s": [],
   "calibrated": false,
-  "detail": "Spearman rho 0.94 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "detail": "Spearman rho 1.00 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
   "table": [
     {
       "name": "mist",
       "start_s": 0.0,
       "end_s": 11.25,
       "energy": 0.15,
-      "level_db": -54.056674859768684
+      "level_db": -56.13318097242143
     },
     {
       "name": "alap",
       "start_s": 11.25,
       "end_s": 30.0,
       "energy": 0.3,
-      "level_db": -43.016173111207294
+      "level_db": -41.206262314935756
     },
     {
       "name": "tabla_enters",
       "start_s": 30.0,
       "end_s": 45.0,
       "energy": 0.45,
-      "level_db": -31.058985256718117
+      "level_db": -31.07919980678728
     },
     {
       "name": "jod",
       "start_s": 45.0,
       "end_s": 60.0,
       "energy": 0.65,
-      "level_db": -29.384525161208543
+      "level_db": -30.006949175102775
     },
     {
       "name": "jhala_tihai",
       "start_s": 60.0,
       "end_s": 75.0,
       "energy": 0.95,
-      "level_db": -30.321111890976393
+      "level_db": -29.7562302781696
     },
     {
       "name": "release",
       "start_s": 75.0,
       "end_s": 90.0,
       "energy": 0.2,
-      "level_db": -43.81341634613248
+      "level_db": -42.204572663382535
     }
   ]
 }

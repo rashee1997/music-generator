@@ -1,5 +1,5 @@
 {
-  "duration_s": 91.03997732426303,
+  "duration_s": 92.0279365079365,
   "sections": [
     {
       "name": "mist",
@@ -56,12 +56,6 @@
       "stem.tick",
       "bowl",
       "PASS"
-    ],
-    [
-      90.47,
-      "dropout",
-      "master",
-      "FAIL"
     ]
   ]
 }
