@@ -182,15 +182,20 @@ def summary(doc):
                 by_region=collections.Counter(e['region'] for e in ins))
 
 
-def scaffold(doc, iid, force=False, project=None, name=None):
+def scaffold(doc, iid, force=False, project=None, name=None, approximate=False):
     by = {e['id']: e for e in doc['instruments']}
     if iid not in by:
         raise SystemExit(f'no instrument "{iid}" in the database (try --list)')
     e = by[iid]
     bp = e['engine_synthesis_blueprint']
-    if bp['feasibility'] not in ('native_instrument_2', 'waveguide_required'):
-        raise SystemExit(f'{iid} is "{bp["feasibility"]}": it needs physics the engine does not have yet ({bp.get("missing_physics_notes")}); not scaffolded')
+    if bp['feasibility'] == 'closed_loop_future' and approximate:
+        pass                                           # allowed, and stamped as an approximation below
+    elif bp['feasibility'] not in ('native_instrument_2', 'waveguide_required'):
+        raise SystemExit(f'{iid} is "{bp["feasibility"]}": it needs physics the engine does not have yet ({bp.get("missing_physics_notes")}); not scaffolded (--approximate plays its stand-in recipe and labels it so)')
     p = as_preset(e)
+    if bp['feasibility'] == 'closed_loop_future':
+        p['summary'] = 'APPROXIMATION (physics the engine lacks): ' + p['summary']
+        p['notes'] = 'APPROXIMATION: this is a stand-in recipe, not a model of the instrument. ' + p['notes']
     if name:
         p['name'] = name
     # a project's own preset (AGENTS.md 2.2: write only into the project); the shipped folder only when no project is given
@@ -287,6 +292,7 @@ def main(argv=None):
     ap.add_argument('--scaffold', metavar='ID')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--project', help='with --scaffold: write into <project>/presets/instruments/ instead of the shipped presets')
+    ap.add_argument('--approximate', action='store_true', help='with --scaffold: also scaffold a closed_loop_future entry, as a stamped APPROXIMATION')
     ap.add_argument('--name', help='with --scaffold: the preset name (default: the entry\'s backend name)')
     ap.add_argument('--write-md', action='store_true')
     ap.add_argument('--list', action='store_true')
@@ -306,7 +312,7 @@ def main(argv=None):
     if a.write_md:
         write_md(doc)
     if a.scaffold:
-        return scaffold(doc, a.scaffold, a.force, a.project, a.name)
+        return scaffold(doc, a.scaffold, a.force, a.project, a.name, a.approximate)
     print(f'0 schema errors; {s["total"]} instruments cataloged')
     print('feasibility:', ', '.join(f'{k}={s["by_feasibility"].get(k, 0)}' for k in FEASIBILITY))
     print('category   :', ', '.join(f'{k}={v}' for k, v in sorted(s['by_category'].items())))

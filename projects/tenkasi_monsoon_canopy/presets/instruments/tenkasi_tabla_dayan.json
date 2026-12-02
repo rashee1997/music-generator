@@ -1,0 +1,75 @@
+{
+  "kind": "instrument",
+  "name": "tenkasi_tabla_dayan",
+  "summary": "Tabla (dayan and bayan): Dayan: pitched, almost harmonic ring. Bayan: deep, with a pitch slide from the heel of the hand.",
+  "engine": "instrument/2",
+  "range": [
+    43,
+    67
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "head",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0012
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 3,
+          "ratios": [
+            1.0,
+            1.83,
+            2.7
+          ],
+          "t60": 0.35,
+          "damp_exp": 0.8,
+          "gain_exp": 1.0,
+          "strike_spread": 0.15
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4,
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "slap",
+      "gain_db": -28.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.004,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            6000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A finger or the palm strikes a head loaded with a paste (syahi) that makes the overtones near harmonic. A loaded dayan head: Raman's idealisation is near-harmonic (1:2:3:4:5), but one measured dayan stroke has peaks near 300, 550 and 810 Hz (ratios about 1.83 and 2.7) and a bayan stroke near 100, 290 and 450 Hz; the Na stroke has almost no fundamental. The loaded syahi head makes the first overtones near harmonic (Raman 1934); a free membrane is inharmonic. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Raman, C. V., The Indian Musical Drums, Proc. Indian Acad. Sci. A1 (1934)",
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (measured dayan stroke 300/550/810 Hz (one stroke, a course page); second-hand, from search summaries, not read in full)"
+  ]
+}
