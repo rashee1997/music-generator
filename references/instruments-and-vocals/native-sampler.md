@@ -7,6 +7,9 @@ robin, keyswitches, key and duration splits, and held notes of any length.
 
 ## 1. The block
 
+Every default below is data: `references/data/presets/sampler/sampler.json` (`defaults`, and `steady` for the held-note
+loop), with its provenance; a project overrides a key in its own `presets/sampler/sampler.json`, a block for one part.
+
 ```json
 "sfz": {"library": "vsco2_ce", "patch": "ViolinEnsSusVib", "engine": "native",
         "vel_xfade": 16, "dyn_xfade": true, "dyn_depth": 0.6,

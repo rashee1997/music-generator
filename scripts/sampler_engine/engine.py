@@ -14,8 +14,8 @@ Per note:
               so a render repeats exactly.
   pitch       2 ** ((key - pitch_keycenter + transpose) / 12 + (tune + c) / 1200), read with 4-point cubic Hermite
               interpolation (TinySoundFont reads linearly; Hermite keeps transposition images lower).
-  length      a note held past its recording is extended by a phase-aligned crossfaded loop over the steady part of
-              the sample, only when the sample's end still sustains (a decayed one-shot is never looped).
+  length      a note held past the steady part of its recording is extended by a phase-aligned crossfaded loop inside
+              that part (a recorded release is never played mid-note, a decaying note is never looped).
   envelope    `ampeg_attack` (linear) at the start; at the note-off an exponential release that is 60 dB down after
               `ampeg_release` seconds; the level is the region's `volume` x (velocity / 127) ** 2 (SFZ amp_veltrack 100).
 
@@ -29,21 +29,16 @@ import numpy as np
 from . import pool
 from .sfz import parse
 
-DEFAULTS = {
-    'vel_xfade': 16.0,        # velocity units across which two adjacent layers crossfade (0 = hard switch)
-    'dyn_xfade': False,       # the dynamics curve moves the layer inside a held note
-    'dyn_depth': 0.6,         # how far a full curve swing moves the position, as a share of the velocity range
-    'dyn_range_db': 24.0,     # expression gain span when dyn_xfade is off (curve 0 -> -dyn_range_db)
-    'round_robin': True,
-    'keyswitches': {},        # articulation name -> keyswitch key
-    'loop': 'auto',           # 'auto' | false
-    'loop_xfade_s': 0.12,
-    'control_s': 0.01,        # control-rate step for time-varying weights
-    'min_release_s': 0.03,
-    'seed': 0,
-}
+def defaults():
+    """The engine defaults: references/data/presets/sampler/sampler.json `defaults` (a project overrides them there; an sfz
+    block overrides them for one part). Keys, numbers and their provenance live in that file, not here."""
+    import engine_data
+    return engine_data.block('sampler', 'defaults')
 
-_SUSTAIN_TAIL = 0.25          # a sample "sustains" when its last fifth still holds this share of its loudest RMS
+
+def _steady():
+    import engine_data
+    return engine_data.block('sampler', 'steady')
 
 
 def _db(x):
@@ -136,47 +131,32 @@ def hermite(x, start, ratio, n):
     return y.astype(np.float32)
 
 
-def sustains(x, sr):
-    """True when the sample's last fifth still carries a real share of its level (a held note, not a decayed hit)."""
-    if len(x) < sr // 5:
-        return False
-    win = max(256, sr // 50)
-    m = x.mean(axis=1)
-    rms = np.sqrt(np.convolve(m * m, np.ones(win) / win, 'valid'))
-    tail = rms[int(len(rms) * 0.8):]
-    return bool(len(tail) and tail.mean() > _SUSTAIN_TAIL * rms.max())
-
-
-STEADY_DROP_DB = 9.0          # the steady part: frames within this of the level held through 20-60 % of the sample
-STEADY_SLOPE_DB = 6.0         # a "steady" part that falls more than this from its start to its end is a decay: never looped
-STEADY_MIN_S = 0.4
-
-
 def steady_region(x, sr):
     """(start, end) frames of the part of a recording that holds its level, or None for a decaying note.
 
     Many sustain recordings end with the player's own release (VSCO 2 CE: the last 15-30 % of a trombone or viola take
     falls 30-45 dB). Looping must stay inside the steady part, and a note held past it must not fall into that release."""
+    st = _steady()
     L = len(x)
     win = max(256, sr // 50)
     m = x.mean(axis=1) if x.ndim == 2 else x
     rms = np.sqrt(np.convolve(m * m, np.ones(win) / win, 'same')) + 1e-12
-    ref = float(np.median(rms[int(0.2 * L):int(0.6 * L)]))
-    ok = np.where(rms >= ref * 10 ** (-STEADY_DROP_DB / 20.0))[0]
+    ref = float(np.median(rms[int(st['ref_from'] * L):int(st['ref_to'] * L)]))
+    ok = np.where(rms >= ref * 10 ** (-float(st['drop_db']) / 20.0))[0]
     if not len(ok):
         return None
-    start = max(int(0.15 * L), int(ok[0]))
+    start = max(int(st['start_min'] * L), int(ok[0]))
     end = int(ok[-1])
-    if end - start < STEADY_MIN_S * sr:
+    if end - start < float(st['min_s']) * sr:
         return None
     a_db = 20 * np.log10(np.median(rms[start:start + win * 5]))
     b_db = 20 * np.log10(np.median(rms[max(start, end - win * 5):end]))
-    if a_db - b_db > STEADY_SLOPE_DB:
+    if a_db - b_db > float(st['slope_db']):
         return None
     return start, end
 
 
-def extend(x, need, sr, xf_s=0.12, region=None):
+def extend(x, need, sr, xf_s, region=None):
     """x lengthened to at least `need` frames by looping a steady part (`region`, default 40 %..90 %) with a crossfade,
     the loop end moved to the lag of best correlation with the loop start (within 25 ms) so the seam keeps its phase.
     Everything after the loop end (a recorded release) is dropped: the engine's own envelope releases the note."""
@@ -186,9 +166,10 @@ def extend(x, need, sr, xf_s=0.12, region=None):
     b = min(int(b), L - 1)
     if region is None and L >= need:
         return x
+    st = _steady()
     m = x.mean(axis=1)
-    w = min(int(0.02 * sr), (b - a) // 4)
-    search = int(0.025 * sr)
+    w = min(int(float(st['match_window_s']) * sr), (b - a) // 4)
+    search = int(float(st['search_s']) * sr)
     ref = m[a:a + w]
     best, best_b = -np.inf, b
     for bb in range(max(a + 4 * w, b - search), max(a + 4 * w + 1, min(L - w, b + search, b + 1))):
@@ -265,7 +246,7 @@ def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, see
     """Stereo float32 (N, 2) for `events` ([{t, dur, p, v (1-127), art?, c? (cents)}]) played through `patch`.
     `dyn_level(t)` is the track's dynamics curve (0..1, 1 = as written); None is flat. With report=True returns
     (audio, sorted keys that had no region)."""
-    c = dict(DEFAULTS)
+    c = defaults()
     c.update(cfg or {})
     rng = np.random.default_rng(int(seed if seed else c['seed']))
     counters = {}

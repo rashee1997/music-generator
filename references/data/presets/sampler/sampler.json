@@ -1,0 +1,27 @@
+{
+  "_what": "The native SFZ sampler's defaults (scripts/sampler_engine/engine.py). An sfz block overrides any `defaults` key for one part; a project overrides any key in presets/sampler/sampler.json.",
+  "defaults": {
+    "vel_xfade": 16.0,
+    "dyn_xfade": false,
+    "dyn_depth": 0.6,
+    "dyn_range_db": 18.0,
+    "round_robin": true,
+    "loop": "auto",
+    "loop_xfade_s": 0.12,
+    "control_s": 0.01,
+    "min_release_s": 0.03,
+    "seed": 0,
+    "provenance": "Starting values. vel_xfade 16 velocity units spans about an eighth of the range, wide enough that no single step carries a layer change (tests/test_sampler_engine.py). dyn_range_db is the expression span of the GM path (render_natural.DYN_RANGE_DB), so a curve means the same level on both engines. dyn_depth 0.6 and loop_xfade_s 0.12 are Starting value: chosen while building the engine and checked by its tests, not measured on a listening panel."
+  },
+  "steady": {
+    "drop_db": 9.0,
+    "slope_db": 6.0,
+    "min_s": 0.4,
+    "ref_from": 0.2,
+    "ref_to": 0.6,
+    "start_min": 0.15,
+    "match_window_s": 0.02,
+    "search_s": 0.025,
+    "provenance": "MEASURED on VSCO 2 CE sustain takes: the recorded release in the last 15-30 % of a take falls 30-45 dB, while the held part stays within about 6 dB of its median (trombone, viola samples, 2026-12-02); drop_db 9 sits between the two. slope_db 6 keeps a decaying piano or harp note from being looped (tests). The rest are Starting value: chosen while building the engine and checked by its tests, not measured on a listening panel."
+  }
+}

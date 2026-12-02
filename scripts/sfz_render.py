@@ -258,7 +258,7 @@ def _is_mono(ev, tol=0.03):
 
 
 ENGINES = ('auto', 'native', 'sfizz')
-# the block keys the native engine reads (scripts/sampler_engine/engine.py DEFAULTS); every other block key is the sfizz path's
+# the block keys the native engine reads (references/data/presets/sampler/sampler.json `defaults`); every other block key is the sfizz path's
 NATIVE_KEYS = ('vel_xfade', 'dyn_xfade', 'dyn_depth', 'round_robin', 'loop', 'loop_xfade_s', 'keyswitches')
 
 

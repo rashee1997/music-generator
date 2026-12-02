@@ -15,8 +15,8 @@ retrograde, augment, diminish, fragment, sequence, displace, expand), snapped ba
   novelty     0 when the candidate is the reference moved in time (a copy), 1 otherwise
   copy        share of bars that repeat an earlier bar exactly (`bar_copy_share`)
 
-total = 0.25 entropy/3 + 0.15 contour + 0.15 recovery + 0.25 relation + 0.25 novelty - 0.3 copy.
-Weights are starting values: they rank a development above a copy and a related line above a random one, which the
+total = the weighted sum of these, with the weights of references/data/presets/composition/composition.json.
+The weights are starting values: they rank a development above a copy and a related line above a random one, which the
 tests check; they do not say which candidate is beautiful. The agent chooses among the top few and says why.
 """
 import argparse
@@ -33,7 +33,10 @@ if HERE not in sys.path:
 
 import motivic  # noqa: E402
 
-WEIGHTS = {'entropy': 0.25 / 3.0, 'contour': 0.15, 'recovery': 0.15, 'relation': 0.25, 'novelty': 0.25, 'copy': -0.3}
+def _cfg():
+    """Weights and interval sizes: references/data/presets/composition/composition.json `candidates`."""
+    import engine_data
+    return engine_data.block('composition', 'candidates')
 
 
 def _bars(notes, bb):
@@ -87,10 +90,11 @@ def contour(iv):
 
 
 def recovery(iv):
-    leaps = [(i, x) for i, x in enumerate(iv[:-1]) if abs(x) > 4]
+    c = _cfg()
+    leaps = [(i, x) for i, x in enumerate(iv[:-1]) if abs(x) > int(c['leap_semitones'])]
     if not leaps:
         return 1.0
-    ok = sum(1 for i, x in leaps if 0 < abs(iv[i + 1]) <= 2 and np.sign(iv[i + 1]) != np.sign(x))
+    ok = sum(1 for i, x in leaps if 0 < abs(iv[i + 1]) <= int(c['step_semitones']) and np.sign(iv[i + 1]) != np.sign(x))
     return ok / len(leaps)
 
 
@@ -125,7 +129,8 @@ def score(notes, ref=None, bb=4.0):
         out['novelty'] = 0.0 if _is_copy(notes, ref) else 1.0
     else:
         out['relation'], out['novelty'] = 0.5, 1.0
-    out['total'] = float(sum(WEIGHTS[k] * out[k] for k in WEIGHTS))
+    w = _cfg()['weights']
+    out['total'] = float(sum(float(w[k]) * out[k] for k in w))
     return out
 
 

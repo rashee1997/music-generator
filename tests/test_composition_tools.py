@@ -217,3 +217,37 @@ class TestBriefPreflight(unittest.TestCase):
     def test_no_project_no_row(self):
         import preflight_lint
         self.assertEqual(preflight_lint.brief_rows(self.score(), None), [])
+
+
+class TestHarmonyFit(unittest.TestCase):
+    """harmony_fit.py: a note in a declared window that sits a semitone from the sounding harmony moves to the nearest
+    scale pitch that does not; notes outside the windows and notes that do not clash stay."""
+
+    def score(self):
+        pad = [dict(t=0, d=8, p=p, v=60) for p in (50, 53, 57)]                    # D minor, D F A
+        lead = [dict(t=0, d=2, p=62, v=80), dict(t=2, d=2, p=64, v=80),          # D (fits), E (a step from D and F)
+                dict(t=4, d=2, p=70, v=80), dict(t=6, d=2, p=64, v=80)]          # Bb (a semitone over A), E again
+        return {'key': 'D', 'mode': 'minor', 'ts': [4, 4],
+                'tracks': [{'name': 'pad', 'role': 'pad', 'notes': pad}, {'name': 'lead', 'role': 'lead', 'notes': lead}]}
+
+    def test_only_clashing_notes_inside_the_windows_move(self):
+        import harmony_fit
+        s, moved = harmony_fit.fit(self.score(), 'lead', [(0.0, 6.0)])
+        lead = [n['p'] for n in s['tracks'][1]['notes']]
+        self.assertEqual(lead[0], 62)                     # a chord tone stays
+        self.assertNotIn(lead[1] % 12, (4,))              # E (semitone from F) moved
+        self.assertEqual(lead[3], 64)                     # outside the window: untouched
+        self.assertEqual(moved, 2)
+        for p in lead[:3]:
+            self.assertFalse(harmony_fit.clashes(p, {2, 5, 9}))
+
+    def test_moves_stay_in_the_key(self):
+        import harmony_fit, theory
+        s, _ = harmony_fit.fit(self.score(), 'lead', [(0.0, 8.0)])
+        scale = theory.Key('D', 'minor').pcs()
+        self.assertTrue(all(n['p'] % 12 in scale for n in s['tracks'][1]['notes']))
+
+    def test_unknown_track_is_an_error(self):
+        import harmony_fit
+        with self.assertRaises(ValueError):
+            harmony_fit.fit(self.score(), 'horn', [(0.0, 8.0)])

@@ -14,7 +14,8 @@
 
 Three bold choices, no more and no fewer: a brief that takes no risk produces the generic version, and a brief that takes
 ten has no point of view. The realisation check reads the score: the hook is played by its track at its bar, and no
-track repeats more than `max_copy_share` of its bars exactly (default 0.5, a starting value; an ostinato that must repeat
+track repeats more than `max_copy_share` of its bars exactly (default in references/data/presets/composition/composition.json;
+an ostinato that must repeat
 says so in the brief's orchestration and is listed in `copy_ok`).
 """
 import argparse
@@ -82,7 +83,9 @@ def realised(b, score):
     ts = score.get('ts') or [4, 4]
     bb = float(ts[0]) * 4.0 / float(ts[1])
     h = b.get('hook') or {}
-    lim = float(b.get('max_copy_share', 0.5))
+    import engine_data
+    cfg = engine_data.block('composition', 'brief')
+    lim = float(b.get('max_copy_share', cfg['max_copy_share']))
     ok = set(b.get('copy_ok') or [])
     found = False
     shares, heavy = {}, []
@@ -93,7 +96,7 @@ def realised(b, score):
             a = (int(h.get('at_bar', 1)) - 1) * bb
             found = any(a - 1e-6 <= float(n['t']) < a + bb for n in notes)
         bars = {int(float(n['t']) // bb) for n in notes}
-        if len(bars) >= 4:
+        if len(bars) >= int(cfg['min_bars']):
             s = candidates.bar_copy_share(notes, bb)
             shares[name] = round(s, 3)
             if s > lim and name not in ok:

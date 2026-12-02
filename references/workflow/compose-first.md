@@ -50,6 +50,16 @@ results by interval variety, contour, leap recovery, relation to the motif and n
 among the top few for a musical reason (contrary motion against another line, a climb that outreaches the climax) and
 write the reason in the brief.
 
+A development is made in the scale, not in the chord: an inverted chord-tone theme lands on passing tones. Land it on the
+harmony that sounds under it before the render:
+
+```
+python scripts/harmony_fit.py scores/x_score.json --track horn_theme --window 32:48 --window 78:88
+```
+
+It moves only the notes in the windows that sit a semitone from a sounding chord tone, to the nearest scale pitch that
+does not clash, keeping the line's direction (`harmonic_resolution_feel`).
+
 ## 4. Writing an idiom
 
 ```json

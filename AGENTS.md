@@ -47,7 +47,8 @@ So the music comes first and the compliance work follows it:
 2. **Write phrases, not note loops.** A motif is degrees + rhythm, developed with operations, with a dynamic line
    (`scripts/phrase.py`); an accompaniment figure is an idiom realised over a chord plan and varied on every repeat
    (`scripts/idioms.py`, `references/data/presets/idioms/`). Try several developments of the hook and keep the best few
-   (`scripts/candidates.py`), then choose and say why.
+   (`scripts/candidates.py`), then choose and say why; land a development on the harmony under it
+   (`scripts/harmony_fit.py`). Every number these tools use is data (`references/data/presets/composition/`).
 3. **Check the realisation:** `composer_brief.py check <project> --score <score>` - the hook is where the brief says, and
    no part repeats more than half its bars exactly unless the brief lists it in `copy_ok`. Stage 2 runs the same check on
    every render as `preflight.composer_brief`. `references/workflow/compose-first.md`

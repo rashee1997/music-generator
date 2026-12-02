@@ -29,6 +29,12 @@ KEYS = {'file', 'source', 'licence', 'direct_cut_ms', 'fade_in_ms'}
 _CACHE = {}
 
 
+def _cfg(block='load'):
+    """The numbers of references/data/presets/measured_ir/measured_ir.json (a project may override them)."""
+    import engine_data
+    return engine_data.block('measured_ir', block)
+
+
 def clear():
     _CACHE.clear()
 
@@ -62,40 +68,46 @@ def resolve(path):
 
 
 def onset(x):
-    """Index of the first arrival: the first frame within 20 dB of the peak."""
+    """Index of the first arrival: the first frame above `onset_share` of the peak."""
     m = np.abs(x).max(axis=1)
-    return int(np.argmax(m > 0.1 * m.max()))
+    return int(np.argmax(m > float(_cfg()['onset_share']) * m.max()))
 
 
 def noise_floor_cut(x, sr):
-    """Frame where the smoothed energy (10 ms) first falls to 3 dB above the floor measured on the last 10 %."""
+    """Frame where the smoothed energy first falls to `floor_margin_db` above the floor measured on the file's tail."""
+    c = _cfg()
     e = (x.astype(np.float64) ** 2).mean(axis=1)
-    floor = float(e[-max(1, len(e) // 10):].mean())
-    w = max(1, sr // 100)
+    floor = float(e[-max(1, int(len(e) * float(c['floor_tail_share']))):].mean())
+    w = max(1, int(float(c['smooth_s']) * sr))
     sm = np.convolve(e, np.ones(w) / w, 'same')
     start = onset(x)
-    below = np.where(sm[start:] < 2.0 * floor)[0]
+    below = np.where(sm[start:] < 10 ** (float(c['floor_margin_db']) / 10.0) * floor)[0]
     return start + int(below[0]) if len(below) else len(x)
 
 
 def t30(m, sr):
-    """Reverberation time from the Schroeder integral (noise floor subtracted, -5 to -25 dB, extrapolated to 60 dB)."""
+    """Reverberation time from the Schroeder integral (noise floor subtracted, the `t30` range, extrapolated to 60 dB)."""
+    c, t = _cfg(), _cfg('t30')
     m = np.asarray(m, dtype=np.float64)
     e = m ** 2
-    n0 = float(e[-max(1, len(e) // 10):].mean())
-    on = int(np.argmax(np.abs(m) > 0.1 * np.abs(m).max()))
+    n0 = float(e[-max(1, int(len(e) * float(c['floor_tail_share']))):].mean())
+    on = int(np.argmax(np.abs(m) > float(c['onset_share']) * np.abs(m).max()))
     ee = np.maximum(e[on:] - n0, 0.0)
     E = np.cumsum(ee[::-1])[::-1]
     L = 10 * np.log10(E / (E[0] + 1e-30) + 1e-30)
-    i5, i25 = int(np.argmax(L < -5)), int(np.argmax(L < -25))
-    return 3.0 * (i25 - i5) / sr
+    a, b = float(t['from_db']), float(t['to_db'])
+    i5, i25 = int(np.argmax(L < a)), int(np.argmax(L < b))
+    return 60.0 / (a - b) * (i25 - i5) / sr
 
 
 def load(block, sr):
     """The processed stereo IR (float32, unit energy) for a `room.ir` block at rate `sr`."""
     _check(block)
     path = resolve(str(block['file']))
-    key = (path, int(sr), float(block.get('direct_cut_ms', 2.5)), float(block.get('fade_in_ms', 1.0)))
+    c = _cfg()
+    cut_ms = float(block.get('direct_cut_ms', c['direct_cut_ms']))
+    fade_ms = float(block.get('fade_in_ms', c['fade_in_ms']))
+    key = (path, int(sr), cut_ms, fade_ms)
     if key in _CACHE:
         return _CACHE[key]
     import soundfile as sf
@@ -111,13 +123,13 @@ def load(block, sr):
         x = resample_poly(x, int(sr) // g, int(file_sr) // g, axis=0)
     cut = noise_floor_cut(x, sr)
     x = x[:cut].copy()
-    nf = min(len(x) // 4, int(0.05 * sr))
+    nf = min(len(x) // 4, int(float(c['tail_fade_s']) * sr))
     if nf > 1:
         x[-nf:] *= np.linspace(1.0, 0.0, nf)[:, None]
     on = onset(x)
-    k = on + int(float(block.get('direct_cut_ms', 2.5)) * sr / 1000.0)
+    k = on + int(cut_ms * sr / 1000.0)
     x[:k] = 0.0
-    fi = max(2, int(float(block.get('fade_in_ms', 1.0)) * sr / 1000.0))
+    fi = max(2, int(fade_ms * sr / 1000.0))
     x[k:k + fi] *= np.linspace(0.0, 1.0, min(fi, len(x) - k))[:, None]
     x /= np.sqrt((x ** 2).sum(0, keepdims=True).mean()) + 1e-12
     out = x.astype(np.float32)

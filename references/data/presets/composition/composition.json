@@ -1,0 +1,28 @@
+{
+  "_what": "Composition tools: the candidate ranker (scripts/candidates.py) and the composer brief check (scripts/composer_brief.py, preflight.composer_brief). A project overrides any key in presets/composition/composition.json; a brief's own max_copy_share wins for that piece.",
+  "candidates": {
+    "weights": {
+      "entropy": 0.0833,
+      "contour": 0.15,
+      "recovery": 0.15,
+      "relation": 0.25,
+      "novelty": 0.25,
+      "copy": -0.3
+    },
+    "leap_semitones": 4,
+    "step_semitones": 2,
+    "provenance": "Starting values. The weights rank a development above an exact copy and a related line above a random one (tests/test_composition_tools.py); entropy is divided by 3 bits so its term spans the same 0-0.25 as relation and novelty. Leap recovery is the common-practice rule (a leap answered by a step the other way)."
+  },
+  "brief": {
+    "max_copy_share": 0.5,
+    "min_bars": 4,
+    "provenance": "Starting value: half a part's bars repeating an earlier bar exactly is where a figure stops developing and becomes a loop; a part that loops by design is listed in the brief's copy_ok."
+  },
+  "harmony_fit": {
+    "max_move_semitones": 3,
+    "chord_tone_bonus": 1.5,
+    "against_direction_cost": 0.5,
+    "harmony_tail_beats": 0.25,
+    "provenance": "Starting values. A move of more than a minor third is a different note, not a fit; a chord tone is preferred over another non-clashing scale tone; the harmony counts as sounding 0.25 beat past its written end, as pattern_audit.harmonic_resolution_feel reads it."
+  }
+}

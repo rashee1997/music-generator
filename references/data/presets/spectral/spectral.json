@@ -1,0 +1,26 @@
+{
+  "_what": "Spectral modelling analysis and synthesis settings (scripts/spectral_model.py). A project overrides any key in presets/spectral/spectral.json.",
+  "analysis": {
+    "n_partials": 48,
+    "hop": 512,
+    "fft_periods": 6.0,
+    "fft_min": 2048,
+    "fft_max": 32768,
+    "n_bands": 24,
+    "band_lo_hz": 40.0,
+    "band_hi_hz": 16000.0,
+    "noise_gap_f0": 0.35,
+    "search_share": 0.03,
+    "search_max_f0": 0.4,
+    "provenance": "Starting values. An FFT of six periods of the fundamental resolves neighbouring partials under a Hann window (main lobe four bins); the noise is read between partials, 0.35 of a fundamental away from each. Checked on synthetic notes and on a recorded VSCO violin-section note (tests/test_custom_instruments.py)."
+  },
+  "synthesis": {
+    "control_s": 0.005,
+    "slope_above_db_per_oct": -12.0,
+    "max_partials": 64,
+    "release_s": 0.3,
+    "noise_fft": 1024,
+    "noise_hop": 256,
+    "provenance": "Starting values. Partials above the highest analysed one fall at 12 dB per octave, a typical upper-partial roll-off of bowed and blown tones, not a measurement of the instrument at hand."
+  }
+}

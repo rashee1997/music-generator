@@ -45,13 +45,18 @@ TOP_KEYS = {'kind', 'name', 'engine', 'summary', 'range', 'sustain', 'sources', 
             'noise_gain_db', 'gain_db', 'notes', 'family', 'character', 'humanize', 'performance', 'articulation', 'spatial'}
 ANALYSIS_KEYS = {'file', 'midi', 'vel', 'f0', 'sr', 'hop', 'n_fft', 'ratios', 'amp_db', 'noise_db', 'band_edges',
                  'level_db', 'source'}
-N_BANDS = 24
-CONTROL_S = 0.005
+
+
+def _cfg(block):
+    """references/data/presets/spectral/spectral.json (a project may override it)."""
+    import engine_data
+    return engine_data.block('spectral', block)
 
 
 def _nfft(f0, sr):
-    n = 2 ** int(math.ceil(math.log2(6.0 * sr / max(f0, 20.0))))
-    return int(min(max(n, 2048), 32768))
+    a = _cfg('analysis')
+    n = 2 ** int(math.ceil(math.log2(float(a['fft_periods']) * sr / max(f0, 20.0))))
+    return int(min(max(n, int(a['fft_min'])), int(a['fft_max'])))
 
 
 def _frames(x, n_fft, hop):
@@ -60,8 +65,12 @@ def _frames(x, n_fft, hop):
     return view
 
 
-def analyse(x, sr, f0, n_partials=48, hop=512):
+def analyse(x, sr, f0, n_partials=None, hop=None):
     """The partial tracks and noise envelope of one recorded note (mono or stereo, float), at its known pitch `f0`."""
+    a_cfg = _cfg('analysis')
+    n_partials = int(n_partials or a_cfg['n_partials'])
+    hop = int(hop or a_cfg['hop'])
+    n_bands = int(a_cfg['n_bands'])
     x = np.asarray(x, dtype=np.float64)
     if x.ndim == 2:
         x = x.mean(axis=1)
@@ -78,7 +87,7 @@ def analyse(x, sr, f0, n_partials=48, hop=512):
     rows = np.arange(F)
     for h in range(1, P + 1):
         c = h * f0
-        half = max(2.0 * bin_hz, min(0.03 * c, 0.4 * f0))
+        half = max(2.0 * bin_hz, min(float(a_cfg['search_share']) * c, float(a_cfg['search_max_f0']) * f0))
         lo, hi = int(max(1, (c - half) / bin_hz)), int(min(mag.shape[1] - 2, (c + half) / bin_hz))
         if hi <= lo:
             continue
@@ -103,13 +112,13 @@ def analyse(x, sr, f0, n_partials=48, hop=512):
         r = float(np.median(freq[m, h - 1] / (h * f1))) if m.sum() > 3 else 1.0
         ratios.append(r if 0.9 < r < 1.15 else 1.0)
     # the noise between the partials, per log band, as the same normalised amplitude the partials use
-    edges = np.geomspace(40.0, min(16000.0, sr / 2 - 100.0), N_BANDS + 1)
+    edges = np.geomspace(float(a_cfg['band_lo_hz']), min(float(a_cfg['band_hi_hz']), sr / 2 - 100.0), n_bands + 1)
     fb = np.arange(mag.shape[1]) * bin_hz
     keep = np.ones(mag.shape[1], dtype=bool)
     for h in range(1, P + 1):
-        keep &= np.abs(fb - h * f1 * ratios[h - 1]) > 0.35 * f1
-    noise = np.full((F, N_BANDS), -160.0)
-    for b in range(N_BANDS):
+        keep &= np.abs(fb - h * f1 * ratios[h - 1]) > float(a_cfg['noise_gap_f0']) * f1
+    noise = np.full((F, n_bands), -160.0)
+    for b in range(n_bands):
         sel = keep & (fb >= edges[b]) & (fb < edges[b + 1])
         if sel.any():
             noise[:, b] = 10 * np.log10(np.mean(mag[:, sel] ** 2, axis=1) + 1e-16)
@@ -245,8 +254,10 @@ def _at_frames(arr, fidx):
 def render_note(p, midi, dur, vel, sr=44100, seed=0, pan=0.0):
     """One note as stereo float32: the analysed partials at this pitch and velocity, the noise, the vibrato, the release."""
     from instrument_engine import excite
+    syn = _cfg('synthesis')
+    control_s = float(syn['control_s'])
     sustain = bool(p.get('sustain', True))
-    release = float(p.get('release_s', 0.3))
+    release = float(p.get('release_s', syn['release_s']))
     chosen = _choose(p, float(midi), float(vel))
     f0 = 440.0 * 2 ** ((float(midi) - 69.0) / 12.0)
     if sustain:
@@ -254,28 +265,28 @@ def render_note(p, midi, dur, vel, sr=44100, seed=0, pan=0.0):
     else:
         total = max(float(dur), max(len(a['level_db']) * a['hop'] / a['sr'] for a, _ in chosen))
     n = max(1, int(round(total * sr)))
-    tc = np.arange(0.0, total + CONTROL_S, CONTROL_S)
+    tc = np.arange(0.0, total + control_s, control_s)
     vib = p.get('vibrato')
     rng_v = lambda: np.random.default_rng(np.random.SeedSequence([int(seed) & 0xFFFFFFFF, 41]))
     if vib:
-        pts = excite.vibrato_curve(vib, total + CONTROL_S, sr, rng=rng_v())
+        pts = excite.vibrato_curve(vib, total + control_s, sr, rng=rng_v())
         pm = np.interp(tc, [q[0] for q in pts], [q[1] for q in pts], right=pts[-1][1])
     else:
         pm = np.ones(len(tc))
     main = max(chosen, key=lambda aw: aw[1])[0]
     ratios = list(main['ratios'])
-    K = int(min(64, (sr / 2 - 500) // f0))
+    K = int(min(int(syn['max_partials']), (sr / 2 - 500) // f0))
     rk = np.array([ratios[k] if k < len(ratios) else ratios[-1] for k in range(K)])
     fk = f0 * np.arange(1, K + 1) * rk                                      # (K,) at the written pitch
     amp_db = np.zeros((len(tc), K))
-    noise_db = np.zeros((len(tc), N_BANDS))
+    noise_db = np.zeros((len(tc), np.asarray(main['noise_db']).shape[1]))
     for an, w in chosen:
         fidx = _frame_map(an, tc, sustain)
         A = _at_frames(an['amp_db'], fidx)                                   # (T, P) analysed partial levels
         Pn = A.shape[1]
         Fa = an['f0'] * np.arange(1, Pn + 1) * np.asarray(an['ratios'][:Pn])
         logFa = np.log2(Fa)
-        slope = -12.0                                                        # above the analysed top: -12 dB/octave
+        slope = float(syn['slope_above_db_per_oct'])                         # above the analysed top partial
         for t in range(len(tc)):
             f = np.log2(fk * pm[t])
             v = np.interp(f, logFa, A[t])
@@ -296,7 +307,7 @@ def render_note(p, midi, dur, vel, sr=44100, seed=0, pan=0.0):
         a = np.interp(ts, tc, amp[:, k])
         a[fs > nyq] = 0.0
         y += a * np.sin(ph)
-    y += _noise(noise_db, tc, chosen, n, sr, rng, float(p.get('noise_gain_db', 0.0)))
+    y += _noise(noise_db, tc, chosen, n, sr, rng, float(p.get('noise_gain_db', 0.0)), syn)
     if vib and vib.get('am_db'):
         y *= excite.vibrato_gain(vib, total, sr, rng=rng_v(), n=n)
     if sustain:
@@ -310,7 +321,7 @@ def render_note(p, midi, dur, vel, sr=44100, seed=0, pan=0.0):
     return (y[:, None] * g[None, :]).astype(np.float32)
 
 
-def _noise(noise_db, tc, chosen, n, sr, rng, gain_db):
+def _noise(noise_db, tc, chosen, n, sr, rng, gain_db, syn):
     """White noise shaped by the analysed band envelopes, at the level the analysis measured between the partials."""
     from scipy.signal import stft, istft
     an = chosen[0][0]
@@ -319,9 +330,9 @@ def _noise(noise_db, tc, chosen, n, sr, rng, gain_db):
     win_a = np.hanning(an['n_fft'])
     # the analysis read a bin of white noise of std s as about 2 s sqrt(sum w^2) / sum w; invert that
     to_std = win_a.sum() / (2.0 * np.sqrt(np.sum(win_a ** 2)))
-    nperseg = 1024
+    nperseg, hop = int(syn['noise_fft']), int(syn['noise_hop'])
     z = rng.standard_normal(n + nperseg)
-    f, t, Z = stft(z, fs=sr, nperseg=nperseg, noverlap=nperseg - 256, boundary=None, padded=True)
+    f, t, Z = stft(z, fs=sr, nperseg=nperseg, noverlap=nperseg - hop, boundary=None, padded=True)
     lvl = np.zeros((len(t), len(f)))
     nd = np.array([np.interp(t, tc, noise_db[:, b]) for b in range(noise_db.shape[1])]).T      # (frames, bands)
     logc = np.log2(centres)
@@ -329,7 +340,7 @@ def _noise(noise_db, tc, chosen, n, sr, rng, gain_db):
     for i in range(len(t)):
         lvl[i] = np.interp(lf, logc, nd[i], left=-160.0, right=-160.0)
     std = 10 ** ((lvl + gain_db) / 20.0) * to_std
-    _, y = istft(Z * std.T, fs=sr, nperseg=nperseg, noverlap=nperseg - 256, boundary=False)
+    _, y = istft(Z * std.T, fs=sr, nperseg=nperseg, noverlap=nperseg - hop, boundary=False)
     return y[:n] if len(y) >= n else np.pad(y, (0, n - len(y)))
 
 
@@ -340,7 +351,7 @@ def main(argv=None):
     a.add_argument('wav')
     a.add_argument('--midi', type=float, required=True)
     a.add_argument('--vel', type=float, required=True)
-    a.add_argument('--partials', type=int, default=48)
+    a.add_argument('--partials', type=int, default=None)
     a.add_argument('--source', default='')
     a.add_argument('-o', '--out', required=True)
     args = ap.parse_args(argv)
