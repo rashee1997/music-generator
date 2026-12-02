@@ -499,6 +499,34 @@ class PlayingTechnique(unittest.TestCase):
 class MicArray(unittest.TestCase):
     """A modelled instrument through simulated microphones: physics of position, not a claim of a recording."""
 
+    def test_every_shipped_mic_setup_is_valid_and_validate_covers_the_kind(self):
+        import presets
+        from instrument_engine import mic_array
+        found = presets.load('mics')
+        self.assertGreaterEqual(len(found), 5)
+        for name, p in found.items():
+            self.assertEqual(mic_array.problems(p), [], name)
+        self.assertEqual([x for x in presets.validate() if x.startswith('mics/')], [])
+
+    def test_a_named_setup_replaces_the_default_and_the_piece_overrides_it(self):
+        import bank_performance as bp
+        from instrument_engine import preset
+        p = preset.preset('santoor')
+        names = lambda perf: [m['name'] for m in bp.for_model({'role': 'melody', 'performance': {'mic_array': perf}}, p)['mic_array']['mics']]
+        self.assertEqual(names({}), ['close', 'stage', 'room'])
+        self.assertEqual(names({'setup': 'percussion_close'}), ['close', 'overhead', 'room'])
+        got = bp.for_model({'role': 'melody', 'performance': {'mic_array': {'setup': 'solo_intimate', 'room_db': -40.0}}}, p)['mic_array']
+        self.assertEqual((got['room_db'], [m['name'] for m in got['mics']]), (-40.0, ['close', 'air']))
+        self.assertNotIn('setup', got)
+        with self.assertRaises(ValueError) as cm:
+            bp.for_model({'role': 'melody', 'performance': {'mic_array': {'setup': 'nope'}}}, p)
+        self.assertIn('drone_distant', str(cm.exception))
+
+    def test_a_setup_that_is_not_there_fails_validation(self):
+        import bank_performance as bp
+        self.assertTrue(bp.validate({'mic_array': {'enabled': True, 'setup': 'nope'}}))
+        self.assertEqual(bp.validate({'mic_array': {'enabled': True, 'setup': 'solo_stage'}}), [])
+
     def _cfg(self, **over):
         import bank_performance as bp
         c = dict(bp.doc()['mic_array'])

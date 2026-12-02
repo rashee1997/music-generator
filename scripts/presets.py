@@ -73,6 +73,7 @@ KINDS = {
     'humanize': dict(required=['character']),      # one groove pocket: per-instrument timing and velocity offsets (scripts/humanize_engine/pocket.py)
     'intent': dict(required=['character']),    # the vocabulary a brief is resolved in: emotions, registers, scenes, tensions, synonyms
     'fx': dict(required=['character']),        # the effect library and the named effect chains (scripts/fx_engine)
+    'mics': dict(required=['character', 'mics']),         # a named microphone setup for a modelled instrument (scripts/instrument_engine/mic_array.py)
     'hybrids': dict(required=['character', 'layers']),   # an instrument of model and SoundFont layers heard as one (scripts/hybrid.py)
     'chem': dict(required=['character']),      # the inferred-neurochemistry model, its mood targets and its genre families (scripts/chem_model)
 }
@@ -213,6 +214,9 @@ def validate():
             if kind == 'vocals':                      # numbers out of range, unknown style / register / expression / vowel
                 from vocal_engine import config as vcfg
                 problems += [f'vocals/{name}: {w} ({p.get("_source")})' for w in vcfg.validate(p)]
+            if kind == 'mics':                        # a named mic array: positions, capsules, the room level
+                from instrument_engine import mic_array
+                problems += [f'mics/{name}: {w} ({p.get("_source")})' for w in mic_array.problems(p)]
             if kind == 'hybrids':                     # layers: a model and a SoundFont program, in range, each with a reason
                 import hybrid
                 problems += [f'hybrids/{name}: {w} ({p.get("_source")})' for w in hybrid.problems(p)]
