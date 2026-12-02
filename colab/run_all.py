@@ -223,6 +223,19 @@ def render(repo, py, project, score, attempts, log_path):
     return f'exit code {rc}: ' + ' '.join(cmd[1:])
 
 
+@step('fetch the measured head data (immersive projects, about 150 MB once)')
+def head_data(repo, py):
+    rc, out = sh([py, '-m', 'spatial_hrtf.data'], cwd=str(Path(repo) / 'scripts'), capture=True, check=False)
+    if rc:
+        raise RuntimeError('the head data did not download (offline?): ' + out[-300:])
+    return out.strip().splitlines()[-1] if out.strip() else ''
+
+
+def needs_head_data(log_path):
+    text = Path(log_path).read_text(encoding='utf-8', errors='replace') if Path(log_path).exists() else ''
+    return 'spatial_hrtf.data' in text and '[BLOCKED]' in text
+
+
 def read_verdict(log_path, repo, project):
     text = Path(log_path).read_text(encoding='utf-8', errors='replace') if Path(log_path).exists() else ''
     v = {'certified': 'CERTIFIED PASS' in text}
@@ -284,6 +297,10 @@ def main():
             log_path = out_dir / 'render.log'
             render(repo, py, args.project, score, args.attempts, str(log_path))
             STEPS[-1]['ok'] = STEPS[-1].pop('rc', 1) == 0           # the step ran; ok only if the pipeline exited 0
+            if not STEPS[-1]['ok'] and needs_head_data(log_path):   # an immersive project: fetch what it names, once, and retry
+                head_data(repo, py)
+                render(repo, py, args.project, score, args.attempts, str(log_path))
+                STEPS[-1]['ok'] = STEPS[-1].pop('rc', 1) == 0
             result['score'] = str(score)
             result['verdict'] = read_verdict(log_path, repo, args.project)
             if args.copy_to:
