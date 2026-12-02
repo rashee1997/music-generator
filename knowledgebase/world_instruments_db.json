@@ -181,8 +181,8 @@
    ],
    "region": "South Asia",
    "hornbostel_sachs": {
-    "code": "321",
-    "code_precision": "class",
+    "code": "321.321",
+    "code_precision": "subclass (from a source list)",
     "category": "Chordophone",
     "subcategory": "Necked lute, plucked, sympathetic strings and curved jawari bridge"
    },
@@ -336,7 +336,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (H-S code; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -644,8 +645,8 @@
    ],
    "region": "South Asia",
    "hornbostel_sachs": {
-    "code": "314",
-    "code_precision": "class",
+    "code": "311.222",
+    "code_precision": "subclass (Wikipedia infobox)",
     "category": "Chordophone",
     "subcategory": "Stick zither with two gourds, plucked"
    },
@@ -767,7 +768,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (H-S code; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -788,7 +790,7 @@
      50,
      88
     ],
-    "typical_tuning": "Raga-specific; 3 playing gut strings, 15 or so sympathetic strings",
+    "typical_tuning": "Raga-specific; 3 playing gut strings and about 35-37 sympathetic strings",
     "microtonal_capable": true,
     "roles": [
      "melody",
@@ -922,7 +924,8 @@
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Wolfe, J., UNSW Music Acoustics, the bowed string pages",
-    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (sympathetic string count 35-37; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -1684,7 +1687,7 @@
    "acoustics_and_sound": {
     "timbre_summary": "Dayan: pitched, almost harmonic ring. Bayan: deep, with a pitch slide from the heel of the hand.",
     "excitation_physics": "A finger or the palm strikes a head loaded with a paste (syahi) that makes the overtones near harmonic.",
-    "resonator_physics": "A loaded circular membrane: modes near 1 : 2 : 3 : 4 : 5 instead of Bessel ratios.",
+    "resonator_physics": "A loaded dayan head: Raman's idealisation is near-harmonic (1:2:3:4:5), but one measured dayan stroke has peaks near 300, 550 and 810 Hz (ratios about 1.83 and 2.7) and a bayan stroke near 100, 290 and 450 Hz; the Na stroke has almost no fundamental.",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Near-harmonic by loading (Raman).",
@@ -1692,7 +1695,7 @@
      0.15,
      0.8
     ],
-    "values_status": "starting values from the mechanism, not measurements of one instrument"
+    "values_status": "the dayan ratios 1 : 1.83 : 2.7 are from ONE measured stroke on a course page; decay times are starting values"
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
@@ -1718,13 +1721,11 @@
         {
          "kind": "modal",
          "f1": "note",
-         "n": 5,
+         "n": 3,
          "ratios": [
           1.0,
-          2.0,
-          3.0,
-          4.0,
-          5.0
+          1.83,
+          2.7
          ],
          "t60": 0.35,
          "damp_exp": 0.8,
@@ -1773,7 +1774,8 @@
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Raman, C. V., The Indian Musical Drums, Proc. Indian Acad. Sci. A1 (1934)",
-    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (measured dayan stroke 300/550/810 Hz (one stroke, a course page); second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -1895,7 +1897,7 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_membrane",
     "mechanics_class": "drum",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Measured stroke ratios in the literature differ from the harmonic idealisation (dheem : chappu 0.534, nam : chappu 1.5); the recipe keeps the idealised harmonic head."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -1935,8 +1937,8 @@
    },
    "acoustics_and_sound": {
     "timbre_summary": "Earthy, metallic-clay ring with a Helmholtz boom from the mouth.",
-    "excitation_physics": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap).",
-    "resonator_physics": "A circular membrane (Bessel-zero mode ratios 1, 1.594, 2.136, 2.296, 2.653, 2.918) over a Helmholtz cavity.",
+    "excitation_physics": "The fingers and palm strike the clay shell and the mouth.",
+    "resonator_physics": "A clay pot with no membrane: the shell rings when struck and the mouth gives a low Helmholtz resonance.",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Inharmonic membrane modes; the cavity adds a low resonance.",
@@ -2044,12 +2046,13 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_membrane",
     "mechanics_class": "drum",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "The recipe borrows a membrane-based timpani voice; a clay shell plus Helmholtz resonance is the right model."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
-    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (ghatam has no membrane; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -2509,9 +2512,10 @@
     "excitation_physics": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length.",
     "resonator_physics": "A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body.",
     "dominant_body_modes_hz": [
-     164.8
+     150,
+     220
     ],
-    "body_modes_status": "not measured: starting value of the recipe",
+    "body_modes_status": "air mode near 150 Hz, wood mode near 220 Hz from a university course page (low grade; not peer reviewed)",
     "inharmonicity_or_buzz": "String stiffness gives slightly sharp upper partials; the body adds fixed resonances.",
     "typical_t60_s": [
      0.8,
@@ -2576,11 +2580,11 @@
        "resonators": [
         {
          "kind": "modal",
-         "f1": 164.8,
+         "f1": 150.0,
          "n": 3,
          "ratios": [
           1.0,
-          2.2,
+          1.47,
           6.3
          ],
          "t60": 0.2,
@@ -2607,7 +2611,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/arabic.md (repository note, status unverified)"
+    "knowledgebase/cultures/arabic.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (oud body modes near 150 and 220 Hz; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -3067,7 +3072,7 @@
      48,
      79
     ],
-    "typical_tuning": "Armenian modal, 7 finger holes",
+    "typical_tuning": "Armenian modal; 7 finger holes plus a thumb hole in the common description (the cited paper counts 10 holes in its instrument)",
     "microtonal_capable": true,
     "roles": [
      "melody",
@@ -3083,7 +3088,7 @@
    "acoustics_and_sound": {
     "timbre_summary": "Warm, mournful, buzzing and breathy: a wide double reed in a cylindrical bore.",
     "excitation_physics": "Two cane blades beat together; the reed flow and the bore pressure are coupled (not simulated: a periodic exciter stands in).",
-    "resonator_physics": "A conical or cylindrical bore with a flaring bell.",
+    "resonator_physics": "A cylindrical bore with a large double reed (about 10.5 cm) whose own low resonance shapes the tone; on low notes the fundamental dominates and the second harmonic is weak (Maugeais and Dalmont, Acta Acustica 2024).",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Rich in even and odd harmonics, strong nasal formants.",
@@ -3193,7 +3198,8 @@
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Wolfe, J., UNSW Music Acoustics, oboe and reed pages",
-    "knowledgebase/cultures/arabic.md (repository note, status unverified)"
+    "knowledgebase/cultures/arabic.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (Maugeais and Dalmont 2024: cylindrical bore, weak 2nd harmonic; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -3204,8 +3210,8 @@
    ],
    "region": "Middle East & Central Asia",
    "hornbostel_sachs": {
-    "code": "321",
-    "code_precision": "class",
+    "code": "321.321",
+    "code_precision": "subclass (from a source list)",
     "category": "Chordophone",
     "subcategory": "Persian long-necked lute, four strings, plucked with the nail"
    },
@@ -3327,7 +3333,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/arabic.md (repository note, status unverified)"
+    "knowledgebase/cultures/arabic.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (H-S code; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -3930,8 +3937,8 @@
    ],
    "region": "Middle East & Central Asia",
    "hornbostel_sachs": {
-    "code": "321",
-    "code_precision": "class",
+    "code": "321.321",
+    "code_precision": "subclass (from a source list)",
     "category": "Chordophone",
     "subcategory": "Two-string long-necked lute, strummed"
    },
@@ -4072,8 +4079,8 @@
    },
    "musical_profile": {
     "midi_range": [
-     40,
-     91
+     38,
+     86
     ],
     "typical_tuning": "Pentatonic, 21 strings in the modern form",
     "microtonal_capable": true,
@@ -4110,8 +4117,8 @@
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
-      40,
-      91
+      38,
+      86
      ],
      "sustain": false,
      "velocity": {
@@ -4190,7 +4197,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)"
+    "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)",
+    "reports/research_world_instruments_east_southeast_asia.md (range D2 73.41 Hz to D6 1174.7 Hz; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -4209,7 +4217,7 @@
    },
    "musical_profile": {
     "midi_range": [
-     31,
+     36,
      79
     ],
     "typical_tuning": "Seven strings, pentatonic scale",
@@ -4245,7 +4253,7 @@
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
-      31,
+      36,
       79
      ],
      "sustain": false,
@@ -4325,7 +4333,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)"
+    "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)",
+    "reports/research_world_instruments_east_southeast_asia.md (open strings 65-147 Hz; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -4755,7 +4764,7 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "wind",
-    "missing_physics_notes": "Uses the shipped flute model as an approximation: this instrument's own body, bore or ornaments are not modelled."
+    "missing_physics_notes": "Uses the shipped flute model as an approximation: this instrument's own body, bore or ornaments are not modelled. The membrane lowers and reduces the tube resonance peaks and adds a Duffing-type nonlinearity (Luan, Wang, Scavone and Li, arXiv 2409.04853); the recipe is a plain flute."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -5169,14 +5178,15 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "The sawari lowers the first nut so the string buzzes against the neck: a unilateral contact, not in the linear waveguide loop.",
+    "missing_physics_notes": "The sawari lowers the first nut so the string buzzes against the neck: a unilateral contact, not in the linear waveguide loop. The sawari is a unilateral-constraint contact (Taguti 2008) that strengthens and prolongs partials from about the 6th to the 20th (Taguti and Tohnai 2001); not in the linear loop.",
     "missing_primitive": "jawari"
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)"
+    "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)",
+    "reports/research_world_instruments_east_southeast_asia.md (sawari partials 6th-20th; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -5449,13 +5459,14 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "The sawari is a unilateral-constraint contact (Taguti 2008) that strengthens and prolongs partials from about the 6th to the 20th (Taguti and Tohnai 2001); not in the linear loop."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)"
+    "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)",
+    "reports/research_world_instruments_east_southeast_asia.md (sawari partials 6th-20th; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -6333,14 +6344,24 @@
     "timbre_summary": "Very deep, with a long, swelling, slowly decaying body.",
     "excitation_physics": "A padded beater strikes a bossed bronze gong or kettle.",
     "resonator_physics": "Strongly inharmonic modes of a curved metal plate; slow decay.",
-    "dominant_body_modes_hz": null,
-    "body_modes_status": "not measured",
+    "dominant_body_modes_hz": [
+     61.75,
+     92.0,
+     101.75,
+     121.25,
+     150.25,
+     153.25,
+     160.0,
+     162.5,
+     236.0
+    ],
+    "body_modes_status": "measured modes of a Balinese gong ageng wadon, beating about 2.5 Hz (search-summary level); a Javanese gong at Delft has a fundamental of 44.5 Hz",
     "inharmonicity_or_buzz": "Strongly inharmonic; shimmering partials.",
     "typical_t60_s": [
      5.0,
      12.0
     ],
-    "values_status": "starting values from the mechanism, not measurements of one instrument"
+    "values_status": "mode frequencies from one measured Balinese gong; the 5-12 s decay has NO source and is a starting value"
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
@@ -6366,16 +6387,17 @@
         {
          "kind": "modal",
          "f1": "note",
-         "n": 8,
+         "n": 9,
          "ratios": [
-          0.5,
           1.0,
-          1.19,
-          1.5,
-          2.0,
-          2.51,
-          3.01,
-          4.0
+          1.49,
+          1.648,
+          1.964,
+          2.433,
+          2.482,
+          2.591,
+          2.632,
+          3.822
          ],
          "t60": 7.746,
          "damp_exp": 0.45,
@@ -6424,7 +6446,8 @@
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
-    "knowledgebase/cultures/world-other.md (repository note, status unverified)"
+    "knowledgebase/cultures/world-other.md (repository note, status unverified)",
+    "reports/research_world_instruments_east_southeast_asia.md (Balinese gong ageng wadon modes; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -6458,8 +6481,8 @@
    },
    "acoustics_and_sound": {
     "timbre_summary": "Soft, round, a hollow bamboo ring with a tremolo shimmer.",
-    "excitation_physics": "A mallet strikes a wooden bar (contact time about 0.4 ms in the model so the spectrum reaches the upper modes).",
-    "resonator_physics": "A free-free bar (modes 1 : 2.757 : 5.404 for a uniform bar; tuned wooden bars carry ratios near 1 : 3.9 : 9.2) over a closed resonating tube or gourd.",
+    "excitation_physics": "A bamboo frame is shaken so the tube strikes its frame; each angklung is two tuned bamboo tubes about an octave apart.",
+    "resonator_physics": "Two tubes tuned about an octave apart (one C5 pair measured 528 and 1095 Hz separately, 546 and 1093 Hz coupled; Hamdan et al., BioResources 17(1), 2022); not a free-free bar.",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Inharmonic bar modes by design; tuned bars shift them toward harmonic.",
@@ -6493,12 +6516,10 @@
         {
          "kind": "modal",
          "f1": "note",
-         "n": 4,
+         "n": 2,
          "ratios": [
           1.0,
-          3.92,
-          9.24,
-          16.27
+          2.0
          ],
          "t60": 0.87,
          "damp_exp": 1.0,
@@ -6577,7 +6598,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Bork, I., Applied Acoustics 46 (1995)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
-    "knowledgebase/cultures/world-other.md (repository note, status unverified)"
+    "knowledgebase/cultures/world-other.md (repository note, status unverified)",
+    "reports/research_world_instruments_east_southeast_asia.md (Hamdan et al. 2022 angklung tube pair; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -7276,7 +7298,7 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "keys",
-    "missing_physics_notes": "Uses the shipped clarinet model as an approximation: this instrument's own body, bore or ornaments are not modelled."
+    "missing_physics_notes": "Uses the shipped clarinet model as an approximation: this instrument's own body, bore or ornaments are not modelled. The reeds synchronise to the pipes rather than beat when slightly mistuned; the recipe is a clarinet-style reed."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -7563,7 +7585,7 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_pitched",
     "mechanics_class": "keys",
-    "missing_physics_notes": "The membrane (mirliton) buzz is not in the bar model."
+    "missing_physics_notes": "The membrane (mirliton) buzz is not in the bar model. The resonator under the bar is a gourd or cavity (a Helmholtz resonator, one resonance), not a quarter-wave tube (1 : 3); the recipe's tube voice is a stand-in."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -7608,7 +7630,7 @@
    "acoustics_and_sound": {
     "timbre_summary": "Metallic, glassy, with a rattling buzz from bottle caps or shells.",
     "excitation_physics": "A thumb plucks a metal tine clamped at one end.",
-    "resonator_physics": "A cantilever bar (modes 1 : 6.267 : 17.55) over a gourd or box resonator, often with a shell buzz.",
+    "resonator_physics": "A cantilever tine over a gourd or box resonator. Measured overtones of an mbira tine sit near 5x and 14x the fundamental (McNeil and Mitran, J. Acoust. Soc. Am. 2008), not the ideal clamped-free beam values 6.27x and 17.55x; a shell or bottle-cap buzz rides on top.",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Strongly inharmonic cantilever modes.",
@@ -7616,7 +7638,7 @@
      0.6,
      2.0
     ],
-    "values_status": "starting values from the mechanism, not measurements of one instrument"
+    "values_status": "tine ratios 1 : 5 : 14 from a measured mbira (search-summary level); decay times are starting values"
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
@@ -7645,8 +7667,8 @@
          "n": 3,
          "ratios": [
           1.0,
-          6.267,
-          17.55
+          5.0,
+          14.0
          ],
          "t60": 1.1,
          "t60_at_hz": 261.6,
@@ -7695,7 +7717,8 @@
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
-    "knowledgebase/cultures/african.md (repository note, status unverified)"
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (McNeil and Mitran 2008: overtones near 5x and 14x; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -7730,7 +7753,7 @@
    "acoustics_and_sound": {
     "timbre_summary": "Sweet, tinkling and soft with a quick decay.",
     "excitation_physics": "A thumb plucks a metal tine clamped at one end.",
-    "resonator_physics": "A cantilever bar (modes 1 : 6.267 : 17.55) over a gourd or box resonator, often with a shell buzz.",
+    "resonator_physics": "A cantilever tine over a gourd or box resonator. Measured overtones of an mbira tine sit near 5x and 14x the fundamental (McNeil and Mitran, J. Acoust. Soc. Am. 2008), not the ideal clamped-free beam values 6.27x and 17.55x; a shell or bottle-cap buzz rides on top.",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Strongly inharmonic cantilever modes.",
@@ -7738,7 +7761,7 @@
      0.4,
      1.2
     ],
-    "values_status": "starting values from the mechanism, not measurements of one instrument"
+    "values_status": "tine ratios 1 : 5 : 14 from a measured mbira (search-summary level); decay times are starting values"
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
@@ -7767,8 +7790,8 @@
          "n": 3,
          "ratios": [
           1.0,
-          6.267,
-          17.55
+          5.0,
+          14.0
          ],
          "t60": 0.69,
          "t60_at_hz": 261.6,
@@ -7817,7 +7840,8 @@
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
-    "knowledgebase/cultures/african.md (repository note, status unverified)"
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (McNeil and Mitran 2008: overtones near 5x and 14x; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -7853,9 +7877,11 @@
    "acoustics_and_sound": {
     "timbre_summary": "Deep bass from the open head, a sharp slap, and a ringing tone.",
     "excitation_physics": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap).",
-    "resonator_physics": "A circular membrane (Bessel-zero mode ratios 1, 1.594, 2.136, 2.296, 2.653, 2.918) over a Helmholtz cavity.",
-    "dominant_body_modes_hz": null,
-    "body_modes_status": "not measured",
+    "resonator_physics": "A goatskin membrane over a goblet cavity whose bass resonance is measured near 65-80 Hz. Its membrane modes (about 1 : 1.5 : 1.98 : 2.44 : 2.9 in one measurement) are not the ideal membrane ratios.",
+    "dominant_body_modes_hz": [
+     72
+    ],
+    "body_modes_status": "bass resonance measured near 65-80 Hz (search-summary level); recipe cavity not retuned",
     "inharmonicity_or_buzz": "Inharmonic membrane modes; the cavity adds a low resonance.",
     "typical_t60_s": [
      0.1,
@@ -7966,7 +7992,8 @@
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
-    "knowledgebase/cultures/african.md (repository note, status unverified)"
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (djembe bass resonance 65-80 Hz; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -8003,7 +8030,7 @@
    "acoustics_and_sound": {
     "timbre_summary": "Speech-like, with a pitch glide of up to an octave from squeezing the tension cords.",
     "excitation_physics": "A finger or the palm strikes a head loaded with a paste (syahi) that makes the overtones near harmonic.",
-    "resonator_physics": "A loaded circular membrane: modes near 1 : 2 : 3 : 4 : 5 instead of Bessel ratios.",
+    "resonator_physics": "A skin head with an hourglass body and tension cords: squeezing the cords raises the pitch during the note (about three levels of pitch behaviour in the literature). No paste loading is sourced, so the ideal membrane ratios are used.",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Near-harmonic by loading (Raman).",
@@ -8037,13 +8064,14 @@
         {
          "kind": "modal",
          "f1": "note",
-         "n": 5,
+         "n": 6,
          "ratios": [
           1.0,
-          2.0,
-          3.0,
-          4.0,
-          5.0
+          1.594,
+          2.136,
+          2.296,
+          2.653,
+          2.918
          ],
          "t60": 0.3,
          "damp_exp": 0.8,
@@ -8093,7 +8121,8 @@
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Raman, C. V., The Indian Musical Drums, Proc. Indian Acad. Sci. A1 (1934)",
-    "knowledgebase/cultures/african.md (repository note, status unverified)"
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (talking drum pitch behaviour; no syahi loading sourced; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -8129,7 +8158,7 @@
    "acoustics_and_sound": {
     "timbre_summary": "A deep, wet bass from the side hole and a clay-pot ring.",
     "excitation_physics": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap).",
-    "resonator_physics": "A circular membrane (Bessel-zero mode ratios 1, 1.594, 2.136, 2.296, 2.653, 2.918) over a Helmholtz cavity.",
+    "resonator_physics": "A skinless clay pot with two apertures: a Helmholtz resonator whose pitch the open and covered holes change; there is no membrane.",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Inharmonic membrane modes; the cavity adds a low resonance.",
@@ -8237,12 +8266,13 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_membrane",
     "mechanics_class": "drum",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "The recipe stands a timpani-style head in for the skinless pot; a Helmholtz-resonator recipe with two apertures is the right model."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
-    "knowledgebase/cultures/african.md (repository note, status unverified)"
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (udu is a skinless clay Helmholtz resonator; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -8570,9 +8600,11 @@
     "excitation_physics": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length.",
     "resonator_physics": "A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body.",
     "dominant_body_modes_hz": [
-     164.8
+     100,
+     200,
+     240
     ],
-    "body_modes_status": "not measured: starting value of the recipe",
+    "body_modes_status": "guitar A0 about 98-100 Hz, T1 about 200 Hz, T2 240 Hz (DAGA 2021; Christensen and Vistisen 1980), search-summary level",
     "inharmonicity_or_buzz": "String stiffness gives slightly sharp upper partials; the body adds fixed resonances.",
     "typical_t60_s": [
      0.6,
@@ -8635,12 +8667,12 @@
        "resonators": [
         {
          "kind": "modal",
-         "f1": 164.8,
+         "f1": 100.0,
          "n": 3,
          "ratios": [
           1.0,
-          2.2,
-          6.3
+          2.0,
+          2.4
          ],
          "t60": 0.2,
          "damp_exp": 0.5,
@@ -8666,7 +8698,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/western.md (repository note, status unverified)"
+    "knowledgebase/cultures/western.md (repository note, status unverified)",
+    "reports/research_world_instruments_europe_reeds.md (guitar body modes A0, T1, T2; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -8706,9 +8739,11 @@
     "excitation_physics": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length.",
     "resonator_physics": "A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body.",
     "dominant_body_modes_hz": [
-     164.8
+     100,
+     200,
+     240
     ],
-    "body_modes_status": "not measured: starting value of the recipe",
+    "body_modes_status": "guitar A0 about 98-100 Hz, T1 about 200 Hz, T2 240 Hz (DAGA 2021; Christensen and Vistisen 1980), search-summary level",
     "inharmonicity_or_buzz": "String stiffness gives slightly sharp upper partials; the body adds fixed resonances.",
     "typical_t60_s": [
      0.8,
@@ -8771,12 +8806,12 @@
        "resonators": [
         {
          "kind": "modal",
-         "f1": 164.8,
+         "f1": 100.0,
          "n": 3,
          "ratios": [
           1.0,
-          2.2,
-          6.3
+          2.0,
+          2.4
          ],
          "t60": 0.2,
          "damp_exp": 0.5,
@@ -8802,7 +8837,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/western.md (repository note, status unverified)"
+    "knowledgebase/cultures/western.md (repository note, status unverified)",
+    "reports/research_world_instruments_europe_reeds.md (guitar body modes A0, T1, T2; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -9111,8 +9147,12 @@
     "timbre_summary": "Bright, singing, richly harmonic bowed string.",
     "excitation_physics": "A bow (or a rosined wheel) drives the string by stick-slip friction, a Helmholtz motion at the note frequency; modelled as a periodic exciter with bow noise.",
     "resonator_physics": "String modes feed a wooden or skin-covered body whose formant-like resonances colour them.",
-    "dominant_body_modes_hz": null,
-    "body_modes_status": "not measured",
+    "dominant_body_modes_hz": [
+     285,
+     424,
+     560
+    ],
+    "body_modes_status": "violin A0 285 Hz, B1- 424 Hz, B1+ 560 Hz; bridge hill near 2.5 kHz (search-summary level); the shipped violin preset keeps its own 3000 Hz formant",
     "inharmonicity_or_buzz": "Near-harmonic partials; a fixed body spectrum.",
     "typical_t60_s": [
      0.5,
@@ -9229,7 +9269,8 @@
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Wolfe, J., UNSW Music Acoustics, the bowed string pages",
-    "knowledgebase/cultures/western.md (repository note, status unverified)"
+    "knowledgebase/cultures/western.md (repository note, status unverified)",
+    "reports/research_world_instruments_europe_reeds.md (violin body modes; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -9716,10 +9757,10 @@
    },
    "musical_profile": {
     "midi_range": [
-     55,
-     79
+     68,
+     82
     ],
-    "typical_tuning": "A mixolydian-like scale, nine notes",
+    "typical_tuning": "A mixolydian-like scale, nine notes; modern low A 470-480 Hz, drones one and two octaves below (outside the recipe range)",
     "microtonal_capable": true,
     "roles": [
      "melody",
@@ -9747,8 +9788,8 @@
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
-      55,
-      79
+      68,
+      82
      ],
      "sustain": true,
      "velocity": {
@@ -9843,7 +9884,8 @@
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
-    "knowledgebase/cultures/western.md (repository note, status unverified)"
+    "knowledgebase/cultures/western.md (repository note, status unverified)",
+    "reports/research_world_instruments_europe_reeds.md (chanter pitch; range computed from low A 470-480 Hz; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -10577,7 +10619,7 @@
     "recipe_range_limited_to_midi": 89,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "keys",
-    "missing_physics_notes": "Uses the shipped clarinet model as an approximation: this instrument's own body, bore or ornaments are not modelled. The recipe covers MIDI 50-89 of the instrument's 43-91."
+    "missing_physics_notes": "Uses the shipped clarinet model as an approximation: this instrument's own body, bore or ornaments are not modelled. The recipe covers MIDI 50-89 of the instrument's 43-91. Musette registers add reeds detuned about 0 to +25 cents; layer two or three detuned reed voices."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -11239,7 +11281,7 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_pitched",
     "mechanics_class": "keys",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "A real bell's tierce is about 1.183 and its quint about 1.506 of the prime; the shipped bell recipe uses its own partials."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -11667,7 +11709,7 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "wind",
-    "missing_physics_notes": "Uses the shipped flute model as an approximation: this instrument's own body, bore or ornaments are not modelled. The recipe covers MIDI 60-91 of the instrument's 57-91."
+    "missing_physics_notes": "Uses the shipped flute model as an approximation: this instrument's own body, bore or ornaments are not modelled. The recipe covers MIDI 60-91 of the instrument's 57-91. Measured spectra show odd harmonics plus strong even content from the jet offset (Fletcher); the recipe is a flute model."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -11709,7 +11751,7 @@
    "acoustics_and_sound": {
     "timbre_summary": "Warm, round, with a long, even decay and a tuned tube resonator under each bar.",
     "excitation_physics": "A mallet strikes a wooden bar (contact time about 0.4 ms in the model so the spectrum reaches the upper modes).",
-    "resonator_physics": "A free-free bar (modes 1 : 2.757 : 5.404 for a uniform bar; tuned wooden bars carry ratios near 1 : 3.9 : 9.2) over a closed resonating tube or gourd.",
+    "resonator_physics": "A tuned wooden bar with modes near 1 : 4 : 10 (a tuned marimba bar; Yoo, Rossing and Lakin measured about 4.0 for the second mode) over a quarter-wave tube resonator per bar.",
     "dominant_body_modes_hz": null,
     "body_modes_status": "not measured",
     "inharmonicity_or_buzz": "Inharmonic bar modes by design; tuned bars shift them toward harmonic.",
@@ -11743,12 +11785,11 @@
         {
          "kind": "modal",
          "f1": "note",
-         "n": 4,
+         "n": 3,
          "ratios": [
           1.0,
-          3.92,
-          9.24,
-          16.27
+          4.0,
+          10.0
          ],
          "t60": 1.0,
          "damp_exp": 1.0,
@@ -11827,7 +11868,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Bork, I., Applied Acoustics 46 (1995)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
-    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)"
+    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (marimba bar tuned near 1:4:10; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -11865,7 +11907,7 @@
    "acoustics_and_sound": {
     "timbre_summary": "Bell-like, bright, with an octave-and-twelfth partial structure in each tuned note-field.",
     "excitation_physics": "A hand or mallet strikes a tuned note-field of the steel shell.",
-    "resonator_physics": "Note-field modes tuned 1:2:3 over a Helmholtz body.",
+    "resonator_physics": "Note-field modes tuned about 1:2:3:4 over a Helmholtz body. The untuned modes at 4.78 and 6.31 used by the shipped handpan preset are not confirmed for a steelpan.",
     "dominant_body_modes_hz": [
      98.0
     ],
@@ -11901,13 +11943,12 @@
         {
          "kind": "modal",
          "f1": "note",
-         "n": 5,
+         "n": 4,
          "ratios": [
           1.0,
           2.0,
           3.0,
-          4.78,
-          6.31
+          4.0
          ],
          "t60": 2.4,
          "t60_at_hz": 261.6,
@@ -11955,12 +11996,13 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_pitched",
     "mechanics_class": "keys",
-    "missing_physics_notes": "Nonlinear coupling between the note-field modes is not modelled; modes are fixed."
+    "missing_physics_notes": "Nonlinear coupling between the note-field modes is not modelled; modes are fixed. Quadratic coupling between the note-field modes (Monteil, Thomas and Touze; Hampton) shifts energy between partials during the note; modes here are fixed."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., The HANG: A Hand Played Steel Drum, ASA 142nd Meeting (2001)",
-    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)"
+    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (steelpan mode tuning and nonlinear coupling; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -11995,7 +12037,7 @@
    },
    "acoustics_and_sound": {
     "timbre_summary": "Twangy, with a pitch change by pressing a coin and an open or closed wah from the gourd.",
-    "excitation_physics": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length.",
+    "excitation_physics": "A stick (baqueta) strikes the wire string; a coin or stone pressed on it raises the pitch by about one semitone to one tone.",
     "resonator_physics": "A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body.",
     "dominant_body_modes_hz": [
      293.7
@@ -12095,7 +12137,8 @@
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
-    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)"
+    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (coin raises pitch 1 semitone to 1 tone; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -12239,7 +12282,7 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_membrane",
     "mechanics_class": "drum",
-    "missing_physics_notes": "The recipe covers MIDI 40-62 of the instrument's 40-64."
+    "missing_physics_notes": "The recipe covers MIDI 40-62 of the instrument's 40-64. A plywood front plate over a box cavity is a plate, not a stretched membrane; the Hornbostel-Sachs membranophone class is under review."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -12665,7 +12708,7 @@
      30,
      55
     ],
-    "typical_tuning": "A drone around D2 (varies with the log)",
+    "typical_tuning": "A drone at about 55-80 Hz; bore about 1.5 m; the resonances are a stretched quasi-harmonic series shaped by the vocal tract",
     "microtonal_capable": false,
     "roles": [
      "drone",
@@ -12796,7 +12839,8 @@
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Wolfe, J., UNSW Music Acoustics, brass pages",
-    "knowledgebase/cultures/world-other.md (repository note, status unverified)"
+    "knowledgebase/cultures/world-other.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (didgeridoo drone 55-80 Hz, quasi-harmonic bore; second-hand, from search summaries, not read in full)"
    ]
   },
   {
@@ -13086,7 +13130,7 @@
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_pitched",
     "mechanics_class": "drum",
-    "missing_physics_notes": "A log drum's tongues are pitched bars over a Helmholtz cavity."
+    "missing_physics_notes": "A log drum's tongues are pitched bars over a Helmholtz cavity. The resonator under the bar is a gourd or cavity (a Helmholtz resonator, one resonance), not a quarter-wave tube (1 : 3); the recipe's tube voice is a stand-in."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

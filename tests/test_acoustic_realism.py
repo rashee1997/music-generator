@@ -466,7 +466,8 @@ class MicArray(unittest.TestCase):
         import bank_performance as bp
         for bad in (dict(mics=[]), dict(mics=[dict(name='a', distance_m=0.0)]), dict(mics=[dict(name='a', distance_m=1.0, wat=1)]),
                     dict(mics=[dict(name='a', distance_m=1.0), dict(name='a', distance_m=2.0)]), dict(space='cathedral_of_nowhere'),
-                    dict(directivity_hz=10.0)):
+                    dict(source_radius_m=9.0), dict(align_to='nobody'),
+                    dict(mics=[dict(name='a', distance_m=1.0, capsule='ribbon')])):
             self.assertTrue(bp.validate({'mic_array': self._cfg(**bad)}), bad)
 
     def test_the_far_mic_is_later_quieter_and_duller_and_mostly_room(self):
@@ -474,28 +475,46 @@ class MicArray(unittest.TestCase):
         x = np.zeros((SR, 2), np.float32)
         x[0, :] = 1.0
         x = x + np.random.default_rng(1).standard_normal((SR, 2)).astype(np.float32) * 0.0
-        one = lambda **m: mic_array.apply(x, self._cfg(mics=[dict(name='m', **m)]), SR)
-        near = one(distance_m=0.35, azimuth_deg=0.0, room_db=-60.0)
-        far = one(distance_m=4.5, azimuth_deg=0.0, room_db=-60.0)
-        both = mic_array.apply(x, self._cfg(mics=[dict(name='n', distance_m=0.35, azimuth_deg=0.0, room_db=-60.0),
-                                                  dict(name='f', distance_m=4.5, azimuth_deg=0.0, room_db=-60.0)]), SR)
+        none = dict(room_db=-60.0, align_to='', source_radius_m=0.0)
+        one = lambda **m: mic_array.apply(x, self._cfg(mics=[dict(name='m', capsule='omni', **m)], **none), SR)
+        near = one(distance_m=0.35, azimuth_deg=0.0)
+        far = one(distance_m=4.5, azimuth_deg=0.0)
+        both = mic_array.apply(x, self._cfg(mics=[dict(name='n', distance_m=0.35, azimuth_deg=0.0, capsule='omni'),
+                                                  dict(name='f', distance_m=4.5, azimuth_deg=0.0, capsule='omni')], **none), SR)
         lag = int(round((4.5 - 0.35) / 343.0 * SR))
         self.assertEqual(len(both) - len(near), lag)
         self.assertGreater(float(np.abs(near[:50]).max()), 5.0 * float(np.abs(far).max()))      # 1/r: 4.5/0.35 = 12.9x
         self.assertLess(float(np.abs(both[5:lag - 5]).max()), 0.01 * float(np.abs(both[:5]).max()) + 0.05)   # quiet before the far mic arrives
         self.assertGreater(float(np.abs(both[lag - 2:lag + 60]).max()), 0.02)                               # and it does arrive
-        aligned = mic_array.apply(x, self._cfg(align=True, mics=[dict(name='n', distance_m=0.35), dict(name='f', distance_m=4.5)]), SR)
-        self.assertEqual(len(aligned), len(near))
+        aligned = mic_array.apply(x, self._cfg(align_to='f', mics=[dict(name='n', distance_m=0.35, capsule='omni'),
+                                                                   dict(name='f', distance_m=4.5, capsule='omni')], room_db=-60.0, source_radius_m=0.0), SR)
+        self.assertEqual(len(aligned), len(near))                    # the near mic waits for the far one: no inter-mic delay left
 
     def test_off_axis_loses_its_highs_and_the_room_keeps_its_level_with_distance(self):
         from instrument_engine import mic_array
         n = np.random.default_rng(2).standard_normal((SR, 2)).astype(np.float32) * 0.1
         hf = lambda y: float(np.abs(np.fft.rfft(y[:SR, 0]))[8000:].sum() / np.abs(np.fft.rfft(y[:SR, 0])).sum())
-        on = mic_array.apply(n, self._cfg(mics=[dict(name='m', distance_m=1.0, azimuth_deg=0.0, room_db=-60.0)]), SR)
-        off = mic_array.apply(n, self._cfg(mics=[dict(name='m', distance_m=1.0, azimuth_deg=80.0, room_db=-60.0)]), SR)
-        self.assertLess(hf(off), 0.7 * hf(on))
-        room = lambda r: float(np.sqrt(np.mean(mic_array.apply(n, self._cfg(mics=[dict(name='m', distance_m=r, room_db=-6.0, gain_db=0.0)]), SR)[SR // 2:] ** 2)))
-        self.assertGreater(room(8.0), 0.2 * room(1.0))      # the direct sound fell 18 dB; the room did not
+        base = dict(room_db=-60.0, align_to='')
+        on = mic_array.apply(n, self._cfg(mics=[dict(name='m', distance_m=1.0, azimuth_deg=0.0, capsule='omni')], **base), SR)
+        off = mic_array.apply(n, self._cfg(mics=[dict(name='m', distance_m=1.0, azimuth_deg=80.0, capsule='omni')], **base), SR)
+        power = lambda y: np.sqrt(np.abs(np.fft.rfft(y[:SR, 0])) ** 2 + np.abs(np.fft.rfft(y[:SR, 1])) ** 2)     # both channels: the mic pans too
+        band = lambda y: float(power(y)[5000:10000].sum())
+        self.assertLess(20 * np.log10(band(off) / band(on)), -8.0)      # the highs leave the beam: 1.086 (k a sin az)^2 dB, floored at -12 dB
+        lo = lambda y: float(power(y)[100:400].sum())
+        self.assertLess(abs(20 * np.log10(lo(off) / lo(on))), 1.5)      # below ~1 kHz an off-axis mic hears almost the same
+        room = lambda r: float(np.sqrt(np.mean(mic_array.apply(n, self._cfg(mics=[dict(name='m', distance_m=r, capsule='omni', gain_db=-40.0)], room_db=-6.0, align_to=''), SR)[SR // 2:] ** 2)))
+        self.assertAlmostEqual(room(8.0) / room(1.0), 1.0, delta=0.15)  # the direct sound is gone (-40 dB trim); the room is the same at every distance
+
+    def test_proximity_follows_the_gradient_law_and_an_omni_has_none(self):
+        from instrument_engine import mic_array
+        f = np.array([40.0, 100.0, 1000.0])
+        card = mic_array.proximity_db(f, 0.35, 'cardioid')
+        fig8 = mic_array.proximity_db(f, 0.35, 'figure8')
+        self.assertTrue(np.all(fig8 > card) and np.all(np.diff(card) < 0))
+        self.assertAlmostEqual(float(card[0]), 8.0, delta=0.2)           # 20 log10((1 + sqrt(1 + 1/(kr)^2)) / 2) at 40 Hz, 0.35 m
+        self.assertLess(float(card[2]), 0.1)
+        self.assertEqual(float(mic_array.proximity_db(f, 0.35, 'omni').max()), 0.0)
+        self.assertLessEqual(float(mic_array.proximity_db(np.array([20.0]), 0.05, 'figure8').max()), 12.0)
 
     def test_a_santoor_through_the_array_differs_and_stays_mono_safe(self):
         import bank_performance as bp

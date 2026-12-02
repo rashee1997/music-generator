@@ -34,7 +34,7 @@ KEYS = {
                'start_cc', 'hold_ms', 'channels', 'note'),
     'mics': ('enabled', 'max_passes', 'note'),
     # simulated microphone positions of a MODELLED instrument (instrument_engine/mic_array.py); `mics` above is a bank's recorded sets
-    'mic_array': ('enabled', 'mics', 'space', 'reference_m', 'directivity_hz', 'off_axis_rolloff', 'align', 'note'),
+    'mic_array': ('enabled', 'mics', 'space', 'reference_m', 'source_radius_m', 'directivity_floor_db', 'room_db', 'align_to', 'note'),
     'audit': ('min_rr', 'require_release', 'note'),
 }
 # name -> (low, high, kind). A range is the contract: a number outside it is refused, not clamped.
