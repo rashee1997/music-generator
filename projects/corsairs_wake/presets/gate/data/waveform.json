@@ -1,0 +1,85 @@
+{
+  "duration_s": 89.58063492063492,
+  "sections": [
+    {
+      "name": "sails_up",
+      "start_s": 0.0,
+      "end_s": 11.614,
+      "dyn": 0.78
+    },
+    {
+      "name": "the_chase",
+      "start_s": 11.614,
+      "end_s": 27.365,
+      "dyn": 0.86
+    },
+    {
+      "name": "broadside",
+      "start_s": 27.365,
+      "end_s": 42.732,
+      "dyn": 0.95
+    },
+    {
+      "name": "the_kraken",
+      "start_s": 42.732,
+      "end_s": 56.661,
+      "dyn": 0.9
+    },
+    {
+      "name": "the_wake",
+      "start_s": 56.661,
+      "end_s": 71.229,
+      "dyn": 0.92
+    },
+    {
+      "name": "final_charge",
+      "start_s": 71.229,
+      "end_s": 86.079,
+      "dyn": 1.0
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "choir",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "hurdy",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "iron",
+      "PASS"
+    ],
+    [
+      0.6153,
+      "stem.tick",
+      "bass",
+      "PASS"
+    ],
+    [
+      14.3383,
+      "stem.tick",
+      "bells",
+      "PASS"
+    ],
+    [
+      31.8926,
+      "stem.tick",
+      "reed",
+      "PASS"
+    ],
+    [
+      42.7712,
+      "stem.tick",
+      "kraken",
+      "PASS"
+    ]
+  ]
+}

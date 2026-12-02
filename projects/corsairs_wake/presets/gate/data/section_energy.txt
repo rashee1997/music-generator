@@ -1,0 +1,8 @@
+rho: 0.943
+section,start_s,end_s,promised,level_db
+sails_up,0.00,11.61,0.780,-19.86
+the_chase,11.61,27.36,0.860,-17.97
+broadside,27.36,42.73,0.950,-16.58
+the_kraken,42.73,56.66,0.900,-18.58
+the_wake,56.66,71.23,0.920,-17.52
+final_charge,71.23,86.08,1.000,-16.49

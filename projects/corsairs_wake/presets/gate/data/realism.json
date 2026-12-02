@@ -1,0 +1,155 @@
+{
+  "master": "corsairs_wake.wav",
+  "report": {
+    "source": {
+      "sr": 44100,
+      "seconds": 89.58,
+      "stems": 12
+    },
+    "1_timbre_loudness": {
+      "value": 1.22,
+      "hf_shift_db": 0.22,
+      "centroid_quiet_hz": 466.9,
+      "centroid_loud_hz": 537.6,
+      "verdict": "WARN",
+      "note": "loud and quiet differ mainly in volume"
+    },
+    "2_ensemble": {
+      "value": 3,
+      "tracks": 3,
+      "verdict": "WARN",
+      "note": "3 player(s) across 3 section part(s); each section is one player multiplied"
+    },
+    "3_transient": {
+      "value": 0.9798,
+      "onsets": 259,
+      "verdict": "PASS",
+      "note": "attacks vary"
+    },
+    "4_depth": {
+      "value": 3.08,
+      "wet_share": 0.3296,
+      "verdict": "PASS",
+      "note": "detail sits in front of the room"
+    },
+    "6_distance": {
+      "value": 16,
+      "far": 2,
+      "missing_model": 2,
+      "predicted_4k_loss_db": 0.12,
+      "verdict": "WARN",
+      "note": "2 far source(s) have no temperature/humidity air model"
+    },
+    "7_openness": {
+      "value": -2.21,
+      "verdict": "WARN",
+      "note": "the top closes in at density"
+    },
+    "8_phrasing": {
+      "value": 4.49,
+      "peak_pct": 11.56,
+      "elastic": false,
+      "verdict": "PASS",
+      "note": "bar-scale breathing"
+    },
+    "5_low_mid": {
+      "value": -5.56,
+      "low_mid_over_sub_db": 1.64,
+      "low_mid_growth_db": 1.99,
+      "sub_growth_db": 3.12,
+      "verdict": "PASS",
+      "note": "lean low-mids, sub carries the weight"
+    },
+    "9_vibrato": {
+      "value": 1.0,
+      "parts": {
+        "choir": 1.0,
+        "hurdy": 0.5,
+        "kraken": 1.0
+      },
+      "verdict": "PASS",
+      "note": "every sustained part moves in pitch"
+    },
+    "10_repetition": {
+      "value": 0.0,
+      "parts": {
+        "bass": 0.0,
+        "bells": 0.0,
+        "choir": 0.0,
+        "drum": 0.0,
+        "fiddle": 0.0,
+        "horn": 0.0,
+        "iron": 0.0,
+        "kraken": 0.0,
+        "plate": 0.0,
+        "reed": 0.0,
+        "ticks": 0.0
+      },
+      "verdict": "PASS",
+      "note": "repeated attacks differ"
+    },
+    "11_velocity_response": {
+      "value": 0.08,
+      "parts": {
+        "bass": 0.57,
+        "bells": 0.26,
+        "horn": 0.08,
+        "iron": -0.0,
+        "reed": -0.14
+      },
+      "centroid_spread_octaves": {
+        "bass": 0.186,
+        "bells": 0.029,
+        "horn": 0.084,
+        "iron": 0.341,
+        "reed": 0.103
+      },
+      "verdict": "WARN",
+      "note": "4 part(s) get louder but not brighter with velocity (a one-sample layer): bells, horn, iron, reed"
+    },
+    "12_coherence": {
+      "value": 0.72,
+      "mid": 0.65,
+      "verdict": "PASS",
+      "note": "the top of the mix is decorrelated between the channels"
+    },
+    "13_sub_weight": {
+      "value": -14.7,
+      "loss_db": 7.5,
+      "carriers": 1,
+      "verdict": "WARN",
+      "note": "1 stem(s) carry the sub (drum) but the master keeps 7.5 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+    },
+    "14_air": {
+      "value": -47.2,
+      "band_limited": 7,
+      "verdict": "WARN",
+      "note": "8-16 kHz is thin; 7 part(s) hold nothing there in their own samples (bass, bells, choir, drum, horn, iron): EQ cannot add a band the samples lack, so use a preset `air` treatment or a bank that has it"
+    },
+    "15_dynamic_scale": {
+      "value": 3.3,
+      "basis": "section means",
+      "verdict": "WARN",
+      "note": "the loud and the quiet passages are close in level: fortissimo reads polite"
+    },
+    "16_impact_attack": {
+      "value": 3.5,
+      "parts": 2,
+      "soft_attack": 0,
+      "verdict": "PASS",
+      "note": "struck onsets rise fast or carry a click"
+    },
+    "17_foreground": {
+      "value": null,
+      "verdict": "N/A",
+      "note": "the score declares no `foreground` voices"
+    },
+    "18_harmonic_motion": {
+      "value": 4,
+      "sections": 6,
+      "moving_bass_sections": 6,
+      "verdict": "PASS",
+      "note": "4 pitch-class change(s) between sections; 6 section(s) move the bass"
+    }
+  }
+}
