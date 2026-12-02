@@ -32,6 +32,26 @@ shipped one of the same name). `instrument_synth.py laws` prints the whole decla
 because a one-layer GM sample is dry and the same note every time. `closed_loop_future` entries are played by their approximation and the report says so. Every number in a scaffolded preset
 is a starting value of its mechanism, not a measurement of one instrument: measure a recording before presenting it as the instrument.
 
+## Hybrid and invented instruments (`hybrid:<name>`)
+
+A model has velocity, takes and a placed room but no recorded body; a SoundFont program has a body but is dry and repeats. A **hybrid** plays the same written part
+through both and sums them into ONE stem (`scripts/hybrid.py`, presets in `references/data/presets/hybrids/` or `<project>/presets/hybrids/`), so the mix, the gate and
+the score see one instrument. Use it for an instrument that does not exist: a bowed glass over a cello, a flute that breathes a choir, a handpan with a music-box tick.
+
+```json
+{"character": "...", "invention": true, "sustain": true, "range": [36, 96],
+ "layers": [{"name": "glass", "source": "model", "instrument": "glass_harmonica", "gain_db": -2, "pitch_range": [60, 96], "why": "..."},
+            {"name": "body",  "source": "sf2",   "instrument": "cello", "gain_db": -5, "hpf_hz": 60, "why": "..."}],
+ "sources": ["the physics each model layer rests on"]}
+```
+
+A layer is a `model` (any `instrument/2` or `modal/1` preset, played as `synth:<name>`, through the mic array) or an `sf2` (a General MIDI name). Per layer: `gain_db`,
+`transpose`, `delay_ms`, `hpf_hz`, `lpf_hz`, `velocity_scale`, `pitch_range`, and a `why`. A hybrid must have at least one of each source, a `sources` list and a reason per
+layer, or `presets.py validate` and the project gate refuse it. Every layer plays the same humanized performance (the same seed). Seven ship: `glass_cello`, `breath_choir`,
+`steel_music_box`, `ember_santoor`, `bowl_pad`, `glass_celesta`, `rail_marimba`, built on two invented models, `rail_harp` and `glass_santoor`. An invented model is declared an
+invention in its summary and notes; its decay times and stiffness are starting values for the sound, never measurements of an object. A hybrid is a stem, not a recording of a
+real instrument, and the report says which layers played.
+
 ## Choose the source, in this order
 
 | The brief wants | Use | Why |

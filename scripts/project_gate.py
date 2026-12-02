@@ -453,6 +453,18 @@ def track_problems(score, project):
             out += [f'vocals/{_norm(tr["instrument"])}.json: {w}' for w in vcfg.validate(vp)]
             if _owned(vp) and _placeholder(vp.get('character')):
                 out.append(f'vocals/{_norm(tr["instrument"])}.json: "character" is empty or still the placeholder; write one sentence on who sings and how')
+        if str(tr.get('instrument', '')).startswith('hybrid:'):
+            import hybrid
+            slug = str(tr['instrument']).split(':', 1)[1]
+            try:
+                hp = hybrid.preset(tr['instrument'])
+            except ValueError as ex:
+                out.append(f'track "{tr.get("name", i)}": {ex}')
+                continue
+            out += [f'presets/hybrids/{slug}.json: {x}' for x in hybrid.problems(hp)]
+            if _owned(hp) and _placeholder(hp.get('character')):
+                out.append(f'presets/hybrids/{slug}.json: "character" is empty or still the placeholder; write one sentence on the instrument')
+            continue
         if is_builtin(tr):
             continue
         inst = tr.get('instrument', '')

@@ -1,0 +1,31 @@
+{
+  "name": "ember_santoor",
+  "character": "A struck-string instrument that does not exist: the waveguide santoor's shimmering courses with a sampled harp bloom underneath, as if the dulcimer were strung inside a concert harp.",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    48,
+    86
+  ],
+  "layers": [
+    {
+      "name": "courses",
+      "source": "model",
+      "instrument": "santoor",
+      "gain_db": -1.0,
+      "why": "three-string courses with strike position, stiffness and a hard strike's pitch rise"
+    },
+    {
+      "name": "bloom",
+      "source": "sf2",
+      "instrument": "harp",
+      "gain_db": -8.0,
+      "delay_ms": 6.0,
+      "lpf_hz": 5000,
+      "why": "a sampled plucked body a few milliseconds behind the hammer for a wooden resonance"
+    }
+  ],
+  "sources": [
+    "Smith, J. O., Physical Audio Signal Processing (CCRMA online book): the waveguide string of the model layer."
+  ]
+}

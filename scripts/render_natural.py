@@ -80,6 +80,7 @@ import cli_util
 import family_dsp
 import families
 import strike_response
+import hybrid
 
 SR = 44100
 
@@ -551,7 +552,7 @@ def _timbre_block(tr):
     blk = tr.get('timbre_dynamics') or (inst_cfg or {}).get('timbre_dynamics')
     if not blk:
         return None
-    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:')):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:', 'hybrid:')):
         raise ValueError(f'track "{tr.get("name", raw)}": timbre_dynamics is for a played instrument, not {raw}')
     if not isinstance(blk, dict):
         raise ValueError(f'track "{tr.get("name", raw)}": timbre_dynamics must be an object')
@@ -622,7 +623,7 @@ def _register_split(tr):
     if not blk or tr.get('_register_split'):
         return None
     raw = str(tr.get('instrument', 'piano'))
-    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:')) or tr.get('role') in ('drum', 'environment'):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'synth:', 'hybrid:')) or tr.get('role') in ('drum', 'environment'):
         return None
     split = int(blk.get('split_pitch', 72))
     notes = [n for n in tr.get('notes', []) if isinstance(n.get('p'), (int, float))]
@@ -636,7 +637,7 @@ def _register_split(tr):
 def _is_sfz_track(tr):
     """True when render_track would take the SFZ path for this track (mirrors its dispatch order)."""
     raw_inst = str(tr.get('instrument', 'piano'))
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
+    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
         return False
     if raw_inst.startswith('sfz:'):
         return True
@@ -746,6 +747,26 @@ def _mic_treat(x, layer):
     return x.astype(np.float32)
 
 
+def _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead):
+    """One stem for `hybrid:<name>`: the same part through each layer (a model, a SoundFont program), treated and summed.
+
+    Every layer is an ordinary track (`hybrid.layer_track`), so it takes the whole normal path: its humanizer (same seed, so the layers move
+    like one player), its bank or its model with the mic array. A layer that fails is an error, never a quiet drop."""
+    p = hybrid.preset(tr.get('instrument'))
+    bad = hybrid.problems(p)
+    if bad:
+        raise ValueError(f'hybrid "{hybrid.name_of(tr.get("instrument"))}": ' + '; '.join(bad))
+    parts = []
+    for ly in p['layers']:
+        sub = hybrid.layer_track(tr, ly)
+        if not sub['notes']:
+            continue
+        y = render_track(sub, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)
+        parts.append(hybrid.treat(y, ly, SR))
+    _record(tr.get('name', 'hybrid'), hybrid=[ly['name'] for ly in p['layers']])
+    return hybrid.mix(parts) if parts else np.zeros((SR // 10, 2), np.float32)
+
+
 def render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None):
     """Return stereo float32 stem for one track (list of notes -> audio).
 
@@ -754,6 +775,8 @@ def render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None
     run and a parallel stage would wait on that slot forever instead of reporting the failure.
     """
     try:
+        if hybrid.is_hybrid(tr.get('instrument')):
+            return _apply_variety(tr, _apply_timbre(tr, _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)), tm, seed)
         split = _register_split(tr)
         if split:
             blk, lo, hi = split
@@ -801,7 +824,7 @@ def _velocity_timbre(tr):
     if not blk:
         return None
     name = tr.get('name', raw_inst)
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'sfz:', 'synth:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
+    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'sfz:', 'synth:', 'hybrid:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
         raise ValueError(f'track "{name}": velocity_timbre emulates a SoundFont\'s missing velocity layers; '
                          f'this track is not a plain SoundFont track')
     if not isinstance(blk, dict) or any(k not in VELOCITY_TIMBRE_KEYS for k in blk):
@@ -1417,7 +1440,7 @@ _CODE_HASH = None
 _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py', 'humanize.py', 'vocals.py',
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
-                'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py',
+                'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py',
                 '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
                 '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
@@ -1443,7 +1466,7 @@ def _sfz_patch_id(tr):
         import sfz_libs
         import sfz_render
         raw_inst = str(tr.get('instrument', 'piano'))
-        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
+        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
             return None
         inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(_name(raw_inst))
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
@@ -1745,6 +1768,11 @@ def _is_sustained(tr):
     """A voice that holds a note until told to stop: a bowed, blown or sung instrument or a pad. A struck, plucked or
     one-shot sound has its own decay and is not cut (its release is the sound)."""
     raw = str((tr or {}).get('instrument', ''))
+    if hybrid.is_hybrid(raw):                          # the hybrid declares whether it holds a note
+        try:
+            return bool(hybrid.preset(raw).get('sustain'))
+        except ValueError:
+            return False
     if raw.startswith('synth:'):                       # the preset knows: friction/air holds, an impact decays
         try:
             import instrument_synth as isyn

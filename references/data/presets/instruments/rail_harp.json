@@ -1,0 +1,24 @@
+{
+  "kind": "instrument",
+  "name": "rail_harp",
+  "engine": "instrument/2",
+  "summary": "INVENTED: a row of long steel rails hung on cords and struck with a hard mallet, tuned like a metallophone but with a ring that lasts ten seconds.",
+  "range": [36, 72],
+  "sustain": false,
+  "velocity": {"level_exp": 1.3},
+  "voices": [
+    {"name": "rail", "excite": {"kind": "impact", "tau": 0.0005},
+     "resonators": [{"kind": "modal", "f1": "note", "n": 4, "ratios": [1.0, 2.757, 5.404, 8.933], "t60": 7.0, "t60_at_hz": 261.6, "damp_exp": 0.8, "gain_exp": 1.0, "strike_spread": 0.1}],
+     "events": {"kind": "single"}, "velocity": {"brightness": 0.35, "tau_shorten": 0.4}},
+    {"name": "hum", "gain_db": -10.0, "excite": {"kind": "impact", "tau": 0.004},
+     "resonators": [{"kind": "modal", "f1": "note", "n": 2, "ratios": [1.0, 2.0], "t60": 3.5, "t60_at_hz": 261.6, "damp_exp": 0.6, "gain_exp": 0.3}],
+     "events": {"kind": "single"}},
+    {"name": "strike", "gain_db": -30.0, "excite": {"kind": "burst", "tau": 0.002, "color": "white"},
+     "resonators": [{"kind": "bandpass", "band": [2500, 9000], "order": 2}], "events": {"kind": "single"}}
+  ],
+  "notes": "An instrument that does not exist: steel bars hung free like a xylophone's, but long and thick enough to ring for seconds. The modes are the textbook free-free uniform bar (1 : 2.757 : 5.404 : 8.933); the decay times are STARTING VALUES, not measurements of any rail. No resonator tubes: the hum voice stands for the rail's own low radiation. Heard through the model's simulated mic array, or layered under a sampled part in a hybrid.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998): the free-free bar modes 1 : 2.757 : 5.404 : 8.933.",
+    "Rossing, T. D., 'Acoustics of percussion instruments: an update', Acoustical Science and Technology 25(6) (2004): struck metal bars."
+  ]
+}
