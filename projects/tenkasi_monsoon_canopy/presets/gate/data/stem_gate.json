@@ -2,17 +2,17 @@
   "meta": {
     "stage": "stem",
     "mode": "full",
-    "fails": 1,
+    "fails": 2,
     "warns": 0,
     "rows": 68,
     "profile": "tenkasi_monsoon_canopy",
-    "total_ms": 1333.2248720000734,
+    "total_ms": 954.0312520000498,
     "timings": {
-      "bowl": 1088.6669379999603,
+      "bowl": 0.0,
       "glass_santoor": 0.0,
       "gong": 0.0,
       "monsoon": 0.0,
-      "santoor": 707.7186540000184,
+      "santoor": 761.7173520000051,
       "tabla_bayan": 0.0,
       "tabla_dayan": 0.0,
       "tanpura": 0.0
@@ -722,18 +722,18 @@
         "stage": "stem",
         "stem": "santoor",
         "level": "PASS",
-        "value": 1.052144667092591e-05,
+        "value": 3.7239529416810193e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009894785533290742,
+        "margin": -0.000996276047058319,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
+        "detail": "stem \"santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          9.86860944320664e-13,
-          5.965215272068322e-13
+          2.792978153701758e-12,
+          4.276779857679704e-12
         ],
-        "drift": 1.052144667092591e-05
+        "drift": 3.7239529416810193e-06
       },
       {
         "row": "stem.clipping",
@@ -772,19 +772,19 @@
         "stage": "stem",
         "stem": "santoor",
         "level": "FAIL",
-        "value": 39.99999999999204,
+        "value": 34.99999999999659,
         "unit": "ms",
         "threshold": 20.0,
-        "margin": 19.999999999992042,
+        "margin": 14.99999999999659,
         "worst_times_s": [
-          80.455
+          86.13
         ],
         "calibrated": false,
-        "detail": "stem \"santoor\": longest hole 40 ms (limit 20-1000 ms), floor -82.4 dBFS; 1 hole(s)",
+        "detail": "stem \"santoor\": longest hole 35 ms (limit 20-1000 ms), floor -82.5 dBFS; 1 hole(s)",
         "holes": [
           {
-            "start_s": 80.455,
-            "length_ms": 40.0
+            "start_s": 86.13,
+            "length_ms": 35.0
           }
         ]
       },
@@ -807,17 +807,19 @@
         "row": "stem.edge",
         "stage": "stem",
         "stem": "santoor",
-        "level": "PASS",
-        "value": 0.0,
+        "level": "FAIL",
+        "value": 307.50000000000455,
         "unit": "ms",
         "threshold": 25.0,
-        "margin": -25.0,
-        "worst_times_s": [],
+        "margin": 282.50000000000455,
+        "worst_times_s": [
+          88.38
+        ],
         "calibrated": false,
-        "detail": "stem \"santoor\": audible span 11.195-89.065 s against score notes 11.250-88.688 s: leading silence -55 ms, trailing silence -377 ms (limit 25 ms)",
-        "head_ms": -55.0,
-        "tail_ms": -377.5,
-        "fail": false
+        "detail": "stem \"santoor\": audible span 11.185-88.380 s against score notes 11.250-88.688 s: leading silence -65 ms, trailing silence 308 ms (limit 25 ms)",
+        "head_ms": -65.0,
+        "tail_ms": 307.5,
+        "fail": true
       },
       {
         "row": "stem.dead",
@@ -830,42 +832,42 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"santoor\": own median -21.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+        "detail": "stem \"santoor\": own median -22.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "alap",
             "start_s": 11.25,
-            "measured_db": -22.56,
-            "expected_db": -24.96,
+            "measured_db": -22.88,
+            "expected_db": -25.54,
             "dyn": 0.3
           },
           {
             "section": "tabla_enters",
             "start_s": 30.0,
-            "measured_db": -21.43,
-            "expected_db": -21.43,
+            "measured_db": -21.92,
+            "expected_db": -22.02,
             "dyn": 0.45
           },
           {
             "section": "jod",
             "start_s": 45.0,
-            "measured_db": -21.25,
-            "expected_db": -18.24,
+            "measured_db": -22.02,
+            "expected_db": -18.83,
             "dyn": 0.65
           },
           {
             "section": "jhala_tihai",
             "start_s": 60.0,
-            "measured_db": -26.15,
-            "expected_db": -14.94,
+            "measured_db": -26.12,
+            "expected_db": -15.53,
             "dyn": 0.95
           },
           {
             "section": "release",
             "start_s": 75.0,
-            "measured_db": -19.22,
-            "expected_db": -28.48,
+            "measured_db": -21.37,
+            "expected_db": -29.06,
             "dyn": 0.2
           }
         ],
@@ -1395,8 +1397,8 @@
       }
     ],
     "duration_s": 101.13113378684807,
-    "cached_stems": 6,
-    "measured_stems": 2
+    "cached_stems": 7,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -1562,7 +1564,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+      "detail": "stem \"santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -1577,7 +1579,7 @@
     {
       "level": "FAIL",
       "row": "stem.dropout",
-      "detail": "stem \"santoor\": longest hole 40 ms (limit 20-1000 ms), floor -82.4 dBFS; 1 hole(s)"
+      "detail": "stem \"santoor\": longest hole 35 ms (limit 20-1000 ms), floor -82.5 dBFS; 1 hole(s)"
     },
     {
       "level": "PASS",
@@ -1585,14 +1587,14 @@
       "detail": "stem \"santoor\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
     },
     {
-      "level": "PASS",
+      "level": "FAIL",
       "row": "stem.edge",
-      "detail": "stem \"santoor\": audible span 11.195-89.065 s against score notes 11.250-88.688 s: leading silence -55 ms, trailing silence -377 ms (limit 25 ms)"
+      "detail": "stem \"santoor\": audible span 11.185-88.380 s against score notes 11.250-88.688 s: leading silence -65 ms, trailing silence 308 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"santoor\": own median -21.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"santoor\": own median -22.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",

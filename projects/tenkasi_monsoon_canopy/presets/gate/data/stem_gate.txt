@@ -1,4 +1,4 @@
-stem gate: 1 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 1333 ms
+stem gate: 2 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 954 ms
 [PASS] stem.dc: stem "bowl": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bowl": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bowl": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -31,13 +31,13 @@ stem gate: 1 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 1333 ms
 [PASS] stem.edge: stem "monsoon": audible span 0.000-90.155 s against score notes 0.000-90.000 s: leading silence 0 ms, trailing silence -155 ms (limit 25 ms)
 [PASS] stem.tick: stem "monsoon": onset autocorrelation 0.26 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1234 strong onset(s) of 1673, 443 on the grid, IOI CV 0.650; peak rise 5.30 dB at those onsets over 1234 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00
 [PASS] stem.dead: stem "monsoon": own median -56.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
-[PASS] stem.dc: stem "santoor": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
+[PASS] stem.dc: stem "santoor": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "santoor": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "santoor": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[FAIL] stem.dropout: stem "santoor": longest hole 40 ms (limit 20-1000 ms), floor -82.4 dBFS; 1 hole(s)
+[FAIL] stem.dropout: stem "santoor": longest hole 35 ms (limit 20-1000 ms), floor -82.5 dBFS; 1 hole(s)
 [PASS] stem.cut: stem "santoor": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "santoor": audible span 11.195-89.065 s against score notes 11.250-88.688 s: leading silence -55 ms, trailing silence -377 ms (limit 25 ms)
-[PASS] stem.dead: stem "santoor": own median -21.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[FAIL] stem.edge: stem "santoor": audible span 11.185-88.380 s against score notes 11.250-88.688 s: leading silence -65 ms, trailing silence 308 ms (limit 25 ms)
+[PASS] stem.dead: stem "santoor": own median -22.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "santoor": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "tabla_bayan": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "tabla_bayan": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
