@@ -1,5 +1,21 @@
 # Commercial-grade gap analysis: what is missing, and why
 
+## Status (renderer natural-13)
+
+| Roadmap item | Now in the engine |
+|---|---|
+| 1. A velocity-layered default for orchestral families | the native CPU sampler (`scripts/sampler_engine/`) plays VS Chamber Orchestra 2 CE (CC0) and every catalogued SFZ library, with equal-power velocity crossfades, an expression crossfade inside held notes, round robin, keyswitches, key and duration splits and steady-part looping; AGENTS.md section 5 makes it the default for orchestral parts |
+| 2. Measured, licence-clear hall IRs | `room.ir` in a space preset (`scripts/mix_engine/measured_ir.py`); the Detmold Konzerthaus (CC BY 4.0) decoded from its open array by `scripts/helpers/ir_convert.py` |
+| 3. Compose first, compliance after | AGENTS.md section 1b; `direction/composer_brief.json` checked by `scripts/composer_brief.py` and on every render by `preflight.composer_brief` |
+| 4. A phrase language and an executable idiom library | `scripts/phrase.py`, `scripts/idioms.py`, `references/data/presets/idioms/` |
+| 5. Generate many, keep the best | `scripts/candidates.py` (seeded developments, ranked; an exact copy ranks last) |
+| 6. Body stage, models fitted to recordings, expressive vibrato | the `body` resonator stage, `spectral/1` (spectral modelling from recordings at several dynamics), vibrato `rate_jitter`, `depth_jitter`, `jitter_s`, `am_db` |
+| 7. Phrase-level expression | the dynamics curve drives the expression crossfade of every sustained sampled part (`dyn_xfade`) |
+| 8. Spectral-modelling backend | `scripts/spectral_model.py`: on a recorded violin-section note its long-term spectrum is 2.2 dB (soft layer) and 5.5 dB (loud layer) from the recording, against 16.5-17.2 dB for the earlier source-filter violin model |
+
+The worked example is `projects/antigravity_theme_after/` against `projects/antigravity_theme/`. The analysis below is the
+diagnosis that led to these items, kept as it was written.
+
 Date: 2026-12-02. Method: code reading, measurements of the committed project scores (14 of 17 parse with a `tracks` list of objects), the shipped bank audit
 (`assets/soundfonts/audit/`), the project STATUS files, the git history, and web research (sources at the end).
 Nothing was rendered or auditioned for this report.
