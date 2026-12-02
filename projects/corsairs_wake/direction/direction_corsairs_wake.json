@@ -1,0 +1,791 @@
+{
+  "title": "Corsair's Wake",
+  "project": "An original 90-second epic hybrid-orchestral pirate adventure theme. Not a medley and not a quotation of any existing pirate score: one invented hook, a 6/8 salt-spray pulse and modelled instruments.",
+  "version": 1,
+  "medium": "film",
+  "brief": "\"create 90 sec epic pirates of the Caribbean like theme , but should be unique use full creative direction, full custom instruments with hybrid approach, don't made slow fucks , just want full epic cinematic scoring\"",
+  "audience": "a listener who wants the size and momentum of a modern cinematic adventure cue, heard on speakers or headphones, with no patience for a slow atmospheric opening",
+  "purpose": "a 90-second theme that states its hook in the first bar and drives without a single slow section: sails up, chase, broadside, the kraken, the wake, the final charge",
+  "point_of_view": "the ship itself: the deck underfoot, the rigging overhead, the water close by. The camera is on board and moving, never contemplative.",
+  "job": [
+    "state the hook inside the first two bars, with drums already playing",
+    "never stop the pulse: tempo rises at every section boundary from 152 to 176 BPM",
+    "keep the theme recognisable through six changes of register, orchestration and harmony",
+    "make the last section the peak, and leave the final hit unresolved instead of fading out a climax"
+  ],
+  "story": "A corsair ship gets under way at first light; a sail is sighted and the chase begins; a broadside lands with the full band; something enormous answers from below (the kraken); the ship comes out of it still driving; the final charge lifts the theme a whole tone and ends on an open E chord.",
+  "duration_s": 90.0,
+  "in_point_s": 0.0,
+  "out_point_s": 90.0,
+  "ending": "tail_out",
+  "feel": [
+    "epic",
+    "adventurous",
+    "relentless",
+    "triumphant"
+  ],
+  "avoid_feel": [
+    "calm",
+    "tender",
+    "sad",
+    "playful",
+    "ambient"
+  ],
+  "sections": [
+    {
+      "name": "sails_up",
+      "start_s": 0.0,
+      "end_s": 11.614,
+      "energy": 0.78,
+      "role": "place",
+      "action": "First light on deck; the wheel turns and the ship answers. No establishing drone: the drums are already going.",
+      "music": "fiddle states the hook at once over the hurdy-drone, the waveguide bass ostinato and the war drum; rigging ticks keep the 6/8; the horn answers in bar 5. Nothing rests."
+    },
+    {
+      "name": "the_chase",
+      "start_s": 11.614,
+      "end_s": 27.365,
+      "energy": 0.86,
+      "role": "build",
+      "action": "A sail on the horizon; the deck goes quiet with work, then the chase is on.",
+      "music": "the drum pattern thickens and the bass pushes eighths; the hook is sequenced up four times (D, E, F, G); the horn takes the hook down an octave as a canon; the choir enters at mf; a plate swell opens the section."
+    },
+    {
+      "name": "broadside",
+      "start_s": 27.365,
+      "end_s": 42.732,
+      "energy": 0.94,
+      "role": "peak",
+      "action": "Guns run out and fire; smoke rolls across the deck.",
+      "music": "the hook moves up a minor third to F with a major third, the low brass ostinato enters on the downbeat of every bar, the choir is in octaves, the reed whistles a descant, the fiddle takes the hook an octave up."
+    },
+    {
+      "name": "the_kraken",
+      "start_s": 42.732,
+      "end_s": 56.661,
+      "energy": 0.97,
+      "role": "peak",
+      "action": "The water goes black and something answers the guns from below.",
+      "music": "the floor drops to an E-flat Phrygian pedal; the fiddle rests for four bars and then plays the cell augmented and rising; the invented kraken choir clusters over it; low brass stabs, a plate wash and the accelerating drum. A tritone is held, never resolved."
+    },
+    {
+      "name": "the_wake",
+      "start_s": 56.661,
+      "end_s": 71.229,
+      "energy": 0.9,
+      "role": "build",
+      "action": "The ship comes out of the swell still moving; the crew finds the wind again.",
+      "music": "the hook returns augmented over the unchanged driving pulse, horn and fiddle hand it back and forth at phrase ends, then the theme is stated fast in G minor and climbs to a high D. The density drops one part (kraken choir out) and the register rises."
+    },
+    {
+      "name": "final_charge",
+      "start_s": 71.229,
+      "end_s": 90.0,
+      "energy": 1.0,
+      "role": "peak",
+      "action": "Full sail at the enemy line; one bar of drums alone, then the last hit.",
+      "music": "the whole theme is lifted a whole tone to E, every part plays, the fiddle and horn are doubled at the octave; bar 73 is drums only (the deliberate breath); the last hit lands on bar 74 and rings unresolved over E with a B on top while the room and the master fade take it out."
+    }
+  ],
+  "motifs": [
+    {
+      "name": "the_wake_cell",
+      "first_at_s": 0.0,
+      "shape": "A4 (dotted quarter) C5 B4 E5 (three eighths) | D5 (quarter) C5 B4 A4: a rise to the ninth, then a stepwise fall; the long note is always on beat one and the short push always into beat three",
+      "returns": "stated by the fiddle alone (bar 1); octave up (bar 5); sequenced up D-E-F-G (bars 15-18); doubled by the horn in canon (15-18); moved to F minor-third up with the full band (25); augmented over the Eb pedal (43-46); augmented over the driving pulse (52-54); in G minor fast (60); lifted a whole tone to E, tutti (66); answered by the same shape at half speed under the final hit"
+    },
+    {
+      "name": "the_horn_call",
+      "first_at_s": 4.7,
+      "shape": "A3 held, C4, then D4 long: a two-note lift onto the tonic, a signal call rather than a tune",
+      "returns": "answered in bar 5 and 7; canon of the main cell from bar 15; low-brass riff from bar 29; Eb stabs in the kraken; doubled with the fiddle in the final charge"
+    }
+  ],
+  "instruments": [
+    "fiddle",
+    "horn",
+    "iron",
+    "bass",
+    "drum",
+    "ticks",
+    "plate",
+    "bells",
+    "reed",
+    "choir",
+    "kraken",
+    "hurdy"
+  ],
+  "avoid_sounds": [
+    "solo piano",
+    "acoustic guitar",
+    "pan flute",
+    "synth supersaw",
+    "four-on-the-floor kick",
+    "ambient pad-only opening"
+  ],
+  "pulse": "steady, accelerating",
+  "tempo_bpm": [
+    152,
+    176
+  ],
+  "meter": {
+    "plan": "6/8 throughout (two groups of three, 3+3), 3 quarter-beats per bar, 76 bars",
+    "why": "the brief asks for a ship under sail that never goes slow: 6/8 gives the two-lift lilt of a deck gait and keeps the eighth-note pulse alive under a brass theme, while 4/4 would turn the same material into a march with a heavier downbeat",
+    "considered": [
+      {
+        "meter": "4/4",
+        "rejected_because": "it puts one heavy accent on beat one and makes the ostinato read as a martial stomp; the sea lilt and the short push into beat three disappear"
+      },
+      {
+        "meter": "12/8",
+        "rejected_because": "four groups of three slow the harmonic rhythm at this tempo and blur the chase; the theme needs two lifts per bar, not four"
+      },
+      {
+        "meter": "5/4 (3+2)",
+        "rejected_because": "the extra beat reads as a limp or a threat, which is the kraken's colour, not the whole piece's; using it throughout would make the adventure theme sound wounded"
+      }
+    ]
+  },
+  "key": "D",
+  "mode": "dorian",
+  "energy": 0.94,
+  "space": "corsair_s_wake_room",
+  "hits_at": [
+    11.614,
+    27.365,
+    42.732,
+    56.661,
+    71.229,
+    79.41
+  ],
+  "hits": [
+    {
+      "t": 11.614,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "the chase is sighted: drums and low brass land together and the plate swells",
+      "why": "the first turn of the cue; every part changes density on the same beat"
+    },
+    {
+      "t": 27.365,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "broadside: the whole band lands on the downbeat in F",
+      "why": "the first full tutti; the harmony moves up a minor third exactly here"
+    },
+    {
+      "t": 42.732,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "the kraken: the floor drops to an E-flat pedal and the glass choir opens",
+      "why": "the harmony turns from dorian to Phrygian; the drop is the event"
+    },
+    {
+      "t": 56.661,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the wake: the theme returns augmented over the driving pulse",
+      "why": "a return, not a restart; the drums never stop, so the sync is soft"
+    },
+    {
+      "t": 71.229,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "final charge: the theme is lifted a whole tone to E and every part plays",
+      "why": "the peak's arrival; the key lift is the hit"
+    },
+    {
+      "t": 79.41,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "the last hit lands on E with a B above it after one bar of drums alone",
+      "why": "the deliberate breath before it makes it the largest event in the cue; nothing resolves"
+    }
+  ],
+  "mix_intent": {
+    "hero": "fiddle",
+    "support": [
+      "horn",
+      "iron",
+      "bass",
+      "drum",
+      "choir"
+    ],
+    "sits_under": [
+      "hurdy",
+      "ticks",
+      "bells",
+      "plate"
+    ],
+    "must_hear": [
+      "the hook in the first 2 seconds",
+      "the low brass ostinato from 27.8 s",
+      "the E-flat drop at 43.4 s",
+      "the tutti lift at 72.3 s",
+      "the last hit at 80.5 s"
+    ],
+    "leave_free_hz": [],
+    "executed_by": "carried on the score as mix_intent and the mix preset's lead_carve {enabled, from_intent}: the fiddle carves room from the pad, chord, arp and counter roles"
+  },
+  "loudness_lufs": -14.0,
+  "true_peak_max": -1.0,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "cinema",
+    "output_targets": [
+      "stereo"
+    ],
+    "played_on": "a stereo cinema or living-room system and headphones; the cue is delivered two-channel"
+  },
+  "references": [
+    "in words, not a track: a low string ostinato that never stops, brass stating a short hook, war drums in 6/8, a choir at the peaks, a hard final hit left open",
+    "the size comes from low brass and drums under a fiddle that plays at the top of its range, not from a synth pad"
+  ],
+  "idiom": {
+    "tradition": "Atlantic sea-shanty lilt fused with late-Romantic adventure scoring and modern hybrid-orchestral trailer pressure",
+    "why": "the brief asks for pirate adventure and epic cinematic scoring at once: the shanty tradition supplies the 6/8 lilt and the modal sixth, the orchestral tradition supplies weight and long lines, and the trailer idiom supplies the accelerating pulse and hard hits",
+    "conventions": [
+      "a short repeated figure in 6/8 that keeps going and is varied by register and harmony, not by stopping",
+      "modal harmony with a raised sixth for brightness and a flat second only as a threat colour",
+      "the tune handed from instrument to instrument at phrase ends rather than stacked",
+      "one hard hit per turning point, with the bar before it thinner",
+      "the final section is the peak, and it ends on an unresolved chord rather than a fade"
+    ],
+    "avoid_conventions": [
+      "quoting a known sea shanty or an existing pirate film theme",
+      "a solo tin whistle or accordion standing in for 'pirate' colour",
+      "a slow atmospheric intro before the first theme",
+      "a four-on-the-floor EDM kick under orchestral material",
+      "a riser into every section change as the only build device"
+    ],
+    "cues": {
+      "mode": "D dorian, with an E-flat Phrygian pedal for the kraken and a whole-tone lift to E dorian for the final charge",
+      "tempo": "152 to 176 BPM, accelerating at section boundaries; no ritardando",
+      "articulation": "short marcato brass, driving bowed eighths in the bass, legato fiddle on the long notes",
+      "density": "one to four parts in the first section, seven to twelve at the peaks, one part resting in every section",
+      "ornamentation": "a single grace note or slide at a return, never a decorated repeat"
+    },
+    "sources": [
+      "cinematic-hybrid-scoring",
+      "orchestral-writing",
+      "meter-idioms"
+    ]
+  },
+  "instrumentation": {
+    "why": "eight modelled instruments, two hybrids and one layered choir, so every part has a reason to exist and the sampled layer only ever supplies body under a model's attack",
+    "parts": [
+      {
+        "part": "fiddle",
+        "preset": "sea_fiddle",
+        "family": "bowed",
+        "role": "melody",
+        "why": "the hook needs a cutting, slightly rough solo line that can be heard over drums and brass; a modelled bowed string gives the attack and the bridge brightness without a sampled loop",
+        "backend": "synth:sea_fiddle (instrument/2 model, simulated mic array)",
+        "rejected": [
+          {
+            "instrument": "sampled violin (GM)",
+            "because": "a one-layer sample repeats the same note every time and sits dry; it would need a model on top anyway"
+          },
+          {
+            "instrument": "snyckelharpa model",
+            "because": "its sympathetic strings blur the hook's short notes and it is not a seafaring colour here"
+          }
+        ],
+        "articulations": [
+          "legato",
+          "marcato",
+          "tremolo (written as repeated eighths)"
+        ],
+        "range": "D4-A5 written, the hook sitting between A4 and E5 where the model's body is strongest"
+      },
+      {
+        "part": "horn",
+        "preset": "corsair_horn",
+        "family": "blown_brass",
+        "role": "counter",
+        "why": "a signal call that answers the fiddle in its rests and canons the hook down an octave; the model's velocity brassiness makes the octave-down statement growl without extra processing",
+        "backend": "synth:corsair_horn (instrument/2 model)",
+        "rejected": [
+          {
+            "instrument": "french horn (GM)",
+            "because": "too round and comedic here, and a single sampled dynamic cannot give the ff blaze the final charge needs"
+          },
+          {
+            "instrument": "clarinet",
+            "because": "the reed tone reads as folk band rather than ship's signal"
+          }
+        ],
+        "articulations": [
+          "detached",
+          "legato on long notes"
+        ],
+        "range": "A2-G4 written"
+      },
+      {
+        "part": "iron",
+        "preset": "iron_horn",
+        "family": "blown_brass",
+        "role": "ostinato",
+        "why": "the low brass weight at every turning point: a modelled trumpet an octave down gives the attack and the sample layer gives the section body, which is exactly the hybrid case",
+        "backend": "hybrid:iron_horn (trumpet model + trombone SF2 layer)",
+        "rejected": [
+          {
+            "instrument": "tuba (GM)",
+            "because": "it supplies weight but no bite; the ostinato would turn to mud under the drums"
+          },
+          {
+            "instrument": "bassoon",
+            "because": "its reedy attack is too soft to define the downbeat"
+          }
+        ],
+        "articulations": [
+          "marcato",
+          "staccato"
+        ],
+        "range": "C2-C4 written"
+      },
+      {
+        "part": "bass",
+        "preset": "bilge_bass",
+        "family": "plucked",
+        "role": "bass",
+        "why": "one low-end owner that plays eighths without booming: a two-string waveguide course has exact pitch and a strike-position comb, so the ostinato stays defined at 176 BPM",
+        "backend": "synth:bilge_bass (instrument/2 waveguide)",
+        "rejected": [
+          {
+            "instrument": "contrabass (GM)",
+            "because": "bowed samples blur together at this tempo and lose the front of each eighth"
+          },
+          {
+            "instrument": "electric bass (GM)",
+            "because": "its colour belongs to another genre and it would fight the orchestral low brass"
+          }
+        ],
+        "articulations": [
+          "staccato"
+        ],
+        "range": "D1-C3 written"
+      },
+      {
+        "part": "drum",
+        "preset": "war_drum",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "the pulse carrier: a large frame drum with inharmonic modes and a hard skin contact, playing a 6/8 pattern that changes every four bars",
+        "backend": "synth:war_drum (instrument/2 model)",
+        "rejected": [
+          {
+            "instrument": "taiko model",
+            "because": "the world-instruments entry is a native model but its very long decay smears the 6/8 at 176 BPM"
+          },
+          {
+            "instrument": "timpani (GM)",
+            "because": "a pitched drum under a moving bass creates clashes and it sounds like an orchestra, not a deck"
+          }
+        ],
+        "articulations": [
+          "struck",
+          "roll"
+        ],
+        "range": "G1-D3 written"
+      },
+      {
+        "part": "ticks",
+        "preset": "rigging_tick",
+        "family": "struck_pitched",
+        "role": "drum",
+        "why": "a wooden offbeat that keeps the 6/8 honest when the drum is dense and adds rigging colour; the bar law makes a dry, inharmonic tick",
+        "backend": "synth:rigging_tick (instrument/2 model)",
+        "rejected": [
+          {
+            "instrument": "woodblock (GM)",
+            "because": "it is one sample and one pitch, which becomes a machine loop over 76 bars"
+          },
+          {
+            "instrument": "claves",
+            "because": "too brittle in the top register and it collides with the fiddle's bridge brightness"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "C4-C6 written"
+      },
+      {
+        "part": "plate",
+        "preset": "storm_plate",
+        "family": "struck_pitched",
+        "role": "fx",
+        "why": "the section swells and the last crash: an inharmonic metal wash with a long tail that opens the top of the mix without a sampled cymbal's static loop",
+        "backend": "synth:storm_plate (instrument/2 model)",
+        "rejected": [
+          {
+            "instrument": "crash cymbal (GM)",
+            "because": "the same sample on every hit is the most audible loop in a dense cue"
+          },
+          {
+            "instrument": "singing bowl",
+            "because": "its pure partials read as meditation, wrong for a broadside"
+          }
+        ],
+        "articulations": [
+          "swell",
+          "crash"
+        ],
+        "range": "D3-D5 written"
+      },
+      {
+        "part": "bells",
+        "preset": "tide_bells",
+        "family": "struck_pitched",
+        "role": "arp",
+        "why": "a glint of metal at the turns, high and slightly inharmonic, so the top octave has a colour that is not another string",
+        "backend": "synth:tide_bells (instrument/2 model)",
+        "rejected": [
+          {
+            "instrument": "glockenspiel (GM)",
+            "because": "its equal-tempered sparkle is a cartoon cue clich\u00e9 here"
+          },
+          {
+            "instrument": "handpan",
+            "because": "too soft and too consonant to register above a tutti"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "G4-E6 written"
+      },
+      {
+        "part": "reed",
+        "preset": "chant_reed",
+        "family": "blown_reed",
+        "role": "texture",
+        "why": "a thin human cry above the horns at the broadside and the final charge: an open-pipe jet with heavy breath, which no sampled whistle matches for air",
+        "backend": "synth:chant_reed (instrument/2 model)",
+        "rejected": [
+          {
+            "instrument": "tin whistle (GM)",
+            "because": "it is the most obvious 'pirate' signifier and the brief asks for unique"
+          },
+          {
+            "instrument": "oboe (GM)",
+            "because": "its reedy double-reed tone is too classical and sits in the same band as the fiddle"
+          }
+        ],
+        "articulations": [
+          "legato",
+          "tenuto"
+        ],
+        "range": "Bb3-E6 written"
+      },
+      {
+        "part": "choir",
+        "preset": "corsair_choir",
+        "family": "voice",
+        "role": "pad",
+        "why": "the crew behind the orchestra: five layers that enter with the dynamics, so the choir changes make-up from a breathy whisper to a full singers'-formant tutti instead of getting louder",
+        "backend": "vocal engine (formant choir, five ensemble layers)",
+        "rejected": [
+          {
+            "instrument": "choir_aahs (GM)",
+            "because": "one block of identical singers at every dynamic is the classic sampled-choir tell"
+          },
+          {
+            "instrument": "breath_choir hybrid",
+            "because": "it is a solo colour, too thin to carry a tutti"
+          }
+        ],
+        "articulations": [
+          "sustained",
+          "crescendo by velocity layers"
+        ],
+        "range": "C3-A5 written"
+      },
+      {
+        "part": "kraken",
+        "preset": "kraken_choir",
+        "family": "synth",
+        "role": "pad",
+        "why": "an invented colour for the thing under the water: modelled glass friction with a sampled vowel inside it, so it is neither a choir nor a synth pad",
+        "backend": "hybrid:kraken_choir (cristal_baschet model + choir_aahs SF2 layer)",
+        "rejected": [
+          {
+            "instrument": "low brass cluster",
+            "because": "it would read as more of the same orchestra rather than something alien"
+          },
+          {
+            "instrument": "theremin model",
+            "because": "its continuous glide is too sci-fi and too exposed"
+          }
+        ],
+        "articulations": [
+          "sustained",
+          "cluster"
+        ],
+        "range": "Eb2-D4 written"
+      },
+      {
+        "part": "hurdy",
+        "preset": "hurdy_drone",
+        "family": "bowed",
+        "role": "drone",
+        "why": "a rough continuous drone that makes the ship feel old and wooden, and fills the low-mid under the fiddle in the first section",
+        "backend": "synth:hurdy_drone (instrument/2 approximation; the trompette buzz is not simulated and the report says so)",
+        "rejected": [
+          {
+            "instrument": "bagpipe (GM)",
+            "because": "its fixed drone and nasal chanter are a stronger clich\u00e9 and would fight the horn"
+          },
+          {
+            "instrument": "organ (GM)",
+            "because": "too ecclesiastical and too static in the top register"
+          }
+        ],
+        "articulations": [
+          "sustained"
+        ],
+        "range": "C2-D4 written"
+      }
+    ],
+    "vocabulary": [
+      "marcato",
+      "staccato",
+      "legato",
+      "tenuto",
+      "cluster",
+      "swell",
+      "roll"
+    ]
+  },
+  "acoustics": {
+    "why": "the cue happens on a timber deck: hard bright early reflections off planking under a soft canvas canopy, a short air tail and no stone ring, so the drums stay dry enough for the 6/8 and the choir still blooms",
+    "space": "corsair_s_wake_room",
+    "room": {
+      "geometry": "a timber deck about 25 m long under open sky with a low canvas canopy above; no side walls, so lateral reflections are weak and the ground reflection is strong",
+      "rt60_s": [
+        1.6,
+        2.4
+      ],
+      "materials": "planking and canvas: the high band is absorbed by the canopy, the low-mid reflects off the deck"
+    },
+    "sources": [
+      "cinematic-hybrid-scoring",
+      "references/spatial/acoustic-laws.md"
+    ],
+    "measurements": [
+      "No measurement found: ESTIMATE the tail from the brief's open deck and the 2.6-4.2 m staging distances; the preset's rt60 1.9 s is a starting value"
+    ]
+  },
+  "predicted_gate_conflicts": [],
+  "spatial_staging": {
+    "fiddle": {
+      "azimuth": -8.0,
+      "elevation": 8.0,
+      "distance": 1.6,
+      "space": "corsair_s_wake_room"
+    },
+    "horn": {
+      "azimuth": 26.0,
+      "elevation": 4.0,
+      "distance": 2.4,
+      "space": "corsair_s_wake_room"
+    },
+    "iron": {
+      "azimuth": 150.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "corsair_s_wake_room"
+    },
+    "bass": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "corsair_s_wake_room"
+    },
+    "drum": {
+      "azimuth": -32.0,
+      "elevation": 0.0,
+      "distance": 2.8,
+      "space": "corsair_s_wake_room"
+    },
+    "ticks": {
+      "azimuth": 58.0,
+      "elevation": 18.0,
+      "distance": 3.2,
+      "space": "corsair_s_wake_room"
+    },
+    "plate": {
+      "azimuth": 148.0,
+      "elevation": 26.0,
+      "distance": 4.2,
+      "space": "corsair_s_wake_room"
+    },
+    "bells": {
+      "azimuth": -118.0,
+      "elevation": 40.0,
+      "distance": 3.6,
+      "space": "corsair_s_wake_room"
+    },
+    "reed": {
+      "azimuth": 96.0,
+      "elevation": 30.0,
+      "distance": 3.0,
+      "space": "corsair_s_wake_room"
+    },
+    "choir": {
+      "azimuth": 0.0,
+      "elevation": 34.0,
+      "distance": 4.0,
+      "space": "corsair_s_wake_room"
+    },
+    "kraken": {
+      "azimuth": -150.0,
+      "elevation": 55.0,
+      "distance": 5.0,
+      "space": "corsair_s_wake_room"
+    },
+    "hurdy": {
+      "azimuth": -64.0,
+      "elevation": 6.0,
+      "distance": 2.2,
+      "space": "corsair_s_wake_room"
+    }
+  },
+  "expression": {
+    "sonic_picture": "The first ten seconds: a hard fiddle hook over war drum, wooden ticks and a rough drone, no intro; the middle: low brass ostinato under a full band, then a sudden drop to an E-flat pedal and a glass choir; the last note: an E with a B above it, hit hard and left ringing while the room and the fade take it.",
+    "performer": "The fiddle player digs into beat one and pushes the short notes ahead of the click; the horn player enters late on the call and leans on the long note; the low brass plays marcato and lets the room finish the note; the drummer varies the pattern every four bars and fills into each section; the choir breathes at the phrase ends even while sustaining.",
+    "producer_moves": "tempo climbs at every boundary; the plate swells open each section; one bar of drums alone before the last hit; the key lifts a whole tone for the final charge; the last chord is not resolved and the master fades only the ring, never the attack.",
+    "anti_generic": "The generic version is a drone intro, a tin whistle, a 4/4 drum loop and a riser into an orchestral hit; this one has a two-bar invented hook that is never quoted from a shanty, a 6/8 deck gait, a whole-tone key lift, and modelled instruments with a glass-friction kraken instead of a synth pad.",
+    "cues": [
+      {
+        "section": "sails_up",
+        "arousal": "high",
+        "mode_register": "D dorian, mid-wide, fiddle A4-E5",
+        "tempo_trend": "152 BPM steady",
+        "dynamics": "f from bar one",
+        "articulation": "marcato fiddle, staccato bass",
+        "timbre": "wooden, dry, close"
+      },
+      {
+        "section": "the_chase",
+        "arousal": "high",
+        "mode_register": "D dorian, bass low and horn an octave down",
+        "tempo_trend": "158 BPM",
+        "dynamics": "f rising to ff",
+        "articulation": "driving eighths, detached horn",
+        "timbre": "brighter, wider"
+      },
+      {
+        "section": "broadside",
+        "arousal": "high",
+        "mode_register": "F with a major third, full range",
+        "tempo_trend": "162 BPM",
+        "dynamics": "ff",
+        "articulation": "marcato low brass, legato fiddle",
+        "timbre": "full and hard"
+      },
+      {
+        "section": "the_kraken",
+        "arousal": "high",
+        "mode_register": "Eb Phrygian pedal, cluster above",
+        "tempo_trend": "166 BPM",
+        "dynamics": "ff with a drop to f for the fiddle entry",
+        "articulation": "long stabs, sustained glass",
+        "timbre": "dark, metallic, hollow"
+      },
+      {
+        "section": "the_wake",
+        "arousal": "high",
+        "mode_register": "G minor to D, register climbing",
+        "tempo_trend": "170 BPM",
+        "dynamics": "f to ff",
+        "articulation": "augmented long notes then fast eighths",
+        "timbre": "open, wooden, bright"
+      },
+      {
+        "section": "final_charge",
+        "arousal": "high",
+        "mode_register": "E dorian, widest spread",
+        "tempo_trend": "176 BPM",
+        "dynamics": "fff, one bar of drums alone then the hit",
+        "articulation": "tutti marcato, fiddle legato octaves",
+        "timbre": "biggest, brightest, unresolved"
+      }
+    ],
+    "theme": {
+      "contour": "rise to the ninth (A-C-B-E), then a stepwise fall (D-C-B-A); the answer rises again to F and falls to A",
+      "interval_character": "a minor third, a minor second, a fourth up, then steps",
+      "rhythm_cell": "long, short, short, short | long, short, short, long",
+      "why_memorable": "the leap to the ninth lands on the second half of beat two and is answered by a different tail each time",
+      "variation_plan": "octave (bar 5), sequence up four steps (15-18), canon with horn (15-18), minor third up with full band (25), augmentation over Eb (43-46), augmentation over the pulse (52-54), fast in G minor (60), whole-tone lift to E with tutti (66), then the same shape at half speed under the last hit"
+    }
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "epic",
+      "adventure"
+    ],
+    "registers": [
+      "cinematic",
+      "hybrid"
+    ],
+    "scenes": [
+      "battle",
+      "build",
+      "chase"
+    ],
+    "tensions": [
+      "ostinato",
+      "pedal",
+      "tritone",
+      "rising_line",
+      "silence_before"
+    ],
+    "avoid": [
+      "calm",
+      "tender"
+    ]
+  },
+  "piece_type": "corsair_s_wake",
+  "gate_reason": "an accelerating 6/8 hybrid-orchestral action theme with drums from bar one, hard hits at every turn and an unresolved final hit: the cinematic profile, started strict and given a profile of its own",
+  "harmony_plan": [
+    {
+      "section": "sails_up",
+      "root": "D",
+      "move": "i-i-VI-VII (Dm-Dm-Bb-C), a modal loop that states the home without a cadence"
+    },
+    {
+      "section": "the_chase",
+      "root": "D",
+      "move": "i-VI-III-VII then VI-VII-i-V, the dominant arrives at the end of the section"
+    },
+    {
+      "section": "broadside",
+      "root": "F",
+      "key": "F major (a minor third up from D)",
+      "move": "I-V-vi-IV, the theme's third becomes major and the brass lands on F"
+    },
+    {
+      "section": "the_kraken",
+      "root": "Eb",
+      "pedal": true,
+      "why": "the flat second against D held as a pedal: the harmony stops moving on purpose so the cluster above it is the event, and the Db bars are the tritone"
+    },
+    {
+      "section": "the_wake",
+      "root": "G",
+      "move": "i-VI-III-VII in G minor, then iv-VI-VII-V (A dominant) to turn back toward the home key"
+    },
+    {
+      "section": "final_charge",
+      "root": "E",
+      "key": "E dorian (a whole tone above the home)",
+      "move": "i-VI-III-VII in E, ending on V (B major) under the last hit, unresolved"
+    }
+  ],
+  "notes": "The brief forbids a slow opening and asks for full epic scoring: the drums, bass ostinato and hook are all present in bar 1, the tempo only ever rises, and every section peaks through density and register rather than through a longer note. The only rest is one bar of drums before the last hit, which is a deliberate silence and is declared here."
+}

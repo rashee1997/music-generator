@@ -1,0 +1,107 @@
+{
+  "kind": "instrument",
+  "name": "chant_reed",
+  "engine": "instrument/2",
+  "summary": "A breathy cane reed whistle: a periodic air-jet source with heavy breath noise, eight open-pipe modes and two formants that give it a voice-like cry.",
+  "range": [
+    58,
+    90
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.18
+  },
+  "voices": [
+    {
+      "name": "reed",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 18,
+        "noise_mix": 0.18,
+        "attack": 0.045,
+        "jitter": 0.008
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 8,
+          "t60": 0.3,
+          "damp_exp": 0.12,
+          "gain_exp": 0.05
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              1450,
+              420,
+              0.7
+            ],
+            [
+              2900,
+              900,
+              0.4
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.2,
+        "cents": 16,
+        "delay_s": 0.3,
+        "ease_s": 0.28
+      },
+      "velocity": {
+        "brightness": 0.4
+      }
+    },
+    {
+      "name": "breath",
+      "gain_db": -22.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          1200,
+          9000
+        ],
+        "attack": 0.03
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1400,
+            10000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 8.0
+      }
+    }
+  ],
+  "notes": "An open cane pipe supports the full harmonic series, so the mode bank uses the string law; the two formants are the player's mouth and the pipe's own resonances, which is why the same fingering changes colour between players. noise_mix 0.18 is deliberately high: a reed whistle is mostly air until it is pushed, and the breath voice gets louder as the note gets softer, which is what a real breath does.",
+  "sources": [
+    "Wolfe (UNSW), 'Flute acoustics: an introduction': an open pipe supports all harmonics, and the player's jet and mouth shape colour them. https://phys.unsw.edu.au/jw/fluteacoustics.html",
+    "Fletcher & Rossing, The Physics of Musical Instruments, 2nd ed. (1998): air-jet excitation and open-pipe modes.",
+    "knowledgebase/cultures/flutes.md"
+  ],
+  "spatial": {
+    "azimuth": 96,
+    "elevation": 30,
+    "distance": 3.0,
+    "space": "corsair_s_wake_room"
+  },
+  "character": "A thin, reedy cry that sits above the horns like a boatswain's whistle, with a wide delayed vibrato on long notes."
+}

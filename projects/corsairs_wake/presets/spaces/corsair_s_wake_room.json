@@ -1,0 +1,39 @@
+{
+  "name": "corsair_s_wake_room",
+  "character": "A timber deck under open sky with a low canvas canopy: hard, bright early reflections off planking, a soft air tail behind them and no long stone ring. It keeps modelled instruments in one believable place without washing the 6/8 pulse.",
+  "room": {
+    "rt60": 1.9,
+    "pre_delay_ms": 20,
+    "hf_decay": 0.5,
+    "early_level": 0.38
+  },
+  "reflections": {
+    "ground_delay_ms": 4.5,
+    "ground_gain": 0.44,
+    "ground_cutoff_hz": 5200,
+    "lateral_delay_ms": 11.0,
+    "lateral_gain": 0.4,
+    "lateral_cutoff_hz": 4200,
+    "reverb_decay_s": 1.9,
+    "ceiling_delay_ms": 12.0,
+    "ceiling_gain": 0.32,
+    "rear_delay_ms": 26.0,
+    "rear_gain": 0.3
+  },
+  "distance": {
+    "ref_m": 1.5,
+    "falloff": 0.16,
+    "air_damping": 0.35,
+    "min_cutoff_hz": 3400,
+    "reverb_exponent": 0.65,
+    "pre_delay_law": {
+      "base_ms": 26.0,
+      "per_m": 3.0,
+      "max_ms": 28.0
+    }
+  },
+  "binaural": {
+    "bed": false,
+    "spot": true
+  }
+}

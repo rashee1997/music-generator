@@ -1,0 +1,76 @@
+{
+  "kind": "instrument",
+  "name": "rigging_tick",
+  "engine": "instrument/2",
+  "summary": "A hard wooden tick, like a block knocked against a mast: an inharmonic bar bank with a very short decay and a wide contact click.",
+  "range": [
+    60,
+    84
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.3
+  },
+  "voices": [
+    {
+      "name": "wood",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0007
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "bar",
+          "f1": "note",
+          "n": 6,
+          "t60": 0.09,
+          "damp_exp": 0.6,
+          "gain_exp": 1.0,
+          "strike_spread": 0.3
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.25,
+        "tau_shorten": 0.35
+      }
+    },
+    {
+      "name": "click",
+      "gain_db": -18.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.0015,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A free-free wooden bar's modes are inharmonic (about 1, 2.76, 5.4, 8.9), which is what the bar law generates; six modes with a fast damp is enough for a tick. The burst voice is the contact itself, band-limited to where a hard wood-on-wood knock actually puts energy.",
+  "sources": [
+    "Fletcher & Rossing, The Physics of Musical Instruments, 2nd ed. (1998): transverse modes of a free-free bar and their inharmonic ratios.",
+    "knowledgebase/sound-design/instrument-acoustics.md"
+  ],
+  "spatial": {
+    "azimuth": 58,
+    "elevation": 18,
+    "distance": 3.2,
+    "space": "corsair_s_wake_room"
+  },
+  "character": "A dry wooden click that keeps the 6/8 honest without a drum under it, bright enough to survive a dense tutti."
+}

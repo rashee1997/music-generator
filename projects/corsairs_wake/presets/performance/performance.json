@@ -1,0 +1,8 @@
+{
+  "name": "performance",
+  "character": "The piece is played almost entirely by models, so what it asks of a bank is small: every struck part needs several takes of the same strike, and no part claims a recorded key-off or a recorded microphone set. The two hybrid layers use a sampled section only for body under a model's attack.",
+  "note": "Models deliver takes by re-rendering the same physics with a different seed; they have no key-off sample and no recorded microphone set, and the presets say so. A bank feature is not requested here because the sampled layers are short ensemble bodies, not exposed solo lines.",
+  "mics": {
+    "enabled": false
+  }
+}

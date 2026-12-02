@@ -1,0 +1,59 @@
+{
+  "kind": "instrument",
+  "name": "bilge_bass",
+  "engine": "instrument/2",
+  "summary": "A plucked two-string bass course in the low register: a stiff waveguide loop with a hard strike position, 3.5 cents of unison detune and a fast, tight decay.",
+  "range": [
+    28,
+    60
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "course",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0012
+      },
+      "resonators": [
+        {
+          "kind": "waveguide",
+          "f1": "note",
+          "t60": 1.2,
+          "stiffness": -0.12,
+          "strings": 2,
+          "detune_cents": 3.5,
+          "detune_drift_cents": 0.6,
+          "strike_ratio": 0.24,
+          "strike_jitter": 0.04,
+          "bright_exp": 0.6,
+          "roll_min_ms": 0.35,
+          "roll_max_ms": 0.75
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.4,
+        "tau_shorten": 0.3
+      }
+    }
+  ],
+  "notes": "A struck wire string is a delay loop, not a modal bank: the waveguide renders a course of two unison strings with exact pitch, stiffness dispersion and a strike-position comb, which is why the low ostinato stays defined instead of turning into a drone. t60 1.2 s is a tight orchestral pizzicato-like decay, and the 0.24 strike position keeps some of the bridge brightness. The waveguide has no key-off sample and no microphone set; its numbers are starting values, not a measurement of a specific instrument.",
+  "sources": [
+    "Smith (CCRMA), Physical Audio Signal Processing: the digital waveguide string, loop loss and dispersion.",
+    "Jaffe and Smith (1983), 'Extensions of the Karplus-Strong plucked-string algorithm': stiffness, loop filters and strike position.",
+    "knowledgebase/sound-design/waveguide-strings.md"
+  ],
+  "spatial": {
+    "azimuth": 0,
+    "elevation": 0,
+    "distance": 2.0,
+    "space": "corsair_s_wake_room"
+  },
+  "character": "A dry, hard-plucked low course that drives eighth notes without booming, the floor the whole cue stands on."
+}

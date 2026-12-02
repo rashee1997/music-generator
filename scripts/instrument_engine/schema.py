@@ -31,7 +31,7 @@ REQUIRED_LEGACY = ('name', 'engine', 'range', 'modes', 'sources')
 REQUIRED_V2 = ('name', 'engine', 'range', 'voices', 'sources')
 
 # every key a preset or a voice may carry; anything else is an error
-TOP_V2 = {'kind', 'name', 'engine', 'summary', 'range', 'sustain', 'voices', 'registers', 'velocity',
+TOP_V2 = {'kind', 'name', 'engine', 'summary', 'character', 'range', 'sustain', 'voices', 'registers', 'velocity',
           'notes', 'sources', 'articulation', 'family', 'spatial', 'expression', 'gm'}
 VOICE_V2 = {'name', 'gain_db', 'excite', 'resonator', 'resonators', 'events', 'control', 'vibrato',
             'velocity', 'ring_s', 'note'}
