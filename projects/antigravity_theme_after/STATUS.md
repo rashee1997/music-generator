@@ -70,3 +70,37 @@ space object, collision and escape, music that visualises the story, FLAC 8 chan
 - Nothing was auditioned (earshot is not installed); whether the story reads, whether the object sounds like it moves, and how the 7.1 and ADM fields sound are not measured. The ADM file is an open-standard BW64/ADM file, not a certified Dolby Atmos master, and no renderer was run on it here.
 - The delivered files are 126.5 s: 120 s of music and a 6.5 s ring-out after the end. A duration tolerance and a trim are the follow-up.
 - The SoundFont is General MIDI; height cues of a SoundFont sample with little energy above 4 kHz are weak.
+
+
+## After (renderer natural-13): samples, measured hall, developed theme
+
+Built from the same arrangement as the original, in two certified stages.
+
+**Stage A - same notes, new sources** (out/antigravity_theme_after_v01.wav): 212 PASS, 38 WARN, 0 FAIL.
+- 13 orchestral parts play VSCO 2 CE (CC0) through the native sampler (`presets/instruments/*.json` `sfz` blocks):
+  velocity crossfade on every part, expression crossfade on strings, horn and low brass, violins split to the solo
+  violin above D6 and to the sustain patch for run notes held 0.6 s or more. Choir, taiko and the two models keep
+  their engines. Trims measured against the GM stems of the same notes (each preset's `sources`).
+- Shared reverb: Detmold Konzerthaus seat 163, T30 2.10 s (presets/spaces/ir/README.md, CC BY 4.0).
+- Fixed on the way, each in the engine and with a test: key splits for notes above a patch's top, steady-part looping
+  (VSCO takes carry their own release), the expression level law (a soft held chord fell to -88 dBFS).
+
+**Stage B - the developed theme** (out/antigravity_theme_after_v02.wav): 213 PASS, 36 WARN, 0 FAIL.
+- direction/composer_brief.json: three bold choices, all in the horn (inversion at Orbit, backwards double-speed
+  sequence at the Escape, the last ascent a step higher). Build: `scripts/develop_returns.py` writes the lines into the
+  arrangement, `python scripts/arrange.py scores/antigravity_arrangement.json -o scores/antigravity_score.json`, then
+  `python scripts/harmony_fit.py scores/antigravity_score.json --track horn_theme --window 32:48 --window 78:88 --window 92:104`.
+- Failure log: harmonic_resolution_feel FAIL on the first Stage B render (6 of 8 horn tension notes unresolved, 75 %
+  against 40 %); cause: the developments were made in the scale, not the chord (fault); lever: 9 notes moved onto the
+  sounding harmony; result PASS. Lessons A07, E07.
+
+| Measured on the stereo master | Original | Stage A | Stage B |
+|---|---|---|---|
+| 8-16 kHz share | -49.0 dB | -40.2 dB | -39.9 dB |
+| 60-100 Hz share | -15.6 dB | -24.3 dB | -24.0 dB |
+| realism.low_mid / air | WARN / WARN | PASS / WARN | PASS / PASS |
+| realism.sub_weight loss stem to master | 16.5 dB | 21.4 dB | 21.1 dB |
+| horn bars copying an earlier bar | 24 % | 24 % | 0 % |
+
+Next lever for the low end: the 80 Hz third-order master high-pass was set for the GM organ pedal's `master.dc`; with the
+sampled organ and trombone it removes the 60-100 Hz weight they now carry. Measure `master.dc` with it lowered.

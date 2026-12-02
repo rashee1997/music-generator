@@ -26,7 +26,22 @@ Composes from a one-page brief (an idea, a hook, three bold choices), writes mot
 
 Everything runs on the CPU, with no trained model.
 
-<!-- BEFORE_AFTER -->
+### Before and after: *Antigravity*
+
+The same 126 s cue rendered three ways, each certified by the gate (`projects/antigravity_theme/` is the original; `projects/antigravity_theme_after/` holds the other two):
+
+| | Original (General MIDI) | Samples + measured hall | + developed theme |
+|---|---|---|---|
+| Gate | 213 PASS, 32 WARN, 0 FAIL | 212 PASS, 38 WARN, 0 FAIL | 213 PASS, 36 WARN, 0 FAIL |
+| Air, 8-16 kHz share of the mix | -49.0 dB | -40.2 dB | **-39.9 dB** (`realism.air` PASS) |
+| Low-mid balance (`realism.low_mid`) | WARN | PASS | PASS |
+| Repeated material (`realism.repetition`) | 0.17 | 0.04 | 0.04 |
+| String bed brightness following velocity (Spearman ρ) | -0.07 | 0.36 | 0.36 |
+| Cello pulse brightness following velocity | 0.10 | 0.29 | 0.29 |
+| Horn theme: bars that copy an earlier bar | 24 % | 24 % | **0 %** |
+| Loudness / crest / loudness range | -14.2 LUFS / 17.0 dB / 21.5 LU | -14.4 / 16.9 / 21.5 | -14.3 / 16.7 / 21.4 |
+
+The developed theme: the horn answers the strings with the theme's inversion at Orbit, states it backwards at double speed in the Escape, and climbs one step higher in the last ascent, each landed on the sounding harmony (`scripts/harmony_fit.py`).
 
 ## Immersive 3.0
 

@@ -7,10 +7,10 @@
       "stems": 17
     },
     "1_timbre_loudness": {
-      "value": 2.17,
-      "hf_shift_db": 5.72,
+      "value": 2.93,
+      "hf_shift_db": 6.11,
       "centroid_quiet_hz": 436.5,
-      "centroid_loud_hz": 560.3,
+      "centroid_loud_hz": 611.9,
       "verdict": "PASS",
       "note": "timbre follows loudness"
     },
@@ -21,14 +21,14 @@
       "note": "7 player(s) across 7 section part(s); each section is one player multiplied"
     },
     "3_transient": {
-      "value": 0.981,
-      "onsets": 206,
+      "value": 0.979,
+      "onsets": 195,
       "verdict": "PASS",
       "note": "attacks vary"
     },
     "4_depth": {
-      "value": -9.02,
-      "wet_share": 0.8887,
+      "value": -9.21,
+      "wet_share": 0.8929,
       "verdict": "WARN",
       "note": "either a wash or no room at all"
     },
@@ -41,7 +41,7 @@
       "note": "3 far source(s) have no temperature/humidity air model"
     },
     "7_openness": {
-      "value": 11.15,
+      "value": 13.35,
       "verdict": "PASS",
       "note": "air survives the peak"
     },
@@ -53,19 +53,19 @@
       "note": "metronomic at the bar"
     },
     "5_low_mid": {
-      "value": -0.33,
-      "low_mid_over_sub_db": 16.97,
-      "low_mid_growth_db": 8.9,
+      "value": -0.52,
+      "low_mid_over_sub_db": 16.58,
+      "low_mid_growth_db": 8.43,
       "sub_growth_db": 7.98,
       "verdict": "PASS",
       "note": "lean low-mids, sub carries the weight"
     },
     "9_vibrato": {
-      "value": 0.19,
+      "value": 0.21,
       "parts": {
         "brass_low": 0.06,
         "choir_oohs": 1.0,
-        "horn_theme": 0.16,
+        "horn_theme": 0.22,
         "organ_chords": 0.17,
         "organ_pedal": 0.07,
         "piano_theme": 0.21,
@@ -100,13 +100,13 @@
       "note": "repeated attacks differ"
     },
     "11_velocity_response": {
-      "value": 0.15,
+      "value": 0.14,
       "parts": {
         "brass_low": 0.08,
         "cello_pulse": 0.28,
         "debris_harp": 0.27,
         "glass_debris": 0.13,
-        "horn_theme": 0.15,
+        "horn_theme": -0.23,
         "organ_pedal": 0.39,
         "pan_clock": 0.14,
         "piano_theme": 0.35,
@@ -117,7 +117,7 @@
         "cello_pulse": 0.411,
         "debris_harp": 0.099,
         "glass_debris": 0.228,
-        "horn_theme": 0.19,
+        "horn_theme": 0.215,
         "organ_pedal": 0.353,
         "pan_clock": 0.021,
         "piano_theme": 0.105,
@@ -133,20 +133,20 @@
       "note": "the top of the mix is decorrelated between the channels"
     },
     "13_sub_weight": {
-      "value": -22.8,
-      "loss_db": 21.4,
+      "value": -22.5,
+      "loss_db": 21.1,
       "carriers": 1,
       "verdict": "WARN",
-      "note": "1 stem(s) carry the sub (taiko_hits) but the master keeps 21.4 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+      "note": "1 stem(s) carry the sub (taiko_hits) but the master keeps 21.1 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
     },
     "14_air": {
-      "value": -40.2,
+      "value": -39.9,
       "band_limited": 7,
-      "verdict": "WARN",
-      "note": "8-16 kHz is thin; 7 part(s) hold nothing there in their own samples (brass_low, choir_oohs, horn_theme, organ_chords, organ_pedal, piano_arp): EQ cannot add a band the samples lack, so use a preset `air` treatment or a bank that has it"
+      "verdict": "PASS",
+      "note": "the top octave is present"
     },
     "15_dynamic_scale": {
-      "value": 17.7,
+      "value": 17.4,
       "basis": "section means",
       "verdict": "PASS",
       "note": "a wide gap between the quiet and the loud passages"
