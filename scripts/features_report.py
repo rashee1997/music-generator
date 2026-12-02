@@ -13,6 +13,7 @@ declared energy and whether the figure varies. This report adds the four questio
     feature.counterpoint   are two melodic parts independent, or doubled? (counterpoint.check)
     feature.harmony        do the chords move, cadence and modulate as declared? (theory + sheet harmony_plan)
     feature.meter          is the meter plan valid, and do the section edges land on bar lines? (meter.report)
+    feature.palette        how many different instruments play, how many are custom, is every part reasoned? (palette.report)
     feature.form           does the declared form state, depart and return? (form.report)
 
 Every row is advisory: INFO when there is nothing to say, WARN when a measurement names a problem, never FAIL. They
@@ -113,6 +114,10 @@ def collect(score, sheet=None, motif_bars=1.0):
     rows.append(_rows('WARN' if hr['flags'] else 'PASS', 'feature.harmony', '; '.join(hr['flags']) or 'harmony moves'))
     mr = meter.report(score, sheet)
     rows.append(_rows('WARN' if mr['flags'] else 'PASS', 'feature.meter', '; '.join(mr['flags']) or 'meter plan is valid'))
+    import palette
+    pr = palette.report(score, sheet)
+    rows.append(_rows('WARN' if pr['flags'] else 'PASS', 'feature.palette',
+                      '; '.join(pr['flags']) or f"{pr['distinct']} different instruments, {pr['custom_share']:.0%} custom"))
     fr = form.report(score, sheet, motif_bars=motif_bars)
     rows.append(_rows('WARN' if fr['flags'] else 'PASS', 'feature.form', '; '.join(fr['flags']) or 'the form returns'))
     return rows

@@ -1,0 +1,30 @@
+{
+  "_what": "Brief words -> timbre words that appear in the instrument database's descriptions (knowledgebase/world_instruments_db.json) and in hybrid characters. Read by scripts/palette.py; a project extends it in <project>/presets/palette/moods.json. Starting values: a way to widen a search, not a claim about any instrument.",
+  "words": {
+    "dark": ["deep", "dark", "low", "haunting", "mournful", "rough"],
+    "bright": ["bright", "shimmering", "silvery", "bell", "glassy", "crisp"],
+    "haunting": ["haunting", "mournful", "breathy", "plaintive", "ethereal"],
+    "tense": ["buzz", "metallic", "rough", "piercing", "nasal", "reedy"],
+    "hostile": ["buzz", "metallic", "rough", "piercing", "deep"],
+    "chase": ["percussive", "dry", "sharp", "fast", "buzz", "rolls"],
+    "calm": ["soft", "warm", "round", "sweet", "breathy", "gentle"],
+    "dawn": ["bright", "silvery", "flowing", "breathy", "sweet", "shimmering"],
+    "sacred": ["resonant", "deep", "long", "shimmering", "ring", "drone"],
+    "ritual": ["drone", "deep", "buzz", "rhythmic", "ring", "haunting"],
+    "folk": ["warm", "wooden", "dry", "rhythmic", "reedy", "twangy"],
+    "wonder": ["shimmering", "glassy", "bell", "silvery", "ethereal", "ring"],
+    "water": ["liquid", "flowing", "glassy", "shimmering", "soft"],
+    "desert": ["reedy", "dry", "nasal", "buzz", "haunting", "plaintive"],
+    "forest": ["breathy", "wooden", "hollow", "soft", "warm", "bamboo"],
+    "ocean": ["deep", "long", "swelling", "resonant", "slow"],
+    "machine": ["metallic", "buzz", "percussive", "sharp", "dry"],
+    "grief": ["mournful", "plaintive", "singing", "vocal", "deep", "breathy"],
+    "joy": ["bright", "bouncy", "silvery", "crisp", "sweet", "flowing"]
+  },
+  "rules": {
+    "min_distinct": 4,
+    "min_custom_share": 0.34,
+    "wildcards": 2
+  },
+  "provenance": "Starting values. `min_distinct` is how many different instruments a piece should field before the palette is called decided; `min_custom_share` the share of parts that should be a model, a hybrid or a database instrument; `wildcards` how many unconventional picks palette.py adds that the brief did not ask for."
+}

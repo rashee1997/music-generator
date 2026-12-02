@@ -817,7 +817,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:sarangi",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -972,7 +972,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:esraj",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -1257,7 +1257,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:flute",
+    "recommended_backend": "synth:bansuri",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -1401,7 +1401,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "closed_loop_future",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:shehnai",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -1547,7 +1547,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "closed_loop_future",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:nadaswaram",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -2372,7 +2372,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:harmonium",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -2799,7 +2799,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:kemenche",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -2951,7 +2951,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:flute",
+    "recommended_backend": "synth:ney",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -3097,7 +3097,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "closed_loop_future",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:duduk",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -3819,7 +3819,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:morin_khuur",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -4517,7 +4517,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:erhu",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -4669,7 +4669,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:flute",
+    "recommended_backend": "synth:dizi",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -4812,7 +4812,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "closed_loop_future",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:suona",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -5231,7 +5231,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:flute",
+    "recommended_backend": "synth:shakuhachi",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -5795,7 +5795,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:haegeum",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -7203,7 +7203,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:khaen",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -8453,7 +8453,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:masenqo",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -9162,7 +9162,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:violin_family",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -9320,7 +9320,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:cello_family",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -9475,7 +9475,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:contrabass",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -9631,7 +9631,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "closed_loop_future",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:hurdy_gurdy",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -9784,7 +9784,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "closed_loop_future",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:bagpipe_highland",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -9931,7 +9931,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "closed_loop_future",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:uilleann_pipes",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -10077,7 +10077,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:flute",
+    "recommended_backend": "synth:tin_whistle",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -10372,7 +10372,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:violin",
+    "recommended_backend": "synth:nyckelharpa",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -10524,7 +10524,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:accordion",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -10668,7 +10668,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:clarinet",
+    "recommended_backend": "synth:concertina",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -10954,7 +10954,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:piano",
+    "recommended_backend": "synth:piano_grand",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -11468,7 +11468,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:flute",
+    "recommended_backend": "synth:quena",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -11614,7 +11614,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:flute",
+    "recommended_backend": "synth:zampona",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -11921,7 +11921,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:handpan",
+    "recommended_backend": "synth:steelpan",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -12733,7 +12733,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "closed_loop_future",
-    "recommended_backend": "synth:trumpet",
+    "recommended_backend": "synth:didgeridoo",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
@@ -12883,7 +12883,7 @@
    },
    "engine_synthesis_blueprint": {
     "feasibility": "native_instrument_2",
-    "recommended_backend": "synth:flute",
+    "recommended_backend": "synth:nose_flute_vivo",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [

@@ -121,6 +121,7 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `direct.py` | director edits on a score: pulse, lines, arcs, gains, tempo |
 | `motivic.py` | theme transforms, development plans and motif economy (`--list`, `--plan`, `--json`) |
 | `counterpoint.py` | voice-independence checks and a first-species counterline |
+| `palette.py` | `--suggest "<brief>"` (anchors, colours, hybrids, wildcards, with scaffold commands), `--report <score>` (different instruments, custom share, reasons) |
 | `meter.py` | `--suggest "<brief>"` (candidate bars by idiom), `meter_plan` validation, the shared bar map, metric modulation, tuplets |
 | `form.py` | sections, hook returns and the payoff check |
 | `features_report.py` | the five structural rows (tier 3) for one score |
@@ -252,6 +253,7 @@ exists so the agent can decide values, not so it can be quoted.
 | Intent, mood words, focus | [`references/workflow/intent-and-focus.md`](references/workflow/intent-and-focus.md), `scripts/intent.py` |
 | Instrument the bank does not have, a modelled colour, `synth:` | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), `scripts/instrument_synth.py` (`laws` prints the schema), `scripts/instrument_engine/`, `references/data/presets/instruments/`, [`knowledgebase/sound-design/instrument-acoustics.md`](knowledgebase/sound-design/instrument-acoustics.md) |
 | An invented or hybrid instrument (model + SoundFont in one stem) | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md) (hybrid section), `scripts/hybrid.py`, `references/data/presets/hybrids/` |
+| Choosing what plays (every piece, before notes) | `python scripts/palette.py --suggest "<the brief>"`, then the sheet's `instrumentation.parts[]` with a `why` and two rejected instruments; `feature.palette` checks it |
 | A world instrument (sitar, oud, kora, taiko...) | [`knowledgebase/world_instruments_db.md`](knowledgebase/world_instruments_db.md), `scripts/helpers/validate_world_instruments.py` (`--list`, `--scaffold <id>`), [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md) |
 | A default instrument or 4/4 chosen by habit | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), [`references/workflow/music-direction.md`](references/workflow/music-direction.md) section 2.14, [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md) |
 | Theme development, form, counterpoint, harmony, meter | [`references/scoring/thematic-development.md`](references/scoring/thematic-development.md), [`references/scoring/counterpoint.md`](references/scoring/counterpoint.md), [`references/scoring/harmonic-function.md`](references/scoring/harmonic-function.md), [`references/scoring/form-and-hook.md`](references/scoring/form-and-hook.md), [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md), `scripts/features_report.py` |
