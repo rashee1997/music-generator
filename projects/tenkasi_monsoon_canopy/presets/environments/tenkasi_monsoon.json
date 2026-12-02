@@ -24,7 +24,33 @@
    "decorrelate": 0.9,
    "spatial": {
     "field": true
-   }
+   },
+   "gain_curve": [
+    [
+     0,
+     -5
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     60,
+     6
+    ],
+    [
+     75,
+     7
+    ],
+    [
+     90,
+     -2
+    ]
+   ]
   },
   {
    "name": "canopy_drip",
@@ -35,7 +61,33 @@
    "freq_low": 900,
    "freq_high": 2600,
    "decay_ms": 26,
-   "decorrelate": 0.9
+   "decorrelate": 0.9,
+   "gain_curve": [
+    [
+     0,
+     -5
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     60,
+     6
+    ],
+    [
+     75,
+     7
+    ],
+    [
+     90,
+     -2
+    ]
+   ]
   },
   {
    "name": "waterfall",
@@ -49,7 +101,33 @@
    "spatial": {
     "azimuth": -62,
     "distance": 180
-   }
+   },
+   "gain_curve": [
+    [
+     0,
+     -5
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     60,
+     6
+    ],
+    [
+     75,
+     7
+    ],
+    [
+     90,
+     -2
+    ]
+   ]
   },
   {
    "name": "stream",
@@ -74,7 +152,33 @@
    "mod_rate_hz": 0.07,
    "mod_depth": 0.3,
    "mod_turbulence": 0.8,
-   "decorrelate": 0.8
+   "decorrelate": 0.8,
+   "gain_curve": [
+    [
+     0,
+     -5
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     2
+    ],
+    [
+     60,
+     6
+    ],
+    [
+     75,
+     7
+    ],
+    [
+     90,
+     -2
+    ]
+   ]
   },
   {
    "name": "cicadas",
