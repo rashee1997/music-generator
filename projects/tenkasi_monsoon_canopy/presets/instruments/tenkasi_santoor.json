@@ -47,7 +47,7 @@
       "name": "strings",
       "excite": {
         "kind": "impact",
-        "tau": 0.0024
+        "tau": 0.0008
       },
       "resonators": [
         {
@@ -64,7 +64,9 @@
           "stiffness": -0.16,
           "pitch_droop_cents": 7.5,
           "roll_min_ms": 0.25,
-          "roll_max_ms": 0.85
+          "roll_max_ms": 0.85,
+          "bright_floor": 0.4,
+          "bright_span": 0.25
         }
       ],
       "events": {
@@ -102,7 +104,7 @@
       }
     }
   ],
-  "notes": "A light mallet strikes a course of strings near one eighth of their length; contact time about 1.5-3.5 ms (starting value), harder strikes shorter and brighter. A course of unison metal strings (waveguide loop: delay line, stiffness all-pass, one-pole loss) coupled to a hollow wooden soundboard.  Values are starting values, not measurements of one instrument.",
+  "notes": "A light mallet strikes a course of strings near one eighth of their length; contact time about 1.5-3.5 ms (starting value), harder strikes shorter and brighter. A course of unison metal strings (waveguide loop: delay line, stiffness all-pass, one-pole loss) coupled to a hollow wooden soundboard.  Values are starting values, not measurements of one instrument. Mallet revision (render 14): contact 0.8 ms and a brighter string loop (bright_floor 0.4, span 0.25). Measured before: spectral centroid 843 Hz and 0.05 % of the energy above 2 kHz at a hard D5 strike (a soft pluck, harp-like); after: centroid about 1.6 kHz and 23 % above 2 kHz. Starting values: no recording of a santoor was measured (the hosts that hold them were not reachable), so 'bright' means brighter than the first model, not matched to an instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
