@@ -46,4 +46,14 @@ lessons:
   fix: run meter.py --suggest with the brief, pick one bar and a grouping (2+2+3, 3+2, 3+3+2), write why and two rejected bars, use a meter_plan at a section turn
   avoid: a 7/8 written as a 4/4 bar with a missing beat; a 3/4 bridge added because the form wanted air
   evidence: natural-12 meter upgrade
+- id: A07
+  title: A development made in the scale is not yet in the chord
+  keywords: [inversion, sequence, motivic, candidates, develop, harmonic_resolution_feel, tension]
+  rows: [harmonic_resolution_feel]
+  symptom: 'harmonic_resolution_feel FAILs on a figure whose returns were developed (inverted, sequenced): most tension notes sit a semitone from a sounding chord tone and leap away'
+  cause: motivic transforms snap to the key's scale, not to the chord sounding under each note; an inversion of a chord-tone theme lands on passing tones
+  check: list the developed notes against the harmony pitch classes active at each onset (pattern_audit.harmonic_resolution_feel on the score, no render needed)
+  fix: after the development, move each clashing note in the developed window to the nearest scale pitch that does not clash, a chord tone first, in the line's direction (projects/antigravity_theme_after/scripts/fit_to_harmony.py)
+  avoid: relaxing feel.resolution; deleting the development to quiet the row
+  evidence: 'antigravity_theme_after: 6 of 8 tension notes unresolved (75 %, limit 40 %) -> PASS after 9 horn notes moved'
 ---

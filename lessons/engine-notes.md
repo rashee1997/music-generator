@@ -48,4 +48,14 @@ lessons:
   fix: per-note brightness on GM comes from family velocity_brightness; CC74 is delivered to SFZ; say which ran
   avoid: claiming a brighter GM note from CC74
   evidence: natural-12 strike_response
+- id: E07
+  title: An expression crossfade must not take the level from the moved velocity
+  keywords: [sampler, native, sfz, dyn_xfade, expression, decrescendo, dropout, held chord]
+  rows: [stem.dropout]
+  symptom: 'stem.dropout on a sampled pad: a soft held chord under a falling dynamics curve sinks to about -88 dBFS'
+  cause: the dynamics curve moved the layer position and the level was read from (position/127)^2, so a soft note under a decrescendo fell 20-40 dB
+  check: render the held note with the curve and read its level against the curve's expression range (DYN_RANGE_DB)
+  fix: the curve moves the timbre layer; the level follows the CC11 expression law (scripts/sampler_engine/engine.py)
+  avoid: raising the stem trim or relaxing stem.dropout
+  evidence: 'antigravity_theme_after strings_bed: -88.7 dBFS hole at 106 s -> stem gate 0 FAIL'
 ---
