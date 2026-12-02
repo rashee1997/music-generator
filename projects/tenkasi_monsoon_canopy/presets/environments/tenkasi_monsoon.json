@@ -197,7 +197,7 @@
   {
    "name": "peafowl",
    "primitive": "animal_call",
-   "gain_db": -20,
+   "gain_db": -26,
    "kind": "spot",
    "call": "peafowl_may_awe",
    "first_s": 11,
@@ -211,7 +211,7 @@
   {
    "name": "koel",
    "primitive": "animal_call",
-   "gain_db": -24,
+   "gain_db": -30,
    "kind": "spot",
    "call": "koel_kuu",
    "first_s": 6,
@@ -225,7 +225,7 @@
   {
    "name": "hawk_cuckoo",
    "primitive": "animal_call",
-   "gain_db": -24,
+   "gain_db": -30,
    "kind": "spot",
    "call": "hawk_cuckoo",
    "first_s": 29,
@@ -239,7 +239,7 @@
   {
    "name": "whistling_thrush",
    "primitive": "animal_call",
-   "gain_db": -28,
+   "gain_db": -34,
    "kind": "spot",
    "call": "whistling_thrush_song",
    "first_s": 38,
@@ -253,7 +253,7 @@
   {
    "name": "barbet",
    "primitive": "animal_call",
-   "gain_db": -28,
+   "gain_db": -34,
    "kind": "spot",
    "call": "barbet_kutroo",
    "first_s": 18,
@@ -278,7 +278,7 @@
   }
  ],
  "blending": {
-  "overall_gain_db": -18.0,
+  "overall_gain_db": -10.0,
   "high_pass_hz": 40
  },
  "note": "Every level, band and call rate is an ESTIMATE; the atmosphere (19 C, 96 % RH) applies ISO 9613-1 absorption. No field recording was measured."
