@@ -79,5 +79,17 @@
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
     "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
-  ]
+  ],
+  "character": "A tanpura stand-in (APPROXIMATION: the jivari thread is not modelled) holding the Sa and Pa drone as a continuous plucked cloud.",
+  "family": "plucked",
+  "spatial": {
+    "azimuth": -62,
+    "elevation": 0,
+    "distance": 4.2
+  },
+  "performance": {
+    "mic_array": {
+      "setup": "drone_distant"
+    }
+  }
 }

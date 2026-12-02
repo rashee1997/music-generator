@@ -2,12 +2,12 @@
 
 ## Flow (SKILL.md): tick each step, note decisions below
 - [x] 1. Project scaffolded (direction/ presets/ scores/ midi/ stems/ reports/ scripts/ out/)
-- [ ] 2. Research: `research_kb.py` note citing the knowledge base + web sources (reports/research_<topic>.md);
+- [x] 2. Research: `research_kb.py` note citing the knowledge base + web sources (reports/research_<topic>.md);
       for every ambience or effect the score uses: `--sounds a,b` and fill each "Real-world references" section (2 sources, licence)
-- [ ] 3. Direction sheet filled (direction/direction_sheet.json)
-- [ ] 4. Presets for every non-built-in instrument / vocal (presets/instruments, presets/vocals), each ambience (presets/environments)
+- [x] 3. Direction sheet filled (direction/direction_sheet.json)
+- [x] 4. Presets for every non-built-in instrument / vocal (presets/instruments, presets/vocals), each ambience (presets/environments)
       and tuned one-hit effect (presets/sfx), each listing its "sources"
-- [ ] 5. Score written (scores/*.json) referencing presets by exact name
+- [x] 5. Score written (scores/*.json) referencing presets by exact name
 - [ ] 6. `pipeline.py scores/<title>_score.json --project .` renders out/<project>.wav, midi/, stems/, reports/ci_report.json
 - [ ] 7. Revise one lever at a time until 0 FAIL (max 5 attempts, then report)
 - [ ] 8. listen.py on out/<project>.wav; deliver
@@ -22,3 +22,14 @@
    `spatial.elevation` and `spatial.space` are stored but not applied.
 
 ## Decisions / feedback
+- Lessons applied (3.0): X02 (a continuous bed must stay below the strings at 1-4 kHz: rain is -20 dB, the wind is band-limited to 120-1800 Hz and the birds sit above the instruments' body), E01 (the env track holds one note and is not harmony).
+- Research (3.1-3.7): reports/research_tenkasi_santoor_tabla_idiom.md, research_tenkasi_monsoon_ambience.md, research_tenkasi_birds.md (each ends with its Decisions). Hosts for bird measurements (xeno-canto.org, archive.org, bioone.org, pmc.ncbi.nlm.nih.gov) were not reachable: every bird number is an ESTIMATE.
+- Brief decisions: Megh (Sa Re Ma Pa ni = D E G A C) on D; Teental as 4/4 x4 bars at 64 bpm (1 avartan = 15 s, 6 avartans = 24 bars = 90.0 s); tihai lands on sam at beat 80 = 75.0 s; no flute, nadaswaram, bansuri, shehnai or any aerophone.
+- Craft pass (4.9): hook = the first santoor note at 11.25 s over the weather; arc = mist, alap, tabla_enters, jod, jhala_tihai (peak at 75 s), release; density = 1 voice in the alap, 3 at the crest; lanes = santoor melody D4-D5, glass santoor an octave over it only in the jhala and release, tabla below, tanpura/gong floor; contrast = the alap is unmetred and the tihai is the one tight event; ending = the tonic held, the forest remaining.
+- Development plan (4.9c): statement (alap, Sa Re Ma Re Sa) -> sequence (tabla_enters, jod: the cell climbs a step each bar) -> fragmentation (jhala: the fall Pa Ma Re Sa) -> unison as the tihai phrase -> return (release: glass santoor, an octave up, slower and sparser).
+- Palette (4.9e): palette.py --suggest was run; every part is a custom model (7 modelled instruments + a physics-built environment), one INVENTED colour (glass santoor); the tanpura is an APPROXIMATION (jivari not modelled). Backend per part: tenkasi_santoor, tenkasi_glass_santoor, tenkasi_tabla_dayan, tenkasi_tabla_bayan, tenkasi_tanpura, tenkasi_gong, tenkasi_bowl all `synth:` (instrument/2, simulated mic array); no GM program and no SF2 plays anything.
+- Environment: a biome/1 preset was tried first and measured: its rain had -26 dB below 100 Hz against -70 dB at 2-4 kHz (a rumble, not rain), so the layers engine (rain_physical on leaf, water_flow, noise_bed, stridulation_bed, animal_call) is used. Thunder was not added: the shipped thunder recipe always has a near-strike crack and the brief did not ask for it.
+- Not built from a model: stroke types of the tabla (Na/Tin/Dha differ by duration, damping and velocity only, not by timbre).
+
+## Failure log
+(none yet)

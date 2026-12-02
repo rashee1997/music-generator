@@ -71,5 +71,17 @@
     "Raman, C. V., The Indian Musical Drums, Proc. Indian Acad. Sci. A1 (1934)",
     "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
     "reports/research_world_instruments_south_asia_middle_east.md (measured dayan stroke 300/550/810 Hz (one stroke, a course page); second-hand, from search summaries, not read in full)"
-  ]
+  ],
+  "character": "The tabla's right-hand drum: a pitched head with a near-harmonic ring struck with the fingertips, tuned to the tonic.",
+  "family": "struck_membrane",
+  "spatial": {
+    "azimuth": 28,
+    "elevation": 0,
+    "distance": 2.2
+  },
+  "performance": {
+    "mic_array": {
+      "setup": "percussion_close"
+    }
+  }
 }

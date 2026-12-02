@@ -1,201 +1,258 @@
 {
   "title": "Tenkasi Monsoon Canopy",
-  "project": "TODO: the client, film, album or game this cue belongs to",
+  "project": "Tenkasi monsoon drone-shot film (a 90 s aerial cue over the Western Ghats scarp above Tenkasi, Kerala-Tamil Nadu border)",
   "version": 1,
-  "medium": "TODO: film, ad, game, album, social or installation",
-  "brief": "TODO: the words the client actually used, verbatim",
-  "audience": "TODO: who hears it, where, and what they already know",
-  "purpose": "TODO: what this piece must do for the listener or the picture",
-  "point_of_view": "TODO: whose ears we are in, and what that forbids (a character walks, a narrator floats)",
+  "medium": "film",
+  "brief": "Create a new project, use santoor Kashmiri and tabla and custom instruments that represents nature, ambience southern Tenkasi, Kerala Western Ghats ambience in monsoon, realistic native birds sounds like peacock, cuckoo, it's for drone shot video, 90 sec audio it will be breath taking audio; no flute, nadeswaram or bansuri; realistic physics.",
+  "audience": "A viewer of an aerial film; the sound must hold a wide landscape, a monsoon and a living forest for ninety seconds, on speakers or headphones, with nothing explained.",
+  "purpose": "Give a drone's slow descent and rise over a monsoon-fed forest a voice: a raga that opens like the clouds, a pulse that arrives with the rain, and a place that stays alive under it.",
+  "point_of_view": "The ears are the drone's: high, moving, never inside a character; the forest is below and the instruments are heard across open air, not in a studio.",
   "job": [
-    "TODO: three or four jobs the music must do, in order of importance"
+    "Make the place: rain, a waterfall, wind and far birds, always present and never decorative",
+    "Let the santoor carry one raga idea (Megh) from a held note to a flowing jod and a bright jhala",
+    "Bring the tabla in with the rain so the pulse is of the place, and land the tihai on sam at 75 s",
+    "Leave the last 15 s open: a held tonic, a bowl and the forest, so the picture can end"
   ],
-  "story": "TODO: the cue in one sentence, from its first moment to its last",
-  "duration_s": 45.0,
+  "story": "Mist and a drone; the raga unfolds note by note; the tabla arrives like rain on leaves; the jhala and the tihai reach the crest at 75 s; the release leaves the tonic ringing over the forest.",
+  "duration_s": 90.0,
   "in_point_s": 0.0,
-  "out_point_s": 45.0,
+  "out_point_s": 90.0,
   "ending": "tail_out",
   "feel": [
-    "TODO: plain feeling words"
+    "calm",
+    "wonder",
+    "vast",
+    "wet",
+    "luminous",
+    "breath-taking"
   ],
   "avoid_feel": [
     "synthetic",
     "robotic",
     "flat",
-    "harsh"
+    "harsh",
+    "tense",
+    "busy",
+    "festive"
   ],
   "sections": [
     {
-      "name": "TODO: first section",
+      "name": "mist",
       "start_s": 0.0,
-      "end_s": 10.0,
-      "energy": 0.2,
-      "action": "TODO: what happens on screen or in the piece",
-      "music": "TODO: what enters and what it does",
+      "end_s": 11.25,
+      "energy": 0.15,
+      "action": "Cloud over the ridge; the camera is above the canopy and has not yet moved.",
+      "music": "Tanpura Pa-Sa-Sa-Sa, a gong swell, two singing-bowl strikes; the forest and the rain come in under them.",
       "role": "place"
     },
     {
-      "name": "TODO: build",
-      "start_s": 10.0,
-      "end_s": 24.0,
+      "name": "alap",
+      "start_s": 11.25,
+      "end_s": 30.0,
+      "energy": 0.3,
+      "action": "The camera starts to descend along the scarp; the waterfall comes into view.",
+      "music": "Santoor alone and unmetred in Megh: single struck notes with meend, the motif Sa Re Ma Re Sa stated and answered, the bowl as a distant bell.",
+      "role": "establish"
+    },
+    {
+      "name": "tabla_enters",
+      "start_s": 30.0,
+      "end_s": 45.0,
       "energy": 0.45,
-      "action": "TODO",
-      "music": "TODO",
+      "action": "The canopy opens under the camera; rain is heavy on the leaves.",
+      "music": "Tabla enters in vilambit Teental, one stroke a beat; the santoor settles to one note a beat and the motif climbs by sequence.",
       "role": "build"
     },
     {
-      "name": "TODO: peak",
-      "start_s": 24.0,
-      "end_s": 34.0,
-      "energy": 0.8,
-      "action": "TODO",
-      "music": "TODO",
+      "name": "jod",
+      "start_s": 45.0,
+      "end_s": 60.0,
+      "energy": 0.65,
+      "action": "The camera accelerates along the river toward the falls.",
+      "music": "The pulse doubles to eighths; santoor runs the motif up the scale in a sequence; the tabla fills the off-beats softly.",
+      "role": "build"
+    },
+    {
+      "name": "jhala_tihai",
+      "start_s": 60.0,
+      "end_s": 75.0,
+      "energy": 0.95,
+      "action": "The camera rises over the ridge and the whole valley opens.",
+      "music": "Santoor jhala on the tonic, glass santoor an octave above; the motif is cut to its fall; a three-times tihai lands on sam at 75.0 s with the gong.",
       "role": "peak"
     },
     {
-      "name": "TODO: ending",
-      "start_s": 34.0,
-      "end_s": 45.0,
-      "energy": 0.25,
-      "action": "TODO",
-      "music": "TODO",
-      "role": "button"
+      "name": "release",
+      "start_s": 75.0,
+      "end_s": 90.0,
+      "energy": 0.2,
+      "action": "The camera holds high over the forest and the picture fades into cloud.",
+      "music": "The santoor holds Sa and leaves Pa; the glass santoor remembers the motif an octave up; the tanpura and the forest remain.",
+      "role": "release"
     }
   ],
   "motifs": [
     {
-      "name": "TODO: motif name",
-      "first_at_s": 4.0,
-      "shape": "TODO: its few notes",
-      "returns": "TODO: where it comes back, and changed how"
+      "name": "megh_cell",
+      "first_at_s": 11.25,
+      "shape": "Sa Re Ma Re Sa (D E G E D), then ni below (C): five notes, a rise of a fourth and a return",
+      "returns": "Climbs by sequence in the tabla_enters and jod sections (E G A, G A C), is cut to its fall in the jhala, is played in unison as the tihai phrase, then returns in the release as a glass-santoor line an octave above, slower and sparser."
     }
   ],
   "instruments": [
-    "lead_flute",
-    "warm_piano",
-    "acoustic_bass"
+    "tenkasi_santoor",
+    "tenkasi_glass_santoor",
+    "tenkasi_tabla_dayan",
+    "tenkasi_tabla_bayan",
+    "tenkasi_tanpura",
+    "tenkasi_gong",
+    "tenkasi_bowl"
   ],
   "avoid_sounds": [
-    "TODO: sounds that must never appear in this piece"
+    "flute",
+    "bansuri",
+    "nadaswaram",
+    "shehnai",
+    "pungi",
+    "any other aerophone",
+    "sampled bird loops",
+    "synth pads",
+    "a drum kit"
   ],
   "pulse": "steady",
   "tempo_bpm": [
-    78,
-    92
+    64,
+    64
   ],
   "key": "D",
   "mode": "dorian",
   "energy": 0.5,
   "space": "tenkasi_monsoon_canopy_room",
   "hits_at": [
-    16.0,
-    32.0
+    30.0,
+    75.0
   ],
   "hits": [
     {
-      "t": 16.0,
+      "t": 30.0,
       "kind": "musical",
       "sync": "soft",
-      "sound": "TODO: what lands here",
-      "why": "TODO: the reason this moment needs an accent"
+      "sound": "The first tabla stroke (Dha) with the santoor on the tonic.",
+      "why": "The pulse arrives with the heavy rain at the canopy opening."
     },
     {
-      "t": 32.0,
+      "t": 75.0,
       "kind": "musical",
       "sync": "soft",
-      "sound": "TODO",
-      "why": "TODO"
+      "sound": "The tihai's last stroke with a gong swell and the santoor tonic.",
+      "why": "The crest of the cue: the camera clears the ridge and the whole valley is in view."
     }
   ],
   "mix_intent": {
-    "hero": "lead_flute",
+    "hero": "tenkasi_santoor",
     "support": [
-      "warm_piano",
-      "acoustic_bass"
+      "tenkasi_tabla_dayan",
+      "tenkasi_tabla_bayan",
+      "tenkasi_glass_santoor",
+      "tenkasi_tanpura"
     ],
-    "sits_under": [],
+    "sits_under": [
+      "monsoon"
+    ],
     "must_hear": [
-      "TODO: what has to be audible, and by when"
+      "the first santoor note at 11.25 s over the forest bed",
+      "the tabla at 30 s",
+      "the sam stroke at 75.0 s",
+      "at least one peafowl and one koel call over the rain"
     ],
     "leave_free_hz": []
   },
-  "loudness_lufs": -26.0,
+  "loudness_lufs": -24.0,
   "true_peak_max": -1.5,
   "delivery": {
     "format": "wav",
     "sample_rate": 48000,
     "bit_depth": 24,
-    "stage": "TODO: web, broadcast or cinema",
+    "stage": "web / film underscore",
     "output_targets": [
       "stereo"
     ]
   },
   "references": [
-    "TODO: in words, never a copyrighted track (references/workflow/music-direction.md section 2)"
+    "the slow unmeasured opening of a Hindustani alap",
+    "a documentary wide shot over rain forest where the weather is the first instrument",
+    "not a world-music medley: one raga, one tonic, one pulse"
   ],
   "spatial_staging": {
-    "lead_flute": {
-      "azimuth": 0.0,
-      "elevation": 4.0,
-      "distance": 1.4,
+    "tenkasi_bowl": {
+      "azimuth": -100,
+      "elevation": 0,
+      "distance": 5.0,
       "space": "tenkasi_monsoon_canopy_room"
     },
-    "warm_piano": {
-      "azimuth": -45.0,
-      "elevation": 0.0,
-      "distance": 2.0,
+    "tenkasi_tabla_bayan": {
+      "azimuth": 40,
+      "elevation": -2,
+      "distance": 2.4,
       "space": "tenkasi_monsoon_canopy_room"
     },
-    "acoustic_bass": {
-      "azimuth": 0.0,
-      "elevation": -6.0,
-      "distance": 1.2,
+    "tenkasi_santoor": {
+      "azimuth": -18,
+      "elevation": 2,
+      "distance": 2.6,
       "space": "tenkasi_monsoon_canopy_room"
     },
-    "vocal_hum": {
-      "azimuth": 45.0,
-      "elevation": 8.0,
-      "distance": 2.8,
+    "tenkasi_tanpura": {
+      "azimuth": -62,
+      "elevation": 0,
+      "distance": 4.2,
+      "space": "tenkasi_monsoon_canopy_room"
+    },
+    "tenkasi_tabla_dayan": {
+      "azimuth": 28,
+      "elevation": 0,
+      "distance": 2.2,
+      "space": "tenkasi_monsoon_canopy_room"
+    },
+    "tenkasi_gong": {
+      "azimuth": 92,
+      "elevation": 0,
+      "distance": 7.0,
+      "space": "tenkasi_monsoon_canopy_room"
+    },
+    "tenkasi_glass_santoor": {
+      "azimuth": -40,
+      "elevation": 6,
+      "distance": 3.4,
       "space": "tenkasi_monsoon_canopy_room"
     }
   },
   "immersive": {
     "enabled": false,
-    "why": "TODO: one sentence on the job the space does (a camera drifting, a herd passing behind). If it cannot be written, leave enabled false.",
+    "why": "A two-channel aerial cue: the field is stereo; the drone's motion is carried by the environment bed, not by moving instruments.",
     "engine": "hoa_bus",
-    "anchors": [
-      "lead_flute"
-    ],
-    "movers": [
-      {
-        "part": "vocal_hum",
-        "why": "TODO: the reason a listener could name",
-        "path": "TODO: enters where, crosses what, settles where, in words"
-      }
-    ],
-    "height": {
-      "lead_flute": 4.0,
-      "vocal_hum": 8.0
-    },
+    "anchors": [],
+    "movers": [],
+    "height": {},
     "room_changes": [],
-    "must_hear": [
-      "TODO: what movement or room change has to be audible, and when"
-    ],
+    "must_hear": [],
     "deliverables": [
       "stereo"
     ],
-    "notes": "the sheet records intent; the presets execute it. Section names above are the vocabulary a trajectory or a room scene is anchored to. A scene format (ambix, adm_bw64) has no loudness until something folds it, so loudness_lufs stays the two-channel master's number."
+    "notes": "The sheet records intent; stereo only."
   },
   "focus": "melody",
   "intent": {
     "emotions": [
-      "hopeful"
+      "wonder",
+      "calm"
     ],
     "registers": [
       "film_underscore"
     ],
     "scenes": [
-      "establish"
+      "establish",
+      "reveal"
     ],
     "tensions": [],
     "avoid": [
@@ -203,7 +260,7 @@
     ]
   },
   "piece_type": "tenkasi_monsoon_canopy",
-  "gate_reason": "TODO: one line on why this gate profile fits this piece; the gate runs it. `tenkasi_monsoon_canopy` is this project's own profile (presets/gate/tenkasi_monsoon_canopy.json, cloned from melodic); a shipped name is blocked by the project gate",
+  "gate_reason": "A film-underscore cue with one melody (santoor) over a drone and a tabla pulse; judged on the cinematic profile, which this project's own profile extends.",
   "video": {
     "enabled": false,
     "source": null,
@@ -224,5 +281,363 @@
     "preset": "default",
     "notes": "music-only piece: leave enabled false. For a cue against a cut, run scripts/video_score.py and it fills this block."
   },
-  "notes": "film score: register film_underscore; read `python scripts/media_profile.py show film <scene>` and `rules film` before choosing instruments and mixing. TODO: anything in the brief that has no field of its own"
+  "notes": "Film score: register film_underscore. Every bird and weather number is an ESTIMATE (reports/research_tenkasi_birds.md, research_tenkasi_monsoon_ambience.md). The tanpura is an APPROXIMATION (no jivari). Nothing was auditioned unless listen.py ran. A flute-family sound is forbidden by the brief.",
+  "meter": {
+    "plan": "4/4 played as Teental (16 matras, 4+4+4+4)",
+    "why": "The pulse is a tala, not a grid: Teental's sixteen beats are four bars of 4/4 counted 4+4+4+4 with sam on beat 1 of every fourth bar, so the tihai can land on sam at 75.0 s (beat 80); the opening and the close are unmetred in feel (drone, alap) and the bar is only a count there.",
+    "considered": [
+      {
+        "meter": "10/8 as Jhaptal (2+3+2+3)",
+        "rejected_because": "Its pulse leans and limps; the brief is a slow, breathing aerial cue where the gait of the tala would pull the picture along, and the santoor idiom with tabla for Megh is customarily vilambit Teental."
+      },
+      {
+        "meter": "7/8 as Rupak (3+2+2) or free (unmetred)",
+        "rejected_because": "Rupak starts on the khali and has no strong sam to land a tihai on; a fully unmetred cue gives the tabla and the 75 s crest nothing to meet."
+      }
+    ]
+  },
+  "harmony_plan": [
+    {
+      "section": "mist",
+      "root": "D (Sa, drone)",
+      "why": "A tanpura Sa-Pa drone is the harmony of the idiom: it never changes, and the raga is the only harmonic movement.",
+      "pedal": true
+    },
+    {
+      "section": "alap",
+      "root": "D",
+      "move": "the melody leans on Ma (G) and Pa (A) over the fixed Sa",
+      "counter_hook": "the bowl rings Sa and Pa as a distant bell"
+    },
+    {
+      "section": "tabla_enters",
+      "root": "D",
+      "move": "the motif climbs Sa Re Ma to Re Ma Pa over the same drone"
+    },
+    {
+      "section": "jod",
+      "root": "D",
+      "move": "the sequence climbs to Sa' (D5) and the drone becomes the floor"
+    },
+    {
+      "section": "jhala_tihai",
+      "root": "D",
+      "move": "the jhala holds Sa' while the cell falls Pa Ma Re Sa",
+      "pedal": true
+    },
+    {
+      "section": "release",
+      "root": "D",
+      "move": "the tonic is held; only Sa and Pa remain",
+      "pedal": true
+    }
+  ],
+  "expression": {
+    "sonic_picture": "In the first ten seconds a low drone and a distant gong under a steady roar of rain and a waterfall far below; by the middle the tabla has arrived with the rain and the santoor has opened into a running line; the last note is the tonic ringing in the open air with a bird still calling.",
+    "performer": "A santoor player strikes with light mallets, lets each note ring in the alap and meends to Ma with a bend; a tabla player's strokes breathe: the Dha is heavier on the sam, the filler strokes are ghosts; the tanpura player plucks the four strings in a slow cycle.",
+    "producer_moves": "The rain and the waterfall are the room's bed and carry a slow swell with the drone camera; the instruments are placed across open air, wider with distance; the gong is the one low event under the crest.",
+    "anti_generic": "The generic version is a pad, a pentatonic arp and a rain loop; what stops it is a real tala with a sam to land on, a raga with its own phrase, struck strings with glides and a living forest of independent birds.",
+    "cues": [
+      {
+        "section": "mist",
+        "arousal": "low",
+        "mode_register": "Megh on D, low drone",
+        "tempo_trend": "free",
+        "dynamics": "pp",
+        "articulation": "ringing",
+        "timbre": "dark, wide"
+      },
+      {
+        "section": "alap",
+        "arousal": "low",
+        "mode_register": "Megh, D4-A4",
+        "tempo_trend": "unmetred",
+        "dynamics": "pp to p",
+        "articulation": "struck with meend",
+        "timbre": "warm, bright attack"
+      },
+      {
+        "section": "tabla_enters",
+        "arousal": "medium",
+        "mode_register": "Megh, D4-C5",
+        "tempo_trend": "steady 64 bpm",
+        "dynamics": "p to mp",
+        "articulation": "one stroke a beat",
+        "timbre": "warm"
+      },
+      {
+        "section": "jod",
+        "arousal": "medium",
+        "mode_register": "Megh, D4-D5",
+        "tempo_trend": "steady, eighths",
+        "dynamics": "mp to mf",
+        "articulation": "even eighths",
+        "timbre": "bright"
+      },
+      {
+        "section": "jhala_tihai",
+        "arousal": "high",
+        "mode_register": "Megh, D5",
+        "tempo_trend": "steady",
+        "dynamics": "f",
+        "articulation": "jhala, then tihai",
+        "timbre": "bright, glass halo"
+      },
+      {
+        "section": "release",
+        "arousal": "low",
+        "mode_register": "D4 and A4",
+        "tempo_trend": "free",
+        "dynamics": "mp to pp",
+        "articulation": "ringing",
+        "timbre": "dark, wide"
+      }
+    ],
+    "theme": {
+      "contour": "a rise of a fourth and a return: Sa Re Ma Re Sa, with ni below",
+      "interval_character": "steps and one skip of a minor third (Re to Ma is a minor third in Megh)",
+      "rhythm_cell": "long, short, long, short, long (alap); even beats (tabla_enters); eighths (jod)",
+      "why_memorable": "The cell is five notes with the longest on Ma and always returns to Sa.",
+      "variation_plan": "stated in the alap, climbs by sequence in the tabla_enters and the jod, cut to its fall in the jhala, played in unison as the tihai phrase, then recalled an octave up on the glass santoor in the release"
+    }
+  },
+  "idiom": {
+    "tradition": "Hindustani santoor with tabla: a Megh alap-jod-jhala with a Teental tihai, played in an open-air setting rather than a concert hall",
+    "why": "The brief asks for a Kashmiri santoor and tabla; the form of the santoor performance (an unmetred alap, then a pulse, then a jhala and a tihai) fits a ninety-second aerial cue that must open slowly and reach a crest.",
+    "conventions": [
+      "alap with no tabla; single struck notes and meend",
+      "the tala (Teental) enters at the jod's start; a theka keeps it",
+      "the jhala is a fast repeated stroke on the tonic string",
+      "the tihai repeats a phrase three times and lands on sam",
+      "a tanpura drone Pa-Sa-Sa-Sa(low) under everything"
+    ],
+    "avoid_conventions": [
+      "a flute, bansuri, nadaswaram or shehnai answering the santoor",
+      "a western chord pad under the raga",
+      "a four-on-the-floor kick",
+      "mixing ragas or scales (Megh only)"
+    ],
+    "cues": {
+      "mode": "Megh: Sa Re Ma Pa ni (D E G A C) on D",
+      "tempo": "64 bpm, one avartan every 15 s",
+      "articulation": "struck, with meend and glides, jhala on the tonic",
+      "density": "one voice in the alap, three at the crest",
+      "ornamentation": "meend on Re-Ma and Ma-Pa, no gamaka other than that"
+    },
+    "sources": [
+      "reports/research_tenkasi_santoor_tabla_idiom.md",
+      "knowledgebase/cultures/pan-indian.md",
+      "knowledgebase/world_instruments_db.md (kashmiri_santoor, tabla)"
+    ]
+  },
+  "instrumentation": {
+    "why": "Four melodic or pitched parts, a drone, two textures and a place: every one a model, none a GM program; each can be heard alone.",
+    "parts": [
+      {
+        "part": "tenkasi_santoor",
+        "role": "melody",
+        "why": "The raga's voice: a waveguide string course that keeps one long, tuned ring and a struck, bright attack where a GM harp would be plucked and flat.",
+        "backend": "synth:tenkasi_santoor (kind: waveguide, simulated solo_stage mic array)",
+        "rejected": [
+          {
+            "instrument": "GM harp",
+            "because": "Plucked, not struck; no mallet transient or sympathetic ring"
+          },
+          {
+            "instrument": "GM celesta",
+            "because": "Too bell-like and too high; no string body"
+          }
+        ],
+        "articulations": [
+          "struck",
+          "meend"
+        ],
+        "range": "D3-D6, mostly D4-D5 in Megh",
+        "preset": "tenkasi_santoor",
+        "family": "struck_pitched"
+      },
+      {
+        "part": "tenkasi_glass_santoor",
+        "role": "counter",
+        "why": "The invented colour: a glassy, stiffer-string santoor an octave above that halos the jhala, declared INVENTED.",
+        "backend": "synth:tenkasi_glass_santoor (INVENTED)",
+        "rejected": [
+          {
+            "instrument": "GM glockenspiel",
+            "because": "A sampled bar has no string course or tail"
+          },
+          {
+            "instrument": "hybrid:glass_celesta",
+            "because": "A shipped hybrid for another idiom; its celesta layer is too sweet"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "A5-G6",
+        "preset": "tenkasi_glass_santoor",
+        "family": "struck_pitched"
+      },
+      {
+        "part": "tenkasi_tabla_dayan",
+        "role": "drum",
+        "why": "The pitched right-hand head, tuned to the tonic, with a near-harmonic ring.",
+        "backend": "synth:tenkasi_tabla_dayan (modelled membrane, percussion_close mic array)",
+        "rejected": [
+          {
+            "instrument": "GM taiko",
+            "because": "Too large and unpitched for a raga's tala"
+          },
+          {
+            "instrument": "GM woodblock",
+            "because": "No head ring"
+          }
+        ],
+        "articulations": [
+          "open",
+          "damped"
+        ],
+        "range": "D3",
+        "preset": "tenkasi_tabla_dayan",
+        "family": "struck_membrane"
+      },
+      {
+        "part": "tenkasi_tabla_bayan",
+        "role": "drum",
+        "why": "The left-hand bass head with the glide of the heel of the hand, so the sam has weight.",
+        "backend": "synth:tenkasi_tabla_bayan (modelled membrane with glide)",
+        "rejected": [
+          {
+            "instrument": "GM timpani",
+            "because": "A single-pitch orchestral drum; no glide and wrong idiom"
+          },
+          {
+            "instrument": "a kick drum",
+            "because": "A pop pulse; the brief has no kit"
+          }
+        ],
+        "articulations": [
+          "open",
+          "glide"
+        ],
+        "range": "G2",
+        "preset": "tenkasi_tabla_bayan",
+        "family": "struck_membrane"
+      },
+      {
+        "part": "tenkasi_tanpura",
+        "role": "drone",
+        "why": "The drone the raga is tuned to: a plucked cloud of Pa-Sa-Sa-Sa. A stand-in with no jivari (APPROXIMATION).",
+        "backend": "synth:tenkasi_tanpura (APPROXIMATION)",
+        "rejected": [
+          {
+            "instrument": "GM string pad",
+            "because": "Static, a synth pad the brief forbids"
+          },
+          {
+            "instrument": "GM sitar",
+            "because": "Played melodically, with sympathetic strings in the wrong job"
+          }
+        ],
+        "articulations": [
+          "plucked"
+        ],
+        "range": "D2-A3",
+        "preset": "tenkasi_tanpura",
+        "family": "plucked"
+      },
+      {
+        "part": "tenkasi_gong",
+        "role": "texture",
+        "why": "One deep strike in a long swell at the start, the crest and the release: the slow low breath of the cue.",
+        "backend": "synth:tenkasi_gong (modal bronze plate)",
+        "rejected": [
+          {
+            "instrument": "GM tubular bell",
+            "because": "A bell, not a gong; too bright for the dark low"
+          },
+          {
+            "instrument": "a sub boom",
+            "because": "A trailer gesture"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "D2",
+        "preset": "tenkasi_gong",
+        "family": "struck_pitched"
+      },
+      {
+        "part": "tenkasi_bowl",
+        "role": "texture",
+        "why": "A distant bell colour in the mist and the release: two near modes beat slowly over the drone.",
+        "backend": "synth:tenkasi_bowl (rim modal model)",
+        "rejected": [
+          {
+            "instrument": "GM music box",
+            "because": "Too toy-like"
+          },
+          {
+            "instrument": "hybrid:bowl_pad",
+            "because": "A pad layer under a bowl the brief does not need"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "D4-A4",
+        "preset": "tenkasi_bowl",
+        "family": "struck_pitched"
+      },
+      {
+        "part": "monsoon",
+        "role": "environment",
+        "why": "The place: rain on leaves, a waterfall and a stream, wind, frogs, cicadas and five native birds, all from the environment engine.",
+        "backend": "env:tenkasi_monsoon (layers preset with calls presets)",
+        "rejected": [
+          {
+            "instrument": "a sampled rain loop",
+            "because": "Looping, with no physics and no relation to the temperature and the humidity"
+          },
+          {
+            "instrument": "a biome/1 preset",
+            "because": "The biome rain was rumble-dominated (measured: -26 dB below 100 Hz against -70 dB at 2-4 kHz), so it was not used"
+          }
+        ],
+        "articulations": [
+          "bed"
+        ],
+        "range": "full band, high-passed at 40 Hz"
+      }
+    ],
+    "vocabulary": [
+      "meend",
+      "jhala",
+      "tihai",
+      "sam",
+      "theka"
+    ]
+  },
+  "acoustics": {
+    "why": "The cue is heard across open air above a forest: a long, dark, high-damped tail from canopy and valley with no ceiling and weak ground, as the research gives for open forest.",
+    "space": "tenkasi_monsoon_canopy_room",
+    "room": {
+      "geometry": "open forest clearing on a scarp, no nearby walls: the tail comes from distance and canopy",
+      "rt60_s": [
+        1.5,
+        2.8
+      ],
+      "materials": "wet leaf canopy and soil: highs are absorbed before lows"
+    },
+    "sources": [
+      "reports/research_tenkasi_monsoon_ambience.md",
+      "references/spatial/acoustic-laws.md",
+      "references/spatial/environments-as-presets.md"
+    ],
+    "measurements": [
+      "No measurement found: ESTIMATE the tail at 1.8 s with high-frequency decay 0.5; no tropical-forest RT60 was found"
+    ]
+  },
+  "predicted_gate_conflicts": []
 }

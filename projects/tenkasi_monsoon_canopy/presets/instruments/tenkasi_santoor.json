@@ -108,5 +108,17 @@
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
     "Bank, B. and Sujbert, L., J. Acoust. Soc. Am. 117(4) (2005)",
     "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
-  ]
+  ],
+  "character": "A Kashmiri santoor played with light mallets, a bright shimmering strike over a long ring, the lead voice of the piece.",
+  "family": "struck_pitched",
+  "spatial": {
+    "azimuth": -18,
+    "elevation": 2,
+    "distance": 2.6
+  },
+  "performance": {
+    "mic_array": {
+      "setup": "solo_stage"
+    }
+  }
 }

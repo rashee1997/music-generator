@@ -1,0 +1,123 @@
+{
+ "name": "hawk_cuckoo",
+ "character": "The common hawk-cuckoo's three-element phrase repeated in a rising series, the 'brain-fever' call.",
+ "elements": {
+  "h0": {
+   "f0_hz": [
+    [
+     0,
+     1500
+    ],
+    [
+     1,
+     1724.9999999999998
+    ]
+   ],
+   "ms": [
+    240,
+    260
+   ],
+   "harmonics": 3,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "h1": {
+   "f0_hz": [
+    [
+     0,
+     1750
+    ],
+    [
+     1,
+     2012.4999999999998
+    ]
+   ],
+   "ms": [
+    340,
+    360
+   ],
+   "harmonics": 3,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  },
+  "h2": {
+   "f0_hz": [
+    [
+     0,
+     1500
+    ],
+    [
+     1,
+     1724.9999999999998
+    ]
+   ],
+   "ms": [
+    240,
+    260
+   ],
+   "harmonics": 3,
+   "rolloff": 1.6,
+   "attack": 0.1,
+   "release": 0.25
+  }
+ },
+ "sequence": [
+  [
+   "h0",
+   1,
+   1
+  ],
+  [
+   "h1",
+   1,
+   1
+  ],
+  [
+   "h2",
+   1,
+   1
+  ],
+  [
+   "h0",
+   1,
+   1
+  ],
+  [
+   "h1",
+   1,
+   1
+  ],
+  [
+   "h2",
+   1,
+   1
+  ],
+  [
+   "h0",
+   1,
+   1
+  ],
+  [
+   "h1",
+   1,
+   1
+  ],
+  [
+   "h2",
+   1,
+   1
+  ]
+ ],
+ "gap_ms": [
+  260,
+  320
+ ],
+ "bouts_per_min": 1.0,
+ "individuals": 1,
+ "sources": [
+  "No measurement found: ESTIMATE three-element phrase 0.25/0.35/0.25 s, element two highest, repeated in a rising series (research note, decision 3; shape textbook, numbers estimated)",
+  "reports/research_tenkasi_birds.md"
+ ]
+}
