@@ -25,7 +25,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ENGINE_DIRS = ('scripts', 'references', 'knowledgebase', 'presets', 'templates', 'lessons', 'video-mixer')
+ENGINE_DIRS = ('scripts', 'references', 'knowledgebase', 'presets', 'templates', 'lessons', 'video-mixer', 'assets/soundfonts')
 ENGINE_FILES = ('requirements.txt', 'SKILL.md', 'AGENTS.md', 'colab/run_all.py')
 SKIP_PARTS = {'__pycache__', '.git', '.venv', '.musicgen-venv', 'node_modules'}
 SKIP_SUFFIX = ('.pyc', '.png', '.mp3', '.sf2', '.sf3')

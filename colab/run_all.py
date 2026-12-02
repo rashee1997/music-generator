@@ -218,8 +218,9 @@ def find_score(repo, project, score):
 @step('render the project')
 def render(repo, py, project, score, attempts, log_path):
     cmd = [py, 'scripts/pipeline.py', str(score), '--project', str(Path('projects') / project), '--max-attempts', str(attempts)]
-    sh(cmd, cwd=repo, check=False, tee=log_path)
-    return ' '.join(cmd[1:])
+    rc, _ = sh(cmd, cwd=repo, check=False, tee=log_path)
+    STEPS[-1]['rc'] = rc
+    return f'exit code {rc}: ' + ' '.join(cmd[1:])
 
 
 def read_verdict(log_path, repo, project):
@@ -282,6 +283,7 @@ def main():
             out_dir.mkdir(parents=True, exist_ok=True)
             log_path = out_dir / 'render.log'
             render(repo, py, args.project, score, args.attempts, str(log_path))
+            STEPS[-1]['ok'] = STEPS[-1].pop('rc', 1) == 0           # the step ran; ok only if the pipeline exited 0
             result['score'] = str(score)
             result['verdict'] = read_verdict(log_path, repo, args.project)
             if args.copy_to:
