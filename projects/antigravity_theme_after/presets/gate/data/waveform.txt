@@ -1,0 +1,24 @@
+file: /home/user/music-generator/projects/antigravity_theme_after/out/_draft_antigravity_theme_after.wav
+duration_s: 126.197
+sample_rate: 44100
+sections:
+  Weightless: 0.00-15.00 s, dyn 0.25
+  Ascent: 15.00-30.00 s, dyn 0.50
+  Orbit: 30.00-48.75 s, dyn 0.80
+  Singularity: 48.75-58.59 s, dyn 1.00
+  Horizon: 58.59-62.34 s, dyn 0.30
+  Debris: 62.34-73.59 s, dyn 0.30
+  Escape: 73.59-99.84 s, dyn 0.85
+  Drift: 99.84-118.59 s, dyn 0.25
+flagged times: 11
+  0.035s stem.tick [PASS] pan_clock
+  0.093s stem.tick [PASS] organ_pedal
+  15.035s stem.tick [PASS] piano_arp
+  15.070s stem.tick [PASS] strings_bed
+  22.512s stem.tick [PASS] cello_pulse
+  30.023s stem.tick [PASS] brass_low
+  30.035s stem.tick [PASS] organ_chords
+  30.058s stem.tick [PASS] choir_oohs
+  30.070s stem.tick [PASS] harp_arp
+  62.369s stem.tick [PASS] glass_debris
+  65.445s stem.tick [PASS] debris_harp

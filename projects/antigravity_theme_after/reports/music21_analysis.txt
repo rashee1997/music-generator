@@ -1,5 +1,4 @@
 === MUSIC21 SYMBOLIC MUSICOLOGY REPORT ===
-[PASS] music21_tonality           D minor (confidence 0.68) matches target D minor
-[INFO] music21_registers          register note: 'int' object has no attribute 'lower'
-[INFO] music21_contour            contour note: 'int' object has no attribute 'lower'
-[PASS] music21_harmonic_rhythm    415 vertical harmonic slices analyzed across multi-track arrangement
+[PASS] music21_tonality           D minor (confidence 0.69) matches target D minor
+[WARN] music21_melody_monotony    single pitch repeated in 100% of melody notes
+[PASS] music21_harmonic_rhythm    1729 vertical harmonic slices analyzed across multi-track arrangement
