@@ -1,13 +1,13 @@
 {
- "stamp": "20261130T204005",
- "project": "antigravity_theme",
- "level": "FAIL",
+ "stamp": "20261202T161922",
+ "project": "antigravity_theme_after",
+ "level": "WARN",
  "sources": {
-  "score": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\antigravity_theme\\scores\\antigravity_score.json",
+  "score": "/home/user/music-generator/projects/antigravity_theme_after/scores/antigravity_score.json",
   "gate_data": [
    "emotion.json",
    "level.json",
-   "rca.json",
+   "realism.json",
    "rows.json",
    "section_energy.json",
    "spectrogram.json",
@@ -17,21 +17,11 @@
    "waveform.json"
   ],
   "stems": "17 processed stems from .cache/mix",
-  "master": "out\\_draft_antigravity_theme.wav",
-  "verdict": "2026-11-30T14:28:36Z"
+  "master": "out/antigravity_theme_after.wav",
+  "verdict": "2026-12-02T16:05:29Z",
+  "drift": "the presets or score changed after this master was rendered: scores/antigravity_score.json - the autopsy describes the previous mix until you re-render"
  },
- "binding": [
-  {
-   "row": "tempo.audio",
-   "stem": null,
-   "level": "FAIL",
-   "value": 64.47165743855095,
-   "threshold": 2.0,
-   "unit": "BPM",
-   "safety": -62.4717,
-   "detail": "measured 128.5 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.0x the median); beat tracker said 63.8; four-quarter drift 16.4 BPM reported, not decisive"
-  }
- ],
+ "binding": [],
  "advisory": [
   {
    "row": "stem.dropout",
@@ -138,7 +128,5 @@
   "experiments": []
  },
  "forensics": [],
- "notes": [
-  "tempo.audio: no domain module examines this row yet"
- ]
+ "notes": []
 }

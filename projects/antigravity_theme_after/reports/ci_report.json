@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-02T16:05:29Z",
-  "status": "PASSED",
+  "timestamp": "2026-12-02T16:19:22Z",
+  "status": "FAILED",
   "deliverables": {
-    "master_wav": "/home/user/music-generator/projects/antigravity_theme_after/out/antigravity_theme_after.wav",
+    "master_wav": "/home/user/music-generator/projects/antigravity_theme_after/out/_draft_antigravity_theme_after.wav",
     "midi": "/home/user/music-generator/projects/antigravity_theme_after/midi/antigravity_score.mid",
     "duration_s": 126.19727891156462,
     "sample_rate": 44100,
@@ -20,41 +20,27 @@
         "file": "antigravity_theme_after.wav"
       }
     ],
-    "certified": [
-      "stereo"
-    ],
+    "certified": [],
     "stems_dir": "/home/user/music-generator/projects/antigravity_theme_after/stems",
-    "stem_count": 17,
-    "metadata": "/home/user/music-generator/projects/antigravity_theme_after/out/antigravity_theme_after.json",
-    "version": 1,
-    "versioned_master": "antigravity_theme_after_v01.wav",
-    "metadata_tagged": [
-      "title",
-      "artist",
-      "genre",
-      "copyright",
-      "comment",
-      "license"
-    ],
-    "versioned_metadata": "/home/user/music-generator/projects/antigravity_theme_after/out/antigravity_theme_after_v01.json"
+    "stem_count": 17
   },
   "measurements": {
-    "integrated_lufs": -14.407539363661094,
-    "true_peak_dbtp": -1.4985707711527627,
-    "crest_factor_db": 16.86856067292785,
-    "mono_loss_db": -0.6198680531921843,
-    "mono_phone_loss_db": -0.9935281441967447,
+    "integrated_lufs": -14.265329013395217,
+    "true_peak_dbtp": -1.5006738113940785,
+    "crest_factor_db": 16.71996987748652,
+    "mono_loss_db": -0.6407985043619397,
+    "mono_phone_loss_db": -0.9675918890206969,
     "clipped_samples": 0,
-    "mean_roughness": 0.0261,
-    "max_roughness": 0.0875,
+    "mean_roughness": 0.0294,
+    "max_roughness": 0.0953,
     "witek_bsi": 1.09,
     "melodic_entropy_bits": 3.78,
     "spiral_strain_end": 0.5
   },
   "ci_summary": {
     "pass": 212,
-    "warn": 38,
-    "fail": 0
+    "warn": 37,
+    "fail": 1
   },
   "ci_tiers": {
     "1": {
@@ -71,18 +57,18 @@
       "blocks": "certification",
       "rows": 67,
       "pass": 44,
-      "warn": 22,
-      "fail": 0,
+      "warn": 21,
+      "fail": 1,
       "info": 1
     },
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 40,
+      "rows": 41,
       "pass": 6,
       "warn": 15,
       "fail": 0,
-      "info": 19
+      "info": 20
     },
     "unclassified": [
       "delivery.direction",
@@ -370,7 +356,7 @@
     {
       "level": "PASS",
       "check": "stem.dc",
-      "detail": "stem \"horn_theme\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"horn_theme\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -385,7 +371,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"horn_theme\": longest hole 0 ms (limit 20-1000 ms), floor -106.1 dBFS; 0 hole(s)"
+      "detail": "stem \"horn_theme\": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -395,12 +381,12 @@
     {
       "level": "PASS",
       "check": "stem.edge",
-      "detail": "stem \"horn_theme\": audible span 15.015-97.900 s against score notes 15.047-96.609 s: leading silence -32 ms, trailing silence -1291 ms (limit 25 ms)"
+      "detail": "stem \"horn_theme\": audible span 15.010-97.730 s against score notes 15.047-96.609 s: leading silence -37 ms, trailing silence -1121 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"horn_theme\": own median -50.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
+      "detail": "stem \"horn_theme\": own median -51.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
     },
     {
       "level": "PASS",
@@ -920,7 +906,7 @@
     {
       "level": "WARN",
       "check": "melodic_contour_feel",
-      "detail": "Track 'horn_theme' has only 36% stepwise intervals (<= 3.2 semitones; expect >= 45%). Human vocal and lead melodies are predominantly conjunct. Shape phrases as smooth arches."
+      "detail": "Track 'horn_theme' has only 41% stepwise intervals (<= 3.2 semitones; expect >= 45%). Human vocal and lead melodies are predominantly conjunct. Shape phrases as smooth arches."
     },
     {
       "level": "WARN",
@@ -933,9 +919,9 @@
       "detail": "Track 'violin_runs' maintains natural melodic arch and stepwise balance (79% conjunct)"
     },
     {
-      "level": "WARN",
+      "level": "FAIL",
       "check": "harmonic_resolution_feel",
-      "detail": "Track 'horn_theme' has 1 unresolved harmonic tension note(s) leaping away without stepwise resolution."
+      "detail": "Track 'horn_theme' breaks the resolution rule this piece declared: 6 of 8 (75%, limit 40%) dissonant tension notes neither resolve by step nor belong to a window that allows them. E.g. note at beat 36.0 leaped by 4.0 semitones. Resolve tensions by step (1-2 semitones)."
     },
     {
       "level": "WARN",
@@ -950,7 +936,7 @@
     {
       "level": "PASS",
       "check": "kinematic_effort_feel",
-      "detail": "Track 'horn_theme' demonstrates natural kinematic effort coupling (pitch-velocity corr 0.62)"
+      "detail": "Track 'horn_theme' demonstrates natural kinematic effort coupling (pitch-velocity corr 0.70)"
     },
     {
       "level": "PASS",
@@ -980,7 +966,7 @@
     {
       "level": "PASS",
       "check": "melodic_information_entropy",
-      "detail": "Track 'horn_theme' melodic information entropy in optimal human cognition corridor (2.95 bits)"
+      "detail": "Track 'horn_theme' melodic information entropy in optimal human cognition corridor (3.85 bits)"
     },
     {
       "level": "PASS",
@@ -995,7 +981,7 @@
     {
       "level": "INFO",
       "check": "expr.tension_ic",
-      "detail": "Track 'piano_theme': harmonic tension (Chew) and melodic information content per two bars correlate +0.26 over 8 windows"
+      "detail": "Track 'piano_theme': harmonic tension (Chew) and melodic information content per two bars correlate +0.25 over 8 windows"
     },
     {
       "level": "INFO",
@@ -1010,12 +996,12 @@
     {
       "level": "INFO",
       "check": "expr.ic_profile",
-      "detail": "Track 'horn_theme': information content mean 2.95 bits, uncertainty mean 2.77 bits; per bar 0.6-5.0 bits over 17 bars; rhythm 1.75 bits"
+      "detail": "Track 'horn_theme': information content mean 3.85 bits, uncertainty mean 3.03 bits; per bar 2.2-5.2 bits over 17 bars; rhythm 1.61 bits"
     },
     {
       "level": "PASS",
       "check": "expr.surprise_grounded",
-      "detail": "Track 'horn_theme': 29% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%"
+      "detail": "Track 'horn_theme': 37% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%"
     },
     {
       "level": "INFO",
@@ -1045,7 +1031,7 @@
     {
       "level": "PASS",
       "check": "orch.range",
-      "detail": "\"horn_theme\" (horn): all 34 note(s) inside 41-77"
+      "detail": "\"horn_theme\" (horn): all 38 note(s) inside 41-77"
     },
     {
       "level": "PASS",
@@ -1150,7 +1136,7 @@
     {
       "level": "WARN",
       "check": "expr.agogic_coupling",
-      "detail": "Track 'horn_theme': onsets/velocities against melodic surprise: timing rho +0.64; velocity rho +0.04 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
+      "detail": "Track 'horn_theme': onsets/velocities against melodic surprise: timing rho +0.72; velocity rho +0.11 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
     },
     {
       "level": "WARN",
@@ -1170,7 +1156,7 @@
     {
       "level": "PASS",
       "check": "spatial_staging",
-      "detail": "15 of 15 staged track(s) use the binaural route; L/R correlation 0.74"
+      "detail": "15 of 15 staged track(s) use the binaural route; L/R correlation 0.73"
     },
     {
       "level": "PASS",
@@ -1180,12 +1166,12 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "loudness -14.4 LUFS vs target -14.0 (-0.4)"
+      "detail": "loudness -14.3 LUFS vs target -14.0 (-0.3)"
     },
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "dynamics move (short-term loudness std 8.0 dB, range 21.5 LU)"
+      "detail": "dynamics move (short-term loudness std 7.8 dB, range 21.7 LU)"
     },
     {
       "level": "WARN",
@@ -1195,7 +1181,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 12.9 LU, PSR 7.7 LU, LRA 19.4 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 12.8 LU, PSR 7.4 LU, LRA 19.7 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -1210,12 +1196,12 @@
     {
       "level": "PASS",
       "check": "natural_aliasing",
-      "detail": "15-22 kHz holds -54.8 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
+      "detail": "15-22 kHz holds -54.6 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
     },
     {
       "level": "WARN",
       "check": "cochlear_roughness",
-      "detail": "one-frame roughness at 88.0s (0.088 > 0.070), 3 frame(s) of 187 (a FAIL needs 5): reads as a transient or a drum hit, not a sustained clash"
+      "detail": "one-frame roughness at 35.0s (0.089 > 0.070), 3 frame(s) of 179 (a FAIL needs 5): reads as a transient or a drum hit, not a sustained clash"
     },
     {
       "level": "PASS",
@@ -1225,7 +1211,7 @@
     {
       "level": "PASS",
       "check": "delivery.true_peak",
-      "detail": "stereo: worst channel true peak -1.5 dBTP (ceiling -1.5 dBTP; per channel -1.5, -1.6)"
+      "detail": "stereo: worst channel true peak -1.5 dBTP (ceiling -1.5 dBTP; per channel -1.5, -1.5)"
     },
     {
       "level": "PASS",
@@ -1240,12 +1226,12 @@
     {
       "level": "PASS",
       "check": "stereo.correlation",
-      "detail": "stereo: inter-channel correlation +0.74 (floor +0.15: below it the centre is cancelling)"
+      "detail": "stereo: inter-channel correlation +0.73 (floor +0.15: below it the centre is cancelling)"
     },
     {
       "level": "PASS",
       "check": "dropout",
-      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -68.0 dBFS; 0 hole(s)"
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -67.5 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1255,7 +1241,7 @@
     {
       "level": "PASS",
       "check": "end.abrupt",
-      "detail": "end level -98.5 dBFS (limit -45), decay over final 300 ms 53.3 dB (limit 12); natural release"
+      "detail": "end level -98.0 dBFS (limit -45), decay over final 300 ms 53.3 dB (limit 12); natural release"
     },
     {
       "level": "PASS",
@@ -1265,12 +1251,12 @@
     {
       "level": "PASS",
       "check": "master.dc",
-      "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
     },
     {
       "level": "PASS",
       "check": "tempo.audio",
-      "detail": "the measured tempo is 2x the written one (metrical octave, accepted by this piece's gate profile); measured 128.0 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.3x the median); beat tracker said 129.2; four-quarter drift 2.7 BPM reported, not decisive"
+      "detail": "the measured tempo is 2x the written one (metrical octave, accepted by this piece's gate profile); measured 127.9 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.3x the median); beat tracker said 129.2; four-quarter drift 2.8 BPM reported, not decisive"
     },
     {
       "level": "PASS",
@@ -1325,7 +1311,7 @@
     {
       "level": "PASS",
       "check": "imm_width",
-      "detail": "L/R correlation 0.74 (limit 0.95)"
+      "detail": "L/R correlation 0.73 (limit 0.95)"
     },
     {
       "level": "PASS",
@@ -1350,7 +1336,7 @@
     {
       "level": "PASS",
       "check": "imm_low_fold",
-      "detail": "below 250 Hz the mono fold loses 0.8 dB (limit 2.5): the low end holds on one speaker"
+      "detail": "below 250 Hz the mono fold loses 0.9 dB (limit 2.5): the low end holds on one speaker"
     },
     {
       "level": "PASS",
@@ -1375,7 +1361,7 @@
     {
       "level": "PASS",
       "check": "spatial.z_separation",
-      "detail": "closest competing pair \"harp_arp\"/\"piano_arp\": band envelope overlap 0.70 (limit 0.50), 78 deg apart (azimuth 75, elevation 20); every pair that shares the midrange in the climax is separated"
+      "detail": "closest competing pair \"harp_arp\"/\"piano_arp\": band envelope overlap 0.72 (limit 0.50), 78 deg apart (azimuth 75, elevation 20); every pair that shares the midrange in the climax is separated"
     },
     {
       "level": "PASS",
@@ -1395,7 +1381,7 @@
     {
       "level": "INFO",
       "check": "masking.excess",
-      "detail": "the beds sit above the figure in 120-180 Hz +56.7 dB, 80-120 Hz +56.3 dB, 40-80 Hz +55.8 dB (band-level masking proxy; a report, not a threshold)"
+      "detail": "the beds sit above the figure in 40-80 Hz +53.3 dB, 80-120 Hz +47.3 dB, 5600-8000 Hz +40.8 dB (band-level masking proxy; a report, not a threshold)"
     },
     {
       "level": "INFO",
@@ -1430,17 +1416,17 @@
     {
       "level": "INFO",
       "check": "chem.reward_build",
-      "detail": "the build earns the strongest measured change at 22.2 s (the sheet declares no hits_at): 17.8 s of lead, rank correlation +0.88, peak 0.53. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "the build earns the strongest measured change at 34.5 s (the sheet declares no hits_at): 18.0 s of lead, rank correlation +0.98, peak 0.56. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
-      "level": "INFO",
+      "level": "WARN",
       "check": "chem.reward_arrival",
-      "detail": "a consummation event lands at 23.0 s with peak 0.94. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
+      "detail": "the hit changes the level by +1.6 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
     },
     {
       "level": "INFO",
       "check": "chem.stress_load",
-      "detail": "tension is carried and released: load averages 0.09, 0.0 s unresolved, 100% of peaks resolve. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, surprise, consonance"
+      "detail": "tension is carried and released: load averages 0.10, 0.0 s unresolved, 100% of peaks resolve. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, surprise, consonance"
     },
     {
       "level": "WARN",
@@ -1450,12 +1436,12 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "the drive pool averages 0.20 (want 0.4); measured pulse clarity 0.17 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "the drive pool averages 0.20 (want 0.4); measured pulse clarity 0.16 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "INFO",
       "check": "chem.recovery",
-      "detail": "the piece comes down: 79% below its peak, load ends at 0.00, arousal at 0.29. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
+      "detail": "the piece comes down: 77% below its peak, load ends at 0.00, arousal at 0.28. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
     },
     {
       "level": "INFO",
@@ -1500,17 +1486,17 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
+      "detail": "\"glass_debris\" and \"harp_arp\" overlap within 4 dB in sub, mid, presence; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:spectral overlap",
       "detail": "\"glass_debris\" and \"strings_bed\" overlap within 4 dB in sub, low-mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
       "detail": "\"glass_debris\" and \"brass_low\" overlap within 4 dB in low-mid, mid, presence; separate them with level, pan or a complementary EQ rather than more compression"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:spectral overlap",
-      "detail": "\"glass_debris\" and \"harp_arp\" overlap within 4 dB in sub, mid, presence; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "INFO",
@@ -1533,14 +1519,19 @@
       "detail": "D minor (confidence 0.69) matches target D minor"
     },
     {
-      "level": "WARN",
-      "check": "music21_melody_monotony",
-      "detail": "single pitch repeated in 100% of melody notes"
+      "level": "INFO",
+      "check": "music21_registers",
+      "detail": "register note: 'int' object has no attribute 'lower'"
+    },
+    {
+      "level": "INFO",
+      "check": "music21_contour",
+      "detail": "contour note: 'int' object has no attribute 'lower'"
     },
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "1729 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "417 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -1549,7 +1540,7 @@
     "stopped": null,
     "cache": {
       "dir": "/home/user/music-generator/projects/antigravity_theme_after/.cache/mix",
-      "hits": 0,
+      "hits": 1,
       "stems": 17
     },
     "stages": {
@@ -1560,25 +1551,25 @@
         "warns": 0,
         "rows": 152,
         "profile": "antigravity_theme",
-        "total_ms": 4305.76867300033,
+        "total_ms": 12163.927489999878,
         "timings": {
-          "brass_low": 2285.2407720001793,
-          "cello_pulse": 0.0,
-          "choir_oohs": 3398.437217999799,
-          "debris_harp": 0.0,
-          "glass_debris": 0.0,
-          "harp_arp": 0.0,
-          "horn_theme": 1054.6124970001074,
-          "organ_chords": 0.0,
-          "organ_pedal": 0.0,
-          "pan_clock": 0.0,
-          "piano_arp": 0.0,
-          "piano_theme": 0.0,
-          "strings_bed": 1869.8028740000154,
-          "strings_theme": 1237.5967140001194,
-          "taiko_hits": 0.0,
-          "timpani_hits": 0.0,
-          "violin_runs": 0.0
+          "brass_low": 2653.9412410002114,
+          "cello_pulse": 2105.924401000266,
+          "choir_oohs": 3847.4821750005503,
+          "debris_harp": 2310.9599590006837,
+          "glass_debris": 1565.2326059998813,
+          "harp_arp": 2146.4116510005624,
+          "horn_theme": 1441.9355519994497,
+          "organ_chords": 2483.6283419999745,
+          "organ_pedal": 2261.6826029998265,
+          "pan_clock": 1763.7106269994547,
+          "piano_arp": 1826.7680280005152,
+          "piano_theme": 2278.7089040002684,
+          "strings_bed": 2063.0187269998714,
+          "strings_theme": 1330.2723729993886,
+          "taiko_hits": 658.726034999745,
+          "timpani_hits": 910.6013699993127,
+          "violin_runs": 1555.974353000238
         },
         "workers": 3,
         "metrics": [
@@ -2647,18 +2638,18 @@
             "stage": "stem",
             "stem": "horn_theme",
             "level": "PASS",
-            "value": 6.342237168063432e-08,
+            "value": 4.692742308870913e-08,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009999365776283194,
+            "margin": -0.0009999530725769113,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"horn_theme\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "detail": "stem \"horn_theme\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              4.958520380098889e-13,
-              2.775258479034769e-13
+              1.70514804943641e-13,
+              -1.3728989684957334e-13
             ],
-            "drift": 6.342237168063432e-08
+            "drift": 4.692742308870913e-08
           },
           {
             "row": "stem.clipping",
@@ -2703,7 +2694,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"horn_theme\": longest hole 0 ms (limit 20-1000 ms), floor -106.1 dBFS; 0 hole(s)",
+            "detail": "stem \"horn_theme\": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -2719,14 +2710,14 @@
             "calibrated": false,
             "detail": "stem \"horn_theme\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
             "drops": [
-              17.6,
-              55.7,
-              43.0,
-              49.1,
-              86.8,
-              45.6,
-              31.2,
-              57.7
+              14.2,
+              56.2,
+              45.4,
+              13.3,
+              74.2,
+              64.6,
+              12.7,
+              56.9
             ],
             "exempted": []
           },
@@ -2741,9 +2732,9 @@
             "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"horn_theme\": audible span 15.015-97.900 s against score notes 15.047-96.609 s: leading silence -32 ms, trailing silence -1291 ms (limit 25 ms)",
-            "head_ms": -31.9,
-            "tail_ms": -1290.6,
+            "detail": "stem \"horn_theme\": audible span 15.010-97.730 s against score notes 15.047-96.609 s: leading silence -37 ms, trailing silence -1121 ms (limit 25 ms)",
+            "head_ms": -36.9,
+            "tail_ms": -1120.6,
             "fail": false
           },
           {
@@ -2757,35 +2748,35 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"horn_theme\": own median -50.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
+            "detail": "stem \"horn_theme\": own median -51.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "Ascent",
                 "start_s": 15.0,
-                "measured_db": -52.17,
-                "expected_db": -55.23,
+                "measured_db": -51.82,
+                "expected_db": -55.65,
                 "dyn": 0.5
               },
               {
                 "section": "Orbit",
                 "start_s": 30.0,
-                "measured_db": -49.6,
-                "expected_db": -51.15,
+                "measured_db": -55.92,
+                "expected_db": -51.57,
                 "dyn": 0.8
               },
               {
                 "section": "Singularity",
                 "start_s": 48.75,
-                "measured_db": -41.37,
-                "expected_db": -49.21,
+                "measured_db": -44.25,
+                "expected_db": -49.63,
                 "dyn": 1.0
               },
               {
                 "section": "Escape",
                 "start_s": 73.5938,
-                "measured_db": -55.09,
-                "expected_db": -50.62,
+                "measured_db": -50.78,
+                "expected_db": -51.04,
                 "dyn": 0.85
               }
             ],
@@ -4563,13 +4554,13 @@
           }
         ],
         "duration_s": 123.72643990929706,
-        "cached_stems": 12,
-        "measured_stems": 5
+        "cached_stems": 0,
+        "measured_stems": 17
       },
       "mix": {
         "stage": "mix",
-        "fails": 0,
-        "warns": 38,
+        "fails": 1,
+        "warns": 37,
         "metrics": [
           {
             "row": "clicks",
@@ -4582,30 +4573,30 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 434 event(s) rejected as a dense burst, 83 as a steep attack; max cluster span 1.451 ms"
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 445 event(s) rejected as a dense burst, 85 as a steep attack; max cluster span 1.451 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -14.407539363661094,
+            "value": -14.265329013395217,
             "unit": "LUFS",
             "threshold": -14.0,
-            "margin": -2.092460636338906,
+            "margin": -2.234670986604783,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "-14.4 LUFS vs target -14.0 (tolerance 2.5 LU)"
+            "detail": "-14.3 LUFS vs target -14.0 (tolerance 2.5 LU)"
           },
           {
             "row": "true peak",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.4985707711527627,
+            "value": -1.5006738113940785,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": 0.001429228847237285,
+            "margin": -0.0006738113940785162,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -4621,7 +4612,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -68.0 dBFS; 0 hole(s)"
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -67.5 dBFS; 0 hole(s)"
           },
           {
             "row": "cut.hard",
@@ -4641,13 +4632,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 53.279048353868085,
+            "value": 53.27947904448527,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -41.279048353868085,
+            "margin": -41.27947904448527,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "end level -98.5 dBFS (limit -45), decay over final 300 ms 53.3 dB (limit 12); natural release"
+            "detail": "end level -98.0 dBFS (limit -45), decay over final 300 ms 53.3 dB (limit 12); natural release"
           },
           {
             "row": "clipping",
@@ -4667,26 +4658,26 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 4.883529150274327e-06,
+            "value": 5.578621334957768e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009951164708497256,
+            "margin": -0.0009944213786650424,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+            "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
           },
           {
             "row": "tempo.audio",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 64.0195440278724,
+            "value": 63.886853570685375,
             "unit": "BPM",
             "threshold": 2.0,
-            "margin": 62.0195440278724,
+            "margin": 61.886853570685375,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "the measured tempo is 2x the written one (metrical octave, accepted by this piece's gate profile); measured 128.0 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.3x the median); beat tracker said 129.2; four-quarter drift 2.7 BPM reported, not decisive"
+            "detail": "the measured tempo is 2x the written one (metrical octave, accepted by this piece's gate profile); measured 127.9 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.3x the median); beat tracker said 129.2; four-quarter drift 2.8 BPM reported, not decisive"
           },
           {
             "row": "section.energy",
@@ -4706,56 +4697,56 @@
                 "start_s": 0.0,
                 "end_s": 15.0,
                 "energy": 0.25,
-                "level_db": -36.326959497561795
+                "level_db": -35.81771508028379
               },
               {
                 "name": "Ascent",
                 "start_s": 15.0,
                 "end_s": 30.0,
                 "energy": 0.5,
-                "level_db": -24.506427072985623
+                "level_db": -24.20964582059991
               },
               {
                 "name": "Orbit",
                 "start_s": 30.0,
                 "end_s": 48.75,
                 "energy": 0.8,
-                "level_db": -18.1417066947593
+                "level_db": -19.270656890389535
               },
               {
                 "name": "Singularity",
                 "start_s": 48.75,
                 "end_s": 58.5938,
                 "energy": 1.0,
-                "level_db": -13.222796614834047
+                "level_db": -13.07982332057594
               },
               {
                 "name": "Horizon",
                 "start_s": 58.5938,
                 "end_s": 62.3438,
                 "energy": 0.3,
-                "level_db": -21.793018529898497
+                "level_db": -21.92543676019
               },
               {
                 "name": "Debris",
                 "start_s": 62.3438,
                 "end_s": 73.5938,
                 "energy": 0.3,
-                "level_db": -29.50809591143359
+                "level_db": -29.00508635514802
               },
               {
                 "name": "Escape",
                 "start_s": 73.5938,
                 "end_s": 99.8438,
                 "energy": 0.85,
-                "level_db": -18.013532559184974
+                "level_db": -17.298530334924827
               },
               {
                 "name": "Drift",
                 "start_s": 99.8438,
                 "end_s": 118.5938,
                 "energy": 0.25,
-                "level_db": -28.496019922383788
+                "level_db": -27.988137162654457
               }
             ]
           }
@@ -4908,6 +4899,14 @@
       "time": "2026-12-02T16:05:29Z",
       "fails": 0,
       "failing": []
+    },
+    {
+      "attempt": 18,
+      "time": "2026-12-02T16:19:22Z",
+      "fails": 1,
+      "failing": [
+        "harmonic_resolution_feel: Track 'horn_theme' breaks the resolution rule this piece declared: 6 of 8 (75%, limit 40%) dissonant tension notes neither resolve by step nor belong to a window that allows them. E.g. note at beat 36.0 leaped by 4.0 semitones. Resolve tensions by step (1-2 semitones)."
+      ]
     }
   ]
 }

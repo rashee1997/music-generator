@@ -16,10 +16,10 @@ glass_debris,Escape,-28.07,-25.14,0.85
 harp_arp,Orbit,-38.96,-39.49,0.8
 harp_arp,Singularity,-31.86,-37.55,1.0
 harp_arp,Escape,-39.29,-38.96,0.85
-horn_theme,Ascent,-52.17,-55.23,0.5
-horn_theme,Orbit,-49.6,-51.15,0.8
-horn_theme,Singularity,-41.37,-49.21,1.0
-horn_theme,Escape,-55.09,-50.62,0.85
+horn_theme,Ascent,-51.82,-55.65,0.5
+horn_theme,Orbit,-55.92,-51.57,0.8
+horn_theme,Singularity,-44.25,-49.63,1.0
+horn_theme,Escape,-50.78,-51.04,0.85
 organ_chords,Orbit,-39.23,-38.61,0.8
 organ_chords,Singularity,-34.38,-36.67,1.0
 organ_chords,Escape,-38.08,-38.08,0.85

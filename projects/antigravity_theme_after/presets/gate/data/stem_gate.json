@@ -6,25 +6,25 @@
     "warns": 0,
     "rows": 152,
     "profile": "antigravity_theme",
-    "total_ms": 12163.927489999878,
+    "total_ms": 1507.4100450001424,
     "timings": {
-      "brass_low": 2653.9412410002114,
-      "cello_pulse": 2105.924401000266,
-      "choir_oohs": 3847.4821750005503,
-      "debris_harp": 2310.9599590006837,
-      "glass_debris": 1565.2326059998813,
-      "harp_arp": 2146.4116510005624,
-      "horn_theme": 1441.9355519994497,
-      "organ_chords": 2483.6283419999745,
-      "organ_pedal": 2261.6826029998265,
-      "pan_clock": 1763.7106269994547,
-      "piano_arp": 1826.7680280005152,
-      "piano_theme": 2278.7089040002684,
-      "strings_bed": 2063.0187269998714,
-      "strings_theme": 1330.2723729993886,
-      "taiko_hits": 658.726034999745,
-      "timpani_hits": 910.6013699993127,
-      "violin_runs": 1555.974353000238
+      "brass_low": 0.0,
+      "cello_pulse": 0.0,
+      "choir_oohs": 0.0,
+      "debris_harp": 0.0,
+      "glass_debris": 0.0,
+      "harp_arp": 0.0,
+      "horn_theme": 1103.1256469996151,
+      "organ_chords": 0.0,
+      "organ_pedal": 0.0,
+      "pan_clock": 0.0,
+      "piano_arp": 0.0,
+      "piano_theme": 0.0,
+      "strings_bed": 0.0,
+      "strings_theme": 0.0,
+      "taiko_hits": 0.0,
+      "timpani_hits": 0.0,
+      "violin_runs": 0.0
     },
     "workers": 3,
     "metrics": [
@@ -1093,18 +1093,18 @@
         "stage": "stem",
         "stem": "horn_theme",
         "level": "PASS",
-        "value": 4.692742308870913e-08,
+        "value": 5.692546186327495e-08,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009999530725769113,
+        "margin": -0.0009999430745381368,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"horn_theme\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+        "detail": "stem \"horn_theme\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          1.70514804943641e-13,
-          -1.3728989684957334e-13
+          -1.1032306601679714e-13,
+          -8.70066253673686e-14
         ],
-        "drift": 4.692742308870913e-08
+        "drift": 5.692546186327495e-08
       },
       {
         "row": "stem.clipping",
@@ -1149,7 +1149,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"horn_theme\": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)",
+        "detail": "stem \"horn_theme\": longest hole 0 ms (limit 20-1000 ms), floor -106.8 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -1165,14 +1165,14 @@
         "calibrated": false,
         "detail": "stem \"horn_theme\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
+          53.3,
+          44.4,
+          18.6,
+          75.1,
+          60.6,
           14.2,
-          56.2,
-          45.4,
-          13.3,
-          74.2,
-          64.6,
-          12.7,
-          56.9
+          59.6,
+          48.7
         ],
         "exempted": []
       },
@@ -1187,9 +1187,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"horn_theme\": audible span 15.010-97.730 s against score notes 15.047-96.609 s: leading silence -37 ms, trailing silence -1121 ms (limit 25 ms)",
-        "head_ms": -36.9,
-        "tail_ms": -1120.6,
+        "detail": "stem \"horn_theme\": audible span 15.005-98.055 s against score notes 15.047-96.609 s: leading silence -42 ms, trailing silence -1446 ms (limit 25 ms)",
+        "head_ms": -41.9,
+        "tail_ms": -1445.6,
         "fail": false
       },
       {
@@ -1203,35 +1203,35 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"horn_theme\": own median -51.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
+        "detail": "stem \"horn_theme\": own median -51.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "Ascent",
             "start_s": 15.0,
-            "measured_db": -51.82,
-            "expected_db": -55.65,
+            "measured_db": -51.86,
+            "expected_db": -56.05,
             "dyn": 0.5
           },
           {
             "section": "Orbit",
             "start_s": 30.0,
-            "measured_db": -55.92,
-            "expected_db": -51.57,
+            "measured_db": -55.55,
+            "expected_db": -51.96,
             "dyn": 0.8
           },
           {
             "section": "Singularity",
             "start_s": 48.75,
-            "measured_db": -44.25,
-            "expected_db": -49.63,
+            "measured_db": -42.12,
+            "expected_db": -50.03,
             "dyn": 1.0
           },
           {
             "section": "Escape",
             "start_s": 73.5938,
-            "measured_db": -50.78,
-            "expected_db": -51.04,
+            "measured_db": -51.53,
+            "expected_db": -51.44,
             "dyn": 0.85
           }
         ],
@@ -3009,8 +3009,8 @@
       }
     ],
     "duration_s": 123.72643990929706,
-    "cached_stems": 0,
-    "measured_stems": 17
+    "cached_stems": 16,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -3286,7 +3286,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"horn_theme\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"horn_theme\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -3301,7 +3301,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"horn_theme\": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)"
+      "detail": "stem \"horn_theme\": longest hole 0 ms (limit 20-1000 ms), floor -106.8 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -3311,12 +3311,12 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"horn_theme\": audible span 15.010-97.730 s against score notes 15.047-96.609 s: leading silence -37 ms, trailing silence -1121 ms (limit 25 ms)"
+      "detail": "stem \"horn_theme\": audible span 15.005-98.055 s against score notes 15.047-96.609 s: leading silence -42 ms, trailing silence -1446 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"horn_theme\": own median -51.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
+      "detail": "stem \"horn_theme\": own median -51.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
     },
     {
       "level": "PASS",

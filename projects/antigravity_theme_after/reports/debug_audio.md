@@ -1,11 +1,11 @@
-# Debug autopsy - antigravity_theme
+# Debug autopsy - antigravity_theme_after
 
-20261130T204005  ·  level FAIL  ·  plan no rows
-sources: score=D:\Vasima\.agents\skills\music-generator\projects\antigravity_theme\scores\antigravity_score.json, gate_data=['emotion.json', 'level.json', 'rca.json', 'rows.json', 'section_energy.json', 'spectrogram.json', 'stem_gate.json', 'stem_levels.json', 'stereo.json', 'waveform.json'], stems=17 processed stems from .cache/mix, master=out\_draft_antigravity_theme.wav, verdict=2026-11-30T14:28:36Z
+20261202T161922  ·  level WARN  ·  plan no rows
+sources: score=/home/user/music-generator/projects/antigravity_theme_after/scores/antigravity_score.json, gate_data=['emotion.json', 'level.json', 'realism.json', 'rows.json', 'section_energy.json', 'spectrogram.json', 'stem_gate.json', 'stem_levels.json', 'stereo.json', 'waveform.json'], stems=17 processed stems from .cache/mix, master=out/antigravity_theme_after.wav, verdict=2026-12-02T16:05:29Z, drift=the presets or score changed after this master was rendered: scores/antigravity_score.json - the autopsy describes the previous mix until you re-render
+**inputs changed after this render** (scores/antigravity_score.json): the rows and stems below describe the previous mix, so no proposal is settled and a lever read from the presets may already be applied
 
-## In question (1)
-- **tempo.audio**: 64.47165743855095 BPM against 2.0 -> FAILS by 62.47 tolerance units
-  - measured 128.5 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.0x the median); beat tracker said 63.8; four-quarter drift 16.4 BPM reported, not decisive
+## In question (0)
+nothing failed, so nothing was analysed
 
 ## Domains
 ran: none
@@ -17,7 +17,4 @@ no admissible move improves the binding rows
 
 ## Conflicts (no value satisfies both)
 none found in the levers this project declares
-
-## Measurements behind this
-- 'tempo.audio: no domain module examines this row yet'
 
