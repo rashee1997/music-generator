@@ -45,7 +45,7 @@ def preset(name_or_dict):
                          f'references/data/presets/instruments; run `instrument_synth.py list` to see them)')
     p = dict(hit)
     p.setdefault('name', name)
-    if not p.get('voices') and not p.get('modes'):
+    if not p.get('voices') and not p.get('modes') and not p.get('analyses'):
         raise ValueError(f'"{name}" is not a virtual instrument: the file has no `voices` (and no `modes`), so it is '
                          f'a General MIDI instrument preset. A model needs `engine: instrument/2` and its voices; '
                          f'rename the GM preset or give the model its own name.')
@@ -75,6 +75,8 @@ def is_sustained(name_or_preset):
     p = preset(name_or_preset)
     if 'sustain' in p:
         return bool(p['sustain'])
+    if p.get('engine') == schema.ENGINE_SPECTRAL:
+        return True
     if p.get('engine') == schema.ENGINE:
         return any(((v.get('events') or {}).get('kind') == 'continuous') for v in p.get('voices') or [])
     ex = (p.get('excitation') or {}).get('kind')

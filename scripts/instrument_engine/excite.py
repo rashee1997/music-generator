@@ -66,12 +66,25 @@ def build_exciter(ex, vel_spec, f_note, vel):
     return ex, pitch_scale
 
 
-def vibrato_curve(vib, sec, sr):
-    """A pitch multiplier over one note as `[[t, mult], ...]`, for `control.pitch`.
+JITTER_KEYS = ('rate_jitter', 'depth_jitter', 'am_db')
 
-    Depth ramps in over `ease_s` after `delay_s`, which is what a player does: the note speaks in tune and
-    the vibrato arrives once the pitch has settled. Peak deviation is `cents`.
-    """
+
+def _walk(rng, n, step, tau):
+    """A unit-variance Ornstein-Uhlenbeck walk sampled every `step` s with time constant `tau` s."""
+    a = float(np.exp(-step / max(float(tau), step)))
+    z = rng.standard_normal(n)
+    w = np.empty(n)
+    w[0] = z[0]
+    s = float(np.sqrt(1.0 - a * a))
+    for i in range(1, n):
+        w[i] = a * w[i - 1] + s * z[i]
+    return np.clip(w, -2.5, 2.5)
+
+
+def _tracks(vib, sec, rng):
+    """(t, ramp, phase, depth_cents) on a 10 ms grid. Without jitter keys the phase is the old fixed-rate sine (so a
+    preset that never asked for wandering renders exactly as before); with them the rate and depth follow two seeded
+    random walks (what a player's vibrato does: Prame 1994 measured rate and extent varying within and across notes)."""
     sec = max(float(sec), 1e-3)
     hz = float(vib.get('hz', 5.5))
     cents = float(vib.get('cents', 0.0))
@@ -82,14 +95,47 @@ def vibrato_curve(vib, sec, sr):
     if not len(t):
         t = np.zeros(1)
     ramp = np.clip((t - delay) / ease, 0.0, 1.0)
-    depth = (cents / 1200.0) * ramp
-    mult = 2.0 ** (depth * np.sin(2.0 * np.pi * hz * np.maximum(t - delay, 0.0)))
+    rj, dj = float(vib.get('rate_jitter', 0.0)), float(vib.get('depth_jitter', 0.0))
+    if (rj or dj) and rng is not None:
+        tau = float(vib.get('jitter_s', 0.6))
+        rate = hz * (1.0 + rj * _walk(rng, len(t), step, tau))
+        depth = np.maximum(cents * (1.0 + dj * _walk(rng, len(t), step, tau)), 0.0)
+        live = (t >= delay).astype(float)
+        phase = np.cumsum(2.0 * np.pi * rate * step * live)
+    else:
+        phase = 2.0 * np.pi * hz * np.maximum(t - delay, 0.0)
+        depth = np.full(len(t), cents)
+    return t, ramp, phase, depth
+
+
+def vibrato_curve(vib, sec, sr, rng=None):
+    """A pitch multiplier over one note as `[[t, mult], ...]`, for `control.pitch`.
+
+    Depth ramps in over `ease_s` after `delay_s`, which is what a player does: the note speaks in tune and
+    the vibrato arrives once the pitch has settled. Peak deviation is `cents`. `rate_jitter` / `depth_jitter` (shares of
+    the rate and the depth) and `jitter_s` (how fast they wander) need `rng`; without it the vibrato is fixed.
+    """
+    t, ramp, phase, depth = _tracks(vib, sec, rng)
+    mult = 2.0 ** ((depth / 1200.0) * ramp * np.sin(phase))
     return [[float(a), float(b)] for a, b in zip(t, mult)]
 
 
-def pitch_array(vib, sec, sr, n):
+def vibrato_gain(vib, sec, sr, rng=None, n=None):
+    """The level a vibrato carries with it, as a per-sample gain: `am_db` peak, in phase with the pitch (a bowed or blown
+    note gets louder and softer as its partials cross the body's resonances). Give it a generator seeded like the one the
+    pitch curve used, and both follow the same phase."""
+    am = float(vib.get('am_db', 0.0))
+    n = int(n if n is not None else round(float(sec) * sr))
+    if not am:
+        return np.ones(n)
+    t, ramp, phase, _depth = _tracks(vib, sec, rng)
+    db = am * ramp * np.sin(phase)
+    return 10.0 ** (np.interp(np.arange(n) / float(sr), t, db, right=db[-1]) / 20.0)
+
+
+def pitch_array(vib, sec, sr, n, rng=None):
     """The same vibrato as a sample-rate pitch multiplier, for a source read once over the whole note."""
-    pts = vibrato_curve(vib, sec, sr)
+    pts = vibrato_curve(vib, sec, sr, rng=rng)
     t = np.arange(n) / float(sr)
     return np.interp(t, [p[0] for p in pts], [p[1] for p in pts], right=pts[-1][1])
 

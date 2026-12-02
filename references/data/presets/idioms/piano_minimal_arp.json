@@ -1,0 +1,48 @@
+{
+  "name": "piano_minimal_arp",
+  "family": "keys",
+  "roles": [
+    "arp"
+  ],
+  "what": "Broken-chord piano eighths (root, fifth, third, fifth) in a minimalist loop that breathes.",
+  "register": [
+    50,
+    76
+  ],
+  "cell_beats": 2,
+  "steps": [
+    [
+      0,
+      "r",
+      0.5,
+      0.9
+    ],
+    [
+      0.5,
+      "5",
+      0.5,
+      0.6
+    ],
+    [
+      1,
+      "3",
+      0.5,
+      0.75
+    ],
+    [
+      1.5,
+      "5",
+      0.5,
+      0.6
+    ]
+  ],
+  "vary": [
+    "invert_contour",
+    "neighbour",
+    "octave_lift",
+    "accent_shift",
+    "thin"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}

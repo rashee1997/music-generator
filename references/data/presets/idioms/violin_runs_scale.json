@@ -1,0 +1,47 @@
+{
+  "name": "violin_runs_scale",
+  "family": "bowed",
+  "roles": [
+    "counter"
+  ],
+  "what": "A rising scale run in sixteenths from the chord root, the flourish into a downbeat.",
+  "register": [
+    62,
+    88
+  ],
+  "art": "spiccato",
+  "cell_beats": 1,
+  "steps": [
+    [
+      0,
+      "r",
+      0.25,
+      0.9
+    ],
+    [
+      0.25,
+      "s",
+      0.25,
+      0.6
+    ],
+    [
+      0.5,
+      "s",
+      0.25,
+      0.7
+    ],
+    [
+      0.75,
+      "s",
+      0.25,
+      0.8
+    ]
+  ],
+  "vary": [
+    "octave_lift",
+    "accent_shift",
+    "invert_contour"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}

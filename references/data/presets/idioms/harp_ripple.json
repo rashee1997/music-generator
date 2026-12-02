@@ -1,0 +1,47 @@
+{
+  "name": "harp_ripple",
+  "family": "plucked",
+  "roles": [
+    "arp"
+  ],
+  "what": "A rising harp arpeggio in sixteenths across two octaves of the chord, ringing on.",
+  "register": [
+    55,
+    84
+  ],
+  "cell_beats": 1,
+  "steps": [
+    [
+      0,
+      "r",
+      0.9,
+      0.9
+    ],
+    [
+      0.25,
+      "3",
+      0.9,
+      0.6
+    ],
+    [
+      0.5,
+      "5",
+      0.9,
+      0.7
+    ],
+    [
+      0.75,
+      "8",
+      0.9,
+      0.75
+    ]
+  ],
+  "vary": [
+    "invert_contour",
+    "octave_lift",
+    "accent_shift",
+    "neighbour"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}

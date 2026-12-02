@@ -17,13 +17,14 @@ import math
 SR = 44100
 ENGINE_LEGACY = 'modal/1'
 ENGINE = 'instrument/2'
-ENGINES = (ENGINE_LEGACY, ENGINE)
+ENGINE_SPECTRAL = 'spectral/1'                  # spectral_model.py: partials + noise analysed from recordings
+ENGINES = (ENGINE_LEGACY, ENGINE, ENGINE_SPECTRAL)
 
 # `modal/1` allowed these four; `instrument/2` adds the periodic source (a reed, a lip, an air jet, a string
 # under a bow, an electronic oscillator), which is what a sustained instrument needs.
 EXCITERS = ('impact', 'friction', 'burst', 'noise')
 EXCITERS_V2 = EXCITERS + ('periodic',)
-RESONATORS_V2 = ('modal', 'waveguide', 'formant', 'bandpass', 'none')
+RESONATORS_V2 = ('modal', 'waveguide', 'formant', 'bandpass', 'body', 'none')
 LAWS = ('string', 'tube_closed', 'bar', 'membrane', 'power', 'free', 'custom')
 EVENTS_V2 = ('continuous', 'single')
 
@@ -54,10 +55,11 @@ RESONATOR_PARAMS = {
                   'roll_min_ms', 'roll_max_ms', 'bright_floor', 'bright_span', 'bright_exp'},
     'formant': {'formants'},
     'bandpass': {'band', 'order'},
+    'body': {'file', 'source', 'licence', 'modes_per_khz', 'band', 'q', 'tilt_db_per_oct', 'seed', 'mix'},
     'none': set(),
 }
 VELOCITY_KEYS = {'level_exp', 'brightness', 'tau_shorten', 'soft_gain_db'}
-VIBRATO_KEYS = {'hz', 'cents', 'delay_s', 'ease_s'}
+VIBRATO_KEYS = {'hz', 'cents', 'delay_s', 'ease_s', 'rate_jitter', 'depth_jitter', 'jitter_s', 'am_db'}
 CONTROL_KEYS = {'gain_db'}                       # a per-note level shape: curve | lfo | ou | env
 REGISTER_KEYS = {'from', 'to', 'voices', 'why'}
 MAX_VOICES = 8
@@ -315,6 +317,9 @@ def voice_problems(v, rng, where):
             for k in ('delay_s', 'ease_s'):
                 if k in vib and not _in(vib[k], 0.0, 5.0):
                     out.append(f'{where}.vibrato.{k} must be from 0 to 5 s')
+            for k, lo, hi in (('rate_jitter', 0.0, 0.5), ('depth_jitter', 0.0, 1.0), ('jitter_s', 0.05, 5.0), ('am_db', 0.0, 12.0)):
+                if k in vib and not _in(vib[k], lo, hi):
+                    out.append(f'{where}.vibrato.{k} must be from {lo:g} to {hi:g}')
             if isinstance(ex, dict) and ex.get('kind') not in ('periodic', 'friction'):
                 out.append(f'{where}.vibrato: a pitch vibrato needs a periodic or friction excitation')
     vel = v.get('velocity')
@@ -419,6 +424,15 @@ def _resonator_problems(rs, rng, where):
             out.append(f'{where}.band must be [low_hz, high_hz]')
         if 'order' in rs and not _in(rs['order'], 1, 8):
             out.append(f'{where}.order must be from 1 to 8')
+    elif kind == 'body':
+        if rs.get('file') and not (str(rs.get('source') or '').strip() and str(rs.get('licence') or '').strip()):
+            out.append(f'{where}: a body IR "file" needs "source" and "licence"')
+        for k, lo, hi in (('modes_per_khz', 1.0, 400.0), ('q', 2.0, 400.0), ('tilt_db_per_oct', -12.0, 6.0), ('mix', 0.0, 1.0)):
+            if k in rs and not _in(rs[k], lo, hi):
+                out.append(f'{where}.{k} must be from {lo:g} to {hi:g}')
+        b = rs.get('band')
+        if b is not None and not (isinstance(b, list) and len(b) == 2 and all(_num(x) for x in b) and 20 <= b[0] < b[1]):
+            out.append(f'{where}.band must be [low_hz, high_hz]')
     return out
 
 
@@ -456,6 +470,9 @@ def problems(p):
         return ['a preset must be an object']
     if p.get('engine') == ENGINE:
         return validate_v2(p)
+    if p.get('engine') == ENGINE_SPECTRAL:
+        import spectral_model
+        return spectral_model.problems(p)
     return validate_legacy(p)
 
 

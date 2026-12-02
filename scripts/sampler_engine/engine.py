@@ -1,0 +1,304 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""engine.py - play humanised note events through an SFZ instrument, on the CPU, with what a sampled library needs.
+
+Per note:
+  layer       the regions whose key range holds the note and whose keyswitch is the current one, grouped by velocity
+              range. Between two adjacent layers the engine crossfades with equal power over `vel_xfade` velocity units
+              centred on their boundary (0 = the hard switch SFZ itself does), so a crescendo changes the recording, not
+              only the level, and never jumps.
+  expression  with `dyn_xfade`, the track's dynamics curve moves the note's layer position while it sounds (what a
+              mod-wheel crossfade does in a commercial library): position(t) = velocity + dyn_depth x 127 x
+              (curve(t) - curve(onset)). Without it the curve is a plain expression gain, as CC11 on the sfizz path.
+  take        `seq_length`/`seq_position` cycle per layer (round robin); `lorand`/`hirand` draw from a seeded generator,
+              so a render repeats exactly.
+  pitch       2 ** ((key - pitch_keycenter + transpose) / 12 + (tune + c) / 1200), read with 4-point cubic Hermite
+              interpolation (TinySoundFont reads linearly; Hermite keeps transposition images lower).
+  length      a note held past its recording is extended by a phase-aligned crossfaded loop over the steady part of
+              the sample, only when the sample's end still sustains (a decayed one-shot is never looped).
+  envelope    `ampeg_attack` (linear) at the start; at the note-off an exponential release that is 60 dB down after
+              `ampeg_release` seconds; the level is the region's `volume` x (velocity / 127) ** 2 (SFZ amp_veltrack 100).
+
+What it does not do (said, not faked): legato transition samples, filters, LFOs, pitch bend curves, release-trigger
+regions and the SFZ <effect> bus. `sfz.ignored_opcodes(path)` lists the opcodes a patch uses that are not played.
+"""
+import threading
+
+import numpy as np
+
+from . import pool
+from .sfz import parse
+
+DEFAULTS = {
+    'vel_xfade': 16.0,        # velocity units across which two adjacent layers crossfade (0 = hard switch)
+    'dyn_xfade': False,       # the dynamics curve moves the layer inside a held note
+    'dyn_depth': 0.6,         # how far a full curve swing moves the position, as a share of the velocity range
+    'dyn_range_db': 24.0,     # expression gain span when dyn_xfade is off (curve 0 -> -dyn_range_db)
+    'round_robin': True,
+    'keyswitches': {},        # articulation name -> keyswitch key
+    'loop': 'auto',           # 'auto' | false
+    'loop_xfade_s': 0.12,
+    'control_s': 0.01,        # control-rate step for time-varying weights
+    'min_release_s': 0.03,
+    'seed': 0,
+}
+
+_SUSTAIN_TAIL = 0.25          # a sample "sustains" when its last fifth still holds this share of its loudest RMS
+
+
+def _db(x):
+    return 10.0 ** (float(x) / 20.0)
+
+
+class Patch:
+    """An SFZ instrument: its regions, checked for missing samples, and the round-robin counters of one render."""
+
+    def __init__(self, path):
+        self.path = str(path)
+        self.regions = parse(self.path)
+        if not self.regions:
+            raise ValueError(f'{self.path}: no playable <region>')
+        import os
+        missing = [r['sample'] for r in self.regions if not os.path.exists(r['sample'])]
+        if missing:
+            raise FileNotFoundError(f'{self.path}: {len(missing)} sample file(s) missing, first: {missing[0]}')
+        defaults = [r['sw_default'] for r in self.regions if r.get('sw_default') is not None]
+        self.sw_default = defaults[0] if defaults else None
+        self._lock = threading.Lock()
+
+    def candidates(self, key, sw):
+        out = []
+        for r in self.regions:
+            if not (r['lokey'] <= key <= r['hikey']):
+                continue
+            last = r.get('sw_last')
+            if last is not None and sw is not None and last != sw:
+                continue
+            out.append(r)
+        return out
+
+
+def _layers(regs):
+    """[(lovel, hivel, [regions])] sorted by velocity."""
+    by = {}
+    for r in regs:
+        by.setdefault((int(r['lovel']), int(r['hivel'])), []).append(r)
+    return [(lo, hi, rs) for (lo, hi), rs in sorted(by.items())]
+
+
+def layer_weights(layers, vel, xf):
+    """(n_layers, len(vel)) equal-power weights for velocities `vel` (array). Outside every crossfade window one layer
+    has weight 1; inside the window around the boundary between layer i and i+1 the two share cos/sin."""
+    vel = np.atleast_1d(np.asarray(vel, dtype=float))
+    n = len(layers)
+    w = np.zeros((n, len(vel)))
+    centres = np.array([(lo + hi) / 2.0 for lo, hi, _ in layers])
+    # the layer each velocity sits in (nearest centre when it falls in a gap)
+    idx = np.zeros(len(vel), dtype=int)
+    for i, (lo, hi, _) in enumerate(layers):
+        idx[(vel >= lo - 0.5) & (vel <= hi + 0.5)] = i
+    outside = np.ones(len(vel), dtype=bool)
+    for i, (lo, hi, _) in enumerate(layers):
+        outside &= ~((vel >= lo - 0.5) & (vel <= hi + 0.5))
+    if outside.any():
+        idx[outside] = np.argmin(np.abs(vel[outside, None] - centres[None, :]), axis=1)
+    w[idx, np.arange(len(vel))] = 1.0
+    if xf > 0 and n > 1:
+        for i in range(n - 1):
+            b = (layers[i][1] + layers[i + 1][0]) / 2.0
+            a0, a1 = b - xf / 2.0, b + xf / 2.0
+            m = (vel > a0) & (vel < a1)
+            if not m.any():
+                continue
+            t = (vel[m] - a0) / (a1 - a0)
+            w[:, m] = 0.0
+            w[i, m] = np.cos(t * np.pi / 2.0)
+            w[i + 1, m] = np.sin(t * np.pi / 2.0)
+    return w
+
+
+def hermite(x, start, ratio, n):
+    """n output frames of x (N, C) read from `start` at `ratio` source frames per output frame (4-point cubic Hermite).
+    Frames past the end of x are zero."""
+    pos = start + np.arange(n) * ratio
+    i = np.floor(pos).astype(np.int64)
+    f = (pos - i)[:, None].astype(np.float32)
+    xp = np.concatenate([x[:1] * 0, x, np.zeros((4, x.shape[1]), dtype=x.dtype)])
+    i = i + 1
+    valid = i + 2 < len(xp)
+    ic = np.clip(i, 1, len(xp) - 3)
+    xm1, x0, x1, x2 = xp[ic - 1], xp[ic], xp[ic + 1], xp[ic + 2]
+    c1 = 0.5 * (x1 - xm1)
+    c2 = xm1 - 2.5 * x0 + 2.0 * x1 - 0.5 * x2
+    c3 = 0.5 * (x2 - xm1) + 1.5 * (x0 - x1)
+    y = ((c3 * f + c2) * f + c1) * f + x0
+    y[~valid] = 0.0
+    return y.astype(np.float32)
+
+
+def sustains(x, sr):
+    """True when the sample's last fifth still carries a real share of its level (a held note, not a decayed hit)."""
+    if len(x) < sr // 5:
+        return False
+    win = max(256, sr // 50)
+    m = x.mean(axis=1)
+    rms = np.sqrt(np.convolve(m * m, np.ones(win) / win, 'valid'))
+    tail = rms[int(len(rms) * 0.8):]
+    return bool(len(tail) and tail.mean() > _SUSTAIN_TAIL * rms.max())
+
+
+def extend(x, need, sr, xf_s=0.12):
+    """x lengthened to at least `need` frames by looping its steady middle (40 %..90 %) with a crossfade, the loop end
+    moved to the lag of best correlation with the loop start (within 25 ms) so the seam keeps its phase."""
+    L = len(x)
+    if L >= need:
+        return x
+    a, b = int(0.4 * L), int(0.9 * L)
+    m = x.mean(axis=1)
+    w = min(int(0.02 * sr), (b - a) // 4)
+    search = int(0.025 * sr)
+    ref = m[a:a + w]
+    best, best_b = -np.inf, b
+    for bb in range(max(a + 4 * w, b - search), min(L - w, b + search)):
+        seg = m[bb:bb + w]
+        c = float(np.dot(ref, seg) / (np.linalg.norm(ref) * np.linalg.norm(seg) + 1e-12))
+        if c > best:
+            best, best_b = c, bb
+    b = best_b
+    xf = max(16, min(int(xf_s * sr), (b - a) // 3))
+    loop = x[a:b]
+    out = [x[:b]]
+    total = b
+    ramp = np.linspace(0.0, 1.0, xf, dtype=np.float32)[:, None]
+    while total < need:
+        prev = out[-1]
+        head = loop[:xf] * ramp + prev[-xf:] * (1.0 - ramp) if len(prev) >= xf else loop[:xf]
+        out[-1] = prev[:-xf] if len(prev) >= xf else prev
+        out.append(np.concatenate([head, loop[xf:]]))
+        total = sum(len(o) for o in out)
+    return np.concatenate(out)
+
+
+def _pick(patch, layer_key, regs, cfg, counters, rng):
+    """The regions of one layer that play this note: one round-robin take, one random take, or all of a stack."""
+    seq = [r for r in regs if int(r.get('seq_length') or 1) > 1]
+    if seq:
+        length = max(int(r['seq_length']) for r in seq)
+        with patch._lock:
+            k = counters.get(layer_key, 0)
+            counters[layer_key] = k + 1
+        pos = (k % length) + 1 if cfg['round_robin'] else 1
+        chosen = [r for r in seq if int(r['seq_position']) == pos] or [seq[0]]
+        return chosen + [r for r in regs if r not in seq]
+    rand = [r for r in regs if (r.get('lorand') or 0.0) > 0.0 or (r.get('hirand') if r.get('hirand') is not None else 1.0) < 1.0]
+    if rand:
+        u = float(rng.uniform()) if cfg['round_robin'] else 0.0
+        chosen = [r for r in rand if r['lorand'] <= u < r['hirand']] or [rand[0]]
+        return chosen + [r for r in regs if r not in rand]
+    return regs
+
+
+def _region_audio(r, p, cents, n_need, sr, cfg):
+    x = pool.load(r['sample'], sr)
+    start = int(r.get('offset') or 0)
+    ratio = 2.0 ** ((p - int(r['pitch_keycenter']) + int(r.get('transpose') or 0)) / 12.0
+                    + (float(r.get('tune') or 0.0) + float(cents)) / 1200.0)
+    need_src = int(start + n_need * ratio) + 8
+    if need_src > len(x) and cfg['loop'] and sustains(x, sr):
+        x = extend(x, need_src, sr, cfg['loop_xfade_s'])
+    y = hermite(x, start, ratio, n_need)
+    pan = float(r.get('pan') or 0.0) / 100.0
+    if pan:
+        y = y * np.array([min(1.0, 1.0 - pan), min(1.0, 1.0 + pan)], dtype=np.float32)
+    return y * np.float32(_db(r.get('volume') or 0.0))
+
+
+def _envelope(n, sr, attack, dur_n, release):
+    env = np.ones(n, dtype=np.float32)
+    na = int(attack * sr)
+    if na > 1:
+        env[:min(na, n)] = np.linspace(0.0, 1.0, na, dtype=np.float32)[:min(na, n)]
+    if dur_n < n:
+        t = np.arange(n - dur_n, dtype=np.float32) / sr
+        rel = (10.0 ** (-3.0 * t / max(release, 1e-3))).astype(np.float32)
+        nf = min(len(rel), max(8, int(0.005 * sr)))
+        rel[-nf:] *= np.linspace(1.0, 0.0, nf, dtype=np.float32)
+        env[dur_n:] *= rel
+    return env
+
+
+def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, seed=0):
+    """Stereo float32 (N, 2) for `events` ([{t, dur, p, v (1-127), art?, c? (cents)}]) played through `patch`.
+    `dyn_level(t)` is the track's dynamics curve (0..1, 1 = as written); None is flat. With report=True returns
+    (audio, sorted keys that had no region)."""
+    c = dict(DEFAULTS)
+    c.update(cfg or {})
+    rng = np.random.default_rng(int(seed if seed else c['seed']))
+    counters = {}
+    ks = {str(k): int(v) for k, v in (c.get('keyswitches') or {}).items()}
+    notes, missing, end = [], set(), 0.0
+    sw = patch.sw_default
+    for e in sorted(events, key=lambda e: float(e['t'])):
+        art = e.get('art')
+        if art and str(art) in ks:
+            sw = ks[str(art)]
+        elif ks and not art:
+            sw = patch.sw_default
+        regs = patch.candidates(int(e['p']), sw)
+        if not regs:
+            missing.add(int(e['p']))
+            continue
+        rel = max(max(float(r.get('ampeg_release') or 0.0) for r in regs), c['min_release_s'])
+        notes.append((e, regs, rel))
+        end = max(end, float(e['t']) + float(e['dur']) + rel)
+    total = int((end + 0.05) * sr) + 1
+    out = np.zeros((total, 2), dtype=np.float32)
+    for e, regs, rel in notes:
+        t0, dur = float(e['t']), max(float(e['dur']), 0.0)
+        i0 = int(round(t0 * sr))
+        dur_n = int(round(dur * sr))
+        n = dur_n + int(rel * sr) + 1
+        n = min(n, total - i0)
+        if n <= 0:
+            continue
+        layers = _layers(regs)
+        v = float(np.clip(float(e['v']), 1.0, 127.0))
+        cents = float(e.get('c') or 0.0)
+        if c['dyn_xfade'] and dyn_level is not None:
+            step = max(1, int(c['control_s'] * sr))
+            tc = t0 + np.arange(0, n + step, step) / sr
+            d = np.asarray(dyn_level(tc), dtype=float) * np.ones(len(tc))
+            pos = np.clip(v + c['dyn_depth'] * 127.0 * (d - d[0]), 1.0, 127.0)
+            wc = layer_weights(layers, pos, c['vel_xfade'])
+            gc = (pos / 127.0) ** 2
+            grid = np.arange(len(tc)) * step
+            idx = np.arange(n)
+            weights = [np.interp(idx, grid, wc[i]).astype(np.float32) for i in range(len(layers))]
+            gain = np.interp(idx, grid, gc).astype(np.float32)
+        else:
+            wv = layer_weights(layers, [v], c['vel_xfade'])[:, 0]
+            weights = [np.float32(w) for w in wv]
+            gain = np.float32((v / 127.0) ** 2)
+            if dyn_level is not None:
+                step = max(1, int(c['control_s'] * sr))
+                tc = t0 + np.arange(0, n + step, step) / sr
+                d = np.clip(np.asarray(dyn_level(tc), dtype=float) * np.ones(len(tc)), 0.0, 1.0)
+                gdb = -(1.0 - d) * float(c['dyn_range_db'])
+                gain = gain * np.interp(np.arange(n), np.arange(len(tc)) * step, 10 ** (gdb / 20.0)).astype(np.float32)
+        y = np.zeros((n, 2), dtype=np.float32)
+        attack = 0.0
+        for li, (lo, hi, lregs) in enumerate(layers):
+            w = weights[li]
+            if np.ndim(w) == 0 and float(w) <= 1e-4:
+                continue
+            if np.ndim(w) and float(np.max(w)) <= 1e-4:
+                continue
+            for r in _pick(patch, (lo, hi), lregs, c, counters, rng):
+                attack = max(attack, float(r.get('ampeg_attack') or 0.0))
+                a = _region_audio(r, int(e['p']), cents, n, sr, c)
+                y += a * (w[:, None] if np.ndim(w) else w)
+        y *= (gain[:, None] if np.ndim(gain) else gain)
+        y *= _envelope(n, sr, attack, min(dur_n, n), rel)[:, None]
+        out[i0:i0 + n] += y
+    if report:
+        return out, sorted(missing)
+    return out

@@ -82,6 +82,10 @@ RESONATOR = {
                       droop_vel_floor=(0.55, 0.0, 0.95),
                       roll_min_ms=(0.25, 0.0, 5.0), roll_max_ms=(0.85, 0.0, 5.0),
                       bright_floor=(0.14, 0.02, 0.9), bright_span=(0.34, 0.0, 0.9), bright_exp=(1.2, 0.2, 4.0)),
+    # an instrument body: a measured body IR (`file`, with `source` and `licence`) or a statistical one, many resonances whose
+    # count per kHz is constant, so they crowd together towards the top the way a violin or guitar body's modes do
+    'body': dict(file=None, source=None, licence=None, modes_per_khz=(30.0, 1.0, 400.0), band=None, q=(25.0, 2.0, 400.0),
+                 tilt_db_per_oct=(-3.0, -12.0, 6.0), seed=(0, 0, 2 ** 31 - 1), mix=(1.0, 0.0, 1.0)),
     'none': dict(),
 }
 EVENTS = {
@@ -550,6 +554,50 @@ def bubble_event(rs, dur, sr, pitch=1.0):
     return _resonate.bubble(f_hz, rs['t60'], dur, sr, rs['rise'], pitch)
 
 
+_BODY_CACHE = {}
+
+
+def body_ir(rs, sr):
+    """The impulse response of a `body` stage, unit energy, cached per parameter set.
+
+    Measured: a WAV (mono or summed to mono, resampled), refused without `source` and `licence`. Statistical: N =
+    modes_per_khz x bandwidth resonances, frequencies uniform in Hz (so their density per octave doubles every octave, as
+    in a real body), Rayleigh-distributed gains with random sign under a `tilt_db_per_oct` slope, each decaying with its
+    own Q. Starting values, not a measurement of any instrument: a project that has a body IR should declare the file."""
+    if rs.get('file') and (not str(rs.get('source') or '').strip() or not str(rs.get('licence') or '').strip()):
+        raise ValueError('a body IR file needs "source" and "licence" (a recording with no stated licence is not used)')
+    key = (rs.get('file'), rs.get('modes_per_khz'), tuple(rs.get('band') or ()), rs.get('q'), rs.get('tilt_db_per_oct'),
+           rs.get('seed'), int(sr))
+    hit = _BODY_CACHE.get(key)
+    if hit is not None:
+        return hit
+    if rs.get('file'):
+        import soundfile as sf
+        ir, fsr = sf.read(str(rs['file']), dtype='float64', always_2d=True)
+        ir = ir.mean(axis=1)
+        if int(fsr) != int(sr):
+            from math import gcd
+            from scipy.signal import resample_poly
+            g = gcd(int(sr), int(fsr))
+            ir = resample_poly(ir, int(sr) // g, int(fsr) // g)
+    else:
+        rng = np.random.default_rng(int(rs.get('seed') or 0))
+        lo, hi = (rs.get('band') or (150.0, 8000.0))
+        hi = min(float(hi), sr / 2 - 500.0)
+        n = int(min(2000, max(1, float(rs.get('modes_per_khz', 30.0)) * (hi - float(lo)) / 1000.0)))
+        f = np.sort(rng.uniform(float(lo), hi, n))
+        q = float(rs.get('q', 25.0))
+        g = rng.rayleigh(1.0, n) * rng.choice([-1.0, 1.0], n) * 10 ** (float(rs.get('tilt_db_per_oct', -3.0)) * np.log2(f / float(lo)) / 20.0)
+        dur = min(0.6, 6.9 * q / (np.pi * f[0]))
+        t = np.arange(int(dur * sr)) / sr
+        ir = np.zeros(len(t))
+        for fi, gi in zip(f, g):
+            ir += gi * np.exp(-np.pi * fi / q * t) * np.sin(2 * np.pi * fi * t)
+    ir = ir / (np.sqrt(np.sum(ir ** 2)) + 1e-12)
+    _BODY_CACHE[key] = ir
+    return ir
+
+
 def resonate(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
     """One resonator stage. `vel_norm` (0..1) is the note's velocity: only a stage whose physics depends on how hard it is
     struck (a waveguide string) reads it."""
@@ -560,6 +608,13 @@ def resonate(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
         return modal_bank(x, rs, sr, rng, pitch)
     if k == 'waveguide':
         return waveguide_course(x, rs, sr, rng, pitch, vel_norm)
+    if k == 'body':
+        mix = float(rs.get('mix', 1.0))
+        if mix <= 0.0:
+            return x
+        from scipy.signal import fftconvolve
+        y = fftconvolve(x, body_ir(rs, sr))[:len(x)]
+        return (1.0 - mix) * x + mix * y
     if k == 'bandpass':
         lo, hi = rs['band']
         return _band(x, [lo * pitch, hi * pitch], sr, int(rs['order']))

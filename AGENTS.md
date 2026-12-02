@@ -36,6 +36,27 @@ These are not negotiable.
 
 ---
 
+## 1b. Compose first (read this before the checklist)
+
+The checklist below protects the render; it does not write the music. A piece written to satisfy the gate sounds like it.
+So the music comes first and the compliance work follows it:
+
+1. **One page, before anything else:** `<project>/direction/composer_brief.json` - the idea in one sentence, the hook
+   (track, bar, shape), the form, the orchestration, **exactly three bold choices** (choice, why, where in the score) and
+   the generic version of this brief that the piece is not. `python scripts/composer_brief.py check <project>`.
+2. **Write phrases, not note loops.** A motif is degrees + rhythm, developed with operations, with a dynamic line
+   (`scripts/phrase.py`); an accompaniment figure is an idiom realised over a chord plan and varied on every repeat
+   (`scripts/idioms.py`, `references/data/presets/idioms/`). Try several developments of the hook and keep the best few
+   (`scripts/candidates.py`), then choose and say why.
+3. **Check the realisation:** `composer_brief.py check <project> --score <score>` - the hook is where the brief says, and
+   no part repeats more than half its bars exactly unless the brief lists it in `copy_ok`.
+4. **Real sources where they exist.** An orchestral part plays a multisampled library through the native CPU sampler
+   (`sfz` block, `"engine": "native"`, velocity and expression crossfades; `vsco2_ce` is CC0) before a GM program; a
+   space that has a measured impulse response declares it (`room.ir`, with source and licence); a modelled solo part can
+   be a `spectral/1` instrument analysed from recordings (`scripts/spectral_model.py`).
+
+Then the checklist, in order. The research, the sheet and the gate are where the brief is tested, not where it is made.
+
 ## 2. Workflow, in order
 
 Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.

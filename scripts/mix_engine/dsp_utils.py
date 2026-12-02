@@ -217,6 +217,9 @@ def make_ir(room='hall', sr=SR, seed=3):
     """Stereo IR: sparse early reflections + decorrelated noise tail whose highs die faster than lows."""
     if isinstance(room, str) and room not in ROOMS:
         room = resolve_space(room) or room          # a space preset's name: use the room it describes
+    if isinstance(room, dict) and (room.get('room') or {}).get('ir'):
+        from . import measured_ir                  # a recorded room (measured_ir.py): its own decay, no synthetic tail
+        return measured_ir.load(room['room']['ir'], sr)
     if isinstance(room, dict):
         room = (room['room']['rt60'], room['room']['pre_delay_ms'], room['room']['hf_decay'],
                 room['room']['early_level'])

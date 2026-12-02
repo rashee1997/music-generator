@@ -1,0 +1,73 @@
+{
+  "name": "vsco2_ce",
+  "character": "VS Chamber Orchestra 2 Community Edition: a chamber orchestra recorded by Versilian Studios with two to four velocity layers, round robins on short notes, stereo 44.1 kHz WAV and SFZ mappings for strings, brass, woodwinds, keys and percussion",
+  "type": "library",
+  "licence": "CC0 1.0 Universal (public domain dedication; read from the repository's LICENSE file on 2026-12-02)",
+  "licence_url": "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/LICENSE",
+  "share_alike": false,
+  "attribution": "VS Chamber Orchestra: Community Edition, recorded by Sam Gossner and Simon Dalzell, sample cutting by Elan Hickler/Soundemote (CC0; credit appreciated, not required)",
+  "homepage": "https://github.com/sgossner/VSCO-2-CE",
+  "families": [
+    "strings",
+    "winds",
+    "keys",
+    "percussion",
+    "ensemble"
+  ],
+  "verified": true,
+  "source": {
+    "kind": "git",
+    "repo": "https://github.com/sgossner/VSCO-2-CE.git",
+    "ref": "SFZ"
+  },
+  "entry": ".",
+  "parts": {
+    "core": {
+      "size_mb": 1,
+      "what": "every .sfz mapping and the licence (always fetched)",
+      "paths": [
+        "/*.sfz",
+        "/LICENSE"
+      ]
+    },
+    "strings": {
+      "size_mb": 700,
+      "what": "violin, viola and cello sections, solo violin, solo contrabass and harp: sustain with vibrato, spiccato, pizzicato, tremolo",
+      "paths": [
+        "/Strings/"
+      ]
+    },
+    "brass": {
+      "size_mb": 250,
+      "what": "F horn, tenor trombone, trumpet, tuba: sustain, staccato, mutes",
+      "paths": [
+        "/Brass/"
+      ]
+    },
+    "woodwinds": {
+      "size_mb": 250,
+      "what": "flute, piccolo, oboe, clarinet, bassoon: sustain, vibrato, staccato",
+      "paths": [
+        "/Woodwinds/"
+      ]
+    },
+    "keys": {
+      "size_mb": 300,
+      "what": "two upright pianos and a pipe organ (quiet and loud registrations, pedal)",
+      "paths": [
+        "/Keys/"
+      ]
+    },
+    "percussion": {
+      "size_mb": 250,
+      "what": "timpani (hits and rolls), glockenspiel, marimba, xylophone, tubular bells, orchestral percussion with round robins",
+      "paths": [
+        "/Percussion/"
+      ]
+    }
+  },
+  "default_parts": [
+    "core"
+  ],
+  "notes": "Sizes are approximate (the checkout of strings section sustain + spiccato, cello spiccato, viola sustain, F horn, trombone, timpani, harp, upright piano and quiet organ measured about 1.0 GB with git objects). The samples are stereo, 16 or 24-bit, 44.1 kHz. Sustains are recorded notes of about 10 s with no loop points: the native sampler (scripts/sampler_engine) loops a held note past the recording, and says so. No choir, no legato transitions, one microphone position."
+}

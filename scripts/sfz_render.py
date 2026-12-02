@@ -257,13 +257,65 @@ def _is_mono(ev, tol=0.03):
     return all(b - a > tol for a, b in zip(ts, ts[1:]))
 
 
+ENGINES = ('auto', 'native', 'sfizz')
+# the block keys the native engine reads (scripts/sampler_engine/engine.py DEFAULTS); every other block key is the sfizz path's
+NATIVE_KEYS = ('vel_xfade', 'dyn_xfade', 'dyn_depth', 'round_robin', 'loop', 'loop_xfade_s', 'keyswitches')
+
+
+def engine_for(blk, sfizz_path):
+    """'native' or 'sfizz' for a block. `engine`: auto (sfizz when installed, else the native CPU sampler), native, sfizz."""
+    want = str(blk.get('engine', 'auto'))
+    if want not in ENGINES:
+        raise ValueError(f'sfz block: engine must be one of {ENGINES}, not {want!r}')
+    if want == 'native':
+        return 'native'
+    if want == 'sfizz':
+        if not sfizz_path:
+            raise SfzUnavailable('the block asks for engine "sfizz", which is not installed. Run: sfz_libs.py engine --project <project>')
+        return 'sfizz'
+    return 'sfizz' if sfizz_path else 'native'
+
+
+def _render_native(sfz, ev, offs, blk, dyn_level, sr):
+    """The native CPU sampler: velocity crossfade, optional expression crossfade, round robin, keyswitches (sampler_engine)."""
+    import render_natural
+    import sampler_engine
+    cfg = {k: blk[k] for k in NATIVE_KEYS if k in blk}
+    cfg.setdefault('dyn_range_db', render_natural.DYN_RANGE_DB)
+    events = [dict(e, dur=max(0.0, float(o) - float(e['t']))) for e, o in zip(ev, offs)]
+    try:
+        patch = sampler_engine.patch(str(sfz))
+    except (FileNotFoundError, ValueError) as ex:
+        raise SfzUnavailable(str(ex))
+    x, missing = sampler_engine.render_events(patch, events, sr, cfg=cfg, dyn_level=dyn_level, report=True)
+    if missing:
+        sys.stderr.write(f'[sfz] {sfz.name}: no region for key(s) {missing}: those notes are silent\n')
+    tail = int(float(blk.get('tail_s', 3.0)) * sr)
+    end = int((max(offs) if len(offs) else 0.0) * sr) + tail
+    if len(x) < end:
+        x = np.concatenate([x, np.zeros((end - len(x), 2), dtype=np.float32)])
+    return x
+
+
 def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
-    """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing."""
-    import soundfile as sf
+    """Stereo float32 stem for one track. Raises SfzUnavailable when the library (or an explicitly asked engine) is missing."""
     try:
         blk = sfz_libs.effective_block(blk, project)          # the library it asks for, or the first of its `alternatives` that is installed
     except LookupError as ex:
         raise SfzUnavailable(str(ex))
+    try:
+        sfz = sfz_libs.find_patch(blk['library'], blk['patch'], project)
+    except (LookupError, SystemExit) as ex:
+        raise SfzUnavailable(str(ex))
+    if engine_for(blk, sfz_libs.find_engine(project)) == 'native':
+        x = _render_native(sfz, ev, offs, blk, dyn_level, sr)
+    else:
+        x = _render_sfizz(ev, offs, blk, dyn_level, sr, project, quality, polyphony)
+    return _post(x, ev, blk, sr)
+
+
+def _render_sfizz(ev, offs, blk, dyn_level, sr, project, quality, polyphony):
+    import soundfile as sf
     exe, sfz = resolve(blk, project)
     pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S)
     with tempfile.TemporaryDirectory() as td:
@@ -298,6 +350,11 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
             i0 = int(round((t0 - LEAD_S) * sr))
             if 0 <= i0 < len(x) - fade_n:
                 x[i0:i0 + fade_n] *= ramp[:, None]
+    return x
+
+
+def _post(x, ev, blk, sr):
+    """What every engine's stem gets: the opt-in DC high-pass, the opt-in onset fade, and the stem trim."""
     # Opt-in: `dc_hp_hz` in a track's sfz block removes a patch's own DC offset and very slow drift,
     # which the stem trim would otherwise multiply (measured on one project: mean -0.0014 FS on a
     # trumpet stem at +33 dB trim, which the stem gate rejects above 0.001 FS). Off unless asked, so

@@ -1,0 +1,30 @@
+{
+  "name": "string_pad_breathing",
+  "family": "bowed",
+  "roles": [
+    "chord",
+    "pad"
+  ],
+  "what": "Divisi string chord held for most of the bar, released for a breath before the next.",
+  "register": [
+    50,
+    76
+  ],
+  "art": "legato",
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "r+3+5",
+      3.6,
+      0.7
+    ]
+  ],
+  "vary": [
+    "octave_lift",
+    "drop_octave",
+    "invert_contour"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}
