@@ -1,0 +1,4 @@
+=== MUSIC21 SYMBOLIC MUSICOLOGY REPORT ===
+[INFO] music21_tonality           modal center analyzed as G major (correlation 0.64)
+[PASS] music21_melodic_contour    2 unique pitch classes, ambitus 12 semitones (49% rising motion)
+[PASS] music21_harmonic_rhythm    346 vertical harmonic slices analyzed across multi-track arrangement

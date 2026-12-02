@@ -1,0 +1,73 @@
+{
+  "duration_s": 90.32333333333334,
+  "sections": [
+    {
+      "name": "mist",
+      "start_s": 0.0,
+      "end_s": 11.25,
+      "dyn": 0.15
+    },
+    {
+      "name": "alap",
+      "start_s": 11.25,
+      "end_s": 30.0,
+      "dyn": 0.3
+    },
+    {
+      "name": "tabla_enters",
+      "start_s": 30.0,
+      "end_s": 45.0,
+      "dyn": 0.45
+    },
+    {
+      "name": "jod",
+      "start_s": 45.0,
+      "end_s": 60.0,
+      "dyn": 0.65
+    },
+    {
+      "name": "jhala_tihai",
+      "start_s": 60.0,
+      "end_s": 75.0,
+      "dyn": 0.95
+    },
+    {
+      "name": "release",
+      "start_s": 75.0,
+      "end_s": 90.0,
+      "dyn": 0.2
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "monsoon",
+      "PASS"
+    ],
+    [
+      3.7616,
+      "stem.tick",
+      "bowl",
+      "PASS"
+    ],
+    [
+      11.2965,
+      "stem.tick",
+      "gong",
+      "PASS"
+    ],
+    [
+      89.025,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      89.36,
+      "dropout",
+      "master",
+      "FAIL"
+    ]
+  ]
+}

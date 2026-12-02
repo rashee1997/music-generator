@@ -37,3 +37,9 @@ Renders 1-7 (stem gate blocks the mix; no master exists yet).
 - R2: 4 FAIL: santoor/monsoon/bowl did not follow the section energy at the 60 s crest. Fix: louder jhala, rising gain_curve on rain/waterfall/wind, bowl velocities by section.
 - R3: 3 FAIL (bowl dropout and cut, santoor 30 ms hole). Fix: bowl notes 12 beats and overlapping.
 - R4-R7: 1-2 FAIL, all on santoor in the release (stem.dropout 35-40 ms near 86 s; stem.edge: last note audible 0.8 s shorter than written). Lever tried each time: add or move the bridging strike, shorten the last note. Result: the same two rows (gate_guard: [STOP], nothing learned). rca verdict: unknown (analyzer needs the processed stem). Not relaxed; rule 20: user to decide.
+
+- R8 (stem gate 0 FAIL after the release-strike fix; the santoor stem rows are cleared). Full gate: 97 PASS, 20 WARN, 6 FAIL, built as an uncertified draft (out/_draft_*.wav). gate_guard: STOP after 8 attempts.
+  - `pattern` and `pattern.track_flags_max`: glass_santoor carries 2 repetition/flatness flags (rca: not yet read). Lever: vary its 12 notes.
+  - `silence`: gap of 1 s or more at 86.8 s (under -60 dBFS), and `dropout`: 50 and 100 ms holes at 89.0 and 89.4 s. rca verdict FAULT (tail): the decay of the last sounds crosses the floor 1 s before the end. Lever: a longer final note or the bed level; not a relaxation.
+  - `ambient_bed` x2: the monsoon stem drops to silence at 8.0 s, and a 5.1 dB jump at 10.5 s (limit 4.2). Lever: the environment's first seconds (gain_curve start and the first call layers), not the threshold.
+  - Awaiting the user before a ninth attempt (gate_guard rule).

@@ -1,0 +1,16 @@
+file: /home/user/music-generator/projects/tenkasi_monsoon_canopy/out/_draft_tenkasi_monsoon_canopy.wav
+duration_s: 90.323
+sample_rate: 44100
+sections:
+  mist: 0.00-11.25 s, dyn 0.15
+  alap: 11.25-30.00 s, dyn 0.30
+  tabla_enters: 30.00-45.00 s, dyn 0.45
+  jod: 45.00-60.00 s, dyn 0.65
+  jhala_tihai: 60.00-75.00 s, dyn 0.95
+  release: 75.00-90.00 s, dyn 0.20
+flagged times: 5
+  0.035s stem.tick [PASS] monsoon
+  3.762s stem.tick [PASS] bowl
+  11.296s stem.tick [PASS] gong
+  89.025s dropout [FAIL] master
+  89.360s dropout [FAIL] master

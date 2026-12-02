@@ -2,33 +2,32 @@
  "name": "rca",
  "findings": [
   {
-   "row": "stem.dropout",
-   "stem": "santoor",
-   "verdict": "unknown",
-   "cause": "the analyzer failed",
+   "row": "dropout",
+   "stem": null,
+   "verdict": "fault",
+   "cause": "tail",
    "evidence": [
-    "stem \"santoor\": longest hole 35 ms (limit 20-1000 ms), floor -82.6 dBFS; 1 hole(s)",
-    "LibsndfileError: Error opening '/home/user/music-generator/projects/tenkasi_monsoon_canopy/out/tenkasi_monsoon_canopy.wav': System error."
-   ],
-   "where": [],
-   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
-   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
-   "cost": "session"
-  },
-  {
-   "row": "stem.edge",
-   "stem": "santoor",
-   "verdict": "unknown",
-   "cause": "no processed stem to measure",
-   "evidence": [
-    "stem \"santoor\": audible span 11.190-87.325 s against score notes 11.250-88.125 s: leading silence -60 ms, trailing silence 800 ms (limit 25 ms)"
+    "50 ms at 89.025 s (1.30 s before the end); master -72.7 dB there, floor -82.8 dB; carried by bowl -46 dB, tanpura -57 dB, monsoon -72 dB, santoor -119 dB",
+    "  -> tail: 1.30 s before the end of the file: the decay of the last sounds crosses the floor and wobbles around it",
+    "100 ms at 89.360 s (0.96 s before the end); master -77.6 dB there, floor -82.8 dB; carried by bowl -47 dB, tanpura -62 dB, monsoon -73 dB, santoor -120 dB",
+    "  -> tail: 0.96 s before the end of the file: the decay of the last sounds crosses the floor and wobbles around it"
    ],
    "where": [
-    "re-render"
+    "the ending: let the last sounds end on a smooth decay above the floor (a longer final note, the bed level), not the master fade"
    ],
-   "tolerance": "bounded relaxation exists: max_silence_ms 25.0 (range 5.0..100.0)",
-   "do_next": "fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver",
-   "cost": "render"
+   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0), honour_rests True (choices [True])",
+   "do_next": "a stem or the mix falls to nothing outside a declared rest: check the note durations against the section edge (the renderer clips a note at the bar line), and check the reverb tail",
+   "cost": "render",
+   "holes": [
+    {
+     "start_s": 89.025,
+     "length_ms": 50.0
+    },
+    {
+     "start_s": 89.36,
+     "length_ms": 100.0
+    }
+   ]
   }
  ]
 }
