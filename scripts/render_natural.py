@@ -1430,7 +1430,7 @@ def _track_cache_dir():
     return d
 
 
-_RENDERER_VERSION = 'natural-12'   # bump when the renderer changes what a stem sounds like or reports
+_RENDERER_VERSION = 'natural-13'   # bump when the renderer changes what a stem sounds like or reports (13: native SFZ sampler when sfizz is absent)
 _CODE_HASH = None
 
 
@@ -1440,13 +1440,13 @@ _CODE_HASH = None
 _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py', 'humanize.py', 'vocals.py',
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
-                'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py',
+                'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py', 'spectral_model.py',
                 '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
                 '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
 # loudspeaker, object and ambisonic deliverables, so a fix to one of them used to throw away every cached stem of every project
 _RENDER_PACKAGES = ('vocal_engine', 'phys_core', 'env_engine', 'sfx_engine', 'spatial_hrtf',
-                    'humanize_engine', 'instrument_engine')
+                    'humanize_engine', 'instrument_engine', 'sampler_engine')
 
 
 def _code_hash():

@@ -278,6 +278,24 @@ class GateAndRefs(Base):
                 os.environ['SFIZZ_RENDER'] = old
         self.assertEqual([p for p in out if 'Patches' in p or 'get fake' in p], [])
 
+    def test_native_engine_needs_no_binary_but_an_explicit_sfizz_does(self):
+        self.get()
+        old = os.environ.pop('SFIZZ_RENDER', None)
+        try:
+            os.environ['SFIZZ_RENDER'] = str(Path(self.proj, 'no_such.exe'))
+            auto = sl.sfz_problems(self.score(), self.proj)
+            score = self.score()
+            score['tracks'][0]['sfz'] = {'engine': 'sfizz'}
+            score['tracks'][0]['instrument'] = 'violin'
+            score['tracks'][0]['sfz'].update(library='fake', patch='Patches/Violin Legato')
+            explicit = sl.sfz_problems(score, self.proj)
+        finally:
+            os.environ.pop('SFIZZ_RENDER', None)
+            if old:
+                os.environ['SFIZZ_RENDER'] = old
+        self.assertFalse(any('sfizz' in p for p in auto), auto)           # the CPU sampler plays it
+        self.assertTrue(any('sfizz' in p for p in explicit), explicit)
+
     def test_no_sfz_track_no_rows(self):
         self.assertEqual(sl.sfz_problems({'tracks': [{'name': 'p', 'instrument': 'piano'}]}, self.proj), [])
         self.assertEqual(sl.sfz_warnings({'tracks': [{'name': 'p', 'instrument': 'piano'}]}, self.proj), [])

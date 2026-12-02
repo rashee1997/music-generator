@@ -185,7 +185,14 @@ def range_rows(score, lookup, patch_range, project_dir):
             out.append(('INFO', 'preflight.range', f'"{t["name"]}": the range of patch "{block.get("patch")}" could not be read (library not installed?); not checked'))
             continue
         lo, hi = rng
-        bad = sorted({int(n['p']) for n in t['notes'] if 'p' in n and not lo <= int(n['p']) <= hi})
+        cover = [(lo, hi)]
+        for sp in block.get('splits') or []:        # a key split (sampler_engine.render_split): its keys inside its own patch's range
+            srng = patch_range(dict(block, patch=sp.get('patch'), splits=None), project_dir)
+            if srng and sp.get('keys'):
+                cover.append((max(srng[0], int(sp['keys'][0])), min(srng[1], int(sp['keys'][1]))))
+        bad = sorted({int(n['p']) for n in t['notes'] if 'p' in n and not any(a <= int(n['p']) <= b for a, b in cover)})
+        if len(cover) > 1:
+            lo, hi = min(a for a, _ in cover), max(b for _, b in cover)
         if bad:
             out.append(('FAIL', 'preflight.range', f'"{t["name"]}" plays notes {bad[:8]} outside the sampled range {lo}-{hi} of patch '
                         f'"{block.get("patch")}": they play silent or stretched. Move them inside the range or use another patch'))

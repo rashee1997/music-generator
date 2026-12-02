@@ -164,6 +164,17 @@ class TestPlay(unittest.TestCase):
         rms_late = float(np.sqrt(np.mean(y[int(1.0 * SR):int(1.2 * SR)] ** 2)))
         self.assertGreater(rms_late, rms_early)
 
+    def test_a_decrescendo_inside_a_soft_note_stays_inside_the_expression_range(self):
+        # a soft held chord under a falling curve: the layer darkens and the level follows the expression range
+        # (dyn_range_db, as CC11 on the sfizz path), it does not fall through the floor of the velocity curve
+        dyn = lambda t: np.interp(np.asarray(t, dtype=float), [0.0, 1.2], [0.95, 0.25])
+        y = se.render_events(self.patch, [ev(0.0, 1.3, v=40)], SR, dyn_level=dyn,
+                             cfg={'dyn_xfade': True, 'dyn_depth': 0.6, 'dyn_range_db': 18.0, 'round_robin': False})
+        a = 20 * np.log10(np.sqrt(np.mean(y[int(0.02 * SR):int(0.12 * SR)] ** 2)))
+        b = 20 * np.log10(np.sqrt(np.mean(y[int(1.1 * SR):int(1.25 * SR)] ** 2)))
+        self.assertLess(a - b, 18.0 * 0.7 + 3.0)                         # about the curve's 0.7 of the 18 dB range
+        self.assertGreater(a - b, 6.0)                                   # but it does get softer
+
     def test_held_note_past_the_recording_keeps_sounding_without_clicks(self):
         fx = Fixture(sustain_s=0.8)
         patch = se.Patch(fx.path)
@@ -173,6 +184,31 @@ class TestPlay(unittest.TestCase):
         self.assertGreater(env.min(), 0.4 * env.max())                   # never drops out
         d = np.abs(np.diff(seg))
         self.assertLess(d.max(), 6.0 * np.percentile(d, 99.9))           # no seam step
+
+    def test_recorded_release_is_not_played_inside_a_held_note(self):
+        # a sustain recording that holds for 60 % of its length and then dies (its own release): a held note longer than the
+        # steady part must keep sounding, looped inside the steady part, not fall into the recorded release
+        d = tempfile.mkdtemp()
+        x = tone(440, 2.0, 6, 0.4)
+        n = len(x)
+        x[int(0.6 * n):] *= np.exp(-np.arange(n - int(0.6 * n)) / (0.05 * SR))[:, None]
+        sf.write(os.path.join(d, 'sus.wav'), x, SR, subtype='PCM_24')
+        with open(os.path.join(d, 'S.sfz'), 'w') as fh:
+            fh.write('<region> sample=sus.wav key=69 ampeg_release=0.2\n')
+        y = se.render_events(se.Patch(os.path.join(d, 'S.sfz')), [ev(0.0, 2.5, v=100)], SR, cfg={'round_robin': False})
+        seg = y[int(0.3 * SR):int(2.4 * SR), 0]
+        env = np.array([np.sqrt(np.mean(seg[i:i + 2205] ** 2)) for i in range(0, len(seg) - 2205, 2205)])
+        self.assertGreater(env.min(), 0.5 * env.max())
+
+    def test_a_decaying_note_is_never_looped(self):
+        d = tempfile.mkdtemp()
+        sf.write(os.path.join(d, 'hit.wav'), tone(440, 1.0, 6, 0.5, decay=0.4), SR, subtype='PCM_24')
+        with open(os.path.join(d, 'H.sfz'), 'w') as fh:
+            fh.write('<region> sample=hit.wav key=69 ampeg_release=0.2\n')
+        y = se.render_events(se.Patch(os.path.join(d, 'H.sfz')), [ev(0.0, 3.0, v=100)], SR, cfg={'round_robin': False})
+        late = float(np.sqrt(np.mean(y[int(2.0 * SR):int(2.8 * SR)] ** 2)))
+        early = float(np.sqrt(np.mean(y[int(0.05 * SR):int(0.3 * SR)] ** 2)))
+        self.assertLess(late, 0.05 * early)                               # it decays as recorded, no pumping loop
 
     def test_release_rings_then_stops(self):
         y = se.render_events(self.patch, [ev(0.0, 0.5, v=40)], SR, cfg={'round_robin': False})
@@ -190,6 +226,35 @@ class TestPlay(unittest.TestCase):
         y, missing = se.render_events(self.patch, [ev(0.0, 0.3, p=30)], SR, report=True)
         self.assertEqual(missing, [30])
         self.assertLess(float(np.abs(y).max()), 1e-9)
+
+
+class TestSplit(unittest.TestCase):
+    def test_a_split_takes_the_notes_above_the_section(self):
+        low, high = Fixture(), Fixture()
+        p_low, p_high = se.Patch(low.path), se.Patch(high.path)
+        # the "section" covers 57-71; a second patch, transposed up an octave in the file's eyes, covers 72-83
+        for r in p_high.regions:
+            r['lokey'], r['hikey'], r['pitch_keycenter'] = r['lokey'] + 12, r['hikey'] + 12, r['pitch_keycenter'] + 12
+        notes = [ev(0.0, 0.5, p=69, v=40), ev(1.0, 0.5, p=81, v=40), ev(2.0, 0.5, p=100, v=40)]
+        y, missing = se.render_split([(p_high, 72, 83), (p_low, 0, 127)], notes, SR, report=True,
+                                     cfg={'round_robin': False})
+        self.assertEqual(missing, [100])
+        f_a = f0_of(y[int(0.05 * SR):int(0.45 * SR)], 400, 480)
+        f_b = f0_of(y[int(1.05 * SR):int(1.45 * SR)], 820, 940)
+        self.assertLess(abs(1200 * np.log2(f_a / 440.0)), 2.0)
+        self.assertLess(abs(1200 * np.log2(f_b / 880.0)), 2.0)
+
+
+class TestDurationSplit(unittest.TestCase):
+    def test_a_long_note_takes_the_sustain_patch(self):
+        fx = Fixture()
+        sus, short = se.Patch(fx.path), se.Patch(fx.path)
+        for r in short.regions:
+            r['sample'] = os.path.join(fx.dir, 'Samples', 'Sus', 'pizz.wav')
+        notes = [ev(0.0, 0.2, v=100), ev(1.0, 1.0, v=100)]
+        y = se.render_split([(sus, 0, 127, 0.6), (short, 0, 127)], notes, SR, cfg={'round_robin': False})
+        held = float(np.sqrt(np.mean(y[int(1.7 * SR):int(1.95 * SR)] ** 2)))
+        self.assertGreater(held, 0.02)                                     # the 1 s note is bowed, not a dying pizzicato
 
 
 class TestSfzRenderEngine(unittest.TestCase):

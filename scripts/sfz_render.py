@@ -276,7 +276,7 @@ def engine_for(blk, sfizz_path):
     return 'sfizz' if sfizz_path else 'native'
 
 
-def _render_native(sfz, ev, offs, blk, dyn_level, sr):
+def _render_native(sfz, ev, offs, blk, dyn_level, sr, project=None):
     """The native CPU sampler: velocity crossfade, optional expression crossfade, round robin, keyswitches (sampler_engine)."""
     import render_natural
     import sampler_engine
@@ -284,10 +284,19 @@ def _render_native(sfz, ev, offs, blk, dyn_level, sr):
     cfg.setdefault('dyn_range_db', render_natural.DYN_RANGE_DB)
     events = [dict(e, dur=max(0.0, float(o) - float(e['t']))) for e, o in zip(ev, offs)]
     try:
-        patch = sampler_engine.patch(str(sfz))
-    except (FileNotFoundError, ValueError) as ex:
+        if blk.get('splits'):
+            # `splits`: [{"patch": "...", "keys": [lo, hi], "min_dur_s": x?}] in order; the block's own patch plays the rest
+            splits = []
+            for sp in blk['splits']:
+                path = sfz_libs.find_patch(blk['library'], sp['patch'], project)
+                splits.append((sampler_engine.patch(str(path)), int(sp['keys'][0]), int(sp['keys'][1]), sp.get('min_dur_s')))
+            splits.append((sampler_engine.patch(str(sfz)), 0, 127))
+            x, missing = sampler_engine.render_split(splits, events, sr, cfg=cfg, dyn_level=dyn_level, report=True)
+        else:
+            x, missing = sampler_engine.render_events(sampler_engine.patch(str(sfz)), events, sr, cfg=cfg,
+                                                      dyn_level=dyn_level, report=True)
+    except (FileNotFoundError, ValueError, LookupError) as ex:
         raise SfzUnavailable(str(ex))
-    x, missing = sampler_engine.render_events(patch, events, sr, cfg=cfg, dyn_level=dyn_level, report=True)
     if missing:
         sys.stderr.write(f'[sfz] {sfz.name}: no region for key(s) {missing}: those notes are silent\n')
     tail = int(float(blk.get('tail_s', 3.0)) * sr)
@@ -308,7 +317,7 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
     except (LookupError, SystemExit) as ex:
         raise SfzUnavailable(str(ex))
     if engine_for(blk, sfz_libs.find_engine(project)) == 'native':
-        x = _render_native(sfz, ev, offs, blk, dyn_level, sr)
+        x = _render_native(sfz, ev, offs, blk, dyn_level, sr, project)
     else:
         x = _render_sfizz(ev, offs, blk, dyn_level, sr, project, quality, polyphony)
     return _post(x, ev, blk, sr)

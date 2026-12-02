@@ -705,8 +705,18 @@ def sfz_problems(score, project):
             find_patch(lib, ref, project)
         except (LookupError, SystemExit) as ex:
             out.append(f'track "{track}": {ex}')
-    if score_refs(score) and not find_engine(project):
-        out.append('SFZ tracks need the sfizz engine. Run: sfz_libs.py engine --project <project>')
+    for track, blk in score_blocks(score):
+        for sp in blk.get('splits') or []:
+            try:
+                find_patch(blk.get('library'), sp.get('patch'), project)
+            except (LookupError, SystemExit, TypeError) as ex:
+                out.append(f'track "{track}": split {sp.get("patch")!r}: {ex}')
+    # the native CPU sampler (sampler_engine) plays any block that does not insist on sfizz; only an explicit
+    # "engine": "sfizz" needs the external binary
+    need_sfizz = [t for t, b in score_blocks(score) if str(b.get('engine', 'auto')) == 'sfizz']
+    if need_sfizz and not find_engine(project):
+        out.append(f'track(s) {need_sfizz} ask for the sfizz engine, which is not installed. Run: sfz_libs.py engine '
+                   f'--project <project>, or set "engine": "native" (the CPU sampler)')
     return out
 
 

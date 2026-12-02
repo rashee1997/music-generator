@@ -6,9 +6,10 @@ Per note:
               range. Between two adjacent layers the engine crossfades with equal power over `vel_xfade` velocity units
               centred on their boundary (0 = the hard switch SFZ itself does), so a crescendo changes the recording, not
               only the level, and never jumps.
-  expression  with `dyn_xfade`, the track's dynamics curve moves the note's layer position while it sounds (what a
-              mod-wheel crossfade does in a commercial library): position(t) = velocity + dyn_depth x 127 x
-              (curve(t) - curve(onset)). Without it the curve is a plain expression gain, as CC11 on the sfizz path.
+  expression  the track's dynamics curve is an expression gain, as CC11 on the sfizz path (0 dB at 1, -dyn_range_db
+              at 0). With `dyn_xfade` it also moves the note's layer position while it sounds (what a mod-wheel
+              crossfade does in a commercial library): position(t) = velocity + dyn_depth x 127 x
+              (curve(t) - curve(onset)), so a crescendo inside a held note changes the recording, not only the level.
   take        `seq_length`/`seq_position` cycle per layer (round robin); `lorand`/`hirand` draw from a seeded generator,
               so a render repeats exactly.
   pitch       2 ** ((key - pitch_keycenter + transpose) / 12 + (tune + c) / 1200), read with 4-point cubic Hermite
@@ -146,19 +147,51 @@ def sustains(x, sr):
     return bool(len(tail) and tail.mean() > _SUSTAIN_TAIL * rms.max())
 
 
-def extend(x, need, sr, xf_s=0.12):
-    """x lengthened to at least `need` frames by looping its steady middle (40 %..90 %) with a crossfade, the loop end
-    moved to the lag of best correlation with the loop start (within 25 ms) so the seam keeps its phase."""
+STEADY_DROP_DB = 9.0          # the steady part: frames within this of the level held through 20-60 % of the sample
+STEADY_SLOPE_DB = 6.0         # a "steady" part that falls more than this from its start to its end is a decay: never looped
+STEADY_MIN_S = 0.4
+
+
+def steady_region(x, sr):
+    """(start, end) frames of the part of a recording that holds its level, or None for a decaying note.
+
+    Many sustain recordings end with the player's own release (VSCO 2 CE: the last 15-30 % of a trombone or viola take
+    falls 30-45 dB). Looping must stay inside the steady part, and a note held past it must not fall into that release."""
     L = len(x)
-    if L >= need:
+    win = max(256, sr // 50)
+    m = x.mean(axis=1) if x.ndim == 2 else x
+    rms = np.sqrt(np.convolve(m * m, np.ones(win) / win, 'same')) + 1e-12
+    ref = float(np.median(rms[int(0.2 * L):int(0.6 * L)]))
+    ok = np.where(rms >= ref * 10 ** (-STEADY_DROP_DB / 20.0))[0]
+    if not len(ok):
+        return None
+    start = max(int(0.15 * L), int(ok[0]))
+    end = int(ok[-1])
+    if end - start < STEADY_MIN_S * sr:
+        return None
+    a_db = 20 * np.log10(np.median(rms[start:start + win * 5]))
+    b_db = 20 * np.log10(np.median(rms[max(start, end - win * 5):end]))
+    if a_db - b_db > STEADY_SLOPE_DB:
+        return None
+    return start, end
+
+
+def extend(x, need, sr, xf_s=0.12, region=None):
+    """x lengthened to at least `need` frames by looping a steady part (`region`, default 40 %..90 %) with a crossfade,
+    the loop end moved to the lag of best correlation with the loop start (within 25 ms) so the seam keeps its phase.
+    Everything after the loop end (a recorded release) is dropped: the engine's own envelope releases the note."""
+    L = len(x)
+    a, b = region if region else (int(0.4 * L), int(0.9 * L))
+    a = max(int(a), 1)
+    b = min(int(b), L - 1)
+    if region is None and L >= need:
         return x
-    a, b = int(0.4 * L), int(0.9 * L)
     m = x.mean(axis=1)
     w = min(int(0.02 * sr), (b - a) // 4)
     search = int(0.025 * sr)
     ref = m[a:a + w]
     best, best_b = -np.inf, b
-    for bb in range(max(a + 4 * w, b - search), min(L - w, b + search)):
+    for bb in range(max(a + 4 * w, b - search), max(a + 4 * w + 1, min(L - w, b + search, b + 1))):
         seg = m[bb:bb + w]
         c = float(np.dot(ref, seg) / (np.linalg.norm(ref) * np.linalg.norm(seg) + 1e-12))
         if c > best:
@@ -203,8 +236,10 @@ def _region_audio(r, p, cents, n_need, sr, cfg):
     ratio = 2.0 ** ((p - int(r['pitch_keycenter']) + int(r.get('transpose') or 0)) / 12.0
                     + (float(r.get('tune') or 0.0) + float(cents)) / 1200.0)
     need_src = int(start + n_need * ratio) + 8
-    if need_src > len(x) and cfg['loop'] and sustains(x, sr):
-        x = extend(x, need_src, sr, cfg['loop_xfade_s'])
+    if cfg['loop']:
+        region = steady_region(x, sr)
+        if region and need_src > region[1]:
+            x = extend(x, need_src, sr, cfg['loop_xfade_s'], region)
     y = hermite(x, start, ratio, n_need)
     pan = float(r.get('pan') or 0.0) / 100.0
     if pan:
@@ -269,7 +304,10 @@ def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, see
             d = np.asarray(dyn_level(tc), dtype=float) * np.ones(len(tc))
             pos = np.clip(v + c['dyn_depth'] * 127.0 * (d - d[0]), 1.0, 127.0)
             wc = layer_weights(layers, pos, c['vel_xfade'])
-            gc = (pos / 127.0) ** 2
+            # the level follows the expression law (CC11 on the sfizz path), not the velocity curve at the moved
+            # position: (v/127)^2 is 22 dB down at velocity 3 from 40, so a soft held chord under a decrescendo fell
+            # into silence (measured: -88 dBFS, a stem.dropout). The timbre moves with `pos`; the level with the curve.
+            gc = (v / 127.0) ** 2 * 10 ** (-(1.0 - np.clip(d, 0.0, 1.0)) * float(c['dyn_range_db']) / 20.0)
             grid = np.arange(len(tc)) * step
             idx = np.arange(n)
             weights = [np.interp(idx, grid, wc[i]).astype(np.float32) for i in range(len(layers))]
@@ -302,3 +340,31 @@ def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, see
     if report:
         return out, sorted(missing)
     return out
+
+
+def render_split(splits, events, sr, cfg=None, dyn_level=None, report=False, seed=0):
+    """Several patches as one instrument: `splits` is [(patch, lo, hi[, min_dur_s])], the first that takes a note plays it
+    (a section up to its top note, a solo instrument above; a sustain patch for a note held at least min_dur_s inside a
+    short-articulation part). A note no split covers is reported as missing."""
+    parts, missing, n = [], set(), 0
+    taken = set()
+    for sp in splits:
+        patch, lo, hi = sp[0], sp[1], sp[2]
+        min_dur = float(sp[3]) if len(sp) > 3 and sp[3] is not None else 0.0
+
+        def takes(i, e):
+            return i not in taken and int(lo) <= int(e['p']) <= int(hi) and float(e['dur']) >= min_dur
+        idx = [i for i, e in enumerate(events) if takes(i, e)]
+        mine = [events[i] for i in idx]
+        taken.update(idx)
+        if not mine:
+            continue
+        y, miss = render_events(patch, mine, sr, cfg=cfg, dyn_level=dyn_level, report=True, seed=seed)
+        missing.update(miss)
+        parts.append(y)
+        n = max(n, len(y))
+    missing.update(int(e['p']) for i, e in enumerate(events) if i not in taken)
+    out = np.zeros((max(n, 1), 2), dtype=np.float32)
+    for y in parts:
+        out[:len(y)] += y
+    return (out, sorted(missing)) if report else out
