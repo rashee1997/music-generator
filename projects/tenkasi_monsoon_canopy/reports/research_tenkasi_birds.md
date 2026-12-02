@@ -136,3 +136,15 @@ Contour points are [seconds, Hz]. Measured anchors are marked M, all others are 
 13. Season note for the brief: the southwest monsoon is also the breeding peak for koel, barbets and frogs (textbook, not sourced here).
 
 Not found at all: dominant kHz, note lengths, rates for peafowl, hawk-cuckoo, Indian cuckoo, whistling thrush, hornbill, barbet, Raorchestes, Indosylvirana and Western Ghats cicadas; and whether any of them call in rain.
+
+## Web research
+
+- https://xeno-canto.org (catalogue pages surfaced by search; no page or spectrogram was opened)
+- https://macaulaylibrary.org (catalogue pages surfaced by search; not opened)
+- Search summaries only; see "How this was done, and its limits".
+
+## Real-world references: tenkasi_native_bird_calls
+
+- https://xeno-canto.org (peafowl, Asian koel, common hawk-cuckoo, Malabar whistling thrush, barbet catalogue pages; not opened, host unreachable)
+- No measurement found: ESTIMATE every pitch contour, note length and call rate of the five species; the only weak measured anchors are in the tables above (koel note 0.5-0.6 s and 1200-1787 Hz range from one old paper, seen as a summary).
+- Licence: no recording was opened or downloaded.

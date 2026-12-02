@@ -7,9 +7,11 @@
   "rh": 96
  },
  "sources": [
-  "reports/research_tenkasi_monsoon_ambience.md and reports/research_tenkasi_birds.md",
-  "No measurement found: ESTIMATE: every level, band and call rate is a starting value; no field recording was measured (xeno-canto, archive.org and the journals were not reachable)",
-  "ISO 9613-1 absorption at 19 C and 96 % RH is applied through `atmosphere`"
+  "tenkasi_rain_on_canopy",
+  "tenkasi_waterfall_and_stream",
+  "tenkasi_canopy_wind",
+  "tenkasi_frog_and_cicada_bed",
+  "tenkasi_native_bird_calls"
  ],
  "layers": [
   {
@@ -174,5 +176,6 @@
  "blending": {
   "overall_gain_db": -18.0,
   "high_pass_hz": 40
- }
+ },
+ "note": "Every level, band and call rate is an ESTIMATE; the atmosphere (19 C, 96 % RH) applies ISO 9613-1 absorption. No field recording was measured."
 }

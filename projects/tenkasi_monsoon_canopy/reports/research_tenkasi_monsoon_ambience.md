@@ -216,7 +216,7 @@ Report the loudness target from the intent register, not from a documentary stan
 - Nature-documentary bed LUFS or relative levels for rain, water, birds and music; the only loudness found is Netflix's dialogue-anchored -27 LKFS spec (summary).
 - Fetching was blocked for en.wikipedia.org, core.ac.uk, staff.washington.edu, www.nps.gov and backlothelp.netflix.com: allow them in the session's network settings to retry.
 
-## Sources (URLs from search results; summaries unless marked fetched)
+## Web research: sources (URLs from search results; summaries unless marked fetched)
 
 - https://pmc.ncbi.nlm.nih.gov/articles/PMC4433330 (fetched)
 - https://staff.washington.edu/jan4/JANystuenWebsite/Publications/j_pubs/mnjso92.html
@@ -243,3 +243,30 @@ Report the loudness target from the intent register, not from a documentary stan
 - https://www.production-expert.com/loudness-delivery-specs
 - https://www.iso.org/standard/17426.html (ISO 9613-1, not read; formula implemented from memory and checked against 4.7 / 105 dB/km at 20 C, 50 % RH)
 - https://soundcy.com/article/how-many-decibels-is-rain-sound (weak consumer source)
+
+## Real-world references: tenkasi_rain_on_canopy
+
+- https://phaustin.github.io/a301_eoas/notebooks/week9/marshall_palmer.html (Marshall-Palmer drop sizes; read as a summary)
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC4433330 (fetched; rain and impact sound)
+- No measurement found: ESTIMATE the airborne spectrum and level of rain on a leaf canopy and a tropical drop-size distribution; the leaf impact band 0.8-4 kHz is the engine's own tuned-by-ear value.
+- Licence: no recording was downloaded; the papers were read for numbers only.
+
+## Real-world references: tenkasi_waterfall_and_stream
+
+- https://www.nmt.edu/academics/ees/theses/2013t_johnson_rl.pdf (waterfall acoustics thesis; summary)
+- https://apps.dtic.mil/sti/pdfs/AD1057438.pdf (summary)
+- No measurement found: ESTIMATE the level and band of this waterfall; tall falls carry strong low-frequency content, level +5 to 10 dB (summary).
+- Licence: no recording was downloaded; papers read for numbers only.
+
+## Real-world references: tenkasi_canopy_wind
+
+- https://www.fs.usda.gov/nrs/pubs/jrnl/2013/nrs_2013_seto_001.pdf (summary)
+- https://strutt.arup.com/help/Environmental_Noise/EnviroFoliageAtten.htm (foliage attenuation)
+- No measurement found: ESTIMATE the gust corner (below 0.1 Hz) and the 120-1800 Hz band for a monsoon canopy.
+- Licence: no recording was downloaded; sources read for numbers only.
+
+## Real-world references: tenkasi_frog_and_cicada_bed
+
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC3917828 (Western Ghats frogs, summary only)
+- No measurement found: ESTIMATE the bush-frog pulse rate and the Western Ghats cicada band (2.7-6.6 kHz is from Neotropical cicadas).
+- Licence: no recording was downloaded; a paper read as a summary.
