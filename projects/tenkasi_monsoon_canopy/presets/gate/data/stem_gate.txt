@@ -1,52 +1,52 @@
-stem gate: 2 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 3586 ms
-[PASS] stem.dc: stem "bowl": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+stem gate: 0 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 3572 ms
+[PASS] stem.dc: stem "bowl": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bowl": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bowl": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "bowl": longest hole 0 ms (limit 20-1000 ms), floor -85.6 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "bowl": longest hole 0 ms (limit 20-1000 ms), floor -84.7 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "bowl": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "bowl": audible span 3.715-90.310 s against score notes 3.750-90.000 s: leading silence -35 ms, trailing silence -310 ms (limit 25 ms)
-[PASS] stem.tick: stem "bowl": onset autocorrelation 0.34 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 42 strong onset(s) of 989, 20 on the grid, IOI CV 0.975; peak rise 2.27 dB at those onsets over 42 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00
-[PASS] stem.dead: stem "bowl": own median -37.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
-[PASS] stem.dc: stem "glass_santoor": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.edge: stem "bowl": audible span 3.750-90.855 s against score notes 3.750-90.000 s: leading silence 0 ms, trailing silence -855 ms (limit 25 ms)
+[PASS] stem.tick: stem "bowl": onset autocorrelation 0.33 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 93 strong onset(s) of 988, 43 on the grid, IOI CV 1.136; peak rise 2.31 dB at those onsets over 93 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00
+[PASS] stem.dead: stem "bowl": own median -37.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[PASS] stem.dc: stem "glass_santoor": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "glass_santoor": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "glass_santoor": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "glass_santoor": longest hole 0 ms (limit 20-1000 ms), floor -234.8 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "glass_santoor": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[FAIL] stem.edge: stem "glass_santoor": audible span 59.945-84.900 s against score notes 60.000-84.938 s: leading silence -55 ms, trailing silence 38 ms (limit 25 ms)
-[PASS] stem.dead: stem "glass_santoor": own median -50.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+[PASS] stem.edge: stem "glass_santoor": audible span 59.935-84.915 s against score notes 60.000-84.891 s: leading silence -65 ms, trailing silence -24 ms (limit 25 ms)
+[PASS] stem.dead: stem "glass_santoor": own median -50.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.flatness: stem "glass_santoor": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "gong": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "gong": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "gong": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "gong": longest hole 0 ms (limit 20-1000 ms), floor -145.7 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "gong": longest hole 0 ms (limit 20-1000 ms), floor -145.5 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "gong": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "gong": audible span 0.000-81.900 s against score notes 0.000-81.844 s: leading silence 0 ms, trailing silence -56 ms (limit 25 ms)
-[PASS] stem.tick: stem "gong": onset autocorrelation 0.04 at a 255 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 6 strong onset(s) of 1040, 3 on the grid, IOI CV 0.160; peak rise 62.01 dB at those onsets over 6 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "gong": own median -43.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
-[PASS] stem.dc: stem "monsoon": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.edge: stem "gong": audible span 0.000-81.905 s against score notes 0.000-81.844 s: leading silence 0 ms, trailing silence -61 ms (limit 25 ms)
+[PASS] stem.tick: stem "gong": onset autocorrelation 0.03 at a 255 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 1040, 1 on the grid, IOI CV 0.104; peak rise 62.06 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "gong": own median -43.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[PASS] stem.dc: stem "monsoon": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "monsoon": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "monsoon": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "monsoon": longest hole 0 ms (limit 20-1000 ms), floor -100.1 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "monsoon": longest hole 0 ms (limit 20-1000 ms), floor -100.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "monsoon": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "monsoon": audible span 0.000-90.155 s against score notes 0.000-90.000 s: leading silence 0 ms, trailing silence -155 ms (limit 25 ms)
-[PASS] stem.tick: stem "monsoon": onset autocorrelation 0.25 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 182 strong onset(s) of 1720, 62 on the grid, IOI CV 0.976; peak rise 10.68 dB at those onsets over 182 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00
-[PASS] stem.dead: stem "monsoon": own median -53.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
-[PASS] stem.dc: stem "santoor": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
+[PASS] stem.tick: stem "monsoon": onset autocorrelation 0.26 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1371 strong onset(s) of 1676, 471 on the grid, IOI CV 0.617; peak rise 4.43 dB at those onsets over 1371 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00
+[PASS] stem.dead: stem "monsoon": own median -53.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[PASS] stem.dc: stem "santoor": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "santoor": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "santoor": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "santoor": longest hole 0 ms (limit 20-1000 ms), floor -82.7 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "santoor": longest hole 0 ms (limit 20-1000 ms), floor -83.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "santoor": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[FAIL] stem.edge: stem "santoor": audible span 11.190-87.930 s against score notes 11.250-88.031 s: leading silence -60 ms, trailing silence 101 ms (limit 25 ms)
-[PASS] stem.dead: stem "santoor": own median -23.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "santoor": audible span 11.190-87.930 s against score notes 11.250-87.919 s: leading silence -60 ms, trailing silence -11 ms (limit 25 ms)
+[PASS] stem.dead: stem "santoor": own median -23.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "santoor": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "tabla_bayan": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
+[PASS] stem.dc: stem "tabla_bayan": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "tabla_bayan": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "tabla_bayan": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [INFO] stem.dropout: stem "tabla_bayan": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
 [INFO] stem.cut: stem "tabla_bayan": not applied: a percussive stem has no sustained level to cut at a section boundary
 [INFO] stem.edge: stem "tabla_bayan": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "tabla_bayan": not applied: a percussive stem is allowed a pulse
-[PASS] stem.dead: stem "tabla_bayan": own median -27.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dead: stem "tabla_bayan": own median -27.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
 [PASS] stem.dc: stem "tabla_dayan": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "tabla_dayan": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "tabla_dayan": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -54,14 +54,14 @@ stem gate: 2 FAIL, 0 WARN, 68 rows, profile tenkasi_monsoon_canopy, 3586 ms
 [INFO] stem.cut: stem "tabla_dayan": not applied: a percussive stem has no sustained level to cut at a section boundary
 [INFO] stem.edge: stem "tabla_dayan": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "tabla_dayan": not applied: a percussive stem is allowed a pulse
-[PASS] stem.dead: stem "tabla_dayan": own median -30.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dead: stem "tabla_dayan": own median -28.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
 [PASS] stem.dc: stem "tanpura": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "tanpura": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "tanpura": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "tanpura": longest hole 0 ms (limit 20-1000 ms), floor -107.5 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "tanpura": longest hole 0 ms (limit 20-1000 ms), floor -107.6 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "tanpura": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "tanpura": audible span 0.000-94.070 s against score notes 0.000-93.281 s: leading silence 0 ms, trailing silence -789 ms (limit 25 ms)
-[PASS] stem.dead: stem "tanpura": own median -52.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[PASS] stem.edge: stem "tanpura": audible span 0.000-94.360 s against score notes 0.000-93.281 s: leading silence 0 ms, trailing silence -1079 ms (limit 25 ms)
+[PASS] stem.dead: stem "tanpura": own median -52.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
 [PASS] stem.flatness: stem "tanpura": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [INFO] piece_type: tenkasi_monsoon_canopy (declared)
 [INFO] focus: judged around a figure, a texture or a drone carrying the scene

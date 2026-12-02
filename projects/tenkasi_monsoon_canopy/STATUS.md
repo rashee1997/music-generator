@@ -43,3 +43,14 @@ Renders 1-7 (stem gate blocks the mix; no master exists yet).
   - `silence`: gap of 1 s or more at 86.8 s (under -60 dBFS), and `dropout`: 50 and 100 ms holes at 89.0 and 89.4 s. rca verdict FAULT (tail): the decay of the last sounds crosses the floor 1 s before the end. Lever: a longer final note or the bed level; not a relaxation.
   - `ambient_bed` x2: the monsoon stem drops to silence at 8.0 s, and a 5.1 dB jump at 10.5 s (limit 4.2). Lever: the environment's first seconds (gain_curve start and the first call layers), not the threshold.
   - Awaiting the user before a ninth attempt (gate_guard rule).
+
+- R9-R10: R9 cleared the ending, the monsoon bed level (+8 dB; birds -6 dB so no call jumps more than the 4.2 dB limit) and the glass santoor (notes climb with the tihai instead of repeating a pitch); two stem.edge rows (last notes 38 and 101 ms too long) were trimmed to the measured ring in R10. **R10: 100 PASS, 17 WARN, 0 FAIL, CERTIFIED PASS** -> out/tenkasi_monsoon_canopy.wav (v01), 91.0 s (the 90 s of music plus the 1 s fade tail; the sheet says 90.0 s).
+- Lessons: added in lessons/gate-stem-rows.md (stem.edge/stem.dropout on a modelled strike).
+
+## Delivery report (9.x)
+- Arc (arc_report): mist -48.8 LUFS mean, alap -31.1, tabla_enters -25.3, jod -22.3, jhala_tihai -23.8, release -38.0; integrated -24.0 LUFS (film_underscore band -30 to -22), LRA 16.9 LU. The jhala_tihai is NOT the loudest section (jod is, by 1.4 LU): the sheet's crest at 75 s is not a measured peak. Quiet stretches 0-11.5 s, 76-83 s, 83.5-90.5 s.
+- Emotion trace: FLAG hit_response: no rise after the 75.0 s hit (rise +0.01 z); FLAG section_emotion: arousal rank correlation +0.43 (want 0.6), valence sign opposite in tabla_enters and jod. Audio-only valence is a weak measure. The arc and thresholds were not edited; the answer is in the music: the crest is not louder than the jod. Not fixed.
+- Ears (listen.py): earshot not installed; feel, instrument, pulse, tempo and key checks skipped. NOTHING WAS AUDITIONED.
+- WARNs worth reading: witek_groove_curve (syncopation index 0; a tala, not a groove), preflight.roughness_partials (19 frames, e.g. 294 vs 330 Hz santoor against tanpura at 32 s), expr.surprise_grounded on glass_santoor (36 %).
+- Self-check: gate 0 FAIL yes; ears no; emotion arc filled yes (FLAGs reported, not edited).
+- Honest limits: every bird, rain, waterfall and RT60 number is an ESTIMATE; the santoor is a starting-value waveguide model (one strike type, generic sympathetic ring); tanpura has no jivari; tabla strokes differ by length, damping and velocity only; glides move all partials together; no thunder.
