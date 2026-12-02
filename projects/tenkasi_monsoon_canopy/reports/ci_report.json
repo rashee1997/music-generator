@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02T09:52:45Z",
+  "timestamp": "2026-12-02T09:53:37Z",
   "status": "FAILED",
   "mode": "project",
   "deliverables": {
@@ -8,15 +8,15 @@
     "stem_count": 8
   },
   "ci_summary": {
-    "pass_": 53,
+    "pass_": 55,
     "warn": 0,
-    "fail": 3
+    "fail": 1
   },
   "ci_checks": [
     {
       "level": "PASS",
       "name": "stem.dc",
-      "detail": "stem \"bowl\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"bowl\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -29,29 +29,29 @@
       "detail": "stem \"bowl\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "name": "stem.dropout",
-      "detail": "stem \"bowl\": longest hole 295 ms (limit 20-1000 ms), floor -86.8 dBFS; 1 hole(s)"
+      "detail": "stem \"bowl\": longest hole 0 ms (limit 20-1000 ms), floor -84.3 dBFS; 0 hole(s)"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "name": "stem.cut",
-      "detail": "stem \"bowl\": largest un-recovered step 15.7 dB over ~10 ms (limit 12 dB), 3 location(s) near a boundary/end"
+      "detail": "stem \"bowl\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
     },
     {
       "level": "PASS",
       "name": "stem.edge",
-      "detail": "stem \"bowl\": audible span 3.705-88.970 s against score notes 3.750-88.594 s: leading silence -45 ms, trailing silence -376 ms (limit 25 ms)"
+      "detail": "stem \"bowl\": audible span 3.705-90.250 s against score notes 3.750-90.000 s: leading silence -45 ms, trailing silence -250 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "name": "stem.tick",
-      "detail": "stem \"bowl\": onset autocorrelation 0.35 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 12 strong onset(s) of 927, 5 on the grid, IOI CV 0.258; peak rise 35.77 dB at those onsets over 12 onset(s) (min 3); tempogram peak ratio 0.83, PLP peak ratio 1.00"
+      "detail": "stem \"bowl\": onset autocorrelation 0.32 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 11 strong onset(s) of 994, 7 on the grid, IOI CV 0.406; peak rise 6.26 dB at those onsets over 11 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "name": "stem.dead",
-      "detail": "stem \"bowl\": own median -36.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve"
+      "detail": "stem \"bowl\": own median -37.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve"
     },
     {
       "level": "PASS",
@@ -176,7 +176,7 @@
     {
       "level": "PASS",
       "name": "stem.dc",
-      "detail": "stem \"santoor\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+      "detail": "stem \"santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -191,7 +191,7 @@
     {
       "level": "FAIL",
       "name": "stem.dropout",
-      "detail": "stem \"santoor\": longest hole 30 ms (limit 20-1000 ms), floor -82.9 dBFS; 1 hole(s)"
+      "detail": "stem \"santoor\": longest hole 40 ms (limit 20-1000 ms), floor -82.4 dBFS; 1 hole(s)"
     },
     {
       "level": "PASS",
@@ -201,12 +201,12 @@
     {
       "level": "PASS",
       "name": "stem.edge",
-      "detail": "stem \"santoor\": audible span 11.180-88.840 s against score notes 11.250-88.688 s: leading silence -70 ms, trailing silence -152 ms (limit 25 ms)"
+      "detail": "stem \"santoor\": audible span 11.195-89.065 s against score notes 11.250-88.688 s: leading silence -55 ms, trailing silence -377 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "name": "stem.dead",
-      "detail": "stem \"santoor\": own median -22.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"santoor\": own median -21.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
@@ -361,17 +361,17 @@
       "stem": {
         "stage": "stem",
         "mode": "full",
-        "fails": 3,
+        "fails": 1,
         "warns": 0,
         "rows": 68,
         "profile": "tenkasi_monsoon_canopy",
-        "total_ms": 2141.4988470000935,
+        "total_ms": 1333.2248720000734,
         "timings": {
-          "bowl": 1265.0682690000394,
-          "glass_santoor": 834.9886859999742,
+          "bowl": 1088.6669379999603,
+          "glass_santoor": 0.0,
           "gong": 0.0,
-          "monsoon": 1603.1481830000303,
-          "santoor": 800.4778379998925,
+          "monsoon": 0.0,
+          "santoor": 707.7186540000184,
           "tabla_bayan": 0.0,
           "tabla_dayan": 0.0,
           "tanpura": 0.0
@@ -383,18 +383,18 @@
             "stage": "stem",
             "stem": "bowl",
             "level": "PASS",
-            "value": 8.176800362110156e-07,
+            "value": 6.57740312713887e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000999182319963789,
+            "margin": -0.000999342259687286,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bowl\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "detail": "stem \"bowl\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -1.2551139967720076e-12,
-              -1.3132471522200244e-12
+              5.647225088763571e-13,
+              8.370775776217694e-13
             ],
-            "drift": 8.176800362110156e-07
+            "drift": 6.57740312713887e-07
           },
           {
             "row": "stem.clipping",
@@ -432,48 +432,34 @@
             "row": "stem.dropout",
             "stage": "stem",
             "stem": "bowl",
-            "level": "FAIL",
-            "value": 294.9999999999982,
+            "level": "PASS",
+            "value": 0.0,
             "unit": "ms",
             "threshold": 20.0,
-            "margin": 274.9999999999982,
-            "worst_times_s": [
-              31.59
-            ],
+            "margin": -20.0,
+            "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bowl\": longest hole 295 ms (limit 20-1000 ms), floor -86.8 dBFS; 1 hole(s)",
-            "holes": [
-              {
-                "start_s": 31.59,
-                "length_ms": 295.0
-              }
-            ]
+            "detail": "stem \"bowl\": longest hole 0 ms (limit 20-1000 ms), floor -84.3 dBFS; 0 hole(s)",
+            "holes": []
           },
           {
             "row": "stem.cut",
             "stage": "stem",
             "stem": "bowl",
-            "level": "FAIL",
-            "value": 15.67338209021888,
+            "level": "PASS",
+            "value": 0.0,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": 3.6733820902188796,
-            "worst_times_s": [
-              74.985,
-              75.005,
-              75.01
-            ],
+            "margin": -12.0,
+            "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bowl\": largest un-recovered step 15.7 dB over ~10 ms (limit 12 dB), 3 location(s) near a boundary/end",
+            "detail": "stem \"bowl\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
             "drops": [
-              12.4,
-              13.2,
-              17.2,
-              14.2,
-              12.3,
-              14.0,
-              17.9,
-              12.4
+              13.6,
+              12.7,
+              14.6,
+              15.6,
+              13.6
             ],
             "exempted": []
           },
@@ -488,9 +474,9 @@
             "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bowl\": audible span 3.705-88.970 s against score notes 3.750-88.594 s: leading silence -45 ms, trailing silence -376 ms (limit 25 ms)",
+            "detail": "stem \"bowl\": audible span 3.705-90.250 s against score notes 3.750-90.000 s: leading silence -45 ms, trailing silence -250 ms (limit 25 ms)",
             "head_ms": -45.0,
-            "tail_ms": -376.2,
+            "tail_ms": -250.0,
             "fail": false
           },
           {
@@ -498,24 +484,24 @@
             "stage": "stem",
             "stem": "bowl",
             "level": "PASS",
-            "value": 0.35342733957232236,
+            "value": 0.3206290041380743,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": 0.0034273395723223854,
+            "margin": -0.029370995861925653,
             "worst_times_s": [
-              3.7732
+              3.7616
             ],
             "calibrated": false,
-            "detail": "stem \"bowl\": onset autocorrelation 0.35 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 12 strong onset(s) of 927, 5 on the grid, IOI CV 0.258; peak rise 35.77 dB at those onsets over 12 onset(s) (min 3); tempogram peak ratio 0.83, PLP peak ratio 1.00",
+            "detail": "stem \"bowl\": onset autocorrelation 0.32 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 11 strong onset(s) of 994, 7 on the grid, IOI CV 0.406; peak rise 6.26 dB at those onsets over 11 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00",
             "periodic": false,
             "period_ms": 92.87981859410431,
-            "events": 12,
-            "cv": 0.2581962537042402,
-            "grid_matched": 5,
-            "tempogram_ratio": 0.8258571358411336,
-            "plp_ratio": 0.9970805438935283,
-            "rise_db": 35.773,
-            "rise_onsets": 12
+            "events": 11,
+            "cv": 0.4056140629336646,
+            "grid_matched": 7,
+            "tempogram_ratio": 0.7624044264793292,
+            "plp_ratio": 0.9999999999981083,
+            "rise_db": 6.261,
+            "rise_onsets": 11
           },
           {
             "row": "stem.dead",
@@ -528,49 +514,49 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bowl\": own median -36.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve",
+            "detail": "stem \"bowl\": own median -37.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "mist",
                 "start_s": 0.0,
-                "measured_db": -36.98,
-                "expected_db": -44.18,
+                "measured_db": -38.07,
+                "expected_db": -45.78,
                 "dyn": 0.15
               },
               {
                 "section": "alap",
                 "start_s": 11.25,
-                "measured_db": -39.08,
-                "expected_db": -38.16,
+                "measured_db": -39.07,
+                "expected_db": -39.76,
                 "dyn": 0.3
               },
               {
                 "section": "tabla_enters",
                 "start_s": 30.0,
-                "measured_db": -37.92,
-                "expected_db": -34.64,
+                "measured_db": -37.76,
+                "expected_db": -36.24,
                 "dyn": 0.45
               },
               {
                 "section": "jod",
                 "start_s": 45.0,
-                "measured_db": -33.46,
-                "expected_db": -31.45,
+                "measured_db": -34.81,
+                "expected_db": -33.05,
                 "dyn": 0.65
               },
               {
                 "section": "jhala_tihai",
                 "start_s": 60.0,
-                "measured_db": -31.2,
-                "expected_db": -28.15,
+                "measured_db": -32.73,
+                "expected_db": -29.75,
                 "dyn": 0.95
               },
               {
                 "section": "release",
                 "start_s": 75.0,
-                "measured_db": -35.47,
-                "expected_db": -41.68,
+                "measured_db": -37.89,
+                "expected_db": -43.29,
                 "dyn": 0.2
               }
             ],
@@ -1095,18 +1081,18 @@
             "stage": "stem",
             "stem": "santoor",
             "level": "PASS",
-            "value": 8.45375432980846e-06,
+            "value": 1.052144667092591e-05,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009915462456701915,
+            "margin": -0.0009894785533290742,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"santoor\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
+            "detail": "stem \"santoor\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
             "channel_means": [
-              -2.590599893926858e-13,
-              1.418711811975644e-12
+              9.86860944320664e-13,
+              5.965215272068322e-13
             ],
-            "drift": 8.45375432980846e-06
+            "drift": 1.052144667092591e-05
           },
           {
             "row": "stem.clipping",
@@ -1145,19 +1131,19 @@
             "stage": "stem",
             "stem": "santoor",
             "level": "FAIL",
-            "value": 30.000000000001137,
+            "value": 39.99999999999204,
             "unit": "ms",
             "threshold": 20.0,
-            "margin": 10.000000000001137,
+            "margin": 19.999999999992042,
             "worst_times_s": [
               80.455
             ],
             "calibrated": false,
-            "detail": "stem \"santoor\": longest hole 30 ms (limit 20-1000 ms), floor -82.9 dBFS; 1 hole(s)",
+            "detail": "stem \"santoor\": longest hole 40 ms (limit 20-1000 ms), floor -82.4 dBFS; 1 hole(s)",
             "holes": [
               {
                 "start_s": 80.455,
-                "length_ms": 30.0
+                "length_ms": 40.0
               }
             ]
           },
@@ -1187,9 +1173,9 @@
             "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"santoor\": audible span 11.180-88.840 s against score notes 11.250-88.688 s: leading silence -70 ms, trailing silence -152 ms (limit 25 ms)",
-            "head_ms": -70.0,
-            "tail_ms": -152.5,
+            "detail": "stem \"santoor\": audible span 11.195-89.065 s against score notes 11.250-88.688 s: leading silence -55 ms, trailing silence -377 ms (limit 25 ms)",
+            "head_ms": -55.0,
+            "tail_ms": -377.5,
             "fail": false
           },
           {
@@ -1203,42 +1189,42 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"santoor\": own median -22.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+            "detail": "stem \"santoor\": own median -21.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "alap",
                 "start_s": 11.25,
-                "measured_db": -22.71,
-                "expected_db": -25.62,
+                "measured_db": -22.56,
+                "expected_db": -24.96,
                 "dyn": 0.3
               },
               {
                 "section": "tabla_enters",
                 "start_s": 30.0,
-                "measured_db": -22.1,
-                "expected_db": -22.1,
+                "measured_db": -21.43,
+                "expected_db": -21.43,
                 "dyn": 0.45
               },
               {
                 "section": "jod",
                 "start_s": 45.0,
-                "measured_db": -21.45,
-                "expected_db": -18.91,
+                "measured_db": -21.25,
+                "expected_db": -18.24,
                 "dyn": 0.65
               },
               {
                 "section": "jhala_tihai",
                 "start_s": 60.0,
-                "measured_db": -25.93,
-                "expected_db": -15.61,
+                "measured_db": -26.15,
+                "expected_db": -14.94,
                 "dyn": 0.95
               },
               {
                 "section": "release",
                 "start_s": 75.0,
-                "measured_db": -21.28,
-                "expected_db": -29.15,
+                "measured_db": -19.22,
+                "expected_db": -28.48,
                 "dyn": 0.2
               }
             ],
@@ -1768,8 +1754,8 @@
           }
         ],
         "duration_s": 101.13113378684807,
-        "cached_stems": 4,
-        "measured_stems": 4
+        "cached_stems": 6,
+        "measured_stems": 2
       },
       "mix": null
     }
@@ -1807,6 +1793,14 @@
         "stem.dropout: stem \"bowl\": longest hole 295 ms (limit 20-1000 ms), floor -86.8 dBFS; 1 hole(s)",
         "stem.cut: stem \"bowl\": largest un-recovered step 15.7 dB over ~10 ms (limit 12 dB), 3 location(s) near a boundary/end",
         "stem.dropout: stem \"santoor\": longest hole 30 ms (limit 20-1000 ms), floor -82.9 dBFS; 1 hole(s)"
+      ]
+    },
+    {
+      "attempt": 4,
+      "time": "2026-12-02T09:53:37Z",
+      "fails": 1,
+      "failing": [
+        "stem.dropout: stem \"santoor\": longest hole 40 ms (limit 20-1000 ms), floor -82.4 dBFS; 1 hole(s)"
       ]
     }
   ]
