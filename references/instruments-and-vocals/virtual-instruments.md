@@ -157,7 +157,7 @@ Facts, laws and limits: `knowledgebase/sound-design/waveguide-strings.md`. A wav
 - The engine publishes no listening test. Nothing here was auditioned; the numbers are the evidence.
 - A smooth impact pulse reaches about 1/tau, so `tau` is set for the spectrum a part needs, not from the contact time a
   measurement reports. A sustained model speaks in about `t60/6.9`, so attack and ring are two ends of one number.
-- A glissando inside a note is a pitch curve, which a note cannot ask for; write the slide as two notes or say it is not there.
+- A note's slide (`gl` cents, `gs` seconds: a meend, a bent string, a heel pressed on a head) is a variable-rate read of the rendered note (`instrument_engine.render.glide`, the sampled path's law `cents * (1 - t/gs)^2`): every partial and the body move together, the attack stays put. It cannot move one body formant on its own. A struck or plucked note marked with an articulation of `performance.damping` (`damped`, `staccato`, `palm`, `muted`) is stopped by hand: its ring dies with `release_t60_s` from its end. The humanizer carries `gl`, `gs` and `art` to the model; a bare `damp: true` is not carried.
 - The SFZ export (`export-sfz`) is a sampled snapshot for another renderer, not a licence to call it the real thing.
 - `modal/1` (the two presets shipped before `instrument/2`) is frozen and still renders: a project that already sounds a certain
   way must not change because the engine grew a format.

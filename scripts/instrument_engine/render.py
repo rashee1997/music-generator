@@ -19,6 +19,9 @@ from instrument_engine import excite, legacy, preset, resonate, schema
 SR = schema.SR
 
 
+GLIDE_S = 0.14          # a note with `gl` slides in over this long unless it says `gs` (the same default as the sampled path)
+
+
 def _stereo(y, pan):
     th = (float(pan) + 1.0) * math.pi / 4.0
     return np.stack([y * math.cos(th), y * math.sin(th)], 1).astype(np.float32)
@@ -46,6 +49,34 @@ def _gate(y, dur):
         y[gate:] = 0.0
         a = max(0, gate - rel)
         y[a:gate] *= np.linspace(1.0, 0.0, gate - a) ** 2
+    return y
+
+
+def glide(y, cents, seconds, sr=SR):
+    """The note starts `cents` off its pitch and slides in over `seconds`: a meend, a bent string, a heel pressed on a drum head.
+
+    The pitch law is the sampled path's: offset(t) = cents * (1 - t/seconds)^2, so the model and a SoundFont part slide the same way. It is a
+    variable-rate read of the rendered note (every partial and the body move together), and the attack is left exactly where it was: the read
+    position is 0 at the first sample. What it cannot do is move a body formant on its own."""
+    y = np.asarray(y, dtype=np.float64)
+    if not cents or seconds <= 0 or len(y) < 4:
+        return y
+    n = len(y)
+    t = np.arange(n) / float(sr)
+    off = float(cents) * np.clip(1.0 - t / float(seconds), 0.0, 1.0) ** 2
+    rate = 2.0 ** (off / 1200.0)
+    pos = np.concatenate([[0.0], np.cumsum(rate[:-1])])
+    return np.interp(pos, np.arange(n), y, right=0.0)
+
+
+def damp(y, dur, t60, sr=SR):
+    """A struck or plucked string stopped by a hand or palm: from `dur` on the ring dies with this T60 (a 60 dB fall in `t60` seconds)."""
+    y = np.asarray(y, dtype=np.float64)
+    a = int(round(float(dur) * sr))
+    if a >= len(y) or t60 <= 0:
+        return y
+    y = y.copy()
+    y[a:] *= np.exp(-6.907755 * np.arange(len(y) - a) / (float(t60) * sr))
     return y
 
 
@@ -116,11 +147,12 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0
     return y[:n]
 
 
-def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True):
+def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None):
     """One note of an `instrument/2` preset as a stereo float32 array.
 
     `take` is which variant of the strike this is (`round_robin.takes` in the piece's performance preset) and
     `variation` how far the contact point may move for it; `attack=False` joins the note to one already sounding.
+    `glide_cents` / `glide_s` slide the note in from that far off pitch; `damp_t60` stops a struck note by hand from `dur` on.
     """
     sustain = preset.is_sustained(p)
     f_note = preset.note_hz(midi)
@@ -132,6 +164,10 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     y = np.zeros(n)
     for i, voice in enumerate(voices):
         y += _voice_audio(voice, f_note, vel, sr, total, seed, i, take=take, variation=variation)
+    if glide_cents:
+        y = glide(y, glide_cents, glide_s, sr)
+    if damp_t60 and not sustain:
+        y = damp(y, dur, damp_t60, sr)
     peak = float(np.abs(y).max())
     if peak > 0:
         y = y * (0.5 / peak)
@@ -145,7 +181,7 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     return _stereo(_ramps(y, attack=attack), pan)
 
 
-def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True):
+def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None):
     """One note as a stereo float32 array, from either engine.
 
     `dur` is the held time; a struck preset rings on past it. Raises ValueError outside the preset range.
@@ -162,7 +198,8 @@ def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, 
         raise ValueError(f'{p["name"]}: MIDI {midi:g} is outside its range {lo:g}..{hi:g}; transpose the part or '
                          f'widen the preset range (a model has no samples above or below its measured notes)')
     if p.get('engine') == schema.ENGINE:
-        return render_note_v2(p, midi, dur, vel, sr, seed, pan, take=take, variation=variation, attack=attack)
+        return render_note_v2(p, midi, dur, vel, sr, seed, pan, take=take, variation=variation, attack=attack,
+                              glide_cents=glide_cents, glide_s=glide_s, damp_t60=damp_t60)
     return legacy.render_note(p, midi, dur, vel, sr, seed, pan)   # the older engine has one take and one attack
 
 
@@ -182,6 +219,8 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
     leg = perf.get('legato') or {}
     window = float(leg.get('window_s', 0.0))
     joined_arts = {str(a) for a in (leg.get('articulations') or [])}
+    dmp = perf.get('damping') or {}
+    damp_arts = {str(a) for a in (dmp.get('articulations') or [])}
     sustain = preset.is_sustained(p)          # a struck note's attack is the note: there is nothing to join
     takes_of = {}                              # pitch -> the variant its last strike used
     last_end = None                            # when the previous note of this voice stopped
@@ -198,7 +237,9 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
                       and str(e.get('art', '')) in joined_arts)
         last_end = float(e['t']) + float(e['dur'])
         y = render_note(p, frac, float(e['dur']), float(e.get('v', 100)), sr=sr, seed=seed + i,
-                        pan=float(e.get('pan', pan)), take=take, variation=variation, attack=not joined)
+                        pan=float(e.get('pan', pan)), take=take, variation=variation, attack=not joined,
+                        glide_cents=float(e.get('gl', 0.0) or 0.0), glide_s=float(e.get('gs', GLIDE_S)),
+                        damp_t60=float(dmp['release_t60_s']) if dmp and str(e.get('art', '')) in damp_arts else None)
         i0 = max(0, int(round(float(e['t']) * sr)))
         take = min(len(y), len(buf) - i0)
         if take > 0:

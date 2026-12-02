@@ -443,6 +443,59 @@ class StereoRoom(unittest.TestCase):
         self.assertTrue(mix_schema.validate({'stereo_room': {'itd_max_ms': 0.66}}))
 
 
+class PlayingTechnique(unittest.TestCase):
+    """A modelled instrument slides and is stopped by hand: a written `gl` and a damped articulation are no longer ignored."""
+
+    def _f(self, y, a, b):
+        m = y.mean(axis=1)[int(a * SR):int(b * SR)]
+        spec = np.abs(np.fft.rfft(m * np.hanning(len(m)), n=1 << 17))
+        f = np.fft.rfftfreq(1 << 17, 1.0 / SR)
+        k = (f > 200) & (f < 400)
+        return float(f[k][np.argmax(spec[k])])
+
+    def test_a_glide_starts_off_pitch_and_lands_on_it(self):
+        from instrument_engine import render
+        plain = render.render_note('santoor', 62, dur=0.5, vel=100, seed=1)
+        gl = render.render_note('santoor', 62, dur=0.5, vel=100, seed=1, glide_cents=-300, glide_s=0.3)
+        self.assertAlmostEqual(self._f(plain, 0.02, 0.1), self._f(plain, 0.8, 1.4), delta=2.0)
+        self.assertLess(self._f(gl, 0.02, 0.1), self._f(plain, 0.02, 0.1) * 0.93)        # starts flat
+        self.assertAlmostEqual(self._f(gl, 0.8, 1.4), self._f(plain, 0.8, 1.4), delta=2.0)  # and arrives
+
+    def test_the_glide_law_is_the_sampled_paths(self):
+        from instrument_engine import render
+        y = np.sin(2 * np.pi * 300 * np.arange(SR) / SR)
+        out = render.glide(y, 200.0, 0.2, SR)
+        self.assertEqual(len(out), len(y))
+        self.assertAlmostEqual(float(out[0]), float(y[0]), places=6)             # the attack stays where it was
+        self.assertEqual(render.glide(y, 0.0, 0.2, SR).tolist(), y.tolist())
+
+    def test_a_damped_note_stops_and_an_undamped_one_rings(self):
+        from instrument_engine import render
+        ring = lambda y: float(np.sqrt((y[int(1.0 * SR):int(1.5 * SR)] ** 2).mean()))
+        free = render.render_note('santoor', 62, dur=0.5, vel=100, seed=1)
+        held = render.render_note('santoor', 62, dur=0.5, vel=100, seed=1, damp_t60=0.12)
+        self.assertGreater(ring(free), 20 * max(ring(held), 1e-9))
+
+    def test_the_events_carry_gl_and_art_through_the_performance_declaration(self):
+        import bank_performance as bp
+        from instrument_engine import preset, render
+        perf = bp.for_model({'role': 'melody'}, preset.preset('santoor'))
+        self.assertIn('staccato', perf['damping']['articulations'])
+        plain = render.render_events('santoor', [dict(t=0.0, dur=0.4, p=62, v=100)], performance=perf)
+        slid = render.render_events('santoor', [dict(t=0.0, dur=0.4, p=62, v=100, gl=-200, gs=0.2)], performance=perf)
+        damped = render.render_events('santoor', [dict(t=0.0, dur=0.4, p=62, v=100, art='staccato')], performance=perf)
+        n = min(len(plain), len(slid), len(damped))
+        self.assertFalse(np.allclose(plain[:n], slid[:n], atol=1e-3))
+        self.assertGreater(float(np.abs(plain[int(1.2 * SR):n]).max()), 5 * float(np.abs(damped[int(1.2 * SR):n]).max()) + 1e-9)
+
+    def test_the_damping_block_is_validated(self):
+        import bank_performance as bp
+        self.assertEqual(bp.validate({'damping': {'enabled': True, 'articulations': ['damped'], 'release_t60_s': 0.2}}), [])
+        self.assertTrue(bp.validate({'damping': {'release_t60_s': 9.0}}))
+        self.assertTrue(bp.validate({'damping': {'articulations': []}}))
+        self.assertTrue(bp.validate({'damping': {'nope': 1}}))
+
+
 class MicArray(unittest.TestCase):
     """A modelled instrument through simulated microphones: physics of position, not a claim of a recording."""
 

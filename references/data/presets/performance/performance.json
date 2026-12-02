@@ -74,6 +74,12 @@
     "max_passes": 4,
     "note": "A bank that holds more than one microphone set is rendered once per mic and summed (each pass selects that mic's bank). That costs one render per mic, so `max_passes` bounds it; a bank built from a single close recording declares one mic and pays nothing."
   },
+  "damping": {
+    "enabled": true,
+    "articulations": ["damped", "staccato", "palm", "muted"],
+    "release_t60_s": 0.12,
+    "note": "A modelled struck or plucked part stopped by a hand or palm: a note with one of these articulations dies with this T60 from the moment it is released instead of ringing out. Starting value, not a measurement of any hand."
+  },
   "mic_array": {
     "enabled": true,
     "space": "hall",

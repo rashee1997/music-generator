@@ -96,9 +96,10 @@ def directivity_db(f, az_deg, radius, floor_db):
 def _shape(x, sr, db_of_f):
     """Zero-phase magnitude shaping of a (N, 2) buffer by `db_of_f(frequencies)`."""
     n = len(x)
-    f = np.fft.rfftfreq(n, 1.0 / sr)
+    m = n + int(sr)                 # one second of zero padding: the filter's pre-ring wraps into the padding, not onto the end of the note
+    f = np.fft.rfftfreq(m, 1.0 / sr)
     g = (10.0 ** (db_of_f(f) / 20.0)).astype(np.float32)
-    return np.fft.irfft(np.fft.rfft(x, axis=0) * g[:, None], n=n, axis=0).astype(np.float32)
+    return np.fft.irfft(np.fft.rfft(x, n=m, axis=0) * g[:, None], n=m, axis=0)[:n].astype(np.float32)
 
 
 def apply(buf, cfg, sr, elevation_deg=0.0):

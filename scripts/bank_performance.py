@@ -26,7 +26,7 @@ import roles as rolelib
 KIND = 'performance'                    # the preset kind (presets.py): references/data/presets/performance/, <project>/presets/performance/
 DOC = 'performance'                     # the preset a project overrides by writing a file of this name
 
-BLOCKS = ('round_robin', 'release', 'legato', 'mics', 'mic_array', 'audit')
+BLOCKS = ('round_robin', 'release', 'legato', 'mics', 'mic_array', 'damping', 'audit')
 KEYS = {
     'round_robin': ('enabled', 'roles', 'min_gap_s', 'avoid_immediate_repeat', 'takes', 'variation', 'note'),
     'release': ('enabled', 'roles', 'gain_db', 'hold_ms', 'delay_ms', 'min_note_s', 'channels', 'note'),
@@ -35,6 +35,8 @@ KEYS = {
     'mics': ('enabled', 'max_passes', 'note'),
     # simulated microphone positions of a MODELLED instrument (instrument_engine/mic_array.py); `mics` above is a bank's recorded sets
     'mic_array': ('enabled', 'mics', 'space', 'reference_m', 'source_radius_m', 'directivity_floor_db', 'room_db', 'align_to', 'note'),
+    # a modelled struck or plucked part stopped by hand: notes with one of these articulations die with this T60 at their end
+    'damping': ('enabled', 'articulations', 'release_t60_s', 'note'),
     'audit': ('min_rr', 'require_release', 'note'),
 }
 # name -> (low, high, kind). A range is the contract: a number outside it is refused, not clamped.
@@ -53,6 +55,7 @@ RANGES = {
     ('legato', 'start_cc'): (1, 127, 'int'),
     ('legato', 'hold_ms'): (10.0, 2000.0, 'number'),
     ('mics', 'max_passes'): (1, 16, 'int'),
+    ('damping', 'release_t60_s'): (0.01, 2.0, 'number'),
     ('audit', 'min_rr'): (0, 16, 'int'),
 }
 CHANNELS_RANGE = (0, 15)
@@ -129,11 +132,11 @@ def validate(d):
                         rolelib.canonical(r, strict=True)
                     except rolelib.UnknownRole:
                         out.append(f'{block}.{k}: "{r}" is not a role of scripts/roles.py')
-        if block == 'legato' and 'articulations' in blk:
+        if block in ('legato', 'damping') and 'articulations' in blk:
             if not isinstance(blk['articulations'], list) or not blk['articulations']:
-                out.append('legato.articulations must be a non-empty list of articulation names')
+                out.append(f'{block}.articulations must be a non-empty list of articulation names')
             elif any(not isinstance(a, str) or not a for a in blk['articulations']):
-                out.append('legato.articulations must be articulation names (strings)')
+                out.append(f'{block}.articulations must be articulation names (strings)')
     return out
 
 
@@ -305,7 +308,7 @@ def for_model(tr, inst_cfg=None):
     role = rolelib.canonical((tr or {}).get('role', 'chord'), default='chord')
     engine = str((inst_cfg or {}).get('engine') or '')
     modern = engine != 'modal/1'          # the older model engine has one strike and one attack
-    out = {'round_robin': None, 'legato': None, 'mic_array': None, 'unsupported': []}
+    out = {'round_robin': None, 'legato': None, 'mic_array': None, 'damping': None, 'unsupported': []}
     want = {k: v for k, v in wanted(tr, inst_cfg).items()}
     rr = merged.get('round_robin') or {}
     takes = int(rr.get('takes', 1) or 1)
@@ -322,6 +325,9 @@ def for_model(tr, inst_cfg=None):
                                  crossfade_ms=float(leg.get('crossfade_ms', 30.0) or 30.0), articulations=arts)
         else:
             out['unsupported'].append('legato')
+    dm = merged.get('damping') or {}
+    if dm.get('enabled') and modern:
+        out['damping'] = dict(articulations=set(str(a) for a in (dm.get('articulations') or [])), release_t60_s=float(dm.get('release_t60_s', 0.12)))
     ma = merged.get('mic_array') or {}
     if ma.get('enabled') and modern:
         out['mic_array'] = {k: v for k, v in ma.items() if k not in ('enabled', 'note')}
