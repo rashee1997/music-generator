@@ -32,4 +32,8 @@
 - Not built from a model: stroke types of the tabla (Na/Tin/Dha differ by duration, damping and velocity only, not by timbre).
 
 ## Failure log
-(none yet)
+Renders 1-7 (stem gate blocks the mix; no master exists yet).
+- R1: 6 FAIL (stem.edge x4, stem.dead x2): note lengths longer than the audible ring; gong and bowl silent in sections. Fix: lengths to audible spans, strikes in every section.
+- R2: 4 FAIL: santoor/monsoon/bowl did not follow the section energy at the 60 s crest. Fix: louder jhala, rising gain_curve on rain/waterfall/wind, bowl velocities by section.
+- R3: 3 FAIL (bowl dropout and cut, santoor 30 ms hole). Fix: bowl notes 12 beats and overlapping.
+- R4-R7: 1-2 FAIL, all on santoor in the release (stem.dropout 35-40 ms near 86 s; stem.edge: last note audible 0.8 s shorter than written). Lever tried each time: add or move the bridging strike, shorten the last note. Result: the same two rows (gate_guard: [STOP], nothing learned). rca verdict: unknown (analyzer needs the processed stem). Not relaxed; rule 20: user to decide.
