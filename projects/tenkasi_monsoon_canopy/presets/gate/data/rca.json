@@ -7,10 +7,8 @@
    "verdict": "fault",
    "cause": "tail",
    "evidence": [
-    "50 ms at 89.025 s (1.30 s before the end); master -72.7 dB there, floor -82.8 dB; carried by bowl -46 dB, tanpura -57 dB, monsoon -72 dB, santoor -119 dB",
-    "  -> tail: 1.30 s before the end of the file: the decay of the last sounds crosses the floor and wobbles around it",
-    "100 ms at 89.360 s (0.96 s before the end); master -77.6 dB there, floor -82.8 dB; carried by bowl -47 dB, tanpura -62 dB, monsoon -73 dB, santoor -120 dB",
-    "  -> tail: 0.96 s before the end of the file: the decay of the last sounds crosses the floor and wobbles around it"
+    "25 ms at 90.470 s (0.57 s before the end); master -72.1 dB there, floor -82.0 dB; carried by bowl -47 dB, tanpura -69 dB, gong -99 dB, santoor -110 dB",
+    "  -> tail: 0.57 s before the end of the file: the decay of the last sounds crosses the floor and wobbles around it"
    ],
    "where": [
     "the ending: let the last sounds end on a smooth decay above the floor (a longer final note, the bed level), not the master fade"
@@ -20,12 +18,8 @@
    "cost": "render",
    "holes": [
     {
-     "start_s": 89.025,
-     "length_ms": 50.0
-    },
-    {
-     "start_s": 89.36,
-     "length_ms": 100.0
+     "start_s": 90.47,
+     "length_ms": 25.0
     }
    ]
   }
