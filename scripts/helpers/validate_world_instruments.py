@@ -182,7 +182,7 @@ def summary(doc):
                 by_region=collections.Counter(e['region'] for e in ins))
 
 
-def scaffold(doc, iid, force=False):
+def scaffold(doc, iid, force=False, project=None, name=None):
     by = {e['id']: e for e in doc['instruments']}
     if iid not in by:
         raise SystemExit(f'no instrument "{iid}" in the database (try --list)')
@@ -191,16 +191,22 @@ def scaffold(doc, iid, force=False):
     if bp['feasibility'] not in ('native_instrument_2', 'waveguide_required'):
         raise SystemExit(f'{iid} is "{bp["feasibility"]}": it needs physics the engine does not have yet ({bp.get("missing_physics_notes")}); not scaffolded')
     p = as_preset(e)
-    path = os.path.join(PRESETS, p['name'] + '.json')
+    if name:
+        p['name'] = name
+    # a project's own preset (AGENTS.md 2.2: write only into the project); the shipped folder only when no project is given
+    dest = os.path.join(project, 'presets', 'instruments') if project else PRESETS
+    os.makedirs(dest, exist_ok=True)
+    path = os.path.join(dest, p['name'] + '.json')
     if os.path.exists(path) and not force:
         raise SystemExit(f'{path} exists: an existing preset is never overwritten (use --force only for a preset you scaffolded)')
     with open(path, 'w', encoding='utf-8') as fh:
         json.dump(p, fh, indent=2, ensure_ascii=False)
         fh.write('\n')
     print(f'wrote {os.path.relpath(path, ROOT)}')
-    r = subprocess.run([sys.executable, os.path.join(SCRIPTS, 'instrument_synth.py'), 'check', p['name']], capture_output=True, text=True)
-    print((r.stdout or r.stderr).strip().splitlines()[0] if (r.stdout or r.stderr).strip() else '')
-    return r.returncode
+    from instrument_engine import schema
+    bad = schema.problems(p)           # the engine's own check, in process, so a project preset is found where it was written
+    print(f'{p["name"]}: ' + ('instrument/2 preset is valid' if not bad else '; '.join(bad)))
+    return 1 if bad else 0
 
 
 # ---- the markdown reference ------------------------------------------------------------------------------------------
@@ -280,6 +286,8 @@ def main(argv=None):
     ap.add_argument('--db', default=DB)
     ap.add_argument('--scaffold', metavar='ID')
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--project', help='with --scaffold: write into <project>/presets/instruments/ instead of the shipped presets')
+    ap.add_argument('--name', help='with --scaffold: the preset name (default: the entry\'s backend name)')
     ap.add_argument('--write-md', action='store_true')
     ap.add_argument('--list', action='store_true')
     a = ap.parse_args(argv)
@@ -298,7 +306,7 @@ def main(argv=None):
     if a.write_md:
         write_md(doc)
     if a.scaffold:
-        return scaffold(doc, a.scaffold, a.force)
+        return scaffold(doc, a.scaffold, a.force, a.project, a.name)
     print(f'0 schema errors; {s["total"]} instruments cataloged')
     print('feasibility:', ', '.join(f'{k}={s["by_feasibility"].get(k, 0)}' for k in FEASIBILITY))
     print('category   :', ', '.join(f'{k}={v}' for k, v in sorted(s['by_category'].items())))

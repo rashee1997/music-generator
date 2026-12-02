@@ -1,0 +1,7 @@
+{
+  "name": "tenkasi_monsoon_canopy_mix",
+  "character": "ONE SENTENCE: what this music is (genre, mood, density) and why the mix below suits it",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "note": "list only what differs from references/data/mix_defaults.json; mastering.highpass_hz stays the shipped 24 Hz unless a measured row asks for more"
+}

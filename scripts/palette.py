@@ -63,8 +63,17 @@ def _entry_text(e):
                      a['timbre_summary'], ' '.join(e['musical_profile']['roles'])]).lower()
 
 
-def suggest(brief, project=None, per_group=4):
-    """Candidates for a brief, in the groups above. Each is {backend, name, why, how}."""
+def _avoided(e, avoid):
+    """True when a database entry matches an avoid word: its id, name, an alias, its family, its mechanism words or its category."""
+    text = ' '.join([e['id'].replace('_', ' '), e['name'], ' '.join(e['aliases']), e['engine_synthesis_blueprint']['family_dsp_profile'],
+                     e['hornbostel_sachs']['subcategory']]).lower()
+    return any(a and a in text for a in avoid)
+
+
+def suggest(brief, project=None, per_group=4, avoid=()):
+    """Candidates for a brief, in the groups above. Each is {backend, name, why, how}. `avoid` is the sheet's avoid_sounds: words (an id, a name,
+    'flute', 'reed') whose instruments are never offered."""
+    avoid = [str(a).lower().strip() for a in avoid if str(a).strip()]
     doc = moods(project)
     bw = _words(brief)
     feel = {t for w in bw for t in doc['words'].get(w, [])}
@@ -72,6 +81,8 @@ def suggest(brief, project=None, per_group=4):
     seen = set()
     scored = []
     for e in _db():
+        if _avoided(e, avoid):
+            continue
         text = _entry_text(e)
         named = [w for w in bw if len(w) > 3 and (w in text.split() or w in e['id'] or any(w in a.lower() for a in e['aliases'] + [e['name']]))]
         felt = [t for t in feel if t in text]
@@ -93,6 +104,8 @@ def suggest(brief, project=None, per_group=4):
         text = (name.replace('_', ' ') + ' ' + p.get('character', '')).lower()
         named = [w for w in bw if len(w) > 3 and w in text]
         felt = [t for t in feel if t in text]
+        if avoid and any(a in (name + ' ' + p.get('character', '')).lower() or a in ' '.join(ly['instrument'] for ly in p['layers']).lower() for a in avoid):
+            continue
         if (named or felt) and len(out['hybrids']) < per_group:
             out['hybrids'].append(dict(backend='hybrid:' + name, name=name, why='its character fits: ' + ', '.join(named + felt),
                                        how='used as is (references/data/presets/hybrids/)'))
@@ -101,7 +114,7 @@ def suggest(brief, project=None, per_group=4):
                  how='used as is') for n in hy if all(n != h['name'] for h in out['hybrids'])]
     pool += [dict(backend=e['engine_synthesis_blueprint']['recommended_backend'], id=e['id'], name=e['name'], why='unconventional for this brief: a database instrument its words did not ask for',
                   how=f'python scripts/helpers/validate_world_instruments.py --scaffold {e["id"]}')
-             for e in _db() if e['id'] not in seen and e['engine_synthesis_blueprint']['feasibility'] != 'closed_loop_future']
+             for e in _db() if e['id'] not in seen and e['engine_synthesis_blueprint']['feasibility'] != 'closed_loop_future' and not _avoided(e, avoid)]
     pool.sort(key=lambda it: hashlib.sha256((str(brief) + it['backend']).encode()).hexdigest())
     out['wildcards'] = pool[:int(doc['rules']['wildcards'])]
     out['gm'] = [dict(backend='<general midi name>', name='a GM program', why='the fallback or a layer under a custom part, never the default',
@@ -152,10 +165,11 @@ def main(argv=None):
     ap.add_argument('--report', metavar='SCORE')
     ap.add_argument('--sheet')
     ap.add_argument('--project')
+    ap.add_argument('--avoid', default='', help='comma-separated words whose instruments are never offered (the sheet\'s avoid_sounds)')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
     if a.suggest:
-        r = suggest(a.suggest, a.project)
+        r = suggest(a.suggest, a.project, avoid=a.avoid.split(','))
         if a.json:
             print(json.dumps(r, indent=2))
             return 0
