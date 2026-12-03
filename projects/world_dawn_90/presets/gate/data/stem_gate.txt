@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 2963 ms
+stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 11614 ms
 [PASS] stem.dc: stem "accordion": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "accordion": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "accordion": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -11,10 +11,10 @@ stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 2963 ms
 [PASS] stem.dc: stem "bagpipe_highland": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bagpipe_highland": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bagpipe_highland": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "bagpipe_highland": longest hole 0 ms (limit 20-1000 ms), floor -210.8 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "bagpipe_highland": longest hole 0 ms (limit 20-1000 ms), floor -210.7 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "bagpipe_highland": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "bagpipe_highland": audible span 19.660-28.240 s against score notes 19.688-28.125 s: leading silence -27 ms, trailing silence -115 ms (limit 25 ms)
-[PASS] stem.dead: stem "bagpipe_highland": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.dead: stem "bagpipe_highland": own median -18.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [PASS] stem.flatness: stem "bagpipe_highland": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "balafon": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "balafon": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)

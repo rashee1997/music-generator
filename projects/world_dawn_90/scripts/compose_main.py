@@ -370,6 +370,8 @@ TRACKS = [
     ('piano_stage', 'piano_stage', 'chord'), ('stage_kit', 'stage_kit', 'drum'), ('brass_choir', 'brass_choir', 'counter'),
     ('world_choir', 'world_choir', 'vocal')]
 
+MIX_TRIM = {'bagpipe_highland': -9.0, 'clarinet': -3.0}      # mix balance by measurement: the pipes were the loudest stem (-17.4 dBFS RMS)
+
 score = {
     'title': 'World Dawn', 'bpm': BPM, 'ts': [4, 4], 'key': 'A', 'mode': 'mixolydian',
     'meter_plan': [{'at_beat': 0.0, 'num': 4, 'den': 4}, {'at_beat': 24.0, 'num': 6, 'den': 8}, {'at_beat': 60.0, 'num': 2, 'den': 4},
@@ -391,7 +393,7 @@ score = {
         {'name': 'Polka', 'start_bar': 16, 'end_bar': 24, 'start_s': round(SEC(60), 3), 'end_s': round(SEC(96), 3), 'energy': 0.7, 'dyn': 0.75},
         {'name': 'Groove', 'start_bar': 25, 'end_bar': 36, 'start_s': round(SEC(96), 3), 'end_s': round(SEC(144), 3), 'energy': 0.8, 'dyn': 0.85},
         {'name': 'Finale', 'start_bar': 37, 'end_bar': 48, 'start_s': round(SEC(144), 3), 'end_s': round(SEC(192), 3), 'energy': 1.0, 'dyn': 1.0}]},
-    'tracks': [{'name': n, 'instrument': ins, 'role': role, 'notes': sorted(tracks[n], key=lambda x: x['t'])} for n, ins, role in TRACKS]
+    'tracks': [dict({'name': n, 'instrument': ins, 'role': role, 'notes': sorted(tracks[n], key=lambda x: x['t'])}, **({'gain_db': MIX_TRIM[n]} if n in MIX_TRIM else {})) for n, ins, role in TRACKS]
               + [{'name': 'world_air', 'instrument': 'env:world_dawn_air', 'role': 'environment', 'fade_in_s': 2.0, 'fade_out_s': 3.0,
                   'notes': [{'t': 0.0, 'd': 190.0, 'p': 60, 'v': 0.5}]}],
 }

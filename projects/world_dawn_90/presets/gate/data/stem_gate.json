@@ -6,23 +6,23 @@
     "warns": 0,
     "rows": 154,
     "profile": "world_dawn",
-    "total_ms": 2963.2162749999225,
+    "total_ms": 11614.446412999996,
     "timings": {
-      "accordion": 1793.6522610002612,
-      "bagpipe_highland": 0.0,
+      "accordion": 0.0,
+      "bagpipe_highland": 1673.4136740000167,
       "balafon": 0.0,
       "bass_groove": 0.0,
       "bodhran": 0.0,
       "brass_choir": 0.0,
-      "clarinet": 1559.261374000016,
+      "clarinet": 0.0,
       "djembe": 0.0,
-      "fiddle": 1513.5113800001818,
+      "fiddle": 0.0,
       "harmonium": 0.0,
       "piano_stage": 0.0,
       "stage_kit": 0.0,
       "strings_swell": 0.0,
       "tabla": 0.0,
-      "tuba": 654.012775999945,
+      "tuba": 0.0,
       "world_air": 0.0,
       "world_chant": 0.0,
       "world_choir": 0.0
@@ -221,18 +221,18 @@
         "stage": "stem",
         "stem": "bagpipe_highland",
         "level": "PASS",
-        "value": 2.6114007253214656e-07,
+        "value": 1.5989179133946483e-07,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009997388599274678,
+        "margin": -0.0009998401082086605,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"bagpipe_highland\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          1.665902893977933e-11,
-          1.1907724037449603e-11
+          2.0505816947269046e-11,
+          1.4554333646124032e-11
         ],
-        "drift": 2.6114007253214656e-07
+        "drift": 1.5989179133946483e-07
       },
       {
         "row": "stem.clipping",
@@ -277,7 +277,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"bagpipe_highland\": longest hole 0 ms (limit 20-1000 ms), floor -210.8 dBFS; 0 hole(s)",
+        "detail": "stem \"bagpipe_highland\": longest hole 0 ms (limit 20-1000 ms), floor -210.7 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -293,14 +293,14 @@
         "calibrated": false,
         "detail": "stem \"bagpipe_highland\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          14.8,
-          16.7,
+          15.0,
+          17.4,
           14.7,
-          12.9,
+          12.4,
           14.1,
-          16.6,
-          19.8,
-          25.1
+          17.0,
+          20.0,
+          21.5
         ],
         "exempted": []
       },
@@ -331,14 +331,14 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"bagpipe_highland\": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve",
+        "detail": "stem \"bagpipe_highland\": own median -18.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "Jig",
             "start_s": 11.25,
-            "measured_db": -18.38,
-            "expected_db": -18.38,
+            "measured_db": -18.33,
+            "expected_db": -18.33,
             "dyn": 0.65
           }
         ],
@@ -2830,8 +2830,8 @@
       }
     ],
     "duration_s": 93.20052154195011,
-    "cached_stems": 14,
-    "measured_stems": 4
+    "cached_stems": 17,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -2897,7 +2897,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"bagpipe_highland\": longest hole 0 ms (limit 20-1000 ms), floor -210.8 dBFS; 0 hole(s)"
+      "detail": "stem \"bagpipe_highland\": longest hole 0 ms (limit 20-1000 ms), floor -210.7 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -2912,7 +2912,7 @@
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"bagpipe_highland\": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve"
+      "detail": "stem \"bagpipe_highland\": own median -18.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve"
     },
     {
       "level": "PASS",

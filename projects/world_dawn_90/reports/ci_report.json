@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T11:01:36Z",
+  "timestamp": "2026-12-03T13:08:38Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/world_dawn_90/out/world_dawn_90.wav",
@@ -37,8 +37,8 @@
     "stems_dir": "/home/user/music-generator/projects/world_dawn_90/stems",
     "stem_count": 18,
     "metadata": "/home/user/music-generator/projects/world_dawn_90/out/world_dawn_90.json",
-    "version": 3,
-    "versioned_master": "world_dawn_90_v03.wav",
+    "version": 4,
+    "versioned_master": "world_dawn_90_v04.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -47,24 +47,24 @@
       "comment",
       "license"
     ],
-    "versioned_metadata": "/home/user/music-generator/projects/world_dawn_90/out/world_dawn_90_v03.json"
+    "versioned_metadata": "/home/user/music-generator/projects/world_dawn_90/out/world_dawn_90_v04.json"
   },
   "measurements": {
-    "integrated_lufs": -15.106359731111162,
+    "integrated_lufs": -15.122772729359035,
     "true_peak_dbtp": -1.5007495008015257,
-    "crest_factor_db": 18.00574614979382,
-    "mono_loss_db": -0.3108887901429985,
-    "mono_phone_loss_db": -0.04218629456079432,
+    "crest_factor_db": 18.033658574216446,
+    "mono_loss_db": -0.31156902754405,
+    "mono_phone_loss_db": -0.039740236473945645,
     "clipped_samples": 0,
-    "mean_roughness": 0.0236,
-    "max_roughness": 0.057,
+    "mean_roughness": 0.0208,
+    "max_roughness": 0.0569,
     "witek_bsi": 0.0,
     "melodic_entropy_bits": 2.48,
     "spiral_strain_end": 1.65
   },
   "ci_summary": {
     "pass": 235,
-    "warn": 37,
+    "warn": 38,
     "fail": 0
   },
   "ci_tiers": {
@@ -89,9 +89,9 @@
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 47,
+      "rows": 48,
       "pass": 8,
-      "warn": 15,
+      "warn": 16,
       "fail": 0,
       "info": 24
     },
@@ -174,7 +174,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"bagpipe_highland\": longest hole 0 ms (limit 20-1000 ms), floor -210.8 dBFS; 0 hole(s)"
+      "detail": "stem \"bagpipe_highland\": longest hole 0 ms (limit 20-1000 ms), floor -210.7 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -189,7 +189,7 @@
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"bagpipe_highland\": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve"
+      "detail": "stem \"bagpipe_highland\": own median -18.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve"
     },
     {
       "level": "PASS",
@@ -1234,7 +1234,7 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "dynamics move (short-term loudness std 5.1 dB, range 12.1 LU)"
+      "detail": "dynamics move (short-term loudness std 5.2 dB, range 12.1 LU)"
     },
     {
       "level": "WARN",
@@ -1244,7 +1244,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 13.6 LU, PSR 9.4 LU, LRA 12.4 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 13.6 LU, PSR 9.4 LU, LRA 11.3 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -1264,7 +1264,7 @@
     {
       "level": "PASS",
       "check": "cochlear_roughness",
-      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.024, max 0.057 <= 0.070)"
+      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.021, max 0.057 <= 0.070)"
     },
     {
       "level": "PASS",
@@ -1294,7 +1294,7 @@
     {
       "level": "PASS",
       "check": "dropout",
-      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.3 dBFS; 0 hole(s)"
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.4 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1579,12 +1579,12 @@
     {
       "level": "WARN",
       "check": "ear.fatigue",
-      "detail": "neural adaptation stays above 0.6 (mean 0.63) for 5 s from 85 s while the short-term loudness moves less than 2 LU: a sustained dense drive a loudness meter does not see. Thin the pad (fewer voices), add rests or motion, lower the bed gain_db or high-pass it. Advisory: starting values"
+      "detail": "neural adaptation stays above 0.6 (mean 0.62) for 5 s from 85 s while the short-term loudness moves less than 2 LU: a sustained dense drive a loudness meter does not see. Thin the pad (fewer voices), add rests or motion, lower the bed gain_db or high-pass it. Advisory: starting values"
     },
     {
-      "level": "INFO",
+      "level": "WARN",
       "check": "ear.mod_roughness",
-      "detail": "modulation roughness index peaks at 0.59 (warn above 0.6 for 3 frames)"
+      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 4 frames from 0 s (peak 0.80). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
     },
     {
       "level": "WARN",
@@ -1599,7 +1599,7 @@
     {
       "level": "INFO",
       "check": "ear.iacc",
-      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.80 (window 0.1..0.98)"
+      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.79 (window 0.1..0.98)"
     },
     {
       "level": "INFO",
@@ -1609,12 +1609,12 @@
     {
       "level": "WARN",
       "check": "chem.reward_build",
-      "detail": "it rises through the lead-up at rank correlation +0.35 (want +0.40). 16.5 s lead, peak 0.60. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "it rises through the lead-up at rank correlation +0.38 (want +0.40). 16.5 s lead, peak 0.60. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
       "level": "WARN",
       "check": "chem.reward_arrival",
-      "detail": "the consummation pool peaks at 0.38 at 78.0 s (want 0.5); the hit changes the level by +1.7 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
+      "detail": "the consummation pool peaks at 0.49 at 78.0 s (want 0.5); the hit changes the level by +1.7 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
     },
     {
       "level": "INFO",
@@ -1704,17 +1704,17 @@
     {
       "level": "INFO",
       "check": "env.cpu_budget",
-      "detail": "\"world_air\": 3.0 s of CPU per minute of audio on this machine, projected from a 3 s render (limit 12)"
-    },
-    {
-      "level": "WARN",
-      "check": "modulation_flutter",
-      "detail": "\"bagpipe_highland\" (melody) swings 0.29 of its level at 6-25 Hz (around 21.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
+      "detail": "\"world_air\": 4.1 s of CPU per minute of audio on this machine, projected from a 3 s render (limit 12)"
     },
     {
       "level": "WARN",
       "check": "modulation_flutter",
       "detail": "\"clarinet\" (melody) swings 0.25 of its level at 6-25 Hz (around 32.5s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
+    },
+    {
+      "level": "WARN",
+      "check": "modulation_flutter",
+      "detail": "\"bagpipe_highland\" (melody) swings 0.29 of its level at 6-25 Hz (around 21.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
     },
     {
       "level": "INFO",
@@ -1729,27 +1729,32 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"bagpipe_highland\" and \"accordion\" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"harmonium\" and \"accordion\" overlap within 4 dB in low-mid, mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"bagpipe_highland\" and \"piano_stage\" overlap within 4 dB in mid, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"harmonium\" and \"tabla\" overlap within 4 dB in low-mid, mid, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"bagpipe_highland\" and \"world_chant\" overlap within 4 dB in mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"harmonium\" and \"balafon\" overlap within 4 dB in sub, mid, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:low-end congestion",
-      "detail": "5 stems carry their weight below 120 Hz (bodhran, tabla, bass_groove, djembe, stage_kit): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
+      "detail": "5 stems carry their weight below 120 Hz (bodhran, djembe, tabla, bass_groove, stage_kit): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
     },
     {
       "level": "INFO",
       "check": "mix:reverb buildup",
       "detail": "12 stems route to the shared room; if the mix reads as washy, lower the return (mix.reverb_return) before shortening the room"
+    },
+    {
+      "level": "INFO",
+      "check": "mix:headroom",
+      "detail": "the true-peak safety trimmed the master after limiting: the loudness target could not be met at this ceiling"
     },
     {
       "level": "PASS",
@@ -1789,23 +1794,23 @@
         "warns": 0,
         "rows": 154,
         "profile": "world_dawn",
-        "total_ms": 2963.2162749999225,
+        "total_ms": 11614.446412999996,
         "timings": {
-          "accordion": 1793.6522610002612,
-          "bagpipe_highland": 0.0,
+          "accordion": 0.0,
+          "bagpipe_highland": 1673.4136740000167,
           "balafon": 0.0,
           "bass_groove": 0.0,
           "bodhran": 0.0,
           "brass_choir": 0.0,
-          "clarinet": 1559.261374000016,
+          "clarinet": 0.0,
           "djembe": 0.0,
-          "fiddle": 1513.5113800001818,
+          "fiddle": 0.0,
           "harmonium": 0.0,
           "piano_stage": 0.0,
           "stage_kit": 0.0,
           "strings_swell": 0.0,
           "tabla": 0.0,
-          "tuba": 654.012775999945,
+          "tuba": 0.0,
           "world_air": 0.0,
           "world_chant": 0.0,
           "world_choir": 0.0
@@ -2004,18 +2009,18 @@
             "stage": "stem",
             "stem": "bagpipe_highland",
             "level": "PASS",
-            "value": 2.6114007253214656e-07,
+            "value": 1.5989179133946483e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009997388599274678,
+            "margin": -0.0009998401082086605,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"bagpipe_highland\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              1.665902893977933e-11,
-              1.1907724037449603e-11
+              2.0505816947269046e-11,
+              1.4554333646124032e-11
             ],
-            "drift": 2.6114007253214656e-07
+            "drift": 1.5989179133946483e-07
           },
           {
             "row": "stem.clipping",
@@ -2060,7 +2065,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bagpipe_highland\": longest hole 0 ms (limit 20-1000 ms), floor -210.8 dBFS; 0 hole(s)",
+            "detail": "stem \"bagpipe_highland\": longest hole 0 ms (limit 20-1000 ms), floor -210.7 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -2076,14 +2081,14 @@
             "calibrated": false,
             "detail": "stem \"bagpipe_highland\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
             "drops": [
-              14.8,
-              16.7,
+              15.0,
+              17.4,
               14.7,
-              12.9,
+              12.4,
               14.1,
-              16.6,
-              19.8,
-              25.1
+              17.0,
+              20.0,
+              21.5
             ],
             "exempted": []
           },
@@ -2114,14 +2119,14 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bagpipe_highland\": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve",
+            "detail": "stem \"bagpipe_highland\": own median -18.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "Jig",
                 "start_s": 11.25,
-                "measured_db": -18.38,
-                "expected_db": -18.38,
+                "measured_db": -18.33,
+                "expected_db": -18.33,
                 "dyn": 0.65
               }
             ],
@@ -4613,13 +4618,13 @@
           }
         ],
         "duration_s": 93.20052154195011,
-        "cached_stems": 14,
-        "measured_stems": 4
+        "cached_stems": 17,
+        "measured_stems": 1
       },
       "mix": {
         "stage": "mix",
         "fails": 0,
-        "warns": 37,
+        "warns": 38,
         "metrics": [
           {
             "row": "clicks",
@@ -4632,17 +4637,17 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 909 event(s) rejected as a dense burst, 79 as a steep attack; max cluster span 1.497 ms"
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 914 event(s) rejected as a dense burst, 77 as a steep attack; max cluster span 1.497 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -15.106359731111162,
+            "value": -15.122772729359035,
             "unit": "LUFS",
             "threshold": -15.0,
-            "margin": -2.393640268888838,
+            "margin": -2.377227270640965,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-15.1 LUFS vs target -15.0 (tolerance 2.5 LU)"
@@ -4671,7 +4676,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.3 dBFS; 0 hole(s)"
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.4 dBFS; 0 hole(s)"
           },
           {
             "row": "cut.hard",
@@ -4691,10 +4696,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 86.00137906976114,
+            "value": 86.00216285053935,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -74.00137906976114,
+            "margin": -74.00216285053935,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "end level -111.4 dBFS (limit -45), decay over final 300 ms 86.0 dB (limit 12); natural release"
@@ -4717,10 +4722,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 2.392896595121661e-06,
+            "value": 2.0647904106458582e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009976071034048784,
+            "margin": -0.0009979352095893543,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -4743,35 +4748,35 @@
                 "start_s": 0.0,
                 "end_s": 11.25,
                 "energy": 0.35,
-                "level_db": -33.26861977863409
+                "level_db": -33.9341351798092
               },
               {
                 "name": "Jig",
                 "start_s": 11.25,
                 "end_s": 28.125,
                 "energy": 0.65,
-                "level_db": -24.81016291168244
+                "level_db": -24.860587429084095
               },
               {
                 "name": "Polka",
                 "start_s": 28.125,
                 "end_s": 45.0,
                 "energy": 0.75,
-                "level_db": -23.153060849617475
+                "level_db": -23.26231285364908
               },
               {
                 "name": "Groove",
                 "start_s": 45.0,
                 "end_s": 67.5,
                 "energy": 0.85,
-                "level_db": -20.481689059350536
+                "level_db": -20.52423817784548
               },
               {
                 "name": "Finale",
                 "start_s": 67.5,
                 "end_s": 90.0,
                 "energy": 1.0,
-                "level_db": -18.090007913459672
+                "level_db": -18.10956896324016
               }
             ]
           }
@@ -4889,6 +4894,12 @@
     {
       "attempt": 13,
       "time": "2026-12-03T11:01:36Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 14,
+      "time": "2026-12-03T13:08:38Z",
       "fails": 0,
       "failing": []
     }

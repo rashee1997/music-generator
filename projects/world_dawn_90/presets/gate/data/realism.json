@@ -7,10 +7,10 @@
       "stems": 18
     },
     "1_timbre_loudness": {
-      "value": 9.52,
-      "hf_shift_db": 7.9,
-      "centroid_quiet_hz": 773.4,
-      "centroid_loud_hz": 2313.7,
+      "value": 9.68,
+      "hf_shift_db": 8.26,
+      "centroid_quiet_hz": 759.8,
+      "centroid_loud_hz": 2315.8,
       "verdict": "PASS",
       "note": "timbre follows loudness"
     },
@@ -21,14 +21,14 @@
       "note": "6 player(s) across 6 section part(s); each section is one player multiplied"
     },
     "3_transient": {
-      "value": 0.8164,
-      "onsets": 212,
+      "value": 0.8144,
+      "onsets": 209,
       "verdict": "PASS",
       "note": "attacks vary"
     },
     "4_depth": {
-      "value": 1.43,
-      "wet_share": 0.4183,
+      "value": 1.45,
+      "wet_share": 0.4172,
       "verdict": "PASS",
       "note": "detail sits in front of the room"
     },
@@ -41,7 +41,7 @@
       "note": "every far source has an air model (the score's medium, ISO 9613-1)"
     },
     "7_openness": {
-      "value": 11.18,
+      "value": 12.61,
       "verdict": "PASS",
       "note": "air survives the peak"
     },
@@ -53,10 +53,10 @@
       "note": "metronomic at the bar"
     },
     "5_low_mid": {
-      "value": -5.94,
-      "low_mid_over_sub_db": 6.28,
-      "low_mid_growth_db": 4.97,
-      "sub_growth_db": 3.77,
+      "value": -5.92,
+      "low_mid_over_sub_db": 6.57,
+      "low_mid_growth_db": 4.99,
+      "sub_growth_db": 4.05,
       "verdict": "PASS",
       "note": "lean low-mids, sub carries the weight"
     },
@@ -98,7 +98,7 @@
     "11_velocity_response": {
       "value": 0.03,
       "parts": {
-        "bagpipe_highland": -0.11,
+        "bagpipe_highland": 0.0,
         "balafon": 0.0,
         "bass_groove": 0.01,
         "brass_choir": 0.72,
@@ -108,7 +108,7 @@
         "world_chant": 0.38
       },
       "centroid_spread_octaves": {
-        "bagpipe_highland": 0.087,
+        "bagpipe_highland": 0.011,
         "balafon": 0.001,
         "bass_groove": 0.117,
         "brass_choir": 0.238,
@@ -121,26 +121,26 @@
       "note": "5 part(s) get louder but not brighter with velocity (a one-sample layer): bagpipe_highland, balafon, bass_groove, clarinet, tuba"
     },
     "12_coherence": {
-      "value": 0.97,
-      "mid": 0.86,
+      "value": 0.95,
+      "mid": 0.85,
       "verdict": "WARN",
       "note": "the top of the mix is nearly the same in both channels"
     },
     "13_sub_weight": {
-      "value": -19.1,
-      "loss_db": 12.8,
+      "value": -19.6,
+      "loss_db": 13.3,
       "carriers": 4,
       "verdict": "WARN",
-      "note": "4 stem(s) carry the sub (bodhran, djembe, stage_kit, world_air) but the master keeps 12.8 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+      "note": "4 stem(s) carry the sub (bodhran, djembe, stage_kit, world_air) but the master keeps 13.3 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
     },
     "14_air": {
       "value": -22.1,
-      "band_limited": 12,
+      "band_limited": 11,
       "verdict": "PASS",
       "note": "the top octave is present"
     },
     "15_dynamic_scale": {
-      "value": 13.8,
+      "value": 14.0,
       "basis": "section means",
       "verdict": "PASS",
       "note": "a wide gap between the quiet and the loud passages"

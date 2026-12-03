@@ -39,8 +39,8 @@
         {
           "section": "Jig",
           "start_s": 11.25,
-          "measured_db": -18.38,
-          "expected_db": -18.38,
+          "measured_db": -18.33,
+          "expected_db": -18.33,
           "dyn": 0.65
         }
       ]
