@@ -1,0 +1,38 @@
+name: render
+
+# The other workflows run on the measurement stack alone. This one installs the render stack (pedalboard, tinysoundfont) and renders two
+# short briefs at a fixed seed, so a change that breaks the real mix or the sound bank fails here rather than on a person's machine.
+
+on:
+  push:
+    paths:
+      - 'scripts/**'
+      - 'references/data/**'
+      - 'tests/test_render_smoke.py'
+      - '.github/workflows/render.yml'
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'references/data/**'
+      - 'tests/test_render_smoke.py'
+      - '.github/workflows/render.yml'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install the render stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+          python -m pip install pretty_midi tinysoundfont --no-deps
+      - name: Doctor
+        run: python scripts/doctor.py
+      - name: Render smoke (windows, determinism)
+        run: python -m pytest -q tests/test_render_smoke.py tests/test_returns.py tests/test_explore.py tests/test_cinematic_preset.py tests/test_doctor.py
