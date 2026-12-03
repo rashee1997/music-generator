@@ -3,14 +3,14 @@
   "report": {
     "source": {
       "sr": 44100,
-      "seconds": 31.37,
+      "seconds": 31.34,
       "stems": 10
     },
     "1_timbre_loudness": {
-      "value": 10.58,
-      "hf_shift_db": 7.9,
-      "centroid_quiet_hz": 617.7,
-      "centroid_loud_hz": 2087.8,
+      "value": 11.26,
+      "hf_shift_db": 7.48,
+      "centroid_quiet_hz": 547.7,
+      "centroid_loud_hz": 2001.6,
       "verdict": "PASS",
       "note": "timbre follows loudness"
     },
@@ -21,14 +21,14 @@
       "note": "3 player(s) across 3 section part(s); each section is one player multiplied"
     },
     "3_transient": {
-      "value": 0.8916,
-      "onsets": 63,
+      "value": 0.9194,
+      "onsets": 58,
       "verdict": "PASS",
       "note": "attacks vary"
     },
     "4_depth": {
-      "value": -2.12,
-      "wet_share": 0.6196,
+      "value": -3.1,
+      "wet_share": 0.671,
       "verdict": "PASS",
       "note": "detail sits in front of the room"
     },
@@ -41,7 +41,7 @@
       "note": "5 far source(s) have no temperature/humidity air model"
     },
     "7_openness": {
-      "value": 21.56,
+      "value": 22.05,
       "verdict": "PASS",
       "note": "air survives the peak"
     },
@@ -53,10 +53,10 @@
       "note": "metronomic at the bar"
     },
     "5_low_mid": {
-      "value": -1.65,
-      "low_mid_over_sub_db": 12.93,
-      "low_mid_growth_db": 7.71,
-      "sub_growth_db": 10.45,
+      "value": -1.71,
+      "low_mid_over_sub_db": 13.02,
+      "low_mid_growth_db": 7.53,
+      "sub_growth_db": 10.57,
       "verdict": "PASS",
       "note": "lean low-mids, sub carries the weight"
     },
@@ -88,39 +88,39 @@
       "note": "repeated attacks differ"
     },
     "11_velocity_response": {
-      "value": 0.27,
+      "value": 0.3,
       "parts": {
         "saraswati_veena": 0.58,
-        "violin_lead": -0.04
+        "violin_lead": 0.02
       },
       "centroid_spread_octaves": {
         "saraswati_veena": 0.193,
-        "violin_lead": 0.473
+        "violin_lead": 0.472
       },
       "verdict": "WARN",
       "note": "1 part(s) get louder but not brighter with velocity (a one-sample layer): violin_lead"
     },
     "12_coherence": {
       "value": 0.93,
-      "mid": 0.59,
+      "mid": 0.58,
       "verdict": "WARN",
       "note": "the top of the mix is nearly the same in both channels"
     },
     "13_sub_weight": {
-      "value": -21.5,
-      "loss_db": 11.7,
+      "value": -21.6,
+      "loss_db": 11.9,
       "carriers": 1,
       "verdict": "WARN",
-      "note": "1 stem(s) carry the sub (ghatam) but the master keeps 11.7 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+      "note": "1 stem(s) carry the sub (ghatam) but the master keeps 11.9 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
     },
     "14_air": {
-      "value": -21.3,
+      "value": -21.1,
       "band_limited": 5,
       "verdict": "PASS",
       "note": "the top octave is present"
     },
     "15_dynamic_scale": {
-      "value": 12.6,
+      "value": 12.9,
       "basis": "section means",
       "verdict": "PASS",
       "note": "a wide gap between the quiet and the loud passages"

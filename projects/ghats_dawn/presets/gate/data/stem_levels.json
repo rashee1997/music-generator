@@ -226,22 +226,22 @@
         {
           "section": "Mist",
           "start_s": 0.0,
-          "measured_db": -40.46,
-          "expected_db": -43.15,
+          "measured_db": -40.34,
+          "expected_db": -42.59,
           "dyn": 0.3
         },
         {
           "section": "Song",
           "start_s": 8.75,
-          "measured_db": -36.44,
-          "expected_db": -36.44,
+          "measured_db": -35.87,
+          "expected_db": -35.87,
           "dyn": 0.65
         },
         {
           "section": "Welcome",
           "start_s": 20.0,
-          "measured_db": -26.25,
-          "expected_db": -33.14,
+          "measured_db": -26.44,
+          "expected_db": -32.57,
           "dyn": 0.95
         }
       ]

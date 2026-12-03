@@ -24,6 +24,6 @@ strings_swell,Welcome,-27.71,-37.79,0.95
 tanpura,Mist,-35.47,-42.43,0.3
 tanpura,Song,-35.97,-35.72,0.65
 tanpura,Welcome,-35.72,-32.42,0.95
-violin_lead,Mist,-40.46,-43.15,0.3
-violin_lead,Song,-36.44,-36.44,0.65
-violin_lead,Welcome,-26.25,-33.14,0.95
+violin_lead,Mist,-40.34,-42.59,0.3
+violin_lead,Song,-35.87,-35.87,0.65
+violin_lead,Welcome,-26.44,-32.57,0.95

@@ -1,4 +1,4 @@
-stem gate: 1 FAIL, 0 WARN, 89 rows, profile ghats_dawn, 1278 ms
+stem gate: 0 FAIL, 0 WARN, 89 rows, profile ghats_dawn, 594 ms
 [PASS] stem.dc: stem "choir_welcome": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "choir_welcome": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "choir_welcome": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -76,13 +76,13 @@ stem gate: 1 FAIL, 0 WARN, 89 rows, profile ghats_dawn, 1278 ms
 [PASS] stem.tick: stem "tanpura": onset autocorrelation 0.29 at a 627 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 55 strong onset(s) of 815, 16 on the grid, IOI CV 0.187; peak rise 8.27 dB at those onsets over 55 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00
 [PASS] stem.dead: stem "tanpura": own median -35.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "tanpura": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "violin_lead": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "violin_lead": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "violin_lead": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
-[PASS] stem.clicks: stem "violin_lead": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 256 event(s) rejected as a dense burst, 21 as a steep attack; max cluster span 1.451 ms
-[FAIL] stem.dropout: stem "violin_lead": longest hole 240 ms (limit 20-1000 ms), floor -81.1 dBFS; 1 hole(s)
+[PASS] stem.clicks: stem "violin_lead": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 307 event(s) rejected as a dense burst, 21 as a steep attack; max cluster span 1.451 ms
+[PASS] stem.dropout: stem "violin_lead": longest hole 0 ms (limit 20-1000 ms), floor -80.2 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "violin_lead": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "violin_lead": audible span 6.545-30.350 s against score notes 6.562-29.875 s: leading silence -18 ms, trailing silence -475 ms (limit 25 ms)
-[PASS] stem.dead: stem "violin_lead": own median -36.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "violin_lead": audible span 6.540-30.350 s against score notes 6.562-29.875 s: leading silence -22 ms, trailing silence -475 ms (limit 25 ms)
+[PASS] stem.dead: stem "violin_lead": own median -35.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "violin_lead": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [INFO] piece_type: ghats_dawn (declared)
 [INFO] focus: judged around a line the ear can follow

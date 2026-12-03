@@ -1462,18 +1462,18 @@
     "stage": "stem",
     "stem": "violin_lead",
     "level": "PASS",
-    "value": 3.0614838650063884e-06,
+    "value": 3.933045977719314e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009969385161349936,
+    "margin": -0.0009960669540222808,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"violin_lead\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     5.545616382350496e-13,
-     1.0488462513845796e-12
+     1.0571057123954627e-08,
+     1.0475593020324451e-08
     ],
-    "drift": 3.0614838650063884e-06
+    "drift": 3.933045977719314e-06
    },
    {
     "row": "stem.clipping",
@@ -1500,11 +1500,11 @@
     "margin": 0.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"violin_lead\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 309 event(s) rejected as a dense burst, 17 as a steep attack; max cluster span 1.451 ms",
+    "detail": "stem \"violin_lead\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 307 event(s) rejected as a dense burst, 21 as a steep attack; max cluster span 1.451 ms",
     "mad_count": 0,
     "lpc_count": 0,
-    "rejected": 309,
-    "attacks_ignored": 17,
+    "rejected": 307,
+    "attacks_ignored": 21,
     "max_cluster_span_ms": 1.4512471655328798
    },
    {
@@ -1518,7 +1518,7 @@
     "margin": -20.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"violin_lead\": longest hole 0 ms (limit 20-1000 ms), floor -83.1 dBFS; 0 hole(s)",
+    "detail": "stem \"violin_lead\": longest hole 0 ms (limit 20-1000 ms), floor -80.2 dBFS; 0 hole(s)",
     "holes": []
    },
    {
@@ -1534,11 +1534,9 @@
     "calibrated": false,
     "detail": "stem \"violin_lead\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
     "drops": [
-     45.8,
-     40.1,
-     14.2,
-     36.0,
-     27.6
+     15.9,
+     33.1,
+     21.7
     ],
     "exempted": []
    },
@@ -1553,9 +1551,9 @@
     "margin": -25.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"violin_lead\": audible span 6.550-30.625 s against score notes 6.562-29.875 s: leading silence -13 ms, trailing silence -750 ms (limit 25 ms)",
-    "head_ms": -12.5,
-    "tail_ms": -750.0,
+    "detail": "stem \"violin_lead\": audible span 6.540-30.350 s against score notes 6.562-29.875 s: leading silence -22 ms, trailing silence -475 ms (limit 25 ms)",
+    "head_ms": -22.5,
+    "tail_ms": -475.0,
     "fail": false
    },
    {
@@ -1569,28 +1567,28 @@
     "margin": -12.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"violin_lead\": own median -36.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+    "detail": "stem \"violin_lead\": own median -35.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
     "fail": false,
     "table": [
      {
       "section": "Mist",
       "start_s": 0.0,
-      "measured_db": -40.46,
-      "expected_db": -43.15,
+      "measured_db": -40.34,
+      "expected_db": -42.59,
       "dyn": 0.3
      },
      {
       "section": "Song",
       "start_s": 8.75,
-      "measured_db": -36.44,
-      "expected_db": -36.44,
+      "measured_db": -35.87,
+      "expected_db": -35.87,
       "dyn": 0.65
      },
      {
       "section": "Welcome",
       "start_s": 20.0,
-      "measured_db": -26.25,
-      "expected_db": -33.14,
+      "measured_db": -26.44,
+      "expected_db": -32.57,
       "dyn": 0.95
      }
     ],
@@ -1621,17 +1619,17 @@
     "margin": 0.0,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 320 event(s) rejected as a dense burst, 12 as a steep attack; max cluster span 1.497 ms"
+    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 214 event(s) rejected as a dense burst, 19 as a steep attack; max cluster span 1.497 ms"
    },
    {
     "row": "loudness",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -15.31033386055841,
+    "value": -15.343934197136223,
     "unit": "LUFS",
     "threshold": -15.0,
-    "margin": -2.1896661394415897,
+    "margin": -2.156065802863777,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-15.3 LUFS vs target -15.0 (tolerance 2.5 LU)"
@@ -1641,10 +1639,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -1.5007482700741783,
+    "value": -1.4995299355359595,
     "unit": "dBTP",
     "threshold": -1.5,
-    "margin": -0.0007482700741783255,
+    "margin": 0.0004700644640405205,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -1660,7 +1658,7 @@
     "margin": -20.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "longest hole 0 ms (limit 20-1000 ms), floor -71.1 dBFS; 0 hole(s)"
+    "detail": "longest hole 0 ms (limit 20-1000 ms), floor -71.2 dBFS; 0 hole(s)"
    },
    {
     "row": "cut.hard",
@@ -1680,13 +1678,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 56.8400353395189,
+    "value": 55.08886893794853,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -44.8400353395189,
+    "margin": -43.08886893794853,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "end level -106.1 dBFS (limit -45), decay over final 300 ms 56.8 dB (limit 12); natural release"
+    "detail": "end level -106.5 dBFS (limit -45), decay over final 300 ms 55.1 dB (limit 12); natural release"
    },
    {
     "row": "clipping",
@@ -1706,13 +1704,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 5.076027382076836e-06,
+    "value": 3.9468456836181315e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009949239726179233,
+    "margin": -0.000996053154316382,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+    "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
    },
    {
     "row": "section.energy",

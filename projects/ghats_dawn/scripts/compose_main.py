@@ -79,7 +79,7 @@ for t, p, v in [(44.0, 86, 52), (44.75, 81, 46), (45.5, 78, 42), (46.5, 74, 36)]
 add('violin_lead', 10.5, 3.45, 69, 54, art='legato')                                        # bar 4: the held A, the sun not yet up
 for t, d, p, v in [(14.0, 1.5, 69, 78), (15.5, 1.0, 78, 94), (16.5, 0.5, 76, 70),             # the hook: a leap of a sixth, then down
                    (17.0, 1.5, 74, 76), (18.5, 0.75, 71, 66), (19.25, 0.75, 69, 62),
-                   (20.0, 5.9, 69, 38),                                                     # a held A under the veena's answer: the centre never empties
+                   (20.0, 6.15, 69, 38),                                                     # a held A under the veena's answer: the centre never empties
                    (26.0, 1.5, 81, 96), (27.5, 0.75, 78, 76), (28.25, 0.75, 76, 72), (29.0, 2.9, 74, 86),
                    (32.0, 1.0, 69, 88), (33.0, 2.0, 78, 110), (35.0, 1.0, 76, 86),           # arrival: the hook in 4/4
                    (36.0, 1.5, 74, 94), (37.5, 0.5, 71, 80), (38.0, 2.0, 69, 84),
