@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T09:26:37Z",
+  "timestamp": "2026-12-03T09:27:54Z",
   "status": "FAILED",
   "mode": "project",
   "deliverables": {
@@ -406,27 +406,27 @@
     {
       "level": "FAIL",
       "name": "stem.dropout",
-      "detail": "stem \"harmonium\": longest hole 205 ms (limit 20-1000 ms), floor -69.7 dBFS; 1 hole(s)"
-    },
-    {
-      "level": "FAIL",
-      "name": "stem.cut",
-      "detail": "stem \"harmonium\": largest un-recovered step 19.3 dB over ~10 ms (limit 12 dB), 7 location(s) near a boundary/end"
+      "detail": "stem \"harmonium\": longest hole 115 ms (limit 20-1000 ms), floor -68.9 dBFS; 2 hole(s)"
     },
     {
       "level": "PASS",
+      "name": "stem.cut",
+      "detail": "stem \"harmonium\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    },
+    {
+      "level": "FAIL",
       "name": "stem.edge",
-      "detail": "stem \"harmonium\": audible span 0.000-67.955 s against score notes 0.000-67.969 s: leading silence 0 ms, trailing silence 14 ms (limit 25 ms)"
+      "detail": "stem \"harmonium\": audible span 0.000-88.050 s against score notes 0.000-88.125 s: leading silence 0 ms, trailing silence 75 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "name": "stem.tick",
-      "detail": "stem \"harmonium\": onset autocorrelation 0.37 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 6 strong onset(s) of 467, 3 on the grid, IOI CV 0.630; peak rise 2.35 dB at those onsets over 6 onset(s) (min 3); tempogram peak ratio 0.95, PLP peak ratio 1.00"
+      "detail": "stem \"harmonium\": onset autocorrelation 0.03 at a 197 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 766, 5 on the grid, IOI CV 0.735; peak rise 5.62 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 0.75, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "name": "stem.dead",
-      "detail": "stem \"harmonium\": own median -24.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
+      "detail": "stem \"harmonium\": own median -23.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
@@ -790,7 +790,7 @@
         "warns": 0,
         "rows": 153,
         "profile": "world_dawn",
-        "total_ms": 1734.546883999883,
+        "total_ms": 2373.2301449999795,
         "timings": {
           "accordion": 0.0,
           "bagpipe_highland": 0.0,
@@ -801,7 +801,7 @@
           "clarinet": 0.0,
           "djembe": 0.0,
           "fiddle": 0.0,
-          "harmonium": 1395.1611170000433,
+          "harmonium": 1954.1348620000463,
           "piano_stage": 0.0,
           "stage_kit": 0.0,
           "strings_swell": 0.0,
@@ -2213,18 +2213,18 @@
             "stage": "stem",
             "stem": "harmonium",
             "level": "PASS",
-            "value": 1.6990129697583081e-07,
+            "value": 1.8455125043065553e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009998300987030242,
+            "margin": -0.0009998154487495694,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"harmonium\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              3.5020847521938036e-09,
-              2.4410533818740097e-09
+              3.713445043841128e-09,
+              2.628940106998552e-09
             ],
-            "drift": 1.6990129697583081e-07
+            "drift": 1.8455125043065553e-07
           },
           {
             "row": "stem.clipping",
@@ -2263,19 +2263,24 @@
             "stage": "stem",
             "stem": "harmonium",
             "level": "FAIL",
-            "value": 204.9999999999983,
+            "value": 115.00000000000199,
             "unit": "ms",
             "threshold": 20.0,
-            "margin": 184.9999999999983,
+            "margin": 95.00000000000199,
             "worst_times_s": [
-              25.105
+              44.875,
+              74.955
             ],
             "calibrated": false,
-            "detail": "stem \"harmonium\": longest hole 205 ms (limit 20-1000 ms), floor -69.7 dBFS; 1 hole(s)",
+            "detail": "stem \"harmonium\": longest hole 115 ms (limit 20-1000 ms), floor -68.9 dBFS; 2 hole(s)",
             "holes": [
               {
-                "start_s": 25.105,
-                "length_ms": 205.0
+                "start_s": 44.875,
+                "length_ms": 115.0
+              },
+              {
+                "start_s": 74.955,
+                "length_ms": 25.0
               }
             ]
           },
@@ -2283,31 +2288,23 @@
             "row": "stem.cut",
             "stage": "stem",
             "stem": "harmonium",
-            "level": "FAIL",
-            "value": 19.306847478859844,
+            "level": "PASS",
+            "value": 0.0,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": 7.306847478859844,
-            "worst_times_s": [
-              28.13,
-              28.135,
-              28.14,
-              28.145,
-              28.15,
-              28.155,
-              28.17
-            ],
+            "margin": -12.0,
+            "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"harmonium\": largest un-recovered step 19.3 dB over ~10 ms (limit 12 dB), 7 location(s) near a boundary/end",
+            "detail": "stem \"harmonium\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
             "drops": [
-              13.4,
-              16.7,
-              18.8,
-              16.4,
+              13.3,
+              17.6,
+              17.5,
               15.6,
-              14.8,
-              12.6,
-              16.5
+              15.8,
+              13.9,
+              12.5,
+              17.0
             ],
             "exempted": []
           },
@@ -2315,41 +2312,43 @@
             "row": "stem.edge",
             "stage": "stem",
             "stem": "harmonium",
-            "level": "PASS",
-            "value": 13.750000000001705,
+            "level": "FAIL",
+            "value": 75.00000000000284,
             "unit": "ms",
             "threshold": 25.0,
-            "margin": -11.249999999998295,
-            "worst_times_s": [],
+            "margin": 50.00000000000284,
+            "worst_times_s": [
+              88.05
+            ],
             "calibrated": false,
-            "detail": "stem \"harmonium\": audible span 0.000-67.955 s against score notes 0.000-67.969 s: leading silence 0 ms, trailing silence 14 ms (limit 25 ms)",
+            "detail": "stem \"harmonium\": audible span 0.000-88.050 s against score notes 0.000-88.125 s: leading silence 0 ms, trailing silence 75 ms (limit 25 ms)",
             "head_ms": 0.0,
-            "tail_ms": 13.8,
-            "fail": false
+            "tail_ms": 75.0,
+            "fail": true
           },
           {
             "row": "stem.tick",
             "stage": "stem",
             "stem": "harmonium",
             "level": "PASS",
-            "value": 0.37416754835010896,
+            "value": 0.02608684167124113,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": 0.02416754835010898,
+            "margin": -0.32391315832875883,
             "worst_times_s": [
               0.0348
             ],
             "calibrated": false,
-            "detail": "stem \"harmonium\": onset autocorrelation 0.37 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 6 strong onset(s) of 467, 3 on the grid, IOI CV 0.630; peak rise 2.35 dB at those onsets over 6 onset(s) (min 3); tempogram peak ratio 0.95, PLP peak ratio 1.00",
+            "detail": "stem \"harmonium\": onset autocorrelation 0.03 at a 197 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 766, 5 on the grid, IOI CV 0.735; peak rise 5.62 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 0.75, PLP peak ratio 1.00",
             "periodic": false,
-            "period_ms": 92.87981859410431,
-            "events": 6,
-            "cv": 0.6300554190233004,
-            "grid_matched": 3,
-            "tempogram_ratio": 0.952181785173667,
-            "plp_ratio": 0.9999999999984084,
-            "rise_db": 2.352,
-            "rise_onsets": 6
+            "period_ms": 197.36961451247166,
+            "events": 5,
+            "cv": 0.734708396826502,
+            "grid_matched": 5,
+            "tempogram_ratio": 0.7485210902282704,
+            "plp_ratio": 0.9990607423481552,
+            "rise_db": 5.617,
+            "rise_onsets": 5
           },
           {
             "row": "stem.dead",
@@ -2362,35 +2361,42 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"harmonium\": own median -24.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
+            "detail": "stem \"harmonium\": own median -23.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "Sunrise",
                 "start_s": 0.0,
-                "measured_db": -24.18,
-                "expected_db": -30.86,
+                "measured_db": -23.66,
+                "expected_db": -30.18,
                 "dyn": 0.35
               },
               {
                 "section": "Jig",
                 "start_s": 11.25,
-                "measured_db": -25.04,
-                "expected_db": -25.48,
+                "measured_db": -23.56,
+                "expected_db": -24.8,
                 "dyn": 0.65
+              },
+              {
+                "section": "Polka",
+                "start_s": 28.125,
+                "measured_db": -26.55,
+                "expected_db": -23.56,
+                "dyn": 0.75
               },
               {
                 "section": "Groove",
                 "start_s": 45.0,
-                "measured_db": -21.26,
-                "expected_db": -23.15,
+                "measured_db": -21.33,
+                "expected_db": -22.47,
                 "dyn": 0.85
               },
               {
                 "section": "Finale",
                 "start_s": 67.5,
-                "measured_db": -24.29,
-                "expected_db": -21.74,
+                "measured_db": -22.13,
+                "expected_db": -21.06,
                 "dyn": 1.0
               }
             ],
@@ -3652,6 +3658,15 @@
       "failing": [
         "stem.dropout: stem \"harmonium\": longest hole 205 ms (limit 20-1000 ms), floor -69.7 dBFS; 1 hole(s)",
         "stem.cut: stem \"harmonium\": largest un-recovered step 19.3 dB over ~10 ms (limit 12 dB), 7 location(s) near a boundary/end"
+      ]
+    },
+    {
+      "attempt": 4,
+      "time": "2026-12-03T09:27:54Z",
+      "fails": 2,
+      "failing": [
+        "stem.dropout: stem \"harmonium\": longest hole 115 ms (limit 20-1000 ms), floor -68.9 dBFS; 2 hole(s)",
+        "stem.edge: stem \"harmonium\": audible span 0.000-88.050 s against score notes 0.000-88.125 s: leading silence 0 ms, trailing silence 75 ms (limit 25 ms)"
       ]
     }
   ]

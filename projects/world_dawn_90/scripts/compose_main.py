@@ -157,7 +157,7 @@ place('clarinet', t0, [(0, 1.0, A5, 98)])
 for j in range(4):                                                                  # djembe fill into the groove
     add('djembe', t0 + 1.0 + 0.25 * j, 0.25, 55 if j % 2 else 40, 60 + 8 * j)
 
-for j, (ps, ln) in enumerate([([57, 64], 8.6), ([52, 69], 8.6), ([57, 64], 8.6), ([52, 69], 8.6), ([57, 64], 4.4)]):   # a soft drone keeps the polka whole
+for j, (ps, ln) in enumerate([([57, 64], 8.6), ([52, 69], 8.6), ([57, 64], 8.6), ([52, 69], 8.6), ([52, 69], 4.4)]):   # a soft drone keeps the polka whole
     for p_ in ps:
         add('harmonium', 60.0 + 8.0 * j, ln, p_, 30)
 
@@ -235,7 +235,7 @@ for k in range(1, 13):
             add('accordion', t0 + 0.5, 0.4, p, 62); add('accordion', t0 + 2.5, 0.4, p, 62)
     if k % 2:                                                                           # the drone's chord holds under the finale
         for p_ in (b + 12, b + 19, tri[1]):
-            add('harmonium', t0, 8.6 if k < 11 else 4.0, p_, 40)
+            add('harmonium', t0, 9.2 if k < 11 else 4.4, p_, 40)
     # choir: open 'aah' on the chord, from bar 3
     if k >= 3:
         for j, p in enumerate([tri[0] + 12 + lift, tri[1] + 12 + lift, tri[2] + 12 + lift]):
