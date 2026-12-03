@@ -8,7 +8,8 @@
 sfz_render.py uses it when the sfizz binary is not installed, or when a preset's sfz block says "engine": "native".
 The package is flat on purpose (stem_cache hashes <package>/*.py one level deep).
 """
-from .engine import Patch, defaults, layer_weights, render_events, render_split  # noqa: F401
+from .engine import (Patch, defaults, find_joins, glide_ratio, layer_weights, legato_config, pedal_release,  # noqa: F401
+                     render_events, render_split)
 from . import pool, sfz  # noqa: F401
 
 _PATCHES = {}

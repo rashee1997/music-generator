@@ -101,7 +101,8 @@
     "KB cinematic-hybrid-scoring (a sustained organ or low-string bed, a pulse that keeps going, low brass at the turning points: per its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
     "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch Harp, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units. trim_db +9.7 dB MEASURED: integrated loudness of the raw native stem -42.74 LUFS against -33.08 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over.",
-    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library)."
+    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
+    "trim_db +9.4 dB MEASURED (legato / pedal / patch revision, 2026-12-03): integrated loudness of the raw native stem -42.50 LUFS against -33.08 LUFS for the GM stem of the same notes."
   ],
   "mechanics_class": "plucked",
   "sfz": {
@@ -109,7 +110,7 @@
     "patch": "Harp",
     "engine": "native",
     "vel_xfade": 16,
-    "trim_db": 9.7,
+    "trim_db": 9.4,
     "tail_s": 3.0
   },
   "velocity_timbre": {

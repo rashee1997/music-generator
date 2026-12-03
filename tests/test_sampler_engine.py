@@ -272,5 +272,146 @@ class TestSfzRenderEngine(unittest.TestCase):
             sfz_render.engine_for({'engine': 'fluid'}, sfizz_path=None)
 
 
+
+def bow_fixture(sustain_s=2.0, rise_s=0.25, burst_s=0.05, noise=0.35):
+    """A sustained 'bowed' recording: a bow-noise burst and a slow swell at the start, then a steady 440 Hz tone."""
+    d = tempfile.mkdtemp(prefix='bow_')
+    rng = np.random.default_rng(1)
+    t = np.arange(int(sustain_s * SR)) / SR
+    tone_ = 0.3 * sum(np.sin(2 * np.pi * 440 * h * t) / h for h in (1, 2, 3, 4))
+    env = np.minimum(t / rise_s, 1.0) ** 2
+    hf = rng.standard_normal(len(t)) * noise * (t < burst_s)
+    y = (tone_ * env + hf).astype(np.float32)
+    sf.write(os.path.join(d, 'bow.wav'), np.stack([y, y], 1), SR, subtype='PCM_24')
+    with open(os.path.join(d, 'B.sfz'), 'w') as fh:
+        fh.write('<region> sample=bow.wav lokey=40 hikey=100 pitch_keycenter=69 ampeg_release=0.3\n')
+    return se.Patch(os.path.join(d, 'B.sfz'))
+
+
+def hf_burst_db(y, t, sr=SR):
+    from scipy.signal import butter, sosfilt
+    m = sosfilt(butter(4, 3000, 'high', fs=sr, output='sos'), np.asarray(y, dtype=float).mean(axis=1))
+    a = np.sqrt(np.mean(m[int(t * sr):int((t + 0.04) * sr)] ** 2)) + 1e-12
+    b = np.sqrt(np.mean(m[int((t + 0.4) * sr):int((t + 0.6) * sr)] ** 2)) + 1e-12
+    return 20 * np.log10(a / b)
+
+
+def rms_db(y, a, b, sr=SR):
+    seg = np.asarray(y, dtype=float)[int(a * sr):int(b * sr)]          # past the end of a render is silence
+    return 20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-12) if len(seg) else -120.0
+
+
+class TestPedal(unittest.TestCase):
+    def test_pedal_release_is_the_next_lift_when_the_pedal_is_down(self):
+        ped = [(0.0, 127), (2.0, 0), (2.1, 127), (4.0, 0)]
+        self.assertEqual(se.pedal_release(1.0, ped), 2.0)             # ends under the pedal: held to the lift
+        self.assertEqual(se.pedal_release(2.05, ped), 2.05)           # ends in the lift gap: lets go at once
+        self.assertEqual(se.pedal_release(3.0, ped), 4.0)
+        self.assertEqual(se.pedal_release(1.0, []), 1.0)
+        self.assertEqual(se.pedal_release(5.0, ped), 5.0)             # after the last lift
+
+    def test_a_short_note_rings_while_the_pedal_is_down(self):
+        patch = bow_fixture()
+        notes = [ev(0.0, 0.2, v=100)]
+        dry = se.render_events(patch, notes, SR, cfg={'round_robin': False})
+        ped = se.render_events(patch, notes, SR, cfg={'round_robin': False}, pedal=[(0.0, 127), (1.5, 0)])
+        self.assertLess(rms_db(dry, 0.8, 1.0), -50.0)                 # released at 0.2 s, gone by 0.8 s
+        self.assertGreater(rms_db(ped, 0.8, 1.0), rms_db(ped, 0.1, 0.18) - 6.0)    # still sounding at 1 s
+        self.assertLess(rms_db(ped, 2.2, 2.4), -40.0)                 # and let go after the lift at 1.5 s
+
+    def test_no_pedal_is_bit_identical(self):
+        patch = bow_fixture()
+        notes = [ev(0.0, 0.5, v=90), ev(0.6, 0.5, p=71, v=70)]
+        a = se.render_events(patch, notes, SR, cfg={'round_robin': False})
+        b = se.render_events(patch, notes, SR, cfg={'round_robin': False}, pedal=None)
+        self.assertTrue(np.array_equal(a, b))
+
+
+class TestLegato(unittest.TestCase):
+    cfg = {'round_robin': False, 'vel_xfade': 0, 'legato': True}
+    off = {'round_robin': False, 'vel_xfade': 0}
+
+    def pair(self, p2=71, gap=0.0, dur=1.0, **kw):
+        return [ev(0.0, dur, p=69, v=90), ev(dur + gap, dur, p=p2, v=90)]
+
+    def test_off_by_default_and_bit_identical(self):
+        patch = bow_fixture()
+        a = se.render_events(patch, self.pair(), SR, cfg=self.off)
+        b = se.render_events(patch, self.pair(), SR, cfg=dict(self.off, legato=False))
+        self.assertTrue(np.array_equal(a, b))
+        c = se.render_events(patch, self.pair(), SR, cfg=self.cfg)
+        self.assertFalse(np.array_equal(a, c))
+
+    def test_a_joined_note_has_no_bow_attack(self):
+        patch = bow_fixture()
+        plain = se.render_events(patch, self.pair(), SR, cfg=self.off)
+        leg = se.render_events(patch, self.pair(), SR, cfg=self.cfg)
+        self.assertGreater(hf_burst_db(plain, 1.0), 8.0)              # each note restarts with its recorded bow noise
+        self.assertLess(hf_burst_db(leg, 1.0), 3.0)                   # a joined note starts where the recording has settled
+
+    def test_the_level_is_continuous_across_the_join(self):
+        patch = bow_fixture()
+        leg = se.render_events(patch, self.pair(), SR, cfg=self.cfg)
+        held = rms_db(leg, 0.7, 0.9)
+        for a in np.arange(0.9, 1.3, 0.02):
+            self.assertGreater(rms_db(leg, a, a + 0.02), held - 3.0, a)       # no dip anywhere through the join
+            self.assertLess(rms_db(leg, a, a + 0.02), held + 3.0, a)          # and no bump
+
+    def test_a_gap_is_filled(self):
+        patch = bow_fixture()
+        notes = self.pair(gap=0.08)
+        plain = se.render_events(patch, notes, SR, cfg=self.off)
+        leg = se.render_events(patch, notes, SR, cfg=self.cfg)
+        self.assertLess(rms_db(plain, 1.02, 1.07), rms_db(plain, 0.7, 0.9) - 6.0)       # the gap dips even with a 0.3 s release
+        self.assertGreater(rms_db(leg, 1.02, 1.07), rms_db(leg, 0.7, 0.9) - 3.0)
+
+    def test_a_repeated_pitch_stays_level(self):
+        patch = bow_fixture()
+        leg = se.render_events(patch, self.pair(p2=69), SR, cfg=self.cfg)
+        held = rms_db(leg, 0.7, 0.9)
+        self.assertGreater(rms_db(leg, 1.0, 1.05), held - 3.0)
+        self.assertLess(rms_db(leg, 1.0, 1.05), held + 3.0)
+
+    def test_a_phrase_start_keeps_its_attack(self):
+        patch = bow_fixture()
+        notes = self.pair(gap=0.6)                                     # a rest between the notes: a new bow
+        leg = se.render_events(patch, notes, SR, cfg=self.cfg)
+        self.assertGreater(hf_burst_db(leg, 1.6), 8.0)
+
+    def test_chord_changes_join_voice_by_voice(self):
+        items = [dict(t=0.0, end=2.0, dur=2.0, p=60), dict(t=0.0, end=2.0, dur=2.0, p=64), dict(t=0.0, end=2.0, dur=2.0, p=67),
+                 dict(t=2.0, end=4.0, dur=2.0, p=62), dict(t=2.0, end=4.0, dur=2.0, p=65), dict(t=2.0, end=4.0, dur=2.0, p=69)]
+        joins = se.find_joins(items, se.legato_config(True))
+        self.assertEqual({items[i]['p']: items[j]['p'] for i, j in joins.items()}, {62: 60, 65: 64, 69: 67})
+
+    def test_leaps_short_notes_and_staccato_do_not_join(self):
+        lg = se.legato_config(True)
+        a = dict(t=0.0, end=1.0, dur=1.0, p=60)
+        self.assertEqual(se.find_joins([a, dict(t=1.0, end=2.0, dur=1.0, p=60 + 14)], lg), {})            # a leap: a new bow
+        self.assertEqual(se.find_joins([a, dict(t=1.0, end=1.1, dur=0.1, p=62)], lg), {})                 # too short to slur
+        self.assertEqual(se.find_joins([a, dict(t=1.0, end=2.0, dur=1.0, p=62, art='staccato')], lg), {})
+        self.assertEqual(se.find_joins([a, dict(t=1.6, end=2.6, dur=1.0, p=62)], lg), {})                 # a rest between
+        self.assertEqual(list(se.find_joins([a, dict(t=1.0, end=2.0, dur=1.0, p=62)], lg).items()), [(1, 0)])
+
+    def test_glide_ratio_slides_from_the_previous_pitch(self):
+        r = se.glide_ratio(0.07, 2.0, SR, 4000)
+        self.assertAlmostEqual(float(r[0]), 2 ** (2 / 12), places=4)           # starts on the previous note's pitch
+        self.assertAlmostEqual(float(r[-1]), 1.0, places=6)                     # ends on its own
+        self.assertTrue(np.all(np.diff(r) <= 1e-9))                             # monotonic, no wobble
+        self.assertTrue(np.allclose(r[int(0.07 * SR) + 1:], 1.0))               # and stays there
+
+    def test_the_pitch_settles_on_the_written_note(self):
+        patch = bow_fixture()
+        y = se.render_events(patch, self.pair(), SR, cfg=self.cfg)
+        f = f0_of(y[int(1.4 * SR):int(1.9 * SR)], 470, 520)
+        self.assertLess(abs(1200 * np.log2(f / (440 * 2 ** (2 / 12)))), 1.5)
+
+    def test_unknown_legato_keys_are_an_error(self):
+        with self.assertRaises(ValueError):
+            se.legato_config({'crossfade': 0.1})
+        self.assertEqual(se.legato_config({'crossfade_s': 0.05})['crossfade_s'], 0.05)
+        self.assertIsNone(se.legato_config(False))
+
+
 if __name__ == '__main__':
     unittest.main()

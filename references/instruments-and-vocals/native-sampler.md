@@ -46,6 +46,38 @@ the GM-only realism keys (`velocity_timbre`, the `family` laws): the recorded pa
 `preflight.sampling` FAILs a part that would fall back with no `gm` program. The stem cache keeps the two renders of a part
 apart, so switching modes never returns the other mode's audio.
 
+## 1c. Connected notes: legato, glide and the pedal
+
+A sustained recording starts with its own bow or breath attack, and many ensemble takes bloom for 0.3 to 0.7 s before they
+reach their held level. Played note after note, that is a part of separate starts ("tan ... tun") where the GM design plays
+one connected line. Three things make a recorded part connect:
+
+| Block key | Does |
+|---|---|
+| `"legato": true` (or a dict of overrides) | notes written as one stroke join: the new note starts as the previous one ends, the two crossfade (equal power between pitches, linear on a repeated pitch), the new note starts where its recording has settled instead of at its attack, and its pitch slides in from the previous note for steps up to `glide_max_semitones` |
+| the part's `gm` name (piano, harp, celesta, mallets) or a track's `pedal` | a sustain pedal pressed through each harmony and lifted at each change, exactly as the GM path presses it (`humanize_engine.articulation.auto_pedal`); a note written to end under it lets go when it lifts |
+| the patch itself | a part the GM design plays as connected notes takes a sustain patch; a spiccato patch is for notes written `staccato` |
+
+What joins: a note that starts within `max_gap_s` of the previous note's end (or while it sounds), within
+`max_interval_semitones`, at least `min_note_s` long, with an articulation not in `never_join_art`. A chord changing joins voice
+by voice, nearest pitch first. A leap, a rest, a short note and a staccato mark start a new bow. All numbers are in
+`references/data/presets/sampler/sampler.json` `legato`, with their provenance, and a block overrides any of them:
+
+```json
+"legato": {"crossfade_s": 0.06, "glide_max_semitones": 0}
+```
+
+Check a recorded part against its GM design (render the piece with `--sampling gm` and with `--sampling recorded`, keep both
+stems folders):
+
+```
+python scripts/helpers/sampling_parity.py <gm stems> <recorded stems> --score scores/x_score.json
+```
+
+It prints, per part, the share of written time the part is silent and the onset burst above 3 kHz, and FLAGs a recorded part
+that is further from the GM design than `parity` in `sampler.json` allows. Advisory: it says a part differs, not which sounds
+better.
+
 ## 2. What each feature does to the sound
 
 - **Velocity crossfade.** Between two recorded dynamics the engine plays both and crossfades them over `vel_xfade`, so a

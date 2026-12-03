@@ -205,3 +205,32 @@ class TestVelocityTimbreGuard(Fixture):
         self.assertIsNone(rn._velocity_timbre(self.track()))
         sampling.use_score({'sampling': 'gm'})
         self.assertEqual(rn._velocity_timbre(self.track())['bands'], 2)
+
+
+class TestPedalAndLegatoReachTheRenderer(Fixture):
+    """The recorded path follows the same pedal rule as the GM path, and the block's `legato` reaches the sampler."""
+
+    def render_stem(self, preset_gm, **blk):
+        import render_natural as rn
+        self.install()
+        p = dict(self.preset, gm=preset_gm)
+        p['sfz'] = dict(p['sfz'], **blk)
+        write_json(os.path.join(self.proj, 'presets', 'instruments', 'samp_violin.json'), p)
+        tr = {'name': 'vln', 'instrument': 'samp_violin', 'role': 'arp',
+              'notes': [{'t': 0, 'd': 0.4, 'p': 69, 'v': 90}, {'t': 2.0, 'd': 0.4, 'p': 72, 'v': 90}]}
+        score = {'bpm': 120, 'ts': [4, 4], 'sampling': 'recorded', 'seed': 3, 'tracks': [tr]}
+        stems = rn.build_stems(score, verbose=False)[0]
+        return stems['vln'], dict(rn.REPORT.get('vln', {}))
+
+    def test_a_piano_part_is_pedalled_like_the_gm_path(self):
+        pedalled, rep = self.render_stem('piano')
+        dry, rep2 = self.render_stem('violin')
+        self.assertGreater(rep.get('pedal', 0), 0)
+        self.assertNotIn('pedal', rep2)
+        seg = slice(int(0.5 * SR), int(0.7 * SR))          # the first note ends at 0.2 s, the second starts at 1.0 s
+        self.assertLess(float(np.abs(dry[seg]).max()), 1e-3)
+        self.assertGreater(float(np.abs(pedalled[seg]).max()), 0.05)             # held by the pedal until the harmony changes
+
+    def test_the_legato_key_is_accepted_in_a_block(self):
+        stem, _ = self.render_stem('violin', legato={'crossfade_s': 0.05})
+        self.assertGreater(float(np.abs(stem).max()), 1e-3)

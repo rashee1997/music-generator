@@ -45,6 +45,80 @@ def _db(x):
     return 10.0 ** (float(x) / 20.0)
 
 
+def legato_config(v):
+    """None (off), or the legato settings: references/data/presets/sampler/sampler.json `legato`, with a dict's keys laid
+    over it. An unknown key is an error, never ignored."""
+    if not v:
+        return None
+    import deep_merge
+    import engine_data
+    base = engine_data.block('sampler', 'legato')
+    if isinstance(v, dict):
+        bad = sorted(set(v) - set(base))
+        if bad:
+            raise ValueError(f'sfz block legato: unknown key(s) {bad}; known: {sorted(base)}')
+        base = deep_merge.merge(base, v)
+    return base
+
+
+def pedal_release(t_end, pedal):
+    """When a note written to end at `t_end` really lets go under a sustain pedal [(t_s, 0..127)]: at once when the pedal is
+    up, else when it next comes up (the last pedal event when it never does)."""
+    state = 0
+    for t, v in pedal:
+        if t <= t_end:
+            state = v
+        else:
+            break
+    if state < 64:
+        return t_end
+    for t, v in pedal:
+        if t > t_end and v < 64:
+            return t
+    return max(t_end, pedal[-1][0]) if pedal else t_end
+
+
+def find_joins(items, lg):
+    """{index of the note that arrives: index of the note it joins} for notes written as one bow stroke.
+
+    `items` are dicts with t, end, dur, p and an optional art. A note joins the unjoined earlier note that is nearest in pitch
+    among those that end within `max_gap_s` before it starts (or still sound when it starts), within `max_interval_semitones`;
+    a chord changing joins voice by voice. A short note, a leap, a rest between and a staccato-type articulation start a new
+    bow."""
+    order = sorted(range(len(items)), key=lambda k: (items[k]['t'], items[k]['p']))
+    taken, joins = set(), {}
+    never = {str(a) for a in lg['never_join_art']}
+    for pos, i in enumerate(order):
+        b = items[i]
+        if b['dur'] < lg['min_note_s'] or str(b.get('art', '')) in never:
+            continue
+        best = None
+        for j in order[max(0, pos - int(lg['search_notes'])):pos][::-1]:
+            a = items[j]
+            if j in taken or a['t'] >= b['t'] - 1e-6 or a['dur'] < lg['min_note_s'] or str(a.get('art', '')) in never:
+                continue
+            gap = b['t'] - a['end']
+            dp = abs(b['p'] - a['p'])
+            if gap > lg['max_gap_s'] or dp > lg['max_interval_semitones']:
+                continue
+            key = (dp, max(gap, 0.0), a['p'])
+            if best is None or key < best[0]:
+                best = (key, j)
+        if best is not None:
+            joins[i] = best[1]
+            taken.add(best[1])
+    return joins
+
+
+def glide_ratio(glide_s, semitones, sr, n):
+    """n playback-rate multipliers: the previous note's pitch (`semitones` away) easing to the note's own over `glide_s`."""
+    g = np.zeros(n)
+    k = min(n, int(glide_s * sr))
+    if k > 1:
+        g[:k] = 0.5 * (1.0 + np.cos(np.pi * np.arange(k) / k))
+    return 2.0 ** (g * semitones / 12.0)
+
+
 class Patch:
     """An SFZ instrument: its regions, checked for missing samples, and the round-robin counters of one render."""
 
@@ -114,8 +188,12 @@ def layer_weights(layers, vel, xf):
 
 def hermite(x, start, ratio, n):
     """n output frames of x (N, C) read from `start` at `ratio` source frames per output frame (4-point cubic Hermite).
-    Frames past the end of x are zero."""
-    pos = start + np.arange(n) * ratio
+    Frames past the end of x are zero. `ratio` may be an array of n ratios (a pitch glide): the read position is its running sum."""
+    if np.ndim(ratio):
+        r = np.asarray(ratio, dtype=np.float64)[:n]
+        pos = start + np.concatenate(([0.0], np.cumsum(r[:-1])))
+    else:
+        pos = start + np.arange(n) * ratio
     i = np.floor(pos).astype(np.int64)
     f = (pos - i)[:, None].astype(np.float32)
     xp = np.concatenate([x[:1] * 0, x, np.zeros((4, x.shape[1]), dtype=x.dtype)])
@@ -211,14 +289,25 @@ def _pick(patch, layer_key, regs, cfg, counters, rng):
     return regs
 
 
-def _region_audio(r, p, cents, n_need, sr, cfg):
+def _region_audio(r, p, cents, n_need, sr, cfg, join=None):
+    """One region's audio for a note. `join` = (legato settings, glide semitones) starts the note where the recording has
+    settled and slides its pitch in from the previous note."""
     x = pool.load(r['sample'], sr)
     start = int(r.get('offset') or 0)
     ratio = 2.0 ** ((p - int(r['pitch_keycenter']) + int(r.get('transpose') or 0)) / 12.0
                     + (float(r.get('tune') or 0.0) + float(cents)) / 1200.0)
-    need_src = int(start + n_need * ratio) + 8
+    region = steady_region(x, sr) if (cfg['loop'] or join) else None
+    if join:
+        lg, semis = join
+        if lg['skip_attack'] == 'steady' and region:
+            skip = region[0]
+        else:
+            skip = int(float(lg['skip_fallback_s']) * sr)
+        start += min(skip, int(float(lg['skip_max_s']) * sr), len(x) // 2)
+        if semis and abs(semis) <= lg['glide_max_semitones']:
+            ratio = ratio * glide_ratio(lg['glide_s'], semis, sr, n_need)
+    need_src = int(start + (np.sum(ratio) if np.ndim(ratio) else n_need * ratio)) + 8
     if cfg['loop']:
-        region = steady_region(x, sr)
         if region and need_src > region[1]:
             x = extend(x, need_src, sr, cfg['loop_xfade_s'], region)
     y = hermite(x, start, ratio, n_need)
@@ -242,12 +331,48 @@ def _envelope(n, sr, attack, dur_n, release):
     return env
 
 
-def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, seed=0):
+def _fades(n, kind):
+    s = np.linspace(0.0, 1.0, n, dtype=np.float32)
+    if kind == 'linear':
+        return 1.0 - s, s                                     # (fade-out, fade-in): flat level for a repeated pitch
+    return np.cos(s * np.pi / 2.0), np.sin(s * np.pi / 2.0)  # equal power between two different pitches
+
+
+def _envelope_join(n, sr, attack, dur_n, release, fade_in, fade_out):
+    """The note's envelope when it is part of a join: a fade-in instead of the recorded attack, and a fade-out through the next
+    note's start instead of a release. `fade_out` = (first sample, curve)."""
+    env = np.ones(n, dtype=np.float32)
+    if fade_in is not None:
+        m = min(len(fade_in), n)
+        env[:m] = fade_in[:m]
+    else:
+        na = int(attack * sr)
+        if na > 1:
+            env[:min(na, n)] = np.linspace(0.0, 1.0, na, dtype=np.float32)[:min(na, n)]
+    if fade_out is not None:
+        k0, curve = fade_out
+        k0 = min(max(k0, 0), n)
+        m = min(len(curve), n - k0)
+        env[k0:k0 + m] *= curve[:m]
+        env[k0 + m:] = 0.0
+    elif dur_n < n:
+        t = np.arange(n - dur_n, dtype=np.float32) / sr
+        rel = (10.0 ** (-3.0 * t / max(release, 1e-3))).astype(np.float32)
+        nf = min(len(rel), max(8, int(0.005 * sr)))
+        rel[-nf:] *= np.linspace(1.0, 0.0, nf, dtype=np.float32)
+        env[dur_n:] *= rel
+    return env
+
+
+def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, seed=0, pedal=None):
     """Stereo float32 (N, 2) for `events` ([{t, dur, p, v (1-127), art?, c? (cents)}]) played through `patch`.
-    `dyn_level(t)` is the track's dynamics curve (0..1, 1 = as written); None is flat. With report=True returns
-    (audio, sorted keys that had no region)."""
+    `dyn_level(t)` is the track's dynamics curve (0..1, 1 = as written); None is flat. `pedal` is a sustain pedal
+    [(t_s, 0..127)]: a note written to end under it lets go when it lifts. The block's `legato` (see legato_config) joins
+    notes written as one bow stroke. With report=True returns (audio, sorted keys that had no region)."""
     c = defaults()
     c.update(cfg or {})
+    lg = legato_config(c.get('legato'))
+    pedal = sorted((float(t), int(v)) for t, v in (pedal or []))
     rng = np.random.default_rng(int(seed if seed else c['seed']))
     counters = {}
     ks = {str(k): int(v) for k, v in (c.get('keyswitches') or {}).items()}
@@ -264,15 +389,41 @@ def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, see
             missing.add(int(e['p']))
             continue
         rel = max(max(float(r.get('ampeg_release') or 0.0) for r in regs), c['min_release_s'])
-        notes.append((e, regs, rel))
-        end = max(end, float(e['t']) + float(e['dur']) + rel)
+        hold = max(float(e['dur']), 0.0)
+        if pedal:
+            hold = max(hold, pedal_release(float(e['t']) + hold, pedal) - float(e['t']))
+        notes.append((e, regs, rel, hold))
+        end = max(end, float(e['t']) + hold + rel)
+    joins_in, joins_out, pair = {}, {}, {}
+    if lg and notes:
+        items = [dict(t=float(e['t']), end=float(e['t']) + max(float(e['dur']), 0.0), dur=max(float(e['dur']), 0.0),
+                      p=int(e['p']), art=e.get('art')) for e, _r, _l, _h in notes]
+        joins_in = find_joins(items, lg)
+        for i, j in joins_in.items():
+            joins_out[j] = i
+            same = int(notes[i][0]['p']) == int(notes[j][0]['p'])
+            xf = float(lg['repeat_crossfade_s'] if same else lg['crossfade_s'])
+            pair[(j, i)] = max(8, int(min(xf, 0.5 * items[i]['dur']) * sr))
     total = int((end + 0.05) * sr) + 1
     out = np.zeros((total, 2), dtype=np.float32)
-    for e, regs, rel in notes:
-        t0, dur = float(e['t']), max(float(e['dur']), 0.0)
+    for k, (e, regs, rel, hold) in enumerate(notes):
+        t0 = float(e['t'])
         i0 = int(round(t0 * sr))
-        dur_n = int(round(dur * sr))
+        dur_n = int(round(hold * sr))
         n = dur_n + int(rel * sr) + 1
+        nxt, prv = joins_out.get(k), joins_in.get(k)
+        fade_in = fade_out = None
+        if nxt is not None:                                    # this note hands over to the next one: no release, a fade through its start
+            tn = float(notes[nxt][0]['t'])
+            xf_n = pair[(k, nxt)]
+            same = int(notes[nxt][0]['p']) == int(e['p'])
+            dur_n = int(round((tn - t0) * sr)) + xf_n
+            n = dur_n + 1
+            fade_out = (int(round((tn - t0) * sr)), _fades(xf_n, 'linear' if same else 'power')[0])
+        if prv is not None:
+            xf_n = pair[(prv, k)]
+            same = int(notes[prv][0]['p']) == int(e['p'])
+            fade_in = _fades(xf_n, 'linear' if same else 'power')[1]
         n = min(n, total - i0)
         if n <= 0:
             continue
@@ -311,19 +462,23 @@ def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, see
                 continue
             if np.ndim(w) and float(np.max(w)) <= 1e-4:
                 continue
+            join = (lg, int(notes[prv][0]['p']) - int(e['p'])) if prv is not None else None
             for r in _pick(patch, (lo, hi), lregs, c, counters, rng):
                 attack = max(attack, float(r.get('ampeg_attack') or 0.0))
-                a = _region_audio(r, int(e['p']), cents, n, sr, c)
+                a = _region_audio(r, int(e['p']), cents, n, sr, c, join)
                 y += a * (w[:, None] if np.ndim(w) else w)
         y *= (gain[:, None] if np.ndim(gain) else gain)
-        y *= _envelope(n, sr, attack, min(dur_n, n), rel)[:, None]
+        if prv is None and nxt is None:
+            y *= _envelope(n, sr, attack, min(dur_n, n), rel)[:, None]
+        else:
+            y *= _envelope_join(n, sr, attack, min(dur_n, n), rel, fade_in, fade_out)[:, None]
         out[i0:i0 + n] += y
     if report:
         return out, sorted(missing)
     return out
 
 
-def render_split(splits, events, sr, cfg=None, dyn_level=None, report=False, seed=0):
+def render_split(splits, events, sr, cfg=None, dyn_level=None, report=False, seed=0, pedal=None):
     """Several patches as one instrument: `splits` is [(patch, lo, hi[, min_dur_s])], the first that takes a note plays it
     (a section up to its top note, a solo instrument above; a sustain patch for a note held at least min_dur_s inside a
     short-articulation part). A note no split covers is reported as missing."""
@@ -340,7 +495,7 @@ def render_split(splits, events, sr, cfg=None, dyn_level=None, report=False, see
         taken.update(idx)
         if not mine:
             continue
-        y, miss = render_events(patch, mine, sr, cfg=cfg, dyn_level=dyn_level, report=True, seed=seed)
+        y, miss = render_events(patch, mine, sr, cfg=cfg, dyn_level=dyn_level, report=True, seed=seed, pedal=pedal)
         missing.update(miss)
         parts.append(y)
         n = max(n, len(y))

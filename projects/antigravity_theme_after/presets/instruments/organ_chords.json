@@ -36,7 +36,9 @@
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
     "MEASURED: stem.tick read the chord entries (12 strong onsets, 4.9 dB rise, one per bar) as a pulse on a 93 ms grid, the same false positive as the string bed; STARTING VALUE: onset_fade_ms 300, a slow swell into each chord",
     "MEASURED: imm.surround_ratio read the 7.1 surround energy at -1.6 dB against the front stage twice (window -9.0 to -2.0), unchanged by moving the timpani and lowering the late field; this part sits at the sides or behind. STARTING VALUE: gain_db -4 -> -5.5, a bed that sits a little further under the front-stage parts",
-    "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch OrganQuiet, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units. trim_db -1.4 dB MEASURED: integrated loudness of the raw native stem -33.93 LUFS against -35.32 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over."
+    "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch OrganQuiet, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units. trim_db -1.4 dB MEASURED: integrated loudness of the raw native stem -33.93 LUFS against -35.32 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over.",
+    "LEGATO (native sampler): notes written as one stroke crossfade, the new note starts where its recording has settled, and its pitch slides in over 70 ms for steps up to 5 semitones. The GM render of this part plays the same notes connected (a slow-attack string program, a 300 ms release) with no gap; the recorded one restarted every note at its recorded bow attack (measured: bow-noise burst 9 dB over the held tone at the 90th percentile of onsets against 1.4 dB in GM). Numbers: references/data/presets/sampler/sampler.json `legato`.",
+    "trim_db +1.5 dB MEASURED (legato / pedal / patch revision, 2026-12-03): integrated loudness of the raw native stem -36.81 LUFS against -35.32 LUFS for the GM stem of the same notes."
   ],
   "onset_fade_ms": 10.0,
   "sfz": {
@@ -44,7 +46,8 @@
     "patch": "OrganQuiet",
     "engine": "native",
     "vel_xfade": 16,
-    "trim_db": -1.4,
-    "tail_s": 3.0
+    "trim_db": 1.5,
+    "tail_s": 3.0,
+    "legato": true
   }
 }

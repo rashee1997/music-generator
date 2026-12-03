@@ -675,8 +675,17 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
         b = float(b) if np.ndim(b) == 0 else b
         return curve_at(_g_pts, b) * (curve_at(_t_pts, b) if _t_pts is not None else 1.0)
     offs = np.array([e['t'] + e['dur'] for e in ev], dtype=float)
+    # the sustain pedal, by the rule the GM path uses: the part's GM name is in PEDAL (piano, harp, celesta, mallets), or the track says so
+    gm_name = _name((inst_cfg or {}).get('gm') or (inst_cfg or {}).get('instrument') or raw_inst)
+    pedal_cfg = tr.get('pedal', 'auto' if gm_name in PEDAL else None)
+    pedal = None
+    if pedal_cfg:
+        changes = (tr.get('pedal_beats') or list(np.arange(0, tm.total_beats, 4.0))) if pedal_cfg == 'auto' \
+            else (pedal_cfg if isinstance(pedal_cfg, list) else pedal_cfg.get('changes', []))
+        pedal = list(hz.auto_pedal(ev, tm, changes))
+        _record(name, pedal=len(pedal))
     try:
-        x = sfz_render.render(ev, offs, tm, blk, dyn_level, SR, quality=quality, polyphony=polyphony)
+        x = sfz_render.render(ev, offs, tm, blk, dyn_level, SR, quality=quality, polyphony=polyphony, pedal=pedal)
     except sfz_render.SfzUnavailable as ex:
         if blk.get('fallback') == 'gm':
             msg = f'track "{name}": SFZ library unavailable, played by the GM SoundFont instead ({ex})'
@@ -1447,7 +1456,7 @@ def _track_cache_dir():
     return d
 
 
-_RENDERER_VERSION = 'natural-14'   # bump when the renderer changes what a stem sounds like or reports (14: sampling modes, a missing library plays GM in auto)
+_RENDERER_VERSION = 'natural-15'   # bump when the renderer changes what a stem sounds like or reports (15: a recorded piano/harp part is pedalled like its GM program; legato joins in the native sampler)
 _CODE_HASH = None
 
 

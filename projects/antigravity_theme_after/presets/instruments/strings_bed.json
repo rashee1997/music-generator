@@ -39,7 +39,9 @@
     "MEASURED: with the escape section added, stem.tick read the bed's chord entries again (65 strong onsets, 3.4 dB rise, 93 ms grid); STARTING VALUE: onset_fade_ms 600, a slower bow swell into each chord",
     "MEASURED: onset_fade_ms 600 made the stem start 295 ms after its first written note (stem.edge leading silence, limit 25 ms) and left a 330 ms hole; back to 300 ms. The periodic chord entries of the escape are broken up by staggering each bar's entry in the score instead",
     "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch ViolaEnsSusVib, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units; the dynamics curve moves the layer inside held notes (dyn_depth 0.6, starting value). trim_db -11.4 dB MEASURED: integrated loudness of the raw native stem -24.46 LUFS against -35.86 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over.",
-    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library)."
+    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
+    "LEGATO (native sampler): notes written as one stroke crossfade, the new note starts where its recording has settled, and its pitch slides in over 70 ms for steps up to 5 semitones. The GM render of this part plays the same notes connected (a slow-attack string program, a 300 ms release) with no gap; the recorded one restarted every note at its recorded bow attack (measured: bow-noise burst 9 dB over the held tone at the 90th percentile of onsets against 1.4 dB in GM). Numbers: references/data/presets/sampler/sampler.json `legato`.",
+    "trim_db -7.8 dB MEASURED (legato / pedal / patch revision, 2026-12-03): integrated loudness of the raw native stem -28.07 LUFS against -35.86 LUFS for the GM stem of the same notes."
   ],
   "onset_fade_ms": 40.0,
   "sfz": {
@@ -47,10 +49,11 @@
     "patch": "ViolaEnsSusVib",
     "engine": "native",
     "vel_xfade": 16,
-    "trim_db": -11.4,
+    "trim_db": -7.8,
     "tail_s": 3.0,
     "dyn_xfade": true,
-    "dyn_depth": 0.6
+    "dyn_depth": 0.6,
+    "legato": true
   },
   "velocity_timbre": {
     "points": [
