@@ -1038,7 +1038,7 @@ def compose(brief):
             # most of the time, and only transposes it as the literal restatement.
             xf = 'transpose' if last_ph else str(rng.choice(['transpose', 'transpose', 'invert', 'displace']))
             notes = vary_phrase(rng, key, material[letter], ch, bb,
-                                shift=int(rng.choice([0, 0, 1, -1])) if (not last_ph and xf == 'transpose') else 0,
+                                shift=int(rng.choice([1, -1, 2])) if (not last_ph and xf == 'transpose') else 0,   # never a shift of 0: that is a copy
                                 cadence_deg=end_deg, span=span, transform=xf)
         for n in notes:
             melody.append(dict(n, t=n['t'] + pi * phrase_bars * bb))

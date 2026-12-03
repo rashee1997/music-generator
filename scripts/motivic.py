@@ -286,6 +286,15 @@ def _normalise(notes, bar_beats):
     return [_copy(n, t=float(n['t']) - lo) for n in notes]
 
 
+def _onsets(notes):
+    return tuple(round(float(n['t']), 3) for n in _sorted(notes))   # relative to the bar the caller cut
+
+
+def _contour(iv, flip=False):
+    sign = lambda x: (x > 0) - (x < 0)
+    return tuple(-sign(x) if flip else sign(x) for x in iv)
+
+
 def economy(track_notes, bar_beats=4.0, motif_bars=2.0):
     """How much of the figure is the motif, how much is the motif transformed, and where it returns.
 
@@ -325,9 +334,13 @@ def economy(track_notes, bar_beats=4.0, motif_bars=2.0):
             if iv == v_iv and du == v_du:
                 kind = name
                 break
+        if kind == 'exact' and _onsets(seg) != _onsets(motif):
+            kind = 'displace'      # the same pitches and lengths, moved inside the bar
+        elif kind == 'new' and len(iv) >= 2 and du == base_du and _contour(iv) == _contour(base_iv, flip=True):
+            kind = 'inversion'     # the contour mirrored, the rhythm kept; a chord-snapped inversion shifts some intervals
         bars.append((kind, b))
     exact = sum(1 for k, _ in bars if k == 'exact')
-    transformed = sum(1 for k, _ in bars if k in ('inversion', 'retrograde', 'augment'))
+    transformed = sum(1 for k, _ in bars if k in ('inversion', 'retrograde', 'augment', 'displace'))
     total = len(bars)
     flags = []
     if exact == 0 and transformed == 0:
