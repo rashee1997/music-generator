@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-03T13:16:16Z",
+  "timestamp": "2026-12-03T14:17:13Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/world_dawn_90/out/world_dawn_90.wav",
     "midi": "/home/user/music-generator/projects/world_dawn_90/midi/world_dawn_score.mid",
-    "duration_s": 90.87916099773243,
+    "duration_s": 90.86192743764173,
     "sample_rate": 44100,
     "outputs": [
       "stereo",
@@ -37,8 +37,8 @@
     "stems_dir": "/home/user/music-generator/projects/world_dawn_90/stems",
     "stem_count": 18,
     "metadata": "/home/user/music-generator/projects/world_dawn_90/out/world_dawn_90.json",
-    "version": 5,
-    "versioned_master": "world_dawn_90_v05.wav",
+    "version": 6,
+    "versioned_master": "world_dawn_90_v06.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -47,16 +47,16 @@
       "comment",
       "license"
     ],
-    "versioned_metadata": "/home/user/music-generator/projects/world_dawn_90/out/world_dawn_90_v05.json"
+    "versioned_metadata": "/home/user/music-generator/projects/world_dawn_90/out/world_dawn_90_v06.json"
   },
   "measurements": {
-    "integrated_lufs": -15.2576872441614,
-    "true_peak_dbtp": -1.5007495008015257,
-    "crest_factor_db": 18.230930450312435,
-    "mono_loss_db": -0.2902615712274124,
-    "mono_phone_loss_db": -0.03759129709715995,
+    "integrated_lufs": -15.334056262191524,
+    "true_peak_dbtp": -1.5007482700741783,
+    "crest_factor_db": 17.516708614279217,
+    "mono_loss_db": -0.43729122066997284,
+    "mono_phone_loss_db": -0.07468924275341646,
     "clipped_samples": 0,
-    "mean_roughness": 0.0212,
+    "mean_roughness": 0.0199,
     "max_roughness": 0.0569,
     "witek_bsi": 0.0,
     "melodic_entropy_bits": 2.48,
@@ -64,7 +64,7 @@
   },
   "ci_summary": {
     "pass": 235,
-    "warn": 38,
+    "warn": 37,
     "fail": 0
   },
   "ci_tiers": {
@@ -91,9 +91,9 @@
       "blocks": "nothing",
       "rows": 48,
       "pass": 8,
-      "warn": 16,
+      "warn": 15,
       "fail": 0,
-      "info": 24
+      "info": 25
     },
     "unclassified": [
       "ambient_glue",
@@ -1219,7 +1219,7 @@
     {
       "level": "PASS",
       "check": "spatial_staging",
-      "detail": "17 of 17 staged track(s) use the binaural route; L/R correlation 0.87"
+      "detail": "17 of 17 staged track(s) use the binaural route; L/R correlation 0.82"
     },
     {
       "level": "PASS",
@@ -1234,7 +1234,7 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "dynamics move (short-term loudness std 5.3 dB, range 12.1 LU)"
+      "detail": "dynamics move (short-term loudness std 4.5 dB, range 9.8 LU)"
     },
     {
       "level": "WARN",
@@ -1244,7 +1244,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 13.8 LU, PSR 9.3 LU, LRA 11.8 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 13.8 LU, PSR 9.8 LU, LRA 10.1 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -1259,12 +1259,12 @@
     {
       "level": "WARN",
       "check": "natural_aliasing",
-      "detail": "15-22 kHz holds -30.3 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
+      "detail": "15-22 kHz holds -32.0 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
     },
     {
       "level": "PASS",
       "check": "cochlear_roughness",
-      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.021, max 0.057 <= 0.070)"
+      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.020, max 0.057 <= 0.070)"
     },
     {
       "level": "PASS",
@@ -1274,7 +1274,7 @@
     {
       "level": "PASS",
       "check": "delivery.true_peak",
-      "detail": "stereo: worst channel true peak -1.5 dBTP (ceiling -1.5 dBTP; per channel -3.0, -1.5)"
+      "detail": "stereo: worst channel true peak -1.5 dBTP (ceiling -1.5 dBTP; per channel -1.7, -1.5)"
     },
     {
       "level": "PASS",
@@ -1289,12 +1289,12 @@
     {
       "level": "PASS",
       "check": "stereo.correlation",
-      "detail": "stereo: inter-channel correlation +0.87 (floor +0.15: below it the centre is cancelling)"
+      "detail": "stereo: inter-channel correlation +0.82 (floor +0.15: below it the centre is cancelling)"
     },
     {
       "level": "PASS",
       "check": "dropout",
-      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.8 dBFS; 0 hole(s)"
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.0 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1304,7 +1304,7 @@
     {
       "level": "PASS",
       "check": "end.abrupt",
-      "detail": "end level -111.3 dBFS (limit -45), decay over final 300 ms 86.0 dB (limit 12); natural release"
+      "detail": "end level -108.7 dBFS (limit -45), decay over final 300 ms 83.2 dB (limit 12); natural release"
     },
     {
       "level": "PASS",
@@ -1369,12 +1369,12 @@
     {
       "level": "PASS",
       "check": "imm_width",
-      "detail": "L/R correlation 0.87 (limit 0.95)"
+      "detail": "L/R correlation 0.82 (limit 0.95)"
     },
     {
       "level": "PASS",
       "check": "imm_foldown",
-      "detail": "mono fold-down is +0.1 LU vs the stereo master (limit 3): holds up on a phone speaker"
+      "detail": "mono fold-down is +0.2 LU vs the stereo master (limit 3): holds up on a phone speaker"
     },
     {
       "level": "PASS",
@@ -1434,7 +1434,7 @@
     {
       "level": "PASS",
       "check": "spatial.z_separation",
-      "detail": "closest competing pair \"accordion\"/\"strings_swell\": band envelope overlap 0.75 (limit 0.50), 44 deg apart (azimuth 40, elevation 18); every pair that shares the midrange in the climax is separated"
+      "detail": "closest competing pair \"accordion\"/\"strings_swell\": band envelope overlap 0.74 (limit 0.50), 44 deg apart (azimuth 40, elevation 18); every pair that shares the midrange in the climax is separated"
     },
     {
       "level": "WARN",
@@ -1574,17 +1574,17 @@
     {
       "level": "INFO",
       "check": "masking.excess",
-      "detail": "the beds sit above the figure in 180-250 Hz +28.0 dB, 120-180 Hz +21.0 dB, 250-350 Hz +11.8 dB (band-level masking proxy; a report, not a threshold)"
+      "detail": "the beds sit above the figure in 180-250 Hz +32.0 dB, 120-180 Hz +25.0 dB, 250-350 Hz +15.8 dB (band-level masking proxy; a report, not a threshold)"
     },
     {
       "level": "WARN",
       "check": "ear.fatigue",
-      "detail": "neural adaptation stays above 0.6 (mean 0.63) for 5 s from 85 s while the short-term loudness moves less than 2 LU: a sustained dense drive a loudness meter does not see. Thin the pad (fewer voices), add rests or motion, lower the bed gain_db or high-pass it. Advisory: starting values"
+      "detail": "neural adaptation stays above 0.6 (mean 0.62) for 5 s from 85 s while the short-term loudness moves less than 2 LU: a sustained dense drive a loudness meter does not see. Thin the pad (fewer voices), add rests or motion, lower the bed gain_db or high-pass it. Advisory: starting values"
     },
     {
-      "level": "WARN",
+      "level": "INFO",
       "check": "ear.mod_roughness",
-      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 4 frames from 0 s (peak 0.80). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
+      "detail": "modulation roughness index peaks at 0.72 (warn above 0.6 for 3 frames)"
     },
     {
       "level": "WARN",
@@ -1594,12 +1594,12 @@
     {
       "level": "WARN",
       "check": "ear.pitch_salience",
-      "detail": "\"clarinet\" keeps its pitch (salience >= 0.25, same f0 within 6 %) in 32% of its pitched frames (want 50%). The pitch is lost in the mix: raise the register, remove a co-registered bed, or change the timbre"
+      "detail": "\"clarinet\" keeps its pitch (salience >= 0.25, same f0 within 6 %) in 18% of its pitched frames (want 50%). The pitch is lost in the mix: raise the register, remove a co-registered bed, or change the timbre"
     },
     {
       "level": "INFO",
       "check": "ear.iacc",
-      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.79 (window 0.1..0.98)"
+      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.77 (window 0.1..0.98)"
     },
     {
       "level": "INFO",
@@ -1609,12 +1609,12 @@
     {
       "level": "WARN",
       "check": "chem.reward_build",
-      "detail": "it rises through the lead-up at rank correlation +0.39 (want +0.40). 16.5 s lead, peak 0.59. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "it rises through the lead-up at rank correlation +0.34 (want +0.40). 16.5 s lead, peak 0.62. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
       "level": "WARN",
       "check": "chem.reward_arrival",
-      "detail": "the consummation pool peaks at 0.49 at 78.0 s (want 0.5); the hit changes the level by +1.6 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
+      "detail": "the hit changes the level by +1.5 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
     },
     {
       "level": "INFO",
@@ -1629,7 +1629,7 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "the drive pool averages 0.27 (want 0.4); bar syncopation 0.00 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.20 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "the drive pool averages 0.28 (want 0.4); bar syncopation 0.00 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.22 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "WARN",
@@ -1704,7 +1704,7 @@
     {
       "level": "INFO",
       "check": "env.cpu_budget",
-      "detail": "\"world_air\": 2.1 s of CPU per minute of audio on this machine, projected from a 3 s render (limit 12)"
+      "detail": "\"world_air\": 3.0 s of CPU per minute of audio on this machine, projected from a 3 s render (limit 12)"
     },
     {
       "level": "WARN",
@@ -1794,7 +1794,7 @@
         "warns": 0,
         "rows": 154,
         "profile": "world_dawn",
-        "total_ms": 411.4228280000134,
+        "total_ms": 8144.624463999989,
         "timings": {
           "accordion": 0.0,
           "bagpipe_highland": 0.0,
@@ -4624,7 +4624,7 @@
       "mix": {
         "stage": "mix",
         "fails": 0,
-        "warns": 38,
+        "warns": 37,
         "metrics": [
           {
             "row": "clicks",
@@ -4637,17 +4637,17 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 909 event(s) rejected as a dense burst, 79 as a steep attack; max cluster span 1.497 ms"
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 902 event(s) rejected as a dense burst, 86 as a steep attack; max cluster span 1.497 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -15.2576872441614,
+            "value": -15.334056262191524,
             "unit": "LUFS",
             "threshold": -15.0,
-            "margin": -2.2423127558386007,
+            "margin": -2.165943737808476,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-15.3 LUFS vs target -15.0 (tolerance 2.5 LU)"
@@ -4657,10 +4657,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.5007495008015257,
+            "value": -1.5007482700741783,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -0.0007495008015256932,
+            "margin": -0.0007482700741783255,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -4676,7 +4676,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.8 dBFS; 0 hole(s)"
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.0 dBFS; 0 hole(s)"
           },
           {
             "row": "cut.hard",
@@ -4696,13 +4696,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 86.02750102694942,
+            "value": 83.24433645339619,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -74.02750102694942,
+            "margin": -71.24433645339619,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "end level -111.3 dBFS (limit -45), decay over final 300 ms 86.0 dB (limit 12); natural release"
+            "detail": "end level -108.7 dBFS (limit -45), decay over final 300 ms 83.2 dB (limit 12); natural release"
           },
           {
             "row": "clipping",
@@ -4722,10 +4722,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 2.0813389965078567e-06,
+            "value": 4.947929904307233e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009979186610034922,
+            "margin": -0.0009950520700956929,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -4748,35 +4748,35 @@
                 "start_s": 0.0,
                 "end_s": 11.25,
                 "energy": 0.35,
-                "level_db": -33.84366891489612
+                "level_db": -31.94595912575745
               },
               {
                 "name": "Jig",
                 "start_s": 11.25,
                 "end_s": 28.125,
                 "energy": 0.65,
-                "level_db": -25.630000575341843
+                "level_db": -24.8397280239375
               },
               {
                 "name": "Polka",
                 "start_s": 28.125,
                 "end_s": 45.0,
                 "energy": 0.75,
-                "level_db": -23.840502916468882
+                "level_db": -21.610661764404412
               },
               {
                 "name": "Groove",
                 "start_s": 45.0,
                 "end_s": 67.5,
                 "energy": 0.85,
-                "level_db": -20.638145335596626
+                "level_db": -20.064805913653085
               },
               {
                 "name": "Finale",
                 "start_s": 67.5,
                 "end_s": 90.0,
                 "energy": 1.0,
-                "level_db": -18.08634493656043
+                "level_db": -18.181625063728777
               }
             ]
           }
@@ -4906,6 +4906,12 @@
     {
       "attempt": 15,
       "time": "2026-12-03T13:16:16Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 16,
+      "time": "2026-12-03T14:17:13Z",
       "fails": 0,
       "failing": []
     }

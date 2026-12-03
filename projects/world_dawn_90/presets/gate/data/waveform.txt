@@ -1,5 +1,5 @@
 file: /home/user/music-generator/projects/world_dawn_90/out/_draft_world_dawn_90.wav
-duration_s: 90.879
+duration_s: 90.862
 sample_rate: 44100
 sections:
   Sunrise: 0.00-11.25 s, dyn 0.35

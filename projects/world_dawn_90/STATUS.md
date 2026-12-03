@@ -28,3 +28,4 @@
 - Render 17 (v04): preset change alone moved the pipes only -17.4 -> -19.7 dBFS RMS (stem level compensation), still the loudest. Mix balance: track gain_db -9 dB on bagpipe_highland and -3 dB on clarinet (lesson: balance by track gain_db, measured by stem RMS).
 - Render 18 (v05): all gates passed (0 FAIL), -15.3 LUFS / -1.5 dBTP; pipes trimmed -9 dB, clarinet -3 dB in the mix. Not auditioned.
 - User note: the violin (GM fiddle) now overpowers after the pipes were trimmed. Mix trim fiddle -6 dB (hero stays the lead but sits in the band, not over it). Same note as the pipes: master re-levelling means the audible change is smaller than the trim; measure the passage before and after.
+- Render 19 (v06): all gates passed, fiddle -6 dB. Not auditioned.
