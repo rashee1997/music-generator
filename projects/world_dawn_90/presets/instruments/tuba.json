@@ -1,0 +1,26 @@
+{
+  "name": "tuba",
+  "description": "A tuba: the 'oom' of the German polka, short and fat on the root and the fifth.",
+  "character": "A tuba: the 'oom' of the German polka, short and fat on the root and the fifth.",
+  "gm": "tuba",
+  "family": "blown_brass",
+  "role": "bass",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 6,
+    "drift_ms": 5,
+    "vel_sigma": 5
+  },
+  "spatial": {
+    "azimuth": -122,
+    "elevation": 0.0,
+    "distance": 3.0,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 200.0
+  }
+}

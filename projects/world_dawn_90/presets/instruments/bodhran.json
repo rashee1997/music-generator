@@ -1,0 +1,119 @@
+{
+  "kind": "instrument",
+  "name": "bodhran",
+  "summary": "Bodhran: Deep, warm, with a woody tone and a variable pitch from hand damping.",
+  "engine": "instrument/2",
+  "range": [
+    40,
+    60
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.4
+  },
+  "voices": [
+    {
+      "name": "head",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0015
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "t60": 0.3,
+          "damp_exp": 0.8,
+          "gain_exp": 1.0,
+          "strike_spread": 0.2,
+          "ratios": [
+            1.0,
+            1.5,
+            1.98,
+            2.44,
+            2.9
+          ]
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "kettle",
+      "gain_db": -4.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.002
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 90.0,
+          "n": 2,
+          "ratios": [
+            1.0,
+            1.7
+          ],
+          "t60": 0.068,
+          "damp_exp": 0.7,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    },
+    {
+      "name": "mallet",
+      "gain_db": -30.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.004,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            300,
+            4000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A hand or beater strikes a frame drum head; some carry jingles. A circular membrane without a closed cavity: short, dry decay (starting value).  Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "knowledgebase/cultures/western.md (repository note, status unverified)"
+  ],
+  "family": "struck_membrane",
+  "character": "A bodhran: a goatskin frame drum with a pressed pitch, the heartbeat of the sunrise and the jig's pulse.",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 6,
+    "drift_ms": 5,
+    "vel_sigma": 7
+  },
+  "spatial": {
+    "azimuth": -46,
+    "elevation": 0.0,
+    "distance": 2.0,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  }
+}

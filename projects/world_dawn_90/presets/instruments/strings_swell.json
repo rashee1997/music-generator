@@ -1,0 +1,26 @@
+{
+  "name": "strings_swell",
+  "description": "A string section: the sun's slow swell under the sunrise and the finale.",
+  "character": "A string section: the sun's slow swell under the sunrise and the finale.",
+  "gm": "strings",
+  "family": "bowed",
+  "role": "pad",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 10,
+    "drift_ms": 8,
+    "vel_sigma": 5
+  },
+  "spatial": {
+    "azimuth": -102,
+    "elevation": 18.0,
+    "distance": 4.2,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 200.0
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "schema": "biome/1",
+  "name": "world_dawn_air",
+  "character": "A hill-forest dawn kept alive and thin: a faint canopy wind and three bird species that sing only in the gaps the music leaves, at distances that follow where the instruments sit.",
+  "world": {
+    "g_m_s2": 9.81,
+    "listener": {
+      "medium": "air",
+      "height_m": 1.6
+    }
+  },
+  "medium": {
+    "model": "iso9613",
+    "gas": {
+      "molar_mass_kg_mol": 0.02897,
+      "gamma": 1.4,
+      "viscosity_pa_s": 1.81e-05,
+      "prandtl": 0.71
+    },
+    "state": {
+      "temperature_k": 284.15,
+      "pressure_pa": 89900,
+      "rh_percent": 88
+    },
+    "boundary": {
+      "canopy": {
+        "excess_db_per_m": [
+          [
+            500,
+            0.03
+          ],
+          [
+            2000,
+            0.12
+          ],
+          [
+            4000,
+            0.25
+          ],
+          [
+            8000,
+            0.5
+          ]
+        ],
+        "sources": [
+          "ESTIMATE: the shape and size of a foliage excess-attenuation table (it rises with frequency; a few tenths of a dB per metre at a few kHz); replace with the values in the research note"
+        ]
+      },
+      "ground": {
+        "material": "soil",
+        "height_m": 0.0
+      }
+    },
+    "level_ref": {
+      "basis": "power",
+      "p_ref_pa": 2e-05
+    },
+    "sources": [
+      "ISO 9613-1 for the absorption",
+      "89.9 kPa is the standard atmosphere at 1000 m (starting value)",
+      "11 C and 88 % RH: a cool hill dawn (starting value)",
+      "viscosity and Prandtl number of air: handbook values at about 20 C"
+    ]
+  },
+  "materials": {},
+  "controls": {
+    "dawn_dusk": {
+      "curve": [
+        [
+          0,
+          0.4
+        ],
+        [
+          20,
+          0.9
+        ],
+        [
+          90,
+          1.0
+        ]
+      ]
+    }
+  },
+  "generators": [
+    {
+      "name": "canopy_wind",
+      "kind": "turbulence",
+      "salience": "bed",
+      "obstacles": {
+        "d_m": {
+          "dist": "lognormal",
+          "median": 0.004,
+          "sigma": 0.5
+        },
+        "frontal_area_m2": 40.0,
+        "oscillators": 8
+      },
+      "flow": {
+        "u_m_s": 1.6,
+        "gust_corner_hz": 0.08,
+        "intensity": 0.18
+      },
+      "k_dipole": 0.001,
+      "strouhal": {
+        "law": "auto"
+      },
+      "broadband": {
+        "share": 0.4,
+        "band_hz": [
+          100,
+          5000
+        ]
+      },
+      "spatial": {
+        "field": true,
+        "distance": 3.0,
+        "elevations": [
+          40.0
+        ]
+      },
+      "sources": [
+        "Strouhal number by Reynolds number (scripts/biome/physics.py)",
+        "ESTIMATE: leaf-stalk sizes, frontal area and wind speed; k_dipole is a starting value"
+      ]
+    }
+  ],
+  "fauna": [
+    {
+      "name": "malabar_thrush",
+      "call": "songbird_phrase",
+      "salience": "foreground",
+      "power_w": 6e-05,
+      "bouts_per_min": 2.5,
+      "individuals": 2,
+      "first_s": 12.0,
+      "source": {
+        "kind": "dual_syrinx",
+        "fm_hz": 18,
+        "fm_depth": 0.04,
+        "saturation": 1.4,
+        "harmonics": 4
+      },
+      "elements": {
+        "phrase": {
+          "f_left": [
+            [
+              0,
+              2400
+            ],
+            [
+              1,
+              3100
+            ]
+          ],
+          "f_right": [
+            [
+              0,
+              2300
+            ],
+            [
+              1,
+              2900
+            ]
+          ],
+          "ms": [
+            900,
+            1300
+          ]
+        }
+      },
+      "sequence": [
+        [
+          "phrase",
+          2,
+          4
+        ]
+      ],
+      "gap_ms": [
+        120,
+        260
+      ],
+      "resonator": {
+        "kind": "tube",
+        "length_cm": 4.5
+      },
+      "niche": {
+        "band_hz": [
+          1800,
+          4200
+        ],
+        "active": {
+          "control": "dawn_dusk"
+        }
+      },
+      "position": {
+        "azimuth": 62.0,
+        "elevation": 30.0,
+        "distance": 14.0
+      },
+      "sources": [
+        "Recordings exist at https://www.xeno-canto.org/473624 (Malabar whistling thrush, dawn-time stamps 06:05-06:30 on other xeno-canto entries); no measured frequency values were found",
+        "ESTIMATE: the contour, band 1.8-4.2 kHz, bout rate and radiated power"
+      ]
+    },
+    {
+      "name": "dawn_robin",
+      "call": "songbird_phrase",
+      "salience": "foreground",
+      "power_w": 4e-05,
+      "bouts_per_min": 4,
+      "individuals": 2,
+      "first_s": 2.0,
+      "source": {
+        "kind": "dual_syrinx",
+        "fm_hz": 22,
+        "fm_depth": 0.05,
+        "saturation": 1.2,
+        "harmonics": 3
+      },
+      "elements": {
+        "phrase": {
+          "f_left": [
+            [
+              0,
+              5200
+            ],
+            [
+              0.5,
+              3800
+            ],
+            [
+              1,
+              4600
+            ]
+          ],
+          "f_right": [
+            [
+              0,
+              5000
+            ],
+            [
+              0.5,
+              3700
+            ],
+            [
+              1,
+              4400
+            ]
+          ],
+          "ms": [
+            500,
+            900
+          ]
+        }
+      },
+      "sequence": [
+        [
+          "phrase",
+          2,
+          4
+        ]
+      ],
+      "gap_ms": [
+        100,
+        220
+      ],
+      "resonator": {
+        "kind": "tube",
+        "length_cm": 3.2
+      },
+      "niche": {
+        "band_hz": [
+          3200,
+          6500
+        ],
+        "active": {
+          "control": "dawn_dusk"
+        }
+      },
+      "position": {
+        "azimuth": -125.0,
+        "elevation": 22.0,
+        "distance": 18.0
+      },
+      "sources": [
+        "Order of singing: European robins sing first at dawn, then blackbirds and song thrushes, set by light level (https://www.allaboutbirds.org/news/?p=16332)",
+        "ESTIMATE: the contour, band 3.2-6.5 kHz, bout rate and power; no measured robin spectrum was found, so the band is a placeholder to replace from a recording (xeno-canto)"
+      ]
+    },
+    {
+      "name": "far_cuckoo",
+      "call": "cuckoo_two_note",
+      "salience": "foreground",
+      "power_w": 3e-05,
+      "bouts_per_min": 1.5,
+      "individuals": 1,
+      "first_s": 24.0,
+      "source": {
+        "kind": "dual_syrinx",
+        "fm_hz": 10,
+        "fm_depth": 0.02,
+        "saturation": 1.1,
+        "harmonics": 2
+      },
+      "elements": {
+        "hoo1": {
+          "f_left": [
+            [
+              0,
+              730
+            ],
+            [
+              1,
+              710
+            ]
+          ],
+          "f_right": [
+            [
+              0,
+              725
+            ],
+            [
+              1,
+              705
+            ]
+          ],
+          "ms": [
+            260,
+            320
+          ]
+        },
+        "hoo2": {
+          "f_left": [
+            [
+              0,
+              700
+            ],
+            [
+              1,
+              670
+            ]
+          ],
+          "f_right": [
+            [
+              0,
+              695
+            ],
+            [
+              1,
+              665
+            ]
+          ],
+          "ms": [
+            300,
+            380
+          ]
+        }
+      },
+      "sequence": [
+        [
+          "hoo1",
+          1,
+          1
+        ],
+        [
+          "hoo2",
+          1,
+          1
+        ]
+      ],
+      "gap_ms": [
+        120,
+        200
+      ],
+      "resonator": {
+        "kind": "tube",
+        "length_cm": 6.0
+      },
+      "niche": {
+        "band_hz": [
+          450,
+          1000
+        ]
+      },
+      "position": {
+        "azimuth": -40.0,
+        "elevation": 8.0,
+        "distance": 55.0
+      },
+      "sources": [
+        "The male two-note call sits at low frequencies of about 400-900 Hz with the two notes separated by silence, and the second note is typically about as high as the first (https://pmc.ncbi.nlm.nih.gov/articles/PMC8799703)",
+        "ESTIMATE: the exact pitches 730/700 Hz, the note lengths and the rate"
+      ]
+    }
+  ],
+  "ecology": {
+    "density_budget": {
+      "events_per_s_max": 0.6
+    },
+    "niches": {
+      "auto": true,
+      "min_separation": "D<=0.4"
+    },
+    "rules": [],
+    "score": {
+      "occupancy": "from_score",
+      "protect_roles": [
+        "melody",
+        "lead",
+        "vocal"
+      ],
+      "margin_db": 3,
+      "pocket_threshold": 0.35
+    }
+  },
+  "spatial_coupling": {
+    "field": {
+      "kind": "diffuse",
+      "emitters": 12,
+      "order": 5,
+      "correlation_target": 0.2
+    },
+    "room": {
+      "space": "world_dawn_room"
+    },
+    "decode_hint": [
+      "stereo",
+      "immersive_7_1",
+      "immersive_3_2"
+    ]
+  },
+  "reference": {
+    "full_scale_pa": 2.0
+  },
+  "sources": [
+    "dawn_robin_chorus",
+    "far_cuckoo_call",
+    "hill_dawn_air"
+  ]
+}

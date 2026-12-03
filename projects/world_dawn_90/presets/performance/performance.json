@@ -1,0 +1,17 @@
+{
+  "name": "performance",
+  "character": "The GM SoundFont parts here (fiddle, tuba, bass, piano, strings, brass, kit) have one sample per key and one microphone set, so the piece asks for none of round robin, key-off, legato transitions or extra mics; the modelled parts keep their own takes and simulated mic array.",
+  "note": "Declared off because soundbank_audit shows one variant, no key-off bank, no legato bank and one mic set for these programs (preflight.performance_features).",
+  "round_robin": {
+    "enabled": false
+  },
+  "release": {
+    "enabled": false
+  },
+  "legato": {
+    "enabled": false
+  },
+  "mics": {
+    "enabled": false
+  }
+}

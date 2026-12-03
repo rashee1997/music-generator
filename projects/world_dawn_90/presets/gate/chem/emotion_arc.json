@@ -1,0 +1,51 @@
+{
+  "name": "emotion_arc",
+  "character": "An upbeat cue that wakes from a hopeful hush into a playful ceilidh, a driving groove and a joyful, wonder-struck finale.",
+  "provenance": "Where the words come from: the brief (quoted below), the direction sheet's sections and feel, and the research notes listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+  "brief": "Create a new upbeat one-minute (extended to 90 seconds) piece, a mix of world cultures like Scottish, German, Afro-Indian and Western, unique and creative ...",
+  "research": [
+    "reports/research_upbeat_world_fusion_scottish_german_afro_indian_western_realistic_dawn_bird_ambience.md"
+  ],
+  "sections": [
+    {
+      "section": "Sunrise",
+      "emotions": [
+        "hopeful",
+        "calm"
+      ],
+      "why": "the brief wants an upbeat piece that still starts at sunrise: a hopeful hush (research decision on the shared core and the dawn order)"
+    },
+    {
+      "section": "Jig",
+      "emotions": [
+        "playful",
+        "energetic"
+      ],
+      "why": "the Scottish jig is the first dance of the brief's upbeat world mix (research: jig in 6/8)"
+    },
+    {
+      "section": "Polka",
+      "emotions": [
+        "playful",
+        "joyful"
+      ],
+      "why": "the German polka's oom-pah bounce keeps the mood light (research: 2/4, oom on beat one, pah on beat two)"
+    },
+    {
+      "section": "Groove",
+      "emotions": [
+        "energetic",
+        "passionate"
+      ],
+      "why": "the Afro-Indian groove is the piece's engine and the brief asks for upbeat (research: a keherwa cycle under a djembe)"
+    },
+    {
+      "section": "Finale",
+      "emotions": [
+        "joyful",
+        "wonder"
+      ],
+      "why": "the Western musical's finale lifts a tone and ends on the high tonic, the new year arriving (research decision: lift A to B)"
+    }
+  ]
+}

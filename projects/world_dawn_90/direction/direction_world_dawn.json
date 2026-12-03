@@ -1,0 +1,958 @@
+{
+  "title": "World Dawn",
+  "project": "A 90-second upbeat world-fusion welcome",
+  "version": 1,
+  "medium": "music",
+  "brief": "Create a new upbeat one-minute (extended to 90 seconds) piece, a mix of world cultures like Scottish, German, Afro-Indian and Western, unique and creative, with the earlier ambience that was good but as realistic birds from research, alive and blended with the instruments rather than separate layers and not overpowering, no tinkling droplets, immersive 8 channel.",
+  "audience": "anyone opening the new year on headphones, a phone or a 7.1 room; no words, a tune they can hum",
+  "purpose": "an upbeat 90-second world tour at sunrise: one tune passes through a Scottish jig, a German polka, an Afro-Indian groove and a Western musical finale, over a thin living dawn",
+  "point_of_view": "the listener on a hilltop at sunrise while a different band joins the party every twenty seconds and the birds join the gaps",
+  "job": [
+    "carry one hummable tune through four traditions without a clash",
+    "stay upbeat from the first jig bar to the last chord",
+    "keep the dawn birds alive but never over the music"
+  ],
+  "story": "A hush and a drone, a fiddle air, a bodhran heartbeat; then a Scottish jig, a German polka, an Afro-Indian groove, and a Western finale that lifts a tone while the birds sing in the gaps.",
+  "duration_s": 90.0,
+  "in_point_s": 0.0,
+  "out_point_s": 90.0,
+  "ending": "tail_out",
+  "feel": [
+    "upbeat",
+    "joyful",
+    "bright",
+    "warm"
+  ],
+  "avoid_feel": [
+    "sad",
+    "somber",
+    "tense",
+    "robotic",
+    "tinkling"
+  ],
+  "sections": [
+    {
+      "name": "Sunrise",
+      "start_s": 0.0,
+      "end_s": 11.25,
+      "energy": 0.3,
+      "action": "first light, birds waking, mist lifting",
+      "music": "harmonium drone, accordion breath, a slow fiddle air, strings, a bodhran heartbeat and a roll into the jig",
+      "role": "place"
+    },
+    {
+      "name": "Jig",
+      "start_s": 11.25,
+      "end_s": 28.125,
+      "energy": 0.6,
+      "action": "the first dance on the hill",
+      "music": "6/8: bodhran, accordion um-pa, fiddle hook, pipes take it, accordion answers, pipes and fiddle close an octave apart",
+      "role": "build"
+    },
+    {
+      "name": "Polka",
+      "start_s": 28.125,
+      "end_s": 45.0,
+      "energy": 0.7,
+      "action": "a German band joins",
+      "music": "2/4: tuba oom, accordion pah, the clarinet carries the hook, the accordion takes it, clarinet and fiddle close",
+      "role": "build"
+    },
+    {
+      "name": "Groove",
+      "start_s": 45.0,
+      "end_s": 67.5,
+      "energy": 0.8,
+      "action": "the drums from far away arrive",
+      "music": "4/4: djembe and tabla on a keherwa cycle, balafon riff, bass, chant calls, fiddle and clarinet trade the cell",
+      "role": "build"
+    },
+    {
+      "name": "Finale",
+      "start_s": 67.5,
+      "end_s": 90.0,
+      "energy": 1.0,
+      "action": "the whole hill dances as the sun clears the ridge",
+      "music": "kit, bass, piano, strings, brass, choir; the hook in A, a snare fill, the hook again a tone higher in B; the line climbs to B and holds",
+      "role": "peak"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "hill call",
+      "first_at_s": 5.3,
+      "shape": "a held E, a leap up a fourth to A, a turn G-E and a stepwise climb C#-D-E",
+      "returns": "in the jig (6/8), the polka (2/4), the groove (4/4) and the finale (4/4, then a tone higher)"
+    }
+  ],
+  "instruments": [
+    "fiddle",
+    "bagpipe_highland",
+    "clarinet",
+    "accordion",
+    "tuba",
+    "bodhran",
+    "djembe",
+    "tabla",
+    "balafon",
+    "harmonium",
+    "bass_groove",
+    "piano_stage",
+    "stage_kit",
+    "brass_choir",
+    "strings_swell",
+    "world_choir",
+    "world_chant",
+    "world_air"
+  ],
+  "avoid_sounds": [
+    "bells",
+    "droplet tinkles",
+    "mbira",
+    "celesta",
+    "glass",
+    "bansuri",
+    "synth riser",
+    "trailer hit",
+    "stock flute 'world'"
+  ],
+  "pulse": "one eighth note of 0.234 s through 4/4, 6/8, 2/4 and 4/4",
+  "tempo_bpm": [
+    128,
+    128
+  ],
+  "meter": {
+    "plan": "4/4 sunrise, 6/8 jig, 2/4 polka, 4/4 groove and finale",
+    "why": "each tradition keeps the bar it dances in (a jig is 6/8, a polka is 2/4) while the one eighth note keeps the speed steady, so the changes feel like a new room, not a new tempo",
+    "considered": [
+      {
+        "meter": "4/4 throughout",
+        "rejected_because": "a reel-and-march sameness: the polka and jig would lose their lilt"
+      },
+      {
+        "meter": "7/8 throughout",
+        "rejected_because": "it is an odd, searching bar; the brief asks for upbeat and danceable"
+      }
+    ]
+  },
+  "key": "A",
+  "mode": "mixolydian (lifting to B major in the finale)",
+  "energy": 0.8,
+  "space": "world_dawn_room",
+  "hits_at": [],
+  "hits": [],
+  "mix_intent": {
+    "hero": "fiddle",
+    "support": [
+      "bagpipe_highland",
+      "clarinet",
+      "accordion",
+      "brass_choir",
+      "world_choir"
+    ],
+    "sits_under": [
+      "harmonium",
+      "bodhran",
+      "tuba",
+      "djembe",
+      "tabla",
+      "balafon",
+      "bass_groove",
+      "world_chant",
+      "piano_stage",
+      "stage_kit",
+      "strings_swell",
+      "world_air"
+    ],
+    "must_hear": [
+      "the hook in each section",
+      "the birds in the gaps",
+      "the key lift in the finale"
+    ],
+    "leave_free_hz": [
+      1000,
+      3500
+    ]
+  },
+  "loudness_lufs": -14.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "stream",
+    "output_targets": [
+      "stereo",
+      "immersive_7_1"
+    ],
+    "played_on": "headphones and phone speakers (the stereo master, listed first) and a 7.1 room (the 8-channel file)"
+  },
+  "references": [
+    "in words, not a track: a ceilidh, an oom-pah band and an Afro-Indian drum circle passing one tune around, ending in a stage-musical finale"
+  ],
+  "idiom": {
+    "tradition": "world fusion by hand-over: Scottish, German, Afro-Indian and Western bands pass one tune in turns over one scale and one pulse",
+    "why": "the brief asks for a mix of cultures that stays upbeat; the fusion rule that works is one pulse, one key and one lead at a time",
+    "conventions": [
+      "one tonic, one scale (A Mixolydian), one eighth-note unit",
+      "each tradition keeps its own bar and its own rhythmic engine (jig 6/8, polka 2/4, keherwa cycle, backbeat)",
+      "the tune is handed over at phrase ends, never stacked",
+      "the ambience is part of the arrangement: birds sing in the gaps"
+    ],
+    "avoid_conventions": [
+      "a drum-machine beat under a sample of each culture",
+      "two lead melodies at once",
+      "a countdown, bell or riser for the new year",
+      "bird calls at constant intervals over the melody"
+    ],
+    "cues": {
+      "mode": "A Mixolydian; B major in the finale",
+      "tempo": "128 bpm, eighth-note unit constant",
+      "articulation": "snapped fiddle in the jig, staccato oom-pah, slid fiddle in the groove, sustained in the finale",
+      "density": "three to five voices in the sunrise and jig, six in the polka and groove, a dozen in the finale",
+      "ornamentation": "a Scots snap and short grace turns in the jig, a slide into the first note of a groove phrase"
+    },
+    "sources": [
+      "knowledgebase/cultures/world-other.md",
+      "knowledgebase/cultures/pan-indian.md",
+      "references/scoring/genre-fusion.md",
+      "reports/research_upbeat_world_fusion_scottish_german_afro_indian_western_realistic_dawn_bird_ambience.md"
+    ]
+  },
+  "instrumentation": {
+    "why": "seventeen parts across four traditions and one dawn: ten are custom (modelled or the vocal engine), the Western finale uses SoundFont parts",
+    "parts": [
+      {
+        "part": "fiddle",
+        "preset": "fiddle",
+        "family": "bowed",
+        "role": "melody",
+        "why": "the hero: a fiddle can snap a Scottish jig, slide into the groove and sing the finale",
+        "backend": "General MIDI fiddle (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "flute",
+            "because": "a stock 'world' flute the brief avoids"
+          },
+          {
+            "instrument": "violin",
+            "because": "too classical for a ceilidh"
+          }
+        ],
+        "articulations": [
+          "legato"
+        ],
+        "range": "A4-B6"
+      },
+      {
+        "part": "bagpipe_highland",
+        "preset": "bagpipe_highland",
+        "family": "blown_reed",
+        "role": "melody",
+        "why": "the Scottish chanter in the jig, continuous air and no vibrato",
+        "backend": "synth:bagpipe_highland (modelled; stamped approximation, no closed-loop pipe model exists)",
+        "rejected": [
+          {
+            "instrument": "bagpipe sample",
+            "because": "a stock sample would carry its own tuning and a fixed key"
+          },
+          {
+            "instrument": "uilleann pipes",
+            "because": "Irish rather than Scottish"
+          }
+        ],
+        "articulations": [
+          "held"
+        ],
+        "range": "G#4-A#5"
+      },
+      {
+        "part": "clarinet",
+        "preset": "clarinet",
+        "family": "blown_reed",
+        "role": "melody",
+        "why": "the German voice of the polka: round, woody, clear register break",
+        "backend": "synth:clarinet (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "trumpet",
+            "because": "brighter and more military"
+          },
+          {
+            "instrument": "tin whistle",
+            "because": "Celtic, not German"
+          }
+        ],
+        "articulations": [
+          "legato",
+          "staccato"
+        ],
+        "range": "D3-D7"
+      },
+      {
+        "part": "accordion",
+        "preset": "accordion",
+        "family": "blown_reed",
+        "role": "chord",
+        "why": "the breath, the um-pa, the pah: the one instrument both the Scottish and the German dance bands share",
+        "backend": "synth:accordion (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "harmonica",
+            "because": "too thin"
+          },
+          {
+            "instrument": "concertina",
+            "because": "the same family; the accordion's reeds are fuller"
+          }
+        ],
+        "articulations": [
+          "chord",
+          "breath"
+        ],
+        "range": "D3-F6"
+      },
+      {
+        "part": "tuba",
+        "preset": "tuba",
+        "family": "blown_brass",
+        "role": "bass",
+        "why": "the oom of the polka: short and fat on the root and the fifth below",
+        "backend": "General MIDI tuba (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "sousaphone",
+            "because": "not in the GM bank"
+          },
+          {
+            "instrument": "double bass",
+            "because": "too soft for the oom"
+          }
+        ],
+        "articulations": [
+          "staccato"
+        ],
+        "range": "B1-A3"
+      },
+      {
+        "part": "bodhran",
+        "preset": "bodhran",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "a goatskin frame drum: heartbeat at sunrise, the jig's pulse, a light beat in the polka",
+        "backend": "synth:bodhran (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "snare drum",
+            "because": "a marching band, not a ceilidh"
+          },
+          {
+            "instrument": "tambourine",
+            "because": "too bright"
+          }
+        ],
+        "articulations": [
+          "boom",
+          "tip"
+        ],
+        "range": "E2-C4"
+      },
+      {
+        "part": "djembe",
+        "preset": "djembe",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "the African engine of the groove, bass on the beat, tone and slap between",
+        "backend": "synth:djembe (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "congas",
+            "because": "Latin, not African"
+          },
+          {
+            "instrument": "kit",
+            "because": "the kit is kept for the Western finale"
+          }
+        ],
+        "articulations": [
+          "bass",
+          "tone",
+          "slap"
+        ],
+        "range": "E2-D4"
+      },
+      {
+        "part": "tabla",
+        "preset": "tabla",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "the Indian tuned drum answering the djembe on a keherwa cycle",
+        "backend": "synth:tabla (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "ghatam",
+            "because": "already used in the earlier piece"
+          },
+          {
+            "instrument": "mridangam",
+            "because": "too heavy for a dance groove"
+          }
+        ],
+        "articulations": [
+          "dha",
+          "ge",
+          "na",
+          "ti"
+        ],
+        "range": "G2-G4"
+      },
+      {
+        "part": "balafon",
+        "preset": "balafon",
+        "family": "struck_pitched",
+        "role": "arp",
+        "why": "the African riff: a warm gourd-resonated wooden xylophone, not a bell",
+        "backend": "synth:balafon (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "mbira",
+            "because": "a tinkling thumb-piano colour the user ruled out"
+          },
+          {
+            "instrument": "marimba",
+            "because": "too orchestral"
+          }
+        ],
+        "articulations": [
+          "mallet"
+        ],
+        "range": "G3-E6"
+      },
+      {
+        "part": "harmonium",
+        "preset": "harmonium",
+        "family": "blown_reed",
+        "role": "drone",
+        "why": "the Indian drone and sustained chord, one reed bank under three traditions",
+        "backend": "synth:harmonium (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "tanpura",
+            "because": "used in the earlier piece"
+          },
+          {
+            "instrument": "pad",
+            "because": "generic"
+          }
+        ],
+        "articulations": [
+          "sustain"
+        ],
+        "range": "D3-C6"
+      },
+      {
+        "part": "bass_groove",
+        "preset": "bass_groove",
+        "family": "plucked",
+        "role": "bass",
+        "why": "a syncopated bass that joins the groove and drives the finale",
+        "backend": "General MIDI acoustic bass (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "synth bass",
+            "because": "too electronic for this blend"
+          },
+          {
+            "instrument": "tuba",
+            "because": "kept for the polka"
+          }
+        ],
+        "articulations": [
+          "pluck"
+        ],
+        "range": "B1-F#3"
+      },
+      {
+        "part": "piano_stage",
+        "preset": "piano_stage",
+        "family": "keys",
+        "role": "chord",
+        "why": "the musical-theatre piano: rolling chords in the finale",
+        "backend": "General MIDI piano (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "organ",
+            "because": "too churchlike"
+          },
+          {
+            "instrument": "guitar",
+            "because": "a strummed chord would fill the fiddle's register"
+          }
+        ],
+        "articulations": [
+          "pedalled"
+        ],
+        "range": "B1-F#5"
+      },
+      {
+        "part": "stage_kit",
+        "preset": "stage_kit",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "the Western finale's backbeat: the one kit in the piece",
+        "backend": "General MIDI drum kit (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "drum machine",
+            "because": "too electronic"
+          },
+          {
+            "instrument": "no kit",
+            "because": "the finale needs a pop-musical backbeat"
+          }
+        ],
+        "articulations": [
+          "kick",
+          "snare",
+          "hat",
+          "crash"
+        ],
+        "range": "GM kit"
+      },
+      {
+        "part": "brass_choir",
+        "preset": "brass_choir",
+        "family": "blown_brass",
+        "role": "counter",
+        "why": "the Western musical's arrival: brass doubling the hook an octave under the fiddle",
+        "backend": "General MIDI brass section (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "trumpet solo",
+            "because": "too exposed"
+          },
+          {
+            "instrument": "horn",
+            "because": "too slow to speak"
+          }
+        ],
+        "articulations": [
+          "sustain",
+          "stab"
+        ],
+        "range": "E3-B5"
+      },
+      {
+        "part": "strings_swell",
+        "preset": "strings_swell",
+        "family": "bowed",
+        "role": "pad",
+        "why": "the sun's slow swell under the sunrise and the finale",
+        "backend": "General MIDI strings (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "synth pad",
+            "because": "too static"
+          },
+          {
+            "instrument": "organ",
+            "because": "too churchlike"
+          }
+        ],
+        "articulations": [
+          "sustain",
+          "swell"
+        ],
+        "range": "A2-A4"
+      },
+      {
+        "part": "world_choir",
+        "preset": "world_choir",
+        "family": "voice",
+        "role": "vocal",
+        "why": "the cinematic voices of the finale in sections: breath, women, altos, men",
+        "backend": "vocal engine: synthesised choir with sections",
+        "rejected": [
+          {
+            "instrument": "GM choir",
+            "because": "one block of samples"
+          },
+          {
+            "instrument": "boy choir",
+            "because": "too churchlike"
+          }
+        ],
+        "articulations": [
+          "ah"
+        ],
+        "range": "E3-B5"
+      },
+      {
+        "part": "world_chant",
+        "preset": "world_chant",
+        "family": "voice",
+        "role": "vocal",
+        "why": "short chest shouts that answer the drums",
+        "backend": "vocal engine: synthesised staccato chant",
+        "rejected": [
+          {
+            "instrument": "stadium crowd",
+            "because": "too loud"
+          },
+          {
+            "instrument": "whoops",
+            "because": "a cliche"
+          }
+        ],
+        "articulations": [
+          "staccato"
+        ],
+        "range": "D3-D4"
+      },
+      {
+        "part": "world_air",
+        "role": "environment",
+        "why": "a hill-forest dawn kept thin and alive: a faint canopy wind and three birds (robin, thrush, cuckoo) that sing only in the gaps of the score and in the order of a real dawn; it never carries the tune",
+        "backend": "env:world_dawn_air (a biome/1 preset, synthesised; bird bands are ESTIMATE)"
+      }
+    ],
+    "vocabulary": [
+      "Scots snap",
+      "oom and pah",
+      "keherwa",
+      "bass tone slap",
+      "a tempo"
+    ]
+  },
+  "acoustics": {
+    "why": "an open hill clearing at sunrise: a short canopy tail, no walls, the birds at their real distances",
+    "space": "world_dawn_room",
+    "room": {
+      "geometry": "open clearing under tall trees on a ridge",
+      "rt60_s": [
+        1.4,
+        2.0
+      ],
+      "materials": "leaf litter and tree trunks"
+    },
+    "sources": [
+      "references/spatial/acoustic-laws.md",
+      "reports/research_upbeat_world_fusion_scottish_german_afro_indian_western_realistic_dawn_bird_ambience.md"
+    ],
+    "measurements": [
+      "No measurement found: ESTIMATE the tail from the brief's open clearing"
+    ]
+  },
+  "predicted_gate_conflicts": [],
+  "spatial_staging": {
+    "harmonium": {
+      "azimuth": -95.0,
+      "elevation": 0.0,
+      "distance": 3.2,
+      "space": "world_dawn_room"
+    },
+    "accordion": {
+      "azimuth": -62.0,
+      "elevation": 0.0,
+      "distance": 2.4,
+      "space": "world_dawn_room"
+    },
+    "strings_swell": {
+      "azimuth": -102.0,
+      "elevation": 18.0,
+      "distance": 4.2,
+      "space": "world_dawn_room"
+    },
+    "fiddle": {
+      "azimuth": 8.0,
+      "elevation": 6.0,
+      "distance": 1.6,
+      "space": "world_dawn_room"
+    },
+    "bagpipe_highland": {
+      "azimuth": -110.0,
+      "elevation": 0.0,
+      "distance": 3.0,
+      "space": "world_dawn_room"
+    },
+    "clarinet": {
+      "azimuth": -14.0,
+      "elevation": 2.0,
+      "distance": 1.9,
+      "space": "world_dawn_room"
+    },
+    "tuba": {
+      "azimuth": -122.0,
+      "elevation": 0.0,
+      "distance": 3.0,
+      "space": "world_dawn_room"
+    },
+    "bodhran": {
+      "azimuth": -46.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "world_dawn_room"
+    },
+    "djembe": {
+      "azimuth": 38.0,
+      "elevation": 0.0,
+      "distance": 2.2,
+      "space": "world_dawn_room"
+    },
+    "tabla": {
+      "azimuth": 82.0,
+      "elevation": 0.0,
+      "distance": 2.4,
+      "space": "world_dawn_room"
+    },
+    "balafon": {
+      "azimuth": 62.0,
+      "elevation": 0.0,
+      "distance": 2.8,
+      "space": "world_dawn_room"
+    },
+    "bass_groove": {
+      "azimuth": 158.0,
+      "elevation": 0.0,
+      "distance": 3.4,
+      "space": "world_dawn_room"
+    },
+    "world_chant": {
+      "azimuth": -75.0,
+      "elevation": 2.0,
+      "distance": 2.6,
+      "space": "world_dawn_room"
+    },
+    "piano_stage": {
+      "azimuth": -30.0,
+      "elevation": 6.0,
+      "distance": 2.0,
+      "space": "world_dawn_room"
+    },
+    "stage_kit": {
+      "azimuth": 180.0,
+      "elevation": 0.0,
+      "distance": 4.5,
+      "space": "world_dawn_room"
+    },
+    "brass_choir": {
+      "azimuth": 22.0,
+      "elevation": 12.0,
+      "distance": 3.6,
+      "space": "world_dawn_room"
+    },
+    "world_choir": {
+      "azimuth": 150.0,
+      "elevation": 40.0,
+      "distance": 4.5,
+      "space": "world_dawn_room"
+    },
+    "world_air": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 9.0,
+      "space": "world_dawn_room"
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "why": "the listener stands on the hilltop and each band arrives from a different side: the pipes from the valley, the clarinet from the front, the drums from the right, the choir overhead",
+    "engine": "hoa_bus",
+    "anchors": [
+      "harmonium",
+      "accordion",
+      "strings_swell",
+      "tuba",
+      "bodhran",
+      "djembe",
+      "tabla",
+      "balafon",
+      "bass_groove",
+      "world_chant",
+      "piano_stage",
+      "stage_kit",
+      "world_air"
+    ],
+    "movers": [
+      {
+        "part": "fiddle",
+        "why": "the lead walks in from the valley to the front",
+        "path": "starts 40 degrees right at 3.0 m, to the front at 1.6 m for the jig, in front at 1.4 m for the finale"
+      },
+      {
+        "part": "bagpipe_highland",
+        "why": "the pipes come up the hill",
+        "path": "starts 110 degrees left behind, crosses to 30 degrees left, ends 20 degrees right"
+      },
+      {
+        "part": "clarinet",
+        "why": "the German voice steps forward",
+        "path": "stays at 14 degrees left, rises to 4 degrees up, in the finale moves toward the centre"
+      },
+      {
+        "part": "brass_choir",
+        "why": "the brass arrive from the right and take the front",
+        "path": "starts 60 degrees right at 4.2 m, to 22 degrees at 3.6 m"
+      },
+      {
+        "part": "world_choir",
+        "why": "a human glow rises over the listener",
+        "path": "stays 150 degrees right behind and rises from 22 to 52 degrees up across the finale"
+      }
+    ],
+    "height": {
+      "world_choir": 40,
+      "strings_swell": 18,
+      "brass_choir": 12,
+      "world_air": 38
+    },
+    "room_changes": [],
+    "must_hear": [
+      "the pipes arriving from behind",
+      "the choir rising overhead in the finale"
+    ],
+    "deliverables": [
+      "stereo",
+      "immersive_7_1"
+    ],
+    "notes": "the sheet records intent; the mix, space and instrument presets execute it."
+  },
+  "expression": {
+    "sonic_picture": "The first ten seconds are a thin dawn: an air bed, a drone, an accordion breath, a slow fiddle air and a robin; in the middle a jig turns into a polka and then a drum groove; the last note is a high B that holds while the choir and the room ring on.",
+    "performer": "The fiddle snaps the jig and slides in the groove; the pipes hold their note without vibrato; the tuba plays short and fat; the djembe player leans on the bass in the groove; the choir swells with the strings.",
+    "producer_moves": "A tradition changes every twenty seconds on a bar line, a roll or fill leads into each change, the birds sing only in the gaps, and the finale lifts a tone after a snare fill.",
+    "anti_generic": "The generic version is a drum loop with a sample of each culture laid in turn; what stops it is one tune and one scale carried through all of them, the bars that follow each dance, and birds that listen.",
+    "cues": [
+      {
+        "section": "Sunrise",
+        "arousal": "low",
+        "mode_register": "A Mixolydian, mid",
+        "tempo_trend": "steady",
+        "dynamics": "pp rising to mp",
+        "articulation": "legato",
+        "timbre": "warm, soft attack"
+      },
+      {
+        "section": "Jig",
+        "arousal": "medium",
+        "mode_register": "A Mixolydian, mid-high",
+        "tempo_trend": "steady, lilting",
+        "dynamics": "mp to f",
+        "articulation": "snapped",
+        "timbre": "reedy, bright"
+      },
+      {
+        "section": "Polka",
+        "arousal": "medium-high",
+        "mode_register": "A Mixolydian, mid",
+        "tempo_trend": "steady, bouncing",
+        "dynamics": "mf",
+        "articulation": "staccato oom-pah",
+        "timbre": "round and woody"
+      },
+      {
+        "section": "Groove",
+        "arousal": "high",
+        "mode_register": "A Mixolydian, wide",
+        "tempo_trend": "steady, driving",
+        "dynamics": "f",
+        "articulation": "percussive, slid",
+        "timbre": "dry and warm"
+      },
+      {
+        "section": "Finale",
+        "arousal": "high",
+        "mode_register": "A then B major, wide",
+        "tempo_trend": "steady, driving",
+        "dynamics": "f rising to ff",
+        "articulation": "sustained, accented",
+        "timbre": "bright, full"
+      }
+    ],
+    "theme": {
+      "contour": "a leap up a fourth, a small turn, a stepwise climb",
+      "interval_character": "one leap and steps inside the scale",
+      "rhythm_cell": "long, short, short, short in every bar length",
+      "why_memorable": "the leap lands on a long note and the climb is a scale a listener can sing",
+      "variation_plan": "stated by the fiddle, taken by the pipes, answered by the accordion, restated by the clarinet, carried by the balafon, traded in the groove, lifted a tone in the finale"
+    }
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "joyful",
+      "energetic"
+    ],
+    "registers": [
+      "cinematic",
+      "natural"
+    ],
+    "scenes": [
+      "arrival",
+      "reveal"
+    ],
+    "tensions": [
+      "rising_line"
+    ],
+    "avoid": []
+  },
+  "piece_type": "world_dawn",
+  "gate_reason": "a 90-second melodic cue with one clear tune, judged like a melodic piece with a groove under it",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "in_s": 0.0,
+    "out_s": null,
+    "fps": null,
+    "duration_s": null,
+    "cuts": [],
+    "cut_source": null,
+    "motion_hits": 0,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only sheet"
+  },
+  "notes": "Every number is in the presets and the score; this sheet states intent.",
+  "harmony_plan": [
+    {
+      "section": "Sunrise",
+      "root": "A",
+      "move": "I - IV - V of a drone: A, G, D, A, Em",
+      "why": "suspended and plain: the harmony only leans on the drone"
+    },
+    {
+      "section": "Jig",
+      "root": "A",
+      "move": "I - bVII - I - IV - I - v",
+      "counter_hook": "the accordion answers on the IV"
+    },
+    {
+      "section": "Polka",
+      "root": "A",
+      "move": "I - IV - I - bVII - IV - v - I",
+      "counter_hook": "the clarinet answers an octave up"
+    },
+    {
+      "section": "Groove",
+      "root": "A",
+      "move": "I - bVII - IV - v",
+      "counter_hook": "the chant calls on the one"
+    },
+    {
+      "section": "Finale",
+      "root": "A then B",
+      "move": "I - bVII - IV - I - bVII - V/B, then B - A - E - B - F# - B",
+      "counter_hook": "the brass double the hook an octave below"
+    }
+  ]
+}

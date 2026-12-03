@@ -1,0 +1,26 @@
+{
+  "name": "bass_groove",
+  "description": "An acoustic bass: syncopated roots that join the groove and drive the finale.",
+  "character": "An acoustic bass: syncopated roots that join the groove and drive the finale.",
+  "gm": "acoustic_bass",
+  "family": "plucked",
+  "role": "bass",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 6,
+    "drift_ms": 5,
+    "vel_sigma": 5
+  },
+  "spatial": {
+    "azimuth": 158,
+    "elevation": 0.0,
+    "distance": 3.4,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 200.0
+  }
+}
