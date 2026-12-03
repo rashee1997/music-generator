@@ -5,7 +5,7 @@
   "medium": "music",
   "brief": "30 sec project new music from scratch with sf2 and custom instruments for welcoming new year but should be unique, don't use old jingles or anything, use Indian Western Ghats ambience, western musicals, sunrise; fully immersive, 8 channel; not bansuri, a mix of western and Indian like an A. R. Rahman arrangement",
   "audience": "anyone opening the new year on headphones, a phone or a 7.1 room; they know the occasion and expect no words",
-  "purpose": "a 30-second welcome that sounds like the first light of the year reaching a hill forest in the Western Ghats, told as a small musical-theatre song with Indian ornament",
+  "purpose": "a cinematic 30-second welcome: the first light of the year reaching a Western Ghats hill forest, told as a small musical-theatre song with Indian ornament, African drum and voices, and instruments made from nature",
   "point_of_view": "the listener standing on the ridge: the sound comes to them, the birds above and behind, the music around",
   "job": [
     "welcome the year with a tune a listener could hum after one hearing",
@@ -70,17 +70,22 @@
   "instruments": [
     "violin_lead",
     "saraswati_veena",
-    "santoor",
     "ghatam",
     "tanpura",
     "piano_lilt",
     "strings_swell",
-    "choir_welcome",
-    "ghats_glass",
-    "ghats_air"
+    "ghats_air",
+    "djembe",
+    "timpani",
+    "dew_mbira",
+    "canopy_glass",
+    "ghats_hum",
+    "ghats_choir",
+    "ghats_chant"
   ],
   "avoid_sounds": [
     "bansuri",
+    "santoor",
     "bells counting down",
     "synth riser",
     "trailer hit",
@@ -127,13 +132,17 @@
       "saraswati_veena",
       "piano_lilt",
       "strings_swell",
-      "choir_welcome"
+      "ghats_choir"
     ],
     "sits_under": [
       "tanpura",
       "ghatam",
-      "santoor",
-      "ghats_glass",
+      "djembe",
+      "timpani",
+      "dew_mbira",
+      "ghats_hum",
+      "ghats_chant",
+      "canopy_glass",
       "ghats_air"
     ],
     "must_hear": [
@@ -193,7 +202,7 @@
     ]
   },
   "instrumentation": {
-    "why": "nine parts, five of them custom: a Western voice and an Indian voice that take turns, a struck-string light, a pulse, a floor, and a body that swells",
+    "why": "thirteen parts and four of them created: a Western voice and an Indian voice trading phrases, an African drum and its chorus, a timpani floor, and nature made into instruments (a dew-drop mbira and a glass-and-wind hybrid)",
     "parts": [
       {
         "part": "violin_lead",
@@ -239,28 +248,6 @@
           "legato"
         ],
         "range": "B3-F#5"
-      },
-      {
-        "part": "santoor",
-        "preset": "santoor",
-        "family": "struck_pitched",
-        "role": "arp",
-        "why": "the light itself: dew drops, a rising sunbeam run, a cascade that circles overhead",
-        "backend": "synth:santoor (modelled, custom)",
-        "rejected": [
-          {
-            "instrument": "harp",
-            "because": "a familiar fairy-tale sparkle; the santoor's ring is brighter and Indian"
-          },
-          {
-            "instrument": "celesta",
-            "because": "already used as the hybrid glint; two of the same would be one colour"
-          }
-        ],
-        "articulations": [
-          "tremolo-free"
-        ],
-        "range": "D5-D6"
       },
       {
         "part": "ghatam",
@@ -354,20 +341,138 @@
         "range": "A2-A4"
       },
       {
-        "part": "choir_welcome",
-        "preset": "choir_welcome",
+        "part": "ghats_air",
+        "role": "environment",
+        "why": "the Western Ghats dawn the brief asked for: an air bed and whistled thrushes placed above and far away; it never carries the tune",
+        "backend": "env:ghats_dawn_air (synthesised, not a recording)"
+      },
+      {
+        "part": "djembe",
+        "preset": "djembe",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "an African hand drum in the santoor's place: its bass, tone and slap drive the arrival and the voices answer it",
+        "backend": "synth:djembe (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "santoor",
+            "because": "replaced at the user's request; its ring also crowded the veena"
+          },
+          {
+            "instrument": "congas",
+            "because": "a Latin sound; the brief asks for African"
+          }
+        ],
+        "articulations": [
+          "bass",
+          "tone",
+          "slap"
+        ],
+        "range": "E2-D4"
+      },
+      {
+        "part": "timpani",
+        "preset": "timpani",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "the cinematic floor: a kettle that lets the arrival land with weight",
+        "backend": "synth:timpani (modelled)",
+        "rejected": [
+          {
+            "instrument": "cinematic boom sample",
+            "because": "a generic trailer hit"
+          },
+          {
+            "instrument": "taiko",
+            "because": "too Japanese for this blend"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "D2-A2"
+      },
+      {
+        "part": "dew_mbira",
+        "preset": "dew_mbira",
+        "family": "plucked",
+        "role": "arp",
+        "why": "dew falling from the leaves: a glassy thumb-plucked tine with a droplet ring",
+        "backend": "synth:dew_mbira (INVENTED: a retuned mbira with a droplet voice, not a real instrument)",
+        "rejected": [
+          {
+            "instrument": "celesta",
+            "because": "a generic sparkle"
+          },
+          {
+            "instrument": "glass bells",
+            "because": "the countdown cliche"
+          }
+        ],
+        "articulations": [
+          "pluck"
+        ],
+        "range": "D3-D6"
+      },
+      {
+        "part": "canopy_glass",
+        "preset": "canopy_glass",
+        "family": "synth",
+        "role": "texture",
+        "why": "wind through wet leaves: a glass-harmonica tone with a breath of choir inside it",
+        "backend": "hybrid:canopy_glass (INVENTED: a model layer and a SoundFont layer in one stem)",
+        "rejected": [
+          {
+            "instrument": "synth pad",
+            "because": "generic"
+          },
+          {
+            "instrument": "wind samples",
+            "because": "the brief wants a created, unique instrument, not a recording"
+          }
+        ],
+        "articulations": [
+          "sustain"
+        ],
+        "range": "A5-F#6"
+      },
+      {
+        "part": "ghats_hum",
+        "preset": "ghats_hum",
         "family": "voice",
         "role": "vocal",
-        "why": "a human welcome in the last five bars, rising overhead, so the year is greeted by voices without words",
-        "backend": "General MIDI choir (SoundFont)",
+        "why": "the valley breathing in the mist: closed-mouth voices that make the place human",
+        "backend": "vocal engine: synthesised formant choir (hum)",
         "rejected": [
           {
             "instrument": "solo voice",
-            "because": "a single voice would need words and become a song"
+            "because": "needs words"
           },
           {
-            "instrument": "hum",
-            "because": "too intimate for the arrival"
+            "instrument": "pad",
+            "because": "not human"
+          }
+        ],
+        "articulations": [
+          "hum"
+        ],
+        "range": "D4-A4"
+      },
+      {
+        "part": "ghats_choir",
+        "preset": "ghats_choir",
+        "family": "voice",
+        "role": "vocal",
+        "why": "the cinematic welcome: a choir in sections that grows from a hush to a full open voice",
+        "backend": "vocal engine: synthesised choir with sections (breath, women, altos, men)",
+        "rejected": [
+          {
+            "instrument": "GM choir_aahs",
+            "because": "a single block of samples; replaced by a sectioned synthesised choir"
+          },
+          {
+            "instrument": "boy choir",
+            "because": "too churchlike"
           }
         ],
         "articulations": [
@@ -376,32 +481,26 @@
         "range": "G4-F#5"
       },
       {
-        "part": "ghats_glass",
-        "preset": "ghats_glass_celesta",
-        "family": "struck_pitched",
-        "role": "arp",
-        "why": "a glint of first sun on wet leaves, a few notes at a time, at the very top",
-        "backend": "hybrid:ghats_glass_celesta (INVENTED: a model layer and a SoundFont layer in one stem)",
+        "part": "ghats_chant",
+        "preset": "ghats_chant",
+        "family": "voice",
+        "role": "vocal",
+        "why": "short chest shouts that answer the djembe, so the African drum has a human partner",
+        "backend": "vocal engine: synthesised staccato chant",
         "rejected": [
           {
-            "instrument": "bell",
-            "because": "a bell is the countdown cliche"
+            "instrument": "stadium crowd",
+            "because": "too loud and too Western"
           },
           {
-            "instrument": "marimba",
-            "because": "too woody and warm for a glint"
+            "instrument": "whoops",
+            "because": "a cliche"
           }
         ],
         "articulations": [
-          "struck"
+          "staccato"
         ],
-        "range": "A5-F#6"
-      },
-      {
-        "part": "ghats_air",
-        "role": "environment",
-        "why": "the Western Ghats dawn the brief asked for: an air bed and whistled thrushes placed above and far away; it never carries the tune",
-        "backend": "env:ghats_dawn_air (synthesised, not a recording)"
+        "range": "D3-D4"
       }
     ],
     "vocabulary": [
@@ -468,28 +567,52 @@
       "distance": 2.4,
       "space": "ghats_dawn_room"
     },
-    "santoor": {
+    "ghats_air": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 9.0,
+      "space": "ghats_dawn_room"
+    },
+    "djembe": {
+      "azimuth": 28.0,
+      "elevation": 0.0,
+      "distance": 2.2,
+      "space": "ghats_dawn_room"
+    },
+    "timpani": {
+      "azimuth": 180.0,
+      "elevation": 0.0,
+      "distance": 5.5,
+      "space": "ghats_dawn_room"
+    },
+    "dew_mbira": {
       "azimuth": 110.0,
       "elevation": 32.0,
       "distance": 3.0,
       "space": "ghats_dawn_room"
     },
-    "choir_welcome": {
-      "azimuth": 150.0,
-      "elevation": 40.0,
-      "distance": 4.5,
-      "space": "ghats_dawn_room"
-    },
-    "ghats_glass": {
+    "canopy_glass": {
       "azimuth": -132.0,
       "elevation": 46.0,
       "distance": 3.4,
       "space": "ghats_dawn_room"
     },
-    "ghats_air": {
-      "azimuth": 0.0,
-      "elevation": 0.0,
-      "distance": 9.0,
+    "ghats_hum": {
+      "azimuth": -150.0,
+      "elevation": 10.0,
+      "distance": 4.0,
+      "space": "ghats_dawn_room"
+    },
+    "ghats_choir": {
+      "azimuth": 150.0,
+      "elevation": 40.0,
+      "distance": 4.5,
+      "space": "ghats_dawn_room"
+    },
+    "ghats_chant": {
+      "azimuth": -34.0,
+      "elevation": 2.0,
+      "distance": 2.6,
       "space": "ghats_dawn_room"
     }
   },
@@ -500,6 +623,8 @@
     "anchors": [
       "tanpura",
       "ghatam",
+      "djembe",
+      "timpani",
       "piano_lilt",
       "strings_swell",
       "ghats_air"
@@ -516,25 +641,26 @@
         "path": "starts 130 degrees right behind at 3.6 m, comes to 52 degrees right at 2.4 m for the song and to 30 degrees right at 2.0 m for the arrival"
       },
       {
-        "part": "santoor",
-        "why": "the light circles over the listener and ends overhead",
-        "path": "starts 110 degrees right and 32 degrees up, crosses behind to 110 degrees left and 38 degrees up in the song, and settles in front and 50 degrees up for the welcome"
+        "part": "dew_mbira",
+        "why": "dew circles over the listener and ends overhead",
+        "path": "starts 110 degrees right and 32 degrees up, crosses to 110 degrees left, and settles overhead at 52 degrees up"
       },
       {
-        "part": "choir_welcome",
+        "part": "ghats_choir",
         "why": "a human glow rises over the listener as the year arrives",
         "path": "stays 150 degrees right behind and rises from 22 to 52 degrees up across the welcome"
       },
       {
-        "part": "ghats_glass",
-        "why": "a glint high behind the left shoulder",
+        "part": "canopy_glass",
+        "why": "wind drifting high behind the left shoulder",
         "path": "a slow drift from 132 to 120 degrees left, 46 to 52 degrees up"
       }
     ],
     "height": {
-      "santoor": 32,
-      "choir_welcome": 40,
-      "ghats_glass": 46,
+      "dew_mbira": 32,
+      "ghats_choir": 40,
+      "canopy_glass": 46,
+      "ghats_hum": 10,
       "strings_swell": 18,
       "ghats_air": 38
     },
@@ -606,7 +732,7 @@
     ],
     "registers": [
       "cinematic",
-      "natural"
+      "orchestral"
     ],
     "scenes": [
       "arrival",

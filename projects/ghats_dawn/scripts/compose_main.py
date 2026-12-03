@@ -58,22 +58,24 @@ for i, (t0, ln, _c) in enumerate(BARS, 1):
 
 # ---- santoor ---------------------------------------------------------------------------------------------------
 for t, d, p, v in [(2.0, 1.0, 74, 36), (3.0, 0.5, 81, 30), (4.5, 1.0, 76, 34), (5.5, 0.6, 78, 30), (6.5, 0.5, 81, 28)]:
-    add('santoor', t, d, p, v)
+    add('dew_mbira', t, d, p, v)
 for k, p in enumerate([74, 76, 78, 81, 83, 86]):          # the first sunbeam: a rising run, bars 3-4
-    add('santoor', 9.0 + 0.5 * k, 0.6, p, 38 + 5 * k)
+    add('dew_mbira', 9.0 + 0.5 * k, 0.6, p, 38 + 5 * k)
 SONG_FILL = {5: [(0.75, 76, 44), (2.25, 81, 40)], 6: [(0.75, 78, 46), (2.25, 83, 42)], 7: [(1.5, 78, 40)],
              8: [(0.75, 76, 46), (2.25, 81, 42)], 9: [(0.0, 86, 52), (1.5, 81, 48), (2.25, 78, 46)]}
 for b, notes in SONG_FILL.items():
     for o, p, v in notes:
-        add('santoor', bar_of(b)[0] + o, 0.7, p, v)
+        add('dew_mbira', bar_of(b)[0] + o, 0.7, p, v)
 for k, p in enumerate([74, 76, 78, 81, 83, 86]):          # bar 10: the run into the arrival (stops before the vacuum)
-    add('santoor', 29.0 + 0.25 * k, 0.5, p, 50 + 5 * k)
+    add('dew_mbira', 29.0 + 0.25 * k, 0.5, p, 50 + 5 * k)
 CASC = {11: [86, 83, 81, 78, 76, 83, 81, 78], 12: [81, 76, 74, 76, 81, 86, 76, 81], 13: [83, 78, 74, 78, 81, 86, 83, 81]}
 for b, seq in CASC.items():
     for k, p in enumerate(seq):
-        add('santoor', bar_of(b)[0] + 0.5 * k, 0.6, p, 54 + (k % 3) * 6 + (b - 11) * 3)
+        if k % 2:
+            continue                                         # the cascade is thinned: dew falls, it does not rain
+        add('dew_mbira', bar_of(b)[0] + 0.5 * k, 0.9, p, 54 + (k % 3) * 6 + (b - 11) * 3)
 for t, p, v in [(44.0, 86, 52), (44.75, 81, 46), (45.5, 78, 42), (46.5, 74, 36)]:
-    add('santoor', t, 1.2, p, v)
+    add('dew_mbira', t, 1.2, p, v)
 
 # ---- violin (Western voice) ------------------------------------------------------------------------------------
 add('violin_lead', 10.5, 3.45, 69, 54, art='legato')                                        # bar 4: the held A, the sun not yet up
@@ -110,12 +112,25 @@ for b in range(5, 10):
         add('ghatam', t0 + o, 0.4, p, v)
 for o, p, v in [(0.0, 48, 84), (0.5, 55, 56), (1.0, 60, 70), (1.5, 60, 66)]:          # bar 10: a fill, then the vacuum (nothing after 30.5)
     add('ghatam', 29.0 + o, 0.4, p, v)
+# ---- djembe (West Africa) takes the santoor's place: it enters under the song's last bar, then drives the arrival -------
+for o, p, v in [(0.0, 40, 70), (1.5, 55, 48), (2.25, 62, 56)]:
+    add('djembe', 26.0 + o, 0.5, p, v)
 for b in range(11, 14):
     t0 = bar_of(b)[0]
-    pat = [(0.0, 48, 98 - 3 * (b % 2)), (1.5, 55, 70), (2.0, 60, 86), (2.75, 55, 56), (3.5, 60, 62)]
+    pat = [(0.0, 40, 104 - 3 * (b % 2)), (1.5, 55, 76), (2.0, 62, 92), (2.75, 55, 60), (3.5, 62, 68)]
     for o, p, v in pat:
-        add('ghatam', t0 + o, 0.4, p, v)
-add('ghatam', 44.0, 0.8, 48, 100)
+        add('djembe', t0 + o, 0.5, p, v)
+add('djembe', 44.0, 1.0, 40, 108)
+
+# ---- timpani: the cinematic floor, only under the swell and the arrival ----------------------------------------------
+for t, d, p, v in [(26.0, 1.5, 38, 66), (29.0, 1.5, 38, 82), (32.0, 3.5, 38, 114), (36.0, 3.5, 45, 96), (40.0, 3.5, 40, 98), (44.0, 3.8, 38, 120)]:
+    add('timpani', t, d, p, v)
+
+# ---- voices: a hum in the mist, a cinematic choir and a chant in the welcome ------------------------------------------------
+for t, d, p, v in [(7.0, 3.4, 62, 34), (10.5, 3.4, 69, 40)]:
+    add('ghats_hum', t, d, p, v)
+for t, d, p, v in [(34.0, 0.4, 50, 78), (35.5, 0.4, 57, 70), (38.0, 0.4, 50, 80), (39.5, 0.4, 57, 72), (42.0, 0.4, 50, 86), (43.5, 0.4, 62, 80)]:
+    add('ghats_chant', t, d, p, v)
 
 # ---- piano: the 6/8 lilt, then driving quarters ----------------------------------------------------------------------
 add('piano_lilt', 7.0, 3.3, 47, 40); add('piano_lilt', 8.0, 1.0, 62, 34); add('piano_lilt', 9.0, 1.2, 66, 32)
@@ -156,29 +171,29 @@ for b, vs in CHOIR.items():
     t0, ln, _c = bar_of(b)
     v = {10: 50, 11: 70, 12: 78, 13: 88, 14: 98}[b]
     for k, p in enumerate(vs):
-        add('choir_welcome', t0 + 0.03 * k, ln - 0.03 if b != 14 else 3.9, p, v - (k % 2) * 4)
+        add('ghats_choir', t0 + 0.03 * k, ln - 0.03 if b != 14 else 3.9, p, v - (k % 2) * 4)
 
-# ---- glass celesta ---------------------------------------------------------------------------------------------------
-for t, d, p, v in [(27.0, 1.0, 86, 52), (30.0, 1.0, 90, 56), (32.0, 1.5, 86, 70), (37.5, 0.8, 81, 58), (38.5, 1.0, 86, 62),
-                   (42.0, 0.6, 88, 64), (42.5, 0.6, 90, 66), (43.0, 0.8, 81, 60), (44.0, 3.0, 86, 74), (45.0, 1.5, 90, 56),
-                   (46.0, 1.5, 81, 50), (47.0, 0.9, 86, 40)]:
-    add('ghats_glass', t, d, p, v)
+# ---- canopy glass (invented): a breath of wind through the leaves, a few long notes ----------------------------------------
+for t, d, p, v in [(27.0, 4.9, 81, 40), (32.0, 3.9, 86, 52), (36.0, 3.9, 81, 52), (40.0, 3.9, 78, 56), (44.0, 3.8, 86, 62)]:
+    add('canopy_glass', t, d, p, v)
 
 TRACKS = [
-    ('tanpura', 'synth:tanpura', 'drone'), ('ghatam', 'synth:ghatam', 'drum'), ('piano_lilt', 'piano_lilt', 'chord'),
+    ('tanpura', 'synth:tanpura', 'drone'), ('ghatam', 'synth:ghatam', 'drum'), ('djembe', 'synth:djembe', 'drum'),
+    ('timpani', 'synth:timpani', 'drum'), ('piano_lilt', 'piano_lilt', 'chord'),
     ('strings_swell', 'strings_swell', 'pad'), ('violin_lead', 'violin_lead', 'melody'),
-    ('saraswati_veena', 'synth:saraswati_veena', 'counter'), ('santoor', 'synth:santoor', 'arp'),
-    ('choir_welcome', 'choir_welcome', 'vocal'), ('ghats_glass', 'hybrid:ghats_glass_celesta', 'arp')]
+    ('saraswati_veena', 'synth:saraswati_veena', 'counter'), ('dew_mbira', 'synth:dew_mbira', 'arp'),
+    ('ghats_hum', 'ghats_hum', 'vocal'), ('ghats_choir', 'ghats_choir', 'vocal'), ('ghats_chant', 'ghats_chant', 'vocal'),
+    ('canopy_glass', 'hybrid:canopy_glass', 'texture')]
 
 score = {
     'gate': {'tempo.audio': {'mode': 'skip', 'reason': 'measured: the onset autocorrelation of the render reads 63.9 BPM = exactly 2/3 of the declared 96 (the dotted-quarter pulse of the 6/8 section, 18 of 48 beats) while the beat tracker reads 94 BPM; the tempo map is one value, 96, in all three meters, so the row compares a compound-meter subdivision with the quarter'}},
     'title': 'Ghats Dawn', 'bpm': BPM, 'ts': [6, 8], 'key': 'D', 'mode': 'major',
     'meter_plan': [{'at_beat': 0.0, 'num': 7, 'den': 8}, {'at_beat': 14.0, 'num': 6, 'den': 8}, {'at_beat': 32.0, 'num': 4, 'den': 4}],
     'space': 'ghats_dawn_room', 'mix_preset': 'ghats_dawn_mix', 'piece_type': 'ghats_dawn', 'focus': 'melody',
-    'intent': {'emotions': ['hopeful', 'joyful'], 'registers': ['cinematic', 'natural'], 'scenes': ['arrival', 'reveal'],
+    'intent': {'emotions': ['hopeful', 'joyful'], 'registers': ['cinematic', 'orchestral'], 'scenes': ['arrival', 'reveal'],
                'tensions': ['rising_line'], 'avoid': []},
-    'mix_intent': {'hero': 'violin_lead', 'support': ['saraswati_veena', 'piano_lilt', 'strings_swell', 'choir_welcome'],
-                   'sits_under': ['tanpura', 'ghatam', 'santoor', 'ghats_glass', 'ghats_air']},
+    'mix_intent': {'hero': 'violin_lead', 'support': ['saraswati_veena', 'piano_lilt', 'strings_swell', 'ghats_choir'],
+                   'sits_under': ['tanpura', 'ghatam', 'djembe', 'timpani', 'dew_mbira', 'ghats_hum', 'ghats_chant', 'canopy_glass', 'ghats_air']},
     'rubato': 0.0, 'ritard': 0.0, 'wander': 0.0, 'master': {'profile': 'default'},
     'output_targets': ['stereo', 'immersive_7_1'],
     'dynamics': [[0.0, 0.28], [7.0, 0.4], [14.0, 0.58], [26.0, 0.72], [29.0, 0.78], [32.0, 0.92], [44.0, 1.0], [47.8, 0.8]],

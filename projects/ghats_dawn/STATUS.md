@@ -12,3 +12,6 @@
 - imm.surround_ratio fault (-11.4 dB vs window -9..-2): tanpura -24->-88, ghatam 38->80, piano -42->-60, strings -78->-102 deg.
 - channel.bars (7.1) FC +9.4 dB at bar 8 (veena answer): veena trajectory 52->72 deg (bar 5), 30->45 (bar 11/14).
 - channel.bars FC jump = violin re-entry at 16.25 s after resting 12.5-16 s (measured FC -41 dB then -24); veena move did not change it. Fix in notes: violin holds a pp A (beats 20-25.9) under the veena answer.
+## Revision 2 (user: djembe instead of santoor, vocals, created nature instruments, cinematic, less congested ambience)
+- santoor and GM choir removed; djembe (synth), timpani (synth), dew_mbira (INVENTED retuned mbira + droplet voice), canopy_glass (INVENTED hybrid: glass harmonica model + choir air), vocal engine: ghats_hum (mist), ghats_choir (sectioned cinematic), ghats_chant (answers djembe). Ghatam stops at the arrival; djembe takes over.
+- Ambience thinned: bed -31 dB moved to 2.5-9 kHz (clear of the music's midrange), chatter layer removed, thrush bouts 7->4 and 5->2.5 per min, levels -26/-31.

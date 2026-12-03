@@ -1,9 +1,8 @@
 {
-  "name": "vocal_hum",
-  "description": "Warm organic humming formant choir in mid-backstage",
+  "name": "ghats_hum",
   "synthesis": "formant",
   "vowel": "m",
-  "character": "a small close group humming with the mouth closed, warm and a little shy, breathing between phrases",
+  "character": "a small close group humming with the mouth closed, the valley breathing under the mist",
   "hum": true,
   "expression": "gentle",
   "ensemble": {
@@ -22,10 +21,11 @@
   "gain_db": -10.0,
   "reverb": 0.38,
   "spatial": {
-    "azimuth": 20.0,
-    "elevation": 6.0,
-    "distance": 2.8,
-    "space": "hall",
-    "binaural": true
+    "azimuth": -150,
+    "elevation": 10.0,
+    "distance": 4.0,
+    "kind": "spot",
+    "binaural": true,
+    "space": "ghats_dawn_room"
   }
 }
