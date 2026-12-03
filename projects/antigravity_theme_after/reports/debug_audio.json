@@ -1,7 +1,7 @@
 {
- "stamp": "20261203T060010",
+ "stamp": "20261203T065547",
  "project": "antigravity_theme_after",
- "level": "WARN",
+ "level": "FAIL",
  "sources": {
   "score": "/home/user/music-generator/projects/antigravity_theme_after/scores/antigravity_score.json",
   "gate_data": [
@@ -20,10 +20,22 @@
    "waveform.json"
   ],
   "stems": "17 processed stems from .cache/mix",
-  "master": "out/_draft_antigravity_theme_after.wav",
-  "verdict": "2026-12-03T05:12:27Z"
+  "master": "out/antigravity_theme_after.wav",
+  "verdict": "2026-12-03T06:39:17Z",
+  "drift": "the presets or score changed after this master was rendered: presets/instruments/brass_low.json, presets/instruments/cello_pulse.json, presets/instruments/debris_harp.json, presets/instruments/harp_arp.json - the autopsy describes the previous mix until you re-render"
  },
- "binding": [],
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -1.0,
+   "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 316 event(s) rejected as a dense burst, 110 as a steep attack; max cluster span 1.429 ms"
+  }
+ ],
  "advisory": [
   {
    "row": "stem.dropout",
@@ -107,28 +119,180 @@
   }
  ],
  "domains": {
-  "run": [],
+  "run": [
+   "master"
+  ],
   "skipped": {
    "stems": 16
   }
  },
  "model": {
   "first_order": true,
-  "rows": 0,
-  "levers": []
+  "rows": 8,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.strings_theme",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "strings_theme",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "strings_theme high shelf at 5500 Hz: inst_eq[\"strings_theme\"]"
+   }
+  ]
  },
  "plan": {
-  "status": "no rows",
+  "status": "nothing to move",
   "worst_safety": null,
   "deltas": {},
   "clearing": {},
-  "predicted": {},
+  "predicted": {
+   "clicks::-": [
+    -1.0,
+    -1.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.0002498336005085644,
+    0.0002498336005085644
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09896257953357374,
+    0.09896257953357374
+   ]
+  },
   "conflicts": [],
   "closed": [],
   "burned": [],
-  "notes": [],
-  "experiments": []
+  "notes": [
+   "the best candidate comes from a model that failed its sham test, so it is not adopted as a plan"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": true,
+    "resolution_db": 73.85,
+    "moves": {
+     "hf.strings_theme": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": true,
+    "resolution_db": 73.85,
+    "moves": {
+     "hf.strings_theme": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": true,
+    "resolution_db": 73.85,
+    "moves": {
+     "hf.strings_theme": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": true,
+    "resolution_db": 73.85,
+    "moves": {
+     "hf.strings_theme": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   }
+  ]
  },
- "forensics": [],
- "notes": []
+ "forensics": [
+  {
+   "t": 96.2735,
+   "step": 0.02403,
+   "threshold": 0.02,
+   "over_threshold_db": 1.59,
+   "z": 85.5,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "strings_theme",
+     "share": 0.368,
+     "signed": 2e-05
+    }
+   ],
+   "raw_step_fs": 0.0696,
+   "notes": []
+  }
+ ],
+ "notes": [
+  "clicks: the sham replay does NOT reproduce the gate (model 0 vs gate 1; missing at [96.2725], extra at []): every candidate below is UNVERIFIED and is shown for direction only",
+  "clicks: model resolution 73.8 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.00); gains brass_low 0.28, cello_pulse 0.10, choir_oohs 0.96, glass_debris -0.05, harp_arp 0.33, horn_theme 0.07, organ_chords 0.86, organ_pedal 3.61, pan_clock 3.85, piano_arp -0.56, piano_theme 0.11, taiko_hits 1.28",
+  "event 96.273s [mixed] strings_theme 37%; step 0.0240 vs threshold 0.0200 (+1.6 dB over)  (fit unreliable)"
+ ]
 }
