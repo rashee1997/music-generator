@@ -75,7 +75,7 @@ for b, seq in CASC.items():
             continue                                         # the cascade is thinned: dew falls, it does not rain
         add('dew_mbira', bar_of(b)[0] + 0.5 * k, 0.9, p, 54 + (k % 3) * 6 + (b - 11) * 3)
 for t, p, v in [(44.0, 86, 52), (44.75, 81, 46), (45.5, 78, 42), (46.5, 74, 36)]:
-    add('dew_mbira', t, 1.2, p, v)
+    add('dew_mbira', t, 0.7 if t >= 46.0 else 1.2, p, v)
 
 # ---- violin (Western voice) ------------------------------------------------------------------------------------
 add('violin_lead', 10.5, 3.45, 69, 54, art='legato')                                        # bar 4: the held A, the sun not yet up
