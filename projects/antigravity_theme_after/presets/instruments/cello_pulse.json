@@ -27,7 +27,7 @@
   "gain_db": -3,
   "reverb": 0.2,
   "articulation": {
-    "overlap_ms": 0.0,
+    "overlap_ms": 70.0,
     "gate": 1.0,
     "release_ms": 300.0
   },

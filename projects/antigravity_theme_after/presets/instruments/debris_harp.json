@@ -59,16 +59,7 @@
     "KB cinematic-hybrid-scoring (a pulse that keeps going, low brass and sub weight at the turning points, the last section a peak or a cliff: its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
     "MEASURED: spatial.z_separation read debris_harp 15 degrees from piano_arp; STARTING VALUE: debris_harp elevation 30 to 40, at least 15 degrees above the piano arpeggio's 8",
-    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
-    "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0, licence read in the library entry), patch Concert Harp.sfz, played by sfizz 1.2.3 (BSD-2-Clause). trim_db 0 until measured against the GM stem."
+    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library)."
   ],
-  "mechanics_class": "plucked",
-  "sfz": {
-    "library": "sso",
-    "patch": "Concert Harp.sfz",
-    "engine": "sfizz",
-    "fallback": "gm",
-    "trim_db": 0.0,
-    "tail_s": 3.0
-  }
+  "mechanics_class": "plucked"
 }
