@@ -1,0 +1,107 @@
+{
+  "name": "malabar_thrush",
+  "character": "A whistled thrush at dawn: a few clear, human-sounding whistled notes with a falling slide, then a long two-note whistle, each bird a little different.",
+  "elements": {
+    "whistle": {
+      "f0_hz": [
+        [
+          0,
+          1900
+        ],
+        [
+          0.5,
+          2500
+        ],
+        [
+          1,
+          2200
+        ]
+      ],
+      "ms": [
+        170,
+        260
+      ],
+      "harmonics": 2,
+      "rolloff": 3.0
+    },
+    "slide": {
+      "f0_hz": [
+        [
+          0,
+          3000
+        ],
+        [
+          1,
+          1700
+        ]
+      ],
+      "ms": [
+        240,
+        360
+      ],
+      "harmonics": 2,
+      "rolloff": 3.0
+    },
+    "long": {
+      "f0_hz": [
+        [
+          0,
+          2300
+        ],
+        [
+          1,
+          2300
+        ]
+      ],
+      "ms": [
+        420,
+        620
+      ],
+      "harmonics": 2,
+      "rolloff": 3.2
+    },
+    "chip": {
+      "f0_hz": [
+        [
+          0,
+          3300
+        ],
+        [
+          1,
+          3600
+        ]
+      ],
+      "ms": [
+        40,
+        70
+      ],
+      "harmonics": 1,
+      "rolloff": 2.5
+    }
+  },
+  "sequence": [
+    [
+      "whistle",
+      2,
+      3
+    ],
+    "slide",
+    "long",
+    [
+      "chip",
+      0,
+      2
+    ]
+  ],
+  "gap_ms": [
+    110,
+    280
+  ],
+  "bouts_per_min": 5.0,
+  "individuals": 2,
+  "individual_spread": 0.08,
+  "sources": [
+    "ESTIMATE: typical values for a clear whistled call written from the research note, not measured from a recording and not auditioned. Replace them with numbers from a real recording of the Malabar whistling thrush (see reports/research_ghats_dawn_new_year_fusion.md, malabar_thrush_dawn).",
+    "Wikipedia, Malabar whistling thrush: whistled song at dawn, sharp high one- or two-note whistles, human-like quality"
+  ]
+}

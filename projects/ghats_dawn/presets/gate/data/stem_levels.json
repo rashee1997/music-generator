@@ -1,0 +1,250 @@
+{
+  "rows": [
+    {
+      "stem": "choir_welcome",
+      "table": [
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -44.43,
+          "expected_db": -40.96,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -33.89,
+          "expected_db": -37.67,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "ghatam",
+      "table": [
+        {
+          "section": "Mist",
+          "start_s": 0.0,
+          "measured_db": -35.4,
+          "expected_db": -41.88,
+          "dyn": 0.3
+        },
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -35.16,
+          "expected_db": -35.16,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -31.77,
+          "expected_db": -31.87,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "ghats_air",
+      "table": [
+        {
+          "section": "Mist",
+          "start_s": 0.0,
+          "measured_db": -51.42,
+          "expected_db": -57.5,
+          "dyn": 0.3
+        },
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -46.18,
+          "expected_db": -50.78,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -50.78,
+          "expected_db": -47.48,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "ghats_glass",
+      "table": [
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -45.83,
+          "expected_db": -45.63,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -41.83,
+          "expected_db": -42.33,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "piano_lilt",
+      "table": [
+        {
+          "section": "Mist",
+          "start_s": 0.0,
+          "measured_db": -52.27,
+          "expected_db": -46.85,
+          "dyn": 0.3
+        },
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -40.13,
+          "expected_db": -40.13,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -28.71,
+          "expected_db": -36.84,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "santoor",
+      "table": [
+        {
+          "section": "Mist",
+          "start_s": 0.0,
+          "measured_db": -42.09,
+          "expected_db": -48.8,
+          "dyn": 0.3
+        },
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -42.96,
+          "expected_db": -42.09,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -35.33,
+          "expected_db": -38.79,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "saraswati_veena",
+      "table": [
+        {
+          "section": "Mist",
+          "start_s": 0.0,
+          "measured_db": -35.39,
+          "expected_db": -38.67,
+          "dyn": 0.3
+        },
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -31.96,
+          "expected_db": -31.96,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -28.12,
+          "expected_db": -28.66,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "strings_swell",
+      "table": [
+        {
+          "section": "Mist",
+          "start_s": 0.0,
+          "measured_db": -52.22,
+          "expected_db": -47.8,
+          "dyn": 0.3
+        },
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -41.08,
+          "expected_db": -41.08,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -27.71,
+          "expected_db": -37.79,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "tanpura",
+      "table": [
+        {
+          "section": "Mist",
+          "start_s": 0.0,
+          "measured_db": -35.47,
+          "expected_db": -42.43,
+          "dyn": 0.3
+        },
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -35.97,
+          "expected_db": -35.72,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -35.72,
+          "expected_db": -32.42,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "violin_lead",
+      "table": [
+        {
+          "section": "Mist",
+          "start_s": 0.0,
+          "measured_db": -40.46,
+          "expected_db": -43.15,
+          "dyn": 0.3
+        },
+        {
+          "section": "Song",
+          "start_s": 8.75,
+          "measured_db": -36.44,
+          "expected_db": -36.44,
+          "dyn": 0.65
+        },
+        {
+          "section": "Welcome",
+          "start_s": 20.0,
+          "measured_db": -26.25,
+          "expected_db": -33.14,
+          "dyn": 0.95
+        }
+      ]
+    }
+  ]
+}

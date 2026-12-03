@@ -1,0 +1,62 @@
+{
+  "name": "choir_welcome",
+  "description": "An open-vowel choir that arrives with the welcome and rises overhead.",
+  "character": "An open-vowel choir that arrives with the welcome and rises overhead.",
+  "gm": "choir_aahs",
+  "family": "voice",
+  "role": "vocal",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": 150.0,
+    "elevation": 40.0,
+    "distance": 4.5,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.0,
+      "keyframes": [
+        {
+          "bar": 10,
+          "azimuth": 150,
+          "elevation": 22,
+          "distance": 5.0
+        },
+        {
+          "bar": 11,
+          "azimuth": 150,
+          "elevation": 34,
+          "distance": 4.5
+        },
+        {
+          "bar": 14,
+          "azimuth": 150,
+          "elevation": 52,
+          "distance": 3.8
+        }
+      ]
+    }
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 200
+    }
+  ],
+  "gain_db": -9.5,
+  "reverb": 0.35,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  },
+  "sources": [
+    "KB indian-film-fusion (rhythm-first layering, raga-safe voicing, call and response) and KB pan-indian",
+    "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements"
+  ]
+}

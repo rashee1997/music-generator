@@ -1,0 +1,61 @@
+{
+  "duration_s": 31.337777777777777,
+  "sections": [
+    {
+      "name": "Mist",
+      "start_s": 0.0,
+      "end_s": 8.75,
+      "dyn": 0.3
+    },
+    {
+      "name": "Song",
+      "start_s": 8.75,
+      "end_s": 20.0,
+      "dyn": 0.65
+    },
+    {
+      "name": "Welcome",
+      "start_s": 20.0,
+      "end_s": 30.0,
+      "dyn": 0.95
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "ghats_air",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "tanpura",
+      "PASS"
+    ],
+    [
+      1.2539,
+      "stem.tick",
+      "santoor",
+      "PASS"
+    ],
+    [
+      4.4002,
+      "stem.tick",
+      "piano_lilt",
+      "PASS"
+    ],
+    [
+      4.4234,
+      "stem.tick",
+      "strings_swell",
+      "PASS"
+    ],
+    [
+      16.8809,
+      "stem.tick",
+      "ghats_glass",
+      "PASS"
+    ]
+  ]
+}

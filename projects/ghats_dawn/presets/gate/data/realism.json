@@ -1,0 +1,148 @@
+{
+  "master": "ghats_dawn.wav",
+  "report": {
+    "source": {
+      "sr": 44100,
+      "seconds": 31.34,
+      "stems": 10
+    },
+    "1_timbre_loudness": {
+      "value": 10.65,
+      "hf_shift_db": 7.86,
+      "centroid_quiet_hz": 612.8,
+      "centroid_loud_hz": 2087.7,
+      "verdict": "PASS",
+      "note": "timbre follows loudness"
+    },
+    "2_ensemble": {
+      "value": 3,
+      "tracks": 3,
+      "verdict": "WARN",
+      "note": "3 player(s) across 3 section part(s); each section is one player multiplied"
+    },
+    "3_transient": {
+      "value": 0.8902,
+      "onsets": 61,
+      "verdict": "PASS",
+      "note": "attacks vary"
+    },
+    "4_depth": {
+      "value": -2.14,
+      "wet_share": 0.6206,
+      "verdict": "PASS",
+      "note": "detail sits in front of the room"
+    },
+    "6_distance": {
+      "value": 13,
+      "far": 5,
+      "missing_model": 5,
+      "predicted_4k_loss_db": 0.74,
+      "verdict": "WARN",
+      "note": "5 far source(s) have no temperature/humidity air model"
+    },
+    "7_openness": {
+      "value": 21.53,
+      "verdict": "PASS",
+      "note": "air survives the peak"
+    },
+    "8_phrasing": {
+      "value": 0.0,
+      "peak_pct": 0.0,
+      "elastic": false,
+      "verdict": "WARN",
+      "note": "metronomic at the bar"
+    },
+    "5_low_mid": {
+      "value": -1.61,
+      "low_mid_over_sub_db": 13.17,
+      "low_mid_growth_db": 7.68,
+      "sub_growth_db": 10.16,
+      "verdict": "PASS",
+      "note": "lean low-mids, sub carries the weight"
+    },
+    "9_vibrato": {
+      "value": 1.0,
+      "parts": {
+        "choir_welcome": 1.0,
+        "strings_swell": 1.0,
+        "tanpura": 0.56
+      },
+      "verdict": "PASS",
+      "note": "every sustained part moves in pitch"
+    },
+    "10_repetition": {
+      "value": 0.0,
+      "parts": {
+        "choir_welcome": 0.0,
+        "ghatam": 0.0,
+        "ghats_air": 0.0,
+        "ghats_glass": 0.0,
+        "piano_lilt": 0.0,
+        "santoor": 0.0,
+        "saraswati_veena": 0.0,
+        "strings_swell": 0.0,
+        "tanpura": 0.0,
+        "violin_lead": 0.0
+      },
+      "verdict": "PASS",
+      "note": "repeated attacks differ"
+    },
+    "11_velocity_response": {
+      "value": 0.27,
+      "parts": {
+        "saraswati_veena": 0.58,
+        "violin_lead": -0.04
+      },
+      "centroid_spread_octaves": {
+        "saraswati_veena": 0.193,
+        "violin_lead": 0.473
+      },
+      "verdict": "WARN",
+      "note": "1 part(s) get louder but not brighter with velocity (a one-sample layer): violin_lead"
+    },
+    "12_coherence": {
+      "value": 0.93,
+      "mid": 0.59,
+      "verdict": "WARN",
+      "note": "the top of the mix is nearly the same in both channels"
+    },
+    "13_sub_weight": {
+      "value": -21.7,
+      "loss_db": 12.0,
+      "carriers": 1,
+      "verdict": "WARN",
+      "note": "1 stem(s) carry the sub (ghatam) but the master keeps 12.0 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+    },
+    "14_air": {
+      "value": -21.3,
+      "band_limited": 5,
+      "verdict": "PASS",
+      "note": "the top octave is present"
+    },
+    "15_dynamic_scale": {
+      "value": 12.7,
+      "basis": "section means",
+      "verdict": "PASS",
+      "note": "a wide gap between the quiet and the loud passages"
+    },
+    "16_impact_attack": {
+      "value": 6.9,
+      "parts": 2,
+      "soft_attack": 0,
+      "verdict": "PASS",
+      "note": "struck onsets rise fast or carry a click"
+    },
+    "17_foreground": {
+      "value": null,
+      "verdict": "N/A",
+      "note": "the score declares no `foreground` voices"
+    },
+    "18_harmonic_motion": {
+      "value": 0,
+      "sections": 3,
+      "moving_bass_sections": 3,
+      "verdict": "PASS",
+      "note": "0 pitch-class change(s) between sections; 3 section(s) move the bass"
+    }
+  }
+}

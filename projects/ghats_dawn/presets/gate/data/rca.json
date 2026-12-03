@@ -1,0 +1,23 @@
+{
+ "name": "rca",
+ "findings": [
+  {
+   "row": "imm.surround_ratio",
+   "stem": null,
+   "verdict": "fault",
+   "cause": "where the parts are placed",
+   "evidence": [
+    "immersive_7_1: immersive_7_1: surround energy -11.4 dB against the front stage (window -9.0..-2.0 dB)",
+    "channel energy (dB): FL -26.6, FR -23.5, FC -20.9, LFE -66.6, BL -39.8, BR -37.5, SL -31.7, SR -33.3",
+    "largest energy at the sides and the back: strings_swell 5.8% (-78 deg), choir_welcome 5.6% (150 deg)",
+    "largest modelled height share: choir_welcome 4.39% (40 deg up), santoor 2.02% (30 deg up), strings_swell 0.93% (18 deg up), violin_lead 0.49% (6 deg up), saraswati_veena 0.41% (8 deg up)"
+   ],
+   "where": [
+    "the parts named: azimuth toward the front for the surround ratio; elevation down for the height arc (check z-separation after)"
+   ],
+   "tolerance": "this row is not a gate-profile row: its limit lives in a target preset or in code",
+   "do_next": "read the row's detail: it names the measurement and the value. If the cause is not obvious, run `python3 scripts/rca.py <project> --row <name>` before changing anything",
+   "cost": "render"
+  }
+ ]
+}

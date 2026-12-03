@@ -1,0 +1,35 @@
+{
+  "name": "emotion_arc",
+  "character": "A cue that begins in hush and ends in welcome: calm and dreamy in the mist, hopeful and tender in the song, joyful and full of wonder when the year arrives.",
+  "provenance": "Where the words come from: the brief (quoted below), the direction sheet's sections and feel, and the research notes listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+  "brief": "30 sec project new music from scratch with sf2 and custom instruments for welcoming new year but should be unique ... use indian western ghats ambience western musicals sunrise",
+  "research": [
+    "reports/research_ghats_dawn_new_year_fusion.md"
+  ],
+  "sections": [
+    {
+      "section": "Mist",
+      "emotions": [
+        "calm",
+        "dreamy"
+      ],
+      "why": "the brief's sunrise in the Western Ghats starts before the light: a hush, a drone and mist (research decision 7, sheet feel)"
+    },
+    {
+      "section": "Song",
+      "emotions": [
+        "hopeful",
+        "tender"
+      ],
+      "why": "the brief's western musical: a lilting 6/8 tune that leaps up toward the light (research decision 2 and 3)"
+    },
+    {
+      "section": "Welcome",
+      "emotions": [
+        "joyful",
+        "wonder"
+      ],
+      "why": "the brief says welcoming the new year: the arrival is loud, major and bright, and ends on the tonic (research decision 7)"
+    }
+  ]
+}

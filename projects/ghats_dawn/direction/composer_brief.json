@@ -1,0 +1,46 @@
+{
+  "idea": "A listener on a Western Ghats ridge hears the year's first light arrive: a hush of mist and a drone, a violin that leaps up to meet the sun, a veena that answers it in Indian ornament, and a whole valley, choir and birds above, welcoming the new year.",
+  "hook": {
+    "track": "violin_lead",
+    "at_bar": 5,
+    "shape": "a rising leap of a sixth from the dominant (A4 to F#5) landing on the weak half of the bar, then a stepwise Mohanam fall back to the tonic: leap up to the light, walk down into the day"
+  },
+  "form": [
+    "Mist: bars 1-4 in 7/8: drone, santoor dew and a veena question; the violin only holds one note; the hook is withheld",
+    "Song: bars 5-10 in 6/8: the violin states the hook, the veena answers it, the violin lifts it higher; bar 10 ends in a one-and-a-half-beat vacuum",
+    "Welcome: bars 11-14 in 4/4: the hook returns in the open as the full ensemble lands; the veena doubles it an octave lower, the choir rises overhead, the line climbs to the tonic an octave up and holds"
+  ],
+  "orchestration": [
+    "violin_lead: the hero: mp in the mist, f in the song, ff at the welcome",
+    "saraswati_veena: the answer: only where the violin rests, doubling at the arrival",
+    "santoor: the light: dew, then a rising sunbeam run, then a cascade that circles overhead",
+    "tanpura: the floor, quiet throughout",
+    "ghatam: the asymmetric pulse, absent from the first two bars and from the vacuum",
+    "piano_lilt: the musical-theatre lilt in 6/8, driving quarters in 4/4",
+    "strings_swell: the sun's slow swell",
+    "choir_welcome: the welcome, only in the last five bars",
+    "ghats_glass: the glint on wet leaves, a few notes at a time",
+    "tanpura plays on every bar and repeats its own cycle by design (copy_ok)"
+  ],
+  "bold_choices": [
+    {
+      "choice": "the bar changes with the light: 7/8 in the mist, 6/8 for the song, 4/4 for the arrival, on one unchanging eighth-note",
+      "why": "a piece that opens in 4/4 would start as a march; the uneven mist leans forward and the even arrival feels like finally standing up",
+      "evidence": "score meter_plan at beats 0, 14 and 32"
+    },
+    {
+      "choice": "a violin and a veena answer each other: Western leap, Indian ornament, never both leading at once",
+      "why": "it is the fusion in one gesture rather than two styles layered in parallel",
+      "evidence": "violin_lead bars 5-6 and 9-10, saraswati_veena bars 7-8 and the octave doubling at bar 11"
+    },
+    {
+      "choice": "a one-and-a-half-beat vacuum at the end of bar 10: drums, piano and santoor stop and only the held violin D, strings and the room remain",
+      "why": "the arrival lands harder after silence than after a riser",
+      "evidence": "ghatam, piano_lilt and santoor have no notes between 30.5 and 32.0 beats"
+    }
+  ],
+  "generic_version": "A major-key pad, a four-chord piano loop, a bell countdown and a drum build with a trailer riser into a bright chord, with a stock flute doing 'India' over it.",
+  "copy_ok": [
+    "tanpura"
+  ]
+}

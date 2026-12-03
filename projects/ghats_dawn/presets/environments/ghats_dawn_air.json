@@ -1,0 +1,58 @@
+{
+  "name": "ghats_dawn_air",
+  "character": "A hill forest in the Western Ghats at first light: a thin mist-still air bed behind the listener's ears and whistled thrushes calling from the canopy above and the valley far to the left, stepping into the gaps in the music.",
+  "layers": [
+    {
+      "name": "mist_air",
+      "primitive": "noise_bed",
+      "kind": "bed",
+      "gain_db": -27.0,
+      "low_hz": 140,
+      "high_hz": 3000,
+      "decorrelate": 0.85
+    },
+    {
+      "name": "thrush_canopy",
+      "primitive": "animal_call",
+      "call": "malabar_thrush",
+      "kind": "spot",
+      "gain_db": -25.0,
+      "bouts_per_min": 7.0,
+      "spatial": {
+        "azimuth": 62,
+        "elevation": 36,
+        "distance": 9
+      }
+    },
+    {
+      "name": "thrush_valley",
+      "primitive": "animal_call",
+      "call": "malabar_thrush",
+      "kind": "spot",
+      "gain_db": -30.0,
+      "bouts_per_min": 5.0,
+      "spatial": {
+        "azimuth": -104,
+        "elevation": 20,
+        "distance": 26
+      }
+    },
+    {
+      "name": "canopy_chatter",
+      "primitive": "animal_call",
+      "call": "songbird_phrase",
+      "kind": "spot",
+      "gain_db": -32.0,
+      "bouts_per_min": 5.0,
+      "spatial": {
+        "azimuth": 172,
+        "elevation": 42,
+        "distance": 14
+      }
+    }
+  ],
+  "sources": [
+    "malabar_thrush_dawn",
+    "shola_mist_air"
+  ]
+}

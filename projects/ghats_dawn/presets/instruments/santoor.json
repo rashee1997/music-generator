@@ -1,0 +1,162 @@
+{
+  "kind": "instrument",
+  "name": "santoor",
+  "summary": "Santoor (Kashmiri / Indian): Bright, shimmering, bell-like metallic attack with long undamped sustain and woody trapezoidal box warmth.",
+  "engine": "instrument/2",
+  "range": [
+    50,
+    86
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "wood_body",
+      "gain_db": -15.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.002,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 182.0,
+          "n": 4,
+          "ratios": [
+            1.0,
+            2.225,
+            6.264,
+            14.725
+          ],
+          "t60": 0.22,
+          "damp_exp": 0.5,
+          "gain_exp": 0.35
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "level_exp": 0.8
+      }
+    },
+    {
+      "name": "strings",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0024
+      },
+      "resonators": [
+        {
+          "kind": "waveguide",
+          "f1": "note",
+          "t60": 2.6,
+          "t60_at_hz": 440.0,
+          "decay_scale": 1.0,
+          "strings": 3,
+          "detune_cents": 1.65,
+          "detune_drift_cents": 0.3,
+          "strike_ratio": 0.125,
+          "strike_jitter": 0.06,
+          "stiffness": -0.16,
+          "pitch_droop_cents": 7.5,
+          "roll_min_ms": 0.25,
+          "roll_max_ms": 0.85
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.55,
+        "level_exp": 1.2
+      }
+    },
+    {
+      "name": "sympathetic_shimmer",
+      "gain_db": -24.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0016
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "law": "string",
+          "n": 10,
+          "t60": 4.5,
+          "damp_exp": 0.5,
+          "gain_exp": 0.2,
+          "strike_spread": 0.3
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.4
+      }
+    }
+  ],
+  "notes": "A light mallet strikes a course of strings near one eighth of their length; contact time about 1.5-3.5 ms (starting value), harder strikes shorter and brighter. A course of unison metal strings (waveguide loop: delay line, stiffness all-pass, one-pole loss) coupled to a hollow wooden soundboard.  Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
+    "Bank, B. and Sujbert, L., J. Acoust. Soc. Am. 117(4) (2005)",
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+  ],
+  "family": "struck_pitched",
+  "character": "A modelled santoor: bright hammered strings that ring over each other, the first light on the mist, then a rising run and a cascade that circles overhead.",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 7.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 6.0
+  },
+  "spatial": {
+    "azimuth": 110.0,
+    "elevation": 32.0,
+    "distance": 3.0,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.0,
+      "keyframes": [
+        {
+          "bar": 1,
+          "azimuth": 110,
+          "elevation": 32,
+          "distance": 3.0
+        },
+        {
+          "bar": 5,
+          "azimuth": -110,
+          "elevation": 38,
+          "distance": 3.2
+        },
+        {
+          "bar": 11,
+          "azimuth": 0,
+          "elevation": 50,
+          "distance": 2.8
+        },
+        {
+          "bar": 14,
+          "azimuth": 0,
+          "elevation": 50,
+          "distance": 2.8
+        }
+      ]
+    }
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  }
+}
