@@ -2781,20 +2781,20 @@
     "margin": 0.0,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 914 event(s) rejected as a dense burst, 77 as a steep attack; max cluster span 1.497 ms"
+    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 909 event(s) rejected as a dense burst, 79 as a steep attack; max cluster span 1.497 ms"
    },
    {
     "row": "loudness",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -15.122772729359035,
+    "value": -15.2576872441614,
     "unit": "LUFS",
     "threshold": -15.0,
-    "margin": -2.377227270640965,
+    "margin": -2.2423127558386007,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "-15.1 LUFS vs target -15.0 (tolerance 2.5 LU)"
+    "detail": "-15.3 LUFS vs target -15.0 (tolerance 2.5 LU)"
    },
    {
     "row": "true peak",
@@ -2820,7 +2820,7 @@
     "margin": -20.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.4 dBFS; 0 hole(s)"
+    "detail": "longest hole 0 ms (limit 20-1000 ms), floor -66.8 dBFS; 0 hole(s)"
    },
    {
     "row": "cut.hard",
@@ -2840,13 +2840,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 86.00216285053935,
+    "value": 86.02750102694942,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -74.00216285053935,
+    "margin": -74.02750102694942,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "end level -111.4 dBFS (limit -45), decay over final 300 ms 86.0 dB (limit 12); natural release"
+    "detail": "end level -111.3 dBFS (limit -45), decay over final 300 ms 86.0 dB (limit 12); natural release"
    },
    {
     "row": "clipping",
@@ -2866,10 +2866,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 2.0647904106458582e-06,
+    "value": 2.0813389965078567e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009979352095893543,
+    "margin": -0.0009979186610034922,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -2892,35 +2892,35 @@
       "start_s": 0.0,
       "end_s": 11.25,
       "energy": 0.35,
-      "level_db": -33.9341351798092
+      "level_db": -33.84366891489612
      },
      {
       "name": "Jig",
       "start_s": 11.25,
       "end_s": 28.125,
       "energy": 0.65,
-      "level_db": -24.860587429084095
+      "level_db": -25.630000575341843
      },
      {
       "name": "Polka",
       "start_s": 28.125,
       "end_s": 45.0,
       "energy": 0.75,
-      "level_db": -23.26231285364908
+      "level_db": -23.840502916468882
      },
      {
       "name": "Groove",
       "start_s": 45.0,
       "end_s": 67.5,
       "energy": 0.85,
-      "level_db": -20.52423817784548
+      "level_db": -20.638145335596626
      },
      {
       "name": "Finale",
       "start_s": 67.5,
       "end_s": 90.0,
       "energy": 1.0,
-      "level_db": -18.10956896324016
+      "level_db": -18.08634493656043
      }
     ]
    }

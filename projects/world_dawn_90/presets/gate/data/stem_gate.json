@@ -6,10 +6,10 @@
     "warns": 0,
     "rows": 154,
     "profile": "world_dawn",
-    "total_ms": 11614.446412999996,
+    "total_ms": 411.4228280000134,
     "timings": {
       "accordion": 0.0,
-      "bagpipe_highland": 1673.4136740000167,
+      "bagpipe_highland": 0.0,
       "balafon": 0.0,
       "bass_groove": 0.0,
       "bodhran": 0.0,
@@ -2830,8 +2830,8 @@
       }
     ],
     "duration_s": 93.20052154195011,
-    "cached_stems": 17,
-    "measured_stems": 1
+    "cached_stems": 18,
+    "measured_stems": 0
   },
   "rows": [
     {
