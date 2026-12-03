@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-03T08:13:55Z",
+  "timestamp": "2026-12-03T08:18:24Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/ghats_dawn/out/ghats_dawn.wav",
     "midi": "/home/user/music-generator/projects/ghats_dawn/midi/ghats_dawn_score.mid",
-    "duration_s": 31.337777777777777,
+    "duration_s": 31.3718820861678,
     "sample_rate": 44100,
     "outputs": [
       "stereo",
@@ -34,8 +34,8 @@
     "stems_dir": "/home/user/music-generator/projects/ghats_dawn/stems",
     "stem_count": 10,
     "metadata": "/home/user/music-generator/projects/ghats_dawn/out/ghats_dawn.json",
-    "version": 2,
-    "versioned_master": "ghats_dawn_v02.wav",
+    "version": 3,
+    "versioned_master": "ghats_dawn_v03.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -44,17 +44,17 @@
       "comment",
       "license"
     ],
-    "versioned_metadata": "/home/user/music-generator/projects/ghats_dawn/out/ghats_dawn_v02.json"
+    "versioned_metadata": "/home/user/music-generator/projects/ghats_dawn/out/ghats_dawn_v03.json"
   },
   "measurements": {
-    "integrated_lufs": -15.32381801479054,
+    "integrated_lufs": -15.310569501647723,
     "true_peak_dbtp": -1.5007495008015257,
-    "crest_factor_db": 18.424587372927345,
-    "mono_loss_db": -0.5414439933374031,
-    "mono_phone_loss_db": -0.06256505473708501,
+    "crest_factor_db": 18.425520638417872,
+    "mono_loss_db": -0.5100720487269017,
+    "mono_phone_loss_db": -0.062226568000903544,
     "clipped_samples": 0,
-    "mean_roughness": 0.0312,
-    "max_roughness": 0.0312,
+    "mean_roughness": 0.0311,
+    "max_roughness": 0.0311,
     "witek_bsi": 1.38,
     "melodic_entropy_bits": 3.29,
     "spiral_strain_end": 0.83
@@ -780,7 +780,7 @@
     {
       "level": "PASS",
       "check": "spatial_staging",
-      "detail": "8 of 8 staged track(s) use the binaural route; L/R correlation 0.77"
+      "detail": "8 of 8 staged track(s) use the binaural route; L/R correlation 0.78"
     },
     {
       "level": "PASS",
@@ -800,7 +800,7 @@
     {
       "level": "WARN",
       "check": "audio",
-      "detail": "low end is wide (-4 dB side/mid below 120 Hz) - mono the bass (mono_below)"
+      "detail": "low end is wide (-5 dB side/mid below 120 Hz) - mono the bass (mono_below)"
     },
     {
       "level": "INFO",
@@ -850,7 +850,7 @@
     {
       "level": "PASS",
       "check": "stereo.correlation",
-      "detail": "stereo: inter-channel correlation +0.77 (floor +0.15: below it the centre is cancelling)"
+      "detail": "stereo: inter-channel correlation +0.78 (floor +0.15: below it the centre is cancelling)"
     },
     {
       "level": "PASS",
@@ -865,7 +865,7 @@
     {
       "level": "PASS",
       "check": "end.abrupt",
-      "detail": "end level -106.1 dBFS (limit -45), decay over final 300 ms 57.2 dB (limit 12); natural release"
+      "detail": "end level -105.4 dBFS (limit -45), decay over final 300 ms 56.0 dB (limit 12); natural release"
     },
     {
       "level": "PASS",
@@ -930,7 +930,7 @@
     {
       "level": "PASS",
       "check": "imm_width",
-      "detail": "L/R correlation 0.77 (limit 0.95)"
+      "detail": "L/R correlation 0.78 (limit 0.95)"
     },
     {
       "level": "PASS",
@@ -955,7 +955,7 @@
     {
       "level": "PASS",
       "check": "imm_low_fold",
-      "detail": "below 250 Hz the mono fold loses 1.4 dB (limit 2.5): the low end holds on one speaker"
+      "detail": "below 250 Hz the mono fold loses 1.3 dB (limit 2.5): the low end holds on one speaker"
     },
     {
       "level": "PASS",
@@ -1055,7 +1055,7 @@
     {
       "level": "WARN",
       "check": "chem.reward_build",
-      "detail": "it rises through the lead-up at rank correlation -0.54 (want +0.40). 20.0 s lead, peak 0.65. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "it rises through the lead-up at rank correlation -0.55 (want +0.40). 20.0 s lead, peak 0.65. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
       "level": "INFO",
@@ -1075,12 +1075,12 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "measured pulse clarity 0.24 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "measured pulse clarity 0.25 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "WARN",
       "check": "chem.recovery",
-      "detail": "the piece ends 22% below its peak instead of coming down (want 35%). Lever: write a resolution section: slower, consonant, thinner, with a real cadence or a declared cliff. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
+      "detail": "the piece ends 23% below its peak instead of coming down (want 35%). Lever: write a resolution section: slower, consonant, thinner, with a real cadence or a declared cliff. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
     },
     {
       "level": "WARN",
@@ -1115,12 +1115,12 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"strings_swell\" and \"saraswati_veena\" overlap within 4 dB in sub, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"piano_lilt\" and \"saraswati_veena\" overlap within 4 dB in low-mid, mid, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"strings_swell\" and \"choir_welcome\" overlap within 4 dB in mid, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"strings_swell\" and \"saraswati_veena\" overlap within 4 dB in sub, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "INFO",
@@ -1170,7 +1170,7 @@
         "warns": 0,
         "rows": 89,
         "profile": "ghats_dawn",
-        "total_ms": 95.90854999987641,
+        "total_ms": 111.89471400030016,
         "timings": {
           "choir_welcome": 0.0,
           "ghatam": 0.0,
@@ -2833,17 +2833,17 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 314 event(s) rejected as a dense burst, 14 as a steep attack; max cluster span 1.497 ms"
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 318 event(s) rejected as a dense burst, 13 as a steep attack; max cluster span 1.497 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -15.32381801479054,
+            "value": -15.310569501647723,
             "unit": "LUFS",
             "threshold": -15.0,
-            "margin": -2.1761819852094604,
+            "margin": -2.1894304983522765,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-15.3 LUFS vs target -15.0 (tolerance 2.5 LU)"
@@ -2892,13 +2892,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 57.18704974098244,
+            "value": 56.01557800603967,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -45.18704974098244,
+            "margin": -44.01557800603967,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "end level -106.1 dBFS (limit -45), decay over final 300 ms 57.2 dB (limit 12); natural release"
+            "detail": "end level -105.4 dBFS (limit -45), decay over final 300 ms 56.0 dB (limit 12); natural release"
           },
           {
             "row": "clipping",
@@ -2918,10 +2918,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 5.493178606289669e-06,
+            "value": 5.1009755209521515e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009945068213937102,
+            "margin": -0.000994899024479048,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
@@ -2958,6 +2958,12 @@
     {
       "attempt": 2,
       "time": "2026-12-03T08:13:55Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 3,
+      "time": "2026-12-03T08:18:24Z",
       "fails": 0,
       "failing": []
     }

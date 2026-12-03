@@ -89,7 +89,7 @@
     "vel_sigma": 5.0
   },
   "spatial": {
-    "azimuth": 52.0,
+    "azimuth": 72,
     "elevation": 8.0,
     "distance": 2.4,
     "kind": "spot",
@@ -106,19 +106,19 @@
         },
         {
           "bar": 5,
-          "azimuth": 52,
+          "azimuth": 72,
           "elevation": 8,
           "distance": 2.4
         },
         {
           "bar": 11,
-          "azimuth": 30,
+          "azimuth": 45,
           "elevation": 8,
           "distance": 2.0
         },
         {
           "bar": 14,
-          "azimuth": 30,
+          "azimuth": 45,
           "elevation": 8,
           "distance": 2.0
         }
