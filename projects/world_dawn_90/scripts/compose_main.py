@@ -117,8 +117,9 @@ for k in range(1, 13):
     for o in (0.0, 1.5):
         for p in CH[c][2]:
             add('accordion', t0 + o, 1.0, p, 58 if o == 0 else 50)
-    if k in (1, 3, 5, 7, 9, 11):                           # the harmonium keeps the drone under the jig
-        add('harmonium', t0, 6.0, 57, 40); add('harmonium', t0, 6.0, 64, 36)
+    if k in (1, 3, 5, 7, 9, 11):                           # the harmonium keeps the drone under the jig (two voicings overlap, so it never stops)
+        for p_ in ([57, 64] if k % 4 == 1 else [52, 69]):
+            add('harmonium', t0, 6.6, p_, 40 if p_ in (57, 52) else 36)
 FID = {1: JA1, 2: JA2, 3: JA1, 4: JA2b, 5: JB1, 6: JB2}
 for k, notes in FID.items():
     place('fiddle', bar_in('S2', k)[0], notes, art='legato')
@@ -155,6 +156,10 @@ t0 = bar_in('S3', 18)[0]
 place('clarinet', t0, [(0, 1.0, A5, 98)])
 for j in range(4):                                                                  # djembe fill into the groove
     add('djembe', t0 + 1.0 + 0.25 * j, 0.25, 55 if j % 2 else 40, 60 + 8 * j)
+
+for j, (ps, ln) in enumerate([([57, 64], 8.6), ([52, 69], 8.6), ([57, 64], 8.6), ([52, 69], 8.6), ([57, 64], 4.4)]):   # a soft drone keeps the polka whole
+    for p_ in ps:
+        add('harmonium', 60.0 + 8.0 * j, ln, p_, 30)
 
 # ======================================= 4. AFRO-INDIAN GROOVE (4/4, bars 37-48, beats 96-144) ==========================
 DJ = [(0, 40, 100), (1.0, 55, 66), (1.5, 62, 60), (2.0, 40, 92), (2.5, 40, 70), (3.0, 55, 68), (3.5, 62, 76)]
@@ -228,6 +233,9 @@ for k in range(1, 13):
             add('djembe', t0 + o, 0.4, p, v - 18)
         for p in tri:
             add('accordion', t0 + 0.5, 0.4, p, 62); add('accordion', t0 + 2.5, 0.4, p, 62)
+    if k % 2:                                                                           # the drone's chord holds under the finale
+        for p_ in (b + 12, b + 19, tri[1]):
+            add('harmonium', t0, 8.6 if k < 11 else 4.0, p_, 40)
     # choir: open 'aah' on the chord, from bar 3
     if k >= 3:
         for j, p in enumerate([tri[0] + 12 + lift, tri[1] + 12 + lift, tri[2] + 12 + lift]):
