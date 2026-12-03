@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 10886 ms
+stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 2068 ms
 [PASS] stem.dc: stem "accordion": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "accordion": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "accordion": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -94,12 +94,12 @@ stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 10886 ms
 [PASS] stem.flatness: stem "piano_stage": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "stage_kit": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "stage_kit": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
-[PASS] stem.clicks: stem "stage_kit": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 398 event(s) rejected as a dense burst, 47 as a steep attack; max cluster span 1.497 ms
+[PASS] stem.clicks: stem "stage_kit": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 388 event(s) rejected as a dense burst, 32 as a steep attack; max cluster span 1.497 ms
 [INFO] stem.dropout: stem "stage_kit": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
 [INFO] stem.cut: stem "stage_kit": not applied: a percussive stem has no sustained level to cut at a section boundary
 [INFO] stem.edge: stem "stage_kit": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "stage_kit": not applied: a percussive stem is allowed a pulse
-[PASS] stem.dead: stem "stage_kit": own median -17.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.dead: stem "stage_kit": own median -17.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [PASS] stem.dc: stem "strings_swell": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "strings_swell": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "strings_swell": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 2 event(s) rejected as a dense burst, 5 as a steep attack; max cluster span 0.000 ms

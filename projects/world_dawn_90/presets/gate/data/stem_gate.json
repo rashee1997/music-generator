@@ -6,26 +6,26 @@
     "warns": 0,
     "rows": 154,
     "profile": "world_dawn",
-    "total_ms": 10886.013830000025,
+    "total_ms": 2067.5080610000123,
     "timings": {
-      "accordion": 2056.9521360000067,
-      "bagpipe_highland": 509.8916059999965,
-      "balafon": 980.5500619999634,
-      "bass_groove": 2377.7574279999953,
-      "bodhran": 342.69739500001606,
-      "brass_choir": 2934.5436890000087,
-      "clarinet": 957.9674529999807,
-      "djembe": 490.23949600001515,
-      "fiddle": 873.744151999972,
-      "harmonium": 1292.6329599999917,
-      "piano_stage": 2555.6734889999575,
-      "stage_kit": 1758.6527379999666,
-      "strings_swell": 2812.0099899999786,
-      "tabla": 406.0023939999837,
-      "tuba": 988.8162039999884,
-      "world_air": 1529.3480670000008,
-      "world_chant": 1029.668509999965,
-      "world_choir": 902.4815479999688
+      "accordion": 0.0,
+      "bagpipe_highland": 0.0,
+      "balafon": 0.0,
+      "bass_groove": 0.0,
+      "bodhran": 0.0,
+      "brass_choir": 0.0,
+      "clarinet": 0.0,
+      "djembe": 0.0,
+      "fiddle": 0.0,
+      "harmonium": 0.0,
+      "piano_stage": 0.0,
+      "stage_kit": 1603.6556660000088,
+      "strings_swell": 0.0,
+      "tabla": 0.0,
+      "tuba": 0.0,
+      "world_air": 0.0,
+      "world_chant": 0.0,
+      "world_choir": 0.0
     },
     "workers": 3,
     "metrics": [
@@ -1777,18 +1777,18 @@
         "stage": "stem",
         "stem": "stage_kit",
         "level": "PASS",
-        "value": 3.3400366951159546e-06,
+        "value": 3.179140621769589e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.000996659963304884,
+        "margin": -0.0009968208593782305,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"stage_kit\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          -7.793189050383093e-08,
-          -1.0688843124790895e-07
+          -8.623173054025818e-08,
+          -1.161545826206103e-07
         ],
-        "drift": 3.3400366951159546e-06
+        "drift": 3.179140621769589e-06
       },
       {
         "row": "stem.clipping",
@@ -1815,11 +1815,11 @@
         "margin": 0.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"stage_kit\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 398 event(s) rejected as a dense burst, 47 as a steep attack; max cluster span 1.497 ms",
+        "detail": "stem \"stage_kit\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 388 event(s) rejected as a dense burst, 32 as a steep attack; max cluster span 1.497 ms",
         "mad_count": 0,
         "lpc_count": 0,
-        "rejected": 398,
-        "attacks_ignored": 47,
+        "rejected": 388,
+        "attacks_ignored": 32,
         "max_cluster_span_ms": 1.4965986394557824
       },
       {
@@ -1889,14 +1889,14 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"stage_kit\": own median -17.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve",
+        "detail": "stem \"stage_kit\": own median -17.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "Finale",
             "start_s": 67.5,
-            "measured_db": -17.76,
-            "expected_db": -17.76,
+            "measured_db": -17.74,
+            "expected_db": -17.74,
             "dyn": 1.0
           }
         ],
@@ -2828,8 +2828,8 @@
       }
     ],
     "duration_s": 93.17684807256236,
-    "cached_stems": 0,
-    "measured_stems": 18
+    "cached_stems": 17,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -3310,7 +3310,7 @@
     {
       "level": "PASS",
       "row": "stem.clicks",
-      "detail": "stem \"stage_kit\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 398 event(s) rejected as a dense burst, 47 as a steep attack; max cluster span 1.497 ms"
+      "detail": "stem \"stage_kit\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 388 event(s) rejected as a dense burst, 32 as a steep attack; max cluster span 1.497 ms"
     },
     {
       "level": "INFO",
@@ -3335,7 +3335,7 @@
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"stage_kit\": own median -17.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve"
+      "detail": "stem \"stage_kit\": own median -17.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve"
     },
     {
       "level": "PASS",

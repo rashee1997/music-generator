@@ -1,5 +1,5 @@
 {
- "stamp": "20261203T101442",
+ "stamp": "20261203T102206",
  "project": "world_dawn_90",
  "level": "FAIL",
  "sources": {
@@ -19,7 +19,7 @@
   ],
   "stems": "18 processed stems from .cache/mix",
   "master": "out/_draft_world_dawn_90.wav",
-  "verdict": "2026-12-03T09:44:41Z"
+  "verdict": "2026-12-03T10:14:43Z"
  },
  "binding": [
   {
@@ -30,7 +30,7 @@
    "threshold": 0.0,
    "unit": "events",
    "safety": -1.0,
-   "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 868 event(s) rejected as a dense burst, 89 as a steep attack; max cluster span 1.497 ms"
+   "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 871 event(s) rejected as a dense burst, 80 as a steep attack; max cluster span 1.497 ms"
   }
  ],
  "advisory": [
@@ -252,8 +252,8 @@
     0.02
    ],
    "true peak::-": [
-    0.0002498336005085644,
-    0.0002498336005085644
+    0.0002494233580594418,
+    0.0002494233580594418
    ],
    "dropout::-": [
     1.0,
@@ -272,8 +272,8 @@
     0.0
    ],
    "master.dc::-": [
-    0.09972225608026025,
-    0.09972225608026025
+    0.09971805502395632,
+    0.09971805502395632
    ]
   },
   "conflicts": [],
@@ -337,9 +337,9 @@
  "forensics": [
   {
    "t": 88.2413,
-   "step": 0.03975,
+   "step": 0.03999,
    "threshold": 0.02728,
-   "over_threshold_db": 3.27,
+   "over_threshold_db": 3.32,
    "z": 11.7,
    "kind": "single source",
    "trusted": true,
@@ -347,19 +347,19 @@
    "owners": [
     {
      "stem": "stage_kit",
-     "share": 0.873,
-     "signed": 0.03072
+     "share": 0.874,
+     "signed": 0.03096
     }
    ],
-   "raw_step_fs": 0.0771,
+   "raw_step_fs": 0.0775,
    "notes": []
   }
  ],
  "notes": [
   "clicks: sham replay (no change) reproduces the gate's 1 event(s) exactly (decomposition R^2 0.961); counterfactuals below are priced on a model that passes its own test",
   "clicks: model resolution 0.3 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
-  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.96); gains accordion 1.46, bagpipe_highland 1.65, balafon 1.05, bass_groove 0.25, bodhran 2.14, brass_choir 0.77, clarinet 1.92, djembe 0.06, fiddle 2.88, harmonium 1.15, piano_stage 1.95, stage_kit 0.87, strings_swell 0.91, tabla 1.55, tuba 2.19, world_air 2.69, world_chant 2.28, world_choir 0.85",
-  "event 88.241s [single source] stage_kit 87%; step 0.0398 vs threshold 0.0273 (+3.3 dB over)",
-  "clicks: cutting the band of stage_kit is NOT monotone (replay: -3 dB -> 0 event(s), -9 dB -> 0 event(s), -12 dB -> 0 event(s), -6 dB -> 2 event(s) against 1 now): its highs set the floor the threshold is taken against, so the lever is priced at zero and the cut belongs on the part that makes the transient"
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.96); gains accordion 1.46, bagpipe_highland 1.65, balafon 1.06, bass_groove 0.23, bodhran 2.14, brass_choir 0.77, clarinet 1.92, djembe 0.06, fiddle 2.88, harmonium 1.15, piano_stage 1.95, stage_kit 0.87, strings_swell 0.91, tabla 1.55, tuba 2.19, world_air 2.69, world_chant 2.28, world_choir 0.85",
+  "event 88.241s [single source] stage_kit 87%; step 0.0400 vs threshold 0.0273 (+3.3 dB over)",
+  "clicks: cutting the band of stage_kit is NOT monotone (replay: -3 dB -> 0 event(s), -9 dB -> 0 event(s), -12 dB -> 0 event(s), -6 dB -> 1 event(s) against 1 now): its highs set the floor the threshold is taken against, so the lever is priced at zero and the cut belongs on the part that makes the transient"
  ]
 }

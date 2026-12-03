@@ -98,7 +98,7 @@
       "flow": {
         "u_m_s": 1.6,
         "gust_corner_hz": 0.08,
-        "intensity": 0.18
+        "intensity": 0.07
       },
       "k_dipole": 0.001,
       "strouhal": {
@@ -131,7 +131,7 @@
       "name": "malabar_thrush",
       "call": "songbird_phrase",
       "salience": "foreground",
-      "power_w": 0.005999999999999998,
+      "power_w": 0.0030071234017636328,
       "bouts_per_min": 2.5,
       "individuals": 2,
       "first_s": 12.0,
@@ -209,7 +209,7 @@
       "name": "dawn_robin",
       "call": "songbird_phrase",
       "salience": "foreground",
-      "power_w": 0.003999999999999999,
+      "power_w": 0.0020047489345090884,
       "bouts_per_min": 4,
       "individuals": 2,
       "first_s": 2.0,
@@ -295,7 +295,7 @@
       "name": "far_cuckoo",
       "call": "cuckoo_two_note",
       "salience": "foreground",
-      "power_w": 0.002999999999999999,
+      "power_w": 0.0015035617008818164,
       "bouts_per_min": 1.5,
       "individuals": 1,
       "first_s": 24.0,

@@ -28,7 +28,7 @@ harmonium,Polka,-23.15,-24.19,0.75
 harmonium,Groove,-24.19,-23.11,0.85
 harmonium,Finale,-24.54,-21.69,1.0
 piano_stage,Finale,-30.33,-30.33,1.0
-stage_kit,Finale,-17.76,-17.76,1.0
+stage_kit,Finale,-17.74,-17.74,1.0
 strings_swell,Sunrise,-49.89,-52.35,0.35
 strings_swell,Jig,-46.97,-46.97,0.65
 strings_swell,Finale,-29.43,-43.23,1.0

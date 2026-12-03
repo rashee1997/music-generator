@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-03T10:14:43Z",
+  "timestamp": "2026-12-03T10:22:06Z",
   "status": "FAILED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/world_dawn_90/out/_draft_world_dawn_90.wav",
@@ -33,22 +33,22 @@
     "stem_count": 18
   },
   "measurements": {
-    "integrated_lufs": -15.23003181951178,
-    "true_peak_dbtp": -1.5007495008015257,
-    "crest_factor_db": 18.130756776366546,
-    "mono_loss_db": -0.3069192343642536,
-    "mono_phone_loss_db": -0.04741501176062237,
+    "integrated_lufs": -15.23008707225667,
+    "true_peak_dbtp": -1.5007482700741783,
+    "crest_factor_db": 18.13055557788963,
+    "mono_loss_db": -0.3117122633887972,
+    "mono_phone_loss_db": -0.0474268627290976,
     "clipped_samples": 0,
-    "mean_roughness": 0.0285,
-    "max_roughness": 0.074,
+    "mean_roughness": 0.0284,
+    "max_roughness": 0.0739,
     "witek_bsi": 0.0,
     "melodic_entropy_bits": 2.47,
     "spiral_strain_end": 1.65
   },
   "ci_summary": {
-    "pass": 233,
+    "pass": 234,
     "warn": 34,
-    "fail": 3
+    "fail": 2
   },
   "ci_tiers": {
     "1": {
@@ -64,9 +64,9 @@
       "name": "expressive",
       "blocks": "certification",
       "rows": 98,
-      "pass": 69,
+      "pass": 70,
       "warn": 17,
-      "fail": 2,
+      "fail": 1,
       "info": 10
     },
     "3": {
@@ -572,7 +572,7 @@
     {
       "level": "PASS",
       "check": "stem.clicks",
-      "detail": "stem \"stage_kit\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 398 event(s) rejected as a dense burst, 47 as a steep attack; max cluster span 1.497 ms"
+      "detail": "stem \"stage_kit\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 388 event(s) rejected as a dense burst, 32 as a steep attack; max cluster span 1.497 ms"
     },
     {
       "level": "INFO",
@@ -597,7 +597,7 @@
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"stage_kit\": own median -17.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve"
+      "detail": "stem \"stage_kit\": own median -17.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve"
     },
     {
       "level": "PASS",
@@ -1410,9 +1410,9 @@
       "detail": "every accompaniment stem sits within its role allowance of the lead"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "check": "spatial.z_separation",
-      "detail": "\"bass_groove\" and \"stage_kit\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.51) and sit 22 deg apart (azimuth 22, elevation 0); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth"
+      "detail": "closest competing pair \"accordion\"/\"strings_swell\": band envelope overlap 0.73 (limit 0.50), 44 deg apart (azimuth 40, elevation 18); every pair that shares the midrange in the climax is separated"
     },
     {
       "level": "WARN",
@@ -1607,7 +1607,7 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "the drive pool averages 0.27 (want 0.4); bar syncopation 0.00 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.20 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "the drive pool averages 0.27 (want 0.4); bar syncopation 0.00 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.19 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "WARN",
@@ -1667,7 +1667,7 @@
     {
       "level": "INFO",
       "check": "env.loop_stationarity",
-      "detail": "\"world_air\": no generator declared stationary: not measured"
+      "detail": "\"world_air\": canopy_wind over 60 s: band level moves 1.6 dB between windows, chunk-edge seam 0.07 dB, envelope repeat 0.16"
     },
     {
       "level": "INFO",
@@ -1707,22 +1707,22 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"bagpipe_highland\" and \"accordion\" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"harmonium\" and \"accordion\" overlap within 4 dB in low-mid, mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"bagpipe_highland\" and \"piano_stage\" overlap within 4 dB in mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"harmonium\" and \"tuba\" overlap within 4 dB in low-mid, mid, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"bagpipe_highland\" and \"world_chant\" overlap within 4 dB in mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"harmonium\" and \"balafon\" overlap within 4 dB in sub, mid, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:low-end congestion",
-      "detail": "5 stems carry their weight below 120 Hz (bodhran, tabla, bass_groove, djembe, stage_kit): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
+      "detail": "5 stems carry their weight below 120 Hz (bodhran, djembe, tabla, bass_groove, stage_kit): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
     },
     {
       "level": "INFO",
@@ -1752,7 +1752,7 @@
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "646 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "645 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -1761,7 +1761,7 @@
     "stopped": null,
     "cache": {
       "dir": "/home/user/music-generator/projects/world_dawn_90/.cache/mix",
-      "hits": 0,
+      "hits": 1,
       "stems": 18
     },
     "stages": {
@@ -1772,26 +1772,26 @@
         "warns": 0,
         "rows": 154,
         "profile": "world_dawn",
-        "total_ms": 10886.013830000025,
+        "total_ms": 2067.5080610000123,
         "timings": {
-          "accordion": 2056.9521360000067,
-          "bagpipe_highland": 509.8916059999965,
-          "balafon": 980.5500619999634,
-          "bass_groove": 2377.7574279999953,
-          "bodhran": 342.69739500001606,
-          "brass_choir": 2934.5436890000087,
-          "clarinet": 957.9674529999807,
-          "djembe": 490.23949600001515,
-          "fiddle": 873.744151999972,
-          "harmonium": 1292.6329599999917,
-          "piano_stage": 2555.6734889999575,
-          "stage_kit": 1758.6527379999666,
-          "strings_swell": 2812.0099899999786,
-          "tabla": 406.0023939999837,
-          "tuba": 988.8162039999884,
-          "world_air": 1529.3480670000008,
-          "world_chant": 1029.668509999965,
-          "world_choir": 902.4815479999688
+          "accordion": 0.0,
+          "bagpipe_highland": 0.0,
+          "balafon": 0.0,
+          "bass_groove": 0.0,
+          "bodhran": 0.0,
+          "brass_choir": 0.0,
+          "clarinet": 0.0,
+          "djembe": 0.0,
+          "fiddle": 0.0,
+          "harmonium": 0.0,
+          "piano_stage": 0.0,
+          "stage_kit": 1603.6556660000088,
+          "strings_swell": 0.0,
+          "tabla": 0.0,
+          "tuba": 0.0,
+          "world_air": 0.0,
+          "world_chant": 0.0,
+          "world_choir": 0.0
         },
         "workers": 3,
         "metrics": [
@@ -3543,18 +3543,18 @@
             "stage": "stem",
             "stem": "stage_kit",
             "level": "PASS",
-            "value": 3.3400366951159546e-06,
+            "value": 3.179140621769589e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000996659963304884,
+            "margin": -0.0009968208593782305,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"stage_kit\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -7.793189050383093e-08,
-              -1.0688843124790895e-07
+              -8.623173054025818e-08,
+              -1.161545826206103e-07
             ],
-            "drift": 3.3400366951159546e-06
+            "drift": 3.179140621769589e-06
           },
           {
             "row": "stem.clipping",
@@ -3581,11 +3581,11 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"stage_kit\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 398 event(s) rejected as a dense burst, 47 as a steep attack; max cluster span 1.497 ms",
+            "detail": "stem \"stage_kit\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 388 event(s) rejected as a dense burst, 32 as a steep attack; max cluster span 1.497 ms",
             "mad_count": 0,
             "lpc_count": 0,
-            "rejected": 398,
-            "attacks_ignored": 47,
+            "rejected": 388,
+            "attacks_ignored": 32,
             "max_cluster_span_ms": 1.4965986394557824
           },
           {
@@ -3655,14 +3655,14 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"stage_kit\": own median -17.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve",
+            "detail": "stem \"stage_kit\": own median -17.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "Finale",
                 "start_s": 67.5,
-                "measured_db": -17.76,
-                "expected_db": -17.76,
+                "measured_db": -17.74,
+                "expected_db": -17.74,
                 "dyn": 1.0
               }
             ],
@@ -4594,12 +4594,12 @@
           }
         ],
         "duration_s": 93.17684807256236,
-        "cached_stems": 0,
-        "measured_stems": 18
+        "cached_stems": 17,
+        "measured_stems": 1
       },
       "mix": {
         "stage": "mix",
-        "fails": 3,
+        "fails": 2,
         "warns": 34,
         "metrics": [
           {
@@ -4615,17 +4615,17 @@
               88.2438
             ],
             "calibrated": true,
-            "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 868 event(s) rejected as a dense burst, 89 as a steep attack; max cluster span 1.497 ms"
+            "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 871 event(s) rejected as a dense burst, 80 as a steep attack; max cluster span 1.497 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -15.23003181951178,
+            "value": -15.23008707225667,
             "unit": "LUFS",
             "threshold": -15.0,
-            "margin": -2.2699681804882204,
+            "margin": -2.2699129277433308,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-15.2 LUFS vs target -15.0 (tolerance 2.5 LU)"
@@ -4635,10 +4635,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.5007495008015257,
+            "value": -1.5007482700741783,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -0.0007495008015256932,
+            "margin": -0.0007482700741783255,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -4674,10 +4674,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 84.2306515256751,
+            "value": 84.23854292907174,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -72.2306515256751,
+            "margin": -72.23854292907174,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "end level -112.0 dBFS (limit -45), decay over final 300 ms 84.2 dB (limit 12); natural release"
@@ -4700,10 +4700,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 2.777439197397495e-06,
+            "value": 2.819449760436836e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009972225608026026,
+            "margin": -0.0009971805502395632,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -4726,35 +4726,35 @@
                 "start_s": 0.0,
                 "end_s": 11.25,
                 "energy": 0.35,
-                "level_db": -33.285854164458684
+                "level_db": -33.28557597945808
               },
               {
                 "name": "Jig",
                 "start_s": 11.25,
                 "end_s": 28.125,
                 "energy": 0.65,
-                "level_db": -25.641002423666695
+                "level_db": -25.640724336270047
               },
               {
                 "name": "Polka",
                 "start_s": 28.125,
                 "end_s": 45.0,
                 "energy": 0.75,
-                "level_db": -22.979198152226314
+                "level_db": -22.978920058616016
               },
               {
                 "name": "Groove",
                 "start_s": 45.0,
                 "end_s": 67.5,
                 "energy": 0.85,
-                "level_db": -20.876855528412847
+                "level_db": -20.883076403136247
               },
               {
                 "name": "Finale",
                 "start_s": 67.5,
                 "end_s": 90.0,
                 "energy": 1.0,
-                "level_db": -18.102296041765975
+                "level_db": -18.11152925297933
               }
             ]
           }
@@ -4838,6 +4838,15 @@
         "clicks: 1 click event(s): 0 single-sample jump(s) above 0.5 FS; high-pass MAD found 1 and LPC 0. Check the sample start or add a 2-5 ms fade-in at that note",
         "ambient_bed: rapid gain pumping on \"world_air\" (7.1 dB jump at 82.5s, limit 4.1). Smooth ducker release or use sigmoid crossfade",
         "spatial.z_separation: \"bass_groove\" and \"stage_kit\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.51) and sit 22 deg apart (azimuth 22, elevation 0); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth"
+      ]
+    },
+    {
+      "attempt": 9,
+      "time": "2026-12-03T10:22:06Z",
+      "fails": 2,
+      "failing": [
+        "clicks: 1 click event(s): 0 single-sample jump(s) above 0.5 FS; high-pass MAD found 1 and LPC 0. Check the sample start or add a 2-5 ms fade-in at that note",
+        "ambient_bed: rapid gain pumping on \"world_air\" (7.1 dB jump at 82.5s, limit 4.1). Smooth ducker release or use sigmoid crossfade"
       ]
     }
   ]

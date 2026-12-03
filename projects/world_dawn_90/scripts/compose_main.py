@@ -339,7 +339,7 @@ def shape():
         for n in tracks.get(name, []):
             arch = math.sin(math.pi * ((n['t'] % 8.0) / 8.0))
             acc = 1.0 + (0.06 if n['t'] % 1.0 == 0 else -0.04)
-            n['v'] = int(max(1, min(127, n['v'] * (0.72 + 0.56 * arch) * acc)))
+            n['v'] = int(max(1, min(127, n['v'] * (0.60 + 0.40 * arch) * acc)))
     for n in tracks.get('world_chant', []):                          # long and short calls
         n['d'] = round(n['d'] * (1.0 + 1.5 * ((int(n['t']) * 7) % 3 == 0)), 3)
     # piano and strings in the finale: alternate bars use another inversion

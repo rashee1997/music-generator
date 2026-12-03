@@ -264,8 +264,8 @@
         {
           "section": "Finale",
           "start_s": 67.5,
-          "measured_db": -17.76,
-          "expected_db": -17.76,
+          "measured_db": -17.74,
+          "expected_db": -17.74,
           "dyn": 1.0
         }
       ]
