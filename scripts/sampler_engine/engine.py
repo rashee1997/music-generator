@@ -19,7 +19,7 @@ Per note:
   envelope    `ampeg_attack` (linear) at the start; at the note-off an exponential release that is 60 dB down after
               `ampeg_release` seconds; the level is the region's `volume` x (velocity / 127) ** 2 (SFZ amp_veltrack 100).
 
-What it does not do (said, not faked): legato transition samples, filters, LFOs, pitch bend curves, release-trigger
+What it does not do (said, not faked): legato transition samples, filters, LFOs, vibrato, release-trigger
 regions and the SFZ <effect> bus. `sfz.ignored_opcodes(path)` lists the opcodes a patch uses that are not played.
 """
 import threading
@@ -59,6 +59,25 @@ def legato_config(v):
             raise ValueError(f'sfz block legato: unknown key(s) {bad}; known: {sorted(base)}')
         base = deep_merge.merge(base, v)
     return base
+
+
+def bend_config():
+    """The score-level bend (`gl` / `gs`) settings: references/data/presets/sampler/sampler.json `bend`."""
+    import engine_data
+    return engine_data.block('sampler', 'bend')
+
+
+def bend_ratio(glide_cents, glide_s, sr, n, cfg=None):
+    """n playback-rate multipliers for a note written with `gl` (cents) and `gs` (seconds): it starts `glide_cents` off pitch
+    and slides in along (1 - age/gs)^curve_power, as the General MIDI path does. None when the note carries no bend."""
+    if not glide_cents:
+        return None
+    cfg = cfg or bend_config()
+    cents = float(np.clip(glide_cents, -cfg['max_cents'], cfg['max_cents']))
+    gs = float(np.clip(cfg['glide_s'] if glide_s is None else glide_s, cfg['min_s'], cfg['max_s']))
+    age = np.arange(n) / float(sr)
+    slide = cents * (1.0 - np.minimum(age / gs, 1.0)) ** float(cfg['curve_power'])
+    return 2.0 ** (slide / 1200.0)
 
 
 def pedal_release(t_end, pedal):
@@ -289,7 +308,7 @@ def _pick(patch, layer_key, regs, cfg, counters, rng):
     return regs
 
 
-def _region_audio(r, p, cents, n_need, sr, cfg, join=None):
+def _region_audio(r, p, cents, n_need, sr, cfg, join=None, bend=None):
     """One region's audio for a note. `join` = (legato settings, glide semitones) starts the note where the recording has
     settled and slides its pitch in from the previous note."""
     x = pool.load(r['sample'], sr)
@@ -306,6 +325,8 @@ def _region_audio(r, p, cents, n_need, sr, cfg, join=None):
         start += min(skip, int(float(lg['skip_max_s']) * sr), len(x) // 2)
         if semis and abs(semis) <= lg['glide_max_semitones']:
             ratio = ratio * glide_ratio(lg['glide_s'], semis, sr, n_need)
+    if bend is not None:                                   # a written `gl`/`gs`: the pitch slides in from `gl` cents away
+        ratio = ratio * bend
     need_src = int(start + (np.sum(ratio) if np.ndim(ratio) else n_need * ratio)) + 8
     if cfg['loop']:
         if region and need_src > region[1]:
@@ -446,6 +467,7 @@ def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, see
         layers = _layers(regs)
         v = float(np.clip(float(e['v']), 1.0, 127.0))
         cents = float(e.get('c') or 0.0)
+        bend = bend_ratio(float(e.get('gl') or 0.0), e.get('gs'), sr, n)
         if c['dyn_xfade'] and dyn_level is not None:
             step = max(1, int(c['control_s'] * sr))
             tc = t0 + np.arange(0, n + step, step) / sr
@@ -481,7 +503,7 @@ def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, see
             join = (lg, int(notes[prv][0]['p']) - int(e['p'])) if prv is not None else None
             for r in _pick(patch, (lo, hi), lregs, c, counters, rng):
                 attack = max(attack, float(r.get('ampeg_attack') or 0.0))
-                a = _region_audio(r, int(e['p']), cents, n, sr, c, join)
+                a = _region_audio(r, int(e['p']), cents, n, sr, c, join, bend)
                 y += a * (w[:, None] if np.ndim(w) else w)
         y *= (gain[:, None] if np.ndim(gain) else gain)
         if prv is None and nxt is None:

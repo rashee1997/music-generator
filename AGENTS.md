@@ -295,7 +295,7 @@ different set of levers. Using GM habits on an SFZ track is what leaves it sound
 | humanize timing, velocity, strum and the articulation gate, exactly as GM | `per_note_channels`, `sustained` |
 | one dynamics curve (the written arc, plus a per-note arch on a monophonic line) on CC11, CC7 or CC1 every 15 ms | per-note `vibrato`, `expression` envelopes, `detune_cents` |
 | constant `controls` at t=0 (a library's own vibrato knob) | per-note pitch scoop, LFO vibrato |
-| `keyswitches` driven by each note's `art` | microtonal `c`, the `gl`/`gs` glide |
+| `keyswitches` driven by each note's `art` | round-robin choice from the score on the sfizz engine |
 | slurred legato: 25 ms overlap, -20 c glide, vel x0.88, 25 ms partial ramp | round-robin choice from the score |
 | `trim_db`, `dc_hp_hz`, `attack_fade_s` measured per project | `dsp.enhance_sf2_dynamics` (dynamic tilt and saturation) - GM only |
 | native: velocity and expression crossfades, `splits`, cents offsets (`c`) | native: slurred-legato overlap (the sfizz path's) |
@@ -317,8 +317,7 @@ different set of levers. Using GM habits on an SFZ track is what leaves it sound
    for the 3-5 kHz brightness the free sets share.
 7. **Fix a library defect at its own key, after measuring it.** `attack_fade_s` for an onset that starts on a hard step,
    `dc_hp_hz` for a DC offset. Never in advance.
-8. **Unsupported is said, not approximated.** A microtonal `c` or a `gl` glide on an SFZ track is dropped by the renderer:
-   move that part to a path that supports it, or change the part.
+8. **Unsupported is said, not approximated.** A microtonal `c` or a `gl`/`gs` glide plays on the native sampler (the recording is resampled, so its timbre moves with its pitch: use cents to a few semitones); on `"engine": "sfizz"` it is dropped by the renderer: move that part to the native engine, or change the part.
 9. **Report what ran.** Library, patch, the articulations used, whether `fallback: "gm"` fired, and that nothing was
    auditioned unless `listen.py` ran.
 

@@ -1456,7 +1456,7 @@ def _track_cache_dir():
     return d
 
 
-_RENDERER_VERSION = 'natural-16'   # bump when the renderer changes what a stem sounds like or reports (16: a recorded key struck again replaces the earlier strike; 15: pedal and legato in the native sampler)
+_RENDERER_VERSION = 'natural-17'   # bump when the renderer changes what a stem sounds like or reports (17: a written gl/gs bends a recorded note in the native sampler; 16: a recorded key struck again replaces the earlier strike; 15: pedal and legato in the native sampler)
 _CODE_HASH = None
 
 

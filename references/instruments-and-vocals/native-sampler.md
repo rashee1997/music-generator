@@ -137,3 +137,12 @@ measured trim.
 | `stem.edge` | a part that stops before its last written note ends (a short articulation on a long note) |
 | `stem.tick` | a periodic onset grid that the written notes do not explain |
 | `realism.velocity_response` | a part's brightness following its written velocity |
+
+## 1d. A written bend (`gl`, `gs`)
+
+A note written with `gl` (cents) starts that far off pitch and slides in over `gs` seconds along the same curve as the General
+MIDI path (`slide = gl * (1 - age/gs)^2`), so one score bends alike in both modes. The numbers (default `gs` 0.14 s, the
+curve power, the largest bend 1200 cents, the shortest and longest `gs`) are `bend` in
+`references/data/presets/sampler/sampler.json`. A recording is bent by resampling, so its timbre moves with its pitch: use it
+for cents to a few semitones (a scoop, a fall, a meend), and a larger slide on a modelled or GM part. The per-note `c`
+(cents) plays too. Renderer natural-17.

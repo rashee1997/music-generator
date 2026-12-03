@@ -61,5 +61,13 @@
     "held_to_s": 0.45,
     "max_gap_s": 0.4,
     "provenance": "Starting values for comparing a part rendered from recordings with the same part on the GM program (scripts/helpers/sampling_parity.py). A window is 'silent while written' when the part is quiet_below_p90_db under its own 90th-percentile level inside a span the score writes as sounding; an onset's 'burst' is the energy above burst_highpass_hz in its first burst_window_s against the held tone held_from_s..held_to_s later, for onsets that follow the previous note within max_gap_s. MEASURED on antigravity_theme (2026-12-03): GM parts were silent while written 0.1-2.9 % (melodic parts) and their onset bursts were -2.9 to -2.8 dB (median) and up to +3.1 dB (p90); the recorded parts before legato, pedal and sustained patches were silent 10-19 % (horn, cello, piano arp) and burst up to +9.4 dB (p90). The two allowances are the measured GM spread plus a margin; they say a recorded part differs from the GM design, not that it sounds worse."
+  },
+  "bend": {
+    "glide_s": 0.14,
+    "min_s": 0.02,
+    "max_s": 2.0,
+    "curve_power": 2.0,
+    "max_cents": 1200,
+    "provenance": "A note written with gl (cents) starts that far off pitch and slides in over gs seconds, along the same curve as the General MIDI path (slide = gl * (1 - age/gs)^curve_power, render_natural.py), so one score bends the same way on both. glide_s is the General MIDI path's default (GLIDE_S 0.14), curve_power 2 its law, max_cents its pitch-bend range (BEND_SEMIS 12). A recording is bent by resampling, which moves its timbre with its pitch: the bend is for cents to a few semitones. min_s and max_s keep gs inside what a recording can bear (starting values)."
   }
 }

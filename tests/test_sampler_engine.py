@@ -327,6 +327,39 @@ class TestPedal(unittest.TestCase):
         self.assertTrue(np.array_equal(a, b))
 
 
+class TestBend(unittest.TestCase):
+    """A note written with `gl` (cents) and `gs` (seconds) slides into its pitch, as on the General MIDI path."""
+    off = {'round_robin': False, 'vel_xfade': 0}
+
+    def test_no_bend_is_bit_identical(self):
+        patch = bow_fixture()
+        a = se.render_events(patch, [ev(0.0, 1.0)], SR, cfg=self.off)
+        b = se.render_events(patch, [ev(0.0, 1.0, gl=0.0)], SR, cfg=self.off)
+        self.assertTrue(np.array_equal(a, b))
+        self.assertIsNone(se.bend_ratio(0.0, 0.1, SR, 100))
+
+    def test_ratio_starts_off_pitch_and_settles(self):
+        r = se.bend_ratio(-200.0, 0.14, SR, int(0.5 * SR))
+        self.assertAlmostEqual(float(r[0]), 2 ** (-200 / 1200), places=6)
+        self.assertTrue(np.allclose(r[int(0.14 * SR) + 1:], 1.0))
+        self.assertTrue(np.all(np.diff(r) >= -1e-12))                        # rises monotonically to the note's pitch
+
+    def test_a_bent_note_starts_flat_and_ends_on_its_pitch(self):
+        patch = bow_fixture()
+        y = se.render_events(patch, [ev(0.0, 1.2, p=69, gl=-200.0, gs=0.3)], SR, cfg=self.off)
+        early = f0_of(y[int(0.01 * SR):int(0.06 * SR)], 360, 470)
+        late = f0_of(y[int(0.8 * SR):int(1.1 * SR)], 420, 460)
+        self.assertLess(early, 440.0 * 2 ** (-100 / 1200))                   # well under the written pitch at the start
+        self.assertLess(abs(1200 * np.log2(late / 440.0)), 2.0)              # and on it once the glide is over
+
+    def test_the_default_length_and_the_range_come_from_data(self):
+        cfg = se.bend_config()
+        r = se.bend_ratio(100.0, None, SR, SR)
+        self.assertTrue(np.allclose(r[int(cfg['glide_s'] * SR) + 1:], 1.0))
+        big = se.bend_ratio(5000.0, 0.1, SR, 10)
+        self.assertAlmostEqual(float(big[0]), 2 ** (cfg['max_cents'] / 1200), places=6)
+
+
 class TestLegato(unittest.TestCase):
     cfg = {'round_robin': False, 'vel_xfade': 0, 'legato': True}
     off = {'round_robin': False, 'vel_xfade': 0}
