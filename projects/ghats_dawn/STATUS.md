@@ -11,3 +11,4 @@
 - Preflight note: `groove_pocket_lock` measures the autocorrelation at the score's base `ts` only and ignores `meter_plan` (a 7/8 base measured 0.23, 6/8 and 4/4 measure 0.43-0.45). The base `ts` is the 6/8 of the longest section; `meter_plan` still carries the real 7/8, 6/8, 4/4 plan. No threshold was changed. To confirm the plan is honoured in the render, check the bar map in the pipeline log.
 - imm.surround_ratio fault (-11.4 dB vs window -9..-2): tanpura -24->-88, ghatam 38->80, piano -42->-60, strings -78->-102 deg.
 - channel.bars (7.1) FC +9.4 dB at bar 8 (veena answer): veena trajectory 52->72 deg (bar 5), 30->45 (bar 11/14).
+- channel.bars FC jump = violin re-entry at 16.25 s after resting 12.5-16 s (measured FC -41 dB then -24); veena move did not change it. Fix in notes: violin holds a pp A (beats 20-25.9) under the veena answer.

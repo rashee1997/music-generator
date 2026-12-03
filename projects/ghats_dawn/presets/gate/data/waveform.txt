@@ -1,5 +1,5 @@
 file: /home/user/music-generator/projects/ghats_dawn/out/_draft_ghats_dawn.wav
-duration_s: 31.372
+duration_s: 31.365
 sample_rate: 44100
 sections:
   Mist: 0.00-8.75 s, dyn 0.30
