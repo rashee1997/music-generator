@@ -693,7 +693,10 @@ class HoaBus:
         track_space = mixer.resolve_space(sp['space']) if sp.get('space') else None
         near = ((track_space or self.space).get('distance') or {}).get('near_field')
         temp_c, rh = (None if sp.get('temp_c') is None else float(sp['temp_c'])), (None if sp.get('rh') is None else float(sp['rh']))
-        hw = mixer.pair_half_width(y, sp, self.imm) if p is None else 0.0
+        wet = float(spec.get('input_dryness') or 0.0) > 0.0
+        # a recorded stereo stem is a pair in the field too: two sources at +-half width rather than one folded
+        # point that loses the recording's own L/R and ITD (VSCO audit F4)
+        hw = mixer.pair_half_width(y, sp, self.imm) if p is None and (self.imm or wet) else 0.0
         parts = ([(y[:, 0], az - hw, 0.707), (y[:, 1], az + hw, 0.707)] if hw > 0 and y.shape[1] == 2
                  else [(y.mean(axis=1), az, 1.0)])
         back = max(dist, 1.0)                            # the mixer already applied 1/r for the track's own distance

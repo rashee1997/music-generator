@@ -645,6 +645,30 @@ def _is_sfz_track(tr):
     return bool(tr.get('sfz') or (inst_cfg and inst_cfg.get('sfz')))
 
 
+def _is_wet_track(tr, inst_cfg=None):
+    """True when this part plays a recording that already carries its room (see part_profile.py).
+
+    Every existing part is a dry single-layer bank, so this is False for the whole SF2/GM path and nothing it
+    gates changes there.
+    """
+    import part_profile
+    return part_profile.is_wet(part_profile.for_track(tr, inst_cfg))
+
+
+def _bank_laws(stem, tr, inst_cfg, role, ev, seed):
+    """The family laws and the SF2 dynamic envelope a single-layer bank needs, or the stem untouched.
+
+    `velocity_brightness` / `velocity_attack` / `noise_layer` exist because one sample layer cannot be soft, and
+    `enhance_sf2_dynamics` exists because a GM bank has no dynamics. A recorded library has both: its pp layer is a
+    softer take ('the rosin is on the sample'), so applying the law again darkens and slows the very layer that was
+    recorded for it (VSCO audit F8/F11/F12).
+    """
+    if _is_wet_track(tr, inst_cfg):
+        return stem
+    return family_dsp.apply(dsp.enhance_sf2_dynamics(stem, sr=SR, role=role, velocity=_mean_vel(ev)),
+                            inst_cfg, tr, SR, seed, events=ev)
+
+
 def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, quality=10, polyphony=256):
     """Stem for a track played by an SFZ library. Returns None only when the block says fallback "gm" and the library is missing
     (a warning is printed and recorded in REPORT); any other failure raises with the command that fixes it."""
@@ -683,6 +707,8 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
         raise RuntimeError(f'track "{name}": {ex}')
     _record(name, sfz=f"{blk['library']}/{blk['patch']}")
     tilt = _tilt_block(tr, inst_cfg, name)
+    if tilt and _is_wet_track(tr, inst_cfg):   # a recorded library is not flat: the tilt law is for one-layer banks
+        tilt = None
     if tilt:                                   # a library with one velocity layer is as flat as a SoundFont
         x = dsp.dynamic_tilt(x, sr=SR, velocity=_mean_vel(ev), **tilt)
     return x
@@ -1370,12 +1396,13 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 vox.add(t_rel + rel['hold_ms'] / 1000.0, 'off', rc, e['p'])
             if open_p.get(ch) == e['p']:
                 open_p[ch] = None
-        stem = mechanics.add(vox.render(tail=3.0), tr, ev, sr=SR, seed=seed)
+        wet = _is_wet_track(tr, inst_cfg)
+        stem = vox.render(tail=3.0) if wet else mechanics.add(vox.render(tail=3.0), tr, ev, sr=SR, seed=seed)
         fade_ms, skip_sounding = _onset_ramp(inst_cfg, tr)
         if fade_ms > 0:   # the preset's own 2-3 ms ramp, for sampled patches that start on a step
             stem = dsp.soften_onsets(stem, sr=SR, times=[e['t'] for e in ev], ms=fade_ms,
                                      skip_sounding=skip_sounding)
-        return family_dsp.apply(dsp.enhance_sf2_dynamics(stem, sr=SR, role=role, velocity=_mean_vel(ev)), inst_cfg, tr, SR, seed, events=ev)
+        return _bank_laws(stem, tr, inst_cfg, role, ev, seed)
 
     # shared channel (piano, guitar, plucked, mallets)
     vox.program(0, bank, preset)
@@ -1410,11 +1437,12 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             vox.add(max(0.0, t_rel - 0.002), 'prog', rc, rel['bank'], preset + rel['program_offset'])
             vox.add(t_rel, 'on', rc, e['p'], rv)
             vox.add(t_rel + rel['hold_ms'] / 1000.0, 'off', rc, e['p'])
-    stem = mechanics.add(vox.render(tail=3.5), tr, ev, sr=SR, seed=seed)
+    wet = _is_wet_track(tr, inst_cfg)
+    stem = vox.render(tail=3.5) if wet else mechanics.add(vox.render(tail=3.5), tr, ev, sr=SR, seed=seed)
     fade_ms = float(tr.get('onset_fade_ms') or (inst_cfg or {}).get('onset_fade_ms') or 0.0)
     if fade_ms > 0:   # the preset's own 2-3 ms ramp, for sampled patches that start on a step
         stem = dsp.soften_onsets(stem, sr=SR, times=[e['t'] for e in ev], ms=fade_ms)
-    return family_dsp.apply(dsp.enhance_sf2_dynamics(stem, sr=SR, role=role, velocity=_mean_vel(ev)), inst_cfg, tr, SR, seed, events=ev)
+    return _bank_laws(stem, tr, inst_cfg, role, ev, seed)
 
 
 def _track_cache_dir():

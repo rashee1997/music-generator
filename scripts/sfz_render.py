@@ -258,12 +258,24 @@ def _is_mono(ev, tol=0.03):
 
 
 def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
-    """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing."""
+    """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing.
+
+    The engine is `sfizz_render` when the binary is installed (unchanged), and the CPU renderer in sfz_cpu.py
+    (pysfizz) when it is not: the library is offline and CPU-bound either way, and a Linux or macOS host no
+    longer has to convert a VSCO `.sfz` library to a SoundFont to hear it.
+    """
     import soundfile as sf
     try:
         blk = sfz_libs.effective_block(blk, project)          # the library it asks for, or the first of its `alternatives` that is installed
     except LookupError as ex:
         raise SfzUnavailable(str(ex))
+    if not sfz_libs.find_engine(project):
+        import sfz_cpu
+        try:
+            return sfz_cpu.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
+                                        polyphony=polyphony)
+        except sfz_cpu.SfzCpuUnavailable as ex:
+            raise SfzUnavailable(f'{ex} (no sfizz_render binary either: install sfizz or `pip install pysfizz`)')
     exe, sfz = resolve(blk, project)
     pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S)
     with tempfile.TemporaryDirectory() as td:

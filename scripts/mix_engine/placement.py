@@ -8,7 +8,8 @@ import presets
 import roles as rolelib
 import zlib
 from .core import STATE, _level_by_role, _mix, _seating, _space, _space_owned, _space_owned_hook, _widen_by_role, resolve_space
-from .dsp_utils import _air_absorb, _direct_gain, _pan_inplace, _proximity, _spatial_cfg, _use_proximity, _width_inplace, pair_half_width, place_of, widen
+from .dsp_utils import (_air_absorb, _direct_gain, _pan_inplace, _proximity, _spatial_cfg, _use_proximity,
+                        _width_inplace, pair_half_width, place_of, wet_dryness, widen)
 from .chains import from_table
 
 
@@ -87,7 +88,7 @@ def default_spec(tr):
                    'intro_outro_boost_db', 'target_lufs', 'crossfade_start_s', 'crossfade_end_s',
                    'outro_start_s', 'outro_end_s', 'spectral_profile', 'preserve_spectrum', 'ref_lufs',
                    'dynamics', 'sidechain', 'pan_law', 'release_ms', 'attack_ms', 'smooth_s',
-                   'duck_full_band', 'duck_band_hz', 'fx')
+                   'duck_full_band', 'duck_band_hz', 'fx', 'library_profile', 'input_dryness')
     inst_cfg = None
     try:
         if inst.startswith('sfx:'):
@@ -116,6 +117,14 @@ def default_spec(tr):
                     d[k] = inst_cfg[k]
     except Exception as e:
         print(f'  [WARN] preset lookup for {inst!r} failed, using role defaults: {e}')
+
+    # what this part plays, decided per track: a dry single-layer bank, or a recording that already carries its room.
+    # `sf2_dry` is every part that existed before this module, and reads none of the recorded_wet numbers, so the
+    # SF2/GM chain is unchanged down to the sample.
+    import part_profile
+    prof = part_profile.for_track(tr, inst_cfg)
+    d['library_profile'] = prof['mode']
+    d['input_dryness'] = float(prof['input_dryness'])
 
     mix_fx = _mix_fx_for(inst, role)
     if mix_fx:                                           # the piece's own mix adds to the instrument preset's chain, after it
@@ -167,9 +176,13 @@ def _place(name, x, spec, mx, sr):
     az, el, dist = place_of(spec, imm)
 
     sp_cfg = _spatial_cfg(mx, _space())
+    wet = wet_dryness(spec)
+    wet_cfg = (mx.get('recorded_wet') or {}) if wet > 0.0 else {}
     ref_d = float(sp.get('ref_distance', sp_cfg.get('air_absorption_ref_distance', 1.5)))
     damp = float(sp.get('air_damping', sp_cfg.get('air_absorption_damping', 0.40)))
     min_cut = float(sp.get('min_cutoff_hz', sp_cfg.get('min_air_cutoff_hz', 3200.0)))
+    if wet > 0.0:      # a recorded part's air band is real: the distance law must never cut it (VSCO audit F7)
+        min_cut = max(min_cut, float(wet_cfg.get('min_air_cutoff_hz', 7000.0)))
     falloff = float(sp.get('falloff_scale', sp_cfg.get('direct_falloff_scale', 0.18)))
 
     if mono_render:
@@ -209,7 +222,9 @@ def _place(name, x, spec, mx, sr):
         kw = dict(sr=sr, trajectory=traj, temp_c=float(sp.get('temp_c', 20.0)), rh=float(sp.get('rh', 50.0)),
                   near_field=near)
         mono = x.mean(axis=1)
-        hw = pair_half_width(x, sp, imm) if imm and not traj else 0.0
+        # a recorded stereo stem keeps its two sides on the head-filter route too: two sources at +-half width,
+        # not a mono fold that imposes a synthetic ITD on a pair that already has one (VSCO audit F4)
+        hw = pair_half_width(x, sp, imm) if (imm or wet > 0.0) and not traj else 0.0
         direct = (_hrtf.spatialize_pair(x, az, el, dist, hw, **kw) if hw > 0
                   else _hrtf.spatialize(mono, az, el, dist, **kw))
         if imm and not traj:
@@ -229,14 +244,18 @@ def _place(name, x, spec, mx, sr):
             x = direct
     elif binaural:
         import spatial
+        pair_hw = pair_half_width(x, sp, imm) if (wet > 0.0 and not traj and x.shape[1] == 2) else 0.0
         if traj:
             x = spatial.render_trajectory(x.mean(axis=1), traj, acoustic_space=space_arg)
         else:
             p_db, p_hz = _use_proximity(sp_cfg, sp)
-            x = spatial.spatialize_stem(x.mean(axis=1), azimuth_deg=az, elevation_deg=el, distance_m=dist,
+            # `half_width_deg` keeps a recorded stereo stem as two sources instead of folding it to mono and
+            # imposing a synthetic ITD on a pair that already has one (VSCO audit F4); dry parts pass 0 and fold.
+            x = spatial.spatialize_stem(x, azimuth_deg=az, elevation_deg=el, distance_m=dist,
                                         acoustic_space=space_arg, externalize=True,
                                         proximity_db=p_db, proximity_hz=p_hz,
-                                        er_distance_exponent=sp_cfg.get('er_distance_exponent'), sr=sr)
+                                        er_distance_exponent=sp_cfg.get('er_distance_exponent'), sr=sr,
+                                        half_width_deg=pair_hw)
     own_distance = spec.get('scene_distance_m') is not None
     room = _stereo_room_cfg(mx, spec, sp, binaural, own_distance)
     dry_mono = x.mean(axis=1) if room else None        # the source as the room hears it: before the distance laws
@@ -262,7 +281,7 @@ def _place(name, x, spec, mx, sr):
     if not binaural:
         x = _pan_inplace(x, pan_val, sp.get('pan_law', spec.get('pan_law', 'legacy')))
         if room:
-            x = _stereo_room(x, dry_mono, pan_val, az, el, dist, ref_d, room, space_arg, sr)
+            x = _stereo_room(x, dry_mono, pan_val, az, el, dist, ref_d, room, space_arg, sr, wet=wet, wet_cfg=wet_cfg)
     return x
 
 
@@ -276,6 +295,9 @@ def _stereo_room_cfg(mx, spec, sp, binaural, own_distance):
     or a physical scene already propagated it."""
     cfg = mx.get('stereo_room') or {}
     if not cfg.get('enabled') or binaural or own_distance or sp.get('stereo_room') is False:
+        return None
+    wet = wet_dryness(spec)
+    if wet > float((mx.get('recorded_wet') or {}).get('skip_stereo_room_above', 0.5)):
         return None
     role = str(spec.get('role') or '').lower()
     if role in {str(r).lower() for r in (cfg.get('skip_roles') or [])}:
@@ -318,7 +340,7 @@ def micro_itd(x, pan, itd_max_ms, crossover_hz, sr):
     return x
 
 
-def _stereo_room(x, dry_mono, pan, az, el, dist, ref_d, cfg, space_arg, sr):
+def _stereo_room(x, dry_mono, pan, az, el, dist, ref_d, cfg, space_arg, sr, wet=0.0, wet_cfg=None):
     """The micro-ITD and the early-reflection pair of the score's space, added to a panned stereo stem (in place).
 
     The reflections are `spatial.synthesize_early_reflections` of the dry source, `level_db` under it and scaled by
@@ -326,6 +348,11 @@ def _stereo_room(x, dry_mono, pan, az, el, dist, ref_d, cfg, space_arg, sr):
     of the same signal on both channels, so they sum to mono as a ripple of a fraction of a dB, never a cancellation."""
     import spatial
     x = micro_itd(x, pan, cfg['itd_max_ms'], cfg['itd_crossover_hz'], sr)
+    if wet > 0.0:
+        # the reflection field belongs where the part is seated, not at the track's staging azimuth: the direct
+        # sound is panned from the seating table, so its reflections arrive from the same side (VSCO audit F6)
+        az = float(np.degrees(np.arcsin(float(np.clip(pan, -1.0, 1.0)))))
+    lp = 0.0
     refl_cfg = space_arg if isinstance(space_arg, dict) else (resolve_space(space_arg).get('reflections')
                                                               or spatial.ACOUSTIC_SPACES.get(space_arg))
     if not refl_cfg or len(dry_mono) == 0:
@@ -336,9 +363,16 @@ def _stereo_room(x, dry_mono, pan, az, el, dist, ref_d, cfg, space_arg, sr):
     g = 10.0 ** (float(cfg['level_db']) / 20.0) * float(np.clip(dist / max(ref_d, 1e-6), 0.5, 2.0)) ** float(cfg['distance_exp'])
     refl = np.stack([rl, rr], 1).astype(np.float32)
     hpf = float(cfg.get('reflection_hpf_hz', 0.0))
+    if wet > 0.0:
+        # a recorded part's own room already fills 150-450 Hz: the tap high-pass moves above the measured comb
+        # nulls (136/226/317/407 Hz at 3 m) instead of leaving them in (VSCO audit F5)
+        hpf = max(hpf, float((wet_cfg or {}).get('reflection_hpf_hz', 0.0)))
+        lp = float((wet_cfg or {}).get('reflection_lp_hz', 0.0) or 0.0)
+    import dsp
     if hpf > 0.0:                      # a delayed copy of the low end would comb on a small speaker and load the sub rows
-        import dsp
         refl = dsp.slope_filter(refl, sr=sr, f=hpf, kind='hp', order=2)
+    if lp > 0.0 and lp < sr * 0.45:    # and the top of the taps stays open: the air is the recording's, not the room's
+        refl = dsp.slope_filter(refl, sr=sr, f=lp, kind='lp', order=2)
     n = min(len(x), len(refl))
     x[:n] += np.float32(g) * refl[:n]
     return x

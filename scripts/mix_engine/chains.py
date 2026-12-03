@@ -15,7 +15,7 @@ import roles as rolelib
 import stem_cache
 import zlib
 from .core import REF_LUFS, SR, STATE, _active_db, _gs, _install, _max_boost_db, _mix
-from .dsp_utils import _band, _curve, _dsp_dynamics, _run, active_lufs, dynamics_cfg, eq_object, mono_below, to_stereo
+from .dsp_utils import _band, _curve, _dsp_dynamics, _run, active_lufs, dynamics_cfg, eq_object, mono_below, to_stereo, wet_dryness, wet_tail_gate
 
 MIX_CACHE_VERSION = 2                   # bump when the chain's output would change without its inputs changing
 
@@ -163,9 +163,18 @@ def process_chain(name, x, spec, sr=SR, ctx=None):
     if len(x) == 0:
         return x.astype(np.float32)
     gs = mx.get('gain_staging') or {}
+    # 0 a recording that already carries its room: gate its baked tail before anything measures the stem, so the
+    #   room tone is not counted as programme material and then lifted with the part (VSCO audit F3/F9)
+    wet = wet_dryness(spec)
+    wet_cfg = mix_schema.section(mx, 'recorded_wet') if wet > 0.0 else {}
+    if wet > 0.0:
+        x = wet_tail_gate(x, sr, wet_cfg.get('tail_gate'))
     # 1 gain staging
     l = active_lufs(x, sr, block=float(gs.get('block_s', 0.4)), active_db=float(gs.get('active_db', _active_db())))
     g = gain_stage(x, l, role, spec, gs, sr)
+    if wet > 0.0 and g > 0.0:
+        # a recorded part's noise floor rises with every dB of boost; its headroom is capped tighter than a bank's
+        g = min(g, float(wet_cfg.get('max_boost_db', 6.0)))
     x = x * 10 ** (g / 20.0)
     STATE.setdefault('gain', {})[name] = g
     STATE.setdefault('in_lufs', {})[name] = l

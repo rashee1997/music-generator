@@ -536,7 +536,7 @@ def synthesize_early_reflections(x, azimuth_deg, distance_m, space_cfg, elevatio
 
 def spatialize_stem(audio, azimuth_deg=0.0, elevation_deg=0.0, distance_m=1.0,
                     acoustic_space='outdoor_open', externalize=True, proximity_db=0.0,
-                    proximity_hz=200.0, er_distance_exponent=None, sr=SR):
+                    proximity_hz=200.0, er_distance_exponent=None, sr=SR, half_width_deg=0.0):
     """Spatializes mono audio into a naturally externalized 3D physical sound field:
     1. Torso scattering for externalization.
     2. Distance attenuation & ISO 9613-1 atmospheric air absorption.
@@ -545,8 +545,18 @@ def spatialize_stem(audio, azimuth_deg=0.0, elevation_deg=0.0, distance_m=1.0,
     5. Kuhn frequency-dependent ITD with phase dispersion.
     6. Proximal near-field divergence (r < 1.0m).
     7. 6-surface Image Source Model (ISM) early reflections.
+
+    `half_width_deg` > 0 places a stereo stem as two sources at +-half width (each side spatialised at its own
+    azimuth, 0.707 for two equal sources): a recorded pair keeps its own L/R and measured ITD instead of being
+    folded to a point. 0 keeps the mono behaviour every existing part has.
     """
     x = np.asarray(audio, dtype=np.float32)
+    if half_width_deg > 0.0 and x.ndim == 2 and x.shape[1] == 2:
+        kw = dict(elevation_deg=elevation_deg, distance_m=distance_m, acoustic_space=acoustic_space,
+                  externalize=externalize, proximity_db=proximity_db, proximity_hz=proximity_hz,
+                  er_distance_exponent=er_distance_exponent, sr=sr)
+        return (0.707 * (spatialize_stem(x[:, 0], azimuth_deg=azimuth_deg - half_width_deg, **kw)
+                         + spatialize_stem(x[:, 1], azimuth_deg=azimuth_deg + half_width_deg, **kw))).astype(np.float32)
     if x.ndim == 2:
         x = x.mean(axis=1)
         

@@ -44,3 +44,8 @@ numba>=0.60
 # System dependencies (not pip-installable):
 # - ffmpeg (required for video-mixer: video probing, muxing, dialogue extraction)
 
+
+# Optional CPU SFZ rendering: pysfizz wraps libsfizz (BSD-2-Clause) and plays an .sfz library offline with no
+# sfizz_render binary (Linux, macOS, Windows wheels). scripts/sfz_cpu.py uses it only when sfizz_render is absent;
+# the SF2/GM path never needs it.
+pysfizz==0.1.3

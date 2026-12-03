@@ -16,6 +16,7 @@
   "stereo_room": "starting values (2026-12-02): the two-channel route's shared room. level_db -18 re the dry source is a starting value, not a measurement; itd_max_ms 0.24 and a 1 kHz crossover keep a mono sum within the fold.mono band limit (tests/test_acoustic_realism.py measures it); the 0.66 ms of a real head (Kuhn 1977) is not used on a speaker route, where it would comb in mono.",
   "sympathetic_resonance": "starting values; `auto` (2026-12-02) is the bed a mix preset that does not mention sympathetic_resonance gets when the score has pitched acoustic parts: -34 dB under what excites it, tuned to the score key and mode, 7 strings x 2 partials. `false` or {\"enabled\": false} in the preset switches it off. Not a measurement of any instrument.",
   "render": "starting values: worker counts and cache settings",
+  "recorded_wet": "starting values for a part that already carries its room (an SFZ/VSCO library or a bank with >= 3 velocity layers): input_dryness 0.75 is the share of the room the recording already holds, so the added send, the stereo-room taps and the early-reflection level are scaled by (1 - 0.75); the reflection high-pass 300 Hz and low-pass 6000 Hz are the two ends the audit measured as the comb window (136-407 Hz nulls) and the dead-air ceiling; min_air_cutoff 7000 Hz keeps the distance law out of a recorded part's air band. Not a measurement of any one library: `sf2_dry` parts read none of it.",
   "role_chains": "starting values: the EQ and compressor each role starts with (references/mixing/mixing-and-mastering.md section 3)",
   "mastering.fx": "mastering.fx (2026-11-28): an fx chain run on the summed master after the tone, glue and width and before the rest dip, virtual bass and limiter; empty by default, so every older master is unchanged."
  },
@@ -658,6 +659,17 @@
   "itd_crossover_hz": 1000.0,
   "reflection_hpf_hz": 120.0,
   "skip_roles": ["sub", "lfe", "environment"]
+ },
+ "recorded_wet": {
+  "input_dryness": 0.75,
+  "skip_stereo_room_above": 0.5,
+  "reflection_hpf_hz": 300.0,
+  "reflection_lp_hz": 6000.0,
+  "min_air_cutoff_hz": 7000.0,
+  "max_boost_db": 6.0,
+  "min_recorded_layers": 3,
+  "library_names": ["vsco", "versilian", "sonatina", "sso"],
+  "tail_gate": {"threshold_db": -55.0, "release_ms": 120.0, "ratio": 4.0}
  },
  "sympathetic_resonance": {
   "enabled": false,
