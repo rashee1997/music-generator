@@ -932,18 +932,18 @@
     "stage": "stem",
     "stem": "clarinet",
     "level": "PASS",
-    "value": 3.103161321565696e-07,
+    "value": 2.7458398119665125e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009996896838678434,
+    "margin": -0.0009997254160188033,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"clarinet\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -7.0237731608466545e-12,
-     -3.546507122303209e-12
+     -2.1002571553777517e-12,
+     -3.0001019441109293e-12
     ],
-    "drift": 3.103161321565696e-07
+    "drift": 2.7458398119665125e-07
    },
    {
     "row": "stem.clipping",
@@ -988,7 +988,7 @@
     "margin": -20.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"clarinet\": longest hole 0 ms (limit 20-1000 ms), floor -207.5 dBFS; 0 hole(s)",
+    "detail": "stem \"clarinet\": longest hole 0 ms (limit 20-1000 ms), floor -205.4 dBFS; 0 hole(s)",
     "holes": []
    },
    {
@@ -1004,14 +1004,14 @@
     "calibrated": false,
     "detail": "stem \"clarinet\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
     "drops": [
-     12.4,
-     12.5,
-     12.4,
+     12.8,
      12.1,
-     12.0,
+     12.6,
      12.3,
-     12.9,
-     12.5
+     12.5,
+     12.8,
+     12.3,
+     13.0
     ],
     "exempted": []
    },
@@ -1026,9 +1026,9 @@
     "margin": -25.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"clarinet\": audible span 28.095-86.340 s against score notes 28.125-86.250 s: leading silence -30 ms, trailing silence -90 ms (limit 25 ms)",
-    "head_ms": -30.0,
-    "tail_ms": -90.0,
+    "detail": "stem \"clarinet\": audible span 28.100-86.345 s against score notes 28.125-86.250 s: leading silence -25 ms, trailing silence -95 ms (limit 25 ms)",
+    "head_ms": -25.0,
+    "tail_ms": -95.0,
     "fail": false
    },
    {
@@ -1042,28 +1042,28 @@
     "margin": -12.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"clarinet\": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+    "detail": "stem \"clarinet\": own median -18.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
     "fail": false,
     "table": [
      {
       "section": "Polka",
       "start_s": 28.125,
-      "measured_db": -16.13,
-      "expected_db": -19.5,
+      "measured_db": -16.92,
+      "expected_db": -19.41,
       "dyn": 0.75
      },
      {
       "section": "Groove",
       "start_s": 45.0,
-      "measured_db": -18.41,
-      "expected_db": -18.41,
+      "measured_db": -18.32,
+      "expected_db": -18.32,
       "dyn": 0.85
      },
      {
       "section": "Finale",
       "start_s": 67.5,
-      "measured_db": -20.0,
-      "expected_db": -17.0,
+      "measured_db": -18.6,
+      "expected_db": -16.91,
       "dyn": 1.0
      }
     ],
@@ -1232,18 +1232,18 @@
     "stage": "stem",
     "stem": "fiddle",
     "level": "PASS",
-    "value": 6.848899548365147e-06,
+    "value": 6.9731196920455425e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000993151100451635,
+    "margin": -0.0009930268803079545,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"fiddle\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
     "channel_means": [
-     -1.4132523468921637e-08,
-     -1.411957091302004e-08
+     -4.755088778575256e-09,
+     -4.753747514248267e-09
     ],
-    "drift": 6.848899548365147e-06
+    "drift": 6.9731196920455425e-06
    },
    {
     "row": "stem.clipping",
@@ -1270,11 +1270,11 @@
     "margin": 0.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"fiddle\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 887 event(s) rejected as a dense burst, 68 as a steep attack; max cluster span 1.497 ms",
+    "detail": "stem \"fiddle\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 853 event(s) rejected as a dense burst, 65 as a steep attack; max cluster span 1.497 ms",
     "mad_count": 0,
     "lpc_count": 0,
-    "rejected": 887,
-    "attacks_ignored": 68,
+    "rejected": 853,
+    "attacks_ignored": 65,
     "max_cluster_span_ms": 1.4965986394557824
    },
    {
@@ -1288,7 +1288,7 @@
     "margin": -20.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"fiddle\": longest hole 0 ms (limit 20-1000 ms), floor -81.5 dBFS; 0 hole(s)",
+    "detail": "stem \"fiddle\": longest hole 0 ms (limit 20-1000 ms), floor -80.5 dBFS; 0 hole(s)",
     "holes": []
    },
    {
@@ -1305,13 +1305,13 @@
     "detail": "stem \"fiddle\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
     "drops": [
      28.9,
-     25.0,
-     49.7,
-     42.1,
-     33.8,
-     27.2,
-     56.8,
-     51.4
+     27.6,
+     37.3,
+     31.6,
+     19.0,
+     44.7,
+     33.4,
+     49.3
     ],
     "exempted": []
    },
@@ -1326,9 +1326,9 @@
     "margin": -25.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"fiddle\": audible span 3.715-90.430 s against score notes 3.750-89.953 s: leading silence -35 ms, trailing silence -477 ms (limit 25 ms)",
-    "head_ms": -35.0,
-    "tail_ms": -476.9,
+    "detail": "stem \"fiddle\": audible span 3.725-90.460 s against score notes 3.750-89.953 s: leading silence -25 ms, trailing silence -507 ms (limit 25 ms)",
+    "head_ms": -25.0,
+    "tail_ms": -506.9,
     "fail": false
    },
    {
@@ -1342,42 +1342,42 @@
     "margin": -12.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"fiddle\": own median -34.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+    "detail": "stem \"fiddle\": own median -34.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
     "fail": false,
     "table": [
      {
       "section": "Sunrise",
       "start_s": 0.0,
-      "measured_db": -42.81,
-      "expected_db": -41.06,
+      "measured_db": -43.09,
+      "expected_db": -40.75,
       "dyn": 0.35
      },
      {
       "section": "Jig",
       "start_s": 11.25,
-      "measured_db": -37.6,
-      "expected_db": -35.68,
+      "measured_db": -38.18,
+      "expected_db": -35.38,
       "dyn": 0.65
      },
      {
       "section": "Polka",
       "start_s": 28.125,
-      "measured_db": -34.44,
-      "expected_db": -34.44,
+      "measured_db": -34.13,
+      "expected_db": -34.13,
       "dyn": 0.75
      },
      {
       "section": "Groove",
       "start_s": 45.0,
-      "measured_db": -32.47,
-      "expected_db": -33.35,
+      "measured_db": -32.34,
+      "expected_db": -33.05,
       "dyn": 0.85
      },
      {
       "section": "Finale",
       "start_s": 67.5,
-      "measured_db": -29.12,
-      "expected_db": -31.94,
+      "measured_db": -29.36,
+      "expected_db": -31.64,
       "dyn": 1.0
      }
     ],
@@ -2781,30 +2781,30 @@
     "margin": 0.0,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 915 event(s) rejected as a dense burst, 75 as a steep attack; max cluster span 1.497 ms"
+    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 914 event(s) rejected as a dense burst, 76 as a steep attack; max cluster span 1.497 ms"
    },
    {
     "row": "loudness",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -15.228141757099314,
+    "value": -15.122501851029147,
     "unit": "LUFS",
     "threshold": -15.0,
-    "margin": -2.271858242900686,
+    "margin": -2.3774981489708527,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "-15.2 LUFS vs target -15.0 (tolerance 2.5 LU)"
+    "detail": "-15.1 LUFS vs target -15.0 (tolerance 2.5 LU)"
    },
    {
     "row": "true peak",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -1.5007507315290476,
+    "value": -1.5007482700741783,
     "unit": "dBTP",
     "threshold": -1.5,
-    "margin": -0.000750731529047588,
+    "margin": -0.0007482700741783255,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -2840,13 +2840,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 84.63946742089789,
+    "value": 86.0016477464701,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -72.63946742089789,
+    "margin": -74.0016477464701,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "end level -112.3 dBFS (limit -45), decay over final 300 ms 84.6 dB (limit 12); natural release"
+    "detail": "end level -111.4 dBFS (limit -45), decay over final 300 ms 86.0 dB (limit 12); natural release"
    },
    {
     "row": "clipping",
@@ -2866,10 +2866,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 2.2524381787850535e-06,
+    "value": 2.0252102324010933e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000997747561821215,
+    "margin": -0.000997974789767599,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -2892,35 +2892,35 @@
       "start_s": 0.0,
       "end_s": 11.25,
       "energy": 0.35,
-      "level_db": -34.246828570453154
+      "level_db": -34.38079720490275
      },
      {
       "name": "Jig",
       "start_s": 11.25,
       "end_s": 28.125,
       "energy": 0.65,
-      "level_db": -25.63043384334702
+      "level_db": -24.886962799313167
      },
      {
       "name": "Polka",
       "start_s": 28.125,
       "end_s": 45.0,
       "energy": 0.75,
-      "level_db": -23.06449855285037
+      "level_db": -23.21891533518125
      },
      {
       "name": "Groove",
       "start_s": 45.0,
       "end_s": 67.5,
       "energy": 0.85,
-      "level_db": -20.845190650805907
+      "level_db": -20.53566924261275
      },
      {
       "name": "Finale",
       "start_s": 67.5,
       "end_s": 90.0,
       "energy": 1.0,
-      "level_db": -18.157828023856162
+      "level_db": -18.12485358630172
      }
     ]
    }

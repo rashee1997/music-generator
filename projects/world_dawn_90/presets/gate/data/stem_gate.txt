@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 455 ms
+stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 9129 ms
 [PASS] stem.dc: stem "accordion": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "accordion": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "accordion": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -53,10 +53,10 @@ stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 455 ms
 [PASS] stem.dc: stem "clarinet": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "clarinet": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "clarinet": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "clarinet": longest hole 0 ms (limit 20-1000 ms), floor -207.5 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "clarinet": longest hole 0 ms (limit 20-1000 ms), floor -205.4 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "clarinet": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "clarinet": audible span 28.095-86.340 s against score notes 28.125-86.250 s: leading silence -30 ms, trailing silence -90 ms (limit 25 ms)
-[PASS] stem.dead: stem "clarinet": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "clarinet": audible span 28.100-86.345 s against score notes 28.125-86.250 s: leading silence -25 ms, trailing silence -95 ms (limit 25 ms)
+[PASS] stem.dead: stem "clarinet": own median -18.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "clarinet": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "djembe": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "djembe": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -68,11 +68,11 @@ stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 455 ms
 [PASS] stem.dead: stem "djembe": own median -31.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.dc: stem "fiddle": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "fiddle": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
-[PASS] stem.clicks: stem "fiddle": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 887 event(s) rejected as a dense burst, 68 as a steep attack; max cluster span 1.497 ms
-[PASS] stem.dropout: stem "fiddle": longest hole 0 ms (limit 20-1000 ms), floor -81.5 dBFS; 0 hole(s)
+[PASS] stem.clicks: stem "fiddle": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 853 event(s) rejected as a dense burst, 65 as a steep attack; max cluster span 1.497 ms
+[PASS] stem.dropout: stem "fiddle": longest hole 0 ms (limit 20-1000 ms), floor -80.5 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "fiddle": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "fiddle": audible span 3.715-90.430 s against score notes 3.750-89.953 s: leading silence -35 ms, trailing silence -477 ms (limit 25 ms)
-[PASS] stem.dead: stem "fiddle": own median -34.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "fiddle": audible span 3.725-90.460 s against score notes 3.750-89.953 s: leading silence -25 ms, trailing silence -507 ms (limit 25 ms)
+[PASS] stem.dead: stem "fiddle": own median -34.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "fiddle": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "harmonium": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "harmonium": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)

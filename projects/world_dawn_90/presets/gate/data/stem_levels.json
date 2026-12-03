@@ -120,22 +120,22 @@
         {
           "section": "Polka",
           "start_s": 28.125,
-          "measured_db": -16.13,
-          "expected_db": -19.5,
+          "measured_db": -16.92,
+          "expected_db": -19.41,
           "dyn": 0.75
         },
         {
           "section": "Groove",
           "start_s": 45.0,
-          "measured_db": -18.41,
-          "expected_db": -18.41,
+          "measured_db": -18.32,
+          "expected_db": -18.32,
           "dyn": 0.85
         },
         {
           "section": "Finale",
           "start_s": 67.5,
-          "measured_db": -20.0,
-          "expected_db": -17.0,
+          "measured_db": -18.6,
+          "expected_db": -16.91,
           "dyn": 1.0
         }
       ]
@@ -172,36 +172,36 @@
         {
           "section": "Sunrise",
           "start_s": 0.0,
-          "measured_db": -42.81,
-          "expected_db": -41.06,
+          "measured_db": -43.09,
+          "expected_db": -40.75,
           "dyn": 0.35
         },
         {
           "section": "Jig",
           "start_s": 11.25,
-          "measured_db": -37.6,
-          "expected_db": -35.68,
+          "measured_db": -38.18,
+          "expected_db": -35.38,
           "dyn": 0.65
         },
         {
           "section": "Polka",
           "start_s": 28.125,
-          "measured_db": -34.44,
-          "expected_db": -34.44,
+          "measured_db": -34.13,
+          "expected_db": -34.13,
           "dyn": 0.75
         },
         {
           "section": "Groove",
           "start_s": 45.0,
-          "measured_db": -32.47,
-          "expected_db": -33.35,
+          "measured_db": -32.34,
+          "expected_db": -33.05,
           "dyn": 0.85
         },
         {
           "section": "Finale",
           "start_s": 67.5,
-          "measured_db": -29.12,
-          "expected_db": -31.94,
+          "measured_db": -29.36,
+          "expected_db": -31.64,
           "dyn": 1.0
         }
       ]
