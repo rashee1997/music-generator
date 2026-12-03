@@ -1,5 +1,5 @@
 file: /home/user/music-generator/projects/world_dawn_90/out/_draft_world_dawn_90.wav
-duration_s: 91.004
+duration_s: 91.018
 sample_rate: 44100
 sections:
   Sunrise: 0.00-11.25 s, dyn 0.35
@@ -11,6 +11,6 @@ flagged times: 6
   0.035s stem.tick [PASS] harmonium
   0.035s stem.tick [PASS] world_air
   3.785s stem.tick [PASS] accordion
-  5.608s stem.tick [PASS] strings_swell
+  3.820s stem.tick [PASS] strings_swell
   52.523s stem.tick [PASS] bass_groove
-  67.535s stem.tick [PASS] piano_stage
+  67.524s stem.tick [PASS] piano_stage

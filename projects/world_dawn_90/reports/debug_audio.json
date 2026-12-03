@@ -1,7 +1,7 @@
 {
- "stamp": "20261203T093403",
+ "stamp": "20261203T094441",
  "project": "world_dawn_90",
- "level": "FAIL",
+ "level": "WARN",
  "sources": {
   "score": "/home/user/music-generator/projects/world_dawn_90/scores/world_dawn_score.json",
   "gate_data": [
@@ -17,20 +17,9 @@
   ],
   "stems": "18 processed stems from .cache/mix",
   "master": "out/_draft_world_dawn_90.wav",
-  "verdict": "2026-12-03T09:27:54Z"
+  "verdict": "2026-12-03T09:39:05Z"
  },
- "binding": [
-  {
-   "row": "tempo.audio",
-   "stem": null,
-   "level": "FAIL",
-   "value": 64.03815298451929,
-   "threshold": 2.56,
-   "unit": "BPM",
-   "safety": -61.4782,
-   "detail": "measured 64.0 BPM vs 128.0 (tolerance 2.6) from the onset-envelope autocorrelation (peak 4.2x the median); beat tracker said 129.2; four-quarter drift 0.4 BPM reported, not decisive"
-  }
- ],
+ "binding": [],
  "advisory": [
   {
    "row": "stem.dropout",
@@ -217,7 +206,5 @@
   "experiments": []
  },
  "forensics": [],
- "notes": [
-  "tempo.audio: no domain module examines this row yet"
- ]
+ "notes": []
 }

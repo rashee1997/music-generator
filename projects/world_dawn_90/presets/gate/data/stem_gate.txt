@@ -1,4 +1,4 @@
-stem gate: 1 FAIL, 0 WARN, 154 rows, profile world_dawn, 11065 ms
+stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 3526 ms
 [PASS] stem.dc: stem "accordion": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "accordion": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "accordion": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -74,14 +74,14 @@ stem gate: 1 FAIL, 0 WARN, 154 rows, profile world_dawn, 11065 ms
 [PASS] stem.edge: stem "fiddle": audible span 3.730-90.680 s against score notes 3.750-89.953 s: leading silence -20 ms, trailing silence -727 ms (limit 25 ms)
 [PASS] stem.dead: stem "fiddle": own median -34.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "fiddle": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "harmonium": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "harmonium": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "harmonium": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "harmonium": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[FAIL] stem.dropout: stem "harmonium": longest hole 140 ms (limit 20-1000 ms), floor -69.2 dBFS; 1 hole(s)
+[PASS] stem.dropout: stem "harmonium": longest hole 0 ms (limit 20-1000 ms), floor -69.1 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "harmonium": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "harmonium": audible span 0.000-88.590 s against score notes 0.000-88.312 s: leading silence 0 ms, trailing silence -277 ms (limit 25 ms)
-[PASS] stem.tick: stem "harmonium": onset autocorrelation 0.04 at a 197 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 8 strong onset(s) of 789, 5 on the grid, IOI CV 0.997; peak rise 1.43 dB at those onsets over 8 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00
-[PASS] stem.dead: stem "harmonium": own median -23.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "harmonium": audible span 0.000-88.385 s against score notes 0.000-88.312 s: leading silence 0 ms, trailing silence -72 ms (limit 25 ms)
+[PASS] stem.tick: stem "harmonium": onset autocorrelation 0.04 at a 197 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 799, 12 on the grid, IOI CV 0.515; peak rise 2.51 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00
+[PASS] stem.dead: stem "harmonium": own median -23.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "harmonium": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "piano_stage": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "piano_stage": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
