@@ -71,6 +71,25 @@ levers, in order: add a taiko track (GM "taiko") on the hits, a higher melody in
 percussion (taiko, march, heartbeat, half-time) now enters at intensity 0.35, so a 45 s build gets its drums; the
 earlier render had none. Research and the genre tables are in `genres-and-moods.md`.
 
+### 1b. The break (riser, held breath, hit, tail, silence)
+
+What makes a break land is a plan, not an effect: the bed thins before the hit, the hit is the loudest and widest moment, its tail is
+allowed to ring, and the silence after it is declared so the master dips under it. All of it is existing levers, none is a new script.
+1. **Riser.** Rising density, register and velocity in the plan's last section before the hit (`direct.add_pulse` `dyn`), not a sweep unless the
+   brief asks for SFX (rule 7); an `sfx:riser` only when it does.
+2. **Held breath.** One beat to one bar of thinned parts before the hit: drop the pad and the bass in the notes, keep the pulse; never a
+   gain trick in the mixer.
+3. **Hit.** `hit_points` / the sheet's `hits` with `kind: musical` (`impact`); the hit lands on the bar line, every low part and the
+   percussion together.
+4. **Tail.** The room's decay rings (`space` preset tail; the stereo room under `mixing-and-mastering.md` section 12), nothing new enters.
+5. **Silence.** The hit's `silence_after_s` becomes `declared_rests`; the master dips the room under it (`mastering.rest_dip`), and the gate's
+   dropout row is told it is declared (`scripts/cut_windows.py`).
+
+Opt-in mix for a cue like this: `python scripts/presets.py scaffold mix default --from cinematic --project <dir>` (adaptive gain staging, lead
+carve from the sheet's intent, theatrical on, depth by role, an open room return, section levels, virtual bass, parallel compression and tape
+saturation on the master). Measured on a 30 s tense cue at -18 LUFS: crest 19.1 to 15.6 dB, true peak -3.0 to -6.7 dBTP, loudness arc unchanged.
+Starting values, not an improvement until a person listens. It does not add an air band the bank does not have (rule 6).
+
 ## 2. Sad voice-over underscore (documentary, memoir, explainer with feeling)
 
 **Direction.** Minor or dorian, 56-70 BPM, a solo piano or piano and cello, long notes, wide quiet dynamics, no

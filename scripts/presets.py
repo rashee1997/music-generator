@@ -572,7 +572,7 @@ def scaffold(kind, name, project_dir, from_name=None, full=False):
             body['character'] = templates[kind]['character']
         if kind == 'gate':        # inherit rather than copy: the new type writes only what differs
             body = dict(name=name, character=body['character'], extends=_norm(from_name), flags=[], detect=dict(keywords=[]), rows={})
-    if kind == 'mix' and not full:   # a project states what it changes: every section the shipped defaults already hold is left out
+    if kind == 'mix' and not full and not from_name:   # a project states what it changes: every section the shipped defaults already hold is left out (a preset copied with --from keeps its sections: they are what it changes)
         import mix_schema
         body = {k: v for k, v in body.items() if k not in mix_schema.DEFAULTS}
     if kind == 'mix' and full:   # `--full`: the whole starting set written out, every role chain and spectral profile visible and editable

@@ -1,0 +1,62 @@
+{
+  "name": "cinematic",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "_source": "An opt-in mix for a dramatic cue, laid over mix_defaults.json (it lists only what it changes). Every number is a starting value to measure with scripts/mix_bench.py and scripts/helpers/arc_report.py, not a measurement: adaptive gain staging so a quiet part is not boosted to the level of a loud one (references/mixing/mixing-and-mastering.md section 3); the lead carve follows the sheet's intent (from_intent); theatrical realism on (references/mixing/theatrical-realism.md); depth by role with a longer pre-delay on the lead so it stays in front of its own room (references/spatial/acoustic-laws.md); the room return opened to 12 kHz so the air of a hall is not cut at 7.5 kHz; section levels from the plan's energy (mixing-and-mastering.md 'Section levels'); virtual bass for small speakers (knowledgebase/sound-design/low-end-and-virtual-bass.md); a parallel compressor (the copy is added at full level; the loudness loop re-levels)  and tape saturator on the master for density. The master tone is the score's master.tone ('theatrical' is the cue's low-shelf curve). A bank that lacks a band is still not fixed by this: see AGENTS.md rule 6.",
+  "gain_staging": {
+    "strategy": "adaptive"
+  },
+  "lead_carve": {
+    "enabled": true,
+    "from_intent": true
+  },
+  "theatrical": {
+    "enabled": true
+  },
+  "space": {
+    "send_by_role": {
+      "default": 0.18,
+      "melody": 0.14,
+      "lead": 0.14,
+      "pad": 0.26,
+      "chord": 0.22,
+      "environment": 0.3
+    },
+    "predelay_ms_by_role": {
+      "melody": 28,
+      "lead": 28,
+      "chord": 14,
+      "pad": 14
+    },
+    "return": {
+      "highpass_hz": 150.0,
+      "lowpass_hz": 12000.0
+    }
+  },
+  "mastering": {
+    "section_levels": {
+      "range_db": 4.0,
+      "ramp_s": 1.5
+    },
+    "virtual_bass": {
+      "enabled": true
+    },
+    "fx": [
+      {
+        "type": "parallel_comp",
+        "threshold_db": -26.0,
+        "ratio": 4.0,
+        "attack_ms": 15.0,
+        "release_ms": 200.0,
+        "makeup_db": 0.0,
+        "hp_hz": 150.0
+      },
+      {
+        "type": "saturator",
+        "mode": "tape",
+        "drive_db": 1.5,
+        "tone_hz": 12000.0
+      }
+    ]
+  }
+}
