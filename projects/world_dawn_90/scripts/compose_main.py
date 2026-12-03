@@ -83,8 +83,8 @@ def place(track, t0, notes, shift=0, vmul=1.0, **kw):
 
 
 # ======================================= 1. SUNRISE (4/4, bars 1-6, beats 0-24) =======================================
-add('harmonium', 0.0, 8.0, 57, 36); add('harmonium', 0.0, 8.0, 64, 34)
-add('harmonium', 8.0, 8.0, 55, 40); add('harmonium', 8.0, 8.0, 62, 38)
+add('harmonium', 0.0, 8.5, 57, 36); add('harmonium', 0.0, 8.5, 64, 34)
+add('harmonium', 8.0, 8.5, 55, 40); add('harmonium', 8.0, 8.5, 62, 38)
 add('harmonium', 16.0, 4.0, 57, 44); add('harmonium', 16.0, 4.0, 64, 42)
 add('harmonium', 20.0, 4.0, 52, 46); add('harmonium', 20.0, 4.0, 59, 44)
 for k in range(3, 7):                                      # the accordion's breath swells in under the fiddle

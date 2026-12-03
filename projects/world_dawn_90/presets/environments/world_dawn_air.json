@@ -130,7 +130,7 @@
       "name": "malabar_thrush",
       "call": "songbird_phrase",
       "salience": "foreground",
-      "power_w": 6e-05,
+      "power_w": 0.3785744066881158,
       "bouts_per_min": 2.5,
       "individuals": 2,
       "first_s": 12.0,
@@ -202,13 +202,13 @@
         "Recordings exist at https://www.xeno-canto.org/473624 (Malabar whistling thrush, dawn-time stamps 06:05-06:30 on other xeno-canto entries); no measured frequency values were found",
         "ESTIMATE: the contour, band 1.8-4.2 kHz, bout rate and radiated power"
       ],
-      "gain_db": 38.0
+      "note": "power_w is raised 38 dB over the physical estimate so the bird sits at a mix-ready stem level (a trim, same as the wind generator gain_db 38)."
     },
     {
       "name": "dawn_robin",
       "call": "songbird_phrase",
       "salience": "foreground",
-      "power_w": 4e-05,
+      "power_w": 0.2523829377920772,
       "bouts_per_min": 4,
       "individuals": 2,
       "first_s": 2.0,
@@ -288,13 +288,13 @@
         "Order of singing: European robins sing first at dawn, then blackbirds and song thrushes, set by light level (https://www.allaboutbirds.org/news/?p=16332)",
         "ESTIMATE: the contour, band 3.2-6.5 kHz, bout rate and power; no measured robin spectrum was found, so the band is a placeholder to replace from a recording (xeno-canto)"
       ],
-      "gain_db": 38.0
+      "note": "power_w is raised 38 dB over the physical estimate so the bird sits at a mix-ready stem level (a trim, same as the wind generator gain_db 38)."
     },
     {
       "name": "far_cuckoo",
       "call": "cuckoo_two_note",
       "salience": "foreground",
-      "power_w": 3e-05,
+      "power_w": 0.1892872033440579,
       "bouts_per_min": 1.5,
       "individuals": 1,
       "first_s": 24.0,
@@ -394,7 +394,7 @@
         "The male two-note call sits at low frequencies of about 400-900 Hz with the two notes separated by silence, and the second note is typically about as high as the first (https://pmc.ncbi.nlm.nih.gov/articles/PMC8799703)",
         "ESTIMATE: the exact pitches 730/700 Hz, the note lengths and the rate"
       ],
-      "gain_db": 38.0
+      "note": "power_w is raised 38 dB over the physical estimate so the bird sits at a mix-ready stem level (a trim, same as the wind generator gain_db 38)."
     }
   ],
   "ecology": {
