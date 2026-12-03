@@ -1,0 +1,5 @@
+=== MUSIC21 SYMBOLIC MUSICOLOGY REPORT ===
+[PASS] music21_tonality           A minor (confidence 0.84) matches target A mixolydian
+[PASS] music21_bass_register      bass anchored naturally at MIDI 40 - 57
+[PASS] music21_melodic_contour    8 unique pitch classes, ambitus 17 semitones (57% rising motion)
+[PASS] music21_harmonic_rhythm    876 vertical harmonic slices analyzed across multi-track arrangement
