@@ -1,23 +1,23 @@
 Realism report  90.91 s, 44100 Hz, 18 dry stem(s)
-[PASS] timbre loudness value 9.59  (hf_shift_db=7.21, centroid_quiet_hz=746.1, centroid_loud_hz=2251.7)
+[PASS] timbre loudness value 10.07  (hf_shift_db=7.7, centroid_quiet_hz=707.1, centroid_loud_hz=2253.3)
          timbre follows loudness
          target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones
 [WARN] ensemble       value 6  (tracks=6)
          6 player(s) across 6 section part(s); each section is one player multiplied
          target: a section part declares 2+ players; a solo declares none
-[PASS] transient      value 0.8205  (onsets=212)
+[PASS] transient      value 0.817  (onsets=210)
          attacks vary
          target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995
-[PASS] depth          value 1.6  (wet_share=0.4089)
+[PASS] depth          value 1.6  (wet_share=0.4086)
          detail sits in front of the room
          target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it
-[PASS] low mid        value -5.86  (low_mid_over_sub_db=6.18, low_mid_growth_db=5.36, sub_growth_db=3.92)
+[PASS] low mid        value -5.82  (low_mid_over_sub_db=6.4, low_mid_growth_db=5.45, sub_growth_db=4.41)
          lean low-mids, sub carries the weight
          target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak
 [PASS] distance       value 18  (far=3, missing_model=0, predicted_4k_loss_db=0.1)
          every far source has an air model (the score's medium, ISO 9613-1)
          target: a source beyond 4 m uses the ISO 9613-1 air model or says why not
-[PASS] openness       value 10.42
+[PASS] openness       value 11.83
          air survives the peak
          target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece
 [WARN] phrasing       value 0.0  (peak_pct=0.0)
@@ -32,16 +32,16 @@ Realism report  90.91 s, 44100 Hz, 18 dry stem(s)
 [WARN] velocity response value 0.03  (parts={'bagpipe_highland': -0.11, 'balafon': 0.0, 'bass_groove': 0.01, 'brass_choir': 0.72, 'clarinet': -0.0, 'fiddle': 0.35, 'tuba': 0.04, 'world_chant': 0.38}, centroid_spread_octaves={'bagpipe_highland': 0.087, 'balafon': 0.001, 'bass_groove': 0.117, 'brass_choir': 0.238, 'clarinet': 0.119, 'fiddle': 0.537, 'tuba': 0.115, 'world_chant': 0.174})
          5 part(s) get louder but not brighter with velocity (a one-sample layer): bagpipe_highland, balafon, bass_groove, clarinet, tuba
          target: brightness follows written velocity, correlation 0.30 or more once pitch is removed (starting value; the literature reads 0.62 for loudness)
-[WARN] coherence      value 0.97  (mid=0.85)
+[WARN] coherence      value 0.95  (mid=0.85)
          the top of the mix is nearly the same in both channels
          target: inter-channel coherence 2-8 kHz at most 0.85 (starting value)
-[WARN] sub weight     value -19.0  (loss_db=12.7, carriers=4)
-         4 stem(s) carry the sub (bodhran, djembe, stage_kit, world_air) but the master keeps 12.7 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
+[WARN] sub weight     value -19.4  (loss_db=13.1, carriers=4)
+         4 stem(s) carry the sub (bodhran, djembe, stage_kit, world_air) but the master keeps 13.1 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
          target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value
 [PASS] air            value -22.5  (band_limited=12)
          the top octave is present
          target: 8-16 kHz share of the master at least -40 dB; parts with no air in their samples are named (starting value)
-[PASS] dynamic scale  value 13.8  (basis=section means)
+[PASS] dynamic scale  value 14.0  (basis=section means)
          a wide gap between the quiet and the loud passages
          target: loudest section mean at least 10 dB above the quietest (starting value)
 [PASS] impact attack  value 4.1  (parts=5, soft_attack=0)

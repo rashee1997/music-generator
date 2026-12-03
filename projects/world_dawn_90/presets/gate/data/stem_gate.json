@@ -6,25 +6,25 @@
     "warns": 0,
     "rows": 154,
     "profile": "world_dawn",
-    "total_ms": 8069.9326779999865,
+    "total_ms": 454.7342650000701,
     "timings": {
       "accordion": 0.0,
-      "bagpipe_highland": 458.17475500007276,
-      "balafon": 781.0349209999004,
-      "bass_groove": 3874.020888000132,
+      "bagpipe_highland": 0.0,
+      "balafon": 0.0,
+      "bass_groove": 0.0,
       "bodhran": 0.0,
-      "brass_choir": 3734.035158000097,
+      "brass_choir": 0.0,
       "clarinet": 0.0,
       "djembe": 0.0,
       "fiddle": 0.0,
-      "harmonium": 2969.4984319999094,
-      "piano_stage": 2688.3458190000056,
+      "harmonium": 0.0,
+      "piano_stage": 0.0,
       "stage_kit": 0.0,
       "strings_swell": 0.0,
       "tabla": 0.0,
-      "tuba": 767.6530779999666,
-      "world_air": 1633.9591240000573,
-      "world_chant": 1026.1957769998844,
+      "tuba": 0.0,
+      "world_air": 0.0,
+      "world_chant": 0.0,
       "world_choir": 0.0
     },
     "workers": 3,
@@ -2830,8 +2830,8 @@
       }
     ],
     "duration_s": 93.17684807256236,
-    "cached_stems": 9,
-    "measured_stems": 9
+    "cached_stems": 18,
+    "measured_stems": 0
   },
   "rows": [
     {

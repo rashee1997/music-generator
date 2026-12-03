@@ -128,6 +128,7 @@ for k, notes in {7: JA1, 8: JA2b}.items():                  # the pipes take the
 add('fiddle', bar_in('S2', 7)[0], 5.9, 69, 34, art='legato')
 for k, notes in {9: JB1, 10: JB2}.items():                  # the accordion answers
     place('accordion', bar_in('S2', k)[0], tr(notes, -12), vmul=0.9)
+add('fiddle', bar_in('S2', 9)[0], 5.9, 64, 34, art='legato')   # a soft hold under the accordion's answer keeps the centre alive
 for k, notes in {11: JA1, 12: JA2}.items():                 # pipes and fiddle an octave apart: the whole Scottish band
     place('bagpipe_highland', bar_in('S2', k)[0], notes)
     place('fiddle', bar_in('S2', k)[0], tr(notes, 12), vmul=0.9, art='legato')
@@ -227,6 +228,13 @@ place('clarinet', bar_in('S4', 8)[0], QD, vmul=0.95)
 for k in (9, 10, 11):                                                                   # fiddle and clarinet trade the cell, rising
     sh = {9: 0, 10: 2, 11: 3}[k]
     place('fiddle' if k % 2 else 'clarinet', bar_in('S4', k)[0], tr([(0, 1.5, E5, 90), (1.5, .5, A5, 96), (2.0, 2.0, G5, 88)], sh), art='legato')
+    other = 'clarinet' if k % 2 else 'fiddle'                                             # the answerer holds a soft chord tone: the sides never go empty
+    tb_ = bar_in('S4', k)
+    hold = CH[tb_[2]][2][2] + (12 if other == 'fiddle' else 0)
+    if other == 'fiddle':
+        add('fiddle', tb_[0], 3.9, hold, 30, art='legato')
+    else:
+        add('clarinet', tb_[0], 3.9, hold, 30)
 place('fiddle', bar_in('S4', 12)[0], [(0, 2.0, A5, 100), (2.0, 2.0, B5, 104)], art='legato')
 
 # ======================================= 5. FINALE (4/4, bars 49-60, beats 144-192; lifts to B at bar 55) ===============
