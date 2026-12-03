@@ -32,29 +32,29 @@
         {
           "section": "Ascent",
           "start_s": 15.0,
-          "measured_db": -50.1,
-          "expected_db": -50.37,
+          "measured_db": -47.9,
+          "expected_db": -50.54,
           "dyn": 0.5
         },
         {
           "section": "Orbit",
           "start_s": 30.0,
-          "measured_db": -49.25,
-          "expected_db": -46.29,
+          "measured_db": -48.82,
+          "expected_db": -46.46,
           "dyn": 0.8
         },
         {
           "section": "Singularity",
           "start_s": 48.75,
-          "measured_db": -42.4,
-          "expected_db": -44.35,
+          "measured_db": -42.16,
+          "expected_db": -44.52,
           "dyn": 1.0
         },
         {
           "section": "Escape",
           "start_s": 73.5938,
-          "measured_db": -42.79,
-          "expected_db": -45.76,
+          "measured_db": -44.48,
+          "expected_db": -45.93,
           "dyn": 0.85
         }
       ]

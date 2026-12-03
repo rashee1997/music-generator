@@ -1,7 +1,7 @@
 # Debug autopsy - antigravity_theme_after
 
-20261203T045351  ·  level WARN  ·  plan no rows
-sources: score=/home/user/music-generator/projects/antigravity_theme_after/scores/antigravity_score.json, gate_data=['attempts.json', 'emotion.json', 'feedback.json', 'level.json', 'rca.json', 'realism.json', 'rows.json', 'section_energy.json', 'spectrogram.json', 'stem_gate.json', 'stem_levels.json', 'stereo.json', 'waveform.json'], stems=17 processed stems from .cache/mix, master=out/_draft_antigravity_theme_after.wav, verdict=2026-12-03T03:03:09Z
+20261203T051227  ·  level WARN  ·  plan no rows
+sources: score=/home/user/music-generator/projects/antigravity_theme_after/scores/antigravity_score.json, gate_data=['attempts.json', 'emotion.json', 'feedback.json', 'level.json', 'rca.json', 'realism.json', 'rows.json', 'section_energy.json', 'spectrogram.json', 'stem_gate.json', 'stem_levels.json', 'stereo.json', 'waveform.json'], stems=17 processed stems from .cache/mix, master=out/_draft_antigravity_theme_after.wav, verdict=2026-12-03T04:53:51Z
 
 ## In question (0)
 nothing failed, so nothing was analysed
