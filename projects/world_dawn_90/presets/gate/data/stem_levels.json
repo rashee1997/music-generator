@@ -6,29 +6,29 @@
         {
           "section": "Sunrise",
           "start_s": 0.0,
-          "measured_db": -23.08,
-          "expected_db": -26.26,
+          "measured_db": -22.29,
+          "expected_db": -26.28,
           "dyn": 0.35
         },
         {
           "section": "Jig",
           "start_s": 11.25,
-          "measured_db": -20.0,
-          "expected_db": -20.88,
+          "measured_db": -20.19,
+          "expected_db": -20.9,
           "dyn": 0.65
         },
         {
           "section": "Polka",
           "start_s": 28.125,
-          "measured_db": -19.07,
-          "expected_db": -19.64,
+          "measured_db": -19.17,
+          "expected_db": -19.66,
           "dyn": 0.75
         },
         {
           "section": "Finale",
           "start_s": 67.5,
-          "measured_db": -20.48,
-          "expected_db": -17.14,
+          "measured_db": -20.33,
+          "expected_db": -17.16,
           "dyn": 1.0
         }
       ]
@@ -173,35 +173,35 @@
           "section": "Sunrise",
           "start_s": 0.0,
           "measured_db": -43.09,
-          "expected_db": -40.75,
+          "expected_db": -40.8,
           "dyn": 0.35
         },
         {
           "section": "Jig",
           "start_s": 11.25,
           "measured_db": -38.18,
-          "expected_db": -35.38,
+          "expected_db": -35.43,
           "dyn": 0.65
         },
         {
           "section": "Polka",
           "start_s": 28.125,
-          "measured_db": -34.13,
-          "expected_db": -34.13,
+          "measured_db": -34.18,
+          "expected_db": -34.18,
           "dyn": 0.75
         },
         {
           "section": "Groove",
           "start_s": 45.0,
           "measured_db": -32.34,
-          "expected_db": -33.05,
+          "expected_db": -33.1,
           "dyn": 0.85
         },
         {
           "section": "Finale",
           "start_s": 67.5,
           "measured_db": -29.36,
-          "expected_db": -31.64,
+          "expected_db": -31.68,
           "dyn": 1.0
         }
       ]
@@ -321,8 +321,8 @@
         {
           "section": "Polka",
           "start_s": 28.125,
-          "measured_db": -37.41,
-          "expected_db": -37.41,
+          "measured_db": -37.51,
+          "expected_db": -37.51,
           "dyn": 0.75
         }
       ]

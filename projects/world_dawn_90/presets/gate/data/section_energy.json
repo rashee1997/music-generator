@@ -16,35 +16,35 @@
       "start_s": 0.0,
       "end_s": 11.25,
       "energy": 0.35,
-      "level_db": -34.38079720490275
+      "level_db": -33.26861977863409
     },
     {
       "name": "Jig",
       "start_s": 11.25,
       "end_s": 28.125,
       "energy": 0.65,
-      "level_db": -24.886962799313167
+      "level_db": -24.81016291168244
     },
     {
       "name": "Polka",
       "start_s": 28.125,
       "end_s": 45.0,
       "energy": 0.75,
-      "level_db": -23.21891533518125
+      "level_db": -23.153060849617475
     },
     {
       "name": "Groove",
       "start_s": 45.0,
       "end_s": 67.5,
       "energy": 0.85,
-      "level_db": -20.53566924261275
+      "level_db": -20.481689059350536
     },
     {
       "name": "Finale",
       "start_s": 67.5,
       "end_s": 90.0,
       "energy": 1.0,
-      "level_db": -18.12485358630172
+      "level_db": -18.090007913459672
     }
   ]
 }
