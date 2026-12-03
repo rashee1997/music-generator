@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 3320 ms
+stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 7715 ms
 [PASS] stem.dc: stem "brass_low": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "brass_low": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "brass_low": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -26,13 +26,13 @@ stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 3320 ms
 [PASS] stem.dead: stem "choir_oohs": own median -50.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "choir_oohs": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.vocal: vocal stem: DC 0.00000, 0 click event(s)
-[PASS] stem.dc: stem "debris_harp": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "debris_harp": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "debris_harp": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "debris_harp": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "debris_harp": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "debris_harp": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "debris_harp": audible span 65.400-86.790 s against score notes 65.409-86.316 s: leading silence -9 ms, trailing silence -474 ms (limit 25 ms)
-[PASS] stem.tick: stem "debris_harp": onset autocorrelation 0.27 at a 708 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 21 strong onset(s) of 344, 4 on the grid, IOI CV 0.251; peak rise 38.41 dB at those onsets over 21 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.edge: stem "debris_harp": audible span 65.400-86.870 s against score notes 65.409-86.316 s: leading silence -9 ms, trailing silence -554 ms (limit 25 ms)
+[PASS] stem.tick: stem "debris_harp": onset autocorrelation 0.27 at a 708 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 21 strong onset(s) of 342, 4 on the grid, IOI CV 0.251; peak rise 38.41 dB at those onsets over 21 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
 [PASS] stem.dead: stem "debris_harp": own median -58.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.flatness: stem "debris_harp": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "glass_debris": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
@@ -47,11 +47,11 @@ stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 3320 ms
 [PASS] stem.dc: stem "harp_arp": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "harp_arp": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "harp_arp": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "harp_arp": longest hole 0 ms (limit 20-1000 ms), floor -98.2 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "harp_arp": longest hole 0 ms (limit 20-1000 ms), floor -97.6 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "harp_arp": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "harp_arp": audible span 30.030-103.905 s against score notes 30.028-99.872 s: leading silence 2 ms, trailing silence -4033 ms (limit 25 ms)
-[PASS] stem.tick: stem "harp_arp": onset autocorrelation 0.53 at a 940 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 194 strong onset(s) of 769, 15 on the grid, IOI CV 3.018; peak rise 3.19 dB at those onsets over 194 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "harp_arp": own median -39.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "harp_arp": audible span 30.030-103.355 s against score notes 30.028-99.872 s: leading silence 2 ms, trailing silence -3483 ms (limit 25 ms)
+[PASS] stem.tick: stem "harp_arp": onset autocorrelation 0.53 at a 940 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 194 strong onset(s) of 773, 15 on the grid, IOI CV 3.020; peak rise 3.17 dB at those onsets over 194 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "harp_arp": own median -39.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "harp_arp": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "horn_theme": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "horn_theme": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -91,10 +91,10 @@ stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 3320 ms
 [PASS] stem.dc: stem "piano_arp": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "piano_arp": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "piano_arp": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "piano_arp": longest hole 0 ms (limit 20-1000 ms), floor -93.7 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "piano_arp": longest hole 0 ms (limit 20-1000 ms), floor -93.8 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "piano_arp": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "piano_arp": audible span 15.005-100.535 s against score notes 15.019-99.862 s: leading silence -14 ms, trailing silence -672 ms (limit 25 ms)
-[PASS] stem.tick: stem "piano_arp": onset autocorrelation 0.56 at a 940 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 80 strong onset(s) of 966, 14 on the grid, IOI CV 1.592; peak rise 10.04 dB at those onsets over 80 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00
+[PASS] stem.edge: stem "piano_arp": audible span 15.005-100.195 s against score notes 15.019-99.862 s: leading silence -14 ms, trailing silence -332 ms (limit 25 ms)
+[PASS] stem.tick: stem "piano_arp": onset autocorrelation 0.58 at a 940 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 82 strong onset(s) of 966, 13 on the grid, IOI CV 1.595; peak rise 9.90 dB at those onsets over 82 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00
 [PASS] stem.dead: stem "piano_arp": own median -40.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
 [PASS] stem.flatness: stem "piano_arp": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "piano_theme": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)

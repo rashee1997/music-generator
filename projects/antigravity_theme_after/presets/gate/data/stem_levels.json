@@ -129,22 +129,22 @@
         {
           "section": "Orbit",
           "start_s": 30.0,
-          "measured_db": -39.03,
-          "expected_db": -39.55,
+          "measured_db": -39.16,
+          "expected_db": -39.68,
           "dyn": 0.8
         },
         {
           "section": "Singularity",
           "start_s": 48.75,
-          "measured_db": -32.21,
-          "expected_db": -37.62,
+          "measured_db": -32.28,
+          "expected_db": -37.75,
           "dyn": 1.0
         },
         {
           "section": "Escape",
           "start_s": 73.5938,
-          "measured_db": -39.37,
-          "expected_db": -39.03,
+          "measured_db": -39.28,
+          "expected_db": -39.16,
           "dyn": 0.85
         }
       ]
@@ -315,22 +315,22 @@
         {
           "section": "Orbit",
           "start_s": 30.0,
-          "measured_db": -42.64,
+          "measured_db": -42.59,
           "expected_db": -41.01,
           "dyn": 0.8
         },
         {
           "section": "Singularity",
           "start_s": 48.75,
-          "measured_db": -33.94,
+          "measured_db": -33.67,
           "expected_db": -39.07,
           "dyn": 1.0
         },
         {
           "section": "Escape",
           "start_s": 73.5938,
-          "measured_db": -38.84,
-          "expected_db": -40.48,
+          "measured_db": -38.9,
+          "expected_db": -40.49,
           "dyn": 0.85
         }
       ]
