@@ -3120,7 +3120,8 @@
      "v": 112,
      "art": "legato"
     }
-   ]
+   ],
+   "gain_db": -6.0
   },
   {
    "name": "bagpipe_highland",

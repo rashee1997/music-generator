@@ -370,7 +370,7 @@ TRACKS = [
     ('piano_stage', 'piano_stage', 'chord'), ('stage_kit', 'stage_kit', 'drum'), ('brass_choir', 'brass_choir', 'counter'),
     ('world_choir', 'world_choir', 'vocal')]
 
-MIX_TRIM = {'bagpipe_highland': -9.0, 'clarinet': -3.0}      # mix balance by measurement: the pipes were the loudest stem (-17.4 dBFS RMS)
+MIX_TRIM = {'bagpipe_highland': -9.0, 'clarinet': -3.0, 'fiddle': -6.0}      # mix balance by measurement: the pipes were the loudest stem (-17.4 dBFS RMS)
 
 score = {
     'title': 'World Dawn', 'bpm': BPM, 'ts': [4, 4], 'key': 'A', 'mode': 'mixolydian',
