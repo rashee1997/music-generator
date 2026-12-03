@@ -41,7 +41,7 @@
             "delay_s": 0.9
           },
           "tract": {
-            "formant_scale": 1.12
+            "formant_scale": 1.05
           }
         }
       },
@@ -106,7 +106,7 @@
             "register": "chest"
           },
           "tract": {
-            "formant_scale": 0.86
+            "formant_scale": 0.92
           },
           "vibrato": {
             "depth_cents": 14.0
@@ -175,5 +175,8 @@
         }
       ]
     }
+  },
+  "technique": {
+    "singer_formant": 0.9
   }
 }

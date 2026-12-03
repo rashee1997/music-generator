@@ -1,12 +1,14 @@
 {
- "stamp": "20261203T080236",
+ "stamp": "20261203T084231",
  "project": "ghats_dawn",
- "level": "FAIL",
+ "level": "WARN",
  "sources": {
   "score": "/home/user/music-generator/projects/ghats_dawn/scores/ghats_dawn_score.json",
   "gate_data": [
    "emotion.json",
    "level.json",
+   "rca.json",
+   "realism.json",
    "rows.json",
    "spectrogram.json",
    "stem_gate.json",
@@ -14,23 +16,53 @@
    "stereo.json",
    "waveform.json"
   ],
-  "stems": "10 processed stems from .cache/mix",
-  "master": "out/_draft_ghats_dawn.wav",
-  "verdict": "unknown"
+  "stems": "17 processed stems from .cache/mix",
+  "master": "out/ghats_dawn.wav",
+  "verdict": "2026-12-03T08:40:31Z",
+  "drift": "the presets or score changed after this master was rendered: presets/environments/ghats_dawn_air.json, presets/instruments/dew_mbira.json, presets/instruments/djembe.json, presets/instruments/timpani.json - the autopsy describes the previous mix until you re-render"
  },
- "binding": [
-  {
-   "row": "tempo.audio",
-   "stem": null,
-   "level": "FAIL",
-   "value": 32.06275917201452,
-   "threshold": 2.0,
-   "unit": "BPM",
-   "safety": -30.0628,
-   "detail": "measured 63.9 BPM vs 96.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 4.7x the median); beat tracker said 94.0; four-quarter drift 0.2 BPM reported, not decisive"
-  }
- ],
+ "binding": [],
  "advisory": [
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
   {
    "row": "stem.dropout",
    "value": 0.0,
@@ -75,12 +107,52 @@
    "row": "stem.tick",
    "value": 0.0,
    "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
   }
  ],
  "domains": {
   "run": [],
   "skipped": {
-   "stems": 8
+   "stems": 24
   }
  },
  "model": {
@@ -101,7 +173,5 @@
   "experiments": []
  },
  "forensics": [],
- "notes": [
-  "tempo.audio: no domain module examines this row yet"
- ]
+ "notes": []
 }

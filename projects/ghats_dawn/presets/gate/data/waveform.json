@@ -1,5 +1,5 @@
 {
-  "duration_s": 31.33795918367347,
+  "duration_s": 30.88106575963719,
   "sections": [
     {
       "name": "Mist",
@@ -34,9 +34,9 @@
       "PASS"
     ],
     [
-      1.2539,
+      1.2771,
       "stem.tick",
-      "santoor",
+      "dew_mbira",
       "PASS"
     ],
     [
@@ -46,15 +46,15 @@
       "PASS"
     ],
     [
-      4.4234,
+      4.4118,
       "stem.tick",
       "strings_swell",
       "PASS"
     ],
     [
-      16.8809,
+      16.9041,
       "stem.tick",
-      "ghats_glass",
+      "canopy_glass",
       "PASS"
     ]
   ]

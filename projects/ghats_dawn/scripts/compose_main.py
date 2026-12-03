@@ -169,7 +169,7 @@ for b, vs in STRINGS.items():
 # ---- choir (welcome) ---------------------------------------------------------------------------------------------------
 for b, vs in CHOIR.items():
     t0, ln, _c = bar_of(b)
-    v = {10: 50, 11: 70, 12: 78, 13: 88, 14: 98}[b]
+    v = {10: 34, 11: 56, 12: 72, 13: 92, 14: 118}[b]
     for k, p in enumerate(vs):
         add('ghats_choir', t0 + 0.03 * k, ln - 0.03 if b != 14 else 3.9, p, v - (k % 2) * 4)
 

@@ -15,3 +15,4 @@
 ## Revision 2 (user: djembe instead of santoor, vocals, created nature instruments, cinematic, less congested ambience)
 - santoor and GM choir removed; djembe (synth), timpani (synth), dew_mbira (INVENTED retuned mbira + droplet voice), canopy_glass (INVENTED hybrid: glass harmonica model + choir air), vocal engine: ghats_hum (mist), ghats_choir (sectioned cinematic), ghats_chant (answers djembe). Ghatam stops at the arrival; djembe takes over.
 - Ambience thinned: bed -31 dB moved to 2.5-9 kHz (clear of the music's midrange), chatter layer removed, thrush bouts 7->4 and 5->2.5 per min, levels -26/-31.
+- Failure log (rev 2, render 10): ambient_bed 6.6 dB at 14.0 s = thrush call 5 dB above the thinned bed (lesson M12): bed -29, calls -29.5/-33. vocal ghats_choir level-vs-velocity 0.46: bar velocities widened 34..118. vocal.ring span 747 Hz (>720): air_high formant_scale 1.12->1.05, men 0.86->0.92, singer_formant 0.9.

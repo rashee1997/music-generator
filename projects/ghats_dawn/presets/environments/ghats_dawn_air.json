@@ -6,7 +6,7 @@
       "name": "mist_air",
       "primitive": "noise_bed",
       "kind": "bed",
-      "gain_db": -31.0,
+      "gain_db": -29.0,
       "low_hz": 2500,
       "high_hz": 9000,
       "decorrelate": 0.85
@@ -16,7 +16,7 @@
       "primitive": "animal_call",
       "call": "malabar_thrush",
       "kind": "spot",
-      "gain_db": -26.0,
+      "gain_db": -29.5,
       "bouts_per_min": 4.0,
       "spatial": {
         "azimuth": 62,
@@ -29,7 +29,7 @@
       "primitive": "animal_call",
       "call": "malabar_thrush",
       "kind": "spot",
-      "gain_db": -31.0,
+      "gain_db": -33.0,
       "bouts_per_min": 2.5,
       "spatial": {
         "azimuth": -104,
