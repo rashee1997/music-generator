@@ -1,23 +1,23 @@
-Realism report  31.34 s, 44100 Hz, 10 dry stem(s)
-[PASS] timbre loudness value 10.65  (hf_shift_db=7.86, centroid_quiet_hz=612.8, centroid_loud_hz=2087.7)
+Realism report  31.37 s, 44100 Hz, 10 dry stem(s)
+[PASS] timbre loudness value 10.57  (hf_shift_db=7.86, centroid_quiet_hz=618.0, centroid_loud_hz=2087.2)
          timbre follows loudness
          target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones
 [WARN] ensemble       value 3  (tracks=3)
          3 player(s) across 3 section part(s); each section is one player multiplied
          target: a section part declares 2+ players; a solo declares none
-[PASS] transient      value 0.8902  (onsets=61)
+[PASS] transient      value 0.8894  (onsets=61)
          attacks vary
          target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995
-[PASS] depth          value -2.14  (wet_share=0.6206)
+[PASS] depth          value -2.11  (wet_share=0.6191)
          detail sits in front of the room
          target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it
-[PASS] low mid        value -1.61  (low_mid_over_sub_db=13.17, low_mid_growth_db=7.68, sub_growth_db=10.16)
+[PASS] low mid        value -1.62  (low_mid_over_sub_db=12.97, low_mid_growth_db=7.75, sub_growth_db=10.43)
          lean low-mids, sub carries the weight
          target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak
 [WARN] distance       value 13  (far=5, missing_model=5, predicted_4k_loss_db=0.74)
          5 far source(s) have no temperature/humidity air model
          target: a source beyond 4 m uses the ISO 9613-1 air model or says why not
-[PASS] openness       value 21.53
+[PASS] openness       value 21.51
          air survives the peak
          target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece
 [WARN] phrasing       value 0.0  (peak_pct=0.0)
@@ -35,8 +35,8 @@ Realism report  31.34 s, 44100 Hz, 10 dry stem(s)
 [WARN] coherence      value 0.93  (mid=0.59)
          the top of the mix is nearly the same in both channels
          target: inter-channel coherence 2-8 kHz at most 0.85 (starting value)
-[WARN] sub weight     value -21.7  (loss_db=12.0, carriers=1)
-         1 stem(s) carry the sub (ghatam) but the master keeps 12.0 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
+[WARN] sub weight     value -21.5  (loss_db=11.8, carriers=1)
+         1 stem(s) carry the sub (ghatam) but the master keeps 11.8 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
          target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value
 [PASS] air            value -21.3  (band_limited=5)
          the top octave is present

@@ -1621,17 +1621,17 @@
     "margin": 0.0,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 314 event(s) rejected as a dense burst, 14 as a steep attack; max cluster span 1.497 ms"
+    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 318 event(s) rejected as a dense burst, 13 as a steep attack; max cluster span 1.497 ms"
    },
    {
     "row": "loudness",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -15.32381801479054,
+    "value": -15.310569501647723,
     "unit": "LUFS",
     "threshold": -15.0,
-    "margin": -2.1761819852094604,
+    "margin": -2.1894304983522765,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-15.3 LUFS vs target -15.0 (tolerance 2.5 LU)"
@@ -1680,13 +1680,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 57.18704974098244,
+    "value": 56.01557800603967,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -45.18704974098244,
+    "margin": -44.01557800603967,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "end level -106.1 dBFS (limit -45), decay over final 300 ms 57.2 dB (limit 12); natural release"
+    "detail": "end level -105.4 dBFS (limit -45), decay over final 300 ms 56.0 dB (limit 12); natural release"
    },
    {
     "row": "clipping",
@@ -1706,10 +1706,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 5.493178606289669e-06,
+    "value": 5.1009755209521515e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009945068213937102,
+    "margin": -0.000994899024479048,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
