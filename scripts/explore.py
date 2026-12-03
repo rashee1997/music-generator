@@ -16,7 +16,9 @@ What it does, in order:
   2. Each candidate is composed and measured with what the repository already has (expression_report.melody_variety,
      features_report.collect). A candidate that fails to compose, has too few figure notes, or repeats a bar too often is
      dropped, with the reason.
-  3. From the survivors it keeps the set that differs most from each other, starting from the best measured one.
+  3. A take may also hand its figure to a modelled instrument (synth:<name>) whose preset `range` covers the melody and
+     which the brief's `avoid_sounds` allows; the chord, pad and bass parts keep playing under it. `--no-palette` turns it off.
+  4. From the survivors it keeps the set that differs most from each other, starting from the best measured one.
 
 Measurements are not taste. They drop what is plainly weak and spread the choice; a person decides which take sounds
 right, and nothing here has been listened to. The scores are written for pipeline.py / render_natural.py to render.
@@ -98,6 +100,41 @@ def draw(brief, i, boldness, seed):
     return out, levers
 
 
+def _figure_track(score):
+    """The track that carries the figure: the melody or lead track with the most notes."""
+    tracks = [t for t in score['tracks'] if t.get('role') in ('melody', 'lead') and t.get('notes')]
+    return max(tracks, key=lambda t: len(t['notes'])) if tracks else None
+
+
+def lead_options(score, avoid=()):
+    """Modelled instruments that can play this take's figure as written: shipped `instrument/2` presets whose `range`
+    covers every note, minus any the brief's `avoid_sounds` rules out. Range is a fact in the preset; whether the
+    instrument suits the mood is not measured here (see the closing note)."""
+    from instrument_engine import preset as ip
+    tr = _figure_track(score)
+    if tr is None:
+        return []
+    lo, hi = min(int(n['p']) for n in tr['notes']), max(int(n['p']) for n in tr['notes'])
+    avoid = [str(a).lower().strip() for a in avoid if str(a).strip()]
+    out = []
+    for name, p in sorted(ip.list_presets().items()):
+        r = p.get('range') or []
+        text = (name + ' ' + str(p.get('summary', ''))).lower()
+        if len(r) == 2 and r[0] <= lo and hi <= r[1] and not any(a in text for a in avoid):
+            out.append(name)
+    return out
+
+
+def apply_lead(score, name):
+    """Hand the figure to a modelled instrument. The chord, pad and bass parts keep playing under it, so the model is
+    layered with a real section and not left alone in a band."""
+    tr = _figure_track(score)
+    was = tr['instrument']
+    tr['instrument'] = f'synth:{name}'
+    score.setdefault('meta', {})['lead_was'] = was
+    return was
+
+
 def _figure(score):
     """The notes of the figure (melody or lead tracks), in time order, with each note's bar."""
     bb = int((score.get('ts') or [4, 4])[0])
@@ -151,6 +188,7 @@ def distance(a, b):
     d = 0.0
     d += abs(a['bpm'] - b['bpm']) / 30.0
     d += 0.0 if a['mode'] == b['mode'] else 0.5
+    d += 0.0 if a['lead'] == b['lead'] else 0.8      # the timbre of the figure is the most audible difference
     d += 0.0 if a['ts'] == b['ts'] else 0.7
     d += 0.0 if a['progression'] == b['progression'] else 0.4
     d += 0.0 if a['form'] == b['form'] else 0.3
@@ -167,12 +205,12 @@ def contour(score, n=24):
 
 def facts(score, levers):
     return dict(bpm=float(score['bpm']), mode=str(score['key']).split(' ', 1)[-1], key=str(score['key']).split(' ', 1)[0],
-                ts=list(score['ts']), progression=score.get('meta', {}).get('progression', ''), form=score.get('meta', {}).get('form', ''),
+                lead=(_figure_track(score) or {}).get('instrument', ''), ts=list(score['ts']), progression=score.get('meta', {}).get('progression', ''), form=score.get('meta', {}).get('form', ''),
                 arc=score.get('meta', {}).get('arc', ''),
                 contour=contour(score))
 
 
-def explore(brief, n=6, boldness=0.6, seed=None):
+def explore(brief, n=6, boldness=0.6, seed=None, palette=True):
     """Compose n candidates, measure them, and return (kept, dropped): both lists of dicts with the score, levers and numbers."""
     import compose
     seed = int(brief.get('seed', 7) if seed is None else seed)
@@ -184,8 +222,15 @@ def explore(brief, n=6, boldness=0.6, seed=None):
         except Exception as exc:                                  # a lever combination compose.py cannot write
             cands.append(dict(i=i, levers=levers, dropped=f'compose failed: {exc}'))
             continue
-        m = measure(score)
         levers = dict(levers)
+        if i > 0 and palette:
+            opts = lead_options(score, brief.get('avoid_sounds') or ())
+            r = np.random.default_rng([seed, i, 99])
+            if opts and r.random() < boldness:
+                pick = opts[int(r.integers(len(opts)))]
+                levers['lead'] = f'synth:{pick}'
+                levers['lead_was'] = apply_lead(score, pick)
+        m = measure(score)
         cands.append(dict(i=i, levers=levers, score=score, m=m, dropped=verdict(m), facts=facts(score, levers), q=quality(m)))
     ok = [c for c in cands if not c.get('dropped')]
     ok.sort(key=lambda c: -c['q'])
@@ -209,6 +254,7 @@ def main(argv=None):
     ap.add_argument('--seed', type=int)
     ap.add_argument('-n', type=int, default=6, help='candidates to compose (candidate 0 is the engine\'s own answer)')
     ap.add_argument('--boldness', type=float, default=0.6, help='0 keeps the baseline everywhere, 1 draws every lever')
+    ap.add_argument('--no-palette', action='store_true', help="keep the engine's own lead instrument in every take")
     ap.add_argument('--out-dir', default='candidates')
     a = ap.parse_args(argv)
     brief = json.load(open(a.brief)) if a.brief else {}
@@ -217,7 +263,7 @@ def main(argv=None):
             brief[k] = v
     if not (brief.get('emotion') or brief.get('scene')):
         ap.error('give an --emotion or a --scene (or a --brief with one)')
-    kept, dropped = explore(brief, a.n, a.boldness, a.seed)
+    kept, dropped = explore(brief, a.n, a.boldness, a.seed, palette=not a.no_palette)
     os.makedirs(a.out_dir, exist_ok=True)
     rows = []
     for rank, c in enumerate(kept):
@@ -226,7 +272,7 @@ def main(argv=None):
         f = c['facts']
         rows.append(dict(take=c['i'], file=path, bpm=f['bpm'], key=f"{f['key']} {f['mode']}", ts=f['ts'], levers=c['levers'],
                          measured={k: v for k, v in c['m'].items() if k != 'warn_rows'}, warns=c['m']['warn_rows']))
-        print(f"take {c['i']:>2}  {f['key']:>3} {f['mode']:<10} {f['bpm']:>5.1f} bpm  {f['ts'][0]}/{f['ts'][1]}  "
+        print(f"take {c['i']:>2}  {f['key']:>3} {f['mode']:<10} {f['bpm']:>5.1f} bpm  {f['ts'][0]}/{f['ts'][1]}  {f['lead']:<18} "
               f"entropy {c['m']['entropy']:.2f}  range {c['m']['range']:>2}  warns {c['m']['warns']}  -> {path}")
     for c in dropped:
         print(f"dropped {c['i']:>2}: {c.get('dropped') or 'less different than a take already kept'}")
@@ -234,7 +280,8 @@ def main(argv=None):
                    dropped=[dict(take=c['i'], why=c.get('dropped') or 'near-duplicate of a kept take') for c in dropped],
                    note='measurements drop weak takes and spread the choice; nothing here was listened to'),
               open(os.path.join(a.out_dir, 'candidates.json'), 'w'), indent=1)
-    print('\nNothing here was listened to: pick by ear, then render the chosen score with scripts/pipeline.py.')
+    print('\nNothing here was listened to. A modelled lead is chosen because its range covers the melody, not because it suits the\n'
+          'mood: that is for your ear. Pick a take, then render its score with scripts/pipeline.py.')
     return 0
 
 

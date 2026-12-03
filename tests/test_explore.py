@@ -56,6 +56,34 @@ class Explore(unittest.TestCase):
         self.assertIn('repeat', explore.verdict(dict(base, identical=0.9)))
         self.assertIn('FAIL', explore.verdict(dict(base, fails=1)))
 
+    def test_a_modelled_lead_must_cover_the_melody_and_respect_avoid_sounds(self):
+        score = compose.compose(dict(BRIEF, seed=11))
+        tr = explore._figure_track(score)
+        lo, hi = min(n['p'] for n in tr['notes']), max(n['p'] for n in tr['notes'])
+        from instrument_engine import preset as ip
+        opts = explore.lead_options(score)
+        self.assertTrue(opts)
+        for name in opts:
+            r = ip.list_presets()[name]['range']
+            self.assertTrue(r[0] <= lo and hi <= r[1], name)
+        self.assertNotIn('flute', explore.lead_options(score, avoid=['flute']))
+
+    def test_palette_swaps_only_the_figure_and_names_what_it_replaced(self):
+        score = compose.compose(dict(BRIEF, seed=11))
+        before = {t['name']: t['instrument'] for t in score['tracks']}
+        opt = explore.lead_options(score)[0]
+        was = explore.apply_lead(score, opt)
+        after = {t['name']: t['instrument'] for t in score['tracks']}
+        changed = [k for k in before if before[k] != after[k]]
+        self.assertEqual(len(changed), 1)
+        self.assertEqual(after[changed[0]], f'synth:{opt}')
+        self.assertEqual(was, before[changed[0]])
+        self.assertEqual(score['meta']['lead_was'], was)
+
+    def test_no_palette_keeps_every_lead_the_engines_own(self):
+        kept, _ = explore.explore(BRIEF, n=5, boldness=1.0, palette=False)
+        self.assertTrue(all(not c['facts']['lead'].startswith('synth:') for c in kept))
+
 
 if __name__ == '__main__':
     unittest.main()

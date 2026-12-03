@@ -110,7 +110,7 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `setup_project.py` | create a project (`--new-project`, `--new-film --fps`), uv venv, packages, SoundFont |
 | `pipeline.py` | render and certify: stages 1-7, the gate, version files, tags |
 | `compose.py` | brief to score; `--list`, `--render`, `--midi`, `--energy`, `--space`, `--voiceover` |
-| `explore.py` | several different takes on one brief (mode, tempo, bar, progression, form, key), each inside what the emotion allows, measured and ranked; `-n`, `--boldness`, `--out-dir` |
+| `explore.py` | several different takes on one brief (mode, tempo, bar, progression, form, key, and a modelled lead whose range fits the melody), each inside what the emotion allows, measured and ranked; `-n`, `--boldness`, `--out-dir` |
 | `render_natural.py` | score to stems and master, per-note expression |
 | `mixer.py` | the mix and master engine |
 | `mix_diagnostics.py` | the mixing diagnostics table; reports, never edits the mix |
