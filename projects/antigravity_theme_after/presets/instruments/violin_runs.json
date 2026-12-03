@@ -112,28 +112,16 @@
   "sources": [
     "KB cinematic-hybrid-scoring (a pulse that keeps going, low brass and sub weight at the turning points, the last section a peak or a cliff: its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
-    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library)."
+    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
+    "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0, licence read in the library entry), patch Strings - Notation/1st Violins Staccato.sfz, played by sfizz 1.2.3 (BSD-2-Clause). trim_db 0 until measured against the GM stem."
   ],
   "mechanics_class": "plucked",
-  "velocity_timbre": {
-    "points": [
-      [
-        25,
-        1800
-      ],
-      [
-        60,
-        3200
-      ],
-      [
-        100,
-        6500
-      ],
-      [
-        127,
-        9500
-      ]
-    ],
-    "bands": 4
+  "sfz": {
+    "library": "sso",
+    "patch": "Strings - Notation/1st Violins Staccato.sfz",
+    "engine": "sfizz",
+    "fallback": "gm",
+    "trim_db": 0.0,
+    "tail_s": 3.0
   }
 }

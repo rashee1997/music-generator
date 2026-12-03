@@ -59,27 +59,15 @@
     "KB cinematic-hybrid-scoring (a sustained organ or low-string bed, a pulse that keeps going, low brass at the turning points: per its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
     "MEASURED: imm.surround_ratio read -1.8 dB against the front stage (window -9.0 to -2.0) after the side and rear beds were lowered 1.0-1.5 dB (it was -1.6); this part carries the theme on the front stage. STARTING VALUE: gain_db -3 -> -2.0, the theme a little further above the field",
-    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library)."
+    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
+    "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0, licence read in the library entry), patch Strings - Notation/1st Violins Sustain.sfz, played by sfizz 1.2.3 (BSD-2-Clause). trim_db 0 until measured against the GM stem."
   ],
-  "velocity_timbre": {
-    "points": [
-      [
-        25,
-        1800
-      ],
-      [
-        60,
-        3200
-      ],
-      [
-        100,
-        6500
-      ],
-      [
-        127,
-        9500
-      ]
-    ],
-    "bands": 4
+  "sfz": {
+    "library": "sso",
+    "patch": "Strings - Notation/1st Violins Sustain.sfz",
+    "engine": "sfizz",
+    "fallback": "gm",
+    "trim_db": 0.0,
+    "tail_s": 3.0
   }
 }
