@@ -16,56 +16,56 @@
       "start_s": 0.0,
       "end_s": 15.0,
       "energy": 0.25,
-      "level_db": -35.66787570443234
+      "level_db": -35.400473678169014
     },
     {
       "name": "Ascent",
       "start_s": 15.0,
       "end_s": 30.0,
       "energy": 0.5,
-      "level_db": -23.602359312667865
+      "level_db": -23.320363244733212
     },
     {
       "name": "Orbit",
       "start_s": 30.0,
       "end_s": 48.75,
       "energy": 0.8,
-      "level_db": -19.517795429057585
+      "level_db": -19.925066409077242
     },
     {
       "name": "Singularity",
       "start_s": 48.75,
       "end_s": 58.5938,
       "energy": 1.0,
-      "level_db": -12.738194213837719
+      "level_db": -12.667377701780826
     },
     {
       "name": "Horizon",
       "start_s": 58.5938,
       "end_s": 62.3438,
       "energy": 0.3,
-      "level_db": -20.616671243842394
+      "level_db": -20.3575361732349
     },
     {
       "name": "Debris",
       "start_s": 62.3438,
       "end_s": 73.5938,
       "energy": 0.3,
-      "level_db": -29.30141655719637
+      "level_db": -29.108932499657474
     },
     {
       "name": "Escape",
       "start_s": 73.5938,
       "end_s": 99.8438,
       "energy": 0.85,
-      "level_db": -17.60322528519383
+      "level_db": -17.736927770297598
     },
     {
       "name": "Drift",
       "start_s": 99.8438,
       "end_s": 118.5938,
       "energy": 0.25,
-      "level_db": -28.716958989493882
+      "level_db": -28.802004920539456
     }
   ]
 }

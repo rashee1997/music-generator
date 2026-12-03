@@ -117,3 +117,11 @@ The same score certified in both sampling modes (`pipeline.py --sampling`, `scri
 Failure log: the first GM-mode render raised in `render_natural._velocity_timbre` (a preset with an `sfz` block was
 refused the GM emulation even when it played GM); the guard now follows the sampling decision. The delivered master in
 `out/` is the recorded-mode render.
+
+## Recorded mode, connected version: failure log (gate_guard STOP)
+
+- Row: `cochlear_roughness`, 1 FAIL, every other row passes (212 PASS, 38 WARN; stem gate 0 FAIL).
+- Measured: 0.124 at 77.5 s in 7 frames (limit 0.070, FAIL at 5). The GM master has 3 frames.
+- Cause class: partial clash. Cello 733 Hz against 699 Hz held by organ, horn and brass; 222 against 233 Hz at the same frame.
+- Tried, one at a time: retrigger choke (0.110 to 0.097), brass_low lp 650 Hz, violin_runs -3 dB, cello legato glide off (0.123 in 10 frames, worse).
+- gate_guard: 25 attempts, STOP. No threshold changed. Waiting for the user's decision.

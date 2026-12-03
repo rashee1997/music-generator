@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 10733 ms
+stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 2358 ms
 [PASS] stem.dc: stem "brass_low": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "brass_low": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "brass_low": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -11,10 +11,10 @@ stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 10733 ms
 [PASS] stem.dc: stem "cello_pulse": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "cello_pulse": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "cello_pulse": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "cello_pulse": longest hole 0 ms (limit 20-1000 ms), floor -99.2 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "cello_pulse": longest hole 0 ms (limit 20-1000 ms), floor -99.1 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "cello_pulse": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "cello_pulse": audible span 22.475-100.430 s against score notes 22.481-99.778 s: leading silence -6 ms, trailing silence -652 ms (limit 25 ms)
-[PASS] stem.tick: stem "cello_pulse": onset autocorrelation 0.57 at a 929 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 29 strong onset(s) of 488, 4 on the grid, IOI CV 1.381; peak rise 11.91 dB at those onsets over 29 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.tick: stem "cello_pulse": onset autocorrelation 0.56 at a 929 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 23 strong onset(s) of 474, 4 on the grid, IOI CV 1.536; peak rise 13.83 dB at those onsets over 23 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
 [PASS] stem.dead: stem "cello_pulse": own median -47.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
 [PASS] stem.dc: stem "choir_oohs": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "choir_oohs": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -138,13 +138,13 @@ stem gate: 0 FAIL, 0 WARN, 152 rows, profile antigravity_theme, 10733 ms
 [INFO] stem.edge: stem "timpani_hits": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "timpani_hits": not applied: a percussive stem is allowed a pulse
 [PASS] stem.dead: stem "timpani_hits": own median -30.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
-[PASS] stem.dc: stem "violin_runs": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "violin_runs": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "violin_runs": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
-[PASS] stem.clicks: stem "violin_runs": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 19 event(s) rejected as a dense burst, 11 as a steep attack; max cluster span 1.497 ms
+[PASS] stem.clicks: stem "violin_runs": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "violin_runs": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "violin_runs": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "violin_runs": audible span 28.100-97.445 s against score notes 28.125-96.703 s: leading silence -25 ms, trailing silence -742 ms (limit 25 ms)
-[PASS] stem.dead: stem "violin_runs": own median -36.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dead: stem "violin_runs": own median -39.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
 [PASS] stem.flatness: stem "violin_runs": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [INFO] piece_type: antigravity_theme (declared)
 [INFO] focus: judged around a figure, a texture or a drone carrying the scene
