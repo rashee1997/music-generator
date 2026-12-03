@@ -6,10 +6,10 @@
     "warns": 0,
     "rows": 152,
     "profile": "antigravity_theme",
-    "total_ms": 2357.7395780002917,
+    "total_ms": 9193.716287000016,
     "timings": {
       "brass_low": 0.0,
-      "cello_pulse": 2016.4591220000148,
+      "cello_pulse": 3284.5923889999967,
       "choir_oohs": 0.0,
       "debris_harp": 0.0,
       "glass_debris": 0.0,
@@ -213,18 +213,18 @@
         "stage": "stem",
         "stem": "cello_pulse",
         "level": "PASS",
-        "value": 8.775587598618343e-08,
+        "value": 7.779457331603828e-08,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.000999912244124014,
+        "margin": -0.000999922205426684,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"cello_pulse\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+        "detail": "stem \"cello_pulse\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          1.2241044378455128e-13,
-          -5.812230901291821e-14
+          -2.0020092853241325e-14,
+          -3.56071618470848e-14
         ],
-        "drift": 8.775587598618343e-08
+        "drift": 7.779457331603828e-08
       },
       {
         "row": "stem.clipping",
@@ -269,7 +269,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"cello_pulse\": longest hole 0 ms (limit 20-1000 ms), floor -99.1 dBFS; 0 hole(s)",
+        "detail": "stem \"cello_pulse\": longest hole 0 ms (limit 20-1000 ms), floor -99.9 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -285,14 +285,14 @@
         "calibrated": false,
         "detail": "stem \"cello_pulse\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          66.7,
-          56.3,
-          16.0,
-          22.1,
-          18.9,
-          36.3,
-          21.3,
-          15.6
+          26.7,
+          55.6,
+          32.4,
+          15.5,
+          15.7,
+          30.1,
+          35.0,
+          22.1
         ],
         "exempted": []
       },
@@ -307,9 +307,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"cello_pulse\": audible span 22.475-100.430 s against score notes 22.481-99.778 s: leading silence -6 ms, trailing silence -652 ms (limit 25 ms)",
-        "head_ms": -6.2,
-        "tail_ms": -651.9,
+        "detail": "stem \"cello_pulse\": audible span 22.480-100.440 s against score notes 22.481-99.778 s: leading silence -1 ms, trailing silence -662 ms (limit 25 ms)",
+        "head_ms": -1.2,
+        "tail_ms": -661.9,
         "fail": false
       },
       {
@@ -317,24 +317,24 @@
         "stage": "stem",
         "stem": "cello_pulse",
         "level": "PASS",
-        "value": 0.5592586601890543,
+        "value": 0.5296515331263153,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": 0.20925866018905437,
+        "margin": 0.17965153312631532,
         "worst_times_s": [
           22.5117
         ],
         "calibrated": false,
-        "detail": "stem \"cello_pulse\": onset autocorrelation 0.56 at a 929 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 23 strong onset(s) of 474, 4 on the grid, IOI CV 1.536; peak rise 13.83 dB at those onsets over 23 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
+        "detail": "stem \"cello_pulse\": onset autocorrelation 0.53 at a 929 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 17 strong onset(s) of 486, 3 on the grid, IOI CV 1.284; peak rise 13.84 dB at those onsets over 17 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
         "periodic": false,
         "period_ms": 928.7981859410431,
-        "events": 23,
-        "cv": 1.536111916282931,
-        "grid_matched": 4,
-        "tempogram_ratio": 0.9968601732711803,
-        "plp_ratio": 0.9999999999986074,
-        "rise_db": 13.829,
-        "rise_onsets": 23
+        "events": 17,
+        "cv": 1.2839242011097411,
+        "grid_matched": 3,
+        "tempogram_ratio": 0.9968869699836206,
+        "plp_ratio": 0.9999999999986572,
+        "rise_db": 13.843,
+        "rise_onsets": 17
       },
       {
         "row": "stem.dead",
@@ -347,35 +347,35 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"cello_pulse\": own median -47.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
+        "detail": "stem \"cello_pulse\": own median -46.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "Ascent",
             "start_s": 15.0,
-            "measured_db": -48.06,
-            "expected_db": -51.4,
+            "measured_db": -50.1,
+            "expected_db": -50.37,
             "dyn": 0.5
           },
           {
             "section": "Orbit",
             "start_s": 30.0,
-            "measured_db": -49.43,
-            "expected_db": -47.32,
+            "measured_db": -49.25,
+            "expected_db": -46.29,
             "dyn": 0.8
           },
           {
             "section": "Singularity",
             "start_s": 48.75,
-            "measured_db": -40.45,
-            "expected_db": -45.38,
+            "measured_db": -42.4,
+            "expected_db": -44.35,
             "dyn": 1.0
           },
           {
             "section": "Escape",
             "start_s": 73.5938,
-            "measured_db": -46.05,
-            "expected_db": -46.79,
+            "measured_db": -42.79,
+            "expected_db": -45.76,
             "dyn": 0.85
           }
         ],
@@ -3063,7 +3063,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"cello_pulse\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"cello_pulse\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -3078,7 +3078,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"cello_pulse\": longest hole 0 ms (limit 20-1000 ms), floor -99.1 dBFS; 0 hole(s)"
+      "detail": "stem \"cello_pulse\": longest hole 0 ms (limit 20-1000 ms), floor -99.9 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -3088,17 +3088,17 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"cello_pulse\": audible span 22.475-100.430 s against score notes 22.481-99.778 s: leading silence -6 ms, trailing silence -652 ms (limit 25 ms)"
+      "detail": "stem \"cello_pulse\": audible span 22.480-100.440 s against score notes 22.481-99.778 s: leading silence -1 ms, trailing silence -662 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"cello_pulse\": onset autocorrelation 0.56 at a 929 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 23 strong onset(s) of 474, 4 on the grid, IOI CV 1.536; peak rise 13.83 dB at those onsets over 23 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      "detail": "stem \"cello_pulse\": onset autocorrelation 0.53 at a 929 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 17 strong onset(s) of 486, 3 on the grid, IOI CV 1.284; peak rise 13.84 dB at those onsets over 17 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"cello_pulse\": own median -47.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
+      "detail": "stem \"cello_pulse\": own median -46.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
     },
     {
       "level": "PASS",

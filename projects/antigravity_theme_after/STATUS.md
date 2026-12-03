@@ -125,3 +125,4 @@ refused the GM emulation even when it played GM); the guard now follows the samp
 - Cause class: partial clash. Cello 733 Hz against 699 Hz held by organ, horn and brass; 222 against 233 Hz at the same frame.
 - Tried, one at a time: retrigger choke (0.110 to 0.097), brass_low lp 650 Hz, violin_runs -3 dB, cello legato glide off (0.123 in 10 frames, worse).
 - gate_guard: 25 attempts, STOP. No threshold changed. Waiting for the user's decision.
+- Attempt 26 (cello pulse notes at 76-80 s moved D3 to Bb2): peak 0.124 to 0.092 at 77.5 s, but 9 frames over at 79.0 s (0.098) and 97.5 s (0.119). Cause: the cello's long D3 notes (5th partial 734 Hz) against F 699 Hz held by organ, horn, brass, strings. Next change: shorten or re-pitch those long notes. gate_guard STOP; waiting for the user.

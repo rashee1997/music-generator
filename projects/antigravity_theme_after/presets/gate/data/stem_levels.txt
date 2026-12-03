@@ -2,10 +2,10 @@ stem,section,measured_db,expected_db,dyn
 brass_low,Orbit,-37.17,-37.7,0.8
 brass_low,Singularity,-31.67,-35.76,1.0
 brass_low,Escape,-39.45,-37.17,0.85
-cello_pulse,Ascent,-48.06,-51.4,0.5
-cello_pulse,Orbit,-49.43,-47.32,0.8
-cello_pulse,Singularity,-40.45,-45.38,1.0
-cello_pulse,Escape,-46.05,-46.79,0.85
+cello_pulse,Ascent,-50.1,-50.37,0.5
+cello_pulse,Orbit,-49.25,-46.29,0.8
+cello_pulse,Singularity,-42.4,-44.35,1.0
+cello_pulse,Escape,-42.79,-45.76,0.85
 choir_oohs,Orbit,-51.41,-50.81,0.8
 choir_oohs,Singularity,-43.5,-48.88,1.0
 choir_oohs,Escape,-50.29,-50.29,0.85
