@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 120 rows, profile ghats_dawn, 923 ms
+stem gate: 0 FAIL, 0 WARN, 120 rows, profile ghats_dawn, 1137 ms
 [PASS] stem.dc: stem "canopy_glass": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "canopy_glass": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "canopy_glass": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -35,11 +35,11 @@ stem gate: 0 FAIL, 0 WARN, 120 rows, profile ghats_dawn, 923 ms
 [PASS] stem.dc: stem "ghats_air": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "ghats_air": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "ghats_air": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "ghats_air": longest hole 0 ms (limit 20-1000 ms), floor -107.8 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "ghats_air": longest hole 0 ms (limit 20-1000 ms), floor -105.8 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "ghats_air": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "ghats_air": audible span 0.000-29.785 s against score notes 0.000-29.688 s: leading silence 0 ms, trailing silence -98 ms (limit 25 ms)
-[PASS] stem.tick: stem "ghats_air": onset autocorrelation 0.34 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 2 strong onset(s) of 198, 2 on the grid, IOI CV 1.000; peak rise 4.35 dB at those onsets over 2 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00
-[PASS] stem.dead: stem "ghats_air": own median -62.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.tick: stem "ghats_air": onset autocorrelation 0.35 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1 strong onset(s) of 201, 1 on the grid, IOI CV 1.000; peak rise -0.06 dB at those onsets over 1 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00
+[PASS] stem.dead: stem "ghats_air": own median -60.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.dc: stem "ghats_chant": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "ghats_chant": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "ghats_chant": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -51,10 +51,10 @@ stem gate: 0 FAIL, 0 WARN, 120 rows, profile ghats_dawn, 923 ms
 [PASS] stem.dc: stem "ghats_choir": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "ghats_choir": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "ghats_choir": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "ghats_choir": longest hole 0 ms (limit 20-1000 ms), floor -102.6 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "ghats_choir": longest hole 0 ms (limit 20-1000 ms), floor -101.5 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "ghats_choir": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "ghats_choir": audible span 0.000-31.510 s against score notes 18.125-29.975 s: leading silence -18125 ms, trailing silence -1535 ms (limit 25 ms)
-[PASS] stem.dead: stem "ghats_choir": own median -23.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+[PASS] stem.edge: stem "ghats_choir": audible span 0.000-31.745 s against score notes 18.125-29.975 s: leading silence -18125 ms, trailing silence -1770 ms (limit 25 ms)
+[PASS] stem.dead: stem "ghats_choir": own median -27.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.vocal: vocal stem: DC 0.00000, 0 click event(s)
 [PASS] stem.dc: stem "ghats_hum": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "ghats_hum": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
