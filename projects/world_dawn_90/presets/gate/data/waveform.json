@@ -1,5 +1,5 @@
 {
-  "duration_s": 91.01761904761905,
+  "duration_s": 90.91242630385487,
   "sections": [
     {
       "name": "Sunrise",
@@ -46,13 +46,13 @@
       "PASS"
     ],
     [
-      3.7849,
+      3.7732,
       "stem.tick",
       "accordion",
       "PASS"
     ],
     [
-      3.8197,
+      3.7849,
       "stem.tick",
       "strings_swell",
       "PASS"
@@ -64,10 +64,16 @@
       "PASS"
     ],
     [
-      67.5236,
+      67.5352,
       "stem.tick",
       "piano_stage",
       "PASS"
+    ],
+    [
+      88.2438,
+      "clicks",
+      "master",
+      "FAIL"
     ]
   ]
 }
