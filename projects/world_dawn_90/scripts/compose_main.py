@@ -236,29 +236,40 @@ for k in range(1, 13):
     lift = 0                                   # the chords themselves already move to B at bar 7
     vv = 82 + 3 * (k - 1)
     # strings: sustained chords, swelling
-    for j, p in enumerate([b + 12, tri[1], tri[2], tri[0] + 12]):
-        add('strings_swell', t0 + 0.02 * j, ln - 0.05, p, min(110, vv - 6 + (j % 2) * 4))
-    # piano: rolling eighths, left hand root
+    inv = [[b + 12, tri[1], tri[2], tri[0] + 12], [tri[1], tri[2], tri[0] + 12, b + 24], [tri[2], tri[0] + 12, tri[1] + 12, b + 12]][k % 3]
+    for j, p in enumerate(inv):
+        add('strings_swell', t0 + 0.02 * j, ln - 0.05 - (0.5 if k % 4 == 0 else 0.0), p, min(110, vv - 6 + (j % 2) * 4 + 6 * (k % 3)))
+    # piano: rolling eighths, left hand root; the figure changes bar by bar (up, down, broken, octaves)
     add('piano_stage', t0, 1.9, b + 12, min(110, vv))
-    add('piano_stage', t0 + 2.0, 1.9, b + 19, min(110, vv - 4))
-    for j, p in enumerate([tri[0] + 12, tri[1] + 12, tri[2] + 12, tri[1] + 12]):
-        add('piano_stage', t0 + 0.5 + 1.0 * j, 0.45, p, min(104, vv - 12))
+    add('piano_stage', t0 + 2.0, 1.9, b + 19 if k % 2 else b + 12, min(110, vv - 4))
+    up = [tri[0] + 12, tri[1] + 12, tri[2] + 12, tri[1] + 12]
+    figs = {0: up, 1: up[::-1], 2: [tri[0] + 12, tri[2] + 12, tri[1] + 12, tri[2] + 12], 3: [tri[0] + 24, tri[2] + 12, tri[0] + 24, tri[1] + 12]}
+    for j, p in enumerate(figs[k % 4]):
+        add('piano_stage', t0 + 0.5 + 1.0 * j + (0.25 if (k % 4 == 2 and j % 2) else 0.0), 0.45, p, min(104, vv - 12 + 4 * (j == 0) - 3 * (j == 3)))
     # bass
     for o, d, v in [(0, 1.4, 96), (1.5, 0.4, 76), (2.0, 1.4, 90), (3.5, 0.4, 70)]:
         add('bass_groove', t0 + o, d, b if o < 2.0 else b + 7, v)
-    # kit: kick, snare backbeat, hats
-    for o in (0, 2.0, 2.5):
-        add('stage_kit', t0 + o, 0.2, 36, 100 if o == 0 else 88)
+    # kit: kick, snare backbeat, hats; each bar differs a little (an extra kick, a ghost snare, an open hat, a fill)
+    for o in ((0, 2.0, 2.5) if k % 2 else (0, 1.5, 2.0, 3.5)):
+        add('stage_kit', t0 + o, 0.2, 36, 100 if o == 0 else 86 - 4 * (o == 3.5))
     for o in (1.0, 3.0):
-        add('stage_kit', t0 + o, 0.2, 38, 98)
+        add('stage_kit', t0 + o, 0.2, 38, 98 - 6 * (k % 3 == 0 and o == 3.0))
+    if k % 3 == 1:
+        add('stage_kit', t0 + 2.75, 0.15, 38, 44)
     for o in (0, .5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5):
-        add('stage_kit', t0 + o, 0.15, 42, 52 + (14 if o % 1 == 0 else 0))
+        if k % 4 == 3 and o in (1.5, 3.5):
+            add('stage_kit', t0 + o, 0.4, 46, 78)
+        else:
+            add('stage_kit', t0 + o, 0.15, 42, 46 + (14 if o % 1 == 0 else 0) + 4 * (k % 3))
+    if k in (4, 10):                                                                    # tom-like snare fill
+        for j in range(4):
+            add('stage_kit', t0 + 3.0 + 0.25 * j, 0.15, 38 if j % 2 == 0 else 36, 66 + 10 * j)
     if k == 6:                                                                          # snare fill into the key change
         for j in range(4):
             add('stage_kit', t0 + 3.0 + 0.25 * j, 0.15, 38, 70 + 10 * j)
     # djembe keeps the groove under the finale for six bars
     if k <= 6:
-        for o, p, v in DJ:
+        for o, p, v in dj_bar(k + 3):
             add('djembe', t0 + o, 0.4, p, v - 18)
         for p in tri:
             add('accordion', t0 + 0.5, 0.4, p, 62); add('accordion', t0 + 2.5, 0.4, p, 62)
@@ -268,7 +279,7 @@ for k in range(1, 13):
     # choir: open 'aah' on the chord, from bar 3
     if k >= 3:
         for j, p in enumerate([tri[0] + 12 + lift, tri[1] + 12 + lift, tri[2] + 12 + lift]):
-            add('world_choir', t0 + 0.03 * j, ln - 0.1 if k < 12 else 3.9, p, 34 + int(7 * (k - 3)) - (j % 2) * 3)
+            add('world_choir', t0 + 0.03 * j, (ln - 0.1 - (1.5 if k % 4 == 2 else 0.5 if k % 3 == 0 else 0.0)) if k < 12 else 3.9, p, 34 + int(7 * (k - 3)) - (j % 2) * 3)
 FM = {1: QA, 2: QB, 3: QC, 4: QD, 5: QA, 6: [(0, 2.0, A5, 100), (2.0, .5, G5, 92), (2.5, .5, E5, 90), (3.0, 1.0, C5s, 94)]}
 for k, notes in FM.items():
     t0 = bar_in('S5', k)[0]
@@ -324,11 +335,11 @@ def clean():
 def shape():
     """A phrase arch on parts whose written velocity barely moves: +-12 % across each 8 beats, plus a beat-position accent."""
     import math
-    for name in ('harmonium', 'bagpipe_highland', 'tuba', 'bass_groove', 'world_chant', 'balafon', 'piano_stage'):
+    for name in ('harmonium', 'bagpipe_highland', 'tuba', 'bass_groove', 'world_chant', 'balafon', 'piano_stage', 'brass_choir'):
         for n in tracks.get(name, []):
             arch = math.sin(math.pi * ((n['t'] % 8.0) / 8.0))
             acc = 1.0 + (0.06 if n['t'] % 1.0 == 0 else -0.04)
-            n['v'] = int(max(1, min(127, n['v'] * (0.88 + 0.24 * arch) * acc)))
+            n['v'] = int(max(1, min(127, n['v'] * (0.72 + 0.56 * arch) * acc)))
     for n in tracks.get('world_chant', []):                          # long and short calls
         n['d'] = round(n['d'] * (1.0 + 1.5 * ((int(n['t']) * 7) % 3 == 0)), 3)
     # piano and strings in the finale: alternate bars use another inversion

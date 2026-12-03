@@ -122,7 +122,7 @@
         "Strouhal number by Reynolds number (scripts/biome/physics.py)",
         "ESTIMATE: leaf-stalk sizes, frontal area and wind speed; k_dipole is a starting value"
       ],
-      "gain_db": 42.0
+      "gain_db": 33.0
     }
   ],
   "fauna": [
@@ -130,7 +130,7 @@
       "name": "malabar_thrush",
       "call": "songbird_phrase",
       "salience": "foreground",
-      "power_w": 0.3785744066881158,
+      "power_w": 0.015071318589057478,
       "bouts_per_min": 2.5,
       "individuals": 2,
       "first_s": 12.0,
@@ -208,7 +208,7 @@
       "name": "dawn_robin",
       "call": "songbird_phrase",
       "salience": "foreground",
-      "power_w": 0.2523829377920772,
+      "power_w": 0.01004754572603832,
       "bouts_per_min": 4,
       "individuals": 2,
       "first_s": 2.0,
@@ -294,7 +294,7 @@
       "name": "far_cuckoo",
       "call": "cuckoo_two_note",
       "salience": "foreground",
-      "power_w": 0.1892872033440579,
+      "power_w": 0.007535659294528739,
       "bouts_per_min": 1.5,
       "individuals": 1,
       "first_s": 24.0,
@@ -413,7 +413,7 @@
         "lead",
         "vocal"
       ],
-      "margin_db": 3,
+      "margin_db": 6,
       "pocket_threshold": 0.35
     }
   },
