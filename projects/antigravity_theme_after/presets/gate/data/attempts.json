@@ -1,0 +1,13 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "fails": 1,
+   "rows": [
+    "clicks"
+   ],
+   "at": "2026-12-03T02:33:38"
+  }
+ ],
+ "_source": "gate_guard.py: one entry per render attempt - the FAIL count, the rows that failed and when. It is the record the stop rule reads (AGENTS 8.2): five attempts without a lower count stop the loop."
+}

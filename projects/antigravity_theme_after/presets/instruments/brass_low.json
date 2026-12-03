@@ -22,6 +22,10 @@
     {
       "type": "hp",
       "f": 60
+    },
+    {
+      "type": "lp",
+      "f": 650
     }
   ],
   "gain_db": -5.0,
@@ -38,7 +42,8 @@
     "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch TromboneSus, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units; the dynamics curve moves the layer inside held notes (dyn_depth 0.6, starting value). trim_db +4.2 dB MEASURED: integrated loudness of the raw native stem -36.49 LUFS against -32.33 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over.",
     "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
     "LEGATO (native sampler): notes written as one stroke crossfade, the new note starts where its recording has settled, and its pitch slides in over 70 ms for steps up to 5 semitones. The GM render of this part plays the same notes connected (a slow-attack string program, a 300 ms release) with no gap; the recorded one restarted every note at its recorded bow attack (measured: bow-noise burst 9 dB over the held tone at the 90th percentile of onsets against 1.4 dB in GM). Numbers: references/data/presets/sampler/sampler.json `legato`.",
-    "trim_db +4.3 dB MEASURED (legato / pedal / patch revision, 2026-12-03): integrated loudness of the raw native stem -36.67 LUFS against -32.33 LUFS for the GM stem of the same notes."
+    "trim_db +4.3 dB MEASURED (legato / pedal / patch revision, 2026-12-03): integrated loudness of the raw native stem -36.67 LUFS against -32.33 LUFS for the GM stem of the same notes.",
+    "MEASURED (2026-12-03, roughness_forecast diagnose on the recorded render): at 87.0-88.0 s the sustained recorded trombone D3 carries its 5th partial at 734 Hz, 35 Hz above the F5 (698 Hz) the strings and piano hold, two frames over the cochlear_roughness limit (0.088, 0.085); the GM trombone has no such partial. This part is the bass (D3-B3, a 60 Hz high-pass already): a low-pass at 650 Hz keeps its fundamentals and 2nd-4th partials and takes the 5th and above off. Not a band the samples lack (the part plays the same notes); an overtone the GM design does not have."
   ],
   "sfz": {
     "library": "vsco2_ce",
