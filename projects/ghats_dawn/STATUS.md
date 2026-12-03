@@ -6,7 +6,7 @@
 - Development plan: the hook (A to F# leap, then D-B-A fall) is stated bar 5, answered by the veena a step higher bar 7, lifted bar 9, restated in 4/4 bar 11 and climbed to D6 bar 14.
 - Craft pass: hook = violin leap at 9.7 s; arc = mist, song, welcome; density 2-4, 6, 9 voices; lanes: violin 1-3 kHz, veena below, santoor/glass above 5 kHz; contrast = vacuum bar 10; ending = held D6 into tail.
 - Backends: violin/piano/strings/choir = GM SoundFont; tanpura (approximation), ghatam, santoor, veena = modelled synth:; glass = hybrid (INVENTED); air = synthesised env.
-- [ ] Render / gate / delivery: in progress
+
 ## Failure log
 - Preflight note: `groove_pocket_lock` measures the autocorrelation at the score's base `ts` only and ignores `meter_plan` (a 7/8 base measured 0.23, 6/8 and 4/4 measure 0.43-0.45). The base `ts` is the 6/8 of the longest section; `meter_plan` still carries the real 7/8, 6/8, 4/4 plan. No threshold was changed. To confirm the plan is honoured in the render, check the bar map in the pipeline log.
 - imm.surround_ratio fault (-11.4 dB vs window -9..-2): tanpura -24->-88, ghatam 38->80, piano -42->-60, strings -78->-102 deg.
