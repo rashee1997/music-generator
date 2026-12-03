@@ -34,27 +34,9 @@
   "sources": [
     "KB cinematic-hybrid-scoring (a sustained organ or low-string bed, a pulse that keeps going, low brass at the turning points: per its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
-    "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch CelloEnsSpic, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units. trim_db +2.6 dB MEASURED: integrated loudness of the raw native stem -36.72 LUFS against -34.13 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over.",
     "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
-    "PATCH CHANGED from CelloEnsSpic (spiccato) to CelloEnsSusVib: the original GM design plays this pulse as sustained, connected eighths (measured: silent for 1.8 % of the written time in GM, 19.4 % with the spiccato patch). Notes join with a 60 ms crossfade (50 ms on a repeated pitch); the pulse is carried by the velocity accents.",
-    "trim_db -6.9 dB MEASURED (legato / pedal / patch revision, 2026-12-03): integrated loudness of the raw native stem -27.24 LUFS against -34.13 LUFS for the GM stem of the same notes.",
-    "trim_db -6.0 dB MEASURED after the retrigger fix (2026-12-03): raw native stem -28.16 LUFS against -34.13 LUFS for the GM stem. The earlier -6.9 dB was measured with three or four copies of a re-struck pitch stacked (five notes held across the bar and struck again, up to 5.2 s deep); a key struck again now replaces the earlier strike, as in GM, so the stem is lower and the trim smaller."
+    "PATCH CHANGED from CelloEnsSpic (spiccato) to CelloEnsSusVib: the original GM design plays this pulse as sustained, connected eighths (measured: silent for 1.8 % of the written time in GM, 19.4 % with the spiccato patch). Notes join with a 60 ms crossfade (50 ms on a repeated pitch); the pulse is carried by the velocity accents."
   ],
-  "sfz": {
-    "library": "vsco2_ce",
-    "patch": "CelloEnsSusVib",
-    "engine": "native",
-    "vel_xfade": 16,
-    "trim_db": -6.0,
-    "tail_s": 3.0,
-    "legato": {
-      "crossfade_s": 0.06,
-      "repeat_crossfade_s": 0.05,
-      "glide_max_semitones": 0
-    },
-    "dyn_xfade": true,
-    "dyn_depth": 0.6
-  },
   "velocity_timbre": {
     "points": [
       [

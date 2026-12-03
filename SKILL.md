@@ -147,7 +147,6 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `clone_instrument.py` | clone an instrument from a recording, export an SFZ |
 | `extract_pipeline.py` | song to MIDI and stems: `setup`, `run`, `status`, `kb` |
 | `sfz_libs.py`, `sfz_render.py` | SFZ libraries (install per project) and the renderer that plays them |
-| `sampler_engine/` | the native CPU sampler: velocity and expression crossfades between recorded dynamics, round robin, keyswitches, key and duration splits, held notes looped in the steady part |
 | `spectral_model.py` | `analyse` a recorded note into partials and noise; `spectral/1` presets resynthesise any pitch, length, dynamic and vibrato from recordings |
 | `phrase.py`, `idioms.py`, `candidates.py`, `composer_brief.py` | compose first: motifs and developments as phrases, orchestral figures varied on every repeat, ranked developments, the one-page brief and its check |
 | `helpers/ir_convert.py`, `mix_engine/measured_ir.py` | a measured room impulse response as the shared reverb (array recordings decoded to a cardioid pair) |
@@ -251,7 +250,6 @@ exists so the agent can decide values, not so it can be quoted.
 | A place by its physics (biome) | [`references/spatial/biomes.md`](references/spatial/biomes.md) |
 | Effects on a part (riser, downlifter, tape stop, reverse swell, freeze, pass-by, Pedalboard plugins, a VST3) | [`references/sound-design/fx-engine.md`](references/sound-design/fx-engine.md), `scripts/fx_engine/` |
 | SFX/ambience/foley | [`references/sound-design/sound-effects.md`](references/sound-design/sound-effects.md), [`references/spatial/physical-scene.md`](references/spatial/physical-scene.md), [`references/spatial/environments-as-presets.md`](references/spatial/environments-as-presets.md) |
-| Orchestra on real samples | [`references/instruments-and-vocals/native-sampler.md`](references/instruments-and-vocals/native-sampler.md), [`references/instruments-and-vocals/sfz-libraries.md`](references/instruments-and-vocals/sfz-libraries.md), `scripts/sfz_libs.py` |
 | A measured room, a modelled body, a spectral model | [`references/spatial/measured-rooms.md`](references/spatial/measured-rooms.md) |
 | Composing the piece | [`references/workflow/compose-first.md`](references/workflow/compose-first.md) |
 | Instrument cloning/extraction | [`references/instruments-and-vocals/instrument-cloning.md`](references/instruments-and-vocals/instrument-cloning.md), [`references/workflow/extraction.md`](references/workflow/extraction.md) |
@@ -280,7 +278,7 @@ Next: <one suggested change>.
 
 ## Notes
 
-- Orchestral parts play a multisampled library (`vsco2_ce`, CC0) through the native CPU sampler; the GM SoundFont plays the parts no library holds. One score renders both ways: `pipeline.py --sampling auto|recorded|gm` (`scripts/sampling.py`, `preflight.sampling`). No sung words in standard synthesis (choirs/hums are textures).
+- Parts play their General MIDI program through the SoundFont, or their own model (`synth:`, `hybrid:`, spectral). No sung words in standard synthesis (choirs/hums are textures).
 - A GM SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.

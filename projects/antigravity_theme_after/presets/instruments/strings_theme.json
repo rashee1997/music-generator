@@ -59,32 +59,8 @@
     "KB cinematic-hybrid-scoring (a sustained organ or low-string bed, a pulse that keeps going, low brass at the turning points: per its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
     "MEASURED: imm.surround_ratio read -1.8 dB against the front stage (window -9.0 to -2.0) after the side and rear beds were lowered 1.0-1.5 dB (it was -1.6); this part carries the theme on the front stage. STARTING VALUE: gain_db -3 -> -2.0, the theme a little further above the field",
-    "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch ViolinEnsSusVib with SViolinVib above 86, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units; the dynamics curve moves the layer inside held notes (dyn_depth 0.6, starting value). trim_db -10.2 dB MEASURED: integrated loudness of the raw native stem -25.08 LUFS against -35.23 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over.",
-    "Above D6 (key 86, the top of the VSCO violin section) the solo violin plays the theme: 2 of 26 notes.",
-    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
-    "LEGATO (native sampler): notes written as one stroke crossfade, the new note starts where its recording has settled, and its pitch slides in over 70 ms for steps up to 5 semitones. The GM render of this part plays the same notes connected (a slow-attack string program, a 300 ms release) with no gap; the recorded one restarted every note at its recorded bow attack (measured: bow-noise burst 9 dB over the held tone at the 90th percentile of onsets against 1.4 dB in GM). Numbers: references/data/presets/sampler/sampler.json `legato`.",
-    "trim_db -10.6 dB MEASURED (legato / pedal / patch revision, 2026-12-03): integrated loudness of the raw native stem -24.65 LUFS against -35.23 LUFS for the GM stem of the same notes."
+    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library)."
   ],
-  "sfz": {
-    "library": "vsco2_ce",
-    "patch": "ViolinEnsSusVib",
-    "engine": "native",
-    "vel_xfade": 16,
-    "trim_db": -10.6,
-    "tail_s": 3.0,
-    "dyn_xfade": true,
-    "dyn_depth": 0.6,
-    "splits": [
-      {
-        "patch": "SViolinVib",
-        "keys": [
-          87,
-          127
-        ]
-      }
-    ],
-    "legato": true
-  },
   "velocity_timbre": {
     "points": [
       [

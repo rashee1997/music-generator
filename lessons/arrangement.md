@@ -56,13 +56,4 @@ lessons:
   fix: 'after the development, run scripts/harmony_fit.py on the developed windows: each clashing note moves to the nearest scale pitch that does not clash, a chord tone first, in the line''s direction'
   avoid: relaxing feel.resolution; deleting the development to quiet the row
   evidence: 'antigravity_theme_after: 6 of 8 tension notes unresolved (75 %, limit 40 %) -> PASS after 9 horn notes moved'
-- id: A08
-  title: A recorded part must connect the way its GM design does
-  keywords: [recorded, sampler, legato, spiccato, pedal, gaps, funky, sustain, patch, bow attack]
-  symptom: the recorded render sounds bouncy and separate (tan ... tun) where the GM render of the same notes is connected and cinematic
-  cause: short-articulation patches (spiccato) on parts the GM design plays sustained; a sustain recording restarting at its own bow attack on every note; no sustain pedal on piano and harp parts, which the GM path presses automatically; a soft take that blooms for a second
-  check: 'render both modes and run scripts/helpers/sampling_parity.py: silent-while-written and onset burst per part, recorded against GM'
-  fix: sustain patch plus legato for connected parts, spiccato only for written staccato, the pedal by the part's gm name (sampler_engine legato and pedal)
-  avoid: 'judging a recorded part by loudness or gate rows: they were all green'
-  evidence: 'antigravity_theme_after: cello pulse silent 21 % (GM 3 %), horn 20 % (GM 5 %), piano arp 17 % (GM 2 %), cello onset burst +28 dB (GM +2 dB); the sustained cello then exposed the re-strike stacking (E08)'
 ---

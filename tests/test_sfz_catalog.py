@@ -101,7 +101,7 @@ class FallbackTest(unittest.TestCase):
         self.assertEqual(sfz_catalog.recommend(score, self.project), [])
 
     def test_sfz_problems_names_the_catalog_command(self):
-        score = {'sampling': 'recorded', 'tracks': [{'name': 'violins', 'sfz': self.blk}]}   # auto would play GM instead
+        score = {'tracks': [{'name': 'violins', 'sfz': self.blk}]}
         out = sfz_libs.sfz_problems(score, self.project)
         self.assertTrue(any('sfz_catalog.py recommend' in m for m in out))
 

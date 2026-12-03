@@ -72,59 +72,16 @@ space object, collision and escape, music that visualises the story, FLAC 8 chan
 - The SoundFont is General MIDI; height cues of a SoundFont sample with little energy above 4 kHz are weak.
 
 
-## After (renderer natural-13): samples, measured hall, developed theme
+## After: developed theme, measured hall, General MIDI SoundFont (renderer natural-18)
 
-Built from the same arrangement as the original, in two certified stages.
+What this version keeps from the work on the "after" cue:
+- the composer brief (`direction/composer_brief.json`), checked on every render by `preflight.composer_brief`;
+- the developed theme (`scripts/develop_returns.py`, `harmony_fit` landing each development on the harmony under it);
+- the measured Detmold Konzerthaus as the room (`presets/spaces/antigravity_room.json`, `room.ir`);
+- the General MIDI SoundFont for every orchestral part, with the family and `velocity_timbre` treatments of the "before" cue.
 
-**Stage A - same notes, new sources** (out/antigravity_theme_after_v01.wav): 212 PASS, 38 WARN, 0 FAIL.
-- 13 orchestral parts play VSCO 2 CE (CC0) through the native sampler (`presets/instruments/*.json` `sfz` blocks):
-  velocity crossfade on every part, expression crossfade on strings, horn and low brass, violins split to the solo
-  violin above D6 and to the sustain patch for run notes held 0.6 s or more. Choir, taiko and the two models keep
-  their engines. Trims measured against the GM stems of the same notes (each preset's `sources`).
-- Shared reverb: Detmold Konzerthaus seat 163, T30 2.10 s (presets/spaces/ir/README.md, CC BY 4.0).
-- Fixed on the way, each in the engine and with a test: key splits for notes above a patch's top, steady-part looping
-  (VSCO takes carry their own release), the expression level law (a soft held chord fell to -88 dBFS).
-
-**Stage B - the developed theme** (out/antigravity_theme_after_v02.wav): 213 PASS, 36 WARN, 0 FAIL.
-- direction/composer_brief.json: three bold choices, all in the horn (inversion at Orbit, backwards double-speed
-  sequence at the Escape, the last ascent a step higher). Build: `scripts/develop_returns.py` writes the lines into the
-  arrangement, `python scripts/arrange.py scores/antigravity_arrangement.json -o scores/antigravity_score.json`, then
-  `python scripts/harmony_fit.py scores/antigravity_score.json --track horn_theme --window 32:48 --window 78:88 --window 92:104`.
-- Failure log: harmonic_resolution_feel FAIL on the first Stage B render (6 of 8 horn tension notes unresolved, 75 %
-  against 40 %); cause: the developments were made in the scale, not the chord (fault); lever: 9 notes moved onto the
-  sounding harmony; result PASS. Lessons A07, E07.
-
-| Measured on the stereo master | Original | Stage A | Stage B |
-|---|---|---|---|
-| 8-16 kHz share | -49.0 dB | -40.2 dB | -39.9 dB |
-| 60-100 Hz share | -15.6 dB | -24.3 dB | -24.0 dB |
-| realism.low_mid / air | WARN / WARN | PASS / WARN | PASS / PASS |
-| realism.sub_weight loss stem to master | 16.5 dB | 21.4 dB | 21.1 dB |
-| horn bars copying an earlier bar | 24 % | 24 % | 0 % |
-
-Next lever for the low end: the 80 Hz third-order master high-pass was set for the GM organ pedal's `master.dc`; with the
-sampled organ and trombone it removes the 60-100 Hz weight they now carry. Measure `master.dc` with it lowered.
-
-## One score, two ways (renderer natural-14)
-
-The same score certified in both sampling modes (`pipeline.py --sampling`, `scripts/sampling.py`):
-
-| Mode | Gate | Loudness | 8-16 kHz share |
-|---|---|---|---|
-| `--sampling gm` (every part on GeneralUser GS, with each preset's `velocity_timbre`) | 213 PASS, 33 WARN, 0 FAIL | -14.25 LUFS | -49.4 dB |
-| `--sampling recorded` (VSCO 2 CE through the native sampler) | 213 PASS, 36 WARN, 0 FAIL | -14.29 LUFS | -39.9 dB |
-
-Failure log: the first GM-mode render raised in `render_natural._velocity_timbre` (a preset with an `sfz` block was
-refused the GM emulation even when it played GM); the guard now follows the sampling decision. The delivered master in
-`out/` is the recorded-mode render.
-
-## Recorded mode, connected version: failure log (gate_guard STOP)
-
-- Row: `cochlear_roughness`, 1 FAIL, every other row passes (212 PASS, 38 WARN; stem gate 0 FAIL).
-- Measured: 0.124 at 77.5 s in 7 frames (limit 0.070, FAIL at 5). The GM master has 3 frames.
-- Cause class: partial clash. Cello 733 Hz against 699 Hz held by organ, horn and brass; 222 against 233 Hz at the same frame.
-- Tried, one at a time: retrigger choke (0.110 to 0.097), brass_low lp 650 Hz, violin_runs -3 dB, cello legato glide off (0.123 in 10 frames, worse).
-- gate_guard: 25 attempts, STOP. No threshold changed. Waiting for the user's decision.
-- Attempt 26 (cello pulse notes at 76-80 s moved D3 to Bb2): peak 0.124 to 0.092 at 77.5 s, but 9 frames over at 79.0 s (0.098) and 97.5 s (0.119). Cause: the cello's long D3 notes (5th partial 734 Hz) against F 699 Hz held by organ, horn, brass, strings. Next change: shorten or re-pitch those long notes. gate_guard STOP; waiting for the user.
-- Attempt 27 (cello pulse notes written pulse-length instead of held across the Bb chord): the 77.5 s and 79 s frames fell to 0.079 and below, but 9 frames are over at 83.0 s (0.106): G4 392 Hz (organ, brass, strings, cello, choir) against A4 441 Hz (organ pedal, piano, harp, strings) at the G minor to A chord change at 83.4 s. gate_guard STOP; waiting for the user.
-- Attempt 28 (piano and harp pedal lifts on the organ's chord changes): 0.100 at 83.0 s, 9 frames, unchanged. Not the pedal. The pair is G4 392 Hz (choir, organ chords, strings, cello, brass) against A4 441 Hz (organ pedal A, piano, harp, strings, glass): the A organ pedal under the G minor chord is the written dissonance (organ_pedal is in the brief's copy_ok). The GM master has 3 frames over. Uncertified preview delivered as antigravity_5_recorded_connected_uncertified.mp3.
+Tried and removed: orchestral parts played from recorded sample libraries (VS Chamber Orchestra 2 CE) through a native CPU
+sampler, with velocity and expression crossfades, legato joins, the sustain pedal and a re-strike choke. It rendered a
+full piece and passed the gate in a first version, but the result was judged less crisp and clear than the SoundFont, so
+the sampler, the sampling modes and the `sfz` blocks were taken out. The last recorded render stopped at one open row
+(`cochlear_roughness` at 83.0 s, 0.100 over 0.070, in 9 frames) after 28 attempts. Not rendered again since the removal.

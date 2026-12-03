@@ -112,29 +112,9 @@
   "sources": [
     "KB cinematic-hybrid-scoring (a pulse that keeps going, low brass and sub weight at the turning points, the last section a peak or a cliff: its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
-    "VSCO 2 CE (CC0 1.0, licence read 2026-12-02, https://github.com/sgossner/VSCO-2-CE): patch ViolinEnsSpic with SViolinSpic above 86, played by the native CPU sampler with equal-power velocity crossfade over 16 velocity units. trim_db -4.2 dB MEASURED: integrated loudness of the raw native stem -21.57 LUFS against -25.82 LUFS for the GM stem of the same notes, so the mix gain staging the gate certified carries over.",
-    "STARTING VALUE: a run note held 0.6 s or longer is bowed (the sustain patch), shorter notes are spiccato; above D6 the solo violin plays (the VSCO section is sampled to D6, key 86).",
-    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library).",
-    "PATCH CHANGED from ViolinEnsSpic with sustain splits to SViolinVib (solo violin sustain, 55-96): the GM design plays the runs as connected sixteenths. Joined with a 30 ms crossfade, 100 ms minimum note, and no glide (a portamento would smear a run).",
-    "trim_db -0.7 dB MEASURED (legato / pedal / patch revision, 2026-12-03): integrated loudness of the raw native stem -25.16 LUFS against -25.82 LUFS for the GM stem of the same notes.",
-    "trim_db -0.7 -> -3.7 dB. MEASURED (2026-12-03): against the GM stem of the same notes the recorded violin run is +4.7 dB louder at 76-77 s and +2.6 dB at 87-88 s (the held E4 of the run against the D4 held by every other part is the loudest clash of the recorded master: 0.095 and 0.078, frames over the 0.070 limit, where the GM master has none). The integrated trim matched the whole piece; this part is a run of short notes plus a few long ones, and the long ones are where the solo violin stands out. 3 dB is the difference the measurement asks for, not a number found by trying."
+    "STARTING VALUE: velocity_timbre points from KB soundfont-velocity-and-realism section 4 (soft is darker; not calibrated) Read only when the part plays its GM program (sampling gm, or auto without the library)."
   ],
   "mechanics_class": "plucked",
-  "sfz": {
-    "library": "vsco2_ce",
-    "patch": "SViolinVib",
-    "engine": "native",
-    "vel_xfade": 16,
-    "trim_db": -3.7,
-    "tail_s": 3.0,
-    "legato": {
-      "min_note_s": 0.1,
-      "crossfade_s": 0.03,
-      "glide_max_semitones": 0
-    },
-    "dyn_xfade": true,
-    "dyn_depth": 0.6
-  },
   "velocity_timbre": {
     "points": [
       [

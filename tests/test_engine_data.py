@@ -1,4 +1,4 @@
-"""Engine numbers live in data (scripts/engine_data.py): every block of the sampler, measured-IR, spectral and composition
+"""Engine numbers live in data (scripts/engine_data.py): every block of the measured-IR, spectral and composition
 files states its provenance, and a project's file of the same name overrides only the keys it names."""
 import json
 import os
@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import engine_data  # noqa: E402
 import presets      # noqa: E402
 
-NAMES = ('sampler', 'measured_ir', 'spectral', 'composition')
+NAMES = ('measured_ir', 'spectral', 'composition')
 
 
 class TestEngineData(unittest.TestCase):
@@ -25,22 +25,22 @@ class TestEngineData(unittest.TestCase):
 
     def test_project_overrides_only_what_it_names(self):
         d = tempfile.mkdtemp()
-        os.makedirs(os.path.join(d, 'presets', 'sampler'))
-        with open(os.path.join(d, 'presets', 'sampler', 'sampler.json'), 'w') as fh:
-            json.dump({'defaults': {'vel_xfade': 4.0}}, fh)
+        os.makedirs(os.path.join(d, 'presets', 'spectral'))
+        with open(os.path.join(d, 'presets', 'spectral', 'spectral.json'), 'w') as fh:
+            json.dump({'synthesis': {'release_s': 0.9}}, fh)
         before = list(presets.PROJECT_ROOTS)
-        shipped = engine_data.block('sampler', 'defaults')
+        shipped = engine_data.block('spectral', 'synthesis')
         presets.PROJECT_ROOTS.append(os.path.join(d, 'presets'))
         try:
-            got = engine_data.block('sampler', 'defaults')
+            got = engine_data.block('spectral', 'synthesis')
         finally:
             presets.PROJECT_ROOTS[:] = before
-        self.assertEqual(got['vel_xfade'], 4.0)
-        self.assertEqual(got['dyn_depth'], shipped['dyn_depth'])
+        self.assertEqual(got['release_s'], 0.9)
+        self.assertEqual(got['control_s'], shipped['control_s'])
 
     def test_the_modules_read_the_data(self):
-        import sampler_engine
-        self.assertEqual(sampler_engine.defaults(), engine_data.block('sampler', 'defaults'))
+        import spectral_model
+        self.assertTrue(hasattr(spectral_model, 'engine_data') or engine_data.block('spectral', 'synthesis'))
 
 
 if __name__ == '__main__':

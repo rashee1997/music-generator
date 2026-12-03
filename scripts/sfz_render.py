@@ -159,7 +159,7 @@ TRACK_HEADROOM_S = 120.0   # a fixed allowance on top of the length-proportional
 RENDER_SLOWDOWN = 6.0      # q=10 measures ~0.3x realtime; 6x is the point where a stuck engine is reported, not waited on
 
 
-def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0, pedal=None):
+def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
     """pretty_midi object for the humanized events. ev: dicts with t (s), p, v (1-127), art. offs: note-off times (s).
     `lead` shifts every note and curve later by that many seconds (the caller trims it from the audio)."""
     import pretty_midi
@@ -170,8 +170,6 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0, pedal=None):
     ccn = CC_NUMBERS.get(str(blk.get('cc', 'expression')), 11)
     for num, val in (blk.get('controls') or {}).items():
         inst.control_changes.append(pretty_midi.ControlChange(int(num), int(val), 0.0))
-    for t_p, val in (pedal or []):                                       # the sustain pedal the GM path presses (CC64)
-        inst.control_changes.append(pretty_midi.ControlChange(64, int(val), float(t_p) + lead))
     ks = blk.get('keyswitches') or {}
     overlap = float(blk.get('legato_overlap_s', 0.04))
     pname = patch_name.lower()
@@ -259,76 +257,15 @@ def _is_mono(ev, tol=0.03):
     return all(b - a > tol for a, b in zip(ts, ts[1:]))
 
 
-ENGINES = ('auto', 'native', 'sfizz')
-# the block keys the native engine reads (references/data/presets/sampler/sampler.json `defaults`); every other block key is the sfizz path's
-NATIVE_KEYS = ('vel_xfade', 'dyn_xfade', 'dyn_depth', 'round_robin', 'loop', 'loop_xfade_s', 'keyswitches', 'legato')
-
-
-def engine_for(blk, sfizz_path):
-    """'native' or 'sfizz' for a block. `engine`: auto (sfizz when installed, else the native CPU sampler), native, sfizz."""
-    want = str(blk.get('engine', 'auto'))
-    if want not in ENGINES:
-        raise ValueError(f'sfz block: engine must be one of {ENGINES}, not {want!r}')
-    if want == 'native':
-        return 'native'
-    if want == 'sfizz':
-        if not sfizz_path:
-            raise SfzUnavailable('the block asks for engine "sfizz", which is not installed. Run: sfz_libs.py engine --project <project>')
-        return 'sfizz'
-    return 'sfizz' if sfizz_path else 'native'
-
-
-def _render_native(sfz, ev, offs, blk, dyn_level, sr, project=None, pedal=None):
-    """The native CPU sampler: velocity crossfade, optional expression crossfade, round robin, keyswitches (sampler_engine)."""
-    import render_natural
-    import sampler_engine
-    cfg = {k: blk[k] for k in NATIVE_KEYS if k in blk}
-    cfg.setdefault('dyn_range_db', render_natural.DYN_RANGE_DB)
-    events = [dict(e, dur=max(0.0, float(o) - float(e['t']))) for e, o in zip(ev, offs)]
-    try:
-        if blk.get('splits'):
-            # `splits`: [{"patch": "...", "keys": [lo, hi], "min_dur_s": x?}] in order; the block's own patch plays the rest
-            splits = []
-            for sp in blk['splits']:
-                path = sfz_libs.find_patch(blk['library'], sp['patch'], project)
-                splits.append((sampler_engine.patch(str(path)), int(sp['keys'][0]), int(sp['keys'][1]), sp.get('min_dur_s')))
-            splits.append((sampler_engine.patch(str(sfz)), 0, 127))
-            x, missing = sampler_engine.render_split(splits, events, sr, cfg=cfg, dyn_level=dyn_level, report=True, pedal=pedal)
-        else:
-            x, missing = sampler_engine.render_events(sampler_engine.patch(str(sfz)), events, sr, cfg=cfg,
-                                                      dyn_level=dyn_level, report=True, pedal=pedal)
-    except (FileNotFoundError, ValueError, LookupError) as ex:
-        raise SfzUnavailable(str(ex))
-    if missing:
-        sys.stderr.write(f'[sfz] {sfz.name}: no region for key(s) {missing}: those notes are silent\n')
-    tail = int(float(blk.get('tail_s', 3.0)) * sr)
-    end = int((max(offs) if len(offs) else 0.0) * sr) + tail
-    if len(x) < end:
-        x = np.concatenate([x, np.zeros((end - len(x), 2), dtype=np.float32)])
-    return x
-
-
-def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256, pedal=None):
-    """Stereo float32 stem for one track. Raises SfzUnavailable when the library (or an explicitly asked engine) is missing."""
+def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
+    """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing."""
+    import soundfile as sf
     try:
         blk = sfz_libs.effective_block(blk, project)          # the library it asks for, or the first of its `alternatives` that is installed
     except LookupError as ex:
         raise SfzUnavailable(str(ex))
-    try:
-        sfz = sfz_libs.find_patch(blk['library'], blk['patch'], project)
-    except (LookupError, SystemExit) as ex:
-        raise SfzUnavailable(str(ex))
-    if engine_for(blk, sfz_libs.find_engine(project)) == 'native':
-        x = _render_native(sfz, ev, offs, blk, dyn_level, sr, project, pedal)
-    else:
-        x = _render_sfizz(ev, offs, blk, dyn_level, sr, project, quality, polyphony, pedal)
-    return _post(x, ev, blk, sr)
-
-
-def _render_sfizz(ev, offs, blk, dyn_level, sr, project, quality, polyphony, pedal=None):
-    import soundfile as sf
     exe, sfz = resolve(blk, project)
-    pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S, pedal=pedal)
+    pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S)
     with tempfile.TemporaryDirectory() as td:
         mid, wav = os.path.join(td, 'in.mid'), os.path.join(td, 'out.wav')
         pm.write(mid)
@@ -361,11 +298,6 @@ def _render_sfizz(ev, offs, blk, dyn_level, sr, project, quality, polyphony, ped
             i0 = int(round((t0 - LEAD_S) * sr))
             if 0 <= i0 < len(x) - fade_n:
                 x[i0:i0 + fade_n] *= ramp[:, None]
-    return x
-
-
-def _post(x, ev, blk, sr):
-    """What every engine's stem gets: the opt-in DC high-pass, the opt-in onset fade, and the stem trim."""
     # Opt-in: `dc_hp_hz` in a track's sfz block removes a patch's own DC offset and very slow drift,
     # which the stem trim would otherwise multiply (measured on one project: mean -0.0014 FS on a
     # trumpet stem at +33 dB trim, which the stem gate rejects above 0.001 FS). Off unless asked, so

@@ -104,8 +104,8 @@ or a pitch scoop, so ensemble intonation scatter and `detune_cents` remain GM-pa
 
 A sampled part still sounds played by a machine, and the reason is what the MIDI does not carry. The SFZ path is **one MIDI
 channel for the whole track**, so these GM-path features are not sent and their preset keys do nothing here:
-`per_note_channels`, `sustained`, `vibrato`, `expression` and `detune_cents`. The per-note `c` (microtone) and `gl`/`gs`
-(glide) note fields play on the native sampler (`bend` in `sampler.json`) and are dropped on the sfizz engine. There is no delayed vibrato, no scoop and no bow direction. What is sent is timing, velocity, `art`,
+`per_note_channels`, `sustained`, `vibrato`, `expression`, `detune_cents`, and the per-note `c` (microtone) and `gl`/`gs`
+(glide) note fields. There is no delayed vibrato, no scoop and no bow direction. What is sent is timing, velocity, `art`,
 keyswitches, the constant `controls`, one dynamics curve every 15 ms (the written arc plus the per-note arch below), and -
 for slurred legato - a pitch-bend glide and a partial gain ramp.
 

@@ -13,13 +13,13 @@ An AI agent skill and Python audio pipeline that composes, renders, mixes and va
 
 ## What it does
 
-Composes from a one-page brief (an idea, a hook, three bold choices), writes motifs and orchestral figures as phrases that develop instead of repeating, performs them with humanization, and plays orchestral parts from **multisampled recordings** through a native CPU sampler, with crossfades between the recorded dynamics and a dynamics curve that changes the recording inside a held note. Every part sits in a **measured concert hall**, and modelled instruments can be rebuilt from recordings by spectral modelling. It mixes from JSON presets only, delivers one mix in every channel count, and gates every render with about 390 rows. A failing row is a fact: the piece or the preset changes, the threshold does not. It also scores to picture, assembling only certified cues.
+Composes from a one-page brief (an idea, a hook, three bold choices), writes motifs and orchestral figures as phrases that develop instead of repeating, performs them with humanization, and plays each part through the General MIDI SoundFont or a modelled instrument of its own. Every part sits in a **measured concert hall**, and modelled instruments can be rebuilt from recordings by spectral modelling. It mixes from JSON presets only, delivers one mix in every channel count, and gates every render with about 390 rows. A failing row is a fact: the piece or the preset changes, the threshold does not. It also scores to picture, assembling only certified cues.
 
 ## Orchestral realism on the CPU
 
 | Layer | What plays | Where |
 |---|---|---|
-| Strings, brass, woodwinds, harp, timpani, piano, organ | multisampled libraries (VS Chamber Orchestra 2 CE, CC0, and the catalogued SFZ sets) through the native sampler: equal-power crossfades between recorded dynamics, an expression crossfade inside held notes, round robin, keyswitches, key and duration splits, held notes looped inside the steady part of each recording | `scripts/sampler_engine/`, [`native-sampler.md`](references/instruments-and-vocals/native-sampler.md) |
+| Strings, brass, woodwinds, harp, timpani, piano, organ | the General MIDI SoundFont, shaped per part by velocity, family and performance presets | `scripts/render_natural.py`, [`soundfont-realism.md`](references/instruments-and-vocals/soundfont-realism.md) |
 | The room | a measured impulse response (Detmold Konzerthaus, stage to seat 163, T30 2.1 s) shared by every part, direct sound and noise floor removed, energy-normalised so send levels keep their meaning | `scripts/mix_engine/measured_ir.py`, [`measured-rooms.md`](references/spatial/measured-rooms.md) |
 | Modelled instruments | spectral modelling from recordings (`spectral/1`: partial and noise envelopes at several dynamics, the body kept under transposition and vibrato), a dense body resonator stage, vibrato whose rate, depth and level wander like a player's | `scripts/spectral_model.py`, `scripts/instrument_engine/` |
 | The composition | a composer brief checked on every render (`preflight.composer_brief`), a phrase language over the development operations, ten orchestral idioms varied on every repeat, and a ranker that keeps the best developments of a motif | `scripts/phrase.py`, `scripts/idioms.py`, `scripts/candidates.py`, [`compose-first.md`](references/workflow/compose-first.md) |
@@ -88,8 +88,6 @@ npx skills add rashee1997/music-generator            # add -g for global; -a cla
 git clone https://github.com/rashee1997/music-generator.git && cd music-generator
 python scripts/setup_project.py          # venv, dependencies, SoundFont, smoke test
 python scripts/setup_project.py --ears   # optional (~1 GB): lets listen.py evaluate audio
-# per project: the orchestral library (git, only the sections a piece needs)
-python scripts/sfz_libs.py get vsco2_ce --project my-project --part core,strings,brass,keys,percussion --yes
 ```
 
 **ffmpeg** is needed only for video; **PyTorch** is optional.
@@ -106,14 +104,12 @@ python scripts/helpers/arc_report.py my-project/out/master.wav --score my-projec
 python scripts/helpers/compress_mp3.py my-project/out/master_v01.wav -o my-track.mp3 -b 320k
 ```
 
-A piece with recorded parts renders on any machine: `--sampling auto` (the default) plays each library that is installed and the part's General MIDI program where it is not, and says which; `--sampling recorded` requires the libraries (for a delivery); `--sampling gm` plays everything on the SoundFont (a quick draft).
-
 Name the formats in the score: `"output_targets": ["stereo", "mono", "immersive_5_1", "immersive_7_1_4", "ambix", "adm_bw64"]`. With none named, a piece is delivered as stereo plus 8-channel 7.1. To render only some formats, add `--only stereo,immersive_7_1_4` to `pipeline.py`; every format added makes the render longer. `MUSICGEN_SFZ_WORKERS=2` lowers memory use on a long render. Film scoring is in [`AGENTS.md`](AGENTS.md) section 9.
 
 ## Pipeline
 
 ```text
-composer brief → 1 compose (phrases, idioms, ranked developments) → 2 linter (incl. preflight.composer_brief) → 3 humanize → 4 stems: native sampler · SoundFont · models (4b stem gate) → 5 mix in the measured room & master (5b extra formats) → 6 gates → 7 certified release
+composer brief → 1 compose (phrases, idioms, ranked developments) → 2 linter (incl. preflight.composer_brief) → 3 humanize → 4 stems: SoundFont · models (4b stem gate) → 5 mix in the measured room & master (5b extra formats) → 6 gates → 7 certified release
 ```
 
 The agent's rules are in [`AGENTS.md`](AGENTS.md): sound design lives in presets, notes in scores, intent in direction sheets; acoustic values are cited or measured; a failing row is fixed in the piece, never loosened. Every row is in [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md).
@@ -132,7 +128,6 @@ Each is named with its source and the file that implements it. Derivations are i
 * **Layouts:** ITU-R BS.2051-3 positions, BS.775-3 two-channel fold-down, Linkwitz-Riley 4th-order crossover (Linkwitz 1976), all-pass decorrelation (Kendall 1995). `scripts/spatial_engine/`
 * **Gates:** critical-band roughness (Plomp & Levelt 1965; Daniel & Weber 1997), Terhardt's hearing threshold as a relative weighting, spiral-array tonal tension (Chew 2000), bar syncopation index (Witek et al. 2014). `scripts/quality_gate.py`
 * **Performance and voice:** KTH performance rules (Friberg et al. 2006), Liljencrants-Fant glottal model (Fant et al. 1985). `scripts/humanize.py` (facade) + `scripts/humanize_engine/`, `scripts/vocal_engine/`
-* **Sampling:** equal-power crossfades between recorded velocity layers and along the dynamics curve, 4-point cubic Hermite interpolation, phase-aligned loops inside each recording's steady part. `scripts/sampler_engine/`
 * **Rooms:** measured impulse responses with direct-sound removal, noise-floor truncation and Schroeder-integral T30 (ISO 3382-1); open-array recordings decoded to a first-order cardioid pair (W ± Y). `scripts/mix_engine/measured_ir.py`, `scripts/helpers/ir_convert.py`
 * **Spectral modelling:** deterministic-plus-stochastic analysis and resynthesis (Serra & Smith 1990), with the spectral envelope read at each partial's own frequency. `scripts/spectral_model.py`
 
@@ -147,7 +142,6 @@ Citations are as the code and its docs state them; page numbers were not re-chec
 * **Spatial audio:** `scripts/spatial_hrtf/` includes a modified copy of [spaudiopy](https://github.com/chris-hld/spaudiopy) by Chris Hold (MIT License).
 * **HRTF data:** the **FABIAN HRTF Database** from TU Berlin ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [DOI: 10.14279/depositonce-5718.5](https://doi.org/10.14279/depositonce-5718.5)), fetched via `setup_project.py`.
 * **Synthesis:** [tinysoundfont](https://github.com/schellingb/tinysoundfont) by Bernhard Schelling (MIT License) with the [GeneralUser GS SoundFont](https://schristiancollins.com/generaluser.php) by S. Christian Collins.
-* **Orchestra:** [VS Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (recorded by Sam Gossner and Simon Dalzell, sample cutting by Elan Hickler/Soundemote), CC0 1.0. Sonatina Symphonic Orchestra (Mattias Westlund and Peter Eastman, CC Sampling Plus 1.0) plays the same way, natively or via [sfizz](https://github.com/sfztools/sfizz).
 * **Concert hall:** the [Detmold SRIR database](https://zenodo.org/records/4116247) (Detmold University of Music, CC BY 4.0), Konzerthaus seat 163, decoded to stereo as described in `projects/antigravity_theme_after/presets/spaces/ir/README.md`.
 
 ## License

@@ -83,8 +83,6 @@ load_when:
   names the 22.2 system, so do not claim BS.2051 conformance for the 7.1 family until the files are compared and renamed.
 - Random sources are redrawn when a piece's length changes, so a row can pass on one render and fail on the next: fix
   the track, not the row.
-- A sampled library plays what it recorded: a patch with one recorded dynamic (VSCO's upper F horn, its harp and organ)
-  changes level, not timbre, with velocity; check the layer count before promising a timbral crescendo.
 
 ## Lessons from a long render session (cinematic cue, all deliverable formats)
 

@@ -1,10 +1,10 @@
 # Commercial-grade gap analysis: what is missing, and why
 
-## Status (renderer natural-13)
+## Status (renderer natural-18)
 
 | Roadmap item | Now in the engine |
 |---|---|
-| 1. A velocity-layered default for orchestral families | the native CPU sampler (`scripts/sampler_engine/`) plays VS Chamber Orchestra 2 CE (CC0) and every catalogued SFZ library, with equal-power velocity crossfades, an expression crossfade inside held notes, round robin, keyswitches, key and duration splits and steady-part looping; AGENTS.md section 5 makes it the default for orchestral parts |
+| 1. A velocity-layered default for orchestral families | tried and removed: a native CPU sampler playing VS Chamber Orchestra 2 CE was built and rendered a full piece, and its output was judged less crisp and clear than the General MIDI SoundFont, so orchestral parts stay on their GM program or a modelled instrument |
 | 2. Measured, licence-clear hall IRs | `room.ir` in a space preset (`scripts/mix_engine/measured_ir.py`); the Detmold Konzerthaus (CC BY 4.0) decoded from its open array by `scripts/helpers/ir_convert.py` |
 | 3. Compose first, compliance after | AGENTS.md section 1b; `direction/composer_brief.json` checked by `scripts/composer_brief.py` and on every render by `preflight.composer_brief` |
 | 4. A phrase language and an executable idiom library | `scripts/phrase.py`, `scripts/idioms.py`, `references/data/presets/idioms/` |

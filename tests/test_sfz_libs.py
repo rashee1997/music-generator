@@ -263,8 +263,7 @@ class GateAndRefs(Base):
         return {'tracks': [{'name': 'v', 'instrument': inst, 'role': 'melody', 'notes': []}]}
 
     def test_missing_library_is_an_error_with_the_fix(self):
-        # in `recorded` sampling a missing library blocks; in `auto` the part plays its GM program (test_sampling_modes.py)
-        out = sl.sfz_problems(dict(self.score(), sampling='recorded'), self.proj)
+        out = sl.sfz_problems(self.score(), self.proj)
         self.assertTrue(any('sfz_libs.py get fake' in p for p in out), out)
 
     def test_installed_library_passes_but_engine_is_required(self):
@@ -278,24 +277,6 @@ class GateAndRefs(Base):
             if old:
                 os.environ['SFIZZ_RENDER'] = old
         self.assertEqual([p for p in out if 'Patches' in p or 'get fake' in p], [])
-
-    def test_native_engine_needs_no_binary_but_an_explicit_sfizz_does(self):
-        self.get()
-        old = os.environ.pop('SFIZZ_RENDER', None)
-        try:
-            os.environ['SFIZZ_RENDER'] = str(Path(self.proj, 'no_such.exe'))
-            auto = sl.sfz_problems(self.score(), self.proj)
-            score = self.score()
-            score['tracks'][0]['sfz'] = {'engine': 'sfizz'}
-            score['tracks'][0]['instrument'] = 'violin'
-            score['tracks'][0]['sfz'].update(library='fake', patch='Patches/Violin Legato')
-            explicit = sl.sfz_problems(score, self.proj)
-        finally:
-            os.environ.pop('SFIZZ_RENDER', None)
-            if old:
-                os.environ['SFIZZ_RENDER'] = old
-        self.assertFalse(any('sfizz' in p for p in auto), auto)           # the CPU sampler plays it
-        self.assertTrue(any('sfizz' in p for p in explicit), explicit)
 
     def test_no_sfz_track_no_rows(self):
         self.assertEqual(sl.sfz_problems({'tracks': [{'name': 'p', 'instrument': 'piano'}]}, self.proj), [])
