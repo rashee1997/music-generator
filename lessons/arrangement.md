@@ -64,5 +64,5 @@ lessons:
   check: 'render both modes and run scripts/helpers/sampling_parity.py: silent-while-written and onset burst per part, recorded against GM'
   fix: sustain patch plus legato for connected parts, spiccato only for written staccato, the pedal by the part's gm name (sampler_engine legato and pedal)
   avoid: 'judging a recorded part by loudness or gate rows: they were all green'
-  evidence: 'antigravity_theme_after: cello pulse silent 21 % (GM 3 %), horn 20 % (GM 5 %), piano arp 17 % (GM 2 %), cello onset burst +28 dB (GM +2 dB)'
+  evidence: 'antigravity_theme_after: cello pulse silent 21 % (GM 3 %), horn 20 % (GM 5 %), piano arp 17 % (GM 2 %), cello onset burst +28 dB (GM +2 dB); the sustained cello then exposed the re-strike stacking (E08)'
 ---

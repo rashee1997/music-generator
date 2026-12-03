@@ -99,7 +99,7 @@ def find_joins(items, lg):
                 continue
             gap = b['t'] - a['end']
             dp = abs(b['p'] - a['p'])
-            if gap > lg['max_gap_s'] or dp > lg['max_interval_semitones']:
+            if gap > lg['max_gap_s'] or gap < -float(lg['max_overlap_s']) or dp > lg['max_interval_semitones']:
                 continue
             key = (dp, max(gap, 0.0), a['p'])
             if best is None or key < best[0]:
@@ -394,10 +394,26 @@ def render_events(patch, events, sr, cfg=None, dyn_level=None, report=False, see
             hold = max(hold, pedal_release(float(e['t']) + hold, pedal) - float(e['t']))
         notes.append((e, regs, rel, hold))
         end = max(end, float(e['t']) + hold + rel)
+    # a key struck again while it is still down replaces the earlier strike (GM does, and so does the sfizz guard in
+    # sfz_render.midi_for): without this, three or four copies of one pitch stack, out of phase, ten dB louder and beating
+    ret = float(c['retrigger_release_s'])
+    cut = {}
+    if ret > 0 and notes:
+        nxt_on = {}
+        for k in sorted(range(len(notes)), key=lambda k: float(notes[k][0]['t']), reverse=True):
+            e_, regs_, rel_, hold_ = notes[k]
+            tk, pk = float(e_['t']), int(e_['p'])
+            tn = nxt_on.get(pk)
+            if tn is not None and tn > tk + 1e-6 and tn - tk < hold_:
+                notes[k] = (e_, regs_, min(rel_, ret), tn - tk)
+                cut[k] = tn - tk
+            if tn is None or tk < tn:
+                nxt_on[pk] = tk
     joins_in, joins_out, pair = {}, {}, {}
     if lg and notes:
-        items = [dict(t=float(e['t']), end=float(e['t']) + max(float(e['dur']), 0.0), dur=max(float(e['dur']), 0.0),
-                      p=int(e['p']), art=e.get('art')) for e, _r, _l, _h in notes]
+        items = [dict(t=float(e['t']), end=float(e['t']) + min(max(float(e['dur']), 0.0), cut.get(i, 1e9)),
+                      dur=min(max(float(e['dur']), 0.0), cut.get(i, 1e9)), p=int(e['p']), art=e.get('art'))
+                 for i, (e, _r, _l, _h) in enumerate(notes)]
         joins_in = find_joins(items, lg)
         for i, j in joins_in.items():
             joins_out[j] = i

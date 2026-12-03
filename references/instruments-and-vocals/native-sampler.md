@@ -58,8 +58,13 @@ one connected line. Three things make a recorded part connect:
 | the part's `gm` name (piano, harp, celesta, mallets) or a track's `pedal` | a sustain pedal pressed through each harmony and lifted at each change, exactly as the GM path presses it (`humanize_engine.articulation.auto_pedal`); a note written to end under it lets go when it lifts |
 | the patch itself | a part the GM design plays as connected notes takes a sustain patch; a spiccato patch is for notes written `staccato` |
 
+A key struck again while it is still down replaces the earlier strike, as it does on the GM program: the earlier note lets go
+over `retrigger_release_s` (0 stacks them). A pulse written as notes held to the end of the bar and struck every beat would
+otherwise sound as three or four out-of-phase copies of one pitch.
+
 What joins: a note that starts within `max_gap_s` of the previous note's end (or while it sounds), within
-`max_interval_semitones`, at least `min_note_s` long, with an articulation not in `never_join_art`. A chord changing joins voice
+`max_interval_semitones`, at least `min_note_s` long, with an articulation not in `never_join_art`, and that overlaps the earlier note by no more than `max_overlap_s` (notes held
+together are a chord, not a hand-over). A chord changing joins voice
 by voice, nearest pitch first. A leap, a rest, a short note and a staccato mark start a new bow. All numbers are in
 `references/data/presets/sampler/sampler.json` `legato`, with their provenance, and a block overrides any of them:
 

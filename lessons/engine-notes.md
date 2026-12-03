@@ -58,4 +58,14 @@ lessons:
   fix: the curve moves the timbre layer; the level follows the CC11 expression law (scripts/sampler_engine/engine.py)
   avoid: raising the stem trim or relaxing stem.dropout
   evidence: 'antigravity_theme_after strings_bed: -88.7 dBFS hole at 106 s -> stem gate 0 FAIL'
+- id: E08
+  title: A re-struck key must replace the earlier strike
+  keywords: [sampler, native, retrigger, stack, same pitch, held notes, cello, ostinato, cochlear_roughness, polyphony]
+  rows: [cochlear_roughness]
+  symptom: cochlear_roughness 0.110 over 0.070 at one bar of a recorded render whose GM render is clean; the part sounds louder and thicker than in GM
+  cause: 'a pulse written as notes held to the end of the bar and struck again every beat: GM replaces the voice on a re-struck key, the native sampler stacked three or four out-of-phase copies of one pitch (the sfizz path already guards this case in midi_for)'
+  check: count notes struck again while still down per part from the score; roughness_forecast.py diagnose names the partials, the notes list shows the held durations
+  fix: 'retrigger_release_s in sampler.json: a key struck again lets the earlier note go over 40 ms (scripts/sampler_engine/engine.py); re-measure the part''s trim, it was measured with the stack'
+  avoid: 'lowering the part or low-passing it: the stack is the fault; relaxing cochlear_roughness'
+  evidence: 'antigravity_theme_after cello_pulse, bar 22: five held notes struck again, up to 5.2 s deep'
 ---

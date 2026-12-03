@@ -413,5 +413,47 @@ class TestLegato(unittest.TestCase):
         self.assertIsNone(se.legato_config(False))
 
 
+class TestRetrigger(unittest.TestCase):
+    """A key struck again while it is still down is a new strike, not a second voice stacked on the first (GM replaces the
+    voice, and the sfizz path guards the same case): three copies of one pitch, out of phase, beat and add 10 dB."""
+    cfg = {'round_robin': False, 'vel_xfade': 0}
+
+    def test_a_struck_again_pitch_does_not_stack(self):
+        patch = bow_fixture()
+        alone = se.render_events(patch, [ev(1.0, 1.0, v=90)], SR, cfg=self.cfg)
+        stacked = se.render_events(patch, [ev(0.0, 3.0, v=90), ev(0.5, 2.5, v=90), ev(1.0, 1.0, v=90)], SR, cfg=self.cfg)
+        self.assertLess(abs(rms_db(stacked, 1.4, 1.9) - rms_db(alone, 1.4, 1.9)), 1.5)      # the same level as the last strike alone
+        off = se.render_events(patch, [ev(0.0, 3.0, v=90), ev(0.5, 2.5, v=90), ev(1.0, 1.0, v=90)], SR,
+                               cfg=dict(self.cfg, retrigger_release_s=0))
+        self.assertGreater(rms_db(off, 1.4, 1.9), rms_db(alone, 1.4, 1.9) + 4.0)             # switched off, they pile up
+
+    def test_the_earlier_strike_lets_go_quickly(self):
+        patch = bow_fixture()
+        a = se.render_events(patch, [ev(0.0, 3.0, v=90)], SR, cfg=self.cfg)
+        b = se.render_events(patch, [ev(0.0, 3.0, v=90), ev(1.0, 0.5, v=1)], SR, cfg=self.cfg)      # an almost silent re-strike at 1.0 s
+        self.assertGreater(rms_db(a, 1.3, 1.5), -40.0)
+        self.assertLess(rms_db(b, 1.2, 1.5), rms_db(a, 1.3, 1.5) - 20.0)                      # the first note was cut at 1.0 s
+
+    def test_a_different_pitch_is_not_cut(self):
+        patch = bow_fixture()
+        a = se.render_events(patch, [ev(0.0, 3.0, v=90)], SR, cfg=self.cfg)
+        b = se.render_events(patch, [ev(0.0, 3.0, v=90), ev(1.0, 0.5, p=76, v=1)], SR, cfg=self.cfg)
+        self.assertLess(abs(rms_db(a, 1.3, 1.5) - rms_db(b, 1.3, 1.5)), 1.0)
+
+    def test_the_pedal_does_not_carry_a_note_through_its_own_re_strike(self):
+        patch = bow_fixture()
+        notes = [ev(0.0, 0.3, v=90), ev(1.0, 0.3, v=1)]
+        b = se.render_events(patch, notes, SR, cfg=self.cfg, pedal=[(0.0, 127), (3.0, 0)])
+        self.assertLess(rms_db(b, 1.2, 1.5), rms_db(b, 0.1, 0.25) - 20.0)
+
+    def test_notes_that_overlap_a_long_way_are_a_chord_not_a_join(self):
+        lg = se.legato_config(True)
+        long_ = dict(t=0.0, end=6.0, dur=6.0, p=57)
+        nxt = dict(t=1.0, end=7.0, dur=6.0, p=62)
+        self.assertEqual(se.find_joins([long_, nxt], lg), {})                                  # held together: chord tones
+        near = dict(t=5.9, end=8.0, dur=2.1, p=59)
+        self.assertEqual(se.find_joins([long_, near], lg), {1: 0})                             # a hand-over within max_overlap_s
+
+
 if __name__ == '__main__':
     unittest.main()
