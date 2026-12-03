@@ -1,0 +1,23 @@
+{
+ "name": "vsco2_ce",
+ "character": "VSCO 2 Community Edition (Chamber Orchestra 2): a small orchestra sampled dry (strings, brass, winds, percussion, keys) with SFZ mappings. Dry samples need the mix preset's room; no hall is baked in.",
+ "type": "library",
+ "licence": "CC0 1.0 (stated on the Versilian Studios VSCO 2 CE page; read the licence file in the download before use)",
+ "licence_url": "https://versilian-studios.com/vsco-community/",
+ "share_alike": false,
+ "attribution": "VSCO 2 Community Edition, Versilian Studios (credit appreciated)",
+ "homepage": "https://versilian-studios.com/vsco-community/",
+ "families": ["strings", "brass", "winds", "percussion", "keys"],
+ "verified": false,
+ "source": {"kind": "manual"},
+ "entry": ".",
+ "parts": {
+  "all": {
+   "what": "the library as its author publishes it",
+   "manual": "https://versilian-studios.com/vsco-community/",
+   "manual_note": "Download the SFZ version from the page (about 1.9 GB; a GitHub mirror, sgossner/VSCO-2-CE, carries releases: check it against the official page), then run: sfz_libs.py install-local vsco2_ce <downloaded.zip> --project <dir>. Name a patch in an instrument preset: \"sfz\": {\"library\": \"vsco2_ce\", \"patch\": \"<path/to/patch.sfz>\"}. SFZ and SF2 are not interchangeable."
+  }
+ },
+ "default_parts": ["all"],
+ "notes": "Listed from a web search on 2026-12-03; the page was not opened and no patch path was checked, so verified stays false. A dry section library is only usable with a proper arrangement: layered voices, written dynamics and a room (AGENTS.md rule 6: a bank does not get a missing band from EQ)."
+}
