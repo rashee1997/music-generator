@@ -112,4 +112,32 @@ lessons:
   fix: pip install --no-deps tinysoundfont==0.3.7; take the baseline in a git worktree of HEAD so an edit mid-run cannot contaminate it
   avoid: a baseline run started in the tree you are editing
   evidence: natural-12 session
+- id: P15
+  title: a score's master.profile must exist in mastering.profiles
+  keywords: [master.profile, mastering.profiles, immersive, ValueError, cue]
+  symptom: 'the stereo master certifies but the 8-channel stage raises: master profile cue is not in mastering.profiles'
+  cause: an invented profile name; the stereo chain falls back silently, the spatial path refuses it
+  check: python scripts/gate_profiles.py or read mastering.profiles in the mix preset
+  fix: use a profile that exists (default, streaming, broadcast, cinema, podcast) or omit master.profile
+  avoid: inventing a profile name in a score
+  evidence: ghats_dawn render 3
+- id: P16
+  title: groove_pocket_lock reads only the score's base ts
+  keywords: [groove_pocket_lock, meter_plan, ts, mixed meter, autocorrelation, tempo.audio]
+  rows: [groove_pocket_lock, tempo.audio]
+  symptom: preflight FAIL groove_pocket_lock 0.23 on a 7/8-6/8-4/4 piece; tempo.audio reads 2/3 of the declared tempo
+  cause: the row lags by one bar of the base ts and ignores meter_plan; the audio autocorrelation locks to the dotted-quarter of the 6/8 section
+  check: pattern_audit.groove_pocket_lock(score) with ts set to each meter in the plan
+  fix: set the base ts to the longest section's meter (the meter_plan still carries the real plan) and record a measured skip for tempo.audio with the ratio and the beat tracker value
+  avoid: changing the meter plan to satisfy the row
+  evidence: ghats_dawn preflight
+- id: P17
+  title: a revision must update the whole direction sheet and brief
+  keywords: [direction sheet, composer brief, palette change, stale, instrumentation, research note]
+  symptom: after swapping instruments the parts and staging were updated but the section text, story, idiom, expression, hits and brief still named the old parts
+  cause: only the blocks the gate checks were edited
+  check: grep the old part names across direction/, reports/ and composer_brief.json
+  fix: after any palette change, rewrite sections[].music, story, pulse, hits, idiom, expression, harmony_plan, the brief's orchestration and evidence lines, and append the research note's decisions
+  avoid: treating a passing gate as an updated sheet
+  evidence: ghats_dawn rev 2, user asked why the sheet was not updated
 ---

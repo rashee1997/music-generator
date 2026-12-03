@@ -48,4 +48,14 @@ lessons:
   fix: per-note brightness on GM comes from family velocity_brightness; CC74 is delivered to SFZ; say which ran
   avoid: claiming a brighter GM note from CC74
   evidence: natural-12 strike_response
+- id: E07
+  title: 'vocal choir layers: formant shifts widen vocal.ring and flatten level'
+  keywords: [vocal.ring, F3-F5, formant_scale, singer_formant, level vs velocity, choir layers]
+  rows: [vocal.ring, vocal]
+  symptom: 'vocal choir FAIL: singer-formant cluster spans 747 Hz (limit 720) and note level vs velocity correlation 0.46 (min 0.5)'
+  cause: layers with formant_scale 1.12 and 0.86 pull F3-F5 apart; small velocity steps between bars give the level row little to read
+  check: the vocal rows in the render log
+  fix: narrow the layer formant_scales (1.05 and 0.92), set technique.singer_formant 0.9 and write bar velocities in wide steps (34 to 118)
+  avoid: relaxing the vocal rows
+  evidence: ghats_dawn render 10 (fix pending verification)
 ---

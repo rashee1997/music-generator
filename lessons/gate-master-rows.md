@@ -101,5 +101,25 @@ lessons:
   symptom: an identical 4.3 dB jump after changing the ducker's attack and release
   cause: the bed's own loud calls sit 8 dB over its floor
   fix: round the calls with a tape saturator on the bed (match_level no)
-  evidence: indo canopy 32-35 s
+  evidence: 'ghats_dawn rev 2: thinning the bed to -31 dB while the thrush stayed at -26 made a 6.6 dB jump at 14 s; fixed by setting bed -29 and calls -29.5/-33 (calls at most about 3 dB over the bed)'
+- id: M13
+  title: 'channel.bars: a lead that rests then re-enters is a one-bar centre jump'
+  keywords: [channel.bars, centre channel, FC jump, lead rests, immersive_7_1, call and response]
+  rows: [channel.bars]
+  symptom: 'immersive_7_1 fails channel.bars: bar N FC jump +9 dB with neighbours 20 dB lower'
+  cause: the front-centre channel is the hero (violin) only; while it rests for the answering part the channel empties, and its re-entry reads as a jump. Moving the answering part did not change it
+  check: per-250 ms RMS of the draft's FC channel (channel 2 of the 8-channel file) around the bar, then the score notes of the part at az near 0
+  fix: 'keep the centre populated: the lead holds a very soft sustained note (vel about 38) under the answer, and make it overlap the next note by 0.1 beat so stem.dropout does not open a hole'
+  avoid: waiving a tier-1 channel row; moving the wrong part
+  evidence: ghats_dawn render 8
+- id: M14
+  title: imm.surround_ratio too low when anchors sit in front
+  keywords: [imm.surround_ratio, surround, '7.1', anchors, azimuth, immersive]
+  rows: [imm.surround_ratio]
+  symptom: surround energy -11 dB against the front stage, window -9..-2
+  cause: drone, pulse, piano and strings placed within 80 degrees of the front
+  check: rca.py --formats prints the channel energies and which parts feed the sides and back
+  fix: move the anchors around the listener (drone -88, pulse 80, piano -60, strings -102 degrees) rather than the movers; the ratio went to -4 dB
+  avoid: loosening the window
+  evidence: ghats_dawn render 5
 ---
