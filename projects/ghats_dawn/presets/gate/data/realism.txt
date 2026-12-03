@@ -1,50 +1,50 @@
-Realism report  31.34 s, 44100 Hz, 10 dry stem(s)
-[PASS] timbre loudness value 11.26  (hf_shift_db=7.48, centroid_quiet_hz=547.7, centroid_loud_hz=2001.6)
+Realism report  30.85 s, 44100 Hz, 14 dry stem(s)
+[PASS] timbre loudness value 8.38  (hf_shift_db=5.78, centroid_quiet_hz=681.5, centroid_loud_hz=1788.3)
          timbre follows loudness
          target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones
 [WARN] ensemble       value 3  (tracks=3)
          3 player(s) across 3 section part(s); each section is one player multiplied
          target: a section part declares 2+ players; a solo declares none
-[PASS] transient      value 0.9194  (onsets=58)
+[PASS] transient      value 0.9114  (onsets=63)
          attacks vary
          target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995
-[PASS] depth          value -3.1  (wet_share=0.671)
+[PASS] depth          value -0.03  (wet_share=0.5019)
          detail sits in front of the room
          target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it
-[PASS] low mid        value -1.71  (low_mid_over_sub_db=13.02, low_mid_growth_db=7.53, sub_growth_db=10.57)
+[PASS] low mid        value -2.02  (low_mid_over_sub_db=9.21, low_mid_growth_db=6.85, sub_growth_db=9.23)
          lean low-mids, sub carries the weight
          target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak
-[WARN] distance       value 13  (far=5, missing_model=5, predicted_4k_loss_db=0.74)
+[WARN] distance       value 15  (far=5, missing_model=5, predicted_4k_loss_db=0.74)
          5 far source(s) have no temperature/humidity air model
          target: a source beyond 4 m uses the ISO 9613-1 air model or says why not
-[PASS] openness       value 22.05
+[PASS] openness       value 5.23
          air survives the peak
          target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece
 [WARN] phrasing       value 0.0  (peak_pct=0.0)
          metronomic at the bar
          target: bar-scale tempo deviation 1-8 % over the body, excluding the final ritardando
-[PASS] vibrato        value 1.0  (parts={'choir_welcome': 1.0, 'strings_swell': 1.0, 'tanpura': 0.56})
+[PASS] vibrato        value 0.68  (parts={'ghats_choir': 1.0, 'tanpura': 0.35})
          every sustained part moves in pitch
          target: a sustained part moves 3-9 Hz by 10 cents or more in 30 % of its stable held windows (starting value)
-[PASS] repetition     value 0.0  (parts={'choir_welcome': 0.0, 'ghatam': 0.0, 'ghats_air': 0.0, 'ghats_glass': 0.0, 'piano_lilt': 0.0, 'santoor': 0.0, 'saraswati_veena': 0.0, 'strings_swell': 0.0, 'tanpura': 0.0, 'violin_lead': 0.0})
+[PASS] repetition     value 0.0  (parts={'canopy_glass': 0.0, 'dew_mbira': 0.0, 'djembe': 0.0, 'ghatam': 0.0, 'ghats_air': 0.0, 'ghats_chant': 0.0, 'ghats_choir': 0.0, 'ghats_hum': 0.0, 'piano_lilt': 0.0, 'saraswati_veena': 0.0, 'strings_swell': 0.0, 'tanpura': 0.0, 'timpani': 0.0, 'violin_lead': 0.0})
          repeated attacks differ
          target: under 40 % of a part's same-pitch attacks are the same sample twice (spectral similarity 0.995, starting value)
-[WARN] velocity response value 0.3  (parts={'saraswati_veena': 0.58, 'violin_lead': 0.02}, centroid_spread_octaves={'saraswati_veena': 0.193, 'violin_lead': 0.472})
+[WARN] velocity response value 0.3  (parts={'saraswati_veena': 0.59, 'violin_lead': 0.01}, centroid_spread_octaves={'saraswati_veena': 0.194, 'violin_lead': 0.47})
          1 part(s) get louder but not brighter with velocity (a one-sample layer): violin_lead
          target: brightness follows written velocity, correlation 0.30 or more once pitch is removed (starting value; the literature reads 0.62 for loudness)
-[WARN] coherence      value 0.93  (mid=0.58)
-         the top of the mix is nearly the same in both channels
+[PASS] coherence      value 0.84  (mid=0.54)
+         the top of the mix is decorrelated between the channels
          target: inter-channel coherence 2-8 kHz at most 0.85 (starting value)
-[WARN] sub weight     value -21.6  (loss_db=11.9, carriers=1)
-         1 stem(s) carry the sub (ghatam) but the master keeps 11.9 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
+[WARN] sub weight     value -20.0  (loss_db=10.8, carriers=2)
+         2 stem(s) carry the sub (djembe, ghatam) but the master keeps 10.8 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
          target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value
-[PASS] air            value -21.1  (band_limited=5)
+[PASS] air            value -21.2  (band_limited=9)
          the top octave is present
          target: 8-16 kHz share of the master at least -40 dB; parts with no air in their samples are named (starting value)
-[PASS] dynamic scale  value 12.9  (basis=section means)
+[PASS] dynamic scale  value 11.8  (basis=section means)
          a wide gap between the quiet and the loud passages
          target: loudest section mean at least 10 dB above the quietest (starting value)
-[PASS] impact attack  value 6.9  (parts=2, soft_attack=0)
+[PASS] impact attack  value 8.4  (parts=4, soft_attack=0)
          struck onsets rise fast or carry a click
          target: a struck part rises in 30 ms or less or carries a click above -18 dB (starting value)
 [N/A ] foreground     not measured

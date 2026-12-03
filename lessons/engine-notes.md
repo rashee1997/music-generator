@@ -57,5 +57,5 @@ lessons:
   check: the vocal rows in the render log
   fix: narrow the layer formant_scales (1.05 and 0.92), set technique.singer_formant 0.9 and write bar velocities in wide steps (34 to 118)
   avoid: relaxing the vocal rows
-  evidence: ghats_dawn render 10 (fix pending verification)
+  evidence: 'ghats_dawn render 11: both vocal rows cleared after the fix'
 ---

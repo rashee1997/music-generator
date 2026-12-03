@@ -8,12 +8,12 @@ djembe,Song,-39.54,-36.97,0.65
 djembe,Welcome,-30.8,-33.68,0.95
 ghatam,Mist,-36.01,-39.75,0.3
 ghatam,Song,-35.51,-33.04,0.65
-ghats_air,Mist,-62.22,-69.38,0.3
-ghats_air,Song,-63.62,-62.67,0.65
-ghats_air,Welcome,-62.67,-59.37,0.95
+ghats_air,Mist,-60.22,-67.38,0.3
+ghats_air,Song,-61.62,-60.67,0.65
+ghats_air,Welcome,-60.67,-57.37,0.95
 ghats_chant,Welcome,-24.09,-24.09,0.95
-ghats_choir,Song,-27.49,-25.15,0.65
-ghats_choir,Welcome,-19.21,-21.85,0.95
+ghats_choir,Song,-34.32,-29.05,0.65
+ghats_choir,Welcome,-20.18,-25.76,0.95
 ghats_hum,Mist,-36.31,-36.31,0.3
 piano_lilt,Mist,-52.25,-47.46,0.3
 piano_lilt,Song,-40.74,-40.74,0.65

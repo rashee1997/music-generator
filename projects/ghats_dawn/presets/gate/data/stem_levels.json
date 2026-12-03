@@ -89,22 +89,22 @@
         {
           "section": "Mist",
           "start_s": 0.0,
-          "measured_db": -62.22,
-          "expected_db": -69.38,
+          "measured_db": -60.22,
+          "expected_db": -67.38,
           "dyn": 0.3
         },
         {
           "section": "Song",
           "start_s": 8.75,
-          "measured_db": -63.62,
-          "expected_db": -62.67,
+          "measured_db": -61.62,
+          "expected_db": -60.67,
           "dyn": 0.65
         },
         {
           "section": "Welcome",
           "start_s": 20.0,
-          "measured_db": -62.67,
-          "expected_db": -59.37,
+          "measured_db": -60.67,
+          "expected_db": -57.37,
           "dyn": 0.95
         }
       ]
@@ -127,15 +127,15 @@
         {
           "section": "Song",
           "start_s": 8.75,
-          "measured_db": -27.49,
-          "expected_db": -25.15,
+          "measured_db": -34.32,
+          "expected_db": -29.05,
           "dyn": 0.65
         },
         {
           "section": "Welcome",
           "start_s": 20.0,
-          "measured_db": -19.21,
-          "expected_db": -21.85,
+          "measured_db": -20.18,
+          "expected_db": -25.76,
           "dyn": 0.95
         }
       ]

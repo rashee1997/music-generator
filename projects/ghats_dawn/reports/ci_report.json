@@ -1,17 +1,19 @@
 {
-  "timestamp": "2026-12-03T08:42:31Z",
-  "status": "FAILED",
+  "timestamp": "2026-12-03T08:46:23Z",
+  "status": "PASSED",
   "deliverables": {
-    "master_wav": "/home/user/music-generator/projects/ghats_dawn/out/_draft_ghats_dawn.wav",
+    "master_wav": "/home/user/music-generator/projects/ghats_dawn/out/ghats_dawn.wav",
     "midi": "/home/user/music-generator/projects/ghats_dawn/midi/ghats_dawn_score.mid",
-    "duration_s": 30.88106575963719,
+    "duration_s": 30.846961451247164,
     "sample_rate": 44100,
     "outputs": [
       "stereo",
       "immersive_7_1"
     ],
     "outputs_skipped": [],
-    "output_files": [],
+    "output_files": [
+      "/home/user/music-generator/projects/ghats_dawn/out/ghats_dawn_immersive_7_1.wav"
+    ],
     "delivered": [
       {
         "name": "stereo",
@@ -28,27 +30,42 @@
         "file": "ghats_dawn_immersive_7_1.wav"
       }
     ],
-    "certified": [],
+    "certified": [
+      "stereo",
+      "immersive_7_1"
+    ],
     "stems_dir": "/home/user/music-generator/projects/ghats_dawn/stems",
-    "stem_count": 14
+    "stem_count": 14,
+    "metadata": "/home/user/music-generator/projects/ghats_dawn/out/ghats_dawn.json",
+    "version": 6,
+    "versioned_master": "ghats_dawn_v06.wav",
+    "metadata_tagged": [
+      "title",
+      "artist",
+      "genre",
+      "copyright",
+      "comment",
+      "license"
+    ],
+    "versioned_metadata": "/home/user/music-generator/projects/ghats_dawn/out/ghats_dawn_v06.json"
   },
   "measurements": {
-    "integrated_lufs": -16.04333101136668,
-    "true_peak_dbtp": -1.5217409028102649,
-    "crest_factor_db": 18.8560703438963,
-    "mono_loss_db": -0.5605991289192714,
-    "mono_phone_loss_db": -0.07850982541860542,
+    "integrated_lufs": -16.038467276260608,
+    "true_peak_dbtp": -1.5229271915204845,
+    "crest_factor_db": 18.853247461145056,
+    "mono_loss_db": -0.5576460427478621,
+    "mono_phone_loss_db": -0.07793117081105332,
     "clipped_samples": 0,
-    "mean_roughness": 0.0522,
-    "max_roughness": 0.0714,
+    "mean_roughness": 0.0488,
+    "max_roughness": 0.0606,
     "witek_bsi": 1.26,
     "melodic_entropy_bits": 3.29,
     "spiral_strain_end": 0.83
   },
   "ci_summary": {
-    "pass": 201,
-    "warn": 34,
-    "fail": 3
+    "pass": 205,
+    "warn": 35,
+    "fail": 0
   },
   "ci_tiers": {
     "1": {
@@ -64,9 +81,9 @@
       "name": "expressive",
       "blocks": "certification",
       "rows": 91,
-      "pass": 69,
-      "warn": 16,
-      "fail": 3,
+      "pass": 73,
+      "warn": 15,
+      "fail": 0,
       "info": 3
     },
     "3": {
@@ -74,9 +91,9 @@
       "blocks": "nothing",
       "rows": 40,
       "pass": 5,
-      "warn": 15,
+      "warn": 17,
       "fail": 0,
-      "info": 20
+      "info": 18
     },
     "unclassified": [
       "ambient_glue",
@@ -276,7 +293,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"ghats_air\": longest hole 0 ms (limit 20-1000 ms), floor -107.8 dBFS; 0 hole(s)"
+      "detail": "stem \"ghats_air\": longest hole 0 ms (limit 20-1000 ms), floor -105.8 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -291,12 +308,12 @@
     {
       "level": "PASS",
       "check": "stem.tick",
-      "detail": "stem \"ghats_air\": onset autocorrelation 0.34 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 2 strong onset(s) of 198, 2 on the grid, IOI CV 1.000; peak rise 4.35 dB at those onsets over 2 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00"
+      "detail": "stem \"ghats_air\": onset autocorrelation 0.35 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1 strong onset(s) of 201, 1 on the grid, IOI CV 1.000; peak rise -0.06 dB at those onsets over 1 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"ghats_air\": own median -62.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"ghats_air\": own median -60.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
@@ -356,7 +373,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"ghats_choir\": longest hole 0 ms (limit 20-1000 ms), floor -102.6 dBFS; 0 hole(s)"
+      "detail": "stem \"ghats_choir\": longest hole 0 ms (limit 20-1000 ms), floor -101.5 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -366,12 +383,12 @@
     {
       "level": "PASS",
       "check": "stem.edge",
-      "detail": "stem \"ghats_choir\": audible span 0.000-31.510 s against score notes 18.125-29.975 s: leading silence -18125 ms, trailing silence -1535 ms (limit 25 ms)"
+      "detail": "stem \"ghats_choir\": audible span 0.000-31.745 s against score notes 18.125-29.975 s: leading silence -18125 ms, trailing silence -1770 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"ghats_choir\": own median -23.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve"
+      "detail": "stem \"ghats_choir\": own median -27.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve"
     },
     {
       "level": "PASS",
@@ -796,7 +813,7 @@
     {
       "level": "PASS",
       "check": "kinematic_effort_feel",
-      "detail": "Track 'ghats_choir' demonstrates natural kinematic effort coupling (pitch-velocity corr 0.37)"
+      "detail": "Track 'ghats_choir' demonstrates natural kinematic effort coupling (pitch-velocity corr 0.38)"
     },
     {
       "level": "PASS",
@@ -826,7 +843,7 @@
     {
       "level": "INFO",
       "check": "expr.tension_ic",
-      "detail": "Track 'violin_lead': harmonic tension (Chew) and melodic information content per two bars correlate -0.04 over 4 windows"
+      "detail": "Track 'violin_lead': harmonic tension (Chew) and melodic information content per two bars correlate -0.05 over 4 windows"
     },
     {
       "level": "INFO",
@@ -919,9 +936,9 @@
       "detail": "Track 'ghats_chant': onsets/velocities against melodic surprise: timing not measured (too few notes or no spread); velocity not measured (too few notes or no spread) (want at least +0.15)"
     },
     {
-      "level": "INFO",
+      "level": "WARN",
       "check": "expr.agogic_coupling",
-      "detail": "Track 'ghats_choir': onsets/velocities against melodic surprise: timing rho +0.52; velocity rho +0.40 (want at least +0.15)"
+      "detail": "Track 'ghats_choir': onsets/velocities against melodic surprise: timing rho +0.55; velocity rho +0.12 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
     },
     {
       "level": "INFO",
@@ -956,7 +973,7 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "dynamics move (short-term loudness std 5.5 dB, range 13.8 LU)"
+      "detail": "dynamics move (short-term loudness std 5.5 dB, range 14.0 LU)"
     },
     {
       "level": "WARN",
@@ -966,7 +983,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 14.5 LU, PSR 10.1 LU, LRA 14.1 LU, true peak -1.52 dBTP (4x -1.52, 8x -1.52): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 14.5 LU, PSR 10.0 LU, LRA 14.3 LU, true peak -1.52 dBTP (4x -1.52, 8x -1.52): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -981,12 +998,12 @@
     {
       "level": "WARN",
       "check": "natural_aliasing",
-      "detail": "15-22 kHz holds -28.7 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
+      "detail": "15-22 kHz holds -28.8 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
     },
     {
       "level": "PASS",
       "check": "cochlear_roughness",
-      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.052, max 0.071 <= 0.087)"
+      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.049, max 0.061 <= 0.082)"
     },
     {
       "level": "PASS",
@@ -996,7 +1013,7 @@
     {
       "level": "PASS",
       "check": "delivery.true_peak",
-      "detail": "stereo: worst channel true peak -1.5 dBTP (ceiling -1.5 dBTP; per channel -3.4, -1.5)"
+      "detail": "stereo: worst channel true peak -1.5 dBTP (ceiling -1.5 dBTP; per channel -3.7, -1.5)"
     },
     {
       "level": "PASS",
@@ -1016,7 +1033,7 @@
     {
       "level": "PASS",
       "check": "dropout",
-      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -71.3 dBFS; 0 hole(s)"
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -71.4 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1026,7 +1043,7 @@
     {
       "level": "PASS",
       "check": "end.abrupt",
-      "detail": "end level -106.2 dBFS (limit -45), decay over final 300 ms 72.9 dB (limit 12); natural release"
+      "detail": "end level -106.8 dBFS (limit -45), decay over final 300 ms 76.4 dB (limit 12); natural release"
     },
     {
       "level": "PASS",
@@ -1124,14 +1141,14 @@
       "detail": "shared acoustic space unified on \"ghats_dawn_room\" reverb convolution bus"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "check": "ambient_bed",
-      "detail": "rapid gain pumping on \"ghats_air\" (6.6 dB jump at 14.0s, limit 4.2). Smooth ducker release or use sigmoid crossfade"
+      "detail": "ambient stem \"ghats_air\" glides smoothly with zero dropouts or pumping (max 0.5s delta: 3.2 dB)"
     },
     {
       "level": "PASS",
       "check": "sfx_eval",
-      "detail": "track \"ghats_air\": no tonal excess, no cycle, transients vary, centroid 2972 Hz, crest 7.2"
+      "detail": "track \"ghats_air\": no tonal excess, no cycle, transients vary, centroid 3805 Hz, crest 6.7"
     },
     {
       "level": "PASS",
@@ -1156,7 +1173,7 @@
     {
       "level": "PASS",
       "check": "spatial.z_separation",
-      "detail": "closest competing pair \"canopy_glass\"/\"strings_swell\": band envelope overlap 0.72 (limit 0.50), 41 deg apart (azimuth 30, elevation 28); every pair that shares the midrange in the climax is separated"
+      "detail": "closest competing pair \"canopy_glass\"/\"strings_swell\": band envelope overlap 0.70 (limit 0.50), 41 deg apart (azimuth 30, elevation 28); every pair that shares the midrange in the climax is separated"
     },
     {
       "level": "WARN",
@@ -1231,7 +1248,7 @@
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": finite, DC 5.4e-09, peak 0.72, no limiter hit"
+      "detail": "vocal \"ghats_choir\": finite, DC 2.0e-08, peak 0.76, no limiter hit"
     },
     {
       "level": "PASS",
@@ -1239,34 +1256,34 @@
       "detail": "vocal \"ghats_choir\": 0 click(s) in the stem (limit 0)"
     },
     {
-      "level": "WARN",
+      "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": a phrase runs 7.5 s, past one breath (6.4 s). Leave a rest of 0.3 s or more, or raise breathing.capacity_s"
+      "detail": "vocal \"ghats_choir\": longest phrase 5.2 s within one breath (6.1 s); 0 inhale(s) placed, 0 phrase(s) without room for one"
     },
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": strongest voice-to-voice correlation 0.07 (limit 0.6)"
+      "detail": "vocal \"ghats_choir\": strongest voice-to-voice correlation 0.05 (limit 0.6)"
     },
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": L/R correlation 0.20 (max 0.98), mono sum -2.20 dB (min -3.0)"
+      "detail": "vocal \"ghats_choir\": L/R correlation 0.25 (max 0.98), mono sum -2.04 dB (min -3.0)"
     },
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": pitch within 7 cents of the score on average (vibrato excluded)"
+      "detail": "vocal \"ghats_choir\": pitch within 8 cents of the score on average (vibrato excluded)"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": note level vs velocity correlation 0.46 (min 0.5); levels are being normalised or flattened"
+      "detail": "vocal \"ghats_choir\": note level vs velocity correlation 0.56 (min 0.5)"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": singer-formant cluster F3-F5 spans 747 Hz (limit 720); F3-F5 are not converging: check tract.ring.target_hz/shares"
+      "detail": "vocal \"ghats_choir\": singer-formant cluster F3-F5 spans 679 Hz (limit 720)"
     },
     {
       "level": "PASS",
@@ -1276,7 +1293,7 @@
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": measured period jitter 1.05 % (normal 0.3-2.0 %)"
+      "detail": "vocal \"ghats_choir\": measured period jitter 0.93 % (normal 0.3-2.0 %)"
     },
     {
       "level": "PASS",
@@ -1286,12 +1303,12 @@
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": vibrato amplitude modulation 1.75 dB, correlation with f0 1.00 (min 0.5)"
+      "detail": "vocal \"ghats_choir\": vibrato amplitude modulation 1.73 dB, correlation with f0 1.00 (min 0.5)"
     },
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"ghats_choir\": tract length differs by 6.9 % between singers (min 2.0 %)"
+      "detail": "vocal \"ghats_choir\": tract length differs by 10.7 % between singers (min 2.0 %)"
     },
     {
       "level": "PASS",
@@ -1346,7 +1363,7 @@
     {
       "level": "PASS",
       "check": "harmonic_concordance",
-      "detail": "ambient track \"ghats_air\" is harmonically concordant with key D (dissonance 14.9% <= 28%; 23 of 321 sounding frames tonal, tuning -38 cents)"
+      "detail": "ambient track \"ghats_air\" is harmonically concordant with key D (dissonance 16.0% <= 28%; 17 of 321 sounding frames tonal, tuning -38 cents)"
     },
     {
       "level": "INFO",
@@ -1371,12 +1388,12 @@
     {
       "level": "WARN",
       "check": "ear.mod_roughness",
-      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 6 frames from 0 s (peak 0.98). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
+      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 6 frames from 0 s (peak 0.96). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
     },
     {
       "level": "WARN",
       "check": "ear.masking",
-      "detail": "\"ghats_choir\" holds at least 50% of the neural activity in its own channels in 43% of its active frames (want 70%); median share 0.50. The figure is buried by the beds: lane EQ, `lead_carve`, a lower bed level or a different register"
+      "detail": "\"ghats_choir\" holds at least 50% of the neural activity in its own channels in 38% of its active frames (want 70%); median share 0.47. The figure is buried by the beds: lane EQ, `lead_carve`, a lower bed level or a different register"
     },
     {
       "level": "WARN",
@@ -1396,12 +1413,12 @@
     {
       "level": "WARN",
       "check": "chem.reward_build",
-      "detail": "it rises through the lead-up at rank correlation -0.66 (want +0.40). 20.0 s lead, peak 0.66. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "it rises through the lead-up at rank correlation -0.62 (want +0.40). 20.0 s lead, peak 0.64. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
-      "level": "INFO",
+      "level": "WARN",
       "check": "chem.reward_arrival",
-      "detail": "a consummation event lands at 21.0 s with peak 1.00. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
+      "detail": "the hit changes the level by +2.9 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
     },
     {
       "level": "WARN",
@@ -1416,7 +1433,7 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "measured pulse clarity 0.16 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "measured pulse clarity 0.18 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "WARN",
@@ -1450,33 +1467,33 @@
     },
     {
       "level": "WARN",
-      "check": "mix:spectral overlap",
-      "detail": "\"djembe\" and \"timpani\" overlap within 4 dB in sub, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "check": "mix:mono fold",
+      "detail": "\"ghats_air\" loses -3.1 dB in a mono fold-down (side/mid +0.2 dB, correlation -0.02); soften the width before delivery"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"djembe\" and \"ghatam\" overlap within 4 dB in sub, mid, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"ghatam\" and \"timpani\" overlap within 4 dB in sub, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"djembe\" and \"tanpura\" overlap within 4 dB in low-mid, mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"ghatam\" and \"djembe\" overlap within 4 dB in sub, mid, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:spectral overlap",
+      "detail": "\"ghatam\" and \"tanpura\" overlap within 4 dB in mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:low-end congestion",
-      "detail": "3 stems carry their weight below 120 Hz (djembe, timpani, ghatam): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
+      "detail": "3 stems carry their weight below 120 Hz (ghatam, timpani, djembe): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
     },
     {
       "level": "INFO",
       "check": "mix:reverb buildup",
       "detail": "11 stems route to the shared room; if the mix reads as washy, lower the return (mix.reverb_return) before shortening the room"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:intelligibility",
-      "detail": "the lead sits -4.5 dB against the beds in 1-4 kHz: words and articulation will be covered. Carve the beds there or lift the lead"
     },
     {
       "level": "INFO",
@@ -1486,7 +1503,7 @@
     {
       "level": "PASS",
       "check": "music21_tonality",
-      "detail": "D major (confidence 0.87) matches target D major"
+      "detail": "D major (confidence 0.86) matches target D major"
     },
     {
       "level": "INFO",
@@ -1501,7 +1518,7 @@
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "195 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "170 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -1510,7 +1527,7 @@
     "stopped": null,
     "cache": {
       "dir": "/home/user/music-generator/projects/ghats_dawn/.cache/mix",
-      "hits": 0,
+      "hits": 1,
       "stems": 14
     },
     "stages": {
@@ -1521,15 +1538,15 @@
         "warns": 0,
         "rows": 120,
         "profile": "ghats_dawn",
-        "total_ms": 922.9737640000053,
+        "total_ms": 1137.4993140000242,
         "timings": {
           "canopy_glass": 0.0,
-          "dew_mbira": 814.73514999999,
+          "dew_mbira": 0.0,
           "djembe": 0.0,
           "ghatam": 0.0,
-          "ghats_air": 0.0,
+          "ghats_air": 993.379639000068,
           "ghats_chant": 0.0,
-          "ghats_choir": 0.0,
+          "ghats_choir": 475.90343399997437,
           "ghats_hum": 0.0,
           "piano_lilt": 0.0,
           "saraswati_veena": 0.0,
@@ -2151,18 +2168,18 @@
             "stage": "stem",
             "stem": "ghats_air",
             "level": "PASS",
-            "value": 1.8790284429176264e-08,
+            "value": 1.3381778764387538e-08,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000999981209715571,
+            "margin": -0.0009999866182212357,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"ghats_air\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -1.063742753118684e-10,
-              -8.052887455074083e-11
+              -1.340575807247139e-10,
+              -1.0102974567298325e-10
             ],
-            "drift": 1.8790284429176264e-08
+            "drift": 1.3381778764387538e-08
           },
           {
             "row": "stem.clipping",
@@ -2207,7 +2224,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ghats_air\": longest hole 0 ms (limit 20-1000 ms), floor -107.8 dBFS; 0 hole(s)",
+            "detail": "stem \"ghats_air\": longest hole 0 ms (limit 20-1000 ms), floor -105.8 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -2223,7 +2240,6 @@
             "calibrated": false,
             "detail": "stem \"ghats_air\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
             "drops": [
-              12.2,
               15.1,
               40.6,
               56.5,
@@ -2252,24 +2268,24 @@
             "stage": "stem",
             "stem": "ghats_air",
             "level": "PASS",
-            "value": 0.3404984213682906,
+            "value": 0.3450171155919157,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": -0.009501578631709362,
+            "margin": -0.004982884408084254,
             "worst_times_s": [
               0.0348
             ],
             "calibrated": false,
-            "detail": "stem \"ghats_air\": onset autocorrelation 0.34 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 2 strong onset(s) of 198, 2 on the grid, IOI CV 1.000; peak rise 4.35 dB at those onsets over 2 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00",
+            "detail": "stem \"ghats_air\": onset autocorrelation 0.35 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1 strong onset(s) of 201, 1 on the grid, IOI CV 1.000; peak rise -0.06 dB at those onsets over 1 onset(s) (min 3); tempogram peak ratio 0.76, PLP peak ratio 1.00",
             "periodic": false,
             "period_ms": 116.09977324263039,
-            "events": 2,
+            "events": 1,
             "cv": 1.0,
-            "grid_matched": 2,
-            "tempogram_ratio": 0.7583890335509366,
-            "plp_ratio": 0.9999999999986513,
-            "rise_db": 4.348,
-            "rise_onsets": 2
+            "grid_matched": 1,
+            "tempogram_ratio": 0.7580827884418035,
+            "plp_ratio": 0.999999999998635,
+            "rise_db": -0.06,
+            "rise_onsets": 1
           },
           {
             "row": "stem.dead",
@@ -2282,28 +2298,28 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ghats_air\": own median -62.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+            "detail": "stem \"ghats_air\": own median -60.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "Mist",
                 "start_s": 0.0,
-                "measured_db": -62.22,
-                "expected_db": -69.38,
+                "measured_db": -60.22,
+                "expected_db": -67.38,
                 "dyn": 0.3
               },
               {
                 "section": "Song",
                 "start_s": 8.75,
-                "measured_db": -63.62,
-                "expected_db": -62.67,
+                "measured_db": -61.62,
+                "expected_db": -60.67,
                 "dyn": 0.65
               },
               {
                 "section": "Welcome",
                 "start_s": 20.0,
-                "measured_db": -62.67,
-                "expected_db": -59.37,
+                "measured_db": -60.67,
+                "expected_db": -57.37,
                 "dyn": 0.95
               }
             ],
@@ -2446,18 +2462,18 @@
             "stage": "stem",
             "stem": "ghats_choir",
             "level": "PASS",
-            "value": 4.778566196230357e-06,
+            "value": 1.5760025570341228e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009952214338037697,
+            "margin": -0.000998423997442966,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"ghats_choir\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              1.113740644010322e-07,
-              -6.525978801011371e-08
+              2.500198038456304e-07,
+              -2.6261120997763715e-07
             ],
-            "drift": 4.778566196230357e-06
+            "drift": 1.5760025570341228e-06
           },
           {
             "row": "stem.clipping",
@@ -2502,7 +2518,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ghats_choir\": longest hole 0 ms (limit 20-1000 ms), floor -102.6 dBFS; 0 hole(s)",
+            "detail": "stem \"ghats_choir\": longest hole 0 ms (limit 20-1000 ms), floor -101.5 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -2531,9 +2547,9 @@
             "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ghats_choir\": audible span 0.000-31.510 s against score notes 18.125-29.975 s: leading silence -18125 ms, trailing silence -1535 ms (limit 25 ms)",
+            "detail": "stem \"ghats_choir\": audible span 0.000-31.745 s against score notes 18.125-29.975 s: leading silence -18125 ms, trailing silence -1770 ms (limit 25 ms)",
             "head_ms": -18125.0,
-            "tail_ms": -1535.0,
+            "tail_ms": -1770.0,
             "fail": false
           },
           {
@@ -2547,21 +2563,21 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ghats_choir\": own median -23.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve",
+            "detail": "stem \"ghats_choir\": own median -27.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "Song",
                 "start_s": 8.75,
-                "measured_db": -27.49,
-                "expected_db": -25.15,
+                "measured_db": -34.32,
+                "expected_db": -29.05,
                 "dyn": 0.65
               },
               {
                 "section": "Welcome",
                 "start_s": 20.0,
-                "measured_db": -19.21,
-                "expected_db": -21.85,
+                "measured_db": -20.18,
+                "expected_db": -25.76,
                 "dyn": 0.95
               }
             ],
@@ -3691,13 +3707,13 @@
           }
         ],
         "duration_s": 41.272721088435375,
-        "cached_stems": 13,
-        "measured_stems": 1
+        "cached_stems": 12,
+        "measured_stems": 2
       },
       "mix": {
         "stage": "mix",
-        "fails": 3,
-        "warns": 34,
+        "fails": 0,
+        "warns": 35,
         "metrics": [
           {
             "row": "clicks",
@@ -3710,17 +3726,17 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 262 event(s) rejected as a dense burst, 14 as a steep attack; max cluster span 1.474 ms"
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 278 event(s) rejected as a dense burst, 17 as a steep attack; max cluster span 1.429 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -16.04333101136668,
+            "value": -16.038467276260608,
             "unit": "LUFS",
             "threshold": -16.0,
-            "margin": -2.4566689886333215,
+            "margin": -2.461532723739392,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-16.0 LUFS vs target -16.0 (tolerance 2.5 LU)"
@@ -3730,10 +3746,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.5217409028102649,
+            "value": -1.5229271915204845,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -0.02174090281026486,
+            "margin": -0.022927191520484502,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.52 dBTP vs ceiling -1.5"
@@ -3749,7 +3765,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -71.3 dBFS; 0 hole(s)"
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -71.4 dBFS; 0 hole(s)"
           },
           {
             "row": "cut.hard",
@@ -3769,13 +3785,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 72.8690396647236,
+            "value": 76.38867190358535,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -60.8690396647236,
+            "margin": -64.38867190358535,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "end level -106.2 dBFS (limit -45), decay over final 300 ms 72.9 dB (limit 12); natural release"
+            "detail": "end level -106.8 dBFS (limit -45), decay over final 300 ms 76.4 dB (limit 12); natural release"
           },
           {
             "row": "clipping",
@@ -3795,10 +3811,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 3.830844117982322e-06,
+            "value": 3.7428691990926594e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009961691558820177,
+            "margin": -0.0009962571308009074,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -3881,6 +3897,12 @@
         "vocal: vocal \"ghats_choir\": note level vs velocity correlation 0.46 (min 0.5); levels are being normalised or flattened",
         "vocal: vocal \"ghats_choir\": singer-formant cluster F3-F5 spans 747 Hz (limit 720); F3-F5 are not converging: check tract.ring.target_hz/shares"
       ]
+    },
+    {
+      "attempt": 9,
+      "time": "2026-12-03T08:46:23Z",
+      "fails": 0,
+      "failing": []
     }
   ]
 }
