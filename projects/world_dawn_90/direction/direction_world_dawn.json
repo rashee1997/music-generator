@@ -677,7 +677,7 @@
     },
     "clarinet": {
       "azimuth": -14.0,
-      "elevation": 2.0,
+      "elevation": 18.0,
       "distance": 1.9,
       "space": "world_dawn_room"
     },
@@ -700,7 +700,7 @@
       "space": "world_dawn_room"
     },
     "tabla": {
-      "azimuth": 82.0,
+      "azimuth": 102.0,
       "elevation": 0.0,
       "distance": 2.4,
       "space": "world_dawn_room"
@@ -804,7 +804,8 @@
       "world_choir": 40,
       "strings_swell": 18,
       "brass_choir": 12,
-      "world_air": 38
+      "world_air": 38,
+      "clarinet": 18
     },
     "room_changes": [],
     "must_hear": [

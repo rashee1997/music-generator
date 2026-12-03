@@ -148,7 +148,7 @@
   },
   "spatial": {
     "azimuth": -14,
-    "elevation": 2.0,
+    "elevation": 18,
     "distance": 1.9,
     "kind": "spot",
     "binaural": true,
@@ -159,19 +159,19 @@
         {
           "bar": 19,
           "azimuth": -14,
-          "elevation": 2,
+          "elevation": 18,
           "distance": 1.9
         },
         {
           "bar": 37,
           "azimuth": -14,
-          "elevation": 2,
+          "elevation": 18,
           "distance": 1.9
         },
         {
           "bar": 49,
           "azimuth": -6,
-          "elevation": 4,
+          "elevation": 18,
           "distance": 2.2
         }
       ]

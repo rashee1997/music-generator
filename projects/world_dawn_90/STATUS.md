@@ -9,3 +9,4 @@
 - Not checked: nothing auditioned unless listen.py ran; taste and the blend are not measured.
 
 ## Failure log
+- Render 8 (first mix): 6 FAIL. env.medium_consistency: score.medium declared as the biome's (284.15 K, 89.9 kPa, 88 % RH). tempo.audio 64.0 vs 128 (exactly half; beat tracker 129.2): measured skip with the reason in the score's gate block (lesson M09/P16). pattern + pattern.track_flags_max: the groove looped (tabla 1 different bar in 36, balafon 3 in 32, flat tuba/pipes/harmonium velocity): varied keherwa cycle, djembe fills, balafon riff variants, phrase-arch velocities, long and short chant calls. spatial.z_separation (balafon/tabla 20 deg, clarinet/fiddle 20 deg): tabla 82->102 deg, clarinet elevation 2->18 deg. ambient_bed 6.1 dB jump at 76.5 s (M12): wind bed +4 dB so calls sit nearer 3 dB over it.

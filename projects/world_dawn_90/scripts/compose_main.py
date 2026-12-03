@@ -36,7 +36,7 @@ def tr(notes, shift=0):
 # ---- bars ---------------------------------------------------------------------------------------------------------
 S1 = [('A', 4), ('A', 4), ('G', 4), ('D', 4), ('A', 4), ('Em', 4)]
 S2 = [(c, 3) for c in ['A', 'A', 'G', 'A', 'D', 'D', 'A', 'Em', 'A', 'A', 'G', 'A']]
-S3 = [(c, 2) for c in ['A', 'A', 'D', 'A', 'G', 'G', 'D', 'A', 'A', 'A', 'D', 'A', 'G', 'D', 'Em', 'A', 'A', 'A']]
+S3 = [(c, 2) for c in ['A', 'A', 'D', 'A', 'G', 'A', 'D', 'A', 'A', 'A', 'D', 'A', 'G', 'D', 'Em', 'A', 'A', 'A']]
 S4 = [(c, 4) for c in ['A', 'A', 'G', 'G', 'D', 'D', 'A', 'A', 'A', 'G', 'D', 'Em']]
 S5 = [(c, 4) for c in ['A', 'G', 'D', 'A', 'G', 'E', 'B', 'A', 'E', 'B', 'F#', 'B']]
 BARS = []
@@ -157,7 +157,7 @@ place('clarinet', t0, [(0, 1.0, A5, 98)])
 for j in range(4):                                                                  # djembe fill into the groove
     add('djembe', t0 + 1.0 + 0.25 * j, 0.25, 55 if j % 2 else 40, 60 + 8 * j)
 
-for j, (ps, ln) in enumerate([([57, 64], 8.6), ([52, 69], 8.6), ([57, 64], 8.6), ([52, 69], 8.6), ([52, 69], 4.4)]):   # a soft drone keeps the polka whole
+for j, (ps, ln) in enumerate([([57, 64], 8.6), ([52, 69], 8.6), ([57, 64], 8.6), ([61, 73], 8.6), ([52, 69], 4.4)]):   # a soft drone keeps the polka whole
     for p_ in ps:
         add('harmonium', 60.0 + 8.0 * j, ln, p_, 30)
 
@@ -166,17 +166,46 @@ DJ = [(0, 40, 100), (1.0, 55, 66), (1.5, 62, 60), (2.0, 40, 92), (2.5, 40, 70), 
 TB = [(0, [43, 62], 92), (0.5, [43], 58), (1.0, [62], 70), (1.5, [64], 56), (2.0, [62], 68), (2.5, [43], 58), (3.0, [43, 64], 82), (3.5, [62], 68)]
 BAL = [(0, 69), (0.5, 73), (1.0, 76), (1.5, 73), (2.0, 69), (2.5, 74), (3.0, 73), (3.5, 71)]
 BAL_ROOT = {'A': 0, 'G': -2, 'D': 5, 'Em': 7}
+def tb_bar(k):                                   # the keherwa cycle varies: ghost notes, a dropped beat, a roll on the fourth bar
+    v = [list(x) for x in TB]
+    out = []
+    for i, (o, ps, vel) in enumerate(v):
+        if k % 4 == 3 and o in (1.5, 2.5):
+            continue                                                 # a dropped hit before the roll
+        out.append((o, ps, vel + (8 if (k + i) % 5 == 0 else 0) - (6 if k % 2 == 0 and o % 1 else 0)))
+    if k % 4 == 0:
+        out += [(3.75, [62], 52), (3.875, [64], 58)]                 # the roll into the next phrase
+    if k % 6 == 5:
+        out += [(0.25, [64], 40), (2.25, [62], 42)]                  # ghosts
+    return out
+
+
+def dj_bar(k):
+    out = []
+    for i, (o, p, v) in enumerate(DJ):
+        if k % 4 == 2 and o == 1.5:
+            continue
+        out.append((o, p, v - (4 if k % 2 == 0 else 0) + (6 if k % 3 == 0 and o == 0 else 0)))
+    if k % 4 == 0:
+        out += [(3.25, 62, 64), (3.75, 55, 72)]
+    if k in (8, 12):
+        out += [(2.75, 40, 70), (3.25, 55, 66), (3.5, 62, 80), (3.75, 62, 88)]
+    return out
+
+
+BAL_V = {0: BAL, 1: BAL, 2: [(0, 69), (0.5, 76), (1.0, 73), (1.5, 71), (2.0, 69), (2.5, 73), (3.0, 76), (3.5, 74)],
+         3: [(0, 76), (0.5, 73), (1.0, 71), (1.5, 69), (2.0, 71), (2.5, 73), (3.0, 74), (3.5, 76)]}
 for k in range(1, 13):
     t0, ln, c, _s = bar_in('S4', k)
-    for o, p, v in DJ:
-        add('djembe', t0 + o, 0.4, p, v - (4 if k % 2 == 0 else 0))
-    for o, ps, v in TB:
+    for o, p, v in dj_bar(k):
+        add('djembe', t0 + o, 0.4, p, v)
+    for o, ps, v in tb_bar(k):
         for p in ps:
             add('tabla', t0 + o, 0.4, p, v)
     if k <= 8:                                                                         # the balafon riff; it stops before the last bars
         sh = {'A': 0, 'G': -2, 'D': 5, 'Em': -5}[c]
-        for o, p in BAL:
-            add('balafon', t0 + o, 0.35, p + sh, 66 + (8 if o in (0, 2.0) else 0))
+        for o, p in BAL_V[(k - 1) % 4 if k > 2 else 0]:
+            add('balafon', t0 + o, 0.35, p + sh, 58 + 6 * (k % 3) + (10 if o in (0, 2.0) else 0) + (4 if o == 3.5 else 0))
     b, _f, tri = CH[c]
     if k % 2:
         for p in [b + 12, b + 19]:
@@ -291,6 +320,25 @@ def clean():
         tracks[name] = out
 
 
+
+def shape():
+    """A phrase arch on parts whose written velocity barely moves: +-12 % across each 8 beats, plus a beat-position accent."""
+    import math
+    for name in ('harmonium', 'bagpipe_highland', 'tuba', 'bass_groove', 'world_chant', 'balafon', 'piano_stage'):
+        for n in tracks.get(name, []):
+            arch = math.sin(math.pi * ((n['t'] % 8.0) / 8.0))
+            acc = 1.0 + (0.06 if n['t'] % 1.0 == 0 else -0.04)
+            n['v'] = int(max(1, min(127, n['v'] * (0.88 + 0.24 * arch) * acc)))
+    for n in tracks.get('world_chant', []):                          # long and short calls
+        n['d'] = round(n['d'] * (1.0 + 1.5 * ((int(n['t']) * 7) % 3 == 0)), 3)
+    # piano and strings in the finale: alternate bars use another inversion
+    for name in ('piano_stage', 'strings_swell'):
+        for n in tracks.get(name, []):
+            if n['t'] >= 144.0 and int((n['t'] - 144.0) // 4) % 2 == 1 and n['p'] > 60:
+                n['p'] = n['p'] + (12 if n['p'] < 72 and int(n['t']) % 3 == 0 else 0)
+
+
+shape()
 clean()
 
 # ---- the dawn-chorus: nothing here; birds live in presets/environments/world_dawn_air.json -----------------------------
@@ -313,6 +361,8 @@ score = {
     'mix_intent': {'hero': 'fiddle', 'support': ['bagpipe_highland', 'clarinet', 'accordion', 'brass_choir', 'world_choir'],
                    'sits_under': ['harmonium', 'bodhran', 'tuba', 'djembe', 'tabla', 'balafon', 'bass_groove', 'world_chant',
                                   'piano_stage', 'stage_kit', 'strings_swell', 'world_air']},
+    'medium': {'model': 'iso9613', 'state': {'temperature_k': 284.15, 'pressure_pa': 89900, 'rh_percent': 88}},
+    'gate': {'tempo.audio': {'mode': 'skip', 'reason': 'measured: the onset autocorrelation of the render reads 64.0 BPM = exactly half of the declared 128 (the 6/8 and 2/4 sections have a dotted-quarter and a half-note pulse and the groove cycles repeat every two beats) while the beat tracker reads 129.2 BPM; the tempo map is one value, 128, in every meter, so the row compares a subdivision with the quarter'}},
     'rubato': 0.0, 'ritard': 0.0, 'wander': 0.0, 'master': {'profile': 'default'},
     'output_targets': ['stereo', 'immersive_7_1'],
     'dynamics': [[0.0, 0.30], [12.0, 0.46], [24.0, 0.62], [60.0, 0.74], [96.0, 0.86], [120.0, 0.9], [144.0, 0.96], [184.0, 1.0], [191.0, 0.92]],
