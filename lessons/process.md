@@ -140,4 +140,12 @@ lessons:
   fix: after any palette change, rewrite sections[].music, story, pulse, hits, idiom, expression, harmony_plan, the brief's orchestration and evidence lines, and append the research note's decisions
   avoid: treating a passing gate as an updated sheet
   evidence: ghats_dawn rev 2, user asked why the sheet was not updated
+- id: P18
+  title: section bars in a mixed-meter score are base-ts bars for the preflight
+  keywords: [meter_plan, start_bar, end_bar, preflight.arc, mixed meter, sections]
+  rows: [preflight.arc]
+  symptom: preflight.arc predicted the Finale at -90 dB
+  cause: scripts read plan start_bar/end_bar with the base ts only, so bars of a 6/8 and 2/4 plan land past the end
+  fix: write plan start_bar/end_bar as base-ts bars (beat/4+1) and keep start_s/end_s true; the real bars stay in meter_plan
+  evidence: world_dawn_90
 ---
