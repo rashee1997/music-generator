@@ -175,8 +175,8 @@ for k in range(1, 13):
     b, _f, tri = CH[c]
     if k % 2:
         for p in [b + 12, b + 19]:
-            add('harmonium', t0, 7.9, p, 46)
-        add('harmonium', t0, 7.9, tri[1], 38)
+            add('harmonium', t0, 8.5 if k < 11 else 9.0, p, 46)
+        add('harmonium', t0, 8.5 if k < 11 else 9.0, tri[1], 38)
     if k >= 5:                                                                         # the bass joins on the beat 5 bar
         for o, d, v in [(0, 0.9, 88), (1.5, 0.4, 70), (2.5, 0.4, 76), (3.5, 0.4, 66)]:
             add('bass_groove', t0 + o, d, b if o != 2.5 else b + 7, v)

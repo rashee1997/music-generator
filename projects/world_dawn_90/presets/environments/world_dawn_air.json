@@ -121,7 +121,8 @@
       "sources": [
         "Strouhal number by Reynolds number (scripts/biome/physics.py)",
         "ESTIMATE: leaf-stalk sizes, frontal area and wind speed; k_dipole is a starting value"
-      ]
+      ],
+      "gain_db": 38.0
     }
   ],
   "fauna": [
@@ -200,7 +201,8 @@
       "sources": [
         "Recordings exist at https://www.xeno-canto.org/473624 (Malabar whistling thrush, dawn-time stamps 06:05-06:30 on other xeno-canto entries); no measured frequency values were found",
         "ESTIMATE: the contour, band 1.8-4.2 kHz, bout rate and radiated power"
-      ]
+      ],
+      "gain_db": 38.0
     },
     {
       "name": "dawn_robin",
@@ -285,7 +287,8 @@
       "sources": [
         "Order of singing: European robins sing first at dawn, then blackbirds and song thrushes, set by light level (https://www.allaboutbirds.org/news/?p=16332)",
         "ESTIMATE: the contour, band 3.2-6.5 kHz, bout rate and power; no measured robin spectrum was found, so the band is a placeholder to replace from a recording (xeno-canto)"
-      ]
+      ],
+      "gain_db": 38.0
     },
     {
       "name": "far_cuckoo",
@@ -390,7 +393,8 @@
       "sources": [
         "The male two-note call sits at low frequencies of about 400-900 Hz with the two notes separated by silence, and the second note is typically about as high as the first (https://pmc.ncbi.nlm.nih.gov/articles/PMC8799703)",
         "ESTIMATE: the exact pitches 730/700 Hz, the note lengths and the rate"
-      ]
+      ],
+      "gain_db": 38.0
     }
   ],
   "ecology": {
