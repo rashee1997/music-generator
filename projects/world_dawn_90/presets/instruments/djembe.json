@@ -107,7 +107,7 @@
     "vel_sigma": 7
   },
   "spatial": {
-    "azimuth": 38,
+    "azimuth": 78,
     "elevation": 0.0,
     "distance": 2.2,
     "kind": "spot",

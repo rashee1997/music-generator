@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 2068 ms
+stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 8070 ms
 [PASS] stem.dc: stem "accordion": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "accordion": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "accordion": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -11,27 +11,27 @@ stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 2068 ms
 [PASS] stem.dc: stem "bagpipe_highland": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bagpipe_highland": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bagpipe_highland": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "bagpipe_highland": longest hole 0 ms (limit 20-1000 ms), floor -209.7 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "bagpipe_highland": longest hole 0 ms (limit 20-1000 ms), floor -210.8 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "bagpipe_highland": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "bagpipe_highland": audible span 19.655-28.180 s against score notes 19.688-28.125 s: leading silence -32 ms, trailing silence -55 ms (limit 25 ms)
-[PASS] stem.dead: stem "bagpipe_highland": own median -16.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.edge: stem "bagpipe_highland": audible span 19.660-28.240 s against score notes 19.688-28.125 s: leading silence -27 ms, trailing silence -115 ms (limit 25 ms)
+[PASS] stem.dead: stem "bagpipe_highland": own median -18.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [PASS] stem.flatness: stem "bagpipe_highland": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "balafon": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "balafon": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "balafon": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "balafon": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "balafon": longest hole 0 ms (limit 20-1000 ms), floor -217.1 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "balafon": longest hole 0 ms (limit 20-1000 ms), floor -222.2 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "balafon": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "balafon": audible span 44.950-59.940 s against score notes 45.000-59.930 s: leading silence -50 ms, trailing silence -10 ms (limit 25 ms)
-[PASS] stem.dead: stem "balafon": own median -28.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.edge: stem "balafon": audible span 44.955-59.935 s against score notes 45.000-59.930 s: leading silence -45 ms, trailing silence -5 ms (limit 25 ms)
+[PASS] stem.dead: stem "balafon": own median -31.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [PASS] stem.flatness: stem "balafon": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "bass_groove": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
+[PASS] stem.dc: stem "bass_groove": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bass_groove": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bass_groove": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "bass_groove": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "bass_groove": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "bass_groove": audible span 52.485-90.305 s against score notes 52.500-89.953 s: leading silence -15 ms, trailing silence -352 ms (limit 25 ms)
-[PASS] stem.tick: stem "bass_groove": onset autocorrelation 0.51 at a 940 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 80 strong onset(s) of 507, 15 on the grid, IOI CV 0.440; peak rise 10.54 dB at those onsets over 80 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "bass_groove": own median -26.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+[PASS] stem.edge: stem "bass_groove": audible span 52.485-90.270 s against score notes 52.500-89.953 s: leading silence -15 ms, trailing silence -317 ms (limit 25 ms)
+[PASS] stem.tick: stem "bass_groove": onset autocorrelation 0.51 at a 940 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 80 strong onset(s) of 525, 15 on the grid, IOI CV 0.441; peak rise 11.28 dB at those onsets over 80 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "bass_groove": own median -27.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.flatness: stem "bass_groove": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "bodhran": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "bodhran": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -43,11 +43,11 @@ stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 2068 ms
 [PASS] stem.dead: stem "bodhran": own median -34.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.dc: stem "brass_choir": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "brass_choir": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
-[PASS] stem.clicks: stem "brass_choir": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 26 event(s) rejected as a dense burst, 2 as a steep attack; max cluster span 1.111 ms
+[PASS] stem.clicks: stem "brass_choir": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 30 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 1.361 ms
 [PASS] stem.dropout: stem "brass_choir": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "brass_choir": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "brass_choir": audible span 71.230-90.070 s against score notes 71.250-89.531 s: leading silence -20 ms, trailing silence -539 ms (limit 25 ms)
-[PASS] stem.dead: stem "brass_choir": own median -29.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.edge: stem "brass_choir": audible span 71.230-90.020 s against score notes 71.250-89.531 s: leading silence -20 ms, trailing silence -489 ms (limit 25 ms)
+[PASS] stem.dead: stem "brass_choir": own median -31.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [PASS] stem.flatness: stem "brass_choir": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.vocal: vocal stem: DC 0.00000, 0 click event(s)
 [PASS] stem.dc: stem "clarinet": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
@@ -74,23 +74,23 @@ stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 2068 ms
 [PASS] stem.edge: stem "fiddle": audible span 3.715-90.430 s against score notes 3.750-89.953 s: leading silence -35 ms, trailing silence -477 ms (limit 25 ms)
 [PASS] stem.dead: stem "fiddle": own median -34.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "fiddle": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "harmonium": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "harmonium": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "harmonium": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "harmonium": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "harmonium": longest hole 0 ms (limit 20-1000 ms), floor -70.1 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "harmonium": longest hole 0 ms (limit 20-1000 ms), floor -72.5 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "harmonium": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "harmonium": audible span 0.000-88.295 s against score notes 0.000-88.312 s: leading silence 0 ms, trailing silence 17 ms (limit 25 ms)
-[PASS] stem.tick: stem "harmonium": onset autocorrelation 0.05 at a 197 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 817, 14 on the grid, IOI CV 0.426; peak rise 2.78 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 0.73, PLP peak ratio 1.00
-[PASS] stem.dead: stem "harmonium": own median -24.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "harmonium": audible span 0.000-88.500 s against score notes 0.000-88.312 s: leading silence 0 ms, trailing silence -188 ms (limit 25 ms)
+[PASS] stem.tick: stem "harmonium": onset autocorrelation 0.04 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 797, 11 on the grid, IOI CV 0.375; peak rise 3.03 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00
+[PASS] stem.dead: stem "harmonium": own median -27.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "harmonium": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "piano_stage": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "piano_stage": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "piano_stage": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "piano_stage": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "piano_stage": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "piano_stage": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "piano_stage": audible span 67.500-90.570 s against score notes 67.500-89.977 s: leading silence 0 ms, trailing silence -593 ms (limit 25 ms)
-[PASS] stem.tick: stem "piano_stage": onset autocorrelation 0.59 at a 929 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 58 strong onset(s) of 268, 5 on the grid, IOI CV 0.515; peak rise 2.92 dB at those onsets over 58 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "piano_stage": own median -30.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.edge: stem "piano_stage": audible span 67.495-90.540 s against score notes 67.500-89.977 s: leading silence -5 ms, trailing silence -563 ms (limit 25 ms)
+[PASS] stem.tick: stem "piano_stage": onset autocorrelation 0.59 at a 940 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 57 strong onset(s) of 289, 10 on the grid, IOI CV 0.491; peak rise 2.90 dB at those onsets over 57 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "piano_stage": own median -30.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [PASS] stem.flatness: stem "piano_stage": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "stage_kit": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "stage_kit": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -117,29 +117,29 @@ stem gate: 0 FAIL, 0 WARN, 154 rows, profile world_dawn, 2068 ms
 [INFO] stem.edge: stem "tabla": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "tabla": not applied: a percussive stem is allowed a pulse
 [PASS] stem.dead: stem "tabla": own median -31.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
-[PASS] stem.dc: stem "tuba": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "tuba": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "tuba": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "tuba": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "tuba": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "tuba": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "tuba": audible span 27.975-44.470 s against score notes 28.125-44.273 s: leading silence -150 ms, trailing silence -197 ms (limit 25 ms)
-[PASS] stem.dead: stem "tuba": own median -35.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.edge: stem "tuba": audible span 27.990-44.460 s against score notes 28.125-44.273 s: leading silence -135 ms, trailing silence -187 ms (limit 25 ms)
+[PASS] stem.dead: stem "tuba": own median -37.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [PASS] stem.flatness: stem "tuba": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "world_air": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "world_air": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "world_air": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "world_air": longest hole 0 ms (limit 20-1000 ms), floor -96.4 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "world_air": longest hole 0 ms (limit 20-1000 ms), floor -97.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "world_air": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "world_air": audible span 0.000-89.215 s against score notes 0.000-89.062 s: leading silence 0 ms, trailing silence -152 ms (limit 25 ms)
-[PASS] stem.tick: stem "world_air": onset autocorrelation 0.09 at a 302 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 21 strong onset(s) of 1037, 7 on the grid, IOI CV 1.145; peak rise 2.52 dB at those onsets over 21 onset(s) (min 3); tempogram peak ratio 0.73, PLP peak ratio 1.00
-[PASS] stem.dead: stem "world_air": own median -51.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
-[PASS] stem.dc: stem "world_chant": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.edge: stem "world_air": audible span 0.000-89.225 s against score notes 0.000-89.062 s: leading silence 0 ms, trailing silence -162 ms (limit 25 ms)
+[PASS] stem.tick: stem "world_air": onset autocorrelation 0.18 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1 strong onset(s) of 726, 1 on the grid, IOI CV 1.000; peak rise 2.02 dB at those onsets over 1 onset(s) (min 3); tempogram peak ratio 0.73, PLP peak ratio 0.99
+[PASS] stem.dead: stem "world_air": own median -51.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.dc: stem "world_chant": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "world_chant": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "world_chant": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "world_chant": longest hole 0 ms (limit 20-1000 ms), floor -108.6 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "world_chant": longest hole 0 ms (limit 20-1000 ms), floor -109.3 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "world_chant": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "world_chant": audible span 0.000-90.680 s against score notes 52.969-89.180 s: leading silence -52969 ms, trailing silence -1500 ms (limit 25 ms)
-[PASS] stem.dead: stem "world_chant": own median -23.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+[PASS] stem.edge: stem "world_chant": audible span 0.000-90.715 s against score notes 52.969-89.180 s: leading silence -52969 ms, trailing silence -1535 ms (limit 25 ms)
+[PASS] stem.dead: stem "world_chant": own median -25.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.vocal: vocal stem: DC 0.00000, 0 click event(s)
 [PASS] stem.dc: stem "world_choir": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "world_choir": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)

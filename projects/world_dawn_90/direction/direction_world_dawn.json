@@ -694,19 +694,19 @@
       "space": "world_dawn_room"
     },
     "djembe": {
-      "azimuth": 38.0,
+      "azimuth": 78.0,
       "elevation": 0.0,
       "distance": 2.2,
       "space": "world_dawn_room"
     },
     "tabla": {
-      "azimuth": 102.0,
+      "azimuth": 112.0,
       "elevation": 0.0,
       "distance": 2.4,
       "space": "world_dawn_room"
     },
     "balafon": {
-      "azimuth": 62.0,
+      "azimuth": 142.0,
       "elevation": 0.0,
       "distance": 2.8,
       "space": "world_dawn_room"
@@ -724,7 +724,7 @@
       "space": "world_dawn_room"
     },
     "piano_stage": {
-      "azimuth": -30.0,
+      "azimuth": -66.0,
       "elevation": 6.0,
       "distance": 2.0,
       "space": "world_dawn_room"
@@ -782,7 +782,7 @@
       {
         "part": "bagpipe_highland",
         "why": "the pipes come up the hill",
-        "path": "starts 110 degrees left behind, crosses to 30 degrees left, ends 20 degrees right"
+        "path": "starts 110 degrees left behind, rises to 75 degrees left and ends 62 degrees left (kept off the centre so the front-centre channel does not jump when the pipes enter)"
       },
       {
         "part": "clarinet",

@@ -122,13 +122,13 @@
         },
         {
           "bar": 13,
-          "azimuth": -30,
+          "azimuth": -75,
           "elevation": 2,
           "distance": 2.2
         },
         {
           "bar": 19,
-          "azimuth": 20,
+          "azimuth": -62,
           "elevation": 4,
           "distance": 2.0
         }
