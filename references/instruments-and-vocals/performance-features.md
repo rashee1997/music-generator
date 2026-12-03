@@ -160,4 +160,4 @@ The realism ceiling of a bank is its recordings, and of a model its physics. The
 which strike of the model) a note plays; they cannot make a close-miked single take behave like a commercial library, and
 a bank built from a monophonic free sample set has no variant, no key-off and no transition to play until those takes are
 recorded and licensed. State which of the four the part actually holds in the report, and remember that none of it was
-auditioned unless `listen.py` ran.
+auditioned unless a person listened.

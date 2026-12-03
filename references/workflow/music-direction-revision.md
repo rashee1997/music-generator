@@ -1,6 +1,6 @@
 ---
 title: Music direction, revision half
-summary: Cue order, picture moments, adaptive music, revision levers, earshot and delivery.
+summary: Cue order, picture moments, adaptive music, revision levers and delivery.
 tags: [direction, revision, hits, adaptive, delivery, levers]
 load_when:
   - revising a cue that misses a target
@@ -45,7 +45,7 @@ A game hands timing to the player.
   tempo and meter once, keep the first beat after a transition clean, and write loops of one to two minutes.
 
 Direction: one key and one tempo for every state, three intensities with
-`compose.py --intensity 0.3 / 0.6 / 0.95 --loop`, a sheet per state, and `listen.py` on each.
+`compose.py --intensity 0.3 / 0.6 / 0.95 --loop`, a sheet per state, and a listening pass on each.
 
 ## 6. Revision levers: what to change when a target misses
 
@@ -75,26 +75,20 @@ Two rules that stop revision from going round in circles:
 
 1. **A second change to the same target that does not move it means the lever is wrong.** Try another lever from the
    same row, or the row below it.
-2. **A FAIL on `feel` is a question, not a verdict.** earshot is a model: listen yourself, or tell the user what the
+2. **A FAIL on `feel` is a question, not a verdict.** a listening model is only a guess: listen yourself, or tell the user what the
    numbers say and ask them to listen.
 
-## 7. What earshot can and cannot hear
+## 7. What a listening model can and cannot hear
 
-earshot listens with CLAP (text-audio similarity) and AST (AudioSet tags) plus measurements: a second opinion, not a
-human ear.
-
-**Use it for:** the forced choice (the wanted word must win more than half; `listen.py` reports FAIL when an opposite
-wins), the ranked readings (genre, mood, instruments), pulse clarity, tempo, key, onsets and an A/B comparison.
-
-**Its limits:** mood labels are wrong about one time in five; readings are not exclusive (a piece can read triumphant
-and sad at once); tempo can read double or half, and with no pulse (clarity under 0.15) there is none to trust; key
-estimates with r under 0.6 are weak; it cannot judge taste, melody, lyrics, cultural fit or whether a synth is real,
-and an instrument it does not name is not proven absent.
+The engine ships no listening model. Measurements (`arc_report.py`, the gate, `naturalness_check.py`) say whether a render
+is faulty and how its levels move; only a person says whether the feel, instruments, pulse, tempo and key read as
+intended. A forced choice is still the right test when someone listens: the wanted word must beat its opposite. Say
+what was not heard, and never claim a mood or an instrument from numbers alone.
 
 ## 8. Delivery
 
-Deliver the master WAV and the MIDI, the filled direction sheet, the `listen.py` report in plain words (which targets
-pass, which still check, what earshot heard), one or two named variations if the brief was open, and one line on what
+Deliver the master WAV and the MIDI, the filled direction sheet, a plain-words listening note (which targets
+pass, which still check, what a listener heard, or that nobody listened), one or two named variations if the brief was open, and one line on what
 was not checked (taste, the real instruments, how it sits in the final video). Situation recipes, each with a brief,
 the direct calls and a sheet: `references/workflow/scene-recipes.md`.
 

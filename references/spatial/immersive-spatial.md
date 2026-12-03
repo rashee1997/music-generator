@@ -245,7 +245,7 @@ Loudness, true peak, clicks and silence are the existing rows.
 - The late field is a statistical tail (`room.late_ir`), not a geometric ray-traced one: it has the room's RT60, damping and direction spread, not its actual wall pattern beyond `max_order`.
 - Surface diffusion is not modelled (a specular image cannot scatter); `geometry` keeps the strongest `max_taps` images and stops at `min_level_db`. Below the Schroeder frequency of a small room the modal behaviour is not modelled either.
 - A listener's own set must be a `.mat` with `hrir_l`/`hrir_r`/`azi`/`zen` or a SOFA file; a set at another rate is resampled, but nothing checks it was measured at the same distance convention as FABIAN.
-- Everything is measured by probes and proxies. Nothing replaces listening on headphones (`listen.py`, then a person).
+- Everything is measured by probes and proxies. Nothing replaces listening on headphones (a person).
 - On the ambisonic bus: a reflection of a moving source takes one air filter for its mean path (the direct sound
   gets the exact one per frame); a near-field source is decoded on its own, because no sound field holds two ears at
   different distances, and on loudspeakers it has no near-field cue at all; a matrix decoder on ten or twelve

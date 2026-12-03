@@ -4,7 +4,7 @@ Read this file first and follow it.
 
 This file governs ALL music generation work in this skill. Read `SKILL.md` after this.
 
-**You cannot hear.** The pipeline's numbers and `listen.py` are your ears. The first render is a draft. Scripts execute decisions — you make them.
+**You cannot hear.** The pipeline's numbers are your ears; a person's listening is the only real check. The first render is a draft. Scripts execute decisions — you make them.
 
 ---
 
@@ -158,7 +158,7 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
 - [ ] **9.1** Verify the delivery record: `python scripts/helpers/version_manager.py list --project <dir>`. A project's files are named after its folder: the certified stereo master is `out/<project>.wav`, every certified render is kept as `out/<project>_vNN.wav` with its change in `out/versions.json`, and every other format is `out/<project>_<format>.wav` (for example `night_pursuit_immersive_7_1.wav`). A project certified before this naming keeps its `master.wav` and `master_vNN.wav`; readers find either. Never delete or overwrite a version file or a record.
 - [ ] **9.2** Metadata: the sidecar next to the master (written at certification from `presets/metadata/metadata.json` + the score + the project overrides) carries the standard tags. If a tag is wrong, fix `<dir>/metadata.json` and re-run `python scripts/helpers/ingest_metadata.py out/<project>.wav --project <dir>`; never edit the sidecar by hand.
 - [ ] **9.3** MP3 is manual and NOT part of the pipeline: `python scripts/helpers/compress_mp3.py out/<project>_vNN.wav -o <file>.mp3 -b 320k`. Report the file you produced and its bitrate.
-- [ ] **9.4b** Measure the arc against the brief: `python scripts/helpers/arc_report.py out/<project>.wav --score scores/<title>_score.json`. A green gate says the render is not faulty; it does not say the cue has the pressure the brief asked for (`references/scoring/cinematic-commercial-grade.md`, section 6). Report the section means, the pressure share and the quiet stretches, and say if they disagree with the sheet's `energy`. Then run it again with `--emotion` (the pipeline's `[EMOTION]` lines print the same): report each section's measured arousal and valence against what its emotion words ask for, every `FLAG` with the section it names, and say that audio-only valence is a weak measure and that nothing was auditioned unless `listen.py` ran.
+- [ ] **9.4b** Measure the arc against the brief: `python scripts/helpers/arc_report.py out/<project>.wav --score scores/<title>_score.json`. A green gate says the render is not faulty; it does not say the cue has the pressure the brief asked for (`references/scoring/cinematic-commercial-grade.md`, section 6). Report the section means, the pressure share and the quiet stretches, and say if they disagree with the sheet's `energy`. Then run it again with `--emotion` (the pipeline's `[EMOTION]` lines print the same): report each section's measured arousal and valence against what its emotion words ask for, every `FLAG` with the section it names, and say that audio-only valence is a weak measure and that nothing was auditioned unless a person listened.
 - [ ] **9.4c** Check the expression against the sheet: `python scripts/helpers/expression_report.py scores/<title>_score.json --direction direction/<sheet>.json`. It reports whether the written notes follow the sections' declared energy (tempo, density, velocity, register, staccato share) and whether the melody has variety (interval entropy, range, leaps, bars that repeat exactly). It is non-neural, uses starting-value anchors and says nothing about valence or taste; report its flags and what you changed.
 - [ ] **9.4d** Short-form or looping piece (a ringtone, an alert, a jingle): `python scripts/helpers/short_form_report.py out/master.wav --score scores/<title>_score.json --loop`. It measures the loop seam, the energy in the phone band, the onsets in the first seconds, how often the opening shape returns and whether the density moves. Report its FLAG lines and what you changed; its defaults are starting values, and it does not say a tune is catchy.
 - [ ] **9.4e** The director's second review (`references/workflow/director-craft.md` section 5): in `STATUS.md`, which failures of its section 2 the piece could still show and the measurement that says it does not, the one thing a human producer would change first, and what was not heard or measured. A piece that passes every row and fails this review goes back to 4.9, not to the gate.
@@ -187,7 +187,7 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       It loads every processed stem (2-3 GB): do not run it while a render is in its 8-channel stage, which needs about 10 GB of the container's memory.
       A row the sheet's `predicted_gate_conflicts` named before the render (4.3b) is reported as `mismatch` with the prediction as its evidence - but only while the score's `score_sha256` still matches the score that was rendered, and never for a tier-1 row. A prediction whose hash no longer matches is printed as a problem in the evidence and changes no verdict: the piece either re-declares it before the next render or fixes the row.
 - [ ] **9.4i** Cinematic realism rows (stage 5a, advisory; `realism.velocity_response` reads whether a note's brightness follows its written velocity, floor 0.30): `realism.sub_weight` (the sub the stems carry reaches the master), `realism.air` (8-16 kHz, and the parts whose samples hold none), `realism.dynamic_scale` (loud sections stand above quiet ones), `realism.impact_attack` (struck parts rise fast or carry a click), `realism.foreground` (the score's `foreground` voices are not buried), `realism.harmonic_motion` (a long section moves or declares a pedal). Report every WARN with the stage that caused it (stem or master) and the lever you used: `family` blocks, an `air` fx, `impact_cinematic`, `mastering.section_levels`, `anticipate_ms` / `bar_breath_ms`, the harmony plan. Thresholds are starting values; none says it sounds good.
-- [ ] **9.5** Listen: `python scripts/listen.py out/<project>.wav --direction direction/<sheet>.json` (if missing, say so)
+- [ ] **9.5** Listen: a person listens to `out/<project>.wav` against the sheet; if nobody did, say so
 - [ ] **9.6** Complete self-check in `references/workflow/self-check.md` in STATUS.md (all yes/no)
 - [ ] **9.6b** Lessons: for every mistake fixed in this piece, update the matching entry (`lessons.py update <id> --set "evidence=..."`) or add one (`lessons.py add ...`, it refuses duplicates), then `lessons.py check`. Do not bloat: one mistake, one entry; merge entries with one cause; a fact that is not a mistake goes to `references/` or `knowledgebase/`.
 - [ ] **9.7** Report: what was done, what was checked, what was NOT checked, gate results, the version number delivered, any limitations. Update STATUS.md.
@@ -290,7 +290,7 @@ levers. Using GM habits on an SFZ track is what leaves it sounding like a sample
 8. **Unsupported is said, not approximated.** A microtonal `c` or a `gl` glide on an SFZ track is dropped by the renderer:
    move that part to a path that supports it, or change the part.
 9. **Report what ran.** Library, patch, the articulations used, whether `fallback: "gm"` fired, and that nothing was
-   auditioned unless `listen.py` ran.
+   auditioned unless a person listened.
 
 ---
 
@@ -498,7 +498,7 @@ Rules:
 7. **Fades** - Beds/pads fade in/out. Master fades at end. No clicks.
 8. **Gate failures are facts** - Measure (per-track LUFS, leave-one-out, spectrum). Balance FAIL = lower track's `gain_db`. Never loosen to pass. A tier-1 row cannot be relaxed at all; the 17 tier-1 rows marked `"relax": "ask"` can only be waived by the user, and a tier-2 row only after `rca.py` says `mismatch`.
 9. **Ambience only on request** - Rooms/ambience are project presets, never shipped.
-10. **Faithful reporting** - Say what was/wasn't checked. Didn't listen unless `listen.py` ran. Taste/realism/fit aren't measured.
+10. **Faithful reporting** - Say what was/wasn't checked. Didn't listen unless a person listened. Taste/realism/fit aren't measured.
 11. **Backup before editing skill** - Copy to backup location outside the skill folder, no `.venv`. Keep SKILL.md lean, details in references, enforce in code.
 12. **Python via venv only** - Skill venv or project's uv venv. Nothing global. Ship .ps1 with .sh.
 13. **Mix decisions in presets** - Gain staging, dynamics, spectral, sidechain, space, mastering are in the project's own mix preset; the shipped defaults they fall back to are `references/data/mix_defaults.json` (`mix_schema.py` keeps only the ranges, the enums and the validation). Change in preset, not `mixer.py`, and not in the defaults for one piece. Don't add hardcoded fallbacks for preset keys. Both `legacy` and `adaptive` are valid. A dynamics key the chosen engine never reads (knee, detector, lookahead under `pedalboard`) is reported by `mix_schema.inert_dynamics` and a `[WARN]` at mix time: set `engine: dsp` or drop it; never leave a no-op key in a preset.
@@ -543,7 +543,7 @@ Answer every box in `references/workflow/self-check.md` yes/no in `<project>/STA
 
 **Critical boxes (often skipped):**
 - [ ] `pipeline.py` ended with **0 FAIL** (every WARN listed with its cause)
-- [ ] Ran `listen.py` OR said ears did not run
+- [ ] A person listened OR said nobody did
 - [ ] `presets/gate/chem/emotion_arc.json` is filled from the brief and the research (step 4.10), the pipeline printed no `[WARN] emotion_arc.json is missing` and no `emotion trace skipped`, and every `section_emotion` FLAG is reported with what was done about it
 
 If a box is no, fix it or say which step was skipped and why.
@@ -618,7 +618,7 @@ Rows: `video.duration_lock`, `video.cut_sync`, `video.motion_sync`, `video.hit_c
 - `scdet` misses fades and dissolves; no deep detector ships. `cut_source` says what ran.
 - Shot scale is a heuristic; speech activity is presence, not content.
 - `motion_sync`, `grid_phase`, `shot_scale`, `dialogue_band` thresholds are starting values until measured.
-- Nothing is auditioned. `listen.py` judges the bed, not the program under speech.
+- Nothing is auditioned. only the bed can be listened to, not the program under speech.
 
 ---
 

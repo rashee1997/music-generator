@@ -13,7 +13,6 @@ load_when:
 
 | Symptom | Fix |
 |---|---|
-| `listen.py` says earshot is not installed | run `python3 scripts/setup_project.py --ears`; measurements still work meanwhile |
 | "No steady beat" when a beat was wanted | `direct.add_pulse` from the start; `humanize="tight"` on the drums |
 | "It always comes out upbeat" | the brief had no mood word, so `focused` (90-104) was used. Name the feel ("motivational", "adventure", "melancholy", "slow reverb mix") and check `meta.mood_notes`; add `--space large_hall` for the room |
 | It reads sad when epic was wanted | `epic` is major by default; if it still reads sad, check `--mode`, then tempo, then a fanfare or a bigger arc. For dark power use `dark_epic` |
@@ -56,11 +55,11 @@ load_when:
 - No sung words. Choir and "oohs" are texture only.
 - Cloning needs a clean recording of single notes; neural cloning needs a GPU and is not run here.
 - Genre readings are uneven and none is verified by ear: hardstyle, motown and afrobeat fail the family test, acoustic
-  and folk read weakly, and a dark epic does not separate from a heroic epic. Check your render with `listen.py`.
+  and folk read weakly, and a dark epic does not separate from a heroic epic. Check your render by listening.
 - No taqsim, alap or free improvisation: the output is metered and phrase-structured.
 - Chords are equal temperament; microtonal modes use drones and sus2 chords on purpose.
 - Cultural fit is a human judgement: offer a version to check with someone from the tradition.
-- earshot is a model's opinion. It reads feel, instruments, pulse and tempo roughly; it cannot judge taste, melody,
+- A listening model is only an opinion. It reads feel, instruments, pulse and tempo roughly; it cannot judge taste, melody,
   or whether a raga or maqam is correct. Its mood labels are wrong about one time in five by its own account.
 - Traditional idioms are approximations with GM instruments unless the user supplies a recording.
 - Nothing here is a substitute for a person listening. Say what was checked and what was not.
@@ -69,8 +68,7 @@ load_when:
 - `dynamics.engine: "dsp"` (soft knee, RMS detector, filtered sidechain, multiband, dynamic EQ) is NumPy/SciPy and slower
   than Pedalboard per stem; `scripts/mix_bench.py` prints the numbers. Its multiband split is a band-pass sum, not a
   phase-exact Linkwitz-Riley network.
-- Nothing in the mixer is auditioned by its tests. A change is measured, and whether it sounds better is a person's or
-  `listen.py`'s call.
+- Nothing in the mixer is auditioned by its tests. A change is measured, and whether it sounds better is a person's call.
 - The plan's values (section loudness and density, the phrase-end breath, the one-octave lift) are starting points
   from `references/mixing/humanization.md`, not measured optima. A silence hit cuts new notes, but the reverb and
   the previous chord still ring into it, so a hush is quiet, not silent, unless the tail is cut.

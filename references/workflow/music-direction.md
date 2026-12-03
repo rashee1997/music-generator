@@ -25,8 +25,8 @@ brief (what, for whom, where it plays)
   -> draft (scripts/compose.py from a brief, or a custom script from templates/custom_score_template.py)
   -> direct (scripts/direct.py: add a pulse, a fanfare, a bass line, change a tempo or an arc)
   -> render (scripts/render_natural.py score.json, which masters too)
-  -> listen (scripts/listen.py cue.wav --direction sheet.json)    measurements + earshot
-  -> judge (each target PASS / CHECK / FAIL, with the numbers)
+  -> listen (a person, against the sheet)    or say nobody did
+  -> judge (each target PASS / CHECK / FAIL, with the numbers you measured)
   -> revise ONE lever (section 6), render, listen again
   -> deliver (the file, the sheet, the report, what still misses)
 \`\`\`
@@ -83,7 +83,7 @@ instead of timecode (section 5).
 
 ### 2.3 The fields
 
-The core targets. `listen.py` reads these directly, so fill them with words and numbers, not intentions.
+The core targets. A listener checks these directly, so fill them with words and numbers, not intentions.
 
 | Field | What to write | Example |
 |---|---|---|
@@ -114,7 +114,7 @@ The core targets. `listen.py` reads these directly, so fill them with words and 
 | `focus` | what carries the piece: a line, a bed, a groove, a surface or a gesture | `drone` for a farewell, `groove` for a beat with no tune |
 | `intent` | what it is, in words the engine owns: emotions, register, scene, tensions, what to avoid | `{"emotions": ["grief"], "scenes": ["farewell"]}` |
 
-`listen.py` checks `feel` against `avoid_feel` as a forced choice and looks for an onset within 0.3 s of every
+A listener checks `feel` against `avoid_feel` as a forced choice and looks for an onset within 0.3 s of every
 `hits_at`; nothing else is a gate row, which is why the blocks below stop a green cue from being the wrong cue.
 
 **The director's blocks.** Each one answers a question a composer is asked out loud before writing:
@@ -241,7 +241,7 @@ Two consequences for the direction sheet itself:
   keeps its looped sample level. If that flatness is exposed in the mix, direct that line to the GM path (it gets per-note
   vibrato and an envelope) or the vocal engine, and write which ran in the sheet's `notes`.
 
-Judging it: `listen.py` still judges mood, pulse and form (it cannot hear sample looping), so add the measurements that can -
+Judging it: Only a listener judges mood, pulse and form (and sample looping), so add the measurements that can -
 `naturalness_check.py` reports `spec_flux` and warns when the timbre is static, and the `modulation_flutter` gate row reports
 6-25 Hz choppiness on pad, melody, lead and counter stems. Both are proxies: a WARN on a sampled stem is a question about
 articulation and patch choice, not a number to lower.
@@ -303,7 +303,7 @@ the hook, the arc, the density map, the lanes, the contrast and the ending. Each
 failures that make a piece read as generated and the counter for each, the rules for blending traditions, and the review
 after the render. A ringtone, alert or loop adds [`short-form-and-ringtones.md`](../scoring/short-form-and-ringtones.md).
 
-Sections 3-8 (cue order, picture moments, adaptive music, revision levers, earshot, delivery): [`music-direction-revision.md`](music-direction-revision.md).
+Sections 3-8 (cue order, picture moments, adaptive music, revision levers, delivery): [`music-direction-revision.md`](music-direction-revision.md).
 
 ### 2.13 The section `role` is a checked field, not a label
 

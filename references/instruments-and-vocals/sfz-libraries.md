@@ -192,4 +192,4 @@ on the continuation onset (`slur_fade_s`, `slur_fade_floor`, only on a monophoni
 per-note `art` keeps the older behaviour, where the patch name decides (`legato_overlap_s`).
 
 Limits to state: the ramp is a partial gain ramp, not a true sample-offset skip (sfizz cannot do that from
-MIDI), and the glide is a pitch bend on the whole patch. Not auditioned unless `listen.py` ran.
+MIDI), and the glide is a pitch bend on the whole patch. Not auditioned unless a person listened.

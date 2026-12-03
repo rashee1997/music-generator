@@ -83,7 +83,7 @@ changed the high-band share of a real violin stem by about 0.5 dB, so it was not
 
 Sampled GM with humanization and a proper mix is a large step up from math synthesis. It is still a library sound.
 Never claim it is indistinguishable from a real orchestra. Say what was done (real samples, humanized, mixed) and
-what `listen.py` reported. Offer the upgrade paths: a better SoundFont, the user's own recordings cloned into
+what a listener reported. Offer the upgrade paths: a better SoundFont, the user's own recordings cloned into
 instruments, or the MIDI and stems for a person to finish in a DAW.
 
 

@@ -48,7 +48,7 @@ articulation, timbre**. So set these in this order, and make them all point the 
 
 **What the evidence supports.** Mode is the strongest cue for happy and sad,
 dynamics the strongest for scary and peaceful, and the cues additive, on four excerpts with synthetic timbres. Treat the table as
-the starting point for a direction sheet, and check the result with `listen.py`, not with the table.
+the starting point for a direction sheet, and check the result by listening, not with the table.
 
 **Combine cues on purpose.** One cue pointing the wrong way muddies the feeling (a "sad" piece at 120 BPM in
 major with bright staccato reads as wistful-happy). For *mixed* emotions (bittersweet, anxious hope) pick
@@ -164,7 +164,7 @@ puts the melody in the singing range of the lead instrument (flute C5-C6, violin
 2. Where is the picture/voice? (voiceover?) Where are the cuts / reveals? (hit points)
 3. How long, and does it loop? (duration, loop)
 4. Pick emotion + genre + key/mode + tempo from the table; write the brief.
-5. Render, run `scripts/listen.py` against a direction sheet, revise one lever, re-render (`music-direction-revision.md` section 6). Offer 2 variations (different seed / genre) when the brief is open.
+5. Render, listen against the direction sheet, revise one lever, re-render (`music-direction-revision.md` section 6). Offer 2 variations (different seed / genre) when the brief is open.
 
 
 ---

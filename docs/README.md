@@ -47,9 +47,8 @@ These are properties of the engine, not bugs. Any delivery should state them.
 
 **Judgement**
 
-- The pipeline cannot hear. Numbers and `listen.py` stand in for ears; the first render is a draft.
-- `listen.py` needs earshot; without it the report is measurement only, and the reply must say the ears did not run.
-- Even with earshot, it is a model's opinion: it cannot judge taste, whether a raga or maqam is correct, whether an instrument sounds convincing, or how the music sits against picture.
+- The pipeline cannot hear. Numbers stand in for ears; the first render is a draft.
+- No listening model ships: the reply must say whether a person listened. Measurements cannot judge taste, whether a raga or maqam is correct, whether an instrument sounds convincing, or how the music sits against picture.
 - Aesthetic fit, realism and taste are never measured, only the technical gates are.
 
 **Spatial and mix**
@@ -60,7 +59,7 @@ These are properties of the engine, not bugs. Any delivery should state them.
 
 **Picture**
 
-- Nothing in the video path is auditioned by `listen.py`; it judges the music bed, not the bed under speech.
+- Nothing in the video path is auditioned; only the music bed can be listened to, not the bed under speech.
 - Cut detection (`scdet`) misses fades and dissolves, so detected cuts are candidates, not an edit list.
 
 **Scope**

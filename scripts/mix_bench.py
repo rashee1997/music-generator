@@ -22,7 +22,7 @@
 
 The comparison is a measurement, not a claim: it prints the loudness, crest, mono fold and processing
 time of the same stems under two configurations, so a change can be seen rather than believed. It does
-not listen; nothing here is an improvement until a person or `listen.py` says it is.
+not listen; nothing here is an improvement until a person says it is.
 """
 import argparse
 import os

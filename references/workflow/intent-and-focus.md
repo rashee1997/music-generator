@@ -125,7 +125,7 @@ A new gesture needs an entry in `intent.GESTURES` and, if it should be checkable
 
 ## 5. What this cannot do
 
-- It cannot hear. A well-declared piece can still be dull; `listen.py` and the director's ear remain the judge.
+- It cannot hear. A well-declared piece can still be dull; the director's ear remains the judge.
 - `must_hear` and `words` are not measured. They are for the report and the mixer.
 - The vocabulary is the engine's meaning, not a musicological one: `grief` is a set of numbers and forbidden
   gestures, and the character sentence is prose, not a test.

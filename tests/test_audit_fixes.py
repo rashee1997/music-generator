@@ -58,7 +58,7 @@ def tone_wav(path, sec=3.0, f=440.0, amp=0.3):
 
 class CliErrors(unittest.TestCase):
     def test_missing_inputs_give_one_line(self):
-        for script, args in (('listen.py', ['nope.wav']), ('soul_check.py', ['nope.json']), ('render_natural.py', ['nope.json']),
+        for script, args in (('soul_check.py', ['nope.json']), ('render_natural.py', ['nope.json']),
                              ('mixer.py', ['nope_dir']), ('section_report.py', ['a.json', 'b.wav']),
                              ('direct.py', ['nope.json', '--out', 'x.json'])):
             r = cli(script, *args)
@@ -92,15 +92,12 @@ class Untested(unittest.TestCase):
         direct.remove_track(sc, 'b')
         self.assertEqual([t['name'] for t in sc['tracks']], ['a'])
 
-    def test_naturalness_and_listen_without_ears(self):
+    def test_naturalness_measures_a_tone(self):
         with tempfile.TemporaryDirectory() as td:
             w = os.path.join(td, 't.wav')
             tone_wav(w)
             r = nc.analyse(w)
             self.assertTrue(np.isfinite(r['lufs']) and r['true_peak'] < 0)
-            out = cli('listen.py', w, '--no-ears')
-            self.assertEqual(out.returncode, 0, out.stderr[-400:])
-            self.assertIn('true_peak', out.stdout)
 
     def test_section_report_rows(self):
         with tempfile.TemporaryDirectory() as td:

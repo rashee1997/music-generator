@@ -75,7 +75,7 @@ python3 scripts/pattern_audit.py score.json            # flags: identical bars, 
 Treat each flag as a question. A drone is meant to be flat; a minimalist ostinato is meant to repeat. Anything else that
 is flagged should be changed, or you should be able to say why it stays. The same command also reports the six
 acoustic rules (voicing/strum, choked plucks, machine-gun runs, phase-locked flams, low mud, dry tracks in a wet
-score); see `SKILL.md`. Then render and listen (`listen.py`).
+score); see `SKILL.md`. Then render and listen.
 
 ## 6. Writing the reply
 

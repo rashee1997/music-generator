@@ -28,7 +28,7 @@ strings should swell into the hit"). Each one edits the score dict in place and 
     json.dump(s, open('score2.json', 'w', encoding='utf-8'))
 
 Then render:  python3 scripts/render_natural.py score2.json --out cue.wav
-Then listen:  python3 scripts/listen.py cue.wav --direction direction.json
+Then listen to the render (a person) and revise one lever.
 Times are in beats (score['bpm'] and score['ts'] say how long a beat is).
 """
 import copy

@@ -17,13 +17,13 @@ the seconds for your picture, and run:
 python3 scripts/compose.py --brief brief.json --out score.json
 python3 -c "import json,sys; sys.path.insert(0,'scripts'); import direct; s=json.load(open('score.json')); ...; json.dump(s, open('score2.json','w'))"
 python3 scripts/render_natural.py score2.json --out cue.wav
-python3 scripts/listen.py cue.wav --direction sheet.json
+# listen to cue.wav against the sheet
 ```
 
 **Status.** The trailer recipe (section 1) has been listened to end to end. The others are starting points written
-from the research in `music-direction.md`; run them through `listen.py` before you deliver and treat the first render
+from the research in `music-direction.md`; listen to them before you deliver and treat the first render
 as a draft. Recipes 11-14 (motivational, adventure, slow reverb, fusion under a mood) pass the score checks but have
-not been listened to with earshot.
+not been listened to.
 
 ---
 
@@ -63,7 +63,7 @@ strings, pulse steady, 96-112 BPM, major, -16 LUFS, hits at 24 and 38).
 
 The same last version rebuilt from `direct.py` alone gave epic 55 %, triumphant 46 %, pulse 0.51, and no FAIL. Its
 remaining CHECKs are honest: the score has no taiko track at all (the drums are an orchestral kit: kick and floor tom),
-so earshot had nothing to name; the render runs about 5 s over the 45 s target because of the ring-out; "triumphant"
+so a listening model had nothing to name; the render runs about 5 s over the 45 s target because of the ring-out; "triumphant"
 is close to the sad reading; and the key estimate fell to F minor at r 0.49, which is too weak to act on. Next
 levers, in order: add a taiko track (GM "taiko") on the hits, a higher melody in the last 8 bars, and trim the tail.
 
@@ -140,7 +140,7 @@ for i in 0.3 0.6 0.95; do python3 scripts/compose.py --emotion hopeful --genre o
 ```
 
 **Sheets:** `state_0.3` feel calm, `pulse: "none"`; `state_0.6` feel hopeful, `pulse: "loose"`; `state_0.95` feel
-triumphant, `pulse: "steady"`. Run `listen.py` on each. Check that the calm state does not read tense, and that
+triumphant, `pulse: "steady"`. Listen to each. Check that the calm state does not read tense, and that
 the high state does not read sad.
 
 **Crossfade:** fade out one state and fade in the next at a bar line (see `music-direction-revision.md` section 5).
@@ -195,11 +195,11 @@ and the Americas. Brief: `{"genre": "tarab", "mode": "maqam_sikah", "key": "D", 
   sitar, oud or santoor timbre. A SoundFont with the real instrument also works (`MUSICGEN_SF2`).
 - Quarter-tones and just-intonation intervals are real: each note carries a cents offset that the renderer plays as a
   pitch bend (measured: -48 to -50 cents for a quarter-flat note). Slides into notes are `gl`.
-- earshot has no vocabulary for raga or maqam authenticity. It can tell you the instrument and the feel, not whether
+- A listening model has no vocabulary for raga or maqam authenticity. It can tell you the instrument and the feel, not whether
   the ornaments are correct. Ask the user, or someone who knows the tradition, to judge that by ear.
 
 **Sheet:** the same as any other, plus `notes: "raga <name> / maqam <name>; instrument approximated with <GM name>;
-authenticity not checked by earshot"`.
+authenticity not checked by listening"`.
 
 ## 11. Motivational film, launch or brand film
 
@@ -215,7 +215,7 @@ layer-by-layer build, energy around 0.65. Avoid: epic/war (taiko, brass fanfare)
 the low strings 2 dB.
 
 **Score check:** `compose.py` + `quality_gate.score_checks` at 45 s: 0 FAIL, 85 BPM, 29 notes/bar.
-Not yet listened to with earshot.
+Not yet listened to.
 
 ## 12. Adventure, travel or quest (a journey, not a battle)
 
@@ -228,7 +228,7 @@ notes. It opens outward instead of attacking. Avoid: taiko, war drums, 120+ BPM,
 **Sheet:** `feel: ["adventurous","wonder"]`, `avoid_feel: ["epic","tense"]`, `instruments: ["strings","horn","flute"]`,
 `energy: 0.6`, `space: "large_hall"`, `tempo_bpm: [84, 104]`, `mode: "major"`.
 
-**Score check:** 45 s, 0 FAIL, 85 BPM, half-time kit. Not yet listened to with earshot.
+**Score check:** 45 s, 0 FAIL, 85 BPM, half-time kit. Not yet listened to.
 
 ## 13. Slow, reflective, reverb-washed ("slow reverb mix")
 
@@ -259,12 +259,12 @@ mood was not named. A culture style can be added with `"style": "<name>"` (the s
 line naming the cultures. Check `fusion.plan` warnings: a non-overlapping tempo or a scale not shared by every
 culture is printed there.
 
-**Score check:** both fusion cases 0 FAIL on score checks. Not yet listened to with earshot.
+**Score check:** both fusion cases 0 FAIL on score checks. Not yet listened to.
 
 ---
 
 ## Mix and deliver
 
-Each recipe ends the same way: `listen.py` against the sheet; one or two levers from `music-direction-revision.md` section 6;
+Each recipe ends the same way: listen against the sheet; one or two levers from `music-direction-revision.md` section 6;
 `scripts/mixer.py` or `video-mixer/video_program_mix.py` for the final balance under voice or picture; deliver the WAV, the MIDI, the
 sheet and the report.

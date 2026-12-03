@@ -109,7 +109,7 @@ lower the space's `late.level_db`, bring a side wall in. Never loosen the row. T
 
 ## 8. Honesty rules for this block
 
-- Nothing in the immersive path is auditioned by `listen.py`: it judges a stereo master. Say so on delivery, and
+- Nothing in the immersive path is auditioned: only a stereo master can be listened to directly. Say so on delivery, and
   listen on headphones if a person can.
 - The limits of the format are stated, not smoothed over: a dummy-head height cue is weak and varies by listener, the
   late field is a statistical tail rather than a ray-traced room, and an ADM file is an open standard, not a certified

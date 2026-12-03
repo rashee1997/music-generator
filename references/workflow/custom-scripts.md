@@ -66,7 +66,7 @@ The loop is the same as in `music-direction.md`: decide, write, direct, render, 
 4. **Direct** with `scripts/direct.py`: `add_pulse`, `add_line`, `add_notes`, `set_gain`, `set_arc`, `copy_track`,
    `remove_track`, `tempo`.
 5. **Render**: `python3 scripts/render_natural.py score.json --out cue.wav` (masters to the score's `master` target).
-6. **Listen**: `python3 scripts/listen.py cue.wav --direction sheet.json`, then revise one lever and repeat.
+6. **Listen**: a person listens to the render against the sheet, then revise one lever and repeat.
 
 ## 2. Score format
 
@@ -143,7 +143,7 @@ positions are presets of the kind `layouts`. A project adds a format (7.1.2, a r
 | `spatial` | `spatialize_stem(audio, azimuth, elevation, distance, space, ...)`, `brown_duda_head_shadow`, `kuhn_itd`, `apply_near_field_divergence`, `render_trajectory`, `encode_ambisonic_bformat`, `decode_ambisonic_to_binaural` |
 | `clone_instrument` | `load_instrument(path)`, `render_events(inst, events)` (for custom rendering) |
 | `video_program_mix` | `build(voice, music, sfx, cfg['mix'])` (music under narration) |
-| `listen` | `python3 scripts/listen.py cue.wav --direction sheet.json` (measurements and earshot) |
+| `listen` | a person listens to the render against the sheet |
 
 ## 3b. Pedalboard DSP Architecture in Custom Scripts
 
@@ -218,7 +218,7 @@ dynamics. Write the notes for each section, then concatenate with the right `t` 
 
 **C. Music to exact timecodes (video).** `beat = seconds x bpm / 60`. Choose a bpm so that a bar lasts a round
 number of seconds (`compose.fit_tempo_and_bars`). Put bar lines on the cuts. Use `add_hit_points` for `impact`,
-`rise` and `silence`, and check the hits with `listen.py --direction` (`hits_at` in the sheet).
+`rise` and `silence`, and check the hits against `hits_at` in the sheet.
 
 **D. Theme and variations (leitmotif).** Write `theme` once, then derive:
 ```python
@@ -252,7 +252,7 @@ session (clarity 0.04 to 0.49). Use `humanize="tight"` for a driving groove and 
 shorten notes before leaps, add a rubato at a cadence, delay a note for a sigh. Then render with your own loop; see
 `render_track` in `render_natural.py` for a complete example.
 
-**K. Listen to a state or a version.** Render each version to a WAV and run `listen.py` on each with the same sheet.
+**K. Listen to a state or a version.** Render each version to a WAV and listen to each against the same sheet.
 Compare the forced-choice numbers. The version that moves the target is the one to keep.
 
 ## 5. Debugging
@@ -265,7 +265,7 @@ Compare the forced-choice numbers. The version that moves the target is the one 
   sample, short plucked notes, flat repeated runs and a dry track in a wet score (section 3a).
 - Too slow to render: shorter duration, fewer tracks. A 60 s piece renders in under 10 s.
 - Same seed = same performance. A different seed = a different take of the same score.
-- `listen.py` says "no steady beat" for a piece that should have one: add a grid with `direct.add_pulse` first.
+- A listener hears "no steady beat" in a piece that should have one: add a grid with `direct.add_pulse` first.
 
 ## 6. Quality checklist before delivering
 

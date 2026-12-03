@@ -80,5 +80,5 @@ line. A section that starts mid-bar is legal music but usually a mistake in a pl
 
 The renderer still uses the score's `ts` for its per-bar loops in the places that were written before this module;
 the plan is authoritative for the bar map and the exports that use it. A piece that changes meter and also relies on
-a per-bar generator should be checked with `arc_report.py` and `listen.py` before it is called certified. Tuplets are
+a per-bar generator should be checked with `arc_report.py` and by listening before it is called certified. Tuplets are
 durations this module computes, not a rhythmic generator: the notes still have to be written.

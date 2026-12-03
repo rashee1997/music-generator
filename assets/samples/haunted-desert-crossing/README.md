@@ -55,7 +55,7 @@ rho 0.60.
 
 ## Honest limits
 
-- **Nothing was auditioned.** `listen.py` needs earshot, which is not installed; every claim above is measured data.
+- **Nothing was auditioned.** Nobody listened to it; every claim above is measured data.
 - **No SFZ.** No Arabian library is in the skill registry and sfizz cannot build on this host, so the parts are GM
   patches through project presets — good enough to carry the piece, not a real oud or ney.
 - The 48 kHz file is a resample of the certified master, not a second mix.

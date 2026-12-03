@@ -101,7 +101,7 @@ A blend is one piece in which each tradition does what it is best at. It is not 
 
 - Which rows of the table in section 2 the piece could still show, and the measurement that says it does not.
 - The one thing a human player or producer would change first, and whether it was changed.
-- What was not checked. A render was not heard unless `listen.py` ran with its ears; taste, melody and the pleasantness of a
+- What was not checked. A render was not heard unless a person listened; taste, melody and the pleasantness of a
   blend are not measured. Say it in those words.
 
 A piece that passes every row and fails the second review goes back to section 1, not to the gate.

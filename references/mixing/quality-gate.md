@@ -118,7 +118,7 @@ and the raw stem. Seven rows, all in `gate_profiles.ROWS`:
 Only `vocal.integrity` is protected. The others relax or skip only through a gate profile or the score's `gate` block, with a reason.
 `project_gate` also validates vocal presets and a track's `vocal` block (unknown style, register, vowel or expression, out-of-range numbers,
 placeholder `character`). Negative controls for every row are in `tests/test_vocal_gate.py`. The rows measure faults. They cannot say whether the
-voice sounds human, warm or moving: listen (`listen.py`) and say if it did not run. Detail: `references/instruments-and-vocals/vocal-engine.md`.
+voice sounds human, warm or moving: have a person listen, and say if nobody did. Detail: `references/instruments-and-vocals/vocal-engine.md`.
 
 ## 3e. Rows the score decides (lines, harmony, rhythm)
 
@@ -281,8 +281,7 @@ direction sheet's hard cuts (`sync: hard` opens a +-150 ms window in which `stem
 
 ## 4. What the gate cannot judge
 
-- Whether the phrasing sounds human, whether the style is right, cultural correctness, taste. Listen (`listen.py`,
-  earshot) and check the direction sheet.
+- Whether the phrasing sounds human, whether the style is right, cultural correctness, taste. Have a person listen and check the direction sheet.
 - Whether a repeated section is intended. A loop-based piece (desert gallop, a test chord loop) will fail the pattern check
   on purpose. The gate reports it; the composer decides.
 - Whether a loudness miss matters. A dynamic piece cannot reach a loud target without squashing its crest factor, so a

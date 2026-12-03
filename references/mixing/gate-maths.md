@@ -99,7 +99,7 @@ stays at `out/_draft_master.wav` and `out/master.wav` is untouched.
 - A tick or click created only by the limiter or the reverb; the master rows cover part of that, not all.
 - Musical intent: a stutter, glitch, clock pulse or sudden drop. The direction sheet must declare it and the piece's gate
   profile relaxes the row with a measured reason.
-- Phrasing, groove, cultural correctness and beauty. `listen.py` is still the only check for those.
+- Phrasing, groove, cultural correctness and beauty. a person listening is still the only check for those.
 - A written rest in the score during a dropout: the row measures audio only and does not consult the score's rests, so a
   rest that the score writes is still reported. Relax the row with a measured reason or fix the score.
 

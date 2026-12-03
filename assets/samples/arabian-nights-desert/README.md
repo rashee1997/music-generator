@@ -39,7 +39,7 @@ there and were fixed at their cause, not relaxed: the air bed first rendered 71 
 
 ## Honest limits
 
-- **Nothing was auditioned.** `listen.py` needs earshot, which was not installed; the numbers are the only evidence.
+- **Nothing was auditioned.** Nobody listened to it; the numbers are the only evidence.
 - **No SFZ.** The registry holds no Arabian library and `sfizz_render` cannot run on the build host, so every part is the
   General MIDI bank through a project preset.
 - **7.1.2 is ten channels.** An eight-channel file is 7.1, which is the second scene target here.

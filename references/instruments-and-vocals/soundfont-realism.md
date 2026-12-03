@@ -134,4 +134,4 @@ declaration, the grid the builder writes, what the renderer sends and what a ban
 ## 5. Report
 
 Say which SoundFont played, which parts used `velocity_timbre` and with what points, which attacks were layered, and
-that nothing was auditioned unless `listen.py` ran.
+that nothing was auditioned unless a person listened.

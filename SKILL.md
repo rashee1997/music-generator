@@ -49,7 +49,7 @@ Follow these steps in order. Never skip steps.
 | 5 | **Write score** | Create `<dir>/scores/<title>_score.json` (declarative, references presets). Use [`templates/custom_score_template.py`](templates/custom_score_template.py) for exact control. | Valid JSON with tracks referencing presets |
 | 6 | **Render & gate** | `python scripts/pipeline.py <dir>/scores/<title>_score.json --project <dir>` | `out/master.wav` (a copy of the newest version), `out/master_vNN.wav`, `out/versions.json`, `<master>.json` tags, `stems/`, `midi/`, `reports/ci_report.json` with 0 FAIL |
 | 7 | **Revise** | Change ONE lever at a time ([`references/workflow/music-direction-revision.md`](references/workflow/music-direction-revision.md) §6). Re-run step 6 until green (max 5 attempts, recorded by `python scripts/gate_guard.py <project>`, which exits 3 with `[STOP]` when the count stops coming down). Never loosen a threshold on your own: a tier-1 row cannot be relaxed at all, and the tier-1 rows `rows.json` marks `"relax": "ask"` are waived only by the user (`gate_profiles.py relax --user-approved`, which writes `"waiver": true`). A tier-2 row that matters asks the user first (AGENTS.md rule 20). Revising a certified piece: AGENTS.md rule 21 (a new part, a lifted EQ or a layered hit each move another row). | All gates pass |
-| 8 | **Listen & deliver** | `python scripts/listen.py out/master.wav --direction direction/<sheet>.json` | Verify and report results |
+| 8 | **Listen & deliver** | listen to `out/<project>.wav` against the sheet (a person), or say nobody did | Verify and report results |
 | 8b | **Exports (after certification)** | `python scripts/notation_export.py <score> --musicxml out/<p>.musicxml --midi out/<p>.mid`; `python scripts/adaptive_export.py <project> --verify`. Neither changes the verdict. | MusicXML/MIDI for a person; a validated manifest and clean loop seams for a game |
 
 ## Which rows may be relaxed
@@ -107,7 +107,7 @@ One line each; every path is under `scripts/` unless it says otherwise.
 
 | Script | What it does |
 |---|---|
-| `setup_project.py` | create a project (`--new-project`, `--new-film --fps`), uv venv, packages, SoundFont, `--ears` for earshot |
+| `setup_project.py` | create a project (`--new-project`, `--new-film --fps`), uv venv, packages, SoundFont |
 | `pipeline.py` | render and certify: stages 1-7, the gate, version files, tags |
 | `compose.py` | brief to score; `--list`, `--render`, `--midi`, `--energy`, `--space`, `--voiceover` |
 | `render_natural.py` | score to stems and master, per-note expression |
@@ -129,7 +129,6 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `adaptive_export.py` | adaptive package manifest: build, validate, verify loop seams |
 | `reference_match.py` | measure a mix against a reference master and propose (not apply) moves |
 | `instrument_synth.py` | any pitched instrument declared in JSON, no SoundFont and no recording: `list`, `laws`, `check`, `note`, `export-sfz` (engine: `scripts/instrument_engine/`) |
-| `listen.py` | earshot readings and measurements against a direction sheet |
 | `research_kb.py` | knowledge-base sections into `reports/research_<topic>.md` |
 | `find_references.py` | the reference finder: `--tags`, `--list`, `--check` |
 | `soundbank.py` | SoundFont discovery, instrument names and drum keys (`--list`) |
@@ -275,7 +274,6 @@ Next: <one suggested change>.
 
 - GM SoundFont used by default; SFZ libraries optional. No sung words in standard synthesis (choirs/hums are textures).
 - A SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
-- `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
 - See [`AGENTS.md`](AGENTS.md) for complete rules and [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md) for full limits.

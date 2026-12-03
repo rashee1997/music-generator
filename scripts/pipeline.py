@@ -1107,10 +1107,7 @@ class MusicPipeline:
                 print("  Fix the failing format rows in the presets or the score, then run again; the certified "
                       "stereo master stays at out/<project>.wav.")
             elif fails == 0:
-                print(f"  STOP: all gates passed after {n} attempt(s). Run listen.py, then deliver.")
-                import importlib.util
-                if importlib.util.find_spec('earshot') is None:
-                    print("  NOTE: earshot is not installed, so listen.py can only measure; say the ears were not run (setup_project.py --ears).")
+                print(f"  STOP: all gates passed after {n} attempt(s). Listen to the master (a person), then deliver; if nobody listened, say so.")
             elif n >= max_attempts:
                 print(f"  STOP: {n} attempts and {fails} gate(s) still failing. Do not keep retrying; report these to the user:")
                 for f_ in failing:

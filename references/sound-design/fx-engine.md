@@ -130,7 +130,7 @@ or the other on a part, not both at one moment.
 - A `doppler` pass is a treatment of the stem. It does not place the sound in the room: the placement and the room still come
   from the part's `spatial` block and the space preset.
 - `external` is loaded through Pedalboard and was exercised in tests with a stand-in plugin object; a real VST3 was not run.
-- Nothing here has been auditioned unless `listen.py` ran.
+- Nothing here has been auditioned unless a person listened.
 
 ## The `air` effect
 

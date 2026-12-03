@@ -19,7 +19,7 @@ If any box is "no", do not deliver: fix it, or state plainly which step was skip
 - [ ] I chose the gate profile from the brief (Step D2), wrote a project profile if the piece changes character, declared it as `piece_type`, and every relax/skip row has a reason that names a measurement.
 - [ ] The direction sheet is complete: `feel` and `avoid_feel`, `sections` that do not overlap, `hits` that agree with `hits_at` (each with a reason), `spatial_staging`, `piece_type`, and a `video` block that is either `enabled: false` or names its picture; the score declares `piece_type` (`gate_profiles.py list`). A flagged row in a tense/ambient/dance/effects piece is explained or fixed, never loosened by hand: change it only through a gate profile with a reason.
 - [ ] Every non-built-in instrument or vocal has an exact-name project preset with a real `character`.
-- [ ] If the score has a voice: the vocal preset passes `presets.py validate`, phrases leave breathing room, the seven `vocal.*` rows are in the report with no loosened row unexplained, and I said the voice was not auditioned (or `listen.py` ran).
+- [ ] If the score has a voice: the vocal preset passes `presets.py validate`, phrases leave breathing room, the seven `vocal.*` rows are in the report with no loosened row unexplained, and I said the voice was not auditioned (or a person listened).
 - [ ] The score has `space`, `room`, `mix_preset`; there is no inline EQ or spatial value.
 - [ ] The piece's mix preset passes `presets.py validate` (no unknown mix key, no out-of-range value), and every strategy I turned on (`adaptive`, `dsp`, a spectral profile, `sidechain.mode`, a mastering profile) is named in STATUS.md with the measurement that justified it.
 - [ ] If the mix was diagnosed (`mixer.py --diagnose`, `mix_and_master(..., diagnose=True)`), every WARN is listed with its cause, no WARN was "fixed" by changing a threshold, and I said the diagnostics measure but cannot hear.
@@ -29,7 +29,7 @@ If any box is "no", do not deliver: fix it, or state plainly which step was skip
 - [ ] `pipeline.py` ended with 0 FAIL; any WARN is listed with its cause.
 - [ ] The score carries its own variation: no part plays one bar for the whole piece (`pattern` clean, `pattern.track_flags_max`), every part's velocity moves with its section (`pattern.velocity_flat`), and the quietest and loudest sections differ in level or density (`shape.contrast`). A part that loops by design is named in the type's profile with its reason.
 - [ ] I measured balance (per-track levels), not only the gate.
-- [ ] I ran `listen.py`, or I said the ears did not run.
+- [ ] A person listened to the master, or I said nobody did.
 - [ ] A new or changed ambience/effect is a `scene` (or a `model`) in its preset, not a new Python generator; its materials, interactions and calibration are in the preset and `physical.py check` reports no problem. A byte change to an existing sound is intended and explained, or `physical.py verify` still says identical.
 - [ ] If the score has a `scene` or `scene_layers` ambience: `physical.py check` passes on every scene, the place has a bed (`scene_layers`, or a continuous mechanism — a one-shot scene alone does not satisfy the gate), and the ambience renders above the mix floor in the `ambient_bed` row.
 - [ ] My reply uses the template and lists what was NOT checked.

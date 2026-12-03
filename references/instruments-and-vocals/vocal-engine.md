@@ -260,14 +260,14 @@ phrase where the coupling is fully developed. They are never read off the `vibra
 
 ## 11. Limits (read before promising anything)
 
-- **Not listened to.** All checks are objective. Realism, emotion and phrasing are unjudged. Run `listen.py` and use your ears.
+- **Not listened to.** All checks are objective. Realism, emotion and phrasing are unjudged. Have a person listen and use their ears.
 - Numbers are literature-informed starting points, not from the knowledge base, not tuned by ear (`defaults.json` lists the sources).
 - **Syllables, not words.** `consonants` adds the missing syllable layer (stops, fricatives, nasals, liquids, a trill), but
   there is no lexicon, no language and no text setting. A sung text still needs a recording or a speech model, which this
   skill forbids.
 - The singer's formant, formant tuning, vowel cover, creak and the consonant recipes are literature-informed starting
   values (Klatt 1980, Sundberg 1975/1987, Peterson & Barney 1952, Ladefoged & Johnson). They are unmeasured as a *whole
-  voice*; `listen.py` is the only judge of whether the result reads as a person.
+  voice*; a person listening is the only judge of whether the result reads as a person.
 - `technique.tuning_upper_share` rests on a measurement of the *tract* (Joliveau, Smith & Wolfe 2004: R4 rises with f0,
   regression 0.46), not on a measurement of this engine's output. The default is 0 and nothing has been listened to, so
   treat a non-zero value as a preset experiment, not as a proven improvement. The regression is an average over sopranos:

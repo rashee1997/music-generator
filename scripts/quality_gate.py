@@ -22,7 +22,7 @@
 
 Exit code 1 on any FAIL. The gate measures faults that code can see: copy-paste bars, glides and bends the synth cannot
 play, shared channels, clipping, missed loudness, silent gaps, clicks, flat dynamics, breathless winds and bows.
-It cannot judge phrasing, taste or cultural correctness: listen (listen.py, earshot) and check the direction sheet.
+It cannot judge phrasing, taste or cultural correctness: listen (a person) and check the direction sheet.
 A PASS means the measurable faults are absent. It does not mean the music is natural.
 Research behind these checks: references/mixing/quality-gate.md."""
 import argparse

@@ -151,7 +151,7 @@ maqam, makam, raga and shur genres use a drone (root and fifth) plus `sus2` chor
 you write a progression, or leave the chords out and let the drone and percussion carry the harmony; the chords stay in
 equal temperament.
 
-Stand-ins, no sung words, no taqsim or alap, equal-temperament chords and what earshot cannot judge:
+Stand-ins, no sung words, no taqsim or alap, equal-temperament chords and what only a listener can judge:
 `references/workflow/troubleshooting-and-limits.md`.
 
 ## 3. Instruments (stand-ins)
@@ -246,4 +246,4 @@ pancham sawari 15, tilwada 16, sitarkhani 16, shikhar 17, brahma 28.
 3. **Give the MIDI and stems to a person** to finish in a DAW with a real library.
 
 For a non-Western cue the direction sheet states the tradition, the mode, the instruments **as stand-ins**, and that
-earshot cannot judge the idiom.
+only a listener can judge the idiom.

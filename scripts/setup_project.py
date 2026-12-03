@@ -17,15 +17,13 @@
 """setup_project.py - set up the music-generator skill in one command.
 
     python3 scripts/setup_project.py              # core: .venv, packages, SoundFont, smoke test
-    python3 scripts/setup_project.py --ears       # also earshot (listen.py hears the music) and its models (about 1 GB)
 
 What it does, in order:
   1. makes a virtual environment in .venv (with uv when uv is installed, otherwise python -m venv and pip)
   2. installs requirements.txt into it
   3. installs tinysoundfont with --no-deps (see requirements.txt for why)
-  4. with --ears: installs torch (CPU build), then requirements-ears.txt, then downloads earshot's models
-  5. runs the SoundFont download and a render smoke test inside the environment
-  6. downloads the measured head data for "binaural": "hrtf" (scripts/spatial_hrtf, about 150 MB once; failure is not fatal)
+  4. runs the SoundFont download and a render smoke test inside the environment
+  5. downloads the measured head data for "binaural": "hrtf" (scripts/spatial_hrtf, about 150 MB once; failure is not fatal)
 
 Only the standard library is used, so this runs before anything else is installed. Needs Python 3.10 or newer.
 Install uv for faster installs: pip install uv   (or see https://docs.astral.sh/uv/)
@@ -49,9 +47,6 @@ def _master_targets():
 
 
 TINYSOUNDFONT = 'tinysoundfont==0.3.7'
-TORCH = 'torch==2.14.1'
-TORCH_INDEX = 'https://download.pytorch.org/whl/cpu'
-EARSHOT_HOME = Path.home() / '.cache' / 'music-generator' / 'earshot'
 
 
 def run(cmd, **kw):
@@ -572,7 +567,7 @@ The pipeline will not render until a note cites the knowledge base and lists at 
 - [ ] 5. Score written (scores/*.json) referencing presets by exact name
 - [ ] 6. `pipeline.py scores/<title>_score.json --project .` renders out/<project>.wav, midi/, stems/, reports/ci_report.json
 - [ ] 7. Revise one lever at a time until 0 FAIL (max 5 attempts, then report)
-- [ ] 8. listen.py on out/<project>.wav; deliver
+- [ ] 8. Listen to out/<project>.wav (a person, or say nobody did); deliver
 
 ## Rules
 1. Never monolithic: sound and space in presets/, notes in scores/, intent in direction/.
@@ -718,13 +713,11 @@ def main():
     ap.add_argument('--media', choices=['game', 'film'], default=None, help='with --new-project: a game score or a film scene score; seeds the sheet\'s register (the master\'s loudness) from references/data/media/ (scripts/media_profile.py)')
     ap.add_argument('--platform', choices=['console', 'mobile', 'vr', 'underscore'], default=None, help='with --media game: console (default), mobile or vr')
     ap.add_argument('--title', default='New Composition', help='title of the piece when scaffolding a new project')
-    ap.add_argument('--ears', action='store_true', help='also install earshot and download its models (about 1 GB)')
     ap.add_argument('--soundfonts', nargs='?', const='all', default=None, metavar='NAMES',
                     help='download optional SoundFont banks into assets/soundfonts/ (all, or a comma-separated list: '
                          'timgm6mb, muse_general, fluid_r3_gm, sonatina_sf2; generaluser_gs is the default and is fetched by setup itself), '
                          'verify them and write assets/soundfonts/LICENSES.md; then exit. Without this flag only generaluser_gs is used')
     ap.add_argument('--venv', default=str(SKILL / '.venv'), help='where the virtual environment goes (default: .venv)')
-    ap.add_argument('--earshot-home', default=str(EARSHOT_HOME), help='where earshot keeps its models')
     args = ap.parse_args()
 
     if args.new_project:
@@ -750,27 +743,16 @@ def main():
         print('uv is not installed, so this uses python -m venv and pip (slower). '
               'For faster installs: pip install uv', flush=True)
 
-    print(f'\n[1/5] virtual environment: {venv}', flush=True)
+    print(f'\n[1/4] virtual environment: {venv}', flush=True)
     make_venv(venv, uv)
 
-    print('\n[2/5] core packages (requirements.txt)', flush=True)
+    print('\n[2/4] core packages (requirements.txt)', flush=True)
     install(venv, uv, '-r', SKILL / 'requirements.txt')
 
-    print('\n[3/5] tinysoundfont (--no-deps)', flush=True)
+    print('\n[3/4] tinysoundfont (--no-deps)', flush=True)
     install(venv, uv, '--no-deps', TINYSOUNDFONT)
 
-    if args.ears:
-        print('\n[4/5] earshot: torch (CPU), then requirements-ears.txt, then the models', flush=True)
-        install(venv, uv, '--index-url', TORCH_INDEX, TORCH)
-        install(venv, uv, '-r', SKILL / 'requirements-ears.txt')
-        home = Path(args.earshot_home).expanduser().resolve()
-        home.mkdir(parents=True, exist_ok=True)
-        env = dict(os.environ, EARSHOT_HOME=str(home))
-        run([venv_python(venv), '-m', 'earshot', 'doctor', '--fetch'], env=env)
-    else:
-        print('\n[4/5] earshot: skipped (run with --ears to let listen.py hear the music)', flush=True)
-
-    print('\n[5/5] SoundFont and render smoke test', flush=True)
+    print('\n[4/4] SoundFont and render smoke test', flush=True)
     smoke_code = (
         "import sys, os; sys.path.insert(0, 'scripts'); "
         "import soundbank, render_natural as rn, numpy as np; "
@@ -794,11 +776,6 @@ def main():
     print('\nSetup finished.')
     print(f'  Activate: {activate}   (or call {venv_python(venv)} directly)')
     print('  Try:      python scripts/compose.py --list')
-    if args.ears:
-        print('  Listen:   python scripts/listen.py cue.wav --direction templates/direction_sheet.json')
-        print(f'            (models live in {Path(args.earshot_home).expanduser()}; listen.py finds them there)')
-    else:
-        print('  Listen:   run again with --ears to enable listen.py')
 
 
 if __name__ == '__main__':

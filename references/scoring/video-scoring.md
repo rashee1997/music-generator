@@ -206,7 +206,7 @@ to it by `apply_section_arrangement()`, and the realised density is what the gat
   difference, not an intelligibility score.
 - `motion_sync`, `grid_phase`, `shot_scale` and `dialogue_band` thresholds are starting values until
   measured on real reels. They may only be relaxed after measurement, with the reason written down.
-- Nothing in the video path has been auditioned. `listen.py` judges the music bed, not the program
+- Nothing in the video path has been auditioned. a listener judges the music bed, not the program
   under speech.
 - The audio is always re-encoded at mux; only the video stream is copied, and that copy is proven by
   comparing codec, size, pixel format and frame count before and after.

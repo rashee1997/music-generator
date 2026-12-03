@@ -59,7 +59,6 @@ Needs **Node.js 22.20+**. Install the skill for your agent, then clone the repos
 npx skills add rashee1997/music-generator            # add -g for global; -a claude-code -y for one agent
 git clone https://github.com/rashee1997/music-generator.git && cd music-generator
 python scripts/setup_project.py          # venv, dependencies, SoundFont, smoke test
-python scripts/setup_project.py --ears   # optional (~1 GB): lets listen.py evaluate audio
 ```
 
 **ffmpeg** is needed only for video; **PyTorch** is optional.

@@ -199,7 +199,7 @@ def sheet_shape_problems(sheet):
                 listed = sorted(round(float(t), 3) for t in hits_at if _num(t))
                 if detailed != listed:
                     bad.append(f'hits and hits_at list different moments ({len(detailed)} vs {len(listed)}); '
-                               f'hits_at is the summary listen.py checks')
+                               f'hits_at is the summary of hits')
 
     video = sheet.get('video')
     if video is not None:

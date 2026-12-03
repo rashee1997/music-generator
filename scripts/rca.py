@@ -498,7 +498,7 @@ EMOTION_WHERE = {
     'flat_arousal': ['plan.sections[].energy against the notes: the density, velocity and register of each section; mastering.section_levels (pattern.velocity_flat, shape.contrast show the same cause in the score)'],
     'hit_response': ['a real change at the hit (a timbre, the low end, a voice entering, a register jump), not a level nudge: the chem.reward_arrival lever; one channel moving alone is a spike, not a change'],
     'habituation': ['vary what returns: a section that is a copy (theory.vary_phrase transposes, inverts or displaces a returning phrase), a different density or timbre on the second pass'],
-    'valence_sign': ['the mode and harmony of the sections the intent words name; audio-only valence is a weak measure, so listen (scripts/listen.py) before changing a note'],
+    'valence_sign': ['the mode and harmony of the sections the intent words name; audio-only valence is a weak measure, so listen to the render before changing a note'],
     'groove_lock': ['the section named: a kick or bass that keeps one owner of the low end, a pulse the cell actually states, syncopation inside the Witek window'],
     'section_emotion': ['the sections the arc names: their arousal order and shape follow the words, so change density, level or register in the notes; the arc and its thresholds are not edited to clear a flag (rule 23)'],
 }
