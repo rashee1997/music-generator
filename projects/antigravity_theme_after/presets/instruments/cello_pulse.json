@@ -49,7 +49,8 @@
     "tail_s": 3.0,
     "legato": {
       "crossfade_s": 0.06,
-      "repeat_crossfade_s": 0.05
+      "repeat_crossfade_s": 0.05,
+      "glide_max_semitones": 0
     },
     "dyn_xfade": true,
     "dyn_depth": 0.6
