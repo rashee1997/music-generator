@@ -15,3 +15,8 @@ The pipeline protects the render; it does not write the music. To stay creative 
 6. **Libraries:** any CC0/permissive library (SSO, VSCO 2 CE, VCSL, Iowa, Freepats) enters via `scripts/library_ingest.py` (licence-read required) → SFZ path or `soundbank_build.py` → `soundbank_audit.py`. Never commit samples.
 
 Copy the sheet, run the tools, keep the brief the judge.
+
+**Read `AGENTS.md` section 0 first.** It is the version of this page that decides whether the piece is worth making:
+have one idea worth defending, write the music before the compliance, treat the numbers in the rules as starting
+points rather than quotas, and leave the shipped mix defaults alone unless a measurement or the brief asks for a
+change. The step-by-step order is `references/workflow/checklist.md`; it is the safety net, not the composer.

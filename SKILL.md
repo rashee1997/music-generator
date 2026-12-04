@@ -23,6 +23,15 @@ Use this skill when:
 - Fixing robotic, flat, or unbalanced music
 - Working with specific cultural styles (Carnatic, Arabic, African, East Asian, etc.)
 
+## Stance: compose first, verify second
+
+The engine is deep (physical models, simulated microphone arrays, recorded libraries, hybrid instruments, any bar,
+any palette) and the rules exist so a good idea survives the render, not so a bad one can pass a row. Read
+`AGENTS.md` section 0 before this: have an idea, write the music, then run the checklist in
+`references/workflow/checklist.md`. A number in the rules (parts, bars, rejected alternatives, attempts) is a
+starting point for a decision, never a quota: meet it where it serves the piece and write down why where it does
+not. A green gate says the render is not faulty; it never says the piece is good.
+
 ## Quick Start
 
 Run from the skill directory with its virtual environment:
@@ -38,7 +47,7 @@ Follow these steps in order. Never skip steps.
 | Step | Action | Output | Check |
 |---|---|---|---|
 | 1 | **Create project** | `python scripts/setup_project.py --new-project <dir> --title "<Title>" [--genre orchestral|rock_band|hiphop|jazz_ensemble|world_percussion|game_loop|dance|ambient|cinematic]` (`--genre` makes the project gate profile extend a shipped genre profile; `--media game|film` seeds the register and loudness of a game or film-scene score from `references/data/media/` (see `python scripts/media_profile.py`); add `--ambience` only if requested; `--new-film <dir> --fps 25` for a reel) | Project structure with direction/, presets/, scores/, out/, reports/, STATUS.md |
-| 1b | **Compose first** | Write `<dir>/direction/composer_brief.json` (idea, hook, form, orchestration, three bold choices, the generic version it is not) per [`references/workflow/compose-first.md`](references/workflow/compose-first.md); write motifs and figures as phrases (`scripts/phrase.py`, `scripts/idioms.py`), try several developments (`scripts/candidates.py`) and keep the best | `python scripts/composer_brief.py check <dir> [--score <score>]` passes; stage 2 prints `preflight.composer_brief` |
+| 1b | **Compose first** | Write `<dir>/direction/composer_brief.json` (idea, hook, form, orchestration, the bold choices - three is a good number, one can be enough - and the generic version it is not) per [`references/workflow/compose-first.md`](references/workflow/compose-first.md); write motifs and figures as phrases (`scripts/phrase.py`, `scripts/idioms.py`), try several developments (`scripts/candidates.py`) and keep the best | `python scripts/composer_brief.py check <dir> [--score <score>]` passes; stage 2 prints `preflight.composer_brief` |
 | 2 | **Research** | `python scripts/research_kb.py <dir> --topic "<topic>" --tags <tags>`. Add web sources via TinyFish (see the `use-tinyfish` skill). For ambience/effects, use `--sounds` and document real references with licenses/measurements. | `reports/research_<topic>.md` with KB citations and sources |
 | 2a | **Lessons** | `python scripts/lessons.py find "<brief and expected hard parts>"`; on any failing row `lessons.py suggest --log <log>` before changing anything; after a fix `lessons.py update|add` (AGENTS.md rule 22) | The lesson ids you applied |
 | 2b | **Load references** | `python scripts/find_references.py "<the brief in plain words>" --top 5`. Then open only the files it returns, and inside them only the sections it names. | The list of files you will actually open, and why |
@@ -293,7 +302,7 @@ Next: <one suggested change>.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
 - Each part is mixed for the sample it is: `sf2_dry` (family laws, `dynamic_tilt`, full room send - unchanged) or `recorded_wet` (a recorded hall/chamber library: send and stereo-room taps x `1 - input_dryness`, a 300 Hz-6 kHz reflection band, the baked tail gated, the synthetic one-layer laws skipped, stereo kept as a pair). Detection is per track (`scripts/part_profile.py`), the numbers are the `recorded_wet` section of `references/data/mix_defaults.json`, and the render logs `[mix] project mode sf2|vsco|hybrid`. Override a part with `library_profile` / `input_dryness` only on evidence.
 - Corrective timbre is resolved in one place: `scripts/treatment.py` gives a part **one** brightness law, **one** saturator and **one** attack shaper. A family law replaces the stem-wide stand-in instead of stacking under it, a recorded library gets none, percussion keeps its front, and the stem is level-matched afterwards. Each stage used to be level-compensated on its own, so two laws could run on one part and no gate row could see it; the render prints `[treatment] <part>: ...` naming what each part got.
-- The shipped mix defaults are chosen so a piece does not have to fight them: `gain_staging.strategy` is `adaptive` with a per-role reference and a crest guard, `auto_carve` and `sympathetic_resonance` are off, `stereo_room` is off, the room send is per role (`bass` and `sub` dry), `mastering.rest_dip` is null so a written rest is silent, and `mastering.crest_floor_db` 8 stops a loudness target from flattening the piece. `python scripts/mix_schema.py --defaults` prints them.
+- The shipped mix defaults are chosen so a piece does not have to fight them (`presets.py scaffold mix --full` copies them out of `references/data/mix_defaults.json` rather than restating them, so a scaffold can never freeze an older, worse set): `gain_staging.strategy` is `adaptive` with a per-role reference and a crest guard, `auto_carve` and `sympathetic_resonance` are off, `stereo_room` is off, the room send is per role (`bass` and `sub` dry), `mastering.rest_dip` is null so a written rest is silent, and `mastering.crest_floor_db` 8 stops a loudness target from flattening the piece. `python scripts/mix_schema.py --defaults` prints them.
 - The SFZ path needs no installed binary: without `sfizz_render` it renders through `sfz_py.py`, a renderer in this skill (velocity layers, round robin, keyswitches, choke groups, release samples, loops, filters, envelopes), one stem with each voice at its onset. No CC1/CC11 crossfade, pitch bend or sustain pedal; a loop needs `loop_start`/`loop_end` in the `.sfz`. Say which backend ran.
 - The gate stops warning about a missing reverb on a `recorded_wet` part, because its room is on the sample; it still expects a `space` decision and a mix preset of the project.
 - See [`AGENTS.md`](AGENTS.md) for complete rules and [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md) for full limits.

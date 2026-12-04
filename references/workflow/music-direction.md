@@ -323,9 +323,9 @@ are legitimate. Neither is a decision until the sheet says why.
 
 **The palette: think wide before you choose.** The first instrument that comes to mind is the General MIDI program a model has seen most. Counter it on purpose:
 run `python scripts/palette.py --suggest "<the brief>"` (anchors the brief names, colours whose sound fits its feel, hybrids, and wildcards it never asked for), then
-write down for each part the instrument you chose, why, and two you rejected. Field at least four different instruments, about a third of the parts custom (a model, a
-hybrid or a database instrument), and one colour that surprises: an invented hybrid under the lead, a world instrument doing a Western job, a struck string where a pad
-would have been. Think in roles, not names: who carries the figure, who is the bed, who is the pulse, who is the colour, and make at least two of them different from the
+write down for each part the instrument you chose, why, and the ones you rejected. Aim for real variety — about a third of the parts custom (a model, a hybrid or a
+database instrument) is a good target and four different instruments is a floor, not a quota — and one colour that surprises: an invented hybrid under the lead, a world
+instrument doing a Western job, a struck string where a pad would have been. Think in roles, not names: who carries the figure, who is the bed, who is the pulse, who is the colour, and make at least two of them different from the
 default. A surprise is justified by the brief (the desert wants reeds and buzz, not strings), never by novelty alone. `feature.palette` flags an inherited all-GM palette.
 
 **The palette.** Choose in this order, and write the reason in `instrumentation.parts[]`:

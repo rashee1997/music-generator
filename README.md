@@ -112,7 +112,7 @@ Name the formats in the score: `"output_targets": ["stereo", "mono", "immersive_
 composer brief → 1 compose (phrases, idioms, ranked developments) → 2 linter (incl. preflight.composer_brief) → 3 humanize → 4 stems: SoundFont · models (4b stem gate) → 5 mix in the measured room & master (5b extra formats) → 6 gates → 7 certified release
 ```
 
-The agent's rules are in [`AGENTS.md`](AGENTS.md): sound design lives in presets, notes in scores, intent in direction sheets; acoustic values are cited or measured; a failing row is fixed in the piece, never loosened. Every row is in [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md).
+The agent's rules are in [`AGENTS.md`](AGENTS.md): sound design lives in presets, notes in scores, intent in direction sheets; acoustic values are cited or measured; a failing row is fixed in the piece, never loosened. Its section 0 is the creative stance (have an idea, write the music first, treat the numbers in the rules as starting points rather than quotas) and [`references/workflow/checklist.md`](references/workflow/checklist.md) holds the step-by-step order behind it. Every row is in [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md).
 
 ## Methods used
 
