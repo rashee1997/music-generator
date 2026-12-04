@@ -707,13 +707,19 @@ def sfz_problems(score, project):
             out.append(f'track "{track}": {ex}')
     if score_refs(score) and not find_engine(project):
         try:
-            import sfz_cpu
-            cpu = sfz_cpu.available()
+            import sfz_py
+            cpu = sfz_py.available()
         except Exception:
             cpu = False
         if not cpu:
-            out.append('SFZ tracks need the sfizz engine, or pysfizz for the CPU path. '
-                       'Run: sfz_libs.py engine --project <project> (or pip install pysfizz)')
+            try:
+                import sfz_cpu
+                cpu = sfz_cpu.available()
+            except Exception:
+                cpu = False
+        if not cpu:
+            out.append('SFZ tracks need an engine: scripts/sfz_py.py ships with the skill, so this host cannot '
+                       'import it (numpy, scipy and soundfile are required). Run: sfz_libs.py engine --project <project>')
     return out
 
 
@@ -728,13 +734,17 @@ def sfz_warnings(score, project):
             out.append(msg + ('; it has share-alike parts, so do not redistribute the sample files' if e.get('share_alike') else ''))
     if score_refs(score) and not find_engine(project):
         try:
-            import sfz_cpu
-            got = sfz_cpu.info()
+            import sfz_py
+            got = sfz_py.info()
         except Exception:
-            got = {'engine': None}
+            try:
+                import sfz_cpu
+                got = sfz_cpu.info()
+            except Exception:
+                got = {'engine': None}
         if got.get('engine'):
             out.append(f'SFZ tracks play on the CPU path ({got["engine"]} {got.get("version", "?")}): sfizz_render is not '
-                       'installed, so no dynamics crossfade, pitch bend or sustain pedal is sent')
+                       'installed, so the dynamics arc is a level curve, and no pitch bend or sustain pedal is sent')
     return out
 
 

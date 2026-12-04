@@ -260,9 +260,10 @@ def _is_mono(ev, tol=0.03):
 def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
     """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing.
 
-    The engine is `sfizz_render` when the binary is installed (unchanged), and the CPU renderer in sfz_cpu.py
-    (pysfizz) when it is not: the library is offline and CPU-bound either way, and a Linux or macOS host no
-    longer has to convert a VSCO `.sfz` library to a SoundFont to hear it.
+    The engine is `sfizz_render` when the binary is installed (unchanged), and the built-in Python renderer in
+    `sfz_py.py` when it is not (then pysfizz, if installed, as a second try): the library is offline and
+    CPU-bound either way, and a Linux or macOS host no longer has to convert a VSCO `.sfz` library to a
+    SoundFont to hear it.
     """
     import soundfile as sf
     try:
@@ -270,12 +271,19 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
     except LookupError as ex:
         raise SfzUnavailable(str(ex))
     if not sfz_libs.find_engine(project):
-        import sfz_cpu
+        # The built-in renderer first: it ships with the skill and needs no binary or optional package.
+        import sfz_py
         try:
-            return sfz_cpu.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
-                                        polyphony=polyphony)
-        except sfz_cpu.SfzCpuUnavailable as ex:
-            raise SfzUnavailable(f'{ex} (no sfizz_render binary either: install sfizz or `pip install pysfizz`)')
+            return sfz_py.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
+                                       polyphony=polyphony)
+        except sfz_py.SfzPyUnavailable as py_ex:
+            try:
+                import sfz_cpu
+                return sfz_cpu.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
+                                            polyphony=polyphony)
+            except Exception as ex2:
+                raise SfzUnavailable(f'{py_ex}; libsfizz did not play it either ({ex2}). Install the binary: '
+                                     f'sfz_libs.py engine --project <project>')
     exe, sfz = resolve(blk, project)
     pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S)
     with tempfile.TemporaryDirectory() as td:

@@ -45,7 +45,7 @@ numba>=0.60
 # - ffmpeg (required for video-mixer: video probing, muxing, dialogue extraction)
 
 
-# Optional CPU SFZ rendering: pysfizz wraps libsfizz (BSD-2-Clause) and plays an .sfz library offline with no
-# sfizz_render binary (Linux, macOS, Windows wheels). scripts/sfz_cpu.py uses it only when sfizz_render is absent;
-# the SF2/GM path never needs it.
+# Optional second CPU SFZ engine: pysfizz wraps libsfizz (BSD-2-Clause). scripts/sfz_py.py is the built-in renderer and
+# needs nothing beyond numpy and soundfile; sfz_render.py tries pysfizz only when the built-in engine cannot play a patch.
+# The SF2/GM path never needs either.
 pysfizz==0.1.3
