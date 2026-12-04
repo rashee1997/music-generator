@@ -4,7 +4,7 @@
   "invention": true,
   "sustain": true,
   "range": [
-    31,
+    45,
     55
   ],
   "layers": [
@@ -27,5 +27,6 @@
   "sources": [
     "Campbell; Stevenson and Campbell, nonlinear brass propagation (starting value)."
   ],
+  "notes": "The range is where both layers can sound: the swell is the trumpet model, whose measured range starts at A2 (45), and the body is the sampled tuba. Asking for a note below 45 leaves the model layer unable to play it, so the preset does not claim one.",
   "family": "blown_brass"
 }

@@ -58,7 +58,7 @@ import family_dsp
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'references', 'data', 'presets',
                     'treatment', 'treatment.json')
 
-ORDER = ('snap', 'saturation', 'attack', 'brightness', 'noise')     # the order the stages run in
+ORDER = ('snap', 'saturation', 'attack', 'brightness', 'air', 'noise')     # the order the stages run in
 
 PROFILE_OF = {'one': 'one_layer', 'recorded': 'recorded'}            # layers -> the profile that governs them
 
@@ -96,6 +96,9 @@ def plan(role, inst_cfg=None, tr=None, layers='one'):
     prof = (doc.get('profiles') or {}).get(PROFILE_OF.get(layers, layers)) or {}
     beh = families.effective(inst_cfg, tr) or {}
     snap_roles = tuple((doc.get('rules') or {}).get('percussion_snap_roles') or ())
+    # the older opt-in `velocity_timbre` block (note bands and zones, render_natural) is a different implementation of
+    # the same idea: where a part declares it, it wins and the family brightness law stays out, so the two never stack
+    legacy_bands = bool((tr or {}).get('velocity_timbre') or (inst_cfg or {}).get('velocity_timbre'))
     stages, why = {}, []
 
     for stage in ORDER:
@@ -104,7 +107,10 @@ def plan(role, inst_cfg=None, tr=None, layers='one'):
             stages[stage] = 'off'
             continue
         if stage == 'brightness':
-            if beh.get('velocity_brightness'):
+            if legacy_bands:
+                stages[stage] = 'off'
+                why.append('a declared velocity_timbre block wins, so no second brightness law')
+            elif beh.get('velocity_brightness'):
                 stages[stage], why = 'family', why + ['family velocity_brightness law']
             else:
                 stages[stage] = 'stem'
@@ -126,6 +132,10 @@ def plan(role, inst_cfg=None, tr=None, layers='one'):
                 stages[stage], why = 'stem', why + [f'percussion snap ({role} keeps its front)']
             else:
                 stages[stage] = 'off'
+        elif stage == 'air':
+            stages[stage] = 'family' if beh.get('air') else 'off'
+            if stages[stage] == 'family':
+                why.append('family air synthesis (the band the samples may not hold)')
         elif stage == 'noise':
             stages[stage] = 'family' if beh.get('noise') else 'off'
             if stages[stage] == 'family':
@@ -185,12 +195,18 @@ def apply(stem, role='chord', inst_cfg=None, tr=None, events=None, sr=44100, see
         y = family_dsp.velocity_brightness(y, sr, events, t['h_lo'], t['h_hi'], t.get('gamma', 1.0),
                                            t.get('jitter_oct', 0.0), t.get('fc_min', 400.0),
                                            t.get('fc_max', 12000.0), t.get('drive_k', 0.0),
-                                           seed=seed)
+                                           seed=seed, envelope_decay_s=t.get('envelope_decay_s'),
+                                           sustain_frac=t.get('sustain_frac', 1.0),
+                                           transient_db=t.get('transient_db', 0.0))
     elif stages['brightness'] == 'stem':
         s = numbers.get('stem_tilt') or {}
         y = dsp.dynamic_tilt(y, sr=sr, velocity=velocity, low_hz=float(s.get('low_hz', 1500.0)),
                              span_hz=float(s.get('span_hz', 2600.0)), floor=float(s.get('floor', 0.72)),
                              curve=float(s.get('curve', 1.6)))
+
+    if stages['air'] == 'family' and beh.get('air'):
+        a = beh['air']
+        y = family_dsp.air_synthesis(y, sr, a.get('hz', 9000.0), a.get('max_lift_db', 1.5), a.get('window_db', 6.0))
 
     if stages['noise'] == 'family':
         n = beh['noise']
