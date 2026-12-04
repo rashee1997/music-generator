@@ -1,0 +1,17 @@
+{
+  "name": "vsco2_ce",
+  "character": "VSCO 2 Community Edition (Versilian): CC0 multisampled orchestra and world instruments as WAV + SFZ, chamber and hall sets. Strongest open orchestral source; play via SFZ (sfz_py/sfizz) or convert vetted patches to SF2 with soundbank_build.py after audit.",
+  "type": "library",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "share_alike": false,
+  "attribution": "VSCO 2 Community Edition, Versilian Studios, CC0 1.0",
+  "homepage": "https://versilian-studios.com/vsco-community/",
+  "source": {"kind": "local", "root": "libs/sfz/vsco2_ce"},
+  "entry": "",
+  "parts": {
+    "core": {"size_mb": 0, "what": "ingested locally via scripts/library_ingest.py", "paths": ["."]}
+  },
+  "verified": false,
+  "notes": "verified: false until a machine with the library runs scripts/library_ingest.py --name vsco2_ce --licence 'CC0 1.0' --licence-read and the scan report. Chamber sets are recorded_wet (part_profile recorded_wet) — they carry their own room; do not re-room them."
+}

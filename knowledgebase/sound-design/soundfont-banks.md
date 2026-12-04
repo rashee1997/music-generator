@@ -65,3 +65,7 @@ of 1.00 for every orchestral family; TimGM6mb has 0 zones. `references/data/pres
 be the default and the thresholds (2 layers, ratio 1.15, starting values); the first installed bank that meets them wins, else GeneralUser GS.
 `scripts/soundbank_build.py` builds a multi-layer SF2 from WAV samples with a licence read for every source. Candidate CC0 sources
 (VSCO 2 Community Edition, VCSL, CC0 Orchestra compilation) were not downloaded here: the host refused (403), so none has been heard.
+
+## 6. Adopting any CC0 library (SSO, VSCO 2 CE, VCSL, Iowa, Freepats) — 2026-12-04
+
+Front door: `python scripts/library_ingest.py <folder> --name <name> --licence "<licence>" --licence-read --project <dir>`. Refuses without a read licence (unlicensed = all rights reserved). Scans .sfz (via sfz_py parse: velocity layers, release, keyswitches, sequenced round-robin), .sf2 (sf2_read layers), loose WAV (filename pitch/velocity/articulation heuristics, starting values). Writes `reports/library_<name>.json`, an `sfzlib` preset (SFZ), and a `soundbank_build` spec draft (WAV). SFZ libraries play via sfz_render (sfz_py/sfizz), never via the GM sampler; WAV libraries go soundbank_build -> audit -> default decision. Chamber/hall sets (VSCO) are recorded_wet. VSCO 2 CE entry: references/data/presets/sfzlib/vsco2_ce.json (verified:false until ingested on a machine with the library).

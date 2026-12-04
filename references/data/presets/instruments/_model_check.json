@@ -1,0 +1,12 @@
+{
+  "_what": "Advisory thresholds for scripts/model_check.py: the numbers that decide whether a modelled instrument makes a sound that can play the part it claims. Every value is a starting value; none says an instrument sounds good.",
+  "sustain_floor_db": -42.0,
+  "max_dc_offset": 0.002,
+  "max_alias_ratio": -18.0,
+  "min_peak_dbfs": -60.0,
+  "provenance": "sustain_floor_db: a sustained part must still be audible at 1.5 s (a pad at -42 dBFS of the note's own peak is gone in a mix). min_velocity_brightness_db: playing harder must add above-2 kHz energy; 1.5 dB is about the first step the ear calls \"harder\" rather than \"louder\" (the direction the brass and string measurements give - Gilbert and Myers; Campbell and Greated). max_dc_offset: the gate's master.dc row measures 1 s block means, so a model that drifts reads as a fault before the gate. max_alias_ratio: a folded mode shows as top-of-band energy over the 2-8 kHz band; -18 dB is where it became visible in the existing renders. min_peak_dbfs: silence is a defect, not a quiet instrument.",
+  "min_velocity_brightness_db": 1.5,
+  "known_limited": {
+    "santoor": "the struck course alone measured +33 dB brighter soft-to-hard, but the shipped preset must equal its recipe in knowledgebase/world_instruments_db.json (kashmiri_santoor), whose sympathetic_shimmer voice carries most of the above-2 kHz energy and does not follow velocity; the whole-instrument reading is about -7.5 dB. Fixing it means changing the recipe in the database, not the preset."
+  }
+}

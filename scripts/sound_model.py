@@ -337,7 +337,9 @@ def excitation(ex, dur, sr, rng, pitch=1.0, speed_scale=1.0):
     n = max(1, int(round(dur * sr)))
     k = ex['kind']
     if k == 'impact':
-        return _excite.impact_pulse(ex['tau'], sr, n)    # 1 - cos(2 pi t / tau), 0 <= t <= tau   (FoleyAutomatic, impact force)
+        # (t/tau) exp(1 - t/tau), peak 1 at t = tau, spectral maximum at 1/tau: a damped contact force without the
+        # nulls the one-cycle 1 - cos carries at every multiple of 1/tau (FoleyAutomatic, impact force, shape changed)
+        return _excite.impact_pulse(ex['tau'], sr, n)
     if k == 'burst':
         x = _colored_noise(rng, n, ex['color']) * np.exp(-np.arange(n) / sr / ex['tau'])
         return x / (np.abs(x).max() + 1e-12) * 0.2
@@ -358,7 +360,11 @@ def excitation(ex, dur, sr, rng, pitch=1.0, speed_scale=1.0):
             f = f * (1 + ex['jitter'] * np.convolve(rng.standard_normal(n), np.ones(max(1, sr // 200)) / max(1, sr // 200), 'same'))
         ph = np.cumsum(2 * np.pi * f / sr)
         nh = int(min(ex['harmonics'], max(1, (sr / 2 - 200) / max(f.max(), 1.0))))
-        x = sum(np.sin(h * ph) / h for h in range(1, nh + 1))
+        # 1/n^rolloff, not 1/n: `rolloff` above 1 steepens the source's spectrum (a reed at a soft dynamic, a bow
+        # barely moving), below 1 flattens it. excite.build_exciter raises it at low velocity when the preset declares
+        # `velocity.brightness`, which is the only way a hard note gets measurably brighter instead of only louder.
+        ro = float(ex.get('rolloff', 1.0))
+        x = sum(np.sin(h * ph) / (h ** ro) for h in range(1, nh + 1))
         x = x / (np.std(x) + 1e-12)
         if ex['noise_mix'] > 0:                                   # a rough, breathy source: harmonic part and noise in this ratio
             x = (1 - ex['noise_mix']) * x + ex['noise_mix'] * rng.standard_normal(n)

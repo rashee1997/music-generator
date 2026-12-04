@@ -130,6 +130,11 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `adaptive_export.py` | adaptive package manifest: build, validate, verify loop seams |
 | `reference_match.py` | measure a mix against a reference master and propose (not apply) moves |
 | `instrument_synth.py` | any pitched instrument declared in JSON, no SoundFont and no recording: `list`, `laws`, `check`, `note`, `export-sfz` (engine: `scripts/instrument_engine/`) |
+| `model_check.py` | does a modelled instrument play like the thing it claims: peak, sustain, attack, velocity brightness, DC, folding; `--all`, `--preset`, `--json` |
+| `orchestrate.py` | compile an orchestration recipe (`chase`, `trailer_build`, `emotional_lift`, `dread`) into an arrangement JSON for `arrange.py` |
+| `library_catalog.py` | the library catalogue: `list` (`--installed`, `--commercial`), `show <id>`, `needs <instrument>`, `refresh`, `rebuild` |
+| `library_fetch.py` | need-driven download: `--need`, `--part`, `--max-gb`, `--dry-run`; refuses unread licences and over-budget sizes |
+| `library_ingest.py` | scan a downloaded library into a project `sfzlib` preset with a `patches` menu, a bank spec draft, and `--probe` to prove it renders |
 | `listen.py` | earshot readings and measurements against a direction sheet |
 | `research_kb.py` | knowledge-base sections into `reports/research_<topic>.md` |
 | `find_references.py` | the reference finder: `--tags`, `--list`, `--check` |

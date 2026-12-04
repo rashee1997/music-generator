@@ -58,7 +58,10 @@ TEST_LOOPBACK = False             # tests only: allow http://127.0.0.1 so the do
 CONFIRM_ABOVE_MB = 500
 MAX_UNPACK_GB = 8.0
 LIB_KEYS = {'name', 'character', 'type', 'licence', 'licence_url', 'share_alike', 'attribution', 'homepage', 'source', 'entry',
-            'parts', 'default_parts', 'notes', 'trim_db', '_source', 'kind', 'families', 'verified'}
+            'parts', 'default_parts', 'notes', 'trim_db', '_source', 'kind', 'families', 'verified',
+            # `patches` is written by scripts/library_ingest.py: {family: [{patch, articulations, vel_layers, keyswitch,
+            # release, rr, range}]} - the menu a score picks a patch from, so an agent need not guess a patch path.
+            'patches'}
 FAMILIES = ('strings', 'brass', 'woodwinds', 'winds', 'choir', 'harp', 'percussion', 'drums', 'piano', 'electric_piano', 'keys', 'guitar',
             'synth', 'world', 'ensemble')
 ENGINE_KEYS = {'name', 'character', 'type', 'licence', 'licence_url', 'share_alike', 'attribution', 'homepage', 'platforms', 'notes',

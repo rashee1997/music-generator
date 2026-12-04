@@ -1,0 +1,28 @@
+{
+  "name": "drone_pedal",
+  "family": "bowed",
+  "roles": [
+    "drone",
+    "pad"
+  ],
+  "what": "Drone pedal: sustained root holding while harmony moves above it.",
+  "register": [
+    36,
+    48
+  ],
+  "art": "sustain",
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "r",
+      4.0,
+      0.8
+    ]
+  ],
+  "vary": [
+    "thin"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). Starting values, not a transcription."
+}

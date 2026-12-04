@@ -54,6 +54,12 @@ def build_exciter(ex, vel_spec, f_note, vel):
         if b:
             h = float(ex.get('harmonics', 12))
             ex['harmonics'] = max(1, int(round(h * (1.0 - b * (1.0 - v)))))
+            # Counting harmonics is not brightness. A reed or a bow at a soft dynamic loses its *upper* partials far
+            # more than its lower ones: the source spectrum's roll-off steepens (Campbell and Greated, The Musician's
+            # Guide to Acoustics, ch. 5-6: harmonic amplitude falls faster than 1/n as blowing pressure or bow force
+            # drops). So the exponent of the 1/n^rolloff law follows velocity too, and a hard note is measurably
+            # brighter rather than just louder. `rolloff` multiplies the 1/n default; 1.0 is the unchanged source.
+            ex['rolloff'] = float(ex.get('rolloff', 1.0)) * (1.0 + 2.0 * b * (1.0 - v))
     if kind == 'impact':
         s = float((vel_spec or {}).get('tau_shorten', 0.0))
         if s:

@@ -1,7 +1,7 @@
 {
   "name": "families",
   "character": "Instrument families: what a family of instruments does that another does not. A preset declares `family`; the engine reads the behaviour here, never the instrument's name. A preset that names no family keeps the behaviour it had before families existed.",
-  "provenance": "Every number is a starting value until measured on an audited bank (soundbank_audit.py) or a research note. Sources behind the shapes: brass spectral enrichment with dynamic level (Campbell; Stevenson and Campbell, nonlinear propagation, https://www.ioa.org.uk/system/files/proceedings/s_stevenson_dm_campbell_effects_of_non-linear_propagation_on_timbre_of_brass_instruments.pdf, search-result text only); string vibrato delayed after the note onset (Sample Modeling strings review, https://www.soundonsound.com/reviews/audio-modeling-swam-string-sections, search-result text only); typical string vibrato about 6 Hz and about 30 cents (starting value). velocity_brightness (the cutoff is the h-th harmonic of the note's fundamental, h rising with velocity, plus a velocity-driven saturator) and velocity_attack (a soft note rises slower): shapes from the rising high-frequency share with playing level in brass (Gilbert and Myers; Campbell, Institute of Acoustics) and the 50-90 ms acceptable transients of Knutsa's onset-transient times, search-result text only; every number is a starting value tuned on realism_report velocity_response, see knowledgebase/sound-design/sample-realism-equations.md.",
+  "provenance": "Every number is a starting value until measured on an audited bank (soundbank_audit.py) or a research note. Sources behind the shapes: brass spectral enrichment with dynamic level (Campbell; Stevenson and Campbell, nonlinear propagation, https://www.ioa.org.uk/system/files/proceedings/s_stevenson_dm_campbell_effects_of_non-linear_propagation_on_timbre_of_brass_instruments.pdf, search-result text only); string vibrato delayed after the note onset (Sample Modeling strings review, https://www.soundonsound.com/reviews/audio-modeling-swam-string-sections, search-result text only); typical string vibrato about 6 Hz and about 30 cents (starting value). velocity_brightness (the cutoff is the h-th harmonic of the note's fundamental, h rising with velocity, plus a velocity-driven saturator) and velocity_attack (a soft note rises slower): shapes from the rising high-frequency share with playing level in brass (Gilbert and Myers; Campbell, Institute of Acoustics) and the 50-90 ms acceptable transients of Knutsa's onset-transient times, search-result text only; every number is a starting value tuned on realism_report velocity_response, see knowledgebase/sound-design/sample-realism-equations.md. velocity_brightness now carries envelope_decay_s/sustain_frac/transient_db (struck/plucked settle faster, bowed/brass slower; starting values tuned on realism.velocity_response) and family air (harmonic excitation of the 4-8 kHz band above 8-9 kHz, gated by level; starting value, measured by realism.air). keys gained velocity_attack and air: a hammered string softens its onset and a band-limited piano loses its top; starting values.",
   "families": {
     "bowed": {
       "audit_programs": [
@@ -34,7 +34,15 @@
         "jitter_oct": 0.1,
         "fc_min": 500,
         "fc_max": 12000,
-        "drive_k": 8.0
+        "drive_k": 8.0,
+        "envelope_decay_s": 0.35,
+        "sustain_frac": 0.75,
+        "transient_db": 1.0
+      },
+      "air": {
+        "hz": 8500,
+        "max_lift_db": 1.2,
+        "window_db": 6
       }
     },
     "blown_reed": {
@@ -67,7 +75,15 @@
         "jitter_oct": 0.1,
         "fc_min": 500,
         "fc_max": 12000,
-        "drive_k": 4.0
+        "drive_k": 4.0,
+        "envelope_decay_s": 0.3,
+        "sustain_frac": 0.8,
+        "transient_db": 0.8
+      },
+      "air": {
+        "hz": 8500,
+        "max_lift_db": 1.0,
+        "window_db": 6
       }
     },
     "blown_brass": {
@@ -104,7 +120,15 @@
         "jitter_oct": 0.1,
         "fc_min": 500,
         "fc_max": 12000,
-        "drive_k": 10.0
+        "drive_k": 10.0,
+        "envelope_decay_s": 0.25,
+        "sustain_frac": 0.8,
+        "transient_db": 1.5
+      },
+      "air": {
+        "hz": 9000,
+        "max_lift_db": 1.5,
+        "window_db": 6
       }
     },
     "struck_membrane": {
@@ -147,7 +171,15 @@
         "jitter_oct": 0.1,
         "fc_min": 500,
         "fc_max": 12000,
-        "drive_k": 3.0
+        "drive_k": 3.0,
+        "envelope_decay_s": 0.18,
+        "sustain_frac": 0.6,
+        "transient_db": 2.0
+      },
+      "air": {
+        "hz": 9000,
+        "max_lift_db": 1.5,
+        "window_db": 6
       }
     },
     "plucked": {
@@ -173,7 +205,15 @@
         "jitter_oct": 0.1,
         "fc_min": 500,
         "fc_max": 12000,
-        "drive_k": 3.0
+        "drive_k": 3.0,
+        "envelope_decay_s": 0.18,
+        "sustain_frac": 0.6,
+        "transient_db": 2.0
+      },
+      "air": {
+        "hz": 9000,
+        "max_lift_db": 1.5,
+        "window_db": 6
       }
     },
     "voice": {
@@ -219,7 +259,11 @@
       "noise": null,
       "flare": null,
       "snap": null,
-      "velocity_attack": null,
+      "velocity_attack": {
+        "ms_soft": 18,
+        "ms_hard": 2,
+        "power": 1.6
+      },
       "velocity_brightness": {
         "h_lo": 5,
         "h_hi": 30,
@@ -228,6 +272,11 @@
         "fc_min": 500,
         "fc_max": 12000,
         "drive_k": 3.0
+      },
+      "air": {
+        "hz": 9000,
+        "max_lift_db": 1.0,
+        "window_db": 6
       }
     },
     "synth": {

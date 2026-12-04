@@ -2,8 +2,12 @@
   "kind": "instrument",
   "name": "santoor",
   "engine": "instrument/2",
+  "family": "plucked",
   "summary": "A hammered dulcimer: courses of three slightly detuned wire strings struck near an eighth of their length by light mallets, over a shallow wooden trapezoid box, with a faint sympathetic shimmer from the unstruck strings.",
-  "range": [48, 86],
+  "range": [
+    48,
+    86
+  ],
   "sustain": false,
   "velocity": {
     "level_exp": 1.2
@@ -22,7 +26,12 @@
           "kind": "modal",
           "f1": 182.0,
           "n": 4,
-          "ratios": [1.0, 2.225, 6.264, 14.725],
+          "ratios": [
+            1.0,
+            2.225,
+            6.264,
+            14.725
+          ],
           "t60": 0.22,
           "damp_exp": 0.5,
           "gain_exp": 0.35
@@ -94,7 +103,7 @@
       }
     }
   ],
-  "notes": "The strings voice is a digital waveguide per string (Karplus-Strong family): a delay line tuned with a first-order Thiran all-pass, a dispersion all-pass for the stiffness of the wire (high partials arrive early, so the overtones are slightly sharp and metallic), a one-pole loss filter that is brighter for a harder strike, and a gain that sets the fundamental's T60. Three strings per course are detuned symmetrically by 1.65 cents with a slow random drift, and the mallet reaches them 0.25-0.85 ms apart, so the course beats and shimmers instead of summing to one sine. The mallet strikes near an eighth of the string length (strike_ratio 0.125), which notches every eighth partial. A hard strike raises the string tension for a moment: the pitch starts up to 7.5 cents sharp and settles over about 45 ms (pitch_droop_cents, velocity-scaled). The body modes (182, 405, 1140, 2680 Hz) and the 1.65-cent detune are STARTING VALUES from the brief of this upgrade, not measurements: measure a santoor recording (scripts/clone_instrument.py, scripts/soundbank_audit.py is for banks only) before treating them as the instrument. The sympathetic voice stands in for the unstruck strings of the neighbouring courses; it is a ring of a string law, not a model of coupled strings. A string pitched by the preset has no key-off sample and no microphone positions.",
+  "notes": "The strings voice is a digital waveguide per string (Karplus-Strong family): a delay line tuned with a first-order Thiran all-pass, a dispersion all-pass for the stiffness of the wire (high partials arrive early, so the overtones are slightly sharp and metallic), a one-pole loss filter that is brighter for a harder strike, and a gain that sets the fundamental's T60. Three strings per course are detuned symmetrically by 1.65 cents with a slow random drift, and the mallet reaches them 0.25-0.85 ms apart, so the course beats and shimmers instead of summing to one sine. The mallet strikes near an eighth of the string length (strike_ratio 0.125), which notches every eighth partial. A hard strike raises the string tension for a moment: the pitch starts up to 7.5 cents sharp and settles over about 45 ms (pitch_droop_cents, velocity-scaled). The body modes (182, 405, 1140, 2680 Hz) and the 1.65-cent detune are STARTING VALUES from the brief of this upgrade, not measurements: measure a santoor recording (scripts/clone_instrument.py, scripts/soundbank_audit.py is for banks only) before treating them as the instrument. The sympathetic voice stands in for the unstruck strings of the neighbouring courses; it is a ring of a string law, not a model of coupled strings. A string pitched by the preset has no key-off sample and no microphone positions. The secondary ring voice is mixed well below the struck course: at unity it hid the course and flattened the velocity law.",
   "sources": [
     "Smith, J. O., 'Physical Audio Signal Processing' (online book, CCRMA, Stanford): digital waveguide string, loop filter, fractional delay and all-pass interpolation.",
     "Jaffe, D. A. and Smith, J. O., 'Extensions of the Karplus-Strong plucked-string algorithm', Computer Music Journal 7(2), 56-69 (1983): loop low-pass loss, pick-position comb, tuning with an all-pass.",

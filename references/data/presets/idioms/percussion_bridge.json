@@ -1,0 +1,40 @@
+{
+  "name": "percussion_bridge",
+  "family": "struck_membrane",
+  "roles": [
+    "drum"
+  ],
+  "what": "Percussion bridge: taiko/low hits with a silence before the downbeat, for section turns.",
+  "register": [
+    36,
+    48
+  ],
+  "art": "sustain",
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "r",
+      0.5,
+      1.0
+    ],
+    [
+      2.0,
+      "r",
+      0.5,
+      0.9
+    ],
+    [
+      3.0,
+      "-",
+      1.0,
+      0.0
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "thin"
+  ],
+  "cadence": "fill",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). Starting values, not a transcription."
+}

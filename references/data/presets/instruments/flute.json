@@ -2,6 +2,7 @@
   "kind": "instrument",
   "name": "flute",
   "engine": "instrument/2",
+  "family": "blown_reed",
   "summary": "Air jet into an open pipe: few strong partials, a wide breath layer, a 2.5 kHz air-column colour and a vibrato a player adds after the attack.",
   "range": [
     60,

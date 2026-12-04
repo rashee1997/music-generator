@@ -2,6 +2,7 @@
   "kind": "instrument",
   "name": "clarinet",
   "engine": "instrument/2",
+  "family": "blown_reed",
   "summary": "Reed into a closed cylinder: the odd partials are the ones the bore supports, the 1.5 kHz region is the reed/mouthpiece, and breath turbulence sits under the tone.",
   "range": [
     50,

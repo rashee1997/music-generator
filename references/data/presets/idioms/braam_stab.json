@@ -1,0 +1,35 @@
+{
+  "name": "braam_stab",
+  "family": "blown_brass",
+  "roles": [
+    "pad",
+    "fx"
+  ],
+  "what": "Low brass braam stab: root+octave hit with a slow swell, the trailer/hybrid shock.",
+  "register": [
+    36,
+    55
+  ],
+  "art": "sustain",
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "r+8",
+      3.5,
+      1.0
+    ],
+    [
+      3.5,
+      "-",
+      0.5,
+      0.0
+    ]
+  ],
+  "vary": [
+    "thin",
+    "octave_lift"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). Starting values, not a transcription."
+}

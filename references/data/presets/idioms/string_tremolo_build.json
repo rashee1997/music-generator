@@ -1,0 +1,37 @@
+{
+  "name": "string_tremolo_build",
+  "family": "bowed",
+  "roles": [
+    "ostinato",
+    "pad"
+  ],
+  "what": "Tremolo strings growing by register: sparse to dense across repeats, for dread builds.",
+  "register": [
+    55,
+    79
+  ],
+  "art": "tremolo",
+  "cell_beats": 2,
+  "steps": [
+    [
+      0,
+      "r",
+      2.0,
+      0.6
+    ],
+    [
+      1.0,
+      "5",
+      1.0,
+      0.7
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "neighbour",
+    "octave_lift",
+    "thin"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). Starting values, not a transcription."
+}

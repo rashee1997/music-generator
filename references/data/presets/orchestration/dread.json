@@ -1,0 +1,14 @@
+{
+  "name": "dread",
+  "what": "Dread: pedal point, clusters with inner movement, tremolo growing by adding instruments, slow glissando, unresolved ending.",
+  "source": "Thriller/horror scoring practice (references/scoring/cinematic-commercial-grade.md). Starting values.",
+  "pulse_bpm": [60, 80],
+  "meter": [6, 8],
+  "lanes": {"carrier": "tremolo strings", "pulse": "low hits (sparse)", "bed": "pedal brass + drone", "answer": "high dissonant band", "colour": "hybrid texture"},
+  "density_map": {"open": ["bed"], "build": ["bed", "carrier"], "climax": ["bed", "carrier", "answer", "colour"], "hit": ["pulse", "bed"]},
+  "register": {"bass": [31, 43], "mid": [48, 65], "lead": [72, 91]},
+  "doubling": "octatonic colour for instability; end on an unresolved chord",
+  "rest_rule": "silence is a decision; quiet stretches must be declared in the sheet",
+  "hits": "sparse low hits with riser into them",
+  "idioms": ["string_tremolo_build", "low_brass_pedal_pulse", "timpani_roll_to_hit", "choir_breath_pad"]
+}

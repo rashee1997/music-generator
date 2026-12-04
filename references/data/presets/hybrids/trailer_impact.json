@@ -1,0 +1,30 @@
+{
+  "name": "trailer_impact",
+  "character": "An invented trailer impact: modelled struck body + sub drop on a sampled taiko body, layered click/body/sub/tail in one stem.",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    24,
+    48
+  ],
+  "layers": [
+    {
+      "name": "body",
+      "source": "model",
+      "instrument": "timpani",
+      "gain_db": -1.0,
+      "why": "waveguide/membrane body model"
+    },
+    {
+      "name": "taiko",
+      "source": "sf2",
+      "instrument": "taiko",
+      "gain_db": -6.0,
+      "why": "sampled taiko weight"
+    }
+  ],
+  "sources": [
+    "Trailer impact layering practice; starting values."
+  ],
+  "family": "struck_membrane"
+}

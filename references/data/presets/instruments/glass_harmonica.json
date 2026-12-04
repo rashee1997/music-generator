@@ -1,39 +1,15 @@
 {
   "kind": "instrument",
   "name": "glass_harmonica",
-  "engine": "modal/1",
+  "engine": "instrument/2",
+  "family": "bowed",
   "summary": "Glass harmonica: friction excitation on tuned glass, with barely any upper modes and a long ring.",
-  "range": [60, 96],
+  "range": [
+    60,
+    96
+  ],
   "sustain": true,
-  "excitation": {
-    "kind": "friction",
-    "beta": 1.2,
-    "speed": 1.0,
-    "amp_exp": 1.0,
-    "slip_hz": 0.0,
-    "slip_depth": 0.0
-  },
-  "modes": {
-    "ratios": [1.0, 2.71, 5.15, 8.34],
-    "t60": 3.2,
-    "damp_exp": 0.55,
-    "gain_exp": 1.4,
-    "strike_spread": 0.10
-  },
-  "body": {
-    "f1": 220.0,
-    "ratios": [1.0, 1.94],
-    "t60": 0.6,
-    "damp_exp": 0.6
-  },
-  "noise": {
-    "color": "pink",
-    "band": [2500.0, 12000.0],
-    "level_db": -30.0,
-    "tau": 0.08
-  },
   "velocity": {
-    "attack_shorten": 0.2,
     "level_exp": 1.1
   },
   "notes": "A struck or rubbed glass rim is a free circular plate: its first modes are not harmonic, and the 2.71 and 5.15 ratios are what make it glass rather than a bowed string. Friction, not impact, is the exciter, so a note sustains for as long as the finger moves and the attack is a slip, not a click. The 19th-century instrument was played wet; the noise bed is the finger-on-glass surface.",
@@ -41,5 +17,77 @@
     "Adrien, 'The missing link: modal synthesis', in Representations of Musical Signals (1991): modal representation of plates and shells.",
     "van den Doel, Kry and Pai, 'FoleyAutomatic: physically-based sound effects for interactive simulation and animation', SIGGRAPH 2001: friction excitation from a surface profile and a modal resonator bank.",
     "Chladni plate mode ratios (free circular plate: 1, 2.71, 5.15, 8.34 for the first four modes) as measured in plate acoustics."
+  ],
+  "voices": [
+    {
+      "name": "rim",
+      "excite": {
+        "kind": "friction",
+        "beta": 1.2,
+        "speed": 1.0,
+        "amp_exp": 1.0,
+        "slip_hz": 0.0,
+        "slip_depth": 0.0
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 4,
+          "ratios": [
+            1.0,
+            2.71,
+            5.15,
+            8.34
+          ],
+          "t60": 3.2,
+          "damp_exp": 0.55,
+          "gain_exp": 1.4,
+          "strike_spread": 0.1
+        },
+        {
+          "kind": "modal",
+          "f1": 220.0,
+          "ratios": [
+            1.0,
+            1.94
+          ],
+          "t60": 0.6,
+          "damp_exp": 0.6
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "brightness": 0.45
+      }
+    },
+    {
+      "name": "glass_finger",
+      "gain_db": -30.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          2500.0,
+          12000.0
+        ],
+        "tau": 0.08,
+        "attack": 0.0
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2500.0,
+            12000.0
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      }
+    }
   ]
 }

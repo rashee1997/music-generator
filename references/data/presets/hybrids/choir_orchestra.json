@@ -1,0 +1,30 @@
+{
+  "name": "choir_orchestra",
+  "character": "An invented choir-orchestra blend: modelled breathy flute jet inside a sampled choir aah, for wonder/reveal colours.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    55,
+    84
+  ],
+  "layers": [
+    {
+      "name": "jet",
+      "source": "model",
+      "instrument": "flute",
+      "gain_db": -6.0,
+      "why": "breathy periodic jet"
+    },
+    {
+      "name": "choir",
+      "source": "sf2",
+      "instrument": "choir_aahs",
+      "gain_db": -3.0,
+      "why": "sampled choir body"
+    }
+  ],
+  "sources": [
+    "Vocal tract / breath physics; starting values."
+  ],
+  "family": "voice"
+}

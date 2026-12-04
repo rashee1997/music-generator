@@ -1,0 +1,32 @@
+{
+  "name": "hybrid_pulse",
+  "character": "An invented hybrid pulse: waveguide pluck model on a sampled synth pulse body, the trailer/chase engine.",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    36,
+    72
+  ],
+  "layers": [
+    {
+      "name": "pluck",
+      "source": "model",
+      "instrument": "santoor",
+      "gain_db": -6.0,
+      "why": "waveguide string attack"
+    },
+    {
+      "name": "pulse",
+      "source": "sf2",
+      "instrument": "harp",
+      "gain_db": -3.0,
+      "hpf_hz": 200,
+      "why": "sampled pulse body"
+    }
+  ],
+  "sources": [
+    "Smith, J. O., Physical Audio Signal Processing (CCRMA).",
+    "Trailer pulse practice; starting values."
+  ],
+  "family": "plucked"
+}

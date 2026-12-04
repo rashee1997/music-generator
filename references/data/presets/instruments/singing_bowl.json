@@ -2,6 +2,7 @@
   "kind": "instrument",
   "name": "singing_bowl",
   "engine": "instrument/2",
+  "family": "struck_pitched",
   "summary": "Tibetan bowl: a rubbed rim with two near-identical low modes that beat against each other, a long ring, and a struck option that decays on its own.",
   "range": [
     48,

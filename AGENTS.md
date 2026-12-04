@@ -750,3 +750,21 @@ Rules:
    defaults: `anticipate_ms` 14, `bar_breath_ms` 18, `ic_agogic_ms` 12 and `ic_vel` 3.5 (`tight` keeps 0), `score.coupling` absent = `soft` at 0.30 and `score.asynchrony` absent = 7.5 ms for two or more parts. Each is switched
    off by saying zero or `off` (`references/mixing/humanization.md` section 5b). Never change one again without bumping `_RENDERER_VERSION`.
 
+
+---
+
+## 12. Libraries, orchestration and creative agency
+
+| What | Rule | Tool |
+|---|---|---|
+| Any CC0/permissive library (SSO, VSCO 2 CE, VCSL, Iowa, Freepats) | enters via `scripts/library_ingest.py --licence "<licence>" --licence-read --project <dir>`; a source with no read licence is refused; samples stay in the project, never committed | `library_ingest.py`, `sfz_libs.py registry`, `soundbank_audit.py` |
+| SFZ libraries | play via `sfz_render.py` (`sfz_py.py` / `sfizz_render`), never through the GM sampler; chamber/hall sets are `recorded_wet` | `sfz_catalog.py recommend`, `part_profile.py` |
+| WAV libraries | `soundbank_build.py` from the generated spec draft → `<bank>.features.json` → audit before default | `soundbank_build.py`, `soundbank_audit.py` |
+| One-layer SF2 | velocity timbre is synthesised: family `velocity_brightness` (h(v)-th harmonic cutoff, velocity saturator, brightness envelope `envelope_decay_s`/`sustain_frac`, transient lift) + `velocity_attack` + family `air` for the missing 8-16 kHz band; a real multi-layer bank replaces this via audit | `scripts/family_dsp.py`, `references/data/presets/families/families.json` |
+| Arrangement | a recipe (`references/data/presets/orchestration/<recipe>.json`: chase/trailer_build/emotional_lift/dread) compiles via `scripts/orchestrate.py` to an arrangement JSON → `scripts/arrange.py`; idioms are data (`references/data/presets/idioms/`); hybrids are model+SF2 layers (`references/data/presets/hybrids/`, INVENTED declared) | `orchestrate.py`, `references/workflow/orchestration.md` |
+| Creativity | sandbox one stem at a time, rank candidates with `candidates.py`, measure pressure with `arc_report.py` before the gate; a green gate is not the review | `references/workflow/creative-agency.md`, `director-craft.md` |
+| Which source for a part | modelled preset → bank already installed → download; most parts stop at step 2. The four questions (what the part needs, what is here, is the licence usable, can the disk afford it) are in the selection guide; read the part, not the instrument name | `references/workflow/library-selection.md`, `library_catalog.py needs`, `library_fetch.py --dry-run` |
+| Downloading | `library_fetch.py --need <instrument>` merges a request into the fewest libraries, `--part` fetches one section, `--max-gb` is a hard ceiling, an `unread` licence is refused. Never fetch a whole repository to use one instrument, and never re-fetch what `library_catalog.py list --installed` already shows | `library_fetch.py`, `library_catalog.py` |
+| After a download | `library_ingest.py --licence "<licence>" --licence-read --attribution "<credit>" --project <dir>` writes the project `sfzlib` preset with a `patches` menu; `--probe "<patch>"` renders three notes and must report `ok` before the library is used in a score | `library_ingest.py`, `sfz_libs.py registry` |
+| Names and licences | a library, repository, patch path, part or licence goes into a score, preset or reply only when `library_catalog.json`, the fetch/ingest output or a page that was actually read provides it; otherwise say it is unknown and offer the modelled preset | `library_catalog.py show`, `references/workflow/library-selection.md` |
+| Custom instruments | every model preset declares a `family` (no family = no velocity laws, bloom or air) and is verified with `model_check.py`, which renders soft and hard notes and fails silence, a broken sustain, an inverted velocity law, DC drift and folding; `--fix` names the key to change | `model_check.py`, `references/data/presets/instruments/_model_check.json` |

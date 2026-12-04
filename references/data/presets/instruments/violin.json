@@ -2,6 +2,7 @@
   "kind": "instrument",
   "name": "violin",
   "engine": "instrument/2",
+  "family": "bowed",
   "summary": "Bowed string: a Helmholtz-motion source into 16 string modes into a violin body (A0 near 290 Hz, a broad 2-3 kHz bridge/body region), with bow hair under it.",
   "range": [
     55,

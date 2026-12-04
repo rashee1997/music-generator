@@ -45,7 +45,7 @@ EXCITE_PARAMS = {
     'burst': {'color', 'tau'},
     'noise': {'color', 'band', 'attack', 'tau', 'hold'},
     'periodic': {'f0', 'harmonics', 'glide', 'jitter', 'attack', 'tau', 'hold', 'am_hz', 'am_depth',
-                 'noise_mix'},
+                 'noise_mix', 'rolloff'},
 }
 RESONATOR_PARAMS = {
     'modal': {'law', 'f1', 'ratios', 'n', 't60', 't60_at_hz', 'damp_exp', 'gain_exp', 'strike_spread'},
