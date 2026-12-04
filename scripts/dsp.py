@@ -29,6 +29,10 @@ import sys
 import numpy as np
 from scipy import signal
 
+import engine_data
+
+_TILT = engine_data.block('engine', 'dsp')['dynamic_tilt']   # fallbacks; a preset block overrides each per part
+
 EPS = 1e-12
 CONTROL_RATE = 400.0          # Hz: the envelope is followed on a coarse grid, then interpolated (as before)
 
@@ -578,7 +582,7 @@ def soften_onsets(x, sr=44100, times=(), ms=2.0, skip_sounding=True):
     return y
 
 
-def dynamic_tilt(x, sr=44100, velocity=None, low_hz=1500.0, span_hz=2600.0, floor=0.55, curve=1.2, norm_env=None):
+def dynamic_tilt(x, sr=44100, velocity=None, low_hz=None, span_hz=None, floor=None, curve=None, norm_env=None):
     """Brightness that follows level: a quiet moment is a warm low-passed copy, a loud one the full band.
 
     The corner is low_hz + span_hz * (mean velocity / 127); `floor` is how much of the full band a silent moment
@@ -586,6 +590,11 @@ def dynamic_tilt(x, sr=44100, velocity=None, low_hz=1500.0, span_hz=2600.0, floo
     tilt enhance_sf2_dynamics always applied to SoundFont stems, as its own function so that a preset can give it
     to any stem (`dynamic_tilt` on a track or an instrument preset).
     """
+    _d = _TILT
+    low_hz = float(_d['low_hz']) if low_hz is None else low_hz
+    span_hz = float(_d['span_hz']) if span_hz is None else span_hz
+    floor = float(_d['floor']) if floor is None else floor
+    curve = float(_d['curve']) if curve is None else curve
     y = to_2d(x).astype(np.float32)
     if len(y) == 0:
         return y

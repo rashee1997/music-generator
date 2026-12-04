@@ -135,8 +135,9 @@ def master_chain(x, m, sr=SR, ctx=None):
         g = section_gain(len(x), sr, sections, float(sl['range_db']), float(sl.get('ramp_s', 1.5)))
         if g is not None:
             x = x * (g[:, None] if getattr(x, 'ndim', 1) == 2 else g).astype(np.float32)
-    target = float(cfg.get('lufs', mix_schema.master_targets()['default']['lufs']))
-    ceiling = float(cfg.get('true_peak', -1.5))
+    _defaults = mix_schema.master_targets()['default']
+    target = float(cfg.get('lufs', _defaults['lufs']))
+    ceiling = float(cfg.get('true_peak', _defaults['true_peak']))
     tone = cfg.get('tone', 'neutral')
     mm = cfg['_cfg']
     # Pedalboard's high-pass is first order (6 dB/octave); `highpass_order` cascades it, so a sub band the master should

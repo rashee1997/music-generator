@@ -37,7 +37,7 @@ class Target(unittest.TestCase):
             self.assertEqual(t['channels'], 5)
 
     def test_default_targets_are_unchanged(self):
-        self.assertEqual(render_targets.default(), ['stereo', 'immersive_7_1'])
+        self.assertEqual(render_targets.default(), ['stereo'])     # immersive is asked for, never a default
         self.assertEqual(render_targets.canonical('3.2'), 'immersive_3_2')
 
     def test_bus_end_to_end_places_left_lead_and_both_subs(self):

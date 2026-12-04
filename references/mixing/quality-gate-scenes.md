@@ -72,7 +72,7 @@ with every range is `scene_roles.json` → `keys`.
 
 | Row | With a scene block |
 |---|---|
-| `feel.witek` | a role's `bsi_mode` decides the band: `pocket` (the inverted U, default), `stillness` (`bsi_still_max`), `rupture` (`bsi_rupture_min`, and a rupture may exceed the collapse limit). The `hi..fail_hi` band is a WARN, never a silent pass. |
+| `feel.witek` (tier 3, advisory) | a role's `bsi_mode` decides the band: `pocket` (the inverted U, default), `stillness` (`bsi_still_max`), `rupture` (`bsi_rupture_min`, and a rupture may exceed the collapse limit). The `hi..fail_hi` band is a WARN, never a silent pass. |
 | `feel.contour` | intervals inside a role whose `waive_ceiling` names `feel.contour` are not judged; the row says how many it left out. |
 | `feel.resolution` | per-window gravity: `ENFORCE` (a tension must resolve), `RELAX` (unresolved allowed), `FORBID` (resolving home here is the fault). |
 | `roughness` | frames inside a waiving role are dropped from the median/spike judgement and counted in the row's text. |

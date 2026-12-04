@@ -68,7 +68,7 @@ class TierMap(unittest.TestCase):
             self.assertIn(rid, gate_profiles.ROWS)
 
     def test_summary_keeps_an_unclassified_row_visible(self):
-        s = gate_tiers.summary([('PASS', 'loudness', ''), ('FAIL', 'feel.witek', ''), ('INFO', 'ear.fatigue', ''),
+        s = gate_tiers.summary([('PASS', 'loudness', ''), ('FAIL', 'balance.layers', ''), ('INFO', 'ear.fatigue', ''),
                                 ('WARN', 'mix:diagnostics', ''), ('FAIL', 'nobody.knows', '')])
         self.assertEqual(s['1']['pass'], 1)
         self.assertEqual(s['2']['fail'], 1)

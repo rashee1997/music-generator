@@ -6,91 +6,50 @@
 
 """The engine's data: presets, role profiles, expression profiles, tuning tables and their schema.
 
-Every number the humanizer starts from lives in this module and nowhere else. A preset, a score's
-`humanize` block or a track's overrides name keys here; an unknown key is an error, not a silent no-op.
+Every number the humanizer starts from is data: references/data/presets/engine/engine.json, block `humanize`
+(scripts/engine_data.py), deep-merged with the same file in each project's presets/engine/engine.json. A preset, a
+score's `humanize` block or a track's overrides name keys here; an unknown key is an error, not a silent no-op.
 """
+import engine_data
 import roles as rolelib
 
+_D = engine_data.block('engine', 'humanize')
 
-PRESETS = {
-    # timing_ms = short-scale (<8 beats) per-note jitter sigma; lead_ms = how early the melody sits;
-    # drift_ms = long-scale (>=8 beats) shared ensemble wander; short_share = how much of the short-scale timing
-    # variance is 1/f rather than white motor error. Sogorski, Geisel & Priesemann (2018) measured two power-law
-    # regimes in >100 jazz and rock/pop recordings: a short process below ~8 beats that is much larger in jazz, and a
-    # long process above ~8 beats (the shared tempo drift) that is similar across genres. So `timing_ms` is the
-    # short, genre-dependent part and `drift_ms` the long, shared one - they are not interchangeable.
-    'tight':   dict(timing_ms=3,  drum_ms=2,  lead_ms=8,  drift_ms=3,  vel_sigma=3, rubato=0.00, wander=0.000, strum_ms=4,  ritard=0.20, accent=0.6, short_share=0.15, vel_arch=5,
-                    anticipate_ms=0.0, bar_breath_ms=0.0, ic_agogic_ms=0.0, ic_vel=0.0),    # a grid groove keeps its grid
-    'natural': dict(timing_ms=7,  drum_ms=5,  lead_ms=20, drift_ms=9,  vel_sigma=5, rubato=0.025, wander=0.006, strum_ms=10, ritard=0.35, accent=1.0, short_share=0.22, vel_arch=7),
-    'loose':   dict(timing_ms=12, drum_ms=9,  lead_ms=25, drift_ms=15, vel_sigma=7, rubato=0.04, wander=0.010, strum_ms=16, ritard=0.40, accent=1.2, short_share=0.30, vel_arch=11),
-    'rubato':  dict(timing_ms=9,  drum_ms=6,  lead_ms=28, drift_ms=12, vel_sigma=6, rubato=0.07, wander=0.015, strum_ms=22, ritard=0.50, accent=0.8, short_share=0.30, vel_arch=10),
-    'punchy':  dict(timing_ms=4,  drum_ms=2,  lead_ms=10, drift_ms=4,  vel_sigma=4, rubato=0.01, wander=0.002, strum_ms=6,  ritard=0.20, accent=1.3, upbeat=True, short_share=0.15, vel_arch=6),
-    'bouncy':  dict(timing_ms=5,  drum_ms=3,  lead_ms=12, drift_ms=5,  vel_sigma=5, rubato=0.01, wander=0.003, strum_ms=8,  ritard=0.20, accent=1.4, upbeat=True, short_share=0.18, vel_arch=8),
-}
+# timing_ms = short-scale (<8 beats) per-note jitter sigma; lead_ms = how early the melody sits;
+# drift_ms = long-scale (>=8 beats) shared ensemble wander; short_share = how much of the short-scale timing
+# variance is 1/f rather than white motor error. Sogorski, Geisel & Priesemann (2018) measured two power-law
+# regimes in >100 jazz and rock/pop recordings: a short process below ~8 beats that is much larger in jazz, and a
+# long process above ~8 beats (the shared tempo drift) that is similar across genres. So `timing_ms` is the
+# short, genre-dependent part and `drift_ms` the long, shared one - they are not interchangeable. The values are
+# in the preset file, where a piece can override any of them.
+PRESETS = _D['presets']
 
 
-TIMING = dict(note_lag1=0.5, drift_corr_beats=6.0, vel_dur=0.018, tune_drift_cents=1.2, just_ratio=0.45,
-              push_tempo_power=0.4, subdiv_push_ms=1.2,
-              fractal_beta=0.85, short_scale_beats=8.0, short_share=0.22, vel_time_couple=0.35,
-              duration_contrast=0.06, double_duration=0.10, faster_uphill_ms=2.0, punctuation_ms=12.0,
-              repetition_gap_ms=14.0, high_sharp_cents=1.5, vel_lead_ms=6.0, phrase_tempo_vel=2.0,
-              melodic_charge_vel=2.0, melodic_charge_dur=0.015, harmonic_charge_vel=1.5, harmonic_charge_dur=0.010,
-              # Expressive defaults (a version bump of the humanizer, renderer natural-12): a note a little before a strong beat leans
-              # into it, the last note of a bar lets go, and a surprising note is delayed and louder (Huron's ITPRA / IDyOM
-              # surprise, Danielsen et al. on push and pull). Starting values, not measurements of any one player. A score, a groove
-              # preset or a track says `0.0` to switch one off; `tight` does.
-              ic_agogic_ms=12.0, ic_vel=3.5, h_breath_ms=0.0, anticipate_ms=14.0, bar_breath_ms=18.0,
-              # tempo-relative short-scale spread and the swing on-beat delay; both 0 = old behaviour
-              timing_beat_frac=0.0, timing_cap_ms=40.0, swing_downbeat_ms=0.0)
+TIMING = _D['timing']
 
 
 ELASTIC_KEYS = ('amount', 'corr_beats', 'breaths', 'breath_s')
 
 
-JUST = {1: 11.7, 2: 3.9, 3: 15.6, 4: -13.7, 5: -2.0, 6: -9.8, 7: 2.0, 8: 13.7, 9: -15.6, 10: 17.6, 11: -11.7}
+JUST = {int(k): float(v) for k, v in _D['just'].items()}
 
 
-ROLE = {
-    'melody':  dict(off=-1.0, vel=+8,  gate=1.00, legato=True),    # offset multiplier of lead_ms (negative = early)
-    'lead':    dict(off=-1.0, vel=+8,  gate=1.00, legato=True),    # the same figure under its prominence name
-    'vocal':   dict(off=-0.9, vel=+7,  gate=1.03, legato=True),    # a sung line sits slightly ahead and holds longer
-    'counter': dict(off=-0.4, vel=+2,  gate=1.00, legato=True),
-    'chord':   dict(off=+0.2, vel=-6,  gate=0.95, legato=False),
-    'pad':     dict(off=+0.3, vel=-10, gate=1.02, legato=True),
-    'texture': dict(off=+0.3, vel=-10, gate=1.03, legato=True),    # a grain bed is shaped like a pad, not like an effect
-    'drone':   dict(off=+0.3, vel=-10, gate=1.05, legato=True),    # holds through, never re-attacks on the grid
-    'bass':    dict(off=0.0,  vel=-1,  gate=0.90, legato=False),
-    'arp':     dict(off=+0.1, vel=-4,  gate=0.85, legato=False),
-    'ostinato': dict(off=+0.1, vel=-3, gate=0.94, legato=False),   # repeated cell, but each repeat is played
-    'drum':    dict(off=0.0,  vel=0,   gate=1.00, legato=False),
-    'fx':      dict(off=0.0,  vel=0,   gate=1.00, legato=False),
-    'environment': dict(off=0.0, vel=0, gate=1.00, legato=False),
-}
+ROLE = _D['role']
 
 
 FIG = rolelib.LEAD
 
 
-MOODS = {
-    'tender': dict(vel=-6.0, gate=+0.04, accent=0.85, duration_contrast=0.70, strum=1.35, rubato=1.25),
-    'bright': dict(vel=+5.0, gate=-0.02, accent=1.15, duration_contrast=1.30, strum=0.75, rubato=0.85),
-    'solemn': dict(vel=-3.0, gate=+0.02, accent=1.05, duration_contrast=0.85, strum=1.15, rubato=0.70),
-    'urgent': dict(vel=+4.0, gate=-0.06, accent=1.25, duration_contrast=1.50, strum=0.50, rubato=0.35),
-}
+MOODS = _D['moods']
 
 
-DRUM_PUSH = {36: -3.0, 35: -3.0, 38: +5.0, 40: +5.0, 37: +3.0, 39: +4.0, 42: +1.0, 44: +1.0, 46: +2.0,
-             51: +2.0, 59: +2.0, 49: 0.0, 57: 0.0}
+DRUM_PUSH = {int(k): float(v) for k, v in _D['drum_push'].items()}
 
 
-DRUM_LIMB = {35: 'kick', 36: 'kick', 37: 'stick', 38: 'snare', 39: 'clap', 40: 'snare', 41: 'tom_low',
-             43: 'tom_low', 45: 'tom_mid', 47: 'tom_mid', 48: 'tom_high', 50: 'tom_high',
-             42: 'hat', 44: 'hat', 46: 'hat', 51: 'ride', 53: 'ride', 59: 'ride', 49: 'crash', 52: 'crash',
-             55: 'crash', 57: 'crash'}
+DRUM_LIMB = {int(k): str(v) for k, v in _D['drum_limb'].items()}
 
 
-VEL_LEAD_WORDS = ('piano', 'celesta', 'harpsichord', 'clav', 'marimba', 'vibra', 'xylophone', 'glocken', 'kalimba',
-                  'guitar', 'lute', 'harp', 'sitar', 'santoor', 'kora', 'banjo', 'mandolin', 'dulcimer', 'cimbalom')
+VEL_LEAD_WORDS = tuple(_D['vel_lead_words'])
 
 
 CIRCLE = {0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 1: 7, 8: 8, 3: 9, 10: 10, 5: 11}
@@ -99,16 +58,15 @@ CIRCLE = {0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 1: 7, 8: 8, 3: 9, 10: 10, 5
 NOTE_PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
 
-SWING_BUR_SLOW, SWING_BUR_FAST = 3.5, 1.0
+_SWING = _D['swing']
 
+SWING_BUR_SLOW, SWING_BUR_FAST = float(_SWING['bur_slow']), float(_SWING['bur_fast'])
 
-SWING_BPM_SLOW, SWING_BPM_FAST = 60.0, 280.0
+SWING_BPM_SLOW, SWING_BPM_FAST = float(_SWING['bpm_slow']), float(_SWING['bpm_fast'])
 
+SWING_FLOOR_S = float(_SWING['floor_s'])
 
-SWING_FLOOR_S = 0.095
-
-
-SWING_FIG_DEPTH = 0.6
+SWING_FIG_DEPTH = float(_SWING['fig_depth'])
 
 
 CHORD_ROLES = ('chord', 'pad', 'bass', 'arp', 'texture')

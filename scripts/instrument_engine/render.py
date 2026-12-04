@@ -13,10 +13,12 @@ import math
 
 import numpy as np
 
+import engine_data
 import sound_model
 from instrument_engine import excite, legacy, preset, resonate, schema
 
 SR = schema.SR
+_RAMP = engine_data.block('engine', 'instrument')['ramp']     # anti-click edges, data (references/data/presets/engine)
 
 
 GLIDE_S = 0.14          # a note with `gl` slides in over this long unless it says `gs` (the same default as the sampled path)
@@ -33,10 +35,10 @@ def _ramps(y, attack=True):
     `attack=False` is a joined note: it was already sounding (a slurred or held continuation), so its own fade in
     would be a second onset in the middle of one stroke.
     """
-    ramp = min(len(y), max(1, int(0.003 * SR))) if attack else 0
+    ramp = min(len(y), max(1, int(float(_RAMP['attack_ms']) / 1000.0 * SR))) if attack else 0
     if ramp:
         y[:ramp] *= np.linspace(0.0, 1.0, ramp)
-    fade = min(len(y), max(1, int(0.02 * SR)))
+    fade = min(len(y), max(1, int(float(_RAMP['release_ms']) / 1000.0 * SR)))
     y[-fade:] *= np.linspace(1.0, 0.0, fade)
     return y
 
@@ -44,7 +46,7 @@ def _ramps(y, attack=True):
 def _gate(y, dur):
     """A held note stops when it is released: 30 ms of release, then silence."""
     gate = int(round(float(dur) * SR))
-    rel = max(1, int(0.03 * SR))
+    rel = max(1, int(float(_RAMP['gate_release_ms']) / 1000.0 * SR))
     if gate < len(y):
         y[gate:] = 0.0
         a = max(0, gate - rel)

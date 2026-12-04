@@ -26,9 +26,12 @@ import numpy as np
 from scipy import signal
 
 import dsp
+import engine_data
 import families
 
-NOISE_BANDS = {'bow': (2000.0, 6000.0), 'breath': (1000.0, 4000.0)}     # starting values
+# The bands are data (references/data/presets/engine/engine.json, block `family`): a project overrides them in its own
+# presets/engine/engine.json, and a preset's `noise` block overrides its family's.
+NOISE_BANDS = {k: tuple(v) for k, v in engine_data.block('engine', 'family')['noise_bands'].items()}
 
 
 def _env(y, sr, ms=25.0):

@@ -2259,11 +2259,20 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
         if stems is not None:
             out.extend(masking_rows(stems, score))
             out.extend(critical_band_rows(stems, score))
+            # The ear and chemistry models are proxies of a listener, not measurements of this piece, so the gate table
+            # gets one advisory line for all of them instead of a dozen rows that read like measurements. The detail
+            # stays available: `scripts/helpers/chem_report.py` and `arc_report.py --emotion` print it, and the tier map
+            # still classifies every row id.
             import ear_rows
             ear_summary = ear_rows.summary_for(rendered)
-            out.extend(ear_rows.rows(score, rendered, stems, summary=ear_summary))
+            model_rows = list(ear_rows.rows(score, rendered, stems, summary=ear_summary))
             import chem_rows
-            out.extend(chem_rows.rows(score, rendered, stems, summary=ear_summary, project_dir=project_dir))
+            model_rows += list(chem_rows.rows(score, rendered, stems, summary=ear_summary, project_dir=project_dir))
+            if model_rows:
+                warnings = sum(1 for r in model_rows if str(r[0]).upper() in ('WARN', 'FAIL'))
+                out.append(('INFO', 'model.psychoacoustics',
+                            f'{len(model_rows)} advisory row(s) from the ear and chemistry models ({warnings} WARN/FAIL); '
+                            'a model of a listener, not a measurement of this piece. Detail: helpers/chem_report.py'))
             import env_rows
             out.extend(env_rows.rows(score, rendered, stems, project_dir=project_dir))
             out.extend(nc.modulation_flutter_check(stems, score))

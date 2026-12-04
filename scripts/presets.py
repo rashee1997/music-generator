@@ -76,6 +76,7 @@ KINDS = {
     'mics': dict(required=['character', 'mics']),         # a named microphone setup for a modelled instrument (scripts/instrument_engine/mic_array.py)
     'hybrids': dict(required=['character', 'layers']),   # an instrument of model and SoundFont layers heard as one (scripts/hybrid.py)
     'chem': dict(required=['character']),      # the inferred-neurochemistry model, its mood targets and its genre families (scripts/chem_model)
+    'engine': dict(required=['character']),    # the renderer's and humanizer's starting values, overridden per project (scripts/engine_data.py)
 }
 
 

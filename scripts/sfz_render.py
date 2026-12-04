@@ -55,7 +55,10 @@ CC_STEP_S = 0.015
 # "Sustained note basics"). No measurement fixes these numbers yet, so they are starting values, small enough
 # to stay under the note-to-note spread the humanizer already writes (vel_sigma 5 on a 127 scale).
 NOTE_DYN_KEYS = ('enabled', 'hold_decay_db', 'release_db', 'release_s', 'phrase_gap_s')
-NOTE_DYN = dict(enabled=True, hold_decay_db=1.5, release_db=2.5, release_s=0.12, phrase_gap_s=0.15)
+# Off unless a part asks for it: the arch is an authored phrase shape (a slow loss of support and a phrase-end taper),
+# not a measurement of the library, so it must not colour every SFZ line by default. A preset writes `note_dyn: true`
+# or its own object to enable it.
+NOTE_DYN = dict(enabled=False, hold_decay_db=1.5, release_db=2.5, release_s=0.12, phrase_gap_s=0.15)
 
 
 def note_dyn(blk):
@@ -75,6 +78,8 @@ def note_dyn(blk):
         if unknown:
             raise ValueError(f'note_dyn takes only {", ".join(NOTE_DYN_KEYS)} (got {", ".join(unknown)})')
         cfg = dict(NOTE_DYN, **raw)
+        if 'enabled' not in raw:
+            cfg['enabled'] = True        # naming the block asks for the arch; only `enabled: false` switches it off
     else:
         raise ValueError(f'note_dyn must be true, false or an object, got {raw!r}')
     return cfg if cfg.get('enabled') else None

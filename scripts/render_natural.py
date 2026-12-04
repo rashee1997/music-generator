@@ -69,6 +69,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cut_windows
 import bank_performance
 import dsp
+import engine_data
 import humanize as hz
 import soundbank as sb
 import stem_cache
@@ -99,33 +100,28 @@ BOWED = {'violin', 'viola', 'cello', 'double_bass', 'contrabass', 'strings', 'st
          'fast_strings', 'synth_strings', 'tremolo_strings', 'fiddle', 'bowed_pad', 'choir', 'choir_aahs', 'oohs',
          'voice_oohs', 'warm_pad', 'pad', 'halo_pad', 'sweep_pad', 'choir_pad', 'polysynth', 'atmosphere',
          'soundtrack', 'organ', 'pipe_organ', 'church_organ', 'reed_organ', 'harmonium', 'accordion', 'synth_voice'}
-VIBRATO_DEFAULT = {
-    'violin': (24, 5.8, 0.22), 'viola': (22, 5.5, 0.25), 'cello': (22, 5.2, 0.28), 'double_bass': (12, 4.8, 0.3),
-    'strings': (7, 5.5, 0.3), 'string_ensemble': (7, 5.5, 0.3), 'slow_strings': (7, 5.2, 0.35),
-    'fiddle': (20, 6.0, 0.2), 'flute': (4.5, 5.0, 0.3), 'piccolo': (6, 5.2, 0.3), 'oboe': (10, 5.4, 0.3),
-    'english_horn': (10, 5.2, 0.3), 'sax': (16, 5.4, 0.35), 'alto_sax': (16, 5.4, 0.35), 'tenor_sax': (18, 5.0, 0.35),
-    'soprano_sax': (14, 5.6, 0.3), 'baritone_sax': (14, 4.8, 0.4), 'trumpet': (7, 5.4, 0.4), 'horn': (6, 5.0, 0.4),
-    'french_horn': (6, 5.0, 0.4), 'trombone': (8, 5.0, 0.4), 'clarinet': (0, 5, 0), 'bassoon': (6, 5.0, 0.4),
-    'choir': (6, 5.4, 0.3), 'oohs': (8, 5.4, 0.3), 'shakuhachi': (14, 5.0, 0.3), 'ocarina': (8, 5.0, 0.3),
-    'synth_voice': (10, 5.5, 0.3), 'harmonica': (10, 5.0, 0.3), 'solo_vox': (22, 5.6, 0.3),
-}
+# The renderer's starting values are data (references/data/presets/engine/engine.json, block `render`), deep-merged
+# with each project's presets/engine/engine.json: a piece overrides a vibrato table, the drum heuristics or an
+# articulation curve without a code change. `world.py` adds the traditions that live beside the GM names; the preset wins on a clash.
+_RENDER = engine_data.block('engine', 'render')
+VIBRATO_DEFAULT = {k: tuple(v) for k, v in _RENDER['vibrato_default'].items()}
 import world as _world
 SUSTAINED |= _world.SUSTAINED
 BOWED |= _world.BOWED
 VIBRATO_DEFAULT.update(_world.VIBRATO)
-GLIDE_S = 0.14          # a note with 'gl' (cents) starts that far off pitch and slides in over this long
+GLIDE_S = float(_RENDER['glide_s'])     # a note with 'gl' (cents) starts that far off pitch and slides in over this long
 HAND_PERC_WORDS = ('tabla', 'darbuka', 'djembe', 'bongo', 'conga', 'doumbek', 'riq', 'kanjira', 'tombak', 'dhol')
 # repeated strokes alternate to the family's next sample: {pitch: (alt, probability of a swap)}
-ALT_KEY = {60: (62, 0.35), 62: (60, 0.35),          # bongo_high <-> conga_mute (hand percussion)
-           38: (40, 0.30), 40: (38, 0.30),          # snare <-> electric snare
-           36: (35, 0.25), 35: (36, 0.25),          # kick <-> acoustic bass drum
-           42: (44, 0.20), 44: (42, 0.20)}          # closed hat <-> pedal hat
+ALT_KEY = {int(k): (int(v[0]), float(v[1])) for k, v in _RENDER['alt_key'].items()}
 # one-sample percussion: a sample swap would be obvious, so vary level and timing instead
-SINGLE_HIT = {39, 54, 82}
+SINGLE_HIT = {int(p) for p in _RENDER['single_hit']}
 PLUCK = {'acoustic_guitar', 'nylon_guitar', 'steel_guitar', 'harp', 'oud', 'kora', 'guzheng'}
-PLUCK_TAIL_S = 0.22                                 # minimum body ring after note-off, so a guitar is not cut dead
-LEVEL_BY_ROLE = {'melody': -3, 'counter': -6, 'chord': -8, 'pad': -11, 'bass': -6, 'arp': -9, 'drum': -7, 'fx': -10}
-DYN_RANGE_DB = 18.0
+PLUCK_TAIL_S = float(_RENDER['pluck_tail_s'])       # minimum body ring after note-off, so a guitar is not cut dead
+DYN_RANGE_DB = float(_RENDER['dyn_range_db'])
+CONTROL_STEP_S = float(_RENDER['control_step_s'])
+MICRO = _RENDER['micro']
+DRUM = _RENDER['drum']
+EXPR = _RENDER['expr']
 REPORT = {}
 
 
@@ -306,29 +302,36 @@ def bend_value(cents):
 
 
 def _expr_curve(kind, n_steps, dur, rng):
-    """Relative loudness (0..1] over the life of one note."""
+    """Relative loudness (0..1] over the life of one note. Shapes: `render.expr` in the engine preset."""
     x = np.linspace(0, 1, n_steps)
     t = x * dur
     if isinstance(kind, dict):
-        atk = float(kind.get('attack_s', 0.05))
-        dec = float(kind.get('decay_s', 0.1))
-        sus = float(kind.get('sustain_level', 0.7))
-        rel = float(kind.get('release_s', 0.1))
+        d = dict(EXPR['adsr'])
+        d.update(kind)
+        atk, dec = float(d['attack_s']), float(d['decay_s'])
+        sus, rel = float(d['sustain_level']), float(d['release_s'])
         a_s, d_s, r_s = max(atk, 1e-4), max(dec, 1e-4), max(rel, 1e-4)
         g = np.select([t < atk, t < atk + dec, t < dur - rel],
                       [t / a_s, 1.0 - (1.0 - sus) * ((t - atk) / d_s), sus],
                       default=sus * np.maximum(0.0, (dur - t) / r_s))
         return np.clip(g, 0.05, 1.0)
     if kind == 'bow':
-        g = 0.55 + 0.45 * (0.5 - 0.5 * np.cos(np.pi * np.clip(t / 0.14, 0, 1)))      # raised-cosine attack, no hump swell
-        g *= 1 - 0.18 * np.clip((x - 0.82) / 0.18, 0, 1) ** 1.5 if dur > 0.5 else 1
+        c = EXPR['bow']
+        floor = float(c['attack_floor'])
+        g = floor + (1.0 - floor) * (0.5 - 0.5 * np.cos(np.pi * np.clip(t / float(c['attack_s']), 0, 1)))
+        if dur > float(c['min_dur_s']):       # the last stretch lets go as the bow leaves the string
+            start, depth = float(c['taper_start']), float(c['taper_depth'])
+            g = g * (1 - depth * np.clip((x - start) / (1.0 - start), 0, 1) ** float(c['taper_power']))
     elif kind == 'breath':
-        g = 0.7 + 0.3 * (0.5 - 0.5 * np.cos(np.pi * np.clip(t / 0.08, 0, 1)))        # raised-cosine attack; no sine tremolo (it reads as flutter)
-        g *= 1 - 0.10 * np.clip((x - 0.55) / 0.45, 0, 1)
+        c = EXPR['breath']
+        floor = float(c['attack_floor'])
+        g = floor + (1.0 - floor) * (0.5 - 0.5 * np.cos(np.pi * np.clip(t / float(c['attack_s']), 0, 1)))
+        start, depth = float(c['taper_start']), float(c['taper_depth'])
+        g = g * (1 - depth * np.clip((x - start) / (1.0 - start), 0, 1))
     elif kind == 'pluck':                 # sitar, kora, guitar: an instant strike, then the string rings down
-        g = np.exp(-3.0 * t / max(dur, 0.2))
+        g = np.exp(-float(EXPR['pluck']['decay_k']) * t / max(dur, float(EXPR['pluck']['min_dur_s'])))
     elif kind == 'mallet':                # balafon, marimba, kalimba: a bright strike, a softer ring
-        g = np.exp(-1.6 * t / max(dur, 0.2))
+        g = np.exp(-float(EXPR['mallet']['decay_k']) * t / max(dur, float(EXPR['mallet']['min_dur_s'])))
     else:
         g = np.ones(n_steps)
     return np.clip(g / max(g.max(), 1e-6), 0.05, 1.0)
@@ -1122,6 +1125,8 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         # and layered handclaps get a second (softer) pair of hands
         hand = any(k in str(tr.get('name', '')).lower() for k in HAND_PERC_WORDS)
         jrng = np.random.default_rng(seed + 7)
+        _d, _clap, _flam = DRUM, DRUM['clap'], DRUM['flam']
+        _jit, _rapid_s = DRUM['level_jitter'], DRUM['rapid_s']
         last_t = {}
         # A drum note is released 120 ms in. When the next hit of the same pitch lands sooner than that - a humanized
         # 16th at 112 bpm can close by 20 ms - the release cut the *new* hit instead of the old one, and that hit went
@@ -1130,37 +1135,42 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         # never outlives the note it belongs to.
         rel, _nxt = [], {}
         for e in reversed(ev):
-            t = e['t'] + 0.12
+            t = e['t'] + float(_d['release_s'])
             if e['p'] in _nxt:
-                t = max(e['t'] + 0.005, min(t, _nxt[e['p']] - 0.004))
+                t = max(e['t'] + float(_d['min_sound_s']), min(t, _nxt[e['p']] - float(_d['pre_next_s'])))
             rel.append(t)
             _nxt[e['p']] = e['t']
         rel.reverse()
         calls, rels = {}, {}
         for i, e in enumerate(ev):
             lvl = dyn_level(e['t'])
-            v = e['v'] * (0.72 + 0.28 * lvl)
+            v = e['v'] * (float(_d['level_base']) + float(_d['level_gain']) * lvl)
             p = e['p']
             dt = e['t'] - last_t.get(p, -9.0)
-            rapid = dt < (0.4 if p in SINGLE_HIT else 0.35)
+            rapid = dt < (float(_rapid_s['single_hit']) if p in SINGLE_HIT else float(_rapid_s['other']))
             if rapid:
-                v *= 1 + jrng.normal(0, 0.05)                      # same sample, never the same level
+                v *= 1 + jrng.normal(0, float(_jit['rapid']))       # same sample, never the same level
             if hand:
-                v *= 1 + jrng.normal(0, 0.07)                      # accent variation (vel_sigma ~9)
+                v *= 1 + jrng.normal(0, float(_jit['hand']))        # accent variation (vel_sigma ~9)
             alt = ALT_KEY.get(p)
             if alt and rapid and jrng.random() < alt[1]:
                 p = alt[0]                                         # the family's next sample (round robin)
-            if p == 39 and e['v'] > 90 and jrng.random() < 0.35:    # a clap is several pairs of hands, not one sample
-                off = jrng.uniform(-0.008, 0.008)
-                t_on, t_off = max(0.0, e['t'] + off), max(0.0, e['t'] + off) + 0.1
-                calls.setdefault(37, []).append((t_on, 'on', 37, int(np.clip(v * 0.28, 1, 127))))
+            if p == 39 and e['v'] > float(_clap['velocity_min']) and jrng.random() < float(_clap['probability']):
+                # a clap is several pairs of hands, not one sample
+                off = jrng.uniform(-float(_clap['spread_s']), float(_clap['spread_s']))
+                t_on = max(0.0, e['t'] + off)
+                t_off = t_on + float(_clap['length_s'])
+                calls.setdefault(37, []).append((t_on, 'on', 37, int(np.clip(v * float(_clap['level']), 1, 127))))
                 calls.setdefault(37, []).append((t_off, 'off', 37, 0))
                 rels.setdefault(37, []).append(t_off)
             last_t[e['p']] = e['t']
-            if hand and jrng.random() < 0.25 and e['v'] / 127.0 > 0.5 and e['t'] > 0.04:   # 32nd-note flam: soft hit 25 ms before
-                calls.setdefault(p, []).append((e['t'] - 0.025, 'on', p, int(np.clip(v * 0.3, 1, 127))))
-                calls.setdefault(p, []).append((e['t'] - 0.013, 'off', p, 0))
-                rels.setdefault(p, []).append(e['t'] - 0.013)
+            if (hand and jrng.random() < float(_flam['probability'])
+                    and e['v'] / 127.0 > float(_flam['velocity_frac_min']) and e['t'] > 0.04):
+                # 32nd-note flam: a soft hit just before the written one
+                calls.setdefault(p, []).append((e['t'] + float(_flam['offset_s']), 'on', p,
+                                                int(np.clip(v * float(_flam['level']), 1, 127))))
+                calls.setdefault(p, []).append((e['t'] + float(_flam['offset_s']) + float(_flam['gate_s']), 'off', p, 0))
+                rels.setdefault(p, []).append(e['t'] + float(_flam['offset_s']) + float(_flam['gate_s']))
             calls.setdefault(p, []).append((e['t'], 'on', p, int(np.clip(round(v), 1, 127))))
             # The synth is told to release the hit at `rel` as well as the stem being faded there: without a note-off every hit keeps its voice,
             # and a part of a few hundred hits (a kick in a long cue) runs out of voices and goes silent from some point on, with no error.
@@ -1187,7 +1197,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                                          ms=ms, skip_sounding=skip_sounding)
             # every drum note is released while the sample is still ringing: a hard cut there is a click. The release
             # is 120 ms in, or just before the next hit of the same pitch when that lands sooner (`rel`).
-            part = dsp.fade_out_at(part, sr=SR, times=rels.get(p, ()), ms=4.0)
+            part = dsp.fade_out_at(part, sr=SR, times=rels.get(p, ()), ms=float(_d['fade_ms']))
             if hit is None:
                 hit = part
             else:
@@ -1256,9 +1266,9 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         expr_kind = inst_cfg['expression']
     if expr_kind is None:
         expr_kind = 'bow' if inst in BOWED else ('flat' if inst in _world.PLUCKED else ('breath' if per_note else 'flat'))
-    step = 0.006
+    step = CONTROL_STEP_S
     _bloom = (families.effective(inst_cfg, tr) or {}).get('bloom') or {}
-    bloom_ramp_s = float(_bloom.get('ramp_s', 0.35))        # no declared family or bloom: the ramp it always had
+    bloom_ramp_s = float(_bloom.get('ramp_s', MICRO['bloom_ramp_s']))   # no declared family or bloom: the ramp it always had
     bloom_start = float(_bloom.get('start_depth', 0.0))
 
     if per_note:
@@ -1305,25 +1315,27 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             g = _expr_curve(expr_kind, n_steps, dur, rng)
             if inst in BOWED:                      # a bow change is audible: alternate strokes and dip the first 50 ms
                 if j % 2:
-                    fade = np.clip(1.0 - np.arange(n_steps) * step / 0.05, 0.0, 1.0)
-                    g = g * (1.0 - 0.06 * fade)
+                    fade = np.clip(1.0 - np.arange(n_steps) * step / float(MICRO['bow_change_window_s']), 0.0, 1.0)
+                    g = g * (1.0 - float(MICRO['bow_change_dip']) * fade)
             lv = np.asarray(dyn_level(ts_), dtype=float) * g
             if joint:
                 xf = max(1e-3, leg['crossfade_ms'] / 1000.0)
                 start = leg['start_cc'] / 127.0
                 lv = lv * (start + (1.0 - start) * np.clip((ts_ - t_on) / xf, 0.0, 1.0))
             # initial state BEFORE the note-on, so it starts at the right level and pitch
-            micro_spread = 0.8 if role in ('chord', 'pad') else 3.0     # a chord's notes must not beat against each other
+            # a chord's notes must not beat against each other, so they get a narrower spread than a line
+            micro_spread = float(MICRO['detune_cents_chord_pad'] if role in ('chord', 'pad') else MICRO['detune_cents_other'])
             micro = rng.normal(0, micro_spread) + detune + e.get('c', 0.0)
             glide = e.get('gl', 0.0)
             gs = e.get('gs', GLIDE_S)                # meend glide length (per note), default GLIDE_S
             if inst in BOWED:                        # bowed strings: glides stay within 2 semitones, 0.08-0.15 s (no siren)
                 glide = float(np.clip(glide, -200, 200))
                 gs = float(np.clip(gs, 0.08, 0.15))
-            depth = vib.get('depth_cents', 0) * (0.8 + 0.4 * rng.random())
+            _dj = float(MICRO['depth_jitter'])
+            depth = vib.get('depth_cents', 0) * (1.0 - _dj / 2.0 + _dj * rng.random())
             if role in ('chord', 'pad'):
                 depth = 0.0     # each note would get its own LFO phase: that is the chorus beating, not the detune
-            rate = vib.get('rate_hz', 5.5) * (1 + rng.normal(0, 0.04))
+            rate = vib.get('rate_hz', 5.5) * (1 + rng.normal(0, float(MICRO['rate_jitter'])))
             delay = e.get('vd', vib.get('delay_ms', 250) / 1000.0)     # nyasa notes: vibrato waits longer
             phase = rng.random() * 6.283
             vph = vdep = None

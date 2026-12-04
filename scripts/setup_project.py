@@ -100,13 +100,14 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     spaces_dir = presets_dir / 'spaces'
     mix_dir = presets_dir / 'mix'
     perf_dir = presets_dir / 'performance'   # what a bank or a model does beyond one note per key (bank_performance.py)
+    engine_dir = presets_dir / 'engine'      # this piece's overrides of the renderer's starting values (engine_data.py)
     sfx_dir = presets_dir / 'sfx'            # one-hit effect presets (optional: the shipped defaults work without it)
     video_dir = presets_dir / 'video'        # scoring to picture: probe, direction map, mix, master, mux (scripts/video_score.py)
     gate_dir = presets_dir / 'gate'          # this piece's gate profile (gate_profiles.py new <name> --project <dir>)
     ref_dir = proj_dir / 'reference'         # measured real-sound metrics (reference/<slug>.json), URLs and licences
     slug = ''.join(c if c.isalnum() else '_' for c in title.lower()).strip('_') or 'piece'
 
-    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
+    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, engine_dir, sfx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
         d.mkdir(parents=True, exist_ok=True)
 
     # The emotion arc is mandatory too (AGENTS.md step 4.10). The template is invalid on purpose - an empty brief, no research and
@@ -376,6 +377,19 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                             "inert until the engine can deliver it: a bank built with soundbank_build.py, or a model that has takes"}
     with open(perf_dir / 'performance.json', 'w', encoding='utf-8') as f:
         json.dump(perf_preset, f, indent=2)
+    # This piece's overrides of the renderer's starting values: the balance, the per-instrument vibrato, the drum
+    # behaviour, the articulation curves, the humanizer's presets. It deep-merges over
+    # references/data/presets/engine/engine.json (scripts/engine_data.py), so write only what this piece changes and
+    # leave the blocks it keeps out. An unknown key is refused, not ignored: it would look applied and never be read.
+    engine_preset = {
+        "character": "ONE SENTENCE: what this piece needs of the engine's balance or playing laws and why",
+        "note": "list only what differs from references/data/presets/engine/engine.json; e.g. render.vibrato_default, "
+                "render.drum, render.expr, humanize.presets. engine_data.py check --project <dir> validates it",
+        "render": {},
+        "humanize": {}
+    }
+    with open(engine_dir / 'engine.json', 'w', encoding='utf-8') as f:
+        json.dump(engine_preset, f, indent=2)
 
     # 3. Generate declarative scores/main_score.json
     score_content = {
@@ -450,7 +464,7 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
 
 Project Architecture:
   1. Direction : direction/direction_sheet.json
-  2. Presets   : presets/instruments/, presets/vocals/, presets/spaces/, presets/mix/, presets/sfx/, presets/video/ (+ environments/ if ambience was asked)
+  2. Presets   : presets/instruments/, presets/vocals/, presets/spaces/, presets/mix/, presets/engine/, presets/sfx/, presets/video/ (+ environments/ if ambience was asked)
   3. Score     : scores/main_score.json
   4. Execution : pipeline.py scores/main_score.json
 """
