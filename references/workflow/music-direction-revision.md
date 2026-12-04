@@ -9,7 +9,7 @@ load_when:
 
 # Music direction: revision half
 
-This continues [`music-direction.md`](music-direction.md) after section 2.12.
+This continues [`music-direction-fields.md`](music-direction-fields.md) from section 2.12.
 ## 3. Decide in the order listeners weigh cues
 
 Mode is the strongest cue for happy and sad; tempo, register, dynamics, articulation and timbre follow, and the cues

@@ -1,3 +1,13 @@
+---
+title: Choosing a library
+summary: The four questions before a download, so a part gets the source it needs and nothing more is fetched.
+tags: [library, download, licence, catalog, sfz, bank, selection]
+load_when:
+  - a score names an instrument the engine has no preset for
+  - deciding between a model, an installed bank and a download
+  - a licence has to be read before a library is used
+---
+
 # Choosing a library - the decision an agent makes before downloading anything
 
 A score names an instrument ("solo cello", "trailer brass", "glass harmonica"). Turning that into sound has three

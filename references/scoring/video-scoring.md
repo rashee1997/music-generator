@@ -88,7 +88,7 @@ The picture is not four scalars. `analysis/reel_<id>_context.json` holds:
 | **motion beat** (frames) | where does the picture pulse | peaks with strength and direction, plus `cut_phase` (bpm, offset, confidence, worst residual) |
 
 `shot_scale` implements the rule the direction guide already states: the further the camera, the
-bigger the music may be (`references/workflow/music-direction.md` §2.4). A close-up caps the density;
+bigger the music may be (`references/workflow/music-direction-fields.md` §2.4). A close-up caps the density;
 a wide allows the band. The cap is a preset table, and the gate measures the density that actually
 resulted, not the intention.
 

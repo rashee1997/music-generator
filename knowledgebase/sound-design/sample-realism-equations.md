@@ -69,7 +69,7 @@ laws below to the rendered stem, from the written velocity of each note.
   2014). Listeners without training hear the difference in the variability and judge how "together" a performance sounds.
 - **In the engine:** `ensemble_expand` defaults to `spread_ms` 10 (a peak offset, about 6 ms SD), two to five times tighter than
   those measurements. That is a likely part of a "too tight, too clean" section. It is left at its default, because changing it
-  changes every render (AGENTS.md section 11, rule 5); a score or preset states `ensemble.spread_ms` 20-35 for a string section as a
+  changes every render (CHECKLIST.md section 11, rule 5); a score or preset states `ensemble.spread_ms` 20-35 for a string section as a
   starting value and the section rows say whether it is too loose.
 
 ## 5. Velocity to level (context)

@@ -109,7 +109,7 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
         d.mkdir(parents=True, exist_ok=True)
 
-    # The emotion arc is mandatory too (AGENTS.md step 4.10). The template is invalid on purpose - an empty brief, no research and
+    # The emotion arc is mandatory too (CHECKLIST.md step 4.10). The template is invalid on purpose - an empty brief, no research and
     # placeholder words - so the pipeline's [EMOTION] stage says it is unfilled until the brief and the research are written in.
     chem_dir = gate_dir / 'chem'
     chem_dir.mkdir(parents=True, exist_ok=True)

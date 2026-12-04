@@ -118,7 +118,7 @@ def assemble(cuesheet, film_dir, duration_s, cfg=None, reel=None, cue_reports=No
     """(audio, report). A silent cue is a gap, not a mistake: silence is a cue.
 
     cue_reports ({id: report}, see load_cue_reports): when given, only a cue whose report says PASSED
-    is placed (AGENTS 9.2); any other cue is left out and named, so reel.placement fails.
+    is placed (CHECKLIST.md 9.2); any other cue is left out and named, so reel.placement fails.
     """
     cfg = dict(DEFAULTS, **(cfg or {}))
     sr = int(cfg['sample_rate'])

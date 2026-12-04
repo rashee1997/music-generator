@@ -291,15 +291,8 @@ phrase where the coupling is fully developed. They are never read off the `vibra
   quiet late can still read differently against a bed than the old symmetric arch.
 - Pedalboard (`add_vocal_*`, `apply_vocal_dsp`) is imported on use and needs the skill venv.
 
-## 12. Compatibility and migration
+## 12. Compatibility, migration and layers
 
-Old flat keys, the old nested preset keys (`formant_profile`, `articulation.attack_ms/vib_*/tremolo_*`) and the style identifiers
-all still work (`config.resolve`); `waveguide.mode: table` restores the old tables exactly and the module API is unchanged. Differences a user can hear versus the old engine: no per-note peak normalisation; notes
-connect instead of dropping out; `c` now works in cents; chorus default mix 0.25 (was 0.4); `qawwali_devotional` now gets its
-saturation; `harmonic_lock`, `bandwidths` and style registers now act. The three shipped vocal presets were converted to the new
-schema (they had no effect before). `tests/legacy_vocals.py` keeps the old code for A/B and benchmarks.
+Old flat keys, the old nested keys (`formant_profile`, `articulation.attack_ms/vib_*/tremolo_*`) and the style identifiers still work (`config.resolve`); `waveguide.mode: table` restores the old tables with an unchanged API. Audible changes: no per-note peak normalisation, notes connect, `c` in cents, chorus mix 0.25, `qawwali_devotional` saturated, and `harmonic_lock`/`bandwidths`/style registers acting. The shipped presets were converted (they had no effect before) and `tests/legacy_vocals.py` keeps the old code for A/B.
 
-## 12. Layers (sections)
-
-`ensemble.layers` renders each section with its own config (`layer_config`), seed offset and velocity band, then sums them; `info.layers`
-and each voice's `group` say which section sang. Without layers the render is bit-identical to before. See `vocals-and-choirs.md` section 6.
+`ensemble.layers` renders each section with its own config, seed offset and velocity band; `info.layers` and each voice's `group` say which section sang, and without layers the render is bit-identical to before (`vocals-and-choirs.md` section 6).

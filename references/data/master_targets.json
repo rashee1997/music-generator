@@ -6,7 +6,7 @@
   "true_peak": -1.5,
   "tone": "neutral",
   "glue": true,
-  "source": "AES TD1008 (2021) music target of -16 LUFS (scripts/mix_engine/standards.py aes_td1008) with the skill's own -1.5 dBTP ceiling, as AGENTS.md section 4 states; a starting value until the delivery spec is known. It was -14.0 compiled into three modules, which is Spotify's normalisation level (standards.py), not a mastering default."
+  "source": "AES TD1008 (2021) music target of -16 LUFS (scripts/mix_engine/standards.py aes_td1008) with the skill's own -1.5 dBTP ceiling, as CHECKLIST.md section 4 states; a starting value until the delivery spec is known. It was -14.0 compiled into three modules, which is Spotify's normalisation level (standards.py), not a mastering default."
  },
  "profiles": {
   "streaming": {

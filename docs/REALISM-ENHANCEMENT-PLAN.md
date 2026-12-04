@@ -84,7 +84,7 @@ Checked against the engine and the banks, not against one project:
 6. Chase writing. A key raise (semitone, whole tone, minor third) on an ostinato lands best with a dramatic switch on screen; violas often carry the pulse; octatonic colour for instability. Status: opinion. https://www.robin-hoffmann.com/?p=1916, https://www.highonfilms.com/string-the-action-action-movie-composition-techniques/
 7. Not found: a sourced rule for counter-melody in action cues, an air-band recovery method for band-limited SoundFonts, a figure for how long the silence after an impact should last. These stay "measure first".
 
-No number from this list goes into a preset without the words "starting value" (AGENTS.md rule 16).
+No number from this list goes into a preset without the words "starting value" (CHECKLIST.md rule 16).
 
 ## 3b. Free and CC0 bank survey (revision 2)
 
@@ -94,7 +94,7 @@ Constraint found: from this container `github.com`, `api.github.com`, `musical-a
 |---|---|---|---|---|
 | VSCO 2 Community Edition (Versilian) | WAV + SFZ | CC0 1.0 | layer counts not found in results | strongest open orchestral source; needs SFZ path or conversion. https://versilian-studios.com/vsco-community/, https://www.github.com/sgossner/VSCO-2-CE |
 | VCSL (Versilian Community Sample Library) | WAV + SFZ | CC0 | draws on VSCO 2 CE; counts not found | broad CC0 source (percussion, ethnic, keys). https://github.com/sgossner/VCSL |
-| Sonatina Symphonic Orchestra | SFZ (SF2 build exists) | CC Sampling Plus 1.0, not CC0 | not found; AGENTS.md section 5 already uses it | keep as the SFZ fallback; licence needs attribution and a no-advertising reading. https://github.com/peastman/sso |
+| Sonatina Symphonic Orchestra | SFZ (SF2 build exists) | CC Sampling Plus 1.0, not CC0 | not found; CHECKLIST.md section 5 already uses it | keep as the SFZ fallback; licence needs attribution and a no-advertising reading. https://github.com/peastman/sso |
 | University of Iowa MIS | AIFF mono | "free, no restrictions" per announcement, not a formal licence | three dynamics (pp, mf, ff per file names), anechoic, dry | best real ff/pp source for winds, brass, strings; licence wording must be re-read before shipping a derived bank. https://theremin.music.uiowa.edu/MIS.html |
 | CC0 Orchestra compilation (musical-artifacts 5457) | SF2, about 9 MB | CC0 / public domain | small, based on Mini Cheapy Orchestra; no layer data | usable as a CC0 fallback, not a quality upgrade. https://musical-artifacts.com/artifacts/5457 |
 | NeoSoundFonts neo-orchestra-hq | SF2 | CC0-1.0 | not found | candidate; lineage of the original is questionable, audit before trusting. https://github.com/NeoSoundFonts/neo-orchestra-hq-realistic-sf2 |
@@ -102,7 +102,7 @@ Constraint found: from this container `github.com`, `api.github.com`, `musical-a
 | Aegean Symphonic Orchestra, St. James Orchestra, soundfonts4u set | SF2 | mixed, several CC BY-NC / unclear | some multi-layer | **not eligible** unless a licence file is read: unlicensed = all rights reserved (MuseScore forum guidance). https://sites.google.com/view/hed-sounds/aegean-symphonic-orchestra, https://www.zanderjaz.com/downloads/soundfonts/st-james-orchestra/ |
 | MuseScore General | SF2 | MIT | measured: zero zones (1b) | stays as the general GM fallback |
 
-Conversion route for SFZ/WAV sources into one SF2 (so the existing TinySoundFont path plays real velocity layers): ConvertWithMoss (free; reads SFZ and writes SF2, detects velocity layers from file-name patterns, one report of both layers written with the same velocity value, so verify) or Polyphone's `-1` SFZ-to-SF2 command (a forum thread says there is no real batch mode). Status: web result, unverified. A third route needs no conversion: play the SFZ library through the existing `sfizz_render` path (AGENTS.md section 3b/5), which already supports `xfin/xfout`, `fil_veltrack` and `ampeg_vel2attack`.
+Conversion route for SFZ/WAV sources into one SF2 (so the existing TinySoundFont path plays real velocity layers): ConvertWithMoss (free; reads SFZ and writes SF2, detects velocity layers from file-name patterns, one report of both layers written with the same velocity value, so verify) or Polyphone's `-1` SFZ-to-SF2 command (a forum thread says there is no real batch mode). Status: web result, unverified. A third route needs no conversion: play the SFZ library through the existing `sfizz_render` path (CHECKLIST.md section 3b/5), which already supports `xfin/xfout`, `fil_veltrack` and `ampeg_vel2attack`.
 
 ## 4. Phases
 
@@ -129,7 +129,7 @@ Each phase ends with a measurement that can fail, so it cannot pass by claim.
 - Transient shaper applied to roles beyond drum/arp, by preset key.
 
 **P3. Time and form.**
-- Humanize: per-role anticipation and bar-end breath keys, opt-in (AGENTS.md rule 5 of section 11: defaults must not change).
+- Humanize: per-role anticipation and bar-end breath keys, opt-in (CHECKLIST.md rule 5 of section 11: defaults must not change).
 - Stinger support: a hit with `kind: cut` plus a declared `silence_after_s`, checked by the existing hit window; the gate already allows a hard cut inside the +-150 ms window.
 - Direction sheet: a `harmony_plan` field (root per section, key change, counter-hook) and a craft-pass question for it; `compose.py` helper for sequence/key raise.
 

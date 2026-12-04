@@ -1,3 +1,13 @@
+---
+title: Measured rooms and modelled bodies
+summary: A recorded impulse response as the piece's reverb, and a dense body response for a modelled instrument, both as preset data.
+tags: [room, impulse, response, reverb, spectral, model, measured]
+load_when:
+  - a space should be a real recorded room instead of the synthetic tail
+  - an impulse response needs converting or declaring its licence
+  - a modelled instrument needs a body response
+---
+
 # Measured rooms and modelled bodies
 
 The shared reverb of a piece can be a recorded room impulse response instead of the synthetic tail, and a modelled

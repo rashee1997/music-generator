@@ -25,7 +25,7 @@ first note, the direction sheet's `meter` block says which bars the piece is in 
 
 Use 4/4 when the pulse is the subject (a groove, a march, a loop, a four-on-the-floor cue). For breath, a folk
 idiom, a limp, a ritual or a chase, another bar is usually the point; the table of what each one does is in
-`music-direction.md` section 2.14. Two rules keep it musical:
+`references/workflow/music-direction-fields.md` section 2.14. Two rules keep it musical:
 
 - **Change at a section turn.** A meter change mid-phrase is a cut, not a modulation; if the phrase is built to be
   cut, say so in `why`.

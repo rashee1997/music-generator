@@ -107,7 +107,7 @@ def _flat(cfg, key, v, warn):
     elif key == 'peak_trim':                                 # opt-in: cap a hot ensemble sum before the limiter
         cfg['peak_trim'] = float(v)
     elif key == 'waveguide':
-        # The tract model is data (AGENTS.md §16): a preset may pick the mode and override geometry, but an unknown
+        # The tract model is data (CHECKLIST.md §16): a preset may pick the mode and override geometry, but an unknown
         # mode is an error, never a silent fallback to the fixed table.
         if not isinstance(v, dict):
             warn.append('waveguide must be an object')

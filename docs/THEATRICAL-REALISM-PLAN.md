@@ -33,7 +33,7 @@ Measurement: `scripts/realism_report.py`.
 7. 8-16 kHz share at the loudest against the quietest frames;
 8. bar-scale tempo deviation from the score's tempo map, excluding the final ritardando.
 
-Thresholds are starting values, not gate rows (`references/mixing/quality-gate.md` 3h). Each row has a positive
+Thresholds are starting values, not gate rows (`references/mixing/quality-gate-advisory.md` 3h). Each row has a positive
 and a negative control in `tests/test_realism_report.py`; a measurement that cannot fail is not a measurement.
 
 ## 3. Phase 1: the couplings, opt-in (done)

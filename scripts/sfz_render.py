@@ -175,7 +175,7 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
     pname = patch_name.lower()
     patch_legato = 'legato' in pname and overlap > 0
     per_note = any('art' in e for e in ev)
-    # Slurred legato (AGENTS.md section 3b): consecutive notes with art "legato" are one bow stroke. Only on bowed/blown sustaining patches.
+    # Slurred legato (CHECKLIST.md section 3b): consecutive notes with art "legato" are one bow stroke. Only on bowed/blown sustaining patches.
     slur_ok = per_note and not any(w in pname for w in ('staccato', 'marcato', 'pizz', 'tremolo', 'spiccato', 'col legno', 'harmonics'))
     slur_ov = float(blk.get('slur_overlap_s', 0.025))                    # 20-30 ms into the next note's attack
     glide_c = float(blk.get('slur_glide_cents', -20.0))                  # tiny pitch glide into a slurred note

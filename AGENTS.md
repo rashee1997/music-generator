@@ -3,7 +3,7 @@
 Read this file first and follow it.
 
 This file governs ALL music generation work in this skill. Read `SKILL.md` after it, and
-`references/workflow/checklist.md` when you need the step-by-step order.
+`CHECKLIST.md` when you need the step-by-step order.
 
 **You cannot hear.** The pipeline's numbers and `listen.py` are your ears. The first render is a draft.
 Scripts execute decisions — you make them.
@@ -34,7 +34,7 @@ So, out of the box:
 5. **Prefer the bolder choice when both are defensible.** A safe 4/4 bed with a GM pad is a valid answer to a
    vague brief, and it is also the reason most cues sound alike. Say what you rejected and why.
 6. **Ask only where the answer is the user's:** duration, forbidden instruments, whether to add ambience or SFX,
-   and any relaxation of a row that matters to the piece (rule 20). Everything else is yours to decide and state.
+   and any relaxation of a row that matters to the piece (CHECKLIST.md §7 rule 20). Everything else is yours to decide and state.
 
 A green gate says the render is not faulty. It does not say the piece is good, and no row measures taste.
 
@@ -48,7 +48,7 @@ These are not negotiable.
 |---|---|---|
 | Sound design stays in presets | Sound and space belong in `presets/`, notes in `scores/`, intent in `direction/`. Do not write synthesis, EQ, mixing logic or sound generation in a Python script. | the gate rejects it |
 | Acoustic values are cited or measured | Do not guess formants, tuning, ranges or reverb times. Cite the knowledge base, a research note, or a measurement. | the gate rejects it |
-| A failing gate row is a fact | Find its root cause (`scripts/rca.py`), then fix the score or the presets. Do not loosen a threshold, skip a row or suppress a failure. **The row's tier decides who may relax it** (`scripts/gate_tiers.py`): a tier-1 invariant cannot be relaxed by any profile or score, and the 17 tier-1 rows `rows.json` marks `"relax": "ask"` (the ones a bank, the engine or a codec can break) may be waived only by the user, recorded as `"waiver": true` by `gate_profiles.py relax --user-approved`. A tier-2 row may be relaxed or skipped with measured evidence, a written reason, and a root-cause verdict of `mismatch`. **If the fix would cost something very important to the piece** (the pressure the brief asked for, the declared figure, a deliberate dissonance), do not decide alone: ask the user (rule 20) before relaxing or waiving anything. | the tier map, `gate_profiles.relax_authority`, hard limits in code |
+| A failing gate row is a fact | Find its root cause (`scripts/rca.py`), then fix the score or the presets. Do not loosen a threshold, skip a row or suppress a failure. **The row's tier decides who may relax it** (`scripts/gate_tiers.py`): a tier-1 invariant cannot be relaxed by any profile or score, and the 17 tier-1 rows `rows.json` marks `"relax": "ask"` (the ones a bank, the engine or a codec can break) may be waived only by the user, recorded as `"waiver": true` by `gate_profiles.py relax --user-approved`. A tier-2 row may be relaxed or skipped with measured evidence, a written reason, and a root-cause verdict of `mismatch`. **If the fix would cost something very important to the piece** (the pressure the brief asked for, the declared figure, a deliberate dissonance), do not decide alone: ask the user (CHECKLIST.md §7 rule 20) before relaxing or waiving anything. | the tier map, `gate_profiles.relax_authority`, hard limits in code |
 | Ambience and SFX only when asked | Do not add ambience, rooms or effects unless the user asks for them. | follow exactly |
 | A preset needs research first | Every instrument, vocal and culture preset cites knowledge base `id`s. | the pipeline blocks without a research note |
 | No inline EQ or spatial values in a score | A score holds track names and notes; EQ and placement live in the presets. | separation is strict |
@@ -99,7 +99,7 @@ Then the checklist, in order. The research, the sheet and the gate are where the
 
 ## 2. Workflow, in order
 
-The full order — every step, command and threshold — is `references/workflow/checklist.md` §2, moved there verbatim
+The full order — every step, command and threshold — is `CHECKLIST.md` §2, moved there verbatim
 from this file. Keep `<project>/STATUS.md` ticked as you go. The shape is:
 
 | Phase | What it decides | The one command that gates it |
@@ -127,7 +127,7 @@ Three rules survive the move because they are not procedural:
 
 ## 3. Read table
 
-Open every file that matches the request before Phase 4. The table is `references/workflow/checklist.md` §3 (with
+Open every file that matches the request before Phase 4. The table is `CHECKLIST.md` §3 (with
 `§3b` for the SFZ path, `§4`/`§4b`/`§4c` for electronic, cinematic and structural specifics, and `§5`–`§12` for SFZ
 orchestra, gate profiles, focus/intent, the rules for every piece, the self-check, film, the video mixer, the
 humanize engine and libraries).
@@ -139,14 +139,14 @@ what it returns, and inside those files only the sections it names.
 
 ## 4. Electronic / EDM, 4b. Cinematic, 4c. Musical structure
 
-`references/workflow/checklist.md` §4, §4b, §4c. Each holds the specifics that matter for that kind of cue; read the
+`CHECKLIST.md` §4, §4b, §4c. Each holds the specifics that matter for that kind of cue; read the
 one that matches the brief, not all three.
 
 ---
 
 ## 5. SFZ orchestra (only when requested)
 
-`references/workflow/checklist.md` §5, and the SFZ path's own table there (§3b): one patch per articulation, the
+`CHECKLIST.md` §5, and the SFZ path's own table there (§3b): one patch per articulation, the
 controller matched to the patch family, a written dynamics arc, and no claim of vibrato, glide or pedal the path
 cannot send.
 
@@ -154,20 +154,20 @@ cannot send.
 
 ## 6. Gate profile selection, 6b. Focus and intent
 
-`references/workflow/checklist.md` §6 and §6b. A project renders on its **own** profile; `piece_type` names it, and
+`CHECKLIST.md` §6 and §6b. A project renders on its **own** profile; `piece_type` names it, and
 `focus` says what carries the piece.
 
 ---
 
 ## 7. Rules for every piece
 
-`references/workflow/checklist.md` §7 holds all 24. The ones an otherwise good piece most often breaks:
+`CHECKLIST.md` §7 holds all 24. The ones an otherwise good piece most often breaks:
 
 1. **Modular** — presets, scores and direction stay separate.
 2. **Research first** — no instrument, vocal or culture preset without cited research.
 3. **One hero** — beds below the lead, and rests between phrases.
 4. **No machine-gun** — no identical bar blocks, and a written velocity that never moves is an arranging fault.
-5. **Gate failures are facts** — measure, fix the material, and ask before relaxing a row that matters (rule 20).
+5. **Gate failures are facts** — measure, fix the material, and ask before relaxing a row that matters (CHECKLIST.md §7 rule 20).
 6. **Faithful reporting** — say what was and was not checked; nothing was heard unless `listen.py` ran.
 7. **Mix decisions in presets** — change the project's preset, not `mixer.py`, and not the shipped defaults for one piece.
 
@@ -191,7 +191,7 @@ If a box is no, fix it or say which step was skipped and why.
 
 ## 9. Film, 10. The video mixer, 11. The humanize engine, 12. Libraries and creative agency
 
-`references/workflow/checklist.md` §9–§12. They hold the cue/phases/presets/gate detail for scoring to picture, the
+`CHECKLIST.md` §9–§12. They hold the cue/phases/presets/gate detail for scoring to picture, the
 module ownership of the video mixer and the humanizer, and the library rules (a licence must be read before a
 download; a custom model is verified with `model_check.py`; a hybrid is declared INVENTED). The creative-agency page
 is `references/workflow/creative-agency.md`.

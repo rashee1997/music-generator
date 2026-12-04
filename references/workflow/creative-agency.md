@@ -1,6 +1,10 @@
 ---
 title: Creative agency
 summary: How agents stay creative without breaking the gate — sandbox, candidates, palette, pressure.
+tags: [creative, agency, candidates, palette, sandbox, pressure, originality]
+load_when:
+  - before the first note of any piece
+  - a render passes the gate but sounds generic
 ---
 
 # Creative agency
@@ -19,4 +23,4 @@ Copy the sheet, run the tools, keep the brief the judge.
 **Read `AGENTS.md` section 0 first.** It is the version of this page that decides whether the piece is worth making:
 have one idea worth defending, write the music before the compliance, treat the numbers in the rules as starting
 points rather than quotas, and leave the shipped mix defaults alone unless a measurement or the brief asks for a
-change. The step-by-step order is `references/workflow/checklist.md`; it is the safety net, not the composer.
+change. The step-by-step order is `CHECKLIST.md`; it is the safety net, not the composer.

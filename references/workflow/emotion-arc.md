@@ -3,7 +3,7 @@ title: The emotion arc - declaring what each section should feel like
 summary: How a project writes presets/gate/chem/emotion_arc.json from the user's brief and the research, what the loader refuses, and how the report reads it.
 tags: [emotion, intent, brief, research, arc, valence, arousal, section, preset, chem]
 load_when:
-  - writing the emotion arc of a new piece (AGENTS.md step 4.10)
+  - writing the emotion arc of a new piece (CHECKLIST.md step 4.10)
   - the pipeline prints "emotion_arc.json is missing" or "emotion trace skipped"
   - the section_emotion flag appears in arc_report.py --emotion or in an [EMOTION] line
 ---
@@ -11,7 +11,7 @@ load_when:
 # The emotion arc
 
 A project **must** declare the emotion each section carries, in `<project>/presets/gate/chem/emotion_arc.json`
-(AGENTS.md section 2, step 4.10). The gate says a render is not faulty; the arc says what it was meant to feel like, so a
+(CHECKLIST.md section 2, step 4.10). The gate says a render is not faulty; the arc says what it was meant to feel like, so a
 render can be read against that promise and not against a loudness number. `setup_project.py --new-project` writes the
 template (`templates/emotion_arc.json`); it is invalid until filled.
 
@@ -46,7 +46,7 @@ The numbers the report judges with (`hit`, `flat`, `habituation`, `valence`, `gr
 `<project>/presets/gate/chem/emotion_trace.json`, and the block must carry its **own** `why` naming the research note or the
 measurement that justifies the change (the loader refuses one without). Never loosen a threshold to clear a flag; a flag whose
 sheet declares the opposite already reads as `matches declaration`. When the change would cost something important to the piece,
-ask the user first (AGENTS.md rule 20).
+ask the user first (CHECKLIST.md rule 20).
 
 ## What reads it
 

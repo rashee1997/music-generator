@@ -202,9 +202,8 @@ through `scripts/sfz_py.py`, a renderer written here: it parses the `.sfz` and r
 binary and no libsfizz. `pysfizz` is only a second try when this engine refuses a patch; the binary stays preferred
 when the host can run it (`sfz_libs.py engine --project <dir>`).
 
-The opcode semantics are sfzformat.com's (the [opcode reference](https://sfzformat.com/opcodes/),
-[`loop_mode`](https://sfzformat.com/opcodes/loop_mode), [`ampeg`](https://sfzformat.com/modulations/envelope_generators),
-[`amp_veltrack`](https://sfzlab.github.io/sfz-website/documentation/syntax/opcodes/amp_veltrack)). What it reads:
+The opcode semantics are sfzformat.com's (its opcode reference, and the `loop_mode`, `ampeg` and `amp_veltrack`
+pages). What it reads:
 
 | Area | Opcodes | Behaviour |
 |---|---|---|

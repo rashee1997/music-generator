@@ -1,11 +1,13 @@
+# The checklist
+
+AGENTS.md holds the stance and the rules; this file holds the order, the commands and the numbers behind them.
+It is a **safety net**: run it after the music is decided, not instead of deciding it. A box that cannot be ticked
+for a musical reason is a question for the user, never a reason to write a worse piece.
+
+Sections keep their old AGENTS.md numbers, so a reference such as "AGENTS.md 3b" or "§12" still resolves here.
+
 ---
-title: The checklist
-summary: The operational order behind AGENTS.md - phases, commands, thresholds and the self-check, moved here verbatim so the rules file stays a stance.
-tags: [workflow, checklist, phases, steps, process, commands]
-load_when:
-  - starting a piece and following the steps in order
-  - an AGENTS.md section points at its operational detail
----
+
 
 # The checklist (the operational detail behind AGENTS.md)
 
@@ -66,7 +68,7 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
 
 - [ ] **4.6** Decide the focus before the arrangement: `melody`, `drone`, `groove`, `texture` or `gesture`, and the roles that may carry it. A piece whose type expects a figure and has none will FAIL `focus.declared`, and that is the point.
 - [ ] **4.7** For an immersive piece, fill `immersive` after reading `references/workflow/directing-space.md`: whether the field does a job (`why`), which parts are anchors and which move (`movers[].why`, `.path` in words), the height plan, where the room changes (`room_changes[].at_section`, named by section) and the `deliverables`, two-channel first. Every number (keyframes, heights, room geometry) goes in the presets; the section names here are the vocabulary a trajectory or a room scene is anchored to, so they must match the score's `plan.sections`.
-- [ ] **4.8** Fill `expression` after reading `references/workflow/music-direction.md` section 2.11, before any note: the `sonic_picture` (what the listener hears in the first ten seconds, the middle and the last note), the `performer` (what a human player does), the `producer_moves`, the `anti_generic` sentence, per-section `cues` (arousal, mode and register, tempo, dynamics, articulation, timbre) and, for a melody piece, the `theme` as a shape with a `variation_plan`. A sheet without it is a WARN (`direction.expression`); a half-written one is a FAIL.
+- [ ] **4.8** Fill `expression` after reading `references/workflow/music-direction-fields.md` section 2.11, before any note: the `sonic_picture` (what the listener hears in the first ten seconds, the middle and the last note), the `performer` (what a human player does), the `producer_moves`, the `anti_generic` sentence, per-section `cues` (arousal, mode and register, tempo, dynamics, articulation, timbre) and, for a melody piece, the `theme` as a shape with a `variation_plan`. A sheet without it is a WARN (`direction.expression`); a half-written one is a FAIL.
 - [ ] **4.9** Craft pass, after 4.8 and before any note: write the six answers of `references/workflow/director-craft.md` section 1 (the hook, the arc, the density map, the lanes, the contrast, the ending) in `STATUS.md` and in the sheet's existing fields. For a blend of traditions, write the shared core (one tonic, one scale, one pulse) and each tradition's job. A piece whose six answers cannot be written is not decided: do not start the score.
 - [ ] **4.9b** Harmony plan, after 4.9 and before any note: for a piece of 40 s or more with three or more sections, fill the sheet's `harmony_plan` (one entry per section: `root`, `key`, `move` or `counter_hook`, or `pedal: true` with a `why`). A static pedal under a whole piece is a decision to write down, not a default. A hit that must stop the music carries `silence_after_s` (`direction.stinger`). Rows: `direction.harmony_plan`, `direction.stinger`, `realism.harmonic_motion`.
 - [ ] **4.9c** **Development plan, after 4.9b and before any note.** Write how the motif will be developed (statement,
@@ -83,7 +85,7 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
 - [ ] **5.1b** Families and banks: every instrument preset declares a `family` (`bowed`, `blown_reed`, `blown_brass`, `struck_membrane`, `struck_pitched`, `plucked`, `voice`, `keys`, `synth`; `scripts/families.py`). The family brings vibrato bloom, a bow or breath noise layer, brass flare and a struck part's snap from `references/data/presets/families/families.json`; a block of the same name in the preset or track overrides it. The family also carries two per-note laws that make a one-layer SoundFont stop sounding like MIDI: `velocity_brightness` (the cutoff is the h(v)-th harmonic of each note's fundamental, with a velocity-driven saturator and the level restored) and `velocity_attack` (a soft note rises slower); `references/instruments-and-vocals/soundfont-realism.md` section 2c, equations in `knowledgebase/sound-design/sample-realism-equations.md`. The sound bank is chosen per family from `references/data/presets/banks/default.json` by audit, never by habit: run `python scripts/soundbank_audit.py <bank>` for every bank you install, read the report (velocity layers, centroid ratio, 8-16 kHz share), and say in STATUS.md which bank played each family (the render prints `[bank]` lines). The shipped GM banks measure one sample layer per instrument: a loud passage is only louder. `soundbank_build.py` builds a multi-layer bank from sources whose licence you read (refused otherwise). No bank is made the default unless it beats the fallback on the audit.
 - [ ] **5.1c** The piece's own `presets/performance/performance.json` says what it needs from a bank (round robin, key-off samples, legato transitions, microphone sets) and every number is there, never in code: the file deep-merges over `references/data/presets/performance/performance.json`, a track or instrument preset may override a block with its own `performance`, and `bank_performance.validate` refuses an unknown key, a value outside its range or a role `roles.py` does not define. Build the bank with `soundbank_build.py` (it writes `<bank>.features.json` with the layout it laid out) and measure it with `soundbank_audit.py` (`rr_count`, `release_ok`, `legato_ok`, `mic_count`, `attack_ms`, `dynamic_range_db`). A piece that depends on a feature raises it in `audit.min_rr` / `audit.require_release`, so a bank without it cannot play that piece. `references/instruments-and-vocals/performance-features.md`.
 - [ ] **5.2** Scaffold space preset if needed: `python scripts/presets.py scaffold spaces <name> --project <dir>`. Set `space`/`room` in score.
-- [ ] **5.3** The piece's own mix preset: `python scripts/presets.py scaffold mix <name> --project <dir>` (`setup_project.py` already wrote `<slug>_mix.json`), named in the score's `mix_preset`, with its `character` written. **The gate requires a mix preset of the project, not the shipped default** (`project_gate.mix_preset_problems`); it does not require any key in it. A preset lists only what the piece changes (ducking, sidechain, `mastering.crest_floor_db`, `inst_eq`, ...) and every key it leaves out is the shipped default in `references/data/mix_defaults.json`, so nothing is restated to be enforced; `--full` writes every section out as a starting point. Read `references/mixing/mixing-and-mastering.md` section 8b.
+- [ ] **5.3** The piece's own mix preset: `python scripts/presets.py scaffold mix <name> --project <dir>` (`setup_project.py` already wrote `<slug>_mix.json`), named in the score's `mix_preset`, with its `character` written. **The gate requires a mix preset of the project, not the shipped default** (`project_gate.mix_preset_problems`); it does not require any key in it. A preset lists only what the piece changes (ducking, sidechain, `mastering.crest_floor_db`, `inst_eq`, ...) and every key it leaves out is the shipped default in `references/data/mix_defaults.json`, so nothing is restated to be enforced; `--full` writes every section out as a starting point. Read `references/mixing/mix-defaults-explained.md` (section 8b).
       A treatment of one part (a riser, a downlifter, a tape stop, a reverse swell, a Pedalboard plugin or a VST3) is an `fx` chain in
       that part's instrument preset, never in the score: `references/sound-design/fx-engine.md`. Stage 2 checks it (`preflight.fx`). Parameters that should move (a riser's tremolo rate, a pad's pan width) use `automate`, and a ready shape is a recipe placed with `{"chain": "build_riser", "start_s": a, "end_s": b}` (`fx_engine.recipes(intent)`); a new shape is a JSON file, never a script. Mixing techniques (a parallel or upward compressor, a de-esser, a gate, a saturator, a band-dependent width, a ducked delay, a resonator bank, a frequency shifter) are effects too: the mix preset's `fx` table (`*`, `@role`, an instrument) and `mastering.fx` carry them, with their ranges checked (`references/mixing/mixing-and-mastering.md` section 13); add one only when a measured row or the written intent asks for it.
       The master tone curves, the glue compressor, the room send per role (`space.send_by_role`) and the duck timing are
@@ -152,7 +154,7 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       `"realism": false` to skip it or `true` to ask for it on any piece; `intent.registers` naming cinematic, orchestral, hybrid or theatrical turns it on). To run it by hand:
       `python scripts/realism_report.py out/<project>.wav --score scores/<title>_score.json --stems stems --project <dir>`.
       Read the stage 5a rows before the next render, and report every `WARN` with the dimension it names, and fix the part, the preset or the placement. The measurements are
-      advisory, not gate rows (`references/mixing/quality-gate.md` section 3h); the gate rows a theatrical change can break
+      advisory, not gate rows (`references/mixing/quality-gate-advisory.md` section 3h); the gate rows a theatrical change can break
       are listed there.
 - [ ] **9.4g** **A FAIL, before any edit:** run `python scripts/debug_audio.py <project>`. It reads the gate's own
       numbers, imports and runs only the domains that own a failing row (master, stems, spectral, spatial, channels,
@@ -215,7 +217,7 @@ Before Phase 4, open every file in the row that matches the request; union sever
 | **Spatial/3D/headphone** | `references/spatial/spatial-presets-and-scoring.md` |
 | **Immersive/height/surround** | `references/spatial/immersive-spatial.md`, `references/spatial/spatial-presets-and-scoring.md`, `references/spatial/virtual-speaker-qa.md`, `references/mixing/quality-gate-rows.md` §5c |
 | **Mono / 5.1 / any loudspeaker layout / GPU render** | `references/spatial/immersive-deliverables.md`, `references/spatial/virtual-speaker-qa.md`, `references/mixing/quality-gate-rows.md` §5c, `scripts/compute.py` |
-| **Choosing the palette / which instruments play (every piece: step 4.9e)** | `scripts/palette.py` (`--suggest`, `--report`), `references/data/presets/palette/moods.json`, `knowledgebase/world_instruments_db.md`, `references/data/presets/hybrids/`, `references/workflow/music-direction.md` section 2.14 |
+| **Choosing the palette / which instruments play (every piece: step 4.9e)** | `scripts/palette.py` (`--suggest`, `--report`), `references/data/presets/palette/moods.json`, `knowledgebase/world_instruments_db.md`, `references/data/presets/hybrids/`, `references/workflow/music-direction-fields.md` section 2.14 |
 | **An invented, unconventional or hybrid instrument (model + SoundFont)** | `references/instruments-and-vocals/virtual-instruments.md` (the hybrid section), `scripts/hybrid.py`, `references/data/presets/hybrids/` |
 | **A world or traditional instrument (any named in `knowledgebase/world_instruments_db.md`)** | `knowledgebase/world_instruments_db.md`, `knowledgebase/world_instruments_db.json`, `scripts/helpers/validate_world_instruments.py --list`, `references/instruments-and-vocals/virtual-instruments.md` |
 | **Composing: the brief, motifs, development, accompaniment figures (every piece: section 1b)** | `references/workflow/compose-first.md`, `scripts/composer_brief.py`, `scripts/phrase.py`, `scripts/idioms.py`, `references/data/presets/idioms/`, `scripts/candidates.py` |
@@ -224,7 +226,7 @@ Before Phase 4, open every file in the row that matches the request; union sever
 | **Clone instrument** | `references/instruments-and-vocals/instrument-cloning.md`, `scripts/clone_instrument.py` |
 | **Extract MIDI/stems** | `references/workflow/extraction.md`, `scripts/extract_pipeline.py` |
 | **Mix/master existing stems** | `references/mixing/mixing-and-mastering.md`, `references/mixing/delivery-standards.md`, `scripts/mixer.py` (facade) and `scripts/mix_engine/`, `scripts/mix_diagnostics.py` |
-| **Mix issues/strategy questions** | `references/mixing/mixing-and-mastering.md` §6,§8b, `scripts/mix_schema.py`, `scripts/mix_bench.py` |
+| **Mix issues/strategy questions** | `references/mixing/mixing-and-mastering.md` §6, `references/mixing/mix-defaults-explained.md` §8b, `scripts/mix_schema.py`, `scripts/mix_bench.py` |
 | **Full orchestra/SFZ/real samples/library by name, or a natural SoundFont sound** | Section 5 below + `references/instruments-and-vocals/soundfont-realism.md`, `references/instruments-and-vocals/performance-features.md`, `knowledgebase/sound-design/soundfont-velocity-and-realism.md`, `references/instruments-and-vocals/sfz-libraries.md`, `references/instruments-and-vocals/natural-instruments.md`, `references/mixing/mixing-and-mastering.md` |
 | **Choose/write gate profile** | `references/mixing/quality-gate.md` §3c, `scripts/gate_profiles.py` (list/rows/explain), Section 6 |
 | **Robotic/flat/wrong mood/no beat** | `references/mixing/humanization.md`, `scripts/humanize_engine/`, `references/instruments-and-vocals/natural-instruments.md`, `references/scoring/emotion-and-scoring.md`, `references/workflow/music-direction.md` |
@@ -377,7 +379,7 @@ is calibrated and a form is a decision about the piece.
     and a default everywhere else. For breath, a folk idiom, a limp, a ritual or a chase, decide 3/4, 6/8, 5/4, 7/8,
     12/8 or a mixed plan, write it in the sheet's `meter` block (`{plan, why}`) and, when it changes, as the score's
     `meter_plan` (`scripts/meter.py`). Change at a section turn, not mid-phrase, and name a metric modulation in
-    `why`. `references/workflow/music-direction.md` section 2.14, `references/workflow/meter-and-tempo.md`.
+    `why`. `references/workflow/music-direction-fields.md` section 2.14, `references/workflow/meter-and-tempo.md`.
 
 ## 5. SFZ orchestra (only when requested)
 
@@ -413,7 +415,7 @@ Default is the GM SoundFont. Use SFZ only when the user says "real samples", "fu
 | Effects/ambience only (no notes) | `effects_only` | Declares an empty focus and skips the row |
 
 - **Loud, dense, layered and silent music is judged on what it is.** The rows that used to read an arrangement choice as a defect
-  carry a parameter for it (`references/mixing/quality-gate.md` §3k): `roughness.median_legacy`, `pattern.velocity_flat.sd_abs_max`,
+  carry a parameter for it (`references/mixing/quality-gate-advisory.md` §3k): `roughness.median_legacy`, `pattern.velocity_flat.sd_abs_max`,
   `masking.vs_melody.max_share`, `stem.tick.score_match_share`, `stem.dead.honour_rests` / `dyn_scale`, `dropout.honour_rests`,
   `scene.silence_honoured.tail_grace_s`. A rest the direction sheet declares (`hits[].silence_after_s`, `silence_windows`, a section
   whose words say silence) exempts its window from `dropout` and `stem.dead`, and `scene.silence_honoured` reads the level after the

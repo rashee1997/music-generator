@@ -944,7 +944,7 @@ def _failing_measurements(project, rid):
 def cmd_relax(row, project, sets, reason, profile=None, user_approved=False):
     """Write a bounded relaxation into the project's own gate profile, only for a row the last render measured as failing.
 
-    This is the route the profile exists for (AGENTS 6.3): a number inside the row's range, a reason, and the measurement that
+    This is the route the profile exists for (CHECKLIST.md 6.3): a number inside the row's range, a reason, and the measurement that
     justifies it, recorded in the profile so the report lists it as `gate_relax`. It refuses a tier-1 invariant (fix the audio),
     a tier-1 waivable row without `--user-approved` (rule 20: ask first), a value outside the range, a row that did not fail in
     the last render, and a reason of fewer than six words. It never skips a row."""

@@ -657,7 +657,7 @@
      "default": 0.5,
      "low": 0.0,
      "high": 3.0,
-     "source": "starting value: a declared rest starts at a hit, and the room (reverb tail) decays after it; AGENTS 4b.2 asks for 'nothing but the room', so the level is read after this grace. The real figure is the space preset's early/late decay, see references/spatial/acoustic-laws.md."
+     "source": "starting value: a declared rest starts at a hit, and the room (reverb tail) decays after it; CHECKLIST.md 4b.2 asks for 'nothing but the room', so the level is read after this grace. The real figure is the space preset's early/late decay, see references/spatial/acoustic-laws.md."
     }
    }
   },

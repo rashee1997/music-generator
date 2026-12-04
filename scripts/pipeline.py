@@ -922,7 +922,7 @@ class MusicPipeline:
                 import emotion_trace
                 if not os.path.isfile(emotion_trace.arc_path(project_dir)):
                     print("  [WARN] emotion_arc.json is missing: a project must declare the emotions each section carries, "
-                          "from its brief and its research (AGENTS.md step 4.10; template templates/emotion_arc.json)")
+                          "from its brief and its research (CHECKLIST.md step 4.10; template templates/emotion_arc.json)")
                 _trace, _res = emotion_trace.run(score, draft_wav, project_dir)
                 print("  [EMOTION] presets/gate/data/emotion.json written (advisory, no row)")
                 for _line in emotion_trace.summary_lines(_res):
@@ -973,7 +973,7 @@ class MusicPipeline:
         else:
             print(f"  [DRAFT] {fails} gate FAIL(s): the uncertified mix stays at {draft_wav}, {out_wav} is untouched")
 
-        # The realism report (AGENTS 9.4f) runs on the certified stereo master, before the long extra formats: a cue briefed as cinematic,
+        # The realism report (CHECKLIST.md 9.4f) runs on the certified stereo master, before the long extra formats: a cue briefed as cinematic,
         # orchestral or theatrical is measured for the eight qualities that separate a produced cue from a generated one. Advisory: a WARN
         # here is a question for the director, never a failure, and a report that cannot run never costs the certified master.
         if fails == 0 and not draft and project_dir:

@@ -1,3 +1,13 @@
+---
+title: Compose first
+summary: The order that writes the music - brief, phrases, candidates, harmony fit - before the checklist.
+tags: [compose, phrase, motif, development, candidates, hook, brief]
+load_when:
+  - before the direction sheet of any piece
+  - a motif or accompaniment figure needs writing rather than looping
+  - a score needs its hook checked against the brief
+---
+
 # Compose first
 
 The direction sheet, the research and the gate test a piece; they do not write it. This is the order that writes it.
@@ -75,5 +85,5 @@ down), `s` (the scale step above the previous tone), joined with `+` for a chord
 
 ## 5. Then the checklist
 
-With the brief realised, continue with AGENTS.md section 2. A failing row is fixed in the notes, the presets or the
+With the brief realised, continue with CHECKLIST.md section 2. A failing row is fixed in the notes, the presets or the
 placement, as always; the brief says which of those changes the piece can afford.

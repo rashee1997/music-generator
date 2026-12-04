@@ -1,5 +1,5 @@
 {
- "_source": "gate numbers that are not a row's parameter: the window or step a measurement is made with and the cut-offs of the score and preflight checks. scripts/gate_constants.py reads them; a project overrides one by name in <project>/presets/gate/constants.json ({\"name\": value}). A number a row judges a piece by belongs in rows.json instead (AGENTS.md rule 18). Algorithm constants (sample rates, filter orders, FFT sizes, epsilons) stay in code on purpose.",
+ "_source": "gate numbers that are not a row's parameter: the window or step a measurement is made with and the cut-offs of the score and preflight checks. scripts/gate_constants.py reads them; a project overrides one by name in <project>/presets/gate/constants.json ({\"name\": value}). A number a row judges a piece by belongs in rows.json instead (CHECKLIST.md rule 18). Algorithm constants (sample rates, filter orders, FFT sizes, epsilons) stay in code on purpose.",
  "constants": {
   "preflight.sfx_min_fraction": {
    "value": 0.75,
