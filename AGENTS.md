@@ -319,13 +319,15 @@ levers. Using GM habits on an SFZ track is what leaves it sounding like a sample
    auditioned unless `listen.py` ran.
 
 **Which backend plays, on what host.** `sfizz_render` is the backend when the binary is installed. When it is not (the
-shipped engine is pinned to 1.2.3 and prebuilt for Windows), `scripts/sfz_render.py` falls through to the CPU renderer,
-`scripts/sfz_cpu.py`, which plays the same patch through `pysfizz` (libsfizz) and sums one render of each note at its
-onset. libsfizz still applies the region's layers, round-robin, keyswitches, loops, filters and envelopes, so the timbre
-is the library's. What the CPU path cannot send, say rather than imply: **no CC1/CC11 crossfade** (the dynamics arc is a
-relative level curve over the rendered note, so a modwheel patch keeps its base timbre), **no pitch bend** (the slurred
-legato glide is not heard) and **no sustain pedal** (write the length the player would hold). It is slower than one binary
-pass and gives no progress line until the stem returns, so do not kill it for being quiet.
+shipped engine is pinned to 1.2.3 and prebuilt for Windows), `scripts/sfz_render.py` falls through to
+`scripts/sfz_py.py`, a renderer written in this skill: it parses the `.sfz` itself and renders its regions in numpy -
+key and velocity layers, round robin, keyswitches, choke groups, release samples, loops, filters and `ampeg_*`
+envelopes - summing one stereo stem with each voice at its onset. It needs no binary and no optional package
+(`pysfizz` is tried only if this engine refuses a patch). What this path cannot send, say rather than imply: **no
+CC1/CC11 crossfade** (the dynamics arc is a relative level curve over the rendered note, so a modwheel patch keeps its
+base timbre), **no pitch bend** (the slurred legato glide is not heard), **no sustain pedal** (write the length the
+player would hold), and **no loop points from the audio file's metadata** (a looping region needs `loop_start` and
+`loop_end` in the `.sfz`). Nothing is auditioned unless `listen.py` ran.
 
 **A library whose samples already carry the room.** `scripts/part_profile.py` classifies every track before the mix and
 the render logs it once: `[mix] project mode sf2|vsco|hybrid: n/m recorded_wet (source x k)`. The rules, first match
@@ -420,7 +422,7 @@ is calibrated and a form is a decision about the piece.
 
 Default is the GM SoundFont. Use SFZ only when the user says "real samples", "full orchestra", "SFZ", or names a library.
 
-1. **State upfront** - Say it's free multisampled (Sonatina SSO), better than GM, not commercial, played by `sfizz_render` (or, on a host without that binary, on the CPU through `pysfizz`: Section 3b). Size ~1.4GB total.
+1. **State upfront** - Say it's free multisampled (Sonatina SSO), better than GM, not commercial, played by `sfizz_render` (or, on a host without that binary, by the built-in Python renderer: Section 3b). Size ~1.4GB total.
 2. **Install in project only** - `sfz_libs.py engine --project <dir>`, then `sfz_libs.py get sso --parts ... --project <dir>`. Verify with `sfz_libs.py check sso --project <dir>` shows 0 missing. Long downloads in background.
 3. **Read patches first** - `sfz_libs.py find sso <words>`. Each is instrument preset with `sfz` block. Wrong patch = error, no silent fallback to gm unless user accepts mixed sound.
 4. **Own mix/space** - SFZ bright at 3-5kHz. Soften per instrument with `inst_eq`, seat with azimuth/distance, and let the profile set the room: a dry set takes the project `space` in full, a recorded hall or chamber set is `recorded_wet` and takes a reduced send while keeping its own tail. A dry SFZ stem with no space at all is still a bug. Naturalness levers: Section 3b.

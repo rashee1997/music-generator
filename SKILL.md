@@ -146,7 +146,7 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `video-mixer/deliver/reel.py` | place certified cues on a reel, one program, one verdict (`--mux`) |
 | `clone_instrument.py` | clone an instrument from a recording, export an SFZ |
 | `extract_pipeline.py` | song to MIDI and stems: `setup`, `run`, `status`, `kb` |
-| `sfz_libs.py`, `sfz_render.py` | SFZ libraries (install per project) and the renderer that plays them: `sfizz_render` when installed, the CPU renderer (`sfz_cpu.py`, pysfizz) when it is not |
+| `sfz_libs.py`, `sfz_render.py`, `sfz_py.py` | SFZ libraries (install per project) and the renderer that plays them: `sfizz_render` when installed, the built-in Python engine `sfz_py.py` (parser + sampler, no binary) when it is not |
 | `part_profile.py` | per-track `sf2_dry` / `recorded_wet` resolver (explicit `library_profile`, `sfz` backend, library name, bank layers) and the project mode the render prints |
 | `spectral_model.py` | `analyse` a recorded note into partials and noise; `spectral/1` presets resynthesise any pitch, length, dynamic and vibrato from recordings |
 | `phrase.py`, `idioms.py`, `candidates.py`, `composer_brief.py` | compose first: motifs and developments as phrases, orchestral figures varied on every repeat, ranked developments, the one-page brief and its check |
@@ -286,7 +286,7 @@ Next: <one suggested change>.
 - Headphone spatialization only for presets with `spatial.binaural: true`.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
 - Each part is mixed for the sample it is: `sf2_dry` (family laws, `dynamic_tilt`, full room send - unchanged) or `recorded_wet` (a recorded hall/chamber library: send and stereo-room taps x `1 - input_dryness`, a 300 Hz-6 kHz reflection band, the baked tail gated, the synthetic one-layer laws skipped, stereo kept as a pair). Detection is per track (`scripts/part_profile.py`), the numbers are the `recorded_wet` section of `references/data/mix_defaults.json`, and the render logs `[mix] project mode sf2|vsco|hybrid`. Override a part with `library_profile` / `input_dryness` only on evidence.
-- The SFZ path needs no installed binary: without `sfizz_render` it plays through `pysfizz` on the CPU, one render per note summed at its onset - deterministic, but with no CC1/CC11 crossfade, pitch bend or sustain pedal. Say which backend ran.
+- The SFZ path needs no installed binary: without `sfizz_render` it renders through `sfz_py.py`, a renderer in this skill (velocity layers, round robin, keyswitches, choke groups, release samples, loops, filters, envelopes), one stem with each voice at its onset. No CC1/CC11 crossfade, pitch bend or sustain pedal; a loop needs `loop_start`/`loop_end` in the `.sfz`. Say which backend ran.
 - The gate stops warning about a missing reverb on a `recorded_wet` part, because its room is on the sample; it still expects a `space` decision and a mix preset of the project.
 - See [`AGENTS.md`](AGENTS.md) for complete rules and [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md) for full limits.
 

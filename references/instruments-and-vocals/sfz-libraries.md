@@ -1,7 +1,7 @@
 ---
 title: SFZ libraries
 summary: Installing, finding and rendering multisampled libraries, the CPU path without the binary, and the mix and space they still need.
-tags: [sfz, orchestra, samples, library, sfizz, sonatina, multisample, pysfizz, cpu, vsco, wet]
+tags: [sfz, orchestra, samples, library, sfizz, sonatina, multisample, pysfizz, pure-python, cpu, vsco, wet]
 load_when:
   - the brief asks for real samples or a full orchestra
   - a named library must be installed
@@ -195,28 +195,43 @@ render does not finish. Never call the binary by hand without both.
 - **Stem cache:** `<project>/.cache/stems`, keyed on the track, tempo map, seed, resolved presets, the SoundFont
   and a hash of `render_natural.py` + `dsp.py`. Editing either file re-renders every stem.
 
-## The CPU path (no binary needed)
+## The CPU path: a renderer of our own
 
-`sfizz_render` is pinned to 1.2.3 and prebuilt for Windows. On a host without it, `sfz_render.py` plays the same patch
-through `sfz_cpu.py`, which uses `pysfizz` (Python bindings to libsfizz, BSD-2-Clause, a wheel for Linux, macOS and
-Windows; optional in `requirements.txt`, `pip install pysfizz`). The wheel exposes `load_sfz_file`, `get_note_info` and
-`render_note`, not a timeline, so the renderer acts as a **voice sampler**: every note of the score is rendered by libsfizz
-on its own (key and velocity layers, round-robin, keyswitches, loops, filters, `ampeg_*` envelopes), then the voices are
-summed at their onsets into one stereo float32 stem at the project rate, each note's release rendered past its note-off.
-The same score and library give the same samples in the same order. Nothing is written to disk and no audio device opens.
+`sfizz_render` is pinned to 1.2.3 and prebuilt for Windows. On a host without it, `sfz_render.py` plays the patch
+through `scripts/sfz_py.py`, a renderer written here: it parses the `.sfz` and renders its regions in numpy, with no
+binary and no libsfizz. `pysfizz` is only a second try when this engine refuses a patch; the binary stays preferred
+when the host can run it (`sfz_libs.py engine --project <dir>`).
 
-What the CPU path cannot send, and what must therefore not be claimed:
+The opcode semantics are sfzformat.com's (the [opcode reference](https://sfzformat.com/opcodes/),
+[`loop_mode`](https://sfzformat.com/opcodes/loop_mode), [`ampeg`](https://sfzformat.com/modulations/envelope_generators),
+[`amp_veltrack`](https://sfzlab.github.io/sfz-website/documentation/syntax/opcodes/amp_veltrack)). What it reads:
+
+| Area | Opcodes | Behaviour |
+|---|---|---|
+| structure | `<control>`/`default_path`, `<global>`, `<master>`, `<group>`, `<region>`, `#include`, `#define $X v` | inheritance in file order; a value may hold spaces; macros substituted, includes followed |
+| mapping | `key`, `lokey`/`hikey` (numbers or `c#4`), `lovel`/`hivel`, `pitch_keycenter`, `pitch_keytrack`, `tune`, `transpose` | ratio `2^(((p-c)*keytrack + tune + 100*transpose)/1200)`; a region plays only inside its key and velocity range |
+| variation | `seq_length`/`seq_position`, `sw_last`/`sw_lokey`/`sw_hikey` | round robin advances once per note-on; a note inside the switch range sets the active `sw_last` |
+| life | `group`, `off_group`, `off_time`, `trigger=release`, `rt_decay` | a `group` chokes every sounding `off_group` of that number; release regions play at note-off with the note-on's velocity |
+| sample | `loop_mode` (`no_loop`, `one_shot`, `loop_continuous`, `loop_sustain`), `loop_start`, `loop_end`, `offset`, `end`, `direction=reverse` | linear interpolation at the playback ratio; loop end inclusive; `one_shot` ignores note-off |
+| amp | `volume`, `amplitude`, `pan`, `amp_veltrack`, `ampeg_delay/hold/attack/decay/sustain/release`, `ampeg_vel2attack/release` | velocity gain is the documented `(v/127)^2` at `amp_veltrack=100`; envelope times take seconds or `%` of the sample |
+| filter | `fil_type` (`lpf_1p/2p`, `hpf_1p/2p`, `bpf_2p`, `brf_2p`), `cutoff`, `resonance`, `fil_keytrack` | an RBJ biquad per voice, in the frequency domain; resonance in dB, `0` is Butterworth |
+
+Output is one stereo float32 stem with every voice at its onset, deterministic for the same events and library.
+Nothing is written to disk and no audio device opens.
+
+What this path cannot send, and what must therefore not be claimed:
 
 | Missing | What happens instead | What to do |
 |---|---|---|
 | CC1/CC11 crossfade | the written arc and the per-note arch are applied as a relative level curve over the rendered note | write the arc in the score, and expect the library's base timbre at a soft note rather than its soft dynamic layer |
 | pitch bend, glide | the slurred-legato glide is not heard | mark the phrasing `legato` as usual, but do not describe a scoop or a slide |
 | sustain pedal | nothing holds a note past its written length | write the length the player would hold |
-| a progress line | stdout is quiet until the stem returns | do not kill it: loading the library takes seconds, and the per-note renders follow |
+| loop points stored in the audio file | a region without `loop_start`/`loop_end` plays whole | set the loop in the `.sfz`, or accept the decay |
+| `xfade_*`, `lorand`/`hirand`, ARIA-only modulations | not applied; the region plays without them | if a patch depends on one, install `sfizz_render` |
+| a progress line | stdout is quiet until the stem returns | do not kill it: parsing and loading the samples take the first seconds |
 
-Cost: one `render_note` call per note, so a dense tutti part is slower than a single `sfizz_render` pass, and each process
-loads its own copy of the library (synths are cached in-process; `sfz_cpu.clear_cache()` drops them). The binary stays the
-preferred backend when the host can run it (`sfz_libs.py engine --project <dir>`): install it, and report which one played.
+Cost is per note in numpy (one interpolated voice plus its envelope and filter), so a dense part is slower than one
+binary pass but needs no install step and no external process.
 
 ## Slurred legato (the user's rule)
 
