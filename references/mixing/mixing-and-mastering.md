@@ -207,6 +207,7 @@ processes several stems at once with the same samples as one after another.
 | `spectral` | `profiles`, `preserve_spectrum_roles`, `mid_bands`, `side_bands`, `max_auto_cut_db` | The role chain. A track with `"spectral_profile": "rain"` (or `wind`, `water`, `foliage`, `insect`, `voice`, `strings`, `flute`, `bed`) no longer shares the one universal environment chain. `"preserve_spectrum": true` bypasses the automatic chain for a physically modelled source |
 | `space` | `auto_env_blend`, `drr`, `er`, `cache_ir`, `tail_guard_db` | The shared-room blend when ambience is present (`auto_env_blend.enabled`), the old early-reflection construction, and a cached IR |
 | `sidechain` | `mode` (`legacy`/`explicit`/`off`), `band_hz`, `residual`, `threshold`, `attack_ms`, `release_ms`, `env_plateau` | `legacy`: a bed is ducked under the first drum track, band-limited, with the plateau lock. `explicit` ducks only what a track's `duck_by` asks for; `off` ducks nothing |
+| `auto_carve` | `enabled`, `band_hz`, `db`, `max_db`, `q`, `skip_if_role_cut_hz` | Off. The static rule: when a lead exists, every bed gets one fixed dip in the lead band. `max_db` caps it (3 dB), and a bed that already carries a cut whose half-power skirt covers the band is skipped, so a role chain's own 2.6 kHz bell is not cut twice. `lead_carve` below is the signal-driven version and is preferred; when it is on, this one stands down |
 | `lead_carve` | `enabled`, `source`, `bands_hz`, `ratio`, `threshold_db`, `attack_ms`, `release_ms`, `roles`, `skip_ducked` | Off. When on, each listed bed's band is a **dynamic** EQ keyed by the band-passed lead, so the bed keeps its body in the rests and yields only where the two collide. `carve_db` (the fixed dip `carve_for_lead` takes from the score) still applies and is the floor this adds to; a role already moved by its own `duck_by` is skipped, so nothing is ducked twice. Use it when the static carve is audible as a permanently dull bed |
 | `automation` | `curve` (`linear`/`cosine`/`exponential`), `phrase_boundaries` | linear, the fades this engine always used |
 | `mastering` | `profile`, `profiles`, `lra_target_lu`, `crest_floor_db`, `validate_export`, `report` | `default` (-14 LUFS, -1.5 dBTP). A score's own `master` block still wins over the profile |
@@ -246,22 +247,23 @@ by the mixed stems of `sources` (track names or roles; empty means everything ex
 
 The tuning does not follow the chords: real sympathetic strings are tuned to the scale and left alone.
 
-**A bed that switches itself on** (`sympathetic_resonance.auto`, since natural-12). A mix preset that never mentions `sympathetic_resonance`, mixing a score with at least one
-`melody`, `lead`, `chord`, `arp`, `ostinato` or `bass` part, gets a quiet bed: `tuning: "score_key"` (the pitch classes of the score's `key` and `mode`, tonic first, from `low_hz`),
-7 strings x 2 partials, `level_db` -34. `"sympathetic_resonance": false` or `{"enabled": false}` in the preset switches it off, `{"enabled": true, ...}` takes over the block, and `auto.enabled: false`
-in a project's defaults changes the default. The bed is a resonator bank on the mixed stems, not a model of coupled strings.
+**A bed that switches itself on - removed (2026-12-04)** (`sympathetic_resonance.auto`). Between natural-12 and this change a mix preset that never mentioned `sympathetic_resonance`, mixing a score with at least one
+`melody`, `lead`, `chord`, `arp`, `ostinato` or `bass` part, got a quiet bed: `tuning: "score_key"`, 7 strings x 2 partials, `level_db` -34. That bed is no longer added: it is not an instrument, no score declared it, a
+pitch-class-tuned bank at Q 300 can ring inharmonically, and it was one more layer the measurements could not tell from the music. The `sympathetic_resonance` block is still there for a cue that wants the effect;
+it runs only when the preset sets `"enabled": true`, and the `auto` block defaults to `false`. The bed is a resonator bank on the mixed stems, not a model of coupled strings.
 
-**The stereo room** (`stereo_room`, on by default since natural-12). On the plain two-channel route a part with a `spatial` block used to be amplitude pan only. It now also gets (a) a
+**The stereo room** (`stereo_room`, **off by default since 2026-12-04**; on by default in natural-12-2026-12-03). The space preset is the one room of a piece, and a second synthesised stereo room on top of it meant two rooms and a wider mono fold. A mix preset that wants it sets `"stereo_room": {"enabled": true}`. On the plain two-channel route a part with a `spatial` block used to be amplitude pan only. It now also gets (a) a
 speaker-safe time difference: the far channel is delayed by `itd_max_ms * |pan|` (at most **0.24 ms**, schema-capped) below `itd_crossover_hz` (1 kHz) only, because above it a delay
 combs the mono sum; and (b) the early reflections of the score's space (`spatial.synthesize_early_reflections`, from the space preset's `reflections` or the named `ACOUSTIC_SPACES` entry),
 `level_db` (-18) under the dry source (high-passed at `reflection_hpf_hz`, 120 Hz, so the room adds no low end) and scaled by (distance / reference)^`distance_exp`. Skipped for roles in `skip_roles` (`sub`, `lfe`, `environment`), a part with
 `spatial.stereo_room: false`, any binaural, trajectory or ambisonic route, a physical scene, and a mono deliverable. Measured with the gate's own `fold_timbre`: the mono sum stays within
 1 dB per auditory band of the same mix without the room (three spaces, seven azimuths, three distances); the `fold.mono` limit is 6 dB. `tests/test_acoustic_realism.py` (StereoRoom).
 
-**Brightness that follows level** (`dynamic_tilt` on a track or an instrument preset). A SoundFont stem always gets
-it; an SFZ stem gets it when the block is present, for a library with a single velocity layer:
-`{"low_hz": 1500, "span_hz": 2600, "floor": 0.55, "curve": 1.2}`. The corner is `low_hz` plus `span_hz` times the mean
-velocity; `floor` is how much of the full band a silent moment keeps. An unknown key is an error.
+**Brightness that follows level** (`dynamic_tilt` on a track or an instrument preset; resolved by `scripts/treatment.py`). A one-layer bank part gets **one** brightness law: the family's `velocity_brightness` when the
+preset declares a family, otherwise the stem-wide tilt `{"low_hz": 1500, "span_hz": 2600, "floor": 0.72, "curve": 1.6}` (the numbers are
+`references/data/presets/treatment/treatment.json`). An SFZ stem gets the tilt when the block is present, for a library with a single velocity layer. The corner is `low_hz` plus `span_hz` times the mean
+velocity; `floor` is how much of the full band a silent moment keeps. `floor` was 0.55 on the render path, which blended nearly half of a quiet part into a ~2.8 kHz low-pass **on top of** the family law; the two
+were stacked and each was level-compensated, so no row saw it. An unknown key is an error. The `[treatment]` line in the render log names the law each part got.
 
 **The theatrical stage** (`theatrical`, off by default) is the programme-side realism decision: a dynamic dip in
 180-420 Hz while that band is loud (`low_mid`), a capped 9 kHz lift that scales with the mastered programme level

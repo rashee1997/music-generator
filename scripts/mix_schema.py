@@ -121,6 +121,11 @@ RANGES = {
     ('lead_carve', 'release_ms'): ('num', 5.0, 2000.0),
     ('lead_carve', 'mask_floor_db'): ('db', -24.0, 24.0),
     ('lead_carve', 'max_bands'): ('num', 1, 8),
+    ('auto_carve', 'band_hz'): ('num', 200.0, 8000.0),
+    ('auto_carve', 'db'): ('db', -12.0, 0.0),
+    ('auto_carve', 'max_db'): ('num', 0.0, 12.0),
+    ('auto_carve', 'q'): ('num', 0.3, 6.0),
+    ('auto_carve', 'skip_if_role_cut_hz'): ('num', 0.0, 2000.0),
     ('mastering', 'crest_floor_db'): ('num', 0.0, 30.0),
     ('mastering', 'true_peak_write_guard_db'): ('num', 0.0, 0.5),
     ('mastering', 'highpass_order'): ('num', 1.0, 6.0),
@@ -398,3 +403,38 @@ def _band_problems(path, band):
     return out
 
 
+
+
+def main(argv=None):
+    """Print the shipped mix defaults (or one section of them) as JSON.
+
+        python scripts/mix_schema.py --defaults
+        python scripts/mix_schema.py --defaults gain_staging
+
+    The defaults are `references/data/mix_defaults.json`; a project's mix preset lists only what it changes, so this
+    is what a piece gets for every key it leaves out.
+    """
+    import argparse
+    import json
+    import sys
+    ap = argparse.ArgumentParser(description='Print the mix engine\'s shipped defaults.')
+    ap.add_argument('--defaults', nargs='?', const='', default=None, metavar='SECTION',
+                    help='print every default, or one section (gain_staging, mastering, space, auto_carve ...)')
+    a = ap.parse_args(argv)
+    if a.defaults is None:
+        ap.print_help()
+        return 0
+    if not a.defaults:
+        json.dump(DEFAULTS, sys.stdout, indent=1, sort_keys=False)
+        sys.stdout.write('\n')
+        return 0
+    if a.defaults not in DEFAULTS:
+        sys.stderr.write(f'unknown section "{a.defaults}"; known: {", ".join(k for k in DEFAULTS if not k.startswith("_"))}\n')
+        return 2
+    json.dump(DEFAULTS[a.defaults], sys.stdout, indent=1, sort_keys=False)
+    sys.stdout.write('\n')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -58,11 +58,14 @@ class Schema(unittest.TestCase):
         probs = mix_schema.validate({'role_chains': {'pad': {'eq': [{'type': 'comb', 'f': 300}]}}})
         self.assertTrue(any('type' in p for p in probs), probs)
 
-    def test_defaults_carry_the_old_values(self):
+    def test_the_shipped_defaults(self):
         mix = mix_schema.with_defaults({})
         self.assertEqual(mix['gain_staging']['ref_lufs'], -24.0)
         self.assertEqual(mix['gain_staging']['max_boost_db'], 12.0)
-        self.assertEqual(mix['gain_staging']['strategy'], 'legacy')
+        # adaptive, not legacy: legacy pushed every part to one loudness with no cut cap, which erased the
+        # written dynamic hierarchy before the mix (see references/data/mix_defaults.json `_provenance`).
+        self.assertEqual(mix['gain_staging']['strategy'], 'adaptive')
+        self.assertGreater(mix['gain_staging']['crest_preserve_db'], 0.0)
         self.assertEqual(mix['dynamics']['engine'], 'pedalboard')
 
     def test_a_preset_value_wins_over_the_default(self):

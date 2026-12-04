@@ -38,7 +38,6 @@
         "imm.low_fold",
         "lfe.fold_loss",
         "lfe.polarity",
-        "loudness",
         "master.dc",
         "meta.tags",
         "meta.version",
@@ -70,7 +69,7 @@
     "2": {
       "name": "expressive",
       "blocks": "certification",
-      "why": "a judgement about the piece: it fails when the notes or the mix do not do what this piece said it would do, and a profile may relax or skip it with a measurement and a reason",
+      "why": "a judgement about the piece: it fails when the notes or the mix do not do what this piece said it would do, and a profile may relax or skip it with a measurement and a reason. `loudness` is here and not with the invariants: a piece that is more dynamic than its delivery target on purpose is not broken, and forcing it to reach the number is what squashes it. `true_peak`, `clipping` and the ceiling stay protected.",
       "ids": [
         "ambient_bed",
         "balance.layers",
@@ -94,6 +93,7 @@
         "feel.entropy",
         "feel.groove",
         "feel.resolution",
+        "loudness",
         "feel.spiral",
         "feel.witek",
         "focus.declared",

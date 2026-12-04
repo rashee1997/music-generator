@@ -1,0 +1,45 @@
+{
+  "_source": "treatment/1 - which corrective timbre stage a one-layer bank needs, read by scripts/treatment.py. A stage is `family` when the part's declared family already provides it, `stem` when the engine has to stand in for a missing sample layer, `off` when neither is wanted. Nothing here is a measurement: the stages are stand-ins for layers a bank does not have, and the numbers are starting values.",
+  "version": "treatment/1",
+  "profiles": {
+    "one_layer": {
+      "snap": "family",
+      "saturation": "family",
+      "attack": "family",
+      "brightness": "family",
+      "noise": "family"
+    },
+    "recorded": {
+      "snap": "off",
+      "saturation": "off",
+      "attack": "off",
+      "brightness": "off",
+      "noise": "off"
+    }
+  },
+  "rules": {
+    "one_brightness_law": "a part runs the family's velocity_brightness OR the stem-wide dynamic_tilt, never both: two laws on one stem darken the quiet passages twice and no level-based row can see it",
+    "one_saturator": "a family flare or velocity_brightness drive_k is the same nonlinearity as envelope_saturate, so only one runs",
+    "percussion_snap_roles": ["drum", "percussion", "arp"],
+    "percussion_snap_why": "a sampled hit's front is the part: a one-layer bank's attack is the recording's own, and a repeated hit reads as one sample without it. Non-percussion parts get a snap only from a declared family."
+  },
+  "numbers": {
+    "stem_tilt": {
+      "low_hz": 1500.0,
+      "span_hz": 2600.0,
+      "floor": 0.72,
+      "curve": 1.6
+    },
+    "stem_saturation": {
+      "drive": 0.45,
+      "start": 0.6,
+      "curve": 2.0
+    },
+    "percussion_snap": {
+      "attack": 3.0,
+      "sustain": -0.8,
+      "fast_ms": 2.5,
+      "slow_ms": 45.0
+    }
+  }
+}

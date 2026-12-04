@@ -301,11 +301,14 @@ class MixPresetData(unittest.TestCase):
         self.assertIn('no_such_tone', err.getvalue())
 
     def test_send_by_role_reaches_the_role(self):
-        tr = dict(role='bass', instrument='no_such_instrument_xyz')
-        self.assertEqual(mixer.default_spec(tr)['reverb'], 0.18)
-        mixer._install(mix_schema.with_defaults({'space': {'send_by_role': {'bass': 0.0}}}))
-        self.assertEqual(mixer.default_spec(tr)['reverb'], 0.0)
-        self.assertEqual(mixer.default_spec(dict(tr, reverb=0.4))['reverb'], 0.4)      # the track still wins
+        # the table is per role now: a bass is dry, an unlisted role takes `default`, and a role the preset names
+        # overrides both. A single 0.18 for every part was a hall under the kick drum.
+        self.assertEqual(mixer.default_spec(dict(role='bass', instrument='x'))['reverb'], 0.0)
+        unlisted = mixer.default_spec(dict(role='chord', instrument='no_such_instrument_xyz'))['reverb']
+        self.assertEqual(unlisted, mix_schema.DEFAULTS['space']['send_by_role']['default'])
+        mixer._install(mix_schema.with_defaults({'space': {'send_by_role': {'chord': 0.0}}}))
+        self.assertEqual(mixer.default_spec(dict(role='chord', instrument='x'))['reverb'], 0.0)
+        self.assertEqual(mixer.default_spec(dict(role='chord', instrument='x', reverb=0.4))['reverb'], 0.4)
 
 
 class MixBehaviour(unittest.TestCase):

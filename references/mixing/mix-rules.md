@@ -14,8 +14,11 @@ load_when:
 
 These are enforced by `scripts/mixer.py` and checked by `scripts/quality_gate.py` (the "mix" row):
 
-1. **The lead owns 1–3 kHz.** When a melody leads, every bed that shares that band (pads, chords, arps, counter lines,
-   chorus) gets a −2 dB dip at 2 kHz (`carve_for_lead`). A dip the brief or the producer set is kept.
+1. **The lead owns 1–3 kHz.** When a melody leads, the beds that share that band (pads, chords, arps, counter lines,
+   chorus) can make room for it. Two routes: `apply_lead_carve` (signal-driven, keyed by the band-passed lead, so a bed keeps
+   its body in the rests) or the static `carve_for_lead`, which is **off by default** and caps its dip at `auto_carve.max_db`
+   (3 dB). It used to take a fixed -4 dB on every bed on top of the role chains' own 2.6-3 kHz bells, and a bed that already
+   has a cut whose skirt covers the band is skipped, so nothing is cut twice. A dip the brief or the producer set is kept.
 2. **Percussion rises in the climax, not the intro.** A percussion track carries a level curve (`dynamics`): clean and
    sitting in the stereo field in the intro, a touch up in the heavy section, back down after it.
 3. **The lead's tail carries.** A lead string or violin may have a larger `reverb` so its tail rings into the next section.

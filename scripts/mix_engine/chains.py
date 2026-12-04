@@ -139,7 +139,10 @@ def gain_stage(x, l, role, spec, gs=None, sr=SR):
         if crest_floor > 0:
             crest = dsp.crest_db(x)
             if crest < crest_floor:
-                gain *= crest / crest_floor
+                # A part with little crest is lifted less, because the lift would buy nothing. The ratio is floored:
+                # a pure tone or a fully sustained pad has almost no crest, and `crest / floor` alone took its gain
+                # to zero, so the part disappeared from the mix instead of being lifted a little.
+                gain *= max(0.25, crest / crest_floor)
         sparse = float(gs.get('sparse_active_frac', 0.0))
         if sparse > 0 and dsp.active_fraction(x, sr, float(gs.get('block_s', 0.4)),
                                               float(gs.get('active_db', _active_db()))) < sparse:

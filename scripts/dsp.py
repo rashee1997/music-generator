@@ -583,8 +583,13 @@ def dynamic_tilt(x, sr=44100, velocity=None, low_hz=1500.0, span_hz=2600.0, floo
 
     The corner is low_hz + span_hz * (mean velocity / 127); `floor` is how much of the full band a silent moment
     keeps and `curve` bends the blend. Level-compensated over the stem, so pattern level does not move. This is the
-    tilt enhance_sf2_dynamics always applied to SoundFont stems, as its own function so that a preset can give it
-    to any stem (`dynamic_tilt` on a track or an instrument preset).
+    tilt a one-layer bank needs, as its own function so that a preset can give it to any stem (`dynamic_tilt` on a
+    track or an instrument preset).
+
+    `floor` is the share of the full band a silent moment keeps. This primitive keeps the value it shipped with;
+    the render path asks for `0.72` through scripts/treatment.py, which is also what decides whether the law runs at
+    all. Two brightness laws on one stem (this one and a family `velocity_brightness`) used to darken a quiet passage
+    twice, and no level-based gate row could see it.
     """
     y = to_2d(x).astype(np.float32)
     if len(y) == 0:
@@ -761,6 +766,31 @@ def transient_variety(x, sr=44100, times=(), gain_db=1.0, tilt_db=1.5, width_ms=
     return out.astype(np.float32)
 
 
+def envelope_saturate(x, sr=44100, drive=0.45, start=0.60, curve=2.0, norm_env=None):
+    """Harmonics that follow the part's own level, level-compensated.
+
+    A one-layer bank cannot make a hard note a different spectrum, only a louder one. This adds the missing
+    direction: above `start` of the stem's own peak envelope the signal is driven into a soft saturator by up to
+    `drive`, so the loud passages gain harmonics while the quiet ones keep their colour. `tanh(y*d)/d` carries a
+    small-signal gain, so the drive is divided back out: the stage adds harmonics and no level, and ground gain
+    staging never inherits a hidden boost from it.
+
+    Kept apart from `enhance_sf2_dynamics` so `scripts/treatment.py` can give a part exactly one saturator: a
+    family `flare` or the `drive_k` of its `velocity_brightness` law is the same nonlinearity by another name.
+    """
+    y = to_2d(x).astype(np.float32)
+    drive = float(drive)
+    if drive <= 0.0 or len(y) == 0:
+        return y
+    if norm_env is None:
+        env = envelope(y, sr=sr, attack_ms=5.0, release_ms=80.0)[:, None]
+        norm_env = env / max(float(env.max()), 1e-6)
+    start = float(np.clip(start, 0.0, 0.95))
+    u = np.clip((np.asarray(norm_env, dtype=np.float32) - start) / max(1e-6, 1.0 - start), 0.0, 1.0)
+    d = (1.0 + drive * u ** float(curve)).astype(np.float32)
+    return (np.tanh(y * d) / d).astype(np.float32)
+
+
 def enhance_sf2_dynamics(x, sr=44100, role='chord', velocity=None):
     """Restores transient snap and velocity-driven harmonic excitement to SF2 stems.
 
@@ -788,10 +818,7 @@ def enhance_sf2_dynamics(x, sr=44100, role='chord', velocity=None):
         # that needs a second sample layer). Level-compensated globally, so pattern level is unchanged.
         if role in ('chord', 'melody', 'counter', 'bass'):
             y = dynamic_tilt(y, sr=sr, velocity=velocity, norm_env=norm_env)   # soft (v=30) ~2.1 kHz, hard ~4.1 kHz
-        drive = (1.0 + 0.55 * np.clip((norm_env - 0.55) / 0.45, 0.0, 1.0) ** 2).astype(np.float32)
-        # tanh(y*drive)/tanh(drive) carries a +2.4 dB small-signal gain; dividing the drive back out keeps the
-        # harmonics and drops the free level, so gain staging never inherits a hidden boost from this stage.
-        y = (np.tanh(y * drive) / drive).astype(np.float32)
+        y = envelope_saturate(y, sr=sr, norm_env=norm_env)
     return y
 
 

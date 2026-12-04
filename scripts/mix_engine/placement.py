@@ -80,7 +80,7 @@ def default_spec(tr):
     sends = mix_schema.section(_mix(), 'space')['send_by_role']
     d = dict(role=role, gain_db=level,
              pan=from_table(_seating(), inst, 0.0) if role not in ('bass', 'drum', 'drone', 'percussion', 'ostinato') else 0.0,
-             reverb=float(sends['default']), widen=_widen_by_role().get(role, 0.0))
+             reverb=float(sends.get(role, sends['default'])), widen=_widen_by_role().get(role, 0.0))
     d['inst'] = inst
 
     passthrough = ('gain_db', 'pan', 'spatial', 'reverb', 'width', 'eq', 'comp', 'hp', 'lp', 'chain',

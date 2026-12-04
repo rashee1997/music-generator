@@ -48,7 +48,9 @@ class DryStaysDry(unittest.TestCase):
     def test_the_wet_reflection_floor_is_not_applied_to_a_dry_part(self):
         """A dry part's early reflections keep the shipped 120 Hz high-pass: `_stereo_room` reads `wet` 0."""
         from mix_engine import placement
-        mx = mixer.use_mix('default')
+        import mix_schema
+        # stereo_room is off by default (one room per piece); enable it to test the dry part's reflection band
+        mx = mixer._install(mix_schema.with_defaults({'stereo_room': {'enabled': True}}))
         spec = {'role': 'melody', 'input_dryness': 0.0}
         cfg = placement._stereo_room_cfg(mx, spec, {}, False, False)
         self.assertIsNotNone(cfg)
@@ -56,31 +58,33 @@ class DryStaysDry(unittest.TestCase):
 
 
 class FamilyLaws(unittest.TestCase):
-    """The family treatments and the synthetic mechanics still run for a dry bank, and never for a wet part."""
+    """A dry bank gets its treatment from `treatment.apply`; a wet part is never sent there at all."""
 
-    def test_dry_bank_gets_the_family_laws(self):
+    def test_dry_bank_gets_the_treatment(self):
         import render_natural
+        import treatment
         calls = []
-        old = family_dsp.apply
-        family_dsp.apply = lambda stem, inst_cfg, tr, sr, seed=0, events=None: (calls.append(1), stem)[1]
+        old = treatment.apply
+        treatment.apply = lambda stem, **kw: (calls.append(kw.get('layers')), stem)[1]
         try:
             x = np.zeros((1000, 2), np.float32)
             y = render_natural._bank_laws(x, {'instrument': 'violin'}, {}, 'melody', [], 0)
         finally:
-            family_dsp.apply = old
-        self.assertEqual(calls, [1])
-        np.testing.assert_allclose(y, x, atol=1e-6)      # the law ran and the stem came back
+            treatment.apply = old
+        self.assertEqual(calls, ['one'])
+        np.testing.assert_allclose(y, x, atol=1e-6)      # the stages ran and the stem came back
 
     def test_wet_part_bypasses_them(self):
         import render_natural
+        import treatment
         calls = []
-        old = family_dsp.apply
-        family_dsp.apply = lambda *a, **k: (calls.append(1), a[0])[1]
+        old = treatment.apply
+        treatment.apply = lambda stem, **kw: (calls.append(1), stem)[1]
         try:
             x = np.zeros((1000, 2), np.float32)
             y = render_natural._bank_laws(x, {'instrument': 'sfz:vsco/vln'}, {}, 'melody', [], 0)
         finally:
-            family_dsp.apply = old
+            treatment.apply = old
         self.assertEqual(calls, [])
         self.assertIs(y, x)
 

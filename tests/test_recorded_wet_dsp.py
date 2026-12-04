@@ -54,7 +54,10 @@ class Send(unittest.TestCase):
 
 class StereoRoom(unittest.TestCase):
     def setUp(self):
-        self.mx = mixer.use_mix('default')
+        # the stereo room is off by default (the space preset is the one room of a piece); these tests are about
+        # what the room does to a part when a preset asks for it
+        import mix_schema
+        self.mx = mixer._install(mix_schema.with_defaults({'stereo_room': {'enabled': True}}))
 
     def tearDown(self):
         mixer.use_mix(None)
@@ -125,12 +128,21 @@ class GainStaging(unittest.TestCase):
         self.assertLessEqual(gain, cap + 1e-6)
 
     def test_a_dry_parts_boost_is_not_capped_by_the_wet_rule(self):
-        quiet = (np.ones((SR, 2), np.float32) * 1e-2)      # about -40 dBFS: a boost is needed and allowed
+        # a sine, not a constant: a constant has no crest, so the adaptive crest guard would limit both runs
+        # equally and the comparison would say nothing about the wet cap
+        t_ax = np.arange(SR) / SR
+        quiet = np.stack([np.sin(2 * np.pi * 220.0 * t_ax)] * 2, 1).astype(np.float32) * 1e-2
         score = {'room': 'none', 'tracks': [{'name': 'v', 'role': 'melody', 'instrument': 'violin',
                                              'input_dryness': 0.0, 'gain_db': 0.0}]}
         mixer.mix_stems(score, {'v': quiet}, SR)
-        gain = mixer.STATE.get('gain', {}).get('v')
-        self.assertGreater(gain, float(mix_schema.section(mixer.use_mix('default'), 'recorded_wet')['max_boost_db']))
+        dry = mixer.STATE.get('gain', {}).get('v')
+        # the invariant is the comparison, not a magic number: the wet rule caps a recorded part's boost at
+        # `recorded_wet.max_boost_db`, and a dry part is lifted further for the same signal
+        score['tracks'][0]['input_dryness'] = 0.75
+        mixer.mix_stems(score, {'v': quiet}, SR)
+        wet = mixer.STATE.get('gain', {}).get('v')
+        self.assertGreater(dry, 0.0)
+        self.assertGreater(dry, wet)
 
 
 class SpecProfile(unittest.TestCase):

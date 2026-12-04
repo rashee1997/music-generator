@@ -632,7 +632,11 @@ def cochlear_roughness_check(path_or_audio, sr=44100, score=None, model=None):
             # Relative to the piece, with a floor so a very quiet tail is not judged on rounding noise. There is no absolute
             # ceiling here: "does it resolve" is a comparison with this piece, and a full ensemble cadence is not a defect.
             target_outro = max(r_med * k_ROUGHNESS_OUTRO_RATIO(), abs_thresh * 0.6)
-            if outro_r > target_outro:
+            # The ratio alone is not a defect: a resolving cadence is the densest moment of the piece, so a sparse
+            # 7-second cue whose body is one melody line will always have a cadence 20% "rougher" than its own median.
+            # The tail has to be rough in absolute terms too, which is what makes it audible. (The comment above always
+            # said a full ensemble cadence is not a defect; the condition now says it as well.)
+            if outro_r > target_outro and outro_r > abs_thresh:
                 rows.append(('FAIL', 'cochlear_roughness',
                              f"Sensory roughness does not resolve at outro (final 3s roughness {outro_r:.3f} > {target_outro:.3f}). "
                              "Cadence into a clean consonant triad."))

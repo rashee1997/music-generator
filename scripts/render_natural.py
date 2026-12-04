@@ -656,17 +656,25 @@ def _is_wet_track(tr, inst_cfg=None):
 
 
 def _bank_laws(stem, tr, inst_cfg, role, ev, seed):
-    """The family laws and the SF2 dynamic envelope a single-layer bank needs, or the stem untouched.
+    """The corrective timbre stages this part gets, resolved in one place (`scripts/treatment.py`).
 
-    `velocity_brightness` / `velocity_attack` / `noise_layer` exist because one sample layer cannot be soft, and
-    `enhance_sf2_dynamics` exists because a GM bank has no dynamics. A recorded library has both: its pp layer is a
-    softer take ('the rosin is on the sample'), so applying the law again darkens and slows the very layer that was
-    recorded for it (VSCO audit F8/F11/F12).
+    A one-layer bank needs stand-ins for the velocity layers it does not have; a recorded library already holds
+    them and takes none. `treatment.plan` decides which stages run and writes one line saying so, so a render can
+    report what it did instead of leaving two stacked laws to be inferred from the audio.
+
+    Before treatment.py this function applied `enhance_sf2_dynamics` (a stem-wide tilt and saturator) *and then*
+    `family_dsp.apply` (a per-note brightness law and saturator, an attack law, a noise layer, snap and flare) to
+    the same stem. Each stage was level-compensated, so no gate row could see the accumulation: the part was
+    darkened twice and saturated twice and every measured number stayed green.
     """
     if _is_wet_track(tr, inst_cfg):
         return stem
-    return family_dsp.apply(dsp.enhance_sf2_dynamics(stem, sr=SR, role=role, velocity=_mean_vel(ev)),
-                            inst_cfg, tr, SR, seed, events=ev)
+    import treatment
+    return treatment.apply(stem, role=role, inst_cfg=inst_cfg, tr=tr, events=ev, sr=SR, seed=seed,
+                           velocity=_mean_vel(ev), layers='one',
+                           preset_attack_ms=float(tr.get('onset_fade_ms')
+                                                  or (inst_cfg or {}).get('onset_fade_ms') or 0.0),
+                           name=tr.get('name'))
 
 
 def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, quality=10, polyphony=256):
@@ -1197,7 +1205,9 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 elif len(part) < n:
                     part = np.pad(part, ((0, n - len(part)), (0, 0)))
                 hit = hit + part
-        return family_dsp.apply(dsp.enhance_sf2_dynamics(hit, sr=SR, role=role, velocity=_mean_vel(ev)), inst_cfg, tr, SR, seed)
+        import treatment
+        return treatment.apply(hit, role=role, inst_cfg=inst_cfg, tr=tr, events=ev, sr=SR, seed=seed,
+                               velocity=_mean_vel(ev), layers='one', name=tr.get('name'))
 
     # note-off times: let a plucked body ring past the written note-off, but never into a re-strike of the same pitch
     # (a note-off on a shared channel cuts every sounding instance of that pitch, including the new one).

@@ -10,8 +10,8 @@
  "rows": {
   "loudness": {
    "meaning": "integrated loudness against the target",
-   "why": "protected: measured faults no type of music excuses",
-   "protected": true
+   "why": "a judgement, not a fault: a cue written more dynamic than its delivery target can be right and still miss the number. A profile may relax it with the measurement and the reason (tier 2). The ceiling, the clipping and the true peak stay protected, because those are decoded faults.",
+   "protected": false
   },
   "true_peak": {
    "meaning": "true peak under the ceiling",

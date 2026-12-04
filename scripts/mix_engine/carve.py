@@ -11,23 +11,83 @@ from .core import DEFAULT_CARVE_DB, DEFAULT_LEAD_BAND_HZ, SR, STATE, _mix
 from .dsp_utils import _band_center_q, to_stereo
 
 
-def carve_for_lead(specs, mx=None):
-    """Mix rule: when a melody leads, every bed that shares its band (pads, chords, arps, counter lines,
-    chorus, environment) gets a small dip at the lead band, so the lead cuts through. A dip the user set is
-    kept. The dip never exceeds spectral.max_auto_cut_db."""
+BEDS = ('pad', 'texture', 'drone', 'chord', 'arp', 'ostinato', 'counter', 'environment')
+
+
+def _cut_covers(band_eq, band_hz, floor_hz):
+    """True when this bed already has a cut near `band_hz`, so a second one would only deepen the hole.
+
+    A peak's half-power skirt is f / (2Q) wide, so a Q=1 bell at 2.6 kHz already reaches 1.95-3.25 kHz: the
+    static carve's 2 kHz dip landed inside it. Only a negative gain counts; a boost in the band is not a cut.
+    """
+    if not isinstance(band_eq, dict) or band_eq.get('type') not in ('peak', 'bell', 'notch'):
+        return False
+    try:
+        f = float(band_eq.get('f', 0.0))
+        q = float(band_eq.get('q') or 0.0)
+        gain = float(band_eq.get('gain', 0.0))
+    except (TypeError, ValueError):
+        return False
+    if f <= 0.0 or gain >= 0.0:
+        return False
+    skirt = (f / q) / 2.0 if q > 0.0 else 0.0
+    return abs(f - band_hz) <= max(float(floor_hz), skirt)
+
+
+def auto_carve_cfg(mx=None):
+    """The `auto_carve` block as the engine reads it: one fixed dip in the lead band, off unless a preset asks.
+
+    The rule is a decision taken from the score (beds make room for the figure), so it is a starting point and not
+    a measurement: a bed that is already dark, or a mix where the lead is panned away from it, is made worse by a
+    permanent cut. `enabled` is false by default and `scripts/mix_engine/theatrical.py`-style scores that want it
+    say so. `max_db` caps the dip: it used to read `spectral.max_auto_cut_db`, whose shipped value was 0.0, which
+    silently disabled the cap the docstring promised.
+    """
     mx = mx or _mix()
-    band = float(mx.get('lead_band_hz', DEFAULT_LEAD_BAND_HZ))
-    carve = float(mx.get('carve_db', DEFAULT_CARVE_DB))
-    limit = float((mx.get('spectral') or {}).get('max_auto_cut_db', 3.0))
-    if not any(rolelib.is_lead(s.get('role')) for s in specs.values()):
+    cfg = dict((mx.get('auto_carve') or {}))
+    cfg.setdefault('enabled', False)
+    cfg.setdefault('band_hz', float(mx.get('lead_band_hz', DEFAULT_LEAD_BAND_HZ)))
+    cfg.setdefault('db', float(mx.get('carve_db', DEFAULT_CARVE_DB)))
+    cfg.setdefault('max_db', float((mx.get('spectral') or {}).get('max_auto_cut_db', 3.0) or 3.0))
+    cfg.setdefault('q', 1.0)
+    cfg.setdefault('skip_if_role_cut_hz', 300.0)
+    return cfg
+
+
+def carve_for_lead(specs, mx=None):
+    """One fixed dip in the lead band on the beds, when the piece's mix preset asks for it.
+
+    Off by default (`auto_carve.enabled`). `apply_lead_carve` is the signal-driven version of the same rule and is
+    the better one where it is available: it yields only while the lead is actually sounding. When that one is on,
+    this static dip stays out of the way so nothing is cut twice.
+
+    A bed whose chain already carries a peak within `skip_if_role_cut_hz` of the band (a role chain EQ, or a cut
+    the piece wrote) is left alone: the accumulated -4 dB carve on top of a role chain's own 2.6 kHz bell was the
+    single largest presence loss on the beds.
+    """
+    mx = mx or _mix()
+    cfg = auto_carve_cfg(mx)
+    if not cfg.get('enabled'):
         return specs
+    if (mx.get('lead_carve') or {}).get('enabled'):
+        return specs
+    if not any(rolelib.is_lead(sp.get('role')) for sp in specs.values()):
+        return specs
+    band = float(cfg['band_hz'])
+    depth = float(cfg['db'])
+    cap = abs(float(cfg['max_db']))
+    if cap > 0:
+        depth = max(depth, -cap)
+    q = float(cfg['q'])
+    skip = float(cfg['skip_if_role_cut_hz'])
     for name, sp in specs.items():
-        if sp.get('role') in ('pad', 'texture', 'drone', 'chord', 'arp', 'ostinato', 'counter', 'environment'):
-            eq = sp.setdefault('eq', [])
-            if not any(d.get('type') == 'peak' and abs(d.get('f', 0) - band) < 1 for d in eq):
-                depth = carve - 1.5 if sp.get('role') == 'environment' else carve
-                depth = max(depth, -abs(limit)) if limit > 0 else depth
-                eq.append(dict(type='peak', f=band, gain=depth, q=1.0))
+        if sp.get('role') not in BEDS or sp.get('preserve_spectrum'):
+            continue
+        eq = sp.setdefault('eq', [])
+        if any(_cut_covers(d, band, skip) for d in eq):
+            continue
+        depth_here = depth - 1.5 if sp.get('role') == 'environment' else depth
+        eq.append(dict(type='peak', f=band, gain=depth_here, q=q))
     return specs
 
 
