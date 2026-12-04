@@ -108,6 +108,42 @@ close / intimate` give the dry room. If a slow piece still smears, shorten the r
 about 80 BPM and sparse layers; that is exactly why "slow reverb mix" reads as `dreamy` at 64 BPM and not as a fast
 piece with a long tail.
 
+### A part whose samples already carry the room
+
+A recorded library (VSCO 2 CE, a wet SFZ set, a bank built from hall recordings) has the hall on the sample. `scripts/part_profile.py`
+resolves every track before the mix, and the render prints the routing once:
+
+```
+[mix] project mode hybrid: 6/19 recorded_wet (sfz-backend x 4, library-name x 2)
+```
+
+`sf2_dry` is the old behaviour, unchanged: family laws, `dynamic_tilt`, the 120 Hz reflection high-pass, the full send and the
+stereo room. `recorded_wet` keeps the recorded room and takes a lighter added one. The numbers are the `recorded_wet` section of
+`references/data/mix_defaults.json`:
+
+| Key | Shipped value | What it does |
+|---|---|---|
+| `input_dryness` | 0.75 | the send and the stereo-room taps are scaled by `1 - 0.75`: the share of the room the recording already holds |
+| `skip_stereo_room_above` | 0.5 | above this dryness the stereo-room tap is not added at all (the recording's own width stands in for it) |
+| `reflection_hpf_hz` / `reflection_lp_hz` | 300 / 6000 | the early-reflection band: above the recorded room's comb nulls, below the dead-air ceiling |
+| `min_air_cutoff_hz` | 7000 | the distance law's air-cut floor, so it cannot thin a recorded part's air |
+| `tail_gate` | -55 dB, 120 ms, 4:1 | the sample's baked tail is gated before loudness, so the re-levelling does not push it up |
+| `max_boost_db` | 6 | cap on the make-up gain a quiet wet stem would otherwise receive |
+| `min_recorded_layers` / `library_names` | 3 / `vsco`, `versilian`, `sonatina`, `sso` | what the resolver reads from a bank audit and from a library name |
+
+The engine also skips the synthetic one-layer laws on such a part: its `family` block, `dsp.enhance_sf2_dynamics`, `dynamic_tilt`
+and `mechanics.add` exist to make one sample behave like a played note, and a multi-layer recording already does. A stereo sample
+stays a stereo pair (both sides at one azimuth on the HRTF, ISM and HOA routes) instead of being averaged to mono and re-panned.
+
+It is not a way to skip the `space`. The preset is still the piece's room and a wet part takes a reduced send of it; what changes is
+that the second hall is no longer stacked on the first. Override the detection on the track or its instrument preset only when you
+have evidence, never to move a row:
+
+```json
+"library_profile": "recorded_wet"   // "sf2_dry", or "auto" (the detection)
+"input_dryness": 0.6
+```
+
 ## 6. Fix table (checker message -> action)
 
 | naturalness_check says | Do this |
@@ -317,7 +353,8 @@ The shipped defaults are `references/data/mix_defaults.json` (gain staging, dyna
 role chains; each section has a provenance line, the loudness profiles are `references/data/master_targets.json`). `scripts/mix_schema.py`
 keeps the ranges, the enums and `validate()`. A piece's mix is the project's own preset (`presets.py scaffold mix <name> --project <dir>`): it
 lists only what the piece changes, a key it leaves out is the default, and `project_gate` requires the preset to be the project's, not the
-shipped one, and described. `presets.py show mix default` prints every key with its shipped value; `scaffold mix --full` writes them all out.
+shipped one, and described. `presets.py show mix default` prints every key with its shipped value; `scaffold mix --full` writes them all out. The `recorded_wet` section holds the starting values for a part that already carries its room
+(see section 5); `scripts/part_profile.py` decides which parts read it and the render logs the project mode.
 
 ## 13. Mixing techniques as effects (parallel compression, de-essing, gates, saturation, width, delays, resonators)
 

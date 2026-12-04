@@ -146,7 +146,8 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `video-mixer/deliver/reel.py` | place certified cues on a reel, one program, one verdict (`--mux`) |
 | `clone_instrument.py` | clone an instrument from a recording, export an SFZ |
 | `extract_pipeline.py` | song to MIDI and stems: `setup`, `run`, `status`, `kb` |
-| `sfz_libs.py`, `sfz_render.py` | SFZ libraries (install per project) and the renderer that plays them |
+| `sfz_libs.py`, `sfz_render.py` | SFZ libraries (install per project) and the renderer that plays them: `sfizz_render` when installed, the CPU renderer (`sfz_cpu.py`, pysfizz) when it is not |
+| `part_profile.py` | per-track `sf2_dry` / `recorded_wet` resolver (explicit `library_profile`, `sfz` backend, library name, bank layers) and the project mode the render prints |
 | `spectral_model.py` | `analyse` a recorded note into partials and noise; `spectral/1` presets resynthesise any pitch, length, dynamic and vibrato from recordings |
 | `phrase.py`, `idioms.py`, `candidates.py`, `composer_brief.py` | compose first: motifs and developments as phrases, orchestral figures varied on every repeat, ranked developments, the one-page brief and its check |
 | `helpers/ir_convert.py`, `mix_engine/measured_ir.py` | a measured room impulse response as the shared reverb (array recordings decoded to a cardioid pair) |
@@ -254,6 +255,7 @@ exists so the agent can decide values, not so it can be quoted.
 | Composing the piece | [`references/workflow/compose-first.md`](references/workflow/compose-first.md) |
 | Instrument cloning/extraction | [`references/instruments-and-vocals/instrument-cloning.md`](references/instruments-and-vocals/instrument-cloning.md), [`references/workflow/extraction.md`](references/workflow/extraction.md) |
 | Mixing/mastering | [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md), `scripts/mixer.py`, `scripts/mix_diagnostics.py` |
+| A library whose samples already carry the room (VSCO, a wet SFZ set, a multi-layer bank) | `scripts/part_profile.py`, the `recorded_wet` section of `references/data/mix_defaults.json`, [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md) section 5 |
 | Gate failures | [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md), `scripts/gate_profiles.py` |
 | Intent, mood words, focus | [`references/workflow/intent-and-focus.md`](references/workflow/intent-and-focus.md), `scripts/intent.py` |
 | Instrument the bank does not have, a modelled colour, `synth:` | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), `scripts/instrument_synth.py` (`laws` prints the schema), `scripts/instrument_engine/`, `references/data/presets/instruments/`, [`knowledgebase/sound-design/instrument-acoustics.md`](knowledgebase/sound-design/instrument-acoustics.md) |
@@ -283,6 +285,9 @@ Next: <one suggested change>.
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
+- Each part is mixed for the sample it is: `sf2_dry` (family laws, `dynamic_tilt`, full room send - unchanged) or `recorded_wet` (a recorded hall/chamber library: send and stereo-room taps x `1 - input_dryness`, a 300 Hz-6 kHz reflection band, the baked tail gated, the synthetic one-layer laws skipped, stereo kept as a pair). Detection is per track (`scripts/part_profile.py`), the numbers are the `recorded_wet` section of `references/data/mix_defaults.json`, and the render logs `[mix] project mode sf2|vsco|hybrid`. Override a part with `library_profile` / `input_dryness` only on evidence.
+- The SFZ path needs no installed binary: without `sfizz_render` it plays through `pysfizz` on the CPU, one render per note summed at its onset - deterministic, but with no CC1/CC11 crossfade, pitch bend or sustain pedal. Say which backend ran.
+- The gate stops warning about a missing reverb on a `recorded_wet` part, because its room is on the sample; it still expects a `space` decision and a mix preset of the project.
 - See [`AGENTS.md`](AGENTS.md) for complete rules and [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md) for full limits.
 
 - The structural rows (`feature.*`) are tier 3: they report, never fail, and none of their numbers is calibrated.

@@ -1,7 +1,7 @@
 ---
 title: SFZ libraries
-summary: Installing, finding and rendering multisampled libraries, and the mix and space they still need.
-tags: [sfz, orchestra, samples, library, sfizz, sonatina, multisample]
+summary: Installing, finding and rendering multisampled libraries, the CPU path without the binary, and the mix and space they still need.
+tags: [sfz, orchestra, samples, library, sfizz, sonatina, multisample, pysfizz, cpu, vsco, wet]
 load_when:
   - the brief asks for real samples or a full orchestra
   - a named library must be installed
@@ -144,9 +144,32 @@ a scoop and a bow-direction swell still belong to the GM path or the vocal engin
 colour. Judge the result with `naturalness_check.py` (`spec_flux`, `flatness`) and the `modulation_flutter` gate row, and
 report that neither is an ear.
 
+## A library that already carries its room
+
+Some libraries are recorded in a hall or a chamber and the sample is the room: VSCO 2 Community Edition, most orchestral
+sets, and any bank whose audit reports three or more velocity layers. Feeding such a part to the room generators a second
+time stacks two halls under one note. The engine classifies every track before the mix (`scripts/part_profile.py`, logged
+once as `[mix] project mode sf2|vsco|hybrid: n/m recorded_wet`) and holds two profiles:
+
+| Profile | How a track resolves | What the mix does |
+|---|---|---|
+| `sf2_dry` | everything else: the GM SoundFont, a one-layer bank | unchanged: family laws, `dynamic_tilt`, 120 Hz reflection high-pass, full send and stereo room |
+| `recorded_wet` | an explicit `library_profile` / `input_dryness`; an `sfz` backend; a known recorded library name; a bank audit with 3+ layers or `recorded_room: true` | send and stereo-room taps x `(1 - input_dryness)`, reflection band 300 Hz - 6 kHz, air floor 7 kHz, recorded tail gated before loudness, boost capped at 6 dB, stereo kept as a pair, synthetic family laws and mechanics skipped |
+
+A piece can hold both, and each part is routed by its own profile. The numbers are the `recorded_wet` section of
+`references/data/mix_defaults.json` (`input_dryness` 0.75 is a starting value, not a measurement of any one library). The
+`space` preset is still an arrangement decision - a wet library needs less of it, not none. Override a part only on a
+measurement or the user's word:
+
+```json
+"library_profile": "recorded_wet"      // or "sf2_dry", or "auto" (the default detection)
+"input_dryness": 0.6                   // 0 = a dry sample, 1 = the room is the sound
+```
+
 ## The gate
-Project gate: an SFZ track needs its library installed, the patch to exist, and the engine (the message names the command). Warnings: the credit
-line of each library used (and a share-alike reminder), and an SFZ track with no reverb. The mix of such a piece still needs its own `mix_preset`.
+Project gate: an SFZ track needs its library installed, the patch to exist, and the engine (the message names the command, and the
+CPU path satisfies it). Warnings: the credit line of each library used (and a share-alike reminder), and an SFZ track with no reverb - a
+`recorded_wet` track is exempt, because its room is on the sample. The mix of such a piece still needs its own `mix_preset`.
 
 ## Example
 `<project_dir>/grand-canyon/` is an example project with a Grand Canyon style orchestra: `<project_dir>/grand-canyon/presets/mix/grand_canyon_mix.json`,
@@ -171,6 +194,29 @@ render does not finish. Never call the binary by hand without both.
   costs memory and disk on a cold page cache.
 - **Stem cache:** `<project>/.cache/stems`, keyed on the track, tempo map, seed, resolved presets, the SoundFont
   and a hash of `render_natural.py` + `dsp.py`. Editing either file re-renders every stem.
+
+## The CPU path (no binary needed)
+
+`sfizz_render` is pinned to 1.2.3 and prebuilt for Windows. On a host without it, `sfz_render.py` plays the same patch
+through `sfz_cpu.py`, which uses `pysfizz` (Python bindings to libsfizz, BSD-2-Clause, a wheel for Linux, macOS and
+Windows; optional in `requirements.txt`, `pip install pysfizz`). The wheel exposes `load_sfz_file`, `get_note_info` and
+`render_note`, not a timeline, so the renderer acts as a **voice sampler**: every note of the score is rendered by libsfizz
+on its own (key and velocity layers, round-robin, keyswitches, loops, filters, `ampeg_*` envelopes), then the voices are
+summed at their onsets into one stereo float32 stem at the project rate, each note's release rendered past its note-off.
+The same score and library give the same samples in the same order. Nothing is written to disk and no audio device opens.
+
+What the CPU path cannot send, and what must therefore not be claimed:
+
+| Missing | What happens instead | What to do |
+|---|---|---|
+| CC1/CC11 crossfade | the written arc and the per-note arch are applied as a relative level curve over the rendered note | write the arc in the score, and expect the library's base timbre at a soft note rather than its soft dynamic layer |
+| pitch bend, glide | the slurred-legato glide is not heard | mark the phrasing `legato` as usual, but do not describe a scoop or a slide |
+| sustain pedal | nothing holds a note past its written length | write the length the player would hold |
+| a progress line | stdout is quiet until the stem returns | do not kill it: loading the library takes seconds, and the per-note renders follow |
+
+Cost: one `render_note` call per note, so a dense tutti part is slower than a single `sfizz_render` pass, and each process
+loads its own copy of the library (synths are cached in-process; `sfz_cpu.clear_cache()` drops them). The binary stays the
+preferred backend when the host can run it (`sfz_libs.py engine --project <dir>`): install it, and report which one played.
 
 ## Slurred legato (the user's rule)
 

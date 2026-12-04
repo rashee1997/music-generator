@@ -25,6 +25,7 @@ These are not negotiable.
 | The subject is declared | `piece_type` and `focus` say what carries the piece. Never delete the figure, the bed or the groove to get past `focus.declared`. | the gate row names what is missing |
 | Intent words resolve | Every emotion, register, scene and tension word must resolve in `references/data/presets/intent/`; a word that resolves to nothing, or to two concepts of one kind, is an error. | `intent.py check` |
 | A band the samples lack is not fixed by EQ | An EQ shelf scales what exists. If a part's samples hold nothing above 8 kHz, or no loud layer, say so and use a preset `family`/`air` treatment or a bank that has it (`soundbank_audit.py`). Never name a part in engine code: a preset declares its `family`, the engine reads the family's data. | `realism.air`, `realism.sub_weight`, `preflight.choir_layers` |
+| **A recorded part is not re-roomed** | A library recorded in a hall already holds its room: a track the engine resolves as `recorded_wet` sends less to the project space, keeps its recorded stereo pair, and skips the one-layer SoundFont laws; a track resolved `sf2_dry` runs exactly as it did before (family laws, `dynamic_tilt`, 120 Hz reflections, full send). Say in the report which profile each part got. | `scripts/part_profile.py`, the `recorded_wet` numbers in `mix_defaults.json`, the `[mix] project mode` line |
 | A part plays one note per key unless its engine is told otherwise | Round robin, a key-off, a slurred join and microphone sets are declared in the piece's `presets/performance/` and delivered by the part's engine: a bank carries them as banks the builder laid out (`<bank>.features.json`), a modelled instrument as `takes` of the same physics and as joined notes. A model has no key-off sample and no *recorded* microphone set: say so, never fake it. What a model does have is microphone *positions*, which are acoustics: `performance.mic_array` simulates them (distance, delay, air, directivity, proximity, the space's reflections, a coincident pan) and is always reported as a **simulated** array, never as a recording. A feature is inert until the engine can deliver it, so neither a bank nor a model gains one by a script or by an assumption. | `bank_performance.validate` and `presets.py validate` (unknown key, bad range, unknown role), `preflight.performance_features` (declared against delivered, at the bank's own numbers), the bank's `.features.json`, `soundbank_audit.py` |
 | The emotion arc is declared, from the brief and the research | Every project declares `presets/gate/chem/emotion_arc.json`: the user's brief quoted, the research notes it rests on, and the emotion words each section carries (step 4.10). Words come from `references/data/presets/intent/`; valence and arousal are read from `valence_arousal.json`, never typed. A threshold the project changes (`presets/gate/chem/emotion_trace.json`) carries its own `why` naming the research or the measurement. A flag is answered in the notes, never by editing the arc or a threshold | the loader refuses an invalid file (`emotion_trace.load_arc`); the pipeline prints `[WARN]` for a missing one and `emotion trace skipped` for an invalid one; `section_emotion` in `arc_report.py --emotion` |
 | A piece is directed, not generated | The craft pass (4.9) is written before the first note and reviewed after the render (9.4e). A green gate is not the review: a flat density, a copied bar, two competing leads or a blend that is a medley passes the gate and fails the director. | the written review in `STATUS.md`, `references/workflow/director-craft.md` |
@@ -140,7 +141,8 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       `references/spatial/environments-as-presets.md`, section on calls.
 - [ ] **5.5** For ambience/env/sfx: follow physical scene rules or layers. Every owned preset must have `"sources"`. Validate with `presets.py validate`.
 - [ ] **5.6** For SFZ (only if requested): follow Section 3b exactly (patch per articulation, controller matched to the
-      patch family, a written dynamics arc, no expectation of per-note vibrato).
+      patch family, a written dynamics arc, no expectation of per-note vibrato, and on the CPU path no crossfade, glide or
+      pedal to claim). Record each part's `library_profile` and the backend that played it.
 
 ### PHASE 6: GATE PROFILE
 - [ ] **6.1** A custom gate profile is **mandatory** for a project: `python scripts/gate_profiles.py new <name> --from <closest> --project <dir>` writes `presets/gate/<name>.json`, and the score's `piece_type` must name it. The table above says which shipped profile to start from, not which one to declare; `project_gate.py` blocks a render whose `piece_type` is a shipped name. Check with `python scripts/gate_profiles.py list` and `rows`.
@@ -316,6 +318,27 @@ levers. Using GM habits on an SFZ track is what leaves it sounding like a sample
 9. **Report what ran.** Library, patch, the articulations used, whether `fallback: "gm"` fired, and that nothing was
    auditioned unless `listen.py` ran.
 
+**Which backend plays, on what host.** `sfizz_render` is the backend when the binary is installed. When it is not (the
+shipped engine is pinned to 1.2.3 and prebuilt for Windows), `scripts/sfz_render.py` falls through to the CPU renderer,
+`scripts/sfz_cpu.py`, which plays the same patch through `pysfizz` (libsfizz) and sums one render of each note at its
+onset. libsfizz still applies the region's layers, round-robin, keyswitches, loops, filters and envelopes, so the timbre
+is the library's. What the CPU path cannot send, say rather than imply: **no CC1/CC11 crossfade** (the dynamics arc is a
+relative level curve over the rendered note, so a modwheel patch keeps its base timbre), **no pitch bend** (the slurred
+legato glide is not heard) and **no sustain pedal** (write the length the player would hold). It is slower than one binary
+pass and gives no progress line until the stem returns, so do not kill it for being quiet.
+
+**A library whose samples already carry the room.** `scripts/part_profile.py` classifies every track before the mix and
+the render logs it once: `[mix] project mode sf2|vsco|hybrid: n/m recorded_wet (source x k)`. The rules, first match
+wins: an explicit `library_profile` (`"sf2_dry"` / `"recorded_wet"` / `"auto"`) or `input_dryness` on the track or its
+instrument preset; an `sfz` backend; a known recorded library name (`vsco`, `versilian`, `sonatina`, `sso`); a bank audit
+reporting 3+ velocity layers or `recorded_room: true`. Everything else is `sf2_dry` and reads none of the wet numbers.
+In a `recorded_wet` part the send and the stereo-room taps are scaled by `1 - input_dryness` (0.75 by default), the
+early reflections use a 300 Hz - 6 kHz band, the distance law cannot cut above 7 kHz, the recorded tail is gated before
+loudness (-55 dB, 120 ms, 4:1), the boost is capped at 6 dB, the stereo image stays a pair, and the synthetic one-layer
+laws (`family` blocks, `enhance_sf2_dynamics`, `dynamic_tilt`, `mechanics.add`) do not run. This does not remove the
+`space` decision: it stops the second hall. Detection is per track, so a hybrid piece routes each part by itself.
+Override a part only on a measurement or the user's word, never to clear a row.
+
 ---
 
 ## 4. ELECTRONIC/EDM SPECIFICS
@@ -397,17 +420,19 @@ is calibrated and a form is a decision about the piece.
 
 Default is the GM SoundFont. Use SFZ only when the user says "real samples", "full orchestra", "SFZ", or names a library.
 
-1. **State upfront** - Say it's free multisampled (Sonatina SSO), better than GM, not commercial, played by `sfizz_render`. Size ~1.4GB total.
+1. **State upfront** - Say it's free multisampled (Sonatina SSO), better than GM, not commercial, played by `sfizz_render` (or, on a host without that binary, on the CPU through `pysfizz`: Section 3b). Size ~1.4GB total.
 2. **Install in project only** - `sfz_libs.py engine --project <dir>`, then `sfz_libs.py get sso --parts ... --project <dir>`. Verify with `sfz_libs.py check sso --project <dir>` shows 0 missing. Long downloads in background.
 3. **Read patches first** - `sfz_libs.py find sso <words>`. Each is instrument preset with `sfz` block. Wrong patch = error, no silent fallback to gm unless user accepts mixed sound.
-4. **Own mix/space** - SFZ bright at 3-5kHz and dry. Soften per instrument with `inst_eq`, seat with azimuth/distance, add reverb. Dry SFZ = bug. Naturalness levers: Section 3b.
+4. **Own mix/space** - SFZ bright at 3-5kHz. Soften per instrument with `inst_eq`, seat with azimuth/distance, and let the profile set the room: a dry set takes the project `space` in full, a recorded hall or chamber set is `recorded_wet` and takes a reduced send while keeping its own tail. A dry SFZ stem with no space at all is still a bug. Naturalness levers: Section 3b.
 5. **Fresh project** - NEVER run `setup_project.py --new-project` on folder with existing presets (overwrites mix). Create folders manually or use fresh folder.
 6. **Check ranges** - Verify patch range before writing notes. Notes outside range silent/stretched.
 7. **Render via pipeline only** - `pipeline.py <score> --project <dir>`, never shortcut renderer. Measure stems - SFZ quiet (-19 to -28dB), set `trim_db` by measurement.
 8. **Report fully** - Library name + license, parts installed, "not auditioned" unless listened.
 9. **No library is required** - A preset's `sfz` block may list `alternatives` (`[{"library", "patch"}]`); the first one installed plays, and the render says which. `python scripts/sfz_catalog.py recommend <score> --project <dir>` shows what a score is missing and which of the 14 catalogued libraries could fill it; `list`, `info`, `search` and `install` are there too. An entry with `verified: false` has an unread licence: open its page first.
 
-`sfizz_render` needs `--use-eot` or it renders forever past the end; `scripts/sfz_render.py` passes it with a timeout. Do not call the binary directly without both.
+10. **Say the profile and the backend** - Report each part's resolved profile (`sf2_dry` / `recorded_wet`) and which engine played it, `sfizz_render` or the CPU path; the render prints `[mix] project mode ...` once. A library recorded in a hall is not made closer by shortening the project room and not made real by adding a third one (Section 3b).
+
+`sfizz_render` needs `--use-eot` or it renders forever past the end; `scripts/sfz_render.py` passes it with a timeout. Do not call the binary directly without both. When the binary is not installed the CPU renderer plays the same patch (Section 3b) and the stem is still written.
 
 ---
 
