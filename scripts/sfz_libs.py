@@ -706,7 +706,14 @@ def sfz_problems(score, project):
         except (LookupError, SystemExit) as ex:
             out.append(f'track "{track}": {ex}')
     if score_refs(score) and not find_engine(project):
-        out.append('SFZ tracks need the sfizz engine. Run: sfz_libs.py engine --project <project>')
+        try:
+            import sfz_cpu
+            cpu = sfz_cpu.available()
+        except Exception:
+            cpu = False
+        if not cpu:
+            out.append('SFZ tracks need the sfizz engine, or pysfizz for the CPU path. '
+                       'Run: sfz_libs.py engine --project <project> (or pip install pysfizz)')
     return out
 
 
@@ -719,6 +726,15 @@ def sfz_warnings(score, project):
             seen.add(lib)
             msg = f'SFZ library "{lib}" ({e["licence"]}): put "{e["attribution"]}" in the project credits'
             out.append(msg + ('; it has share-alike parts, so do not redistribute the sample files' if e.get('share_alike') else ''))
+    if score_refs(score) and not find_engine(project):
+        try:
+            import sfz_cpu
+            got = sfz_cpu.info()
+        except Exception:
+            got = {'engine': None}
+        if got.get('engine'):
+            out.append(f'SFZ tracks play on the CPU path ({got["engine"]} {got.get("version", "?")}): sfizz_render is not '
+                       'installed, so no dynamics crossfade, pitch bend or sustain pedal is sent')
     return out
 
 
