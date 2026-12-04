@@ -148,7 +148,7 @@ of them are the only rows that would notice flat, dull, safe music - which is th
    `feel.entropy.min_bits/max_bits` (1.15..4.4): "too low" FAILs, "too high" only WARNs. Nothing measures surprise
    *where it must land* - there is no hit-point term anywhere.
 7. **Silence is a protected FAIL with no concept of a declared rest.** `quality_gate.py:754-771`: any run of 1 s under
-   -60 dBFS away from start/end is a FAIL, even when `direction` declares `hits[].silence_after_s` (AGENTS.md 4.5) or a
+   -60 dBFS away from start/end is a FAIL, even when `direction` declares `hits[].silence_after_s` (CHECKLIST.md 4.5) or a
    section whose `music` is silence. Conversely `ambient_bed` (`quality_gate.py:1278`) computes
    `pump_limit = pump_db + 0.5 * slope_db_s` with the 0.5 hard-coded, and also judges the file globally.
 8. **Masking is windowed but the margin is global and the verdict is a count.** `quality_gate.py:1042-1150` measures 8 ERB
@@ -352,7 +352,7 @@ A floor on a whole piece is the mistake this plan is fixing. Floors therefore li
 
 Consumed by `rca.py` (adds the window and the role to each finding), `debug_audio.md` (names the scene role a failing
 row belongs to) and `gate_report.py` (prints the directional line instead of a bare FAIL). It never edits a score, and
-nothing auto-re-rolls: the contract in AGENTS.md 17d stands.
+nothing auto-re-rolls: the contract in CHECKLIST.md 17d stands.
 
 ### 3.5 Profiles: `default_balanced` and two examples (the exact files to create)
 

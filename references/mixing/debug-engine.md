@@ -147,4 +147,4 @@ delivery-format row), and it does not say whether a failure is a fault in the ma
 table and the notes under the master high-pass), spatial.z_separation (the pair table and the placements that clear it), fold.timbre (the band table and whether it is a
 smooth tilt or one band), imm.surround_ratio and imm.height_arc (the channel energies and the parts that put them there), channel.bars (the per-bar series),
 cochlear_roughness (the sounding parts and their beating partials), section.energy and ambient_bed. A row with no analyzer says `unknown`; add the analyzer when you learn
-the cause. Verdicts: `fault`, `mismatch`, `unknown` (AGENTS.md 9.4h). Its thresholds are starting values; it never edits the project.
+the cause. Verdicts: `fault`, `mismatch`, `unknown` (CHECKLIST.md 9.4h). Its thresholds are starting values; it never edits the project.

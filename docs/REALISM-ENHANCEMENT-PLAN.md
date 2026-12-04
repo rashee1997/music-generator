@@ -1,6 +1,6 @@
 # Realism and impact enhancement plan
 
-Status: PROPOSED (revision 2), nothing implemented. Waiting for approval of the phases (AGENTS.md 1.2).
+Status: PROPOSED (revision 2), nothing implemented. Waiting for approval of the phases (CHECKLIST.md 1.2).
 Trigger: listening critique of `night_pursuit_cinematic` (v10) and `antigravity_theme`.
 Revision 2 scope: the fixes must work for **any instrument and any cinematic piece**, not for these two cues; a better default sound bank is part of the plan.
 

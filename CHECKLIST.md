@@ -204,7 +204,7 @@ Before Phase 4, open every file in the row that matches the request; union sever
 | **Latin/Brazil/Turkic/Mongol** | `knowledgebase/cultures/brazil-turkic-mongolian.md`, `references/scoring/world-music.md` |
 | **Western/classical/folk/country/Celtic** | `knowledgebase/cultures/western.md`, `knowledgebase/cultures/world-other.md`, `references/scoring/world-music.md` |
 | **Flutes/wind** | `knowledgebase/cultures/flutes.md`, `references/instruments-and-vocals/natural-instruments.md` |
-| **Fusion (2 traditions/genres)** | `references/scoring/genre-fusion.md`, both culture rows, `references/scoring/style-rahman.md` |
+| **Fusion (2 traditions/genres)** | `references/scoring/genre-fusion.md`, both culture rows, `references/scoring/production-styles.md` |
 | **Vocals/hums/choirs** | `references/instruments-and-vocals/vocals-and-choirs.md` (section 6, choir layers), `references/instruments-and-vocals/vocal-engine.md`, `knowledgebase/cultures/world-other.md`, culture row, `presets/vocals/` preset |
 | **A treatment of a part: riser, downlifter, tape stop, reverse swell, freeze, pass-by, any Pedalboard plugin or a VST3** | `references/sound-design/fx-engine.md`, `references/data/presets/fx/effects.json` |
 | **Ambience/weather/nature/SFX (if requested)** | `references/spatial/environments-as-presets.md`, `references/sound-design/sound-effects.md`, `references/spatial/physical-scene.md`, `knowledgebase/sound-design/sfx-ambience.md` |

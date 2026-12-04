@@ -91,7 +91,7 @@ row behaviour and how to add a word: [`intent-and-focus.md`](intent-and-focus.md
 An SFZ library sounds recorded and still sounds played by a machine, because the machine part is what the renderer sends it.
 The SFZ path carries **one MIDI channel**: timing, velocity, strum and the articulation gate are humanized exactly as on the
 GM path, and one controller curve carries dynamics every 15 ms. It does not send per-note vibrato, a per-note expression
-arch, a pitch scoop or a glide (`AGENTS.md` 3b lists the whole split). So direction moves the arc into the places the sheet
+arch, a pitch scoop or a glide (`CHECKLIST.md` 3b lists the whole split). So direction moves the arc into the places the sheet
 already controls:
 
 | The sheet says | What the SFZ path turns it into |

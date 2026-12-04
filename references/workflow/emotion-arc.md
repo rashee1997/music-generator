@@ -19,8 +19,8 @@ template (`templates/emotion_arc.json`); it is invalid until filled.
 
 1. **Quote the brief.** Put the user's own words in `brief`. If the brief says "happy upbeat", say so; do not paraphrase into
    a mood you prefer. If the brief is silent on emotion, say what you assumed in STATUS.md and ask only if it changes the
-   outcome (AGENTS.md 1.1).
-2. **Research the words.** Run the research phase (AGENTS.md 3.2-3.5) for the emotion as well as the culture: which cues of
+   outcome (CHECKLIST.md 1.1).
+2. **Research the words.** Run the research phase (CHECKLIST.md 3.2-3.5) for the emotion as well as the culture: which cues of
    mode, tempo, register, articulation and density carry it, with the source. The note must end with "Decisions taken from this
    research" and name the emotion words chosen per section. List every note the choice rests on under `research`
    (`reports/research_<topic>.md`, `knowledgebase/...`); each path must exist, and a TODO stub is not research.
