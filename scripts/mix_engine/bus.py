@@ -319,8 +319,18 @@ def mix_and_master(score, stems, out_path, master=True, sr=SR, report=True, ctx=
     release_stems()                 # a previous piece's stems must not accumulate in one process
     mix = mix_stems(score, stems, sr, ctx)
     loop = score.get('loop_seconds')
+    duration = score.get('duration_s') or (score.get('master') or {}).get('duration_s')
     if loop:
         mix = wrap_loop(mix, loop, sr)
+    elif duration:
+        # A fixed-length cue (a 60 s theme, an ad, a loop that must end on its last bar): the room tail is cut at the
+        # written length and the end fade below does the release. Without this, trim_tail follows a long reverb past
+        # the written duration (measured: a 60 s cue with a 2.6 s room rendered 70.5 s).
+        n = int(round(float(duration) * sr))
+        if len(mix) < n:
+            mix = np.pad(mix, ((0, n - len(mix)), (0, 0)))
+        else:
+            mix = mix[:n]
     else:
         mix = trim_tail(mix, sr)
     m = dict(score.get('master', {}))

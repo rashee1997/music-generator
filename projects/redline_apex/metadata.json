@@ -1,0 +1,17 @@
+{
+  "overrides": {
+    "artist": "Rasheed H.",
+    "album": "Redline Apex",
+    "year": "2026",
+    "publisher": "Self-published (test project)",
+    "copyright": "Copyright (C) 2026 rasheedh",
+    "license": "AGPL-3.0-or-later",
+    "comment": "A 60-second stereo hybrid-orchestra racing game theme, 168 BPM in 7/8, staged and mixed for a console game."
+  },
+  "derive_from_score": {
+    "title": true,
+    "genre": true,
+    "comment": true,
+    "year": true
+  }
+}

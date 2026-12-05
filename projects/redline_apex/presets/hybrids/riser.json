@@ -1,0 +1,57 @@
+{
+  "name": "riser",
+  "character": "An invented riser: modelled noise swell on a sampled string tremolo body, accelerating into a hit.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    55,
+    84
+  ],
+  "layers": [
+    {
+      "name": "swell",
+      "source": "model",
+      "instrument": "violin",
+      "gain_db": -6.0,
+      "why": "friction/bow swell model"
+    },
+    {
+      "name": "trem",
+      "source": "sf2",
+      "instrument": "strings",
+      "gain_db": -3.0,
+      "why": "sampled tremolo bed"
+    }
+  ],
+  "sources": [
+    "Bow/friction physics; starting values."
+  ],
+  "family": "bowed",
+  "spatial": {
+    "azimuth": 0.0,
+    "elevation": 12.0,
+    "distance": 4.5,
+    "space": "redline_apex_tunnel",
+    "kind": "spot",
+    "binaural": true
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 6.0,
+    "drift_ms": 4.800000000000001,
+    "vel_sigma": 5.0
+  },
+  "role": "fx",
+  "fx": [
+    {
+      "chain": "build_riser",
+      "start_s": 7.5,
+      "end_s": 10.0
+    },
+    {
+      "chain": "build_riser",
+      "start_s": 35.0,
+      "end_s": 40.0
+    }
+  ]
+}

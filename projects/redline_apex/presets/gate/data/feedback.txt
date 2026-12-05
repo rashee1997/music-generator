@@ -1,0 +1,2 @@
+failing rows -> the next change
+  end.abrupt (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver

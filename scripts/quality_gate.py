@@ -1643,7 +1643,9 @@ def _place_of(score, tr, imm):
     pc = {}
     if inst:
         try:
-            pc = presets.exact('instruments', inst) or presets.exact('vocals', inst) or {}
+            # find_instrument resolves `hybrid:<name>` to its own preset kind; exact('instruments', ...) returned {} for
+            # every hybrid, so the row judged the glass cello and the pulse at 0 deg while they played elsewhere.
+            pc = presets.find_instrument(inst) or presets.exact('vocals', inst) or {}
             # Sound effects live under presets/sfx and are named `sfx:<preset>`: the mixer finds them there, so a
             # placement row that only looked in instruments judged the whoosh at 0 deg while it played at -120.
             if not pc and inst.startswith('sfx:'):
@@ -1667,7 +1669,7 @@ def _has_staging(score, tr):
     inst = str(tr.get('instrument') or '')
     if inst:
         try:
-            pc = presets.exact('instruments', inst) or presets.exact('vocals', inst) or {}
+            pc = presets.find_instrument(inst) or presets.exact('vocals', inst) or {}
             if not pc and inst.startswith('sfx:'):
                 pc = presets.exact('sfx', inst.split(':', 1)[1]) or {}
         except Exception:

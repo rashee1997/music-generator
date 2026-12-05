@@ -1,0 +1,74 @@
+{
+  "name": "redline_apex_mix",
+  "character": "A tight, loud-for-a-game hybrid mix: the pulse and the kit hold the low mid, the glass-cello sits forward with the bell canon behind it, the tunnel room is one shared space that opens at the launch and the apex, and the whole field is decoded to two speakers.",
+  "note": "Only what this piece changes is written here; every other key is references/data/mix_defaults.json. The immersive block is whole because the project gate checks it when it is on (lesson Y02). Auto-carve, the resonator bed, the second stereo room and the rest dip stay off.",
+  "mastering": {
+    "highpass_hz": 24,
+    "highpass_order": 1,
+    "virtual_bass": {
+      "enabled": true,
+      "source_hz": [
+        30,
+        90
+      ],
+      "harmonics_hz": [
+        80,
+        240
+      ],
+      "drive": 4.0,
+      "gain_db": -6.0
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "engine": "hoa_bus",
+    "order": 3,
+    "stereo_decode": "speakers",
+    "stereo_layout": "stereo_bs775",
+    "decoder": "allrad2",
+    "height_by_role": {
+      "melody": 8.0,
+      "lead": 8.0,
+      "vocal": 6.0,
+      "counter": 10.0,
+      "chord": 0.0,
+      "pad": 24.0,
+      "arp": 10.0,
+      "ostinato": 0.0,
+      "drone": 0.0,
+      "texture": 20.0,
+      "environment": 40.0,
+      "bass": 0.0,
+      "drum": 0.0,
+      "percussion": 0.0,
+      "fx": 8.0
+    },
+    "max_elevation": 60.0,
+    "min_height_tracks": 1,
+    "anchor_max_span_deg": 6.0,
+    "max_deg_per_sec": {
+      "anchor": 10.0,
+      "mover": 120.0
+    },
+    "pair": {
+      "width_deg_bed": 40.0,
+      "width_deg_stereo": 12.0
+    },
+    "hrtf": {
+      "dataset": "",
+      "f_trans_hz": 1500.0,
+      "diffuse_eq": true
+    },
+    "gate": {
+      "max_late_iacc": 0.4
+    },
+    "nfc": {
+      "enabled": false,
+      "max_m": 1.0,
+      "ref_m": 1.0,
+      "max_gain_db": 30.0
+    }
+  },
+  "carve_db": -4.0,
+  "max_boost_db": 12.0
+}

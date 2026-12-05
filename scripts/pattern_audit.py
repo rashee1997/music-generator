@@ -1026,8 +1026,11 @@ def tension_ic_row(score):
 
 
 def _beats_per_bar(score):
+    """Quarter-note beats in a bar. ts is [numerator, denominator], so 7/8 is 3.5 beats, not 7."""
     ts = score.get('ts', [4, 4])
-    return float(ts[0]) if isinstance(ts, (list, tuple)) and len(ts) >= 2 else 4.0
+    if isinstance(ts, (list, tuple)) and len(ts) >= 2 and float(ts[1]):
+        return float(ts[0]) * 4.0 / float(ts[1])
+    return 4.0
 
 
 def cognitive_feel_checks(score):
@@ -1160,7 +1163,7 @@ def audit_detail(score):
     part that loops for the whole piece (a fault) from eight parts with one flag each (a piece with work to do)."""
     gp = _gp(score)
     P = gp.param
-    bb = score['ts'][0]
+    bb = _beats_per_bar(score)
     flags, info, per_track = [], [], {}
 
     def flag(part, msg):
@@ -1249,7 +1252,7 @@ def _midi_vel(n):
 def section_stats(score):
     """[{name, velocity, density}] one row per plan section that has notes. Velocity is the section mean in MIDI
     units, density the notes per beat: the two things a listener hears change between sections."""
-    bb = float(score['ts'][0]) if score.get('ts') else 4.0
+    bb = _beats_per_bar(score)
     rows = []
     for s in ((score.get('plan') or {}).get('sections') or []):
         try:

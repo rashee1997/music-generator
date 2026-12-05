@@ -1,0 +1,81 @@
+{
+  "name": "glass_cello",
+  "character": "A bowed glass instrument that does not exist: the glass harmonica's rubbed-glass shimmer carried on the body of a sampled cello, so the glass sings above middle C and the cello gives it a low chest.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    36,
+    96
+  ],
+  "layers": [
+    {
+      "name": "glass",
+      "source": "model",
+      "instrument": "glass_harmonica",
+      "gain_db": -2.0,
+      "pitch_range": [
+        60,
+        96
+      ],
+      "why": "the rubbed-glass tone of a model, above its own range floor"
+    },
+    {
+      "name": "body",
+      "source": "sf2",
+      "instrument": "cello",
+      "gain_db": -5.0,
+      "hpf_hz": 60,
+      "why": "a real bowed body that carries the low notes and the attack the glass lacks"
+    }
+  ],
+  "sources": [
+    "Rossing, T. D., Science of Percussion Instruments / glass harmonica (friction-excited glass modes), and the shipped glass_harmonica model's sources.",
+    "The cello layer is a General MIDI SoundFont program, not a model."
+  ],
+  "spatial": {
+    "azimuth": 26.0,
+    "elevation": 8.0,
+    "distance": 2.6,
+    "space": "redline_apex_tunnel",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.35,
+      "keyframes": [
+        {
+          "section": "Ignition",
+          "azimuth": 40.0,
+          "elevation": 8.0,
+          "distance": 3.2
+        },
+        {
+          "section": "Launch",
+          "azimuth": 8.0,
+          "elevation": 8.0,
+          "distance": 1.6
+        },
+        {
+          "section": "Drift",
+          "azimuth": 120.0,
+          "elevation": 8.0,
+          "distance": 4.0
+        },
+        {
+          "section": "Apex",
+          "azimuth": -6.0,
+          "elevation": 8.0,
+          "distance": 1.8
+        }
+      ]
+    }
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 6.4,
+    "vel_sigma": 5.0
+  },
+  "role": "melody",
+  "family": "bowed"
+}

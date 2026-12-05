@@ -1,0 +1,153 @@
+{
+  "master": "redline_apex.wav",
+  "report": {
+    "source": {
+      "sr": 44100,
+      "seconds": 60.0,
+      "stems": 10
+    },
+    "1_timbre_loudness": {
+      "value": 4.88,
+      "hf_shift_db": 1.57,
+      "centroid_quiet_hz": 158.2,
+      "centroid_loud_hz": 277.5,
+      "verdict": "PASS",
+      "note": "timbre follows loudness"
+    },
+    "2_ensemble": {
+      "value": 1,
+      "tracks": 1,
+      "verdict": "WARN",
+      "note": "1 player(s) across 1 section part(s); each section is one player multiplied"
+    },
+    "3_transient": {
+      "value": 0.9467,
+      "onsets": 158,
+      "verdict": "PASS",
+      "note": "attacks vary"
+    },
+    "4_depth": {
+      "value": 0.37,
+      "wet_share": 0.4788,
+      "verdict": "PASS",
+      "note": "detail sits in front of the room"
+    },
+    "6_distance": {
+      "value": 14,
+      "far": 2,
+      "missing_model": 2,
+      "predicted_4k_loss_db": 0.12,
+      "verdict": "WARN",
+      "note": "2 far source(s) have no temperature/humidity air model"
+    },
+    "7_openness": {
+      "value": 6.11,
+      "verdict": "PASS",
+      "note": "air survives the peak"
+    },
+    "8_phrasing": {
+      "value": 0.0,
+      "peak_pct": 0.0,
+      "elastic": false,
+      "verdict": "WARN",
+      "note": "metronomic at the bar"
+    },
+    "5_low_mid": {
+      "value": 4.06,
+      "low_mid_over_sub_db": -0.53,
+      "low_mid_growth_db": 4.91,
+      "sub_growth_db": 3.87,
+      "verdict": "WARN",
+      "note": "low-mids thicken or grow into the peak"
+    },
+    "9_vibrato": {
+      "value": 0.72,
+      "parts": {
+        "choir": 0.44,
+        "sub": 1.0
+      },
+      "verdict": "PASS",
+      "note": "every sustained part moves in pitch"
+    },
+    "10_repetition": {
+      "value": 0.0,
+      "parts": {
+        "canon": 0.0,
+        "choir": 0.0,
+        "drive": 0.0,
+        "hits": 0.0,
+        "hook": 0.0,
+        "pulse": 0.0,
+        "rails": 0.0,
+        "risers": 0.0,
+        "stabs": 0.0,
+        "sub": 0.0
+      },
+      "verdict": "PASS",
+      "note": "repeated attacks differ"
+    },
+    "11_velocity_response": {
+      "value": 0.11,
+      "parts": {
+        "canon": 0.48,
+        "hook": 0.11,
+        "pulse": 0.15,
+        "rails": 0.0,
+        "sub": 0.0
+      },
+      "centroid_spread_octaves": {
+        "canon": 0.963,
+        "hook": 0.257,
+        "pulse": 0.077,
+        "rails": 0.012,
+        "sub": 0.032
+      },
+      "verdict": "WARN",
+      "note": "4 part(s) get louder but not brighter with velocity (a one-sample layer): hook, pulse, rails, sub"
+    },
+    "12_coherence": {
+      "value": 0.94,
+      "mid": 0.84,
+      "verdict": "WARN",
+      "note": "the top of the mix is nearly the same in both channels"
+    },
+    "13_sub_weight": {
+      "value": -8.3,
+      "loss_db": 4.4,
+      "carriers": 3,
+      "verdict": "PASS",
+      "note": "the sub the stems carry reaches the master"
+    },
+    "14_air": {
+      "value": -34.2,
+      "band_limited": 5,
+      "verdict": "PASS",
+      "note": "the top octave is present"
+    },
+    "15_dynamic_scale": {
+      "value": 8.5,
+      "basis": "section means",
+      "verdict": "WARN",
+      "note": "the loud and the quiet passages are close in level: fortissimo reads polite"
+    },
+    "16_impact_attack": {
+      "value": 12.3,
+      "parts": 1,
+      "soft_attack": 0,
+      "verdict": "PASS",
+      "note": "struck onsets rise fast or carry a click"
+    },
+    "17_foreground": {
+      "value": null,
+      "verdict": "N/A",
+      "note": "the score declares no `foreground` voices"
+    },
+    "18_harmonic_motion": {
+      "value": 3,
+      "sections": 4,
+      "moving_bass_sections": 3,
+      "verdict": "PASS",
+      "note": "3 pitch-class change(s) between sections; 3 section(s) move the bass"
+    }
+  }
+}

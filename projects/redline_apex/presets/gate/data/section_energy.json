@@ -1,0 +1,43 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 1.0,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.5,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 1.00 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "Ignition",
+      "start_s": 0.0,
+      "end_s": 10.0,
+      "energy": 0.35,
+      "level_db": -36.11877946193084
+    },
+    {
+      "name": "Launch",
+      "start_s": 10.0,
+      "end_s": 30.0,
+      "energy": 0.78,
+      "level_db": -26.582123929227617
+    },
+    {
+      "name": "Drift",
+      "start_s": 30.0,
+      "end_s": 40.0,
+      "energy": 0.48,
+      "level_db": -34.011548415190326
+    },
+    {
+      "name": "Apex",
+      "start_s": 40.0,
+      "end_s": 60.0,
+      "energy": 0.95,
+      "level_db": -24.366602288582005
+    }
+  ]
+}
