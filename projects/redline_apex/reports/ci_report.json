@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-04T21:16:16Z",
+  "timestamp": "2026-12-05T02:00:31Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/workspace/chats/f98a598139417a0de056e02f/projects/redline_apex/out/redline_apex.wav",
@@ -26,8 +26,8 @@
     "stems_dir": "/workspace/chats/f98a598139417a0de056e02f/projects/redline_apex/stems",
     "stem_count": 10,
     "metadata": "/workspace/chats/f98a598139417a0de056e02f/projects/redline_apex/out/redline_apex.json",
-    "version": 1,
-    "versioned_master": "redline_apex_v01.wav",
+    "version": 2,
+    "versioned_master": "redline_apex_v02.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -37,7 +37,7 @@
       "comment",
       "license"
     ],
-    "versioned_metadata": "/workspace/chats/f98a598139417a0de056e02f/projects/redline_apex/out/redline_apex_v01.json"
+    "versioned_metadata": "/workspace/chats/f98a598139417a0de056e02f/projects/redline_apex/out/redline_apex_v02.json"
   },
   "measurements": {
     "integrated_lufs": -23.99351815761151,
@@ -1106,7 +1106,7 @@
         "warns": 0,
         "rows": 93,
         "profile": "redline_apex",
-        "total_ms": 473.3646120002959,
+        "total_ms": 341.38531200005673,
         "timings": {
           "canon": 0.0,
           "choir": 0.0,
@@ -2968,6 +2968,12 @@
     {
       "attempt": 4,
       "time": "2026-12-04T21:16:16Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 5,
+      "time": "2026-12-05T02:00:31Z",
       "fails": 0,
       "failing": []
     }
