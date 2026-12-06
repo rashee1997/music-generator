@@ -213,18 +213,19 @@ for bar in range(1, 61):
             orch['bass_drum'].append(note(sixt(s), 0.3, 36, 100))
         sub.append(note(t0, 1.0, fold(root, 38, 52), 96))
     elif mode == 'thin':                                            # a ledge: cellos and a held bass only
-        for s in gs:
-            orch['cellos_spic'].append(note(sixt(s), 0.12, fold(root + 24, 36, 60), 92))
+        for s in range(16):
+            orch['cellos_spic'].append(note(sixt(s), 0.12, fold(root + 24 + (0, 7)[s % 2], 36, 60), 92 if s in gs else 84))
         orch['basses_spic'].append(note(t0, 0.3, fold(root, 28, 43), 96))
         orch['bass_drum'].append(note(t0, 0.3, 36, 88))
     elif mode == 'hide':
+        for bt in (0.5, 1.5, 2.5, 3.5):
+            orch['horns_stac'].append(note(t0 + bt, 0.2, fold(38 + r + 36 + (0, 1)[int(bt) % 2], 33, 70), 127))
         orch['cellos_trem'].append(note(t0, 4.0 * 0.9, fold(root + 24, 36, 60), 58 + (bar - 30) * 4))
         if bar in (30, 32, 34):
             orch['basses_sus'].append(note(t0, 3.0, 38, 60))
             orch['trombones_sus'].append(note(t0 + 0.5, 3.0, fold(38 + 24, 34, 62), 78))
             orch['tuba_sus'].append(note(t0 + 0.5, 3.0, 38 + 12, 82))
         if bar in (31, 33):
-            orch['horns_stac'].append(note(t0 + 2.0, 0.2, fold(38 + r + 36, 33, 70), 96))
             orch['horns_sus'].append(note(t0 + 1.0, 2.2, 50, 80))
         orch['violins_trem'].append(note(t0 + 1.0, 2.4, 79 + (bar % 3), 50 + 4 * (bar - 30)))
         orch['bass_drum'].append(note(t0 + (0 if bar % 2 else 2.25), 0.3, 36, 56))
