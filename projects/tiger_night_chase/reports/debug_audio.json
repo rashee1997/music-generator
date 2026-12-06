@@ -1,0 +1,471 @@
+{
+ "stamp": "20261206T132108",
+ "project": "tiger_night_chase",
+ "level": "FAIL",
+ "sources": {
+  "score": "/workspace/chats/7e2459aef32291aa853636a8/projects/tiger_night_chase/scores/tiger_night_chase_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "8 processed stems from .cache/mix",
+  "master": "out/_draft_tiger_night_chase.wav",
+  "verdict": "2026-12-06T13:10:15Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 81.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -81.0,
+   "detail": "81 clustered impulse event(s) (MAD), 80 LPC frame(s); 1608 event(s) rejected as a dense burst, 195 as a steep attack; max cluster span 1.497 ms"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master"
+  ],
+  "skipped": {
+   "stems": 14
+  }
+ },
+ "model": {
+  "first_order": true,
+  "rows": 8,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.pursuit_kit",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "pursuit_kit",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "pursuit_kit high shelf at 5500 Hz: inst_eq[\"orchestral\"]"
+   }
+  ]
+ },
+ "plan": {
+  "status": "nothing to move",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {
+   "clicks::-": [
+    -81.0,
+    -81.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.0002494233580594418,
+    0.0002494233580594418
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.0997992376027382,
+    0.0997992376027382
+   ]
+  },
+  "conflicts": [],
+  "closed": [],
+  "burned": [],
+  "notes": [
+   "the best candidate comes from a model that failed its sham test, so it is not adopted as a plan"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "iterative",
+    "value": 6,
+    "baseline": 81,
+    "near3": 37,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 2.23,
+    "times": [],
+    "verdict": "better",
+    "moves": {
+     "hf.pursuit_kit": -9.0
+    },
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 6,
+    "baseline": 81,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 2.23,
+    "moves": {
+     "hf.pursuit_kit": -9.0
+    },
+    "times": [
+     14.198,
+     18.481,
+     22.984,
+     27.908,
+     36.267,
+     39.907
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 14,
+    "baseline": 81,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 2.23,
+    "moves": {
+     "hf.pursuit_kit": -12.0
+    },
+    "times": [
+     13.729,
+     15.444,
+     16.083,
+     17.796,
+     18.481,
+     18.696
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 18,
+    "baseline": 81,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 2.23,
+    "moves": {
+     "hf.pursuit_kit": -6.0
+    },
+    "times": [
+     12.269,
+     12.867,
+     13.725,
+     14.198,
+     14.585,
+     15.87
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 50,
+    "baseline": 81,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 2.23,
+    "moves": {
+     "hf.pursuit_kit": -3.0
+    },
+    "times": [
+     12.867,
+     13.191,
+     13.725,
+     14.049,
+     14.482,
+     14.585
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   }
+  ]
+ },
+ "forensics": [
+  {
+   "t": 12.12,
+   "step": 0.02881,
+   "threshold": 0.02043,
+   "over_threshold_db": 2.99,
+   "z": 11.3,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.03,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.998,
+     "signed": 0.02955
+    }
+   ],
+   "raw_step_fs": 0.0406,
+   "notes": []
+  },
+  {
+   "t": 12.2811,
+   "step": 0.02096,
+   "threshold": 0.02043,
+   "over_threshold_db": 0.22,
+   "z": 8.2,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.99,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.979,
+     "signed": 0.02027
+    }
+   ],
+   "raw_step_fs": 0.0215,
+   "notes": []
+  },
+  {
+   "t": 12.765,
+   "step": 0.02464,
+   "threshold": 0.02043,
+   "over_threshold_db": 1.63,
+   "z": 9.7,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.17,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.996,
+     "signed": 0.02875
+    }
+   ],
+   "raw_step_fs": 0.0356,
+   "notes": []
+  },
+  {
+   "t": 12.8672,
+   "step": 0.05564,
+   "threshold": 0.02043,
+   "over_threshold_db": 8.7,
+   "z": 21.8,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.02,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.993,
+     "signed": -0.05658
+    }
+   ],
+   "raw_step_fs": 0.0626,
+   "notes": []
+  },
+  {
+   "t": 13.191,
+   "step": 0.03446,
+   "threshold": 0.02043,
+   "over_threshold_db": 4.54,
+   "z": 13.5,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.01,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.999,
+     "signed": 0.03484
+    }
+   ],
+   "raw_step_fs": 0.0474,
+   "notes": []
+  },
+  {
+   "t": 13.4082,
+   "step": 0.0274,
+   "threshold": 0.02043,
+   "over_threshold_db": 2.55,
+   "z": 10.7,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.02,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.99,
+     "signed": 0.02828
+    }
+   ],
+   "raw_step_fs": 0.0398,
+   "notes": []
+  },
+  {
+   "t": 13.725,
+   "step": 0.05113,
+   "threshold": 0.02043,
+   "over_threshold_db": 7.97,
+   "z": 20.0,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.03,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.999,
+     "signed": -0.05258
+    }
+   ],
+   "raw_step_fs": 0.0528,
+   "notes": []
+  },
+  {
+   "t": 13.7734,
+   "step": 0.02233,
+   "threshold": 0.02043,
+   "over_threshold_db": 0.77,
+   "z": 8.7,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.71,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.951,
+     "signed": 0.01508
+    }
+   ],
+   "raw_step_fs": 0.0231,
+   "notes": []
+  }
+ ],
+ "notes": [
+  "clicks: the sham replay does NOT reproduce the gate (model 81 vs gate 8; missing at [], extra at [14.049, 14.482, 14.842]): every candidate below is UNVERIFIED and is shown for direction only",
+  "clicks: model resolution 2.2 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.86); gains braam_hits 1.94, dread_strings 1.63, forest_bed 0.44, paw_pipa 1.84, pressure_pulse 3.45, pursuit_bass 1.09, pursuit_kit 2.39, tiger_vocal -0.07",
+  "event 12.120s [single source] pursuit_kit 100%; step 0.0288 vs threshold 0.0204 (+3.0 dB over)",
+  "event 12.281s [single source] pursuit_kit 98%; step 0.0210 vs threshold 0.0204 (+0.2 dB over)",
+  "event 12.765s [single source] pursuit_kit 100%; step 0.0246 vs threshold 0.0204 (+1.6 dB over)",
+  "event 12.867s [single source] pursuit_kit 99%; step 0.0556 vs threshold 0.0204 (+8.7 dB over)",
+  "event 13.191s [single source] pursuit_kit 100%; step 0.0345 vs threshold 0.0204 (+4.5 dB over)",
+  "event 13.408s [single source] pursuit_kit 99%; step 0.0274 vs threshold 0.0204 (+2.5 dB over)",
+  "event 13.725s [single source] pursuit_kit 100%; step 0.0511 vs threshold 0.0204 (+8.0 dB over)",
+  "event 13.773s [single source] pursuit_kit 95%; step 0.0223 vs threshold 0.0204 (+0.8 dB over)",
+  "clicks: cutting the band of pursuit_kit is NOT monotone (replay: -9 dB -> 6 event(s), -12 dB -> 14 event(s), -6 dB -> 18 event(s), -3 dB -> 50 event(s) against 81 now): its highs set the floor the threshold is taken against, so the lever is priced at zero and the cut belongs on the part that makes the transient",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (81, 76, 70, 71) -> (6, 10, 9, 12) after pursuit_kit -9 dB"
+ ]
+}

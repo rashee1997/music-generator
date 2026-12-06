@@ -1,0 +1,37 @@
+{
+  "name": "emotion_arc",
+  "character": "A 60-second night forest chase: the ear should feel watched before it feels afraid, and should never be given a resolution.",
+  "provenance": "The user's brief is quoted in `brief`; the words follow the direction sheet's sections and feel, and the tiger-call numbers and insect-band numbers come from the research note. Valence and arousal are read from references/data/presets/intent/valence_arousal.json, never typed here.",
+  "brief": "create a beautiful 60 sec music for high-tension chasing in night in forest, tigers chase the hero, fully immersive",
+  "research": [
+    "reports/research_night_forest_tiger_chase_cinematic_tension.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+  ],
+  "sections": [
+    {
+      "section": "first snap",
+      "emotions": ["mysterious", "tense"],
+      "why": "sheet: the forest is louder than the music and a moan is heard at 40 m; the cat is present and unseen, which is the brief's 'night in forest'"
+    },
+    {
+      "section": "the pursuit",
+      "emotions": ["tense", "determined"],
+      "why": "sheet: one ostinato, drums taking the accents, harmony refusing to land; the research calls for a pulse that never stops in a chase"
+    },
+    {
+      "section": "the pass",
+      "emotions": ["scary", "tense"],
+      "why": "sheet: the band stops for one bar and the roar crosses the field at 2.5 m; the research shows a roar is the close-encounter call before an attack"
+    },
+    {
+      "section": "second wind",
+      "emotions": ["determined", "tense"],
+      "why": "sheet: doubled cell, rising harmony to F, the highest energy of the cue; nothing is resolved yet"
+    },
+    {
+      "section": "edge of the dark",
+      "emotions": ["tense", "mysterious"],
+      "why": "sheet: the cell thins to a bare fifth with no third and the forest continues; the brief asks for tension, not relief"
+    }
+  ]
+}

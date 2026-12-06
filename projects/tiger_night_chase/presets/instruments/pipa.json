@@ -1,0 +1,90 @@
+{
+ "kind": "instrument",
+ "name": "pipa",
+ "summary": "Pipa: Bright, percussive, with fast rolls: a crisp bright pluck and a rapid fingernail tremolo.",
+ "engine": "instrument/2",
+ "family": "plucked",
+ "spatial": {
+  "azimuth": 62.0,
+  "elevation": 6.0,
+  "distance": 3.0
+ },
+ "range": [
+  45,
+  91
+ ],
+ "sustain": false,
+ "velocity": {
+  "level_exp": 1.2
+ },
+ "voices": [
+  {
+   "name": "strings",
+   "excite": {
+    "kind": "impact",
+    "tau": 0.0008
+   },
+   "resonators": [
+    {
+     "kind": "waveguide",
+     "f1": "note",
+     "t60": 1.26,
+     "t60_at_hz": 440.0,
+     "decay_scale": 1.0,
+     "strings": 1,
+     "detune_cents": 0.0,
+     "detune_drift_cents": 0.0,
+     "strike_ratio": 0.14,
+     "strike_jitter": 0.06,
+     "stiffness": -0.09,
+     "pitch_droop_cents": 0.0
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "tau_shorten": 0.5,
+    "level_exp": 1.2
+   }
+  },
+  {
+   "name": "body",
+   "gain_db": -15.0,
+   "excite": {
+    "kind": "burst",
+    "tau": 0.002,
+    "color": "pink"
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "f1": 220.0,
+     "n": 3,
+     "ratios": [
+      1.0,
+      2.2,
+      6.3
+     ],
+     "t60": 0.2,
+     "damp_exp": 0.5,
+     "gain_exp": 0.35
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "level_exp": 0.8
+   }
+  }
+ ],
+ "notes": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length. A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body.  Values are starting values, not measurements of one instrument.",
+ "sources": [
+  "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+  "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
+  "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
+  "knowledgebase/cultures/chinese-japanese.md (repository note, status unverified)"
+ ],
+ "character": "Bright, percussive and dry: a crisp plectrum attack with a fast decay, used as the twig snap and the claw rather than as a tune."
+}

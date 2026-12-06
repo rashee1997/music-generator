@@ -1,0 +1,50 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.7,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.19999999999999996,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 0.70 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "first snap",
+      "start_s": 0.0,
+      "end_s": 12.0,
+      "energy": 0.28,
+      "level_db": -36.779199026454464
+    },
+    {
+      "name": "the pursuit",
+      "start_s": 12.0,
+      "end_s": 30.0,
+      "energy": 0.62,
+      "level_db": -21.943359697457954
+    },
+    {
+      "name": "the pass",
+      "start_s": 30.0,
+      "end_s": 39.0,
+      "energy": 0.92,
+      "level_db": -20.645903851012882
+    },
+    {
+      "name": "second wind",
+      "start_s": 39.0,
+      "end_s": 54.0,
+      "energy": 1.0,
+      "level_db": -16.3778993155092
+    },
+    {
+      "name": "edge of the dark",
+      "start_s": 54.0,
+      "end_s": 60.0,
+      "energy": 0.55,
+      "level_db": -18.21687457085607
+    }
+  ]
+}

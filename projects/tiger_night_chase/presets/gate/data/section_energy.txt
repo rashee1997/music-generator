@@ -1,0 +1,7 @@
+rho: 0.700
+section,start_s,end_s,promised,level_db
+first snap,0.00,12.00,0.280,-36.78
+the pursuit,12.00,30.00,0.620,-21.94
+the pass,30.00,39.00,0.920,-20.65
+second wind,39.00,54.00,1.000,-16.38
+edge of the dark,54.00,60.00,0.550,-18.22

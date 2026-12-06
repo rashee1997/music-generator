@@ -1,0 +1,82 @@
+{
+ "name": "tiger_night_chase_mix",
+ "character": "A hard, dry low end under a wide dark forest: the contrabass and kit own the bass, the pipa and hybrid pulse sit high and apart, the environment surrounds without stepping on the ostinato, and the room is one shared forest so the tiger's distance is believable.",
+ "carve_db": -4.0,
+ "max_boost_db": 12.0,
+ "note": "only what this piece changes; every other value is references/data/presets/mix/default.json",
+ "spectral": {
+  "max_auto_cut_db": 0.0,
+  "preserve_spectrum_roles": [
+   "environment"
+  ]
+ },
+ "space": {
+  "send_by_role": {
+   "default": 0.16,
+   "bass": 0.0,
+   "drum": 0.12,
+   "pad": 0.28,
+   "texture": 0.28,
+   "ostinato": 0.08,
+   "arp": 0.14,
+   "fx": 0.1,
+   "environment": 0.1
+  }
+ },
+ "mastering": {
+  "profile": "cinema",
+  "profiles": {
+   "cinema": {
+    "lufs": -15.0,
+    "true_peak": -1.5,
+    "tone": "neutral",
+    "glue": true
+   }
+  },
+  "highpass_hz": 28.0,
+  "highpass_order": 3,
+  "crest_floor_db": 8.0
+ },
+ "immersive": {
+  "enabled": true,
+  "engine": "hoa_bus",
+  "order": 4,
+  "anchor_max_span_deg": 6.0,
+  "max_deg_per_sec": {
+   "anchor": 10.0,
+   "mover": 120.0
+  },
+  "height_by_role": {
+   "melody": 6.0,
+   "lead": 6.0,
+   "vocal": 6.0,
+   "pad": 18.0,
+   "texture": 18.0,
+   "environment": 40.0,
+   "chord": 4.0,
+   "bass": 0.0,
+   "drum": 0.0,
+   "percussion": 0.0,
+   "drone": 0.0,
+   "ostinato": 10.0,
+   "arp": 8.0,
+   "counter": 4.0,
+   "fx": 10.0
+  },
+  "max_elevation": 60.0,
+  "min_height_tracks": 3,
+  "stereo_decode": "speakers",
+  "pair": {
+   "width_deg_bed": 55.0,
+   "width_deg_stereo": 12.0
+  }
+ },
+ "dynamics": {
+  "engine": "pedalboard",
+  "knee_db": 3.0,
+  "detector": "peak",
+  "stereo_link": true,
+  "lookahead_ms": 3.0,
+  "parallel": 1.0
+ }
+}

@@ -1,0 +1,263 @@
+{
+  "rows": [
+    {
+      "stem": "braam_hits",
+      "table": [
+        {
+          "section": "the pursuit",
+          "start_s": 12.0,
+          "measured_db": -20.26,
+          "expected_db": -22.53,
+          "dyn": 0.62
+        },
+        {
+          "section": "the pass",
+          "start_s": 30.0,
+          "measured_db": -20.03,
+          "expected_db": -19.1,
+          "dyn": 0.92
+        },
+        {
+          "section": "second wind",
+          "start_s": 39.0,
+          "measured_db": -21.04,
+          "expected_db": -18.38,
+          "dyn": 1.0
+        },
+        {
+          "section": "edge of the dark",
+          "start_s": 54.0,
+          "measured_db": -22.62,
+          "expected_db": -23.57,
+          "dyn": 0.55
+        }
+      ]
+    },
+    {
+      "stem": "dread_strings",
+      "table": [
+        {
+          "section": "first snap",
+          "start_s": 0.0,
+          "measured_db": -58.41,
+          "expected_db": -56.3,
+          "dyn": 0.28
+        },
+        {
+          "section": "the pursuit",
+          "start_s": 12.0,
+          "measured_db": -49.39,
+          "expected_db": -49.39,
+          "dyn": 0.62
+        },
+        {
+          "section": "the pass",
+          "start_s": 30.0,
+          "measured_db": -36.23,
+          "expected_db": -45.97,
+          "dyn": 0.92
+        },
+        {
+          "section": "second wind",
+          "start_s": 39.0,
+          "measured_db": -34.63,
+          "expected_db": -45.24,
+          "dyn": 1.0
+        },
+        {
+          "section": "edge of the dark",
+          "start_s": 54.0,
+          "measured_db": -51.66,
+          "expected_db": -50.43,
+          "dyn": 0.55
+        }
+      ]
+    },
+    {
+      "stem": "forest_bed",
+      "table": [
+        {
+          "section": "first snap",
+          "start_s": 0.0,
+          "measured_db": -38.58,
+          "expected_db": -44.2,
+          "dyn": 0.28
+        },
+        {
+          "section": "the pursuit",
+          "start_s": 12.0,
+          "measured_db": -36.2,
+          "expected_db": -37.29,
+          "dyn": 0.62
+        },
+        {
+          "section": "the pass",
+          "start_s": 30.0,
+          "measured_db": -37.29,
+          "expected_db": -33.86,
+          "dyn": 0.92
+        },
+        {
+          "section": "second wind",
+          "start_s": 39.0,
+          "measured_db": -37.63,
+          "expected_db": -33.14,
+          "dyn": 1.0
+        },
+        {
+          "section": "edge of the dark",
+          "start_s": 54.0,
+          "measured_db": -36.41,
+          "expected_db": -38.33,
+          "dyn": 0.55
+        }
+      ]
+    },
+    {
+      "stem": "paw_pipa",
+      "table": [
+        {
+          "section": "first snap",
+          "start_s": 0.0,
+          "measured_db": -30.39,
+          "expected_db": -35.93,
+          "dyn": 0.28
+        },
+        {
+          "section": "the pursuit",
+          "start_s": 12.0,
+          "measured_db": -29.02,
+          "expected_db": -29.02,
+          "dyn": 0.62
+        },
+        {
+          "section": "the pass",
+          "start_s": 30.0,
+          "measured_db": -26.76,
+          "expected_db": -25.59,
+          "dyn": 0.92
+        },
+        {
+          "section": "second wind",
+          "start_s": 39.0,
+          "measured_db": -28.39,
+          "expected_db": -24.87,
+          "dyn": 1.0
+        },
+        {
+          "section": "edge of the dark",
+          "start_s": 54.0,
+          "measured_db": -33.51,
+          "expected_db": -30.06,
+          "dyn": 0.55
+        }
+      ]
+    },
+    {
+      "stem": "pressure_pulse",
+      "table": [
+        {
+          "section": "the pursuit",
+          "start_s": 12.0,
+          "measured_db": -24.89,
+          "expected_db": -25.22,
+          "dyn": 0.62
+        },
+        {
+          "section": "the pass",
+          "start_s": 30.0,
+          "measured_db": -21.49,
+          "expected_db": -21.79,
+          "dyn": 0.92
+        },
+        {
+          "section": "second wind",
+          "start_s": 39.0,
+          "measured_db": -21.78,
+          "expected_db": -21.07,
+          "dyn": 1.0
+        },
+        {
+          "section": "edge of the dark",
+          "start_s": 54.0,
+          "measured_db": -30.44,
+          "expected_db": -26.26,
+          "dyn": 0.55
+        }
+      ]
+    },
+    {
+      "stem": "pursuit_bass",
+      "table": [
+        {
+          "section": "first snap",
+          "start_s": 0.0,
+          "measured_db": -52.66,
+          "expected_db": -52.0,
+          "dyn": 0.28
+        },
+        {
+          "section": "the pursuit",
+          "start_s": 12.0,
+          "measured_db": -45.13,
+          "expected_db": -45.1,
+          "dyn": 0.62
+        },
+        {
+          "section": "the pass",
+          "start_s": 30.0,
+          "measured_db": -37.21,
+          "expected_db": -41.67,
+          "dyn": 0.92
+        },
+        {
+          "section": "second wind",
+          "start_s": 39.0,
+          "measured_db": -37.06,
+          "expected_db": -40.94,
+          "dyn": 1.0
+        },
+        {
+          "section": "edge of the dark",
+          "start_s": 54.0,
+          "measured_db": -45.1,
+          "expected_db": -46.14,
+          "dyn": 0.55
+        }
+      ]
+    },
+    {
+      "stem": "pursuit_kit",
+      "table": [
+        {
+          "section": "the pursuit",
+          "start_s": 12.0,
+          "measured_db": -33.83,
+          "expected_db": -35.31,
+          "dyn": 0.62
+        },
+        {
+          "section": "the pass",
+          "start_s": 30.0,
+          "measured_db": -33.23,
+          "expected_db": -31.89,
+          "dyn": 0.92
+        },
+        {
+          "section": "second wind",
+          "start_s": 39.0,
+          "measured_db": -33.64,
+          "expected_db": -31.16,
+          "dyn": 1.0
+        },
+        {
+          "section": "edge of the dark",
+          "start_s": 54.0,
+          "measured_db": -20.95,
+          "expected_db": -36.36,
+          "dyn": 0.55
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,667 @@
+{
+ "title": "Tiger Night Chase",
+ "project": "Standalone immersive cinematic cue (60 s)",
+ "version": 1,
+ "medium": "film",
+ "brief": "create a beautiful 60 sec music for high-tension chasing in night in forest, tigers chase the hero, fully immersive",
+ "audience": "a cinema or headphone audience that has already been shown the forest; no dialogue under the cue, so the midrange stays open",
+ "purpose": "a continuous 60-second chase cue: one running 7/8 ostinato, an unseen tiger heard by distance, and an end that refuses to resolve",
+ "point_of_view": "the hero's ears and the forest's: the tiger is never scored as a character, only as a sound whose distance is the tension",
+ "job": [
+  "start before the chase so the first step lands on the pulse",
+  "hold one running pulse from 12 s to the last bar with one written hole",
+  "place the tiger in the room, not in the band",
+  "leave the piece unresolved so the edit out is a cliff, not a cadence",
+  "make the 3D field do the geography: the roar passes behind and crosses the front"
+ ],
+ "story": "A snap in the dark, a pulse that becomes a pursuit, a gap where the roar passes close, a second wind, and an open fifth over a forest that never stops.",
+ "duration_s": 60.0,
+ "in_point_s": 0.0,
+ "out_point_s": 60.0,
+ "ending": "hard_out",
+ "feel": [
+  "tense",
+  "primal",
+  "immersive"
+ ],
+ "avoid_feel": [
+  "triumphant",
+  "joyful",
+  "calm",
+  "playful"
+ ],
+ "sections": [
+  {
+   "name": "first snap",
+   "start_s": 0.0,
+   "end_s": 12.0,
+   "energy": 0.28,
+   "action": "dark undergrowth; a shape moves between trunks; the hero freezes, then runs",
+   "music": "forest bed alone, a dry pipa snap, the cell in three low notes from bar 3, a moan from 40 m at 4.5 s",
+   "role": "place"
+  },
+  {
+   "name": "the pursuit",
+   "start_s": 12.0,
+   "end_s": 30.0,
+   "energy": 0.62,
+   "action": "the run through ferns and roots; the camera stays one stride behind the hero",
+   "music": "contrabass ostinato every bar, kit on the grouping accents, tremolo cluster on D then Eb, pipa answering the hole in the cell",
+   "role": "build"
+  },
+  {
+   "name": "the pass",
+   "start_s": 30.0,
+   "end_s": 39.0,
+   "energy": 0.92,
+   "action": "the tiger breaks cover, crosses behind the hero and is gone into the dark",
+   "music": "two bars of full chase, then the band stops for one bar at 33.0 s while the roar crosses from behind to the front; a low cluster and a braam restart the run",
+   "role": "rupture"
+  },
+  {
+   "name": "second wind",
+   "start_s": 39.0,
+   "end_s": 54.0,
+   "energy": 1.0,
+   "action": "the hero sprints downhill; the tiger is a sound far behind again",
+   "music": "the cell doubled an octave up on the hybrid pulse and pipa, strings climb D-Eb-F-Eb, kit at its densest, a far roar at 46.5 s",
+   "role": "peak"
+  },
+  {
+   "name": "edge of the dark",
+   "start_s": 54.0,
+   "end_s": 60.0,
+   "energy": 0.55,
+   "action": "the hero stops at a ridge; the forest is still there; nothing is resolved",
+   "music": "the cell thins to bass and heartbeat, then a bare D-A fifth on the braam and strings, no third, forest bed to the last sample",
+   "role": "release"
+  }
+ ],
+ "motifs": [
+  {
+   "name": "the paw cell",
+   "first_at_s": 3.0,
+   "shape": "three falling low notes, D-C-Bb, the third on the long eighth of the 2+2+3",
+   "returns": "inverted as a rising F-Eb-D in the strings at 30 s, doubled an octave up at 39 s, reduced to two notes at 54 s, absent from the final fifth"
+  }
+ ],
+ "instruments": [
+  "pursuit_bass",
+  "dread_strings",
+  "paw_pipa",
+  "pressure_pulse",
+  "braam_hits",
+  "pursuit_kit",
+  "forest_bed"
+ ],
+ "avoid_sounds": [
+  "choir",
+  "bell",
+  "lion sample",
+  "major-key brass fanfare"
+ ],
+ "pulse": "steady",
+ "tempo_bpm": [
+  140,
+  140
+ ],
+ "meter": {
+  "plan": "7/8 grouped 2+2+3",
+  "why": "a running gait is not square: 2+2+3 puts the long eighth where a foot lands and keeps the listener from counting four; at 140 the bar is 1.5 s, so forty bars are exactly the sixty seconds the brief asks for",
+  "considered": [
+   {
+    "meter": "6/8",
+    "rejected_because": "a gallop in two settles into a singable lilt; it makes the chase jaunty instead of wrong-footed"
+   },
+   {
+    "meter": "4/4",
+    "rejected_because": "the pulse would be the subject, which is right for a groove but turns a hunt into a treadmill; 4/4 is also the generic version of this brief"
+   }
+  ]
+ },
+ "key": "D",
+ "mode": "phrygian",
+ "energy": 0.62,
+ "space": "tiger_night_chase_room",
+ "hits_at": [
+  4.5,
+  12.0,
+  33.0,
+  39.0,
+  57.0
+ ],
+ "hits": [
+  {
+   "t": 4.5,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "a moan from forty metres, off to the left",
+   "why": "the cat announces itself before it is seen; soft because the picture does not cut"
+  },
+  {
+   "t": 12.0,
+   "kind": "musical",
+   "sync": "hard",
+   "sound": "the ostinato lands and the chase starts on the downbeat",
+   "why": "the hero breaks from cover; the pulse must start on the frame"
+  },
+  {
+   "t": 33.0,
+   "kind": "musical",
+   "sync": "hard",
+   "sound": "the band stops for one bar and the roar arrives behind, crossing to the front",
+   "why": "the pursuer is closer than the music admits; the forest bed keeps sounding, so the file is never silent",
+   "silence_after_s": 0.0
+  },
+  {
+   "t": 39.0,
+   "kind": "musical",
+   "sync": "hard",
+   "sound": "the chase resumes doubled, with a braam under the re-entry",
+   "why": "the second wind starts on the frame and the low weight is the arrival"
+  },
+  {
+   "t": 57.0,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "a bare D-A fifth, no third, held to the end",
+   "why": "the cliff the brief wants: the cue ends without resolving"
+  }
+ ],
+ "mix_intent": {
+  "hero": "pursuit_bass",
+  "support": [
+   "pressure_pulse",
+   "pursuit_kit"
+  ],
+  "sits_under": [],
+  "must_hear": [
+   "the cell in the first three seconds of bar 3",
+   "the hole at 33.0 s and the roar crossing the field",
+   "the doubled cell at 39.0 s",
+   "the open fifth at 57.0 s"
+  ],
+  "leave_free_hz": [],
+  "executed_by": "carried on the score as mix_intent; no dialogue, so nothing is carved out of the midrange"
+ },
+ "loudness_lufs": -15.0,
+ "true_peak_max": -1.5,
+ "delivery": {
+  "format": "wav",
+  "sample_rate": 48000,
+  "bit_depth": 24,
+  "stage": "broadcast",
+  "output_targets": [
+   "stereo",
+   "immersive_7_1_4"
+  ],
+  "played_on": "a 7.1.4 cinema stage first, then a soundbar fold-down and headphones; the stereo master is certified first so every fold row has something real to compare with"
+ },
+ "references": [
+  "in words: a modern chase cue built from a low ostinato and a drum layer, the space of a dark forest carrying the threat rather than the harmony",
+  "the roar behaves like a real animal at a real distance, not like a monster hit"
+ ],
+ "idiom": {
+  "tradition": "modern cinematic action scoring (hybrid orchestral), not a folk or culture-specific idiom",
+  "why": "the brief is a chase; that idiom is built on a pulse that never stops, low weight at the turns and a field that can carry a moving source, which is exactly the job",
+  "conventions": [
+   "one low ostinato carries the cue and changes its accents every bar",
+   "percussion is a layer with a room, not a row of accents",
+   "the harmony is a pedal with a b2 colour and never lands",
+   "the turning point gets one real hit and a written hole before it",
+   "the last section is a cliff, not a fade of the peak"
+  ],
+  "avoid_conventions": [
+   "a four-on-the-floor pulse as shorthand for danger",
+   "a lion or tiger sample dropped in as a monster",
+   "a major-key heroic brass theme for the hero",
+   "a riser into every cut"
+  ],
+  "cues": {
+   "mode": "D phrygian: the Eb over a D pedal is the wrongness, not a modulation",
+   "tempo": "140 BPM, 7/8, the eighth steady and the grouping heard",
+   "articulation": "short, accented, no legato runs except the strings' cluster",
+   "density": "one pulse plus two colours, widening to five at 39 s",
+   "ornamentation": "none: the material is rhythmic, and an ornament would soften it"
+  },
+  "sources": [
+   "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md",
+   "references/scoring/cinematic-commercial-grade.md"
+  ]
+ },
+ "instrumentation": {
+  "why": "four pitched carriers with different attacks, a drum layer, and two environment parts that own the place; the pulse is the subject and every other part either pressures it or places it",
+  "parts": [
+   {
+    "part": "pursuit_bass",
+    "preset": "pursuit_bass",
+    "family": "bowed",
+    "bank": "GeneralUser-GS (default GM bank)",
+    "role": "bass",
+    "backend": "General MIDI contrabass through the default SoundFont",
+    "why": "the running feet and the low weight in one part; it carries the cell from bar 3 and is the piece's hero",
+    "rejected": [
+     {
+      "instrument": "tuba",
+      "because": "a tuba would make the pursuit comic and cannot move at eighth-note speed"
+     },
+     {
+      "instrument": "synth bass",
+      "because": "an electronic sub would date the cue and lose the bow noise that says 'running through leaves'"
+     }
+    ],
+    "articulations": [
+     "staccato",
+     "accented"
+    ],
+    "range": "D2-A3 (38-57), never below MIDI 29"
+   },
+   {
+    "part": "dread_strings",
+    "preset": "dread_strings",
+    "family": "bowed",
+    "bank": "GeneralUser-GS (default GM bank)",
+    "role": "pad",
+    "backend": "General MIDI tremolo strings through the default SoundFont",
+    "why": "holds one cluster per section so the harmony can be felt without a chord being played",
+    "rejected": [
+     {
+      "instrument": "choir",
+      "because": "the brief avoids voices and a choir would make the forest sacred rather than hostile"
+     },
+     {
+      "instrument": "warm pad",
+      "because": "a synth pad would sit still in a piece that has to move"
+     }
+    ],
+    "articulations": [
+     "tremolo",
+     "sustain"
+    ],
+    "range": "D3-F4 (50-65)"
+   },
+   {
+    "part": "paw_pipa",
+    "preset": "pipa",
+    "family": "plucked",
+    "bank": "synth:pipa (waveguide model, no bank)",
+    "role": "arp",
+    "backend": "synth:pipa, the modelled waveguide instrument",
+    "why": "dry, bright, percussive: the twig snap and the claw on bark; it answers the hole in the cell and never plays a tune",
+    "rejected": [
+     {
+      "instrument": "shamisen",
+      "because": "its sawari buzz needs physics the engine does not have and would have been an approximation"
+     },
+     {
+      "instrument": "marimba",
+      "because": "a mallet is too round and too tuned to sound like wood breaking"
+     }
+    ],
+    "articulations": [
+     "plucked",
+     "muted"
+    ],
+    "range": "A4-D6 (69-86), inside the model's 45-91"
+   },
+   {
+    "part": "pressure_pulse",
+    "preset": "hybrid_pulse",
+    "family": "plucked",
+    "bank": "hybrid: santoor model + harp SoundFont layer",
+    "role": "ostinato",
+    "backend": "hybrid:hybrid_pulse (declared INVENTED in the shipped preset)",
+    "why": "the cell doubled an octave up from bar 17 gives pressure without adding a new idea",
+    "rejected": [
+     {
+      "instrument": "santoor",
+      "because": "the model alone has no body under it and disappears against the kit"
+     },
+     {
+      "instrument": "electric guitar",
+      "because": "a distorted guitar would push the cue into a different genre"
+     }
+    ],
+    "articulations": [
+     "plucked"
+    ],
+    "range": "D3-F4 (50-65)"
+   },
+   {
+    "part": "braam_hits",
+    "preset": "braam",
+    "family": "blown_brass",
+    "bank": "hybrid: trumpet model + tuba SoundFont layer",
+    "role": "fx",
+    "backend": "hybrid:braam (declared INVENTED in the shipped preset)",
+    "why": "the low weight at the two turns (34.5 s and 39.0 s) and the open fifth at 57.0 s; one real hit per turn",
+    "rejected": [
+     {
+      "instrument": "timpani",
+      "because": "a tuned drum would put a pitch under a moment that should be a weight, not a note"
+     },
+     {
+      "instrument": "orchestra_hit",
+      "because": "a sampled hit is a clich\u00e9 and would arrive with the wrong room"
+     }
+    ],
+    "articulations": [
+     "accented"
+    ],
+    "range": "D3-G3 (50-55)"
+   },
+   {
+    "part": "pursuit_kit",
+    "preset": "orchestral",
+    "family": "struck_membrane",
+    "bank": "GeneralUser-GS orchestral kit",
+    "role": "drum",
+    "backend": "General MIDI orchestral kit",
+    "why": "taiko_don on the grouping accents, shaker for the surface, floor toms for the fill; the kit takes the accents the bass leaves",
+    "rejected": [
+     {
+      "instrument": "dhol",
+      "because": "a folk drum would name a place the brief does not"
+     },
+     {
+      "instrument": "808",
+      "because": "an electronic kit would make the forest a nightclub"
+     }
+    ],
+    "articulations": [
+     "struck"
+    ],
+    "range": "unpitched"
+   },
+   {
+    "part": "forest_bed",
+    "preset": "env:tiger_forest_night",
+    "family": "synth",
+    "bank": "environment engine (synthesised from measured bands)",
+    "role": "environment",
+    "backend": "environment primitive bank: noise_bed, cricket_chorus, stridulation_bed",
+    "why": "the place itself and the animal in it: an insect-and-air bed with five located tiger calls (4.5 s, 21 s, 33 s, 46.5 s, 54 s) played by the animal_call primitive",
+    "rejected": [
+     {
+      "instrument": "rainforest sample",
+      "because": "no licence was read for a recording and a synthesised bed from measured bands is honest"
+     },
+     {
+      "instrument": "wind only",
+      "because": "wind alone reads as empty space; the brief needs a place full of small life"
+     }
+    ],
+    "articulations": [
+     "continuous"
+    ],
+    "range": "broadband"
+   }
+  ],
+  "vocabulary": [
+   "accent",
+   "sforzando",
+   "senza vibrato",
+   "morendo"
+  ]
+ },
+ "acoustics": {
+  "why": "a hunt in open forest at night: early reflections from trunks and ground make the space close, while the absence of walls lets the tail fall away, so a distant call is heard by its room and not by its level",
+  "space": "tiger_night_chase_room",
+  "room": {
+   "geometry": "open sal forest, trunks 3-8 m apart, canopy 18 m up, no nearby walls",
+   "rt60_s": [
+    2.0,
+    2.4
+   ],
+   "materials": "leaf litter and damp bark absorb the high band first; the canopy returns a soft, dark ceiling reflection"
+  },
+  "sources": [
+   "knowledgebase/sound-design/room-and-reverb.md",
+   "references/spatial/acoustic-laws.md"
+  ],
+  "measurements": [
+   "No measurement found: ESTIMATE the tail from the sheet's open forest and the 2.2 s in the space preset (no impulse response was recorded for this cue)"
+  ]
+ },
+ "predicted_gate_conflicts": [
+  {
+   "row": "scene.macro_contrast",
+   "why": "the brief is one continuous chase in one key area: D pedal with a single bII and one lift to F, so the windowed harmonic arc is deliberately narrow",
+   "expected": "windowed strain variance near the 0.0005 floor",
+   "score_sha256": "9871a93122166b87132fa367ce3b8a96008806a8eed68c49e018cee181aa9807"
+  },
+  {
+   "row": "roughness",
+   "why": "the pass at 33 s is written as a semitone cluster (D-Eb-A-Bb) on purpose; the profile relaxes roughness by 1.6x for a tense cue",
+   "expected": "roughness below the relaxed threshold, near the cluster only",
+   "score_sha256": "9871a93122166b87132fa367ce3b8a96008806a8eed68c49e018cee181aa9807"
+  }
+ ],
+ "spatial_staging": {
+  "pursuit_bass": {
+   "azimuth": -30.0,
+   "elevation": 0.0,
+   "distance": 2.2,
+   "space": "tiger_night_chase_room"
+  },
+  "dread_strings": {
+   "azimuth": 28.0,
+   "elevation": 18.0,
+   "distance": 3.6,
+   "space": "tiger_night_chase_room"
+  },
+  "paw_pipa": {
+   "azimuth": 62.0,
+   "elevation": 6.0,
+   "distance": 3.0,
+   "space": "tiger_night_chase_room"
+  },
+  "pressure_pulse": {
+   "azimuth": -42.0,
+   "elevation": 10.0,
+   "distance": 3.2,
+   "space": "tiger_night_chase_room"
+  },
+  "braam_hits": {
+   "azimuth": -60.0,
+   "elevation": 0.0,
+   "distance": 1.8,
+   "space": "tiger_night_chase_room"
+  },
+  "pursuit_kit": {
+   "azimuth": 0.0,
+   "elevation": 0.0,
+   "distance": 2.0,
+   "space": "tiger_night_chase_room"
+  },
+  "forest_bed": {
+   "azimuth": 0.0,
+   "elevation": 0.0,
+   "distance": 1.5,
+   "space": "tiger_night_chase_room"
+  }
+ },
+ "immersive": {
+  "enabled": true,
+  "why": "the listener is inside the forest the hunt happens in: the cat must be heard behind and pass across the front, which a stereo image cannot say",
+  "engine": "hoa_bus",
+  "anchors": [
+   "pursuit_bass",
+   "pursuit_kit",
+   "braam_hits"
+  ],
+  "movers": [
+   {
+    "part": "forest_bed",
+    "why": "the tiger is the thing that moves; its distance and azimuth are the arrangement",
+    "path": "at 33 s it starts 110 degrees behind-left at 30 m, crosses behind at 8 m, and exits 120 degrees right at 18 m; at 4.5 s and 46.5 s it is a still source far behind"
+   },
+   {
+    "part": "paw_pipa",
+    "why": "the snap of wood passes the hero's head on the left as he runs past it",
+    "path": "holds 62 degrees right; a small sway of 8 degrees around its place, no travel"
+   }
+  ],
+  "height": {
+   "dread_strings": 18,
+   "paw_pipa": 6,
+   "pressure_pulse": 10
+  },
+  "room_changes": [
+   {
+    "at_section": "the pass",
+    "why": "the cat breaking cover opens the space for two bars: the canopy gap reflects less and the tail shortens",
+    "transition_s": 1.5
+   }
+  ],
+  "must_hear": [
+   "the roar crossing from behind to the front at 33 s",
+   "the low end staying on the floor while the pipa sits high and right",
+   "the forest bed still surrounding the listener at 60 s"
+  ],
+  "deliverables": [
+   "stereo",
+   "immersive_7_1_4"
+  ],
+  "notes": "the sheet records intent; the mix, space and instrument presets execute it. The score's output_targets name the same two formats, two-channel first. Keyframes and heights live in the presets and the score's track spatial blocks."
+ },
+ "expression": {
+  "sonic_picture": "The first ten seconds are a forest much louder than any music in it, one dry wooden snap, and three low notes that seem to come from the ground; by the middle the ground is running and the drums are taking the accents the bass leaves; the last note is a bare fifth with no third, and the insects are still there.",
+  "performer": "A bass section plays the cell with the bow biting the string on the grouping accents and easing between them; the timpanist-style kit player leans on the taiko and leaves the shaker even; the pipa player snaps single notes and never rolls until the second wind.",
+  "producer_moves": "the field is widened only when the cat moves; the hole at 33 s is a mute, not a fade; the last fifth gets a longer room throw than anything before it.",
+  "anti_generic": "The generic version is a four-on-the-floor trailer with a braam every eight bars and a lion sample; what stops it is a 7/8 cell whose accents change every bar and a cat heard only through distance.",
+  "cues": [
+   {
+    "section": "first snap",
+    "arousal": "low, rising at the edges",
+    "mode_register": "phrygian, low",
+    "tempo_trend": "steady",
+    "dynamics": "pp to mp",
+    "articulation": "dry single notes",
+    "timbre": "dark, wooden"
+   },
+   {
+    "section": "the pursuit",
+    "arousal": "mid, climbing",
+    "mode_register": "phrygian, low-mid",
+    "tempo_trend": "steady, no rubato",
+    "dynamics": "mp to f",
+    "articulation": "short and accented",
+    "timbre": "bowed low end plus skin"
+   },
+   {
+    "section": "the pass",
+    "arousal": "high with a hole",
+    "mode_register": "cluster around D and Eb",
+    "tempo_trend": "stops for one bar",
+    "dynamics": "ff, then one bar of forest only",
+    "articulation": "cut",
+    "timbre": "rough, close roar"
+   },
+   {
+    "section": "second wind",
+    "arousal": "highest",
+    "mode_register": "phrygian climbing to F",
+    "tempo_trend": "steady, relentless",
+    "dynamics": "f to ff",
+    "articulation": "accented, doubled",
+    "timbre": "bright pluck over dark low end"
+   },
+   {
+    "section": "edge of the dark",
+    "arousal": "falling but unresolved",
+    "mode_register": "open fifth, no third",
+    "tempo_trend": "the pulse thins out",
+    "dynamics": "f to mp",
+    "articulation": "held",
+    "timbre": "dark, distant"
+   }
+  ],
+  "theme": {
+   "contour": "three falling notes: 1, b7, b6, the last one long",
+   "interval_character": "one step, one step, then a leap back up to 1 on the next bar",
+   "rhythm_cell": "short, short, long inside 2+2+3",
+   "why_memorable": "the long note lands on the third grouping where a foot would land, and the accent pattern moves every bar",
+   "variation_plan": "inverted at 30 s, doubled at 39 s, reduced to two notes at 54 s, absent from the final fifth"
+  }
+ },
+ "focus": "groove",
+ "intent": {
+  "emotions": [
+   "tense",
+   "scary"
+  ],
+  "registers": [
+   "cinematic"
+  ],
+  "scenes": [
+   "chase",
+   "dread"
+  ],
+  "tensions": [
+   "ostinato",
+   "pedal",
+   "cluster"
+  ],
+  "avoid": [
+   "triumphant",
+   "calm",
+   "joyful"
+  ]
+ },
+ "piece_type": "tiger_night_chase",
+ "gate_reason": "the piece is a chase with an unresolved end and a written hole, so it is judged as a tense cue: dissonance and a repeating ostinato are the subject, not defects",
+ "harmony_plan": [
+  {
+   "section": "first snap",
+   "root": "D pedal",
+   "pedal": true,
+   "why": "nothing has happened yet; the pedal is the forest, not a chord"
+  },
+  {
+   "section": "the pursuit",
+   "move": "D pedal under Dm then Eb (bII), four bars each",
+   "counter_hook": "the strings hold the b2 while the bass stays on D"
+  },
+  {
+   "section": "the pass",
+   "root": "Eb cluster",
+   "move": "the cluster widens to D-Eb-A-Bb, then the bar of forest, then a low D cluster"
+  },
+  {
+   "section": "second wind",
+   "move": "Dm - Eb - F - Eb, rising a step to F at the peak",
+   "counter_hook": "the cell doubled an octave up over the same bass"
+  },
+  {
+   "section": "edge of the dark",
+   "root": "D and A, no third",
+   "move": "the fifth is the whole harmony; no resolution"
+  }
+ ],
+ "video": {
+  "enabled": false,
+  "source": null,
+  "in_s": 0.0,
+  "out_s": null,
+  "fps": null,
+  "duration_s": null,
+  "cuts": [],
+  "cut_source": null,
+  "motion_hits": 0,
+  "cut_sync": {
+   "early_ms": 45,
+   "late_ms": 125
+  },
+  "dialogue": {
+   "present": false,
+   "duck_db": -9.0,
+   "snr_min_db": 15.0
+  },
+  "master_profile": null,
+  "deliverable": null,
+  "preset": "default",
+  "notes": "music-only sheet: no picture was supplied, so enabled stays false. The sections are the imagined cut, not a measured one."
+ },
+ "notes": "Every field is a target someone can check. Sections are on bar lines of 1.5 s; hits_at are the five moments the mix must land. The forest bed runs for the whole file so the written rest at 33 s is never digital silence. The tiger is an environment source with a distance, so its trajectory is the arrangement."
+}

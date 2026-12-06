@@ -1,0 +1,166 @@
+{
+ "name": "tiger_forest_night",
+ "description": "A tropical night forest: leaf and air bed, two insect choruses at different distances, a stridulating layer behind, and one owl far off. Synthesised from measured insect bands, not sampled.",
+ "character": "Black forest after midnight: the insects are the loudest thing in the world and they do not stop; the air moves through leaves; and somewhere in it a tiger calls five times, each from a different distance.",
+ "atmosphere": {
+  "temp_c": 24,
+  "rh": 88
+ },
+ "layers": [
+  {
+   "name": "air",
+   "primitive": "noise_bed",
+   "kind": "bed",
+   "gain_db": -13.0,
+   "low_hz": 90,
+   "high_hz": 2400,
+   "decorrelate": 0.8
+  },
+  {
+   "name": "leaf_litter",
+   "primitive": "noise_bed",
+   "kind": "bed",
+   "gain_db": -21.0,
+   "low_hz": 1500,
+   "high_hz": 8500,
+   "decorrelate": 0.9
+  },
+  {
+   "name": "insects_near",
+   "primitive": "cricket_chorus",
+   "kind": "spot",
+   "gain_db": -16.0,
+   "spatial": {
+    "azimuth": -70,
+    "distance": 6
+   }
+  },
+  {
+   "name": "insects_right",
+   "primitive": "cricket_chorus",
+   "kind": "spot",
+   "gain_db": -19.0,
+   "spatial": {
+    "azimuth": 95,
+    "distance": 12
+   }
+  },
+  {
+   "name": "stridulation_far",
+   "primitive": "stridulation_bed",
+   "kind": "bed",
+   "gain_db": -20.0,
+   "pan": 0.25
+  },
+  {
+   "name": "owl_far",
+   "primitive": "animal_call",
+   "call": "owl_hoot",
+   "kind": "spot",
+   "gain_db": -26.0,
+   "spatial": {
+    "azimuth": 160,
+    "elevation": 22,
+    "distance": 70
+   }
+  },
+  {
+   "name": "moan_left",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -16.0,
+   "first_s": 4.5,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": 150,
+    "elevation": 0,
+    "distance": 40
+   }
+  },
+  {
+   "name": "answer_back",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -22.0,
+   "first_s": 21.0,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": 128,
+    "elevation": 0,
+    "distance": 62
+   }
+  },
+  {
+   "name": "the_pass",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -2.0,
+   "first_s": 33.0,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": -110,
+    "elevation": 0,
+    "distance": 30,
+    "trajectory": {
+     "spatial_role": "mover",
+     "doppler_strength": 1.0,
+     "keyframes": [
+      {
+       "bar": 22.0,
+       "azimuth": -110,
+       "distance": 30.0
+      },
+      {
+       "bar": 23.4,
+       "azimuth": -158,
+       "distance": 9.0
+      },
+      {
+       "bar": 24.6,
+       "azimuth": 118,
+       "distance": 18.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "far_behind",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -18.0,
+   "first_s": 46.5,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": 172,
+    "elevation": 0,
+    "distance": 55
+   }
+  },
+  {
+   "name": "last_chuff",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -24.0,
+   "first_s": 54.0,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": 166,
+    "elevation": 0,
+    "distance": 75
+   }
+  }
+ ],
+ "blending": {
+  "overall_gain_db": 0.0,
+  "high_pass_hz": 70
+ },
+ "sources": [
+  "forest_night"
+ ]
+}
