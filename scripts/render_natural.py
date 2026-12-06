@@ -1542,6 +1542,17 @@ def _preset_fingerprint(tr):
             if cfg:
                 out[kind] = cfg
                 break
+    # a hybrid is a preset of layers, and each model layer plays through a preset of its own (a project's
+    # `instruments/<name>.json`): editing that model must invalidate the stem too, or a re-render replays the old sound
+    layer_models = {}
+    for layer in ((out.get('instrument') or {}).get('layers') or []):
+        if isinstance(layer, dict) and layer.get('source') == 'model' and layer.get('instrument'):
+            try:
+                layer_models[str(layer['instrument'])] = presets.find_instrument(layer['instrument'])
+            except Exception:
+                layer_models[str(layer['instrument'])] = None
+    if layer_models:
+        out['layer_models'] = layer_models
     # round robin, key-off and legato samples, and the microphone sets a bank is mixed from, are presets too: editing
     # one must not leave a cached stem that was rendered with the old numbers
     try:
