@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T08:49:37Z",
+  "timestamp": "2026-12-06T08:51:54Z",
   "status": "FAILED",
   "mode": "project",
   "deliverables": {
@@ -980,7 +980,7 @@
         "warns": 0,
         "rows": 191,
         "profile": "karimpuli__black_panther_in_the_ghats",
-        "total_ms": 4354.909584000779,
+        "total_ms": 821.9793689986545,
         "timings": {
           "bass_drum": 0.0,
           "basses_spic": 0.0,
@@ -992,14 +992,14 @@
           "chenda_veekku": 0.0,
           "contact_sub": 0.0,
           "ghats_night": 0.0,
-          "horns_stac": 3265.273981000064,
+          "horns_stac": 0.0,
           "horns_sus": 0.0,
           "snare": 0.0,
           "solo_spic": 0.0,
           "solo_trem": 0.0,
-          "trombones_stac": 2884.9197649997222,
+          "trombones_stac": 0.0,
           "trombones_sus": 0.0,
-          "tuba_stac": 3018.868528000894,
+          "tuba_stac": 0.0,
           "tuba_sus": 0.0,
           "violin_tense": 0.0,
           "violins_spic": 0.0,
@@ -5187,8 +5187,8 @@
           }
         ],
         "duration_s": 120.8228798185941,
-        "cached_stems": 19,
-        "measured_stems": 3
+        "cached_stems": 22,
+        "measured_stems": 0
       },
       "mix": null
     }
@@ -5262,6 +5262,14 @@
     {
       "attempt": 7,
       "time": "2026-12-06T08:49:37Z",
+      "fails": 1,
+      "failing": [
+        "stem.dropout: stem \"horns_stac\": longest hole 215 ms (limit 20-1000 ms), floor -104.2 dBFS; 7 hole(s)"
+      ]
+    },
+    {
+      "attempt": 8,
+      "time": "2026-12-06T08:51:54Z",
       "fails": 1,
       "failing": [
         "stem.dropout: stem \"horns_stac\": longest hole 215 ms (limit 20-1000 ms), floor -104.2 dBFS; 7 hole(s)"

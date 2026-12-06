@@ -78,7 +78,7 @@ MODE[60] = 'final'
 ROOT = {}
 for lo, hi, r in ((1, 6, 0), (7, 9, 0), (10, 10, 1), (11, 11, 0), (12, 15, 3), (16, 17, 5), (18, 18, 1), (19, 21, 0), (22, 22, 1), (23, 23, 0),
                   (24, 24, 1), (25, 26, 0), (27, 27, 1), (28, 34, 0), (35, 36, 5), (37, 37, 3), (38, 39, 5), (40, 40, 3), (41, 42, 5), (43, 43, 8), (44, 44, 5),
-                  (45, 45, 0), (46, 46, 1), (47, 48, 8), (49, 49, 10), (50, 50, 8), (51, 52, 5), (53, 53, 8), (54, 54, 10), (55, 55, 0), (56, 57, 1), (58, 58, 3),
+                  (45, 45, 0), (46, 46, 1), (47, 47, 5), (48, 48, 8), (49, 49, 10), (50, 50, 8), (51, 52, 5), (53, 53, 8), (54, 54, 10), (55, 55, 0), (56, 57, 1), (58, 58, 3),
                   (59, 60, 0)):
     for bar in range(lo, hi + 1):
         ROOT[bar] = r
@@ -322,7 +322,7 @@ def seat(n):                                  # the measured trims of the orches
 
 for key, (inst, role) in INST.items():
     if orch[key]:
-        add(key, inst, role, [seat(n) for n in orch[key]], sp(key))
+        add(key, inst, role, [seat(n) for n in orch[key]], sp(key), **({'humanize': 'tight'} if key in ('horns_stac', 'trombones_stac', 'tuba_stac') else {}))
 
 sections = [{'name': n, 'start_bar': a, 'end_bar': z, 'energy': e, 'start_s': round(P.bar_t(a), 3), 'end_s': round(P.bar_t(z + 1), 3)} for n, a, z, e, r in P.SECTIONS]
 dyn = [[round(P.bar_t(a) * BEATS_PER_S, 3), e] for n, a, z, e, r in P.SECTIONS]
