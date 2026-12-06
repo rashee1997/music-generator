@@ -279,7 +279,7 @@ for bar in range(1, 61):
         sub.append(note(t1, b(4.4), 38, 127))
         orch['bass_drum'].append(note(t1, 0.4, 36, 127))
         for nm, off, lo, hi, v in (('tuba_sus', 12, 34, 54, 116), ('trombones_sus', 24, 34, 62, 114), ('horns_sus', 31, 33, 70, 104)):
-            orch[nm].append(note(t1, clip_end(t1, b(4.2)), fold(38 + off, lo, hi), v))
+            orch[nm].append(note(t1, clip_end(t1, b(3.7 if nm == 'tuba_sus' else 4.2)), fold(38 + off, lo, hi), v))
         orch['basses_sus'].append(note(t1, clip_end(t1, b(4.2)), 38, 110))
         orch['violins_trem'].append(note(t1, clip_end(t1, b(4.0)), 79, 94))
         orch['solo_trem'].append(note(t1, clip_end(t1, b(3.8)), 91, 100))
