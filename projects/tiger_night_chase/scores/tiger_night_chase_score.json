@@ -1350,6 +1350,7 @@
      "v": 74
     }
    ],
+   "onset_fade_ms": 3.0,
    "spatial": {
     "azimuth": -30.0,
     "elevation": 0.0,
@@ -1632,6 +1633,7 @@
      "v": 40
     }
    ],
+   "onset_fade_ms": 4.0,
    "spatial": {
     "azimuth": 28.0,
     "elevation": 18.0,
@@ -2190,6 +2192,7 @@
      "v": 56
     }
    ],
+   "onset_fade_ms": 2.0,
    "spatial": {
     "azimuth": 62.0,
     "elevation": 6.0,
@@ -2904,6 +2907,7 @@
      "v": 60
     }
    ],
+   "onset_fade_ms": 3.0,
    "spatial": {
     "azimuth": -42.0,
     "elevation": 10.0,
@@ -2946,6 +2950,7 @@
      "v": 66
     }
    ],
+   "onset_fade_ms": 4.0,
    "spatial": {
     "azimuth": -60.0,
     "elevation": 0.0,
@@ -4614,6 +4619,7 @@
      "v": 62
     }
    ],
+   "onset_fade_ms": 3.0,
    "spatial": {
     "azimuth": 0.0,
     "elevation": 0.0,

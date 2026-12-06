@@ -7,7 +7,7 @@ dread_strings,first snap,-58.41,-56.3,0.28
 dread_strings,the pursuit,-49.39,-49.39,0.62
 dread_strings,the pass,-36.23,-45.97,0.92
 dread_strings,second wind,-34.63,-45.24,1.0
-dread_strings,edge of the dark,-51.66,-50.43,0.55
+dread_strings,edge of the dark,-51.66,-50.44,0.55
 forest_bed,first snap,-38.58,-44.2,0.28
 forest_bed,the pursuit,-36.2,-37.29,0.62
 forest_bed,the pass,-37.29,-33.86,0.92
@@ -28,6 +28,6 @@ pursuit_bass,the pass,-37.21,-41.67,0.92
 pursuit_bass,second wind,-37.06,-40.94,1.0
 pursuit_bass,edge of the dark,-45.1,-46.14,0.55
 pursuit_kit,the pursuit,-33.83,-35.31,0.62
-pursuit_kit,the pass,-33.23,-31.89,0.92
+pursuit_kit,the pass,-33.22,-31.89,0.92
 pursuit_kit,second wind,-33.64,-31.16,1.0
-pursuit_kit,edge of the dark,-20.95,-36.36,0.55
+pursuit_kit,edge of the dark,-20.95,-36.35,0.55

@@ -72,7 +72,7 @@
   }
  },
  "dynamics": {
-  "engine": "pedalboard",
+  "engine": "dsp",
   "knee_db": 3.0,
   "detector": "peak",
   "stereo_link": true,

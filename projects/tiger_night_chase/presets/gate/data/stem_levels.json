@@ -68,7 +68,7 @@
           "section": "edge of the dark",
           "start_s": 54.0,
           "measured_db": -51.66,
-          "expected_db": -50.43,
+          "expected_db": -50.44,
           "dyn": 0.55
         }
       ]
@@ -239,7 +239,7 @@
         {
           "section": "the pass",
           "start_s": 30.0,
-          "measured_db": -33.23,
+          "measured_db": -33.22,
           "expected_db": -31.89,
           "dyn": 0.92
         },
@@ -254,7 +254,7 @@
           "section": "edge of the dark",
           "start_s": 54.0,
           "measured_db": -20.95,
-          "expected_db": -36.36,
+          "expected_db": -36.35,
           "dyn": 0.55
         }
       ]

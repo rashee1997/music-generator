@@ -12,12 +12,12 @@ flagged times: 13
   0.035s stem.tick [PASS] forest_bed
   2.368s stem.tick [PASS] paw_pipa
   3.030s stem.tick [PASS] pursuit_bass
-  12.120s clicks [FAIL] master
-  12.281s clicks [FAIL] master
-  12.765s clicks [FAIL] master
+  12.267s clicks [FAIL] master
   12.867s clicks [FAIL] master
   13.191s clicks [FAIL] master
-  13.408s clicks [FAIL] master
   13.725s clicks [FAIL] master
-  13.773s clicks [FAIL] master
+  14.049s clicks [FAIL] master
+  14.482s clicks [FAIL] master
+  14.585s clicks [FAIL] master
+  15.122s clicks [FAIL] master
   24.009s stem.tick [PASS] pressure_pulse

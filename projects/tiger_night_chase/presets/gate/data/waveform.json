@@ -58,19 +58,7 @@
       "PASS"
     ],
     [
-      12.12,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      12.2811,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      12.765,
+      12.2674,
       "clicks",
       "master",
       "FAIL"
@@ -88,19 +76,31 @@
       "FAIL"
     ],
     [
-      13.4082,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
       13.725,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      13.7734,
+      14.0491,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      14.482,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      14.585,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      15.1223,
       "clicks",
       "master",
       "FAIL"
