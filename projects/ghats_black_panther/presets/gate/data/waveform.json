@@ -70,7 +70,7 @@
       "PASS"
     ],
     [
-      3.3205,
+      3.3321,
       "stem.tick",
       "cellos_spic",
       "PASS"
@@ -88,12 +88,6 @@
       "PASS"
     ],
     [
-      6.6757,
-      "stem.tick",
-      "tuba_stac",
-      "PASS"
-    ],
-    [
       6.6873,
       "stem.tick",
       "horns_stac",
@@ -102,17 +96,23 @@
     [
       6.6873,
       "stem.tick",
+      "tuba_stac",
+      "PASS"
+    ],
+    [
+      6.7106,
+      "stem.tick",
       "trombones_stac",
       "PASS"
     ],
     [
-      14.2809,
+      10.9418,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      15.7459,
+      10.9521,
       "clicks",
       "master",
       "FAIL"
@@ -142,37 +142,37 @@
       "PASS"
     ],
     [
-      17.4166,
+      18.8578,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      18.862,
+      19.4526,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      19.4286,
+      20.6793,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      19.4514,
+      20.6907,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      20.6834,
+      21.1535,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      20.7062,
+      22.7647,
       "clicks",
       "master",
       "FAIL"

@@ -603,6 +603,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
 
     order = sorted(range(len(ev)), key=lambda i: float(ev[i]['t']))
     last_sw, counters, active = None, {}, []
+    onset_fade = float(blk.get('onset_fade_ms', 0.0) or 0.0) / 1000.0
     sw = _sw_range(patch)
 
     def place(voice):
@@ -646,6 +647,10 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         for r in chosen:
             y, at = _render_voice(r, p, vel, on, off, sr, dyn_level)
             y = _arch_gain(y, sr, arch)
+            if onset_fade > 0:                         # a recorded sample that starts at full level reads as a click in a dense part
+                k = min(len(y), max(2, int(onset_fade * sr)))
+                y = y.copy()
+                y[:k] *= np.linspace(0.0, 1.0, k, dtype=np.float32)[:, None]
             if r['group']:                             # this group chokes every sounding off_group of the same number
                 for v in list(active):
                     if v['reg']['off_group'] == r['group'] and v['end'] > on:

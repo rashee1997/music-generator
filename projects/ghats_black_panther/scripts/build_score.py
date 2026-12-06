@@ -307,7 +307,7 @@ add('violin_tense', 'hybrid:violin_stab', 'counter', vt,
 # solo violin shadows the hybrid violin's stabs a late sixteenth
 for n in vt:
     if n['d'] > 0.2:
-        orch['solo_spic'].append(dict(n, t=n['t'] + 0.25, d=0.25, v=int(n['v'] * 0.85)))
+        orch['solo_spic'].append(dict(n, t=n['t'] + (0.25, 0.375, 0.5)[int(n['t']) % 3], d=n['d'] * 0.8, v=int(min(127, n['v'] * (0.7 + 0.1 * (int(n['t']) % 4))))))
 
 INST = {'basses_sus': ('orch_basses_sus', 'drone'), 'basses_spic': ('orch_basses_spic', 'bass'), 'cellos_spic': ('orch_cellos_spic', 'ostinato'),
         'cellos_trem': ('orch_cellos_trem', 'texture'), 'violins_spic': ('orch_violins_spic', 'ostinato'), 'violins_trem': ('orch_violins_trem', 'counter'),

@@ -2,77 +2,77 @@
   "row": "section.energy",
   "stage": "mix",
   "stem": null,
-  "level": "PASS",
-  "value": 0.747925568066256,
+  "level": "WARN",
+  "value": 0.6890999615891347,
   "unit": "rho",
   "threshold": 0.5,
-  "margin": 0.24792556806625599,
+  "margin": 0.18909996158913467,
   "worst_times_s": [],
   "calibrated": false,
-  "detail": "Spearman rho 0.75 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "detail": "Spearman rho 0.69 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
   "table": [
     {
       "name": "eyes",
       "start_s": 0.0,
       "end_s": 3.333,
       "energy": 0.25,
-      "level_db": -35.68986305964912
+      "level_db": -35.66787816915387
     },
     {
       "name": "bolt",
       "start_s": 3.333,
       "end_s": 16.667,
       "energy": 0.7,
-      "level_db": -19.846257791262104
+      "level_db": -19.95605764452958
     },
     {
       "name": "dodge",
       "start_s": 16.667,
       "end_s": 33.333,
       "energy": 0.8,
-      "level_db": -21.802797355383984
+      "level_db": -22.028610124274447
     },
     {
       "name": "ravine",
       "start_s": 33.333,
       "end_s": 48.333,
       "energy": 0.9,
-      "level_db": -20.744925602021787
+      "level_db": -20.58516193551445
     },
     {
       "name": "hide",
       "start_s": 48.333,
       "end_s": 56.667,
       "energy": 0.4,
-      "level_db": -33.21163147978671
+      "level_db": -33.53449997958587
     },
     {
       "name": "flank",
       "start_s": 56.667,
       "end_s": 76.667,
       "energy": 0.9,
-      "level_db": -20.382772858347657
+      "level_db": -20.382689690838095
     },
     {
       "name": "leap",
       "start_s": 76.667,
       "end_s": 98.333,
       "energy": 1.0,
-      "level_db": -18.862387045480116
+      "level_db": -18.657411859281105
     },
     {
       "name": "final",
       "start_s": 98.333,
       "end_s": 100.0,
       "energy": 1.0,
-      "level_db": -21.519721638767184
+      "level_db": -22.57961699157729
     },
     {
       "name": "forest",
       "start_s": 100.0,
       "end_s": 120.0,
       "energy": 0.1,
-      "level_db": -47.87339399011871
+      "level_db": -47.67579491359265
     }
   ]
 }

@@ -9,7 +9,8 @@
   "cc": "none",
   "tail_s": 3.0,
   "trim_db": 3.4,
-  "fallback": null
+  "fallback": null,
+  "onset_fade_ms": 2.5
  },
  "library_profile": "recorded_wet",
  "sources": [
