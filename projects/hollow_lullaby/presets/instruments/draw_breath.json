@@ -1,0 +1,88 @@
+{
+  "kind": "instrument",
+  "name": "draw_breath",
+  "engine": "instrument/2",
+  "family": "voice",
+  "range": [
+    48,
+    84
+  ],
+  "sustain": false,
+  "summary": "INVENTED. A breath drawn in through the teeth: broadband air with an 'ah' formant and a hiss band that swells slowly; no pitch, so the written note only chooses the colour.",
+  "velocity": {
+    "level_exp": 1.0
+  },
+  "voices": [
+    {
+      "name": "inhale",
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          300,
+          8000
+        ],
+        "attack": 0.8
+      },
+      "resonators": [
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              700,
+              260,
+              1.0
+            ],
+            [
+              1200,
+              350,
+              0.6
+            ],
+            [
+              2600,
+              600,
+              0.3
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 4.0
+      }
+    },
+    {
+      "name": "teeth",
+      "gain_db": -8.0,
+      "excite": {
+        "kind": "noise",
+        "color": "white",
+        "band": [
+          4000,
+          9000
+        ],
+        "attack": 1.0
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            4500,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      }
+    }
+  ],
+  "notes": "INVENTED: no breath spectrum is measured here. The 'ah' formants are generic vowel starting values and the swell is the attack time. It is noise, so it has no pitch; the note only selects the register of the exciter formants. Not auditioned.",
+  "sources": [
+    "Peterson and Barney 1952, generic vowel formants (starting values)",
+    "knowledgebase/sound-design/instrument-acoustics.md (noise exciter and formant stage, repository note)"
+  ]
+}

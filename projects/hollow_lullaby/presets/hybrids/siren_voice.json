@@ -1,0 +1,88 @@
+{
+  "name": "siren_voice",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    45,
+    84
+  ],
+  "character": "INVENTED. A rotary air-raid siren sung as a lullaby: the chopped-air tone of a spinning rotor (modelled) with an 'oh' vowel formant, over a sampled bowed spike-fiddle so the line has a nasal human edge and a slow, wobbling rise on every note.",
+  "layers": [
+    {
+      "name": "rotor",
+      "source": "model",
+      "instrument": "hum_siren",
+      "gain_db": -2.0,
+      "pitch_range": [
+        45,
+        84
+      ],
+      "why": "a modelled siren with a vowel formant: the project's own instrument/2 preset (hum_siren), a rotor spin-up attack and slow wobble"
+    },
+    {
+      "name": "fiddle",
+      "source": "sf2",
+      "instrument": "rebab",
+      "gain_db": -11.0,
+      "lpf_hz": 3200,
+      "why": "a sampled bowed spike-fiddle under the siren so the note has a physical bow-noise body"
+    }
+  ],
+  "sources": [
+    "knowledgebase/sound-design/unconventional-instruments.md (air-raid siren: odd and even harmonics, 200-700 Hz band; NIST/NBS wartime measurements as reported there)",
+    "project preset instruments/hum_siren.json (INVENTED; formants are starting values)",
+    "The rebab layer is a General MIDI SoundFont program, not a model. STARTING VALUES: gains untested; not auditioned."
+  ],
+  "spatial": {
+    "azimuth": 160,
+    "elevation": 14,
+    "distance": 7.0,
+    "space": "hollow_lullaby_room",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.25,
+      "keyframes": [
+        {
+          "section": "Invocation",
+          "azimuth": 160,
+          "elevation": 14,
+          "distance": 7.5
+        },
+        {
+          "section": "Theme",
+          "azimuth": 22,
+          "elevation": 8,
+          "distance": 2.6
+        },
+        {
+          "section": "Haunting",
+          "azimuth": -45,
+          "elevation": 10,
+          "distance": 3.0
+        },
+        {
+          "section": "Apparition",
+          "azimuth": 0,
+          "elevation": 6,
+          "distance": 1.4
+        },
+        {
+          "section": "Return",
+          "azimuth": 150,
+          "elevation": 10,
+          "distance": 5.0
+        }
+      ]
+    }
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 10.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 4.0
+  },
+  "role": "melody",
+  "family": "bowed"
+}

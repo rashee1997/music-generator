@@ -1,51 +1,51 @@
 {
   "name": "emotion_arc",
-  "character": "A haunted-house intro that starts as something heard through a wall, lets the player in, shows the house is alive, drops into the cellar's silence and ends with the voice at the back of the ear and one heartbeat missing.",
+  "character": "A haunted game theme that hums from far away, states its lullaby, is circled and answered by ghosts, peaks as the voices surround the player and settles back to the hum so a menu can loop.",
   "provenance": "Where the words come from: the user's brief (quoted below), the direction sheet's sections and the research note listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
-  "brief": "Create a 2 minutes 3D haunted game track intro theme for my game, don't follow classic DNA or existing project for inspiration, create new unique out of the box theme be creative, use hybrid instruments, creative dynamic space etc",
+  "brief": "Create a 2 minutes 3D haunted game track intro theme for my game, don't follow classic DNA or existing project for inspiration, create new unique out of the box theme be creative, use hybrid instruments, creative dynamic space etc. (Revision: it is theme music for the game intro and menu, not scene music; use new, more creative and immersive instruments, not glass.)",
   "research": [
     "reports/research_haunted_game_theme_dread_hybrid_instruments_spatial_rooms.md"
   ],
   "sections": [
     {
-      "section": "Wall",
+      "section": "Invocation",
       "emotions": [
         "nostalgic",
         "mysterious"
       ],
-      "why": "the brief asks for a haunted intro that is not the classic one; the voice is warm and half-remembered (a lullaby) and too far away to place, so it reads as heard through something, and the question is held open"
+      "why": "the brief asks for a haunted theme that is not the classic one; the hum is warm and half-remembered and too far away to place, so a question is held open"
     },
     {
-      "section": "Door",
+      "section": "Theme",
       "emotions": [
-        "tense",
-        "mysterious"
+        "mysterious",
+        "tense"
       ],
-      "why": "the voice comes closer and the building starts to answer; the heart enters and the rooms change, pressure that does not release (the research's dread archetype is a sub heartbeat under a held minor-second rub)"
+      "why": "the lullaby is stated and answered; the heart enters, a pressure that does not release"
     },
     {
-      "section": "Inside",
+      "section": "Haunting",
       "emotions": [
         "scary",
         "tense"
       ],
-      "why": "the player is in the room with it: the hook is near, the heart is steady, the answers circle the head; something is wrong and the music does not explain it"
+      "why": "the voices circle and the tune is inverted and augmented: something is wrong and the music does not explain it"
     },
     {
-      "section": "Cellar",
-      "emotions": [
-        "grief",
-        "mysterious"
-      ],
-      "why": "everything drops: the heart stops and only the floor hum and a voice from below remain; silence before the peak, and the lullaby's sadness becomes audible once the pulse is gone"
-    },
-    {
-      "section": "Notice",
+      "section": "Apparition",
       "emotions": [
         "scary",
         "dark_epic"
       ],
-      "why": "the house knows you are there: the heart doubles, the room shrinks to a cupboard, the voice is at the back of the ear; the arrival is not a hit but a closeness, and the piece ends on a missing beat"
+      "why": "the peak of the theme: the heart doubles, the voices stand around the player in a stone vault; the same size aimed at you, not a triumph"
+    },
+    {
+      "section": "Return",
+      "emotions": [
+        "grief",
+        "mysterious"
+      ],
+      "why": "the menu settles: the tune is soft and near, a held note and a missing beat leave the question open and loop back to the hum"
     }
   ]
 }

@@ -1,0 +1,71 @@
+{
+  "kind": "instrument",
+  "name": "plank_creak",
+  "engine": "instrument/2",
+  "family": "bowed",
+  "range": [
+    36,
+    84
+  ],
+  "sustain": false,
+  "summary": "INVENTED. An old floor plank dragged past a nail: slow, jerky friction on a wooden bar whose low modes are not harmonic, so it creaks at a pitch.",
+  "velocity": {
+    "level_exp": 1.0
+  },
+  "voices": [
+    {
+      "name": "plank",
+      "excite": {
+        "kind": "friction",
+        "beta": 0.8,
+        "speed": 0.05,
+        "amp_exp": 0.7,
+        "slip_hz": "note",
+        "slip_depth": 0.9
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 4,
+          "ratios": [
+            1.0,
+            2.43,
+            4.12,
+            6.3
+          ],
+          "t60": 0.9,
+          "damp_exp": 0.9,
+          "gain_exp": 1.0,
+          "strike_spread": 0.1
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              260,
+              120,
+              1.0
+            ],
+            [
+              700,
+              300,
+              0.5
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "brightness": 0.5
+      }
+    }
+  ],
+  "notes": "INVENTED: no measured wooden plank spectrum is cited. The friction is slow and deeply stick-slip (low contact speed, high slip depth), which is what makes a creak; the mode ratios are a starting guess for a wooden bar, not a measurement, and the two low formants stand for the floor's cavity. Not auditioned.",
+  "sources": [
+    "knowledgebase/sound-design/instrument-acoustics.md (friction as a stick-slip exciter, repository note)",
+    "van den Doel, Kry & Pai (2001): friction excitation from a surface profile, as cited by the shipped singing_bowl preset"
+  ]
+}

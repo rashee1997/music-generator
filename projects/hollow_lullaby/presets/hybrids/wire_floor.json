@@ -1,0 +1,51 @@
+{
+  "name": "wire_floor",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    24,
+    72
+  ],
+  "character": "INVENTED. The floor of the house: a long steel wire rubbed by a bow, with a twin string 0.4 % off so it beats slowly, over a sampled double bass for weight.",
+  "layers": [
+    {
+      "name": "wire",
+      "source": "model",
+      "instrument": "cellar_wire",
+      "gain_db": -2.0,
+      "pitch_range": [
+        24,
+        60
+      ],
+      "why": "a long rubbed steel string with a detuned twin (project preset cellar_wire); the blaster-beam idea, declared invented because that instrument has no published spectrum"
+    },
+    {
+      "name": "floor",
+      "source": "sf2",
+      "instrument": "contrabass",
+      "gain_db": -8.0,
+      "lpf_hz": 800,
+      "why": "a real bowed double bass for weight and a body below the model"
+    }
+  ],
+  "sources": [
+    "knowledgebase/sound-design/unconventional-instruments.md (blaster beam: no measured spectrum, so invented)",
+    "Fletcher & Rossing (1998), string modes. STARTING VALUES; not auditioned."
+  ],
+  "spatial": {
+    "azimuth": 0,
+    "elevation": 0,
+    "distance": 3.2,
+    "space": "hollow_lullaby_room",
+    "kind": "bed",
+    "binaural": true
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 14.0,
+    "drift_ms": 12.0,
+    "vel_sigma": 3.0
+  },
+  "role": "drone",
+  "family": "bowed"
+}

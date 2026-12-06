@@ -1,0 +1,86 @@
+{
+  "name": "floor_creak",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    36,
+    84
+  ],
+  "character": "INVENTED. Old boards that sing when they cool: a dragged plank (modelled stick-slip friction on a wooden bar) over a sampled fret squeak so each creak has a pitch and a grain.",
+  "layers": [
+    {
+      "name": "plank",
+      "source": "model",
+      "instrument": "plank_creak",
+      "gain_db": -2.0,
+      "pitch_range": [
+        36,
+        84
+      ],
+      "why": "deep stick-slip friction on a wooden bar (project preset plank_creak)"
+    },
+    {
+      "name": "grain",
+      "source": "sf2",
+      "instrument": "fret_noise",
+      "gain_db": -12.0,
+      "why": "a sampled squeak for the grain the model lacks"
+    }
+  ],
+  "sources": [
+    "knowledgebase/sound-design/instrument-acoustics.md (friction exciter)",
+    "project preset instruments/plank_creak.json (INVENTED; mode ratios a starting guess). Not auditioned."
+  ],
+  "spatial": {
+    "azimuth": 60,
+    "elevation": 30,
+    "distance": 6.0,
+    "space": "hollow_lullaby_room",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.25,
+      "keyframes": [
+        {
+          "section": "Invocation",
+          "azimuth": 70,
+          "elevation": 26,
+          "distance": 7.0
+        },
+        {
+          "section": "Theme",
+          "azimuth": -60,
+          "elevation": 28,
+          "distance": 5.0
+        },
+        {
+          "section": "Haunting",
+          "azimuth": 125,
+          "elevation": 34,
+          "distance": 4.5
+        },
+        {
+          "section": "Apparition",
+          "azimuth": 0,
+          "elevation": 52,
+          "distance": 1.6
+        },
+        {
+          "section": "Return",
+          "azimuth": -90,
+          "elevation": 22,
+          "distance": 6.0
+        }
+      ]
+    }
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 30.0,
+    "drift_ms": 20.0,
+    "vel_sigma": 8.0
+  },
+  "role": "texture",
+  "family": "bowed"
+}

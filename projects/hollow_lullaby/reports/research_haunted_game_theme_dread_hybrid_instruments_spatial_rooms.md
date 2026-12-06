@@ -186,3 +186,9 @@ _TODO: which scale/mode, tempo, rhythm pattern, instruments and formants the pre
 - https://blog.hyperx.com/article/13469/the-outlast-trials-composer-tom-salta-on-concocting-the-ultimate-horror-soundtrack : proximity-driven layers (music changes with how close the threat is); supports tying closeness to intensity, done here by distance and room, not by a game variable.
 
 Not found: any source on room-size contraction as a horror device; that choice is this piece's own and is declared a bold choice in composer_brief.json.
+
+## Revision 2 (theme music, new instruments): what changed and why
+
+- The first version was scene-like (a walk through rooms) and its glass voice played like a flute; the brief is a game intro and menu theme. The form is now Invocation, Theme, Haunting, Apparition, Return, and the glass models are gone.
+- New instruments come from `knowledgebase/sound-design/unconventional-instruments.md` (partly sourced, status stated there): the **air-raid siren** (chopped-air triangular wave, odd and even harmonics, useful band 200-700 Hz, NIST/NBS wartime measurements as reported there; the upper partials are a documented gap), the **waterphone** (bowed or struck steel rods around a water basin; rod fundamentals scale as 1/L^2; overtones unpredictable, so the mode ratios used are a declared stand-in), and the **blaster beam** idea (no published spectrum, so the rubbed wire `cellar_wire` is declared INVENTED). The thumb piano is scaffolded from the world-instrument database (mbira partials near 5x and 14x, McNeil and Mitran 2008, second-hand). The plank creak and drawn breath are invented and say so.
+- `model_check.py` passed all six presets after one fix each (brightness law, ranges, declared sustain). None was auditioned.

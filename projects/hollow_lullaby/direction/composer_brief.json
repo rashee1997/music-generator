@@ -1,44 +1,44 @@
 {
-  "idea": "A lullaby is sung to the player from inside the walls of a house that is slowly revealed to be alive: first heard through plaster, then in the room, then from under the floor, and finally at the back of the ear while the house's heartbeat loses one beat.",
+  "idea": "A game's title and menu theme: a lullaby hummed by a rotary siren, answered by a thumb piano and haunted by a waterphone ghost a semitone away, circling the player's head in a hall that grows into a cold vault and settles back so the menu can loop.",
   "hook": {
     "track": "hook",
     "at_bar": 5,
-    "shape": "eight notes over two five-beat bars (3+2): A G F E-flat falling by step in the first bar, then F E-flat D and a drop to the A below after a rest; a lullaby's sigh that lands on the flat second and then leaps down a fifth instead of resolving, so it never reaches a home note."
+    "shape": "eight notes over two five-beat bars (3+2): A G F E-flat falling by step, then F E-flat D and a drop to the A below after a rest; a lullaby's sigh that lands on the flat second and leaps down a fifth instead of resolving."
   },
   "form": [
-    "Wall, bars 1-6 (0-24 s): a bowed-stone drone, creaks, a half-heard A G F at bar 3 and the whole tune far away at bar 5; the heart is barely there from bar 4; three knocks and a breath turn the section.",
-    "Door, bars 7-12 (24-48 s): the voice states the tune closer at bar 8, the same tune a bar late and a semitone under it at bar 9, a sequence up a third at 11, and a tongue-drum answer from another room at 12; the room changes to a wooden hall.",
-    "Inside, bars 13-20 (48-80 s): the voice is in the room, then inverted (it asks instead of sighing) at 15, then augmented over four bars at 17 while chords of the flat second and the minor seventh turn under it; the heart is steady and the answers circle the head.",
-    "Cellar, bars 21-24 (80-96 s): the heart stops; a D and E-flat sound together on the floor, the voice sings two notes from below the floor and ends on the flat second, creaks settle, one knock comes from under; a long breath leads into the last section.",
-    "Notice, bars 25-30 (96-120 s): one hard knock, the heart returns in four over the five-beat bar, the room becomes a padded cupboard so the voice is at the back of the ear, the shadow voice rubs a semitone against it, the tune peaks an octave up at bar 28, and the last bar is a held A, a single heartbeat, and a breath that is cut."
+    "Invocation, bars 1-4 (0-16 s): wire drone, a drawn breath, a creak, a far hum of A G F and three knocks.",
+    "Theme, bars 5-12 (16-48 s): the siren states the tune at bar 5, the thumb piano answers at bar 7, the tune sequences up a third at bar 9, answered again at 11; the heart enters.",
+    "Haunting, bars 13-20 (48-80 s): the tune inverted at 13, an octave down at 15 with the ghost a bar late, augmented at 17; the hall grows.",
+    "Apparition, bars 21-26 (80-104 s): a hard knock, the heart four over five, the vault; the tune at full voice at 22 and an octave up at 24 with its ghost.",
+    "Return, bars 27-30 (104-120 s): the tune soft and near, a held A, one heartbeat and a cut breath; the drone on D hands back to the start."
   ],
   "orchestration": [
-    "hook: wall_voice (rubbed glass rods over a sampled vocal formant) carries the tune, pp far away in the Wall, mf close in the Inside, f at the Notice peak.",
-    "shadow: shadow_voice (the same model over a different formant) plays the tune a bar late and a semitone under, so the two voices beat against each other like two children in two rooms.",
-    "answer: tin_hollow (steel tongue-drum over echoing drops) plays only the second bar of the tune, staccato, from another room.",
-    "drone: cellar_bowl (singing-bowl modes over a bowed double bass) holds the floor and the chord colour, D under everything and an E-flat that will not leave.",
-    "heart: house_heart (kettledrum membrane over a low thud) is the building's pulse: lub-dub twice a bar, silent in the cellar, four across the five-beat bar at the end.",
-    "creaks: joist_harp (steel rails over a harp pluck) plays irregular single notes at no grid position, high overhead in the last section.",
-    "breath and knock: inhale (flute air over sampled breath) draws in before each section turn; knock (wood strike over a door membrane) is three knocks as a question, one from below, one that arrives."
+    "hook: siren_voice (modelled rotary siren with a vowel formant over a sampled spike-fiddle) sings the tune.",
+    "shadow: rod_ghost (bowed waterphone rods over a metal pad) plays the tune a bar late and a semitone under.",
+    "answer: thumb_answer (mbira tines over echoing drops) plays the second bar of the tune.",
+    "drone: wire_floor (a rubbed steel wire with a detuned twin over a double bass), re-bowed every two bars.",
+    "heart: house_heart (kettledrum membrane over a low thud): lub-dub twice a bar, four across the bar in the apparition, a lone lub at the end.",
+    "creaks: floor_creak (a dragged plank, stick-slip friction) at no grid position.",
+    "breath and knock: drawn_breath swells before each turn; knock is three knocks, one that arrives, one on the way out."
   ],
   "bold_choices": [
     {
-      "choice": "the lullaby is in 5/4 grouped 3+2 at 75 BPM, thirty bars of exactly four seconds",
-      "why": "a lullaby wants a rocking three; the extra two beats are the limp, the cradle that is pushed once too often, and the bar count lands on 120.0 seconds",
-      "evidence": "score ts [5,4], bpm 75, plan sections 1-6, 7-12, 13-20, 21-24, 25-30"
+      "choice": "the tune is sung by a rotary air-raid siren with a vowel formant, answered by a waterphone and a thumb piano, with no glass, flute or music-box tone anywhere",
+      "why": "the first version's glass played like a flute and sat in the genre's usual palette; a siren is a sound with a built-in dread that the brief's 'not classic DNA' asks for, and its slow rotor spin-up makes every note rise into being",
+      "evidence": "hook track hybrid:siren_voice (project preset hum_siren); shadow hybrid:rod_ghost (waterphone_rods); answer hybrid:thumb_answer (thumb_tines)"
     },
     {
-      "choice": "the dynamic room is a narrative, not a reveal: the voice starts a wall away, then the house changes rooms around it, and at the end the room shrinks to a padded cupboard so the loudest moment is the closest and driest",
-      "why": "a horror intro that opens into a cathedral is the classic answer; here the fear is intimacy, and the gate's room rows can measure the contraction",
-      "evidence": "space preset hollow_lullaby_room scenes at Door, Inside, Cellar, Notice; Notice geometry 1.1 x 1.4 x 2.1 m with carpet and curtain; wall_voice trajectory 8.5 m at Wall to 0.7 m at Notice"
+      "choice": "the field is the theme: the voices circle the player on opposite sides, the hall grows twice and a stone vault holds the peak",
+      "why": "a game theme is heard for minutes with the player at its centre; where the sound stands is its identity, and the gate can measure the room changes",
+      "evidence": "space preset scenes at Haunting, Apparition and Return; trajectories per section for hook, shadow, answer, creaks, breath"
     },
     {
-      "choice": "the ending is a missing beat: the heart plays its lub and not its dub, the voice holds the fifth above home and a breath is cut off mid-swell",
-      "why": "a game intro that resolves lets the player relax; an unfinished heartbeat hands the player to the first scene still waiting",
-      "evidence": "heart track last note bar 30 beat 0 with no dub; hook last note A4 held to the end; breath last note bar 30 beat 3 for 1.6 beats"
+      "choice": "5/4 grouped 3+2 at 75 BPM, thirty bars of exactly four seconds, ending on a held A and a heartbeat without its second beat",
+      "why": "the extra two beats make a rocked cradle that is pushed once too often; the ending that does not resolve leaves a menu loop pulling back to the drone",
+      "evidence": "score ts [5,4], bpm 75; heart last note bar 30 with no dub; hook last note A held"
     }
   ],
-  "generic_version": "A detuned music-box waltz over a sul-ponticello string cluster, a whispering child sample, a low braam on every section turn and a reverb that gets bigger as the scare approaches.",
+  "generic_version": "A detuned music-box waltz over a sul-ponticello string cluster, a whispered child sample, a low braam on every section turn and a reverb that gets bigger as the scare approaches.",
   "copy_ok": [
     "heart",
     "drone"

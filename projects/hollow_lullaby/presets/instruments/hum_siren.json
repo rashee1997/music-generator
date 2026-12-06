@@ -1,0 +1,95 @@
+{
+  "kind": "instrument",
+  "name": "hum_siren",
+  "engine": "instrument/2",
+  "family": "synth",
+  "range": [
+    45,
+    84
+  ],
+  "sustain": true,
+  "summary": "INVENTED. A rotary air-raid siren played as a voice: a spinning rotor chopping air gives a triangular, odd-and-even harmonic tone that spins up slowly and wobbles with the rotor, then an 'oh' vowel formant and a little hiss from the air stream are laid over it, so the line sounds hummed by something that is not a throat.",
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "rotor",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 22,
+        "rolloff": 0.9,
+        "noise_mix": 0.05,
+        "attack": 0.35,
+        "jitter": 0.008
+      },
+      "resonators": [
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              450,
+              160,
+              1.0
+            ],
+            [
+              820,
+              260,
+              0.55
+            ],
+            [
+              2400,
+              700,
+              0.32
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 0.9,
+        "cents": 16,
+        "delay_s": 0.5,
+        "ease_s": 0.8
+      },
+      "velocity": {
+        "brightness": 1.0
+      }
+    },
+    {
+      "name": "air",
+      "gain_db": -26.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          900,
+          5000
+        ],
+        "attack": 0.3
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1200,
+            5000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      }
+    }
+  ],
+  "notes": "INVENTED INSTRUMENT: a siren has no keys; this is a siren played at written pitches with a vowel formant, which no siren does. A siren's tone is a chopped-air triangular wave with both odd and even harmonics, strongest in the first few; the useful band is roughly 200-700 Hz (NIST/NBS wartime measurements). The slow 0.35 s attack stands for the rotor spinning up; the 0.9 Hz wobble is a starting value for rotor speed drift. The formant frequencies are a generic 'oh' vowel (about 450 and 820 Hz), not measured from a siren. The siren's upper partials are a documented gap, so rolloff 1.4 is a starting value. Not auditioned.",
+  "sources": [
+    "knowledgebase/sound-design/unconventional-instruments.md (repository note, partly sourced): air-raid siren row (triangular-ish waveform, odd and even harmonics, fundamentals near 550 Hz, useful band 200-700 Hz)",
+    "NIST/NBS wartime siren measurements (LC685), as reported in the repository note",
+    "Generic vowel formants for 'oh' (Peterson and Barney 1952), starting values"
+  ]
+}

@@ -1,32 +1,32 @@
 {
   "name": "hollow_lullaby_room",
-  "character": "A house that is a different room every time you believe you know it: a plastered wooden corridor with the voice a wall away, a long parlour, a stone cellar with a ceiling you can feel, and last a padded cupboard, so the room shrinks onto the listener instead of opening.",
+  "character": "A big, empty, wood-and-plaster house hall that is a little too large for its furniture: a long, dark tail that never quite ends, a ceiling you feel, and walls that sit farther away every time the theme returns to the haunting; it deepens into a stone vault at the apparition and relaxes back at the return.",
   "room": {
-    "rt60": 1.8,
-    "pre_delay_ms": 18,
+    "rt60": 2.6,
+    "pre_delay_ms": 22,
     "hf_decay": 0.35,
     "early_level": 0.4
   },
   "reflections": {
     "path_physics": true,
     "ref_m": 1.5,
-    "ground_delay_ms": 5.0,
+    "ground_delay_ms": 5.5,
     "ground_gain": 0.5,
     "ground_cutoff_hz": 3200,
-    "lateral_delay_ms": 8.0,
+    "lateral_delay_ms": 10.0,
     "lateral_gain": 0.5,
     "lateral_cutoff_hz": 2800,
-    "ceiling_delay_ms": 7.0,
+    "ceiling_delay_ms": 8.5,
     "ceiling_gain": 0.5,
-    "rear_delay_ms": 14.0,
+    "rear_delay_ms": 18.0,
     "rear_gain": 0.42,
     "geometry": {
-      "width_m": 3.2,
+      "width_m": 8.0,
       "depth_m": 14.0,
-      "height_m": 2.6,
+      "height_m": 6.0,
       "listener": {
-        "x": 1.6,
-        "y": 3.0,
+        "x": 4.0,
+        "y": 6.0,
         "z": 1.2
       },
       "materials": {
@@ -44,10 +44,10 @@
       "rt60_s": "auto",
       "pre_delay_ms": "auto",
       "hf_decay": 0.3,
-      "level_db": -20.0,
+      "level_db": -18.0,
       "count": 10,
-      "spread_deg": 110.0,
-      "rise_s": 0.05,
+      "spread_deg": 120.0,
+      "rise_s": 0.06,
       "seed": 13,
       "bands_hz": [
         125,
@@ -63,13 +63,13 @@
   "distance": {
     "ref_m": 1.5,
     "falloff": 0.2,
-    "air_damping": 0.55,
-    "min_cutoff_hz": 1800,
+    "air_damping": 0.5,
+    "min_cutoff_hz": 2000,
     "reverb_exponent": 0.65,
     "pre_delay_law": {
-      "base_ms": 24.0,
+      "base_ms": 26.0,
       "per_m": 3.0,
-      "max_ms": 26.0
+      "max_ms": 28.0
     },
     "near_field": {
       "enabled": true,
@@ -87,45 +87,17 @@
   "scenes": [
     {
       "anchor": {
-        "section": "Door"
+        "section": "Haunting"
       },
-      "transition_s": 2.5,
+      "transition_s": 4.0,
       "space_overrides": {
         "geometry": {
-          "width_m": 4.5,
-          "depth_m": 9.0,
-          "height_m": 3.0,
+          "width_m": 10.0,
+          "depth_m": 18.0,
+          "height_m": 8.0,
           "listener": {
-            "x": 2.2,
-            "y": 4.5,
-            "z": 1.2
-          },
-          "materials": {
-            "floor": "wood",
-            "ceiling": "plaster",
-            "walls": "wood"
-          }
-        },
-        "late": {
-          "rt60_s": "auto",
-          "level_db": -21.0,
-          "hf_decay": 0.4
-        }
-      }
-    },
-    {
-      "anchor": {
-        "section": "Inside"
-      },
-      "transition_s": 3.0,
-      "space_overrides": {
-        "geometry": {
-          "width_m": 7.0,
-          "depth_m": 11.0,
-          "height_m": 4.6,
-          "listener": {
-            "x": 3.5,
-            "y": 5.5,
+            "x": 5.0,
+            "y": 7.0,
             "z": 1.2
           },
           "materials": {
@@ -136,28 +108,28 @@
         },
         "late": {
           "rt60_s": "auto",
-          "level_db": -19.0,
-          "hf_decay": 0.45
+          "level_db": -17.0,
+          "hf_decay": 0.35
         }
       }
     },
     {
       "anchor": {
-        "section": "Cellar"
+        "section": "Apparition"
       },
-      "transition_s": 2.0,
+      "transition_s": 2.5,
       "space_overrides": {
         "geometry": {
-          "width_m": 6.0,
-          "depth_m": 16.0,
-          "height_m": 2.4,
+          "width_m": 12.0,
+          "depth_m": 24.0,
+          "height_m": 11.0,
           "listener": {
-            "x": 3.0,
-            "y": 8.0,
+            "x": 6.0,
+            "y": 9.0,
             "z": 1.2
           },
           "materials": {
-            "floor": "earth",
+            "floor": "concrete",
             "ceiling": "concrete",
             "walls": "concrete"
           }
@@ -171,36 +143,36 @@
     },
     {
       "anchor": {
-        "section": "Notice"
+        "section": "Return"
       },
-      "transition_s": 0.4,
+      "transition_s": 5.0,
       "space_overrides": {
         "geometry": {
-          "width_m": 1.1,
-          "depth_m": 1.4,
-          "height_m": 2.1,
+          "width_m": 8.0,
+          "depth_m": 14.0,
+          "height_m": 6.0,
           "listener": {
-            "x": 0.55,
-            "y": 0.7,
+            "x": 4.0,
+            "y": 6.0,
             "z": 1.2
           },
           "materials": {
-            "floor": "carpet",
-            "ceiling": "curtain",
-            "walls": "curtain"
+            "floor": "wood",
+            "ceiling": "plaster",
+            "walls": "plaster"
           }
         },
         "late": {
           "rt60_s": "auto",
-          "level_db": -30.0,
-          "hf_decay": 0.6
+          "level_db": -19.0,
+          "hf_decay": 0.4
         }
       }
     }
   ],
   "sources": [
-    "references/data/presets/materials/room_materials.json (wood, plaster, concrete, earth, carpet, curtain absorption, read by the geometry estimator)",
-    "Room sizes and listener positions are the scene as written; rt60_s is `auto` (a diffuse-field estimate from geometry and materials), not measured.",
-    "ESTIMATE: reflection gains, distances and late levels are starting values for this piece, not measurements. A 1.1 x 1.4 m cupboard is far below the Schroeder frequency, so its 'auto' decay is a coarse figure."
+    "references/data/presets/materials/room_materials.json",
+    "Room sizes are the scene as written; rt60_s is `auto`, a diffuse-field estimate, not measured.",
+    "ESTIMATE: reflection gains, distances and late levels are starting values."
   ]
 }
