@@ -328,7 +328,7 @@ sections = [{'name': n, 'start_bar': a, 'end_bar': z, 'energy': e, 'start_s': ro
 dyn = [[round(P.bar_t(a) * BEATS_PER_S, 3), e] for n, a, z, e, r in P.SECTIONS]
 score = {
     'title': 'Karimpuli: Black Panther in the Ghats', 'bpm': P.BPM, 'ts': [4, 4], 'meter_plan': [{'at_beat': 0, 'num': 4, 'den': 4}],
-    'seed': 2026, 'humanize': 'natural', 'key': 'D', 'mode': 'phrygian',
+    'seed': 2026, 'swing': 0.0, 'humanize': 'natural', 'key': 'D', 'mode': 'phrygian',
     'space': 'karimpuli__black_panther_in_the_ghats_room', 'mix_preset': 'karimpuli__black_panther_in_the_ghats_mix',
     'piece_type': 'karimpuli__black_panther_in_the_ghats', 'focus': 'groove',
     'intent': {'emotions': ['tense', 'scary'], 'registers': ['cinematic'], 'scenes': ['build', 'arrival'], 'tensions': ['ostinato', 'silence_before'], 'avoid': ['joyful', 'playful']},
