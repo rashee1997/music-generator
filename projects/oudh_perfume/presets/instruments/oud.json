@@ -1,0 +1,101 @@
+{
+ "kind": "instrument",
+ "name": "oud",
+ "summary": "Oud: Warm, round, with a quick decaying pluck; fretless, so every maqam is available.",
+ "engine": "instrument/2",
+ "range": [
+  40,
+  79
+ ],
+ "sustain": false,
+ "velocity": {
+  "level_exp": 1.2
+ },
+ "voices": [
+  {
+   "name": "strings",
+   "excite": {
+    "kind": "impact",
+    "tau": 0.0012
+   },
+   "resonators": [
+    {
+     "kind": "waveguide",
+     "f1": "note",
+     "t60": 1.33,
+     "t60_at_hz": 440.0,
+     "decay_scale": 1.0,
+     "strings": 2,
+     "detune_cents": 1.5,
+     "detune_drift_cents": 0.3,
+     "strike_ratio": 0.16,
+     "strike_jitter": 0.06,
+     "stiffness": -0.06,
+     "pitch_droop_cents": 0.0,
+     "roll_min_ms": 0.25,
+     "roll_max_ms": 0.85
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "tau_shorten": 0.5,
+    "level_exp": 1.2
+   }
+  },
+  {
+   "name": "body",
+   "gain_db": -15.0,
+   "excite": {
+    "kind": "burst",
+    "tau": 0.002,
+    "color": "pink"
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "f1": 150.0,
+     "n": 3,
+     "ratios": [
+      1.0,
+      1.47,
+      6.3
+     ],
+     "t60": 0.2,
+     "damp_exp": 0.5,
+     "gain_exp": 0.35
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "level_exp": 0.8
+   }
+  }
+ ],
+ "notes": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length. A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body.  Values are starting values, not measurements of one instrument.",
+ "sources": [
+  "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+  "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
+  "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
+  "knowledgebase/cultures/arabic.md (repository note, status unverified)",
+  "reports/research_world_instruments_south_asia_middle_east.md (oud body modes near 150 and 220 Hz; second-hand, from search summaries, not read in full)"
+ ],
+ "character": "The Arabian oud: the perfume hero, a modelled waveguide pluck, warm woody body, fretless maqam-ready, carrying the hook alone.",
+ "spatial": {
+  "azimuth": 0.0,
+  "elevation": 6.0,
+  "distance": 1.5,
+  "kind": "spot",
+  "binaural": true
+ },
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 8,
+  "drift_ms": 5,
+  "vel_sigma": 6
+ },
+ "family": "plucked"
+}

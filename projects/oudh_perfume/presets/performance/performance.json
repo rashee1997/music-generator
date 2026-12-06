@@ -1,0 +1,9 @@
+{
+  "name": "performance",
+  "character": "The GM parts here (strings swell, choir hum) play from one-sample-per-key banks with one mic set, so round robin, key-off, legato transitions and extra mics are off; the modelled oud, ney, qanun and darbuka keep their own takes.",
+  "note": "All off, per soundbank audit (one variant, no key-off, no legato, one mic set).",
+  "round_robin": {"enabled": false},
+  "release": {"enabled": false},
+  "legato": {"enabled": false},
+  "mics": {"enabled": false}
+}

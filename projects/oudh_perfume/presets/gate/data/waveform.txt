@@ -1,0 +1,12 @@
+file: /workspace/chats/9a0e452336cd8eacf4456fb3/projects/oudh_perfume/out/_draft_oudh_perfume.wav
+duration_s: 61.910
+sample_rate: 44100
+sections:
+  Reveal: 0.00-8.00 s, dyn 0.35
+  Approach: 8.00-21.30 s, dyn 0.60
+  Desire: 21.30-37.30 s, dyn 0.80
+  Climax: 37.30-50.70 s, dyn 1.00
+  Button: 50.70-58.70 s, dyn 0.70
+flagged times: 2
+  2.717s stem.tick [PASS] strings_swell
+  10.693s stem.tick [PASS] qanun

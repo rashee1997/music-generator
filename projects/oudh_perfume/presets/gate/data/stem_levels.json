@@ -1,0 +1,195 @@
+{
+  "rows": [
+    {
+      "stem": "darbuka",
+      "table": [
+        {
+          "section": "Desire",
+          "start_s": 21.3,
+          "measured_db": -36.54,
+          "expected_db": -32.5,
+          "dyn": 0.8
+        },
+        {
+          "section": "Climax",
+          "start_s": 37.3,
+          "measured_db": -32.5,
+          "expected_db": -30.56,
+          "dyn": 1.0
+        },
+        {
+          "section": "Button",
+          "start_s": 50.7,
+          "measured_db": -31.1,
+          "expected_db": -33.66,
+          "dyn": 0.7
+        }
+      ]
+    },
+    {
+      "stem": "ney",
+      "table": [
+        {
+          "section": "Reveal",
+          "start_s": 0.0,
+          "measured_db": -20.35,
+          "expected_db": -28.67,
+          "dyn": 0.35
+        },
+        {
+          "section": "Approach",
+          "start_s": 8.0,
+          "measured_db": -24.07,
+          "expected_db": -23.99,
+          "dyn": 0.6
+        },
+        {
+          "section": "Desire",
+          "start_s": 21.3,
+          "measured_db": -23.6,
+          "expected_db": -21.49,
+          "dyn": 0.8
+        },
+        {
+          "section": "Climax",
+          "start_s": 37.3,
+          "measured_db": -21.7,
+          "expected_db": -19.55,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "oud",
+      "table": [
+        {
+          "section": "Reveal",
+          "start_s": 0.0,
+          "measured_db": -28.05,
+          "expected_db": -34.07,
+          "dyn": 0.35
+        },
+        {
+          "section": "Approach",
+          "start_s": 8.0,
+          "measured_db": -32.67,
+          "expected_db": -29.39,
+          "dyn": 0.6
+        },
+        {
+          "section": "Desire",
+          "start_s": 21.3,
+          "measured_db": -30.1,
+          "expected_db": -26.89,
+          "dyn": 0.8
+        },
+        {
+          "section": "Climax",
+          "start_s": 37.3,
+          "measured_db": -26.9,
+          "expected_db": -24.95,
+          "dyn": 1.0
+        },
+        {
+          "section": "Button",
+          "start_s": 50.7,
+          "measured_db": -22.03,
+          "expected_db": -28.05,
+          "dyn": 0.7
+        }
+      ]
+    },
+    {
+      "stem": "oudh_choir",
+      "table": [
+        {
+          "section": "Climax",
+          "start_s": 37.3,
+          "measured_db": -25.24,
+          "expected_db": -21.67,
+          "dyn": 1.0
+        },
+        {
+          "section": "Button",
+          "start_s": 50.7,
+          "measured_db": -20.92,
+          "expected_db": -24.77,
+          "dyn": 0.7
+        }
+      ]
+    },
+    {
+      "stem": "qanun",
+      "table": [
+        {
+          "section": "Approach",
+          "start_s": 8.0,
+          "measured_db": -30.26,
+          "expected_db": -29.26,
+          "dyn": 0.6
+        },
+        {
+          "section": "Desire",
+          "start_s": 21.3,
+          "measured_db": -26.21,
+          "expected_db": -26.76,
+          "dyn": 0.8
+        },
+        {
+          "section": "Climax",
+          "start_s": 37.3,
+          "measured_db": -28.42,
+          "expected_db": -24.82,
+          "dyn": 1.0
+        },
+        {
+          "section": "Button",
+          "start_s": 50.7,
+          "measured_db": -22.04,
+          "expected_db": -27.92,
+          "dyn": 0.7
+        }
+      ]
+    },
+    {
+      "stem": "strings_swell",
+      "table": [
+        {
+          "section": "Reveal",
+          "start_s": 0.0,
+          "measured_db": -57.14,
+          "expected_db": -49.29,
+          "dyn": 0.35
+        },
+        {
+          "section": "Approach",
+          "start_s": 8.0,
+          "measured_db": -43.27,
+          "expected_db": -44.61,
+          "dyn": 0.6
+        },
+        {
+          "section": "Desire",
+          "start_s": 21.3,
+          "measured_db": -44.18,
+          "expected_db": -42.11,
+          "dyn": 0.8
+        },
+        {
+          "section": "Climax",
+          "start_s": 37.3,
+          "measured_db": -41.6,
+          "expected_db": -40.17,
+          "dyn": 1.0
+        },
+        {
+          "section": "Button",
+          "start_s": 50.7,
+          "measured_db": -40.56,
+          "expected_db": -43.27,
+          "dyn": 0.7
+        }
+      ]
+    }
+  ]
+}

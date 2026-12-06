@@ -1,0 +1,25 @@
+{
+ "name": "strings_swell",
+ "character": "Lush string pad: the luxury bed under the oud. GM string ensemble, slow swelling long notes, the room the perfume opens in.",
+ "role": "pad",
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 10,
+  "drift_ms": 8,
+  "vel_sigma": 6
+ },
+ "spatial": {
+  "azimuth": -14.0,
+  "elevation": 18.0,
+  "distance": 3.4,
+  "kind": "spot",
+  "binaural": true
+ },
+ "family": "bowed",
+ "gm": "strings",
+ "sources": [
+  "references/data/presets/instruments/ (GM fallback layer)",
+  "reports/research_arabian_oudh.md (cinematic hybrid pressure)"
+ ],
+ "kind": "instrument"
+}

@@ -1,0 +1,114 @@
+{
+ "kind": "instrument",
+ "name": "ney",
+ "summary": "Ney: Breathy, ethereal, with a low breath noise and rich harmonics.",
+ "engine": "instrument/2",
+ "range": [
+  60,
+  91
+ ],
+ "sustain": true,
+ "velocity": {
+  "level_exp": 1.1
+ },
+ "voices": [
+  {
+   "name": "jet",
+   "excite": {
+    "kind": "periodic",
+    "f0": "note",
+    "harmonics": 10,
+    "noise_mix": 0.3,
+    "attack": 0.025
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "law": "string",
+     "f1": "note",
+     "n": 10,
+     "t60": 0.15,
+     "damp_exp": 0.15,
+     "gain_exp": 0.25
+    },
+    {
+     "kind": "formant",
+     "formants": [
+      [
+       2500,
+       900,
+       0.6
+      ],
+      [
+       4200,
+       1600,
+       0.35
+      ]
+     ]
+    }
+   ],
+   "events": {
+    "kind": "continuous"
+   },
+   "vibrato": {
+    "hz": 5.5,
+    "cents": 12,
+    "delay_s": 0.3,
+    "ease_s": 0.35
+   },
+   "velocity": {
+    "brightness": 0.35
+   }
+  },
+  {
+   "name": "breath",
+   "gain_db": -26.0,
+   "excite": {
+    "kind": "noise",
+    "color": "white",
+    "band": [
+     1500,
+     12000
+    ],
+    "attack": 0.015
+   },
+   "resonators": [
+    {
+     "kind": "bandpass",
+     "band": [
+      1500,
+      11000
+     ],
+     "order": 2
+    }
+   ],
+   "events": {
+    "kind": "continuous"
+   },
+   "velocity": {
+    "soft_gain_db": 9.0
+   }
+  }
+ ],
+ "notes": "A thin air jet splits on an edge or notch (edge tone) and drives the tube; modelled as a periodic source with breath noise. An open (or end-open) tube: all harmonics, with a breathy noise layer. Uses the shipped flute model as an approximation: this instrument's own body, bore or ornaments are not modelled. The recipe covers MIDI 60-91 of the instrument's 55-91. Values are starting values, not measurements of one instrument.",
+ "sources": [
+  "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+  "Wolfe, J., UNSW Music Acoustics, flute pages",
+  "knowledgebase/cultures/arabic.md (repository note, status unverified)"
+ ],
+ "character": "The ney reed flute: desert breath answering the oud, long pharyngeal bloom, modelled synth:ney.",
+ "spatial": {
+  "azimuth": -12.0,
+  "elevation": 14.0,
+  "distance": 1.8,
+  "kind": "spot",
+  "binaural": false
+ },
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 8,
+  "drift_ms": 5,
+  "vel_sigma": 6
+ },
+ "family": "blown_reed"
+}
