@@ -21,7 +21,7 @@
         "speed": 0.05,
         "amp_exp": 0.7,
         "slip_hz": "note",
-        "slip_depth": 0.9
+        "slip_depth": 0.55
       },
       "resonators": [
         {

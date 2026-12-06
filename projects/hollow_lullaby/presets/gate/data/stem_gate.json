@@ -2,20 +2,20 @@
   "meta": {
     "stage": "stem",
     "mode": "full",
-    "fails": 0,
+    "fails": 1,
     "warns": 0,
     "rows": 71,
     "profile": "hollow_lullaby",
-    "total_ms": 3622.928369999954,
+    "total_ms": 6071.567484000298,
     "timings": {
-      "answer": 0.0,
-      "breath": 0.0,
-      "creaks": 0.0,
-      "drone": 3167.6359799998863,
-      "heart": 0.0,
-      "hook": 0.0,
-      "knock": 0.0,
-      "shadow": 0.0
+      "answer": 2069.656876999943,
+      "breath": 824.7361389999242,
+      "creaks": 2375.9661549997872,
+      "drone": 2639.5691239999906,
+      "heart": 1818.3573330002218,
+      "hook": 1825.0648799998999,
+      "knock": 563.6957679998886,
+      "shadow": 876.744047000102
     },
     "workers": 3,
     "metrics": [
@@ -24,18 +24,18 @@
         "stage": "stem",
         "stem": "answer",
         "level": "PASS",
-        "value": 2.6979912579151163e-05,
+        "value": 1.0124552106079691e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009730200874208489,
+        "margin": -0.000998987544789392,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"answer\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00003 (limit 0.001)",
+        "detail": "stem \"answer\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          5.594905576009443e-12,
-          4.0833320586476415e-12
+          -2.7921556138648868e-12,
+          -2.24230599607916e-12
         ],
-        "drift": 2.6979912579151163e-05
+        "drift": 1.0124552106079691e-06
       },
       {
         "row": "stem.clipping",
@@ -80,7 +80,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"answer\": longest hole 0 ms (limit 20-1000 ms), floor -174.0 dBFS; 0 hole(s)",
+        "detail": "stem \"answer\": longest hole 0 ms (limit 20-1000 ms), floor -202.2 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -95,7 +95,10 @@
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"answer\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
-        "drops": [],
+        "drops": [
+          13.8,
+          12.5
+        ],
         "exempted": []
       },
       {
@@ -109,9 +112,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"answer\": audible span 47.785-121.600 s against score notes 48.000-119.968 s: leading silence -215 ms, trailing silence -1632 ms (limit 25 ms)",
-        "head_ms": -215.0,
-        "tail_ms": -1632.0,
+        "detail": "stem \"answer\": audible span 23.950-104.690 s against score notes 24.000-103.968 s: leading silence -50 ms, trailing silence -722 ms (limit 25 ms)",
+        "head_ms": -50.0,
+        "tail_ms": -722.0,
         "fail": false
       },
       {
@@ -125,29 +128,29 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"answer\": own median -33.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+        "detail": "stem \"answer\": own median -23.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
         "fail": false,
         "table": [
           {
-            "section": "Inside",
+            "section": "Theme",
+            "start_s": 16.0,
+            "measured_db": -23.6,
+            "expected_db": -25.54,
+            "dyn": 0.6
+          },
+          {
+            "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -33.08,
-            "expected_db": -33.08,
-            "dyn": 0.7
+            "measured_db": -20.28,
+            "expected_db": -23.6,
+            "dyn": 0.75
           },
           {
-            "section": "Cellar",
+            "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -39.25,
-            "expected_db": -43.13,
-            "dyn": 0.22
-          },
-          {
-            "section": "Notice",
-            "start_s": 96.0,
-            "measured_db": -28.35,
-            "expected_db": -30.43,
-            "dyn": 0.95
+            "measured_db": -26.32,
+            "expected_db": -21.1,
+            "dyn": 1.0
           }
         ],
         "dead": false
@@ -165,6 +168,19 @@
         "calibrated": false,
         "detail": "stem \"answer\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
         "windows": 0
+      },
+      {
+        "row": "stem.vocal",
+        "stage": "stem",
+        "stem": "answer",
+        "level": "PASS",
+        "value": 0.0,
+        "unit": "events",
+        "threshold": 0.0,
+        "margin": 0.0,
+        "worst_times_s": [],
+        "calibrated": false,
+        "detail": "vocal stem: DC 0.00000, 0 click event(s)"
       },
       {
         "row": "stem.dc",
@@ -223,7 +239,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"breath\": longest hole 0 ms (limit 20-1000 ms), floor -220.5 dBFS; 0 hole(s)",
+        "detail": "stem \"breath\": longest hole 0 ms (limit 20-1000 ms), floor -215.3 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -239,14 +255,14 @@
         "calibrated": false,
         "detail": "stem \"breath\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          13.2,
-          19.1,
-          18.4,
-          15.0,
-          15.1,
-          14.7,
-          19.8,
-          18.0
+          12.8,
+          20.5,
+          20.0,
+          15.8,
+          12.5,
+          13.8,
+          20.4,
+          21.6
         ],
         "exempted": []
       },
@@ -289,43 +305,43 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"breath\": own median -27.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+        "detail": "stem \"breath\": own median -34.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
-            "section": "Wall",
+            "section": "Invocation",
             "start_s": 0.0,
-            "measured_db": -30.67,
-            "expected_db": -32.76,
-            "dyn": 0.25
+            "measured_db": -34.43,
+            "expected_db": -39.41,
+            "dyn": 0.35
           },
           {
-            "section": "Door",
-            "start_s": 24.0,
-            "measured_db": -27.65,
-            "expected_db": -27.65,
-            "dyn": 0.45
+            "section": "Theme",
+            "start_s": 16.0,
+            "measured_db": -34.84,
+            "expected_db": -34.72,
+            "dyn": 0.6
           },
           {
-            "section": "Inside",
+            "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -29.91,
-            "expected_db": -23.81,
-            "dyn": 0.7
+            "measured_db": -34.72,
+            "expected_db": -32.79,
+            "dyn": 0.75
           },
           {
-            "section": "Cellar",
+            "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -25.85,
-            "expected_db": -33.87,
-            "dyn": 0.22
+            "measured_db": -33.72,
+            "expected_db": -30.29,
+            "dyn": 1.0
           },
           {
-            "section": "Notice",
-            "start_s": 96.0,
-            "measured_db": -26.81,
-            "expected_db": -21.16,
-            "dyn": 0.95
+            "section": "Return",
+            "start_s": 104.0,
+            "measured_db": -34.74,
+            "expected_db": -39.41,
+            "dyn": 0.35
           }
         ],
         "dead": false
@@ -335,18 +351,18 @@
         "stage": "stem",
         "stem": "creaks",
         "level": "PASS",
-        "value": 1.3438628550273306e-05,
+        "value": 7.769652607586138e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009865613714497266,
+        "margin": -0.0009922303473924139,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
+        "detail": "stem \"creaks\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
         "channel_means": [
-          5.105323716886432e-10,
-          5.117099954756029e-10
+          -1.850544769790417e-11,
+          -3.098244564417682e-12
         ],
-        "drift": 1.3438628550273306e-05
+        "drift": 7.769652607586138e-06
       },
       {
         "row": "stem.clipping",
@@ -391,7 +407,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -91.4 dBFS; 0 hole(s)",
+        "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -123.2 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -407,9 +423,14 @@
         "calibrated": false,
         "detail": "stem \"creaks\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          14.4,
-          20.2,
-          13.5
+          12.5,
+          19.6,
+          12.7,
+          19.5,
+          20.3,
+          15.5,
+          14.5,
+          16.0
         ],
         "exempted": []
       },
@@ -424,34 +445,34 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": audible span 6.470-118.335 s against score notes 6.640-116.480 s: leading silence -170 ms, trailing silence -1855 ms (limit 25 ms)",
-        "head_ms": -170.0,
-        "tail_ms": -1855.0,
+        "detail": "stem \"creaks\": audible span 6.550-112.770 s against score notes 6.640-112.464 s: leading silence -90 ms, trailing silence -306 ms (limit 25 ms)",
+        "head_ms": -90.0,
+        "tail_ms": -306.0,
         "fail": false
       },
       {
         "row": "stem.tick",
         "stage": "stem",
         "stem": "creaks",
-        "level": "PASS",
-        "value": 0.026388270009072314,
+        "level": "FAIL",
+        "value": 0.5004439579191264,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": -0.3236117299909277,
+        "margin": 0.15044395791912646,
         "worst_times_s": [
-          6.6757
+          6.6525
         ],
         "calibrated": false,
-        "detail": "stem \"creaks\": onset autocorrelation 0.03 at a 128 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 22 strong onset(s) of 1423, 13 on the grid, IOI CV 0.549; peak rise 40.85 dB at those onsets over 22 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
-        "periodic": false,
-        "period_ms": 127.70975056689343,
-        "events": 22,
-        "cv": 0.5493543222088836,
-        "grid_matched": 13,
-        "tempogram_ratio": 0.9982219605273668,
-        "plp_ratio": 0.9999999999986848,
-        "rise_db": 40.849,
-        "rise_onsets": 22
+        "detail": "stem \"creaks\": onset autocorrelation 0.50 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 826, 14 on the grid, IOI CV 0.769; peak rise 62.12 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
+        "periodic": true,
+        "period_ms": 92.87981859410431,
+        "events": 24,
+        "cv": 0.7687876616060583,
+        "grid_matched": 14,
+        "tempogram_ratio": 0.9997101131894891,
+        "plp_ratio": 0.9999999999985949,
+        "rise_db": 62.123,
+        "rise_onsets": 24
       },
       {
         "row": "stem.dead",
@@ -464,43 +485,43 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": own median -27.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+        "detail": "stem \"creaks\": own median -23.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
-            "section": "Wall",
+            "section": "Invocation",
             "start_s": 0.0,
-            "measured_db": -29.46,
-            "expected_db": -32.67,
-            "dyn": 0.25
+            "measured_db": -24.07,
+            "expected_db": -27.81,
+            "dyn": 0.35
           },
           {
-            "section": "Door",
-            "start_s": 24.0,
-            "measured_db": -28.66,
-            "expected_db": -27.57,
-            "dyn": 0.45
+            "section": "Theme",
+            "start_s": 16.0,
+            "measured_db": -23.13,
+            "expected_db": -23.13,
+            "dyn": 0.6
           },
           {
-            "section": "Inside",
+            "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -20.96,
-            "expected_db": -23.73,
-            "dyn": 0.7
+            "measured_db": -21.32,
+            "expected_db": -21.19,
+            "dyn": 0.75
           },
           {
-            "section": "Cellar",
+            "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -27.57,
-            "expected_db": -33.78,
-            "dyn": 0.22
+            "measured_db": -21.13,
+            "expected_db": -18.69,
+            "dyn": 1.0
           },
           {
-            "section": "Notice",
-            "start_s": 96.0,
-            "measured_db": -19.37,
-            "expected_db": -21.08,
-            "dyn": 0.95
+            "section": "Return",
+            "start_s": 104.0,
+            "measured_db": -23.23,
+            "expected_db": -27.81,
+            "dyn": 0.35
           }
         ],
         "dead": false
@@ -510,18 +531,18 @@
         "stage": "stem",
         "stem": "drone",
         "level": "PASS",
-        "value": 6.700589617267254e-06,
+        "value": 1.2523725379897375e-05,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009932994103827328,
+        "margin": -0.0009874762746201026,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"drone\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
         "channel_means": [
-          3.2851320360950056e-06,
-          2.4760929508957534e-06
+          7.018918576622868e-08,
+          6.015720899105135e-08
         ],
-        "drift": 6.700589617267254e-06
+        "drift": 1.2523725379897375e-05
       },
       {
         "row": "stem.clipping",
@@ -566,7 +587,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -75.0 dBFS; 0 hole(s)",
+        "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -64.6 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -582,8 +603,10 @@
         "calibrated": false,
         "detail": "stem \"drone\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          33.0,
-          26.4
+          19.3,
+          20.4,
+          19.3,
+          14.3
         ],
         "exempted": []
       },
@@ -598,9 +621,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"drone\": audible span 0.000-117.580 s against score notes 0.000-116.800 s: leading silence 0 ms, trailing silence -780 ms (limit 25 ms)",
+        "detail": "stem \"drone\": audible span 0.000-120.875 s against score notes 0.000-120.000 s: leading silence 0 ms, trailing silence -875 ms (limit 25 ms)",
         "head_ms": 0.0,
-        "tail_ms": -780.0,
+        "tail_ms": -875.0,
         "fail": false
       },
       {
@@ -608,24 +631,24 @@
         "stage": "stem",
         "stem": "drone",
         "level": "PASS",
-        "value": 0.44310655023176887,
+        "value": 0.24309749773760864,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": 0.09310655023176889,
+        "margin": -0.10690250226239134,
         "worst_times_s": [
-          0.0464
+          0.0348
         ],
         "calibrated": false,
-        "detail": "stem \"drone\": onset autocorrelation 0.44 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1202 strong onset(s) of 1289, 273 on the grid, IOI CV 1.706; peak rise 1.38 dB at those onsets over 1202 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00",
+        "detail": "stem \"drone\": onset autocorrelation 0.24 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 668 strong onset(s) of 1402, 229 on the grid, IOI CV 0.941; peak rise 1.32 dB at those onsets over 668 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00",
         "periodic": false,
-        "period_ms": 162.53968253968253,
-        "events": 1202,
-        "cv": 1.7064391806800074,
-        "grid_matched": 273,
-        "tempogram_ratio": 0.7423147243520715,
-        "plp_ratio": 0.9998319208648211,
-        "rise_db": 1.383,
-        "rise_onsets": 1202
+        "period_ms": 104.48979591836735,
+        "events": 668,
+        "cv": 0.9407855988433449,
+        "grid_matched": 229,
+        "tempogram_ratio": 0.7359090575649399,
+        "plp_ratio": 0.9999999999973551,
+        "rise_db": 1.32,
+        "rise_onsets": 668
       },
       {
         "row": "stem.dead",
@@ -638,43 +661,43 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"drone\": own median -30.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+        "detail": "stem \"drone\": own median -18.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
-            "section": "Wall",
+            "section": "Invocation",
             "start_s": 0.0,
-            "measured_db": -27.34,
-            "expected_db": -35.08,
-            "dyn": 0.25
+            "measured_db": -21.01,
+            "expected_db": -23.34,
+            "dyn": 0.35
           },
           {
-            "section": "Door",
-            "start_s": 24.0,
-            "measured_db": -29.98,
-            "expected_db": -29.98,
-            "dyn": 0.45
+            "section": "Theme",
+            "start_s": 16.0,
+            "measured_db": -18.66,
+            "expected_db": -18.66,
+            "dyn": 0.6
           },
           {
-            "section": "Inside",
+            "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -31.83,
-            "expected_db": -26.14,
-            "dyn": 0.7
+            "measured_db": -17.54,
+            "expected_db": -16.72,
+            "dyn": 0.75
           },
           {
-            "section": "Cellar",
+            "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -29.72,
-            "expected_db": -36.19,
-            "dyn": 0.22
+            "measured_db": -16.12,
+            "expected_db": -14.22,
+            "dyn": 1.0
           },
           {
-            "section": "Notice",
-            "start_s": 96.0,
-            "measured_db": -32.02,
-            "expected_db": -23.49,
-            "dyn": 0.95
+            "section": "Return",
+            "start_s": 104.0,
+            "measured_db": -19.94,
+            "expected_db": -23.34,
+            "dyn": 0.35
           }
         ],
         "dead": false
@@ -698,18 +721,18 @@
         "stage": "stem",
         "stem": "heart",
         "level": "PASS",
-        "value": 9.047022388837596e-06,
+        "value": 7.283569812417716e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009909529776111624,
+        "margin": -0.0009927164301875822,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"heart\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
         "channel_means": [
-          3.361341962451515e-11,
-          2.3860775217864543e-11
+          1.1491841931646795e-11,
+          7.517061637858786e-12
         ],
-        "drift": 9.047022388837596e-06
+        "drift": 7.283569812417716e-06
       },
       {
         "row": "stem.clipping",
@@ -754,7 +777,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"heart\": longest hole 0 ms (limit 20-1000 ms), floor -98.7 dBFS; 0 hole(s)",
+        "detail": "stem \"heart\": longest hole 0 ms (limit 20-1000 ms), floor -83.2 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -783,9 +806,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"heart\": audible span 11.830-117.730 s against score notes 12.000-116.400 s: leading silence -170 ms, trailing silence -1330 ms (limit 25 ms)",
-        "head_ms": -170.0,
-        "tail_ms": -1330.0,
+        "detail": "stem \"heart\": audible span 7.790-117.800 s against score notes 8.000-116.400 s: leading silence -210 ms, trailing silence -1400 ms (limit 25 ms)",
+        "head_ms": -210.0,
+        "tail_ms": -1400.0,
         "fail": false
       },
       {
@@ -793,24 +816,24 @@
         "stage": "stem",
         "stem": "heart",
         "level": "PASS",
-        "value": 0.23783405881221323,
+        "value": 0.22404682919813979,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": -0.11216594118778675,
+        "margin": -0.1259531708018602,
         "worst_times_s": [
-          12.0279
+          8.0109
         ],
         "calibrated": false,
-        "detail": "stem \"heart\": onset autocorrelation 0.24 at a 499 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 64 strong onset(s) of 1451, 24 on the grid, IOI CV 1.317; peak rise 39.68 dB at those onsets over 64 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00",
+        "detail": "stem \"heart\": onset autocorrelation 0.22 at a 499 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 124 strong onset(s) of 1780, 41 on the grid, IOI CV 0.637; peak rise 20.01 dB at those onsets over 124 onset(s) (min 3); tempogram peak ratio 0.90, PLP peak ratio 1.00",
         "periodic": false,
         "period_ms": 499.22902494331066,
-        "events": 64,
-        "cv": 1.3166524360103413,
-        "grid_matched": 24,
-        "tempogram_ratio": 0.979247559117644,
-        "plp_ratio": 0.9999999999988396,
-        "rise_db": 39.683,
-        "rise_onsets": 64
+        "events": 124,
+        "cv": 0.6369861019607901,
+        "grid_matched": 41,
+        "tempogram_ratio": 0.9023039741825165,
+        "plp_ratio": 0.9999999999989357,
+        "rise_db": 20.009,
+        "rise_onsets": 124
       },
       {
         "row": "stem.dead",
@@ -823,36 +846,43 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"heart\": own median -33.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
+        "detail": "stem \"heart\": own median -28.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
-            "section": "Wall",
+            "section": "Invocation",
             "start_s": 0.0,
-            "measured_db": -42.13,
-            "expected_db": -40.42,
-            "dyn": 0.25
+            "measured_db": -31.06,
+            "expected_db": -32.84,
+            "dyn": 0.35
           },
           {
-            "section": "Door",
-            "start_s": 24.0,
-            "measured_db": -35.35,
-            "expected_db": -35.32,
-            "dyn": 0.45
+            "section": "Theme",
+            "start_s": 16.0,
+            "measured_db": -28.16,
+            "expected_db": -28.16,
+            "dyn": 0.6
           },
           {
-            "section": "Inside",
+            "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -31.02,
-            "expected_db": -31.48,
-            "dyn": 0.7
+            "measured_db": -27.27,
+            "expected_db": -26.22,
+            "dyn": 0.75
           },
           {
-            "section": "Notice",
-            "start_s": 96.0,
-            "measured_db": -28.93,
-            "expected_db": -28.83,
-            "dyn": 0.95
+            "section": "Apparition",
+            "start_s": 80.0,
+            "measured_db": -25.72,
+            "expected_db": -23.72,
+            "dyn": 1.0
+          },
+          {
+            "section": "Return",
+            "start_s": 104.0,
+            "measured_db": -29.26,
+            "expected_db": -32.84,
+            "dyn": 0.35
           }
         ],
         "dead": false
@@ -862,18 +892,18 @@
         "stage": "stem",
         "stem": "hook",
         "level": "PASS",
-        "value": 4.6834945943475466e-05,
+        "value": 2.9236116239169917e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009531650540565245,
+        "margin": -0.000997076388376083,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"hook\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00005 (limit 0.001)",
+        "detail": "stem \"hook\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          3.3314277931028065e-11,
-          2.413073832746974e-11
+          1.0212114413157028e-10,
+          1.0123965509942657e-10
         ],
-        "drift": 4.6834945943475466e-05
+        "drift": 2.9236116239169917e-06
       },
       {
         "row": "stem.clipping",
@@ -918,7 +948,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"hook\": longest hole 0 ms (limit 20-1000 ms), floor -75.4 dBFS; 0 hole(s)",
+        "detail": "stem \"hook\": longest hole 0 ms (limit 20-1000 ms), floor -69.0 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -934,14 +964,14 @@
         "calibrated": false,
         "detail": "stem \"hook\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          14.5,
-          15.9,
-          15.5,
-          12.3,
-          14.2,
-          14.0,
-          15.9,
-          12.7
+          15.7,
+          26.9,
+          13.7,
+          12.8,
+          17.7,
+          16.8,
+          13.7,
+          17.5
         ],
         "exempted": []
       },
@@ -956,9 +986,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"hook\": audible span 7.785-118.745 s against score notes 8.000-118.368 s: leading silence -215 ms, trailing silence -377 ms (limit 25 ms)",
-        "head_ms": -215.0,
-        "tail_ms": -377.0,
+        "detail": "stem \"hook\": audible span 7.975-118.415 s against score notes 8.000-118.368 s: leading silence -25 ms, trailing silence -47 ms (limit 25 ms)",
+        "head_ms": -25.0,
+        "tail_ms": -47.0,
         "fail": false
       },
       {
@@ -972,43 +1002,43 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"hook\": own median -25.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+        "detail": "stem \"hook\": own median -17.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
-            "section": "Wall",
+            "section": "Invocation",
             "start_s": 0.0,
-            "measured_db": -26.74,
-            "expected_db": -30.36,
-            "dyn": 0.25
+            "measured_db": -18.35,
+            "expected_db": -22.41,
+            "dyn": 0.35
           },
           {
-            "section": "Door",
-            "start_s": 24.0,
-            "measured_db": -25.25,
-            "expected_db": -25.25,
-            "dyn": 0.45
+            "section": "Theme",
+            "start_s": 16.0,
+            "measured_db": -17.04,
+            "expected_db": -17.73,
+            "dyn": 0.6
           },
           {
-            "section": "Inside",
+            "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -23.16,
-            "expected_db": -21.42,
-            "dyn": 0.7
+            "measured_db": -17.73,
+            "expected_db": -15.79,
+            "dyn": 0.75
           },
           {
-            "section": "Cellar",
+            "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -29.95,
-            "expected_db": -31.47,
-            "dyn": 0.22
+            "measured_db": -15.91,
+            "expected_db": -13.29,
+            "dyn": 1.0
           },
           {
-            "section": "Notice",
-            "start_s": 96.0,
-            "measured_db": -22.91,
-            "expected_db": -18.76,
-            "dyn": 0.95
+            "section": "Return",
+            "start_s": 104.0,
+            "measured_db": -18.5,
+            "expected_db": -22.41,
+            "dyn": 0.35
           }
         ],
         "dead": false
@@ -1038,7 +1068,7 @@
         "margin": 0.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "vocal stem: DC 0.00005, 0 click event(s)"
+        "detail": "vocal stem: DC 0.00000, 0 click event(s)"
       },
       {
         "row": "stem.dc",
@@ -1097,7 +1127,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"knock\": longest hole 0 ms (limit 20-1000 ms), floor -196.7 dBFS; 0 hole(s)",
+        "detail": "stem \"knock\": longest hole 0 ms (limit 20-1000 ms), floor -197.3 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -1112,7 +1142,10 @@
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"knock\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
-        "drops": [],
+        "drops": [
+          14.4,
+          12.6
+        ],
         "exempted": []
       },
       {
@@ -1154,29 +1187,29 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"knock\": own median -29.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+        "detail": "stem \"knock\": own median -25.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
         "fail": false,
         "table": [
           {
-            "section": "Wall",
+            "section": "Invocation",
             "start_s": 0.0,
-            "measured_db": -29.03,
-            "expected_db": -29.03,
-            "dyn": 0.25
+            "measured_db": -25.77,
+            "expected_db": -25.77,
+            "dyn": 0.35
           },
           {
-            "section": "Cellar",
+            "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -29.77,
-            "expected_db": -30.14,
-            "dyn": 0.22
+            "measured_db": -22.33,
+            "expected_db": -16.66,
+            "dyn": 1.0
           },
           {
-            "section": "Notice",
-            "start_s": 96.0,
-            "measured_db": -25.63,
-            "expected_db": -17.43,
-            "dyn": 0.95
+            "section": "Return",
+            "start_s": 104.0,
+            "measured_db": -27.74,
+            "expected_db": -25.77,
+            "dyn": 0.35
           }
         ],
         "dead": false
@@ -1186,18 +1219,18 @@
         "stage": "stem",
         "stem": "shadow",
         "level": "PASS",
-        "value": 3.893841023578217e-05,
+        "value": 1.8625868411867114e-05,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009610615897642179,
+        "margin": -0.0009813741315881329,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"shadow\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00004 (limit 0.001)",
+        "detail": "stem \"shadow\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00002 (limit 0.001)",
         "channel_means": [
-          -2.2013871891124338e-11,
-          -1.5621348877825592e-11
+          -6.55624669591585e-11,
+          -6.305428243500073e-11
         ],
-        "drift": 3.893841023578217e-05
+        "drift": 1.8625868411867114e-05
       },
       {
         "row": "stem.clipping",
@@ -1242,7 +1275,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"shadow\": longest hole 0 ms (limit 20-1000 ms), floor -146.1 dBFS; 0 hole(s)",
+        "detail": "stem \"shadow\": longest hole 0 ms (limit 20-1000 ms), floor -132.2 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -1258,14 +1291,9 @@
         "calibrated": false,
         "detail": "stem \"shadow\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          14.1,
-          14.0,
+          12.1,
           13.8,
-          16.1,
-          12.5,
-          16.6,
-          17.6,
-          14.5
+          12.9
         ],
         "exempted": []
       },
@@ -1280,9 +1308,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"shadow\": audible span 31.800-116.295 s against score notes 32.000-115.968 s: leading silence -200 ms, trailing silence -327 ms (limit 25 ms)",
-        "head_ms": -200.0,
-        "tail_ms": -327.0,
+        "detail": "stem \"shadow\": audible span 35.815-101.420 s against score notes 36.000-99.968 s: leading silence -185 ms, trailing silence -1452 ms (limit 25 ms)",
+        "head_ms": -185.0,
+        "tail_ms": -1452.0,
         "fail": false
       },
       {
@@ -1296,36 +1324,29 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"shadow\": own median -26.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve",
+        "detail": "stem \"shadow\": own median -21.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
         "fail": false,
         "table": [
           {
-            "section": "Door",
-            "start_s": 24.0,
-            "measured_db": -27.37,
-            "expected_db": -28.47,
-            "dyn": 0.45
+            "section": "Theme",
+            "start_s": 16.0,
+            "measured_db": -22.93,
+            "expected_db": -23.55,
+            "dyn": 0.6
           },
           {
-            "section": "Inside",
+            "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -25.58,
-            "expected_db": -24.63,
-            "dyn": 0.7
+            "measured_db": -21.61,
+            "expected_db": -21.61,
+            "dyn": 0.75
           },
           {
-            "section": "Cellar",
+            "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -27.1,
-            "expected_db": -34.69,
-            "dyn": 0.22
-          },
-          {
-            "section": "Notice",
-            "start_s": 96.0,
-            "measured_db": -23.67,
-            "expected_db": -21.98,
-            "dyn": 0.95
+            "measured_db": -19.98,
+            "expected_db": -19.11,
+            "dyn": 1.0
           }
         ],
         "dead": false
@@ -1343,62 +1364,49 @@
         "calibrated": false,
         "detail": "stem \"shadow\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
         "windows": 0
-      },
-      {
-        "row": "stem.vocal",
-        "stage": "stem",
-        "stem": "shadow",
-        "level": "PASS",
-        "value": 0.0,
-        "unit": "events",
-        "threshold": 0.0,
-        "margin": 0.0,
-        "worst_times_s": [],
-        "calibrated": false,
-        "detail": "vocal stem: DC 0.00004, 0 click event(s)"
       }
     ],
     "sections": [
       {
-        "name": "Wall",
+        "name": "Invocation",
         "start_s": 0.0,
-        "end_s": 24.0,
-        "dyn": 0.25
+        "end_s": 16.0,
+        "dyn": 0.35
       },
       {
-        "name": "Door",
-        "start_s": 24.0,
+        "name": "Theme",
+        "start_s": 16.0,
         "end_s": 48.0,
-        "dyn": 0.45
+        "dyn": 0.6
       },
       {
-        "name": "Inside",
+        "name": "Haunting",
         "start_s": 48.0,
         "end_s": 80.0,
-        "dyn": 0.7
+        "dyn": 0.75
       },
       {
-        "name": "Cellar",
+        "name": "Apparition",
         "start_s": 80.0,
-        "end_s": 96.0,
-        "dyn": 0.22
+        "end_s": 104.0,
+        "dyn": 1.0
       },
       {
-        "name": "Notice",
-        "start_s": 96.0,
+        "name": "Return",
+        "start_s": 104.0,
         "end_s": 120.0,
-        "dyn": 0.95
+        "dyn": 0.35
       }
     ],
-    "duration_s": 126.09632653061225,
-    "cached_stems": 7,
-    "measured_stems": 1
+    "duration_s": 123.55095238095238,
+    "cached_stems": 0,
+    "measured_stems": 8
   },
   "rows": [
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"answer\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00003 (limit 0.001)"
+      "detail": "stem \"answer\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -1413,7 +1421,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"answer\": longest hole 0 ms (limit 20-1000 ms), floor -174.0 dBFS; 0 hole(s)"
+      "detail": "stem \"answer\": longest hole 0 ms (limit 20-1000 ms), floor -202.2 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1423,17 +1431,22 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"answer\": audible span 47.785-121.600 s against score notes 48.000-119.968 s: leading silence -215 ms, trailing silence -1632 ms (limit 25 ms)"
+      "detail": "stem \"answer\": audible span 23.950-104.690 s against score notes 24.000-103.968 s: leading silence -50 ms, trailing silence -722 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"answer\": own median -33.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"answer\": own median -23.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
       "row": "stem.flatness",
       "detail": "stem \"answer\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms"
+    },
+    {
+      "level": "PASS",
+      "row": "stem.vocal",
+      "detail": "vocal stem: DC 0.00000, 0 click event(s)"
     },
     {
       "level": "INFO",
@@ -1453,7 +1466,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"breath\": longest hole 0 ms (limit 20-1000 ms), floor -220.5 dBFS; 0 hole(s)"
+      "detail": "stem \"breath\": longest hole 0 ms (limit 20-1000 ms), floor -215.3 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1473,12 +1486,12 @@
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"breath\": own median -27.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"breath\": own median -34.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"creaks\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+      "detail": "stem \"creaks\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -1493,7 +1506,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -91.4 dBFS; 0 hole(s)"
+      "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -123.2 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1503,17 +1516,17 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"creaks\": audible span 6.470-118.335 s against score notes 6.640-116.480 s: leading silence -170 ms, trailing silence -1855 ms (limit 25 ms)"
+      "detail": "stem \"creaks\": audible span 6.550-112.770 s against score notes 6.640-112.464 s: leading silence -90 ms, trailing silence -306 ms (limit 25 ms)"
     },
     {
-      "level": "PASS",
+      "level": "FAIL",
       "row": "stem.tick",
-      "detail": "stem \"creaks\": onset autocorrelation 0.03 at a 128 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 22 strong onset(s) of 1423, 13 on the grid, IOI CV 0.549; peak rise 40.85 dB at those onsets over 22 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      "detail": "stem \"creaks\": onset autocorrelation 0.50 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 826, 14 on the grid, IOI CV 0.769; peak rise 62.12 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"creaks\": own median -27.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"creaks\": own median -23.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
@@ -1533,7 +1546,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -75.0 dBFS; 0 hole(s)"
+      "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -64.6 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1543,17 +1556,17 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"drone\": audible span 0.000-117.580 s against score notes 0.000-116.800 s: leading silence 0 ms, trailing silence -780 ms (limit 25 ms)"
+      "detail": "stem \"drone\": audible span 0.000-120.875 s against score notes 0.000-120.000 s: leading silence 0 ms, trailing silence -875 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"drone\": onset autocorrelation 0.44 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1202 strong onset(s) of 1289, 273 on the grid, IOI CV 1.706; peak rise 1.38 dB at those onsets over 1202 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00"
+      "detail": "stem \"drone\": onset autocorrelation 0.24 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 668 strong onset(s) of 1402, 229 on the grid, IOI CV 0.941; peak rise 1.32 dB at those onsets over 668 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"drone\": own median -30.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"drone\": own median -18.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
@@ -1578,7 +1591,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"heart\": longest hole 0 ms (limit 20-1000 ms), floor -98.7 dBFS; 0 hole(s)"
+      "detail": "stem \"heart\": longest hole 0 ms (limit 20-1000 ms), floor -83.2 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1588,22 +1601,22 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"heart\": audible span 11.830-117.730 s against score notes 12.000-116.400 s: leading silence -170 ms, trailing silence -1330 ms (limit 25 ms)"
+      "detail": "stem \"heart\": audible span 7.790-117.800 s against score notes 8.000-116.400 s: leading silence -210 ms, trailing silence -1400 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"heart\": onset autocorrelation 0.24 at a 499 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 64 strong onset(s) of 1451, 24 on the grid, IOI CV 1.317; peak rise 39.68 dB at those onsets over 64 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00"
+      "detail": "stem \"heart\": onset autocorrelation 0.22 at a 499 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 124 strong onset(s) of 1780, 41 on the grid, IOI CV 0.637; peak rise 20.01 dB at those onsets over 124 onset(s) (min 3); tempogram peak ratio 0.90, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"heart\": own median -33.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
+      "detail": "stem \"heart\": own median -28.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"hook\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00005 (limit 0.001)"
+      "detail": "stem \"hook\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -1618,7 +1631,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"hook\": longest hole 0 ms (limit 20-1000 ms), floor -75.4 dBFS; 0 hole(s)"
+      "detail": "stem \"hook\": longest hole 0 ms (limit 20-1000 ms), floor -69.0 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1628,12 +1641,12 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"hook\": audible span 7.785-118.745 s against score notes 8.000-118.368 s: leading silence -215 ms, trailing silence -377 ms (limit 25 ms)"
+      "detail": "stem \"hook\": audible span 7.975-118.415 s against score notes 8.000-118.368 s: leading silence -25 ms, trailing silence -47 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"hook\": own median -25.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"hook\": own median -17.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
@@ -1643,7 +1656,7 @@
     {
       "level": "PASS",
       "row": "stem.vocal",
-      "detail": "vocal stem: DC 0.00005, 0 click event(s)"
+      "detail": "vocal stem: DC 0.00000, 0 click event(s)"
     },
     {
       "level": "INFO",
@@ -1663,7 +1676,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"knock\": longest hole 0 ms (limit 20-1000 ms), floor -196.7 dBFS; 0 hole(s)"
+      "detail": "stem \"knock\": longest hole 0 ms (limit 20-1000 ms), floor -197.3 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1683,12 +1696,12 @@
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"knock\": own median -29.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"knock\": own median -25.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"shadow\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00004 (limit 0.001)"
+      "detail": "stem \"shadow\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00002 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -1703,7 +1716,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"shadow\": longest hole 0 ms (limit 20-1000 ms), floor -146.1 dBFS; 0 hole(s)"
+      "detail": "stem \"shadow\": longest hole 0 ms (limit 20-1000 ms), floor -132.2 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1713,22 +1726,17 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"shadow\": audible span 31.800-116.295 s against score notes 32.000-115.968 s: leading silence -200 ms, trailing silence -327 ms (limit 25 ms)"
+      "detail": "stem \"shadow\": audible span 35.815-101.420 s against score notes 36.000-99.968 s: leading silence -185 ms, trailing silence -1452 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"shadow\": own median -26.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve"
+      "detail": "stem \"shadow\": own median -21.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
       "row": "stem.flatness",
       "detail": "stem \"shadow\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms"
-    },
-    {
-      "level": "PASS",
-      "row": "stem.vocal",
-      "detail": "vocal stem: DC 0.00004, 0 click event(s)"
     },
     {
       "level": "INFO",
