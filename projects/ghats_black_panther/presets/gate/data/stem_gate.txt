@@ -1,4 +1,4 @@
-stem gate: 1 FAIL, 0 WARN, 191 rows, profile karimpuli__black_panther_in_the_ghats, 20572 ms
+stem gate: 0 FAIL, 0 WARN, 191 rows, profile karimpuli__black_panther_in_the_ghats, 11683 ms
 [PASS] stem.dc: stem "bass_drum": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bass_drum": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bass_drum": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -76,12 +76,12 @@ stem gate: 1 FAIL, 0 WARN, 191 rows, profile karimpuli__black_panther_in_the_gha
 [PASS] stem.flatness: stem "contact_sub": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "ghats_night": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "ghats_night": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
-[PASS] stem.clicks: stem "ghats_night": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 449 event(s) rejected as a dense burst, 548 as a steep attack; max cluster span 1.451 ms
-[PASS] stem.dropout: stem "ghats_night": longest hole 0 ms (limit 20-1000 ms), floor -98.6 dBFS; 0 hole(s)
+[PASS] stem.clicks: stem "ghats_night": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 331 event(s) rejected as a dense burst, 343 as a steep attack; max cluster span 1.451 ms
+[PASS] stem.dropout: stem "ghats_night": longest hole 0 ms (limit 20-1000 ms), floor -98.5 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "ghats_night": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "ghats_night": audible span 0.000-120.810 s against score notes 0.000-120.000 s: leading silence 0 ms, trailing silence -810 ms (limit 25 ms)
-[FAIL] stem.tick: stem "ghats_night": onset autocorrelation 0.64 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 260 strong onset(s) of 1668, 78 on the grid, IOI CV 5.219; peak rise 5.05 dB at those onsets over 260 onset(s) (min 3); tempogram peak ratio 0.80, PLP peak ratio 1.00
-[PASS] stem.dead: stem "ghats_night": own median -53.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 9; follows the curve
+[PASS] stem.tick: stem "ghats_night": onset autocorrelation 0.36 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 243 strong onset(s) of 1676, 60 on the grid, IOI CV 6.253; peak rise 3.14 dB at those onsets over 243 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00
+[PASS] stem.dead: stem "ghats_night": own median -54.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 9; follows the curve
 [PASS] stem.dc: stem "horns_stac": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "horns_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "horns_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 313 event(s) rejected as a dense burst, 23 as a steep attack; max cluster span 1.429 ms

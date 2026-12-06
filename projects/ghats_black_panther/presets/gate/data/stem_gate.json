@@ -2,34 +2,34 @@
   "meta": {
     "stage": "stem",
     "mode": "draft",
-    "fails": 1,
+    "fails": 0,
     "warns": 0,
     "rows": 191,
     "profile": "karimpuli__black_panther_in_the_ghats",
-    "total_ms": 20571.97358099984,
+    "total_ms": 11683.249043999993,
     "timings": {
-      "bass_drum": 1269.4278600010875,
-      "basses_spic": 3248.3894960005273,
-      "basses_sus": 3383.576885000366,
-      "braam": 2413.1453549998696,
-      "cellos_spic": 1464.1830029995617,
-      "cellos_trem": 1025.1720679989376,
-      "chenda_uruttu": 679.1267680000601,
-      "chenda_veekku": 787.1048460001475,
-      "contact_sub": 2517.9352989998733,
-      "ghats_night": 1934.7282740000082,
-      "horns_stac": 2436.737734000417,
-      "horns_sus": 2274.4911150002736,
-      "snare": 778.2118849991093,
-      "solo_spic": 1223.9180090000445,
-      "solo_trem": 2346.1216109990346,
-      "trombones_stac": 2743.852710000283,
-      "trombones_sus": 3630.3461200004676,
-      "tuba_stac": 2375.147154001752,
-      "tuba_sus": 3158.5006450004585,
-      "violin_tense": 1235.5792389989801,
-      "violins_spic": 2064.515111998844,
-      "violins_trem": 2070.4369519989996
+      "bass_drum": 0.0,
+      "basses_spic": 0.0,
+      "basses_sus": 0.0,
+      "braam": 0.0,
+      "cellos_spic": 0.0,
+      "cellos_trem": 0.0,
+      "chenda_uruttu": 0.0,
+      "chenda_veekku": 0.0,
+      "contact_sub": 0.0,
+      "ghats_night": 3476.5706410000093,
+      "horns_stac": 0.0,
+      "horns_sus": 0.0,
+      "snare": 0.0,
+      "solo_spic": 0.0,
+      "solo_trem": 0.0,
+      "trombones_stac": 0.0,
+      "trombones_sus": 0.0,
+      "tuba_stac": 0.0,
+      "tuba_sus": 0.0,
+      "violin_tense": 0.0,
+      "violins_spic": 0.0,
+      "violins_trem": 0.0
     },
     "workers": 3,
     "metrics": [
@@ -1673,18 +1673,18 @@
         "stage": "stem",
         "stem": "ghats_night",
         "level": "PASS",
-        "value": 9.2519169604561e-07,
+        "value": 1.0924511918984642e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009990748083039543,
+        "margin": -0.0009989075488081017,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"ghats_night\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          4.469008263327041e-07,
-          3.8084332354884193e-07
+          3.380688796506716e-07,
+          2.695216023327023e-07
         ],
-        "drift": 9.2519169604561e-07
+        "drift": 1.0924511918984642e-06
       },
       {
         "row": "stem.clipping",
@@ -1711,11 +1711,11 @@
         "margin": 0.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"ghats_night\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 449 event(s) rejected as a dense burst, 548 as a steep attack; max cluster span 1.451 ms",
+        "detail": "stem \"ghats_night\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 331 event(s) rejected as a dense burst, 343 as a steep attack; max cluster span 1.451 ms",
         "mad_count": 0,
         "lpc_count": 0,
-        "rejected": 449,
-        "attacks_ignored": 548,
+        "rejected": 331,
+        "attacks_ignored": 343,
         "max_cluster_span_ms": 1.4512471655328798
       },
       {
@@ -1729,7 +1729,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"ghats_night\": longest hole 0 ms (limit 20-1000 ms), floor -98.6 dBFS; 0 hole(s)",
+        "detail": "stem \"ghats_night\": longest hole 0 ms (limit 20-1000 ms), floor -98.5 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -1745,14 +1745,14 @@
         "calibrated": false,
         "detail": "stem \"ghats_night\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          17.9,
-          14.6,
-          21.1,
-          15.5,
-          21.0,
-          15.4,
-          12.8,
-          13.5
+          13.3,
+          15.0,
+          14.9,
+          12.7,
+          18.2,
+          15.8,
+          14.5,
+          17.2
         ],
         "exempted": []
       },
@@ -1776,25 +1776,25 @@
         "row": "stem.tick",
         "stage": "stem",
         "stem": "ghats_night",
-        "level": "FAIL",
-        "value": 0.6419628246085624,
+        "level": "PASS",
+        "value": 0.3606871339238993,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": 0.2919628246085624,
+        "margin": 0.010687133923899306,
         "worst_times_s": [
-          0.0929
+          0.0348
         ],
         "calibrated": false,
-        "detail": "stem \"ghats_night\": onset autocorrelation 0.64 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 260 strong onset(s) of 1668, 78 on the grid, IOI CV 5.219; peak rise 5.05 dB at those onsets over 260 onset(s) (min 3); tempogram peak ratio 0.80, PLP peak ratio 1.00",
-        "periodic": true,
+        "detail": "stem \"ghats_night\": onset autocorrelation 0.36 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 243 strong onset(s) of 1676, 60 on the grid, IOI CV 6.253; peak rise 3.14 dB at those onsets over 243 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00",
+        "periodic": false,
         "period_ms": 162.53968253968253,
-        "events": 260,
-        "cv": 5.218709095329984,
-        "grid_matched": 78,
-        "tempogram_ratio": 0.803563154161887,
-        "plp_ratio": 0.9978158118880395,
-        "rise_db": 5.045,
-        "rise_onsets": 260
+        "events": 243,
+        "cv": 6.252636565308762,
+        "grid_matched": 60,
+        "tempogram_ratio": 0.7796512546717618,
+        "plp_ratio": 0.9999999999985879,
+        "rise_db": 3.144,
+        "rise_onsets": 243
       },
       {
         "row": "stem.dead",
@@ -1807,70 +1807,70 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"ghats_night\": own median -53.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 9; follows the curve",
+        "detail": "stem \"ghats_night\": own median -54.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 9; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "eyes",
             "start_s": 0.0,
-            "measured_db": -43.82,
-            "expected_db": -63.05,
+            "measured_db": -40.92,
+            "expected_db": -64.91,
             "dyn": 0.25
           },
           {
             "section": "bolt",
             "start_s": 3.333,
-            "measured_db": -52.95,
-            "expected_db": -54.11,
+            "measured_db": -55.84,
+            "expected_db": -55.97,
             "dyn": 0.7
           },
           {
             "section": "dodge",
             "start_s": 16.667,
-            "measured_db": -54.34,
-            "expected_db": -52.95,
+            "measured_db": -51.55,
+            "expected_db": -54.81,
             "dyn": 0.8
           },
           {
             "section": "ravine",
             "start_s": 33.333,
-            "measured_db": -56.77,
-            "expected_db": -51.93,
+            "measured_db": -55.86,
+            "expected_db": -53.79,
             "dyn": 0.9
           },
           {
             "section": "hide",
             "start_s": 48.333,
-            "measured_db": -31.66,
-            "expected_db": -58.97,
+            "measured_db": -55.09,
+            "expected_db": -60.83,
             "dyn": 0.4
           },
           {
             "section": "flank",
             "start_s": 56.667,
-            "measured_db": -52.32,
-            "expected_db": -51.93,
+            "measured_db": -53.7,
+            "expected_db": -53.79,
             "dyn": 0.9
           },
           {
             "section": "leap",
             "start_s": 76.667,
-            "measured_db": -55.87,
-            "expected_db": -51.01,
+            "measured_db": -54.81,
+            "expected_db": -52.87,
             "dyn": 1.0
           },
           {
             "section": "final",
             "start_s": 98.333,
-            "measured_db": -54.67,
-            "expected_db": -51.01,
+            "measured_db": -56.45,
+            "expected_db": -52.87,
             "dyn": 1.0
           },
           {
             "section": "forest",
             "start_s": 100.0,
-            "measured_db": -35.95,
-            "expected_db": -71.01,
+            "measured_db": -42.43,
+            "expected_db": -72.87,
             "dyn": 0.1
           }
         ],
@@ -4176,8 +4176,8 @@
       }
     ],
     "duration_s": 120.82575963718821,
-    "cached_stems": 0,
-    "measured_stems": 22
+    "cached_stems": 21,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -4568,12 +4568,12 @@
     {
       "level": "PASS",
       "row": "stem.clicks",
-      "detail": "stem \"ghats_night\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 449 event(s) rejected as a dense burst, 548 as a steep attack; max cluster span 1.451 ms"
+      "detail": "stem \"ghats_night\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 331 event(s) rejected as a dense burst, 343 as a steep attack; max cluster span 1.451 ms"
     },
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"ghats_night\": longest hole 0 ms (limit 20-1000 ms), floor -98.6 dBFS; 0 hole(s)"
+      "detail": "stem \"ghats_night\": longest hole 0 ms (limit 20-1000 ms), floor -98.5 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -4586,14 +4586,14 @@
       "detail": "stem \"ghats_night\": audible span 0.000-120.810 s against score notes 0.000-120.000 s: leading silence 0 ms, trailing silence -810 ms (limit 25 ms)"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"ghats_night\": onset autocorrelation 0.64 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 260 strong onset(s) of 1668, 78 on the grid, IOI CV 5.219; peak rise 5.05 dB at those onsets over 260 onset(s) (min 3); tempogram peak ratio 0.80, PLP peak ratio 1.00"
+      "detail": "stem \"ghats_night\": onset autocorrelation 0.36 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 243 strong onset(s) of 1676, 60 on the grid, IOI CV 6.253; peak rise 3.14 dB at those onsets over 243 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"ghats_night\": own median -53.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 9; follows the curve"
+      "detail": "stem \"ghats_night\": own median -54.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 9; follows the curve"
     },
     {
       "level": "PASS",
