@@ -1,5 +1,5 @@
 {
- "stamp": "20261206T075511",
+ "stamp": "20261206T080852",
  "project": "panther_igapo",
  "level": "FAIL",
  "sources": {
@@ -19,18 +19,28 @@
   ],
   "stems": "29 processed stems from .cache/mix",
   "master": "out/_draft_panther_igapo.wav",
-  "verdict": "2026-12-06T07:38:02Z"
+  "verdict": "2026-12-06T07:58:57Z"
  },
  "binding": [
   {
    "row": "clicks",
    "stem": null,
    "level": "FAIL",
-   "value": 5.0,
+   "value": 8.0,
    "threshold": 0.0,
    "unit": "events",
-   "safety": -5.0,
-   "detail": "5 clustered impulse event(s) (MAD), 4 LPC frame(s); 812 event(s) rejected as a dense burst, 102 as a steep attack; max cluster span 1.474 ms"
+   "safety": -8.0,
+   "detail": "8 clustered impulse event(s) (MAD), 8 LPC frame(s); 164 event(s) rejected as a dense burst, 3 as a steep attack; max cluster span 0.181 ms"
+  },
+  {
+   "row": "dropout",
+   "stem": null,
+   "level": "FAIL",
+   "value": 30.00000000000003,
+   "threshold": 20.0,
+   "unit": "ms",
+   "safety": -0.5,
+   "detail": "longest hole 30 ms (limit 20-1000 ms), floor -67.7 dBFS; 4 hole(s)"
   }
  ],
  "advisory": [
@@ -220,28 +230,16 @@
     "text": "master oversampling before the limiter"
    },
    {
-    "id": "hf.igapo_night",
+    "id": "hf.violins_spic",
     "domain": "master",
     "kind": "hf_shelf",
-    "stem": "igapo_night",
+    "stem": "violins_spic",
     "current": 0.0,
     "lo": -12.0,
     "hi": 0.0,
     "step": 0.5,
     "unit": "dB",
-    "text": "igapo_night high shelf at 5500 Hz: inst_eq[\"env:igapo_night\"]"
-   },
-   {
-    "id": "hf.violin_tense",
-    "domain": "master",
-    "kind": "hf_shelf",
-    "stem": "violin_tense",
-    "current": 0.0,
-    "lo": -12.0,
-    "hi": 0.0,
-    "step": 0.5,
-    "unit": "dB",
-    "text": "violin_tense high shelf at 5500 Hz: inst_eq[\"hybrid:violin_stab\"]"
+    "text": "violins_spic high shelf at 5500 Hz: inst_eq[\"orch_violins_spic\"]"
    },
    {
     "id": "hf.violins_trem",
@@ -254,6 +252,54 @@
     "step": 0.5,
     "unit": "dB",
     "text": "violins_trem high shelf at 5500 Hz: inst_eq[\"orch_violins_trem\"]"
+   },
+   {
+    "id": "hf.horns_stac",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "horns_stac",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "horns_stac high shelf at 5500 Hz: inst_eq[\"orch_horns_stac\"]"
+   },
+   {
+    "id": "hf.tuba_stac",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "tuba_stac",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "tuba_stac high shelf at 5500 Hz: inst_eq[\"orch_tuba_stac\"]"
+   },
+   {
+    "id": "hf.bass_drum",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "bass_drum",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "bass_drum high shelf at 5500 Hz: inst_eq[\"orch_bass_drum\"]"
+   },
+   {
+    "id": "note.igapo_night.d",
+    "domain": "master",
+    "kind": "note_len",
+    "stem": "igapo_night",
+    "current": 168.0,
+    "lo": 167.94,
+    "hi": 168.06,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "igapo_night written note length (mean 168 beats)"
    }
   ]
  },
@@ -264,20 +310,20 @@
   "clearing": {},
   "predicted": {
    "clicks::-": [
-    -5.0,
-    -5.0
+    -8.0,
+    -8.0
+   ],
+   "dropout::-": [
+    -0.5000000000000014,
+    -0.5000000000000014
    ],
    "loudness::-": [
     0.02,
     0.02
    ],
    "true peak::-": [
-    0.03425394753291222,
-    0.03425394753291222
-   ],
-   "dropout::-": [
-    1.0,
-    1.0
+    0.045662285963731675,
+    0.045662285963731675
    ],
    "cut.hard::-": [
     2.0,
@@ -292,13 +338,14 @@
     0.0
    ],
    "master.dc::-": [
-    0.09946567772983234,
-    0.09946567772983234
+    0.09945806005160465,
+    0.09945806005160465
    ]
   },
   "conflicts": [],
   "closed": [
-   "clicks"
+   "clicks",
+   "dropout"
   ],
   "burned": [],
   "notes": [],
@@ -306,141 +353,175 @@
  },
  "forensics": [
   {
-   "t": 74.9902,
-   "step": 0.02141,
+   "t": 72.5183,
+   "step": 0.02082,
    "threshold": 0.02,
-   "over_threshold_db": 0.59,
-   "z": 59.2,
+   "over_threshold_db": 0.35,
+   "z": 212.5,
    "kind": "mixed",
    "trusted": false,
    "fit_ratio": -0.0,
    "owners": [
     {
      "stem": "violins_trem",
-     "share": 0.618,
+     "share": 0.543,
      "signed": -3e-05
     }
    ],
-   "raw_step_fs": 0.0227,
+   "raw_step_fs": 0.0247,
    "notes": []
   },
   {
-   "t": 82.4572,
-   "step": 0.02118,
+   "t": 77.447,
+   "step": 0.0228,
    "threshold": 0.02,
-   "over_threshold_db": 0.5,
-   "z": 58.5,
-   "kind": "mixed",
-   "trusted": false,
-   "fit_ratio": 0.0,
-   "owners": [
-    {
-     "stem": "violins_trem",
-     "share": 0.599,
-     "signed": 8e-05
-    }
-   ],
-   "raw_step_fs": 0.0317,
-   "notes": []
-  },
-  {
-   "t": 87.4376,
-   "step": 0.02289,
-   "threshold": 0.02,
-   "over_threshold_db": 1.17,
-   "z": 63.2,
+   "over_threshold_db": 1.14,
+   "z": 232.8,
    "kind": "mixed",
    "trusted": false,
    "fit_ratio": -0.0,
    "owners": [
     {
      "stem": "violins_trem",
-     "share": 0.342,
-     "signed": -3e-05
-    },
-    {
-     "stem": "violin_tense",
-     "share": 0.249,
-     "signed": 2e-05
-    }
-   ],
-   "raw_step_fs": 0.0236,
-   "notes": []
-  },
-  {
-   "t": 94.9461,
-   "step": 0.02819,
-   "threshold": 0.02,
-   "over_threshold_db": 2.98,
-   "z": 77.9,
-   "kind": "mixed",
-   "trusted": false,
-   "fit_ratio": 0.0,
-   "owners": [
-    {
-     "stem": "violins_trem",
-     "share": 0.467,
-     "signed": 3e-05
-    },
-    {
-     "stem": "igapo_night",
-     "share": 0.343,
+     "share": 0.55,
      "signed": -2e-05
     }
    ],
-   "raw_step_fs": 0.0271,
-   "notes": [
-    {
-     "track": "igapo_night",
-     "pitch": null,
-     "velocity": null,
-     "onset_s": null,
-     "after_onset_ms": 0.0,
-     "written_len": null,
-     "continuous": true,
-     "layers": []
-    }
-   ]
+   "raw_step_fs": 0.0319,
+   "notes": []
   },
   {
-   "t": 96.3801,
-   "step": 0.02828,
+   "t": 91.3428,
+   "step": 0.02032,
    "threshold": 0.02,
-   "over_threshold_db": 3.01,
-   "z": 78.1,
+   "over_threshold_db": 0.14,
+   "z": 207.5,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": -0.0,
+   "owners": [
+    {
+     "stem": "violins_spic",
+     "share": 0.806,
+     "signed": -4e-05
+    }
+   ],
+   "raw_step_fs": 0.0211,
+   "notes": []
+  },
+  {
+   "t": 93.1374,
+   "step": 0.02187,
+   "threshold": 0.02,
+   "over_threshold_db": 0.78,
+   "z": 223.4,
    "kind": "mixed",
    "trusted": false,
    "fit_ratio": 0.0,
    "owners": [
     {
-     "stem": "igapo_night",
-     "share": 0.693,
-     "signed": 3e-05
+     "stem": "violins_trem",
+     "share": 0.519,
+     "signed": 2e-05
     }
    ],
-   "raw_step_fs": 0.0269,
-   "notes": [
+   "raw_step_fs": 0.021,
+   "notes": []
+  },
+  {
+   "t": 93.8909,
+   "step": 0.02292,
+   "threshold": 0.02,
+   "over_threshold_db": 1.18,
+   "z": 234.0,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
     {
-     "track": "igapo_night",
-     "pitch": null,
-     "velocity": null,
-     "onset_s": null,
-     "after_onset_ms": 0.0,
-     "written_len": null,
-     "continuous": true,
-     "layers": []
+     "stem": "violins_spic",
+     "share": 0.635,
+     "signed": 6e-05
     }
-   ]
+   ],
+   "raw_step_fs": 0.0241,
+   "notes": []
+  },
+  {
+   "t": 94.9509,
+   "step": 0.0281,
+   "threshold": 0.02,
+   "over_threshold_db": 2.95,
+   "z": 286.9,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "tuba_stac",
+     "share": 0.362,
+     "signed": 1e-05
+    }
+   ],
+   "raw_step_fs": 0.0271,
+   "notes": []
+  },
+  {
+   "t": 96.3801,
+   "step": 0.0224,
+   "threshold": 0.02,
+   "over_threshold_db": 0.99,
+   "z": 228.8,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": -0.0,
+   "owners": [
+    {
+     "stem": "bass_drum",
+     "share": 0.226,
+     "signed": -0.0
+    },
+    {
+     "stem": "tuba_stac",
+     "share": 0.221,
+     "signed": -0.0
+    }
+   ],
+   "raw_step_fs": 0.0207,
+   "notes": []
+  },
+  {
+   "t": 97.4913,
+   "step": 0.02183,
+   "threshold": 0.02,
+   "over_threshold_db": 0.76,
+   "z": 222.9,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": -0.0,
+   "owners": [
+    {
+     "stem": "horns_stac",
+     "share": 0.553,
+     "signed": -2e-05
+    }
+   ],
+   "raw_step_fs": 0.033,
+   "notes": []
   }
  ],
  "notes": [
-  "clicks: sham replay (no change) reproduces the gate's 5 event(s) exactly (decomposition R^2 0.049); counterfactuals below are priced on a model that passes its own test",
-  "clicks: model resolution 49.1 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
-  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.05); gains bass_drum -0.10, basses_spic -0.07, basses_sus -0.23, braam -0.69, cellos_sus -2.86, contact_sub 0.96, eye_shine 0.24, horns_sus -0.17, igapo_night 1.48, log_drums -0.08, manguare 0.08, manguare_far -0.48, manguare_low -2.23, piano_cell 1.02, piano_lead 0.06, solo_spic -0.21, solo_trem 1.02, trombones_sus 0.20, tuba_stac -0.86, tuba_sus -0.94, violin_tense 0.23, violins_spic 0.13, violins_trem 0.07",
-  "event 74.990s [mixed] violins_trem 62%; step 0.0214 vs threshold 0.0200 (+0.6 dB over)  (fit unreliable)",
-  "event 82.457s [mixed] violins_trem 60%; step 0.0212 vs threshold 0.0200 (+0.5 dB over)  (fit unreliable)",
-  "event 87.438s [mixed] violins_trem 34%, violin_tense 25%; step 0.0229 vs threshold 0.0200 (+1.2 dB over)  (fit unreliable)",
-  "event 94.946s [mixed] violins_trem 47%, igapo_night 34%; step 0.0282 vs threshold 0.0200 (+3.0 dB over); nearest onset igapo_night pNone vNone +0 ms  (fit unreliable)",
-  "event 96.380s [mixed] igapo_night 69%; step 0.0283 vs threshold 0.0200 (+3.0 dB over); nearest onset igapo_night pNone vNone +0 ms  (fit unreliable)"
+  "clicks: sham replay (no change) reproduces the gate's 8 event(s) exactly (decomposition R^2 0.117); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 73.6 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.12); gains bass_drum -0.06, basses_sus -0.10, braam 1.33, cellos_sus -0.46, cellos_trem -0.09, contact_sub 1.24, hand_drums -0.06, horns_sus -0.26, igapo_night 0.16, log_drums -0.06, manguare -2.48, manguare_far -0.07, manguare_low -0.48, piano_cell -0.99, solo_spic -0.25, solo_trem 0.98, trombones_sus 0.13, tuba_stac -0.40, tuba_sus -0.13, violin_tense 0.18, violins_spic 0.12, violins_trem 0.06",
+  "event 72.518s [mixed] violins_trem 54%; step 0.0208 vs threshold 0.0200 (+0.3 dB over)  (fit unreliable)",
+  "event 77.447s [mixed] violins_trem 55%; step 0.0228 vs threshold 0.0200 (+1.1 dB over)  (fit unreliable)",
+  "event 91.343s [single source] violins_spic 81%; step 0.0203 vs threshold 0.0200 (+0.1 dB over)  (fit unreliable)",
+  "event 93.137s [mixed] violins_trem 52%; step 0.0219 vs threshold 0.0200 (+0.8 dB over)  (fit unreliable)",
+  "event 93.891s [mixed] violins_spic 64%; step 0.0229 vs threshold 0.0200 (+1.2 dB over)  (fit unreliable)",
+  "event 94.951s [mixed] tuba_stac 36%; step 0.0281 vs threshold 0.0200 (+3.0 dB over)  (fit unreliable)",
+  "event 96.380s [mixed] bass_drum 23%, tuba_stac 22%; step 0.0224 vs threshold 0.0200 (+1.0 dB over)  (fit unreliable)",
+  "event 97.491s [mixed] horns_stac 55%; step 0.0218 vs threshold 0.0200 (+0.8 dB over)  (fit unreliable)",
+  "dropout has 4 event(s) at 0.300s, 0.365s, 0.420s, 0.475s; the transient is igapo_night 100%, violin_tense 0%, manguare 0%"
  ]
 }

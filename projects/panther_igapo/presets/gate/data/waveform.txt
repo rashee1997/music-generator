@@ -1,5 +1,5 @@
 file: /home/user/music-generator/projects/panther_igapo/out/_draft_panther_igapo.wav
-duration_s: 121.659
+duration_s: 121.596
 sample_rate: 44100
 sections:
   stare: 0.00-20.00 s, dyn 0.15
@@ -9,25 +9,32 @@ sections:
   igapo: 70.00-90.00 s, dyn 0.80
   leap: 90.00-100.00 s, dyn 0.95
   edge: 100.00-120.00 s, dyn 0.20
-flagged times: 21
+flagged times: 28
   0.035s stem.tick [PASS] igapo_night
-  1.997s stem.tick [PASS] basses_sus
-  1.997s stem.tick [PASS] contact_sub
+  0.300s dropout [FAIL] master
+  0.365s dropout [FAIL] master
+  0.420s dropout [FAIL] master
+  0.475s dropout [FAIL] master
+  2.009s stem.tick [PASS] basses_sus
+  2.009s stem.tick [PASS] contact_sub
   8.011s stem.tick [PASS] eye_shine
-  20.062s stem.tick [PASS] manguare_far
+  20.074s stem.tick [PASS] manguare_far
   20.074s stem.tick [PASS] piano_cell
   30.047s stem.tick [PASS] cellos_spic
-  38.998s stem.tick [PASS] horns_stac
   40.031s stem.tick [PASS] basses_spic
   40.043s stem.tick [PASS] violins_spic
-  40.159s stem.tick [PASS] manguare
+  40.147s stem.tick [PASS] manguare
   45.035s stem.tick [PASS] trombones_stac
   45.035s stem.tick [PASS] tuba_stac
+  45.070s stem.tick [PASS] horns_stac
   47.299s stem.tick [PASS] manguare_low
-  60.151s stem.tick [PASS] braam
+  60.035s stem.tick [PASS] braam
   63.077s stem.tick [PASS] cellos_sus
-  74.990s clicks [FAIL] master
-  82.457s clicks [FAIL] master
-  87.438s clicks [FAIL] master
-  94.946s clicks [FAIL] master
+  72.518s clicks [FAIL] master
+  77.447s clicks [FAIL] master
+  91.343s clicks [FAIL] master
+  93.137s clicks [FAIL] master
+  93.891s clicks [FAIL] master
+  94.951s clicks [FAIL] master
   96.380s clicks [FAIL] master
+  97.491s clicks [FAIL] master

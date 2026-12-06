@@ -1,5 +1,5 @@
 {
-  "duration_s": 121.65920634920634,
+  "duration_s": 121.59580498866214,
   "sections": [
     {
       "name": "stare",
@@ -52,13 +52,37 @@
       "PASS"
     ],
     [
-      1.9969,
+      0.3,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      0.365,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      0.42,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      0.475,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      2.0085,
       "stem.tick",
       "basses_sus",
       "PASS"
     ],
     [
-      1.9969,
+      2.0085,
       "stem.tick",
       "contact_sub",
       "PASS"
@@ -70,7 +94,7 @@
       "PASS"
     ],
     [
-      20.062,
+      20.0737,
       "stem.tick",
       "manguare_far",
       "PASS"
@@ -88,12 +112,6 @@
       "PASS"
     ],
     [
-      38.9979,
-      "stem.tick",
-      "horns_stac",
-      "PASS"
-    ],
-    [
       40.0312,
       "stem.tick",
       "basses_spic",
@@ -106,7 +124,7 @@
       "PASS"
     ],
     [
-      40.1589,
+      40.1473,
       "stem.tick",
       "manguare",
       "PASS"
@@ -124,13 +142,19 @@
       "PASS"
     ],
     [
+      45.0699,
+      "stem.tick",
+      "horns_stac",
+      "PASS"
+    ],
+    [
       47.299,
       "stem.tick",
       "manguare_low",
       "PASS"
     ],
     [
-      60.1513,
+      60.0352,
       "stem.tick",
       "braam",
       "PASS"
@@ -142,31 +166,49 @@
       "PASS"
     ],
     [
-      74.9902,
+      72.5183,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      82.4572,
+      77.447,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      87.4376,
+      91.3428,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      94.9461,
+      93.1374,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      93.8909,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      94.9509,
       "clicks",
       "master",
       "FAIL"
     ],
     [
       96.3801,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      97.4913,
       "clicks",
       "master",
       "FAIL"
