@@ -1,0 +1,181 @@
+{
+  "duration_s": 120.97573696145125,
+  "sections": [
+    {
+      "name": "eyes",
+      "start_s": 0.0,
+      "end_s": 3.333,
+      "dyn": 0.25
+    },
+    {
+      "name": "bolt",
+      "start_s": 3.333,
+      "end_s": 16.667,
+      "dyn": 0.7
+    },
+    {
+      "name": "dodge",
+      "start_s": 16.667,
+      "end_s": 33.333,
+      "dyn": 0.8
+    },
+    {
+      "name": "ravine",
+      "start_s": 33.333,
+      "end_s": 48.333,
+      "dyn": 0.9
+    },
+    {
+      "name": "hide",
+      "start_s": 48.333,
+      "end_s": 56.667,
+      "dyn": 0.4
+    },
+    {
+      "name": "flank",
+      "start_s": 56.667,
+      "end_s": 76.667,
+      "dyn": 0.9
+    },
+    {
+      "name": "leap",
+      "start_s": 76.667,
+      "end_s": 98.333,
+      "dyn": 1.0
+    },
+    {
+      "name": "final",
+      "start_s": 98.333,
+      "end_s": 100.0,
+      "dyn": 1.0
+    },
+    {
+      "name": "forest",
+      "start_s": 100.0,
+      "end_s": 120.0,
+      "dyn": 0.1
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "ghats_night",
+      "PASS"
+    ],
+    [
+      1.6834,
+      "stem.tick",
+      "contact_sub",
+      "PASS"
+    ],
+    [
+      3.3205,
+      "stem.tick",
+      "cellos_spic",
+      "PASS"
+    ],
+    [
+      3.3321,
+      "stem.tick",
+      "violins_spic",
+      "PASS"
+    ],
+    [
+      3.3437,
+      "stem.tick",
+      "basses_spic",
+      "PASS"
+    ],
+    [
+      6.6757,
+      "stem.tick",
+      "tuba_stac",
+      "PASS"
+    ],
+    [
+      6.6873,
+      "stem.tick",
+      "horns_stac",
+      "PASS"
+    ],
+    [
+      6.6873,
+      "stem.tick",
+      "trombones_stac",
+      "PASS"
+    ],
+    [
+      14.2809,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      15.7459,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      16.6835,
+      "stem.tick",
+      "basses_sus",
+      "PASS"
+    ],
+    [
+      16.6951,
+      "stem.tick",
+      "braam",
+      "PASS"
+    ],
+    [
+      16.6951,
+      "stem.tick",
+      "trombones_sus",
+      "PASS"
+    ],
+    [
+      16.6951,
+      "stem.tick",
+      "tuba_sus",
+      "PASS"
+    ],
+    [
+      18.862,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      19.4286,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      19.4514,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      20.1114,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      20.6834,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      20.7062,
+      "clicks",
+      "master",
+      "FAIL"
+    ]
+  ]
+}

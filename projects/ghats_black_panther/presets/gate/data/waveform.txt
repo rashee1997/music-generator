@@ -1,0 +1,34 @@
+file: /home/user/music-generator/projects/ghats_black_panther/out/_draft_ghats_black_panther.wav
+duration_s: 120.976
+sample_rate: 44100
+sections:
+  eyes: 0.00-3.33 s, dyn 0.25
+  bolt: 3.33-16.67 s, dyn 0.70
+  dodge: 16.67-33.33 s, dyn 0.80
+  ravine: 33.33-48.33 s, dyn 0.90
+  hide: 48.33-56.67 s, dyn 0.40
+  flank: 56.67-76.67 s, dyn 0.90
+  leap: 76.67-98.33 s, dyn 1.00
+  final: 98.33-100.00 s, dyn 1.00
+  forest: 100.00-120.00 s, dyn 0.10
+flagged times: 20
+  0.035s stem.tick [PASS] ghats_night
+  1.683s stem.tick [PASS] contact_sub
+  3.321s stem.tick [PASS] cellos_spic
+  3.332s stem.tick [PASS] violins_spic
+  3.344s stem.tick [PASS] basses_spic
+  6.676s stem.tick [PASS] tuba_stac
+  6.687s stem.tick [PASS] horns_stac
+  6.687s stem.tick [PASS] trombones_stac
+  14.281s clicks [FAIL] master
+  15.746s clicks [FAIL] master
+  16.683s stem.tick [PASS] basses_sus
+  16.695s stem.tick [PASS] braam
+  16.695s stem.tick [PASS] trombones_sus
+  16.695s stem.tick [PASS] tuba_sus
+  18.862s clicks [FAIL] master
+  19.429s clicks [FAIL] master
+  19.451s clicks [FAIL] master
+  20.111s clicks [FAIL] master
+  20.683s clicks [FAIL] master
+  20.706s clicks [FAIL] master

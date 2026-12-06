@@ -1,0 +1,591 @@
+{
+ "stamp": "20261206T092418",
+ "project": "ghats_black_panther",
+ "level": "FAIL",
+ "sources": {
+  "score": "/home/user/music-generator/projects/ghats_black_panther/scores/main_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rca.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "22 processed stems from .cache/mix",
+  "master": "out/_draft_ghats_black_panther.wav",
+  "verdict": "2026-12-06T08:58:17Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 37.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -37.0,
+   "detail": "37 clustered impulse event(s) (MAD), 34 LPC frame(s); 3040 event(s) rejected as a dense burst, 362 as a steep attack; max cluster span 1.497 ms"
+  },
+  {
+   "row": "tempo.audio",
+   "stem": null,
+   "level": "FAIL",
+   "value": 71.94250770574827,
+   "threshold": 2.88,
+   "unit": "BPM",
+   "safety": -69.0625,
+   "detail": "measured 72.1 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 4.5x the median); beat tracker said 143.6; four-quarter drift 64.7 BPM reported, not decisive"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master"
+  ],
+  "skipped": {
+   "stems": 32
+  }
+ },
+ "model": {
+  "first_order": true,
+  "rows": 8,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.violin_tense",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "violin_tense",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "violin_tense high shelf at 5500 Hz: inst_eq[\"hybrid:violin_stab\"]"
+   },
+   {
+    "id": "hf.violins_spic",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "violins_spic",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "violins_spic high shelf at 5500 Hz: inst_eq[\"orch_violins_spic\"]"
+   },
+   {
+    "id": "hf.solo_spic",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "solo_spic",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "solo_spic high shelf at 5500 Hz: inst_eq[\"orch_violin_solo_spic\"]"
+   },
+   {
+    "id": "hf.tuba_stac",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "tuba_stac",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "tuba_stac high shelf at 5500 Hz: inst_eq[\"orch_tuba_stac\"]"
+   },
+   {
+    "id": "hf.snare",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "snare",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "snare high shelf at 5500 Hz: inst_eq[\"orch_snare\"]"
+   }
+  ]
+ },
+ "plan": {
+  "status": "nothing to move",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {
+   "clicks::-": [
+    -37.0,
+    -37.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.0002494233580594418,
+    0.0002494233580594418
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09949002677651171,
+    0.09949002677651171
+   ]
+  },
+  "conflicts": [],
+  "closed": [],
+  "burned": [],
+  "notes": [
+   "the best candidate comes from a model that failed its sham test, so it is not adopted as a plan"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "iterative",
+    "value": 37,
+    "baseline": 37,
+    "near3": 84,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 70.37,
+    "times": [],
+    "verdict": "better",
+    "moves": {
+     "hf.violins_spic": -3.0
+    },
+    "robust": 0.0
+   }
+  ]
+ },
+ "forensics": [
+  {
+   "t": 14.2809,
+   "step": 0.02957,
+   "threshold": 0.02,
+   "over_threshold_db": 3.4,
+   "z": 40.5,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "violins_spic",
+     "share": 0.527,
+     "signed": 2e-05
+    }
+   ],
+   "raw_step_fs": 0.0313,
+   "notes": [
+    {
+     "track": "violins_spic",
+     "pitch": 82,
+     "velocity": 107,
+     "onset_s": 14.25,
+     "after_onset_ms": 30.9,
+     "written_len": 0.12
+    }
+   ]
+  },
+  {
+   "t": 15.7459,
+   "step": 0.0232,
+   "threshold": 0.02,
+   "over_threshold_db": 1.29,
+   "z": 31.7,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": -0.0,
+   "owners": [
+    {
+     "stem": "violin_tense",
+     "share": 0.451,
+     "signed": -5e-05
+    },
+    {
+     "stem": "violins_spic",
+     "share": 0.312,
+     "signed": -3e-05
+    }
+   ],
+   "raw_step_fs": 0.0231,
+   "notes": [
+    {
+     "track": "violins_spic",
+     "pitch": 86,
+     "velocity": 106,
+     "onset_s": 15.75,
+     "after_onset_ms": -4.1,
+     "written_len": 0.12
+    },
+    {
+     "track": "violin_tense",
+     "pitch": 93,
+     "velocity": 71,
+     "onset_s": 15.625,
+     "after_onset_ms": 120.9,
+     "written_len": 0.25
+    }
+   ]
+  },
+  {
+   "t": 18.862,
+   "step": 0.02507,
+   "threshold": 0.02,
+   "over_threshold_db": 1.96,
+   "z": 34.3,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "snare",
+     "share": 0.422,
+     "signed": 3e-05
+    }
+   ],
+   "raw_step_fs": 0.0314,
+   "notes": [
+    {
+     "track": "snare",
+     "pitch": 60,
+     "velocity": 94,
+     "onset_s": 18.75,
+     "after_onset_ms": 112.0,
+     "written_len": 0.2
+    }
+   ]
+  },
+  {
+   "t": 19.4286,
+   "step": 0.02092,
+   "threshold": 0.02,
+   "over_threshold_db": 0.39,
+   "z": 28.6,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": -0.0,
+   "owners": [
+    {
+     "stem": "violins_spic",
+     "share": 0.689,
+     "signed": -8e-05
+    }
+   ],
+   "raw_step_fs": 0.0225,
+   "notes": [
+    {
+     "track": "violins_spic",
+     "pitch": 82,
+     "velocity": 100,
+     "onset_s": 19.25,
+     "after_onset_ms": 178.6,
+     "written_len": 0.12
+    }
+   ]
+  },
+  {
+   "t": 19.4514,
+   "step": 0.02694,
+   "threshold": 0.02,
+   "over_threshold_db": 2.59,
+   "z": 36.9,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "tuba_stac",
+     "share": 0.316,
+     "signed": 1e-05
+    },
+    {
+     "stem": "solo_spic",
+     "share": 0.244,
+     "signed": -1e-05
+    }
+   ],
+   "raw_step_fs": 0.026,
+   "notes": []
+  },
+  {
+   "t": 20.1114,
+   "step": 0.02789,
+   "threshold": 0.02,
+   "over_threshold_db": 2.89,
+   "z": 38.2,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "violins_spic",
+     "share": 0.589,
+     "signed": 5e-05
+    }
+   ],
+   "raw_step_fs": 0.027,
+   "notes": [
+    {
+     "track": "violins_spic",
+     "pitch": 75,
+     "velocity": 100,
+     "onset_s": 20.0,
+     "after_onset_ms": 111.4,
+     "written_len": 0.12
+    }
+   ]
+  },
+  {
+   "t": 20.6834,
+   "step": 0.02261,
+   "threshold": 0.02,
+   "over_threshold_db": 1.07,
+   "z": 30.9,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "violin_tense",
+     "share": 0.334,
+     "signed": 1e-05
+    }
+   ],
+   "raw_step_fs": 0.0235,
+   "notes": []
+  },
+  {
+   "t": 20.7062,
+   "step": 0.02733,
+   "threshold": 0.02,
+   "over_threshold_db": 2.71,
+   "z": 37.4,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "violin_tense",
+     "share": 0.533,
+     "signed": 2e-05
+    }
+   ],
+   "raw_step_fs": 0.0259,
+   "notes": []
+  }
+ ],
+ "notes": [
+  "clicks: the sham replay does NOT reproduce the gate (model 37 vs gate 8; missing at [], extra at [21.143, 21.725, 21.748]): every candidate below is UNVERIFIED and is shown for direction only",
+  "clicks: model resolution 70.4 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.05); gains bass_drum -0.06, basses_sus -0.29, braam 2.04, cellos_trem 0.31, chenda_veekku 0.09, contact_sub -0.69, ghats_night 0.32, horns_sus 0.46, solo_spic 0.11, solo_trem 1.26, trombones_sus -0.41, tuba_stac 0.36, tuba_sus -0.54, violin_tense -0.11, violins_spic 0.15",
+  "event 14.281s [mixed] violins_spic 53%; step 0.0296 vs threshold 0.0200 (+3.4 dB over); nearest onset violins_spic p82 v107 +31 ms  (fit unreliable)",
+  "event 15.746s [mixed] violin_tense 45%, violins_spic 31%; step 0.0232 vs threshold 0.0200 (+1.3 dB over); nearest onset violins_spic p86 v106 -4 ms  (fit unreliable)",
+  "event 18.862s [mixed] snare 42%; step 0.0251 vs threshold 0.0200 (+2.0 dB over); nearest onset snare p60 v94 +112 ms  (fit unreliable)",
+  "event 19.429s [mixed] violins_spic 69%; step 0.0209 vs threshold 0.0200 (+0.4 dB over); nearest onset violins_spic p82 v100 +179 ms  (fit unreliable)",
+  "event 19.451s [mixed] tuba_stac 32%, solo_spic 24%; step 0.0269 vs threshold 0.0200 (+2.6 dB over)  (fit unreliable)",
+  "event 20.111s [mixed] violins_spic 59%; step 0.0279 vs threshold 0.0200 (+2.9 dB over); nearest onset violins_spic p75 v100 +111 ms  (fit unreliable)",
+  "event 20.683s [mixed] violin_tense 33%; step 0.0226 vs threshold 0.0200 (+1.1 dB over)  (fit unreliable)",
+  "event 20.706s [mixed] violin_tense 53%; step 0.0273 vs threshold 0.0200 (+2.7 dB over)  (fit unreliable)",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (37, 17, 16, 14) -> (37, 17, 15, 15) after violins_spic -3 dB",
+  "tempo.audio: no domain module examines this row yet"
+ ]
+}
