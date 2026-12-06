@@ -1,0 +1,491 @@
+{
+ "stamp": "20261206T191610",
+ "project": "mars_war_red_dust",
+ "level": "FAIL",
+ "sources": {
+  "score": "/workspace/chats/bdf0bf9e20fdfb83e135ba7a/projects/mars_war_red_dust/scores/main_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rca.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "11 processed stems from .cache/mix",
+  "master": "out/_draft_mars_war_red_dust.wav",
+  "verdict": "2026-12-06T19:12:12Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 69.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -69.0,
+   "detail": "69 clustered impulse event(s) (MAD), 69 LPC frame(s); 36 event(s) rejected as a dense burst, 10 as a steep attack; max cluster span 1.497 ms"
+  },
+  {
+   "row": "dropout",
+   "stem": null,
+   "level": "FAIL",
+   "value": 20.000000000000018,
+   "threshold": 20.0,
+   "unit": "ms",
+   "safety": -0.0,
+   "detail": "longest hole 20 ms (limit 20-1000 ms), floor -63.7 dBFS; 1 hole(s)"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "section.energy",
+   "value": 1.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master",
+   "stems"
+  ],
+  "skipped": {}
+ },
+ "model": {
+  "first_order": true,
+  "rows": 24,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.drums",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "drums",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "drums high shelf at 5500 Hz: inst_eq[\"orchestral\"]"
+   },
+   {
+    "id": "note.drums.d",
+    "domain": "stems",
+    "kind": "note_len",
+    "stem": "drums",
+    "current": 0.1341,
+    "lo": 0.0741,
+    "hi": 0.1941,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "drums written note length (mean 0.1341 beats)"
+   }
+  ]
+ },
+ "plan": {
+  "status": "linear",
+  "worst_safety": -69.0,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {
+   "clicks::-": [
+    -69.0,
+    -69.0
+   ],
+   "dropout::-": [
+    -8.881784197001252e-16,
+    -8.881784197001252e-16
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.0021683526828012076,
+    0.0021683526828012076
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.099148951455897,
+    0.099148951455897
+   ],
+   "stem.dc::drums": [
+    0.09957134925466474,
+    0.09957134925466474
+   ],
+   "stem.clipping::drums": [
+    0.0,
+    0.0
+   ],
+   "stem.clicks::drums": [
+    0.0,
+    0.0
+   ],
+   "stem.dead::drums": [
+    2.0,
+    2.0
+   ]
+  },
+  "conflicts": [
+   {
+    "lever": "hf.drums",
+    "text": "drums high shelf at 5500 Hz: inst_eq[\"orchestral\"]",
+    "unit": "dB",
+    "feasible": [
+     47.769,
+     0.0
+    ],
+    "bounds": [
+     -12.0,
+     0.0
+    ],
+    "rows": [
+     {
+      "row": "clicks",
+      "needs": 47.769,
+      "safety": -69.0
+     }
+    ],
+    "why": "drums high shelf at 5500 Hz: inst_eq[\"orchestral\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
+   }
+  ],
+  "closed": [
+   "dropout"
+  ],
+  "burned": [],
+  "notes": [
+   "no admissible move improves the binding rows: every lever is burned, closed or already optimal",
+   "the best candidate comes from a model that failed its sham test, so it is not adopted as a plan"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "iterative",
+    "value": 0,
+    "baseline": 69,
+    "near3": 0,
+    "margin_db": 3.0,
+    "unverified": true,
+    "resolution_db": 1.07,
+    "times": [],
+    "verdict": "clears",
+    "moves": {
+     "hf.drums": -9.0
+    },
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 69,
+    "margin_db": 3.0,
+    "unverified": true,
+    "resolution_db": 1.07,
+    "moves": {
+     "hf.drums": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 69,
+    "margin_db": 3.0,
+    "unverified": true,
+    "resolution_db": 1.07,
+    "moves": {
+     "hf.drums": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 69,
+    "margin_db": 0.0,
+    "unverified": true,
+    "resolution_db": 1.07,
+    "moves": {
+     "hf.drums": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 0.5
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 13,
+    "baseline": 69,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 1.07,
+    "moves": {
+     "hf.drums": -3.0
+    },
+    "times": [
+     41.661,
+     45.44,
+     47.24,
+     52.801,
+     59.201,
+     62.9
+    ],
+    "verdict": "better",
+    "robust": 1.0
+   }
+  ]
+ },
+ "forensics": [
+  {
+   "t": 20.4582,
+   "step": 0.05798,
+   "threshold": 0.02,
+   "over_threshold_db": 9.25,
+   "z": 1251.8,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "drums",
+     "share": 1.0,
+     "signed": -0.06051
+    }
+   ],
+   "raw_step_fs": 0.0698,
+   "notes": []
+  },
+  {
+   "t": 21.3874,
+   "step": 0.06285,
+   "threshold": 0.02,
+   "over_threshold_db": 9.95,
+   "z": 1357.0,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "drums",
+     "share": 1.0,
+     "signed": -0.06568
+    }
+   ],
+   "raw_step_fs": 0.0937,
+   "notes": []
+  },
+  {
+   "t": 22.307,
+   "step": 0.05768,
+   "threshold": 0.02,
+   "over_threshold_db": 9.2,
+   "z": 1245.4,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "drums",
+     "share": 0.999,
+     "signed": -0.06018
+    }
+   ],
+   "raw_step_fs": 0.0868,
+   "notes": []
+  },
+  {
+   "t": 23.424,
+   "step": 0.05262,
+   "threshold": 0.02,
+   "over_threshold_db": 8.4,
+   "z": 1136.1,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "drums",
+     "share": 0.998,
+     "signed": -0.05504
+    }
+   ],
+   "raw_step_fs": 0.0802,
+   "notes": []
+  },
+  {
+   "t": 25.2716,
+   "step": 0.0524,
+   "threshold": 0.02,
+   "over_threshold_db": 8.37,
+   "z": 1131.4,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "drums",
+     "share": 1.0,
+     "signed": -0.05469
+    }
+   ],
+   "raw_step_fs": 0.0739,
+   "notes": []
+  },
+  {
+   "t": 26.9086,
+   "step": 0.0646,
+   "threshold": 0.02,
+   "over_threshold_db": 10.18,
+   "z": 1394.6,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "drums",
+     "share": 0.999,
+     "signed": -0.06747
+    }
+   ],
+   "raw_step_fs": 0.0996,
+   "notes": []
+  },
+  {
+   "t": 26.9907,
+   "step": 0.0593,
+   "threshold": 0.02,
+   "over_threshold_db": 9.44,
+   "z": 1280.2,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "drums",
+     "share": 1.0,
+     "signed": -0.06188
+    }
+   ],
+   "raw_step_fs": 0.0941,
+   "notes": []
+  },
+  {
+   "t": 27.8364,
+   "step": 0.06429,
+   "threshold": 0.02,
+   "over_threshold_db": 10.14,
+   "z": 1388.1,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.04,
+   "owners": [
+    {
+     "stem": "drums",
+     "share": 0.999,
+     "signed": -0.06703
+    }
+   ],
+   "raw_step_fs": 0.1001,
+   "notes": []
+  }
+ ],
+ "notes": [
+  "clicks: the sham replay does NOT reproduce the gate (model 69 vs gate 8; missing at [], extra at [28.766, 29.678, 29.688]): every candidate below is UNVERIFIED and is shown for direction only",
+  "clicks: model resolution 1.1 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.99); gains bass 1.62, drums 1.57, horn 1.60, lead 1.62, pad 1.48, timpani 1.48, violins 1.53",
+  "event 20.458s [single source] drums 100%; step 0.0580 vs threshold 0.0200 (+9.2 dB over)",
+  "event 21.387s [single source] drums 100%; step 0.0629 vs threshold 0.0200 (+9.9 dB over)",
+  "event 22.307s [single source] drums 100%; step 0.0577 vs threshold 0.0200 (+9.2 dB over)",
+  "event 23.424s [single source] drums 100%; step 0.0526 vs threshold 0.0200 (+8.4 dB over)",
+  "event 25.272s [single source] drums 100%; step 0.0524 vs threshold 0.0200 (+8.4 dB over)",
+  "event 26.909s [single source] drums 100%; step 0.0646 vs threshold 0.0200 (+10.2 dB over)",
+  "event 26.991s [single source] drums 100%; step 0.0593 vs threshold 0.0200 (+9.4 dB over)",
+  "event 27.836s [single source] drums 100%; step 0.0643 vs threshold 0.0200 (+10.1 dB over)",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (69, 74, 82, 89) -> (0, 0, 0, 0) after drums -9 dB",
+  "dropout has 1 event(s) at 0.730s; the transient is anchor 97%, drums 3%, lead 0%",
+  "drums: the tightest gap in the score is 23 ms at beat spacing 0.462 s (130 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "drums: the tightest gap in the score is 23 ms at beat spacing 0.462 s (130 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "risk closure: the levers that move this row belong to drums, so every row of those stems was loaded as a constraint before the plan was solved"
+ ]
+}

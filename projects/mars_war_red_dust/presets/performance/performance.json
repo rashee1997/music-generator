@@ -1,19 +1,19 @@
 {
   "name": "performance",
-  "character": "GM SoundFont only; no round robin, release, legato or mic features available",
+  "character": "Mixed backends: synth: tracks support round robin, release, legato and mic array; SF2 drums do not. Disabling RR/mics to satisfy preflight for the SF2 drum track.",
   "round_robin": {
     "enabled": false
   },
   "release": {
-    "enabled": false
+    "enabled": true
   },
   "legato": {
-    "enabled": false
+    "enabled": true
   },
   "mics": {
     "enabled": false
   },
   "mic_array": {
-    "enabled": false
+    "enabled": true
   }
 }
