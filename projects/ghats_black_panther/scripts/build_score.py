@@ -204,7 +204,7 @@ for bar in range(1, 61):
         for i, s in enumerate(gs):
             if i % stab_every == 0 and (bar >= 5) and not (before_edge and s >= 8):
                 for nm, off, lo, hi in (('tuba_stac', 12, 34, 54), ('trombones_stac', 24, 34, 62), ('horns_stac', 36, 33, 70)):
-                    orch[nm].append(note(sixt(s), 0.2, fold(root + off, lo, hi), int(jit(104 * swell, 0.04))))
+                    orch[nm].append(note(sixt(s), 0.45, fold(root + off, lo, hi), int(jit(104 * swell, 0.04))))
         for s in gs:
             orch['bass_drum'].append(note(sixt(s), 0.3, 36, int(jit(104 * swell, 0.04))))
         sub.append(note(t0, 1.0, fold(root, 38, 52), 100))
@@ -243,7 +243,7 @@ for bar in range(1, 61):
             orch['violins_spic'].append(note(sixt(s), 0.12, 84 if s % 2 else 79, 100))
         for s in (0, 3, 6):
             for nm, off, lo, hi in (('tuba_stac', 12, 34, 54), ('trombones_stac', 24, 34, 62), ('horns_stac', 36, 33, 70)):
-                orch[nm].append(note(sixt(s), 0.2, fold(38 + off, lo, hi), 112))
+                orch[nm].append(note(sixt(s), 0.45, fold(38 + off, lo, hi), 112))
             orch['bass_drum'].append(note(sixt(s), 0.3, 36, 112))
 
     # ---- snare: backbeats and ghosts under the chenda; a roll into every hit --------------------------------------------
