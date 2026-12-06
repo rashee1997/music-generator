@@ -1,5 +1,5 @@
 {
- "stamp": "20261206T133020",
+ "stamp": "20261206T143817",
  "project": "tiger_night_chase",
  "level": "FAIL",
  "sources": {
@@ -18,18 +18,18 @@
   ],
   "stems": "8 processed stems from .cache/mix",
   "master": "out/_draft_tiger_night_chase.wav",
-  "verdict": "2026-12-06T13:21:08Z"
+  "verdict": "2026-12-06T14:34:32Z"
  },
  "binding": [
   {
    "row": "clicks",
    "stem": null,
    "level": "FAIL",
-   "value": 60.0,
+   "value": 7.0,
    "threshold": 0.0,
    "unit": "events",
-   "safety": -60.0,
-   "detail": "60 clustered impulse event(s) (MAD), 58 LPC frame(s); 510 event(s) rejected as a dense burst, 159 as a steep attack; max cluster span 1.497 ms"
+   "safety": -7.0,
+   "detail": "7 clustered impulse event(s) (MAD), 7 LPC frame(s); 81 event(s) rejected as a dense burst, 15 as a steep attack; max cluster span 1.497 ms"
   }
  ],
  "advisory": [
@@ -139,26 +139,42 @@
     "step": 0.5,
     "unit": "dB",
     "text": "pursuit_kit high shelf at 5500 Hz: inst_eq[\"orchestral\"]"
+   },
+   {
+    "id": "layer.forest_bed.stridulation_far",
+    "domain": "master",
+    "kind": "layer_gain",
+    "stem": "forest_bed",
+    "current": -20.0,
+    "lo": -32.0,
+    "hi": -20.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "stridulation_far layer gain_db in presets/environments/tiger_forest_night.json"
    }
   ]
  },
  "plan": {
-  "status": "nothing to move",
+  "status": "replay (unproven)",
   "worst_safety": null,
-  "deltas": {},
-  "clearing": {},
+  "deltas": {
+   "hf.pursuit_kit": -12.0
+  },
+  "clearing": {
+   "hf.pursuit_kit": -12.0
+  },
   "predicted": {
    "clicks::-": [
-    -60.0,
-    -60.0
+    -7.0,
+    -7.0
    ],
    "loudness::-": [
     0.02,
     0.02
    ],
    "true peak::-": [
-    0.0002498336005085644,
-    0.0002498336005085644
+    0.0002494233580594418,
+    0.0002494233580594418
    ],
    "dropout::-": [
     1.0,
@@ -177,54 +193,49 @@
     0.0
    ],
    "master.dc::-": [
-    0.09978588661947525,
-    0.09978588661947525
+    0.09924512162497631,
+    0.09924512162497631
    ]
   },
   "conflicts": [],
   "closed": [],
   "burned": [],
   "notes": [
-   "the best candidate comes from a model that failed its sham test, so it is not adopted as a plan"
+   "best candidate clears the modelled row with 0 dB of margin but the model's own error is 3.1 dB: this is a direction, not a proof, and the next render is the test (it will be recorded against this prediction)"
   ],
   "experiments": [
    {
     "row": "clicks",
     "key": "clicks::-",
-    "kind": "iterative",
-    "value": 4,
-    "baseline": 60,
-    "near3": 42,
-    "margin_db": null,
-    "unverified": true,
-    "resolution_db": 2.23,
-    "times": [],
-    "verdict": "better",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 7,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 3.09,
     "moves": {
-     "hf.pursuit_kit": -6.0,
+     "hf.pursuit_kit": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 0.0,
+    "proved": false
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 1,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -9.0,
      "layer.forest_bed.stridulation_far": -6.0
     },
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 11,
-    "baseline": 60,
-    "margin_db": null,
-    "unverified": true,
-    "resolution_db": 2.23,
-    "moves": {
-     "hf.pursuit_kit": -6.0
-    },
     "times": [
-     21.478,
-     21.875,
-     27.008,
-     29.585,
-     41.155,
-     41.359
+     40.298
     ],
     "verdict": "better",
     "robust": 0.0
@@ -233,21 +244,17 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 25,
-    "baseline": 60,
+    "value": 1,
+    "baseline": 7,
     "margin_db": null,
-    "unverified": true,
-    "resolution_db": 2.23,
+    "unverified": false,
+    "resolution_db": 3.09,
     "moves": {
-     "hf.pursuit_kit": -3.0
+     "hf.pursuit_kit": -9.0,
+     "layer.forest_bed.stridulation_far": -9.0
     },
     "times": [
-     12.867,
-     13.725,
-     14.585,
-     17.576,
-     19.129,
-     21.12
+     40.298
     ],
     "verdict": "better",
     "robust": 0.0
@@ -256,21 +263,75 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 29,
-    "baseline": 60,
+    "value": 2,
+    "baseline": 7,
     "margin_db": null,
-    "unverified": true,
-    "resolution_db": 2.23,
+    "unverified": false,
+    "resolution_db": 3.09,
     "moves": {
      "hf.pursuit_kit": -9.0
     },
     "times": [
-     12.23,
      13.3,
-     15.444,
-     16.298,
-     17.372,
-     17.796
+     40.298
+    ],
+    "verdict": "better",
+    "robust": 0.5
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 2,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -9.0,
+     "layer.forest_bed.stridulation_far": -3.0
+    },
+    "times": [
+     13.3,
+     40.298
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "iterative",
+    "value": 3,
+    "baseline": 7,
+    "near3": 14,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "times": [],
+    "verdict": "better",
+    "moves": {
+     "hf.pursuit_kit": -3.0,
+     "layer.forest_bed.stridulation_far": -3.0
+    },
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 3,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -3.0
+    },
+    "times": [
+     26.905,
+     40.616,
+     52.295
     ],
     "verdict": "better",
     "robust": 0.0
@@ -279,21 +340,152 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 29,
-    "baseline": 60,
+    "value": 3,
+    "baseline": 7,
     "margin_db": null,
-    "unverified": true,
-    "resolution_db": 2.23,
+    "unverified": false,
+    "resolution_db": 3.09,
     "moves": {
-     "hf.pursuit_kit": -12.0
+     "hf.pursuit_kit": -3.0,
+     "layer.forest_bed.stridulation_far": -3.0
     },
     "times": [
-     12.019,
-     12.23,
-     13.3,
-     15.664,
-     16.083,
-     18.876
+     26.905,
+     40.616,
+     52.295
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 3,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -3.0,
+     "layer.forest_bed.stridulation_far": -6.0
+    },
+    "times": [
+     26.905,
+     40.616,
+     52.295
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 3,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -3.0,
+     "layer.forest_bed.stridulation_far": -9.0
+    },
+    "times": [
+     26.905,
+     40.616,
+     52.295
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 5,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -6.0
+    },
+    "times": [
+     13.298,
+     17.804,
+     31.303,
+     40.295,
+     43.3
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 5,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -6.0,
+     "layer.forest_bed.stridulation_far": -3.0
+    },
+    "times": [
+     13.298,
+     17.804,
+     31.303,
+     40.295,
+     43.3
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 5,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -6.0,
+     "layer.forest_bed.stridulation_far": -6.0
+    },
+    "times": [
+     13.298,
+     17.804,
+     31.303,
+     40.295,
+     43.3
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 5,
+    "baseline": 7,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 3.09,
+    "moves": {
+     "hf.pursuit_kit": -6.0,
+     "layer.forest_bed.stridulation_far": -9.0
+    },
+    "times": [
+     13.298,
+     17.804,
+     31.303,
+     40.295,
+     43.3
     ],
     "verdict": "better",
     "robust": 0.0
@@ -302,171 +494,211 @@
  },
  "forensics": [
   {
-   "t": 12.2654,
-   "step": 0.03259,
-   "threshold": 0.02994,
-   "over_threshold_db": 0.74,
-   "z": 8.7,
+   "t": 26.9053,
+   "step": 0.02877,
+   "threshold": 0.02,
+   "over_threshold_db": 3.16,
+   "z": 15.3,
    "kind": "single source",
-   "trusted": false,
-   "fit_ratio": 0.38,
+   "trusted": true,
+   "fit_ratio": 0.99,
    "owners": [
     {
      "stem": "pursuit_kit",
-     "share": 0.96,
-     "signed": -0.01295
+     "share": 0.978,
+     "signed": 0.0279
     }
    ],
-   "raw_step_fs": 0.0388,
+   "raw_step_fs": 0.0393,
    "notes": []
   },
   {
-   "t": 12.8672,
-   "step": 0.05697,
-   "threshold": 0.02994,
-   "over_threshold_db": 5.59,
+   "t": 28.6212,
+   "step": 0.02347,
+   "threshold": 0.02,
+   "over_threshold_db": 1.39,
+   "z": 12.5,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 1.19,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.962,
+     "signed": 0.02679
+    }
+   ],
+   "raw_step_fs": 0.0355,
+   "notes": []
+  },
+  {
+   "t": 36.1173,
+   "step": 0.02267,
+   "threshold": 0.02,
+   "over_threshold_db": 1.09,
+   "z": 12.1,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.89,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.947,
+     "signed": 0.01923
+    }
+   ],
+   "raw_step_fs": 0.0318,
+   "notes": []
+  },
+  {
+   "t": 40.6164,
+   "step": 0.02658,
+   "threshold": 0.02,
+   "over_threshold_db": 2.47,
+   "z": 14.1,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.63,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.913,
+     "signed": 0.01798
+    }
+   ],
+   "raw_step_fs": 0.0326,
+   "notes": []
+  },
+  {
+   "t": 42.6457,
+   "step": 0.02854,
+   "threshold": 0.02,
+   "over_threshold_db": 3.09,
    "z": 15.2,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 1.03,
-   "owners": [
-    {
-     "stem": "pursuit_kit",
-     "share": 0.96,
-     "signed": -0.05649
-    }
-   ],
-   "raw_step_fs": 0.0646,
-   "notes": []
-  },
-  {
-   "t": 13.191,
-   "step": 0.03399,
-   "threshold": 0.02994,
-   "over_threshold_db": 1.1,
-   "z": 9.1,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 1.02,
-   "owners": [
-    {
-     "stem": "pursuit_kit",
-     "share": 0.993,
-     "signed": 0.03478
-    }
-   ],
-   "raw_step_fs": 0.0459,
-   "notes": []
-  },
-  {
-   "t": 13.725,
-   "step": 0.05104,
-   "threshold": 0.02994,
-   "over_threshold_db": 4.63,
-   "z": 13.6,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 1.03,
-   "owners": [
-    {
-     "stem": "pursuit_kit",
-     "share": 0.997,
-     "signed": -0.0525
-    }
-   ],
-   "raw_step_fs": 0.0522,
-   "notes": []
-  },
-  {
-   "t": 14.0491,
-   "step": 0.03246,
-   "threshold": 0.02994,
-   "over_threshold_db": 0.7,
-   "z": 8.7,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 1.09,
-   "owners": [
-    {
-     "stem": "pursuit_kit",
-     "share": 0.954,
-     "signed": 0.03725
-    }
-   ],
-   "raw_step_fs": 0.0506,
-   "notes": []
-  },
-  {
-   "t": 14.482,
-   "step": 0.03127,
-   "threshold": 0.02994,
-   "over_threshold_db": 0.38,
-   "z": 8.4,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 1.05,
-   "owners": [
-    {
-     "stem": "pursuit_kit",
-     "share": 0.995,
-     "signed": 0.03259
-    }
-   ],
-   "raw_step_fs": 0.0449,
-   "notes": []
-  },
-  {
-   "t": 14.585,
-   "step": 0.05963,
-   "threshold": 0.02994,
-   "over_threshold_db": 5.98,
-   "z": 15.9,
    "kind": "single source",
    "trusted": true,
    "fit_ratio": 1.0,
    "owners": [
     {
      "stem": "pursuit_kit",
-     "share": 0.946,
-     "signed": -0.05625
+     "share": 0.862,
+     "signed": 0.02453
     }
    ],
-   "raw_step_fs": 0.0659,
+   "raw_step_fs": 0.0478,
    "notes": []
   },
   {
-   "t": 15.1223,
-   "step": 0.03013,
-   "threshold": 0.02994,
-   "over_threshold_db": 0.05,
-   "z": 8.1,
+   "t": 52.2954,
+   "step": 0.03324,
+   "threshold": 0.02,
+   "over_threshold_db": 4.41,
+   "z": 17.7,
    "kind": "single source",
    "trusted": true,
-   "fit_ratio": 1.1,
+   "fit_ratio": 0.96,
    "owners": [
     {
      "stem": "pursuit_kit",
-     "share": 0.964,
-     "signed": 0.0343
+     "share": 0.989,
+     "signed": -0.03163
     }
    ],
-   "raw_step_fs": 0.0443,
+   "raw_step_fs": 0.0358,
    "notes": []
+  },
+  {
+   "t": 53.266,
+   "step": 0.02405,
+   "threshold": 0.02,
+   "over_threshold_db": 1.6,
+   "z": 12.8,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.82,
+   "owners": [
+    {
+     "stem": "pursuit_kit",
+     "share": 0.779,
+     "signed": 0.01564
+    },
+    {
+     "stem": "forest_bed/stridulation_far",
+     "share": 0.215,
+     "signed": 0.00432
+    }
+   ],
+   "raw_step_fs": 0.028,
+   "notes": [
+    {
+     "track": "forest_bed",
+     "pitch": null,
+     "velocity": null,
+     "onset_s": null,
+     "after_onset_ms": 0.0,
+     "written_len": null,
+     "continuous": true,
+     "layers": [
+      {
+       "layer": "owl_far",
+       "primitive": "animal_call",
+       "gain_db": -32.0,
+       "impulsive": true,
+       "rate": null
+      },
+      {
+       "layer": "moan_left",
+       "primitive": "animal_call",
+       "gain_db": -22.0,
+       "impulsive": true,
+       "rate": null
+      },
+      {
+       "layer": "answer_back",
+       "primitive": "animal_call",
+       "gain_db": -28.0,
+       "impulsive": true,
+       "rate": null
+      },
+      {
+       "layer": "the_pass",
+       "primitive": "animal_call",
+       "gain_db": -8.0,
+       "impulsive": true,
+       "rate": null
+      },
+      {
+       "layer": "far_behind",
+       "primitive": "animal_call",
+       "gain_db": -24.0,
+       "impulsive": true,
+       "rate": null
+      },
+      {
+       "layer": "last_chuff",
+       "primitive": "animal_call",
+       "gain_db": -30.0,
+       "impulsive": true,
+       "rate": null
+      }
+     ]
+    }
+   ]
   }
  ],
  "notes": [
-  "clicks: the sham replay does NOT reproduce the gate (model 60 vs gate 8; missing at [], extra at [15.764, 16.621, 17.576]): every candidate below is UNVERIFIED and is shown for direction only",
-  "clicks: model resolution 2.2 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
-  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.86); gains braam_hits 1.77, dread_strings 1.55, forest_bed 2.47, paw_pipa 1.95, pressure_pulse 3.43, pursuit_bass 1.08, pursuit_kit 2.39, tiger_vocal -0.08",
-  "event 12.265s [single source] pursuit_kit 96%; step 0.0326 vs threshold 0.0299 (+0.7 dB over)  (fit unreliable)",
-  "event 12.867s [single source] pursuit_kit 96%; step 0.0570 vs threshold 0.0299 (+5.6 dB over)",
-  "event 13.191s [single source] pursuit_kit 99%; step 0.0340 vs threshold 0.0299 (+1.1 dB over)",
-  "event 13.725s [single source] pursuit_kit 100%; step 0.0510 vs threshold 0.0299 (+4.6 dB over)",
-  "event 14.049s [single source] pursuit_kit 95%; step 0.0325 vs threshold 0.0299 (+0.7 dB over)",
-  "event 14.482s [single source] pursuit_kit 100%; step 0.0313 vs threshold 0.0299 (+0.4 dB over)",
-  "event 14.585s [single source] pursuit_kit 95%; step 0.0596 vs threshold 0.0299 (+6.0 dB over)",
-  "event 15.122s [single source] pursuit_kit 96%; step 0.0301 vs threshold 0.0299 (+0.1 dB over)",
-  "clicks: cutting the band of pursuit_kit is NOT monotone (replay: -6 dB -> 11 event(s), -3 dB -> 25 event(s), -9 dB -> 29 event(s), -12 dB -> 29 event(s) against 60 now): its highs set the floor the threshold is taken against, so the lever is priced at zero and the cut belongs on the part that makes the transient",
-  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (60, 67, 76, 69) -> (4, 10, 10, 18) after pursuit_kit -6 dB, forest_bed/stridulation_far -6 dB"
+  "clicks: sham replay (no change) reproduces the gate's 7 event(s) exactly (decomposition R^2 0.816); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 3.1 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.82); gains braam_hits 1.11, dread_strings 0.97, forest_bed 2.93, paw_pipa 0.35, pursuit_bass 1.53, pursuit_kit 1.91",
+  "event 26.905s [single source] pursuit_kit 98%; step 0.0288 vs threshold 0.0200 (+3.2 dB over)",
+  "event 28.621s [single source] pursuit_kit 96%; step 0.0235 vs threshold 0.0200 (+1.4 dB over)",
+  "event 36.117s [single source] pursuit_kit 95%; step 0.0227 vs threshold 0.0200 (+1.1 dB over)",
+  "event 40.616s [single source] pursuit_kit 91%; step 0.0266 vs threshold 0.0200 (+2.5 dB over)",
+  "event 42.646s [single source] pursuit_kit 86%; step 0.0285 vs threshold 0.0200 (+3.1 dB over)",
+  "event 52.295s [single source] pursuit_kit 99%; step 0.0332 vs threshold 0.0200 (+4.4 dB over)",
+  "event 53.266s [single source] pursuit_kit 78%, forest_bed/stridulation_far 22%; step 0.0240 vs threshold 0.0200 (+1.6 dB over); nearest onset forest_bed pNone vNone +0 ms",
+  "clicks: cutting the band of pursuit_kit is NOT monotone (replay: -12 dB -> 0 event(s), -9 dB -> 2 event(s), -3 dB -> 3 event(s), -6 dB -> 5 event(s) against 7 now): its highs set the floor the threshold is taken against, so the lever is priced at zero and the cut belongs on the part that makes the transient",
+  "clicks: cutting the band of forest_bed/stridulation_far is NOT monotone (replay: -3 dB -> 7 event(s), -6 dB -> 8 event(s), -9 dB -> 8 event(s), -12 dB -> 8 event(s) against 7 now): its highs set the floor the threshold is taken against, so the lever is priced at zero and the cut belongs on the part that makes the transient",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (7, 13, 22, 35) -> (3, 4, 3, 4) after pursuit_kit -3 dB, forest_bed/stridulation_far -3 dB"
  ]
 }

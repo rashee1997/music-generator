@@ -1,33 +1,33 @@
 stem,section,measured_db,expected_db,dyn
-braam_hits,the pursuit,-20.26,-22.53,0.62
-braam_hits,the pass,-20.03,-19.1,0.92
-braam_hits,second wind,-21.04,-18.38,1.0
-braam_hits,edge of the dark,-22.62,-23.57,0.55
-dread_strings,first snap,-58.41,-56.3,0.28
-dread_strings,the pursuit,-49.39,-49.39,0.62
-dread_strings,the pass,-36.23,-45.97,0.92
-dread_strings,second wind,-34.63,-45.24,1.0
-dread_strings,edge of the dark,-51.66,-50.44,0.55
+braam_hits,the pursuit,-20.96,-23.18,0.62
+braam_hits,the pass,-21.43,-19.75,0.92
+braam_hits,second wind,-21.16,-19.02,1.0
+braam_hits,edge of the dark,-24.89,-24.22,0.55
+dread_strings,first snap,-57.0,-56.36,0.28
+dread_strings,the pursuit,-49.45,-49.45,0.62
+dread_strings,the pass,-36.24,-46.02,0.92
+dread_strings,second wind,-34.65,-45.3,1.0
+dread_strings,edge of the dark,-51.49,-50.49,0.55
 forest_bed,first snap,-38.58,-44.2,0.28
-forest_bed,the pursuit,-36.2,-37.29,0.62
+forest_bed,the pursuit,-36.75,-37.29,0.62
 forest_bed,the pass,-37.29,-33.86,0.92
 forest_bed,second wind,-37.63,-33.14,1.0
-forest_bed,edge of the dark,-36.41,-38.33,0.55
-paw_pipa,first snap,-30.39,-35.93,0.28
+forest_bed,edge of the dark,-36.49,-38.33,0.55
+paw_pipa,first snap,-30.38,-35.93,0.28
 paw_pipa,the pursuit,-29.02,-29.02,0.62
-paw_pipa,the pass,-26.76,-25.59,0.92
-paw_pipa,second wind,-28.39,-24.87,1.0
-paw_pipa,edge of the dark,-33.51,-30.06,0.55
-pressure_pulse,the pursuit,-24.89,-25.22,0.62
-pressure_pulse,the pass,-21.49,-21.79,0.92
-pressure_pulse,second wind,-21.78,-21.07,1.0
-pressure_pulse,edge of the dark,-30.44,-26.26,0.55
-pursuit_bass,first snap,-52.66,-52.0,0.28
-pursuit_bass,the pursuit,-45.13,-45.1,0.62
-pursuit_bass,the pass,-37.21,-41.67,0.92
-pursuit_bass,second wind,-37.06,-40.94,1.0
-pursuit_bass,edge of the dark,-45.1,-46.14,0.55
-pursuit_kit,the pursuit,-33.83,-35.31,0.62
-pursuit_kit,the pass,-33.22,-31.89,0.92
-pursuit_kit,second wind,-33.64,-31.16,1.0
-pursuit_kit,edge of the dark,-20.95,-36.35,0.55
+paw_pipa,the pass,-26.78,-25.59,0.92
+paw_pipa,second wind,-28.37,-24.87,1.0
+paw_pipa,edge of the dark,-33.59,-30.06,0.55
+pressure_pulse,the pursuit,-27.46,-26.58,0.62
+pressure_pulse,the pass,-21.93,-23.15,0.92
+pressure_pulse,second wind,-21.3,-22.42,1.0
+pressure_pulse,edge of the dark,-31.24,-27.62,0.55
+pursuit_bass,first snap,-52.66,-51.98,0.28
+pursuit_bass,the pursuit,-45.14,-45.07,0.62
+pursuit_bass,the pass,-37.16,-41.65,0.92
+pursuit_bass,second wind,-37.05,-40.92,1.0
+pursuit_bass,edge of the dark,-45.07,-46.11,0.55
+pursuit_kit,the pursuit,-35.47,-36.61,0.62
+pursuit_kit,the pass,-34.7,-33.19,0.92
+pursuit_kit,second wind,-34.76,-32.46,1.0
+pursuit_kit,edge of the dark,-20.72,-37.65,0.55

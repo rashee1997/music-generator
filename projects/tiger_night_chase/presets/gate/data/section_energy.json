@@ -16,35 +16,35 @@
       "start_s": 0.0,
       "end_s": 12.0,
       "energy": 0.28,
-      "level_db": -35.794135898963674
+      "level_db": -34.523143935756345
     },
     {
       "name": "the pursuit",
       "start_s": 12.0,
       "end_s": 30.0,
       "energy": 0.62,
-      "level_db": -21.94370347437236
+      "level_db": -22.37440978170253
     },
     {
       "name": "the pass",
       "start_s": 30.0,
       "end_s": 39.0,
       "energy": 0.92,
-      "level_db": -20.54052043868676
+      "level_db": -20.0118690746868
     },
     {
       "name": "second wind",
       "start_s": 39.0,
       "end_s": 54.0,
       "energy": 1.0,
-      "level_db": -16.38481896180136
+      "level_db": -15.81566788367949
     },
     {
       "name": "edge of the dark",
       "start_s": 54.0,
       "end_s": 60.0,
       "energy": 0.55,
-      "level_db": -18.23236545160813
+      "level_db": -18.72367794161698
     }
   ]
 }

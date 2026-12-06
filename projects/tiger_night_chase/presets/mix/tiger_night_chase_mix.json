@@ -73,10 +73,20 @@
  },
  "dynamics": {
   "engine": "dsp",
+  "threshold_db": -12.0,
+  "ratio": 2.0,
+  "attack_ms": 5.0,
+  "release_ms": 80.0,
   "knee_db": 3.0,
   "detector": "peak",
   "stereo_link": true,
   "lookahead_ms": 3.0,
   "parallel": 1.0
+ },
+ "gain_staging": {
+  "ref_by_role": {
+   "drum": -30.0,
+   "bass": -24.0
+  }
  }
 }

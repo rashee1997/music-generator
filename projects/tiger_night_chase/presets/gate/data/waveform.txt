@@ -1,5 +1,5 @@
 file: /workspace/chats/7e2459aef32291aa853636a8/projects/tiger_night_chase/out/_draft_tiger_night_chase.wav
-duration_s: 61.407
+duration_s: 61.428
 sample_rate: 44100
 sections:
   first snap: 0.00-12.00 s, dyn 0.28
@@ -7,17 +7,16 @@ sections:
   the pass: 30.00-39.00 s, dyn 0.92
   second wind: 39.00-54.00 s, dyn 1.00
   edge of the dark: 54.00-60.00 s, dyn 0.55
-flagged times: 13
+flagged times: 12
   0.035s stem.tick [PASS] dread_strings
   0.035s stem.tick [PASS] forest_bed
   2.368s stem.tick [PASS] paw_pipa
   3.030s stem.tick [PASS] pursuit_bass
-  12.267s clicks [FAIL] master
-  12.867s clicks [FAIL] master
-  13.191s clicks [FAIL] master
-  13.725s clicks [FAIL] master
-  14.049s clicks [FAIL] master
-  14.482s clicks [FAIL] master
-  14.585s clicks [FAIL] master
-  15.122s clicks [FAIL] master
   24.009s stem.tick [PASS] pressure_pulse
+  26.905s clicks [FAIL] master
+  28.621s clicks [FAIL] master
+  36.117s clicks [FAIL] master
+  40.616s clicks [FAIL] master
+  42.646s clicks [FAIL] master
+  52.295s clicks [FAIL] master
+  53.266s clicks [FAIL] master

@@ -6,29 +6,29 @@
         {
           "section": "the pursuit",
           "start_s": 12.0,
-          "measured_db": -20.26,
-          "expected_db": -22.53,
+          "measured_db": -20.96,
+          "expected_db": -23.18,
           "dyn": 0.62
         },
         {
           "section": "the pass",
           "start_s": 30.0,
-          "measured_db": -20.03,
-          "expected_db": -19.1,
+          "measured_db": -21.43,
+          "expected_db": -19.75,
           "dyn": 0.92
         },
         {
           "section": "second wind",
           "start_s": 39.0,
-          "measured_db": -21.04,
-          "expected_db": -18.38,
+          "measured_db": -21.16,
+          "expected_db": -19.02,
           "dyn": 1.0
         },
         {
           "section": "edge of the dark",
           "start_s": 54.0,
-          "measured_db": -22.62,
-          "expected_db": -23.57,
+          "measured_db": -24.89,
+          "expected_db": -24.22,
           "dyn": 0.55
         }
       ]
@@ -39,36 +39,36 @@
         {
           "section": "first snap",
           "start_s": 0.0,
-          "measured_db": -58.41,
-          "expected_db": -56.3,
+          "measured_db": -57.0,
+          "expected_db": -56.36,
           "dyn": 0.28
         },
         {
           "section": "the pursuit",
           "start_s": 12.0,
-          "measured_db": -49.39,
-          "expected_db": -49.39,
+          "measured_db": -49.45,
+          "expected_db": -49.45,
           "dyn": 0.62
         },
         {
           "section": "the pass",
           "start_s": 30.0,
-          "measured_db": -36.23,
-          "expected_db": -45.97,
+          "measured_db": -36.24,
+          "expected_db": -46.02,
           "dyn": 0.92
         },
         {
           "section": "second wind",
           "start_s": 39.0,
-          "measured_db": -34.63,
-          "expected_db": -45.24,
+          "measured_db": -34.65,
+          "expected_db": -45.3,
           "dyn": 1.0
         },
         {
           "section": "edge of the dark",
           "start_s": 54.0,
-          "measured_db": -51.66,
-          "expected_db": -50.44,
+          "measured_db": -51.49,
+          "expected_db": -50.49,
           "dyn": 0.55
         }
       ]
@@ -86,7 +86,7 @@
         {
           "section": "the pursuit",
           "start_s": 12.0,
-          "measured_db": -36.2,
+          "measured_db": -36.75,
           "expected_db": -37.29,
           "dyn": 0.62
         },
@@ -107,7 +107,7 @@
         {
           "section": "edge of the dark",
           "start_s": 54.0,
-          "measured_db": -36.41,
+          "measured_db": -36.49,
           "expected_db": -38.33,
           "dyn": 0.55
         }
@@ -119,7 +119,7 @@
         {
           "section": "first snap",
           "start_s": 0.0,
-          "measured_db": -30.39,
+          "measured_db": -30.38,
           "expected_db": -35.93,
           "dyn": 0.28
         },
@@ -133,21 +133,21 @@
         {
           "section": "the pass",
           "start_s": 30.0,
-          "measured_db": -26.76,
+          "measured_db": -26.78,
           "expected_db": -25.59,
           "dyn": 0.92
         },
         {
           "section": "second wind",
           "start_s": 39.0,
-          "measured_db": -28.39,
+          "measured_db": -28.37,
           "expected_db": -24.87,
           "dyn": 1.0
         },
         {
           "section": "edge of the dark",
           "start_s": 54.0,
-          "measured_db": -33.51,
+          "measured_db": -33.59,
           "expected_db": -30.06,
           "dyn": 0.55
         }
@@ -159,29 +159,29 @@
         {
           "section": "the pursuit",
           "start_s": 12.0,
-          "measured_db": -24.89,
-          "expected_db": -25.22,
+          "measured_db": -27.46,
+          "expected_db": -26.58,
           "dyn": 0.62
         },
         {
           "section": "the pass",
           "start_s": 30.0,
-          "measured_db": -21.49,
-          "expected_db": -21.79,
+          "measured_db": -21.93,
+          "expected_db": -23.15,
           "dyn": 0.92
         },
         {
           "section": "second wind",
           "start_s": 39.0,
-          "measured_db": -21.78,
-          "expected_db": -21.07,
+          "measured_db": -21.3,
+          "expected_db": -22.42,
           "dyn": 1.0
         },
         {
           "section": "edge of the dark",
           "start_s": 54.0,
-          "measured_db": -30.44,
-          "expected_db": -26.26,
+          "measured_db": -31.24,
+          "expected_db": -27.62,
           "dyn": 0.55
         }
       ]
@@ -193,35 +193,35 @@
           "section": "first snap",
           "start_s": 0.0,
           "measured_db": -52.66,
-          "expected_db": -52.0,
+          "expected_db": -51.98,
           "dyn": 0.28
         },
         {
           "section": "the pursuit",
           "start_s": 12.0,
-          "measured_db": -45.13,
-          "expected_db": -45.1,
+          "measured_db": -45.14,
+          "expected_db": -45.07,
           "dyn": 0.62
         },
         {
           "section": "the pass",
           "start_s": 30.0,
-          "measured_db": -37.21,
-          "expected_db": -41.67,
+          "measured_db": -37.16,
+          "expected_db": -41.65,
           "dyn": 0.92
         },
         {
           "section": "second wind",
           "start_s": 39.0,
-          "measured_db": -37.06,
-          "expected_db": -40.94,
+          "measured_db": -37.05,
+          "expected_db": -40.92,
           "dyn": 1.0
         },
         {
           "section": "edge of the dark",
           "start_s": 54.0,
-          "measured_db": -45.1,
-          "expected_db": -46.14,
+          "measured_db": -45.07,
+          "expected_db": -46.11,
           "dyn": 0.55
         }
       ]
@@ -232,29 +232,29 @@
         {
           "section": "the pursuit",
           "start_s": 12.0,
-          "measured_db": -33.83,
-          "expected_db": -35.31,
+          "measured_db": -35.47,
+          "expected_db": -36.61,
           "dyn": 0.62
         },
         {
           "section": "the pass",
           "start_s": 30.0,
-          "measured_db": -33.22,
-          "expected_db": -31.89,
+          "measured_db": -34.7,
+          "expected_db": -33.19,
           "dyn": 0.92
         },
         {
           "section": "second wind",
           "start_s": 39.0,
-          "measured_db": -33.64,
-          "expected_db": -31.16,
+          "measured_db": -34.76,
+          "expected_db": -32.46,
           "dyn": 1.0
         },
         {
           "section": "edge of the dark",
           "start_s": 54.0,
-          "measured_db": -20.95,
-          "expected_db": -36.35,
+          "measured_db": -20.72,
+          "expected_db": -37.65,
           "dyn": 0.55
         }
       ]

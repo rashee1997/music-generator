@@ -57,7 +57,7 @@
    "primitive": "animal_call",
    "call": "owl_hoot",
    "kind": "spot",
-   "gain_db": -26.0,
+   "gain_db": -32.0,
    "spatial": {
     "azimuth": 160,
     "elevation": 22,
@@ -69,7 +69,7 @@
    "primitive": "animal_call",
    "call": "tiger_close_roar",
    "kind": "spot",
-   "gain_db": -16.0,
+   "gain_db": -22.0,
    "first_s": 4.5,
    "bouts_per_min": 0.01,
    "spatial": {
@@ -83,7 +83,7 @@
    "primitive": "animal_call",
    "call": "tiger_close_roar",
    "kind": "spot",
-   "gain_db": -22.0,
+   "gain_db": -28.0,
    "first_s": 21.0,
    "bouts_per_min": 0.01,
    "spatial": {
@@ -97,7 +97,7 @@
    "primitive": "animal_call",
    "call": "tiger_close_roar",
    "kind": "spot",
-   "gain_db": -2.0,
+   "gain_db": -8.0,
    "first_s": 33.0,
    "bouts_per_min": 0.01,
    "spatial": {
@@ -132,7 +132,7 @@
    "primitive": "animal_call",
    "call": "tiger_close_roar",
    "kind": "spot",
-   "gain_db": -18.0,
+   "gain_db": -24.0,
    "first_s": 46.5,
    "bouts_per_min": 0.01,
    "spatial": {
@@ -146,7 +146,7 @@
    "primitive": "animal_call",
    "call": "tiger_close_roar",
    "kind": "spot",
-   "gain_db": -24.0,
+   "gain_db": -30.0,
    "first_s": 54.0,
    "bouts_per_min": 0.01,
    "spatial": {

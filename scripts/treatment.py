@@ -215,7 +215,8 @@ def apply(stem, role='chord', inst_cfg=None, tr=None, events=None, sr=44100, see
     if float(preset_attack_ms or 0.0) > 0.0 and events:
         times = [float(e.get('t', 0.0)) for e in events if e.get('t') is not None]
         if times:
-            y = dsp.soften_onsets(y, sr=sr, times=times, ms=float(preset_attack_ms), skip_sounding=True)
+            _skip = tr.get('skip_sounding', role not in ('drum', 'percussion')) if tr else (role not in ('drum', 'percussion'))
+        y = dsp.soften_onsets(y, sr=sr, times=times, ms=float(preset_attack_ms), skip_sounding=bool(_skip))
 
     if match_level and ref > 1e-9:
         got = float(np.sqrt(np.mean(y.astype(np.float64) ** 2) + 1e-20))

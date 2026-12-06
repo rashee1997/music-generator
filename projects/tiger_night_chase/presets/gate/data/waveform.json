@@ -1,5 +1,5 @@
 {
-  "duration_s": 61.40691609977324,
+  "duration_s": 61.4284126984127,
   "sections": [
     {
       "name": "first snap",
@@ -58,58 +58,52 @@
       "PASS"
     ],
     [
-      12.2674,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      12.8672,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      13.191,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      13.725,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      14.0491,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      14.482,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      14.585,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      15.1223,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
       24.0094,
       "stem.tick",
       "pressure_pulse",
       "PASS"
+    ],
+    [
+      26.9053,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      28.6212,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      36.1173,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      40.6164,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      42.6457,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      52.2954,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      53.266,
+      "clicks",
+      "master",
+      "FAIL"
     ]
   ]
 }

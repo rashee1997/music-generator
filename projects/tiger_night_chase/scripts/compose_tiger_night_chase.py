@@ -128,11 +128,11 @@ P_CELLS = [
 pulse = []
 for bar in range(17, 21):
     for e in (0, 2, 4, 6):
-        pulse.append(n(bt(bar, e), 0.4, P_CELLS[bar % 3][e], 72 + (6 if e == 0 else 0)))
+        pulse.append(n(bt(bar, e), 0.4, P_CELLS[bar % 3][e], 61 + (6 if e == 0 else 0)))
 for bar in (21, 22):
     for e in range(7):
-        pulse.append(n(bt(bar, e), 0.36, P_CELLS[bar % 3][e], 86 if e in (0, 2, 4) else 66))
-pulse.append(n(bt(24, 0), 2.4, D4, 92))
+        pulse.append(n(bt(bar, e), 0.36, P_CELLS[bar % 3][e], 73 if e in (0, 2, 4) else 56))
+pulse.append(n(bt(24, 0), 2.4, D4, 78))
 for bar in range(25, 37):
     cell = P_CELLS[bar % 3]
     for e in range(7):
@@ -202,11 +202,11 @@ strings.append(n(bt(39, 0), 7.0, A3, 40))
 
 # ------------------------------------------------------------------- braam hits
 braam = [
-    n(bt(9, 0), 1.6, D3, 96),      # the chase starts
-    n(bt(24, 0), 3.2, D3, 100),    # the cluster after the pass
-    n(bt(27, 0), 2.4, D3, 104),    # second wind
-    n(bt(32, 0), 2.0, F3, 88),     # the rise to F
-    n(bt(39, 0), 7.0, D3, 66),     # the open fifth
+    n(bt(9, 0), 1.6, D3, 82),      # the chase starts
+    n(bt(24, 0), 3.2, D3, 85),    # the cluster after the pass
+    n(bt(27, 0), 2.4, D3, 88),    # second wind
+    n(bt(32, 0), 2.0, F3, 75),     # the rise to F
+    n(bt(39, 0), 7.0, D3, 56),     # the open fifth
 ]
 
 # ------------------------------------------------------------------------- kit
@@ -220,30 +220,30 @@ def hit(bar, e, piece, v, d=0.3):
 for bar in range(9, 23):
     groups = GROUPINGS[bar % len(GROUPINGS)]
     for e in groups:
-        hit(bar, e, "taiko_don", 90 + ((bar + e) % 9) - 4, 0.42)
+        hit(bar, e, "taiko_don", 72 + ((bar + e) % 9) - 4, 0.42)
     for e in range(7):
         if bar % 5 == 2 and e == 3:
             continue
-        hit(bar, e, "shaker", 50 + ((bar * 3 + e) % 9), 0.16)
     if bar % 2 == 0:
         hit(bar, 6, "woodblock_high", 62 + (bar % 5), 0.14)
     if bar % 3 == 0:
-        hit(bar, 5, "tom_floor", 74 + (bar % 7), 0.24)
+        hit(bar, e, "shaker", 50 + ((bar * 3 + e) % 9), 0.16)
+        hit(bar, 5, "tom_floor", 59 + (bar % 7), 0.24)
     if bar in (21, 22):
-        hit(bar, 6, "tom_floor", 86, 0.3)
+        hit(bar, 6, "tom_floor", 69, 0.3)
 # bar 23: the kit stops with everything else
-hit(24, 0, "taiko_don", 96, 0.6)
-hit(24, 0, "tom_low", 78, 0.5)
+hit(24, 0, "taiko_don", 77, 0.6)
+hit(24, 0, "tom_low", 62, 0.5)
 for bar in range(25, 37):
     groups = GROUPINGS[(bar + 2) % len(GROUPINGS)]
     for e in groups:
-        hit(bar, e, "taiko_don", (92 if e == 0 else 78) + ((bar * 5 + e) % 7), 0.36)
+        hit(bar, e, "taiko_don", (74 if e == 0 else 62) + ((bar * 5 + e) % 7), 0.36)
     for e in range(7):
         if (bar + e) % 5 == 0:
             continue
-        hit(bar, e, "shaker", 48 + ((bar * 5 + e) % 10), 0.15)
     if bar % 2:
-        hit(bar, 3, "tom_floor", 60 + (bar % 9), 0.22)
+        hit(bar, e, "shaker", 48 + ((bar * 5 + e) % 10), 0.15)
+        hit(bar, 3, "tom_floor", 48 + (bar % 9), 0.22)
     if bar in (27, 31, 33, 35):
         hit(bar, 0, "ride", 74, 0.9)
     if bar == 36:
@@ -306,11 +306,11 @@ score = {
          "spatial": {"azimuth": -30.0, "elevation": 0.0, "distance": 2.2}},
         {"name": "dread_strings", "instrument": "dread_strings", "role": "pad", "notes": strings, "onset_fade_ms": 4.0,
          "spatial": {"azimuth": 28.0, "elevation": 18.0, "distance": 3.6}},
-        {"name": "paw_pipa", "instrument": "synth:pipa", "role": "arp", "notes": pipa, "onset_fade_ms": 2.0,
+        {"name": "paw_pipa", "instrument": "synth:pipa", "role": "arp", "notes": pipa, "onset_fade_ms": 6.0, "skip_sounding": False,
          "spatial": {"azimuth": 62.0, "elevation": 6.0, "distance": 3.0}},
-        {"name": "pressure_pulse", "instrument": "hybrid:hybrid_pulse", "role": "ostinato", "notes": pulse, "onset_fade_ms": 3.0,
+        {"name": "pressure_pulse", "instrument": "hybrid:hybrid_pulse", "role": "ostinato", "notes": pulse, "onset_fade_ms": 4.0,
          "spatial": {"azimuth": -42.0, "elevation": 10.0, "distance": 3.2}},
-        {"name": "braam_hits", "instrument": "hybrid:braam", "role": "fx", "notes": braam, "onset_fade_ms": 4.0,
+        {"name": "braam_hits", "instrument": "hybrid:braam", "role": "fx", "notes": braam, "onset_fade_ms": 12.0,
          "spatial": {"azimuth": -60.0, "elevation": 0.0, "distance": 1.8}},
         {"name": "pursuit_kit", "instrument": "orchestral", "role": "drum", "notes": kit, "onset_fade_ms": 3.0,
          "spatial": {"azimuth": 0.0, "elevation": 0.0, "distance": 2.0}},

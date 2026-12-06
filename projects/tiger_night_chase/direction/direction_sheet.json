@@ -428,13 +428,13 @@
    "row": "scene.macro_contrast",
    "why": "the brief is one continuous chase in one key area: D pedal with a single bII and one lift to F, so the windowed harmonic arc is deliberately narrow",
    "expected": "windowed strain variance near the 0.0005 floor",
-   "score_sha256": "7c14380c4eee6958bca3162a9cf59c857bf4b970c8170910ac8436ddc0ca1c2b"
+   "score_sha256": "9aa0367cb1b402dc3c0234ca1c125d0acbf0366571adc8a0d2d434526175f943"
   },
   {
    "row": "roughness",
    "why": "the pass at 33 s is written as a semitone cluster (D-Eb-A-Bb) on purpose; the profile relaxes roughness by 1.6x for a tense cue",
    "expected": "roughness below the relaxed threshold, near the cluster only",
-   "score_sha256": "7c14380c4eee6958bca3162a9cf59c857bf4b970c8170910ac8436ddc0ca1c2b"
+   "score_sha256": "9aa0367cb1b402dc3c0234ca1c125d0acbf0366571adc8a0d2d434526175f943"
   }
  ],
  "spatial_staging": {
