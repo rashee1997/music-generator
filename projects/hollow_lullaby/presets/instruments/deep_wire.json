@@ -1,6 +1,6 @@
 {
   "kind": "instrument",
-  "name": "cellar_wire",
+  "name": "deep_wire",
   "engine": "instrument/2",
   "family": "plucked",
   "range": [
@@ -28,10 +28,10 @@
           "kind": "modal",
           "law": "string",
           "f1": "note",
-          "n": 10,
+          "n": 6,
           "t60": 5.0,
           "damp_exp": 0.4,
-          "gain_exp": 0.9,
+          "gain_exp": 1.7,
           "strike_spread": 0.05
         }
       ],
@@ -57,18 +57,16 @@
           "kind": "modal",
           "law": "string",
           "f1": "note",
-          "n": 6,
+          "n": 4,
           "ratios": [
             1.004,
             2.008,
             3.012,
-            4.016,
-            5.02,
-            6.024
+            4.016
           ],
           "t60": 5.5,
           "damp_exp": 0.4,
-          "gain_exp": 1.1
+          "gain_exp": 2.0
         }
       ],
       "events": {
@@ -76,7 +74,7 @@
       }
     }
   ],
-  "notes": "INVENTED INSTRUMENT: the blaster beam has no published spectrum, ratios, T60 or range (a documented gap), so this does not model it; it is a long rubbed steel string. The two voices are strings 0.4 % apart (about 0.15 Hz of beating at 38 Hz). The harmonic series is the ideal string law; a real thick wire is stiff and slightly inharmonic. Not auditioned.",
+  "notes": "INVENTED INSTRUMENT: the blaster beam has no published spectrum, ratios, T60 or range (a documented gap), so this does not model it; it is a long rubbed steel string. The two voices are strings 0.4 % apart (about 0.15 Hz of beating at 38 Hz). The harmonic series is the ideal string law; a real thick wire is stiff and slightly inharmonic. Not auditioned. Revision: the upper partials were weakened (6 modes, gain_exp 1.7) because the D2 and A2 wires' fifth and third partials (E4 and F-sharp4) beat against each other (measured by roughness_forecast diagnose at 3 s).",
   "sources": [
     "knowledgebase/sound-design/unconventional-instruments.md (repository note, partly sourced): blaster beam row (no measured spectrum, so declared invented)",
     "Fletcher & Rossing, The Physics of Musical Instruments (1998): string modes and stiffness"

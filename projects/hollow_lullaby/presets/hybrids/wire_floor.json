@@ -11,13 +11,13 @@
     {
       "name": "wire",
       "source": "model",
-      "instrument": "cellar_wire",
+      "instrument": "deep_wire",
       "gain_db": -2.0,
       "pitch_range": [
         24,
         60
       ],
-      "why": "a long rubbed steel string with a detuned twin (project preset cellar_wire); the blaster-beam idea, declared invented because that instrument has no published spectrum"
+      "why": "a long rubbed steel string with a detuned twin (project preset deep_wire); the blaster-beam idea, declared invented because that instrument has no published spectrum"
     },
     {
       "name": "floor",

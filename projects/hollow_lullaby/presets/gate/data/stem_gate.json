@@ -2,20 +2,20 @@
   "meta": {
     "stage": "stem",
     "mode": "full",
-    "fails": 1,
+    "fails": 0,
     "warns": 0,
     "rows": 71,
     "profile": "hollow_lullaby",
-    "total_ms": 2466.0686889997123,
+    "total_ms": 3442.8410390000863,
     "timings": {
-      "answer": 0.0,
-      "breath": 0.0,
-      "creaks": 2163.911409999855,
+      "answer": 1760.573979000128,
+      "breath": 874.9794370000927,
+      "creaks": 870.7252690001042,
       "drone": 0.0,
       "heart": 0.0,
-      "hook": 0.0,
+      "hook": 1604.0774969997074,
       "knock": 0.0,
-      "shadow": 0.0
+      "shadow": 943.064933000187
     },
     "workers": 3,
     "metrics": [
@@ -24,18 +24,18 @@
         "stage": "stem",
         "stem": "answer",
         "level": "PASS",
-        "value": 1.0124552106079691e-06,
+        "value": 1.0123778838168665e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.000998987544789392,
+        "margin": -0.0009989876221161832,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"answer\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          -2.7921556138648868e-12,
-          -2.24230599607916e-12
+          -2.9056299957105645e-12,
+          -2.2172395570074825e-12
         ],
-        "drift": 1.0124552106079691e-06
+        "drift": 1.0123778838168665e-06
       },
       {
         "row": "stem.clipping",
@@ -96,8 +96,8 @@
         "calibrated": false,
         "detail": "stem \"answer\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          13.8,
-          12.5
+          13.1,
+          14.1
         ],
         "exempted": []
       },
@@ -134,22 +134,22 @@
           {
             "section": "Theme",
             "start_s": 16.0,
-            "measured_db": -23.6,
-            "expected_db": -25.54,
+            "measured_db": -23.65,
+            "expected_db": -25.58,
             "dyn": 0.6
           },
           {
             "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -20.28,
-            "expected_db": -23.6,
+            "measured_db": -20.33,
+            "expected_db": -23.65,
             "dyn": 0.75
           },
           {
             "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -26.32,
-            "expected_db": -21.1,
+            "measured_db": -26.4,
+            "expected_db": -21.15,
             "dyn": 1.0
           }
         ],
@@ -255,14 +255,14 @@
         "calibrated": false,
         "detail": "stem \"breath\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
+          22.9,
+          21.1,
           12.8,
           20.5,
           20.0,
           15.8,
           12.5,
-          13.8,
-          20.4,
-          21.6
+          13.8
         ],
         "exempted": []
       },
@@ -350,19 +350,15 @@
         "row": "stem.dc",
         "stage": "stem",
         "stem": "creaks",
-        "level": "PASS",
-        "value": 5.3680953668385845e-06,
-        "unit": "FS",
-        "threshold": 0.001,
-        "margin": -0.0009946319046331615,
+        "level": "INFO",
+        "value": 0.0,
+        "unit": "",
+        "threshold": 0.0,
+        "margin": 0.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
-        "channel_means": [
-          -9.841210356522383e-13,
-          -3.853367041355239e-12
-        ],
-        "drift": 5.3680953668385845e-06
+        "skipped": true,
+        "detail": "stem \"creaks\": not applied: a one-shot effect stem has no sustained baseline to drift"
       },
       {
         "row": "stem.clipping",
@@ -407,7 +403,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -126.9 dBFS; 0 hole(s)",
+        "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -137.1 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -423,14 +419,14 @@
         "calibrated": false,
         "detail": "stem \"creaks\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          20.6,
-          17.3,
-          19.9,
-          20.6,
-          16.3,
-          14.4,
-          16.5,
-          18.7
+          16.4,
+          22.7,
+          17.8,
+          12.6,
+          22.5,
+          22.1,
+          14.5,
+          27.5
         ],
         "exempted": []
       },
@@ -438,41 +434,29 @@
         "row": "stem.edge",
         "stage": "stem",
         "stem": "creaks",
-        "level": "PASS",
+        "level": "INFO",
         "value": 0.0,
-        "unit": "ms",
-        "threshold": 25.0,
-        "margin": -25.0,
+        "unit": "",
+        "threshold": 0.0,
+        "margin": 0.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": audible span 6.555-112.765 s against score notes 6.640-112.464 s: leading silence -85 ms, trailing silence -301 ms (limit 25 ms)",
-        "head_ms": -85.0,
-        "tail_ms": -301.0,
-        "fail": false
+        "skipped": true,
+        "detail": "stem \"creaks\": not applied: a one-shot effect note length is a trigger, not a sound length"
       },
       {
         "row": "stem.tick",
         "stage": "stem",
         "stem": "creaks",
-        "level": "FAIL",
-        "value": 0.5058938972617189,
-        "unit": "rho",
-        "threshold": 0.35,
-        "margin": 0.15589389726171887,
-        "worst_times_s": [
-          6.6525
-        ],
+        "level": "INFO",
+        "value": 0.0,
+        "unit": "",
+        "threshold": 0.0,
+        "margin": 0.0,
+        "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": onset autocorrelation 0.51 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 25 strong onset(s) of 797, 14 on the grid, IOI CV 0.811; peak rise 62.66 dB at those onsets over 25 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
-        "periodic": true,
-        "period_ms": 92.87981859410431,
-        "events": 25,
-        "cv": 0.8113654924648864,
-        "grid_matched": 14,
-        "tempogram_ratio": 0.9997204886083381,
-        "plp_ratio": 0.9999999999986152,
-        "rise_db": 62.663,
-        "rise_onsets": 25
+        "skipped": true,
+        "detail": "stem \"creaks\": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still"
       },
       {
         "row": "stem.dead",
@@ -485,42 +469,42 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"creaks\": own median -23.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+        "detail": "stem \"creaks\": own median -22.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "Invocation",
             "start_s": 0.0,
-            "measured_db": -23.3,
-            "expected_db": -27.79,
+            "measured_db": -22.22,
+            "expected_db": -26.9,
             "dyn": 0.35
           },
           {
             "section": "Theme",
             "start_s": 16.0,
-            "measured_db": -23.11,
-            "expected_db": -23.11,
+            "measured_db": -22.4,
+            "expected_db": -22.22,
             "dyn": 0.6
           },
           {
             "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -20.59,
-            "expected_db": -21.17,
+            "measured_db": -19.28,
+            "expected_db": -20.28,
             "dyn": 0.75
           },
           {
             "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -20.95,
-            "expected_db": -18.67,
+            "measured_db": -21.01,
+            "expected_db": -17.78,
             "dyn": 1.0
           },
           {
             "section": "Return",
             "start_s": 104.0,
-            "measured_db": -23.24,
-            "expected_db": -27.79,
+            "measured_db": -22.23,
+            "expected_db": -26.9,
             "dyn": 0.35
           }
         ],
@@ -892,18 +876,18 @@
         "stage": "stem",
         "stem": "hook",
         "level": "PASS",
-        "value": 2.9236116239169917e-06,
+        "value": 3.857999193614148e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.000997076388376083,
+        "margin": -0.0009961420008063858,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"hook\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+        "detail": "stem \"hook\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          1.0212114413157028e-10,
-          1.0123965509942657e-10
+          -1.2028060310060648e-09,
+          -1.202271855266977e-09
         ],
-        "drift": 2.9236116239169917e-06
+        "drift": 3.857999193614148e-06
       },
       {
         "row": "stem.clipping",
@@ -948,7 +932,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"hook\": longest hole 0 ms (limit 20-1000 ms), floor -69.0 dBFS; 0 hole(s)",
+        "detail": "stem \"hook\": longest hole 0 ms (limit 20-1000 ms), floor -69.4 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -964,14 +948,14 @@
         "calibrated": false,
         "detail": "stem \"hook\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
+          13.4,
+          26.7,
           15.7,
-          26.9,
-          13.7,
-          12.8,
-          17.7,
-          16.8,
-          13.7,
-          17.5
+          14.3,
+          19.2,
+          14.0,
+          15.2,
+          17.6
         ],
         "exempted": []
       },
@@ -986,9 +970,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"hook\": audible span 7.975-118.415 s against score notes 8.000-118.368 s: leading silence -25 ms, trailing silence -47 ms (limit 25 ms)",
+        "detail": "stem \"hook\": audible span 7.975-118.385 s against score notes 8.000-118.368 s: leading silence -25 ms, trailing silence -17 ms (limit 25 ms)",
         "head_ms": -25.0,
-        "tail_ms": -47.0,
+        "tail_ms": -17.0,
         "fail": false
       },
       {
@@ -1008,36 +992,36 @@
           {
             "section": "Invocation",
             "start_s": 0.0,
-            "measured_db": -18.35,
-            "expected_db": -22.41,
+            "measured_db": -18.43,
+            "expected_db": -22.42,
             "dyn": 0.35
           },
           {
             "section": "Theme",
             "start_s": 16.0,
-            "measured_db": -17.04,
-            "expected_db": -17.73,
+            "measured_db": -17.0,
+            "expected_db": -17.74,
             "dyn": 0.6
           },
           {
             "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -17.73,
-            "expected_db": -15.79,
+            "measured_db": -17.74,
+            "expected_db": -15.8,
             "dyn": 0.75
           },
           {
             "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -15.91,
-            "expected_db": -13.29,
+            "measured_db": -16.09,
+            "expected_db": -13.3,
             "dyn": 1.0
           },
           {
             "section": "Return",
             "start_s": 104.0,
-            "measured_db": -18.5,
-            "expected_db": -22.41,
+            "measured_db": -18.8,
+            "expected_db": -22.42,
             "dyn": 0.35
           }
         ],
@@ -1219,18 +1203,18 @@
         "stage": "stem",
         "stem": "shadow",
         "level": "PASS",
-        "value": 1.8625868411867114e-05,
+        "value": 1.8476791736616403e-05,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009813741315881329,
+        "margin": -0.0009815232082633835,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"shadow\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00002 (limit 0.001)",
         "channel_means": [
-          -6.55624669591585e-11,
-          -6.305428243500073e-11
+          -9.754183561103289e-11,
+          -8.617437628470355e-11
         ],
-        "drift": 1.8625868411867114e-05
+        "drift": 1.8476791736616403e-05
       },
       {
         "row": "stem.clipping",
@@ -1275,7 +1259,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"shadow\": longest hole 0 ms (limit 20-1000 ms), floor -132.2 dBFS; 0 hole(s)",
+        "detail": "stem \"shadow\": longest hole 0 ms (limit 20-1000 ms), floor -132.4 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -1291,9 +1275,11 @@
         "calibrated": false,
         "detail": "stem \"shadow\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          12.1,
-          13.8,
-          12.9
+          13.3,
+          12.8,
+          12.3,
+          14.8,
+          12.7
         ],
         "exempted": []
       },
@@ -1324,28 +1310,28 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"shadow\": own median -21.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+        "detail": "stem \"shadow\": own median -21.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "Theme",
             "start_s": 16.0,
-            "measured_db": -22.93,
-            "expected_db": -23.55,
+            "measured_db": -22.81,
+            "expected_db": -23.73,
             "dyn": 0.6
           },
           {
             "section": "Haunting",
             "start_s": 48.0,
-            "measured_db": -21.61,
-            "expected_db": -21.61,
+            "measured_db": -21.79,
+            "expected_db": -21.79,
             "dyn": 0.75
           },
           {
             "section": "Apparition",
             "start_s": 80.0,
-            "measured_db": -19.98,
-            "expected_db": -19.11,
+            "measured_db": -20.05,
+            "expected_db": -19.29,
             "dyn": 1.0
           }
         ],
@@ -1399,8 +1385,8 @@
       }
     ],
     "duration_s": 123.55095238095238,
-    "cached_stems": 7,
-    "measured_stems": 1
+    "cached_stems": 3,
+    "measured_stems": 5
   },
   "rows": [
     {
@@ -1489,9 +1475,9 @@
       "detail": "stem \"breath\": own median -34.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
-      "level": "PASS",
+      "level": "INFO",
       "row": "stem.dc",
-      "detail": "stem \"creaks\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+      "detail": "stem \"creaks\": not applied: a one-shot effect stem has no sustained baseline to drift"
     },
     {
       "level": "PASS",
@@ -1506,7 +1492,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -126.9 dBFS; 0 hole(s)"
+      "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -137.1 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1514,19 +1500,19 @@
       "detail": "stem \"creaks\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
     },
     {
-      "level": "PASS",
+      "level": "INFO",
       "row": "stem.edge",
-      "detail": "stem \"creaks\": audible span 6.555-112.765 s against score notes 6.640-112.464 s: leading silence -85 ms, trailing silence -301 ms (limit 25 ms)"
+      "detail": "stem \"creaks\": not applied: a one-shot effect note length is a trigger, not a sound length"
     },
     {
-      "level": "FAIL",
+      "level": "INFO",
       "row": "stem.tick",
-      "detail": "stem \"creaks\": onset autocorrelation 0.51 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 25 strong onset(s) of 797, 14 on the grid, IOI CV 0.811; peak rise 62.66 dB at those onsets over 25 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      "detail": "stem \"creaks\": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"creaks\": own median -23.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"creaks\": own median -22.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
@@ -1616,7 +1602,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"hook\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"hook\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -1631,7 +1617,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"hook\": longest hole 0 ms (limit 20-1000 ms), floor -69.0 dBFS; 0 hole(s)"
+      "detail": "stem \"hook\": longest hole 0 ms (limit 20-1000 ms), floor -69.4 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1641,7 +1627,7 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"hook\": audible span 7.975-118.415 s against score notes 8.000-118.368 s: leading silence -25 ms, trailing silence -47 ms (limit 25 ms)"
+      "detail": "stem \"hook\": audible span 7.975-118.385 s against score notes 8.000-118.368 s: leading silence -25 ms, trailing silence -17 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
@@ -1716,7 +1702,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"shadow\": longest hole 0 ms (limit 20-1000 ms), floor -132.2 dBFS; 0 hole(s)"
+      "detail": "stem \"shadow\": longest hole 0 ms (limit 20-1000 ms), floor -132.4 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1731,7 +1717,7 @@
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"shadow\": own median -21.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"shadow\": own median -21.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",

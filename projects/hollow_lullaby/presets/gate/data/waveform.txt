@@ -2,12 +2,11 @@ file: /home/user/music-generator/projects/hollow_lullaby/out/_draft_hollow_lulla
 duration_s: 120.000
 sample_rate: 44100
 sections:
-  Wall: 0.00-24.00 s, dyn 0.25
-  Door: 24.00-48.00 s, dyn 0.45
-  Inside: 48.00-80.00 s, dyn 0.70
-  Cellar: 80.00-96.00 s, dyn 0.22
-  Notice: 96.00-120.00 s, dyn 0.95
-flagged times: 3
-  0.046s stem.tick [PASS] drone
-  6.676s stem.tick [PASS] creaks
-  12.028s stem.tick [PASS] heart
+  Invocation: 0.00-16.00 s, dyn 0.35
+  Theme: 16.00-48.00 s, dyn 0.60
+  Haunting: 48.00-80.00 s, dyn 0.75
+  Apparition: 80.00-104.00 s, dyn 1.00
+  Return: 104.00-120.00 s, dyn 0.35
+flagged times: 2
+  0.035s stem.tick [PASS] drone
+  8.011s stem.tick [PASS] heart

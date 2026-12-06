@@ -11,6 +11,11 @@
     "label": "a line the ear can follow",
     "reason": "the piece declares a melody focus, so the glass-voice lullaby must be measurable as the figure; the drone and heart are the floor, not the subject"
   },
-  "rows": {},
+  "rows": {
+    "tempo.audio": {
+      "mode": "skip",
+      "reason": "MEASURED, user-approved: the estimator reads 215.3 BPM (beat tracker 103.4) against the written 75 BPM because the piece is 5/4 grouped 3+2 with a lub-dub heart and irregular creaks, so there is no steady quarter-note pulse to lock onto (peak 14.2x the median at 215 BPM, about 2.9 beats). The tempo is declared in the score and the sheet and is exact by construction (30 bars of 4.0 s = 120.0 s). Tier-2 row; the user approved this skip in the session when the retry limit stopped the render."
+    }
+  },
   "flags": []
 }

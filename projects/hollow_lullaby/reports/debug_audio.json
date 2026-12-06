@@ -1,10 +1,11 @@
 {
- "stamp": "20261206T035840",
+ "stamp": "20261206T042655",
  "project": "hollow_lullaby",
- "level": "WARN",
+ "level": "FAIL",
  "sources": {
   "score": "/home/user/music-generator/projects/hollow_lullaby/scores/hollow_lullaby_score.json",
   "gate_data": [
+   "attempts.json",
    "emotion.json",
    "level.json",
    "rca.json",
@@ -18,10 +19,51 @@
   ],
   "stems": "8 processed stems from .cache/mix",
   "master": "out/_draft_hollow_lullaby.wav",
-  "verdict": "2026-12-06T03:49:36Z"
+  "verdict": "2026-12-06T04:17:58Z"
  },
- "binding": [],
+ "binding": [
+  {
+   "row": "tempo.audio",
+   "stem": null,
+   "level": "FAIL",
+   "value": 140.33203125,
+   "threshold": 2.0,
+   "unit": "BPM",
+   "safety": -138.332,
+   "detail": "measured 215.3 BPM vs 75.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 14.2x the median); beat tracker said 103.4; four-quarter drift 41.5 BPM reported, not decisive"
+  }
+ ],
  "advisory": [
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
   {
    "row": "stem.dc",
    "value": 0.0,
@@ -86,7 +128,7 @@
  "domains": {
   "run": [],
   "skipped": {
-   "stems": 12
+   "stems": 18
   }
  },
  "model": {
@@ -107,5 +149,7 @@
   "experiments": []
  },
  "forensics": [],
- "notes": []
+ "notes": [
+  "tempo.audio: no domain module examines this row yet"
+ ]
 }

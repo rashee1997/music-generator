@@ -490,7 +490,7 @@
         "why": "the house's floor: a long rubbed steel wire with a detuned twin, beating slowly; rejected: a synth sub (no inharmonic life) and a plain double bass",
         "preset": "hybrid:wire_floor",
         "family": "bowed",
-        "bank": "generaluser_gs (contrabass layer) + project synth:cellar_wire model",
+        "bank": "generaluser_gs (contrabass layer) + project synth:deep_wire model",
         "role": "drone",
         "articulations": [
           "re-bowed every two bars"

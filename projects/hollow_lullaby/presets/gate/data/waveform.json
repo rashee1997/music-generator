@@ -2,51 +2,45 @@
   "duration_s": 120.0,
   "sections": [
     {
-      "name": "Wall",
+      "name": "Invocation",
       "start_s": 0.0,
-      "end_s": 24.0,
-      "dyn": 0.25
+      "end_s": 16.0,
+      "dyn": 0.35
     },
     {
-      "name": "Door",
-      "start_s": 24.0,
+      "name": "Theme",
+      "start_s": 16.0,
       "end_s": 48.0,
-      "dyn": 0.45
+      "dyn": 0.6
     },
     {
-      "name": "Inside",
+      "name": "Haunting",
       "start_s": 48.0,
       "end_s": 80.0,
-      "dyn": 0.7
+      "dyn": 0.75
     },
     {
-      "name": "Cellar",
+      "name": "Apparition",
       "start_s": 80.0,
-      "end_s": 96.0,
-      "dyn": 0.22
+      "end_s": 104.0,
+      "dyn": 1.0
     },
     {
-      "name": "Notice",
-      "start_s": 96.0,
+      "name": "Return",
+      "start_s": 104.0,
       "end_s": 120.0,
-      "dyn": 0.95
+      "dyn": 0.35
     }
   ],
   "flags": [
     [
-      0.0464,
+      0.0348,
       "stem.tick",
       "drone",
       "PASS"
     ],
     [
-      6.6757,
-      "stem.tick",
-      "creaks",
-      "PASS"
-    ],
-    [
-      12.0279,
+      8.0109,
       "stem.tick",
       "heart",
       "PASS"
