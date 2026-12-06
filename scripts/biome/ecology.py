@@ -85,7 +85,9 @@ def section_times(score=None, direction=None):
     sec = _tempo(score or {})
     bpb = _beats_per_bar(score)
     for s in ((score or {}).get('plan') or {}).get('sections') or []:
-        if 'start_bar' in s:
+        if isinstance(s.get('start_s'), (int, float)):                 # a plan that states seconds is exact; bar numbers may be 0- or 1-based
+            out.setdefault(str(s['name']), []).append((float(s['start_s']), float(s.get('end_s', s['start_s']))))
+        elif 'start_bar' in s:
             out.setdefault(str(s['name']), []).append((sec(s['start_bar'] * bpb), sec(s.get('end_bar', s['start_bar']) * bpb)))
     for h in ((score or {}).get('plan') or {}).get('hits') or []:
         t = h.get('t') if isinstance(h, dict) else h
