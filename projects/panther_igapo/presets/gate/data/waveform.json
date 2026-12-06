@@ -1,5 +1,5 @@
 {
-  "duration_s": 121.611179138322,
+  "duration_s": 121.65920634920634,
   "sections": [
     {
       "name": "stare",
@@ -52,61 +52,121 @@
       "PASS"
     ],
     [
-      2.0434,
+      1.9969,
+      "stem.tick",
+      "basses_sus",
+      "PASS"
+    ],
+    [
+      1.9969,
       "stem.tick",
       "contact_sub",
       "PASS"
     ],
     [
-      7.9993,
+      8.0109,
       "stem.tick",
       "eye_shine",
       "PASS"
     ],
     [
-      18.1164,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      20.0388,
+      20.062,
       "stem.tick",
       "manguare_far",
       "PASS"
     ],
     [
-      25.7625,
+      20.0737,
       "stem.tick",
-      "jaguar_throat",
+      "piano_cell",
       "PASS"
     ],
     [
-      30.2208,
+      30.0466,
       "stem.tick",
-      "leaf_fan",
+      "cellos_spic",
       "PASS"
     ],
     [
-      35.881,
-      "clicks",
-      "master",
-      "FAIL"
+      38.9979,
+      "stem.tick",
+      "horns_stac",
+      "PASS"
     ],
     [
-      40.1473,
+      40.0312,
+      "stem.tick",
+      "basses_spic",
+      "PASS"
+    ],
+    [
+      40.0428,
+      "stem.tick",
+      "violins_spic",
+      "PASS"
+    ],
+    [
+      40.1589,
       "stem.tick",
       "manguare",
       "PASS"
     ],
     [
-      90.2258,
+      45.0351,
+      "stem.tick",
+      "trombones_stac",
+      "PASS"
+    ],
+    [
+      45.0351,
+      "stem.tick",
+      "tuba_stac",
+      "PASS"
+    ],
+    [
+      47.299,
+      "stem.tick",
+      "manguare_low",
+      "PASS"
+    ],
+    [
+      60.1513,
+      "stem.tick",
+      "braam",
+      "PASS"
+    ],
+    [
+      63.077,
+      "stem.tick",
+      "cellos_sus",
+      "PASS"
+    ],
+    [
+      74.9902,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      113.4022,
+      82.4572,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      87.4376,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      94.9461,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      96.3801,
       "clicks",
       "master",
       "FAIL"

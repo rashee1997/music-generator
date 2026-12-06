@@ -1,55 +1,57 @@
 {
- "idea": "A person in the dark Amazon is stared at, chased and nearly caught three times by a melanistic jaguar, and the forest goes silent around the cat before it ends.",
+ "idea": "A person in the dark Amazon is stared at, chased and nearly caught three times by a melanistic jaguar; a low piano figure and a snare in two different cycles tell the chase, and the forest goes silent around the cat.",
  "hook": {
   "track": "manguare_far",
   "at_bar": 9,
   "shape": "a five-beat drum sentence: low, low, high, low, high, long-short-short-long-long, played far away first and close later"
  },
  "form": [
-  "stare: the forest is the music and the eyes are the only note",
-  "bolt: the cat's coughs, then the two pulses begin in different cycles",
-  "run: both pulses close one stride a bar and meet at 60 s: a graze",
-  "hush: everything stops; the forest freezes; one paw",
+  "stare: the forest is the music, a low piano D and an Eb a half step above, the glass pair",
+  "bolt: the manguare warns, then the piano cell and the lead line wake on the cat's 2+2+3",
+  "run: both pulses close one stride a bar and meet at 60 s: a graze (piano, sub and braam together)",
+  "hush: everything stops; the forest freezes; piano bells and one violin flutter",
   "igapo: the pulses return out of step; the swipe at 80 s",
   "leap: the pulses lock; the leap at 100 s",
-  "edge: open water, the roar from across the water, insects then frogs, the eyes distant"
+  "edge: open water, the lead steps down to a bare D, insects then frogs, the glass pair distant"
  ],
  "orchestration": [
-  "the manguare pair carries the warning (far) and then the runner's pulse (close) at mf",
-  "jaguar_throat and contact_sub carry the cat's 2+2+3 accents at mf and p",
-  "uru_a and uru_b play in hocket in the gaps of the manguare at mp",
-  "leaf_fan follows the half-strides at pp and eye_shine holds a semitone pair at pp",
-  "the biome igapo_night is the bed and falls silent by rule around the cat",
-  "your heartbeat, breath and steps are foley presets at the head"
+  "the manguare pair carries the warning (far) and then the runner's pulse (close) at mf, its low answer an octave down",
+  "piano_cell (the cat's 2+2+3) and piano_lead (stepwise D phrygian phrases) are the lead, mf to ff",
+  "violin_tense stabs and tremolo bursts a half step off the piano's root, p to f, circling you",
+  "snares on every stride of the runner's 8-cycle, a roll into each contact",
+  "contact_sub and braam at the three contacts; eye_shine holds a semitone pair at pp",
+  "the biome igapo_night is the bed and falls silent by rule around the cat"
  ],
  "bold_choices": [
   {
    "choice": "Two gaits in different accent cycles (8 against 7) that drift and meet every 20 s",
-   "why": "the distance between you and the cat is the offset between two pulses, so the listener hears the cat close in without a riser",
-   "evidence": "score tracks steps_litter/steps_water/manguare (cycle 8) and cat_paws/jaguar_throat/contact_sub (cycle 7); meetings at bars 25, 33 and 41"
+   "why": "the distance between you and the cat is the offset between two pulses: the piano plays the cat's 7 and the snare plays your 8, so the listener hears the cat close in without a riser",
+   "evidence": "score tracks snares/manguare (cycle 8) and piano_cell/contact_sub (cycle 7); meetings at bars 25, 33 and 41"
   },
   {
    "choice": "The forest is an ecology that obeys the cat, not a bed that is muted",
-   "why": "the silence around the stare and the hush is made by the animals' own rules (the biome's freeze rules keyed on the score's sections), so it is a spatial event: the nearest animals stop first",
+   "why": "the silence around the stare and the hush is made by the animals' own rules, so it is a spatial event: the nearest animals stop first",
    "evidence": "presets/environments/igapo_night.json ecology.rules; sections stare and hush"
   },
   {
-   "choice": "The cat is an instrument and an object: a harmonic throat model on its accents and a moving, Doppler-shifted source in the sound field",
-   "why": "the listener should hear where it is, not just that it is loud; it passes over the listener's head at 100 s",
-   "evidence": "hybrid:jaguar_throat, cat_paws trajectory keyframes, leap_air trajectory"
+   "choice": "The violin is the cat: a tense bowed-string hybrid that circles the listener in the sound field and passes overhead at 100 s",
+   "why": "the listener should hear where it is, not just that it is loud",
+   "evidence": "violin_tense trajectory keyframes in the score"
   }
  ],
- "generic_version": "A 4/4 taiko-and-low-strings chase with a riser, a sampled roar and a rainforest-sounds loop under it, loud from 20 s to 100 s.",
+ "generic_version": "A 4/4 taiko-and-low-strings chase with a riser and a rainforest-sounds loop under it, loud from 20 s to 100 s.",
  "copy_ok": [
+  "bass_drum",
+  "basses_spic",
+  "cellos_spic",
+  "hand_drums",
+  "log_drums",
   "manguare",
-  "steps_litter",
-  "steps_water",
-  "cat_paws",
-  "heartbeat",
-  "breath",
-  "leaf_fan",
-  "contact_sub",
-  "jaguar_throat"
+  "manguare_low",
+  "piano_cell",
+  "snare",
+  "snares",
+  "violins_spic"
  ],
  "max_copy_share": 0.6
 }

@@ -227,3 +227,24 @@ All pages below were reached through search on 2026-12-06; a claim marked "snipp
 12. **The cat's side.** The cat leaps over the listener's head at 100 s and comes down in front-left; the roar is from the far bank, to the left. The first draft of the sheet said "behind", which the geometry of the leap does not allow.
 
 13. Katydid carrier lowered to 5.6 kHz (Q 12), power 6e-7 W. At 9.5 kHz the chirps were isolated quiet HF bursts that the delivery click check (6 kHz high-pass, MAD z>8) flagged (4 events in the draft master). Offline probe, katydids alone, 120 s, seeds 7 and 2026: 0 events at x1/x2/x4 gain at 5.6 kHz; 10-100 at 7 kHz. The sourced ordering (katydids above crickets, 3.6 kHz) still holds; the absolute value is ESTIMATE. The cause was the source, so no threshold was touched.
+
+## Redirect (user, second brief): music and ambience only, piano lead
+
+The user rejected the foley version ("no SFX, only ambience and music; even the music is like video games") and asked for: piano as the lead, a tense violin, snares, Amazon native drums, hybrid instruments and the forest ambience, in the manner of full cinematic orchestral writing. Every step, paw, breath, heartbeat and cat-voice track is removed. The forest ambience stays as a bed under the music. The story is told by the music alone.
+
+### Web research (read as search-result text only)
+- URL: https://keele-repository.worktribe.com/OutputFile/455433 and https://www.scribd.com/document/713679699/HZ-Ostinatos - ostinato practice in Zimmer's scores (per search result): the figure keeps its shape and a few notes change on each repeat to follow the chord. Used for the piano figure: the contour is fixed, the pitches follow the root.
+- URL: https://gulfnews.com/entertainment/dunkirk-soundtrack-how-it-all-came-together-1.2066116 - a pulse as the spine of a cue (the Dunkirk watch tick, per search result). Used for the snare: a constant small-drum pulse under the whole chase.
+- URL: https://theconversation.com:443/what-makes-a-film-score-frightening-expert-explains-the-techniques-that-build-tension-and-make-us-jump-216121 - repeated short motifs, tremolo and dissonant string stabs build tension (per search result). Used for the violin: short stabs and tremolo, no sustained lament.
+- URL: https://www.mpg.de/12017337/drummed-speech-rhythm?c=2249 - Bora manguaré pairs carry speech rhythm, each drum two pitches (per search result). Already the basis of the manguare figure.
+- Knowledge base: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md sections 1, 2, 5 (pressure carriers; tension devices: pedal, tremolo, bowing near the bridge, unresolved dissonance; layer a short attack over a sustained patch). Its sample-library note applies: the free dry General MIDI soundfont cannot reach a commercial hybrid score, so every melodic part here is a modelled instrument layered with one sampled layer, and the report says so.
+
+Measured: No measurement found: ESTIMATE for every figure chosen below (piano and violin registers, the snare pattern, the second Amazon drum pitch pair); they are starting values.
+
+### Decisions (redirect)
+13. The lead is a modelled piano layered with a sampled piano (hybrid), low and dry, a repeated cell in D phrygian whose rhythm follows the cat's 2+2+3; it answers the manguare in the gaps and carries the three contacts as low octave strikes.
+14. The violin is a modelled violin layered with a sampled string ensemble (hybrid), played only as short bowed notes (spiccato stabs, tremolo bursts, high ponticello flutters): the brief's earlier bar on crying instruments stands, so no held or vibrato line.
+15. Snares: a General MIDI drum kit part (snare and rim) in the runner's 8-eighth cycle with a roll at each contact. Declared as the fallback backend (a sampled kit has no model).
+16. Amazon drums: the existing manguare hybrid (hook) keeps the warning and the near pulse; a second pair of lower slit-drum voices doubles the hook one octave down from the run on.
+17. Hybrids kept: contact_sub (the sub hit at each contact), a braam at the three contacts, eye_shine (a high glass drone in the stare). Removed: jaguar_throat, uru_pair (flute), leaf_fan, every sfx preset.
+18. The ambience keeps crickets, katydids, frogs, drip, water, canopy air and the night owl. The jaguar roar fauna (howler_answer) is removed because it is a cat voice effect.

@@ -454,77 +454,6 @@
       "sources": [
         "ESTIMATE: the shipped owl_hoot call preset stands in for a tropical owl; no Amazonian owl call was measured. See projects/panther_igapo/reports/research_amazon_night_jaguar_chase.md"
       ]
-    },
-    {
-      "name": "howler_answer",
-      "call": "big_cat_roar",
-      "salience": "foreground",
-      "power_w": 0.0008,
-      "bouts_per_min": 0.5,
-      "first_s": 999.0,
-      "source": {
-        "kind": "glottal_chaos",
-        "rd": 2.0,
-        "subharmonic": 0.3,
-        "chaos": 0.45
-      },
-      "elements": {
-        "roar": {
-          "f0_hz": [
-            [
-              0,
-              320
-            ],
-            [
-              0.5,
-              420
-            ],
-            [
-              1,
-              300
-            ]
-          ],
-          "ms": [
-            2600,
-            4200
-          ]
-        }
-      },
-      "sequence": [
-        "roar"
-      ],
-      "resonator": {
-        "kind": "tract",
-        "segments": [
-          [
-            0.1,
-            4.0
-          ],
-          [
-            0.1,
-            9.0
-          ],
-          [
-            0.08,
-            14.0
-          ]
-        ],
-        "alpha_np_m": 0.02
-      },
-      "niche": {
-        "band_hz": [
-          150,
-          1500
-        ]
-      },
-      "position": {
-        "azimuth": -155.0,
-        "elevation": 30.0,
-        "distance": 120.0
-      },
-      "sources": [
-        "ESTIMATE: a howler-like alarm bark chain; the larynx and the f0 are placeholders (no fundamental measured). Its job is dramaturgical: it answers after contact, as the research note's ecology rule says. See projects/panther_igapo/reports/research_amazon_night_jaguar_chase.md"
-      ]
     }
   ],
   "ecology": {
@@ -590,13 +519,7 @@
             6
           ],
           "fade_ms": 200,
-          "ramp_s": 4,
-          "answer": "howler_answer",
-          "after_ms": [
-            1800,
-            3200
-          ],
-          "p": 0.8
+          "ramp_s": 4
         }
       },
       {
@@ -652,7 +575,6 @@
     "amazon_night_insects",
     "igapo_frog_chorus",
     "canopy_throughfall_drip",
-    "forest_canopy_attenuation",
-    "big_cat_voice"
+    "forest_canopy_attenuation"
   ]
 }

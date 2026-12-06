@@ -3,62 +3,62 @@
   "stage": "mix",
   "stem": null,
   "level": "PASS",
-  "value": 0.900937462695559,
+  "value": 0.8288624656799143,
   "unit": "rho",
   "threshold": 0.5,
-  "margin": 0.40093746269555897,
+  "margin": 0.3288624656799143,
   "worst_times_s": [],
   "calibrated": false,
-  "detail": "Spearman rho 0.90 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "detail": "Spearman rho 0.83 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
   "table": [
     {
       "name": "stare",
       "start_s": 0.0,
       "end_s": 20.0,
       "energy": 0.15,
-      "level_db": -32.35212425681734
+      "level_db": -29.749015025104516
     },
     {
       "name": "bolt",
       "start_s": 20.0,
       "end_s": 40.0,
       "energy": 0.5,
-      "level_db": -27.473304247007167
+      "level_db": -26.23590499400918
     },
     {
       "name": "run",
       "start_s": 40.0,
       "end_s": 60.0,
       "energy": 0.85,
-      "level_db": -22.468425557301547
+      "level_db": -15.715583335794127
     },
     {
       "name": "hush",
       "start_s": 60.0,
       "end_s": 70.0,
       "energy": 0.2,
-      "level_db": -32.57757840430086
+      "level_db": -27.61088583385212
     },
     {
       "name": "igapo",
       "start_s": 70.0,
       "end_s": 90.0,
       "energy": 0.8,
-      "level_db": -19.341565489087074
+      "level_db": -15.917444710437364
     },
     {
       "name": "leap",
       "start_s": 90.0,
       "end_s": 100.0,
       "energy": 0.95,
-      "level_db": -19.20304656490676
+      "level_db": -19.84874980130095
     },
     {
       "name": "edge",
       "start_s": 100.0,
       "end_s": 120.0,
       "energy": 0.2,
-      "level_db": -31.58942258722703
+      "level_db": -30.74445876096973
     }
   ]
 }
