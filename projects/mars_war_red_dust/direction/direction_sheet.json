@@ -5,29 +5,31 @@
   "medium": "film trailer",
   "brief": "90 second epic Mars war movie trailer cue, hybrid orchestral, NASA wind texture, 240 Hz Mars frequency",
   "audience": "cinema and online trailer viewers",
-  "purpose": "Make the viewer feel the weight of a war on a planet that does not want us there",
+  "purpose": "Make the viewer feel the weight of a war already raging on a planet that does not want us there",
   "point_of_view": "the soldiers on the ground, hearing the planet itself",
   "job": [
-    "establish Mars as hostile",
-    "build pressure through machinery and radio",
-    "deliver an unresolved climax",
+    "establish Mars as hostile and already at war",
+    "build relentless pressure through machinery and radio",
+    "deliver an unresolved climax with impacts",
     "leave the title card on a 240 Hz braam"
   ],
-  "story": "A colony on Mars fights a war it cannot win; the planet has the last word",
-  "duration_s": 90.0,
+  "story": "A colony on Mars is under full assault; the planet and the enemy have the last word",
+  "duration_s": 120.0,
   "in_point_s": 0.0,
-  "out_point_s": 90.0,
+  "out_point_s": 120.0,
   "ending": "combination",
   "feel": [
     "tense",
     "dark",
     "epic",
+    "violent",
     "desolate"
   ],
   "avoid_feel": [
     "triumphant",
     "playful",
-    "comic"
+    "comic",
+    "peaceful"
   ],
   "sections": [
     {
@@ -93,19 +95,19 @@
     "comic effects"
   ],
   "pulse": "steady",
-  "tempo_bpm": 100,
+  "tempo_bpm": 120,
   "key": "D",
   "mode": "minor",
-  "energy": 0.9,
+  "energy": 0.95,
   "space": "mars_war__red_dust__red_blood_room",
   "hits_at": [
     10.0,
-    29.0,
-    48.0,
-    58.0,
-    62.0,
-    82.0,
-    84.0
+    30.0,
+    60.0,
+    90.0,
+    100.0,
+    110.0,
+    115.0
   ],
   "hits": [
     {
@@ -116,42 +118,42 @@
       "why": "trailer act boundary"
     },
     {
-      "t": 29.0,
+      "t": 30.0,
       "kind": "musical",
       "sync": "hard",
       "sound": "section accent",
       "why": "trailer act boundary"
     },
     {
-      "t": 48.0,
+      "t": 60.0,
       "kind": "musical",
       "sync": "hard",
       "sound": "section accent",
       "why": "trailer act boundary"
     },
     {
-      "t": 58.0,
+      "t": 90.0,
       "kind": "musical",
       "sync": "hard",
       "sound": "section accent",
       "why": "trailer act boundary"
     },
     {
-      "t": 62.0,
+      "t": 100.0,
       "kind": "musical",
       "sync": "hard",
       "sound": "section accent",
       "why": "trailer act boundary"
     },
     {
-      "t": 82.0,
+      "t": 110.0,
       "kind": "musical",
       "sync": "hard",
       "sound": "section accent",
       "why": "trailer act boundary"
     },
     {
-      "t": 84.0,
+      "t": 115.0,
       "kind": "musical",
       "sync": "hard",
       "sound": "section accent",
@@ -244,7 +246,8 @@
   "intent": {
     "emotions": [
       "tense",
-      "dark_epic"
+      "dark_epic",
+      "violent"
     ],
     "registers": [
       "cinematic",
@@ -253,6 +256,7 @@
     "scenes": [
       "establish",
       "build",
+      "combat",
       "climax",
       "button"
     ],
@@ -260,11 +264,13 @@
       "ostinato",
       "pedal",
       "cluster",
-      "silence_before"
+      "silence_before",
+      "impact"
     ],
     "avoid": [
       "joyful",
-      "playful"
+      "playful",
+      "peaceful"
     ]
   },
   "piece_type": "mars_war__red_dust__red_blood",
@@ -289,5 +295,5 @@
     "preset": "default",
     "notes": "music-only piece: leave enabled false. For a cue against a cut, run scripts/video_score.py and it fills this block."
   },
-  "notes": "Helmet EQ (bandpass 800-2000 Hz) in Acts 0-2, removed in Act 3. 240 Hz Mars frequency anchor."
+  "notes": "War is happening: active combat, not preparation. Helmet EQ (bandpass 800-2000 Hz) in Acts 0-1, removed in Act 2. 240 Hz Mars frequency anchor. Hybrid invented instruments: mars_war_braam, red_dust_machine, combat_choir."
 }

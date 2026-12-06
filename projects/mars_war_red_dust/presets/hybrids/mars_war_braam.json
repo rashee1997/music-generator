@@ -1,0 +1,32 @@
+{
+  "name": "mars_war_braam",
+  "character": "An invented Mars war braam: a modelled trumpet flare an octave above the written line for the brass attack, on a sampled tuba body at written pitch for the sub weight. One stem, two layers; the model leads the front, the sample carries the weight.",
+  "invention": true,
+  "sustain": true,
+  "range": [36, 60],
+  "layers": [
+    {
+      "name": "flare",
+      "source": "model",
+      "instrument": "trumpet",
+      "transpose": 12,
+      "gain_db": -3.0,
+      "pitch_range": [36, 60],
+      "why": "the lip-reed attack and bell formant, placed an octave up so every note has a defined brass front"
+    },
+    {
+      "name": "body",
+      "source": "sf2",
+      "instrument": "tuba",
+      "gain_db": -6.0,
+      "hpf_hz": 40.0,
+      "delay_ms": 8.0,
+      "why": "sampled tuba body under the flare; blooms 8 ms after the model's attack"
+    }
+  ],
+  "sources": [
+    "Wolfe (UNSW), Brass instrument (lip reed) acoustics.",
+    "knowledgebase/sound-design/instrument-acoustics.md"
+  ],
+  "family": "blown_brass"
+}

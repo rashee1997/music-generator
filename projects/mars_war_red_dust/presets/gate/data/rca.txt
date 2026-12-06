@@ -1,6 +1,6 @@
-[UNKNOWN] stem.dropout on bass  -  the analyzer failed
-    stem "bass": longest hole 115 ms (limit 20-1000 ms), floor -85.9 dBFS; 5 hole(s)
-    LibsndfileError: Error opening '/workspace/chats/bdf0bf9e20fdfb83e135ba7a/projects/mars_war_red_dust/out/mars_war_red_dust.wav': System error.
-    tolerance: bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)
-    do next (session): a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note
+[FAULT] stem.dead on extra0  -  a quiet section
+    stem "extra0": own median -29.3 dBFS, worst section shortfall 13.3 dB (limit 12 dB), active sections 3; dropped in a section
+    fix here: the score: the velocities and the dynamics curve in that section, or the part's own level
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
 

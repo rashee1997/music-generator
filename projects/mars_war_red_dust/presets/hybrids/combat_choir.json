@@ -1,0 +1,31 @@
+{
+  "name": "combat_choir",
+  "character": "An invented combat choir: a modelled singing bowl hum for the breath and overtone, on a sampled choir aahs body for the ensemble width. One stem, two layers; the model gives the breath, the sample gives the body.",
+  "invention": true,
+  "sustain": true,
+  "range": [48, 72],
+  "layers": [
+    {
+      "name": "breath",
+      "source": "model",
+      "instrument": "singing_bowl",
+      "gain_db": -4.0,
+      "pitch_range": [48, 72],
+      "why": "friction exciter gives the breath and overtone colour"
+    },
+    {
+      "name": "body",
+      "source": "sf2",
+      "instrument": "choir aahs",
+      "gain_db": -7.0,
+      "delay_ms": 12.0,
+      "hpf_hz": 200.0,
+      "lpf_hz": 6000.0,
+      "why": "sampled choir body under the breath; blooms 12 ms after the model's attack"
+    }
+  ],
+  "sources": [
+    "Vocal texture layering; starting values."
+  ],
+  "family": "voice"
+}
