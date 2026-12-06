@@ -248,3 +248,16 @@ Measured: No measurement found: ESTIMATE for every figure chosen below (piano an
 16. Amazon drums: the existing manguare hybrid (hook) keeps the warning and the near pulse; a second pair of lower slit-drum voices doubles the hook one octave down from the run on.
 17. Hybrids kept: contact_sub (the sub hit at each contact), a braam at the three contacts, eye_shine (a high glass drone in the stare). Removed: jaguar_throat, uru_pair (flute), leaf_fan, every sfx preset.
 18. The ambience keeps crickets, katydids, frogs, drip, water, canopy air and the night owl. The jaguar roar fauna (howler_answer) is removed because it is a cat voice effect.
+
+## Reference analysis (user-supplied `assets/samples/black-jaguar-cinematic-chase.mp3`, measured with librosa, 81 s, stereo)
+
+Measured, not heard. Used to calibrate the *feel* of the chase (energy shape, pulse, weight), not to copy notes.
+
+- **Shape:** 0-20 s quiet (RMS -30 dB, 1.3-2 onsets/s), then an abrupt **+10 dB jump at 20 s** into a full-band wall that stays loud to ~70 s (RMS -18 to -20 dB), then a drop to a quiet tail (-36, then -45 dB).
+- **Weight:** the low band (<150 Hz) rises +14 dB at the jump (26 -> 41-45 dB); the wall is bass-led, not stab-led.
+- **Pulse:** onset autocorrelation peaks at 0.894 s (about 67 bpm, r 0.65 in 20-40 s) with its half at 0.441 s (about 136 bpm); the final 70-81 s shows 0.221 s (about 272, sixteenths of 136). Beat tracker: 129 bpm. So the pulse is a **half-time bar over a 136 bpm sixteenth engine**.
+- **Percussive share:** perc/harm -10 dB through the wall against -17 dB in the intro: the drums drive the loud part.
+- **Harmony:** D centre with Eb (D phrygian colour) in the intro; the bass pitch classes in 40-70 s move to **Eb, then D, E**: a semitone lift under the wall.
+- **Stereo:** L/R correlation 0.54, a wide mix.
+
+Decision 19 (tempo and density, from this analysis): the draft's 84 bpm with sparse stabs reads as cautious walking (user feedback), so the run is rebuilt on a ~136 bpm sixteenth engine with a half-time snare/bass-drum bar, the loud wall enters at the end of the stare (not at 40 s) and stays continuous, the low band leads, the bass lifts a semitone in the middle, and the quiet drop happens at the last contact.
