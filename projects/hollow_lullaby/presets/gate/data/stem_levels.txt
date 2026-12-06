@@ -12,11 +12,11 @@ creaks,Theme,-22.4,-22.22,0.6
 creaks,Haunting,-19.28,-20.28,0.75
 creaks,Apparition,-21.01,-17.78,1.0
 creaks,Return,-22.23,-26.9,0.35
-drone,Invocation,-21.01,-23.34,0.35
-drone,Theme,-18.66,-18.66,0.6
-drone,Haunting,-17.54,-16.72,0.75
-drone,Apparition,-16.12,-14.22,1.0
-drone,Return,-19.94,-23.34,0.35
+drone,Invocation,-23.0,-23.77,0.35
+drone,Theme,-19.08,-19.08,0.6
+drone,Haunting,-18.1,-17.15,0.75
+drone,Apparition,-16.47,-14.65,1.0
+drone,Return,-21.49,-23.77,0.35
 heart,Invocation,-31.06,-32.84,0.35
 heart,Theme,-28.16,-28.16,0.6
 heart,Haunting,-27.27,-26.22,0.75

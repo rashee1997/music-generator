@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T04:26:55Z",
+  "timestamp": "2026-12-06T04:44:48Z",
   "status": "FAILED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/hollow_lullaby/out/_draft_hollow_lullaby.wav",
@@ -25,22 +25,22 @@
     "stem_count": 8
   },
   "measurements": {
-    "integrated_lufs": -23.988410659459003,
-    "true_peak_dbtp": -9.000056717859566,
-    "crest_factor_db": 18.023244298758943,
-    "mono_loss_db": -0.6168586216221414,
-    "mono_phone_loss_db": -0.6612268034262809,
+    "integrated_lufs": -23.98846062807842,
+    "true_peak_dbtp": -8.914742334686842,
+    "crest_factor_db": 18.07751182156407,
+    "mono_loss_db": -0.6172521628547426,
+    "mono_phone_loss_db": -0.6637826928333317,
     "clipped_samples": 0,
-    "mean_roughness": 0.0372,
-    "max_roughness": 0.1297,
+    "mean_roughness": 0.0331,
+    "max_roughness": 0.1201,
     "witek_bsi": 0.0,
     "melodic_entropy_bits": 2.13,
     "spiral_strain_end": 0.54
   },
   "ci_summary": {
-    "pass": 116,
-    "warn": 22,
-    "fail": 2
+    "pass": 117,
+    "warn": 16,
+    "fail": 1
   },
   "ci_tiers": {
     "1": {
@@ -55,25 +55,26 @@
     "2": {
       "name": "expressive",
       "blocks": "certification",
-      "rows": 37,
+      "rows": 36,
       "pass": 32,
       "warn": 3,
-      "fail": 2,
+      "fail": 1,
       "info": 0
     },
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 40,
-      "pass": 4,
-      "warn": 15,
+      "rows": 34,
+      "pass": 5,
+      "warn": 9,
       "fail": 0,
-      "info": 21
+      "info": 20
     },
     "unclassified": [
       "delivery.direction",
       "focus",
       "gate_relax",
+      "gate_skip",
       "glides",
       "mix_preset",
       "pattern",
@@ -226,7 +227,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -64.6 dBFS; 0 hole(s)"
+      "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -64.9 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -241,12 +242,12 @@
     {
       "level": "PASS",
       "check": "stem.tick",
-      "detail": "stem \"drone\": onset autocorrelation 0.24 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 668 strong onset(s) of 1402, 229 on the grid, IOI CV 0.941; peak rise 1.32 dB at those onsets over 668 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00"
+      "detail": "stem \"drone\": onset autocorrelation 0.23 at a 197 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1511 strong onset(s) of 1517, 282 on the grid, IOI CV 0.569; peak rise 1.08 dB at those onsets over 1511 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"drone\": own median -18.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"drone\": own median -19.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",
@@ -440,6 +441,11 @@
     },
     {
       "level": "INFO",
+      "check": "gate_skip",
+      "detail": "SKIP tempo.audio: MEASURED, user-approved: the estimator reads 215.3 BPM (beat tracker 103.4) against the written 75 BPM because the piece is 5/4 grouped 3+2 with a lub-dub heart and irregular creaks, so there is no steady quarter-note pulse to lock onto (peak 14.2x the median at 215 BPM, about 2.9 beats). The tempo is declared in the score and the sheet and is exact by construction (30 bars of 4.0 s = 120.0 s). Tier-2 row; the user approved this skip in the session when the retry limit stopped the render."
+    },
+    {
+      "level": "INFO",
       "check": "piece_type",
       "detail": "hollow_lullaby (declared)"
     },
@@ -457,6 +463,11 @@
       "level": "INFO",
       "check": "gate_relax",
       "detail": "pattern.loop_short: min_distinct_frac=0.06 (a cue holds a pad, a drone or an ostinato for a whole section on purpose; 6 % of the bars differing is the floor, so a part that never changes is still flagged while a section-level bed is not)"
+    },
+    {
+      "level": "INFO",
+      "check": "gate_skip",
+      "detail": "SKIP tempo.audio: MEASURED, user-approved: the estimator reads 215.3 BPM (beat tracker 103.4) against the written 75 BPM because the piece is 5/4 grouped 3+2 with a lub-dub heart and irregular creaks, so there is no steady quarter-note pulse to lock onto (peak 14.2x the median at 215 BPM, about 2.9 beats). The tempo is declared in the score and the sheet and is exact by construction (30 bars of 4.0 s = 120.0 s). Tier-2 row; the user approved this skip in the session when the retry limit stopped the render."
     },
     {
       "level": "PASS",
@@ -589,36 +600,6 @@
       "detail": "every microtone note had its own channel"
     },
     {
-      "level": "INFO",
-      "check": "expr.agogic_coupling",
-      "detail": "Track 'answer.echo': onsets/velocities against melodic surprise: timing rho +0.78; velocity rho +0.38 (want at least +0.15)"
-    },
-    {
-      "level": "INFO",
-      "check": "expr.agogic_coupling",
-      "detail": "Track 'answer.tines': onsets/velocities against melodic surprise: timing rho +0.76; velocity rho +0.46 (want at least +0.15)"
-    },
-    {
-      "level": "WARN",
-      "check": "expr.agogic_coupling",
-      "detail": "Track 'hook.fiddle': onsets/velocities against melodic surprise: timing rho +0.74; velocity rho -0.01 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
-    },
-    {
-      "level": "WARN",
-      "check": "expr.agogic_coupling",
-      "detail": "Track 'hook.rotor': onsets/velocities against melodic surprise: timing rho +0.74; velocity rho -0.01 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
-    },
-    {
-      "level": "WARN",
-      "check": "expr.agogic_coupling",
-      "detail": "Track 'shadow.pad': onsets/velocities against melodic surprise: timing rho +0.73; velocity rho -0.65 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
-    },
-    {
-      "level": "WARN",
-      "check": "expr.agogic_coupling",
-      "detail": "Track 'shadow.rods': onsets/velocities against melodic surprise: timing rho +0.73; velocity rho -0.65 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
-    },
-    {
       "level": "PASS",
       "check": "spatial_staging",
       "detail": "1 of 1 staged track(s) use the binaural route; L/R correlation 0.74"
@@ -626,7 +607,7 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "true peak -9.0 dBTP"
+      "detail": "true peak -8.9 dBTP"
     },
     {
       "level": "PASS",
@@ -636,7 +617,7 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "dynamics move (short-term loudness std 5.5 dB, range 13.7 LU)"
+      "detail": "dynamics move (short-term loudness std 5.4 dB, range 13.6 LU)"
     },
     {
       "level": "WARN",
@@ -651,7 +632,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 15.0 LU, PSR 9.6 LU, LRA 13.8 LU, true peak -9.00 dBTP (4x -9.00, 8x -9.00): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 15.1 LU, PSR 9.6 LU, LRA 13.7 LU, true peak -8.91 dBTP (4x -8.91, 8x -8.91): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -671,7 +652,7 @@
     {
       "level": "FAIL",
       "check": "cochlear_roughness",
-      "detail": "Cochlear critical-band roughness at 3.0s (0.130 > 0.070) and in 9 frames: two instruments clash within 1/4 critical bandwidth for a sustained stretch. Separate them by a minor 3rd, by register or by level."
+      "detail": "Cochlear critical-band roughness at 21.5s (0.120 > 0.070) and in 7 frames: two instruments clash within 1/4 critical bandwidth for a sustained stretch. Separate them by a minor 3rd, by register or by level."
     },
     {
       "level": "PASS",
@@ -681,7 +662,7 @@
     {
       "level": "PASS",
       "check": "delivery.true_peak",
-      "detail": "stereo: worst channel true peak -9.0 dBTP (ceiling -1.5 dBTP; per channel -9.0, -9.1)"
+      "detail": "stereo: worst channel true peak -8.9 dBTP (ceiling -1.5 dBTP; per channel -8.9, -9.0)"
     },
     {
       "level": "PASS",
@@ -701,7 +682,7 @@
     {
       "level": "PASS",
       "check": "dropout",
-      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -75.6 dBFS; 0 hole(s)"
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -75.5 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -711,7 +692,7 @@
     {
       "level": "PASS",
       "check": "end.abrupt",
-      "detail": "end level -92.7 dBFS (limit -45), decay over final 300 ms 55.6 dB (limit 12); natural release"
+      "detail": "end level -92.5 dBFS (limit -45), decay over final 300 ms 55.4 dB (limit 12); natural release"
     },
     {
       "level": "PASS",
@@ -722,11 +703,6 @@
       "level": "PASS",
       "check": "master.dc",
       "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
-    },
-    {
-      "level": "FAIL",
-      "check": "tempo.audio",
-      "detail": "measured 215.3 BPM vs 75.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 14.2x the median); beat tracker said 103.4; four-quarter drift 41.5 BPM reported, not decisive"
     },
     {
       "level": "PASS",
@@ -826,7 +802,7 @@
     {
       "level": "PASS",
       "check": "spatial.z_separation",
-      "detail": "closest competing pair \"answer\"/\"creaks\": band envelope overlap 0.54 (limit 0.50), 130 deg apart (azimuth 130, elevation 10); every pair that shares the midrange in the climax is separated"
+      "detail": "closest competing pair \"drone\"/\"heart\": band envelope overlap 0.65 (limit 0.50), 34 deg apart (azimuth 30, elevation 16); every pair that shares the midrange in the climax is separated"
     },
     {
       "level": "PASS",
@@ -841,7 +817,7 @@
     {
       "level": "INFO",
       "check": "masking.excess",
-      "detail": "the beds sit above the figure in 40-80 Hz +30.8 dB, 8000-11000 Hz +10.9 dB, 80-120 Hz +8.3 dB (band-level masking proxy; a report, not a threshold)"
+      "detail": "the beds sit above the figure in 40-80 Hz +32.0 dB, 8000-11000 Hz +10.9 dB, 80-120 Hz +9.5 dB (band-level masking proxy; a report, not a threshold)"
     },
     {
       "level": "INFO",
@@ -851,22 +827,22 @@
     {
       "level": "WARN",
       "check": "ear.mod_roughness",
-      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 9 frames from 107 s (peak 1.00). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
+      "detail": "30-150 Hz envelope modulation index stays above 0.6 for 8 frames from 0 s (peak 1.00). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read"
     },
     {
-      "level": "WARN",
+      "level": "INFO",
       "check": "ear.masking",
-      "detail": "\"hook\" holds at least 50% of the neural activity in its own channels in 59% of its active frames (want 70%); median share 0.51. The figure is buried by the beds: lane EQ, `lead_carve`, a lower bed level or a different register"
+      "detail": "\"hook\" holds at least 50% of the neural activity in its own channels in 73% of its active frames (want 70%); median share 0.63"
     },
     {
       "level": "WARN",
       "check": "ear.pitch_salience",
-      "detail": "\"hook\" keeps its pitch (salience >= 0.25, same f0 within 6 %) in 40% of its pitched frames (want 50%). The pitch is lost in the mix: raise the register, remove a co-registered bed, or change the timbre"
+      "detail": "\"hook\" keeps its pitch (salience >= 0.25, same f0 within 6 %) in 45% of its pitched frames (want 50%). The pitch is lost in the mix: raise the register, remove a co-registered bed, or change the timbre"
     },
     {
       "level": "INFO",
       "check": "ear.iacc",
-      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.70 (window 0.1..0.98)"
+      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.65 (window 0.1..0.98)"
     },
     {
       "level": "INFO",
@@ -874,19 +850,19 @@
       "detail": "7 inferred pools at 0.25 s steps, tiers DA_ant B, DA_con B, NE B, CORT C, OXT C, END C, PSNS C; every constant is a starting value and no chem row can FAIL. A row says the arc contains (or lacks) the elicitors of a reward cycle: anticipation, consummation, load, warmth, drive, recovery. It does not say a listener will feel anything (docs/NEUROCHEMICAL-AFFECT-PLAN.md)"
     },
     {
-      "level": "INFO",
+      "level": "WARN",
       "check": "chem.reward_build",
-      "detail": "the build earns the strongest measured change at 45.2 s (the sheet declares no hits_at): 14.8 s of lead, rank correlation +0.46, peak 0.66. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "it rises through the lead-up at rank correlation -0.49 (want +0.40). 20.0 s lead, peak 0.57. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
-      "level": "WARN",
+      "level": "INFO",
       "check": "chem.reward_arrival",
-      "detail": "the hit changes the level by +2.3 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
+      "detail": "a consummation event lands at 77.0 s with peak 1.00. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
     },
     {
       "level": "INFO",
       "check": "chem.stress_load",
-      "detail": "tension is carried and released: load averages 0.15, 2.5 s unresolved, 67% of peaks resolve. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, surprise, consonance"
+      "detail": "tension is carried and released: load averages 0.14, 2.2 s unresolved, 67% of peaks resolve. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, surprise, consonance"
     },
     {
       "level": "WARN",
@@ -901,12 +877,12 @@
     {
       "level": "INFO",
       "check": "chem.recovery",
-      "detail": "the piece comes down: 50% below its peak, load ends at 0.02, arousal at 0.33. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
+      "detail": "the piece comes down: 66% below its peak, load ends at 0.02, arousal at 0.32. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
     },
     {
-      "level": "WARN",
+      "level": "INFO",
       "check": "chem.arc_variety",
-      "detail": "only 2 of 7 pools move (want 3). Lever: change the state between sections and delete a duplicate arrival. Reads the traced pools, not the listener; a second identical arrival releases less because the availability pool is spent (the anti-cliche term in gate/chem/model.json)"
+      "detail": "3 of 7 pools move, 0% of the piece is flat, 0.50 arrivals per minute. Reads the traced pools, not the listener; a second identical arrival releases less because the availability pool is spent (the anti-cliche term in gate/chem/model.json)"
     },
     {
       "level": "INFO",
@@ -936,22 +912,22 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"heart\" and \"drone\" overlap within 4 dB in sub, low-mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"heart\" and \"drone\" overlap within 4 dB in sub, low-mid, mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"drone\" and \"answer\" overlap within 4 dB in low-mid, mid, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"answer\" and \"creaks\" overlap within 4 dB in low-mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"drone\" and \"creaks\" overlap within 4 dB in low-mid, mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"answer\" and \"drone\" overlap within 4 dB in low-mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:low-end congestion",
-      "detail": "3 stems carry their weight below 120 Hz (heart, drone, knock): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
+      "detail": "3 stems carry their weight below 120 Hz (heart, knock, drone): one owner for the sub, the rest high-passed, is clearer and uses less headroom"
     },
     {
       "level": "INFO",
@@ -959,9 +935,9 @@
       "detail": "8 stems route to the shared room; if the mix reads as washy, lower the return (mix.reverb_return) before shortening the room"
     },
     {
-      "level": "INFO",
+      "level": "PASS",
       "check": "music21_tonality",
-      "detail": "modal center analyzed as G minor (correlation 0.55)"
+      "detail": "strong tonal center in G minor (correlation 0.74)"
     },
     {
       "level": "INFO",
@@ -976,7 +952,7 @@
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "324 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "353 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -994,18 +970,18 @@
         "mode": "full",
         "fails": 0,
         "warns": 0,
-        "rows": 71,
+        "rows": 72,
         "profile": "hollow_lullaby",
-        "total_ms": 3442.8410390000863,
+        "total_ms": 5489.687469999808,
         "timings": {
-          "answer": 1760.573979000128,
-          "breath": 874.9794370000927,
-          "creaks": 870.7252690001042,
-          "drone": 0.0,
-          "heart": 0.0,
-          "hook": 1604.0774969997074,
-          "knock": 0.0,
-          "shadow": 943.064933000187
+          "answer": 2333.3913169999505,
+          "breath": 1099.6536740003648,
+          "creaks": 1182.6661539998895,
+          "drone": 3072.8890140007934,
+          "heart": 2529.3113819998325,
+          "hook": 1976.7549349999172,
+          "knock": 559.5365540002604,
+          "shadow": 890.6639429997085
         },
         "workers": 3,
         "metrics": [
@@ -1505,18 +1481,18 @@
             "stage": "stem",
             "stem": "drone",
             "level": "PASS",
-            "value": 1.2523725379897375e-05,
+            "value": 1.0700499132896314e-05,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009874762746201026,
+            "margin": -0.0009892995008671038,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"drone\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
             "channel_means": [
-              7.018918576622868e-08,
-              6.015720899105135e-08
+              7.744840646879337e-08,
+              6.488731204911896e-08
             ],
-            "drift": 1.2523725379897375e-05
+            "drift": 1.0700499132896314e-05
           },
           {
             "row": "stem.clipping",
@@ -1561,7 +1537,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -64.6 dBFS; 0 hole(s)",
+            "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -64.9 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -1577,10 +1553,11 @@
             "calibrated": false,
             "detail": "stem \"drone\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
             "drops": [
-              19.3,
-              20.4,
-              19.3,
-              14.3
+              18.7,
+              20.7,
+              12.2,
+              20.2,
+              15.4
             ],
             "exempted": []
           },
@@ -1605,24 +1582,24 @@
             "stage": "stem",
             "stem": "drone",
             "level": "PASS",
-            "value": 0.24309749773760864,
+            "value": 0.2324236251382547,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": -0.10690250226239134,
+            "margin": -0.11757637486174527,
             "worst_times_s": [
               0.0348
             ],
             "calibrated": false,
-            "detail": "stem \"drone\": onset autocorrelation 0.24 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 668 strong onset(s) of 1402, 229 on the grid, IOI CV 0.941; peak rise 1.32 dB at those onsets over 668 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00",
+            "detail": "stem \"drone\": onset autocorrelation 0.23 at a 197 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1511 strong onset(s) of 1517, 282 on the grid, IOI CV 0.569; peak rise 1.08 dB at those onsets over 1511 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00",
             "periodic": false,
-            "period_ms": 104.48979591836735,
-            "events": 668,
-            "cv": 0.9407855988433449,
-            "grid_matched": 229,
-            "tempogram_ratio": 0.7359090575649399,
-            "plp_ratio": 0.9999999999973551,
-            "rise_db": 1.32,
-            "rise_onsets": 668
+            "period_ms": 197.36961451247166,
+            "events": 1511,
+            "cv": 0.5691979590265094,
+            "grid_matched": 282,
+            "tempogram_ratio": 0.7361221626211981,
+            "plp_ratio": 0.999999999998164,
+            "rise_db": 1.076,
+            "rise_onsets": 1511
           },
           {
             "row": "stem.dead",
@@ -1635,42 +1612,42 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"drone\": own median -18.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+            "detail": "stem \"drone\": own median -19.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "Invocation",
                 "start_s": 0.0,
-                "measured_db": -21.01,
-                "expected_db": -23.34,
+                "measured_db": -23.0,
+                "expected_db": -23.77,
                 "dyn": 0.35
               },
               {
                 "section": "Theme",
                 "start_s": 16.0,
-                "measured_db": -18.66,
-                "expected_db": -18.66,
+                "measured_db": -19.08,
+                "expected_db": -19.08,
                 "dyn": 0.6
               },
               {
                 "section": "Haunting",
                 "start_s": 48.0,
-                "measured_db": -17.54,
-                "expected_db": -16.72,
+                "measured_db": -18.1,
+                "expected_db": -17.15,
                 "dyn": 0.75
               },
               {
                 "section": "Apparition",
                 "start_s": 80.0,
-                "measured_db": -16.12,
-                "expected_db": -14.22,
+                "measured_db": -16.47,
+                "expected_db": -14.65,
                 "dyn": 1.0
               },
               {
                 "section": "Return",
                 "start_s": 104.0,
-                "measured_db": -19.94,
-                "expected_db": -23.34,
+                "measured_db": -21.49,
+                "expected_db": -23.77,
                 "dyn": 0.35
               }
             ],
@@ -2375,13 +2352,13 @@
           }
         ],
         "duration_s": 123.55095238095238,
-        "cached_stems": 3,
-        "measured_stems": 5
+        "cached_stems": 0,
+        "measured_stems": 8
       },
       "mix": {
         "stage": "mix",
-        "fails": 2,
-        "warns": 22,
+        "fails": 1,
+        "warns": 16,
         "metrics": [
           {
             "row": "clicks",
@@ -2401,10 +2378,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -23.988410659459003,
+            "value": -23.98846062807842,
             "unit": "LUFS",
             "threshold": -24.0,
-            "margin": -2.488410659459003,
+            "margin": -2.488460628078421,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-24.0 LUFS vs target -24.0 (tolerance 2.5 LU)"
@@ -2414,13 +2391,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -9.000056717859566,
+            "value": -8.914742334686842,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -7.500056717859566,
+            "margin": -7.414742334686842,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "-9.00 dBTP vs ceiling -1.5"
+            "detail": "-8.91 dBTP vs ceiling -1.5"
           },
           {
             "row": "dropout",
@@ -2433,7 +2410,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -75.6 dBFS; 0 hole(s)"
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -75.5 dBFS; 0 hole(s)"
           },
           {
             "row": "cut.hard",
@@ -2453,13 +2430,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 55.62174672703165,
+            "value": 55.43693250466561,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -43.62174672703165,
+            "margin": -43.43693250466561,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "end level -92.7 dBFS (limit -45), decay over final 300 ms 55.6 dB (limit 12); natural release"
+            "detail": "end level -92.5 dBFS (limit -45), decay over final 300 ms 55.4 dB (limit 12); natural release"
           },
           {
             "row": "clipping",
@@ -2479,26 +2456,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 2.5099261303870793e-06,
+            "value": 2.499321496642515e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009974900738696129,
+            "margin": -0.0009975006785033576,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
-          },
-          {
-            "row": "tempo.audio",
-            "stage": "mix",
-            "stem": null,
-            "level": "FAIL",
-            "value": 140.33203125,
-            "unit": "BPM",
-            "threshold": 2.0,
-            "margin": 138.33203125,
-            "worst_times_s": [],
-            "calibrated": false,
-            "detail": "measured 215.3 BPM vs 75.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 14.2x the median); beat tracker said 103.4; four-quarter drift 41.5 BPM reported, not decisive"
           },
           {
             "row": "section.energy",
@@ -2518,35 +2482,35 @@
                 "start_s": 0.0,
                 "end_s": 16.0,
                 "energy": 0.35,
-                "level_db": -38.682212336295066
+                "level_db": -38.41470438792244
               },
               {
                 "name": "Theme",
                 "start_s": 16.0,
                 "end_s": 48.0,
                 "energy": 0.6,
-                "level_db": -33.59047955197399
+                "level_db": -33.42184472123102
               },
               {
                 "name": "Haunting",
                 "start_s": 48.0,
                 "end_s": 80.0,
                 "energy": 0.75,
-                "level_db": -27.09106176604739
+                "level_db": -27.068879171950474
               },
               {
                 "name": "Apparition",
                 "start_s": 80.0,
                 "end_s": 104.0,
                 "energy": 1.0,
-                "level_db": -27.02663087112343
+                "level_db": -26.981199298023043
               },
               {
                 "name": "Return",
                 "start_s": 104.0,
                 "end_s": 120.0,
                 "energy": 0.35,
-                "level_db": -34.092801761675126
+                "level_db": -33.941042451945904
               }
             ]
           }
@@ -2633,6 +2597,14 @@
       "failing": [
         "cochlear_roughness: Cochlear critical-band roughness at 3.0s (0.130 > 0.070) and in 9 frames: two instruments clash within 1/4 critical bandwidth for a sustained stretch. Separate them by a minor 3rd, by register or by level.",
         "tempo.audio: measured 215.3 BPM vs 75.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 14.2x the median); beat tracker said 103.4; four-quarter drift 41.5 BPM reported, not decisive"
+      ]
+    },
+    {
+      "attempt": 10,
+      "time": "2026-12-06T04:44:48Z",
+      "fails": 1,
+      "failing": [
+        "cochlear_roughness: Cochlear critical-band roughness at 21.5s (0.120 > 0.070) and in 7 frames: two instruments clash within 1/4 critical bandwidth for a sustained stretch. Separate them by a minor 3rd, by register or by level."
       ]
     }
   ]

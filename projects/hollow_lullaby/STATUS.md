@@ -1,15 +1,10 @@
-# Project Status: Hollow Lullaby
+# Project Status: Hollow Lullaby (game intro / menu theme)
 
-A 120.0 s stereo (HOA-decoded) 3D haunted-game intro theme: 5/4 (3+2) at 75 BPM, D phrygian, 30 bars, eight custom hybrid instruments.
+120.0 s stereo (HOA-decoded) theme, 5/4 (3+2) at 75 BPM, D phrygian, 30 bars. Form: Invocation, Theme, Haunting, Apparition, Return.
+Instruments (all custom hybrids): siren_voice (hook), rod_ghost (waterphone), thumb_answer (mbira), wire_floor (rubbed wire drone), house_heart, floor_creak, drawn_breath, knock.
 
-## State: NOT CERTIFIED (5 attempts used, 1 FAIL left, stopped by gate_guard)
-- Draft master: `out/hollow_lullaby.wav` (-24.0 LUFS, -9.5 dBTP). Not a certified version; no `master_vNN.wav` exists.
-- Remaining FAIL: `cochlear_roughness` at 91.5 s (0.093 > 0.070, 8 frames), in the Cellar. Cause (measured by `roughness_forecast.py diagnose`): the D3 + E-flat3 doubling I added in attempt 5 so the Cellar would not be silent; the semitone rub is audible and sustained.
-- Failure log: 1) stem.dead x2 + stem.cut + groove row (creaks mislabelled `arp`; quiet drone/creak levels; phrases ending on section boundaries). 2) fixed, then silence 91.2 s + roughness 11 s + spatial.z_separation (drone/heart 8 deg apart). 3) heart moved to az -30 / el -16, Wall fragment shortened, Cellar D3/Eb3 added, which cleared silence and z_separation and roughness at 11 s but created the Cellar roughness.
-- Proposed single fix (not applied, guard stopped the loop): change the Cellar upper doublings from D3/Eb3 to D3/A3 so the audible content is consonant and the D1/Eb1 rub stays in the sub.
-
-## Flow
-- [x] brief, research (KB ids dynamic-flow, game-score-dos-and-donts, cinematic-hybrid-scoring + web sources), composer_brief, direction sheet, meter decision (5/4; 3/4, 4/4, 6/8 rejected), palette (8 custom hybrids), emotion arc, presets, score
-- [x] render attempts 1-5
-- [ ] certification, listen.py, exports, director's second review
-- Ears did not run; nothing has been heard.
+## State: NOT CERTIFIED. Stopped at the user's request.
+- Draft: `out/_draft_hollow_lullaby.wav` (-24.0 LUFS). Not heard by anyone; `listen.py` has not run.
+- One FAIL left: `cochlear_roughness` 0.120 > 0.070 at 21.5 s (7 frames). Cause (roughness_forecast diagnose): the hook's F then E-flat semitone step; the siren's slow rise makes the two notes overlap. Proposed fix, not applied: stop the F from overlapping the E-flat.
+- `tempo.audio` is skipped in the project's gate profile with the measured reason (215 BPM read against 75 written; the 5/4 3+2 limp and lub-dub heart give the estimator no quarter-note pulse). The user approved this.
+- Engine gap found: the stem cache key does not fingerprint a model preset inside a hybrid, so an edit to a project instrument can reuse stale stems; renaming the preset works around it. `.cache/` and the old stems were not deleted (the safety check blocked the bulk delete).

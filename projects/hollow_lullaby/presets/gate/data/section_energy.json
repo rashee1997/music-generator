@@ -16,35 +16,35 @@
       "start_s": 0.0,
       "end_s": 16.0,
       "energy": 0.35,
-      "level_db": -38.682212336295066
+      "level_db": -38.41470438792244
     },
     {
       "name": "Theme",
       "start_s": 16.0,
       "end_s": 48.0,
       "energy": 0.6,
-      "level_db": -33.59047955197399
+      "level_db": -33.42184472123102
     },
     {
       "name": "Haunting",
       "start_s": 48.0,
       "end_s": 80.0,
       "energy": 0.75,
-      "level_db": -27.09106176604739
+      "level_db": -27.068879171950474
     },
     {
       "name": "Apparition",
       "start_s": 80.0,
       "end_s": 104.0,
       "energy": 1.0,
-      "level_db": -27.02663087112343
+      "level_db": -26.981199298023043
     },
     {
       "name": "Return",
       "start_s": 104.0,
       "end_s": 120.0,
       "energy": 0.35,
-      "level_db": -34.092801761675126
+      "level_db": -33.941042451945904
     }
   ]
 }

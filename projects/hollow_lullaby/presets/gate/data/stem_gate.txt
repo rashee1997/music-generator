@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 3443 ms
+stem gate: 0 FAIL, 0 WARN, 72 rows, profile hollow_lullaby, 5490 ms
 [PASS] stem.dc: stem "answer": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "answer": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "answer": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -27,11 +27,11 @@ stem gate: 0 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 3443 ms
 [PASS] stem.dc: stem "drone": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "drone": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "drone": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "drone": longest hole 0 ms (limit 20-1000 ms), floor -64.6 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "drone": longest hole 0 ms (limit 20-1000 ms), floor -64.9 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "drone": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "drone": audible span 0.000-120.875 s against score notes 0.000-120.000 s: leading silence 0 ms, trailing silence -875 ms (limit 25 ms)
-[PASS] stem.tick: stem "drone": onset autocorrelation 0.24 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 668 strong onset(s) of 1402, 229 on the grid, IOI CV 0.941; peak rise 1.32 dB at those onsets over 668 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00
-[PASS] stem.dead: stem "drone": own median -18.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.tick: stem "drone": onset autocorrelation 0.23 at a 197 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1511 strong onset(s) of 1517, 282 on the grid, IOI CV 0.569; peak rise 1.08 dB at those onsets over 1511 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00
+[PASS] stem.dead: stem "drone": own median -19.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "drone": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "heart": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "heart": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -70,3 +70,4 @@ stem gate: 0 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 3443 ms
 [INFO] focus: judged around a line the ear can follow
 [INFO] focus: the piece declares a melody focus, so the glass-voice lullaby must be measurable as the figure; the drone and heart are the floor, not the subject
 [INFO] gate_relax: pattern.loop_short: min_distinct_frac=0.06 (a cue holds a pad, a drone or an ostinato for a whole section on purpose; 6 % of the bars differing is the floor, so a part that never changes is still flagged while a section-level bed is not)
+[INFO] gate_skip: SKIP tempo.audio: MEASURED, user-approved: the estimator reads 215.3 BPM (beat tracker 103.4) against the written 75 BPM because the piece is 5/4 grouped 3+2 with a lub-dub heart and irregular creaks, so there is no steady quarter-note pulse to lock onto (peak 14.2x the median at 215 BPM, about 2.9 beats). The tempo is declared in the score and the sheet and is exact by construction (30 bars of 4.0 s = 120.0 s). Tier-2 row; the user approved this skip in the session when the retry limit stopped the render.

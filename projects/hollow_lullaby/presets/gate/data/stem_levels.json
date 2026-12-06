@@ -112,36 +112,36 @@
         {
           "section": "Invocation",
           "start_s": 0.0,
-          "measured_db": -21.01,
-          "expected_db": -23.34,
+          "measured_db": -23.0,
+          "expected_db": -23.77,
           "dyn": 0.35
         },
         {
           "section": "Theme",
           "start_s": 16.0,
-          "measured_db": -18.66,
-          "expected_db": -18.66,
+          "measured_db": -19.08,
+          "expected_db": -19.08,
           "dyn": 0.6
         },
         {
           "section": "Haunting",
           "start_s": 48.0,
-          "measured_db": -17.54,
-          "expected_db": -16.72,
+          "measured_db": -18.1,
+          "expected_db": -17.15,
           "dyn": 0.75
         },
         {
           "section": "Apparition",
           "start_s": 80.0,
-          "measured_db": -16.12,
-          "expected_db": -14.22,
+          "measured_db": -16.47,
+          "expected_db": -14.65,
           "dyn": 1.0
         },
         {
           "section": "Return",
           "start_s": 104.0,
-          "measured_db": -19.94,
-          "expected_db": -23.34,
+          "measured_db": -21.49,
+          "expected_db": -23.77,
           "dyn": 0.35
         }
       ]
