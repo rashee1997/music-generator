@@ -1,0 +1,574 @@
+{
+ "schema": "biome/1",
+ "name": "ghats_night",
+ "character": "An evergreen forest interior in the Kerala Western Ghats at about 1 a.m., 21 C and 95 % RH under a closed canopy: an unbroken bed of crickets and katydids, bush and tree frogs in three bands, canopy drip and a small stream below, a wood owl and a frogmouth far off and a barking deer that answers when the cat is close. The bed never stops for the full 120 s; only the foreground callers fall silent for short windows near the cat, and the whole forest is what is left when the music stops at 100 s.",
+ "world": {
+  "g_m_s2": 9.81,
+  "listener": {
+   "medium": "air",
+   "height_m": 1.6
+  }
+ },
+ "medium": {
+  "model": "iso9613",
+  "gas": {
+   "molar_mass_kg_mol": 0.02897,
+   "gamma": 1.4,
+   "viscosity_pa_s": 1.81e-05,
+   "prandtl": 0.71
+  },
+  "state": {
+   "temperature_k": 294.15,
+   "pressure_pa": 91000,
+   "rh_percent": 95
+  },
+  "boundary": {
+   "canopy": {
+    "excess_db_per_m": [
+     [
+      1000,
+      0.019
+     ],
+     [
+      4000,
+      0.076
+     ],
+     [
+      8000,
+      0.15
+     ],
+     [
+      16000,
+      0.3
+     ]
+    ],
+    "sources": [
+     "Neotropical (French Guiana) forest habitat attenuation 0.011-0.019 dB/kHz/m (arXiv 2211.16077); the top of the range is used, linear in frequency. Cross-check: Piercy and Daigle 1998, 0.04 dB/m at 500 Hz and 0.12 dB/m at 8 kHz. See projects/panther_igapo/reports/research_amazon_night_jaguar_chase.md"
+    ]
+   },
+   "ground": {
+    "material": "soil",
+    "height_m": 0.0
+   }
+  },
+  "level_ref": {
+   "basis": "power",
+   "p_ref_pa": 2e-05
+  },
+  "sources": [
+   "ISO 9613-1 for the absorption",
+   "21 C, 95 % RH, 91 kPa (about 900 m): ESTIMATE for a mid-elevation Kerala evergreen forest night; see projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+  ]
+ },
+ "materials": {
+  "leaf_wet": {
+   "family": "membrane",
+   "density": 900,
+   "young_modulus_gpa": 0.05,
+   "loss_factor": 0.14,
+   "thickness_m": 0.0003,
+   "flow_resistivity": 9000,
+   "restitution": 0.2
+  }
+ },
+ "controls": {
+  "night_depth": {
+   "curve": [
+    [
+     0,
+     1.0
+    ],
+    [
+     120,
+     1.0
+    ]
+   ]
+  },
+  "gust": {
+   "curve": [
+    [
+     0,
+     0.3
+    ],
+    [
+     30,
+     0.4
+    ],
+    [
+     60,
+     0.3
+    ],
+    [
+     90,
+     0.7
+    ],
+    [
+     100,
+     0.5
+    ],
+    [
+     120,
+     0.2
+    ]
+   ]
+  }
+ },
+ "generators": [
+  {
+   "name": "canopy_drip",
+   "kind": "particulate_impacts",
+   "salience": "bed",
+   "stationary": false,
+   "population": {
+    "kind": "rain",
+    "rate_mm_h": 2.0,
+    "cd": 1.1,
+    "d_mm": [
+     2.0,
+     5.0
+    ]
+   },
+   "surface": {
+    "kind": "solid",
+    "material": "leaf_wet",
+    "area_m2": 30.0,
+    "patches": 4
+   },
+   "spatial": {
+    "field": true,
+    "distance": 5.0,
+    "elevations": [
+     25.0,
+     45.0
+    ]
+   },
+   "sources": [
+    "Throughfall drops 2-5 mm under an evergreen canopy; wet Western Ghats night descriptions (https://roundglasssustain.com/habitats/monsoon-rain-agumbe-western-ghats). ESTIMATE: rate, area and patch count; no measurement found. projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "forest_stream",
+   "kind": "particulate_impacts",
+   "salience": "bed",
+   "stationary": true,
+   "population": {
+    "kind": "rain",
+    "rate_mm_h": 14.0,
+    "cd": 1.1,
+    "d_mm": [
+     0.5,
+     2.5
+    ]
+   },
+   "surface": {
+    "kind": "liquid",
+    "area_m2": 3.0
+   },
+   "bubbles": {
+    "p_by_size": [
+     [
+      0.5,
+      0.5
+     ],
+     [
+      1.2,
+      0.2
+     ]
+    ]
+   },
+   "spatial": {
+    "azimuth": -110.0,
+    "distance": 16.0,
+    "elevation": -8.0
+   },
+   "sources": [
+    "Minnaert bubble pitch from the medium (scripts/biome/physics.py). ESTIMATE: splash rate and sizes standing in for a small stream over stones, below the listener (https://sanctuarynaturefoundation.org/public/article/shhh-can-you-hear-me%3F). projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "canopy_air",
+   "kind": "turbulence",
+   "salience": "bed",
+   "obstacles": {
+    "d_m": {
+     "dist": "lognormal",
+     "median": 0.005,
+     "sigma": 0.5
+    },
+    "frontal_area_m2": 30.0,
+    "oscillators": 8
+   },
+   "flow": {
+    "u_m_s": 0.8,
+    "gust_corner_hz": 0.08,
+    "intensity": 0.35
+   },
+   "k_dipole": 0.001,
+   "strouhal": {
+    "law": "auto"
+   },
+   "broadband": {
+    "share": 0.4,
+    "band_hz": [
+     200,
+     4000
+    ]
+   },
+   "spatial": {
+    "field": true,
+    "distance": 4.0,
+    "elevations": [
+     35.0
+    ]
+   },
+   "sources": [
+    "Strouhal number by Reynolds number (scripts/biome/physics.py). ESTIMATE: leaf size, area and a light night air movement under a closed canopy. projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  }
+ ],
+ "fauna": [
+  {
+   "name": "crickets",
+   "salience": "bed",
+   "power_w": 4e-06,
+   "bouts_per_min": 22,
+   "individuals": 6,
+   "first_s": 0.0,
+   "rate_per_k": 0.04,
+   "temp_ref_k": 298.15,
+   "source": {
+    "kind": "stridulation",
+    "tooth_hz": 55,
+    "plate_hz": 3600,
+    "plate_q": 28,
+    "train": {
+     "chirp_ms": 28,
+     "period_ms": 55
+    }
+   },
+   "elements": {
+    "chirp": {
+     "ms": [
+      1200,
+      2400
+     ]
+    }
+   },
+   "niche": {
+    "band_hz": [
+     2500,
+     5000
+    ]
+   },
+   "position": {
+    "azimuth": -60.0,
+    "elevation": 0.0,
+    "distance": 8.0
+   },
+   "sources": [
+    "Crickets and katydids of a Western Ghats evergreen forest are mainly nocturnal with diverse calls (Kudremukh: https://wgbis.ces.iisc.ac.in/biodiversity/pubs/ces_pubs/pubs_2007/theme1_01.pdf). Band 2.5-5 kHz is ESTIMATE; projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "katydids",
+   "salience": "bed",
+   "power_w": 6e-07,
+   "bouts_per_min": 14,
+   "individuals": 4,
+   "first_s": 2.0,
+   "rate_per_k": 0.03,
+   "temp_ref_k": 298.15,
+   "source": {
+    "kind": "stridulation",
+    "tooth_hz": 300,
+    "plate_hz": 5600,
+    "plate_q": 12,
+    "train": {
+     "chirp_ms": 60,
+     "period_ms": 140
+    }
+   },
+   "elements": {
+    "chirp": {
+     "ms": [
+      900,
+      1800
+     ],
+     "attack": 0.2,
+     "release": 0.2
+    }
+   },
+   "niche": {
+    "band_hz": [
+     4800,
+     7800
+    ]
+   },
+   "position": {
+    "azimuth": 70.0,
+    "elevation": 38.0,
+    "distance": 10.0
+   },
+   "sources": [
+    "Katydids above crickets in frequency; carrier 5.6 kHz and band 4.8-7.8 kHz are ESTIMATE (order only is sourced); power and tooth rate kept from the checked first project so no isolated click reads in the delivery check. projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "bush_frogs",
+   "salience": "bed",
+   "power_w": 5e-06,
+   "bouts_per_min": 12,
+   "individuals": 4,
+   "first_s": 1.0,
+   "rate_per_k": 0.063,
+   "temp_ref_k": 298.15,
+   "source": {
+    "kind": "stridulation",
+    "tooth_hz": 45,
+    "plate_hz": 2400,
+    "plate_q": 16,
+    "train": {
+     "chirp_ms": 22,
+     "period_ms": 40
+    }
+   },
+   "elements": {
+    "chorus": {
+     "ms": [
+      1800,
+      3200
+     ]
+    }
+   },
+   "niche": {
+    "band_hz": [
+     2000,
+     2900
+    ]
+   },
+   "position": {
+    "azimuth": -35.0,
+    "elevation": 8.0,
+    "distance": 9.0
+   },
+   "sources": [
+    "Raorchestes sanjappai (a Western Ghats bush frog) dominant call frequency about 2.4 kHz: https://en.wikipedia.org/wiki/Raorchestes_sanjappai. Pulse rate and chorus size ESTIMATE; stridulation stands in for a vocal-sac pulse train. projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "tree_frogs_mid",
+   "salience": "bed",
+   "power_w": 6e-06,
+   "bouts_per_min": 9,
+   "individuals": 3,
+   "first_s": 4.0,
+   "rate_per_k": 0.063,
+   "temp_ref_k": 298.15,
+   "source": {
+    "kind": "stridulation",
+    "tooth_hz": 30,
+    "plate_hz": 1650,
+    "plate_q": 14,
+    "train": {
+     "chirp_ms": 40,
+     "period_ms": 90
+    }
+   },
+   "elements": {
+    "chorus": {
+     "ms": [
+      2000,
+      3600
+     ]
+    }
+   },
+   "niche": {
+    "band_hz": [
+     1300,
+     2000
+    ]
+   },
+   "position": {
+    "azimuth": 40.0,
+    "elevation": 2.0,
+    "distance": 11.0
+   },
+   "sources": [
+    "ESTIMATE: Western Ghats tree frogs (Malabar gliding frog and kin) in 1.3-2 kHz; no call frequency was found. projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "night_frogs_low",
+   "salience": "bed",
+   "power_w": 8e-06,
+   "bouts_per_min": 5,
+   "individuals": 2,
+   "first_s": 6.0,
+   "rate_per_k": 0.063,
+   "temp_ref_k": 298.15,
+   "source": {
+    "kind": "stridulation",
+    "tooth_hz": 18,
+    "plate_hz": 1150,
+    "plate_q": 9,
+    "train": {
+     "chirp_ms": 55,
+     "period_ms": 160
+    }
+   },
+   "elements": {
+    "chorus": {
+     "ms": [
+      2400,
+      4200
+     ]
+    }
+   },
+   "niche": {
+    "band_hz": [
+     900,
+     1500
+    ]
+   },
+   "position": {
+    "azimuth": -130.0,
+    "elevation": -2.0,
+    "distance": 13.0
+   },
+   "sources": [
+    "ESTIMATE: Nyctibatrachus night frogs near a stream in 0.9-1.5 kHz; no advertisement frequency was found for the genus. projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "wood_owl",
+   "call": "owl_hoot",
+   "salience": "foreground",
+   "power_w": 3e-05,
+   "bouts_per_min": 1.2,
+   "first_s": 9.0,
+   "position": {
+    "azimuth": 150.0,
+    "elevation": 35.0,
+    "distance": 45.0
+   },
+   "sources": [
+    "ESTIMATE: the shipped owl_hoot call stands in for a Western Ghats wood owl; no call was measured. projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "frogmouth",
+   "call": "owl_hoot",
+   "salience": "foreground",
+   "power_w": 3e-05,
+   "bouts_per_min": 0.7,
+   "first_s": 21.0,
+   "position": {
+    "azimuth": -70.0,
+    "elevation": 18.0,
+    "distance": 30.0
+   },
+   "sources": [
+    "The Ceylon frogmouth is a shy, nocturnal, arboreal resident of Western Ghats evergreen forest (https://www.threatenedtaxa.org/index.php/JoTT/article/download/2775/3788); its call is not in the shipped presets, so owl_hoot stands in (ESTIMATE). projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  },
+  {
+   "name": "barking_deer",
+   "call": "dog_bark",
+   "salience": "foreground",
+   "power_w": 3e-05,
+   "bouts_per_min": 1.5,
+   "first_s": 14.0,
+   "position": {
+    "azimuth": -150.0,
+    "elevation": 0.0,
+    "distance": 25.0
+   },
+   "sources": [
+    "Deer and langurs give sharp alarm barks when a leopard is near (https://www.downtoearth.org.in/wildlife-biodiversity/golden-spirit-survival-of-the-shy-primate-is-closely-tied-to-the-health-of-western-ghats; anecdotal); the shipped dog_bark call stands in (ESTIMATE). projects/ghats_black_panther/reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+   ]
+  }
+ ],
+ "ecology": {
+  "density_budget": {
+   "events_per_s_max": 6.0
+  },
+  "niches": {
+   "auto": true,
+   "min_separation": "D<=0.4"
+  },
+  "rules": [
+   {
+    "on": {
+     "score": "hit"
+    },
+    "do": {
+     "freeze": [
+      "wood_owl",
+      "frogmouth",
+      "bush_frogs"
+     ],
+     "for_s": [
+      2,
+      4
+     ],
+     "fade_ms": 250,
+     "ramp_s": 3
+    }
+   },
+   {
+    "on": {
+     "score": "hide"
+    },
+    "do": {
+     "freeze": [
+      "wood_owl",
+      "frogmouth",
+      "bush_frogs",
+      "katydids"
+     ],
+     "for_s": [
+      5,
+      8
+     ],
+     "fade_ms": 600,
+     "ramp_s": 4
+    }
+   }
+  ],
+  "score": {
+   "occupancy": "from_score",
+   "protect_roles": [
+    "melody",
+    "lead",
+    "vocal"
+   ],
+   "margin_db": 3,
+   "pocket_threshold": 0.35
+  }
+ },
+ "spatial_coupling": {
+  "field": {
+   "kind": "diffuse",
+   "emitters": 12,
+   "order": 5,
+   "correlation_target": 0.2
+  },
+  "room": {
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "decode_hint": [
+   "stereo",
+   "immersive_7_1",
+   "immersive_3_2"
+  ]
+ },
+ "reference": {
+  "full_scale_pa": 0.02
+ },
+ "sources": [
+  "western_ghats_night_insects",
+  "western_ghats_frog_chorus",
+  "canopy_throughfall_drip",
+  "forest_stream"
+ ]
+}

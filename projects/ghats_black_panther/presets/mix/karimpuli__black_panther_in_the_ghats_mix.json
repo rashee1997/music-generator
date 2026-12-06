@@ -1,0 +1,22 @@
+{
+ "name": "karimpuli__black_panther_in_the_ghats_mix",
+ "character": "A dense, driving hybrid-orchestral chase with the chenda in front and a dry close forest around it: the beds stay under the music, nothing is carved, and the room is one damp forest.",
+ "carve_db": -4.0,
+ "max_boost_db": 12.0,
+ "immersive": {
+  "enabled": true,
+  "engine": "hoa_bus",
+  "order": 5,
+  "height_by_role": {
+   "environment": 40.0,
+   "texture": 25.0,
+   "drone": 10.0,
+   "counter": 6.0,
+   "ostinato": 0.0,
+   "bass": 0.0,
+   "fx": 0.0
+  },
+  "max_elevation": 60.0
+ },
+ "note": "list only what differs from references/data/mix_defaults.json; the immersive block turns on the ambisonic bus (needed for the circling parts); mastering and gain staging stay at the shipped defaults (AGENTS.md section 1b)"
+}

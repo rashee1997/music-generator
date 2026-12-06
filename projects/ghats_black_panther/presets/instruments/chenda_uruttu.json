@@ -1,0 +1,107 @@
+{
+ "kind": "instrument",
+ "name": "chenda_uruttu",
+ "engine": "instrument/2",
+ "family": "struck_membrane",
+ "summary": "INVENTED model of the Kerala uruttu (treble) chenda: a small, tightly pulled cow-skin head struck with a curved stick, a wide inharmonic set of membrane modes with no clear pitch, a stick crack and the jackfruit shell's short air resonance. The written note only picks which region of the head and how tight it is: three strokes (open, muted, ghost) are three pitches.",
+ "range": [
+  58,
+  84
+ ],
+ "sustain": false,
+ "velocity": {
+  "level_exp": 1.2
+ },
+ "voices": [
+  {
+   "name": "head",
+   "excite": {
+    "kind": "impact",
+    "tau": 0.0008
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "f1": "note",
+     "t60": 0.28,
+     "damp_exp": 1.0,
+     "gain_exp": 0.5,
+     "strike_spread": 0.35,
+     "ratios": [
+      1.0,
+      1.59,
+      2.14,
+      2.3,
+      2.65,
+      2.92,
+      3.5
+     ]
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "brightness": 0.6,
+    "tau_shorten": 0.5
+   }
+  },
+  {
+   "name": "stick_crack",
+   "gain_db": -12.0,
+   "excite": {
+    "kind": "burst",
+    "tau": 0.0025,
+    "color": "pink"
+   },
+   "resonators": [
+    {
+     "kind": "bandpass",
+     "band": [
+      1800.0,
+      7500.0
+     ],
+     "order": 2
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "level_exp": 1.0
+   }
+  },
+  {
+   "name": "shell",
+   "gain_db": -8.0,
+   "excite": {
+    "kind": "impact",
+    "tau": 0.002
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "f1": 210.0,
+     "n": 2,
+     "ratios": [
+      1.0,
+      1.9
+     ],
+     "t60": 0.22,
+     "damp_exp": 0.7,
+     "gain_exp": 0.0
+    }
+   ],
+   "events": {
+    "kind": "single"
+   }
+  }
+ ],
+ "notes": "ESTIMATE: every number here is a starting value. The Wikipedia dimensions (head about 30 cm, shell about 60 cm) are the only measured inputs; no source gave a chenda fundamental or decay. The modes are an ideal circular membrane's (Fletcher and Rossing) because a real chenda 'gives no clear pitch' (the physics-education comparison with the mridangam), so the ratios are spread, strike_spread is high and the principal decays in about 0.28 s because a tightly pulled, heated head is dry. A model has no recorded microphone set and no recorded stroke library; nothing here is a recording of a chenda.",
+ "sources": [
+  "Wikipedia, Chenda: shell of jackfruit wood about 30 cm across and 3.8 cm thick, about 60 cm long, two cow-skin heads, played with two curved sticks: https://en.wikipedia.org/wiki/Chenda",
+  "Horniman Museum chenda (2001.170.1): jackfruit shell, two cowhide heads, nylon rope, brass rings, leather loops that tune it: https://www.horniman.ac.uk/object/2001.170.1/",
+  "Latin American Journal of Physics Education, chenda compared with mridangam: the chenda gives no clear pitch, its spectrum has many prominent peaks: https://dialnet.unirioja.es/descarga/articulo/8359921.pdf",
+  "Fletcher and Rossing, The Physics of Musical Instruments, 2nd ed. (1998): an ideal circular membrane's modes sit at 1, 1.59, 2.14, 2.30, 2.65, 2.92 times the fundamental"
+ ]
+}

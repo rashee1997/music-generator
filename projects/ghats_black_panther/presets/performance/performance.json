@@ -1,0 +1,20 @@
+{
+ "name": "performance",
+ "character": "The one General MIDI drum kit part (snares) has one sample per key and one microphone set, so the kit asks for neither round robin nor mics; velocity and the written pattern carry its variation. Modelled and hybrid parts are unchanged.",
+ "note": "list only what differs from references/data/presets/performance/performance.json; a feature is inert until the engine can deliver it: a bank built with soundbank_build.py, or a model that has takes",
+ "round_robin": {
+  "roles": [
+   "melody",
+   "lead",
+   "vocal",
+   "counter",
+   "chord",
+   "arp",
+   "ostinato",
+   "bass"
+  ]
+ },
+ "mics": {
+  "enabled": false
+ }
+}

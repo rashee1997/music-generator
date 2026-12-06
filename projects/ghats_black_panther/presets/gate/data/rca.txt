@@ -1,0 +1,48 @@
+[UNKNOWN] stem.dropout on cellos_spic  -  the analyzer failed
+    stem "cellos_spic": longest hole 90 ms (limit 20-1000 ms), floor -72.7 dBFS; 2 hole(s)
+    LibsndfileError: Error opening '/home/user/music-generator/projects/ghats_black_panther/out/ghats_black_panther.wav': System error.
+    tolerance: bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)
+    do next (session): a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note
+
+[UNKNOWN] stem.cut on horns_stac  -  no analyzer for this row yet
+    stem "horns_stac": largest un-recovered step 56.1 dB over ~10 ms (limit 12 dB), 3 location(s) near a boundary/end
+    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
+    tolerance: bounded relaxation exists: drop_db 12.0 (range 8.0..20.0), location_ms 75.0 (range 25.0..200.0)
+    do next (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver
+
+[UNKNOWN] stem.dead on horns_sus  -  no processed stem to measure
+    stem "horns_sus": own median -20.5 dBFS, worst section shortfall 69.9 dB (limit 12 dB), active sections 8; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+
+[UNKNOWN] stem.dropout on trombones_stac  -  the analyzer failed
+    stem "trombones_stac": longest hole 30 ms (limit 20-1000 ms), floor -124.6 dBFS; 1 hole(s)
+    LibsndfileError: Error opening '/home/user/music-generator/projects/ghats_black_panther/out/ghats_black_panther.wav': System error.
+    tolerance: bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)
+    do next (session): a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note
+
+[UNKNOWN] stem.cut on trombones_stac  -  no analyzer for this row yet
+    stem "trombones_stac": largest un-recovered step 13.8 dB over ~10 ms (limit 12 dB), 2 location(s) near a boundary/end
+    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
+    tolerance: bounded relaxation exists: drop_db 12.0 (range 8.0..20.0), location_ms 75.0 (range 25.0..200.0)
+    do next (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver
+
+[UNKNOWN] stem.dead on trombones_sus  -  no processed stem to measure
+    stem "trombones_sus": own median -18.6 dBFS, worst section shortfall 19.7 dB (limit 12 dB), active sections 6; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+
+[UNKNOWN] stem.dead on tuba_sus  -  no processed stem to measure
+    stem "tuba_sus": own median -27.3 dBFS, worst section shortfall 18.9 dB (limit 12 dB), active sections 6; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+
+[UNKNOWN] stem.dropout on violins_spic  -  the analyzer failed
+    stem "violins_spic": longest hole 100 ms (limit 20-1000 ms), floor -91.3 dBFS; 15 hole(s)
+    LibsndfileError: Error opening '/home/user/music-generator/projects/ghats_black_panther/out/ghats_black_panther.wav': System error.
+    tolerance: bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)
+    do next (session): a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note
+

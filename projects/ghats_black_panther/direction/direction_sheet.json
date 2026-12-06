@@ -1,0 +1,1105 @@
+{
+ "title": "Karimpuli: Black Panther in the Ghats",
+ "project": "Standalone 2-minute immersive cue (stereo, 7.1, AmbiX, ADM)",
+ "version": 1,
+ "medium": "immersive audio piece for headphones and speakers: a hybrid-orchestral action cue with chenda over a Kerala night-forest ambience",
+ "brief": "Delete the project, create from scratch, every sec should be twists and turns, escape, forest ambiance alive in full length and end with forest ambience only by zeroing the instruments because chase over; change the forest to western ghats deep forest in Kerala and use chendai, and western mix like pulimurugan action movies. (earlier, same piece: a 2 minute immersive black panther chase in deep night forest, the listener is the one chased, stereo and 8 channel, ambisonic, ADM objects; hybrid instruments; real orchestra, no SFX, only ambience and music; not crying instruments.)",
+ "audience": "A listener on headphones or a speaker array, eyes closed; no picture; no knowledge of the story beyond the title.",
+ "purpose": "Put the listener inside the body of the person being hunted, with a turn, a dodge or a hit every second, ending in the forest alone.",
+ "point_of_view": "First person: the listener is the one chased. The chase is told by the music (the chenda and the orchestra) over a living forest; nothing is a sound effect or foley.",
+ "job": [
+  "Change something every bar: the grouping of the sixteenths, the root, the texture or the place in the field",
+  "Land five near-misses and the final jump as hits with a clear stop and re-entry",
+  "Keep the Western Ghats forest alive for the whole length and alone for the last 20 s",
+  "Sound like a Malayalam action film cue: a hybrid-orchestral engine with the chenda in front"
+ ],
+ "story": "A melanistic leopard hunts you through a Kerala evergreen forest at night: you dodge, drop into a ravine, hide, are flanked and jump a gorge at 100 s, and when the music is set to zero the forest closes over everything.",
+ "duration_s": 120.0,
+ "in_point_s": 0.0,
+ "out_point_s": 120.0,
+ "ending": "tail_out",
+ "feel": [
+  "hunted",
+  "relentless",
+  "twisting",
+  "close",
+  "dark",
+  "powerful"
+ ],
+ "avoid_feel": [
+  "crying",
+  "lamenting",
+  "sad",
+  "grief",
+  "triumphant",
+  "comic",
+  "flat",
+  "robotic",
+  "game-like",
+  "cautious"
+ ],
+ "sections": [
+  {
+   "name": "eyes",
+   "start_s": 0.0,
+   "end_s": 3.333,
+   "energy": 0.25,
+   "role": "place",
+   "action": "You stand still under the canopy. Something dark has been looking at you.",
+   "music": "A sub swell, a high string shiver, the first chenda ticks. The forest is full around you."
+  },
+  {
+   "name": "bolt",
+   "start_s": 3.333,
+   "end_s": 16.667,
+   "energy": 0.7,
+   "role": "build",
+   "action": "It comes. You run.",
+   "music": "The 144 bpm engine starts on bar 3: chenda uruttu sixteenths, cello and bass ostinato, snare, bass drum. The grouping changes every bar."
+  },
+  {
+   "name": "dodge",
+   "start_s": 16.667,
+   "end_s": 33.333,
+   "energy": 0.8,
+   "role": "build",
+   "action": "Roots, a stream bank, a fallen trunk: every few seconds a new turn.",
+   "music": "Stop-time swipe at 16.7 s, then a key lift at the fork; breaks where only chenda and snare run; ledge bars where the strings thin to cellos."
+  },
+  {
+   "name": "ravine",
+   "start_s": 33.333,
+   "end_s": 48.333,
+   "energy": 0.9,
+   "role": "peak",
+   "action": "Downhill into the ravine, the cat on the slope above and then beside you.",
+   "music": "Tutti brass stabs on the group starts, climbing ostinati, a hit at 33.3 s and the dive at 46.7 s."
+  },
+  {
+   "name": "hide",
+   "start_s": 48.333,
+   "end_s": 56.667,
+   "energy": 0.4,
+   "role": "break",
+   "action": "You wedge under a root. The cat circles. You cannot stop breathing.",
+   "music": "Energy falls to a tremolo, a low chenda ghost and the sub; the forest steps forward; no pulse is allowed to settle."
+  },
+  {
+   "name": "flank",
+   "start_s": 56.667,
+   "end_s": 76.667,
+   "energy": 0.9,
+   "role": "peak",
+   "action": "It has cut across the hill and is in front of you.",
+   "music": "The engine comes back off the beat: new grouping, key lifted, solo violin stabs circling behind, a hit at 73.3 s."
+  },
+  {
+   "name": "leap",
+   "start_s": 76.667,
+   "end_s": 98.333,
+   "energy": 1.0,
+   "role": "peak",
+   "action": "The last slope: open ground, the cat on your shoulder, a gorge.",
+   "music": "Everything, tutti, climbing; a hit at 90 s; the whole orchestra locks on the downbeats into the final jump."
+  },
+  {
+   "name": "final",
+   "start_s": 98.333,
+   "end_s": 100.0,
+   "energy": 1.0,
+   "role": "button",
+   "action": "You jump the gorge. It does not.",
+   "music": "One last braam at 98.75 s. At 100.0 s every instrument is set to zero."
+  },
+  {
+   "name": "forest",
+   "start_s": 100.0,
+   "end_s": 120.0,
+   "energy": 0.1,
+   "role": "place",
+   "action": "Nothing is left but the night.",
+   "music": "No instrument at all: the Western Ghats forest alone, frogs and insects first, then the owl and the deer."
+  }
+ ],
+ "motifs": [
+  {
+   "name": "karimpuli call",
+   "first_at_s": 17.083,
+   "shape": "horns and trombones in unison: D, Eb, D, G (a fourth up), long-short-short-long over the stop-time beats of a hit bar",
+   "returns": "at every hit bar (21, 29, 45, 55), inverted at 29 and lifted a minor third at 45; at 98.75 s it is the last thing played"
+  }
+ ],
+ "instruments": [
+  "ghats_night",
+  "chenda_uruttu",
+  "chenda_veekku",
+  "contact_sub",
+  "braam",
+  "violin_tense",
+  "basses_spic",
+  "basses_sus",
+  "cellos_spic",
+  "cellos_trem",
+  "violins_spic",
+  "violins_trem",
+  "solo_spic",
+  "solo_trem",
+  "horns_stac",
+  "horns_sus",
+  "trombones_stac",
+  "trombones_sus",
+  "tuba_stac",
+  "tuba_sus",
+  "snare",
+  "bass_drum"
+ ],
+ "avoid_sounds": [
+  "any sound effect or foley: paws, steps, breath, claws, a cat voice, splashes",
+  "crying or lamenting strings (a held vibrato violin line, duduk, erhu)",
+  "a General MIDI pad or choir as a bed",
+  "any instrument after 100.0 s",
+  "a piano or a taiko kit standing in for the chenda"
+ ],
+ "pulse": "4/4 at 144 bpm: sixteenth-note engine; the accents regroup every bar (3+3+3+3+2+2, 3+3+2+3+3+2, 2+2+3+3+3+3, 4+4+4+4, 5+3+5+3 and others)",
+ "tempo_bpm": [
+  144,
+  144
+ ],
+ "meter": {
+  "plan": "4/4 at 144 bpm throughout (60 bars of 1.667 s = the chase, 12 bars of forest)",
+  "why": "The pulse is the subject: an action engine that must stay readable while it twists. The twist is the grouping of the sixteenths inside a steady bar, so the listener can always find the downbeat and still never hear the same bar twice.",
+  "considered": [
+   {
+    "meter": "7/8 (2+2+3)",
+    "rejected_because": "the previous version of this cue ran it at 84 bpm and the user heard a cautious walk, not a chase; a fixed odd bar also repeats its own twist"
+   },
+   {
+    "meter": "6/8 or a changing talam bar by bar",
+    "rejected_because": "it fits the chenda but breaks the hard downbeat the brass and the hits need; changing the grouping inside 4/4 twists faster"
+   },
+   {
+    "meter": "5/4",
+    "rejected_because": "a limp: right for a wounded animal, wrong for a burst"
+   }
+  ]
+ },
+ "key": "D",
+ "mode": "phrygian",
+ "energy": 0.85,
+ "space": "karimpuli__black_panther_in_the_ghats_room",
+ "hits_at": [
+  16.6667,
+  33.3333,
+  46.6667,
+  73.3333,
+  90.0,
+  98.75
+ ],
+ "hits": [
+  {
+   "t": 16.6667,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "braam, contact_sub, tutti brass and the call",
+   "why": "first near-miss: the cat swipes and you are one step ahead"
+  },
+  {
+   "t": 33.3333,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "braam, contact_sub, tutti brass and the call",
+   "why": "second swipe at the end of the stream bank"
+  },
+  {
+   "t": 46.6667,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "braam, contact_sub, tutti brass and the call",
+   "why": "the dive over the ridge into the hide"
+  },
+  {
+   "t": 73.3333,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "braam, contact_sub, tutti brass and the call",
+   "why": "the flank: it is in front of you"
+  },
+  {
+   "t": 90.0,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "braam, contact_sub, tutti brass and the call",
+   "why": "the leap onto your back misses by a hand"
+  },
+  {
+   "t": 98.75,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "braam, contact_sub, tutti brass and the call",
+   "why": "the jump of the gorge"
+  }
+ ],
+ "mix_intent": {
+  "hero": "chenda_uruttu",
+  "support": [
+   "snare",
+   "bass_drum",
+   "cellos_spic",
+   "violins_spic",
+   "horns_stac",
+   "braam",
+   "contact_sub"
+  ],
+  "sits_under": [
+   "ghats_night"
+  ],
+  "must_hear": [
+   "the chenda rolls into each turn",
+   "the grouping changing every bar",
+   "five near-miss hits with a stop",
+   "the forest alive underneath all of it",
+   "nothing but the forest from 100 s"
+  ],
+  "leave_free_hz": []
+ },
+ "loudness_lufs": -16.0,
+ "true_peak_max": -1.5,
+ "delivery": {
+  "format": "wav",
+  "sample_rate": 48000,
+  "bit_depth": 24,
+  "stage": "cinema / immersive headphone and speaker",
+  "output_targets": [
+   "stereo",
+   "immersive_7_1",
+   "ambix",
+   "adm_bw64"
+  ]
+ },
+ "references": [
+  "Malayalam action-film scoring (the Pulimurugan soundtrack, Gopi Sundar): a Western hybrid-orchestral engine with Kerala percussion in front (the brief names it; no source analysed the score, see the research note)",
+  "chenda melam: the uruttu and veekku roles (Wikipedia, Kerala Tourism)"
+ ],
+ "idiom": {
+  "tradition": "Kerala chenda melam inside a Western hybrid-orchestral action cue",
+  "why": "the region supplies the drum and the night forest; the Western action vocabulary supplies the engine, the brass hits and the stops",
+  "conventions": [
+   "the veekku keeps the thalam and the uruttu plays the fast figures (Kerala Tourism, Wikipedia)",
+   "an ostinato keeps its shape and its accents move",
+   "a hit is a stop: the world stops for a beat, then the engine re-enters"
+  ],
+  "avoid_conventions": [
+   "a generic tribal drum loop",
+   "a sustained mournful violin line",
+   "a sacred temple repertoire used as a prop"
+  ],
+  "cues": {
+   "mode": "D phrygian: the Eb is the cat; lifts of a minor third at the forks",
+   "tempo": "144 bpm constant: the chase accelerates by density and regrouping, not by tempo",
+   "articulation": "short and driven: spiccato, staccato, marcato; no legato",
+   "density": "full engine, break, thin ledge, tutti, hide, full again, then nothing but the forest",
+   "ornamentation": "chenda rolls into every second turn"
+  },
+  "sources": [
+   "reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+  ]
+ },
+ "instrumentation": {
+  "why": "recorded orchestral sections (VSCO 2 CE) give the Western action body; the hybrids (modelled chenda, braam, sub, violin) are the voices no library has; the biome is the bed",
+  "parts": [
+   {
+    "part": "ghats_night",
+    "preset": "ghats_night",
+    "family": "synth",
+    "role": "environment",
+    "why": "the only ambience: a modelled Kerala forest, alive for all 120 s and alone for the last 20",
+    "backend": "biome/1 modelled fauna and physics (env:ghats_night)",
+    "rejected": [
+     {
+      "instrument": "a stock rainforest loop",
+      "because": "it would be dead air between loops and cannot answer the score"
+     }
+    ],
+    "articulations": [
+     "sustained"
+    ],
+    "range": "n/a"
+   },
+   {
+    "part": "chenda_uruttu",
+    "preset": "chenda_uru",
+    "family": "struck_membrane",
+    "role": "drum",
+    "why": "the treble chenda is the melam engine of the chase: sixteenths, accents on the changing groups, rolls into every turn",
+    "backend": "hybrid:chenda_uru (modelled chenda head + sampled tom body) INVENTED",
+    "rejected": [
+     {
+      "instrument": "GM taiko / tom kit",
+      "because": "a Japanese or Western drum: the brief names the chenda"
+     },
+     {
+      "instrument": "a hand drum sample",
+      "because": "no recorded chenda library is available"
+     }
+    ],
+    "articulations": [
+     "staccato",
+     "marcato",
+     "roll"
+    ],
+    "range": "A3-C6 (three stroke types)"
+   },
+   {
+    "part": "chenda_veekku",
+    "preset": "chenda_vee",
+    "family": "struck_membrane",
+    "role": "drum",
+    "why": "the bass chenda keeps the thalam: one low stroke on every group start, so the listener can follow the twist by ear",
+    "backend": "hybrid:chenda_vee (modelled bass chenda + sampled taiko body) INVENTED",
+    "rejected": [
+     {
+      "instrument": "timpani only",
+      "because": "it keeps no Kerala grammar"
+     }
+    ],
+    "articulations": [
+     "marcato"
+    ],
+    "range": "E2-D4"
+   },
+   {
+    "part": "contact_sub",
+    "preset": "contact_sub",
+    "family": "struck_membrane",
+    "role": "bass",
+    "why": "weight under every turn and each hit: the low end the references carry",
+    "backend": "hybrid:contact_sub (timpani model + sampled timpani)",
+    "rejected": [
+     {
+      "instrument": "synth sub",
+      "because": "says thriller, not forest"
+     }
+    ],
+    "articulations": [
+     "marcato"
+    ],
+    "range": "D2-A2"
+   },
+   {
+    "part": "braam",
+    "preset": "braam",
+    "family": "blown_brass",
+    "role": "drone",
+    "why": "the Western action hit at each contact: a modelled low brass swell on a sampled body",
+    "backend": "hybrid:braam (trumpet model + sampled tuba) INVENTED",
+    "rejected": [
+     {
+      "instrument": "a synth braam",
+      "because": "less physical"
+     }
+    ],
+    "articulations": [
+     "marcato"
+    ],
+    "range": "D3-G3"
+   },
+   {
+    "part": "violin_tense",
+    "preset": "violin_stab",
+    "family": "bowed",
+    "role": "counter",
+    "why": "the cat circling: short stabs, never a held or crying line",
+    "backend": "hybrid:violin_stab (bowed-string model + sampled violin) INVENTED",
+    "rejected": [
+     {
+      "instrument": "a held solo violin",
+      "because": "it cries; the brief forbids it"
+     }
+    ],
+    "articulations": [
+     "spiccato",
+     "staccato"
+    ],
+    "range": "G4-G6"
+   },
+   {
+    "part": "basses_spic",
+    "preset": "orch_basses_spic",
+    "family": "bowed",
+    "role": "bass",
+    "why": "the sixteenth-note engine under everything",
+    "backend": "VSCO 2 CE basses spiccato (SFZ, CPU renderer, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "synth bass",
+      "because": "it is the game version"
+     }
+    ],
+    "articulations": [
+     "spiccato"
+    ],
+    "range": "E1-G2"
+   },
+   {
+    "part": "basses_sus",
+    "preset": "orch_basses_sus",
+    "family": "bowed",
+    "role": "bass",
+    "why": "a held root under the hide and the contacts",
+    "backend": "VSCO 2 CE basses sustain (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "a pad",
+      "because": "a pad is a bed with no bow"
+     }
+    ],
+    "articulations": [
+     "sustained"
+    ],
+    "range": "E1-G2"
+   },
+   {
+    "part": "cellos_spic",
+    "preset": "orch_cellos_spic",
+    "family": "bowed",
+    "role": "ostinato",
+    "why": "the octave-leaping ostinato that carries the grouping",
+    "backend": "VSCO 2 CE cellos spiccato (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "piano ostinato",
+      "because": "the brief left the piano behind"
+     }
+    ],
+    "articulations": [
+     "spiccato"
+    ],
+    "range": "C2-C4"
+   },
+   {
+    "part": "cellos_trem",
+    "preset": "orch_cellos_trem",
+    "family": "bowed",
+    "role": "texture",
+    "why": "the shimmer under the hide and the ledge bars",
+    "backend": "VSCO 2 CE cellos tremolo (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "tremolo"
+    ],
+    "range": "C2-C4"
+   },
+   {
+    "part": "violins_spic",
+    "preset": "orch_violins_spic",
+    "family": "bowed",
+    "role": "ostinato",
+    "why": "off-beat sixteenths against the cellos: the second hand of the engine",
+    "backend": "VSCO 2 CE violins spiccato (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "spiccato"
+    ],
+    "range": "G3-G6"
+   },
+   {
+    "part": "violins_trem",
+    "preset": "orch_violins_trem",
+    "family": "bowed",
+    "role": "counter",
+    "why": "tremolo swells into each turn and the high shiver in the eyes",
+    "backend": "VSCO 2 CE violins tremolo (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "tremolo"
+    ],
+    "range": "G4-G6"
+   },
+   {
+    "part": "solo_spic",
+    "preset": "orch_violin_solo_spic",
+    "family": "bowed",
+    "role": "counter",
+    "why": "a recorded solo violin shadowing the hybrid violin stabs",
+    "backend": "VSCO 2 CE solo violin spiccato (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "spiccato"
+    ],
+    "range": "G3-G6"
+   },
+   {
+    "part": "solo_trem",
+    "preset": "orch_violin_solo_trem",
+    "family": "bowed",
+    "role": "counter",
+    "why": "the solo tremolo on the contacts",
+    "backend": "VSCO 2 CE solo violin tremolo (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "tremolo"
+    ],
+    "range": "G4-G6"
+   },
+   {
+    "part": "horns_stac",
+    "preset": "orch_horns_stac",
+    "family": "blown_brass",
+    "role": "chord",
+    "why": "the horn stabs and the brass motif that answer each hit",
+    "backend": "VSCO 2 CE horns staccato (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "staccato"
+    ],
+    "range": "C2-C5"
+   },
+   {
+    "part": "horns_sus",
+    "preset": "orch_horns_sus",
+    "family": "blown_brass",
+    "role": "counter",
+    "why": "a held horn fifth in the eyes and the hide",
+    "backend": "VSCO 2 CE horns sustain (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "sustained"
+    ],
+    "range": "C2-C5"
+   },
+   {
+    "part": "trombones_stac",
+    "preset": "orch_trombones_stac",
+    "family": "blown_brass",
+    "role": "chord",
+    "why": "the low brass stabs on the group starts",
+    "backend": "VSCO 2 CE trombones staccato (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "staccato"
+    ],
+    "range": "E1-G4"
+   },
+   {
+    "part": "trombones_sus",
+    "preset": "orch_trombones_sus",
+    "family": "blown_brass",
+    "role": "pad",
+    "why": "the sustained brass chord on each contact",
+    "backend": "VSCO 2 CE trombones sustain (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "sustained"
+    ],
+    "range": "E1-G4"
+   },
+   {
+    "part": "tuba_stac",
+    "preset": "orch_tuba_stac",
+    "family": "blown_brass",
+    "role": "bass",
+    "why": "tuba stabs with the bass drum on the biggest group starts",
+    "backend": "VSCO 2 CE tuba staccato (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "staccato"
+    ],
+    "range": "D1-F3"
+   },
+   {
+    "part": "tuba_sus",
+    "preset": "orch_tuba_sus",
+    "family": "blown_brass",
+    "role": "bass",
+    "why": "the sustained tuba root on each contact",
+    "backend": "VSCO 2 CE tuba sustain (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "sustained"
+    ],
+    "range": "D1-F3"
+   },
+   {
+    "part": "snare",
+    "preset": "orch_snare",
+    "family": "struck_membrane",
+    "role": "drum",
+    "why": "the western snare: backbeats and ghost sixteenths under the chenda, rolls into each hit",
+    "backend": "VSCO 2 CE snare (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "marcato",
+     "roll"
+    ],
+    "range": "n/a"
+   },
+   {
+    "part": "bass_drum",
+    "preset": "orch_bass_drum",
+    "family": "struck_membrane",
+    "role": "drum",
+    "why": "the bass drum on the group starts: the weight of a western action cue",
+    "backend": "VSCO 2 CE bass drum (SFZ, recorded_wet)",
+    "rejected": [
+     {
+      "instrument": "the General MIDI program of the same name",
+      "because": "a one-layer SoundFont is the fallback; the VSCO 2 CE recording carries a real hall and real dynamics layers"
+     }
+    ],
+    "articulations": [
+     "marcato"
+    ],
+    "range": "n/a"
+   }
+  ]
+ },
+ "acoustics": {
+  "why": "a person under a dense evergreen canopy at night: short, damp, absorbent; the tail comes from trunks, not from a hall",
+  "space": "karimpuli__black_panther_in_the_ghats_room",
+  "room": {
+   "geometry": "forest interior about 30 m wide, trunks as scatterers, a 30 m canopy, a soft floor of litter",
+   "rt60_s": [
+    0.5,
+    1.0
+   ],
+   "materials": "wet leaf litter (absorbent), thick trunks, dense foliage"
+  },
+  "sources": [
+   "reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md"
+  ],
+  "measurements": [
+   "No measurement found: ESTIMATE the reverberation time from the brief; foliage attenuation 0.019 dB/kHz/m from a French Guiana measurement (https://arxiv.org/pdf/2211.16077), applied to a Kerala evergreen canopy as a stand-in"
+  ]
+ },
+ "predicted_gate_conflicts": [],
+ "spatial_staging": {
+  "ghats_night": {
+   "azimuth": 0,
+   "elevation": 0,
+   "distance": 8.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "chenda_uruttu": {
+   "azimuth": 20,
+   "elevation": 0,
+   "distance": 3.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "chenda_veekku": {
+   "azimuth": -25,
+   "elevation": 0,
+   "distance": 4.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "contact_sub": {
+   "azimuth": 152,
+   "elevation": 0,
+   "distance": 2.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "braam": {
+   "azimuth": 180,
+   "elevation": 0,
+   "distance": 3.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "violin_tense": {
+   "azimuth": -52,
+   "elevation": 8,
+   "distance": 5.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "basses_spic": {
+   "azimuth": 160,
+   "elevation": 0,
+   "distance": 3.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "basses_sus": {
+   "azimuth": 148,
+   "elevation": 0,
+   "distance": 3.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "cellos_spic": {
+   "azimuth": 135,
+   "elevation": 0,
+   "distance": 4.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "cellos_trem": {
+   "azimuth": 105,
+   "elevation": 0,
+   "distance": 4.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "violins_spic": {
+   "azimuth": -45,
+   "elevation": 4,
+   "distance": 5.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "violins_trem": {
+   "azimuth": -60,
+   "elevation": 6,
+   "distance": 5.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "solo_spic": {
+   "azimuth": -72,
+   "elevation": 8,
+   "distance": 4.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "solo_trem": {
+   "azimuth": -85,
+   "elevation": 8,
+   "distance": 4.5,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "horns_stac": {
+   "azimuth": 95,
+   "elevation": 0,
+   "distance": 6.5,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "horns_sus": {
+   "azimuth": 80,
+   "elevation": 0,
+   "distance": 6.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "trombones_stac": {
+   "azimuth": 125,
+   "elevation": 0,
+   "distance": 6.5,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "trombones_sus": {
+   "azimuth": 115,
+   "elevation": 0,
+   "distance": 6.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "tuba_stac": {
+   "azimuth": 165,
+   "elevation": 0,
+   "distance": 6.5,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "tuba_sus": {
+   "azimuth": 172,
+   "elevation": 0,
+   "distance": 6.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "snare": {
+   "azimuth": -8,
+   "elevation": 0,
+   "distance": 3.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  },
+  "bass_drum": {
+   "azimuth": 3,
+   "elevation": 0,
+   "distance": 5.0,
+   "space": "karimpuli__black_panther_in_the_ghats_room"
+  }
+ },
+ "immersive": {
+  "enabled": true,
+  "why": "the cat is a violin and a chenda that circle you; the orchestra is a wall in front and the forest is everything else. Stereo can only say behind; the field says where.",
+  "engine": "hoa_bus",
+  "anchors": [
+   "ghats_night",
+   "chenda_veekku",
+   "contact_sub",
+   "braam",
+   "basses_spic",
+   "basses_sus",
+   "cellos_spic",
+   "cellos_trem",
+   "violins_spic",
+   "violins_trem",
+   "solo_spic",
+   "solo_trem",
+   "horns_stac",
+   "horns_sus",
+   "trombones_stac",
+   "trombones_sus",
+   "tuba_stac",
+   "tuba_sus",
+   "snare",
+   "bass_drum"
+  ],
+  "movers": [
+   {
+    "part": "violin_tense",
+    "why": "the cat: you hear which way it closes from",
+    "path": "ahead-left at 4 s, behind-left at 30 s, behind-right at 60 s, right at 85 s, overhead at 98 s"
+   },
+   {
+    "part": "chenda_uruttu",
+    "why": "the uruttu runs round you like the runner turning",
+    "path": "a slow circle, left to behind to right, reversing at each hit"
+   }
+  ],
+  "height": {
+   "violin_tense": 8.0
+  },
+  "room_changes": [],
+  "must_hear": [
+   "the violin behind you at 30 s and 60 s",
+   "the chenda circling",
+   "the forest all round in the last 20 s"
+  ],
+  "deliverables": [
+   "stereo",
+   "immersive_7_1",
+   "ambix",
+   "adm_bw64"
+  ],
+  "notes": "stereo first; immersive_7_1 is the 8-channel (7.1) file; ambix is the 36-channel fifth-order sound field; adm_bw64 is the object file."
+ },
+ "expression": {
+  "sonic_picture": "First 3 s: a close, damp Kerala night, frogs on the left, insects all round, a sub swell under it; at 3.3 s the engine bursts in. Middle: chenda in front, strings and brass pushing, snare behind; the forest never leaves. Last 20 s: only the forest.",
+  "performer": "The melam player plays the uruttu hard and just ahead of the beat on the accents; the snare player is under stress; the brass attacks the downbeats.",
+  "producer_moves": "Five stop-time hits; two breaks with only chenda and snare; a hide with the orchestra pulled back to tremolo; a key lift at the fork; every instrument set to zero at 100.0 s.",
+  "anti_generic": "The generic version is a 4/4 taiko-and-strings chase with a riser. What stops this being it is a regrouping of the sixteenths every bar, a chenda that leads, a forest that stays alive and a full stop at 100 s.",
+  "cues": [
+   {
+    "section": "eyes",
+    "arousal": "low",
+    "mode_register": "D pedal, high shiver",
+    "tempo_trend": "no pulse",
+    "dynamics": "pp",
+    "articulation": "tenuto",
+    "timbre": "sub, shiver, ticks"
+   },
+   {
+    "section": "bolt",
+    "arousal": "high",
+    "mode_register": "D phrygian, low register",
+    "tempo_trend": "engine starts",
+    "dynamics": "f",
+    "articulation": "staccato",
+    "timbre": "chenda, cellos, snare"
+   },
+   {
+    "section": "dodge",
+    "arousal": "high",
+    "mode_register": "D then F after the fork",
+    "tempo_trend": "regrouping every bar",
+    "dynamics": "f to ff",
+    "articulation": "staccato",
+    "timbre": "chenda, brass stabs"
+   },
+   {
+    "section": "ravine",
+    "arousal": "peak",
+    "mode_register": "D and Eb, climbing",
+    "tempo_trend": "hits and dives",
+    "dynamics": "ff",
+    "articulation": "marcato",
+    "timbre": "tutti"
+   },
+   {
+    "section": "hide",
+    "arousal": "mid",
+    "mode_register": "D pedal, tremolo",
+    "tempo_trend": "pulse refused",
+    "dynamics": "p",
+    "articulation": "tremolo",
+    "timbre": "strings, sub, ghosts"
+   },
+   {
+    "section": "flank",
+    "arousal": "peak",
+    "mode_register": "G and Bb lifts",
+    "tempo_trend": "off the beat",
+    "dynamics": "ff",
+    "articulation": "marcato",
+    "timbre": "tutti, solo violin"
+   },
+   {
+    "section": "leap",
+    "arousal": "peak",
+    "mode_register": "Bb to D climb",
+    "tempo_trend": "locked downbeats",
+    "dynamics": "fff",
+    "articulation": "marcato",
+    "timbre": "everything"
+   },
+   {
+    "section": "final",
+    "arousal": "peak",
+    "mode_register": "D and Eb",
+    "tempo_trend": "the last hit",
+    "dynamics": "fff",
+    "articulation": "marcato",
+    "timbre": "braam, tutti"
+   },
+   {
+    "section": "forest",
+    "arousal": "low",
+    "mode_register": "none",
+    "tempo_trend": "none",
+    "dynamics": "natural",
+    "articulation": "none",
+    "timbre": "the forest alone"
+   }
+  ]
+ },
+ "harmony_plan": [
+  {
+   "section": "eyes",
+   "root": "D pedal",
+   "pedal": true,
+   "why": "nothing has moved yet; a sub D and a high shiver"
+  },
+  {
+   "section": "bolt",
+   "move": "D with an Eb at the dodges",
+   "why": "the semitone is the cat"
+  },
+  {
+   "section": "dodge",
+   "move": "D to F at the fork, back to D",
+   "why": "a minor-third lift is the turn in the path"
+  },
+  {
+   "section": "ravine",
+   "move": "D, Eb, D descending in the dive",
+   "why": "down the slope"
+  },
+  {
+   "section": "hide",
+   "root": "D pedal",
+   "pedal": true,
+   "why": "the pulse is refused; the root stays still"
+  },
+  {
+   "section": "flank",
+   "move": "G then Bb lifts",
+   "why": "the cat is ahead of you, so the harmony turns"
+  },
+  {
+   "section": "leap",
+   "move": "Bb climbing to D",
+   "why": "the gorge: everything leans toward the final D"
+  },
+  {
+   "section": "final",
+   "root": "D",
+   "why": "the last hit lands on the home note"
+  },
+  {
+   "section": "forest",
+   "root": "none",
+   "why": "only the forest"
+  }
+ ],
+ "focus": "groove",
+ "intent": {
+  "emotions": [
+   "tense",
+   "scary"
+  ],
+  "registers": [
+   "cinematic"
+  ],
+  "scenes": [
+   "build",
+   "arrival"
+  ],
+  "tensions": [
+   "ostinato",
+   "silence_before"
+  ],
+  "avoid": [
+   "joyful",
+   "playful"
+  ]
+ },
+ "piece_type": "karimpuli__black_panther_in_the_ghats",
+ "gate_reason": "the piece's own profile (extends tense): a dense, pulse-led, regrouping chase with five declared stops and 20 s of forest only",
+ "video": {
+  "enabled": false,
+  "source": null,
+  "fps": null,
+  "cuts": [],
+  "cut_source": null,
+  "cut_sync": {
+   "early_ms": 45,
+   "late_ms": 125
+  },
+  "dialogue": {
+   "present": false,
+   "duck_db": -9.0,
+   "snr_min_db": 15.0
+  },
+  "master_profile": null,
+  "deliverables": []
+ },
+ "notes": "Restart from scratch on a new brief (Kerala Ghats, chenda, Western action). Music and ambience only: no SFX or foley. Every instrument stops at 100.0 s; 100-120 s is the biome alone."
+}

@@ -1,0 +1,107 @@
+{
+ "kind": "instrument",
+ "name": "chenda_veekku",
+ "engine": "instrument/2",
+ "family": "struck_membrane",
+ "summary": "INVENTED model of the Kerala veekku (bass, time-keeping) chenda: a thicker multi-layer right head, lower and rounder than the uruttu, struck on the beat to keep the thalam; same stick crack and shell.",
+ "range": [
+  40,
+  62
+ ],
+ "sustain": false,
+ "velocity": {
+  "level_exp": 1.2
+ },
+ "voices": [
+  {
+   "name": "head",
+   "excite": {
+    "kind": "impact",
+    "tau": 0.0008
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "f1": "note",
+     "t60": 0.55,
+     "damp_exp": 1.0,
+     "gain_exp": 0.5,
+     "strike_spread": 0.35,
+     "ratios": [
+      1.0,
+      1.59,
+      2.14,
+      2.3,
+      2.65,
+      2.92,
+      3.5
+     ]
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "brightness": 0.6,
+    "tau_shorten": 0.5
+   }
+  },
+  {
+   "name": "stick_crack",
+   "gain_db": -18.0,
+   "excite": {
+    "kind": "burst",
+    "tau": 0.0025,
+    "color": "pink"
+   },
+   "resonators": [
+    {
+     "kind": "bandpass",
+     "band": [
+      1800.0,
+      7500.0
+     ],
+     "order": 2
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "level_exp": 1.0
+   }
+  },
+  {
+   "name": "shell",
+   "gain_db": -8.0,
+   "excite": {
+    "kind": "impact",
+    "tau": 0.002
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "f1": 120.0,
+     "n": 2,
+     "ratios": [
+      1.0,
+      1.9
+     ],
+     "t60": 0.22,
+     "damp_exp": 0.7,
+     "gain_exp": 0.0
+    }
+   ],
+   "events": {
+    "kind": "single"
+   }
+  }
+ ],
+ "notes": "ESTIMATE: starting values. The veekku keeps the basic rhythm (Kerala Tourism) and its right head is a multi-layer skin giving a bass sound (Wikipedia, Veekku chenda). The lower fundamental, longer decay (0.55 s) and softer crack are guesses to be tuned by measurement. A model, not a recording.",
+ "sources": [
+  "Wikipedia, Chenda: shell of jackfruit wood about 30 cm across and 3.8 cm thick, about 60 cm long, two cow-skin heads, played with two curved sticks: https://en.wikipedia.org/wiki/Chenda",
+  "Horniman Museum chenda (2001.170.1): jackfruit shell, two cowhide heads, nylon rope, brass rings, leather loops that tune it: https://www.horniman.ac.uk/object/2001.170.1/",
+  "Latin American Journal of Physics Education, chenda compared with mridangam: the chenda gives no clear pitch, its spectrum has many prominent peaks: https://dialnet.unirioja.es/descarga/articulo/8359921.pdf",
+  "Fletcher and Rossing, The Physics of Musical Instruments, 2nd ed. (1998): an ideal circular membrane's modes sit at 1, 1.59, 2.14, 2.30, 2.65, 2.92 times the fundamental"
+ ]
+}

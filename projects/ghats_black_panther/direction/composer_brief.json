@@ -1,0 +1,56 @@
+{
+ "idea": "A person is hunted by a black leopard through a Kerala evergreen forest at night; the sixteenth-note engine regroups every bar so no second is the same, five near-misses stop the world, and at 100 s every instrument is set to zero and the forest is all that is left.",
+ "hook": {
+  "track": "horns_stac",
+  "at_bar": 11,
+  "shape": "the karimpuli call: D, Eb, D, G in unison horns and trombones, long-short-short-long, over the stop-time beats of the first hit"
+ },
+ "form": [
+  "eyes (bars 1-2): sub, shiver, chenda ticks",
+  "bolt (3-10): the engine and the first turns",
+  "dodge (11-20): hit, fork and key lift, a break and a ledge",
+  "ravine (21-29): tutti and the dive",
+  "hide (30-34): tremolo and ghosts",
+  "flank (35-46): the engine returns off the beat",
+  "leap (47-59): everything, climbing",
+  "final (60): the last hit; zero at 100 s",
+  "forest (61-72): the biome alone"
+ ],
+ "orchestration": [
+  "chenda uruttu and veekku in front: sixteenths, rolls, the thalam",
+  "cellos and basses spiccato as the engine; violins off the beat",
+  "brass stabs on the group starts, braam on the hits",
+  "snare backbeats and rolls; bass drum on the downbeats",
+  "violin_tense and the solo violin circle",
+  "the ghats_night biome under all of it"
+ ],
+ "bold_choices": [
+  {
+   "choice": "Regroup the sixteenths every bar (3+3+3+3+2+2, 3+3+2+3+3+2, 2+2+3+3+3+3, 4+4+4+4, 5+3+5+3...)",
+   "why": "the twist is the accent, not the meter: the downbeat stays findable and the bar is never repeated",
+   "evidence": "scores/ tracks chenda_uruttu, chenda_veekku, cellos_spic by bar"
+  },
+  {
+   "choice": "Set every instrument to zero at 100.0 s and leave the forest alone for 20 s",
+   "why": "the chase is over: the ending is what the forest does without us",
+   "evidence": "no track has a note after 100.0 s; ghats_night runs the full length"
+  },
+  {
+   "choice": "Chenda hybrid in front of a recorded Western orchestra",
+   "why": "the brief wants chenda and a Pulimurugan-like Western action mix: one grid, two worlds",
+   "evidence": "chenda_uruttu/chenda_veekku with the orch_* parts"
+  }
+ ],
+ "generic_version": "A 4/4 taiko-and-strings chase with a riser, a rainforest loop under it and a fade-out.",
+ "copy_ok": [
+  "chenda_veekku",
+  "basses_spic",
+  "bass_drum",
+  "snare",
+  "contact_sub",
+  "cellos_spic",
+  "violins_spic",
+  "chenda_uruttu"
+ ],
+ "max_copy_share": 0.6
+}

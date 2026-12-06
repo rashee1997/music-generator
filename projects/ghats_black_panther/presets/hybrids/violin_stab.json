@@ -1,0 +1,19 @@
+{
+ "name": "violin_stab",
+ "character": "INVENTED tense violin: a modelled bowed string (Helmholtz stick-slip source into a violin body) with a sampled tremolo string section under it. Written only as short stabs and tremolo bursts, never a held line, so it cuts and flutters and does not cry.",
+ "invention": true,
+ "sustain": true,
+ "range": [55, 100],
+ "layers": [
+  {"name": "string", "source": "model", "instrument": "violin", "gain_db": -1.0,
+   "why": "bowed-string model with a body region around 2-3 kHz: the bite of a bow near the bridge"},
+  {"name": "section", "source": "sf2", "instrument": "tremolo_strings", "gain_db": -7.0,
+   "why": "a sampled tremolo section under the model gives the shiver of several players"}
+ ],
+ "sources": [
+  "Wolfe (UNSW), The bowed string: https://phys.unsw.edu.au/jw/Bows.html; Fletcher & Rossing (1998), shipped violin preset's sources.",
+  "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 2: tremolo and bowing near the bridge as tension devices (per search result).",
+  "Relative gains are starting values (ESTIMATE); the sampled layer is a General MIDI SoundFont program."
+ ],
+ "family": "bowed"
+}

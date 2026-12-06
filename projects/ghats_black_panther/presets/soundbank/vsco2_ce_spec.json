@@ -1,0 +1,19 @@
+{
+  "name": "vsco2_ce",
+  "normalize": {
+    "peak_db": -1.0
+  },
+  "sources": [
+    {
+      "id": "vsco2_ce",
+      "licence": "CC0-1.0",
+      "licence_read": true
+    }
+  ],
+  "banks": {
+    "release": 8,
+    "legato": 9
+  },
+  "programs": [],
+  "_draft_note": "Edit program numbers and keys before building."
+}

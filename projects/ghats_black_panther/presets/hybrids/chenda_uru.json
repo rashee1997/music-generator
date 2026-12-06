@@ -1,0 +1,34 @@
+{
+ "name": "chenda_uru",
+ "character": "INVENTED hybrid: a modelled Kerala chenda head (membrane modes, stick crack, jackfruit shell) with a sampled melodic_tom under it for body and a player.",
+ "invention": true,
+ "sustain": false,
+ "range": [
+  58,
+  84
+ ],
+ "layers": [
+  {
+   "name": "head",
+   "source": "model",
+   "instrument": "chenda_uruttu",
+   "gain_db": 0.0,
+   "why": "the stick, the skin and the shell as physics"
+  },
+  {
+   "name": "body",
+   "source": "sf2",
+   "instrument": "melodic_tom",
+   "gain_db": -12.0,
+   "delay_ms": 1.0,
+   "why": "a sampled tom body so the stroke has weight; the model supplies the crack and the wide modes"
+  }
+ ],
+ "sources": [
+  "Wikipedia, Chenda: shell of jackfruit wood about 30 cm across and 3.8 cm thick, about 60 cm long, two cow-skin heads, played with two curved sticks: https://en.wikipedia.org/wiki/Chenda",
+  "Horniman Museum chenda (2001.170.1): jackfruit shell, two cowhide heads, nylon rope, brass rings, leather loops that tune it: https://www.horniman.ac.uk/object/2001.170.1/",
+  "Latin American Journal of Physics Education, chenda compared with mridangam: the chenda gives no clear pitch, its spectrum has many prominent peaks: https://dialnet.unirioja.es/descarga/articulo/8359921.pdf"
+ ],
+ "notes": "Starting values (ESTIMATE): the sampled layer is a General MIDI SoundFont program, not a recorded chenda; it only adds low body and a room-less player under the model.",
+ "family": "struck_membrane"
+}

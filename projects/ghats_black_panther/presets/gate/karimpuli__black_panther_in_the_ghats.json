@@ -1,0 +1,18 @@
+{
+ "name": "karimpuli__black_panther_in_the_ghats",
+ "character": "A tense, dense, pulse-led chase judged as tense music (extends tense): a pressure, an ostinato and unresolved harmony are the point; no row is relaxed here before a measurement and a root-cause verdict say it must be.",
+ "extends": "tense",
+ "flags": [],
+ "focus": {
+  "roles": [
+   "drum",
+   "ostinato",
+   "bass",
+   "texture"
+  ],
+  "fallback": "balance.layers",
+  "label": "the chenda and the orchestral engine regrouping every bar over a living forest",
+  "reason": "the piece is carried by a regrouping groove, not by a tune, so a lead is not demanded"
+ },
+ "rows": {}
+}

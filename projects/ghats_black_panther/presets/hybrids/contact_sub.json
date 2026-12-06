@@ -1,0 +1,30 @@
+{
+ "name": "contact_sub",
+ "character": "INVENTED sub drum: a modelled kettle with a sampled timpani under it, an octave down; the weight of a meeting of two pulses.",
+ "invention": true,
+ "sustain": false,
+ "range": [
+  38,
+  62
+ ],
+ "layers": [
+  {
+   "name": "model",
+   "source": "model",
+   "instrument": "timpani",
+   "gain_db": 0.0,
+   "why": "the first four membrane modes and the kettle's air resonance"
+  },
+  {
+   "name": "body",
+   "source": "sf2",
+   "instrument": "timpani",
+   "gain_db": -6.0,
+   "transpose": -12,
+   "why": "a sampled kettle an octave below for the sub"
+  }
+ ],
+ "sources": [
+  "Rossing, Science of Percussion Instruments: membrane modes 1, 1.5, 1.98, 2.44 of a timpani head (shipped timpani preset)"
+ ]
+}

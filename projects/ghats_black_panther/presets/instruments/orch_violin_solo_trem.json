@@ -1,0 +1,27 @@
+{
+ "name": "orch_violin_solo_trem",
+ "character": "solo violin tremolo: bursts as the cat circles. VSCO 2 Community Edition (Versilian Studios, CC0 1.0), played through the SFZ path; a recorded library, so its own room is kept.",
+ "family": "bowed",
+ "role": "counter",
+ "sfz": {
+  "library": "vsco2_ce",
+  "patch": "_patches/violin_solo_trem",
+  "cc": "none",
+  "tail_s": 3.0,
+  "trim_db": -0.2,
+  "fallback": null
+ },
+ "library_profile": "recorded_wet",
+ "sources": [
+  "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0, https://versilian-studios.com/vsco-community",
+  "projects/this project/reports/research_amazon_night_jaguar_chase.md"
+ ],
+ "spatial": {
+  "azimuth": -78.0,
+  "elevation": 8.0,
+  "distance": 4.5,
+  "binaural": true,
+  "kind": "spot"
+ },
+ "notes": "trim_db -0.2 dB is measured: this patch's peak at velocity 100 was -9.8 dBFS (velocity 60: -26.8), brought to -10 dBFS so the orchestra starts at one level (scripts/sfz_py.py render of one note, median of three pitches)."
+}

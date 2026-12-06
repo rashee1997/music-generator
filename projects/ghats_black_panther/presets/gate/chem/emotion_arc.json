@@ -1,0 +1,83 @@
+{
+ "name": "emotion_arc",
+ "character": "Hunted, relentless and twisting, with one false calm, ending in an alive and indifferent forest.",
+ "provenance": "The brief (quoted below), the direction sheet and the research note. Valence and arousal are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+ "brief": "Delete the project, create from scratch, every sec should be twists and turns, escape, forest ambiance alive in full length and end with forest ambience only by zeroing the instruments because chase over; change the forest to western ghats deep forest in Kerala and use chendai, and western mix like pulimurugan action movies. (earlier, same piece: a 2 minute immersive black panther chase in deep night forest, the listener is the one chased, stereo and 8 channel, ambisonic, ADM objects; hybrid instruments; real orchestra, no SFX, only ambience and music; not crying instruments.)",
+ "research": [
+  "reports/research_western_ghats_kerala_night_rainforest_black_panther_chase_chenda_orchestral_action.md",
+  "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+ ],
+ "sections": [
+  {
+   "section": "eyes",
+   "emotions": [
+    "mysterious",
+    "tense"
+   ],
+   "why": "the stare before the chase: something is wrong"
+  },
+  {
+   "section": "bolt",
+   "emotions": [
+    "energetic",
+    "scary"
+   ],
+   "why": "the brief: it starts chasing at once"
+  },
+  {
+   "section": "dodge",
+   "emotions": [
+    "tense",
+    "energetic"
+   ],
+   "why": "twists and turns every second: dodges and a swipe"
+  },
+  {
+   "section": "ravine",
+   "emotions": [
+    "dark_epic",
+    "tense"
+   ],
+   "why": "the descent and the dive: weight and speed"
+  },
+  {
+   "section": "hide",
+   "emotions": [
+    "scary",
+    "mysterious"
+   ],
+   "why": "the false calm: arousal falls, tension does not"
+  },
+  {
+   "section": "flank",
+   "emotions": [
+    "tense",
+    "energetic"
+   ],
+   "why": "the cat in front: the engine returns off the beat"
+  },
+  {
+   "section": "leap",
+   "emotions": [
+    "epic",
+    "scary"
+   ],
+   "why": "the last slope and the gorge: everything at once"
+  },
+  {
+   "section": "final",
+   "emotions": [
+    "dark_epic"
+   ],
+   "why": "the jump and the cut to zero"
+  },
+  {
+   "section": "forest",
+   "emotions": [
+    "calm",
+    "mysterious"
+   ],
+   "why": "the brief: forest ambience only, the chase over"
+  }
+ ]
+}
