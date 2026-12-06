@@ -197,11 +197,12 @@ for bar in range(1, 61):
             off = (0, 7, 1, 12)[(s - gs[max(0, gi)]) % 4] if mode != 'climb' else (0, 7, 8, 12)[(s - gs[max(0, gi)]) % 4] + gi
             orch['cellos_spic'].append(note(sixt(s), 0.12, fold(root + 24 + off, 36, 60), int(jit((96 if s in gs else 62) * swell, 0.06))))
         for s in range(16):
-            if s not in gs and s % 2 == 1:
-                orch['violins_spic'].append(note(sixt(s), 0.12, fold(root + 60 + (0, 1, 7, 8, 12)[(s + bar) % 5], 55, 86), int(jit(84 * swell, 0.07))))
+            orch['violins_spic'].append(note(sixt(s), 0.12, fold(root + 60 + (0, 1, 7, 8, 12)[(s + bar) % 5], 55, 86),
+                                             int(jit((84 if (s not in gs and s % 2 == 1) else 62) * swell, 0.07))))
         stab_every = 1 if mode == 'tutti' else 2
+        before_edge = bar in (2, 10, 20, 29, 34, 46, 59)
         for i, s in enumerate(gs):
-            if i % stab_every == 0 and (bar >= 5):
+            if i % stab_every == 0 and (bar >= 5) and not (before_edge and s >= 8):
                 for nm, off, lo, hi in (('tuba_stac', 12, 34, 54), ('trombones_stac', 24, 34, 62), ('horns_stac', 36, 33, 70)):
                     orch[nm].append(note(sixt(s), 0.2, fold(root + off, lo, hi), int(jit(104 * swell, 0.04))))
         for s in gs:
@@ -250,7 +251,7 @@ for bar in range(1, 61):
             if s in (4, 12):
                 orch['snare'].append(note(sixt(s), 0.2, 62, int(jit(104 * swell, 0.05))))
             elif mode in ('drive', 'tutti', 'climb', 'break') and s % 2 == 1 and not (s >= 8 and (bar + 1 in P.HIT_BARS or bar == 59)):
-                orch['snare'].append(note(sixt(s), 0.2, 60, int(jit((52 if s % 4 == 1 else 36) * swell, 0.2))))
+                orch['snare'].append(note(sixt(s), 0.2, 60, int(jit((56, 34, 46, 30)[((s // 2) + bar) % 4] * swell, 0.2))))
     if bar + 1 in P.HIT_BARS or bar == 59:                          # the roll into the next hit
         for k2 in range(16):
             orch['snare'].append(note(t0 + 2.0 + k2 * 0.125, 0.1, 64, int(44 + 70 * (k2 / 15.0) ** 1.6 + (4 if k2 % 2 == 0 else -4))))

@@ -8,7 +8,7 @@
   "patch": "_patches/horn_sus",
   "cc": "none",
   "tail_s": 3.0,
-  "trim_db": 9.6,
+  "trim_db": 6.6,
   "fallback": null
  },
  "library_profile": "recorded_wet",
@@ -23,5 +23,5 @@
   "binaural": true,
   "kind": "spot"
  },
- "notes": "trim_db 9.6 dB is measured: this patch's peak at velocity 100 was -19.6 dBFS (velocity 60: -41.4), brought to -10 dBFS so the orchestra starts at one level (scripts/sfz_py.py render of one note, median of three pitches)."
+ "notes": "trim_db 6.6 dB (lowered from the measured 9.6 after the horn clipped at fortissimo with the seated velocities): this patch's peak at velocity 100 was -19.6 dBFS (velocity 60: -41.4), brought to -10 dBFS so the orchestra starts at one level (scripts/sfz_py.py render of one note, median of three pitches)."
 }

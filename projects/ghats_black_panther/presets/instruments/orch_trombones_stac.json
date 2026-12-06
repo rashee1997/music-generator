@@ -8,7 +8,7 @@
   "patch": "_patches/trombone_stac",
   "cc": "none",
   "tail_s": 3.0,
-  "trim_db": 2.8,
+  "trim_db": 1.8,
   "fallback": null
  },
  "library_profile": "recorded_wet",
