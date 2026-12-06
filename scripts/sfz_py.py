@@ -593,7 +593,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
 
     sr = int(sr)
     tail = float(blk.get('tail_s', 3.0) if tail_s is None else tail_s)
-    t0 = min(float(e['t']) for e in ev)
+    t0 = 0.0                                        # the stem starts at the timeline's zero, as the sfizz path's does
     t_end = max(float(o) for o in offs) + tail
     n = max(1, int(np.ceil(max(0.0, t_end - t0) * sr)) + 1)
     out = np.zeros((n, 2), np.float32)

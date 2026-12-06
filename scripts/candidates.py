@@ -43,7 +43,9 @@ def _bars(notes, bb):
     bars = {}
     for n in notes:
         b = int(float(n['t']) // bb + 1e-9)
-        bars.setdefault(b, []).append((round(float(n['t']) - b * bb, 3), int(round(float(n['p']))), round(float(n.get('d', 0.0)), 2)))
+        p = n['p']
+        p = p if isinstance(p, str) else int(round(float(p)))          # a drum note is named ('snare'), not numbered
+        bars.setdefault(b, []).append((round(float(n['t']) - b * bb, 3), str(p), round(float(n.get('d', 0.0)), 2)))
     return {b: tuple(sorted(v)) for b, v in bars.items()}
 
 
