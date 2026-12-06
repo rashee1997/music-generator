@@ -299,7 +299,7 @@ add('chenda_uruttu', 'hybrid:chenda_uru', 'drum', uru,
     dict(sp('chenda_uruttu'), trajectory=traj((0, 20, 0, 3.0), (16.7, 120, 0, 3.0), (33.3, 200, 0, 3.0), (46.7, 300, 0, 3.0), (56.7, 20, 0, 3.0), (73.3, 100, 0, 3.0),
                                           (90.0, 220, 0, 3.0), (100.0, 20, 0, 3.0))))
 add('chenda_veekku', 'hybrid:chenda_vee', 'drum', vee, sp('chenda_veekku'))
-add('contact_sub', 'hybrid:contact_sub', 'bass', sub, sp('contact_sub'))
+add('contact_sub', 'hybrid:contact_sub', 'drone', sub, sp('contact_sub'))
 add('braam', 'hybrid:braam', 'drone', braam, sp('braam'), dc_hp_hz=25.0, humanize='tight')
 add('violin_tense', 'hybrid:violin_stab', 'counter', vt,
     dict(sp('violin_tense'), trajectory=traj((4, -52, 8, 5.0), (30, -150, 8, 4.0), (60, 150, 8, 5.0), (85, 80, 8, 3.0), (98, 0, 20, 2.0))))
@@ -309,11 +309,11 @@ for n in vt:
     if n['d'] > 0.2:
         orch['solo_spic'].append(dict(n, t=n['t'] + 0.25, d=0.25, v=int(n['v'] * 0.85)))
 
-INST = {'basses_sus': ('orch_basses_sus', 'bass'), 'basses_spic': ('orch_basses_spic', 'bass'), 'cellos_spic': ('orch_cellos_spic', 'ostinato'),
+INST = {'basses_sus': ('orch_basses_sus', 'drone'), 'basses_spic': ('orch_basses_spic', 'bass'), 'cellos_spic': ('orch_cellos_spic', 'ostinato'),
         'cellos_trem': ('orch_cellos_trem', 'texture'), 'violins_spic': ('orch_violins_spic', 'ostinato'), 'violins_trem': ('orch_violins_trem', 'counter'),
         'solo_spic': ('orch_violin_solo_spic', 'counter'), 'solo_trem': ('orch_violin_solo_trem', 'counter'), 'horns_sus': ('orch_horns_sus', 'counter'),
         'horns_stac': ('orch_horns_stac', 'chord'), 'trombones_stac': ('orch_trombones_stac', 'chord'), 'trombones_sus': ('orch_trombones_sus', 'pad'),
-        'tuba_stac': ('orch_tuba_stac', 'bass'), 'tuba_sus': ('orch_tuba_sus', 'bass'), 'snare': ('orch_snare', 'drum'), 'bass_drum': ('orch_bass_drum', 'drum')}
+        'tuba_stac': ('orch_tuba_stac', 'bass'), 'tuba_sus': ('orch_tuba_sus', 'drone'), 'snare': ('orch_snare', 'drum'), 'bass_drum': ('orch_bass_drum', 'drum')}
 
 
 def seat(n):                                  # the measured trims of the orchestra presets assume this map: v 34 -> 66, 100 -> 107, 127 -> 124

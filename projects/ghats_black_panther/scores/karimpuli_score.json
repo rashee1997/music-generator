@@ -7424,7 +7424,7 @@
   {
    "name": "contact_sub",
    "instrument": "hybrid:contact_sub",
-   "role": "bass",
+   "role": "drone",
    "notes": [
     {
      "t": 4.0,
@@ -8338,7 +8338,7 @@
   {
    "name": "basses_sus",
    "instrument": "orch_basses_sus",
-   "role": "bass",
+   "role": "drone",
    "notes": [
     {
      "t": 0.0,
@@ -23625,7 +23625,7 @@
   {
    "name": "tuba_sus",
    "instrument": "orch_tuba_sus",
-   "role": "bass",
+   "role": "drone",
    "notes": [
     {
      "t": 40.0,
