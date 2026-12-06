@@ -214,7 +214,8 @@
     "kind": "bed",
     "binaural": true
    },
-   "full_length": true
+   "full_length": true,
+   "humanize": "natural"
   },
   {
    "name": "chenda_uruttu",

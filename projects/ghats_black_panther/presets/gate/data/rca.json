@@ -2,121 +2,19 @@
  "name": "rca",
  "findings": [
   {
-   "row": "stem.dropout",
-   "stem": "cellos_spic",
-   "verdict": "unknown",
-   "cause": "the analyzer failed",
-   "evidence": [
-    "stem \"cellos_spic\": longest hole 90 ms (limit 20-1000 ms), floor -72.7 dBFS; 2 hole(s)",
-    "LibsndfileError: Error opening '/home/user/music-generator/projects/ghats_black_panther/out/ghats_black_panther.wav': System error."
-   ],
-   "where": [],
-   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
-   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
-   "cost": "session"
-  },
-  {
-   "row": "stem.cut",
-   "stem": "horns_stac",
+   "row": "stem.tick",
+   "stem": "ghats_night",
    "verdict": "unknown",
    "cause": "no analyzer for this row yet",
    "evidence": [
-    "stem \"horns_stac\": largest un-recovered step 56.1 dB over ~10 ms (limit 12 dB), 3 location(s) near a boundary/end"
+    "stem \"ghats_night\": onset autocorrelation 0.64 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 260 strong onset(s) of 1668, 78 on the grid, IOI CV 5.219; peak rise 5.05 dB at those onsets over 260 onset(s) (min 3); tempogram peak ratio 0.80, PLP peak ratio 1.00"
    ],
    "where": [
     "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
    ],
-   "tolerance": "bounded relaxation exists: drop_db 12.0 (range 8.0..20.0), location_ms 75.0 (range 25.0..200.0)",
+   "tolerance": "bounded relaxation exists: rho 0.35 (range 0.2..0.6), min_events 6 (range 3..12), cv_max 0.05 (range 0.01..0.2), rise_db 3.0 (range 1.5..8.0), score_match_share 0.6 (range 0.3..0.95), tol_ms 40.0 (range 10.0..100.0)",
    "do_next": "fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver",
    "cost": "render"
-  },
-  {
-   "row": "stem.dead",
-   "stem": "horns_sus",
-   "verdict": "unknown",
-   "cause": "no processed stem to measure",
-   "evidence": [
-    "stem \"horns_sus\": own median -20.5 dBFS, worst section shortfall 69.9 dB (limit 12 dB), active sections 8; dropped in a section"
-   ],
-   "where": [
-    "re-render"
-   ],
-   "tolerance": "bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])",
-   "do_next": "a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix",
-   "cost": "code"
-  },
-  {
-   "row": "stem.dropout",
-   "stem": "trombones_stac",
-   "verdict": "unknown",
-   "cause": "the analyzer failed",
-   "evidence": [
-    "stem \"trombones_stac\": longest hole 30 ms (limit 20-1000 ms), floor -124.6 dBFS; 1 hole(s)",
-    "LibsndfileError: Error opening '/home/user/music-generator/projects/ghats_black_panther/out/ghats_black_panther.wav': System error."
-   ],
-   "where": [],
-   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
-   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
-   "cost": "session"
-  },
-  {
-   "row": "stem.cut",
-   "stem": "trombones_stac",
-   "verdict": "unknown",
-   "cause": "no analyzer for this row yet",
-   "evidence": [
-    "stem \"trombones_stac\": largest un-recovered step 13.8 dB over ~10 ms (limit 12 dB), 2 location(s) near a boundary/end"
-   ],
-   "where": [
-    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
-   ],
-   "tolerance": "bounded relaxation exists: drop_db 12.0 (range 8.0..20.0), location_ms 75.0 (range 25.0..200.0)",
-   "do_next": "fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver",
-   "cost": "render"
-  },
-  {
-   "row": "stem.dead",
-   "stem": "trombones_sus",
-   "verdict": "unknown",
-   "cause": "no processed stem to measure",
-   "evidence": [
-    "stem \"trombones_sus\": own median -18.6 dBFS, worst section shortfall 19.7 dB (limit 12 dB), active sections 6; dropped in a section"
-   ],
-   "where": [
-    "re-render"
-   ],
-   "tolerance": "bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])",
-   "do_next": "a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix",
-   "cost": "code"
-  },
-  {
-   "row": "stem.dead",
-   "stem": "tuba_sus",
-   "verdict": "unknown",
-   "cause": "no processed stem to measure",
-   "evidence": [
-    "stem \"tuba_sus\": own median -27.3 dBFS, worst section shortfall 18.9 dB (limit 12 dB), active sections 6; dropped in a section"
-   ],
-   "where": [
-    "re-render"
-   ],
-   "tolerance": "bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])",
-   "do_next": "a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix",
-   "cost": "code"
-  },
-  {
-   "row": "stem.dropout",
-   "stem": "violins_spic",
-   "verdict": "unknown",
-   "cause": "the analyzer failed",
-   "evidence": [
-    "stem \"violins_spic\": longest hole 100 ms (limit 20-1000 ms), floor -91.3 dBFS; 15 hole(s)",
-    "LibsndfileError: Error opening '/home/user/music-generator/projects/ghats_black_panther/out/ghats_black_panther.wav': System error."
-   ],
-   "where": [],
-   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
-   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
-   "cost": "session"
   }
  ]
 }

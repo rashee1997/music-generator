@@ -293,7 +293,7 @@ for bar in range(1, 61):
 
 # ---- composition of tracks ------------------------------------------------------------------------------------------------------
 BIOME = [note(0.0, b(P.DUR_S), 60, 1.0)]
-add('ghats_night', 'env:ghats_night', 'environment', BIOME, {'azimuth': 0, 'elevation': 0, 'distance': 8.0, 'kind': 'bed'}, full_length=True)
+add('ghats_night', 'env:ghats_night', 'environment', BIOME, {'azimuth': 0, 'elevation': 0, 'distance': 8.0, 'kind': 'bed'}, full_length=True, humanize='natural')
 sp = lambda k: dict(zip(('azimuth', 'elevation', 'distance'), P.SP[k]))
 add('chenda_uruttu', 'hybrid:chenda_uru', 'drum', uru,
     dict(sp('chenda_uruttu'), trajectory=traj((0, 20, 0, 3.0), (16.7, 120, 0, 3.0), (33.3, 200, 0, 3.0), (46.7, 300, 0, 3.0), (56.7, 20, 0, 3.0), (73.3, 100, 0, 3.0),
