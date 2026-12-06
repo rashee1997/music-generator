@@ -593,6 +593,14 @@ def main():
     a = ap.parse_args()
     if a.project:
         add_project(a.project)
+        # run as a script this file is `__main__`, and every module that does `import presets` (the hybrid and instrument
+        # checks) gets a second copy with no project roots: hand the project to that copy too, or a hybrid's model layer
+        # in the project is reported as an unknown preset
+        canon = sys.modules.get('presets')
+        if canon is None and __name__ == '__main__':
+            import presets as canon
+        if canon is not None and canon is not sys.modules.get(__name__):
+            canon.add_project(a.project)
     if a.cmd == 'list':
         for kind in KINDS:
             for name, p in load(kind).items():

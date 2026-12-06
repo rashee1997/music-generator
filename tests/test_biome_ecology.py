@@ -107,6 +107,11 @@ class Sections(unittest.TestCase):
         self.assertAlmostEqual(secs['drop'][0][0], 16.0, delta=0.5)         # 8 bars of 2 s (rubato-free to within a moment)
         self.assertAlmostEqual(secs['intro'][0][1], 8.0, delta=0.3)
 
+    def test_a_plan_in_seconds_is_used_as_written(self):
+        sc = score(sections=[dict(name='stare', start_bar=1, end_bar=8, start_s=0.0, end_s=20.0)], bpm=84.0)
+        secs, _ = ecology.section_times(sc)
+        self.assertEqual(secs['stare'], [(0.0, 20.0)])
+
     def test_a_direction_sheet_adds_sections_and_hits(self):
         secs, hits = ecology.section_times(score(), {'sections': [dict(name='crest', start_s=32.0, end_s=50.0)], 'hits': [{'t': 24.0}, {'t': 38.0}]})
         self.assertEqual(secs['crest'], [(32.0, 50.0)])
