@@ -6,14 +6,14 @@
     "warns": 0,
     "rows": 71,
     "profile": "hollow_lullaby",
-    "total_ms": 2907.928628000036,
+    "total_ms": 3622.928369999954,
     "timings": {
       "answer": 0.0,
       "breath": 0.0,
       "creaks": 0.0,
-      "drone": 2449.0972180001336,
+      "drone": 3167.6359799998863,
       "heart": 0.0,
-      "hook": 1949.4399239999893,
+      "hook": 0.0,
       "knock": 0.0,
       "shadow": 0.0
     },
@@ -510,18 +510,18 @@
         "stage": "stem",
         "stem": "drone",
         "level": "PASS",
-        "value": 5.604535755149347e-06,
+        "value": 6.700589617267254e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009943954642448506,
+        "margin": -0.0009932994103827328,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"drone\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
         "channel_means": [
-          2.7300400148405754e-06,
-          2.0546645184443855e-06
+          3.2851320360950056e-06,
+          2.4760929508957534e-06
         ],
-        "drift": 5.604535755149347e-06
+        "drift": 6.700589617267254e-06
       },
       {
         "row": "stem.clipping",
@@ -566,7 +566,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -74.9 dBFS; 0 hole(s)",
+        "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -75.0 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -582,9 +582,8 @@
         "calibrated": false,
         "detail": "stem \"drone\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          13.2,
-          27.5,
-          25.7
+          33.0,
+          26.4
         ],
         "exempted": []
       },
@@ -599,9 +598,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"drone\": audible span 0.000-118.410 s against score notes 0.000-116.800 s: leading silence 0 ms, trailing silence -1610 ms (limit 25 ms)",
+        "detail": "stem \"drone\": audible span 0.000-117.580 s against score notes 0.000-116.800 s: leading silence 0 ms, trailing silence -780 ms (limit 25 ms)",
         "head_ms": 0.0,
-        "tail_ms": -1610.0,
+        "tail_ms": -780.0,
         "fail": false
       },
       {
@@ -609,24 +608,24 @@
         "stage": "stem",
         "stem": "drone",
         "level": "PASS",
-        "value": 0.47184119849803424,
+        "value": 0.44310655023176887,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": 0.12184119849803426,
+        "margin": 0.09310655023176889,
         "worst_times_s": [
           0.0464
         ],
         "calibrated": false,
-        "detail": "stem \"drone\": onset autocorrelation 0.47 at a 186 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1242 strong onset(s) of 1290, 276 on the grid, IOI CV 1.994; peak rise 1.50 dB at those onsets over 1242 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00",
+        "detail": "stem \"drone\": onset autocorrelation 0.44 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1202 strong onset(s) of 1289, 273 on the grid, IOI CV 1.706; peak rise 1.38 dB at those onsets over 1202 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00",
         "periodic": false,
-        "period_ms": 185.75963718820861,
-        "events": 1242,
-        "cv": 1.993680072444155,
-        "grid_matched": 276,
-        "tempogram_ratio": 0.7420920361151319,
-        "plp_ratio": 0.9999999999980892,
-        "rise_db": 1.505,
-        "rise_onsets": 1242
+        "period_ms": 162.53968253968253,
+        "events": 1202,
+        "cv": 1.7064391806800074,
+        "grid_matched": 273,
+        "tempogram_ratio": 0.7423147243520715,
+        "plp_ratio": 0.9998319208648211,
+        "rise_db": 1.383,
+        "rise_onsets": 1202
       },
       {
         "row": "stem.dead",
@@ -639,42 +638,42 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"drone\": own median -29.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+        "detail": "stem \"drone\": own median -30.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "Wall",
             "start_s": 0.0,
-            "measured_db": -28.37,
-            "expected_db": -34.77,
+            "measured_db": -27.34,
+            "expected_db": -35.08,
             "dyn": 0.25
           },
           {
             "section": "Door",
             "start_s": 24.0,
-            "measured_db": -29.67,
-            "expected_db": -29.67,
+            "measured_db": -29.98,
+            "expected_db": -29.98,
             "dyn": 0.45
           },
           {
             "section": "Inside",
             "start_s": 48.0,
-            "measured_db": -29.72,
-            "expected_db": -25.83,
+            "measured_db": -31.83,
+            "expected_db": -26.14,
             "dyn": 0.7
           },
           {
             "section": "Cellar",
             "start_s": 80.0,
-            "measured_db": -29.77,
-            "expected_db": -35.88,
+            "measured_db": -29.72,
+            "expected_db": -36.19,
             "dyn": 0.22
           },
           {
             "section": "Notice",
             "start_s": 96.0,
-            "measured_db": -28.16,
-            "expected_db": -23.18,
+            "measured_db": -32.02,
+            "expected_db": -23.49,
             "dyn": 0.95
           }
         ],
@@ -1392,8 +1391,8 @@
       }
     ],
     "duration_s": 126.09632653061225,
-    "cached_stems": 6,
-    "measured_stems": 2
+    "cached_stems": 7,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -1534,7 +1533,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -74.9 dBFS; 0 hole(s)"
+      "detail": "stem \"drone\": longest hole 0 ms (limit 20-1000 ms), floor -75.0 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -1544,17 +1543,17 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"drone\": audible span 0.000-118.410 s against score notes 0.000-116.800 s: leading silence 0 ms, trailing silence -1610 ms (limit 25 ms)"
+      "detail": "stem \"drone\": audible span 0.000-117.580 s against score notes 0.000-116.800 s: leading silence 0 ms, trailing silence -780 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"drone\": onset autocorrelation 0.47 at a 186 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1242 strong onset(s) of 1290, 276 on the grid, IOI CV 1.994; peak rise 1.50 dB at those onsets over 1242 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00"
+      "detail": "stem \"drone\": onset autocorrelation 0.44 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1202 strong onset(s) of 1289, 273 on the grid, IOI CV 1.706; peak rise 1.38 dB at those onsets over 1202 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"drone\": own median -29.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"drone\": own median -30.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",

@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 2908 ms
+stem gate: 0 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 3623 ms
 [PASS] stem.dc: stem "answer": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00003 (limit 0.001)
 [PASS] stem.clipping: stem "answer": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "answer": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -26,11 +26,11 @@ stem gate: 0 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 2908 ms
 [PASS] stem.dc: stem "drone": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "drone": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "drone": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "drone": longest hole 0 ms (limit 20-1000 ms), floor -74.9 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "drone": longest hole 0 ms (limit 20-1000 ms), floor -75.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "drone": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "drone": audible span 0.000-118.410 s against score notes 0.000-116.800 s: leading silence 0 ms, trailing silence -1610 ms (limit 25 ms)
-[PASS] stem.tick: stem "drone": onset autocorrelation 0.47 at a 186 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1242 strong onset(s) of 1290, 276 on the grid, IOI CV 1.994; peak rise 1.50 dB at those onsets over 1242 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00
-[PASS] stem.dead: stem "drone": own median -29.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "drone": audible span 0.000-117.580 s against score notes 0.000-116.800 s: leading silence 0 ms, trailing silence -780 ms (limit 25 ms)
+[PASS] stem.tick: stem "drone": onset autocorrelation 0.44 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1202 strong onset(s) of 1289, 273 on the grid, IOI CV 1.706; peak rise 1.38 dB at those onsets over 1202 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00
+[PASS] stem.dead: stem "drone": own median -30.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "drone": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "heart": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "heart": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
