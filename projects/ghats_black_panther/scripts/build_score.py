@@ -19,7 +19,7 @@ import piece_data as P
 
 rng = random.Random(2026)
 BEATS_PER_S = P.BPM / 60.0
-CHASE_END_BEAT = P.CHASE_END_S * BEATS_PER_S      # 240.0
+CHASE_END_BEAT = (P.CHASE_END_S + 3.5) * BEATS_PER_S      # 248.4: the last chord is let ring and decay into the forest (3.5 s), nothing else plays after 100.0 s
 
 
 def b(sec):
@@ -275,14 +275,14 @@ for bar in range(1, 61):
                 orch[nm].append(note(t0 + bt, ln, fold(38 + off + sh + iv, lo, hi), 108))
     if mode == 'final':
         t1 = t0 + 1.0                                               # 98.75 s
-        braam.append(note(t1, clip_end(t1, b(1.1)), 50, 124))
-        sub.append(note(t1, 1.8, 38, 127))
+        braam.append(note(t1, clip_end(t1, b(4.6)), 50, 124))
+        sub.append(note(t1, b(4.4), 38, 127))
         orch['bass_drum'].append(note(t1, 0.4, 36, 127))
         for nm, off, lo, hi, v in (('tuba_sus', 12, 34, 54, 116), ('trombones_sus', 24, 34, 62, 114), ('horns_sus', 31, 33, 70, 104)):
-            orch[nm].append(note(t1, clip_end(t1, b(1.1)), fold(38 + off, lo, hi), v))
-        orch['basses_sus'].append(note(t1, clip_end(t1, b(1.1)), 38, 110))
-        orch['violins_trem'].append(note(t1, clip_end(t1, b(1.1)), 79, 94))
-        orch['solo_trem'].append(note(t1, clip_end(t1, b(1.0)), 91, 100))
+            orch[nm].append(note(t1, clip_end(t1, b(4.2)), fold(38 + off, lo, hi), v))
+        orch['basses_sus'].append(note(t1, clip_end(t1, b(4.2)), 38, 110))
+        orch['violins_trem'].append(note(t1, clip_end(t1, b(4.0)), 79, 94))
+        orch['solo_trem'].append(note(t1, clip_end(t1, b(3.8)), 91, 100))
 
     # ---- the cat: violin stabs circling, from the second section on -------------------------------------------------
     if mode in ('drive', 'tutti', 'climb', 'break') and bar >= 4:

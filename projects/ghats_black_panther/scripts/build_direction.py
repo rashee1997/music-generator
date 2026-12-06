@@ -24,7 +24,7 @@ secs_text = {
     'hide': ('You wedge under a root. The cat circles. You cannot stop breathing.', 'Energy falls to a tremolo, a low chenda ghost and the sub; the forest steps forward; no pulse is allowed to settle.'),
     'flank': ('It has cut across the hill and is in front of you.', 'The engine comes back off the beat: new grouping, key lifted, solo violin stabs circling behind, a hit at 73.3 s.'),
     'leap': ('The last slope: open ground, the cat on your shoulder, a gorge.', 'Everything, tutti, climbing; a hit at 90 s; the whole orchestra locks on the downbeats into the final jump.'),
-    'final': ('You jump the gorge. It does not.', 'One last braam at 98.75 s. At 100.0 s every instrument is set to zero.'),
+    'final': ('You jump the gorge. It does not.', 'One last braam at 98.75 s. The last chord rings and decays into the forest; by 103.5 s every instrument is at zero.'),
     'forest': ('Nothing is left but the night.', 'No instrument at all: the Western Ghats forest alone, frogs and insects first, then the owl and the deer.'),
 }
 sections = []

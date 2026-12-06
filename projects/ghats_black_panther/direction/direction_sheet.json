@@ -109,7 +109,7 @@
    "energy": 1.0,
    "role": "button",
    "action": "You jump the gorge. It does not.",
-   "music": "One last braam at 98.75 s. At 100.0 s every instrument is set to zero."
+   "music": "One last braam at 98.75 s. The last chord rings and decays into the forest; by 103.5 s every instrument is at zero."
   },
   {
    "name": "forest",
