@@ -2131,7 +2131,7 @@
   {
    "name": "creaks",
    "instrument": "hybrid:floor_creak",
-   "role": "texture",
+   "role": "fx",
    "notes": [
     {
      "t": 8.3,

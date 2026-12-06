@@ -520,8 +520,8 @@
         "why": "irregular pitched creaks from a dragged plank; rejected: a field recording of wood (ambience was not asked for) and a pizzicato bass",
         "preset": "hybrid:floor_creak",
         "family": "bowed",
-        "bank": "generaluser_gs (fret noise layer) + project synth:plank_creak model",
-        "role": "texture",
+        "bank": "generaluser_gs (fret noise layer) + project synth:plank_drag model",
+        "role": "fx",
         "articulations": [
           "single creaks"
         ],

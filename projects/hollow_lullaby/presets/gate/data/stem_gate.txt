@@ -1,4 +1,4 @@
-stem gate: 1 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 6072 ms
+stem gate: 1 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 2466 ms
 [PASS] stem.dc: stem "answer": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "answer": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "answer": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -19,10 +19,10 @@ stem gate: 1 FAIL, 0 WARN, 71 rows, profile hollow_lullaby, 6072 ms
 [PASS] stem.dc: stem "creaks": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "creaks": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "creaks": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "creaks": longest hole 0 ms (limit 20-1000 ms), floor -123.2 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "creaks": longest hole 0 ms (limit 20-1000 ms), floor -126.9 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "creaks": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "creaks": audible span 6.550-112.770 s against score notes 6.640-112.464 s: leading silence -90 ms, trailing silence -306 ms (limit 25 ms)
-[FAIL] stem.tick: stem "creaks": onset autocorrelation 0.50 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 826, 14 on the grid, IOI CV 0.769; peak rise 62.12 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.edge: stem "creaks": audible span 6.555-112.765 s against score notes 6.640-112.464 s: leading silence -85 ms, trailing silence -301 ms (limit 25 ms)
+[FAIL] stem.tick: stem "creaks": onset autocorrelation 0.51 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 25 strong onset(s) of 797, 14 on the grid, IOI CV 0.811; peak rise 62.66 dB at those onsets over 25 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
 [PASS] stem.dead: stem "creaks": own median -23.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.dc: stem "drone": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
 [PASS] stem.clipping: stem "drone": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)

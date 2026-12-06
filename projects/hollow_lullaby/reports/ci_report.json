@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T04:16:37Z",
+  "timestamp": "2026-12-06T04:17:58Z",
   "status": "FAILED",
   "mode": "project",
   "deliverables": {
@@ -116,7 +116,7 @@
     {
       "level": "PASS",
       "name": "stem.dropout",
-      "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -123.2 dBFS; 0 hole(s)"
+      "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -126.9 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -126,12 +126,12 @@
     {
       "level": "PASS",
       "name": "stem.edge",
-      "detail": "stem \"creaks\": audible span 6.550-112.770 s against score notes 6.640-112.464 s: leading silence -90 ms, trailing silence -306 ms (limit 25 ms)"
+      "detail": "stem \"creaks\": audible span 6.555-112.765 s against score notes 6.640-112.464 s: leading silence -85 ms, trailing silence -301 ms (limit 25 ms)"
     },
     {
       "level": "FAIL",
       "name": "stem.tick",
-      "detail": "stem \"creaks\": onset autocorrelation 0.50 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 826, 14 on the grid, IOI CV 0.769; peak rise 62.12 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      "detail": "stem \"creaks\": onset autocorrelation 0.51 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 25 strong onset(s) of 797, 14 on the grid, IOI CV 0.811; peak rise 62.66 dB at those onsets over 25 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
@@ -380,16 +380,16 @@
         "warns": 0,
         "rows": 71,
         "profile": "hollow_lullaby",
-        "total_ms": 6071.567484000298,
+        "total_ms": 2466.0686889997123,
         "timings": {
-          "answer": 2069.656876999943,
-          "breath": 824.7361389999242,
-          "creaks": 2375.9661549997872,
-          "drone": 2639.5691239999906,
-          "heart": 1818.3573330002218,
-          "hook": 1825.0648799998999,
-          "knock": 563.6957679998886,
-          "shadow": 876.744047000102
+          "answer": 0.0,
+          "breath": 0.0,
+          "creaks": 2163.911409999855,
+          "drone": 0.0,
+          "heart": 0.0,
+          "hook": 0.0,
+          "knock": 0.0,
+          "shadow": 0.0
         },
         "workers": 3,
         "metrics": [
@@ -725,18 +725,18 @@
             "stage": "stem",
             "stem": "creaks",
             "level": "PASS",
-            "value": 7.769652607586138e-06,
+            "value": 5.3680953668385845e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009922303473924139,
+            "margin": -0.0009946319046331615,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"creaks\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
             "channel_means": [
-              -1.850544769790417e-11,
-              -3.098244564417682e-12
+              -9.841210356522383e-13,
+              -3.853367041355239e-12
             ],
-            "drift": 7.769652607586138e-06
+            "drift": 5.3680953668385845e-06
           },
           {
             "row": "stem.clipping",
@@ -781,7 +781,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -123.2 dBFS; 0 hole(s)",
+            "detail": "stem \"creaks\": longest hole 0 ms (limit 20-1000 ms), floor -126.9 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -797,14 +797,14 @@
             "calibrated": false,
             "detail": "stem \"creaks\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
             "drops": [
-              12.5,
-              19.6,
-              12.7,
-              19.5,
-              20.3,
-              15.5,
-              14.5,
-              16.0
+              20.6,
+              17.3,
+              19.9,
+              20.6,
+              16.3,
+              14.4,
+              16.5,
+              18.7
             ],
             "exempted": []
           },
@@ -819,9 +819,9 @@
             "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"creaks\": audible span 6.550-112.770 s against score notes 6.640-112.464 s: leading silence -90 ms, trailing silence -306 ms (limit 25 ms)",
-            "head_ms": -90.0,
-            "tail_ms": -306.0,
+            "detail": "stem \"creaks\": audible span 6.555-112.765 s against score notes 6.640-112.464 s: leading silence -85 ms, trailing silence -301 ms (limit 25 ms)",
+            "head_ms": -85.0,
+            "tail_ms": -301.0,
             "fail": false
           },
           {
@@ -829,24 +829,24 @@
             "stage": "stem",
             "stem": "creaks",
             "level": "FAIL",
-            "value": 0.5004439579191264,
+            "value": 0.5058938972617189,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": 0.15044395791912646,
+            "margin": 0.15589389726171887,
             "worst_times_s": [
               6.6525
             ],
             "calibrated": false,
-            "detail": "stem \"creaks\": onset autocorrelation 0.50 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 826, 14 on the grid, IOI CV 0.769; peak rise 62.12 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
+            "detail": "stem \"creaks\": onset autocorrelation 0.51 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 25 strong onset(s) of 797, 14 on the grid, IOI CV 0.811; peak rise 62.66 dB at those onsets over 25 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
             "periodic": true,
             "period_ms": 92.87981859410431,
-            "events": 24,
-            "cv": 0.7687876616060583,
+            "events": 25,
+            "cv": 0.8113654924648864,
             "grid_matched": 14,
-            "tempogram_ratio": 0.9997101131894891,
-            "plp_ratio": 0.9999999999985949,
-            "rise_db": 62.123,
-            "rise_onsets": 24
+            "tempogram_ratio": 0.9997204886083381,
+            "plp_ratio": 0.9999999999986152,
+            "rise_db": 62.663,
+            "rise_onsets": 25
           },
           {
             "row": "stem.dead",
@@ -865,36 +865,36 @@
               {
                 "section": "Invocation",
                 "start_s": 0.0,
-                "measured_db": -24.07,
-                "expected_db": -27.81,
+                "measured_db": -23.3,
+                "expected_db": -27.79,
                 "dyn": 0.35
               },
               {
                 "section": "Theme",
                 "start_s": 16.0,
-                "measured_db": -23.13,
-                "expected_db": -23.13,
+                "measured_db": -23.11,
+                "expected_db": -23.11,
                 "dyn": 0.6
               },
               {
                 "section": "Haunting",
                 "start_s": 48.0,
-                "measured_db": -21.32,
-                "expected_db": -21.19,
+                "measured_db": -20.59,
+                "expected_db": -21.17,
                 "dyn": 0.75
               },
               {
                 "section": "Apparition",
                 "start_s": 80.0,
-                "measured_db": -21.13,
-                "expected_db": -18.69,
+                "measured_db": -20.95,
+                "expected_db": -18.67,
                 "dyn": 1.0
               },
               {
                 "section": "Return",
                 "start_s": 104.0,
-                "measured_db": -23.23,
-                "expected_db": -27.81,
+                "measured_db": -23.24,
+                "expected_db": -27.79,
                 "dyn": 0.35
               }
             ],
@@ -1773,8 +1773,8 @@
           }
         ],
         "duration_s": 123.55095238095238,
-        "cached_stems": 0,
-        "measured_stems": 8
+        "cached_stems": 7,
+        "measured_stems": 1
       },
       "mix": null
     }
@@ -1832,6 +1832,22 @@
       "fails": 1,
       "failing": [
         "stem.tick: stem \"creaks\": onset autocorrelation 0.50 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 826, 14 on the grid, IOI CV 0.769; peak rise 62.12 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      ]
+    },
+    {
+      "attempt": 7,
+      "time": "2026-12-06T04:16:54Z",
+      "fails": 1,
+      "failing": [
+        "stem.tick: stem \"creaks\": onset autocorrelation 0.50 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 24 strong onset(s) of 826, 14 on the grid, IOI CV 0.769; peak rise 62.12 dB at those onsets over 24 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      ]
+    },
+    {
+      "attempt": 8,
+      "time": "2026-12-06T04:17:58Z",
+      "fails": 1,
+      "failing": [
+        "stem.tick: stem \"creaks\": onset autocorrelation 0.51 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 25 strong onset(s) of 797, 14 on the grid, IOI CV 0.811; peak rise 62.66 dB at those onsets over 25 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
       ]
     }
   ]

@@ -11,13 +11,13 @@
     {
       "name": "plank",
       "source": "model",
-      "instrument": "plank_creak",
+      "instrument": "plank_drag",
       "gain_db": -2.0,
       "pitch_range": [
         36,
         84
       ],
-      "why": "deep stick-slip friction on a wooden bar (project preset plank_creak)"
+      "why": "deep stick-slip friction on a wooden bar (project preset plank_drag)"
     },
     {
       "name": "grain",
@@ -29,7 +29,7 @@
   ],
   "sources": [
     "knowledgebase/sound-design/instrument-acoustics.md (friction exciter)",
-    "project preset instruments/plank_creak.json (INVENTED; mode ratios a starting guess). Not auditioned."
+    "project preset instruments/plank_drag.json (INVENTED; mode ratios a starting guess). Not auditioned."
   ],
   "spatial": {
     "azimuth": 60,
@@ -81,6 +81,6 @@
     "drift_ms": 20.0,
     "vel_sigma": 8.0
   },
-  "role": "texture",
+  "role": "fx",
   "family": "bowed"
 }

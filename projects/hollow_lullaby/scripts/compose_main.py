@@ -135,7 +135,7 @@ score = dict(
     plan=dict(sections=plan),
     tracks=[tr('drone', 'hybrid:wire_floor', 'drone', drone), tr('heart', 'hybrid:house_heart', 'ostinato', heart),
             tr('hook', 'hybrid:siren_voice', 'melody', hook), tr('shadow', 'hybrid:rod_ghost', 'counter', shadow),
-            tr('answer', 'hybrid:thumb_answer', 'counter', ans), tr('creaks', 'hybrid:floor_creak', 'texture', creaks),
+            tr('answer', 'hybrid:thumb_answer', 'counter', ans), tr('creaks', 'hybrid:floor_creak', 'fx', creaks),
             tr('breath', 'hybrid:drawn_breath', 'fx', breath), tr('knock', 'hybrid:knock', 'fx', knock)])
 
 if __name__ == '__main__':
