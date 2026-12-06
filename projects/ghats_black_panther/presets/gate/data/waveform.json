@@ -96,23 +96,23 @@
     [
       6.6873,
       "stem.tick",
-      "tuba_stac",
-      "PASS"
-    ],
-    [
-      6.7106,
-      "stem.tick",
       "trombones_stac",
       "PASS"
     ],
     [
-      10.9418,
+      6.6873,
+      "stem.tick",
+      "tuba_stac",
+      "PASS"
+    ],
+    [
+      7.396,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      10.9521,
+      7.4063,
       "clicks",
       "master",
       "FAIL"
@@ -148,7 +148,19 @@
       "FAIL"
     ],
     [
+      19.4298,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
       19.4526,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      20.1076,
       "clicks",
       "master",
       "FAIL"
@@ -160,19 +172,7 @@
       "FAIL"
     ],
     [
-      20.6907,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      21.1535,
-      "clicks",
-      "master",
-      "FAIL"
-    ],
-    [
-      22.7647,
+      20.702,
       "clicks",
       "master",
       "FAIL"

@@ -1,24 +1,15 @@
-# Project Status: Karimpuli: Black Panther in the Ghats
+# Karimpuli: Black Panther in the Ghats - STATUS
 
-## Flow (SKILL.md): tick each step, note decisions below
-- [x] 1. Project scaffolded (direction/ presets/ scores/ midi/ stems/ reports/ scripts/ out/)
-- [ ] 2. Research: `research_kb.py` note citing the knowledge base + web sources (reports/research_<topic>.md);
-      for every ambience or effect the score uses: `--sounds a,b` and fill each "Real-world references" section (2 sources, licence)
-- [ ] 3. Direction sheet filled (direction/direction_sheet.json)
-- [ ] 4. Presets for every non-built-in instrument / vocal (presets/instruments, presets/vocals), each ambience (presets/environments)
-      and tuned one-hit effect (presets/sfx), each listing its "sources"
-- [ ] 5. Score written (scores/*.json) referencing presets by exact name
-- [ ] 6. `pipeline.py scores/<title>_score.json --project .` renders out/<project>.wav, midi/, stems/, reports/ci_report.json
-- [ ] 7. Revise one lever at a time until 0 FAIL (max 5 attempts, then report)
-- [ ] 8. listen.py on out/<project>.wav; deliver
+State: stereo DRAFT only, UNCERTIFIED, NOT HEARD (listen.py did not run). 7.1, AmbiX 5th order and ADM BW64 are NOT rendered (they wait for a clean stereo gate).
 
-## Rules
-1. Never monolithic: sound and space in presets/, notes in scores/, intent in direction/.
-2. Sample presets here (lead_flute, warm_piano, ...) are examples: rename or replace them.
-3. The mixer applies azimuth (pan), distance (air filter, level, reverb send), width and one shared room.
-4. The mix preset owns the strategies: gain_staging (legacy|adaptive), dynamics.engine (pedalboard|dsp),
-   spectral profiles, space, sidechain.mode (legacy|explicit|off) and the mastering profile.
-   `python scripts/presets.py show mix default` prints every key with its shipped value.
-   `spatial.elevation` and `spatial.space` are stored but not applied.
+Stem gate: 0 FAIL on all 22 stems (render 18).
+Master gate (render 18): 5 FAIL
+- groove_pocket_lock 0.23 < 0.3: the accent grouping changes every bar by design (the twist method).
+- pattern 16 flags / pattern.track_flags_max (violins_trem 2 flags): not yet fixed.
+- clicks 35 events (protected tier-1): sources are staccato brass, snare and chenda transients; a 2.5 ms sample-start fade (new sfz_py `onset_fade_ms`) did not clear it. Not fixed.
+- tempo.audio 71.9 vs 144: half-time reading; the beat tracker says 143.6. Possible tier-2 relax with evidence, not yet done.
 
-## Decisions / feedback
+Attempts without a lower FAIL count at the master stage: 5 (renders 14-18). Per AGENTS.md the loop stops here and asks.
+
+Applied from the reviewer notes: the last chord now rings 3.5 s into the forest. Not applied: upper-mid EQ, kick weight, biome high-shelf, shorter outro (the brief asks forest only to the end).
+Backends: chenda uruttu/veekku, braam, contact_sub, violin_tense = hybrids (model + sf2); orchestra = VSCO 2 CE via sfz_py (recorded_wet); forest = modelled biome. All chenda values are ESTIMATE; no recorded chenda library; "Pulimurugan style" is a reading, not a sourced instrument fact.

@@ -66,4 +66,16 @@ lessons:
   fix: space strikes closer than the ring-to-floor time and write the last note's d to the measured audible ring (stem.edge reports it)
   avoid: relaxing stem.edge or stem.dropout (tier 1)
   evidence: tenkasi_monsoon_canopy renders 4-10, 2026-12-02
+- id: S08
+  title: Rubato humanize makes sampled notes land late against the gate clock (stem.dropout, stem.dead)
+  keywords: [stem.dropout, stem.dead, natural humanize, rubato, late notes, tempo map, spiccato, staccato]
+  symptom: Staccato or spiccato stems show 80-230 ms holes just before notes and a section reads dead, although the dry render of the same notes is gap-free.
+  cause: humanize natural builds a tempo map with rubato; the gate reads written times as straight bpm arithmetic, so notes sit ~100 ms late against the written interval; a hole inside the written interval is then flagged. A long written duration (0.45 beat) widens the interval and makes it worse; sample layers below velocity 65 also play ~20 dB quieter.
+  fix: Set the score humanize to tight for a grid-locked chase, keep notes short (0.12-0.2 beat for spiccato) and seat velocities so the humanized value stays above the loud layer (80+0.4v); give the biome track humanize natural so its stem.tick seed is unchanged. Measure with gate_checks.check_dropout on the stem using stems.json start_s as the offset.
+- id: S09
+  title: 'stem.edge: a tail written past what the sample rings leaves trailing silence'
+  keywords: [stem.edge, trailing silence, drone role, tail, final chord]
+  symptom: A final chord written 4 s long fails stem.edge with 175-370 ms trailing silence on sustain and sub stems.
+  cause: role gates (bass 0.90) shorten the played note, and a sample such as the tuba rings only ~3.8 s.
+  fix: Use role drone (gate 1.05) for sustained parts and sub, and write the last note no longer than the sample rings (tuba 3.7 s).
 ---

@@ -18,17 +18,17 @@ flagged times: 20
   3.332s stem.tick [PASS] violins_spic
   3.344s stem.tick [PASS] basses_spic
   6.687s stem.tick [PASS] horns_stac
+  6.687s stem.tick [PASS] trombones_stac
   6.687s stem.tick [PASS] tuba_stac
-  6.711s stem.tick [PASS] trombones_stac
-  10.942s clicks [FAIL] master
-  10.952s clicks [FAIL] master
+  7.396s clicks [FAIL] master
+  7.406s clicks [FAIL] master
   16.683s stem.tick [PASS] basses_sus
   16.695s stem.tick [PASS] braam
   16.695s stem.tick [PASS] trombones_sus
   16.695s stem.tick [PASS] tuba_sus
   18.858s clicks [FAIL] master
+  19.430s clicks [FAIL] master
   19.453s clicks [FAIL] master
+  20.108s clicks [FAIL] master
   20.679s clicks [FAIL] master
-  20.691s clicks [FAIL] master
-  21.154s clicks [FAIL] master
-  22.765s clicks [FAIL] master
+  20.702s clicks [FAIL] master
