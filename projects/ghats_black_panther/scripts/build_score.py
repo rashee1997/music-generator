@@ -314,7 +314,7 @@ INST = {'basses_sus': ('orch_basses_sus', 'bass'), 'basses_spic': ('orch_basses_
 
 
 def seat(n):                                  # the measured trims of the orchestra presets assume this map: v 34 -> 66, 100 -> 107, 127 -> 124
-    return dict(n, v=int(max(1, min(127, 45 + 0.62 * n['v'])))) if isinstance(n['v'], int) else n
+    return dict(n, v=int(max(1, min(127, 80 + 0.4 * n['v'])))) if isinstance(n['v'], int) else n
 
 
 for key, (inst, role) in INST.items():
