@@ -1,0 +1,102 @@
+{
+ "kind": "instrument",
+ "name": "jaguar_huff",
+ "engine": "instrument/2",
+ "family": "synth",
+ "summary": "A big cat's throat as an instrument: a rough harmonic source (vocal folds that are long and rectangular) through a short closed-open tube, with a layer of breath. Short notes are huffs and coughs.",
+ "range": [
+  26,
+  55
+ ],
+ "sustain": false,
+ "velocity": {
+  "level_exp": 1.0
+ },
+ "voices": [
+  {
+   "name": "folds",
+   "excite": {
+    "kind": "periodic",
+    "f0": "note",
+    "harmonics": 22,
+    "rolloff": 1.1,
+    "noise_mix": 0.32,
+    "jitter": 0.03,
+    "am_hz": 23.0,
+    "am_depth": 0.35,
+    "attack": 0.012,
+    "hold": 0.0,
+    "tau": 0.16
+   },
+   "resonators": [
+    {
+     "kind": "formant",
+     "formants": [
+      [
+       360,
+       140,
+       1.0
+      ],
+      [
+       1060,
+       260,
+       0.55
+      ],
+      [
+       1780,
+       420,
+       0.28
+      ],
+      [
+       2600,
+       600,
+       0.14
+      ]
+     ]
+    }
+   ],
+   "events": {
+    "kind": "continuous"
+   },
+   "velocity": {
+    "brightness": 0.5
+   }
+  },
+  {
+   "name": "air",
+   "gain_db": -12.0,
+   "excite": {
+    "kind": "noise",
+    "color": "pink",
+    "band": [
+     200.0,
+     3200.0
+    ],
+    "attack": 0.006,
+    "tau": 0.09
+   },
+   "resonators": [
+    {
+     "kind": "bandpass",
+     "band": [
+      200.0,
+      3200.0
+     ],
+     "order": 2
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "level_exp": 0.8
+   }
+  }
+ ],
+ "notes": "INVENTED as an instrument (the animal is real, the playable note is not). The fold source follows Physics Today's account of big-cat roars: long, rectangular folds give a low fundamental and a harmonic spectrum with an aperiodic component; am_hz 23 is the pulsatile roughness (starting value). The tube is 0.25 m closed-open (resonances at (2k-1)c/4L with c about 355 m/s in warm air: 355, 1065, 1775 Hz, written as 360, 1060, 1780): the length is an ESTIMATE from the size of a large cat's head. No jaguar fundamental was found in a primary source; the range D1-G3 is a starting value (consumer pages say 100-400 Hz for the roar).",
+ "sources": [
+  "Walsh and McGee, 'What makes a big cat roar', Physics Today: https://physicstoday.aip.org/quick-study/what-makes-a-big-cat-roar",
+  "reports/research_amazon_night_jaguar_chase.md (decision 4)",
+  "knowledgebase/sound-design/biome-acoustics.md (tube resonances (2k-1)c/4L, computed)"
+ ]
+}

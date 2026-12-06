@@ -1,0 +1,115 @@
+{
+  "duration_s": 121.611179138322,
+  "sections": [
+    {
+      "name": "stare",
+      "start_s": 0.0,
+      "end_s": 20.0,
+      "dyn": 0.15
+    },
+    {
+      "name": "bolt",
+      "start_s": 20.0,
+      "end_s": 40.0,
+      "dyn": 0.5
+    },
+    {
+      "name": "run",
+      "start_s": 40.0,
+      "end_s": 60.0,
+      "dyn": 0.85
+    },
+    {
+      "name": "hush",
+      "start_s": 60.0,
+      "end_s": 70.0,
+      "dyn": 0.2
+    },
+    {
+      "name": "igapo",
+      "start_s": 70.0,
+      "end_s": 90.0,
+      "dyn": 0.8
+    },
+    {
+      "name": "leap",
+      "start_s": 90.0,
+      "end_s": 100.0,
+      "dyn": 0.95
+    },
+    {
+      "name": "edge",
+      "start_s": 100.0,
+      "end_s": 120.0,
+      "dyn": 0.2
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "igapo_night",
+      "PASS"
+    ],
+    [
+      2.0434,
+      "stem.tick",
+      "contact_sub",
+      "PASS"
+    ],
+    [
+      7.9993,
+      "stem.tick",
+      "eye_shine",
+      "PASS"
+    ],
+    [
+      18.1164,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      20.0388,
+      "stem.tick",
+      "manguare_far",
+      "PASS"
+    ],
+    [
+      25.7625,
+      "stem.tick",
+      "jaguar_throat",
+      "PASS"
+    ],
+    [
+      30.2208,
+      "stem.tick",
+      "leaf_fan",
+      "PASS"
+    ],
+    [
+      35.881,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      40.1473,
+      "stem.tick",
+      "manguare",
+      "PASS"
+    ],
+    [
+      90.2258,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      113.4022,
+      "clicks",
+      "master",
+      "FAIL"
+    ]
+  ]
+}

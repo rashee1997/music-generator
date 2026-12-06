@@ -1,0 +1,766 @@
+{
+ "stamp": "20261206T061137",
+ "project": "panther_igapo",
+ "level": "FAIL",
+ "sources": {
+  "score": "/home/user/music-generator/projects/panther_igapo/scores/eyes_in_the_igapo_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "23 processed stems from .cache/mix",
+  "master": "out/_draft_panther_igapo.wav",
+  "verdict": "2026-12-06T05:55:33Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 4.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -4.0,
+   "detail": "4 clustered impulse event(s) (MAD), 4 LPC frame(s); 5839 event(s) rejected as a dense burst, 283 as a steep attack; max cluster span 1.497 ms"
+  },
+  {
+   "row": "tempo.audio",
+   "stem": null,
+   "level": "FAIL",
+   "value": 131.33203125,
+   "threshold": 2.0,
+   "unit": "BPM",
+   "safety": -129.332,
+   "detail": "measured 215.3 BPM vs 84.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 3.8x the median); beat tracker said 156.6; four-quarter drift 39.7 BPM reported, not decisive"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master"
+  ],
+  "skipped": {
+   "stems": 90
+  }
+ },
+ "model": {
+  "first_order": true,
+  "rows": 8,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.igapo_night",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "igapo_night",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "igapo_night high shelf at 5500 Hz: inst_eq[\"env:igapo_night\"]"
+   },
+   {
+    "id": "hf.breath",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "breath",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "breath high shelf at 5500 Hz: inst_eq[\"sfx:breath_hard\"]"
+   },
+   {
+    "id": "hf.steps_water",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "steps_water",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "steps_water high shelf at 5500 Hz: inst_eq[\"sfx:step_water\"]"
+   }
+  ]
+ },
+ "plan": {
+  "status": "nothing to move",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {
+   "clicks::-": [
+    -4.0,
+    -4.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.0002494233580594418,
+    0.0002494233580594418
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09918828532841543,
+    0.09918828532841543
+   ]
+  },
+  "conflicts": [],
+  "closed": [],
+  "burned": [],
+  "notes": [],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "iterative",
+    "value": 4,
+    "baseline": 4,
+    "near3": 17,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 56.35,
+    "times": [],
+    "verdict": "better",
+    "moves": {
+     "hf.igapo_night": -3.0
+    },
+    "robust": 0.0,
+    "proved": false
+   }
+  ]
+ },
+ "forensics": [
+  {
+   "t": 18.1164,
+   "step": 0.02392,
+   "threshold": 0.02,
+   "over_threshold_db": 1.56,
+   "z": 14.6,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": -0.03,
+   "owners": [
+    {
+     "stem": "igapo_night",
+     "share": 0.999,
+     "signed": -0.00068
+    }
+   ],
+   "raw_step_fs": 0.0247,
+   "notes": [
+    {
+     "track": "igapo_night",
+     "pitch": null,
+     "velocity": null,
+     "onset_s": null,
+     "after_onset_ms": 0.0,
+     "written_len": null,
+     "continuous": true,
+     "layers": []
+    }
+   ]
+  },
+  {
+   "t": 35.8828,
+   "step": 0.02588,
+   "threshold": 0.02,
+   "over_threshold_db": 2.24,
+   "z": 15.8,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": 0.0,
+   "owners": [
+    {
+     "stem": "igapo_night",
+     "share": 0.761,
+     "signed": -5e-05
+    },
+    {
+     "stem": "breath",
+     "share": 0.209,
+     "signed": 1e-05
+    }
+   ],
+   "raw_step_fs": 0.0545,
+   "notes": [
+    {
+     "track": "igapo_night",
+     "pitch": null,
+     "velocity": null,
+     "onset_s": null,
+     "after_onset_ms": 0.0,
+     "written_len": null,
+     "continuous": true,
+     "layers": []
+    }
+   ]
+  },
+  {
+   "t": 90.2258,
+   "step": 0.02018,
+   "threshold": 0.02,
+   "over_threshold_db": 0.08,
+   "z": 12.3,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": 0.02,
+   "owners": [
+    {
+     "stem": "steps_water",
+     "share": 0.718,
+     "signed": 0.00029
+    },
+    {
+     "stem": "igapo_night",
+     "share": 0.223,
+     "signed": 9e-05
+    }
+   ],
+   "raw_step_fs": 0.0398,
+   "notes": [
+    {
+     "track": "igapo_night",
+     "pitch": null,
+     "velocity": null,
+     "onset_s": null,
+     "after_onset_ms": 0.0,
+     "written_len": null,
+     "continuous": true,
+     "layers": []
+    }
+   ]
+  },
+  {
+   "t": 113.4022,
+   "step": 0.0215,
+   "threshold": 0.02,
+   "over_threshold_db": 0.63,
+   "z": 13.1,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": -0.03,
+   "owners": [
+    {
+     "stem": "igapo_night",
+     "share": 1.0,
+     "signed": -0.00066
+    }
+   ],
+   "raw_step_fs": 0.0236,
+   "notes": [
+    {
+     "track": "igapo_night",
+     "pitch": null,
+     "velocity": null,
+     "onset_s": null,
+     "after_onset_ms": 0.0,
+     "written_len": null,
+     "continuous": true,
+     "layers": []
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "clicks: sham replay (no change) reproduces the gate's 4 event(s) exactly (decomposition R^2 0.031); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 56.4 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.03); gains branch 1.95, cat_cough 0.40, cat_paws 0.11, cat_roar -0.11, contact_sub 0.07, eye_shine -0.17, heartbeat 0.13, igapo_night 3.92, jaguar_throat -0.31, manguare 1.90, manguare_far 1.91, steps_litter 0.18, steps_water 0.28, uru_a 0.06, uru_b 0.06",
+  "event 18.116s [single source] igapo_night 100%; step 0.0239 vs threshold 0.0200 (+1.6 dB over); nearest onset igapo_night pNone vNone +0 ms  (fit unreliable)",
+  "event 35.883s [single source] igapo_night 76%, breath 21%; step 0.0259 vs threshold 0.0200 (+2.2 dB over); nearest onset igapo_night pNone vNone +0 ms  (fit unreliable)",
+  "event 90.226s [single source] steps_water 72%, igapo_night 22%; step 0.0202 vs threshold 0.0200 (+0.1 dB over); nearest onset igapo_night pNone vNone +0 ms  (fit unreliable)",
+  "event 113.402s [single source] igapo_night 100%; step 0.0215 vs threshold 0.0200 (+0.6 dB over); nearest onset igapo_night pNone vNone +0 ms  (fit unreliable)",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (4, 6, 2, 6) -> (4, 5, 3, 5) after igapo_night -3 dB",
+  "tempo.audio: no domain module examines this row yet"
+ ]
+}

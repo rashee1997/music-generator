@@ -1,0 +1,67 @@
+{
+ "name": "emotion_arc",
+ "character": "The fear of being hunted, section by section: something wrong in the stare, the burst, the false calm, the water, the leap and a relief that is not resolution.",
+ "provenance": "Where the words come from: the brief (quoted below), the direction sheet's sections and feel, and the research notes listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+ "brief": "it's high tense chase ... user should feel they are the one who chased start at stare, start chasing and escaping narrowly ... dont use crying instruments",
+ "research": [
+  "reports/research_amazon_night_jaguar_chase.md",
+  "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+ ],
+ "sections": [
+  {
+   "section": "stare",
+   "emotions": [
+    "mysterious",
+    "tense"
+   ],
+   "why": "the brief says to start at the stare: something is wrong and it will not explain itself; decision 7 of the research note"
+  },
+  {
+   "section": "bolt",
+   "emotions": [
+    "tense",
+    "scary"
+   ],
+   "why": "the first call and the first burst: the brief's 'start chasing'"
+  },
+  {
+   "section": "run",
+   "emotions": [
+    "energetic",
+    "tense"
+   ],
+   "why": "a pulse that does not stop is the brief's 'high tense chase'; arousal peak of the cue"
+  },
+  {
+   "section": "hush",
+   "emotions": [
+    "scary"
+   ],
+   "why": "the false calm after the graze: arousal falls and tension does not (jaguar burst-then-rest in the research note)"
+  },
+  {
+   "section": "igapo",
+   "emotions": [
+    "tense",
+    "dark_epic"
+   ],
+   "why": "the flank in water: power aimed at the listener, the second meeting"
+  },
+  {
+   "section": "leap",
+   "emotions": [
+    "scary",
+    "dark_epic"
+   ],
+   "why": "the near miss: the brief's 'escaping narrowly'"
+  },
+  {
+   "section": "edge",
+   "emotions": [
+    "hopeful",
+    "mysterious"
+   ],
+   "why": "the escape is relief but the eyes return: not resolved yet, as the sheet's ending says"
+  }
+ ]
+}

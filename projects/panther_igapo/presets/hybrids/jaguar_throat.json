@@ -1,0 +1,31 @@
+{
+ "name": "jaguar_throat",
+ "character": "INVENTED voice of the cat: a modelled big-cat throat (rough folds through a short tube, plus air) with a very quiet sampled tuba under it for body. It is a played instrument, not a recording of an animal.",
+ "invention": true,
+ "sustain": false,
+ "range": [
+  26,
+  55
+ ],
+ "layers": [
+  {
+   "name": "model",
+   "source": "model",
+   "instrument": "jaguar_huff",
+   "gain_db": 0.0,
+   "why": "a harmonic source through a tube: coughs, huffs and sawing"
+  },
+  {
+   "name": "body",
+   "source": "sf2",
+   "instrument": "tuba",
+   "gain_db": -20.0,
+   "lpf_hz": 500,
+   "why": "a sampled low body for weight; low-passed so it cannot become a brass line"
+  }
+ ],
+ "sources": [
+  "Walsh and McGee, Physics Today: https://physicstoday.aip.org/quick-study/what-makes-a-big-cat-roar",
+  "reports/research_amazon_night_jaguar_chase.md"
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "name": "cat_roar",
+ "character": "One roar of a big cat: a long, rough, pulsing harmonic source falling from about 190 to 85 Hz over 2.2 s with a sub-octave layer and noise, through a 25 cm tube; a roar, not a scream.",
+ "model": {
+  "seconds": 3.8,
+  "voices": [
+   {
+    "name": "folds",
+    "excite": {
+     "kind": "periodic",
+     "f0": 190,
+     "glide": [
+      200,
+      85
+     ],
+     "jitter": 0.04,
+     "harmonics": 28,
+     "noise_mix": 0.28,
+     "am_hz": 22,
+     "am_depth": 0.4,
+     "attack": 0.08,
+     "tau": 1.2,
+     "hold": 0.9
+    },
+    "resonator": {
+     "kind": "formant",
+     "formants": [
+      [
+       360,
+       150,
+       1.0
+      ],
+      [
+       1060,
+       280,
+       0.6
+      ],
+      [
+       1780,
+       420,
+       0.3
+      ],
+      [
+       2600,
+       600,
+       0.15
+      ]
+     ]
+    },
+    "events": {
+     "kind": "single",
+     "at": 0.02
+    },
+    "gain_db": 0
+   },
+   {
+    "name": "sub",
+    "excite": {
+     "kind": "periodic",
+     "f0": 95,
+     "glide": [
+      100,
+      42
+     ],
+     "jitter": 0.06,
+     "harmonics": 14,
+     "noise_mix": 0.4,
+     "am_hz": 11,
+     "am_depth": 0.5,
+     "attack": 0.1,
+     "tau": 1.2,
+     "hold": 0.9
+    },
+    "resonator": {
+     "kind": "formant",
+     "formants": [
+      [
+       260,
+       120,
+       1.0
+      ],
+      [
+       800,
+       260,
+       0.5
+      ]
+     ]
+    },
+    "events": {
+     "kind": "single",
+     "at": 0.02
+    },
+    "gain_db": -4
+   },
+   {
+    "name": "air",
+    "excite": {
+     "kind": "noise",
+     "color": "pink",
+     "attack": 0.06,
+     "tau": 1.4,
+     "hold": 0.8
+    },
+    "resonator": {
+     "kind": "bandpass",
+     "band": [
+      200,
+      3200
+     ]
+    },
+    "events": {
+     "kind": "single",
+     "at": 0.0
+    },
+    "gain_db": -14
+   }
+  ]
+ },
+ "seconds": 3.8,
+ "sources": [
+  "big_cat_voice"
+ ]
+}

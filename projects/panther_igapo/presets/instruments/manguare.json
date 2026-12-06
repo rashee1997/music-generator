@@ -1,0 +1,99 @@
+{
+ "kind": "instrument",
+ "name": "manguare",
+ "engine": "instrument/2",
+ "family": "struck_pitched",
+ "summary": "A slit drum cut from a hollow log: a thick wooden tongue ringing as a free-free bar over the log's own air column, struck with a rubber-tipped stick. Played in a pair, the larger log lower.",
+ "range": [
+  38,
+  62
+ ],
+ "sustain": false,
+ "velocity": {
+  "level_exp": 1.3
+ },
+ "voices": [
+  {
+   "name": "tongue",
+   "excite": {
+    "kind": "impact",
+    "tau": 0.0022
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "f1": "note",
+     "n": 4,
+     "law": "bar",
+     "t60": 0.75,
+     "damp_exp": 0.9,
+     "gain_exp": 1.2,
+     "strike_spread": 0.25
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "brightness": 0.35,
+    "tau_shorten": 0.4
+   }
+  },
+  {
+   "name": "log",
+   "gain_db": -3.0,
+   "excite": {
+    "kind": "impact",
+    "tau": 0.004
+   },
+   "resonators": [
+    {
+     "kind": "modal",
+     "f1": "note",
+     "n": 2,
+     "ratios": [
+      0.5,
+      1.0
+     ],
+     "t60": 1.1,
+     "damp_exp": 0.6,
+     "gain_exp": 0.0
+    }
+   ],
+   "events": {
+    "kind": "single"
+   }
+  },
+  {
+   "name": "stick",
+   "gain_db": -32.0,
+   "excite": {
+    "kind": "burst",
+    "tau": 0.003,
+    "color": "pink"
+   },
+   "resonators": [
+    {
+     "kind": "bandpass",
+     "band": [
+      600.0,
+      4500.0
+     ],
+     "order": 2
+    }
+   ],
+   "events": {
+    "kind": "single"
+   },
+   "velocity": {
+    "level_exp": 1.0
+   }
+  }
+ ],
+ "notes": "A manguare is a pair of log slit drums, the larger counted female and lower; the tongue is carved so a thicker tongue gives a lower pitch (a slit drum is a free-free bar excited at its centre) and the hollow log under it adds an air resonance about an octave lower (a half-frequency partial is a starting value, not a measurement). The decay of the tongue is a starting value: about 0.75 s. No measured pitch interval of a real pair was found, so a played pair is written a perfect fourth apart as an ESTIMATE.",
+ "sources": [
+  "Met Museum, manguare pair (Bora/Witoto), the larger drum is female: https://metmuseum.org/en/art/collection/search/505731",
+  "Seifart et al., 'Reducing language to rhythm: Amazonian Bora drummed language exploits speech rhythm for long-distance communication', Royal Society Open Science 2018; summarised at https://www.mpg.de/12017337/drummed-speech-rhythm?c=2249",
+  "Fletcher and Rossing, The Physics of Musical Instruments, 2nd ed. (1998): a slit drum tongue is a free-free bar, its pitch set by thickness and length"
+ ]
+}

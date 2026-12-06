@@ -1,0 +1,31 @@
+{
+ "name": "eye_shine",
+ "character": "INVENTED stare: a glass harmonica model with a high-passed sampled celesta so the glass has a hard edge. Played as two notes a semitone apart that beat.",
+ "invention": true,
+ "sustain": true,
+ "range": [
+  60,
+  96
+ ],
+ "layers": [
+  {
+   "name": "model",
+   "source": "model",
+   "instrument": "glass_harmonica",
+   "gain_db": -2.0,
+   "why": "a rubbed glass: nearly pure, with a slow bloom"
+  },
+  {
+   "name": "body",
+   "source": "sf2",
+   "instrument": "celesta",
+   "gain_db": -16.0,
+   "hpf_hz": 1500,
+   "why": "a hard sampled edge so the tone is a point, not a pad"
+  }
+ ],
+ "sources": [
+  "Rossing, The Physics of Musical Instruments: glass harmonica",
+  "references/data/presets/instruments/glass_harmonica.json (shipped model)"
+ ]
+}

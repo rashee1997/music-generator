@@ -1,0 +1,67 @@
+{
+ "name": "claw_rip",
+ "character": "Claws dragged across a trunk and a backpack: four hard points ripping along bark and fabric, a rasp with a few cracks of splintering fibre, 0.7 s.",
+ "scene": {
+  "seconds": 0.8,
+  "note": "a swipe of claws across bark",
+  "calibration": {
+   "normalize": "energy",
+   "level_db": -9
+  },
+  "materials": {
+   "bark": {
+    "family": "fibrous",
+    "density": 900,
+    "young_modulus_gpa": 5,
+    "loss_factor": 0.05,
+    "toughness_kpa": 1200,
+    "thickness_m": 0.02,
+    "roughness_beta": -0.8
+   }
+  },
+  "objects": {
+   "trunk": {
+    "material": "bark",
+    "geometry": {
+     "shape": "plate",
+     "width_m": 0.5,
+     "thickness_m": 0.02
+    },
+    "modes": 8
+   }
+  },
+  "timeline": [
+   {
+    "at": 0.02,
+    "for": 0.55,
+    "interaction": "friction",
+    "target": "trunk",
+    "speed_m_s": 4.0,
+    "beta": -0.8,
+    "band_low": 900,
+    "band_high": 9000
+   },
+   {
+    "at": 0.12,
+    "interaction": "fracture",
+    "target": "trunk",
+    "mass_kg": 0.05,
+    "velocity_m_s": 1.5,
+    "brittle": 0.6,
+    "piece_count": 6
+   }
+  ],
+  "propagation": {
+   "distance_m": 1.0,
+   "atmosphere": {
+    "temp_c": 25,
+    "rh": 92
+   },
+   "canopy_density": 0.0
+  }
+ },
+ "seconds": 0.8,
+ "sources": [
+  "claw_on_bark"
+ ]
+}

@@ -1,0 +1,543 @@
+{
+  "rows": [
+    {
+      "stem": "branch",
+      "table": [
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -32.6,
+          "expected_db": -29.62,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -26.52,
+          "expected_db": -30.15,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -29.62,
+          "expected_db": -28.66,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "breath",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -24.96,
+          "expected_db": -32.2,
+          "dyn": 0.15
+        },
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -19.49,
+          "expected_db": -21.74,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -17.66,
+          "expected_db": -17.13,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -17.11,
+          "expected_db": -17.66,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -16.89,
+          "expected_db": -16.16,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "brush",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -54.86,
+          "expected_db": -56.07,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -52.98,
+          "expected_db": -51.46,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -50.31,
+          "expected_db": -51.98,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -50.45,
+          "expected_db": -50.49,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "cat_cough",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -18.23,
+          "expected_db": -20.59,
+          "dyn": 0.5
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -18.4,
+          "expected_db": -16.51,
+          "dyn": 0.8
+        }
+      ]
+    },
+    {
+      "stem": "cat_paws",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -23.17,
+          "expected_db": -24.81,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -19.78,
+          "expected_db": -20.2,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -21.13,
+          "expected_db": -20.73,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -19.26,
+          "expected_db": -19.23,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "claw",
+      "table": [
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -34.04,
+          "expected_db": -34.04,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "contact_sub",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -27.81,
+          "expected_db": -39.95,
+          "dyn": 0.15
+        },
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -26.73,
+          "expected_db": -29.49,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -25.41,
+          "expected_db": -24.89,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -23.2,
+          "expected_db": -25.41,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -21.68,
+          "expected_db": -23.92,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "eye_shine",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -37.31,
+          "expected_db": -37.31,
+          "dyn": 0.15
+        }
+      ]
+    },
+    {
+      "stem": "heartbeat",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -35.09,
+          "expected_db": -40.31,
+          "dyn": 0.15
+        },
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -32.1,
+          "expected_db": -29.85,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "heartbeat_run",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -29.69,
+          "expected_db": -33.23,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -28.82,
+          "expected_db": -28.63,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -28.95,
+          "expected_db": -29.15,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -28.4,
+          "expected_db": -27.66,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "igapo_night",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -36.23,
+          "expected_db": -47.39,
+          "dyn": 0.15
+        },
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -30.66,
+          "expected_db": -36.93,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -32.85,
+          "expected_db": -32.32,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -33.8,
+          "expected_db": -32.85,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -32.1,
+          "expected_db": -31.35,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "jaguar_throat",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -24.62,
+          "expected_db": -29.83,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -25.12,
+          "expected_db": -25.22,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -25.83,
+          "expected_db": -25.74,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -26.77,
+          "expected_db": -24.25,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "leaf_fan",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -53.61,
+          "expected_db": -56.33,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -50.23,
+          "expected_db": -51.73,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -51.13,
+          "expected_db": -52.25,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -52.84,
+          "expected_db": -50.76,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "leap_air",
+      "table": [
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -15.59,
+          "expected_db": -15.59,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "manguare",
+      "table": [
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -23.0,
+          "expected_db": -23.0,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -22.53,
+          "expected_db": -23.53,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -23.37,
+          "expected_db": -22.03,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "manguare_far",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -29.1,
+          "expected_db": -29.1,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "splash",
+      "table": [
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -21.23,
+          "expected_db": -21.23,
+          "dyn": 0.8
+        }
+      ]
+    },
+    {
+      "stem": "steps_litter",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -38.85,
+          "expected_db": -41.22,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -38.38,
+          "expected_db": -36.61,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "steps_water",
+      "table": [
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -22.56,
+          "expected_db": -23.15,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -22.19,
+          "expected_db": -21.66,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "uru_a",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -20.24,
+          "expected_db": -24.3,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -21.06,
+          "expected_db": -19.69,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -19.66,
+          "expected_db": -20.22,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -19.63,
+          "expected_db": -18.72,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "uru_b",
+      "table": [
+        {
+          "section": "bolt",
+          "start_s": 20.0,
+          "measured_db": -21.34,
+          "expected_db": -25.6,
+          "dyn": 0.5
+        },
+        {
+          "section": "run",
+          "start_s": 40.0,
+          "measured_db": -21.34,
+          "expected_db": -20.99,
+          "dyn": 0.85
+        },
+        {
+          "section": "igapo",
+          "start_s": 70.0,
+          "measured_db": -21.16,
+          "expected_db": -21.52,
+          "dyn": 0.8
+        },
+        {
+          "section": "leap",
+          "start_s": 90.0,
+          "measured_db": -20.47,
+          "expected_db": -20.02,
+          "dyn": 0.95
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+file: /home/user/music-generator/projects/panther_igapo/out/_draft_panther_igapo.wav
+duration_s: 121.611
+sample_rate: 44100
+sections:
+  stare: 0.00-20.00 s, dyn 0.15
+  bolt: 20.00-40.00 s, dyn 0.50
+  run: 40.00-60.00 s, dyn 0.85
+  hush: 60.00-70.00 s, dyn 0.20
+  igapo: 70.00-90.00 s, dyn 0.80
+  leap: 90.00-100.00 s, dyn 0.95
+  edge: 100.00-120.00 s, dyn 0.20
+flagged times: 11
+  0.035s stem.tick [PASS] igapo_night
+  2.043s stem.tick [PASS] contact_sub
+  7.999s stem.tick [PASS] eye_shine
+  18.116s clicks [FAIL] master
+  20.039s stem.tick [PASS] manguare_far
+  25.762s stem.tick [PASS] jaguar_throat
+  30.221s stem.tick [PASS] leaf_fan
+  35.881s clicks [FAIL] master
+  40.147s stem.tick [PASS] manguare
+  90.226s clicks [FAIL] master
+  113.402s clicks [FAIL] master

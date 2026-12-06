@@ -1,0 +1,3 @@
+=== MUSIC21 SYMBOLIC MUSICOLOGY REPORT ===
+[INFO] music21_tonality           modal center analyzed as C minor (correlation 0.51)
+[PASS] music21_harmonic_rhythm    985 vertical harmonic slices analyzed across multi-track arrangement

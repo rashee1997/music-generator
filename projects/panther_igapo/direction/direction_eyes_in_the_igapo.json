@@ -1,0 +1,1043 @@
+{
+ "title": "Eyes in the Igapo",
+ "project": "Standalone 2-minute immersive cue (stereo, 7.1, AmbiX, ADM)",
+ "version": 1,
+ "medium": "immersive audio piece for headphones and speakers (a night-forest first-person chase)",
+ "brief": "create a 2 minutes immersive black panther chase in deep night Amazon forest, create immersive realistic ambience of Amazon rainforest based on research, user should feel they are the one who chased, start at stare, start chasing and escaping narrowly, it's high tense chase, dont use crying instruments, and creative instruments by innovative, create stereo and 8 channel Ambisonic audio include adm object, create full story",
+ "audience": "A listener on headphones or a speaker array, eyes closed; no picture; no knowledge of the story beyond the title.",
+ "purpose": "Put the listener inside the body of the person being hunted: stare, burst, graze, hide, flank, leap, escape.",
+ "point_of_view": "First person, ears at the head of someone standing, running and swimming in the dark. Nothing is described from outside: the cat is only ever heard, never seen, and nothing can be heard that the person could not hear. It forbids a drone-shot mix, a narrator and an orchestral score that knows more than the runner.",
+ "job": [
+  "Make the listener feel watched before anything moves",
+  "Make three bursts each with a clear start, a closing distance and a contact",
+  "Make the forest itself react (silence, alarm, return) so the place is a character",
+  "End with a narrow escape that is relief, not resolution"
+ ],
+ "story": "A melanistic jaguar's stare silences the igapo around you; it ambushes in three bursts that end in a graze, a swipe and a leap, and you escape only because a jaguar's burst is short.",
+ "duration_s": 120.0,
+ "in_point_s": 0.0,
+ "out_point_s": 120.0,
+ "ending": "tail_out",
+ "feel": [
+  "watched",
+  "pursued",
+  "hot-breathed",
+  "wet",
+  "close",
+  "hunted"
+ ],
+ "avoid_feel": [
+  "crying",
+  "lamenting",
+  "sad",
+  "grief",
+  "triumphant",
+  "comic",
+  "flat",
+  "robotic"
+ ],
+ "sections": [
+  {
+   "name": "stare",
+   "start_s": 0.0,
+   "end_s": 20.0,
+   "energy": 0.15,
+   "role": "place",
+   "action": "You stand still in the dark. Something has been looking at you for a while.",
+   "music": "The forest is the music: insects, frogs, drip. A heartbeat from your own chest; at 8 s a thin pair of glass tones a semitone apart (the eyes) from ahead-left; the animals nearest the eyes fall silent in a widening ring; at 17 s only your breath is left."
+  },
+  {
+   "name": "bolt",
+   "start_s": 20.0,
+   "end_s": 40.0,
+   "energy": 0.5,
+   "role": "build",
+   "action": "The first cough from the dark. You run. The cat's weight starts to answer you from behind.",
+   "music": "A distant manguare pair relays the warning; the jaguar throat coughs three times, then huffs on the 2+2+3 cycle; your steps (cycle of 8) start at 28 s on leaf litter, the cat's paws (cycle of 7) at 33 s; flutes and leaf fan enter in the last four bars."
+  },
+  {
+   "name": "run",
+   "start_s": 40.0,
+   "end_s": 60.0,
+   "energy": 0.85,
+   "role": "peak",
+   "action": "Flat-out through the understory. Branches whip past. The cat closes by one stride every bar.",
+   "music": "Every part plays except the eye pair: manguare on your pulse, throat huffs and timpani on the cat's, hocketing bamboo flutes in the gaps, leaf fan on the half-strides. Each bar the two pulses are one stride closer; they meet on the downbeat of bar 25 (60 s): a graze."
+  },
+  {
+   "name": "hush",
+   "start_s": 60.0,
+   "end_s": 70.0,
+   "energy": 0.2,
+   "role": "transition",
+   "action": "The claw rips your pack. You go down behind a buttress root and hold your breath. The cat has spent its burst.",
+   "music": "Everything stops except your heartbeat, your breath and the drip. The forest is frozen. A single low Eb on the sub under the silence (the cat's note). At 68 s one paw on leaf litter, very close."
+  },
+  {
+   "name": "igapo",
+   "start_s": 70.0,
+   "end_s": 90.0,
+   "energy": 0.8,
+   "role": "peak",
+   "action": "You break for the flooded forest. Water to the knees. The cat flanks through the shallows and strikes at the water's edge.",
+   "music": "Pulses return at 70 s already out of step by the length of the pause; water steps and splashes; the cat circles from right to rear to left; the swipe at 80 s (second meeting) is a splash and a wooden crack; flutes climb a minor third (F); the alarm chain of the canopy begins."
+  },
+  {
+   "name": "leap",
+   "start_s": 90.0,
+   "end_s": 100.0,
+   "energy": 0.95,
+   "role": "peak",
+   "action": "Open water ahead. Behind you, the cat gathers itself for the last jump.",
+   "music": "Maximum density: all parts, pulses locking over ten seconds as the offset shrinks to zero; the root climbs chromatically F to A; at 99 s the pulses stop together and the only sound is claws on bark and one breath; the meeting is the downbeat at 100 s: the cat passes over you."
+  },
+  {
+   "name": "edge",
+   "start_s": 100.0,
+   "end_s": 120.0,
+   "energy": 0.2,
+   "role": "button",
+   "action": "You are in the water. The cat comes down in the water ahead of you and turns back to the far bank; a jaguar's burst is spent. It roars once from across the water. The forest comes back, insects first.",
+   "music": "After the impact the room is open water (the room changes); your breath and heartbeat slow; the roar from across the water, far to the left; ground insects return at 106 s, frogs at 112 s; the eye pair comes back, distant and a semitone apart, at 116 s; last sound is one drip."
+  }
+ ],
+ "motifs": [
+  {
+   "name": "warning",
+   "first_at_s": 20.0,
+   "shape": "manguare: low, low, high, low, high (female D, female D, male G, female D, male G), long-short-short-long-long; five beats like five syllables",
+   "returns": "at 40 s on your own pulse, close and loud; at 88 s the figure is answered by the cat's huffs in the gaps; at 99 s it is cut after three beats"
+  },
+  {
+   "name": "eyes",
+   "first_at_s": 8.0,
+   "shape": "two glass tones a semitone apart, Eb6 over D6, held still, beating slowly",
+   "returns": "gone during the chase; back at 116 s, far away and a little lower (Eb5, D5)"
+  },
+  {
+   "name": "gallop",
+   "first_at_s": 28.0,
+   "shape": "the cat's four uneven footfalls per stride (hind, hind, fore, fore) accented 2+2+3 over seven strides, against your single step accented every eight",
+   "returns": "meets your pulse at 60 s, 80 s and 100 s; each time the offset closes and then opens with the cat ahead of the beat"
+  }
+ ],
+ "instruments": [
+  "igapo_night",
+  "heartbeat",
+  "heartbeat_run",
+  "breath",
+  "steps_litter",
+  "steps_water",
+  "cat_paws",
+  "cat_paw_close",
+  "cat_cough",
+  "cat_roar",
+  "claw",
+  "brush",
+  "branch",
+  "splash",
+  "leap_air",
+  "manguare_far",
+  "manguare",
+  "contact_sub",
+  "jaguar_throat",
+  "uru_a",
+  "uru_b",
+  "leaf_fan",
+  "eye_shine"
+ ],
+ "avoid_sounds": [
+  "crying or lamenting instruments (solo strings, duduk, erhu, cuica, a sustained wail)",
+  "a General MIDI pad or choir as the bed",
+  "a four-on-the-floor kick",
+  "reverb used to hide an empty arrangement",
+  "a human voice (the runner never screams)"
+ ],
+ "pulse": "two gaits that drift: your steps accent every 8 strides, the cat's every 7 (2+2+3); they meet every 56 strides (20 s)",
+ "tempo_bpm": [
+  84,
+  84
+ ],
+ "meter": {
+  "plan": "7/8 (2+2+3), 84 quarter notes a minute, throughout (48 bars of 2.5 s = 120 s)",
+  "why": "One stride of a big cat at about 2.8 strides/s is one eighth at 84: the bar is seven strides, the cat's own accent cycle, and your eight-stride cycle runs against it, so the two meet every eight bars. A bar that fits the subject gives the pursuit a length you can hear (the offset between the pulses is the distance between you and the cat).",
+  "considered": [
+   {
+    "meter": "4/4 (or 8/8)",
+    "rejected_because": "a runner and a cat in the same cycle never drift: the distance between them would be constant and the pursuit would be a groove, not a chase"
+   },
+   {
+    "meter": "6/8 (3+3, a gallop in two)",
+    "rejected_because": "two equal halves are the safest way to write a gallop and they hand the cat's cycle a symmetry it does not have; the rotary gallop is uneven"
+   },
+   {
+    "meter": "5/4 (3+2)",
+    "rejected_because": "a limp: right for a wounded animal, wrong for a burst"
+   }
+  ]
+ },
+ "key": "D",
+ "mode": "D Eb F G A C (anhemitonic pentatonic of the Amazonian flutes plus the flat second)",
+ "energy": 0.55,
+ "space": "igapo_canopy",
+ "hits_at": [
+  60.0,
+  80.0,
+  100.0
+ ],
+ "hits": [
+  {
+   "t": 60.0,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "contact_sub timpani D2 with claw rip and a pack tear",
+   "why": "first meeting of the two pulses: the graze; the cat's burst ends and the forest freezes"
+  },
+  {
+   "t": 80.0,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "splash and a wooden crack with contact_sub Eb2",
+   "why": "second meeting: the swipe at the water's edge, a harder hit than the first"
+  },
+  {
+   "t": 100.0,
+   "kind": "musical",
+   "sync": "hard",
+   "sound": "contact_sub D2 (its sampled layer sounds an octave lower, D1) with leap_air passing overhead and a splash on landing",
+   "why": "third meeting: the near miss; the cat passes over you and its burst is spent",
+   "silence_after_s": 1.2
+  }
+ ],
+ "mix_intent": {
+  "hero": "manguare",
+  "support": [
+   "jaguar_throat",
+   "contact_sub",
+   "uru_a",
+   "uru_b",
+   "leaf_fan"
+  ],
+  "sits_under": [
+   "igapo_night"
+  ],
+  "must_hear": [
+   "your own breath and heartbeat from the first second",
+   "the cat's pulse approaching from behind before 36 s",
+   "the forest falling silent between 8 s and 20 s and between 60 s and 70 s",
+   "the overhead pass at 100 s"
+  ],
+  "leave_free_hz": []
+ },
+ "loudness_lufs": -16.0,
+ "true_peak_max": -1.5,
+ "delivery": {
+  "format": "wav",
+  "sample_rate": 48000,
+  "bit_depth": 24,
+  "stage": "cinema / immersive headphone and speaker",
+  "output_targets": [
+   "stereo",
+   "immersive_7_1",
+   "ambix",
+   "adm_bw64"
+  ]
+ },
+ "references": [
+  "a documentary night-walk in the Amazon, close-miked and unscored, with a hunt in it",
+  "the pulse of a cat gallop slowed to a drum pattern",
+  "a slit-drum telegraph carried through trees"
+ ],
+ "idiom": {
+  "tradition": "Amazonian rainforest signalling and breath-driven music (Bora/Witoto slit-drum telegraph, bamboo flutes in hocket, leaf-fan rattle) heard through a cinematic chase structure",
+  "why": "the brief is a rainforest and a chase: the region's own instruments already carry both ideas (a drum that sends warnings across kilometres, flutes that answer each other in the gaps, a rattle that swishes) so the score can be drawn from the place instead of laid on it",
+  "conventions": [
+   "flutes play in hocket: one player's notes sit in the other's gaps, with a breath chuff on each attack",
+   "a drum pair is a male and a female: the larger is lower",
+   "time follows steps and breath rather than a rigid bar: here the bar is the cat's own accent cycle",
+   "the anhemitonic pentatonic (0 3 5 7 10)"
+  ],
+  "avoid_conventions": [
+   "a sustained mournful flute line (the brief forbids crying)",
+   "a ritual or sacred repertoire used as a prop",
+   "a rainstick or a bird-whistle as set dressing",
+   "a generic 'tribal' drum loop in 4/4"
+  ],
+  "cues": {
+   "mode": "D with flat second: the pentatonic plus Eb, the semitone that beats in the stare",
+   "tempo": "84 quarters (2.8 strides/s) constant: the chase does not accelerate by tempo, it accelerates by density and by the pulses closing",
+   "articulation": "short, breath-punctuated: staccato overblown calls, no legato",
+   "density": "from nothing (forest only) to every part, down to breath and heartbeat, up again, then out",
+   "ornamentation": "a breath chuff on each flute attack; a flutter on the last note of a call"
+  },
+  "sources": [
+   "knowledgebase/cultures/brazil-turkic-mongolian.md",
+   "reports/research_amazon_night_jaguar_chase.md"
+  ]
+ },
+ "instrumentation": {
+  "why": "every part is something that could be heard in that forest or that a person could do in it, and each is a model layered with one sampled player",
+  "parts": [
+   {
+    "part": "manguare",
+    "preset": "manguare",
+    "family": "struck_pitched",
+    "role": "ostinato",
+    "why": "the forest's telegraph and your own pulse: a slit-drum pair relays the warning, then becomes your step",
+    "backend": "hybrid:manguare_log (modal slit-drum model + sampled log drum)",
+    "rejected": [
+     {
+      "instrument": "synth:djembe",
+      "because": "a West African drum with a different job; it would make the piece generic 'tribal'"
+     },
+     {
+      "instrument": "GM taiko alone",
+      "because": "too big and too ceremonial for a person running"
+     }
+    ],
+    "articulations": [
+     "staccato"
+    ],
+    "range": "D2-A3"
+   },
+   {
+    "part": "contact_sub",
+    "preset": "contact_sub",
+    "family": "struck_membrane",
+    "role": "bass",
+    "why": "weight at each meeting of the two pulses and the cat's stride accents",
+    "backend": "hybrid:contact_sub (timpani model + sampled timpani)",
+    "rejected": [
+     {
+      "instrument": "synth_bass",
+      "because": "a synth bass says 'thriller' and nothing about the place"
+     },
+     {
+      "instrument": "low strings",
+      "because": "a sustained bowed line would read as a lament"
+     }
+    ],
+    "articulations": [
+     "staccato",
+     "marcato"
+    ],
+    "range": "D2-A2"
+   },
+   {
+    "part": "jaguar_throat",
+    "preset": "jaguar_throat",
+    "family": "synth",
+    "role": "bass",
+    "why": "the cat as an instrument: sawing coughs and huffs on its 2+2+3 accents; the voice is a harmonic source through a tube, not a sample of a roar",
+    "backend": "hybrid:jaguar_throat (periodic-source model with formants + sampled tuba, quiet)",
+    "rejected": [
+     {
+      "instrument": "a sampled roar",
+      "because": "a one-shot cannot change with the section and is a recording of an animal we cannot credit"
+     },
+     {
+      "instrument": "trombone growl",
+      "because": "a brass section is a person's idea of a monster"
+     }
+    ],
+    "articulations": [
+     "staccato"
+    ],
+    "range": "D2-D3"
+   },
+   {
+    "part": "uru_a",
+    "preset": "uru_flute",
+    "family": "blown_reed",
+    "role": "counter",
+    "why": "bamboo flute of the Amazonian hocket pairs: short overblown calls with a breath chuff, never a line",
+    "backend": "hybrid:uru_pair (blown-tube model + sampled pan flute)",
+    "rejected": [
+     {
+      "instrument": "duduk",
+      "because": "the brief forbids a crying instrument and a duduk is one"
+     },
+     {
+      "instrument": "synth:bansuri",
+      "because": "a Hindustani line would import another tradition's melody"
+     }
+    ],
+    "articulations": [
+     "staccato",
+     "flutter"
+    ],
+    "range": "D4-A5"
+   },
+   {
+    "part": "uru_b",
+    "preset": "uru_flute",
+    "family": "blown_reed",
+    "role": "counter",
+    "why": "the second player of the hocket: it plays only where the first rests",
+    "backend": "hybrid:uru_pair",
+    "rejected": [
+     {
+      "instrument": "a piccolo",
+      "because": "too bright and too bird-like"
+     },
+     {
+      "instrument": "synth:quena",
+      "because": "an Andean flute; the region is wrong"
+     }
+    ],
+    "articulations": [
+     "staccato"
+    ],
+    "range": "C4-G5"
+   },
+   {
+    "part": "leaf_fan",
+    "preset": "leaf_fan",
+    "family": "synth",
+    "role": "texture",
+    "why": "the chakapa swish: pink noise in a 4-14 kHz band that moves with the stride, so the high end of the chase is made of leaves",
+    "backend": "hybrid:leaf_fan (noise-burst model + sampled breath noise)",
+    "rejected": [
+     {
+      "instrument": "a hi-hat",
+      "because": "a hi-hat is a club; a leaf fan is a forest"
+     },
+     {
+      "instrument": "shaker sample",
+      "because": "a loop that does not follow the accent cycle"
+     }
+    ],
+    "articulations": [
+     "staccato"
+    ],
+    "range": "unpitched"
+   },
+   {
+    "part": "eye_shine",
+    "preset": "eye_shine",
+    "family": "keys",
+    "role": "drone",
+    "why": "the stare: two glass tones a semitone apart that will not go away (static_high)",
+    "backend": "hybrid:eye_shine (glass harmonica model + sampled celesta, high-passed)",
+    "rejected": [
+     {
+      "instrument": "a violin harmonic",
+      "because": "a bowed harmonic sings and the stare must not"
+     },
+     {
+      "instrument": "a theremin",
+      "because": "a wailing instrument is a crying instrument"
+     }
+    ],
+    "articulations": [
+     "tenuto"
+    ],
+    "range": "D5-Eb6"
+   },
+   {
+    "part": "igapo_night",
+    "role": "environment",
+    "why": "the place: a night biome of insects, frogs, owls, canopy drip, water and wind whose animals fall silent when the cat is near; asked for by the user",
+    "backend": "biome/1 environment preset",
+    "rejected": [
+     {
+      "instrument": "the shipped amazon_rainforest layers preset",
+      "because": "a daytime loop with fixed layers: no ecology, no reaction to the score"
+     },
+     {
+      "instrument": "a field-recording sample",
+      "because": "no licensed recording is on the machine and the ecology could not react"
+     }
+    ]
+   },
+   {
+    "part": "manguare_far",
+    "role": "ostinato",
+    "why": "the warning, relayed from far away; the same drum that later becomes your pulse",
+    "backend": "hybrid:manguare_log, played at 30 m",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ],
+    "family": "struck_pitched"
+   },
+   {
+    "part": "heartbeat",
+    "role": "fx",
+    "why": "your own heart at rest and at a jog",
+    "backend": "sfx:heartbeat_close (modal model)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "heartbeat_run",
+    "role": "fx",
+    "why": "your heart at a sprint, a shorter lub-dub that fits inside a beat",
+    "backend": "sfx:heartbeat_fast (modal model)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "breath",
+    "role": "fx",
+    "why": "your breath: slow and shallow, then every four strides, held in the hush",
+    "backend": "sfx:breath_hard (noise and formant model)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "steps_litter",
+    "role": "fx",
+    "why": "your footfalls on dry leaf litter, accent cycle of 8",
+    "backend": "sfx:step_litter (physical scene: gait + foliage)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "steps_water",
+    "role": "fx",
+    "why": "your steps in blackwater",
+    "backend": "sfx:step_water (legacy model: thud, splash, Minnaert bubbles)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "cat_paws",
+    "role": "fx",
+    "why": "one jaguar stride per note, accent cycle of 7 (2+2+3)",
+    "backend": "sfx:cat_stride (physical scene: four impacts + foliage per stride)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "cat_paw_close",
+    "role": "fx",
+    "why": "the single paw very close in the hush",
+    "backend": "sfx:cat_paw (physical scene)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "cat_cough",
+    "role": "fx",
+    "why": "the first sounds of the cat, a sawing cough",
+    "backend": "sfx:cat_cough (periodic folds + air, formants)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "cat_roar",
+    "role": "fx",
+    "why": "the cat spends its burst: one roar from across the water",
+    "backend": "sfx:cat_roar (periodic folds with subharmonic, sub, air)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "brush",
+    "role": "fx",
+    "why": "leaves against your arm and shoulder",
+    "backend": "sfx:brush (physical scene: foliage)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "branch",
+    "role": "fx",
+    "why": "limbs breaking as you pass",
+    "backend": "sfx:branch_snap (physical scene: fracture)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "splash",
+    "role": "fx",
+    "why": "the swipe in the water at 80 s and the landing at 100.6 s",
+    "backend": "sfx:splash (legacy model)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "claw",
+    "role": "fx",
+    "why": "claws on your pack and on bark",
+    "backend": "sfx:claw_rip (physical scene: friction + fracture)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   },
+   {
+    "part": "leap_air",
+    "role": "fx",
+    "why": "the cat passing over you; its path is a trajectory in the field",
+    "backend": "sfx:leap_air (noise + thump model)",
+    "rejected": [
+     {
+      "instrument": "a sampled one-shot",
+      "because": "the same recording every time would make 90 footfalls sound like one"
+     }
+    ]
+   }
+  ],
+  "vocabulary": [
+   "staccato",
+   "flutter",
+   "tenuto"
+  ]
+ },
+ "acoustics": {
+  "why": "a person in the dark under a dense canopy: a short, damp, absorbent room whose tail comes from the many surfaces of the trunks, not from a hall; in the last section the same person is in open water with a far river bank, where the room almost disappears",
+  "space": "igapo_canopy",
+  "room": {
+   "geometry": "open understory 30 m wide, trunks as scatterers, a 25 m canopy ceiling, a soft floor of litter; section 'edge' is open water",
+   "rt60_s": [
+    0.6,
+    1.1
+   ],
+   "materials": "wet leaf litter (absorbent), thick trunks, dense foliage overhead, in 'edge' a hard water surface"
+  },
+  "sources": [
+   "reports/research_amazon_night_jaguar_chase.md",
+   "references/spatial/acoustic-laws.md"
+  ],
+  "measurements": [
+   "No measurement found: ESTIMATE the reverberation time from the brief; foliage attenuation 0.019 dB/kHz/m from a French Guiana measurement (https://arxiv.org/pdf/2211.16077)"
+  ]
+ },
+ "predicted_gate_conflicts": [],
+ "spatial_staging": {
+  "manguare": {
+   "azimuth": 40.0,
+   "elevation": 0.0,
+   "distance": 6.0,
+   "space": "igapo_canopy"
+  },
+  "contact_sub": {
+   "azimuth": 150.0,
+   "elevation": 0.0,
+   "distance": 2.0,
+   "space": "igapo_canopy"
+  },
+  "jaguar_throat": {
+   "azimuth": 180.0,
+   "elevation": 0.0,
+   "distance": 6.0,
+   "space": "igapo_canopy"
+  },
+  "uru_a": {
+   "azimuth": -55.0,
+   "elevation": 6.0,
+   "distance": 7.0,
+   "space": "igapo_canopy"
+  },
+  "uru_b": {
+   "azimuth": 60.0,
+   "elevation": 6.0,
+   "distance": 7.0,
+   "space": "igapo_canopy"
+  },
+  "leaf_fan": {
+   "azimuth": 120.0,
+   "elevation": 25.0,
+   "distance": 4.0,
+   "space": "igapo_canopy"
+  },
+  "eye_shine": {
+   "azimuth": -25.0,
+   "elevation": -2.0,
+   "distance": 12.0,
+   "space": "igapo_canopy"
+  },
+  "heartbeat": {
+   "azimuth": 0.0,
+   "elevation": -10.0,
+   "distance": 0.2,
+   "space": "igapo_canopy"
+  },
+  "breath": {
+   "azimuth": 0.0,
+   "elevation": 0.0,
+   "distance": 0.15,
+   "space": "igapo_canopy"
+  },
+  "steps_litter": {
+   "azimuth": 0.0,
+   "elevation": -40.0,
+   "distance": 0.8,
+   "space": "igapo_canopy"
+  },
+  "steps_water": {
+   "azimuth": 0.0,
+   "elevation": -40.0,
+   "distance": 0.8,
+   "space": "igapo_canopy"
+  },
+  "cat_paws": {
+   "azimuth": 210.0,
+   "elevation": -8.0,
+   "distance": 9.0,
+   "space": "igapo_canopy"
+  },
+  "cat_cough": {
+   "azimuth": -30.0,
+   "elevation": 0.0,
+   "distance": 10.0,
+   "space": "igapo_canopy"
+  },
+  "cat_roar": {
+   "azimuth": -60.0,
+   "elevation": 2.0,
+   "distance": 30.0,
+   "space": "igapo_canopy"
+  },
+  "brush": {
+   "azimuth": 100.0,
+   "elevation": 0.0,
+   "distance": 1.8,
+   "space": "igapo_canopy"
+  },
+  "branch": {
+   "azimuth": -90.0,
+   "elevation": 10.0,
+   "distance": 3.0,
+   "space": "igapo_canopy"
+  },
+  "splash": {
+   "azimuth": -100.0,
+   "elevation": -20.0,
+   "distance": 2.5,
+   "space": "igapo_canopy"
+  },
+  "claw": {
+   "azimuth": 180.0,
+   "elevation": 0.0,
+   "distance": 1.0,
+   "space": "igapo_canopy"
+  },
+  "leap_air": {
+   "azimuth": 120.0,
+   "elevation": 5.0,
+   "distance": 5.0,
+   "space": "igapo_canopy"
+  },
+  "igapo_night": {
+   "azimuth": 0.0,
+   "elevation": 0.0,
+   "distance": 8.0,
+   "space": "igapo_canopy"
+  },
+  "heartbeat_run": {
+   "azimuth": 0.0,
+   "elevation": -10.0,
+   "distance": 0.2,
+   "space": "igapo_canopy"
+  },
+  "cat_paw_close": {
+   "azimuth": 70.0,
+   "elevation": -8.0,
+   "distance": 1.5,
+   "space": "igapo_canopy"
+  },
+  "manguare_far": {
+   "azimuth": 100.0,
+   "elevation": 0.0,
+   "distance": 30.0,
+   "space": "igapo_canopy"
+  }
+ },
+ "immersive": {
+  "enabled": true,
+  "why": "the whole point is where the cat is: its eyes are ahead and to the left, its gallop circles you from behind and right, and at 100 s it passes over your head. A stereo mix can only say 'behind'; the field can say where.",
+  "engine": "hoa_bus",
+  "anchors": [
+   "contact_sub",
+   "manguare",
+   "manguare_far",
+   "heartbeat",
+   "heartbeat_run",
+   "breath",
+   "steps_litter",
+   "steps_water",
+   "jaguar_throat",
+   "claw",
+   "brush",
+   "branch",
+   "cat_paw_close",
+   "cat_roar"
+  ],
+  "movers": [
+   {
+    "part": "cat_paws",
+    "why": "the listener must hear which way the cat is closing from",
+    "path": "behind-left at 36 s, to directly behind at 50 s, passing wide on the right at 60 s, absent in the hush, appearing at the right at 72 s, circling behind to the left by 88 s, directly behind at 98 s"
+   },
+   {
+    "part": "cat_cough",
+    "why": "the first call must come from where the eyes are and the others from where the cat has got to",
+    "path": "ahead-left at 20 s, rear-left at 36 s, then still"
+   },
+   {
+    "part": "leap_air",
+    "why": "the escape is a thing that passes over your head",
+    "path": "from behind-right low at 99.5 s, up and over your head at 100 s, down in front-left at 100.6 s"
+   },
+   {
+    "part": "uru_a",
+    "why": "the hocket pair circle the listener in opposite directions so the gaps between them are heard as places",
+    "path": "slowly left to rear and back"
+   },
+   {
+    "part": "uru_b",
+    "why": "the second player moves against the first",
+    "path": "slowly right to front and rear"
+   },
+   {
+    "part": "splash",
+    "why": "the swipe at 80 s is at your side in the water; the landing at 100.6 s is the cat coming down in front-left",
+    "path": "at your left at 80 s, then across to front-left by 100.4 s"
+   }
+  ],
+  "height": {
+   "leaf_fan": 25.0,
+   "branch": 10.0,
+   "leap_air": 40.0,
+   "eye_shine": -2.0
+  },
+  "room_changes": [
+   {
+    "at_section": "edge",
+    "why": "you leave the trees: the room opens to water and a far bank"
+   }
+  ],
+  "must_hear": [
+   "the cat circling to the left of the rear at about 85 s",
+   "the overhead pass at 100 s (height)",
+   "the frozen forest from all around at 17 s and 65 s"
+  ],
+  "deliverables": [
+   "stereo",
+   "immersive_7_1",
+   "ambix",
+   "adm_bw64"
+  ],
+  "notes": "stereo first: it is the certified master. immersive_7_1 is the 8-channel file; ambix is the full fifth-order sound field (36 channels); adm_bw64 is one object per track with positions over time."
+ },
+ "expression": {
+  "sonic_picture": "First ten seconds: a close, damp night forest; frogs on the left, insects all round, a slow drip overhead; your own breath and a slow heartbeat; at 8 s a very thin pair of high glass tones from ahead-left. Middle: your steps and the cat's paws in two different cycles, a log drum pair on your pulse, flutes answering each other in the gaps. Last note: one drip, the forest back, and a faint pair of glass tones far ahead-left.",
+  "performer": "The drum player is a person under stress: the pair is slightly ahead of the beat on the accents and loose in the gaps; two flautists breathe between calls and the second never plays on the first's notes; the jaguar's throat is a single animal, so the huffs lag the paw accents by a few milliseconds and never double.",
+  "producer_moves": "A full stop of everything but breath and heartbeat for ten seconds at 60 s; the pulses re-enter out of step by the length of the pause; the last ten seconds before 100 s tighten (density up, the offset between pulses down to zero); a declared rest after the 100 s hit; the room opens to water at 102.5 s.",
+  "anti_generic": "The generic version is a 4/4 taiko-and-strings chase with a riser and a roar sample; what stops this being it is two gaits in different cycles that drift into contact at 60, 80 and 100 s and a forest that goes silent around the cat.",
+  "cues": [
+   {
+    "section": "stare",
+    "arousal": "low",
+    "mode_register": "D pedal, high glass pair, no melody",
+    "tempo_trend": "no pulse",
+    "dynamics": "pp",
+    "articulation": "tenuto",
+    "timbre": "glass, close breath, wet air"
+   },
+   {
+    "section": "bolt",
+    "arousal": "mid",
+    "mode_register": "D with Eb, low register",
+    "tempo_trend": "a pulse arrives, the grid is felt",
+    "dynamics": "p to mf",
+    "articulation": "staccato huffs and steps",
+    "timbre": "woody, dry attack, breath"
+   },
+   {
+    "section": "run",
+    "arousal": "high",
+    "mode_register": "D Eb F A, flutes high",
+    "tempo_trend": "constant 2.8 strides/s; the pulses close",
+    "dynamics": "f",
+    "articulation": "staccato, hocket",
+    "timbre": "bright, leaves, wood"
+   },
+   {
+    "section": "hush",
+    "arousal": "low",
+    "mode_register": "Eb alone, sub",
+    "tempo_trend": "no pulse",
+    "dynamics": "pp",
+    "articulation": "none",
+    "timbre": "close breath, drip"
+   },
+   {
+    "section": "igapo",
+    "arousal": "high",
+    "mode_register": "F with Gb, flutes a minor third up",
+    "tempo_trend": "constant; pulses restart out of step",
+    "dynamics": "f",
+    "articulation": "staccato, splashing",
+    "timbre": "wet, bright, metallic splash"
+   },
+   {
+    "section": "leap",
+    "arousal": "high",
+    "mode_register": "chromatic climb F to A",
+    "tempo_trend": "constant; the offset goes to zero",
+    "dynamics": "ff then a stop",
+    "articulation": "marcato",
+    "timbre": "everything, then nothing"
+   },
+   {
+    "section": "edge",
+    "arousal": "low",
+    "mode_register": "D, Eb unresolved",
+    "tempo_trend": "ritardando in the breath",
+    "dynamics": "p",
+    "articulation": "tenuto",
+    "timbre": "open water, glass, drip"
+   }
+  ],
+  "theme": {
+   "contour": "five syllables: two low, one high, one low, one high",
+   "interval_character": "a fourth (D to G) between the two drums, a minor second (D to Eb) in the glass pair and the sub",
+   "rhythm_cell": "long, short, short, long, long",
+   "why_memorable": "it sounds like a spoken sentence on a drum and it is cut off in the last return",
+   "variation_plan": "far away at 20 s; on your pulse at 40 s; answered by huffs in the gaps at 88 s; cut after three beats at 99 s"
+  }
+ },
+ "harmony_plan": [
+  {
+   "section": "stare",
+   "root": "D pedal",
+   "pedal": true,
+   "why": "nothing moves yet: a held low D is the forest floor, and the only event is the glass pair above it"
+  },
+  {
+   "section": "bolt",
+   "move": "the pedal gives way: the sub steps D to Eb on the first cough and the flutes enter on F and A",
+   "counter_hook": "the huffs answer the manguare in its gaps"
+  },
+  {
+   "section": "run",
+   "move": "the bass alternates D and Eb on the cat's 2+2+3 accents",
+   "counter_hook": "flute A calls an A, flute B answers a C"
+  },
+  {
+   "section": "hush",
+   "root": "Eb pedal",
+   "pedal": true,
+   "why": "one low note under the silence, the cat's note; the harmony holds because nothing is allowed to move"
+  },
+  {
+   "section": "igapo",
+   "key": "F",
+   "move": "the root rises a minor third from D to F as the water starts",
+   "counter_hook": "the flutes move a minor third up"
+  },
+  {
+   "section": "leap",
+   "move": "the root climbs chromatically F, Gb, G, Ab, A, one step a bar, then stops",
+   "counter_hook": "manguare repeats the warning shortened"
+  },
+  {
+   "section": "edge",
+   "root": "D with Eb unresolved",
+   "pedal": true,
+   "why": "back on the first note; the Eb is held by the returning glass pair so nothing is resolved"
+  }
+ ],
+ "focus": "groove",
+ "intent": {
+  "emotions": [
+   "tense",
+   "scary"
+  ],
+  "registers": [
+   "cinematic"
+  ],
+  "scenes": [
+   "build",
+   "arrival"
+  ],
+  "tensions": [
+   "ostinato",
+   "silence_before",
+   "static_high"
+  ],
+  "avoid": [
+   "joyful",
+   "playful"
+  ]
+ },
+ "piece_type": "eyes_in_the_igapo",
+ "gate_reason": "the piece's own profile (presets/gate/eyes_in_the_igapo.json, extending cinematic) because it is a pulse-led, high-density chase with declared rests and a 10 s near-silence",
+ "video": {
+  "enabled": false,
+  "source": null,
+  "fps": null,
+  "cuts": [],
+  "cut_source": null,
+  "cut_sync": {
+   "early_ms": 45,
+   "late_ms": 125
+  },
+  "dialogue": {
+   "present": false,
+   "duck_db": -9.0,
+   "snr_min_db": 15.0
+  },
+  "master_profile": null,
+  "deliverable": null,
+  "preset": "default",
+  "notes": "music-only piece"
+ },
+ "notes": "The user asked for ambience (the Amazon night) and for a story; the story's sound effects (steps, breath, the cat's voice and paws) are therefore part of the brief and are written as presets with sources. The '8 channel' deliverable is read as the 7.1 file (8 channels); the Ambisonic deliverable is the AmbiX fifth-order file (36 channels)."
+}

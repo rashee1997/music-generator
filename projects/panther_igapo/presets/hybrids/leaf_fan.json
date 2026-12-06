@@ -1,0 +1,30 @@
+{
+ "name": "leaf_fan",
+ "character": "INVENTED leaf-fan rattle: a modelled noise burst and rattle with a sampled breath noise to add air.",
+ "invention": true,
+ "sustain": false,
+ "range": [
+  36,
+  96
+ ],
+ "layers": [
+  {
+   "name": "model",
+   "source": "model",
+   "instrument": "leaf_fan",
+   "gain_db": 0.0,
+   "why": "4-14 kHz pink-noise swish and a short rattle cluster"
+  },
+  {
+   "name": "body",
+   "source": "sf2",
+   "instrument": "breath_noise",
+   "gain_db": -18.0,
+   "hpf_hz": 3000,
+   "why": "sampled air so the swish has a body"
+  }
+ ],
+ "sources": [
+  "knowledgebase/cultures/brazil-turkic-mongolian.md section 3.1"
+ ]
+}

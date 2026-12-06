@@ -1,0 +1,64 @@
+{
+ "name": "igapo_canopy",
+ "character": "A flooded forest at night: a leaf ceiling about 25 m up that damps everything above 4 kHz, a still-water floor that throws a bright ground reflection, and tree-trunk walls that scatter more than they echo; at the final section the room opens onto open water.",
+ "room": {
+  "rt60": 0.9,
+  "pre_delay_ms": 22,
+  "hf_decay": 0.4,
+  "early_level": 0.38
+ },
+ "reflections": {
+  "ground_delay_ms": 8.0,
+  "ground_gain": 0.5,
+  "ground_cutoff_hz": 5000,
+  "lateral_delay_ms": 26.0,
+  "lateral_gain": 0.3,
+  "lateral_cutoff_hz": 2200,
+  "reverb_decay_s": 0.9,
+  "ceiling_delay_ms": 60.0,
+  "ceiling_gain": 0.18,
+  "rear_delay_ms": 34.0,
+  "rear_gain": 0.22
+ },
+ "distance": {
+  "ref_m": 1.5,
+  "falloff": 0.2,
+  "air_damping": 0.5,
+  "min_cutoff_hz": 2600,
+  "reverb_exponent": 0.65,
+  "pre_delay_law": {
+   "base_ms": 32.0,
+   "per_m": 3.5,
+   "max_ms": 30.0
+  }
+ },
+ "binaural": {
+  "bed": false,
+  "spot": true
+ },
+ "sources": [
+  "rt60 0.6-1.1 s: ESTIMATE, a leafy open forest is far drier than a hall (research note, 'Space'); canopy absorption from French Guiana habitat attenuation 0.011-0.019 dB/kHz/m (arXiv 2211.16077)",
+  "still-water floor as a bright reflector: ground_gain and cutoff are ESTIMATE starting values",
+  "see projects/panther_igapo/reports/research_amazon_night_jaguar_chase.md"
+ ],
+ "scenes": [
+  {
+   "anchor": {
+    "section": "edge"
+   },
+   "transition_bars": 2,
+   "space_overrides": {
+    "room": {
+     "rt60": 0.45,
+     "early_level": 0.2
+    },
+    "reflections": {
+     "lateral_gain": 0.08,
+     "ceiling_gain": 0.02,
+     "rear_gain": 0.08,
+     "ground_gain": 0.6
+    }
+   }
+  }
+ ]
+}
