@@ -1,0 +1,16 @@
+{
+  "name": "hollow_lullaby",
+  "character": "A two-minute game intro built on one unresolved melody and a room that changes; it starts from the shipped `cinematic` profile (judged like a melodic piece that may hold a bed or a drone for a whole section) and keeps every melodic row, because the lullaby must exist, develop and stay audible. Nothing is relaxed in advance.",
+  "extends": "cinematic",
+  "focus": {
+    "roles": [
+      "melody",
+      "lead",
+      "vocal"
+    ],
+    "label": "a line the ear can follow",
+    "reason": "the piece declares a melody focus, so the glass-voice lullaby must be measurable as the figure; the drone and heart are the floor, not the subject"
+  },
+  "rows": {},
+  "flags": []
+}

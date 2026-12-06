@@ -1,0 +1,90 @@
+{
+  "name": "wall_voice",
+  "character": "INVENTED. A voice that is not a voice: rubbed glass rods (a Cristal Baschet's singing tone) carried on a sampled breathy 'ooh' formant, so the line has a throat but no player and no breath you can place; heard first through a wall, last at the back of the ear.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    48,
+    88
+  ],
+  "layers": [
+    {
+      "name": "glass",
+      "source": "model",
+      "instrument": "cristal_baschet",
+      "gain_db": -2.0,
+      "pitch_range": [
+        36,
+        84
+      ],
+      "why": "rubbed glass rods: a friction-excited, slowly-blooming sustained tone with inharmonic shimmer (Baschet; Rossing on friction-excited glass)"
+    },
+    {
+      "name": "throat",
+      "source": "sf2",
+      "instrument": "space_voice",
+      "gain_db": -9.0,
+      "hpf_hz": 180,
+      "lpf_hz": 3800,
+      "why": "a sampled vocal formant under the glass so the line reads as someone humming, not as an instrument; low-passed so it stays a hum"
+    }
+  ],
+  "sources": [
+    "Baschet, B. and Baschet, F., Cristal Baschet (friction-excited glass rods, 1952); the shipped cristal_baschet model's own sources.",
+    "Rossing, T. D., Science of Percussion Instruments / glass harmonica: friction-excited glass modes.",
+    "knowledgebase id dynamic-flow: detuned-bell 'broken toy' beating (here done by a second voice a semitone away, not by a music box).",
+    "STARTING VALUES: gains, pass bands and the layer split are untested starting values; the preset was not auditioned."
+  ],
+  "spatial": {
+    "azimuth": 150,
+    "elevation": 14,
+    "distance": 8.0,
+    "space": "hollow_lullaby_room",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.25,
+      "keyframes": [
+        {
+          "section": "Wall",
+          "azimuth": 155,
+          "elevation": 14,
+          "distance": 8.5
+        },
+        {
+          "section": "Door",
+          "azimuth": 105,
+          "elevation": 10,
+          "distance": 5.5
+        },
+        {
+          "section": "Inside",
+          "azimuth": 18,
+          "elevation": 6,
+          "distance": 2.4
+        },
+        {
+          "section": "Cellar",
+          "azimuth": -168,
+          "elevation": -8,
+          "distance": 7.0
+        },
+        {
+          "section": "Notice",
+          "azimuth": 176,
+          "elevation": 4,
+          "distance": 0.7
+        }
+      ]
+    }
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 9.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 5.0
+  },
+  "role": "melody",
+  "family": "bowed"
+}

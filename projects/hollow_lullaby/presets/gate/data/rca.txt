@@ -1,0 +1,24 @@
+[UNKNOWN] stem.dead on creaks  -  no processed stem to measure
+    stem "creaks": own median -32.4 dBFS, worst section shortfall 17.6 dB (limit 12 dB), active sections 5; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+
+[UNKNOWN] stem.dead on drone  -  no processed stem to measure
+    stem "drone": own median -33.4 dBFS, worst section shortfall 20.4 dB (limit 12 dB), active sections 5; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+
+[UNKNOWN] stem.cut on hook  -  no analyzer for this row yet
+    stem "hook": largest un-recovered step 17.0 dB over ~10 ms (limit 12 dB), 2 location(s) near a boundary/end
+    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
+    tolerance: bounded relaxation exists: drop_db 12.0 (range 8.0..20.0), location_ms 75.0 (range 25.0..200.0)
+    do next (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver
+
+[UNKNOWN] groove_pocket_lock  -  no analyzer for this row yet
+    : Rhythmic autocorrelation is chaotic (0.07 < 0.3). Off-beat hits are scattered randomly instead of locking into a repeating groove pocket. Repeat rhythmic syncopations consistently across bar boundaries.
+    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
+    tolerance: bounded relaxation exists: min_bars 4 (range 2..16), min_pocket_corr 0.3 (range 0.05..0.7)
+    do next (session): this row is the piece's own promise: change the notes, the arrangement or the direction sheet that made the promise - do not relax the number unless rca.py shows the piece was right and the row was wrong
+

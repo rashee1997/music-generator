@@ -1,0 +1,52 @@
+{
+  "name": "cellar_bowl",
+  "character": "INVENTED. The house's own hum: a rubbed bowl's inharmonic ring floating over a sampled double bass played without attack, so the floor of the piece is a bowed stone note you feel more than hear.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    24,
+    72
+  ],
+  "layers": [
+    {
+      "name": "bowl",
+      "source": "model",
+      "instrument": "singing_bowl",
+      "gain_db": -4.0,
+      "pitch_range": [
+        48,
+        72
+      ],
+      "why": "inharmonic bowl modes (Terwagne and Bush) for the shimmer above the floor"
+    },
+    {
+      "name": "floor",
+      "source": "sf2",
+      "instrument": "contrabass",
+      "gain_db": -4.0,
+      "lpf_hz": 900,
+      "why": "a real bowed double bass carries the notes below the bowl's range and gives the floor weight"
+    }
+  ],
+  "sources": [
+    "Terwagne, D. and Bush, J. W. M., 'Tibetan singing bowls', Nonlinearity (arXiv:1106.6348): the bowl modes of the model layer.",
+    "The double-bass layer is a General MIDI SoundFont program, not a model.",
+    "STARTING VALUES: gains and split untested."
+  ],
+  "spatial": {
+    "azimuth": 0,
+    "elevation": 0,
+    "distance": 3.2,
+    "space": "hollow_lullaby_room",
+    "kind": "bed",
+    "binaural": true
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 14.0,
+    "drift_ms": 12.0,
+    "vel_sigma": 3.0
+  },
+  "role": "drone",
+  "family": "bowed"
+}

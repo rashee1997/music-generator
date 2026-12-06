@@ -1,0 +1,282 @@
+{
+  "rows": [
+    {
+      "stem": "answer",
+      "table": [
+        {
+          "section": "Inside",
+          "start_s": 48.0,
+          "measured_db": -33.08,
+          "expected_db": -33.08,
+          "dyn": 0.7
+        },
+        {
+          "section": "Cellar",
+          "start_s": 80.0,
+          "measured_db": -39.25,
+          "expected_db": -43.13,
+          "dyn": 0.22
+        },
+        {
+          "section": "Notice",
+          "start_s": 96.0,
+          "measured_db": -28.35,
+          "expected_db": -30.43,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "breath",
+      "table": [
+        {
+          "section": "Wall",
+          "start_s": 0.0,
+          "measured_db": -30.67,
+          "expected_db": -32.76,
+          "dyn": 0.25
+        },
+        {
+          "section": "Door",
+          "start_s": 24.0,
+          "measured_db": -27.65,
+          "expected_db": -27.65,
+          "dyn": 0.45
+        },
+        {
+          "section": "Inside",
+          "start_s": 48.0,
+          "measured_db": -29.91,
+          "expected_db": -23.81,
+          "dyn": 0.7
+        },
+        {
+          "section": "Cellar",
+          "start_s": 80.0,
+          "measured_db": -25.85,
+          "expected_db": -33.87,
+          "dyn": 0.22
+        },
+        {
+          "section": "Notice",
+          "start_s": 96.0,
+          "measured_db": -26.81,
+          "expected_db": -21.16,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "creaks",
+      "table": [
+        {
+          "section": "Wall",
+          "start_s": 0.0,
+          "measured_db": -29.46,
+          "expected_db": -32.67,
+          "dyn": 0.25
+        },
+        {
+          "section": "Door",
+          "start_s": 24.0,
+          "measured_db": -28.66,
+          "expected_db": -27.57,
+          "dyn": 0.45
+        },
+        {
+          "section": "Inside",
+          "start_s": 48.0,
+          "measured_db": -20.96,
+          "expected_db": -23.73,
+          "dyn": 0.7
+        },
+        {
+          "section": "Cellar",
+          "start_s": 80.0,
+          "measured_db": -27.57,
+          "expected_db": -33.78,
+          "dyn": 0.22
+        },
+        {
+          "section": "Notice",
+          "start_s": 96.0,
+          "measured_db": -19.37,
+          "expected_db": -21.08,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "drone",
+      "table": [
+        {
+          "section": "Wall",
+          "start_s": 0.0,
+          "measured_db": -28.37,
+          "expected_db": -34.77,
+          "dyn": 0.25
+        },
+        {
+          "section": "Door",
+          "start_s": 24.0,
+          "measured_db": -29.67,
+          "expected_db": -29.67,
+          "dyn": 0.45
+        },
+        {
+          "section": "Inside",
+          "start_s": 48.0,
+          "measured_db": -29.72,
+          "expected_db": -25.83,
+          "dyn": 0.7
+        },
+        {
+          "section": "Cellar",
+          "start_s": 80.0,
+          "measured_db": -29.77,
+          "expected_db": -35.88,
+          "dyn": 0.22
+        },
+        {
+          "section": "Notice",
+          "start_s": 96.0,
+          "measured_db": -28.16,
+          "expected_db": -23.18,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "heart",
+      "table": [
+        {
+          "section": "Wall",
+          "start_s": 0.0,
+          "measured_db": -42.13,
+          "expected_db": -40.42,
+          "dyn": 0.25
+        },
+        {
+          "section": "Door",
+          "start_s": 24.0,
+          "measured_db": -35.35,
+          "expected_db": -35.32,
+          "dyn": 0.45
+        },
+        {
+          "section": "Inside",
+          "start_s": 48.0,
+          "measured_db": -31.02,
+          "expected_db": -31.48,
+          "dyn": 0.7
+        },
+        {
+          "section": "Notice",
+          "start_s": 96.0,
+          "measured_db": -28.93,
+          "expected_db": -28.83,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "hook",
+      "table": [
+        {
+          "section": "Wall",
+          "start_s": 0.0,
+          "measured_db": -26.74,
+          "expected_db": -30.36,
+          "dyn": 0.25
+        },
+        {
+          "section": "Door",
+          "start_s": 24.0,
+          "measured_db": -25.25,
+          "expected_db": -25.25,
+          "dyn": 0.45
+        },
+        {
+          "section": "Inside",
+          "start_s": 48.0,
+          "measured_db": -23.16,
+          "expected_db": -21.42,
+          "dyn": 0.7
+        },
+        {
+          "section": "Cellar",
+          "start_s": 80.0,
+          "measured_db": -29.95,
+          "expected_db": -31.47,
+          "dyn": 0.22
+        },
+        {
+          "section": "Notice",
+          "start_s": 96.0,
+          "measured_db": -22.91,
+          "expected_db": -18.76,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "knock",
+      "table": [
+        {
+          "section": "Wall",
+          "start_s": 0.0,
+          "measured_db": -29.03,
+          "expected_db": -29.03,
+          "dyn": 0.25
+        },
+        {
+          "section": "Cellar",
+          "start_s": 80.0,
+          "measured_db": -29.77,
+          "expected_db": -30.14,
+          "dyn": 0.22
+        },
+        {
+          "section": "Notice",
+          "start_s": 96.0,
+          "measured_db": -25.63,
+          "expected_db": -17.43,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "shadow",
+      "table": [
+        {
+          "section": "Door",
+          "start_s": 24.0,
+          "measured_db": -27.37,
+          "expected_db": -28.47,
+          "dyn": 0.45
+        },
+        {
+          "section": "Inside",
+          "start_s": 48.0,
+          "measured_db": -25.58,
+          "expected_db": -24.63,
+          "dyn": 0.7
+        },
+        {
+          "section": "Cellar",
+          "start_s": 80.0,
+          "measured_db": -27.1,
+          "expected_db": -34.69,
+          "dyn": 0.22
+        },
+        {
+          "section": "Notice",
+          "start_s": 96.0,
+          "measured_db": -23.67,
+          "expected_db": -21.98,
+          "dyn": 0.95
+        }
+      ]
+    }
+  ]
+}

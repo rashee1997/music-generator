@@ -1,0 +1,61 @@
+{
+  "name": "hollow_lullaby_mix",
+  "character": "A quiet, close-to-the-bone horror mix for a game intro: the glass voice is the hero and starts far behind a wall, the drone and the heart are anchors on the floor, creaks and the answering tongue drum move around the head, and the field is decoded to two speakers (and a headphone render) so the room can shrink onto the listener at the end.",
+  "note": "Only what this piece changes is written here; every other key is references/data/mix_defaults.json. The immersive block is whole because the project gate checks it when it is on (lesson Y02). Auto-carve, the resonator bed, the second stereo room and the rest dip stay off.",
+  "mastering": {
+    "highpass_hz": 22,
+    "highpass_order": 1
+  },
+  "immersive": {
+    "enabled": true,
+    "engine": "hoa_bus",
+    "order": 3,
+    "stereo_decode": "speakers",
+    "stereo_layout": "stereo_bs775",
+    "decoder": "allrad2",
+    "height_by_role": {
+      "melody": 14.0,
+      "lead": 8.0,
+      "vocal": 6.0,
+      "counter": 18.0,
+      "chord": 0.0,
+      "pad": 24.0,
+      "texture": 30.0,
+      "ostinato": 0.0,
+      "drone": 0.0,
+      "texture": 20.0,
+      "environment": 40.0,
+      "bass": 0.0,
+      "drum": 0.0,
+      "percussion": 0.0,
+      "fx": 12.0
+    },
+    "max_elevation": 60.0,
+    "min_height_tracks": 1,
+    "anchor_max_span_deg": 6.0,
+    "max_deg_per_sec": {
+      "anchor": 10.0,
+      "mover": 120.0
+    },
+    "pair": {
+      "width_deg_bed": 40.0,
+      "width_deg_stereo": 12.0
+    },
+    "hrtf": {
+      "dataset": "",
+      "f_trans_hz": 1500.0,
+      "diffuse_eq": true
+    },
+    "gate": {
+      "max_late_iacc": 0.4
+    },
+    "nfc": {
+      "enabled": false,
+      "max_m": 1.0,
+      "ref_m": 1.0,
+      "max_gain_db": 30.0
+    }
+  },
+  "carve_db": -4.0,
+  "max_boost_db": 12.0
+}

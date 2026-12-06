@@ -1,0 +1,46 @@
+{
+  "idea": "A lullaby is sung to the player from inside the walls of a house that is slowly revealed to be alive: first heard through plaster, then in the room, then from under the floor, and finally at the back of the ear while the house's heartbeat loses one beat.",
+  "hook": {
+    "track": "hook",
+    "at_bar": 5,
+    "shape": "eight notes over two five-beat bars (3+2): A G F E-flat falling by step in the first bar, then F E-flat D and a drop to the A below after a rest; a lullaby's sigh that lands on the flat second and then leaps down a fifth instead of resolving, so it never reaches a home note."
+  },
+  "form": [
+    "Wall, bars 1-6 (0-24 s): a bowed-stone drone, creaks, a half-heard A G F at bar 3 and the whole tune far away at bar 5; the heart is barely there from bar 4; three knocks and a breath turn the section.",
+    "Door, bars 7-12 (24-48 s): the voice states the tune closer at bar 8, the same tune a bar late and a semitone under it at bar 9, a sequence up a third at 11, and a tongue-drum answer from another room at 12; the room changes to a wooden hall.",
+    "Inside, bars 13-20 (48-80 s): the voice is in the room, then inverted (it asks instead of sighing) at 15, then augmented over four bars at 17 while chords of the flat second and the minor seventh turn under it; the heart is steady and the answers circle the head.",
+    "Cellar, bars 21-24 (80-96 s): the heart stops; a D and E-flat sound together on the floor, the voice sings two notes from below the floor and ends on the flat second, creaks settle, one knock comes from under; a long breath leads into the last section.",
+    "Notice, bars 25-30 (96-120 s): one hard knock, the heart returns in four over the five-beat bar, the room becomes a padded cupboard so the voice is at the back of the ear, the shadow voice rubs a semitone against it, the tune peaks an octave up at bar 28, and the last bar is a held A, a single heartbeat, and a breath that is cut."
+  ],
+  "orchestration": [
+    "hook: wall_voice (rubbed glass rods over a sampled vocal formant) carries the tune, pp far away in the Wall, mf close in the Inside, f at the Notice peak.",
+    "shadow: shadow_voice (the same model over a different formant) plays the tune a bar late and a semitone under, so the two voices beat against each other like two children in two rooms.",
+    "answer: tin_hollow (steel tongue-drum over echoing drops) plays only the second bar of the tune, staccato, from another room.",
+    "drone: cellar_bowl (singing-bowl modes over a bowed double bass) holds the floor and the chord colour, D under everything and an E-flat that will not leave.",
+    "heart: house_heart (kettledrum membrane over a low thud) is the building's pulse: lub-dub twice a bar, silent in the cellar, four across the five-beat bar at the end.",
+    "creaks: joist_harp (steel rails over a harp pluck) plays irregular single notes at no grid position, high overhead in the last section.",
+    "breath and knock: inhale (flute air over sampled breath) draws in before each section turn; knock (wood strike over a door membrane) is three knocks as a question, one from below, one that arrives."
+  ],
+  "bold_choices": [
+    {
+      "choice": "the lullaby is in 5/4 grouped 3+2 at 75 BPM, thirty bars of exactly four seconds",
+      "why": "a lullaby wants a rocking three; the extra two beats are the limp, the cradle that is pushed once too often, and the bar count lands on 120.0 seconds",
+      "evidence": "score ts [5,4], bpm 75, plan sections 1-6, 7-12, 13-20, 21-24, 25-30"
+    },
+    {
+      "choice": "the dynamic room is a narrative, not a reveal: the voice starts a wall away, then the house changes rooms around it, and at the end the room shrinks to a padded cupboard so the loudest moment is the closest and driest",
+      "why": "a horror intro that opens into a cathedral is the classic answer; here the fear is intimacy, and the gate's room rows can measure the contraction",
+      "evidence": "space preset hollow_lullaby_room scenes at Door, Inside, Cellar, Notice; Notice geometry 1.1 x 1.4 x 2.1 m with carpet and curtain; wall_voice trajectory 8.5 m at Wall to 0.7 m at Notice"
+    },
+    {
+      "choice": "the ending is a missing beat: the heart plays its lub and not its dub, the voice holds the fifth above home and a breath is cut off mid-swell",
+      "why": "a game intro that resolves lets the player relax; an unfinished heartbeat hands the player to the first scene still waiting",
+      "evidence": "heart track last note bar 30 beat 0 with no dub; hook last note A4 held to the end; breath last note bar 30 beat 3 for 1.6 beats"
+    }
+  ],
+  "generic_version": "A detuned music-box waltz over a sul-ponticello string cluster, a whispering child sample, a low braam on every section turn and a reverb that gets bigger as the scare approaches.",
+  "copy_ok": [
+    "heart",
+    "drone"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "name": "joist_harp",
+  "character": "INVENTED. Old beams that sing when they cool: steel rails rung like a harp over a sampled harp's pluck, so each creak has a start and a long, slightly wrong ring.",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    36,
+    84
+  ],
+  "layers": [
+    {
+      "name": "rails",
+      "source": "model",
+      "instrument": "rail_harp",
+      "gain_db": -2.0,
+      "why": "free-free steel bars with a very long ring (shipped rail_harp model)",
+      "pitch_range": [
+        36,
+        72
+      ]
+    },
+    {
+      "name": "pluck",
+      "source": "sf2",
+      "instrument": "harp",
+      "gain_db": -8.0,
+      "hpf_hz": 150,
+      "why": "a sampled pluck so the long ring has an attack"
+    }
+  ],
+  "sources": [
+    "The shipped rail_harp model's own sources (free-free bar modes).",
+    "STARTING VALUES: untested."
+  ],
+  "spatial": {
+    "azimuth": 60,
+    "elevation": 30,
+    "distance": 6.0,
+    "space": "hollow_lullaby_room",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.2,
+      "keyframes": [
+        {
+          "section": "Wall",
+          "azimuth": 70,
+          "elevation": 26,
+          "distance": 7.0
+        },
+        {
+          "section": "Door",
+          "azimuth": -60,
+          "elevation": 28,
+          "distance": 5.0
+        },
+        {
+          "section": "Inside",
+          "azimuth": 125,
+          "elevation": 34,
+          "distance": 4.5
+        },
+        {
+          "section": "Cellar",
+          "azimuth": -90,
+          "elevation": 20,
+          "distance": 8.0
+        },
+        {
+          "section": "Notice",
+          "azimuth": 0,
+          "elevation": 52,
+          "distance": 1.4
+        }
+      ]
+    }
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 30.0,
+    "drift_ms": 20.0,
+    "vel_sigma": 9.0
+  },
+  "role": "texture",
+  "family": "plucked"
+}

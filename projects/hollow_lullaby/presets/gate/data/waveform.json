@@ -1,0 +1,55 @@
+{
+  "duration_s": 120.0,
+  "sections": [
+    {
+      "name": "Wall",
+      "start_s": 0.0,
+      "end_s": 24.0,
+      "dyn": 0.25
+    },
+    {
+      "name": "Door",
+      "start_s": 24.0,
+      "end_s": 48.0,
+      "dyn": 0.45
+    },
+    {
+      "name": "Inside",
+      "start_s": 48.0,
+      "end_s": 80.0,
+      "dyn": 0.7
+    },
+    {
+      "name": "Cellar",
+      "start_s": 80.0,
+      "end_s": 96.0,
+      "dyn": 0.22
+    },
+    {
+      "name": "Notice",
+      "start_s": 96.0,
+      "end_s": 120.0,
+      "dyn": 0.95
+    }
+  ],
+  "flags": [
+    [
+      0.0464,
+      "stem.tick",
+      "drone",
+      "PASS"
+    ],
+    [
+      6.6757,
+      "stem.tick",
+      "creaks",
+      "PASS"
+    ],
+    [
+      12.0279,
+      "stem.tick",
+      "heart",
+      "PASS"
+    ]
+  ]
+}

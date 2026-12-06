@@ -1,0 +1,111 @@
+{
+ "stamp": "20261206T035840",
+ "project": "hollow_lullaby",
+ "level": "WARN",
+ "sources": {
+  "score": "/home/user/music-generator/projects/hollow_lullaby/scores/hollow_lullaby_score.json",
+  "gate_data": [
+   "emotion.json",
+   "level.json",
+   "rca.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "8 processed stems from .cache/mix",
+  "master": "out/_draft_hollow_lullaby.wav",
+  "verdict": "2026-12-06T03:49:36Z"
+ },
+ "binding": [],
+ "advisory": [
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [],
+  "skipped": {
+   "stems": 12
+  }
+ },
+ "model": {
+  "first_order": true,
+  "rows": 0,
+  "levers": []
+ },
+ "plan": {
+  "status": "no rows",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {},
+  "conflicts": [],
+  "closed": [],
+  "burned": [],
+  "notes": [],
+  "experiments": []
+ },
+ "forensics": [],
+ "notes": []
+}

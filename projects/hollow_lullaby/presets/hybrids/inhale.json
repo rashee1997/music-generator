@@ -1,0 +1,86 @@
+{
+  "name": "inhale",
+  "character": "INVENTED. The breath before a sound: a modelled flute's air noise over a sampled breath, swelled into each section turn so something draws in before it speaks.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    55,
+    84
+  ],
+  "layers": [
+    {
+      "name": "air",
+      "source": "model",
+      "instrument": "flute",
+      "gain_db": -5.0,
+      "why": "a blown-pipe air jet (shipped flute model)",
+      "pitch_range": [
+        60,
+        96
+      ]
+    },
+    {
+      "name": "breath",
+      "source": "sf2",
+      "instrument": "breath_noise",
+      "gain_db": -4.0,
+      "why": "a sampled breath so the swell has real noise in it"
+    }
+  ],
+  "sources": [
+    "The shipped flute model's sources.",
+    "STARTING VALUES: untested."
+  ],
+  "spatial": {
+    "azimuth": 180,
+    "elevation": 12,
+    "distance": 3.0,
+    "space": "hollow_lullaby_room",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.3,
+      "keyframes": [
+        {
+          "section": "Wall",
+          "azimuth": 180,
+          "elevation": 12,
+          "distance": 4.0
+        },
+        {
+          "section": "Door",
+          "azimuth": 90,
+          "elevation": 12,
+          "distance": 3.5
+        },
+        {
+          "section": "Inside",
+          "azimuth": -90,
+          "elevation": 14,
+          "distance": 3.0
+        },
+        {
+          "section": "Cellar",
+          "azimuth": 180,
+          "elevation": 10,
+          "distance": 5.0
+        },
+        {
+          "section": "Notice",
+          "azimuth": 0,
+          "elevation": 10,
+          "distance": 0.8
+        }
+      ]
+    }
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 9.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 5.0
+  },
+  "role": "fx",
+  "family": "blown_reed"
+}

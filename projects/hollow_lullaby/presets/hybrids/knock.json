@@ -1,0 +1,50 @@
+{
+  "name": "knock",
+  "character": "INVENTED. A knuckle on a hollow door: wood-block attack over a sampled low membrane, played three times as a question and once as an answer.",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    36,
+    72
+  ],
+  "layers": [
+    {
+      "name": "wood",
+      "source": "sf2",
+      "instrument": "woodblock",
+      "gain_db": -4.0,
+      "why": "a sampled wood strike for the knuckle"
+    },
+    {
+      "name": "door",
+      "source": "model",
+      "instrument": "timpani",
+      "gain_db": -5.0,
+      "pitch_range": [
+        38,
+        62
+      ],
+      "why": "a membrane resonance for the hollow door behind the knock"
+    }
+  ],
+  "sources": [
+    "Rossing, T. D., Science of Percussion Instruments (membrane modes) via the shipped timpani model.",
+    "STARTING VALUES: untested."
+  ],
+  "spatial": {
+    "azimuth": 88,
+    "elevation": 2,
+    "distance": 4.5,
+    "space": "hollow_lullaby_room",
+    "kind": "spot",
+    "binaural": true
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 20.0,
+    "drift_ms": 14.0,
+    "vel_sigma": 8.0
+  },
+  "role": "fx",
+  "family": "struck_membrane"
+}
