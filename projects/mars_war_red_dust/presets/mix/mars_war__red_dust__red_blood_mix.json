@@ -1,0 +1,7 @@
+{
+  "name": "mars_war__red_dust__red_blood_mix",
+  "character": "Sub-bass foundation with helmet EQ in early acts, full bandwidth at climax",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "note": "list only what differs from references/data/mix_defaults.json; mastering.highpass_hz stays the shipped 24 Hz unless a measured row asks for more"
+}

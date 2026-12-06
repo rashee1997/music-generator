@@ -1,0 +1,293 @@
+{
+  "title": "Mars War: Red Dust, Red Blood",
+  "project": "Mars War: Red Dust, Red Blood (90s trailer cue)",
+  "version": 1,
+  "medium": "film trailer",
+  "brief": "90 second epic Mars war movie trailer cue, hybrid orchestral, NASA wind texture, 240 Hz Mars frequency",
+  "audience": "cinema and online trailer viewers",
+  "purpose": "Make the viewer feel the weight of a war on a planet that does not want us there",
+  "point_of_view": "the soldiers on the ground, hearing the planet itself",
+  "job": [
+    "establish Mars as hostile",
+    "build pressure through machinery and radio",
+    "deliver an unresolved climax",
+    "leave the title card on a 240 Hz braam"
+  ],
+  "story": "A colony on Mars fights a war it cannot win; the planet has the last word",
+  "duration_s": 90.0,
+  "in_point_s": 0.0,
+  "out_point_s": 90.0,
+  "ending": "combination",
+  "feel": [
+    "tense",
+    "dark",
+    "epic",
+    "desolate"
+  ],
+  "avoid_feel": [
+    "triumphant",
+    "playful",
+    "comic"
+  ],
+  "sections": [
+    {
+      "name": "first section",
+      "start_s": 0.0,
+      "end_s": 10.0,
+      "energy": 0.2,
+      "action": "what happens on screen or in the piece",
+      "music": "what enters and what it does",
+      "role": "place"
+    },
+    {
+      "name": "build",
+      "start_s": 10.0,
+      "end_s": 24.0,
+      "energy": 0.45,
+      "action": "n/a",
+      "music": "n/a",
+      "role": "build"
+    },
+    {
+      "name": "peak",
+      "start_s": 24.0,
+      "end_s": 34.0,
+      "energy": 0.8,
+      "action": "n/a",
+      "music": "n/a",
+      "role": "peak"
+    },
+    {
+      "name": "ending",
+      "start_s": 34.0,
+      "end_s": 45.0,
+      "energy": 0.25,
+      "action": "n/a",
+      "music": "n/a",
+      "role": "button"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "motif name",
+      "first_at_s": 4.0,
+      "shape": "its few notes",
+      "returns": "where it comes back, and changed how"
+    }
+  ],
+  "instruments": [
+    "cello",
+    "viola",
+    "violin",
+    "horn",
+    "trumpet",
+    "trombone",
+    "tuba",
+    "timpani",
+    "choir",
+    "contrabass"
+  ],
+  "avoid_sounds": [
+    "police siren",
+    "dialogue",
+    "comic effects"
+  ],
+  "pulse": "steady",
+  "tempo_bpm": 100,
+  "key": "D",
+  "mode": "minor",
+  "energy": 0.9,
+  "space": "mars_war__red_dust__red_blood_room",
+  "hits_at": [
+    10.0,
+    29.0,
+    48.0,
+    58.0,
+    62.0,
+    82.0,
+    84.0
+  ],
+  "hits": [
+    {
+      "t": 10.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "section accent",
+      "why": "trailer act boundary"
+    },
+    {
+      "t": 29.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "section accent",
+      "why": "trailer act boundary"
+    },
+    {
+      "t": 48.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "section accent",
+      "why": "trailer act boundary"
+    },
+    {
+      "t": 58.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "section accent",
+      "why": "trailer act boundary"
+    },
+    {
+      "t": 62.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "section accent",
+      "why": "trailer act boundary"
+    },
+    {
+      "t": 82.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "section accent",
+      "why": "trailer act boundary"
+    },
+    {
+      "t": 84.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "section accent",
+      "why": "trailer act boundary"
+    }
+  ],
+  "mix_intent": {
+    "hero": "cello",
+    "support": [
+      "viola",
+      "violin"
+    ],
+    "sits_under": [],
+    "must_hear": [
+      "the wind",
+      "the braam"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -16.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "cinema",
+    "output_targets": [
+      "stereo"
+    ]
+  },
+  "references": [
+    "Prometheus Judge and Jury",
+    "The Martian campaign Shepherd",
+    "War of the Worlds teaser tripod horn"
+  ],
+  "spatial_staging": {
+    "lead_flute": {
+      "azimuth": 0.0,
+      "elevation": 4.0,
+      "distance": 1.4,
+      "space": "mars_war__red_dust__red_blood_room"
+    },
+    "warm_piano": {
+      "azimuth": -45.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "mars_war__red_dust__red_blood_room"
+    },
+    "acoustic_bass": {
+      "azimuth": 0.0,
+      "elevation": -6.0,
+      "distance": 1.2,
+      "space": "mars_war__red_dust__red_blood_room"
+    },
+    "vocal_hum": {
+      "azimuth": 45.0,
+      "elevation": 8.0,
+      "distance": 2.8,
+      "space": "mars_war__red_dust__red_blood_room"
+    }
+  },
+  "immersive": {
+    "enabled": false,
+    "why": "one sentence on the job the space does (a camera drifting, a herd passing behind). If it cannot be written, leave enabled false.",
+    "engine": "hoa_bus",
+    "anchors": [
+      "lead_flute"
+    ],
+    "movers": [
+      {
+        "part": "vocal_hum",
+        "why": "the reason a listener could name",
+        "path": "enters where, crosses what, settles where, in words"
+      }
+    ],
+    "height": {
+      "lead_flute": 4.0,
+      "vocal_hum": 8.0
+    },
+    "room_changes": [],
+    "must_hear": [
+      "what movement or room change has to be audible, and when"
+    ],
+    "deliverables": [
+      "stereo"
+    ],
+    "notes": "the sheet records intent; the presets execute it. Section names above are the vocabulary a trajectory or a room scene is anchored to. A scene format (ambix, adm_bw64) has no loudness until something folds it, so loudness_lufs stays the two-channel master's number."
+  },
+  "focus": "drone",
+  "intent": {
+    "emotions": [
+      "tense",
+      "dark_epic"
+    ],
+    "registers": [
+      "cinematic",
+      "hybrid"
+    ],
+    "scenes": [
+      "establish",
+      "build",
+      "climax",
+      "button"
+    ],
+    "tensions": [
+      "ostinato",
+      "pedal",
+      "cluster",
+      "silence_before"
+    ],
+    "avoid": [
+      "joyful",
+      "playful"
+    ]
+  },
+  "piece_type": "mars_war__red_dust__red_blood",
+  "gate_reason": "A 90s Mars war trailer cue judged on its own acts: wind texture, machinery pulse, drop, climax, 240 Hz button",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "fps": null,
+    "cuts": [],
+    "cut_source": null,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only piece: leave enabled false. For a cue against a cut, run scripts/video_score.py and it fills this block."
+  },
+  "notes": "Helmet EQ (bandpass 800-2000 Hz) in Acts 0-2, removed in Act 3. 240 Hz Mars frequency anchor."
+}

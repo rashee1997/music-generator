@@ -1,0 +1,19 @@
+{
+ "name": "rca",
+ "findings": [
+  {
+   "row": "stem.dropout",
+   "stem": "bass",
+   "verdict": "unknown",
+   "cause": "the analyzer failed",
+   "evidence": [
+    "stem \"bass\": longest hole 115 ms (limit 20-1000 ms), floor -85.9 dBFS; 5 hole(s)",
+    "LibsndfileError: Error opening '/workspace/chats/bdf0bf9e20fdfb83e135ba7a/projects/mars_war_red_dust/out/mars_war_red_dust.wav': System error."
+   ],
+   "where": [],
+   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
+   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
+   "cost": "session"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "performance",
+  "character": "GM SoundFont only; no round robin, release, legato or mic features available",
+  "round_robin": {
+    "enabled": false
+  },
+  "release": {
+    "enabled": false
+  },
+  "legato": {
+    "enabled": false
+  },
+  "mics": {
+    "enabled": false
+  },
+  "mic_array": {
+    "enabled": false
+  }
+}

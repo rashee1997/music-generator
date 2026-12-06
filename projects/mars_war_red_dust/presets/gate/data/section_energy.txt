@@ -1,0 +1,6 @@
+rho: 1.000
+section,start_s,end_s,promised,level_db
+section 1,0.00,22.71,0.500,-29.91
+section 2,22.71,45.42,0.500,-16.67
+section 3,45.42,68.13,0.500,-16.30
+section 4,68.13,90.85,0.500,-31.08

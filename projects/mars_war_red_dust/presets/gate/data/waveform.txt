@@ -1,0 +1,13 @@
+file: /workspace/chats/bdf0bf9e20fdfb83e135ba7a/projects/mars_war_red_dust/out/_draft_mars_war_red_dust.wav
+duration_s: 90.846
+sample_rate: 44100
+sections:
+  section 1: 0.00-22.71 s, dyn 0.50
+  section 2: 22.71-45.42 s, dyn 0.50
+  section 3: 45.42-68.13 s, dyn 0.50
+  section 4: 68.13-90.85 s, dyn 0.50
+flagged times: 4
+  0.035s stem.tick [PASS] anchor
+  12.539s stem.tick [PASS] pad
+  22.558s stem.tick [PASS] extra0
+  30.023s stem.tick [PASS] timpani
