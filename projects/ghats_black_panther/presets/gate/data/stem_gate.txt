@@ -1,4 +1,4 @@
-stem gate: 1 FAIL, 0 WARN, 191 rows, profile karimpuli__black_panther_in_the_ghats, 11435 ms
+stem gate: 1 FAIL, 0 WARN, 191 rows, profile karimpuli__black_panther_in_the_ghats, 1554 ms
 [PASS] stem.dc: stem "bass_drum": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "bass_drum": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "bass_drum": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -57,14 +57,14 @@ stem gate: 1 FAIL, 0 WARN, 191 rows, profile karimpuli__black_panther_in_the_gha
 [INFO] stem.edge: stem "chenda_uruttu": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "chenda_uruttu": not applied: a percussive stem is allowed a pulse
 [PASS] stem.dead: stem "chenda_uruttu": own median -27.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 8; follows the curve
-[PASS] stem.dc: stem "chenda_veekku": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00002 (limit 0.001)
+[PASS] stem.dc: stem "chenda_veekku": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00002 (limit 0.001)
 [PASS] stem.clipping: stem "chenda_veekku": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "chenda_veekku": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [INFO] stem.dropout: stem "chenda_veekku": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
 [INFO] stem.cut: stem "chenda_veekku": not applied: a percussive stem has no sustained level to cut at a section boundary
 [INFO] stem.edge: stem "chenda_veekku": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "chenda_veekku": not applied: a percussive stem is allowed a pulse
-[PASS] stem.dead: stem "chenda_veekku": own median -25.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve
+[PASS] stem.dead: stem "chenda_veekku": own median -25.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve
 [PASS] stem.dc: stem "contact_sub": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00002 (limit 0.001)
 [PASS] stem.clipping: stem "contact_sub": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "contact_sub": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms

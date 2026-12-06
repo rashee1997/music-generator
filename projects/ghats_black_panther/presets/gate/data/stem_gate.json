@@ -6,29 +6,29 @@
     "warns": 0,
     "rows": 191,
     "profile": "karimpuli__black_panther_in_the_ghats",
-    "total_ms": 11434.610259999317,
+    "total_ms": 1553.9015239992295,
     "timings": {
       "bass_drum": 0.0,
-      "basses_spic": 3413.0760970001575,
+      "basses_spic": 0.0,
       "basses_sus": 0.0,
       "braam": 0.0,
-      "cellos_spic": 2824.8021460003656,
+      "cellos_spic": 0.0,
       "cellos_trem": 0.0,
-      "chenda_uruttu": 0.0,
-      "chenda_veekku": 1183.3738420009468,
-      "contact_sub": 2434.4269550001627,
+      "chenda_uruttu": 1001.123585001551,
+      "chenda_veekku": 0.0,
+      "contact_sub": 0.0,
       "ghats_night": 0.0,
-      "horns_stac": 2237.037025999598,
+      "horns_stac": 0.0,
       "horns_sus": 0.0,
       "snare": 0.0,
-      "solo_spic": 1470.3780239997286,
+      "solo_spic": 0.0,
       "solo_trem": 0.0,
-      "trombones_stac": 2293.4317250001186,
+      "trombones_stac": 0.0,
       "trombones_sus": 0.0,
-      "tuba_stac": 2545.726985001238,
+      "tuba_stac": 0.0,
       "tuba_sus": 0.0,
-      "violin_tense": 1223.2560720003676,
-      "violins_spic": 2174.6023560008325,
+      "violin_tense": 0.0,
+      "violins_spic": 0.0,
       "violins_trem": 0.0
     },
     "workers": 3,
@@ -1123,18 +1123,18 @@
         "stage": "stem",
         "stem": "chenda_uruttu",
         "level": "PASS",
-        "value": 2.2371140059940696e-05,
+        "value": 2.237113619599494e-05,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009776288599400594,
+        "margin": -0.000977628863804005,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"chenda_uruttu\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00002 (limit 0.001)",
         "channel_means": [
-          -5.483737230589883e-09,
-          -5.4415381402447985e-09
+          -1.6905225272179914e-09,
+          -1.7441139402914396e-09
         ],
-        "drift": 2.2371140059940696e-05
+        "drift": 2.237113619599494e-05
       },
       {
         "row": "stem.clipping",
@@ -1302,18 +1302,18 @@
         "stage": "stem",
         "stem": "chenda_veekku",
         "level": "PASS",
-        "value": 1.9369805079204173e-05,
+        "value": 1.939979610975667e-05,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009806301949207958,
+        "margin": -0.0009806002038902433,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"chenda_veekku\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00002 (limit 0.001)",
+        "detail": "stem \"chenda_veekku\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00002 (limit 0.001)",
         "channel_means": [
-          -1.3189303067598337e-09,
-          -1.4260573932379198e-09
+          6.962175546813931e-11,
+          5.042341397521658e-11
         ],
-        "drift": 1.9369805079204173e-05
+        "drift": 1.939979610975667e-05
       },
       {
         "row": "stem.clipping",
@@ -1414,56 +1414,56 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"chenda_veekku\": own median -25.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve",
+        "detail": "stem \"chenda_veekku\": own median -25.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "bolt",
             "start_s": 3.333,
-            "measured_db": -25.54,
-            "expected_db": -27.72,
+            "measured_db": -25.14,
+            "expected_db": -27.33,
             "dyn": 0.7
           },
           {
             "section": "dodge",
             "start_s": 16.667,
-            "measured_db": -24.26,
-            "expected_db": -26.57,
+            "measured_db": -24.29,
+            "expected_db": -26.17,
             "dyn": 0.8
           },
           {
             "section": "ravine",
             "start_s": 33.333,
-            "measured_db": -23.93,
-            "expected_db": -25.54,
+            "measured_db": -23.92,
+            "expected_db": -25.14,
             "dyn": 0.9
           },
           {
             "section": "hide",
             "start_s": 48.333,
-            "measured_db": -33.98,
-            "expected_db": -32.59,
+            "measured_db": -33.66,
+            "expected_db": -32.19,
             "dyn": 0.4
           },
           {
             "section": "flank",
             "start_s": 56.667,
-            "measured_db": -26.89,
-            "expected_db": -25.54,
+            "measured_db": -26.73,
+            "expected_db": -25.14,
             "dyn": 0.9
           },
           {
             "section": "leap",
             "start_s": 76.667,
-            "measured_db": -24.75,
-            "expected_db": -24.63,
+            "measured_db": -24.67,
+            "expected_db": -24.23,
             "dyn": 1.0
           },
           {
             "section": "final",
             "start_s": 98.333,
-            "measured_db": -27.7,
-            "expected_db": -24.63,
+            "measured_db": -27.6,
+            "expected_db": -24.23,
             "dyn": 1.0
           }
         ],
@@ -4213,8 +4213,8 @@
       }
     ],
     "duration_s": 120.8228798185941,
-    "cached_stems": 12,
-    "measured_stems": 10
+    "cached_stems": 21,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -4510,7 +4510,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"chenda_veekku\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00002 (limit 0.001)"
+      "detail": "stem \"chenda_veekku\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00002 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -4545,7 +4545,7 @@
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"chenda_veekku\": own median -25.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve"
+      "detail": "stem \"chenda_veekku\": own median -25.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve"
     },
     {
       "level": "PASS",
