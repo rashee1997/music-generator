@@ -289,7 +289,7 @@ for bar in range(1, 61):
         for i, s in enumerate(gs):
             if (i + bar) % 3 == 0:
                 p = fold(root + 67 + (1 if (bar + i) % 4 == 0 else 0), 67, 96)
-                vt.append(note(sixt(s) + 0.125, 0.25, p, int(jit(92 * swell, 0.06))))
+                vt.append(note(sixt(s) + 0.125 + (0.0, 0.03, -0.02, 0.05)[(bar + i) % 4], (0.18, 0.25, 0.4, 0.3, 0.22)[(bar * 3 + i) % 5], p, int((70, 118, 88, 104, 78)[(bar + 2 * i) % 5] * min(1.0, swell))))
 
 # ---- composition of tracks ------------------------------------------------------------------------------------------------------
 BIOME = [note(0.0, b(P.DUR_S), 60, 1.0)]
@@ -297,12 +297,12 @@ add('ghats_night', 'env:ghats_night', 'environment', BIOME, {'azimuth': 0, 'elev
 sp = lambda k: dict(zip(('azimuth', 'elevation', 'distance'), P.SP[k]))
 add('chenda_uruttu', 'hybrid:chenda_uru', 'drum', uru,
     dict(sp('chenda_uruttu'), trajectory=traj((0, 20, 0, 3.0), (16.7, 120, 0, 3.0), (33.3, 200, 0, 3.0), (46.7, 300, 0, 3.0), (56.7, 20, 0, 3.0), (73.3, 100, 0, 3.0),
-                                          (90.0, 220, 0, 3.0), (100.0, 20, 0, 3.0))))
+                                          (90.0, 220, 0, 3.0), (100.0, 20, 0, 3.0), doppler=0.3)))
 add('chenda_veekku', 'hybrid:chenda_vee', 'drum', vee, sp('chenda_veekku'))
 add('contact_sub', 'hybrid:contact_sub', 'drone', sub, sp('contact_sub'))
 add('braam', 'hybrid:braam', 'drone', braam, sp('braam'), dc_hp_hz=25.0, humanize='tight')
 add('violin_tense', 'hybrid:violin_stab', 'counter', vt,
-    dict(sp('violin_tense'), trajectory=traj((4, -52, 8, 5.0), (30, -150, 8, 4.0), (60, 150, 8, 5.0), (85, 80, 8, 3.0), (98, 0, 20, 2.0))))
+    dict(sp('violin_tense'), trajectory=traj((4, -52, 8, 5.0), (30, -150, 8, 4.0), (60, 150, 8, 5.0), (85, 80, 8, 3.0), (98, 0, 20, 2.0), doppler=0.3)))
 
 # solo violin shadows the hybrid violin's stabs a late sixteenth
 for n in vt:

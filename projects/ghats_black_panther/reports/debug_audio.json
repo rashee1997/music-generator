@@ -1,5 +1,5 @@
 {
- "stamp": "20261206T092418",
+ "stamp": "20261206T103827",
  "project": "ghats_black_panther",
  "level": "FAIL",
  "sources": {
@@ -19,28 +19,28 @@
   ],
   "stems": "22 processed stems from .cache/mix",
   "master": "out/_draft_ghats_black_panther.wav",
-  "verdict": "2026-12-06T08:58:17Z"
+  "verdict": "2026-12-06T10:28:04Z"
  },
  "binding": [
   {
    "row": "clicks",
    "stem": null,
    "level": "FAIL",
-   "value": 37.0,
+   "value": 30.0,
    "threshold": 0.0,
    "unit": "events",
-   "safety": -37.0,
-   "detail": "37 clustered impulse event(s) (MAD), 34 LPC frame(s); 3040 event(s) rejected as a dense burst, 362 as a steep attack; max cluster span 1.497 ms"
+   "safety": -30.0,
+   "detail": "30 clustered impulse event(s) (MAD), 28 LPC frame(s); 1591 event(s) rejected as a dense burst, 55 as a steep attack; max cluster span 1.497 ms"
   },
   {
    "row": "tempo.audio",
    "stem": null,
    "level": "FAIL",
-   "value": 71.94250770574827,
+   "value": 72.10170276620721,
    "threshold": 2.88,
    "unit": "BPM",
-   "safety": -69.0625,
-   "detail": "measured 72.1 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 4.5x the median); beat tracker said 143.6; four-quarter drift 64.7 BPM reported, not decisive"
+   "safety": -69.2217,
+   "detail": "measured 71.9 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 4.2x the median); beat tracker said 143.6; four-quarter drift 119.7 BPM reported, not decisive"
   }
  ],
  "advisory": [
@@ -207,15 +207,14 @@
  ],
  "domains": {
   "run": [
-   "master"
+   "master",
+   "stems"
   ],
-  "skipped": {
-   "stems": 32
-  }
+  "skipped": {}
  },
  "model": {
   "first_order": true,
-  "rows": 8,
+  "rows": 58,
   "levers": [
    {
     "id": "render.oversample",
@@ -266,6 +265,30 @@
     "text": "solo_spic high shelf at 5500 Hz: inst_eq[\"orch_violin_solo_spic\"]"
    },
    {
+    "id": "hf.solo_trem",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "solo_trem",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "solo_trem high shelf at 5500 Hz: inst_eq[\"orch_violin_solo_trem\"]"
+   },
+   {
+    "id": "hf.trombones_stac",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "trombones_stac",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "trombones_stac high shelf at 5500 Hz: inst_eq[\"orch_trombones_stac\"]"
+   },
+   {
     "id": "hf.tuba_stac",
     "domain": "master",
     "kind": "hf_shelf",
@@ -288,18 +311,54 @@
     "step": 0.5,
     "unit": "dB",
     "text": "snare high shelf at 5500 Hz: inst_eq[\"orch_snare\"]"
+   },
+   {
+    "id": "note.violins_spic.d",
+    "domain": "stems",
+    "kind": "note_len",
+    "stem": "violins_spic",
+    "current": 0.12,
+    "lo": 0.06,
+    "hi": 0.18,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "violins_spic written note length (mean 0.12 beats)"
+   },
+   {
+    "id": "note.solo_trem.d",
+    "domain": "stems",
+    "kind": "note_len",
+    "stem": "solo_trem",
+    "current": 4.32,
+    "lo": 4.260000000000001,
+    "hi": 4.38,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "solo_trem written note length (mean 4.32 beats)"
+   },
+   {
+    "id": "note.trombones_stac.d",
+    "domain": "stems",
+    "kind": "note_len",
+    "stem": "trombones_stac",
+    "current": 0.4778,
+    "lo": 0.4178,
+    "hi": 0.5378000000000001,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "trombones_stac written note length (mean 0.4778 beats)"
    }
   ]
  },
  "plan": {
-  "status": "nothing to move",
-  "worst_safety": null,
+  "status": "linear",
+  "worst_safety": -30.0,
   "deltas": {},
   "clearing": {},
   "predicted": {
    "clicks::-": [
-    -37.0,
-    -37.0
+    -30.0,
+    -30.0
    ],
    "loudness::-": [
     0.02,
@@ -326,32 +385,1437 @@
     0.0
    ],
    "master.dc::-": [
-    0.09949002677651171,
-    0.09949002677651171
+    0.09954765516263313,
+    0.09954765516263313
+   ],
+   "stem.dc::solo_trem": [
+    0.09996658917319134,
+    0.09996658917319134
+   ],
+   "stem.clipping::solo_trem": [
+    0.0,
+    0.0
+   ],
+   "stem.clicks::solo_trem": [
+    0.0,
+    0.0
+   ],
+   "stem.dropout::solo_trem": [
+    1.0,
+    1.0
+   ],
+   "stem.cut::solo_trem": [
+    2.0,
+    2.0
+   ],
+   "stem.edge::solo_trem": [
+    1.0,
+    1.0
+   ],
+   "stem.dead::solo_trem": [
+    2.0,
+    2.0
+   ],
+   "stem.flatness::solo_trem": [
+    2.0,
+    2.0
+   ],
+   "stem.dc::trombones_stac": [
+    0.09942974271411115,
+    0.09942974271411115
+   ],
+   "stem.clipping::trombones_stac": [
+    0.0,
+    0.0
+   ],
+   "stem.clicks::trombones_stac": [
+    0.0,
+    0.0
+   ],
+   "stem.dropout::trombones_stac": [
+    1.0,
+    1.0
+   ],
+   "stem.cut::trombones_stac": [
+    2.0,
+    2.0
+   ],
+   "stem.edge::trombones_stac": [
+    1.0,
+    1.0
+   ],
+   "stem.tick::trombones_stac": [
+    0.5984890439199695,
+    0.5984890439199695
+   ],
+   "stem.dead::trombones_stac": [
+    2.0,
+    2.0
+   ],
+   "stem.flatness::trombones_stac": [
+    2.0,
+    2.0
+   ],
+   "stem.dc::violins_spic": [
+    0.09995753121043562,
+    0.09995753121043562
+   ],
+   "stem.clipping::violins_spic": [
+    0.0,
+    0.0
+   ],
+   "stem.clicks::violins_spic": [
+    0.0,
+    0.0
+   ],
+   "stem.dropout::violins_spic": [
+    1.0,
+    1.0
+   ],
+   "stem.cut::violins_spic": [
+    2.0,
+    2.0
+   ],
+   "stem.edge::violins_spic": [
+    1.0,
+    1.0
+   ],
+   "stem.tick::violins_spic": [
+    0.02,
+    0.02
+   ],
+   "stem.dead::violins_spic": [
+    2.0,
+    2.0
    ]
   },
-  "conflicts": [],
+  "conflicts": [
+   {
+    "lever": "hf.violins_spic",
+    "text": "violins_spic high shelf at 5500 Hz: inst_eq[\"orch_violins_spic\"]",
+    "unit": "dB",
+    "feasible": [
+     270.0,
+     0.0
+    ],
+    "bounds": [
+     -12.0,
+     0.0
+    ],
+    "rows": [
+     {
+      "row": "clicks",
+      "needs": 270.0,
+      "safety": -30.0
+     }
+    ],
+    "why": "violins_spic high shelf at 5500 Hz: inst_eq[\"orch_violins_spic\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
+   },
+   {
+    "lever": "hf.solo_trem",
+    "text": "solo_trem high shelf at 5500 Hz: inst_eq[\"orch_violin_solo_trem\"]",
+    "unit": "dB",
+    "feasible": [
+     270.0,
+     0.0
+    ],
+    "bounds": [
+     -12.0,
+     0.0
+    ],
+    "rows": [
+     {
+      "row": "clicks",
+      "needs": 270.0,
+      "safety": -30.0
+     }
+    ],
+    "why": "solo_trem high shelf at 5500 Hz: inst_eq[\"orch_violin_solo_trem\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
+   },
+   {
+    "lever": "hf.trombones_stac",
+    "text": "trombones_stac high shelf at 5500 Hz: inst_eq[\"orch_trombones_stac\"]",
+    "unit": "dB",
+    "feasible": [
+     270.0,
+     0.0
+    ],
+    "bounds": [
+     -12.0,
+     0.0
+    ],
+    "rows": [
+     {
+      "row": "clicks",
+      "needs": 270.0,
+      "safety": -30.0
+     }
+    ],
+    "why": "trombones_stac high shelf at 5500 Hz: inst_eq[\"orch_trombones_stac\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
+   }
+  ],
   "closed": [],
   "burned": [],
   "notes": [
+   "no admissible move improves the binding rows: every lever is burned, closed or already optimal",
    "the best candidate comes from a model that failed its sham test, so it is not adopted as a plan"
   ],
   "experiments": [
    {
     "row": "clicks",
     "key": "clicks::-",
-    "kind": "iterative",
-    "value": 37,
-    "baseline": 37,
-    "near3": 84,
+    "kind": "hf_shelf",
+    "value": 27,
+    "baseline": 30,
     "margin_db": null,
     "unverified": true,
-    "resolution_db": 70.37,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 27,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 27,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 27,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.solo_trem": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 27,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.trombones_stac": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -12.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.violin_tense": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.solo_trem": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.solo_trem": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.trombones_stac": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.solo_trem": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.solo_trem": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -9.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 28,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -9.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "iterative",
+    "value": 29,
+    "baseline": 30,
+    "near3": 72,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
     "times": [],
     "verdict": "better",
     "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.solo_trem": -3.0
+    },
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
      "hf.violins_spic": -3.0
     },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.violin_tense": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.solo_trem": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.trombones_stac": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.violin_tense": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.violin_tense": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.solo_trem": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.solo_trem": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -3.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -3.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -12.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.trombones_stac": -12.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -3.0,
+     "hf.violin_tense": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.violin_tense": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.solo_trem": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -3.0,
+     "hf.solo_trem": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -3.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -6.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -3.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -6.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -9.0,
+     "hf.trombones_stac": -3.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -6.0,
+     "hf.violin_tense": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.violin_tense": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -6.0,
+     "hf.solo_trem": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -6.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -9.0,
+     "hf.trombones_stac": -6.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.solo_trem": -6.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violins_spic": -9.0,
+     "hf.violin_tense": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -9.0,
+     "hf.solo_trem": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     18.862,
+     19.429,
+     19.451,
+     20.683
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 29,
+    "baseline": 30,
+    "margin_db": null,
+    "unverified": true,
+    "resolution_db": 74.91,
+    "moves": {
+     "hf.violin_tense": -9.0,
+     "hf.trombones_stac": -9.0
+    },
+    "times": [
+     14.281,
+     15.746,
+     17.417,
+     18.862,
+     19.429,
+     19.451
+    ],
+    "verdict": "better",
     "robust": 0.0
    }
   ]
@@ -359,21 +1823,21 @@
  "forensics": [
   {
    "t": 14.2809,
-   "step": 0.02957,
+   "step": 0.0307,
    "threshold": 0.02,
-   "over_threshold_db": 3.4,
-   "z": 40.5,
+   "over_threshold_db": 3.72,
+   "z": 68.7,
    "kind": "mixed",
    "trusted": false,
    "fit_ratio": 0.0,
    "owners": [
     {
      "stem": "violins_spic",
-     "share": 0.527,
+     "share": 0.555,
      "signed": 2e-05
     }
    ],
-   "raw_step_fs": 0.0313,
+   "raw_step_fs": 0.0331,
    "notes": [
     {
      "track": "violins_spic",
@@ -387,26 +1851,26 @@
   },
   {
    "t": 15.7459,
-   "step": 0.0232,
+   "step": 0.02466,
    "threshold": 0.02,
-   "over_threshold_db": 1.29,
-   "z": 31.7,
+   "over_threshold_db": 1.82,
+   "z": 55.2,
    "kind": "mixed",
    "trusted": false,
    "fit_ratio": -0.0,
    "owners": [
     {
      "stem": "violin_tense",
-     "share": 0.451,
+     "share": 0.49,
      "signed": -5e-05
     },
     {
      "stem": "violins_spic",
-     "share": 0.312,
+     "share": 0.314,
      "signed": -3e-05
     }
    ],
-   "raw_step_fs": 0.0231,
+   "raw_step_fs": 0.0246,
    "notes": [
     {
      "track": "violins_spic",
@@ -427,22 +1891,46 @@
    ]
   },
   {
-   "t": 18.862,
-   "step": 0.02507,
+   "t": 17.4166,
+   "step": 0.02444,
    "threshold": 0.02,
-   "over_threshold_db": 1.96,
-   "z": 34.3,
-   "kind": "mixed",
+   "over_threshold_db": 1.74,
+   "z": 54.7,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": -0.04,
+   "owners": [
+    {
+     "stem": "solo_trem",
+     "share": 0.855,
+     "signed": -0.00081
+    }
+   ],
+   "raw_step_fs": 0.0308,
+   "notes": []
+  },
+  {
+   "t": 18.862,
+   "step": 0.02598,
+   "threshold": 0.02,
+   "over_threshold_db": 2.27,
+   "z": 58.2,
+   "kind": "coincident transients",
    "trusted": false,
    "fit_ratio": 0.0,
    "owners": [
     {
      "stem": "snare",
-     "share": 0.422,
+     "share": 0.439,
      "signed": 3e-05
+    },
+    {
+     "stem": "trombones_stac",
+     "share": 0.241,
+     "signed": 2e-05
     }
    ],
-   "raw_step_fs": 0.0314,
+   "raw_step_fs": 0.0318,
    "notes": [
     {
      "track": "snare",
@@ -456,21 +1944,21 @@
   },
   {
    "t": 19.4286,
-   "step": 0.02092,
+   "step": 0.02199,
    "threshold": 0.02,
-   "over_threshold_db": 0.39,
-   "z": 28.6,
-   "kind": "mixed",
+   "over_threshold_db": 0.82,
+   "z": 49.2,
+   "kind": "single source",
    "trusted": false,
    "fit_ratio": -0.0,
    "owners": [
     {
      "stem": "violins_spic",
-     "share": 0.689,
+     "share": 0.705,
      "signed": -8e-05
     }
    ],
-   "raw_step_fs": 0.0225,
+   "raw_step_fs": 0.0245,
    "notes": [
     {
      "track": "violins_spic",
@@ -484,108 +1972,92 @@
   },
   {
    "t": 19.4514,
-   "step": 0.02694,
+   "step": 0.02781,
    "threshold": 0.02,
-   "over_threshold_db": 2.59,
-   "z": 36.9,
+   "over_threshold_db": 2.86,
+   "z": 62.3,
    "kind": "mixed",
    "trusted": false,
    "fit_ratio": 0.0,
    "owners": [
     {
-     "stem": "tuba_stac",
-     "share": 0.316,
-     "signed": 1e-05
+     "stem": "solo_spic",
+     "share": 0.305,
+     "signed": -1e-05
     },
     {
-     "stem": "solo_spic",
-     "share": 0.244,
-     "signed": -1e-05
+     "stem": "tuba_stac",
+     "share": 0.234,
+     "signed": 1e-05
     }
    ],
-   "raw_step_fs": 0.026,
+   "raw_step_fs": 0.0267,
    "notes": []
   },
   {
-   "t": 20.1114,
-   "step": 0.02789,
-   "threshold": 0.02,
-   "over_threshold_db": 2.89,
-   "z": 38.2,
-   "kind": "mixed",
-   "trusted": false,
-   "fit_ratio": 0.0,
-   "owners": [
-    {
-     "stem": "violins_spic",
-     "share": 0.589,
-     "signed": 5e-05
-    }
-   ],
-   "raw_step_fs": 0.027,
-   "notes": [
-    {
-     "track": "violins_spic",
-     "pitch": 75,
-     "velocity": 100,
-     "onset_s": 20.0,
-     "after_onset_ms": 111.4,
-     "written_len": 0.12
-    }
-   ]
-  },
-  {
    "t": 20.6834,
-   "step": 0.02261,
+   "step": 0.02356,
    "threshold": 0.02,
-   "over_threshold_db": 1.07,
-   "z": 30.9,
-   "kind": "mixed",
+   "over_threshold_db": 1.42,
+   "z": 52.7,
+   "kind": "coincident transients",
    "trusted": false,
    "fit_ratio": 0.0,
    "owners": [
     {
      "stem": "violin_tense",
-     "share": 0.334,
+     "share": 0.361,
+     "signed": 1e-05
+    },
+    {
+     "stem": "trombones_stac",
+     "share": 0.236,
      "signed": 1e-05
     }
    ],
-   "raw_step_fs": 0.0235,
+   "raw_step_fs": 0.0237,
    "notes": []
   },
   {
    "t": 20.7062,
-   "step": 0.02733,
+   "step": 0.02888,
    "threshold": 0.02,
-   "over_threshold_db": 2.71,
-   "z": 37.4,
+   "over_threshold_db": 3.19,
+   "z": 64.7,
    "kind": "mixed",
    "trusted": false,
    "fit_ratio": 0.0,
    "owners": [
     {
      "stem": "violin_tense",
-     "share": 0.533,
-     "signed": 2e-05
+     "share": 0.575,
+     "signed": 3e-05
     }
    ],
-   "raw_step_fs": 0.0259,
+   "raw_step_fs": 0.0269,
    "notes": []
   }
  ],
  "notes": [
-  "clicks: the sham replay does NOT reproduce the gate (model 37 vs gate 8; missing at [], extra at [21.143, 21.725, 21.748]): every candidate below is UNVERIFIED and is shown for direction only",
-  "clicks: model resolution 70.4 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
-  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.05); gains bass_drum -0.06, basses_sus -0.29, braam 2.04, cellos_trem 0.31, chenda_veekku 0.09, contact_sub -0.69, ghats_night 0.32, horns_sus 0.46, solo_spic 0.11, solo_trem 1.26, trombones_sus -0.41, tuba_stac 0.36, tuba_sus -0.54, violin_tense -0.11, violins_spic 0.15",
-  "event 14.281s [mixed] violins_spic 53%; step 0.0296 vs threshold 0.0200 (+3.4 dB over); nearest onset violins_spic p82 v107 +31 ms  (fit unreliable)",
-  "event 15.746s [mixed] violin_tense 45%, violins_spic 31%; step 0.0232 vs threshold 0.0200 (+1.3 dB over); nearest onset violins_spic p86 v106 -4 ms  (fit unreliable)",
-  "event 18.862s [mixed] snare 42%; step 0.0251 vs threshold 0.0200 (+2.0 dB over); nearest onset snare p60 v94 +112 ms  (fit unreliable)",
-  "event 19.429s [mixed] violins_spic 69%; step 0.0209 vs threshold 0.0200 (+0.4 dB over); nearest onset violins_spic p82 v100 +179 ms  (fit unreliable)",
-  "event 19.451s [mixed] tuba_stac 32%, solo_spic 24%; step 0.0269 vs threshold 0.0200 (+2.6 dB over)  (fit unreliable)",
-  "event 20.111s [mixed] violins_spic 59%; step 0.0279 vs threshold 0.0200 (+2.9 dB over); nearest onset violins_spic p75 v100 +111 ms  (fit unreliable)",
-  "event 20.683s [mixed] violin_tense 33%; step 0.0226 vs threshold 0.0200 (+1.1 dB over)  (fit unreliable)",
-  "event 20.706s [mixed] violin_tense 53%; step 0.0273 vs threshold 0.0200 (+2.7 dB over)  (fit unreliable)",
-  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (37, 17, 16, 14) -> (37, 17, 15, 15) after violins_spic -3 dB",
-  "tempo.audio: no domain module examines this row yet"
+  "clicks: the sham replay does NOT reproduce the gate (model 30 vs gate 8; missing at [], extra at [21.143, 21.725, 21.736]): every candidate below is UNVERIFIED and is shown for direction only",
+  "clicks: model resolution 74.9 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.09); gains bass_drum -0.08, basses_sus -0.55, braam -0.09, cellos_trem 0.07, chenda_veekku 0.08, contact_sub 4.17, ghats_night 0.13, horns_sus 0.62, solo_spic 0.12, solo_trem 1.31, tuba_stac 0.23, tuba_sus -2.03, violin_tense -0.11, violins_spic 0.15",
+  "event 14.281s [mixed] violins_spic 56%; step 0.0307 vs threshold 0.0200 (+3.7 dB over); nearest onset violins_spic p82 v107 +31 ms  (fit unreliable)",
+  "event 15.746s [mixed] violin_tense 49%, violins_spic 31%; step 0.0247 vs threshold 0.0200 (+1.8 dB over); nearest onset violins_spic p86 v106 -4 ms  (fit unreliable)",
+  "event 17.417s [single source] solo_trem 86%; step 0.0244 vs threshold 0.0200 (+1.7 dB over)  (fit unreliable)",
+  "event 18.862s [coincident transients] snare 44%, trombones_stac 24%; step 0.0260 vs threshold 0.0200 (+2.3 dB over); nearest onset snare p60 v94 +112 ms  (fit unreliable)",
+  "event 19.429s [single source] violins_spic 70%; step 0.0220 vs threshold 0.0200 (+0.8 dB over); nearest onset violins_spic p82 v100 +179 ms  (fit unreliable)",
+  "event 19.451s [mixed] solo_spic 30%, tuba_stac 23%; step 0.0278 vs threshold 0.0200 (+2.9 dB over)  (fit unreliable)",
+  "event 20.683s [coincident transients] violin_tense 36%, trombones_stac 24%; step 0.0236 vs threshold 0.0200 (+1.4 dB over)  (fit unreliable)",
+  "event 20.706s [mixed] violin_tense 57%; step 0.0289 vs threshold 0.0200 (+3.2 dB over)  (fit unreliable)",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (30, 15, 14, 16) -> (29, 13, 14, 16) after violins_spic -3 dB, solo_trem -3 dB",
+  "solo_trem: the tightest gap in the score is 7350 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "trombones_stac: the tightest gap in the score is 21 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "violins_spic: the tightest gap in the score is 54 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "solo_trem: the tightest gap in the score is 7350 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "trombones_stac: the tightest gap in the score is 21 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "violins_spic: the tightest gap in the score is 54 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "tempo.audio: no domain module examines this row yet",
+  "risk closure: the levers that move this row belong to solo_trem, trombones_stac, violins_spic, so every row of those stems was loaded as a constraint before the plan was solved"
  ]
 }

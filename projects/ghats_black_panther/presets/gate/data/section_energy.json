@@ -3,76 +3,76 @@
   "stage": "mix",
   "stem": null,
   "level": "PASS",
-  "value": 0.7647328842025762,
+  "value": 0.747925568066256,
   "unit": "rho",
   "threshold": 0.5,
-  "margin": 0.26473288420257624,
+  "margin": 0.24792556806625599,
   "worst_times_s": [],
   "calibrated": false,
-  "detail": "Spearman rho 0.76 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "detail": "Spearman rho 0.75 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
   "table": [
     {
       "name": "eyes",
       "start_s": 0.0,
       "end_s": 3.333,
       "energy": 0.25,
-      "level_db": -27.382452901260315
+      "level_db": -35.68986305964912
     },
     {
       "name": "bolt",
       "start_s": 3.333,
       "end_s": 16.667,
       "energy": 0.7,
-      "level_db": -19.50279770621118
+      "level_db": -19.846257791262104
     },
     {
       "name": "dodge",
       "start_s": 16.667,
       "end_s": 33.333,
       "energy": 0.8,
-      "level_db": -21.250893067217902
+      "level_db": -21.802797355383984
     },
     {
       "name": "ravine",
       "start_s": 33.333,
       "end_s": 48.333,
       "energy": 0.9,
-      "level_db": -20.60059935487788
+      "level_db": -20.744925602021787
     },
     {
       "name": "hide",
       "start_s": 48.333,
       "end_s": 56.667,
       "energy": 0.4,
-      "level_db": -29.88151879451286
+      "level_db": -33.21163147978671
     },
     {
       "name": "flank",
       "start_s": 56.667,
       "end_s": 76.667,
       "energy": 0.9,
-      "level_db": -19.762673576045394
+      "level_db": -20.382772858347657
     },
     {
       "name": "leap",
       "start_s": 76.667,
       "end_s": 98.333,
       "energy": 1.0,
-      "level_db": -18.29653050493254
+      "level_db": -18.862387045480116
     },
     {
       "name": "final",
       "start_s": 98.333,
       "end_s": 100.0,
       "energy": 1.0,
-      "level_db": -20.312686072159376
+      "level_db": -21.519721638767184
     },
     {
       "name": "forest",
       "start_s": 100.0,
       "end_s": 120.0,
       "energy": 0.1,
-      "level_db": -30.761628938181488
+      "level_db": -47.87339399011871
     }
   ]
 }

@@ -107,51 +107,58 @@
         {
           "section": "eyes",
           "start_s": 0.0,
-          "measured_db": -19.1,
-          "expected_db": -31.2,
+          "measured_db": -20.74,
+          "expected_db": -31.99,
           "dyn": 0.25
         },
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -20.07,
-          "expected_db": -21.09,
+          "measured_db": -21.62,
+          "expected_db": -21.88,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -20.77,
-          "expected_db": -20.07,
+          "measured_db": -21.72,
+          "expected_db": -20.86,
           "dyn": 0.9
         },
         {
           "section": "hide",
           "start_s": 48.333,
-          "measured_db": -19.19,
-          "expected_db": -27.11,
+          "measured_db": -20.53,
+          "expected_db": -27.9,
           "dyn": 0.4
         },
         {
           "section": "flank",
           "start_s": 56.667,
-          "measured_db": -20.15,
-          "expected_db": -20.07,
+          "measured_db": -21.7,
+          "expected_db": -20.86,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
-          "measured_db": -20.53,
-          "expected_db": -19.16,
+          "measured_db": -21.09,
+          "expected_db": -19.94,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
-          "measured_db": -19.31,
-          "expected_db": -19.16,
+          "measured_db": -20.34,
+          "expected_db": -19.94,
           "dyn": 1.0
+        },
+        {
+          "section": "forest",
+          "start_s": 100.0,
+          "measured_db": -34.81,
+          "expected_db": -39.94,
+          "dyn": 0.1
         }
       ]
     },
@@ -161,37 +168,44 @@
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -20.19,
-          "expected_db": -20.69,
+          "measured_db": -19.92,
+          "expected_db": -20.15,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -19.67,
-          "expected_db": -19.67,
+          "measured_db": -19.55,
+          "expected_db": -19.12,
           "dyn": 0.9
         },
         {
           "section": "flank",
           "start_s": 56.667,
-          "measured_db": -18.44,
-          "expected_db": -19.67,
+          "measured_db": -18.63,
+          "expected_db": -19.12,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
-          "measured_db": -19.88,
-          "expected_db": -18.76,
+          "measured_db": -18.89,
+          "expected_db": -18.21,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
-          "measured_db": -19.17,
-          "expected_db": -18.76,
+          "measured_db": -19.29,
+          "expected_db": -18.21,
           "dyn": 1.0
+        },
+        {
+          "section": "forest",
+          "start_s": 100.0,
+          "measured_db": -18.95,
+          "expected_db": -38.21,
+          "dyn": 0.1
         }
       ]
     },
@@ -375,51 +389,58 @@
         {
           "section": "eyes",
           "start_s": 0.0,
-          "measured_db": -28.18,
-          "expected_db": -32.73,
+          "measured_db": -29.38,
+          "expected_db": -33.16,
           "dyn": 0.25
         },
         {
           "section": "bolt",
           "start_s": 3.333,
-          "measured_db": -22.28,
-          "expected_db": -23.79,
+          "measured_db": -22.77,
+          "expected_db": -24.22,
           "dyn": 0.7
         },
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -21.77,
-          "expected_db": -22.63,
+          "measured_db": -22.64,
+          "expected_db": -23.06,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -21.16,
-          "expected_db": -21.6,
+          "measured_db": -21.86,
+          "expected_db": -22.04,
           "dyn": 0.9
         },
         {
           "section": "flank",
           "start_s": 56.667,
-          "measured_db": -21.6,
-          "expected_db": -21.6,
+          "measured_db": -22.42,
+          "expected_db": -22.04,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
-          "measured_db": -21.3,
-          "expected_db": -20.69,
+          "measured_db": -22.4,
+          "expected_db": -21.12,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
-          "measured_db": -18.11,
-          "expected_db": -20.69,
+          "measured_db": -19.37,
+          "expected_db": -21.12,
           "dyn": 1.0
+        },
+        {
+          "section": "forest",
+          "start_s": 100.0,
+          "measured_db": -53.25,
+          "expected_db": -41.12,
+          "dyn": 0.1
         }
       ]
     },
@@ -430,63 +451,63 @@
           "section": "eyes",
           "start_s": 0.0,
           "measured_db": -40.92,
-          "expected_db": -64.91,
+          "expected_db": -65.19,
           "dyn": 0.25
         },
         {
           "section": "bolt",
           "start_s": 3.333,
           "measured_db": -55.84,
-          "expected_db": -55.97,
+          "expected_db": -56.25,
           "dyn": 0.7
         },
         {
           "section": "dodge",
           "start_s": 16.667,
           "measured_db": -51.55,
-          "expected_db": -54.81,
+          "expected_db": -55.09,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
           "measured_db": -55.86,
-          "expected_db": -53.79,
+          "expected_db": -54.07,
           "dyn": 0.9
         },
         {
           "section": "hide",
           "start_s": 48.333,
           "measured_db": -55.09,
-          "expected_db": -60.83,
+          "expected_db": -61.11,
           "dyn": 0.4
         },
         {
           "section": "flank",
           "start_s": 56.667,
           "measured_db": -53.7,
-          "expected_db": -53.79,
+          "expected_db": -54.07,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
           "measured_db": -54.81,
-          "expected_db": -52.87,
+          "expected_db": -53.15,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
           "measured_db": -56.45,
-          "expected_db": -52.87,
+          "expected_db": -53.15,
           "dyn": 1.0
         },
         {
           "section": "forest",
           "start_s": 100.0,
-          "measured_db": -42.43,
-          "expected_db": -72.87,
+          "measured_db": -55.89,
+          "expected_db": -73.15,
           "dyn": 0.1
         }
       ]
@@ -551,51 +572,58 @@
         {
           "section": "eyes",
           "start_s": 0.0,
-          "measured_db": -27.54,
-          "expected_db": -24.3,
+          "measured_db": -28.84,
+          "expected_db": -24.63,
           "dyn": 0.25
         },
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -13.01,
-          "expected_db": -14.2,
+          "measured_db": -12.59,
+          "expected_db": -14.53,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -12.91,
-          "expected_db": -13.18,
+          "measured_db": -12.69,
+          "expected_db": -13.5,
           "dyn": 0.9
         },
         {
           "section": "hide",
           "start_s": 48.333,
-          "measured_db": -18.45,
-          "expected_db": -20.22,
+          "measured_db": -18.16,
+          "expected_db": -20.55,
           "dyn": 0.4
         },
         {
           "section": "flank",
           "start_s": 56.667,
-          "measured_db": -12.61,
-          "expected_db": -13.18,
+          "measured_db": -12.58,
+          "expected_db": -13.5,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
-          "measured_db": -13.18,
-          "expected_db": -12.26,
+          "measured_db": -13.49,
+          "expected_db": -12.59,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
-          "measured_db": -14.52,
-          "expected_db": -12.26,
+          "measured_db": -14.5,
+          "expected_db": -12.59,
           "dyn": 1.0
+        },
+        {
+          "section": "forest",
+          "start_s": 100.0,
+          "measured_db": -29.26,
+          "expected_db": -32.59,
+          "dyn": 0.1
         }
       ]
     },
@@ -653,35 +681,35 @@
           "section": "bolt",
           "start_s": 3.333,
           "measured_db": -20.49,
-          "expected_db": -22.83,
+          "expected_db": -22.81,
           "dyn": 0.7
         },
         {
           "section": "dodge",
           "start_s": 16.667,
           "measured_db": -23.09,
-          "expected_db": -21.67,
+          "expected_db": -21.65,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -20.64,
-          "expected_db": -20.64,
+          "measured_db": -20.63,
+          "expected_db": -20.63,
           "dyn": 0.9
         },
         {
           "section": "flank",
           "start_s": 56.667,
           "measured_db": -19.29,
-          "expected_db": -20.64,
+          "expected_db": -20.63,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
           "measured_db": -20.85,
-          "expected_db": -19.73,
+          "expected_db": -19.71,
           "dyn": 1.0
         }
       ]
@@ -692,37 +720,44 @@
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -19.53,
-          "expected_db": -20.43,
+          "measured_db": -18.67,
+          "expected_db": -20.18,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -19.41,
-          "expected_db": -19.41,
+          "measured_db": -19.34,
+          "expected_db": -19.15,
           "dyn": 0.9
         },
         {
           "section": "flank",
           "start_s": 56.667,
-          "measured_db": -18.68,
-          "expected_db": -19.41,
+          "measured_db": -18.97,
+          "expected_db": -19.15,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
           "measured_db": -18.86,
-          "expected_db": -18.49,
+          "expected_db": -18.24,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
-          "measured_db": -20.27,
-          "expected_db": -18.49,
+          "measured_db": -19.99,
+          "expected_db": -18.24,
           "dyn": 1.0
+        },
+        {
+          "section": "forest",
+          "start_s": 100.0,
+          "measured_db": -40.11,
+          "expected_db": -38.24,
+          "dyn": 0.1
         }
       ]
     },
@@ -779,44 +814,51 @@
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -15.41,
-          "expected_db": -16.83,
+          "measured_db": -15.39,
+          "expected_db": -17.37,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -15.4,
-          "expected_db": -15.81,
+          "measured_db": -15.94,
+          "expected_db": -16.34,
           "dyn": 0.9
         },
         {
           "section": "hide",
           "start_s": 48.333,
-          "measured_db": -18.23,
-          "expected_db": -22.85,
+          "measured_db": -18.13,
+          "expected_db": -23.39,
           "dyn": 0.4
         },
         {
           "section": "flank",
           "start_s": 56.667,
-          "measured_db": -15.28,
-          "expected_db": -15.81,
+          "measured_db": -16.34,
+          "expected_db": -16.34,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
-          "measured_db": -16.2,
-          "expected_db": -14.89,
+          "measured_db": -15.45,
+          "expected_db": -15.43,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
-          "measured_db": -17.41,
-          "expected_db": -14.89,
+          "measured_db": -18.51,
+          "expected_db": -15.43,
           "dyn": 1.0
+        },
+        {
+          "section": "forest",
+          "start_s": 100.0,
+          "measured_db": -33.57,
+          "expected_db": -35.43,
+          "dyn": 0.1
         }
       ]
     },
@@ -873,44 +915,51 @@
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -24.88,
-          "expected_db": -25.79,
+          "measured_db": -26.31,
+          "expected_db": -27.33,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -24.64,
-          "expected_db": -24.76,
+          "measured_db": -25.99,
+          "expected_db": -26.31,
           "dyn": 0.9
         },
         {
           "section": "hide",
           "start_s": 48.333,
-          "measured_db": -26.56,
-          "expected_db": -31.81,
+          "measured_db": -28.54,
+          "expected_db": -33.35,
           "dyn": 0.4
         },
         {
           "section": "flank",
           "start_s": 56.667,
-          "measured_db": -24.54,
-          "expected_db": -24.76,
+          "measured_db": -26.22,
+          "expected_db": -26.31,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
-          "measured_db": -24.51,
-          "expected_db": -23.85,
+          "measured_db": -25.83,
+          "expected_db": -25.39,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
-          "measured_db": -27.73,
-          "expected_db": -23.85,
+          "measured_db": -28.36,
+          "expected_db": -25.39,
           "dyn": 1.0
+        },
+        {
+          "section": "forest",
+          "start_s": 100.0,
+          "measured_db": -40.96,
+          "expected_db": -45.39,
+          "dyn": 0.1
         }
       ]
     },
@@ -920,14 +969,14 @@
         {
           "section": "bolt",
           "start_s": 3.333,
-          "measured_db": -25.29,
+          "measured_db": -25.26,
           "expected_db": -26.21,
           "dyn": 0.7
         },
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -24.29,
+          "measured_db": -24.3,
           "expected_db": -25.05,
           "dyn": 0.8
         },
@@ -1007,51 +1056,58 @@
         {
           "section": "eyes",
           "start_s": 0.0,
-          "measured_db": -24.75,
-          "expected_db": -32.3,
+          "measured_db": -25.26,
+          "expected_db": -33.76,
           "dyn": 0.25
         },
         {
           "section": "dodge",
           "start_s": 16.667,
-          "measured_db": -20.51,
-          "expected_db": -22.2,
+          "measured_db": -21.0,
+          "expected_db": -23.66,
           "dyn": 0.8
         },
         {
           "section": "ravine",
           "start_s": 33.333,
-          "measured_db": -20.94,
-          "expected_db": -21.17,
+          "measured_db": -20.81,
+          "expected_db": -22.64,
           "dyn": 0.9
         },
         {
           "section": "hide",
           "start_s": 48.333,
-          "measured_db": -25.04,
-          "expected_db": -28.22,
+          "measured_db": -25.37,
+          "expected_db": -29.68,
           "dyn": 0.4
         },
         {
           "section": "flank",
           "start_s": 56.667,
-          "measured_db": -21.07,
-          "expected_db": -21.17,
+          "measured_db": -20.15,
+          "expected_db": -22.64,
           "dyn": 0.9
         },
         {
           "section": "leap",
           "start_s": 76.667,
-          "measured_db": -21.17,
-          "expected_db": -20.26,
+          "measured_db": -20.96,
+          "expected_db": -21.72,
           "dyn": 1.0
         },
         {
           "section": "final",
           "start_s": 98.333,
-          "measured_db": -24.67,
-          "expected_db": -20.26,
+          "measured_db": -25.43,
+          "expected_db": -21.72,
           "dyn": 1.0
+        },
+        {
+          "section": "forest",
+          "start_s": 100.0,
+          "measured_db": -47.99,
+          "expected_db": -41.72,
+          "dyn": 0.1
         }
       ]
     }

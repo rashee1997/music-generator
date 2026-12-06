@@ -12,7 +12,7 @@ sections:
   final: 98.33-100.00 s, dyn 1.00
   forest: 100.00-120.00 s, dyn 0.10
 flagged times: 20
-  0.035s stem.tick [PASS] ghats_night
+  0.093s stem.tick [PASS] ghats_night
   1.683s stem.tick [PASS] contact_sub
   3.321s stem.tick [PASS] cellos_spic
   3.332s stem.tick [PASS] violins_spic
@@ -26,9 +26,9 @@ flagged times: 20
   16.695s stem.tick [PASS] braam
   16.695s stem.tick [PASS] trombones_sus
   16.695s stem.tick [PASS] tuba_sus
+  17.417s clicks [FAIL] master
   18.862s clicks [FAIL] master
   19.429s clicks [FAIL] master
   19.451s clicks [FAIL] master
-  20.111s clicks [FAIL] master
   20.683s clicks [FAIL] master
   20.706s clicks [FAIL] master
