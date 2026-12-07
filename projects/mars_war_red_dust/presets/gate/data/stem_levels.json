@@ -1,0 +1,233 @@
+{
+  "rows": [
+    {
+      "stem": "anchor",
+      "table": [
+        {
+          "section": "section 1",
+          "start_s": 0.0,
+          "measured_db": -46.88,
+          "expected_db": -38.74,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 2",
+          "start_s": 23.334302721088434,
+          "measured_db": -30.59,
+          "expected_db": -38.74,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 3",
+          "start_s": 46.66860544217687,
+          "measured_db": -30.29,
+          "expected_db": -38.74,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 4",
+          "start_s": 70.0029081632653,
+          "measured_db": -49.89,
+          "expected_db": -38.74,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "bass",
+      "table": [
+        {
+          "section": "section 1",
+          "start_s": 0.0,
+          "measured_db": -49.01,
+          "expected_db": -39.57,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 2",
+          "start_s": 23.334302721088434,
+          "measured_db": -30.12,
+          "expected_db": -39.57,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 3",
+          "start_s": 46.66860544217687,
+          "measured_db": -29.22,
+          "expected_db": -39.57,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 4",
+          "start_s": 70.0029081632653,
+          "measured_db": -50.29,
+          "expected_db": -39.57,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "drums",
+      "table": [
+        {
+          "section": "section 1",
+          "start_s": 0.0,
+          "measured_db": -41.43,
+          "expected_db": -37.79,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 2",
+          "start_s": 23.334302721088434,
+          "measured_db": -32.67,
+          "expected_db": -37.79,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 3",
+          "start_s": 46.66860544217687,
+          "measured_db": -34.16,
+          "expected_db": -37.79,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 4",
+          "start_s": 70.0029081632653,
+          "measured_db": -44.28,
+          "expected_db": -37.79,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "extra0",
+      "table": [
+        {
+          "section": "section 1",
+          "start_s": 0.0,
+          "measured_db": -34.86,
+          "expected_db": -24.85,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 2",
+          "start_s": 23.334302721088434,
+          "measured_db": -24.85,
+          "expected_db": -24.85,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 3",
+          "start_s": 46.66860544217687,
+          "measured_db": -24.6,
+          "expected_db": -24.85,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "lead",
+      "table": [
+        {
+          "section": "section 1",
+          "start_s": 0.0,
+          "measured_db": -41.42,
+          "expected_db": -33.66,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 2",
+          "start_s": 23.334302721088434,
+          "measured_db": -30.07,
+          "expected_db": -33.66,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 3",
+          "start_s": 46.66860544217687,
+          "measured_db": -27.99,
+          "expected_db": -33.66,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 4",
+          "start_s": 70.0029081632653,
+          "measured_db": -37.26,
+          "expected_db": -33.66,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "lift",
+      "table": [
+        {
+          "section": "section 2",
+          "start_s": 23.334302721088434,
+          "measured_db": -44.74,
+          "expected_db": -44.49,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 3",
+          "start_s": 46.66860544217687,
+          "measured_db": -44.23,
+          "expected_db": -44.49,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "pad",
+      "table": [
+        {
+          "section": "section 1",
+          "start_s": 0.0,
+          "measured_db": -45.82,
+          "expected_db": -36.31,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 2",
+          "start_s": 23.334302721088434,
+          "measured_db": -29.68,
+          "expected_db": -36.31,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 3",
+          "start_s": 46.66860544217687,
+          "measured_db": -29.19,
+          "expected_db": -36.31,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 4",
+          "start_s": 70.0029081632653,
+          "measured_db": -42.93,
+          "expected_db": -36.31,
+          "dyn": 0.5
+        }
+      ]
+    },
+    {
+      "stem": "timpani",
+      "table": [
+        {
+          "section": "section 2",
+          "start_s": 23.334302721088434,
+          "measured_db": -28.32,
+          "expected_db": -29.1,
+          "dyn": 0.5
+        },
+        {
+          "section": "section 3",
+          "start_s": 46.66860544217687,
+          "measured_db": -29.87,
+          "expected_db": -29.1,
+          "dyn": 0.5
+        }
+      ]
+    }
+  ]
+}

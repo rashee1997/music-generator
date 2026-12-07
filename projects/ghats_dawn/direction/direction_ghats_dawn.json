@@ -1,0 +1,798 @@
+{
+  "title": "Ghats Dawn",
+  "project": "A 30-second welcome for the new year",
+  "version": 1,
+  "medium": "music",
+  "brief": "30 sec project new music from scratch with sf2 and custom instruments for welcoming new year but should be unique, don't use old jingles or anything, use Indian Western Ghats ambience, western musicals, sunrise; fully immersive, 8 channel; not bansuri, a mix of western and Indian like an A. R. Rahman arrangement",
+  "audience": "anyone opening the new year on headphones, a phone or a 7.1 room; they know the occasion and expect no words",
+  "purpose": "a cinematic 30-second welcome: the first light of the year reaching a Western Ghats hill forest, told as a small musical-theatre song with Indian ornament, African drum and voices, and instruments made from nature",
+  "point_of_view": "the listener standing on the ridge: the sound comes to them, the birds above and behind, the music around",
+  "job": [
+    "welcome the year with a tune a listener could hum after one hearing",
+    "keep one tonic and one pulse unit so the Indian and Western voices read as one piece",
+    "make the arrival feel like a sunrise, not a countdown"
+  ],
+  "story": "Mist and a drone, a hum and a veena question, a violin that holds one note; then the song, a leap toward the light and a stepwise fall; then, after a breath of nothing, the welcome: a timpani and a djembe land, voices answer the drum, and the line climbs to the tonic an octave up and holds while the room and the birds ring on.",
+  "duration_s": 30.0,
+  "in_point_s": 0.0,
+  "out_point_s": 30.0,
+  "ending": "tail_out",
+  "feel": [
+    "hopeful",
+    "luminous",
+    "warm",
+    "cinematic"
+  ],
+  "avoid_feel": [
+    "synthetic",
+    "robotic",
+    "harsh",
+    "tense",
+    "busy"
+  ],
+  "sections": [
+    {
+      "name": "Mist",
+      "start_s": 0.0,
+      "end_s": 8.75,
+      "energy": 0.25,
+      "action": "first grey light on the ridge, mist still in the valley",
+      "music": "drone, a closed-mouth hum, dew-drop mbira, a veena question, one held violin note; birds far and above, the air kept thin",
+      "role": "place"
+    },
+    {
+      "name": "Song",
+      "start_s": 8.75,
+      "end_s": 20.0,
+      "energy": 0.55,
+      "action": "the light climbs and the forest wakes",
+      "music": "the violin states the leap-and-fall hook in 6/8, the veena answers it, the violin lifts it; the djembe and timpani enter in its last bar, then a vacuum of one and a half beats ends the section",
+      "role": "build"
+    },
+    {
+      "name": "Welcome",
+      "start_s": 20.0,
+      "end_s": 30.0,
+      "energy": 0.95,
+      "action": "the sun clears the ridge: the year begins",
+      "music": "the full ensemble arrives with a timpani hit: djembe drives, voices answer it, the choir rises overhead, the hook in 4/4 with the veena an octave below, the line climbs to D and holds",
+      "role": "peak"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "light call",
+      "first_at_s": 8.75,
+      "shape": "a leap of a sixth from A up to F#, then a stepwise fall D-B-A in Mohanam",
+      "returns": "answered by the veena at 12.5 s, lifted to A at 16.25 s, restated in 4/4 at 20 s and climbed to the high D at 27.5 s"
+    }
+  ],
+  "instruments": [
+    "violin_lead",
+    "saraswati_veena",
+    "ghatam",
+    "tanpura",
+    "piano_lilt",
+    "strings_swell",
+    "ghats_air",
+    "djembe",
+    "timpani",
+    "dew_mbira",
+    "canopy_glass",
+    "ghats_hum",
+    "ghats_choir",
+    "ghats_chant"
+  ],
+  "avoid_sounds": [
+    "bansuri",
+    "santoor",
+    "bells counting down",
+    "synth riser",
+    "trailer hit",
+    "stock flute 'India'"
+  ],
+  "pulse": "a ghatam in the mist and song, then a djembe in the arrival, keeping one eighth-note unit through 7/8, 6/8 and 4/4",
+  "tempo_bpm": [
+    96,
+    96
+  ],
+  "meter": {
+    "plan": "7/8 (2+2+3) for the mist, 6/8 (3+3) for the song, 4/4 for the arrival",
+    "why": "the odd bar leans forward like waking breath, the compound bar lilts like a musical-theatre song, and the even bar finally stands up and arrives; one eighth-note unit holds all three together",
+    "considered": [
+      {
+        "meter": "4/4 throughout",
+        "rejected_because": "it would open as a march and make the new year a countdown, the cliche this piece avoids"
+      },
+      {
+        "meter": "5/4 (3+2) throughout",
+        "rejected_because": "it leans well but never resolves into the arrival the brief asks for, so the welcome would not feel like a landing"
+      }
+    ]
+  },
+  "key": "D",
+  "mode": "major (Mohanam pentatonic melody)",
+  "energy": 0.6,
+  "space": "ghats_dawn_room",
+  "hits_at": [
+    20.0
+  ],
+  "hits": [
+    {
+      "t": 20.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "a timpani and the full ensemble land after a one-and-a-half-beat vacuum",
+      "why": "the arrival lands harder after silence than after a riser"
+    }
+  ],
+  "mix_intent": {
+    "hero": "violin_lead",
+    "support": [
+      "saraswati_veena",
+      "piano_lilt",
+      "strings_swell",
+      "ghats_choir"
+    ],
+    "sits_under": [
+      "tanpura",
+      "ghatam",
+      "djembe",
+      "timpani",
+      "dew_mbira",
+      "ghats_hum",
+      "ghats_chant",
+      "canopy_glass",
+      "ghats_air"
+    ],
+    "must_hear": [
+      "the violin's leap at 9.7 s",
+      "the veena's answer at 12.5 s",
+      "the vacuum before 20 s",
+      "the final held D"
+    ],
+    "leave_free_hz": [
+      1000,
+      3500
+    ]
+  },
+  "loudness_lufs": -16.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "stream",
+    "output_targets": [
+      "stereo",
+      "immersive_7_1"
+    ],
+    "played_on": "headphones and phone speakers (the stereo master, listed first) and a 7.1 room (the 8-channel immersive_7_1 file)"
+  },
+  "references": [
+    "in words, not a track: a small musical-theatre 'I want' tune sung by a violin over a drone, with a veena answering and a morning forest around"
+  ],
+  "idiom": {
+    "tradition": "Indian film fusion in the layering sense, scored cinematically, with a West African drum and voices: a pentatonic raga-mode tune over Western suspended harmony, instruments answering each other",
+    "why": "the brief asks for Indian and Western together in the manner of an Indian film arrangement, and that idiom is built on one tonic and one pulse with the voices taking turns",
+    "conventions": [
+      "one tonic and one pulse unit for the whole piece",
+      "the tune uses only the raga's five notes; the chords are suspended or add9 so the ornamented notes do not clash",
+      "the lead voices alternate in call and response, never lead together",
+      "a short silence before the main hook",
+      "the African hand drum and the chant answer each other in call and response, never playing together as a backbeat",
+      "cinematic weight comes from a timpani floor, a sectioned choir and silence before the arrival, not from a riser"
+    ],
+    "avoid_conventions": [
+      "a drum-kit backbeat dropped under a raga as shorthand for 'fusion'",
+      "a stock flute playing a pentatonic scale for 'India'",
+      "a countdown or a bell strike for 'new year'",
+      "a trailer riser into the hook",
+      "an 'ethnic' sample loop of a drum circle under the tune"
+    ],
+    "cues": {
+      "mode": "D Mohanam (D E F# A B) on a D tonic, chords from D major",
+      "tempo": "96 bpm throughout, an eighth-note unit across 7/8, 6/8 and 4/4",
+      "articulation": "legato violin, slid veena notes, short ghatam strokes",
+      "density": "two to four voices in the mist, six in the song, nine at the welcome",
+      "ornamentation": "one slide into the first note of each veena phrase, never more"
+    },
+    "sources": [
+      "knowledgebase/cultures/indian-film-fusion.md",
+      "knowledgebase/cultures/pan-indian.md",
+      "knowledgebase/cultures/tamil.md",
+      "reports/research_ghats_dawn_new_year_fusion.md",
+      "knowledgebase/cultures/african.md"
+    ]
+  },
+  "instrumentation": {
+    "why": "thirteen parts and four of them created: a Western voice and an Indian voice trading phrases, an African drum and its chorus, a timpani floor, and nature made into instruments (a dew-drop mbira and a glass-and-wind hybrid)",
+    "parts": [
+      {
+        "part": "violin_lead",
+        "preset": "violin_lead",
+        "family": "bowed",
+        "role": "melody",
+        "why": "the Western voice: a violin can leap a sixth and sing it, which is what the musical-theatre tune needs",
+        "backend": "General MIDI violin (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "flute",
+            "because": "the stock 'India' sound the brief asks us to avoid, and a bansuri was ruled out"
+          },
+          {
+            "instrument": "horn",
+            "because": "too heavy for a morning light and too low for the leap"
+          }
+        ],
+        "articulations": [
+          "legato"
+        ],
+        "range": "A4-D6: the hook sits between A4 and F#5, the arrival climbs to D6"
+      },
+      {
+        "part": "saraswati_veena",
+        "preset": "saraswati_veena",
+        "family": "plucked",
+        "role": "counter",
+        "why": "the Indian voice: it answers the violin with a slide and a sustain, and doubles it an octave lower at the arrival",
+        "backend": "synth:saraswati_veena (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "sitar",
+            "because": "its buzzing bridge would fight the violin's line and make the fusion a cliche"
+          },
+          {
+            "instrument": "sarangi",
+            "because": "a bowed Indian voice would blur against the bowed violin; the veena is plucked and separates"
+          }
+        ],
+        "articulations": [
+          "slide",
+          "legato"
+        ],
+        "range": "B3-F#5"
+      },
+      {
+        "part": "ghatam",
+        "preset": "ghatam",
+        "family": "struck_pitched",
+        "role": "drum",
+        "why": "the pulse unit of the whole piece, in an Indian clay pot instead of a drum kit",
+        "backend": "synth:ghatam (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "drum kit",
+            "because": "a backbeat would turn the fusion into pop and make the pulse the subject"
+          },
+          {
+            "instrument": "tabla",
+            "because": "a pair of pitched drums would add a second tuned voice under the veena"
+          }
+        ],
+        "articulations": [
+          "boom",
+          "slap",
+          "ring"
+        ],
+        "range": "C3-C4"
+      },
+      {
+        "part": "tanpura",
+        "preset": "tanpura",
+        "family": "plucked",
+        "role": "drone",
+        "why": "the tonic every melody leans on and the floor under the Western chords",
+        "backend": "synth:tanpura (stamped approximation: no closed-loop tanpura model exists)",
+        "rejected": [
+          {
+            "instrument": "pad",
+            "because": "a synth pad is the generic floor the brief avoids"
+          },
+          {
+            "instrument": "organ pedal",
+            "because": "too church-like for a forest morning"
+          }
+        ],
+        "articulations": [
+          "open strings"
+        ],
+        "range": "D2-D3"
+      },
+      {
+        "part": "piano_lilt",
+        "preset": "piano_lilt",
+        "family": "keys",
+        "role": "chord",
+        "why": "the musical-theatre accompaniment: a low root and a rolling 6/8 lilt, then driving quarters",
+        "backend": "General MIDI piano (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "guitar",
+            "because": "a strummed chord would over-fill the register the violin and the veena need"
+          },
+          {
+            "instrument": "harp",
+            "because": "already the santoor's job"
+          }
+        ],
+        "articulations": [
+          "pedalled arpeggio"
+        ],
+        "range": "B1-F#5"
+      },
+      {
+        "part": "strings_swell",
+        "preset": "strings_swell",
+        "family": "bowed",
+        "role": "pad",
+        "why": "the sun's slow swell: it changes the voicing without adding an idea",
+        "backend": "General MIDI strings (SoundFont)",
+        "rejected": [
+          {
+            "instrument": "synth pad",
+            "because": "too static for a swell that follows the dynamics"
+          },
+          {
+            "instrument": "organ",
+            "because": "too churchlike"
+          }
+        ],
+        "articulations": [
+          "sustain",
+          "swell"
+        ],
+        "range": "A2-A4"
+      },
+      {
+        "part": "ghats_air",
+        "role": "environment",
+        "why": "the Western Ghats dawn the brief asked for: an air bed and whistled thrushes placed above and far away; it never carries the tune",
+        "backend": "env:ghats_dawn_air (synthesised, not a recording)"
+      },
+      {
+        "part": "djembe",
+        "preset": "djembe",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "an African hand drum in the santoor's place: its bass, tone and slap drive the arrival and the voices answer it",
+        "backend": "synth:djembe (modelled, custom)",
+        "rejected": [
+          {
+            "instrument": "santoor",
+            "because": "replaced at the user's request; its ring also crowded the veena"
+          },
+          {
+            "instrument": "congas",
+            "because": "a Latin sound; the brief asks for African"
+          }
+        ],
+        "articulations": [
+          "bass",
+          "tone",
+          "slap"
+        ],
+        "range": "E2-D4"
+      },
+      {
+        "part": "timpani",
+        "preset": "timpani",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "the cinematic floor: a kettle that lets the arrival land with weight",
+        "backend": "synth:timpani (modelled)",
+        "rejected": [
+          {
+            "instrument": "cinematic boom sample",
+            "because": "a generic trailer hit"
+          },
+          {
+            "instrument": "taiko",
+            "because": "too Japanese for this blend"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "D2-A2"
+      },
+      {
+        "part": "dew_mbira",
+        "preset": "dew_mbira",
+        "family": "plucked",
+        "role": "arp",
+        "why": "dew falling from the leaves: a glassy thumb-plucked tine with a droplet ring",
+        "backend": "synth:dew_mbira (INVENTED: a retuned mbira with a droplet voice, not a real instrument)",
+        "rejected": [
+          {
+            "instrument": "celesta",
+            "because": "a generic sparkle"
+          },
+          {
+            "instrument": "glass bells",
+            "because": "the countdown cliche"
+          }
+        ],
+        "articulations": [
+          "pluck"
+        ],
+        "range": "D3-D6"
+      },
+      {
+        "part": "canopy_glass",
+        "preset": "canopy_glass",
+        "family": "synth",
+        "role": "texture",
+        "why": "wind through wet leaves: a glass-harmonica tone with a breath of choir inside it",
+        "backend": "hybrid:canopy_glass (INVENTED: a model layer and a SoundFont layer in one stem)",
+        "rejected": [
+          {
+            "instrument": "synth pad",
+            "because": "generic"
+          },
+          {
+            "instrument": "wind samples",
+            "because": "the brief wants a created, unique instrument, not a recording"
+          }
+        ],
+        "articulations": [
+          "sustain"
+        ],
+        "range": "A5-F#6"
+      },
+      {
+        "part": "ghats_hum",
+        "preset": "ghats_hum",
+        "family": "voice",
+        "role": "vocal",
+        "why": "the valley breathing in the mist: closed-mouth voices that make the place human",
+        "backend": "vocal engine: synthesised formant choir (hum)",
+        "rejected": [
+          {
+            "instrument": "solo voice",
+            "because": "needs words"
+          },
+          {
+            "instrument": "pad",
+            "because": "not human"
+          }
+        ],
+        "articulations": [
+          "hum"
+        ],
+        "range": "D4-A4"
+      },
+      {
+        "part": "ghats_choir",
+        "preset": "ghats_choir",
+        "family": "voice",
+        "role": "vocal",
+        "why": "the cinematic welcome: a choir in sections that grows from a hush to a full open voice",
+        "backend": "vocal engine: synthesised choir with sections (breath, women, altos, men)",
+        "rejected": [
+          {
+            "instrument": "GM choir_aahs",
+            "because": "a single block of samples; replaced by a sectioned synthesised choir"
+          },
+          {
+            "instrument": "boy choir",
+            "because": "too churchlike"
+          }
+        ],
+        "articulations": [
+          "ah"
+        ],
+        "range": "G4-F#5"
+      },
+      {
+        "part": "ghats_chant",
+        "preset": "ghats_chant",
+        "family": "voice",
+        "role": "vocal",
+        "why": "short chest shouts that answer the djembe, so the African drum has a human partner",
+        "backend": "vocal engine: synthesised staccato chant",
+        "rejected": [
+          {
+            "instrument": "stadium crowd",
+            "because": "too loud and too Western"
+          },
+          {
+            "instrument": "whoops",
+            "because": "a cliche"
+          }
+        ],
+        "articulations": [
+          "staccato"
+        ],
+        "range": "D3-D4"
+      }
+    ],
+    "vocabulary": [
+      "meend",
+      "gamaka",
+      "bass, tone and slap",
+      "a tempo",
+      "pp to ff"
+    ]
+  },
+  "acoustics": {
+    "why": "a forest clearing on a ridge at sunrise: open air with a soft canopy tail, no hard walls and no early slap",
+    "space": "ghats_dawn_room",
+    "room": {
+      "geometry": "open clearing under tall trees on a ridge: the tail comes from the canopy and the distance, not from a hall",
+      "rt60_s": [
+        1.4,
+        2.0
+      ],
+      "materials": "leaf litter and tree trunks: the high band is absorbed before the low"
+    },
+    "sources": [
+      "references/spatial/acoustic-laws.md",
+      "reports/research_ghats_dawn_new_year_fusion.md"
+    ],
+    "measurements": [
+      "No measurement found: ESTIMATE the tail from the brief's open clearing and the distance of the air bed (about 9 m)"
+    ]
+  },
+  "predicted_gate_conflicts": [],
+  "spatial_staging": {
+    "tanpura": {
+      "azimuth": -88.0,
+      "elevation": 0.0,
+      "distance": 3.2,
+      "space": "ghats_dawn_room"
+    },
+    "ghatam": {
+      "azimuth": 80.0,
+      "elevation": 0.0,
+      "distance": 2.2,
+      "space": "ghats_dawn_room"
+    },
+    "piano_lilt": {
+      "azimuth": -60.0,
+      "elevation": 6.0,
+      "distance": 2.0,
+      "space": "ghats_dawn_room"
+    },
+    "strings_swell": {
+      "azimuth": -102.0,
+      "elevation": 18.0,
+      "distance": 4.2,
+      "space": "ghats_dawn_room"
+    },
+    "violin_lead": {
+      "azimuth": 6.0,
+      "elevation": 6.0,
+      "distance": 1.6,
+      "space": "ghats_dawn_room"
+    },
+    "saraswati_veena": {
+      "azimuth": 52.0,
+      "elevation": 8.0,
+      "distance": 2.4,
+      "space": "ghats_dawn_room"
+    },
+    "ghats_air": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 9.0,
+      "space": "ghats_dawn_room"
+    },
+    "djembe": {
+      "azimuth": 28.0,
+      "elevation": 0.0,
+      "distance": 2.2,
+      "space": "ghats_dawn_room"
+    },
+    "timpani": {
+      "azimuth": 180.0,
+      "elevation": 0.0,
+      "distance": 5.5,
+      "space": "ghats_dawn_room"
+    },
+    "dew_mbira": {
+      "azimuth": 110.0,
+      "elevation": 32.0,
+      "distance": 3.0,
+      "space": "ghats_dawn_room"
+    },
+    "canopy_glass": {
+      "azimuth": -132.0,
+      "elevation": 46.0,
+      "distance": 3.4,
+      "space": "ghats_dawn_room"
+    },
+    "ghats_hum": {
+      "azimuth": -150.0,
+      "elevation": 10.0,
+      "distance": 4.0,
+      "space": "ghats_dawn_room"
+    },
+    "ghats_choir": {
+      "azimuth": 150.0,
+      "elevation": 40.0,
+      "distance": 4.5,
+      "space": "ghats_dawn_room"
+    },
+    "ghats_chant": {
+      "azimuth": -34.0,
+      "elevation": 2.0,
+      "distance": 2.6,
+      "space": "ghats_dawn_room"
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "why": "the listener stands on the ridge and the sunrise happens around them: the light circles overhead, the veena walks in from behind, the choir rises above, and the birds are placed in the canopy and across the valley",
+    "engine": "hoa_bus",
+    "anchors": [
+      "tanpura",
+      "ghatam",
+      "djembe",
+      "timpani",
+      "piano_lilt",
+      "strings_swell",
+      "ghats_air"
+    ],
+    "movers": [
+      {
+        "part": "violin_lead",
+        "why": "the sun-voice comes to the listener from the valley",
+        "path": "starts 28 degrees right at 2.8 m, moves to the front at 1.6 m by the song and stays in front for the arrival"
+      },
+      {
+        "part": "saraswati_veena",
+        "why": "the answering voice walks in from behind the right shoulder",
+        "path": "starts 130 degrees right behind at 3.6 m, comes to 52 degrees right at 2.4 m for the song and to 30 degrees right at 2.0 m for the arrival"
+      },
+      {
+        "part": "dew_mbira",
+        "why": "dew circles over the listener and ends overhead",
+        "path": "starts 110 degrees right and 32 degrees up, crosses to 110 degrees left, and settles overhead at 52 degrees up"
+      },
+      {
+        "part": "ghats_choir",
+        "why": "a human glow rises over the listener as the year arrives",
+        "path": "stays 150 degrees right behind and rises from 22 to 52 degrees up across the welcome"
+      },
+      {
+        "part": "canopy_glass",
+        "why": "wind drifting high behind the left shoulder",
+        "path": "a slow drift from 132 to 120 degrees left, 46 to 52 degrees up"
+      }
+    ],
+    "height": {
+      "dew_mbira": 32,
+      "ghats_choir": 40,
+      "canopy_glass": 46,
+      "ghats_hum": 10,
+      "strings_swell": 18,
+      "ghats_air": 38
+    },
+    "room_changes": [
+      {
+        "at_section": "Welcome",
+        "why": "the arrival opens the air (the clearing seems to widen as the sun clears the ridge)",
+        "transition_s": 3.0
+      }
+    ],
+    "must_hear": [
+      "the thrush above and to the right in the mist",
+      "the veena arriving from behind",
+      "the choir rising overhead in the last ten seconds"
+    ],
+    "deliverables": [
+      "stereo",
+      "immersive_7_1"
+    ],
+    "notes": "the sheet records intent; the mix, space and instrument presets execute it. The score's output_targets names the same deliverables, two-channel first; the 8-channel file is the 7.1 layout (L R C LFE Ls Rs Lb Rb)."
+  },
+  "expression": {
+    "sonic_picture": "The first ten seconds are a thin air bed, a drone, a hum and a few drops of dew-drop mbira with a veena asking a question and a thrush overhead; in the middle a violin leaps up and a lilting tune begins; at the arrival a timpani and a djembe land, voices answer them, and the last note is a high D that holds while the choir, the strings and the room ring on.",
+    "performer": "The violin breathes at the end of each phrase and leans into the leap; the veena slides into the first note of its phrase and lets it ring; the djembe player plays lighter in the song and fuller at the arrival, bass on the beat and slaps on the offbeats; the chant is a small group that answers the drum; the piano lets the left hand lead each bar.",
+    "producer_moves": "A one-and-a-half-beat vacuum before the arrival, a timpani floor under it, a room that opens at the welcome, an air bed kept thin and high so the music has room, and a choir that rises overhead.",
+    "anti_generic": "The generic version is a pad, a four-chord loop, a bell countdown and a stock flute; what stops it is the bar that changes with the light, the violin and veena trading phrases, and the silence before the arrival.",
+    "cues": [
+      {
+        "section": "Mist",
+        "arousal": "low",
+        "mode_register": "D major pentatonic, mid-low",
+        "tempo_trend": "steady, leaning forward in 7/8",
+        "dynamics": "pp rising to mp",
+        "articulation": "legato, slid",
+        "timbre": "soft attack, warm, a little dark"
+      },
+      {
+        "section": "Song",
+        "arousal": "medium",
+        "mode_register": "D Mohanam, mid",
+        "tempo_trend": "steady, lilting",
+        "dynamics": "mp rising to f",
+        "articulation": "legato violin, rolling piano",
+        "timbre": "warm, opening"
+      },
+      {
+        "section": "Welcome",
+        "arousal": "high",
+        "mode_register": "D major, wide",
+        "tempo_trend": "steady, driving",
+        "dynamics": "f rising to ff",
+        "articulation": "sustained, accented",
+        "timbre": "bright, full"
+      }
+    ],
+    "theme": {
+      "contour": "a leap up of a sixth, then a stepwise fall of a fifth",
+      "interval_character": "one leap and a run of steps, all inside the five notes of Mohanam",
+      "rhythm_cell": "long, long, short in 6/8 then long, long in 4/4",
+      "why_memorable": "the leap lands on the strong half of the bar and the fall is a scale a listener can sing",
+      "variation_plan": "answered by the veena a step higher in the song, lifted to the high A at the end of the song, restated in 4/4 at the arrival and climbed to the high D"
+    }
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "hopeful",
+      "joyful"
+    ],
+    "registers": [
+      "cinematic",
+      "orchestral"
+    ],
+    "scenes": [
+      "arrival",
+      "reveal"
+    ],
+    "tensions": [
+      "rising_line"
+    ],
+    "avoid": []
+  },
+  "piece_type": "ghats_dawn",
+  "gate_reason": "a 30-second melodic cue with one clear figure, judged like a melodic piece",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "in_s": 0.0,
+    "out_s": null,
+    "fps": null,
+    "duration_s": null,
+    "cuts": [],
+    "cut_source": null,
+    "motion_hits": 0,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only sheet"
+  },
+  "notes": "Every number is in the presets and the score; this sheet states intent.",
+  "harmony_plan": [
+    {
+      "section": "Mist",
+      "root": "D drone",
+      "why": "the tonic is the floor; the harmony only suspends over it",
+      "pedal": true
+    },
+    {
+      "section": "Song",
+      "root": "D",
+      "move": "I - vi - IV - Vsus - I/3 - IVadd9 over a D drone",
+      "counter_hook": "the veena answers a step higher on the vi and IV"
+    },
+    {
+      "section": "Welcome",
+      "root": "D",
+      "move": "IV - Vsus - vi - I(add9): a lift on the IV, an answer on the Vsus, the vi as the last doubt, then home",
+      "counter_hook": "the veena doubles the violin an octave below while the chant answers the djembe"
+    }
+  ]
+}

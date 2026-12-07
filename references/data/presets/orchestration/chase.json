@@ -1,0 +1,20 @@
+{
+  "name": "chase",
+  "what": "Chase: a low string ostinato engine, viola pulse, percussion ensemble, low brass hits, counter-hook strings, silence before each hit.",
+  "source": "common orchestral practice (Rimsky-Korsakov Principles of Orchestration 1922, public domain; Adler The Study of Orchestration). Starting values, not a transcription.",
+  "pulse_bpm": [120, 140],
+  "meter": [4, 4],
+  "lanes": {
+    "carrier": "string_ostinato_drive (low strings)",
+    "pulse": "cello pulse + percussion ensemble",
+    "answer": "violin runs answering in carrier rests",
+    "bed": "low brass pedal + string pad",
+    "colour": "hybrid pulse / riser"
+  },
+  "density_map": {"open": ["carrier", "pulse"], "build": ["carrier", "pulse", "bed"], "climax": ["carrier", "pulse", "answer", "bed", "colour"], "hit": ["bed", "colour"]},
+  "register": {"bass": [36, 48], "mid": [50, 69], "lead": [69, 84]},
+  "doubling": "bass doubles root an octave; never double the lead in the same register",
+  "rest_rule": "every section drops at least one lane; answer speaks only in carrier rests",
+  "hits": "low brass + strings together, riser into hit, silence_after_s before hit",
+  "idioms": ["string_ostinato_drive", "cello_pulse_8ths", "low_brass_pedal_pulse", "violin_runs_scale", "timpani_roll_to_hit"]
+}

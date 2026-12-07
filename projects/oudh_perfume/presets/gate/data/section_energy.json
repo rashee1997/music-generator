@@ -1,0 +1,50 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.7999999999999999,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.29999999999999993,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 0.80 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "Reveal",
+      "start_s": 0.0,
+      "end_s": 8.0,
+      "energy": 0.35,
+      "level_db": -29.927715672419204
+    },
+    {
+      "name": "Approach",
+      "start_s": 8.0,
+      "end_s": 21.3,
+      "energy": 0.6,
+      "level_db": -32.823219414503946
+    },
+    {
+      "name": "Desire",
+      "start_s": 21.3,
+      "end_s": 37.3,
+      "energy": 0.8,
+      "level_db": -25.810524679138677
+    },
+    {
+      "name": "Climax",
+      "start_s": 37.3,
+      "end_s": 50.7,
+      "energy": 1.0,
+      "level_db": -21.151319237545913
+    },
+    {
+      "name": "Button",
+      "start_s": 50.7,
+      "end_s": 58.7,
+      "energy": 0.7,
+      "level_db": -23.734266856713063
+    }
+  ]
+}

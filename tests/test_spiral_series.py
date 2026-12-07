@@ -52,6 +52,13 @@ def reference(score):
     return CEs, T_cds, CE_key, N, w_len
 
 
+class BarLength(unittest.TestCase):
+    def test_seven_eight_is_three_and_a_half_quarter_notes(self):
+        self.assertAlmostEqual(pa._beats_per_bar(dict(ts=[7, 8])), 3.5)
+        self.assertAlmostEqual(pa._beats_per_bar(dict(ts=[6, 8])), 3.0)
+        self.assertAlmostEqual(pa._beats_per_bar(dict(ts=[4, 4])), 4.0)
+
+
 def random_score(seed, n_notes=300, bars=40, key='D minor'):
     rng = np.random.default_rng(seed)
     notes = [dict(t=float(rng.uniform(0, bars * 4 - 2)), d=float(rng.choice([0.25, 0.5, 1.0, 2.0, 6.0])),

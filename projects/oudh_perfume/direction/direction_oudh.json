@@ -1,0 +1,476 @@
+{
+ "title": "Arabian Oudh Perfume",
+ "project": "60-second Arabian oudh perfume television commercial",
+ "version": 1,
+ "medium": "music",
+ "brief": "create a new project for arabian oudh perfume commercial for 60 sec beautiful ad music",
+ "audience": "luxury fragrance viewers on TV, social and in-store; heard over voice-over and product footage",
+ "purpose": "a 60-second luxury perfume ad in D Hijaz: the oud introduces the scent, ney and qanun bloom it, strings widen it, darbuka pulses the climax, oud button closes it",
+ "point_of_view": "the listener inside a golden-hour majlis smelling the oud as it opens",
+ "job": [
+  "introduce the oud as the perfume",
+  "build to an unmistakable climax at the product reveal",
+  "leave 250-3800 Hz free for voice-over",
+  "end on the tonic so the logo frame is clean"
+ ],
+ "story": "Reveal, Approach, Desire, Climax, Button: one oud line develops across the minute.",
+ "duration_s": 60.0,
+ "in_point_s": 0.0,
+ "out_point_s": 60.0,
+ "ending": "tail_out",
+ "feel": [
+  "luxurious",
+  "mysterious",
+  "warm",
+  "majestic"
+ ],
+ "avoid_feel": [
+  "busy",
+  "harsh",
+  "tense"
+ ],
+ "sections": [
+  {
+   "name": "Reveal",
+   "start_s": 0.0,
+   "end_s": 8.0,
+   "energy": 0.3,
+   "action": "bottle in golden light, oud alone",
+   "music": "oud hook and answer, ney drone",
+   "role": "place"
+  },
+  {
+   "name": "Approach",
+   "start_s": 8.0,
+   "end_s": 21.3,
+   "energy": 0.55,
+   "action": "fragrance blooming, hands, textiles",
+   "music": "oud hook, ney heterophony, qanun pools, pads enter",
+   "role": "build"
+  },
+  {
+   "name": "Desire",
+   "start_s": 21.3,
+   "end_s": 37.3,
+   "energy": 0.75,
+   "action": "wearer moves, scent remembered",
+   "music": "ney leads hook, oud answers, darbuka enters",
+   "role": "build"
+  },
+  {
+   "name": "Climax",
+   "start_s": 37.3,
+   "end_s": 50.7,
+   "energy": 1.0,
+   "action": "product reveal, full majlis",
+   "music": "full oud + darbuka + choir hums + strings",
+   "role": "peak"
+  },
+  {
+   "name": "Button",
+   "start_s": 50.7,
+   "end_s": 58.7,
+   "energy": 0.4,
+   "action": "logo and bottle hold",
+   "music": "oud final D and octave, strings tail",
+   "role": "button"
+  }
+ ],
+ "motifs": [
+  {
+   "name": "oudh hook",
+   "first_at_s": 0.0,
+   "shape": "D-Eb-F#-G-A-Bb-A-G-F#-Eb-D, opening rise then settle",
+   "returns": "varied at bars 3 and 7, carried by ney at bar 8, full at climax, final D at button"
+  }
+ ],
+ "instruments": [
+  "oud",
+  "ney",
+  "qanun",
+  "darbuka",
+  "strings_swell",
+  "oudh_choir"
+ ],
+ "avoid_sounds": [
+  "electronic beat",
+  "bell shimmer",
+  "synth pad"
+ ],
+ "pulse": "darbuka from section 3",
+ "tempo_bpm": [
+  90,
+  90
+ ],
+ "meter": {
+  "plan": "4/4",
+  "why": "the pulse is the subject from section 3: a Khaleeji doum-tak groove in 4/4 that the oud floats over; 4/4 is chosen because a steady heartbeat sells perfume, not because it is the default",
+  "considered": [
+   {
+    "meter": "12/8",
+    "rejected_because": "a rolling Gulf 12/8 swing would groove the whole minute; the brief wants luxury first, groove second, so 12/8 over-rhythms the reveal"
+   },
+   {
+    "meter": "6/8",
+    "rejected_because": "a desert sway in 6/8 with Samri feel is beautiful but too folkloric for a product ad; 4/4 keeps the reveal spacious"
+   }
+  ]
+ },
+ "key": "D",
+ "mode": "hijaz",
+ "energy": 0.7,
+ "space": "oudh_room",
+ "hits_at": [
+  37.3
+ ],
+ "hits": [
+  {
+   "t": 37.3,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "full majlis arrives at the reveal",
+   "why": "the climax is the cue's own crest, one beat grounded so the cut lands first"
+  }
+ ],
+ "mix_intent": {
+  "hero": "oud",
+  "support": [
+   "ney",
+   "qanun"
+  ],
+  "sits_under": [
+   "voice-over"
+  ],
+  "must_hear": [
+   "oud in the first 2 s",
+   "oud hook return",
+   "nothing masking 250-3800 Hz while narration speaks"
+  ],
+  "leave_free_hz": [
+   250,
+   3800
+  ],
+  "executed_by": "score carries mix_intent; mix preset lead_carve enabled from_intent"
+ },
+ "loudness_lufs": -16.0,
+ "true_peak_max": -1.5,
+ "delivery": {
+  "format": "wav",
+  "sample_rate": 48000,
+  "bit_depth": 24,
+  "stage": "broadcast",
+  "output_targets": [
+   "stereo"
+  ],
+  "played_on": "TV, social, in-store, headphones"
+ },
+ "references": [
+  "in words: a solo oud over a slow desert hum, the colour of a luxury perfume film, no electronics"
+ ],
+ "idiom": {
+  "tradition": "pan-Arab maqam hijaz, Khaleeji majlis idiom",
+  "why": "the brief names Arabian oudh: hijaz is desert mystique and the oud is its voice (research arabic)",
+  "conventions": [
+   "same melody layered in heterophony (oud + ney)",
+   "doum-tak separation, no muddy 400 Hz",
+   "lower-jins melody before upper-jins modulation"
+  ],
+  "avoid_conventions": [
+   "Western chord harmony under a maqam melody",
+   "electronic beat over the reveal",
+   "pentatonic noodling as 'Arabic' shorthand"
+  ],
+  "cues": {
+   "mode": "D hijaz (D Eb F# G A Bb C)",
+   "tempo": "90 bpm 4/4",
+   "articulation": "legato pluck, long tenuto holds",
+   "density": "1 voice, then 3, then 5, then full",
+   "ornamentation": "one grace turn on the hook return"
+  },
+  "sources": [
+   "knowledgebase/cultures/arabic.md",
+   "reports/research_arabian_oudh.md"
+  ]
+ },
+ "instrumentation": {
+  "why": "one hero (oud) with two answers (ney, qanun), a late pulse (darbuka) and a luxury bed (strings + choir)",
+  "parts": [
+   {
+    "part": "oud",
+    "preset": "oud",
+    "family": "plucked",
+    "role": "melody",
+    "why": "the perfume: carries the hook alone and the button",
+    "backend": "synth:oud (modelled waveguide)",
+    "rejected": [
+     {
+      "instrument": "GM lute",
+      "because": "a GM lute reads as Renaissance, not oud"
+     },
+     {
+      "instrument": "synth guitar",
+      "because": "wrong body and attack"
+     }
+    ],
+    "articulations": [
+     "legato",
+     "tenuto"
+    ],
+    "range": "D4-D5 hook, final D4"
+   },
+   {
+    "part": "ney",
+    "preset": "ney",
+    "family": "blown_reed",
+    "role": "lead",
+    "why": "the breath of the desert answering the oud in heterophony",
+    "backend": "synth:ney (modelled)",
+    "rejected": [
+     {
+      "instrument": "GM flute",
+      "because": "too Western; ney breath carries the idiom"
+     },
+     {
+      "instrument": "vocal solo",
+      "because": "words would fight the voice-over"
+     }
+    ],
+    "articulations": [
+     "legato",
+     "tenuto"
+    ],
+    "range": "D4-C6"
+   },
+   {
+    "part": "qanun",
+    "preset": "qanun",
+    "family": "plucked",
+    "role": "chord",
+    "why": "shimmer pools under the hook, the fragrance blooming",
+    "backend": "synth:qanun (modelled)",
+    "rejected": [
+     {
+      "instrument": "GM harp",
+      "because": "the qanun cascade is the idiom"
+     },
+     {
+      "instrument": "piano",
+      "because": "a Western chordal bed would flatten the maqam"
+     }
+    ],
+    "articulations": [
+     "staccato pools",
+     "gliss tail"
+    ],
+    "range": "E4-E6 pools"
+   },
+   {
+    "part": "darbuka",
+    "preset": "darbuka",
+    "family": "struck_membrane",
+    "role": "drum",
+    "why": "doum-tak pulse from Desire to the button",
+    "backend": "synth:darbuka (modelled)",
+    "rejected": [
+     {
+      "instrument": "GM drum kit",
+      "because": "Western kit would break the majlis"
+     },
+     {
+      "instrument": "frame drum synth",
+      "because": "darbuka separates doum and tak cleanly"
+     }
+    ],
+    "articulations": [
+     "doum",
+     "tak"
+    ],
+    "range": "doum centre + tak rim"
+   },
+   {
+    "part": "strings_swell",
+    "preset": "strings_swell",
+    "family": "bowed",
+    "role": "pad",
+    "why": "luxury bed that widens at the climax without adding an idea",
+    "backend": "GM string ensemble (layer under custom parts)",
+    "rejected": [
+     {
+      "instrument": "synth pad",
+      "because": "the brief forbids a generic synth bed"
+     }
+    ],
+    "articulations": [
+     "swell"
+    ],
+    "range": "D3-D5 dyads"
+   },
+   {
+    "part": "oudh_choir",
+    "preset": "oudh_choir",
+    "family": "voice",
+    "role": "vocal",
+    "why": "desert hum texture in the climax only, a fullness not a lead",
+    "backend": "vocal engine hum",
+    "rejected": [
+     {
+      "instrument": "choir pad",
+      "because": "a bright choir would read Western"
+     }
+    ],
+    "articulations": [
+     "hum"
+    ],
+    "range": "D4-D5 hums"
+   }
+  ],
+  "vocabulary": [
+   "risha",
+   "tarab",
+   "doum",
+   "tak"
+  ]
+ },
+ "acoustics": {
+  "why": "an intimate majlis: warm wood, short pre-delay, 1.4s sandstone tail that lets the oud breathe without echoing the bottle",
+  "space": "oudh_room",
+  "room": {
+   "geometry": "majlis 8 x 6 m, wood panels, carpet and cushions",
+   "rt60_s": [
+    1.2,
+    1.6
+   ],
+   "materials": "wood, sandstone, textiles"
+  },
+  "sources": [
+   "reports/research_arabian_oudh.md"
+  ],
+  "measurements": [
+   "No measurement found: ESTIMATE the 1.4s tail from the brief's intimate luxury room"
+  ]
+ },
+ "predicted_gate_conflicts": [],
+ "spatial_staging": {
+  "oud": {
+   "azimuth": 0.0,
+   "elevation": 6.0,
+   "distance": 1.5,
+   "space": "oudh_room"
+  },
+  "ney": {
+   "azimuth": -12.0,
+   "elevation": 14.0,
+   "distance": 1.8,
+   "space": "oudh_room"
+  },
+  "qanun": {
+   "azimuth": 38.0,
+   "elevation": 10.0,
+   "distance": 2.4,
+   "space": "oudh_room"
+  },
+  "darbuka": {
+   "azimuth": 0.0,
+   "elevation": 0.0,
+   "distance": 2.2,
+   "space": "oudh_room"
+  },
+  "strings_swell": {
+   "azimuth": -14.0,
+   "elevation": 18.0,
+   "distance": 3.4,
+   "space": "oudh_room"
+  },
+  "oudh_choir": {
+   "azimuth": 20.0,
+   "elevation": 22.0,
+   "distance": 3.0,
+   "space": "oudh_room"
+  }
+ },
+ "expression": {
+  "sonic_picture": "First 10 seconds: a solo oud over a desert hum in a warm majlis. Middle: ney and qanun bloom around the oud, drums arrive. Last note: oud final D on the room tail.",
+  "performer": "The oud player breathes between phrases and leans on the hook's A; the darbuka player keeps doum deep and tak bright; the strings swell and let go.",
+  "producer_moves": "A filter opening into the climax, a full stop half a beat before the button, reverb throw on the final D.",
+  "anti_generic": "No synth pad, no pop beat, no bell: one maqam melody shared by oud and ney is what makes it Arabian and unmistakably oudh.",
+  "cues": [
+   {
+    "section": "Reveal",
+    "arousal": "low",
+    "mode_register": "hijaz, mid",
+    "tempo_trend": "steady 90",
+    "dynamics": "mp to mf",
+    "articulation": "legato pluck",
+    "timbre": "warm, woody"
+   },
+   {
+    "section": "Climax",
+    "arousal": "high",
+    "mode_register": "hijaz, wide",
+    "tempo_trend": "steady 90",
+    "dynamics": "f",
+    "articulation": "full, driving",
+    "timbre": "bright blossom"
+   }
+  ],
+  "theme": {
+   "contour": "arch: rise D-A then fall A-D",
+   "interval_character": "steps with one fourth leap Eb-F#",
+   "rhythm_cell": "long, short, short, long",
+   "why_memorable": "the b2-Eb against the tonic is the scent's signature and never moves",
+   "variation_plan": "answer motif calmer, ney carrier in Desire, final D alone"
+  }
+ },
+ "focus": "melody",
+ "intent": {
+  "emotions": [
+   "mysterious",
+   "majestic"
+  ],
+  "registers": [
+   "cinematic"
+  ],
+  "scenes": [
+   "reveal",
+   "arrival"
+  ],
+  "tensions": [
+   "rising_line"
+  ],
+  "avoid": [
+   "tense"
+  ]
+ },
+ "piece_type": "arabian_oudh_perfume",
+ "gate_reason": "A luxury melodic ad with a late groove: judged like cinematic with a groove under the climax.",
+ "harmony_plan": [
+  {
+   "section": "Reveal",
+   "root": "D drone",
+   "why": "the oud owns the tonic; harmony would clutter the bottle",
+   "pedal": true
+  },
+  {
+   "section": "Approach",
+   "move": "pad dyads D, then Eb bII lift, back to D",
+   "counter_hook": "ney doubles the oud hook"
+  },
+  {
+   "section": "Desire",
+   "move": "D pedal under ney hook",
+   "counter_hook": "oud answers"
+  },
+  {
+   "section": "Climax",
+   "move": "D pedal, full pad, choir roots",
+   "counter_hook": "oud hook at full velocity"
+  },
+  {
+   "section": "Button",
+   "root": "D tonic held",
+   "why": "the ad ends where it began",
+   "pedal": true
+  }
+ ],
+ "notes": "60s perfume ad; see STATUS.md for craft pass, development and lessons."
+}

@@ -1,0 +1,109 @@
+{
+  "duration_s": 61.4284126984127,
+  "sections": [
+    {
+      "name": "first snap",
+      "start_s": 0.0,
+      "end_s": 12.0,
+      "dyn": 0.28
+    },
+    {
+      "name": "the pursuit",
+      "start_s": 12.0,
+      "end_s": 30.0,
+      "dyn": 0.62
+    },
+    {
+      "name": "the pass",
+      "start_s": 30.0,
+      "end_s": 39.0,
+      "dyn": 0.92
+    },
+    {
+      "name": "second wind",
+      "start_s": 39.0,
+      "end_s": 54.0,
+      "dyn": 1.0
+    },
+    {
+      "name": "edge of the dark",
+      "start_s": 54.0,
+      "end_s": 60.0,
+      "dyn": 0.55
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "dread_strings",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "forest_bed",
+      "PASS"
+    ],
+    [
+      2.3684,
+      "stem.tick",
+      "paw_pipa",
+      "PASS"
+    ],
+    [
+      3.0302,
+      "stem.tick",
+      "pursuit_bass",
+      "PASS"
+    ],
+    [
+      24.0094,
+      "stem.tick",
+      "pressure_pulse",
+      "PASS"
+    ],
+    [
+      26.9053,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      28.6212,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      36.1173,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      40.6164,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      42.6457,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      52.2954,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      53.266,
+      "clicks",
+      "master",
+      "FAIL"
+    ]
+  ]
+}

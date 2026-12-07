@@ -1,0 +1,121 @@
+{
+  "kind": "instrument",
+  "name": "ghatam",
+  "summary": "Ghatam: Earthy, metallic-clay ring with a Helmholtz boom from the mouth.",
+  "engine": "instrument/2",
+  "range": [
+    36,
+    60
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.4
+  },
+  "voices": [
+    {
+      "name": "head",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0015
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "t60": 0.424,
+          "damp_exp": 0.8,
+          "gain_exp": 1.0,
+          "strike_spread": 0.2,
+          "ratios": [
+            1.0,
+            1.5,
+            1.98,
+            2.44,
+            2.9
+          ]
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "kettle",
+      "gain_db": -4.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.002
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 90.0,
+          "n": 2,
+          "ratios": [
+            1.0,
+            1.7
+          ],
+          "t60": 0.096,
+          "damp_exp": 0.7,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    },
+    {
+      "name": "mallet",
+      "gain_db": -30.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.004,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            300,
+            4000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "The fingers and palm strike the clay shell and the mouth. A clay pot with no membrane: the shell rings when struck and the mouth gives a low Helmholtz resonance. The recipe borrows a membrane-based timpani voice; a clay shell plus Helmholtz resonance is the right model. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (ghatam has no membrane; second-hand, from search summaries, not read in full)"
+  ],
+  "family": "struck_pitched",
+  "character": "A ghatam, the clay-pot drum of the south: a low boom, a tuned slap and a ringing finger stroke, keeping the 7/8, 6/8 and 4/4 pulse in the same eighth-note unit.",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 6.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 6.0
+  },
+  "spatial": {
+    "azimuth": 80,
+    "elevation": 0.0,
+    "distance": 2.2,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  }
+}

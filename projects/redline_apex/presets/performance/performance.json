@@ -1,0 +1,17 @@
+{
+  "name": "performance",
+  "character": "The GM SoundFont layers here (harp, cello, music box, marimba, tuba, choir, strings, taiko, synth bass, power kit) have one sample per key and one microphone set, so the piece asks for no round robin, key-off, legato or extra mics. The modelled layers of each hybrid carry their own takes and simulated microphone positions; the piece asks for neither a recorded microphone set nor a key-off sample from them.",
+  "note": "Declared off because soundbank_audit shows one variant, no key-off bank, no legato bank and one mic set for these programs. A feature is inert until the engine can deliver it; nothing here is claimed.",
+  "round_robin": {
+    "enabled": false
+  },
+  "release": {
+    "enabled": false
+  },
+  "legato": {
+    "enabled": false
+  },
+  "mics": {
+    "enabled": false
+  }
+}

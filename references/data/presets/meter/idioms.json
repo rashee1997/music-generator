@@ -38,6 +38,6 @@
      "pulse_is_subject": false, "source": "references/workflow/music-direction.md section 2.14", "status": "starting value"},
     {"id": "pulse_is_the_subject", "words": ["groove", "four on the floor", "edm", "house", "techno", "trance", "march", "loop", "trailer hit", "club", "dance floor", "trap", "drill"],
      "meters": [{"meter": "4/4", "grouping": "4", "feel": "the pulse is the subject; say so in `why`"}, {"meter": "4/4", "grouping": "3+3+2", "feel": "a 4/4 bar with a dem-dem-dem accent grid (a tresillo): odd inside, square outside"}],
-     "pulse_is_subject": true, "source": "AGENTS.md section 4 (EDM); references/workflow/music-direction.md section 2.14", "status": "starting value"}
+     "pulse_is_subject": true, "source": "CHECKLIST.md section 4 (EDM); references/workflow/music-direction.md section 2.14", "status": "starting value"}
   ]
 }

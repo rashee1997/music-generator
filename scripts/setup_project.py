@@ -109,7 +109,7 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
         d.mkdir(parents=True, exist_ok=True)
 
-    # The emotion arc is mandatory too (AGENTS.md step 4.10). The template is invalid on purpose - an empty brief, no research and
+    # The emotion arc is mandatory too (CHECKLIST.md step 4.10). The template is invalid on purpose - an empty brief, no research and
     # placeholder words - so the pipeline's [EMOTION] stage says it is unfilled until the brief and the research are written in.
     chem_dir = gate_dir / 'chem'
     chem_dir.mkdir(parents=True, exist_ok=True)
@@ -607,7 +607,7 @@ The pipeline will not render until a note cites the knowledge base and lists at 
     print("                            spectral profiles, space, sidechain, mastering profile; role_chains written out)")
     print("      sfx/                 (one-hit effects; empty: the shipped defaults work until you tune one)")
     print("      gate/                (this piece's gate profile: gate_profiles.py new <name> --project <dir>)")
-    print("      gate/chem/emotion_arc.json   (MANDATORY: the emotions each section carries, from the brief and the research; AGENTS.md 4.10)")
+    print("      gate/chem/emotion_arc.json   (MANDATORY: the emotions each section carries, from the brief and the research; CHECKLIST.md 4.10)")
     if ambience:
         print("      environments/        (forest_canopy_3d.json)")
     print("    reference/             (measured real-sound metrics: reference/<slug>.json; empty until the research measures one)")

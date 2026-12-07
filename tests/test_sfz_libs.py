@@ -25,6 +25,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 import zipfile
 from pathlib import Path
 
@@ -277,6 +278,22 @@ class GateAndRefs(Base):
             if old:
                 os.environ['SFIZZ_RENDER'] = old
         self.assertEqual([p for p in out if 'Patches' in p or 'get fake' in p], [])
+
+    def test_cpu_path_satisfies_the_engine_requirement(self):
+        self.get()
+        old = os.environ.pop('SFIZZ_RENDER', None)
+        try:
+            os.environ['SFIZZ_RENDER'] = str(Path(self.proj, 'no_such.exe'))
+            with mock.patch('sfz_cpu.available', return_value=True), \
+                 mock.patch('sfz_cpu.info', return_value={'engine': 'pysfizz', 'version': '0.1.3'}):
+                out = sl.sfz_problems(self.score(), self.proj)
+                warn = sl.sfz_warnings(self.score(), self.proj)
+        finally:
+            os.environ.pop('SFIZZ_RENDER', None)
+            if old:
+                os.environ['SFIZZ_RENDER'] = old
+        self.assertFalse(any('engine' in p for p in out), out)
+        self.assertTrue(any('CPU path' in w for w in warn), warn)
 
     def test_no_sfz_track_no_rows(self):
         self.assertEqual(sl.sfz_problems({'tracks': [{'name': 'p', 'instrument': 'piano'}]}, self.proj), [])

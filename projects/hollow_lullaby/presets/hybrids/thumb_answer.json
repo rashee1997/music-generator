@@ -1,0 +1,87 @@
+{
+  "name": "thumb_answer",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    48,
+    87
+  ],
+  "character": "INVENTED. The answer from a nursery shelf: thumb-piano tines (modelled) over sampled echoing drops, so each answer is a plucked tine and its own distant echo.",
+  "layers": [
+    {
+      "name": "tines",
+      "source": "model",
+      "instrument": "thumb_tines",
+      "gain_db": -3.0,
+      "pitch_range": [
+        48,
+        87
+      ],
+      "why": "mbira tines with partials near 5x and 14x (project preset thumb_tines, scaffolded from the world-instrument database)"
+    },
+    {
+      "name": "echo",
+      "source": "sf2",
+      "instrument": "echo_drops",
+      "gain_db": -10.0,
+      "hpf_hz": 300,
+      "why": "echoing sampled drops give each pluck a bloom"
+    }
+  ],
+  "sources": [
+    "knowledgebase/cultures/african.md and the world-instrument database entry for the mbira (McNeil and Mitran 2008, second-hand)",
+    "The echo layer is a General MIDI SoundFont program. STARTING VALUES; not auditioned."
+  ],
+  "spatial": {
+    "azimuth": -70,
+    "elevation": 20,
+    "distance": 4.5,
+    "space": "hollow_lullaby_room",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.25,
+      "keyframes": [
+        {
+          "section": "Invocation",
+          "azimuth": -110,
+          "elevation": 18,
+          "distance": 7.0
+        },
+        {
+          "section": "Theme",
+          "azimuth": -70,
+          "elevation": 20,
+          "distance": 4.5
+        },
+        {
+          "section": "Haunting",
+          "azimuth": 70,
+          "elevation": 22,
+          "distance": 3.5
+        },
+        {
+          "section": "Apparition",
+          "azimuth": -100,
+          "elevation": 12,
+          "distance": 2.4
+        },
+        {
+          "section": "Return",
+          "azimuth": 100,
+          "elevation": 14,
+          "distance": 6.0
+        }
+      ]
+    }
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 14.0,
+    "drift_ms": 10.0,
+    "vel_sigma": 6.0
+  },
+  "role": "counter",
+  "family": "struck_pitched"
+}

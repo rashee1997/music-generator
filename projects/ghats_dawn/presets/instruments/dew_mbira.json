@@ -1,0 +1,151 @@
+{
+  "kind": "instrument",
+  "name": "dew_mbira",
+  "summary": "INVENTED: a Shona mbira re-tuned as falling dew: a glassy tine with a droplet ring above it and a little rattle, not a real instrument.",
+  "engine": "instrument/2",
+  "range": [
+    48,
+    87
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "tine",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0006
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 3,
+          "ratios": [
+            1.0,
+            4.2,
+            11.3
+          ],
+          "t60": 1.1,
+          "t60_at_hz": 261.6,
+          "damp_exp": 1.0,
+          "gain_exp": 1.2,
+          "strike_spread": 0.1
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4,
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "rattle",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.08,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            3000,
+            8000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    },
+    {
+      "name": "droplet",
+      "gain_db": -14.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 2,
+          "ratios": [
+            2.0,
+            6.1
+          ],
+          "t60": 0.35,
+          "damp_exp": 1.0,
+          "gain_exp": 1.0,
+          "strike_spread": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "INVENTED: starting values. The mbira tine ratios 5 and 14 (McNeil and Mitran 2008) are replaced here by 4.2 and 11.3 to read as a glass drop, and a second modal droplet voice at 2x and 6.1x is added; none of this is a measurement of a real object.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (McNeil and Mitran 2008: overtones near 5x and 14x; second-hand, from search summaries, not read in full)"
+  ],
+  "character": "INVENTED instrument, not a real mbira: a thumb-plucked tine whose overtones sit nearer a glass drop (1 : 4.2 : 11.3) with a faint water-droplet ring, standing for dew falling from leaves in first light.",
+  "family": "plucked",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 9.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 7.0
+  },
+  "spatial": {
+    "azimuth": 110,
+    "elevation": 32.0,
+    "distance": 3.0,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.0,
+      "keyframes": [
+        {
+          "bar": 1,
+          "azimuth": 110,
+          "elevation": 32,
+          "distance": 3.0
+        },
+        {
+          "bar": 5,
+          "azimuth": -110,
+          "elevation": 38,
+          "distance": 3.2
+        },
+        {
+          "bar": 11,
+          "azimuth": 0,
+          "elevation": 52,
+          "distance": 3.4
+        },
+        {
+          "bar": 14,
+          "azimuth": 0,
+          "elevation": 52,
+          "distance": 3.4
+        }
+      ]
+    }
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 500.0
+  }
+}

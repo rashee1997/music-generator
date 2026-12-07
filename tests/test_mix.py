@@ -24,6 +24,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
 
+import mix_schema     # noqa: E402
 import mixer          # noqa: E402
 import quality_gate  # noqa: E402
 
@@ -37,6 +38,19 @@ def _tone(f, sec=12.0, amp=0.2):
 
 
 class CarveRule(unittest.TestCase):
+    """The static dip is a decision a mix preset makes (`auto_carve`), never a default.
+
+    A permanent 2 kHz cut on every bed, on top of the role chains' own 2.6-3 kHz bells, was the largest presence
+    loss on the harmony of a piece; `apply_lead_carve` is the signal-driven version and is preferred.
+    """
+
+    def setUp(self):
+        mixer.reset_context()
+        mixer._install(mix_schema.with_defaults({'auto_carve': {'enabled': True}}))
+
+    def tearDown(self):
+        mixer.reset_context()
+
     def test_beds_get_a_2k_dip_when_a_lead_is_present(self):
         specs = {'lead': dict(role='melody', eq=[]), 'pad': dict(role='pad', eq=[]), 'bass': dict(role='bass', eq=[])}
         mixer.carve_for_lead(specs)

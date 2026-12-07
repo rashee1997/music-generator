@@ -1,0 +1,48 @@
+{
+  "name": "hybrid_pulse",
+  "family": "synth",
+  "roles": [
+    "ostinato"
+  ],
+  "what": "Hybrid pulse: synth/percussive eighth engine under the orchestra, for trailer/chase drive.",
+  "register": [
+    48,
+    67
+  ],
+  "art": "staccato",
+  "cell_beats": 2,
+  "steps": [
+    [
+      0,
+      "r",
+      0.4,
+      1.0
+    ],
+    [
+      0.5,
+      "r",
+      0.4,
+      0.7
+    ],
+    [
+      1.0,
+      "8",
+      0.4,
+      0.9
+    ],
+    [
+      1.5,
+      "r",
+      0.4,
+      0.7
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "neighbour",
+    "octave_lift",
+    "thin"
+  ],
+  "cadence": "fill",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). Starting values, not a transcription."
+}

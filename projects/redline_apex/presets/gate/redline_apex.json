@@ -1,0 +1,16 @@
+{
+  "name": "redline_apex",
+  "character": "A 60 s stereo title theme for a racing game: a full form with an intro, two launches, a drift and a peak, looped end to start. It starts from the shipped game_loop profile because the piece is a loop and its pattern rows are relaxed for a groove cell that repeats by design, but it keeps every melodic row: the seven-note riff has to exist, develop and stay audible. The loop is sixty seconds exactly, so the seam is a delivery check, not a fade.",
+  "extends": "game_loop",
+  "focus": {
+    "roles": [
+      "melody",
+      "lead",
+      "vocal"
+    ],
+    "label": "a line the ear can follow",
+    "reason": "the piece declares a melody focus, so the glass-cello riff must be measurable as the figure; the pulse and the kit are rhythm, not the subject"
+  },
+  "rows": {},
+  "flags": []
+}

@@ -1,0 +1,48 @@
+{
+  "idea": "A driver threads a wet neon city at the start of a night race: the car's pulse is the floor, a seven-note riff is the car's signature, and at the final corner the whole hybrid band locks onto it for the last sixteen bars before the loop hands back to the grid.",
+  "hook": {
+    "track": "hook",
+    "at_bar": 9,
+    "shape": "seven eighths on the tonic, tonic, fifth, fourth, fifth, sixth, fifth: the car revs on one note, climbs to the fifth, hangs there and never lands; the last three notes lean forward over the 2+2+3 bar."
+  },
+  "form": [
+    "Ignition, bars 1-8: one sub hit and a tunnel tail; the pulse enters bar 3, a riser fills bars 7-8; the riff is withheld.",
+    "Launch, bars 9-24: the glass-cello riff states at bar 9 over the full pulse and kit, sequences up a third at 11, drops an octave at 17 and inverts at 19; the bell canon enters at 21.",
+    "Drift, bars 25-32: the kit drops out, the riff is fragmented and filtered, a rail-marimba pass crosses the field, the room tightens, then a snare roll and riser build into the apex.",
+    "Apex, bars 33-48: the riff returns in canon at the octave, braam stabs every two bars, the rail figure doubles, the theme augments at 43 and restates at 45; bar 48 lands the final hit on the fifth and the tonic rings into the loop point at 60.0 s."
+  ],
+  "orchestration": [
+    "hook: the glass-cello hybrid (rubbed glass over a sampled cello body) carries the seven-note riff, mp in the launch, p in the drift, f in the apex.",
+    "pulse: the hybrid pulse (waveguide pluck over a sampled harp body) plays the engine ostinato on chord roots and fifths, with five alternating cells so no two bars repeat exactly.",
+    "sub: a General MIDI synth bass doubles only the root of each chord an octave below the pulse, the low weight the console mix needs.",
+    "canon: the steel-music-box hybrid echoes the riff one eighth late and an octave up in the apex, a high metallic light over the band.",
+    "rails: the rail-marimba hybrid (invented steel rails over a sampled marimba) is the passing scenery: a metallic arpeggio that crosses the stereo field once in the drift and twice in the apex.",
+    "stabs: the braam hybrid (modelled low-brass swell over a sampled tuba) marks the section turns and every second bar of the apex, never on every beat.",
+    "choir: the breath-choir hybrid (flute breath over a sampled choir) is a wide, quiet pad in the drift and the apex only.",
+    "drive: a power drum kit plays the 2+2+3 pulse, kick on 1, 3 and 5, snare on 2 and 7, with a different fill every phrase.",
+    "risers: the riser hybrid (modelled bow swell over sampled strings) fills the two bars into the launch and the four bars into the apex.",
+    "hits: the trailer-impact hybrid lands the four structural hits; the pulse, kit, sub and stabs are anchors at the centre, the riff, bells, rails and choir move."
+  ],
+  "bold_choices": [
+    {
+      "choice": "the whole cue is 7/8 grouped 2+2+3, forty-eight bars at 168 BPM, exactly 60.0 seconds",
+      "why": "the uneven bar gives the pulse a limp a listener reads as a gear change, and the exact bar count makes the loop point land on the grid instead of in a fade",
+      "evidence": "score ts [7,8], bpm 168, plan sections start_bar 1, 9, 25, 33 and end_bar 48"
+    },
+    {
+      "choice": "the melody is a hybrid instrument that does not exist, a glass-cello, and it states the riff low enough at bar 17 that only its recorded cello body can play",
+      "why": "the glass gives the theme a neon edge the sampled cello cannot, and dropping below the model's own range makes the low statement a colour change rather than a volume change",
+      "evidence": "hook preset hybrid:glass_cello (model pitch_range 60-96, cello body 36-96); hook bar 17 at F#3 = 54"
+    },
+    {
+      "choice": "the final hit lands on the fifth, not the tonic, and the loop point is one bar of ringing tonic behind it",
+      "why": "a game theme that ends resolved stops the loop; ending on the fifth leaves the ear leaning into bar 1 again, which is what a title loop needs",
+      "evidence": "hook bar 47 ends on C#5; hits at 58.75 s; the tonic F#2 sustains to 60.0 s"
+    }
+  ],
+  "generic_version": "A four-on-the-floor kick, an eight-bar EDM build with a white-noise riser, a stock brass 'epic' hit and a supersaw playing a four-chord loop, with a car-engine sample pasted on top.",
+  "copy_ok": [
+    "sub",
+    "hits"
+  ]
+}

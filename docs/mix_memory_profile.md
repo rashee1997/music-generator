@@ -188,7 +188,7 @@ So the ranking is unambiguous:
 4. Everything else (lead carve, ducking curves, metering) is small.
 
 What is left to do there, in the order the numbers support, is in the plan below. Anything that changes
-the arithmetic must keep the gate rows within 0.01 LU and 0.1 dB (AGENTS.md section 7, rule 17b).
+the arithmetic must keep the gate rows within 0.01 LU and 0.1 dB (CHECKLIST.md section 7, rule 17b).
 
 ---
 

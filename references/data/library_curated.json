@@ -1,0 +1,566 @@
+{
+  "_what": "Curated library entries whose licence was read at the primary source (repository licence field, licence file, or the project's own licence page). Merged into references/data/library_catalog.json by scripts/library_catalog.py; a curated entry wins over an upstream index entry for the same source.",
+  "_provenance": "Fetched and read 2026-12-04. Each entry says where: `provenance`. A licence that could not be read is not here; it stays `unread` in the upstream half of the catalog.",
+  "libraries": [
+    {
+      "id": "vsco2_ce",
+      "name": "VSCO 2 Community Edition",
+      "author": "Versilian Studios LLC",
+      "category": "Orchestra",
+      "aliases": [
+        "vsco",
+        "vsco2",
+        "vs chamber orchestra"
+      ],
+      "licence": "CC0-1.0",
+      "licence_class": "cc0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0",
+      "homepage": "https://versilian-studios.com/vsco-community",
+      "size": "2.3 GB",
+      "version": "2.1.1",
+      "description": "Open orchestral subset with the common articulations as WAV + SFZ, recorded dry to lightly roomed. The strongest CC0 orchestral source; chamber and hall sets carry their own room.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "mallets",
+        "keys"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/sgossner/VSCO-2-CE.git",
+      "ref": "master",
+      "root": ".",
+      "parts": {
+        "strings": {
+          "paths": [
+            "Strings"
+          ],
+          "what": "violins, violas, cellos, basses, ensembles, pizzicato, tremolo"
+        },
+        "brass": {
+          "paths": [
+            "Brass"
+          ],
+          "what": "horn, trumpet, trombone, tuba"
+        },
+        "woodwinds": {
+          "paths": [
+            "Woodwinds"
+          ],
+          "what": "flute, oboe, clarinet, bassoon"
+        },
+        "percussion": {
+          "paths": [
+            "Percussion",
+            "VSCO 1 Percussion"
+          ],
+          "what": "orchestral percussion, timpani, bass drum"
+        },
+        "keys": {
+          "paths": [
+            "Keys"
+          ],
+          "what": "piano, organ, harpsichord"
+        },
+        "misc": {
+          "paths": [
+            "Miscellania Raw"
+          ],
+          "what": "one-shots and world colours"
+        }
+      },
+      "ingest": "SFZ: sfz_render (sfz_py / sfizz). WAV: library_ingest -> soundbank_build -> soundbank_audit.",
+      "provenance": "github.com/sgossner/VSCO-2-CE license field CC0-1.0 (GitHub API) + versilian-studios.com/vsco-community licence text fetched 2026-12-04",
+      "notes": "Chamber/hall sets resolve as recorded_wet (part_profile): they already hold their room, do not re-room them. Samples stay in the project, never committed."
+    },
+    {
+      "id": "vcsl",
+      "name": "Versilian Community Sample Library",
+      "author": "Versilian Studios LLC",
+      "category": "Misc",
+      "aliases": [
+        "vsl community"
+      ],
+      "licence": "CC0-1.0",
+      "licence_class": "cc0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "VCSL, Versilian Studios LLC, CC0 1.0",
+      "homepage": "https://versilian-studios.com/vcsl",
+      "size": "4+ GB",
+      "version": "1.2.2",
+      "description": "General-purpose CC0 library: 4000+ orchestral, world and experimental instruments with SFZ patches. Broadest CC0 source for colours the orchestra lacks.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "mallets",
+        "keys",
+        "guitar",
+        "folk",
+        "voice"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/sgossner/VCSL.git",
+      "ref": "master",
+      "root": ".",
+      "parts": {
+        "aerophones": {
+          "paths": [
+            "Aerophones"
+          ],
+          "what": "flutes, reeds, brass, whistles"
+        },
+        "chordophones": {
+          "paths": [
+            "Chordophones"
+          ],
+          "what": "strings, guitars, harps, zithers"
+        },
+        "idiophones": {
+          "paths": [
+            "Idiophones"
+          ],
+          "what": "mallets, bells, metal, glass"
+        },
+        "membranophones": {
+          "paths": [
+            "Membranophones"
+          ],
+          "what": "drums, timpani, world percussion"
+        },
+        "electrophones": {
+          "paths": [
+            "Electrophones"
+          ],
+          "what": "synths, TX81Z"
+        }
+      },
+      "ingest": "SFZ: sfz_render. WAV: library_ingest -> soundbank_build.",
+      "provenance": "github.com/sgossner/VCSL license CC0-1.0 (GitHub API) + repository README",
+      "notes": "World and experimental instruments: the palette widener, not a section library."
+    },
+    {
+      "id": "sso",
+      "name": "Sonatina Symphonic Orchestra",
+      "author": "Mattias Westlund; Peter Eastman",
+      "category": "Orchestra",
+      "aliases": [
+        "sonatina",
+        "sso"
+      ],
+      "licence": "CC Sampling Plus 1.0",
+      "licence_class": "sampling_plus",
+      "licence_url": "https://creativecommons.org/licenses/sampling+/1.0/",
+      "attribution": "Sonatina Symphonic Orchestra, Mattias Westlund and Peter Eastman, CC Sampling Plus 1.0",
+      "homepage": "https://github.com/peastman/sso",
+      "size": "1.39 GB",
+      "version": "4.0",
+      "description": "Free sampled orchestra with sustain, staccato, legato, pizzicato, tremolo, keyswitch and mod-wheel (performance) patches.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "strings_plucked"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/peastman/sso.git",
+      "ref": "master",
+      "root": "Sonatina Symphonic Orchestra",
+      "parts": {
+        "strings": {
+          "paths": [
+            "Strings - Notation",
+            "Strings - Performance",
+            "Samples/1st Violins",
+            "Samples/2nd Violins",
+            "Samples/Violas",
+            "Samples/Celli",
+            "Samples/Basses",
+            "Samples/Harp",
+            "Samples-looped"
+          ],
+          "what": "section strings and harp"
+        },
+        "brass": {
+          "paths": [
+            "Brass - Notation",
+            "Brass - Performance",
+            "Samples/Horn",
+            "Samples/Trumpet",
+            "Samples/Trombone",
+            "Samples/Tuba",
+            "Samples-looped"
+          ],
+          "what": "horns, trumpets, trombones, tuba"
+        },
+        "woodwinds": {
+          "paths": [
+            "Woodwinds - Notation",
+            "Woodwinds - Performance",
+            "Samples/Flute",
+            "Samples/Oboe",
+            "Samples/Clarinet",
+            "Samples/Bassoon",
+            "Samples-looped"
+          ],
+          "what": "flute, oboe, clarinet, bassoon"
+        },
+        "percussion": {
+          "paths": [
+            "Percussion",
+            "Samples/Timpani",
+            "Samples/Cymbals",
+            "Samples/Glockenspiel"
+          ],
+          "what": "timpani, cymbals, mallets"
+        }
+      },
+      "ingest": "sfz_render / sfz_py (v4 patches). Articulation patches exist: use keyswitch or separate patches per `art`.",
+      "provenance": "peastman/sso README, fetched 2026-12-04: \"SSO may be used and distributed under the terms of the Creative Commons Sampling Plus 1.0 license\"",
+      "notes": "Music made with it may be sold. The samples may NOT be redistributed commercially, so do not ship a converted SF2 bank built from SSO. bank_redistribute_ok is false."
+    },
+    {
+      "id": "nbo",
+      "name": "No Budget Orchestra",
+      "author": "Mihai Sorohan and contributors",
+      "category": "Orchestra",
+      "aliases": [
+        "no budget orchestra"
+      ],
+      "licence": "custom terms: commercial music use allowed, commercial sample libraries not",
+      "licence_class": "sampling_plus",
+      "licence_url": "https://github.com/ssj71/No-Budget-Orchestra/blob/master/license.txt",
+      "attribution": "No Budget Orchestra (Mihai Sorohan and contributors)",
+      "homepage": "https://github.com/ssj71/No-Budget-Orchestra",
+      "size": "~1 GB",
+      "description": "Sections and solo instruments (basses, cellos, clarinet, bassoon, choir, drums, keys) as SFZ over free samples.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "keys",
+        "voice",
+        "guitar"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/ssj71/No-Budget-Orchestra.git",
+      "ref": "master",
+      "root": ".",
+      "parts": {
+        "strings": {
+          "paths": [
+            "CelloSect",
+            "Basses",
+            "JgViolins",
+            "SoloCello",
+            "SoloViola",
+            "SoloViolin",
+            "SoloViolin2"
+          ],
+          "what": "cello section, basses, violins, solo strings"
+        },
+        "woodwinds": {
+          "paths": [
+            "ClarinetSect",
+            "BassoonSect",
+            "FluteSect",
+            "SaxSect",
+            "SoloClarinet",
+            "SoloBassoon",
+            "SoloFlute",
+            "Recorder",
+            "Harmonica",
+            "Melodica"
+          ],
+          "what": "clarinet, bassoon, flute, saxophones, solos"
+        },
+        "brass": {
+          "paths": [
+            "TromboneSect",
+            "TrumpetSect",
+            "Tubas",
+            "SoloTrombone",
+            "SoloTrumpet",
+            "SoloTuba",
+            "TrumpetMute"
+          ],
+          "what": "trombones, trumpets, tubas, solos"
+        },
+        "percussion": {
+          "paths": [
+            "Timpani",
+            "OrchBassDrum",
+            "OrchCym",
+            "Glock",
+            "Marimba",
+            "MslpVibes",
+            "Chimes",
+            "Tabla",
+            "Timbales",
+            "AVL_Drumkits_1.0",
+            "AVL_Drumkits_Percussion-1.0",
+            "gmkit",
+            "BrushKit",
+            "Snare",
+            "Kick"
+          ],
+          "what": "timpani, bass drum, cymbals, mallets, kits"
+        },
+        "keys": {
+          "paths": [
+            "LittleLizardPiano_LSfix",
+            "Rhodes",
+            "StereoRhodes",
+            "Wurly",
+            "Wurt",
+            "hpiano",
+            "dx7_piano",
+            "B3",
+            "Clavinet",
+            "Accordion",
+            "Farfisa",
+            "Calliope",
+            "Mellowtron"
+          ],
+          "what": "piano, Rhodes, organ, clavinet"
+        },
+        "voice": {
+          "paths": [
+            "Choir"
+          ],
+          "what": "choir"
+        },
+        "guitar": {
+          "paths": [
+            "Nylon",
+            "SteelGtr",
+            "Strat",
+            "StereoLesPaul",
+            "YamahaGtr",
+            "Banjo",
+            "RealBanjo",
+            "Mandolin",
+            "FenderPick",
+            "Rickenbacker"
+          ],
+          "what": "acoustic and electric guitars, banjo, mandolin"
+        },
+        "bass_guitar": {
+          "paths": [
+            "AcousBass",
+            "FenderBass2",
+            "JazzBass",
+            "GretchBass",
+            "Rickenbacker",
+            "SoloBass",
+            "pastabass",
+            "Fretless"
+          ],
+          "what": "electric and acoustic bass guitars"
+        },
+        "world": {
+          "paths": [
+            "AfricanDrum",
+            "SteelDrums",
+            "Tabla"
+          ],
+          "what": "world percussion colours"
+        }
+      },
+      "ingest": "sfz_render / sfz_py",
+      "provenance": "ssj71/No-Budget-Orchestra license.txt read 2026-12-04: (2) \"You may use the sample content as an integral part of your musical composition, in combination with other sounds, for both personal and commercial purpose\"; (1) may not be used for commercial sample libraries",
+      "notes": "Samples must not be sold as a library; music may be sold. bank_redistribute_ok is false."
+    },
+    {
+      "id": "meta_open_sound",
+      "name": "Meta Open Sound",
+      "author": "Meta Creative Audio",
+      "category": "Misc",
+      "aliases": [
+        "oculus audio pack",
+        "meta piano"
+      ],
+      "licence": "CC0-1.0 (instruments) / CC BY 4.0 (Oculus Audio Pack)",
+      "licence_class": "cc0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Meta Open Sound (CC0 1.0); Oculus Audio Pack CC BY 4.0",
+      "homepage": "https://github.com/facebookincubator/Meta-open-sound",
+      "size": "131 MB",
+      "description": "Multi-sampled piano, nylon guitar and steel guitar with design specs (note mapping, velocity layers) plus 289 game and VR sound effects.",
+      "families": [
+        "keys",
+        "guitar",
+        "percussion"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/facebookincubator/Meta-open-sound.git",
+      "ref": "main",
+      "root": ".",
+      "parts": {
+        "piano": {
+          "paths": [
+            "piano"
+          ],
+          "what": "velocity-layered piano, 24-bit WAV"
+        },
+        "guitar": {
+          "paths": [
+            "guitar"
+          ],
+          "what": "nylon and steel guitars"
+        },
+        "sfx": {
+          "paths": [
+            "sfx",
+            "index"
+          ],
+          "what": "game/VR effects, CC BY 4.0 (credit required)"
+        }
+      },
+      "ingest": "WAV: library_ingest -> soundbank_build. SFX: sfx:/env: presets.",
+      "provenance": "github.com/facebookincubator/Meta-open-sound license CC0-1.0 (GitHub API) + README licence section",
+      "notes": "The design spec per instrument documents the velocity layers, so a built bank has known layer counts. The Oculus Audio Pack needs a credit line."
+    },
+    {
+      "id": "iowa_mis",
+      "name": "University of Iowa Musical Instrument Samples",
+      "author": "Lawrence Fritts, University of Iowa EMS",
+      "category": "Orchestra",
+      "aliases": [
+        "iowa",
+        "mis",
+        "uiowa"
+      ],
+      "licence": "stated: may be used for any projects, without restrictions (no named licence)",
+      "licence_class": "pd",
+      "licence_url": "https://theremin.music.uiowa.edu/MIS.html",
+      "attribution": "University of Iowa Musical Instrument Samples (Electronic Music Studios)",
+      "homepage": "https://theremin.music.uiowa.edu/MIS.html",
+      "size": "~2 GB",
+      "description": "Anechoic solo instrument recordings at three dynamics (pp/mf/ff): the classic source for real velocity layers in winds, brass and strings.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "mallets",
+        "keys",
+        "guitar"
+      ],
+      "source_kind": "manual",
+      "manual": "https://theremin.music.uiowa.edu/MIS.html",
+      "parts": {
+        "woodwinds": {
+          "manual": "https://theremin.music.uiowa.edu/MIS.html",
+          "what": "flute, oboe, clarinet, bassoon, saxophones"
+        },
+        "brass": {
+          "manual": "https://theremin.music.uiowa.edu/MIS.html",
+          "what": "horn, trumpet, trombone, tuba"
+        },
+        "strings": {
+          "manual": "https://theremin.music.uiowa.edu/MIS.html",
+          "what": "violin, viola, cello, bass (1997 and 2012 sets)"
+        },
+        "percussion": {
+          "manual": "https://theremin.music.uiowa.edu/MIS.html",
+          "what": "marimba, xylophone, vibraphone, bells, cymbals, gongs"
+        }
+      },
+      "ingest": "AIFF/WAV: library_ingest -> soundbank_build (real pp/mf/ff layers).",
+      "provenance": "theremin.music.uiowa.edu/MIS.html fetched 2026-12-04: \"may be downloaded and used for any projects, without restrictions\"",
+      "notes": "Anechoic and dry: NOT recorded_wet, so it needs the project room. Three dynamics per note make a genuine multi-layer bank, which is why this is the best fix for 'loud is only louder'. No named licence: cite the page and the fetch date in the report."
+    },
+    {
+      "id": "philharmonia",
+      "name": "Philharmonia Orchestra Sound Samples",
+      "author": "Philharmonia Orchestra",
+      "category": "Orchestra",
+      "aliases": [
+        "philharmonia",
+        "philharmonia samples"
+      ],
+      "licence": "stated: free including commercial works; may not be sold or offered as samples",
+      "licence_class": "sampling_plus",
+      "licence_url": "https://philharmonia.co.uk/resources/sound-samples/",
+      "attribution": "Philharmonia Orchestra Sound Samples",
+      "homepage": "https://philharmonia.co.uk/resources/sound-samples/",
+      "size": "~4 GB total, per-family downloads",
+      "description": "Standard orchestral instruments plus guitar, mandolin, banjo and a large percussion set, free for any music including commercial releases.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "guitar",
+        "folk"
+      ],
+      "source_kind": "manual",
+      "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+      "parts": {
+        "woodwinds": {
+          "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+          "what": "woodwind family zip"
+        },
+        "brass": {
+          "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+          "what": "brass family zip"
+        },
+        "strings": {
+          "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+          "what": "strings family zip"
+        },
+        "percussion": {
+          "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+          "what": "percussion family zip"
+        }
+      },
+      "ingest": "WAV: library_ingest -> soundbank_build, or layer under a sustained patch.",
+      "provenance": "philharmonia.co.uk/resources/sound-samples licensing text fetched 2026-12-04: \"free to use these samples as you wish, including releasing them as part of a commercial work. The only restriction is that they must not be sold or made available 'as is'\"",
+      "notes": "Mostly isolated notes rather than a played multisample per interval: use it as an attack layer or for colour, not as the main section. bank_redistribute_ok is false."
+    },
+    {
+      "id": "freepats",
+      "name": "FreePats sound banks",
+      "author": "FreePats project and set authors",
+      "category": "Misc",
+      "aliases": [
+        "freepats",
+        "zenvoid"
+      ],
+      "licence": "per set: many CC0, some CC BY / GPL. Read the individual set page.",
+      "licence_class": "unread",
+      "licence_url": "https://freepats.zenvoid.org/",
+      "attribution": "FreePats project and each set author",
+      "homepage": "https://freepats.zenvoid.org/",
+      "size": "per set",
+      "description": "SF2/SFZ instrument sets by instrument: piano, organ, guitars, strings, reeds, flutes, synths, ethnic and percussion.",
+      "families": [
+        "keys",
+        "guitar",
+        "strings",
+        "woodwinds",
+        "brass",
+        "percussion",
+        "folk",
+        "mallets"
+      ],
+      "source_kind": "manual",
+      "manual": "https://freepats.zenvoid.org/",
+      "parts": {
+        "per-set": {
+          "manual": "https://freepats.zenvoid.org/",
+          "what": "choose the individual set page; the licence differs per set"
+        }
+      },
+      "ingest": "SF2: render_natural (audit first). SFZ: sfz_render.",
+      "provenance": "freepats.zenvoid.org reached 2026-12-04 and lists the sets; per-set licences were NOT read",
+      "notes": "The licence class is `unread` on purpose: 'FreePats' is not one licence. Read the set's own page, then add a curated entry for that set with its licence."
+    }
+  ]
+}

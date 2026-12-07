@@ -1,0 +1,32 @@
+{
+  "name": "braam",
+  "character": "An invented trailer braam: modelled low brass swell (periodic exciter through a formant stack) on a sampled low brass body, so the hit is both physical and recorded.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    45,
+    55
+  ],
+  "layers": [
+    {
+      "name": "swell",
+      "source": "model",
+      "instrument": "trumpet",
+      "gain_db": -3.0,
+      "why": "periodic brass flare model gives the swell"
+    },
+    {
+      "name": "body",
+      "source": "sf2",
+      "instrument": "tuba",
+      "gain_db": -6.0,
+      "hpf_hz": 60,
+      "why": "sampled low body under the swell"
+    }
+  ],
+  "sources": [
+    "Campbell; Stevenson and Campbell, nonlinear brass propagation (starting value)."
+  ],
+  "notes": "The range is where both layers can sound: the swell is the trumpet model, whose measured range starts at A2 (45), and the body is the sampled tuba. Asking for a note below 45 leaves the model layer unable to play it, so the preset does not claim one.",
+  "family": "blown_brass"
+}

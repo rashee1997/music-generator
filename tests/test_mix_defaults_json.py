@@ -76,6 +76,26 @@ class Scaffold(unittest.TestCase):
         self.assertIn('role_chains', body)
         self.assertIn('gain_staging', body)
 
+    def test_full_copies_the_shipped_strategies_and_cannot_downgrade_them(self):
+        """A `--full` scaffold is a copy of the shipped defaults, not a frozen older copy of them.
+
+        The template once carried its own strategy blocks and they drifted: it kept writing `strategy: legacy`
+        (every part to one reference loudness, no crest guard, so the written dynamic hierarchy was gone before the
+        mix) and `max_auto_cut_db: 0.0` (the carve cap silently off) after both had been fixed in
+        references/data/mix_defaults.json. A piece scaffolded that way sounded flatter and muddier than the same
+        score with no preset at all, which is the opposite of what a starting point should do.
+        """
+        body = self.run_scaffold(['--full'])
+        d = mix_schema.DEFAULTS
+        for key in ('gain_staging', 'dynamics', 'sidechain', 'automation', 'sympathetic_resonance', 'space'):
+            self.assertEqual(body[key], d[key], key)
+        self.assertEqual(body['spectral']['max_auto_cut_db'], d['spectral']['max_auto_cut_db'])
+        self.assertEqual(body['spectral']['profiles'], d['spectral']['profiles'])
+        self.assertEqual(body['gain_staging']['strategy'], 'adaptive')
+        self.assertGreater(body['gain_staging']['crest_preserve_db'], 0.0)
+        self.assertGreater(body['spectral']['max_auto_cut_db'], 0.0)
+        self.assertNotIn('profiles', body['mastering'])      # the loudness profiles stay in master_targets.json
+
 
 class Gate(unittest.TestCase):
     def project(self, files):

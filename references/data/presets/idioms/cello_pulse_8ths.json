@@ -1,0 +1,37 @@
+{
+  "name": "cello_pulse_8ths",
+  "family": "bowed",
+  "roles": [
+    "ostinato",
+    "bass"
+  ],
+  "what": "A repeated-note cello pulse in eighths with a downbeat accent: time that never stops.",
+  "register": [
+    43,
+    60
+  ],
+  "art": "staccato",
+  "cell_beats": 1,
+  "steps": [
+    [
+      0,
+      "r",
+      0.45,
+      1.0
+    ],
+    [
+      0.5,
+      "r",
+      0.45,
+      0.5
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "octave_lift",
+    "neighbour",
+    "drop_octave"
+  ],
+  "cadence": "fill",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}

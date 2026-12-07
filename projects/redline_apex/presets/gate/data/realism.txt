@@ -1,0 +1,55 @@
+Realism report  60.0 s, 44100 Hz, 10 dry stem(s)
+[PASS] timbre loudness value 4.88  (hf_shift_db=1.57, centroid_quiet_hz=158.2, centroid_loud_hz=277.5)
+         timbre follows loudness
+         target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones
+[WARN] ensemble       value 1  (tracks=1)
+         1 player(s) across 1 section part(s); each section is one player multiplied
+         target: a section part declares 2+ players; a solo declares none
+[PASS] transient      value 0.9467  (onsets=158)
+         attacks vary
+         target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995
+[PASS] depth          value 0.37  (wet_share=0.4788)
+         detail sits in front of the room
+         target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it
+[WARN] low mid        value 4.06  (low_mid_over_sub_db=-0.53, low_mid_growth_db=4.91, sub_growth_db=3.87)
+         low-mids thicken or grow into the peak
+         target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak
+[WARN] distance       value 14  (far=2, missing_model=2, predicted_4k_loss_db=0.12)
+         2 far source(s) have no temperature/humidity air model
+         target: a source beyond 4 m uses the ISO 9613-1 air model or says why not
+[PASS] openness       value 6.11
+         air survives the peak
+         target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece
+[WARN] phrasing       value 0.0  (peak_pct=0.0)
+         metronomic at the bar
+         target: bar-scale tempo deviation 1-8 % over the body, excluding the final ritardando
+[PASS] vibrato        value 0.72  (parts={'choir': 0.44, 'sub': 1.0})
+         every sustained part moves in pitch
+         target: a sustained part moves 3-9 Hz by 10 cents or more in 30 % of its stable held windows (starting value)
+[PASS] repetition     value 0.0  (parts={'canon': 0.0, 'choir': 0.0, 'drive': 0.0, 'hits': 0.0, 'hook': 0.0, 'pulse': 0.0, 'rails': 0.0, 'risers': 0.0, 'stabs': 0.0, 'sub': 0.0})
+         repeated attacks differ
+         target: under 40 % of a part's same-pitch attacks are the same sample twice (spectral similarity 0.995, starting value)
+[WARN] velocity response value 0.11  (parts={'canon': 0.48, 'hook': 0.11, 'pulse': 0.15, 'rails': 0.0, 'sub': 0.0}, centroid_spread_octaves={'canon': 0.963, 'hook': 0.257, 'pulse': 0.077, 'rails': 0.012, 'sub': 0.032})
+         4 part(s) get louder but not brighter with velocity (a one-sample layer): hook, pulse, rails, sub
+         target: brightness follows written velocity, correlation 0.30 or more once pitch is removed (starting value; the literature reads 0.62 for loudness)
+[WARN] coherence      value 0.94  (mid=0.84)
+         the top of the mix is nearly the same in both channels
+         target: inter-channel coherence 2-8 kHz at most 0.85 (starting value)
+[PASS] sub weight     value -8.3  (loss_db=4.4, carriers=3)
+         the sub the stems carry reaches the master
+         target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value
+[PASS] air            value -34.2  (band_limited=5)
+         the top octave is present
+         target: 8-16 kHz share of the master at least -40 dB; parts with no air in their samples are named (starting value)
+[WARN] dynamic scale  value 8.5  (basis=section means)
+         the loud and the quiet passages are close in level: fortissimo reads polite
+         target: loudest section mean at least 10 dB above the quietest (starting value)
+[PASS] impact attack  value 12.3  (parts=1, soft_attack=0)
+         struck onsets rise fast or carry a click
+         target: a struck part rises in 30 ms or less or carries a click above -18 dB (starting value)
+[N/A ] foreground     not measured
+         the score declares no `foreground` voices
+         target: a voice the score declares in `foreground` is within 12 dB of the loudest part while it plays (starting value)
+[PASS] harmonic motion value 3  (sections=4, moving_bass_sections=3)
+         3 pitch-class change(s) between sections; 3 section(s) move the bass
+         target: a section over 20 s moves the bass or declares a `pedal` (starting value)

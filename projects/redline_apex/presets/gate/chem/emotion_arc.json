@@ -1,0 +1,43 @@
+{
+  "name": "emotion_arc",
+  "character": "A race theme that starts in the dark, launches into determination, holds a dangerous breath in the drift and lands in triumph, and leaves the ear leaning back into the loop.",
+  "provenance": "Where the words come from: the user's brief (quoted below), the direction sheet's sections and feel, and the research note listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+  "brief": "score 60 sec music using hybrid library, only stereo for a racing game theme music, fully immersive",
+  "research": [
+    "reports/research_racing_game_theme_hybrid_orchestra_synth.md"
+  ],
+  "sections": [
+    {
+      "section": "Ignition",
+      "emotions": [
+        "mysterious",
+        "focused"
+      ],
+      "why": "the brief's race begins before the car moves: a dark tunnel, one low hit and a pulse that is not yet the theme; the research's menu-score practice starts the music before the action so the race has somewhere to grow from"
+    },
+    {
+      "section": "Launch",
+      "emotions": [
+        "determined",
+        "energetic"
+      ],
+      "why": "the brief asks for a racing theme, and the research puts a fast broken-beat pulse at the floor with the riff on top: one idea, repeated forward, at the moment the car launches"
+    },
+    {
+      "section": "Drift",
+      "emotions": [
+        "mysterious",
+        "hopeful"
+      ],
+      "why": "the brake is the breath that makes the apex read as a second launch; the harmony turns to the minor v and the riff is fragmented, so the section is unresolved rather than sad"
+    },
+    {
+      "section": "Apex",
+      "emotions": [
+        "epic",
+        "energetic"
+      ],
+      "why": "the brief's racing game theme has to pay off at the start straight; the research's hybrid-score case studies put the full band and low brass at the arrival, and the arc_report's last-section test is that the peak is the last section"
+    }
+  ]
+}

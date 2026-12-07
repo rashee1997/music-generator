@@ -1,0 +1,51 @@
+{
+  "name": "emotion_arc",
+  "character": "A haunted game theme that hums from far away, states its lullaby, is circled and answered by ghosts, peaks as the voices surround the player and settles back to the hum so a menu can loop.",
+  "provenance": "Where the words come from: the user's brief (quoted below), the direction sheet's sections and the research note listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+  "brief": "Create a 2 minutes 3D haunted game track intro theme for my game, don't follow classic DNA or existing project for inspiration, create new unique out of the box theme be creative, use hybrid instruments, creative dynamic space etc. (Revision: it is theme music for the game intro and menu, not scene music; use new, more creative and immersive instruments, not glass.)",
+  "research": [
+    "reports/research_haunted_game_theme_dread_hybrid_instruments_spatial_rooms.md"
+  ],
+  "sections": [
+    {
+      "section": "Invocation",
+      "emotions": [
+        "nostalgic",
+        "mysterious"
+      ],
+      "why": "the brief asks for a haunted theme that is not the classic one; the hum is warm and half-remembered and too far away to place, so a question is held open"
+    },
+    {
+      "section": "Theme",
+      "emotions": [
+        "mysterious",
+        "tense"
+      ],
+      "why": "the lullaby is stated and answered; the heart enters, a pressure that does not release"
+    },
+    {
+      "section": "Haunting",
+      "emotions": [
+        "scary",
+        "tense"
+      ],
+      "why": "the voices circle and the tune is inverted and augmented: something is wrong and the music does not explain it"
+    },
+    {
+      "section": "Apparition",
+      "emotions": [
+        "scary",
+        "dark_epic"
+      ],
+      "why": "the peak of the theme: the heart doubles, the voices stand around the player in a stone vault; the same size aimed at you, not a triumph"
+    },
+    {
+      "section": "Return",
+      "emotions": [
+        "grief",
+        "mysterious"
+      ],
+      "why": "the menu settles: the tune is soft and near, a held note and a missing beat leave the question open and loop back to the hum"
+    }
+  ]
+}

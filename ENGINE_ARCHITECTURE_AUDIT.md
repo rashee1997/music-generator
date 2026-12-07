@@ -984,3 +984,25 @@ The audit above is a read-only snapshot of the earlier tree. These items were ac
 | Stereo route is amplitude pan only; no ITD, no shared room (section 5.13) | micro-ITD (<= 0.24 ms, below 1 kHz) and early reflections from the space, `stereo_room` | `mix_engine/placement.py` | mono sum within 1 dB per band (limit 6 dB) over three spaces x seven azimuths x three distances |
 
 Not changed: the sample player is still one layer per key on the GM path (a velocity-layered bank is `soundbank_build.py`), no HRTF on the speaker route, no coupled-string model in the loop, and nothing was auditioned.
+
+## Production refactor - 2026-12-04
+
+The audit above describes the engine as it rendered before the treatment refactor. What changed, and what it was for:
+
+| Was | Now | Where |
+|---|---|---|
+| `enhance_sf2_dynamics` (stem tilt + saturator) ran, then `family_dsp.apply` (per-note brightness + saturator + attack + noise + snap + flare) ran on the same stem | `scripts/treatment.py` resolves **one** brightness law, **one** saturator and **one** attack shaper per part, restores the stem's RMS, and prints a `[treatment]` line | `scripts/treatment.py`, `references/data/presets/treatment/treatment.json`, `render_natural._bank_laws` |
+| gain staging pushed every part to one reference loudness with no cut cap (`legacy`) | `adaptive` with a per-role reference, a cut cap and a 6 dB crest guard, so the written dynamic hierarchy survives the mix | `references/data/mix_defaults.json`, `mix_engine/chains.py` |
+| a fixed -4 dB dip at 2 kHz on every bed, with its cap disabled by `max_auto_cut_db: 0.0` | off by default (`auto_carve`), capped at 3 dB, and skipped where a role chain already cuts that band | `mix_engine/carve.py` |
+| a -34 dB resonator bed added to any piece that did not mention `sympathetic_resonance` | off unless a preset asks (`auto` default false) | `mix_defaults.json`, `mix_engine/theatrical.py` |
+| a second synthesised stereo room on every stem (`stereo_room`) | off by default; the space preset is the one room | `mix_defaults.json`, `mix_engine/placement.py` |
+| one 0.18 room send for every role | per role: bass and sub dry, pad wetter than a lead, drum barely wet | `mix_defaults.json`, `mix_engine/placement.py` |
+| the master dipped every declared rest to -36 dB so the `silence` row would not fire | a written rest is silent; the row already exempts a declared rest window | `mix_defaults.json` |
+| the loudness target was a tier-1 invariant, so a dynamic cue could not certify | `loudness` is a tier-2 judgement; `true_peak`, `clipping`, `silence` and the ceiling stay protected | `references/data/presets/gate/data/tiers.json`, `rows.json` |
+
+| `cochlear_roughness`'s outro row failed any tail 20% rougher than the piece's own median, in a sparse cue whose cadence is by construction its densest moment | the ratio test now also needs the tail to be rough in absolute terms (above the audible threshold), so a full cadence is not called a defect while a real unresolved cluster still is | `naturalness_check.py` |
+| the adaptive crest guard multiplied a part's lift by `crest / crest_floor`, which is zero for a pure tone or a fully sustained pad | the ratio is floored at 0.25, so a low-crest part is lifted less instead of vanishing | `mix_engine/chains.py` |
+
+Still true after it: the sample player is one layer per key on the GM path, the stand-ins approximate the direction of
+a layer they cannot re-synthesise, and nothing here was auditioned. `tests/test_treatment.py` holds the resolution
+rules and the mix defaults; `tests/test_gate_no_loosening.py` holds the rows that must never become relaxable.

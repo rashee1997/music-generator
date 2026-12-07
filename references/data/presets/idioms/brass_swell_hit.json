@@ -1,0 +1,34 @@
+{
+  "name": "brass_swell_hit",
+  "family": "blown_brass",
+  "roles": [
+    "pad"
+  ],
+  "what": "Brass swell into a hit: slow crescendo cell landing on a loud root.",
+  "register": [
+    43,
+    67
+  ],
+  "art": "sustain",
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "r+5",
+      2.0,
+      0.5
+    ],
+    [
+      2.0,
+      "r+8",
+      2.0,
+      1.0
+    ]
+  ],
+  "vary": [
+    "octave_lift",
+    "thin"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). Starting values, not a transcription."
+}

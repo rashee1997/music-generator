@@ -1,0 +1,55 @@
+{
+  "duration_s": 90.84553287981859,
+  "sections": [
+    {
+      "name": "section 1",
+      "start_s": 0.0,
+      "end_s": 22.711383219954648,
+      "dyn": 0.5
+    },
+    {
+      "name": "section 2",
+      "start_s": 22.711383219954648,
+      "end_s": 45.422766439909296,
+      "dyn": 0.5
+    },
+    {
+      "name": "section 3",
+      "start_s": 45.422766439909296,
+      "end_s": 68.13414965986394,
+      "dyn": 0.5
+    },
+    {
+      "name": "section 4",
+      "start_s": 68.13414965986394,
+      "end_s": 90.84553287981859,
+      "dyn": 0.5
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "anchor",
+      "PASS"
+    ],
+    [
+      12.5388,
+      "stem.tick",
+      "pad",
+      "PASS"
+    ],
+    [
+      22.5582,
+      "stem.tick",
+      "extra0",
+      "PASS"
+    ],
+    [
+      30.0234,
+      "stem.tick",
+      "timpani",
+      "PASS"
+    ]
+  ]
+}

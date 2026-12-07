@@ -1,0 +1,72 @@
+{
+  "name": "canopy_glass",
+  "character": "INVENTED: a sustained glass-harmonica model with a breath of sampled choir inside the same note, the sound of wind moving through wet leaves at dawn; it does not exist as an instrument.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    60,
+    96
+  ],
+  "layers": [
+    {
+      "name": "glass",
+      "source": "model",
+      "instrument": "glass_harmonica",
+      "gain_db": -4.0,
+      "why": "a friction-excited glass bowl: a pure sustained tone that swells like a breeze"
+    },
+    {
+      "name": "air",
+      "source": "sf2",
+      "instrument": "choir_aahs",
+      "gain_db": -12.0,
+      "delay_ms": 40.0,
+      "lpf_hz": 5000,
+      "why": "a sampled vowel that arrives a moment after the glass, softened above 5 kHz so it reads as breath"
+    }
+  ],
+  "inst_eq": {
+    "hp_hz": 300
+  },
+  "spatial": {
+    "azimuth": -132,
+    "elevation": 46.0,
+    "distance": 3.4,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.0,
+      "keyframes": [
+        {
+          "bar": 1,
+          "azimuth": -132,
+          "elevation": 46,
+          "distance": 3.4
+        },
+        {
+          "bar": 14,
+          "azimuth": -120,
+          "elevation": 52,
+          "distance": 3.4
+        }
+      ]
+    }
+  },
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998): the friction-excited glass modes behind the model layer."
+  ],
+  "role": "arp",
+  "family": "struck_pitched",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 5.0
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  }
+}

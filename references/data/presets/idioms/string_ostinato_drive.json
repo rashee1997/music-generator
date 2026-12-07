@@ -1,0 +1,49 @@
+{
+  "name": "string_ostinato_drive",
+  "family": "bowed",
+  "roles": [
+    "ostinato"
+  ],
+  "what": "Driving string eighths on root and fifth with an octave kick, the engine of a chase or a build.",
+  "register": [
+    50,
+    69
+  ],
+  "art": "staccato",
+  "cell_beats": 2,
+  "steps": [
+    [
+      0,
+      "r",
+      0.4,
+      1.0
+    ],
+    [
+      0.5,
+      "5",
+      0.4,
+      0.55
+    ],
+    [
+      1,
+      "8",
+      0.4,
+      0.8
+    ],
+    [
+      1.5,
+      "5",
+      0.4,
+      0.55
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "neighbour",
+    "octave_lift",
+    "thin",
+    "invert_contour"
+  ],
+  "cadence": "fill",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}

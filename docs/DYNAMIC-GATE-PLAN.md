@@ -11,7 +11,7 @@ New reference: `references/mixing/quality-gate-scenes.md`.
 
 Revision 3 (loud, dense and silent music): reading a real cue (Highway Pursuit, 18 stems, FAILED after 14 attempts) showed the
 scene machinery stopped at the master and score rows while the stem tier, which blocks the mix, stayed scene-blind. The
-false positives found there are row parameters now (`references/mixing/quality-gate.md` section 3k): `roughness.median_legacy`
+false positives found there are row parameters now (`references/mixing/quality-gate-advisory.md` section 3k): `roughness.median_legacy`
 (was a compiled constant), `pattern.velocity_flat.sd_abs_max`, `masking.vs_melody.max_share`, `stem.tick.score_match_share`,
 `stem.dead.honour_rests` / `dyn_scale`, `dropout.honour_rests`, `scene.silence_honoured.tail_grace_s`. Declared rests are read
 from the sheet with or without a `scene` block (`scene_timeline.rests_of`). Genre starting profiles and a compose-genre map
@@ -148,7 +148,7 @@ of them are the only rows that would notice flat, dull, safe music - which is th
    `feel.entropy.min_bits/max_bits` (1.15..4.4): "too low" FAILs, "too high" only WARNs. Nothing measures surprise
    *where it must land* - there is no hit-point term anywhere.
 7. **Silence is a protected FAIL with no concept of a declared rest.** `quality_gate.py:754-771`: any run of 1 s under
-   -60 dBFS away from start/end is a FAIL, even when `direction` declares `hits[].silence_after_s` (AGENTS.md 4.5) or a
+   -60 dBFS away from start/end is a FAIL, even when `direction` declares `hits[].silence_after_s` (CHECKLIST.md 4.5) or a
    section whose `music` is silence. Conversely `ambient_bed` (`quality_gate.py:1278`) computes
    `pump_limit = pump_db + 0.5 * slope_db_s` with the 0.5 hard-coded, and also judges the file globally.
 8. **Masking is windowed but the margin is global and the verdict is a count.** `quality_gate.py:1042-1150` measures 8 ERB
@@ -352,7 +352,7 @@ A floor on a whole piece is the mistake this plan is fixing. Floors therefore li
 
 Consumed by `rca.py` (adds the window and the role to each finding), `debug_audio.md` (names the scene role a failing
 row belongs to) and `gate_report.py` (prints the directional line instead of a bare FAIL). It never edits a score, and
-nothing auto-re-rolls: the contract in AGENTS.md 17d stands.
+nothing auto-re-rolls: the contract in CHECKLIST.md 17d stands.
 
 ### 3.5 Profiles: `default_balanced` and two examples (the exact files to create)
 
@@ -461,7 +461,7 @@ or the codec rather than the music (`stem.*`, `natural.aliasing`, `channel.*`, t
 `gate_tiers.problems` fails an `ask` mark on anything that is not tier 1, so the split cannot drift.
 
 **P1 - the research blocks.** The direction sheet gained `idiom`, `instrumentation`, `acoustics` and
-`predicted_gate_conflicts` (`references/workflow/music-direction.md`, AGENTS 4.3b, checked by
+`predicted_gate_conflicts` (`references/workflow/music-direction.md`, CHECKLIST.md 4.3b, checked by
 `project_gate.research_block_problems`). Each is optional so older sheets stay valid, and each must be complete when
 present: a tradition with no convention and no anti-pattern, a part with no reason, a part the sheet never declared, a
 room with no source, a space that disagrees with the sheet's `space`, or a prediction with no score hash is a FAIL.
@@ -473,7 +473,7 @@ only route to `mismatch` that does not depend on the agent's memory of what it b
 
 **P3 - the stop condition is a check.** `scripts/gate_guard.py <project>` records each attempt in
 `presets/gate/data/attempts.json` and exits `3` with `[STOP]` after five renders without a lower FAIL count, or
-immediately when a render measures exactly what the last one did. AGENTS 8.2 said this in words; nothing enforced it.
+immediately when a render measures exactly what the last one did. CHECKLIST.md 8.2 said this in words; nothing enforced it.
 
 Tests: `tests/test_gate_relax_authority.py`, `tests/test_direction_research_blocks.py`,
 `tests/test_rca_predictions.py`, `tests/test_gate_guard.py`, plus the updated `test_gate_profiles`,

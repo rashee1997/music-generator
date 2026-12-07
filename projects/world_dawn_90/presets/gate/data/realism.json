@@ -1,0 +1,168 @@
+{
+  "master": "world_dawn_90.wav",
+  "report": {
+    "source": {
+      "sr": 44100,
+      "seconds": 90.86,
+      "stems": 18
+    },
+    "1_timbre_loudness": {
+      "value": 7.19,
+      "hf_shift_db": 6.04,
+      "centroid_quiet_hz": 568.2,
+      "centroid_loud_hz": 1299.6,
+      "verdict": "PASS",
+      "note": "timbre follows loudness"
+    },
+    "2_ensemble": {
+      "value": 6,
+      "tracks": 6,
+      "verdict": "WARN",
+      "note": "6 player(s) across 6 section part(s); each section is one player multiplied"
+    },
+    "3_transient": {
+      "value": 0.8497,
+      "onsets": 219,
+      "verdict": "PASS",
+      "note": "attacks vary"
+    },
+    "4_depth": {
+      "value": 1.7,
+      "wet_share": 0.4035,
+      "verdict": "PASS",
+      "note": "detail sits in front of the room"
+    },
+    "6_distance": {
+      "value": 18,
+      "far": 3,
+      "missing_model": 0,
+      "predicted_4k_loss_db": 0.1,
+      "verdict": "PASS",
+      "note": "every far source has an air model (the score's medium, ISO 9613-1)"
+    },
+    "7_openness": {
+      "value": 7.4,
+      "verdict": "PASS",
+      "note": "air survives the peak"
+    },
+    "8_phrasing": {
+      "value": 0.0,
+      "peak_pct": 0.0,
+      "elastic": false,
+      "verdict": "WARN",
+      "note": "metronomic at the bar"
+    },
+    "5_low_mid": {
+      "value": -4.51,
+      "low_mid_over_sub_db": 5.83,
+      "low_mid_growth_db": 4.68,
+      "sub_growth_db": 5.53,
+      "verdict": "PASS",
+      "note": "lean low-mids, sub carries the weight"
+    },
+    "9_vibrato": {
+      "value": 1.0,
+      "parts": {
+        "harmonium": 0.06,
+        "strings_swell": 1.0,
+        "world_choir": 1.0
+      },
+      "verdict": "WARN",
+      "note": "1 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): harmonium"
+    },
+    "10_repetition": {
+      "value": 0.0,
+      "parts": {
+        "accordion": 0.0,
+        "bagpipe_highland": 0.0,
+        "balafon": 0.0,
+        "bass_groove": 0.0,
+        "bodhran": 0.0,
+        "brass_choir": 0.0,
+        "clarinet": 0.0,
+        "djembe": 0.0,
+        "fiddle": 0.0,
+        "harmonium": 0.0,
+        "piano_stage": 0.0,
+        "stage_kit": 0.0,
+        "strings_swell": 0.0,
+        "tabla": 0.0,
+        "tuba": 0.0,
+        "world_air": 0.0,
+        "world_chant": 0.0,
+        "world_choir": 0.0
+      },
+      "verdict": "PASS",
+      "note": "repeated attacks differ"
+    },
+    "11_velocity_response": {
+      "value": 0.03,
+      "parts": {
+        "bagpipe_highland": 0.0,
+        "balafon": 0.0,
+        "bass_groove": 0.01,
+        "brass_choir": 0.72,
+        "clarinet": -0.06,
+        "fiddle": 0.31,
+        "tuba": 0.05,
+        "world_chant": 0.38
+      },
+      "centroid_spread_octaves": {
+        "bagpipe_highland": 0.011,
+        "balafon": 0.001,
+        "bass_groove": 0.117,
+        "brass_choir": 0.238,
+        "clarinet": 0.128,
+        "fiddle": 0.541,
+        "tuba": 0.108,
+        "world_chant": 0.174
+      },
+      "verdict": "WARN",
+      "note": "5 part(s) get louder but not brighter with velocity (a one-sample layer): bagpipe_highland, balafon, bass_groove, clarinet, tuba"
+    },
+    "12_coherence": {
+      "value": 0.9,
+      "mid": 0.81,
+      "verdict": "WARN",
+      "note": "the top of the mix is nearly the same in both channels"
+    },
+    "13_sub_weight": {
+      "value": -17.5,
+      "loss_db": 11.2,
+      "carriers": 4,
+      "verdict": "WARN",
+      "note": "4 stem(s) carry the sub (bodhran, djembe, stage_kit, world_air) but the master keeps 11.2 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+    },
+    "14_air": {
+      "value": -23.8,
+      "band_limited": 11,
+      "verdict": "PASS",
+      "note": "the top octave is present"
+    },
+    "15_dynamic_scale": {
+      "value": 11.8,
+      "basis": "section means",
+      "verdict": "PASS",
+      "note": "a wide gap between the quiet and the loud passages"
+    },
+    "16_impact_attack": {
+      "value": 4.1,
+      "parts": 5,
+      "soft_attack": 0,
+      "verdict": "PASS",
+      "note": "struck onsets rise fast or carry a click"
+    },
+    "17_foreground": {
+      "value": null,
+      "verdict": "N/A",
+      "note": "the score declares no `foreground` voices"
+    },
+    "18_harmonic_motion": {
+      "value": 1,
+      "sections": 5,
+      "moving_bass_sections": 5,
+      "verdict": "PASS",
+      "note": "1 pitch-class change(s) between sections; 5 section(s) move the bass"
+    }
+  }
+}

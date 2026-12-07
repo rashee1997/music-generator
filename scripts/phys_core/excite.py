@@ -22,7 +22,8 @@ wave; a gust is a -5/3 turbulence series, not a sine; a granular medium is a cas
 distribution, not one crunch. They are not one noise source with different filters.
 
 Formulas and where they come from (full table: knowledgebase/PHYSICS.md when Stage 1 lands; the two that matter here):
-  impact      force F(t) = 1 - cos(2 pi t / tau), tau = contact time     (van den Doel, Kry, Pai, SIGGRAPH 2001, 4.1)
+  impact      force F(t) = (t/tau) exp(1 - t/tau), tau = contact time    (van den Doel, Kry, Pai, SIGGRAPH 2001, 4.1,
+              shape changed from their 1 - cos: that pulse has spectral nulls at every multiple of 1/tau)
   friction    surface profile with power spectrum ~ omega^beta, read at the contact speed (same paper, scraping)
   turbulence  PSD ~ (1 + (f/fc)^2)^(-5/6), the von Karman/Kaimal form (already used by environment._turbulence)
 
@@ -55,12 +56,20 @@ def contact_time(stiffness_pa_m, mass_kg, velocity_m_s, ref_tau=0.002):
 
 
 def impact_pulse(tau, sr=44100, n=None):
-    """F(t) = 1 - cos(2 pi t / tau) for 0 <= t <= tau, else 0, unit area."""
-    m = max(2, int(round(float(tau) * sr)))
-    if n is not None:
-        m = min(m, int(n))
-    t = np.arange(m) / float(m)
-    pulse = 1.0 - np.cos(2 * np.pi * t)
+    """A contact force F(t) = (t/tau) exp(1 - t/tau), unit area, truncated at 6 tau (peak 1 at t = tau).
+
+    The shape is the standard damped contact pulse: force rises through the contact and decays as the surfaces
+    separate, with its spectral maximum at 1/tau. It replaces the one-cycle `1 - cos` pulse, which carried a deep
+    notch at every multiple of 1/tau in its own spectrum. That notch is not physics - a mallet's force spectrum falls
+    smoothly - and it was audible: with `velocity.tau_shorten` the notch slides with velocity, so a note whose
+    fundamental sat near 1/tau lost its fundamental at some dynamics and not others, the same note thinner at forte
+    than at mezzo-forte.
+    """
+    tau = max(float(tau), 1e-6)
+    need = max(2, int(round(tau * 6.0 * sr)))
+    m = need if n is None else min(need, max(2, int(n)))
+    t = np.arange(m) / float(sr)
+    pulse = (t / tau) * np.exp(1.0 - t / tau)
     out = np.zeros(int(n) if n is not None else m)
     out[:m] = pulse / max(pulse.sum(), 1e-12)
     return out

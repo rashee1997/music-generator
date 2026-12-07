@@ -1,0 +1,118 @@
+{
+  "kind": "instrument",
+  "name": "harmonium",
+  "summary": "Harmonium: Buzzy, reedy, warm: free reeds blown by a bellows.",
+  "engine": "instrument/2",
+  "range": [
+    50,
+    84
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "reed",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 20,
+        "noise_mix": 0.04,
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "tube_closed",
+          "f1": "note",
+          "n": 8,
+          "t60": 0.15,
+          "damp_exp": 0.12,
+          "gain_exp": 0.15
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              1500,
+              400,
+              1.0
+            ],
+            [
+              3000,
+              900,
+              0.4
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.0,
+        "cents": 6,
+        "delay_s": 0.35,
+        "ease_s": 0.4
+      },
+      "velocity": {
+        "brightness": 0.5
+      }
+    },
+    {
+      "name": "air",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          600,
+          7000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            800,
+            7000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 10.0
+      }
+    }
+  ],
+  "notes": "A metal tongue vibrates through a slot driven by air from bellows or breath; modelled as a periodic source with a reed-like harmonic spectrum. A small chamber and slot per reed; a buzzy, nearly harmonic spectrum, often two reeds slightly detuned. Uses the shipped clarinet model as an approximation: this instrument's own body, bore or ornaments are not modelled. The recipe covers MIDI 50-84 of the instrument's 48-84. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+  ],
+  "family": "blown_reed",
+  "character": "A harmonium: the Indian drone and the sustained chords under the Afro-Indian groove, one reed bank pumped by hand.",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 10,
+    "drift_ms": 8,
+    "vel_sigma": 4
+  },
+  "spatial": {
+    "azimuth": -95,
+    "elevation": 0.0,
+    "distance": 3.2,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 250.0
+  }
+}

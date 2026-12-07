@@ -1,0 +1,58 @@
+{
+  "idea": "A hill-forest sunrise that wakes into a world ceilidh: one tune is handed from a Scottish fiddle and pipes to a German clarinet and oom-pah, to an Afro-Indian djembe-tabla groove, and finally to a Western musical finale that lifts a whole step, while the dawn birds sing only in the gaps the music leaves.",
+  "hook": {
+    "track": "fiddle",
+    "at_bar": 7,
+    "shape": "a held E, a leap up a fourth to A, then a turn G-E and a stepwise climb C#-D-E: up to the light, a little turn, then walk up again; the same cell in 6/8, 2/4 and 4/4"
+  },
+  "form": [
+    "Sunrise: bars 1-6 in 4/4: harmonium drone, accordion breath, a slow fiddle air, a bodhran heartbeat, birds in the pockets",
+    "Jig: bars 7-18 in 6/8: the fiddle states the hook, the pipes take it, the accordion answers, pipes and fiddle close an octave apart",
+    "Polka: bars 19-36 in 2/4: tuba oom, accordion pah, the clarinet carries the hook, the accordion takes it, clarinet and fiddle close",
+    "Groove: bars 37-48 in 4/4: djembe and tabla keep a keherwa cycle, the balafon riff, the bass joins, a chant calls and the drums answer, fiddle and clarinet trade the cell",
+    "Finale: bars 49-60 in 4/4: the kit, bass, piano, strings, brass and a sectioned choir arrive; the hook is stated in A, a snare fill, then the whole band restates it a tone higher in B and the line climbs to B and holds"
+  ],
+  "orchestration": [
+    "fiddle: the hero, snapped and nearly vibrato-free in the jig, sliding in the groove, an octave line in the finale",
+    "bagpipe_highland: the Scottish chanter in the jig only (an approximation, not a model of the pipes)",
+    "clarinet: the German voice carrying the polka tune, then trading with the fiddle",
+    "accordion: breath in the sunrise, um-pa in the jig, pah in the polka, offbeat chords in the finale's first half",
+    "tuba: the oom of the polka, only in the polka",
+    "bodhran: heartbeat, jig pulse, a light beat 2 in the polka",
+    "djembe, tabla, balafon: the Afro-Indian engine of the groove; the djembe keeps going under the first half of the finale",
+    "harmonium: the Indian drone, in the sunrise, under the jig and the groove",
+    "bass_groove, piano_stage, stage_kit, brass_choir, strings_swell, world_choir: the Western musical's finale",
+    "world_chant: short shouts that answer the drums in the groove and close the piece",
+    "world_air: a biome whose birds sing in the score's pockets; it carries nothing of the tune",
+    "harmonium, bodhran, djembe, tabla, balafon, tuba, bass_groove, stage_kit and accordion play repeating cycles by design (copy_ok)"
+  ],
+  "bold_choices": [
+    {
+      "choice": "one scale for every tradition: A Mixolydian is the Highland pipe's chanter, the Khamaj thaat and the mbira mode at once",
+      "why": "it lets a Scottish, a German, an Indian and an African voice play the same notes without a clash, so the blend is one piece, not a medley",
+      "evidence": "score key A mixolydian; no note outside A B C# D E F# G until the finale's lift"
+    },
+    {
+      "choice": "the pulse is one eighth note that does not change while the bar changes: 4/4, 6/8, 2/4, 4/4, 4/4",
+      "why": "a jig, a polka and a groove each keep their own bar and the listener still feels one steady speed",
+      "evidence": "score meter_plan at beats 0, 24, 60 and 96 on bpm 128"
+    },
+    {
+      "choice": "the dawn birds are fauna that sing only in the gaps of the score and arrive in the order of a real dawn (robin, thrush, cuckoo)",
+      "why": "ambience that listens to the music is blended with it instead of laid under it, and a bird never covers the tune",
+      "evidence": "presets/environments/world_dawn_air.json ecology.score and first_s 2, 12, 24"
+    }
+  ],
+  "generic_version": "A looped drum-machine beat under a stock bagpipe sample, an accordion preset and a djembe loop pasted one after another, with a synth riser and a bell countdown for the new year.",
+  "copy_ok": [
+    "harmonium",
+    "bodhran",
+    "djembe",
+    "tabla",
+    "balafon",
+    "tuba",
+    "bass_groove",
+    "stage_kit",
+    "accordion"
+  ]
+}

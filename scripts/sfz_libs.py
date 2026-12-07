@@ -58,7 +58,10 @@ TEST_LOOPBACK = False             # tests only: allow http://127.0.0.1 so the do
 CONFIRM_ABOVE_MB = 500
 MAX_UNPACK_GB = 8.0
 LIB_KEYS = {'name', 'character', 'type', 'licence', 'licence_url', 'share_alike', 'attribution', 'homepage', 'source', 'entry',
-            'parts', 'default_parts', 'notes', 'trim_db', '_source', 'kind', 'families', 'verified'}
+            'parts', 'default_parts', 'notes', 'trim_db', '_source', 'kind', 'families', 'verified',
+            # `patches` is written by scripts/library_ingest.py: {family: [{patch, articulations, vel_layers, keyswitch,
+            # release, rr, range}]} - the menu a score picks a patch from, so an agent need not guess a patch path.
+            'patches'}
 FAMILIES = ('strings', 'brass', 'woodwinds', 'winds', 'choir', 'harp', 'percussion', 'drums', 'piano', 'electric_piano', 'keys', 'guitar',
             'synth', 'world', 'ensemble')
 ENGINE_KEYS = {'name', 'character', 'type', 'licence', 'licence_url', 'share_alike', 'attribution', 'homepage', 'platforms', 'notes',
@@ -706,7 +709,20 @@ def sfz_problems(score, project):
         except (LookupError, SystemExit) as ex:
             out.append(f'track "{track}": {ex}')
     if score_refs(score) and not find_engine(project):
-        out.append('SFZ tracks need the sfizz engine. Run: sfz_libs.py engine --project <project>')
+        try:
+            import sfz_py
+            cpu = sfz_py.available()
+        except Exception:
+            cpu = False
+        if not cpu:
+            try:
+                import sfz_cpu
+                cpu = sfz_cpu.available()
+            except Exception:
+                cpu = False
+        if not cpu:
+            out.append('SFZ tracks need an engine: scripts/sfz_py.py ships with the skill, so this host cannot '
+                       'import it (numpy, scipy and soundfile are required). Run: sfz_libs.py engine --project <project>')
     return out
 
 
@@ -719,6 +735,19 @@ def sfz_warnings(score, project):
             seen.add(lib)
             msg = f'SFZ library "{lib}" ({e["licence"]}): put "{e["attribution"]}" in the project credits'
             out.append(msg + ('; it has share-alike parts, so do not redistribute the sample files' if e.get('share_alike') else ''))
+    if score_refs(score) and not find_engine(project):
+        try:
+            import sfz_py
+            got = sfz_py.info()
+        except Exception:
+            try:
+                import sfz_cpu
+                got = sfz_cpu.info()
+            except Exception:
+                got = {'engine': None}
+        if got.get('engine'):
+            out.append(f'SFZ tracks play on the CPU path ({got["engine"]} {got.get("version", "?")}): sfizz_render is not '
+                       'installed, so the dynamics arc is a level curve, and no pitch bend or sustain pedal is sent')
     return out
 
 

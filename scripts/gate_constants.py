@@ -3,7 +3,7 @@
 
 `references/data/presets/gate/data/constants.json` holds each one with a source; `<project>/presets/gate/constants.json`
 (`{"name": value}`) overrides by name for one piece. A number a row judges a piece by is a `rows.json` parameter instead
-(AGENTS.md rule 18); this file is for what a measurement is made WITH. Unknown names raise: no silent default.
+(CHECKLIST.md rule 18); this file is for what a measurement is made WITH. Unknown names raise: no silent default.
 """
 import json
 import os

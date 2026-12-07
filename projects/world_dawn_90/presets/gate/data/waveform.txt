@@ -1,0 +1,16 @@
+file: /home/user/music-generator/projects/world_dawn_90/out/_draft_world_dawn_90.wav
+duration_s: 90.862
+sample_rate: 44100
+sections:
+  Sunrise: 0.00-11.25 s, dyn 0.35
+  Jig: 11.25-28.12 s, dyn 0.65
+  Polka: 28.12-45.00 s, dyn 0.75
+  Groove: 45.00-67.50 s, dyn 0.85
+  Finale: 67.50-90.00 s, dyn 1.00
+flagged times: 6
+  0.035s stem.tick [PASS] harmonium
+  0.035s stem.tick [PASS] world_air
+  3.773s stem.tick [PASS] accordion
+  3.785s stem.tick [PASS] strings_swell
+  52.523s stem.tick [PASS] bass_groove
+  67.524s stem.tick [PASS] piano_stage

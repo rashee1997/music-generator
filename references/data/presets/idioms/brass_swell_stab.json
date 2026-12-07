@@ -1,0 +1,35 @@
+{
+  "name": "brass_swell_stab",
+  "family": "blown_brass",
+  "roles": [
+    "chord",
+    "bass"
+  ],
+  "what": "A held brass chord that swells into a short stab on beat four.",
+  "register": [
+    46,
+    70
+  ],
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "r+5+8",
+      3.0,
+      0.6
+    ],
+    [
+      3,
+      "r+5+8",
+      0.5,
+      1.0
+    ]
+  ],
+  "vary": [
+    "drop_octave",
+    "octave_lift",
+    "accent_shift"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}

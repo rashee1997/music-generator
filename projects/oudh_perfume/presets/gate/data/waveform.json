@@ -1,0 +1,49 @@
+{
+  "duration_s": 61.91015873015873,
+  "sections": [
+    {
+      "name": "Reveal",
+      "start_s": 0.0,
+      "end_s": 8.0,
+      "dyn": 0.35
+    },
+    {
+      "name": "Approach",
+      "start_s": 8.0,
+      "end_s": 21.3,
+      "dyn": 0.6
+    },
+    {
+      "name": "Desire",
+      "start_s": 21.3,
+      "end_s": 37.3,
+      "dyn": 0.8
+    },
+    {
+      "name": "Climax",
+      "start_s": 37.3,
+      "end_s": 50.7,
+      "dyn": 1.0
+    },
+    {
+      "name": "Button",
+      "start_s": 50.7,
+      "end_s": 58.7,
+      "dyn": 0.7
+    }
+  ],
+  "flags": [
+    [
+      2.7167,
+      "stem.tick",
+      "strings_swell",
+      "PASS"
+    ],
+    [
+      10.6928,
+      "stem.tick",
+      "qanun",
+      "PASS"
+    ]
+  ]
+}

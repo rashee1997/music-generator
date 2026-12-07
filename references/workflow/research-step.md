@@ -9,7 +9,7 @@ load_when:
 
 # Research step (knowledge base first, then web)
 
-## 1a. The five answers the research must produce (AGENTS 3.7)
+## 1a. The five answers the research must produce (CHECKLIST.md 3.7)
 
 Research that only lists sources has not been done. Each pillar below has a home in the work, and a pillar with no answer is a
 question for the user, not a guess in the score:
@@ -22,7 +22,7 @@ question for the user, not a guess in the score:
 | 4. Physical acoustic and spatial world | where the sound happens: the room, its tail, what absorbs it, what it travels through | the sheet's `acoustics` (`why`, `space`, `room`, `sources`, `measurements`); `references/spatial/acoustic-laws.md`, the room presets |
 | 5. Knowledge persistence | what is now known that the next piece needs | an edit to `references/` or `knowledgebase/` (with a source, rule 16), or one lesson entry (`lessons.py add`), never a chat message |
 
-The first four become the four blocks of the direction sheet (AGENTS 4.3b) and are validated there
+The first four become the four blocks of the direction sheet (CHECKLIST.md 4.3b) and are validated there
 (`project_gate.research_block_problems`). The fifth is the only one that outlives the piece.
 
 

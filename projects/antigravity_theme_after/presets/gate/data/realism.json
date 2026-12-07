@@ -1,0 +1,174 @@
+{
+  "master": "antigravity_theme_after.wav",
+  "report": {
+    "source": {
+      "sr": 44100,
+      "seconds": 126.21,
+      "stems": 17
+    },
+    "1_timbre_loudness": {
+      "value": 5.14,
+      "hf_shift_db": 4.03,
+      "centroid_quiet_hz": 389.2,
+      "centroid_loud_hz": 703.0,
+      "verdict": "PASS",
+      "note": "timbre follows loudness"
+    },
+    "2_ensemble": {
+      "value": 7,
+      "tracks": 7,
+      "verdict": "WARN",
+      "note": "7 player(s) across 7 section part(s); each section is one player multiplied"
+    },
+    "3_transient": {
+      "value": 0.9865,
+      "onsets": 206,
+      "verdict": "PASS",
+      "note": "attacks vary"
+    },
+    "4_depth": {
+      "value": -3.45,
+      "wet_share": 0.6887,
+      "verdict": "PASS",
+      "note": "detail sits in front of the room"
+    },
+    "6_distance": {
+      "value": 17,
+      "far": 3,
+      "missing_model": 3,
+      "predicted_4k_loss_db": 0.27,
+      "verdict": "WARN",
+      "note": "3 far source(s) have no temperature/humidity air model"
+    },
+    "7_openness": {
+      "value": 7.96,
+      "verdict": "PASS",
+      "note": "air survives the peak"
+    },
+    "8_phrasing": {
+      "value": 0.0,
+      "peak_pct": 0.0,
+      "elastic": false,
+      "verdict": "WARN",
+      "note": "metronomic at the bar"
+    },
+    "5_low_mid": {
+      "value": -2.7,
+      "low_mid_over_sub_db": 9.68,
+      "low_mid_growth_db": 9.76,
+      "sub_growth_db": 7.11,
+      "verdict": "WARN",
+      "note": "low-mids thicken or grow into the peak"
+    },
+    "9_vibrato": {
+      "value": 0.54,
+      "parts": {
+        "brass_low": 0.25,
+        "choir_oohs": 1.0,
+        "horn_theme": 0.49,
+        "organ_chords": 0.14,
+        "organ_pedal": 0.59,
+        "piano_theme": 0.32,
+        "strings_bed": 1.0,
+        "strings_theme": 0.68
+      },
+      "verdict": "WARN",
+      "note": "2 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): brass_low, organ_chords"
+    },
+    "10_repetition": {
+      "value": 0.0,
+      "parts": {
+        "brass_low": 0.0,
+        "cello_pulse": 0.0,
+        "choir_oohs": 0.0,
+        "debris_harp": 0.0,
+        "glass_debris": 0.0,
+        "harp_arp": 0.0,
+        "horn_theme": 0.0,
+        "organ_chords": 0.0,
+        "organ_pedal": 0.0,
+        "pan_clock": 0.0,
+        "piano_arp": 0.0,
+        "piano_theme": 0.0,
+        "strings_bed": 0.0,
+        "strings_theme": 0.0,
+        "taiko_hits": 0.0,
+        "timpani_hits": 0.0,
+        "violin_runs": 0.0
+      },
+      "verdict": "PASS",
+      "note": "repeated attacks differ"
+    },
+    "11_velocity_response": {
+      "value": 0.02,
+      "parts": {
+        "brass_low": 0.02,
+        "cello_pulse": 0.15,
+        "debris_harp": 0.01,
+        "glass_debris": 0.13,
+        "horn_theme": -0.06,
+        "organ_pedal": -0.18,
+        "pan_clock": 0.14,
+        "piano_theme": 0.06,
+        "strings_theme": -0.43
+      },
+      "centroid_spread_octaves": {
+        "brass_low": 0.111,
+        "cello_pulse": 0.247,
+        "debris_harp": 0.031,
+        "glass_debris": 0.228,
+        "horn_theme": 0.22,
+        "organ_pedal": 0.062,
+        "pan_clock": 0.021,
+        "piano_theme": 0.105,
+        "strings_theme": 0.215
+      },
+      "verdict": "WARN",
+      "note": "9 part(s) get louder but not brighter with velocity (a one-sample layer): brass_low, cello_pulse, debris_harp, glass_debris, horn_theme, organ_pedal"
+    },
+    "12_coherence": {
+      "value": 0.51,
+      "mid": 0.54,
+      "verdict": "PASS",
+      "note": "the top of the mix is decorrelated between the channels"
+    },
+    "13_sub_weight": {
+      "value": -19.0,
+      "loss_db": 18.4,
+      "carriers": 2,
+      "verdict": "WARN",
+      "note": "2 stem(s) carry the sub (organ_pedal, taiko_hits) but the master keeps 18.4 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+    },
+    "14_air": {
+      "value": -39.0,
+      "band_limited": 5,
+      "verdict": "PASS",
+      "note": "the top octave is present"
+    },
+    "15_dynamic_scale": {
+      "value": 23.7,
+      "basis": "section means",
+      "verdict": "PASS",
+      "note": "a wide gap between the quiet and the loud passages"
+    },
+    "16_impact_attack": {
+      "value": 11.4,
+      "parts": 2,
+      "soft_attack": 0,
+      "verdict": "PASS",
+      "note": "struck onsets rise fast or carry a click"
+    },
+    "17_foreground": {
+      "value": null,
+      "verdict": "N/A",
+      "note": "the score declares no `foreground` voices"
+    },
+    "18_harmonic_motion": {
+      "value": 0,
+      "sections": 8,
+      "moving_bass_sections": 2,
+      "verdict": "PASS",
+      "note": "0 pitch-class change(s) between sections; 2 section(s) move the bass"
+    }
+  }
+}

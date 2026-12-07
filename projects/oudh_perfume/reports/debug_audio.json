@@ -1,0 +1,167 @@
+{
+ "stamp": "20261206T022515",
+ "project": "oudh_perfume",
+ "level": "FAIL",
+ "sources": {
+  "score": "/workspace/chats/9a0e452336cd8eacf4456fb3/projects/oudh_perfume/scores/oudh_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rca.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "6 processed stems from .cache/mix",
+  "master": "out/_draft_oudh_perfume.wav",
+  "verdict": "2026-12-06T02:21:54Z"
+ },
+ "binding": [
+  {
+   "row": "dropout",
+   "stem": null,
+   "level": "FAIL",
+   "value": 25.000000000000355,
+   "threshold": 20.0,
+   "unit": "ms",
+   "safety": -0.25,
+   "detail": "longest hole 25 ms (limit 20-1000 ms), floor -66.7 dBFS; 1 hole(s)"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master"
+  ],
+  "skipped": {
+   "stems": 8
+  }
+ },
+ "model": {
+  "first_order": true,
+  "rows": 8,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "note.oudh_choir.d",
+    "domain": "master",
+    "kind": "note_len",
+    "stem": "oudh_choir",
+    "current": 1.2333,
+    "lo": 1.1733,
+    "hi": 1.2933000000000001,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "oudh_choir written note length (mean 1.2333 beats)"
+   }
+  ]
+ },
+ "plan": {
+  "status": "nothing to move",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {
+   "dropout::-": [
+    -0.25000000000001776,
+    -0.25000000000001776
+   ],
+   "clicks::-": [
+    0.0,
+    0.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.0002494233580594418,
+    0.0002494233580594418
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09935049946612905,
+    0.09935049946612905
+   ]
+  },
+  "conflicts": [],
+  "closed": [
+   "dropout"
+  ],
+  "burned": [],
+  "notes": [],
+  "experiments": []
+ },
+ "forensics": [],
+ "notes": [
+  "dropout has 1 event(s) at 5.270s; the transient is oudh_choir 94%, oud 6%, ney 0%"
+ ]
+}

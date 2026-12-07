@@ -1,0 +1,180 @@
+{
+  "kind": "instrument",
+  "name": "clarinet",
+  "engine": "instrument/2",
+  "summary": "Reed into a closed cylinder: the odd partials are the ones the bore supports, the 1.5 kHz region is the reed/mouthpiece, and breath turbulence sits under the tone.",
+  "range": [
+    50,
+    94
+  ],
+  "sustain": true,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 150.0
+  },
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "registers": [
+    {
+      "from": 84,
+      "to": 94,
+      "why": "Above C6 the closed-tube ratios crowd past Nyquist; the clarion register keeps the partials that are still inside the band.",
+      "voices": {
+        "reed": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "law": "tube_closed",
+              "f1": "note",
+              "n": 5,
+              "t60": 0.15,
+              "damp_exp": 0.12,
+              "gain_exp": 0.15
+            },
+            {
+              "kind": "formant",
+              "formants": [
+                [
+                  1500,
+                  400,
+                  1.0
+                ],
+                [
+                  3000,
+                  900,
+                  0.4
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "voices": [
+    {
+      "name": "reed",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 20,
+        "noise_mix": 0.04,
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "tube_closed",
+          "f1": "note",
+          "n": 8,
+          "t60": 0.15,
+          "damp_exp": 0.12,
+          "gain_exp": 0.15
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              1500,
+              400,
+              1.0
+            ],
+            [
+              3000,
+              900,
+              0.4
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.0,
+        "cents": 6,
+        "delay_s": 0.35,
+        "ease_s": 0.4
+      },
+      "velocity": {
+        "brightness": 0.5
+      }
+    },
+    {
+      "name": "air",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          600,
+          7000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            800,
+            7000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 10.0
+      }
+    }
+  ],
+  "notes": "A cylindrical bore closed at the reed supports odd multiples of the fundamental (1, 3, 5, ...), so the mode bank uses the closed-tube law and the even partials are simply not there - that is the clarinet's hollow tone, not an EQ curve. The air column's peaks weaken with frequency and the reed's own resonance sits in the 2-3 kHz region, which is the second stage. When the player blows harder the fundamental weakens and more high partials appear: that is velocity.brightness, and it is why a clarinet gets louder by getting brighter.",
+  "sources": [
+    "Wolfe (UNSW), 'clarinet acoustics - E3': the first five odd harmonics are stronger than the even ones because only the odd ones line up with impedance peaks; as the player blows harder the fundamental weakens and more high harmonics appear; a broadband noise floor from turbulence at the reed is part of the sound. https://www.phys.unsw.edu.au/music/clarinet/E3.html",
+    "Almeida et al., 'The clarinet: how blowing pressure, lip force, lip position and reed hardness affect pitch, sound level, and spectrum', JASA (2013): high blowing pressure and low lip force give the strongest high harmonics.",
+    "Wolfe, 'The acoustics of woodwind instruments' / OUP handbook chapter: woodwinds are driven by a pressure-controlled reed resonating in the 2-3 kHz region."
+  ],
+  "family": "blown_reed",
+  "character": "A modelled clarinet: the German voice that carries the polka tune over the oom-pah, round and woody, with a clear break between registers.",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8,
+    "drift_ms": 6,
+    "vel_sigma": 5
+  },
+  "spatial": {
+    "azimuth": -14,
+    "elevation": 18,
+    "distance": 1.9,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.0,
+      "keyframes": [
+        {
+          "bar": 19,
+          "azimuth": -14,
+          "elevation": 18,
+          "distance": 1.9
+        },
+        {
+          "bar": 37,
+          "azimuth": -14,
+          "elevation": 18,
+          "distance": 1.9
+        },
+        {
+          "bar": 49,
+          "azimuth": -6,
+          "elevation": 18,
+          "distance": 2.2
+        }
+      ]
+    }
+  }
+}

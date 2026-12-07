@@ -1,0 +1,4 @@
+{
+ "attempts": [],
+ "_source": "gate_guard.py: one entry per render attempt - the FAIL count, the rows that failed and when. It is the record the stop rule reads (CHECKLIST.md 8.2): five attempts without a lower count stop the loop."
+}

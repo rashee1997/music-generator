@@ -1,0 +1,27 @@
+{
+  "name": "stage_kit",
+  "description": "A drum kit: kick and snare backbeat for the Western finale only, the one kit in the piece.",
+  "character": "A drum kit: kick and snare backbeat for the Western finale only, the one kit in the piece.",
+  "gm": "standard",
+  "family": "struck_membrane",
+  "role": "drum",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 5,
+    "drift_ms": 4,
+    "vel_sigma": 6
+  },
+  "spatial": {
+    "azimuth": 180,
+    "elevation": 0.0,
+    "distance": 4.5,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 200.0
+  },
+  "onset_fade_ms": 3
+}

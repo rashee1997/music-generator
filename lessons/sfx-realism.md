@@ -47,4 +47,14 @@ lessons:
   fix: raise orchestral and fx sends and darken the return (9 kHz); PeakFilter -5 dB at 3.5 kHz plus ducked ping_delay on the alarm; 58 Hz sub snap on each walkie close; reverse suck then sub boom into the last hit
   avoid: 'a sfx spec envelope with tau and a long attack: tau decays from t=0 so the sound peaks at once (attack is a fraction of the length). A swell uses attack near 0.97 and no tau. Do not claim it works before a render and a listen'
   evidence: quiet_frequency_trailer v05 certified 2026-11-28 (0 FAIL, 119 WARN). Clicks at 116.4 s fixed by a rising suck envelope; then dropout 70 ms at 120.3 s (boom tail wobbling at the floor) fixed by a faster decay and an earlier end (119.6 s). Not listened to
+- id: E08
+  title: a biome bed at its physical level is silent in the mix; trimmed too high it overpowers
+  keywords: [biome, ambience, bird, level, stem.dead, overpowered, trim]
+  rows: [stem.dead, ambient_bed]
+  symptom: world_air stem at -82 dBFS (stem.dead); after +38 dB the bed sat at the fiddle's RMS and the user said the air overpowered the music
+  cause: biome levels are physical; fauna take power_w (no gain_db key), generators take gain_db
+  check: 'stem RMS of the env against the hero stem, and 0.5 s block RMS: calls at most about 3 dB over the bed'
+  fix: 'bed about 20 dB under the hero: wind gain_db 33, bird power_w down 15 dB, ecology margin_db 6, turbulence intensity 0.07, stationary true'
+  avoid: 'judging the level from the gate alone: stem.dead wants it audible, the listener wants it under'
+  evidence: world_dawn_90 renders 3-16
 ---

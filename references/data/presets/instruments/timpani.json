@@ -2,6 +2,7 @@
   "kind": "instrument",
   "name": "timpani",
   "engine": "instrument/2",
+  "family": "struck_membrane",
   "summary": "Struck kettle: the first four membrane modes at 1, 1.5, 1.98 and 2.44, a long principal, the kettle's air resonance under it and a soft mallet's contact noise.",
   "range": [
     38,
@@ -88,6 +89,9 @@
       ],
       "events": {
         "kind": "single"
+      },
+      "velocity": {
+        "level_exp": 1.0
       }
     }
   ],

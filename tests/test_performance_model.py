@@ -27,7 +27,14 @@ import preflight_lint  # noqa: E402
 import presets  # noqa: E402
 
 MODEL = isyn.preset('marimba')            # an instrument/2 model: it has takes and joined notes
-LEGACY = isyn.preset('handpan')           # the older model engine: one strike, one attack
+# The older `modal/1` engine has one strike and one attack, so a piece cannot ask it for round-robin takes. No shipped
+# preset uses that engine any more, so the case builds one: the engine is still supported and still has to say no.
+LEGACY = dict(kind='instrument', name='legacy_probe', engine='modal/1', range=[48, 84], sustain=False,
+              excitation=dict(kind='impact', tau=0.004),
+              modes=dict(ratios=[1.0, 2.0, 3.0, 4.7], t60=1.6, damp_exp=0.7, gain_exp=1.0),
+              body=dict(f1=110.0, ratios=[1.0, 1.9], t60=0.4, damp_exp=0.7),
+              velocity=dict(attack_shorten=0.4, level_exp=1.3),
+              sources=['a test preset'])
 
 
 class _Project(unittest.TestCase):
@@ -156,7 +163,11 @@ class Gate(unittest.TestCase):
 
     def test_a_legacy_model_asked_for_variants_says_which_engine_to_use(self):
         self._write({'name': 'performance', 'character': 'x', 'round_robin': {'takes': 4}})
-        rows = self._rows('synth:handpan')
+        d = os.path.join(self.proj, 'presets', 'instruments')
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, 'legacy_probe.json'), 'w', encoding='utf-8') as fh:
+            json.dump(LEGACY, fh)
+        rows = self._rows('synth:legacy_probe')
         self.assertTrue(rows and rows[0][0] == 'WARN', rows)
         self.assertIn('instrument/2', rows[0][2])
 

@@ -133,3 +133,30 @@ asynchrony or for high-frequency decorrelation, so those numbers are working val
 
 Limits: the vibrato measure follows one partial, so a section of several detuned players blurs it; the velocity measure skips parts that play
 chords or overlap; none of them says a part sounds like a player.
+
+## Velocity synthesis for one-layer banks — 2026-12-04
+
+`family_dsp.velocity_brightness` now carries a brightness envelope (`envelope_decay_s`, `sustain_frac`) and a transient lift (`transient_db`), plus family `air` (harmonic excitation of 4-8 kHz above 8-9 kHz, level-gated). Struck/plucked settle faster (0.18 s to 0.6), bowed/brass slower (0.35/0.25 s to 0.75-0.8); starting values, measured by realism.velocity_response / realism.air. A real multi-layer bank (audit `layers > 1`, centroid_ratio > 1.15) replaces this synthesis — it is not a substitute for samples, and recorded_wet parts skip the one-layer laws via treatment.plan.
+
+## Modelled instruments: what made them flat, and how each cause was fixed — 2026-12-04
+
+A modelled preset (`synth:<name>`, `instrument/2`) is the instrument nothing sampled: the theatre needs glass harmonica,
+cristal baschet, singing bowl, theremin, prepared piano. Auditing them turned up four causes, in order of how much they
+cost, and every one was measurable before it was fixed (`scripts/model_check.py` renders soft and hard notes and reports
+each).
+
+| Cause | What it did | Fix | Evidence |
+|---|---|---|---|
+| a preset with no `family` | none of the family laws ran: no velocity brightness, no attack law, no bloom, no air. All sixteen shipped presets had none | `family` declared on every shipped preset, and a test refuses a new one without it | `model_check` reports `family: None` for such a preset |
+| `velocity.brightness` on a periodic (blown/bowed) voice changed only the *number* of harmonics | with 1/h weights, going from 13 to 20 harmonics moved the spectral centroid by 1 Hz: a hard note was louder, never brighter | the roll-off exponent now follows velocity: `rolloff = 1 + 2·b·(1−v)` on `1/n^rolloff`. A soft reed loses its upper partials, a loud one keeps them | clarinet +0.1 → +4.4 dB above-2 kHz, trumpet +0.1 → +5.7, violin −0.1 → +2.3 |
+| the impact force was one cycle of `1 − cos`, whose spectrum has a null at every multiple of `1/τ` | with `velocity.tau_shorten` the null slid with velocity, so a note whose fundamental sat near `1/τ` lost its fundamental at one dynamic and not another — the same note thinner at forte than at mezzo-forte | a damped contact pulse `(t/τ)exp(1 − t/τ)`, spectral maximum at `1/τ`, no nulls | piano at A5 read −12.1 dB brighter-soft-to-hard before, +1.6 dB after; the same note no longer depends on which dynamic it is played at |
+| a velocity-independent noise bed (mallet, bow hair, hand) mixed at unity or near it | the fixed bed carried most of the above-2 kHz energy, so the instrument's own velocity law was hidden: a hard note read as *darker* | every contact-noise voice in a struck preset declares `velocity.level_exp`; a secondary ring voice is mixed well below the struck course | handpan −2.7 → +6.9 dB, timpani +1.0 → +8.7, santoor's course +33 dB in isolation |
+
+What this does not fix: a model is still a model. `model_check` measures silence, sustain, attack time, velocity
+brightness, DC drift and folding — it cannot say an instrument sounds like the thing. One of sixteen still fails its
+brightness row (santoor, documented in `references/data/presets/instruments/_model_check.json` as `known_limited`); a
+passing row means the part is playable, not that it is convincing.
+
+Two presets (handpan, glass harmonica) were still on the frozen `modal/1` engine, which has no per-voice velocity law at
+all — one exciter, one mode bank, a fixed body. Both are `instrument/2` now, and the legacy format keeps its test with an
+inline preset instead of a shipped file.

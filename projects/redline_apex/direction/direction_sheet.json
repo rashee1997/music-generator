@@ -1,0 +1,659 @@
+{
+  "title": "Redline Apex",
+  "project": "Redline Apex, a night street-racing game (title / race-start theme)",
+  "version": 1,
+  "medium": "game",
+  "brief": "score 60 sec music using hybrid library, only stereo for a racing game theme music, fully immersive",
+  "audience": "players on console or PC, at the title screen and in the race-start cutscene, on speakers or headphones; they already know the game's speed and its city from the last race.",
+  "purpose": "A 60 s game title theme that announces the race and gives the game one seven-note signature. The 48-bar arrangement is loopable at 60 s, but the delivered stereo master ends on a tonic tail because the gate has no loop-aware end row; the file is a tail-out, not a seamless loop.",
+  "point_of_view": "the driver's: the city passes the car, the car's pulse is the floor, and nothing is heard that the car could not carry.",
+  "job": [
+    "announce the race and its speed in the first ten seconds",
+    "give the game one hummable seven-note riff",
+    "build pressure across sixty seconds and hand back to the top of the loop",
+    "stay at console music level and leave the effects band free"
+  ],
+  "story": "A car waits in a wet tunnel, the lights come up, it launches into the boulevard, brakes into a service tunnel, and bursts onto the start straight with the whole hybrid band on the riff before the loop returns to the grid.",
+  "duration_s": 60.0,
+  "in_point_s": 0.0,
+  "out_point_s": 60.0,
+  "ending": "tail_out",
+  "feel": [
+    "fast",
+    "determined",
+    "exhilarating"
+  ],
+  "avoid_feel": [
+    "calm",
+    "sad",
+    "comic"
+  ],
+  "sections": [
+    {
+      "name": "Ignition",
+      "start_s": 0.0,
+      "end_s": 10.0,
+      "energy": 0.35,
+      "action": "the car sits in a wet tunnel, lights come up, the driver blips the throttle",
+      "music": "one sub hit and a long tunnel tail; a filtered pulse enters at bar 3; a riser fills the last two bars",
+      "role": "establish"
+    },
+    {
+      "name": "Launch",
+      "start_s": 10.0,
+      "end_s": 30.0,
+      "energy": 0.8,
+      "action": "the car launches out of the tunnel onto a neon boulevard, traffic blurring past",
+      "music": "the glass-cello states the riff over the pulse and power kit; it sequences up a third, drops an octave, inverts; the bell canon and rail figure enter late",
+      "role": "build"
+    },
+    {
+      "name": "Drift",
+      "start_s": 30.0,
+      "end_s": 40.0,
+      "energy": 0.45,
+      "action": "a hard brake into a narrow service tunnel, the car sliding, the walls close in",
+      "music": "the kit and sub drop out; the riff is fragmented and filtered; a rail figure passes left to right; the choir widens; a snare roll and riser build into the apex",
+      "role": "transition"
+    },
+    {
+      "name": "Apex",
+      "start_s": 40.0,
+      "end_s": 60.0,
+      "energy": 1.0,
+      "action": "the tunnel opens onto the start straight and the car takes the final corner flat",
+      "music": "full band; the riff in canon at the octave, braam stabs every second bar, the rail figure crossing again; the theme augments and restates; bar 48 lands on the fifth over a ringing tonic",
+      "role": "peak"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "Gear",
+      "first_at_s": 10.0,
+      "shape": "seven eighths on F#4: F# F# C# B C# D C#, a rev on one note, a climb to the fifth and a hang on the sixth",
+      "returns": "sequenced up a third at 12.5 s, dropped an octave at 20 s, inverted at 22.5 s, fragmented and filtered at 30 s, in canon at the octave at 40 s, augmented at 52.5 s, restated at 55 s, and left on the fifth at 58.75 s"
+    }
+  ],
+  "instruments": [
+    "sub",
+    "pulse",
+    "drive",
+    "hook",
+    "canon",
+    "rails",
+    "stabs",
+    "choir",
+    "risers",
+    "hits"
+  ],
+  "avoid_sounds": [
+    "siren",
+    "field-recorded traffic",
+    "sung words"
+  ],
+  "pulse": "steady",
+  "tempo_bpm": [
+    168,
+    168
+  ],
+  "key": "F#",
+  "mode": "minor",
+  "energy": 0.65,
+  "space": "redline_apex_tunnel",
+  "hits_at": [
+    0.0,
+    10.0,
+    30.0,
+    40.0,
+    58.75
+  ],
+  "hits": [
+    {
+      "t": 0.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "a low struck body on F#2 with a long tunnel tail",
+      "why": "the cue has to start in a place before it starts moving"
+    },
+    {
+      "t": 10.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "impact, braam and kick together as the riff enters",
+      "why": "the launch is the first turn of the form and the first statement of the hook"
+    },
+    {
+      "t": 30.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "a brake hit: impact plus the kit dropping out",
+      "why": "the drift is a release; the hit measures how hard the car slows"
+    },
+    {
+      "t": 40.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the apex hit: impact, braam, kick and the room opening",
+      "why": "the second launch is the peak, and it must be louder than the first"
+    },
+    {
+      "t": 58.75,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the final hit on the fifth, the tonic ringing behind it",
+      "why": "the loop needs a last downbeat that points back to bar 1"
+    }
+  ],
+  "mix_intent": {
+    "hero": "hook",
+    "support": [
+      "pulse",
+      "canon",
+      "rails",
+      "stabs",
+      "drive"
+    ],
+    "sits_under": [
+      "sub",
+      "choir",
+      "risers",
+      "hits"
+    ],
+    "must_hear": [
+      "the seven-note riff by 10 s",
+      "the room open at 10 s and again at 40 s",
+      "the canon cross from the right shoulder to the left ear through the apex"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -24.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "game console (stereo asset, -24 LUFS, -1 dBTP ceiling, -1.5 dBTP mastered)",
+    "output_targets": [
+      "stereo"
+    ],
+    "played_on": "console or PC speakers and headphones through the game's own 3D mixer; the stereo master is the two-channel source, so no headphone binaural processing is baked in"
+  },
+  "references": [
+    "night street-racing title themes that fuse a drum-and-bass pulse with hybrid orchestral weight",
+    "the racing-simulation practice of re-imagining song material as a hybrid cinematic score so the menu and the race share one musical world",
+    "a seven-note riff that hangs on the sixth and only resolves when the loop restarts"
+  ],
+  "spatial_staging": {
+    "sub": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 1.2,
+      "space": "redline_apex_tunnel"
+    },
+    "pulse": {
+      "azimuth": -18.0,
+      "elevation": 16.0,
+      "distance": 1.7,
+      "space": "redline_apex_tunnel"
+    },
+    "drive": {
+      "azimuth": 8.0,
+      "elevation": 0.0,
+      "distance": 2.2,
+      "space": "redline_apex_tunnel"
+    },
+    "hook": {
+      "azimuth": 26.0,
+      "elevation": 8.0,
+      "distance": 2.6,
+      "space": "redline_apex_tunnel"
+    },
+    "canon": {
+      "azimuth": 70.0,
+      "elevation": 32.0,
+      "distance": 3.4,
+      "space": "redline_apex_tunnel"
+    },
+    "rails": {
+      "azimuth": -90.0,
+      "elevation": 10.0,
+      "distance": 5.0,
+      "space": "redline_apex_tunnel"
+    },
+    "stabs": {
+      "azimuth": -6.0,
+      "elevation": 0.0,
+      "distance": 2.4,
+      "space": "redline_apex_tunnel"
+    },
+    "choir": {
+      "azimuth": 150.0,
+      "elevation": 24.0,
+      "distance": 4.0,
+      "space": "redline_apex_tunnel"
+    },
+    "risers": {
+      "azimuth": 0.0,
+      "elevation": 12.0,
+      "distance": 4.5,
+      "space": "redline_apex_tunnel"
+    },
+    "hits": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "redline_apex_tunnel"
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "why": "the listener is in the car: the riff comes in from the right barrier and settles in front, the lights cross overhead, and the rails pass the window twice, so the field is the race, not decoration.",
+    "engine": "hoa_bus",
+    "anchors": [
+      "sub",
+      "pulse",
+      "drive",
+      "stabs",
+      "risers",
+      "hits"
+    ],
+    "movers": [
+      {
+        "part": "hook",
+        "why": "the signature arrives with the car from outside the right window and ends up in front of the driver",
+        "path": "starts 40 degrees right at 3.2 m in the ignition, reaches 8 degrees right at 1.6 m by the launch, falls behind to 120 degrees right at 4.0 m in the drift, and returns to 6 degrees left at 1.8 m for the apex"
+      },
+      {
+        "part": "canon",
+        "why": "the bells are the city lights, and they pass over the car rather than sitting beside it",
+        "path": "enters 110 degrees right and 30 degrees up at 3.8 m in the drift and crosses to 110 degrees left and 34 degrees up at 3.2 m by the end of the apex"
+      },
+      {
+        "part": "rails",
+        "why": "the steel figure is the crash barrier and the flyover passing the window",
+        "path": "passes from 90 degrees left at 6 m to 90 degrees right at 5 m across the drift, then crosses back through the second half of the apex"
+      }
+    ],
+    "height": {
+      "sub": 0.0,
+      "pulse": 0.0,
+      "drive": 0.0,
+      "hook": 8.0,
+      "canon": 32.0,
+      "rails": 10.0,
+      "stabs": 0.0,
+      "choir": 24.0,
+      "risers": 12.0,
+      "hits": 0.0
+    },
+    "room_changes": [
+      {
+        "at_section": "Launch",
+        "why": "the tunnel opens onto the boulevard: the tail shortens and the sides widen"
+      },
+      {
+        "at_section": "Drift",
+        "why": "the service tunnel closes the space again and darkens the high end"
+      },
+      {
+        "at_section": "Apex",
+        "why": "the start straight is the largest room in the cue: the tail lengthens and the ceiling lifts"
+      }
+    ],
+    "must_hear": [
+      "the riff swing from the right barrier to the centre by 12 s",
+      "the bells cross overhead between 40 and 58 s",
+      "the room open at the launch and again at the apex"
+    ],
+    "deliverables": [
+      "stereo"
+    ],
+    "notes": "The sheet records intent; the presets execute it. The mix's immersive engine is the ambisonic bus with `stereo_decode: speakers` on the BS.775 stereo layout, so the delivered file is a two-speaker decode of the field and carries no headphone HRTF. Section names above are the vocabulary the space scenes and trajectories are anchored to."
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "determined",
+      "energetic",
+      "mysterious",
+      "epic"
+    ],
+    "registers": [
+      "game_console"
+    ],
+    "scenes": [
+      "chase",
+      "build"
+    ],
+    "tensions": [
+      "ostinato",
+      "rising_line"
+    ],
+    "avoid": [
+      "dreamy",
+      "dark_epic"
+    ]
+  },
+  "piece_type": "redline_apex",
+  "gate_reason": "A 60 s game loop with a figure, so it starts from the shipped `game_loop` profile (which relaxes the pattern rows for a repeated loop) and keeps the melodic rows: the riff has to be present, developed and audible. `redline_apex` is this project's own profile.",
+  "idiom": {
+    "tradition": "night-street racing hybrid score: a drum-and-bass-derived pulse under cinematic brass and strings, with the riff as the only tune",
+    "why": "the racing-game literature and practice put a fast broken-beat pulse at the floor and a hybrid cinematic weight above it, so the cue can be both a piece of music and a menu that grows more dramatic as the race approaches",
+    "conventions": [
+      "a pulse on one grid that does not stop, with fills at phrase ends rather than a new groove",
+      "a short, singable riff stated early and never resolved until the loop restarts",
+      "low brass and sub weight only at the structural turns, not on every bar",
+      "the same tempo and bar for every section so the loop and the stems stay interchangeable",
+      "the mix leaves the effects band free; a game theme is heard under play"
+    ],
+    "avoid_conventions": [
+      "a four-on-the-floor club kick as shorthand for speed",
+      "a white-noise riser and a stock orchestral hit on every eight bars",
+      "a supersaw four-chord loop with a car sample on top",
+      "a full sung choir; the hybrid choir is a vowel texture, not words"
+    ],
+    "cues": {
+      "mode": "F# minor (Aeolian), with the sixth (D) held over the tonic in the riff so the line never settles",
+      "tempo": "168 BPM, 7/8 grouped 2+2+3",
+      "articulation": "short, front-loaded pulse and stabs; sustained glass and choir; accented downbeats",
+      "density": "thin in the ignition and the drift, full in the launch and the apex",
+      "ornamentation": "none in the riff; the glass-cello's rub and the bell canon do the colouring"
+    },
+    "sources": [
+      "knowledgebase/media/game-music.md",
+      "knowledgebase/media/game-score-dos-and-donts.md",
+      "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md",
+      "reports/research_racing_game_theme_hybrid_orchestra_synth.md (web sources: REF racing-game impact case studies, Winifred Phillips on Speed Racer zone mode, Berklee and Audiokinetic on layering and loops)"
+    ]
+  },
+  "instrumentation": {
+    "parts": [
+      {
+        "part": "sub",
+        "why": "the lowest root under each chord; the console mix needs one low owner, and it is a layer under the hybrid pulse rather than the identity",
+        "preset": "sub_bass",
+        "family": "synth",
+        "bank": "generaluser_gs (GM synth bass)",
+        "role": "bass",
+        "articulations": [
+          "sustained roots"
+        ],
+        "range": [
+          28,
+          55
+        ]
+      },
+      {
+        "part": "pulse",
+        "why": "the engine: a waveguide pluck attack over a sampled body gives a pulse that is physical and recorded at once, and it can play every eighth without a machine-gun",
+        "preset": "hybrid:hybrid_pulse",
+        "family": "plucked",
+        "bank": "generaluser_gs (harp layer) + synth:santoor model",
+        "role": "ostinato",
+        "articulations": [
+          "short plucked eighths",
+          "alternating accents"
+        ],
+        "range": [
+          48,
+          72
+        ]
+      },
+      {
+        "part": "drive",
+        "why": "the clock; a power kit is a kit, and the identity is carried by the hybrids above it",
+        "preset": "drive_kit",
+        "family": "struck_membrane",
+        "bank": "generaluser_gs (power kit)",
+        "role": "drum",
+        "articulations": [
+          "kick",
+          "snare",
+          "closed hat",
+          "open hat",
+          "toms",
+          "fills at phrase ends"
+        ],
+        "range": [
+          35,
+          57
+        ]
+      },
+      {
+        "part": "hook",
+        "why": "the theme needs a colour that does not exist in the bank: rubbed glass over a real cello body, bright enough for neon and low enough to have a chest at bar 17",
+        "preset": "hybrid:glass_cello",
+        "family": "bowed",
+        "bank": "generaluser_gs (cello layer) + synth:glass_harmonica model",
+        "role": "melody",
+        "articulations": [
+          "sustained",
+          "slurred",
+          "short accent on each statement"
+        ],
+        "range": [
+          36,
+          96
+        ]
+      },
+      {
+        "part": "canon",
+        "why": "a high metallic light that answers the riff one eighth late; the steel music box is the colour a human would not have thought of for a racing cue",
+        "preset": "hybrid:steel_music_box",
+        "family": "struck_pitched",
+        "bank": "generaluser_gs (music box layer) + synth:handpan model",
+        "role": "counter",
+        "articulations": [
+          "short struck notes",
+          "canon at the eighth"
+        ],
+        "range": [
+          48,
+          96
+        ]
+      },
+      {
+        "part": "rails",
+        "why": "the crash barrier and the flyover passing the window: invented steel rails over a sampled marimba, an arpeggio that is scenery rather than a tune",
+        "preset": "hybrid:rail_marimba",
+        "family": "struck_pitched",
+        "bank": "generaluser_gs (marimba layer) + synth:rail_harp model",
+        "role": "arp",
+        "articulations": [
+          "short metallic arpeggio",
+          "varied every bar"
+        ],
+        "range": [
+          36,
+          72
+        ]
+      },
+      {
+        "part": "stabs",
+        "why": "the structural weight: a modelled brass flare over a sampled tuba body, on the turns only, so a hit is a hit and not a texture",
+        "preset": "hybrid:braam",
+        "family": "blown_brass",
+        "bank": "generaluser_gs (tuba layer) + synth:trumpet model",
+        "role": "chord",
+        "articulations": [
+          "short accented stabs"
+        ],
+        "range": [
+          45,
+          55
+        ]
+      },
+      {
+        "part": "choir",
+        "why": "air and width in the drift and the apex: a flute's breath speaking with a sampled choir inside the same tube, a vowel texture with no words",
+        "preset": "hybrid:breath_choir",
+        "family": "voice",
+        "bank": "generaluser_gs (choir layer) + synth:flute model",
+        "role": "pad",
+        "articulations": [
+          "long sustained notes",
+          "low velocity"
+        ],
+        "range": [
+          60,
+          96
+        ]
+      },
+      {
+        "part": "risers",
+        "why": "the two transitions need a rise that is played, not a white-noise sample: a modelled bow swell over sampled strings, placed as an fx chain with a build over the span",
+        "preset": "hybrid:riser",
+        "family": "bowed",
+        "bank": "generaluser_gs (strings layer) + synth:violin model",
+        "role": "fx",
+        "articulations": [
+          "one long swelling note per transition"
+        ],
+        "range": [
+          55,
+          84
+        ]
+      },
+      {
+        "part": "hits",
+        "why": "the four structural hits: a modelled struck body and sub drop on a sampled taiko, so the downbeats have a physical front and a recorded tail",
+        "preset": "hybrid:trailer_impact",
+        "family": "struck_membrane",
+        "bank": "generaluser_gs (taiko layer) + synth:struck-body model",
+        "role": "fx",
+        "articulations": [
+          "struck body",
+          "sub drop"
+        ],
+        "range": [
+          38,
+          48
+        ]
+      }
+    ],
+    "why": "Eight shipped hybrid stems carry the identity while two GM parts keep the floor and the clock, so every colour is either invented (a model and a sample in one stem) or a plain instrument doing the least interesting job."
+  },
+  "acoustics": {
+    "why": "the cue is a car in a city: a wet concrete space with hard side walls, a ceiling overhead and an opening at the far end, so the low end is tight and the tail belongs to the place, and the room can open when the car leaves the tunnel",
+    "space": "redline_apex_tunnel",
+    "room": {
+      "rt60_s": "auto: the engine's diffuse-field estimate from the geometry and materials; the tunnel is 8 m wide, 5 m high and 90 m long, with concrete walls and an asphalt floor, and the scenes shorten it on the boulevard and lengthen it on the straight",
+      "geometry": {
+        "width_m": 8.0,
+        "depth_m": 90.0,
+        "height_m": 5.0,
+        "materials": {
+          "floor": "asphalt_wet",
+          "ceiling": "concrete",
+          "walls": "concrete"
+        }
+      },
+      "materials": "wet asphalt, smooth concrete walls and ceiling, open at both ends"
+    },
+    "sources": [
+      "knowledgebase/media/game-score-dos-and-donts.md (a game cue sits under effects and is measured over play, not over a loop)",
+      "references/spatial/acoustic-laws.md (one shared room; spatial glue)",
+      "reports/research_racing_game_theme_hybrid_orchestra_synth.md"
+    ],
+    "measurements": [
+      "rt60_s is not typed: the space preset's late field uses `rt60_s: auto`, derived by the engine from the geometry above; no measured impulse response of this tunnel exists, and the report says so"
+    ]
+  },
+  "predicted_gate_conflicts": [],
+  "expression": {
+    "sonic_picture": "The first ten seconds are a low tunnel hit, a long concrete tail and a filtered pulse that gets closer; at ten seconds the room opens, the glass-cello riff arrives from the right and the kit locks the 2+2+3. The middle is the boulevard at full width, then the drift takes the kit away and leaves the riff in pieces with the rail figure crossing the window; the last twenty seconds are the start straight, the riff in canon, brass on every second bar, and a final hit on the fifth with the tonic ringing into the loop.",
+    "performer": "The glass player leans into each statement and lets the phrase fall; the bell player waits one eighth behind and never rushes; the kit plays the 2+2+3 with the snare a little late and fills only at phrase ends; the brass plays short and front-loaded, not sustained; the rails are struck, not bowed.",
+    "producer_moves": "A one-beat vacuum before the apex, the tunnel tail muted at the launch, the service tunnel darker in the high end, the canon panned across the head, the last bar emptied to one hit and the room.",
+    "anti_generic": "The generic version is a four-on-the-floor kick, an eight-bar EDM build, a stock brass hit and a supersaw four-chord loop with a car sample on top; what stops it is the 2+2+3 bar, a riff that hangs on the sixth, and a hybrid glass-cello that changes body when it drops below its model's range.",
+    "cues": [
+      {
+        "section": "Ignition",
+        "arousal": "low to medium",
+        "mode_register": "F# minor, low and narrow",
+        "tempo_trend": "steady, the pulse filtered and close",
+        "dynamics": "pp to mp",
+        "articulation": "short sub hit, long tail, muted pulse",
+        "timbre": "dark concrete, wet, almost no air"
+      },
+      {
+        "section": "Launch",
+        "arousal": "high",
+        "mode_register": "F# minor, mid to high",
+        "tempo_trend": "steady, driving 2+2+3",
+        "dynamics": "mf to f",
+        "articulation": "front-loaded pulse and stabs, sustained glass",
+        "timbre": "neon bright over a tight low end"
+      },
+      {
+        "section": "Drift",
+        "arousal": "medium, held",
+        "mode_register": "F# minor, high and thin",
+        "tempo_trend": "steady, the pulse filtered and the kit gone",
+        "dynamics": "p to mp, then a roll into the apex",
+        "articulation": "fragmented glass, struck rails, breath choir",
+        "timbre": "narrow, dark, the walls close"
+      },
+      {
+        "section": "Apex",
+        "arousal": "high",
+        "mode_register": "F# minor, wide, the riff in canon",
+        "tempo_trend": "steady, full 2+2+3 with fills",
+        "dynamics": "f to ff, then a single hit and the room",
+        "articulation": "accented brass, canon bells, crossing rails",
+        "timbre": "open, bright, the largest room in the cue"
+      }
+    ],
+    "theme": {
+      "contour": "a repeated tonic, a climb to the fifth, a hang on the sixth, a fall back to the fifth",
+      "interval_character": "one fourth up, one step up, one step down: a riff a voice can sing after one hearing",
+      "rhythm_cell": "seven equal eighths over a 2+2+3 bar, with the last three leaning forward",
+      "why_memorable": "the repeated note is the car's rev, and the unresolved sixth leaves the ear waiting for the loop",
+      "variation_plan": "statement, sequence up a third, octave drop, inversion, fragmentation, canon at the octave, augmentation, restatement on the fifth"
+    }
+  },
+  "meter": {
+    "plan": "7/8 grouped 2+2+3 for all forty-eight bars at 168 BPM",
+    "why": "the brief is a loop and the pulse is the subject, but a square 4/4 would make this a club cue; the 2+2+3 limp reads as a gear change, and forty-eight bars of 7/8 at 168 BPM is exactly 60.0 seconds, so the loop point lands on the grid",
+    "considered": [
+      {
+        "meter": "4/4 grouped 3+3+2",
+        "rejected_because": "the tresillo is the safe version of the same accent and every racing trailer already uses it; it would make the cue sound like the generic version"
+      },
+      {
+        "meter": "6/8 grouped 3+3",
+        "rejected_because": "it lilts, and a lilt is the wrong gait for a car at speed; it would also make a 168 BPM pulse read as a jig rather than an engine"
+      }
+    ]
+  },
+  "harmony_plan": [
+    {
+      "section": "Ignition",
+      "root": "F#",
+      "why": "the tonic is the tunnel floor; the harmony does not move until the car does",
+      "pedal": true
+    },
+    {
+      "section": "Launch",
+      "root": "F#",
+      "move": "i - i - VI - VI - III - III - VII - VII, then iv - iv - VI - VI - III - III - VII - VII, one chord per bar",
+      "counter_hook": "the bell canon answers the riff one eighth late and a third above on the VI bars"
+    },
+    {
+      "section": "Drift",
+      "root": "F#",
+      "move": "i - VI - iv - v, two bars each; the v (C#m) is the question that the apex answers",
+      "counter_hook": "the rail figure circles the chord's fifth while the glass fragments hold the sixth"
+    },
+    {
+      "section": "Apex",
+      "root": "F#",
+      "move": "i - VI - III - VII - iv - VI - III - VII, then i - VI - III - VII - iv - VI - VII - i: the last bar lands on the tonic under the fifth in the melody",
+      "counter_hook": "the canon crosses the stereo field against the hook, and the braam plays the chord's root and fifth only"
+    }
+  ],
+  "notes": "No ambience or sound effects were added: the brief asked for a theme and an immersive field, not a soundscape. The tunnel, the boulevard and the straight are rooms, not recordings. The loop point is the last bar of tonic ring at 60.0 s; the adaptive export and short_form_report check the seam.",
+  "video": {
+    "enabled": false,
+    "why": "no picture: a game title theme is not scored to a cut"
+  }
+}

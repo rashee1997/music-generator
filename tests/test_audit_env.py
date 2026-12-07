@@ -152,15 +152,20 @@ class Duplication(unittest.TestCase):
         np.testing.assert_array_equal(sound_model._band(x, (lo, hi), SR), old)
         np.testing.assert_array_equal(sfx._bp(x, lo, hi, SR), old)
 
-    def test_impact_excitation_matches_old(self):
+    def test_impact_excitation_is_the_shared_null_free_pulse(self):
+        # the one-cycle 1 - cos pulse carried a spectral null at every multiple of 1/tau, so a struck voice lost the
+        # band the contact should excite at its own contact rate. sound_model now calls the single primitive in
+        # phys_core.excite; this test pins that delegation and the two properties the fix rests on.
         n, tau = 3000, 0.004
+        got = sound_model.excitation({'kind': 'impact', 'tau': tau}, n / SR, SR, np.random.default_rng(0))
+        np.testing.assert_array_equal(got, excite.impact_pulse(tau, SR, n))
+        self.assertAlmostEqual(float(np.sum(got)), 1.0, places=6)          # unit area: the contact's energy is not normalised away
         m = min(max(2, int(round(tau * SR))), n)
         t = np.arange(m) / m
         pulse = 1 - np.cos(2 * np.pi * t)
         old = np.zeros(n)
         old[:m] = pulse / max(pulse.sum(), 1e-12)
-        got = sound_model.excitation({'kind': 'impact', 'tau': tau}, n / SR, SR, np.random.default_rng(0))
-        np.testing.assert_array_equal(got, old)
+        self.assertFalse(np.allclose(got, old, atol=1e-6))
 
     def test_bubble_event_matches_old(self):
         rs = dict(radius_mm=2.0, f_hz=None, t60=0.03, rise=0.1)

@@ -217,6 +217,9 @@ def make_ir(room='hall', sr=SR, seed=3):
     """Stereo IR: sparse early reflections + decorrelated noise tail whose highs die faster than lows."""
     if isinstance(room, str) and room not in ROOMS:
         room = resolve_space(room) or room          # a space preset's name: use the room it describes
+    if isinstance(room, dict) and (room.get('room') or {}).get('ir'):
+        from . import measured_ir                  # a recorded room (measured_ir.py): its own decay, no synthetic tail
+        return measured_ir.load(room['room']['ir'], sr)
     if isinstance(room, dict):
         room = (room['room']['rt60'], room['room']['pre_delay_ms'], room['room']['hf_decay'],
                 room['room']['early_level'])
@@ -600,10 +603,52 @@ def _spatial_cfg(mx, space):
     return cfg
 
 
+def wet_dryness(spec):
+    """How much of its room a recording already carries (0 = a dry sample; every existing part is 0)."""
+    try:
+        return float(np.clip(float((spec or {}).get('input_dryness') or 0.0), 0.0, 1.0))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def wet_tail_gate(x, sr, cfg):
+    """An expander on a recording that already carries its room: below `threshold_db` the baked hall tail is pushed
+    down by `ratio`, released over `release_ms`.
+
+    A sampled part's own tail has no note to end it, so ten voices' halls overlap between phrases and every level
+    stage above them lifts them together (F3/F9 in the VSCO audit). This is a downward expander, not a gate: it
+    never closes to silence, so a quiet phrase does not step in and out.
+    """
+    x = to_stereo(x)
+    if not len(x):
+        return x
+    thr_db = float((cfg or {}).get('threshold_db', -55.0))
+    ratio = max(1.0, float((cfg or {}).get('ratio', 4.0)))
+    rel_ms = max(1.0, float((cfg or {}).get('release_ms', 120.0)))
+    thr = 10.0 ** (thr_db / 20.0)
+    env = np.max(np.abs(x), axis=1).astype(np.float32)
+    under = np.minimum(1.0, env / max(thr, 1e-9))                  # 1 at the threshold, 0 in silence
+    g = np.where(env < thr, np.power(np.maximum(under, 1e-6), ratio - 1.0), 1.0).astype(np.float32)
+    # release smoothing on the way up (gain returning to 1): one pole at `release_ms`, instant on the way down
+    a = float(np.exp(-1.0 / max(1.0, rel_ms * 1e-3 * sr)))
+    out = np.empty_like(g)
+    prev = 1.0
+    for i in range(len(g)):
+        v = g[i]
+        prev = v if v < prev else a * prev + (1.0 - a) * v
+        out[i] = prev
+    return (x * out[:, None]).astype(np.float32)
+
+
 def reverb_send_level(spec, mx=None, space=None):
-    """The reverb send for this stem: its `reverb` times the distance factor (DRR), never mutating `spec`."""
+    """The reverb send for this stem: its `reverb` times the distance factor (DRR), never mutating `spec`.
+
+    A part classified `recorded_wet` scales the whole send by (1 - input_dryness): the room it was recorded in is
+    already on the sample. The shared return's early taps cannot be scaled per stem (one IR serves the bus), so
+    this factor carries the same energy reduction for the early field and the tail alike.
+    """
     mx = mx or _mix()
-    base = float(spec.get('reverb', 0.0) or 0.0)
+    base = float(spec.get('reverb', 0.0) or 0.0) * (1.0 - wet_dryness(spec))
     sp = spec.get('spatial')
     if not sp:
         return base

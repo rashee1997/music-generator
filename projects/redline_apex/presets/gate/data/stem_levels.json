@@ -1,0 +1,285 @@
+{
+  "rows": [
+    {
+      "stem": "canon",
+      "table": [
+        {
+          "section": "Launch",
+          "start_s": 10.0,
+          "measured_db": -47.83,
+          "expected_db": -38.15,
+          "dyn": 0.78
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -38.15,
+          "expected_db": -42.36,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -22.47,
+          "expected_db": -36.43,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "choir",
+      "table": [
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -27.31,
+          "expected_db": -30.17,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -26.11,
+          "expected_db": -24.24,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "drive",
+      "table": [
+        {
+          "section": "Ignition",
+          "start_s": 0.0,
+          "measured_db": -17.08,
+          "expected_db": -21.51,
+          "dyn": 0.35
+        },
+        {
+          "section": "Launch",
+          "start_s": 10.0,
+          "measured_db": -15.73,
+          "expected_db": -14.55,
+          "dyn": 0.78
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -21.63,
+          "expected_db": -18.77,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -15.02,
+          "expected_db": -12.84,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "hits",
+      "table": [
+        {
+          "section": "Ignition",
+          "start_s": 0.0,
+          "measured_db": -19.4,
+          "expected_db": -24.35,
+          "dyn": 0.35
+        },
+        {
+          "section": "Launch",
+          "start_s": 10.0,
+          "measured_db": -18.28,
+          "expected_db": -17.39,
+          "dyn": 0.78
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -19.94,
+          "expected_db": -21.61,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -19.1,
+          "expected_db": -15.68,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "hook",
+      "table": [
+        {
+          "section": "Launch",
+          "start_s": 10.0,
+          "measured_db": -21.36,
+          "expected_db": -21.36,
+          "dyn": 0.78
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -22.26,
+          "expected_db": -25.58,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -19.53,
+          "expected_db": -19.65,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "pulse",
+      "table": [
+        {
+          "section": "Ignition",
+          "start_s": 0.0,
+          "measured_db": -26.11,
+          "expected_db": -31.11,
+          "dyn": 0.35
+        },
+        {
+          "section": "Launch",
+          "start_s": 10.0,
+          "measured_db": -26.0,
+          "expected_db": -24.15,
+          "dyn": 0.78
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -26.01,
+          "expected_db": -28.37,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -22.99,
+          "expected_db": -22.44,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "rails",
+      "table": [
+        {
+          "section": "Launch",
+          "start_s": 10.0,
+          "measured_db": -22.56,
+          "expected_db": -21.92,
+          "dyn": 0.78
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -21.92,
+          "expected_db": -26.14,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -21.5,
+          "expected_db": -20.21,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "risers",
+      "table": [
+        {
+          "section": "Ignition",
+          "start_s": 0.0,
+          "measured_db": -23.19,
+          "expected_db": -25.61,
+          "dyn": 0.35
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -25.07,
+          "expected_db": -22.86,
+          "dyn": 0.48
+        }
+      ]
+    },
+    {
+      "stem": "stabs",
+      "table": [
+        {
+          "section": "Ignition",
+          "start_s": 0.0,
+          "measured_db": -20.96,
+          "expected_db": -24.51,
+          "dyn": 0.35
+        },
+        {
+          "section": "Launch",
+          "start_s": 10.0,
+          "measured_db": -17.72,
+          "expected_db": -17.55,
+          "dyn": 0.78
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -21.01,
+          "expected_db": -21.77,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -17.85,
+          "expected_db": -15.84,
+          "dyn": 0.95
+        }
+      ]
+    },
+    {
+      "stem": "sub",
+      "table": [
+        {
+          "section": "Ignition",
+          "start_s": 0.0,
+          "measured_db": -42.96,
+          "expected_db": -42.82,
+          "dyn": 0.35
+        },
+        {
+          "section": "Launch",
+          "start_s": 10.0,
+          "measured_db": -33.29,
+          "expected_db": -35.86,
+          "dyn": 0.78
+        },
+        {
+          "section": "Drift",
+          "start_s": 30.0,
+          "measured_db": -42.13,
+          "expected_db": -40.07,
+          "dyn": 0.48
+        },
+        {
+          "section": "Apex",
+          "start_s": 40.0,
+          "measured_db": -26.96,
+          "expected_db": -34.14,
+          "dyn": 0.95
+        }
+      ]
+    }
+  ]
+}

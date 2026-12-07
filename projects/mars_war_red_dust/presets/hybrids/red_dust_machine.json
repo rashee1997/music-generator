@@ -1,0 +1,30 @@
+{
+  "name": "red_dust_machine",
+  "character": "An invented war machine: a modelled timpani strike for the attack and pitch, on a sampled orchestral drum body for the weight and room. One stem, two layers; the model gives the front, the sample gives the impact.",
+  "invention": true,
+  "sustain": false,
+  "range": [36, 60],
+  "layers": [
+    {
+      "name": "strike",
+      "source": "model",
+      "instrument": "cristal_baschet",
+      "gain_db": -2.0,
+      "pitch_range": [48, 70],
+      "why": "waveguide membrane strike gives the pitched front and velocity-driven attack"
+    },
+    {
+      "name": "body",
+      "source": "sf2",
+      "instrument": "timpani",
+      "gain_db": -5.0,
+      "delay_ms": 5.0,
+      "hpf_hz": 60.0,
+      "why": "sampled orchestral drum body under the strike; blooms 5 ms after the model's attack"
+    }
+  ],
+  "sources": [
+    "Trailer impact layering practice; starting values."
+  ],
+  "family": "struck_membrane"
+}

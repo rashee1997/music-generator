@@ -1,0 +1,45 @@
+{
+  "idea": "A lone piano theme drifts out of an organ floor, is taken up by horn and strings until the orbit collapses into a hard cut, then escapes and drifts away again.",
+  "hook": {
+    "track": "piano_theme",
+    "at_bar": 1,
+    "shape": "eight chord tones a half note apart: up a fifth, down to the third, up a sixth, then falling by fourths"
+  },
+  "form": [
+    "Weightless: the piano states the hook alone over the pedal",
+    "Ascent: the horn takes the hook, the pulse starts",
+    "Orbit: the strings state it while the horn answers with its inversion",
+    "Singularity: the ascent figure climbs over everything, then a hard cut",
+    "Debris: fragments of the hook in the piano",
+    "Escape: the hook runs backwards at double speed, then the ascent climbs one step higher than before",
+    "Drift: a held chord and one high piano note"
+  ],
+  "orchestration": [
+    "piano carries the hook at mp in Weightless, with a soft touch",
+    "horn carries it at mf to f from Ascent, the strings an octave above from Orbit",
+    "organ pedal, low brass and timpani are the floor; cello eighths and pedalled harp keep time underneath",
+    "the measured Detmold Konzerthaus is the one room every part sits in"
+  ],
+  "bold_choices": [
+    {
+      "choice": "At Orbit the horn plays the theme inverted against the strings' statement",
+      "why": "two lines in contrary motion pull against each other the way the orbit pulls the ship; a doubling only made it louder",
+      "evidence": "arrangement line theme_inverted, horn event at bar 9"
+    },
+    {
+      "choice": "The Escape states the hook backwards in half values, sequenced up a step",
+      "why": "the theme literally runs away from itself, faster and higher, instead of returning unchanged",
+      "evidence": "arrangement line theme_escape, horn event at bar 21"
+    },
+    {
+      "choice": "The last ascent climbs one scale step above the Singularity's climb",
+      "why": "the escape has to outreach the collapse, or the story ends where it broke",
+      "evidence": "arrangement line ascent_higher, horn event at bar 25"
+    }
+  ],
+  "generic_version": "a pad, an arpeggio and a big drum every four bars with the same theme played louder each time until a fade",
+  "copy_ok": [
+    "pan_clock",
+    "organ_pedal"
+  ]
+}

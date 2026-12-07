@@ -16,7 +16,7 @@
 #!/usr/bin/env python3
 """The stop condition: five attempts that do not lower the FAIL count stop the loop.
 
-`scripts/gate_guard.py` is AGENTS 8.2 as a check. These tests hold the three things that make it useful rather than
+`scripts/gate_guard.py` is CHECKLIST.md 8.2 as a check. These tests hold the three things that make it useful rather than
 decorative: it counts the gate's own FAIL rows, it stops when the count stops coming down, and it refuses to count the
 same render twice as progress.
 

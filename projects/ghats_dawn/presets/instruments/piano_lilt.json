@@ -1,0 +1,38 @@
+{
+  "name": "piano_lilt",
+  "description": "A piano with a left-hand root and a rolling 6/8 lilt, the musical-theatre accompaniment under the song.",
+  "character": "A piano with a left-hand root and a rolling 6/8 lilt, the musical-theatre accompaniment under the song.",
+  "gm": "piano",
+  "family": "keys",
+  "role": "chord",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 6.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": -60,
+    "elevation": 6.0,
+    "distance": 2.0,
+    "kind": "spot",
+    "binaural": true
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 70
+    }
+  ],
+  "gain_db": -6.5,
+  "reverb": 0.2,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  },
+  "sources": [
+    "KB indian-film-fusion (rhythm-first layering, raga-safe voicing, call and response) and KB pan-indian",
+    "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements"
+  ]
+}

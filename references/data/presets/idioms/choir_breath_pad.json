@@ -1,0 +1,28 @@
+{
+  "name": "choir_breath_pad",
+  "family": "voice",
+  "roles": [
+    "pad"
+  ],
+  "what": "Choir chords of two beats with a breath before each entry, never a wall.",
+  "register": [
+    55,
+    79
+  ],
+  "art": "legato",
+  "cell_beats": 2,
+  "steps": [
+    [
+      0,
+      "r+3+5",
+      1.7,
+      0.8
+    ]
+  ],
+  "vary": [
+    "octave_lift",
+    "drop_octave"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}

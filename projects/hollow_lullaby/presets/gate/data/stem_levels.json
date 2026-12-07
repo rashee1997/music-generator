@@ -1,0 +1,282 @@
+{
+  "rows": [
+    {
+      "stem": "answer",
+      "table": [
+        {
+          "section": "Theme",
+          "start_s": 16.0,
+          "measured_db": -23.65,
+          "expected_db": -25.58,
+          "dyn": 0.6
+        },
+        {
+          "section": "Haunting",
+          "start_s": 48.0,
+          "measured_db": -20.33,
+          "expected_db": -23.65,
+          "dyn": 0.75
+        },
+        {
+          "section": "Apparition",
+          "start_s": 80.0,
+          "measured_db": -26.4,
+          "expected_db": -21.15,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "breath",
+      "table": [
+        {
+          "section": "Invocation",
+          "start_s": 0.0,
+          "measured_db": -34.43,
+          "expected_db": -39.41,
+          "dyn": 0.35
+        },
+        {
+          "section": "Theme",
+          "start_s": 16.0,
+          "measured_db": -34.84,
+          "expected_db": -34.72,
+          "dyn": 0.6
+        },
+        {
+          "section": "Haunting",
+          "start_s": 48.0,
+          "measured_db": -34.72,
+          "expected_db": -32.79,
+          "dyn": 0.75
+        },
+        {
+          "section": "Apparition",
+          "start_s": 80.0,
+          "measured_db": -33.72,
+          "expected_db": -30.29,
+          "dyn": 1.0
+        },
+        {
+          "section": "Return",
+          "start_s": 104.0,
+          "measured_db": -34.74,
+          "expected_db": -39.41,
+          "dyn": 0.35
+        }
+      ]
+    },
+    {
+      "stem": "creaks",
+      "table": [
+        {
+          "section": "Invocation",
+          "start_s": 0.0,
+          "measured_db": -22.22,
+          "expected_db": -26.9,
+          "dyn": 0.35
+        },
+        {
+          "section": "Theme",
+          "start_s": 16.0,
+          "measured_db": -22.4,
+          "expected_db": -22.22,
+          "dyn": 0.6
+        },
+        {
+          "section": "Haunting",
+          "start_s": 48.0,
+          "measured_db": -19.28,
+          "expected_db": -20.28,
+          "dyn": 0.75
+        },
+        {
+          "section": "Apparition",
+          "start_s": 80.0,
+          "measured_db": -21.01,
+          "expected_db": -17.78,
+          "dyn": 1.0
+        },
+        {
+          "section": "Return",
+          "start_s": 104.0,
+          "measured_db": -22.23,
+          "expected_db": -26.9,
+          "dyn": 0.35
+        }
+      ]
+    },
+    {
+      "stem": "drone",
+      "table": [
+        {
+          "section": "Invocation",
+          "start_s": 0.0,
+          "measured_db": -23.0,
+          "expected_db": -23.77,
+          "dyn": 0.35
+        },
+        {
+          "section": "Theme",
+          "start_s": 16.0,
+          "measured_db": -19.08,
+          "expected_db": -19.08,
+          "dyn": 0.6
+        },
+        {
+          "section": "Haunting",
+          "start_s": 48.0,
+          "measured_db": -18.1,
+          "expected_db": -17.15,
+          "dyn": 0.75
+        },
+        {
+          "section": "Apparition",
+          "start_s": 80.0,
+          "measured_db": -16.47,
+          "expected_db": -14.65,
+          "dyn": 1.0
+        },
+        {
+          "section": "Return",
+          "start_s": 104.0,
+          "measured_db": -21.49,
+          "expected_db": -23.77,
+          "dyn": 0.35
+        }
+      ]
+    },
+    {
+      "stem": "heart",
+      "table": [
+        {
+          "section": "Invocation",
+          "start_s": 0.0,
+          "measured_db": -31.06,
+          "expected_db": -32.84,
+          "dyn": 0.35
+        },
+        {
+          "section": "Theme",
+          "start_s": 16.0,
+          "measured_db": -28.16,
+          "expected_db": -28.16,
+          "dyn": 0.6
+        },
+        {
+          "section": "Haunting",
+          "start_s": 48.0,
+          "measured_db": -27.27,
+          "expected_db": -26.22,
+          "dyn": 0.75
+        },
+        {
+          "section": "Apparition",
+          "start_s": 80.0,
+          "measured_db": -25.72,
+          "expected_db": -23.72,
+          "dyn": 1.0
+        },
+        {
+          "section": "Return",
+          "start_s": 104.0,
+          "measured_db": -29.26,
+          "expected_db": -32.84,
+          "dyn": 0.35
+        }
+      ]
+    },
+    {
+      "stem": "hook",
+      "table": [
+        {
+          "section": "Invocation",
+          "start_s": 0.0,
+          "measured_db": -18.43,
+          "expected_db": -22.42,
+          "dyn": 0.35
+        },
+        {
+          "section": "Theme",
+          "start_s": 16.0,
+          "measured_db": -17.0,
+          "expected_db": -17.74,
+          "dyn": 0.6
+        },
+        {
+          "section": "Haunting",
+          "start_s": 48.0,
+          "measured_db": -17.74,
+          "expected_db": -15.8,
+          "dyn": 0.75
+        },
+        {
+          "section": "Apparition",
+          "start_s": 80.0,
+          "measured_db": -16.09,
+          "expected_db": -13.3,
+          "dyn": 1.0
+        },
+        {
+          "section": "Return",
+          "start_s": 104.0,
+          "measured_db": -18.8,
+          "expected_db": -22.42,
+          "dyn": 0.35
+        }
+      ]
+    },
+    {
+      "stem": "knock",
+      "table": [
+        {
+          "section": "Invocation",
+          "start_s": 0.0,
+          "measured_db": -25.77,
+          "expected_db": -25.77,
+          "dyn": 0.35
+        },
+        {
+          "section": "Apparition",
+          "start_s": 80.0,
+          "measured_db": -22.33,
+          "expected_db": -16.66,
+          "dyn": 1.0
+        },
+        {
+          "section": "Return",
+          "start_s": 104.0,
+          "measured_db": -27.74,
+          "expected_db": -25.77,
+          "dyn": 0.35
+        }
+      ]
+    },
+    {
+      "stem": "shadow",
+      "table": [
+        {
+          "section": "Theme",
+          "start_s": 16.0,
+          "measured_db": -22.81,
+          "expected_db": -23.73,
+          "dyn": 0.6
+        },
+        {
+          "section": "Haunting",
+          "start_s": 48.0,
+          "measured_db": -21.79,
+          "expected_db": -21.79,
+          "dyn": 0.75
+        },
+        {
+          "section": "Apparition",
+          "start_s": 80.0,
+          "measured_db": -20.05,
+          "expected_db": -19.29,
+          "dyn": 1.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+ "name": "tiger_close_roar",
+ "character": "A tigress at close range: a rough roar that climbs from a chest tone and sags, with two short grunts after it; the fundamental sits where a real tiger's does and the roughness is in the subharmonics, not in noise alone.",
+ "elements": {
+  "roar": {
+   "f0_hz": [
+    [
+     0,
+     58
+    ],
+    [
+     0.22,
+     150
+    ],
+    [
+     0.55,
+     112
+    ],
+    [
+     1,
+     52
+    ]
+   ],
+   "ms": [
+    1700,
+    2300
+   ],
+   "harmonics": 44,
+   "rolloff": 0.78,
+   "noise": 0.58,
+   "subharmonic": 0.55,
+   "attack": 0.12,
+   "release": 0.4
+  },
+  "grunt": {
+   "f0_hz": [
+    [
+     0,
+     92
+    ],
+    [
+     1,
+     58
+    ]
+   ],
+   "ms": [
+    240,
+    360
+   ],
+   "harmonics": 36,
+   "rolloff": 0.8,
+   "noise": 0.62,
+   "subharmonic": 0.45,
+   "level_db": -5.0
+  },
+  "chuff": {
+   "f0_hz": [
+    [
+     0,
+     35
+    ],
+    [
+     1,
+     28
+    ]
+   ],
+   "ms": [
+    140,
+    220
+   ],
+   "harmonics": 28,
+   "rolloff": 0.9,
+   "noise": 0.72,
+   "subharmonic": 0.2,
+   "level_db": -9.0
+  }
+ },
+ "sequence": [
+  "roar",
+  "grunt",
+  [
+   "grunt",
+   2,
+   3
+  ],
+  "chuff"
+ ],
+ "gap_ms": [
+  260,
+  420
+ ],
+ "bouts_per_min": 1.0,
+ "tract_cm": 40.0,
+ "formant_q": 4.5,
+ "formant_mix": 0.85,
+ "sources": [
+  "tiger_call"
+ ]
+}

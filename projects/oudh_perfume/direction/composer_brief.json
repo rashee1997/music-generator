@@ -1,0 +1,36 @@
+{
+  "idea": "A golden-hour Arabian majlis where a single oud introduces the perfume: the oud sings the bottle's story alone, the ney and qanun answer like fragrance blooming, strings and choir widen it, the darbuka pulses only at the climax, and the oud closes the ad on its final note.",
+  "hook": {
+    "track": "oud",
+    "at_bar": 1,
+    "shape": "D-Eb-F#-G rising to A-Bb-A then falling G-F#-Eb-D: a perfume arc that opens, blooms and settles on the tonic; the answer motif starts calmer and resolves to D"
+  },
+  "form": [
+    "Reveal: bars 1-3: oud alone states the hook, then answers a fifth lower in feel; a ney drone joins under it",
+    "Approach: bars 3-8: the oud hook returns, the ney doubles it (heterophony), qanun arpeggio pools enter, string pad enters from beat 20",
+    "Desire: bars 8-14: the ney carries the hook, the oud answers, the darbuka enters with doum-tak cycles, full pad and qanun",
+    "Climax: bars 14-19: oud hook at full velocity over choir hums and dense darbuka, strings at their widest",
+    "Button: bars 19-22: oud final D and octave answer, strings tail out on the room"
+  ],
+  "orchestration": [
+    "oud (synth:oud): the hero, melody role, carries hook at bars 1, 3, 7 and the button D",
+    "ney (synth:ney): lead role, doubles the hook in heterophony, carries the Desire section, long held notes breathing between phrases",
+    "qanun (synth:qanun): chord role, shuffled Hijaz arpeggio pools from Approach to Climax",
+    "darbuka (synth:darbuka): drum role, doum/tak cycles only from Desire onwards, denser at the climax",
+    "strings_swell (GM strings): pad role, long dyad swells, the luxury bed",
+    "oudh_choir (vocal hum): vocal role, three-voice hums only in the climax, never carrying the hook"
+  ],
+  "bold_choices": [
+    {"choice": "D Hijaz as the one scale for every part: the oud's b2 and raised 3 are the perfume's mystique",
+     "why": "Hijaz gives desert mystique and instant Arab identity without a cliché riff; one scale lets heterophony work (oud and ney play the same notes, differently ornamented) and the pad stays consonant",
+     "evidence": "score key D mode hijaz; hook uses degrees 0-1-4-5-7-8 only"},
+    {"choice": "heterophony instead of harmony: oud and ney play the same hook at the same time with different velocity shapes",
+     "why": "the research (arabic) says the Arab ear wants the same melody layered with idiomatic ornaments, not Western chord harmony; it also keeps the VO band clear",
+     "evidence": "oud hook at beat 28 velocity ~95, ney hook same beats velocity ~80 with independent humanize"},
+    {"choice": "drums arrive late: silence until beat 40, then a Khaleeji doum-tak groove that never stops",
+     "why": "a perfume ad must feel luxurious before it feels rhythmic; holding the darbuka until Desire makes the climax land bodily, and the pressure is the constant pulse",
+     "evidence": "darbuka first note at beat 40, then an unbroken cycle to beat 80"}
+  ],
+  "generic_version": "A synth pad with a stock pentatonic riff, an electronic beat from the first second, a bell shimmer and a string glissando that could be any product: no oud, no maqam, no majlis.",
+  "copy_ok": ["strings_swell", "darbuka"]
+}

@@ -1,0 +1,144 @@
+{
+  "master": "oudh_perfume.wav",
+  "report": {
+    "source": {
+      "sr": 44100,
+      "seconds": 61.91,
+      "stems": 6
+    },
+    "1_timbre_loudness": {
+      "value": 2.79,
+      "hf_shift_db": 9.98,
+      "centroid_quiet_hz": 313.0,
+      "centroid_loud_hz": 431.6,
+      "verdict": "PASS",
+      "note": "timbre follows loudness"
+    },
+    "2_ensemble": {
+      "value": 2,
+      "tracks": 2,
+      "verdict": "WARN",
+      "note": "2 player(s) across 2 section part(s); each section is one player multiplied"
+    },
+    "3_transient": {
+      "value": 0.9575,
+      "onsets": 99,
+      "verdict": "PASS",
+      "note": "attacks vary"
+    },
+    "4_depth": {
+      "value": -0.01,
+      "wet_share": 0.5007,
+      "verdict": "PASS",
+      "note": "detail sits in front of the room"
+    },
+    "6_distance": {
+      "value": 6,
+      "far": 0,
+      "missing_model": 0,
+      "predicted_4k_loss_db": 0.0,
+      "verdict": "PASS",
+      "note": "every far source has an air model"
+    },
+    "7_openness": {
+      "value": 26.83,
+      "verdict": "PASS",
+      "note": "air survives the peak"
+    },
+    "8_phrasing": {
+      "value": 0.0,
+      "peak_pct": 0.0,
+      "elastic": false,
+      "verdict": "WARN",
+      "note": "metronomic at the bar"
+    },
+    "5_low_mid": {
+      "value": 6.22,
+      "low_mid_over_sub_db": 17.21,
+      "low_mid_growth_db": 9.75,
+      "sub_growth_db": 7.94,
+      "verdict": "WARN",
+      "note": "low-mids thicken or grow into the peak"
+    },
+    "9_vibrato": {
+      "value": 1.0,
+      "parts": {
+        "strings_swell": 1.0
+      },
+      "verdict": "PASS",
+      "note": "every sustained part moves in pitch"
+    },
+    "10_repetition": {
+      "value": 0.0,
+      "parts": {
+        "darbuka": 0.0,
+        "ney": 0.0,
+        "oud": 0.0,
+        "oudh_choir": 0.0,
+        "qanun": 0.0,
+        "strings_swell": 0.0
+      },
+      "verdict": "PASS",
+      "note": "repeated attacks differ"
+    },
+    "11_velocity_response": {
+      "value": 0.13,
+      "parts": {
+        "oud": 0.13,
+        "oudh_choir": 0.09,
+        "qanun": 0.16
+      },
+      "centroid_spread_octaves": {
+        "oud": 0.085,
+        "oudh_choir": 0.131,
+        "qanun": 0.204
+      },
+      "verdict": "WARN",
+      "note": "3 part(s) get louder but not brighter with velocity (a one-sample layer): oud, oudh_choir, qanun"
+    },
+    "12_coherence": {
+      "value": 0.92,
+      "mid": 0.73,
+      "verdict": "WARN",
+      "note": "the top of the mix is nearly the same in both channels"
+    },
+    "13_sub_weight": {
+      "value": -19.9,
+      "loss_db": 17.8,
+      "carriers": 1,
+      "verdict": "WARN",
+      "note": "1 stem(s) carry the sub (darbuka) but the master keeps 17.8 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+    },
+    "14_air": {
+      "value": -39.0,
+      "band_limited": 5,
+      "verdict": "PASS",
+      "note": "the top octave is present"
+    },
+    "15_dynamic_scale": {
+      "value": 3.0,
+      "basis": "section means",
+      "verdict": "WARN",
+      "note": "the loud and the quiet passages are close in level: fortissimo reads polite"
+    },
+    "16_impact_attack": {
+      "value": 4.4,
+      "parts": 1,
+      "soft_attack": 0,
+      "verdict": "PASS",
+      "note": "struck onsets rise fast or carry a click"
+    },
+    "17_foreground": {
+      "value": null,
+      "verdict": "N/A",
+      "note": "the score declares no `foreground` voices"
+    },
+    "18_harmonic_motion": {
+      "value": 1,
+      "sections": 5,
+      "moving_bass_sections": 0,
+      "verdict": "PASS",
+      "note": "1 pitch-class change(s) between sections; 0 section(s) move the bass"
+    }
+  }
+}

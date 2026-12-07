@@ -1,7 +1,7 @@
 {
  "_source": "the mixer's shipped defaults, moved out of scripts/mix_schema.py (which keeps the ranges, the enums and the validation). `with_defaults()` lays a project's mix preset over this file; a preset writes only what it changes, and what it leaves alone is the default stated here. Loudness profiles are references/data/master_targets.json.",
  "_provenance": {
-  "gain_staging": "starting values: the numbers the engine shipped with (legacy strategy); measure with scripts/mix_bench.py",
+  "gain_staging": "adaptive (2026-12-04): the legacy strategy pushed every part to one reference loudness with no cut cap, so a fortissimo and a pianissimo landed on the same number and the written dynamic hierarchy was gone before the mix. `ref_by_role` is the hierarchy: a lead and a drum sit at the top, a pad or a drone six to nine dB under. `crest_preserve_db` 6 keeps a part with little crest from being lifted into flatness. Starting values: measure them with scripts/mix_bench.py.",
   "lead_carve": "starting values: the carve the mixer applied before it was data",
   "dynamics": "starting values: compressor and bus settings the engine shipped with",
   "spectral": "starting values: the per-role spectral profiles; a project replaces a profile by name",
@@ -13,22 +13,41 @@
   "mastering": "starting values, except: highpass_hz 24 and order 1 are the long-standing master high-pass (a higher one removes the sub, knowledgebase/sound-design/low-end-and-virtual-bass.md); the theatrical tone and rest_dip are starting values chosen for a chase cue; the loudness profiles are references/data/master_targets.json",
   "theatrical": "starting values, off by default (references/mixing/theatrical-realism.md)",
   "immersive": "starting values for the ambisonic bus (references/spatial/immersive-spatial.md)",
-  "stereo_room": "starting values (2026-12-02): the two-channel route's shared room. level_db -18 re the dry source is a starting value, not a measurement; itd_max_ms 0.24 and a 1 kHz crossover keep a mono sum within the fold.mono band limit (tests/test_acoustic_realism.py measures it); the 0.66 ms of a real head (Kuhn 1977) is not used on a speaker route, where it would comb in mono.",
-  "sympathetic_resonance": "starting values; `auto` (2026-12-02) is the bed a mix preset that does not mention sympathetic_resonance gets when the score has pitched acoustic parts: -34 dB under what excites it, tuned to the score key and mode, 7 strings x 2 partials. `false` or {\"enabled\": false} in the preset switches it off. Not a measurement of any instrument.",
+  "stereo_room": "off by default (2026-12-04: the room preset is the one room of a piece; a second synthesised stereo room on top of it was two rooms). starting values (2026-12-02): the two-channel route's shared room. level_db -18 re the dry source is a starting value, not a measurement; itd_max_ms 0.24 and a 1 kHz crossover keep a mono sum within the fold.mono band limit (tests/test_acoustic_realism.py measures it); the 0.66 ms of a real head (Kuhn 1977) is not used on a speaker route, where it would comb in mono.",
+  "sympathetic_resonance": "off unless a preset asks (2026-12-04: `auto` used to add a tuned resonator bed at -34 dB to every piece whose mix preset did not mention the block; it is not an instrument, it was not declared in the score, and a pitch-class-tuned bank at Q 300 can ring inharmonically). The block is kept for a cue that wants the effect and names it. Not a measurement of any instrument.",
   "render": "starting values: worker counts and cache settings",
+  "auto_carve": "off by default (2026-12-04): a fixed -4 dB dip at 2 kHz on every bed whose band already carried a role-chain bell. `max_db` caps it at 3 dB now that `spectral.max_auto_cut_db` is 3.0 rather than 0.0, which had silently disabled the cap. `lead_carve` (signal-driven) is the preferred route.",
+  "recorded_wet": "starting values for a part that already carries its room (an SFZ/VSCO library or a bank with >= 3 velocity layers): input_dryness 0.75 is the share of the room the recording already holds, so the added send, the stereo-room taps and the early-reflection level are scaled by (1 - 0.75); the reflection high-pass 300 Hz and low-pass 6000 Hz are the two ends the audit measured as the comb window (136-407 Hz nulls) and the dead-air ceiling; min_air_cutoff 7000 Hz keeps the distance law out of a recorded part's air band. Not a measurement of any one library: `sf2_dry` parts read none of it.",
   "role_chains": "starting values: the EQ and compressor each role starts with (references/mixing/mixing-and-mastering.md section 3)",
   "mastering.fx": "mastering.fx (2026-11-28): an fx chain run on the summed master after the tone, glue and width and before the rest dip, virtual bass and limiter; empty by default, so every older master is unchanged."
  },
  "gain_staging": {
-  "strategy": "legacy",
+  "strategy": "adaptive",
   "ref_lufs": -24.0,
   "block_s": 0.4,
   "active_db": -55.0,
   "max_boost_db": 12.0,
-  "max_cut_db": 24.0,
-  "ref_by_role": {},
+  "max_cut_db": 12.0,
+  "ref_by_role": {
+   "lead": -20.0,
+   "melody": -21.0,
+   "vocal": -21.0,
+   "counter": -26.0,
+   "chord": -25.0,
+   "pad": -27.0,
+   "arp": -27.0,
+   "ostinato": -28.0,
+   "drone": -29.0,
+   "texture": -29.0,
+   "bass": -22.0,
+   "sub": -22.0,
+   "drum": -20.0,
+   "percussion": -21.0,
+   "environment": -28.0,
+   "sfx": -26.0
+  },
   "peak_headroom_db": -1.0,
-  "crest_preserve_db": 0.0,
+  "crest_preserve_db": 6.0,
   "sparse_active_frac": 0.0,
   "env_fallback_rms_scale": 0.5
  },
@@ -295,7 +314,15 @@
   ],
   "mid_bands": null,
   "side_bands": null,
-  "max_auto_cut_db": 0.0
+  "max_auto_cut_db": 3.0
+ },
+ "auto_carve": {
+  "enabled": false,
+  "band_hz": 2000.0,
+  "db": -3.0,
+  "max_db": 3.0,
+  "q": 1.0,
+  "skip_if_role_cut_hz": 300.0
  },
  "space": {
   "auto_env_blend": {
@@ -329,7 +356,23 @@
    }
   },
   "send_by_role": {
-   "default": 0.18
+   "default": 0.12,
+   "lead": 0.12,
+   "melody": 0.12,
+   "vocal": 0.14,
+   "chord": 0.12,
+   "pad": 0.2,
+   "counter": 0.12,
+   "arp": 0.1,
+   "ostinato": 0.1,
+   "texture": 0.26,
+   "drone": 0.3,
+   "drum": 0.05,
+   "percussion": 0.08,
+   "bass": 0.0,
+   "sub": 0.0,
+   "environment": 0.15,
+   "sfx": 0.1
   },
   "predelay_ms_by_role": {},
   "drr": {
@@ -561,16 +604,12 @@
    "margin_db": 0.6,
    "release_ms": 120.0
   },
-  "rest_dip": {
-   "depth_db": -36.0,
-   "attack_ms": 15.0,
-   "release_ms": 80.0
-  },
+  "rest_dip": null,
   "virtual_bass": null,
   "min_crest_db": 8.0,
   "lra_target_lu": null,
   "section_levels": null,
-  "crest_floor_db": 0.0,
+  "crest_floor_db": 8.0,
   "true_peak_write_guard_db": 0.001,
   "validate_export": true,
   "report": true,
@@ -651,13 +690,24 @@
   }
  },
  "stereo_room": {
-  "enabled": true,
+  "enabled": false,
   "level_db": -18.0,
   "distance_exp": 0.5,
   "itd_max_ms": 0.24,
   "itd_crossover_hz": 1000.0,
   "reflection_hpf_hz": 120.0,
   "skip_roles": ["sub", "lfe", "environment"]
+ },
+ "recorded_wet": {
+  "input_dryness": 0.75,
+  "skip_stereo_room_above": 0.5,
+  "reflection_hpf_hz": 300.0,
+  "reflection_lp_hz": 6000.0,
+  "min_air_cutoff_hz": 7000.0,
+  "max_boost_db": 6.0,
+  "min_recorded_layers": 3,
+  "library_names": ["vsco", "versilian", "sonatina", "sso"],
+  "tail_gate": {"threshold_db": -55.0, "release_ms": 120.0, "ratio": 4.0}
  },
  "sympathetic_resonance": {
   "enabled": false,
@@ -671,7 +721,7 @@
   "width": 0.5,
   "spatial": {},
   "auto": {
-   "enabled": true,
+   "enabled": false,
    "roles": ["melody", "lead", "chord", "arp", "ostinato", "bass"],
    "tuning": "score_key",
    "level_db": -34.0,

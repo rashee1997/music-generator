@@ -2,8 +2,12 @@
   "kind": "instrument",
   "name": "theremin",
   "engine": "instrument/2",
+  "family": "synth",
   "summary": "Heterodyne oscillator: an almost pure sine with a slow, wide vibrato that the player eases in; the glissando between notes is not modelled.",
-  "range": [36, 96],
+  "range": [
+    36,
+    96
+  ],
   "sustain": true,
   "velocity": {
     "level_exp": 0.8
@@ -31,6 +35,9 @@
         "cents": 25,
         "delay_s": 0.45,
         "ease_s": 0.6
+      },
+      "velocity": {
+        "brightness": 0.5
       }
     }
   ],

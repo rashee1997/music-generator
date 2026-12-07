@@ -8,7 +8,7 @@ lessons:
   symptom: a crash or a killed process in the mix stage
   cause: two renders at once with an order-4 or 5 field and an 8-channel stage
   fix: pgrep -f scripts/pipeline.py before starting; stereo-only renders can overlap a stem stage; check free -g in the mix stage; never two 7.1 renders
-  evidence: AGENTS rule 21
+  evidence: CHECKLIST.md rule 21
 - id: P02
   title: a wait loop that waits for itself
   keywords: [pgrep -f, waiter, until loop, deadlock, background, command line]
@@ -42,8 +42,8 @@ lessons:
   keywords: [one change at a time, attempts, five attempts, rca, failure log, report, ask]
   symptom: a render that cannot say which change worked
   cause: several levers moved at once
-  fix: one cause per render, written in STATUS.md; after 5 renders without a lower FAIL count, stop and ask (AGENTS 8.2)
-  evidence: AGENTS 8.2
+  fix: one cause per render, written in STATUS.md; after 5 renders without a lower FAIL count, stop and ask (CHECKLIST.md 8.2)
+  evidence: CHECKLIST.md 8.2
 - id: P07
   title: relaxing, skipping or waiving a row
   keywords: [relax, skip, waive, gate, loosen, ask the user, rule 20, mismatch, protected, auto mode refused]
@@ -99,7 +99,7 @@ lessons:
   keywords: [research, idiom, instrumentation, acoustics, prediction, direction sheet, mismatch, score hash, bank]
   symptom: a research note full of sources, and a piece whose idiom, parts and room are decided at the score - after the gate already said no
   cause: the sheet had no field for the idiom, the bank's limits, the room's numbers or the rows the brief was expected to disagree with, so step 3.5 decisions ended in a report nothing read
-  check: does the sheet carry idiom, instrumentation, acoustics and predicted_gate_conflicts (AGENTS 4.3b)? project_gate.research_block_problems names what is missing
+  check: does the sheet carry idiom, instrumentation, acoustics and predicted_gate_conflicts (CHECKLIST.md 4.3b)? project_gate.research_block_problems names what is missing
   fix: fill the four blocks before the first render; a predicted row needs why, expected and the score's sha256, and rca.py turns it into mismatch only while that hash still matches
   avoid: writing a prediction after the render - the hash refuses it and the row stays a fault; a tradition with no convention and no anti-pattern is a word, not a direction
   evidence: 2026-11-30, tests/test_direction_research_blocks.py
@@ -112,4 +112,40 @@ lessons:
   fix: pip install --no-deps tinysoundfont==0.3.7; take the baseline in a git worktree of HEAD so an edit mid-run cannot contaminate it
   avoid: a baseline run started in the tree you are editing
   evidence: natural-12 session
+- id: P15
+  title: a score's master.profile must exist in mastering.profiles
+  keywords: [master.profile, mastering.profiles, immersive, ValueError, cue]
+  symptom: 'the stereo master certifies but the 8-channel stage raises: master profile cue is not in mastering.profiles'
+  cause: an invented profile name; the stereo chain falls back silently, the spatial path refuses it
+  check: python scripts/gate_profiles.py or read mastering.profiles in the mix preset
+  fix: use a profile that exists (default, streaming, broadcast, cinema, podcast) or omit master.profile
+  avoid: inventing a profile name in a score
+  evidence: ghats_dawn render 3
+- id: P16
+  title: groove_pocket_lock reads only the score's base ts
+  keywords: [groove_pocket_lock, meter_plan, ts, mixed meter, autocorrelation, tempo.audio]
+  rows: [groove_pocket_lock, tempo.audio]
+  symptom: preflight FAIL groove_pocket_lock 0.23 on a 7/8-6/8-4/4 piece; tempo.audio reads 2/3 of the declared tempo
+  cause: the row lags by one bar of the base ts and ignores meter_plan; the audio autocorrelation locks to the dotted-quarter of the 6/8 section
+  check: pattern_audit.groove_pocket_lock(score) with ts set to each meter in the plan
+  fix: set the base ts to the longest section's meter (the meter_plan still carries the real plan) and record a measured skip for tempo.audio with the ratio and the beat tracker value
+  avoid: changing the meter plan to satisfy the row
+  evidence: ghats_dawn preflight
+- id: P17
+  title: a revision must update the whole direction sheet and brief
+  keywords: [direction sheet, composer brief, palette change, stale, instrumentation, research note]
+  symptom: after swapping instruments the parts and staging were updated but the section text, story, idiom, expression, hits and brief still named the old parts
+  cause: only the blocks the gate checks were edited
+  check: grep the old part names across direction/, reports/ and composer_brief.json
+  fix: after any palette change, rewrite sections[].music, story, pulse, hits, idiom, expression, harmony_plan, the brief's orchestration and evidence lines, and append the research note's decisions
+  avoid: treating a passing gate as an updated sheet
+  evidence: ghats_dawn rev 2, user asked why the sheet was not updated
+- id: P18
+  title: section bars in a mixed-meter score are base-ts bars for the preflight
+  keywords: [meter_plan, start_bar, end_bar, preflight.arc, mixed meter, sections]
+  rows: [preflight.arc]
+  symptom: preflight.arc predicted the Finale at -90 dB
+  cause: scripts read plan start_bar/end_bar with the base ts only, so bars of a 6/8 and 2/4 plan land past the end
+  fix: write plan start_bar/end_bar as base-ts bars (beat/4+1) and keep start_s/end_s true; the real bars stay in meter_plan
+  evidence: world_dawn_90
 ---

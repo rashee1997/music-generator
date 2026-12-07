@@ -1,0 +1,9 @@
+{
+  "name": "performance",
+  "character": "This cue plays the GeneralUser-GS General MIDI bank, which holds one sample layer per program and no key-off, legato or multiple-microphone sets, so those features are declared off instead of asked for and silently ignored.",
+  "round_robin": {"enabled": false},
+  "release": {"enabled": false},
+  "legato": {"enabled": false},
+  "mics": {"enabled": false},
+  "audit": {"min_rr": 0, "require_release": false}
+}

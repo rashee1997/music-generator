@@ -83,6 +83,8 @@ def damp(y, dur, t60, sr=SR):
 def ring_s(name_or_preset):
     """Seconds a struck note still sounds after its written length (0 for a held instrument)."""
     p = preset.preset(name_or_preset)
+    if p.get('engine') == schema.ENGINE_SPECTRAL:
+        return 0.0 if preset.is_sustained(p) else float(p.get('release_s', 0.3))
     if p.get('engine') == schema.ENGINE:
         if preset.is_sustained(p):
             return 0.0
@@ -123,8 +125,9 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0
     n = max(1, int(round(sec * sr)))
     vib = voice.get('vibrato')
     pitch = float(pitch_scale)
+    vib_seed = [int(seed) & 0xFFFFFFFF, index, 29, int(take)]          # its own stream: a wandering vibrato moves nothing else
     if ex['kind'] == 'periodic' and vib:
-        pitch = pitch_scale * excite.pitch_array(vib, sec, sr, n)
+        pitch = pitch_scale * excite.pitch_array(vib, sec, sr, n, rng=np.random.default_rng(np.random.SeedSequence(vib_seed)))
     x = sound_model.excitation(ex, sec, sr, rng, pitch=pitch)
     y = x
     for rs in chain:
@@ -135,6 +138,8 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0
         y = y / (np.sqrt(np.mean(y ** 2)) + 1e-12) * 0.25
     else:
         y = y / (float(np.abs(y).max()) + 1e-12)
+    if vib and vib.get('am_db'):
+        y = y * excite.vibrato_gain(vib, sec, sr, rng=np.random.default_rng(np.random.SeedSequence(vib_seed)), n=len(y))
     ctl = (voice.get('control') or {}).get('gain_db')
     if ctl:
         y = y * 10 ** (sound_model.control_db(ctl, len(y), sr, rng) / 20.0)
@@ -197,6 +202,11 @@ def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, 
     if not (float(lo) - 0.5) <= float(midi) <= (float(hi) + 0.5):
         raise ValueError(f'{p["name"]}: MIDI {midi:g} is outside its range {lo:g}..{hi:g}; transpose the part or '
                          f'widen the preset range (a model has no samples above or below its measured notes)')
+    if p.get('engine') == schema.ENGINE_SPECTRAL:
+        import spectral_model
+        y = spectral_model.render_note(p, midi, dur, vel, sr, seed, pan)
+        return _stereo(_ramps(y.mean(axis=1), attack=attack), pan) if glide_cents == 0 else \
+            _stereo(_ramps(glide(y.mean(axis=1), glide_cents, glide_s, sr), attack=attack), pan)
     if p.get('engine') == schema.ENGINE:
         return render_note_v2(p, midi, dur, vel, sr, seed, pan, take=take, variation=variation, attack=attack,
                               glide_cents=glide_cents, glide_s=glide_s, damp_t60=damp_t60)

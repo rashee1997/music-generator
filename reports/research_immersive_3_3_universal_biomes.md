@@ -7,7 +7,7 @@ coupled to the `hoa_bus`, the score and the `ear.*` rows.
 Evidence labels (as in `reports/research_immersive_3_2_virtual_ears.md`): **[repo]** read in this repo, file and line
 given; **[measured]** computed or timed in this session (the scripts are in §8); **[lit]** from a search snippet or a
 paper title I could not open in full, so verify before it goes into a knowledge-base file; **[start]** a starting value
-with no source yet (AGENTS rule 16 needs the label on the same line as the number); **ESTIMATE** a value from general
+with no source yet (CHECKLIST.md rule 16 needs the label on the same line as the number); **ESTIMATE** a value from general
 knowledge that a research note must replace.
 
 ## 0. Findings that change the brief
@@ -489,7 +489,7 @@ field height is carried to the bus, not folded into a pan (closes gap 18 and 23)
     "decode_hint": ["stereo", "immersive_7_1", "immersive_3_2"]
   },
   "reference": {"basis": "physical", "check_lufs_range": [-34, -22]},
-  "sources": ["ESTIMATE: see each block. A project copy needs the research note and sources the pipeline blocks on (AGENTS 3.2-3.5)."]
+  "sources": ["ESTIMATE: see each block. A project copy needs the research note and sources the pipeline blocks on (CHECKLIST.md 3.2-3.5)."]
 }
 ```
 
@@ -692,7 +692,7 @@ unmeasured large item in §4). M8 is the one that touches shared engine code and
 4. Strouhal law is chosen by Reynolds number, never by medium; Roshko alone fails at Re 132.
 5. Fall speed, Minnaert pitch and dune pitch take `g`, densities, `gamma` and pressure from the world and medium blocks.
 6. The animal tract is an ABCD response turned into a peak-picked resonator bank. LPC is rejected on measured evidence.
-7. Calls and fauna are data only; a new creature is a JSON file (AGENTS rule 16). `animal_call` stays as the grammar.
+7. Calls and fauna are data only; a new creature is a JSON file (CHECKLIST.md rule 16). `animal_call` stays as the grammar.
 8. Ecology is resolved on the schedule, before synthesis; rules and niches are data; ducking stays a mix decision, not a substitute.
 9. The scheduler reads an occupancy map built from the score and sheet; the fixed 2.1 kHz notch is replaced by it.
 10. Generators are stateful and chunked; seeding is per generator name; no loop and no cross-fade.

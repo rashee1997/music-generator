@@ -58,7 +58,7 @@ def config(project_dir=None):
                 if block in BLOCKS and isinstance(vals, dict):
                     if not str(vals.get('why', '')).strip():
                         raise EmotionTraceError(f'{own}: block "{block}" changes a threshold and needs its own "why": the '
-                                                f'research note or the measurement that justifies it (AGENTS.md step 4.10)')
+                                                f'research note or the measurement that justifies it (CHECKLIST.md step 4.10)')
                     cfg[block] = {**cfg[block], **vals}
                 elif block not in ('name', 'character', 'provenance', 'float_decimals'):
                     raise EmotionTraceError(f'{own}: unknown key "{block}"; known: {list(BLOCKS)}')
@@ -110,7 +110,7 @@ def arc_path(project_dir):
 
 def load_arc(project_dir, plan=None):
     """The piece's own emotion arc, or None when the project has none: `<project>/presets/gate/chem/emotion_arc.json`.
-    AGENTS.md section 2 step 4.10 makes it mandatory for a project.
+    CHECKLIST.md section 2 step 4.10 makes it mandatory for a project.
 
         {"name": ..., "character": ..., "provenance": ...,
          "brief": "the user's brief, quoted",

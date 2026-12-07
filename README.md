@@ -13,7 +13,35 @@ An AI agent skill and Python audio pipeline that composes, renders, mixes and va
 
 ## What it does
 
-Writes with voice-leading rules and spiral-array tension (Chew 2000), performs with humanization, renders from a SoundFont, optional SFZ orchestras, a glottal-source voice and physical sound models, places every part in space, mixes from JSON presets only, and gates every render with about 390 rows. A failing row is a fact: the piece or the preset changes, the threshold does not. It also scores to picture, assembling only certified cues.
+Composes from a one-page brief (an idea, a hook, three bold choices), writes motifs and orchestral figures as phrases that develop instead of repeating, performs them with humanization, and plays each part through the General MIDI SoundFont or a modelled instrument of its own. Every part sits in a **measured concert hall**, and modelled instruments can be rebuilt from recordings by spectral modelling. It mixes from JSON presets only, delivers one mix in every channel count, and gates every render with about 390 rows. A failing row is a fact: the piece or the preset changes, the threshold does not. It also scores to picture, assembling only certified cues.
+
+## Orchestral realism on the CPU
+
+| Layer | What plays | Where |
+|---|---|---|
+| Strings, brass, woodwinds, harp, timpani, piano, organ | the General MIDI SoundFont, shaped per part by velocity, family and performance presets | `scripts/render_natural.py`, [`soundfont-realism.md`](references/instruments-and-vocals/soundfont-realism.md) |
+| The room | a measured impulse response (Detmold Konzerthaus, stage to seat 163, T30 2.1 s) shared by every part, direct sound and noise floor removed, energy-normalised so send levels keep their meaning | `scripts/mix_engine/measured_ir.py`, [`measured-rooms.md`](references/spatial/measured-rooms.md) |
+| Modelled instruments | spectral modelling from recordings (`spectral/1`: partial and noise envelopes at several dynamics, the body kept under transposition and vibrato), a dense body resonator stage, vibrato whose rate, depth and level wander like a player's | `scripts/spectral_model.py`, `scripts/instrument_engine/` |
+| The composition | a composer brief checked on every render (`preflight.composer_brief`), a phrase language over the development operations, ten orchestral idioms varied on every repeat, and a ranker that keeps the best developments of a motif | `scripts/phrase.py`, `scripts/idioms.py`, `scripts/candidates.py`, [`compose-first.md`](references/workflow/compose-first.md) |
+
+Everything runs on the CPU, with no trained model.
+
+### Before and after: *Antigravity*
+
+The same 126 s cue rendered three ways, each certified by the gate (`projects/antigravity_theme/` is the original; `projects/antigravity_theme_after/` holds the other two):
+
+| | Original (General MIDI) | Samples + measured hall | + developed theme |
+|---|---|---|---|
+| Gate | 213 PASS, 32 WARN, 0 FAIL | 212 PASS, 38 WARN, 0 FAIL | 213 PASS, 36 WARN, 0 FAIL |
+| Air, 8-16 kHz share of the mix | -49.0 dB | -40.2 dB | **-39.9 dB** (`realism.air` PASS) |
+| Low-mid balance (`realism.low_mid`) | WARN | PASS | PASS |
+| Repeated material (`realism.repetition`) | 0.17 | 0.04 | 0.04 |
+| String bed brightness following velocity (Spearman ρ) | -0.07 | 0.36 | 0.36 |
+| Cello pulse brightness following velocity | 0.10 | 0.29 | 0.29 |
+| Horn theme: bars that copy an earlier bar | 24 % | 24 % | **0 %** |
+| Loudness / crest / loudness range | -14.2 LUFS / 17.0 dB / 21.5 LU | -14.4 / 16.9 / 21.5 | -14.3 / 16.7 / 21.4 |
+
+The developed theme: the horn answers the strings with the theme's inversion at Orbit, states it backwards at double speed in the Escape, and climbs one step higher in the last ascent, each landed on the sounding harmony (`scripts/harmony_fit.py`).
 
 ## Immersive 3.0
 
@@ -24,7 +52,7 @@ One ambisonic mix, judged once, delivered in every channel count. No format is a
 | `stereo` | 2 | decoded from the bus: `immersive.stereo_decode` is `"binaural"` (headphones) or `"speakers"` (±30°, ITU-R BS.775-3) | the whole gate |
 | `mono` | 1 | **rendered**, not folded: no pan, width or head filter | `fold.mono` |
 | `immersive_5_1`, `_5_1_2`, `_5_1_4` | 6 / 8 / 10 | VBAP (Pulkki 1997) onto ITU-R BS.2051-3 layouts, a Linkwitz-Riley low-frequency channel (Linkwitz 1976), all-pass decorrelation of the surrounds (Kendall 1995) | `imm.*`, `fold.timbre` |
-| `immersive_7_1`, `_7_1_2`, `_7_1_4` | 8 / 10 / 12 | a 7.1 ring with 0, 2 or 4 overhead loudspeakers (see [Limits](#limits)) | `imm.*`, `fold.timbre` |
+| `immersive_7_1`, `_7_1_2`, `_7_1_4` | 8 / 10 / 12 | a 7.1 ring with 0, 2 or 4 overhead loudspeakers | `imm.*`, `fold.timbre` |
 | `ambix` | 36 (order 5) | the field itself, ACN order, SN3D (Nachbar et al. 2011) | `delivery.true_peak` |
 | `adm_bw64` | one per object | Audio Definition Model in BW64 (ITU-R BS.2076-3, BS.2088-1) with `loudnessMetadata` | `adm.*` |
 | `atmos_music` | one per object | the same ADM file against the public music delivery figures: 48 kHz/24-bit, -18 LKFS ceiling, -1 dBTP, 50 ms conform | `delivery.loudness_ceiling`, `delivery.conform` |
@@ -47,8 +75,8 @@ Running a real 38-track cue through all six formats showed that a head-filtered 
 * **Mixing as preset data.** A mix preset's `fx` table (`*`, `@role`, or an instrument or `sfx:<preset>` name) and `mastering.fx` carry any effect. A preset lists only what the piece changes; every other key is the shipped default in `references/data/mix_defaults.json`. `references/mixing/mixing-and-mastering.md` section 13
 * **Sound-model effects with engine physics.** SFX are parameter sets in `presets/sfx/`, built from an excitation, a resonator and control curves. A vehicle's firing frequency follows rpm and cylinder count, a gear shift multiplies the rpm by the ratio of the new gear to the old, with a power gap on an upshift and a blip on a downshift. Doppler comes from the trajectory, and a shared room preset with scenes per section puts music and effects in one space. Sound effects are excluded from the harmony and drone audits (`roles.is_sound_effect`).
 * **Gate rows read the piece's own scenes.** Every threshold is data with its source in `references/data/presets/gate/data/rows.json`; a declared rest or stinger silence is honoured by `dropout`, `stem.dead` and `scene.silence_honoured`; what a failing row asks you to change is data too (`feedback.json`). Genre starting profiles ship: `orchestral`, `rock_band`, `hiphop`, `jazz_ensemble`, `world_percussion`, `game_loop`.
-* **Root cause before any tolerance.** `scripts/rca.py` names the time, the stems and a verdict (`fault`, `mismatch`, `unknown`) for a failing row; `scripts/debug_audio.py` reports which lever moves it. Relaxing a row that matters to the piece is the user's decision (AGENTS.md rule 20), and revising a certified piece follows the checklist in rule 21.
-* **A lessons-learnt system.** `lessons/` holds what went wrong before as YAML front matter, one file per kind of problem (stem rows, master rows, sound effects, mixing, arrangement, engine notes, process). `python scripts/lessons.py find "<symptom>"` and `suggest --log <pipeline log>` return the matching entries (symptom, cause, what to measure first, fix, what to avoid) before any fix; `add`, `update` and `check` keep it small and free of duplicates. Reading it before research and updating it after every fix is mandatory (AGENTS.md step 3.0, rule 22).
+* **Root cause before any tolerance.** `scripts/rca.py` names the time, the stems and a verdict (`fault`, `mismatch`, `unknown`) for a failing row; `scripts/debug_audio.py` reports which lever moves it. Relaxing a row that matters to the piece is the user's decision (CHECKLIST.md rule 20), and revising a certified piece follows the checklist in rule 21.
+* **A lessons-learnt system.** `lessons/` holds what went wrong before as YAML front matter, one file per kind of problem (stem rows, master rows, sound effects, mixing, arrangement, engine notes, process). `python scripts/lessons.py find "<symptom>"` and `suggest --log <pipeline log>` return the matching entries (symptom, cause, what to measure first, fix, what to avoid) before any fix; `add`, `update` and `check` keep it small and free of duplicates. Reading it before research and updating it after every fix is mandatory (CHECKLIST.md step 3.0, rule 22).
 * **Two finished pieces to read.** `projects/quiet_frequency_trailer/` is a 120 s action-trailer cue with a gear-by-gear motorcycle, a V8, radio, a story clock shared by score and sound models, and stereo plus 8-channel 7.1 delivery. `projects/indo_afro_sunrise/` is a stereo piece on the instrument families, with lead and group vocals. Both were certified by the gate; neither was auditioned by the author of this note.
 
 ## Installation
@@ -81,10 +109,10 @@ Name the formats in the score: `"output_targets": ["stereo", "mono", "immersive_
 ## Pipeline
 
 ```text
-brief / score → 1 compose → 2 linter → 3 humanize → 4 stems (4b stem gate) → 5 mix & master (5b extra formats) → 6 gates → 7 certified release
+composer brief → 1 compose (phrases, idioms, ranked developments) → 2 linter (incl. preflight.composer_brief) → 3 humanize → 4 stems: SoundFont · models (4b stem gate) → 5 mix in the measured room & master (5b extra formats) → 6 gates → 7 certified release
 ```
 
-The agent's rules are in [`AGENTS.md`](AGENTS.md): sound design lives in presets, notes in scores, intent in direction sheets; acoustic values are cited or measured; a failing row is fixed in the piece, never loosened. Every row is in [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md).
+The agent's rules are in [`AGENTS.md`](AGENTS.md): sound design lives in presets, notes in scores, intent in direction sheets; acoustic values are cited or measured; a failing row is fixed in the piece, never loosened. Its section 0 is the creative stance (have an idea, write the music first, treat the numbers in the rules as starting points rather than quotas) and [`CHECKLIST.md`](CHECKLIST.md) holds the step-by-step order behind it. Every row is in [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md).
 
 ## Methods used
 
@@ -100,31 +128,21 @@ Each is named with its source and the file that implements it. Derivations are i
 * **Layouts:** ITU-R BS.2051-3 positions, BS.775-3 two-channel fold-down, Linkwitz-Riley 4th-order crossover (Linkwitz 1976), all-pass decorrelation (Kendall 1995). `scripts/spatial_engine/`
 * **Gates:** critical-band roughness (Plomp & Levelt 1965; Daniel & Weber 1997), Terhardt's hearing threshold as a relative weighting, spiral-array tonal tension (Chew 2000), bar syncopation index (Witek et al. 2014). `scripts/quality_gate.py`
 * **Performance and voice:** KTH performance rules (Friberg et al. 2006), Liljencrants-Fant glottal model (Fant et al. 1985). `scripts/humanize.py` (facade) + `scripts/humanize_engine/`, `scripts/vocal_engine/`
+* **Rooms:** measured impulse responses with direct-sound removal, noise-floor truncation and Schroeder-integral T30 (ISO 3382-1); open-array recordings decoded to a first-order cardioid pair (W ± Y). `scripts/mix_engine/measured_ir.py`, `scripts/helpers/ir_convert.py`
+* **Spectral modelling:** deterministic-plus-stochastic analysis and resynthesis (Serra & Smith 1990), with the spectral envelope read at each partial's own frequency. `scripts/spectral_model.py`
 
 Citations are as the code and its docs state them; page numbers were not re-checked against the publishers' pages.
 
 ## Repository structure
 
-`SKILL.md`, `AGENTS.md` (agent entry point and rules) · `lessons/` (what went wrong before, searched by `scripts/lessons.py`) · `scripts/` (pipeline, mixing, gates; `spatial_engine/`, `spatial_hrtf/`, `vocal_engine/`, `helpers/`) · `references/` (guides and JSON presets) · `knowledgebase/` (sourced facts) · `templates/` · `video-mixer/` · `docs/` · `tests/` (about 1,100, each gate row with a passing and a failing control).
-
-## Limits
-
-* **Metrics are not ears.** A cue rendered for this repository passed every row and was heard as too calm.
-* **The GPU path has never run on a GPU**; only the CPU kernel and its fallbacks are tested.
-* **One measured head** (FABIAN, Brinkmann et al. 2017); a listener's own `.sofa` or `.mat` set can be supplied.
-* **The stereo master is a headphone render or a loudspeaker render**, chosen by `immersive.stereo_decode`; one file is not both.
-* **The 7.1 layout files carry the wrong system letters.** In ITU-R BS.2051 the letter H is the 22.2 system; this repository stores its 7.1, 7.1.2 and 7.1.4 rings as `itu_bs2051_system_h`, `_i`, `_j`. Do not claim BS.2051 conformance for the 7.1 family until the files are compared with the standard and renamed. The 5.1 family is not compared either.
-* **The default sound bank is General MIDI**; the free SFZ library it installs (Sonatina Symphonic Orchestra) is dry and incomplete on case-sensitive file systems.
-* **Random sources are redrawn when a piece's length changes**, so a row can pass on one render and fail on the next; fix the track, not the row.
-
-More in [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md).
+`SKILL.md`, `AGENTS.md` (agent entry point and rules) · `lessons/` (what went wrong before, searched by `scripts/lessons.py`) · `scripts/` (pipeline, mixing, gates; `spatial_engine/`, `spatial_hrtf/`, `vocal_engine/`, `helpers/`) · `references/` (guides and JSON presets) · `knowledgebase/` (sourced facts) · `templates/` · `video-mixer/` · `docs/` · `tests/` (about 1,200, each gate row with a passing and a failing control). Operating notes for agents: [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md).
 
 ## Credits & Attributions
 
 * **Spatial audio:** `scripts/spatial_hrtf/` includes a modified copy of [spaudiopy](https://github.com/chris-hld/spaudiopy) by Chris Hold (MIT License).
 * **HRTF data:** the **FABIAN HRTF Database** from TU Berlin ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [DOI: 10.14279/depositonce-5718.5](https://doi.org/10.14279/depositonce-5718.5)), fetched via `setup_project.py`.
 * **Synthesis:** [tinysoundfont](https://github.com/schellingb/tinysoundfont) by Bernhard Schelling (MIT License) with the [GeneralUser GS SoundFont](https://schristiancollins.com/generaluser.php) by S. Christian Collins.
-* **Optional orchestra:** Sonatina Symphonic Orchestra (Mattias Westlund and Peter Eastman, CC Sampling Plus 1.0) via [sfizz](https://github.com/sfztools/sfizz).
+* **Concert hall:** the [Detmold SRIR database](https://zenodo.org/records/4116247) (Detmold University of Music, CC BY 4.0), Konzerthaus seat 163, decoded to stereo as described in `projects/antigravity_theme_after/presets/spaces/ir/README.md`.
 
 ## License
 

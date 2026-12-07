@@ -68,10 +68,14 @@ class TierMap(unittest.TestCase):
             self.assertIn(rid, gate_profiles.ROWS)
 
     def test_summary_keeps_an_unclassified_row_visible(self):
-        s = gate_tiers.summary([('PASS', 'loudness', ''), ('FAIL', 'feel.witek', ''), ('INFO', 'ear.fatigue', ''),
-                                ('WARN', 'mix:diagnostics', ''), ('FAIL', 'nobody.knows', '')])
+        # `loudness` is a tier-2 judgement (a cue may be more dynamic than its target on purpose); `clipping`
+        # is the tier-1 fault it used to be filed with.
+        s = gate_tiers.summary([('PASS', 'clipping', ''), ('FAIL', 'feel.witek', ''), ('PASS', 'loudness', ''),
+                                ('INFO', 'ear.fatigue', ''), ('WARN', 'mix:diagnostics', ''),
+                                ('FAIL', 'nobody.knows', '')])
         self.assertEqual(s['1']['pass'], 1)
         self.assertEqual(s['2']['fail'], 1)
+        self.assertEqual(s['2']['pass'], 1)
         self.assertEqual(s['3']['info'], 1)
         self.assertEqual(s['3']['warn'], 1)              # mix:* is a family
         self.assertEqual(s['unclassified'], ['nobody.knows'])

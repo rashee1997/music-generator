@@ -1,0 +1,509 @@
+{
+  "rows": [
+    {
+      "stem": "brass_low",
+      "table": [
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -47.35,
+          "expected_db": -46.51,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -35.87,
+          "expected_db": -44.57,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -45.98,
+          "expected_db": -45.98,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "cello_pulse",
+      "table": [
+        {
+          "section": "Ascent",
+          "start_s": 15.0,
+          "measured_db": -52.52,
+          "expected_db": -56.18,
+          "dyn": 0.5
+        },
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -52.51,
+          "expected_db": -52.1,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -46.5,
+          "expected_db": -50.16,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -51.15,
+          "expected_db": -51.57,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "choir_oohs",
+      "table": [
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -51.41,
+          "expected_db": -50.81,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -43.5,
+          "expected_db": -48.88,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -50.29,
+          "expected_db": -50.29,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "debris_harp",
+      "table": [
+        {
+          "section": "Debris",
+          "start_s": 62.3438,
+          "measured_db": -59.9,
+          "expected_db": -63.17,
+          "dyn": 0.3
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -55.13,
+          "expected_db": -54.12,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "glass_debris",
+      "table": [
+        {
+          "section": "Debris",
+          "start_s": 62.3438,
+          "measured_db": -29.0,
+          "expected_db": -34.18,
+          "dyn": 0.3
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -28.07,
+          "expected_db": -25.14,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "harp_arp",
+      "table": [
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -49.01,
+          "expected_db": -49.54,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -41.63,
+          "expected_db": -47.6,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -50.51,
+          "expected_db": -49.01,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "horn_theme",
+      "table": [
+        {
+          "section": "Ascent",
+          "start_s": 15.0,
+          "measured_db": -41.72,
+          "expected_db": -42.08,
+          "dyn": 0.5
+        },
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -34.3,
+          "expected_db": -38.0,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -29.56,
+          "expected_db": -36.06,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -41.16,
+          "expected_db": -37.47,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "organ_chords",
+      "table": [
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -21.08,
+          "expected_db": -21.61,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -19.64,
+          "expected_db": -19.67,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -23.93,
+          "expected_db": -21.08,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "organ_pedal",
+      "table": [
+        {
+          "section": "Weightless",
+          "start_s": 0.0,
+          "measured_db": -43.01,
+          "expected_db": -41.96,
+          "dyn": 0.25
+        },
+        {
+          "section": "Ascent",
+          "start_s": 15.0,
+          "measured_db": -36.4,
+          "expected_db": -35.94,
+          "dyn": 0.5
+        },
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -28.55,
+          "expected_db": -31.86,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -25.14,
+          "expected_db": -29.92,
+          "dyn": 1.0
+        },
+        {
+          "section": "Debris",
+          "start_s": 62.3438,
+          "measured_db": -42.63,
+          "expected_db": -40.38,
+          "dyn": 0.3
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -30.92,
+          "expected_db": -31.33,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "pan_clock",
+      "table": [
+        {
+          "section": "Weightless",
+          "start_s": 0.0,
+          "measured_db": -39.32,
+          "expected_db": -44.51,
+          "dyn": 0.25
+        },
+        {
+          "section": "Ascent",
+          "start_s": 15.0,
+          "measured_db": -37.64,
+          "expected_db": -38.49,
+          "dyn": 0.5
+        },
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -36.64,
+          "expected_db": -34.41,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -35.78,
+          "expected_db": -32.47,
+          "dyn": 1.0
+        },
+        {
+          "section": "Debris",
+          "start_s": 62.3438,
+          "measured_db": -23.68,
+          "expected_db": -42.93,
+          "dyn": 0.3
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -33.79,
+          "expected_db": -33.88,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "piano_arp",
+      "table": [
+        {
+          "section": "Ascent",
+          "start_s": 15.0,
+          "measured_db": -58.26,
+          "expected_db": -49.83,
+          "dyn": 0.5
+        },
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -46.62,
+          "expected_db": -45.75,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -39.19,
+          "expected_db": -43.81,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -44.34,
+          "expected_db": -45.22,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "piano_theme",
+      "table": [
+        {
+          "section": "Weightless",
+          "start_s": 0.0,
+          "measured_db": -59.48,
+          "expected_db": -61.07,
+          "dyn": 0.25
+        },
+        {
+          "section": "Debris",
+          "start_s": 62.3438,
+          "measured_db": -59.81,
+          "expected_db": -59.48,
+          "dyn": 0.3
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -44.35,
+          "expected_db": -50.44,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "strings_bed",
+      "table": [
+        {
+          "section": "Ascent",
+          "start_s": 15.0,
+          "measured_db": -58.88,
+          "expected_db": -51.51,
+          "dyn": 0.5
+        },
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -45.01,
+          "expected_db": -47.43,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -37.56,
+          "expected_db": -45.49,
+          "dyn": 1.0
+        },
+        {
+          "section": "Debris",
+          "start_s": 62.3438,
+          "measured_db": -66.78,
+          "expected_db": -55.95,
+          "dyn": 0.3
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -47.43,
+          "expected_db": -46.9,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "strings_theme",
+      "table": [
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -43.27,
+          "expected_db": -41.81,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -35.77,
+          "expected_db": -39.88,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -41.29,
+          "expected_db": -41.29,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "taiko_hits",
+      "table": [
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -32.43,
+          "expected_db": -32.43,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "timpani_hits",
+      "table": [
+        {
+          "section": "Ascent",
+          "start_s": 15.0,
+          "measured_db": -32.27,
+          "expected_db": -33.04,
+          "dyn": 0.5
+        },
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -27.06,
+          "expected_db": -28.96,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -25.53,
+          "expected_db": -27.02,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -30.33,
+          "expected_db": -28.44,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "violin_runs",
+      "table": [
+        {
+          "section": "Ascent",
+          "start_s": 15.0,
+          "measured_db": -51.06,
+          "expected_db": -45.84,
+          "dyn": 0.5
+        },
+        {
+          "section": "Orbit",
+          "start_s": 30.0,
+          "measured_db": -40.3,
+          "expected_db": -41.76,
+          "dyn": 0.8
+        },
+        {
+          "section": "Singularity",
+          "start_s": 48.75,
+          "measured_db": -37.18,
+          "expected_db": -39.82,
+          "dyn": 1.0
+        },
+        {
+          "section": "Escape",
+          "start_s": 73.5938,
+          "measured_db": -42.68,
+          "expected_db": -41.23,
+          "dyn": 0.85
+        }
+      ]
+    }
+  ]
+}

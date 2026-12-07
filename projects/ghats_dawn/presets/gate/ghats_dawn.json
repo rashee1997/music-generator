@@ -1,0 +1,16 @@
+{
+  "name": "ghats_dawn",
+  "character": "A 30-second melodic fusion cue with a figure (the violin hook answered by the veena), so it is judged like a melodic piece; it starts from melodic and is measured before anything is relaxed.",
+  "flags": [],
+  "focus": {
+    "roles": [
+      "melody",
+      "lead",
+      "vocal"
+    ],
+    "label": "a line the ear can follow",
+    "reason": "this type is defined by a figure, so a piece that declares it must carry one; the same list means a lead or a vocal is checked exactly like a melody"
+  },
+  "rows": {},
+  "extends": "melodic"
+}

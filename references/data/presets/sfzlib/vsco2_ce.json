@@ -1,0 +1,29 @@
+{
+  "name": "vsco2_ce",
+  "character": "VSCO 2 Community Edition (Versilian): CC0 multisampled orchestra and world instruments as WAV + SFZ, chamber and hall sets. Strongest open orchestral source; play via SFZ (sfz_py/sfizz) or convert vetted patches to SF2 with soundbank_build.py after audit.",
+  "type": "library",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "share_alike": false,
+  "attribution": "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0",
+  "homepage": "https://versilian-studios.com/vsco-community",
+  "families": ["strings", "brass", "woodwinds", "percussion", "keys", "world"],
+  "verified": false,
+  "source": {
+    "kind": "git",
+    "repo": "https://github.com/sgossner/VSCO-2-CE.git",
+    "ref": "master",
+    "root": "."
+  },
+  "entry": ".",
+  "parts": {
+    "strings": {"what": "violins, violas, cellos, basses, ensembles, pizzicato, tremolo", "paths": ["Strings"], "size_mb": 0},
+    "brass": {"what": "horn, trumpet, trombone, tuba", "paths": ["Brass"], "size_mb": 0},
+    "woodwinds": {"what": "flute, oboe, clarinet, bassoon", "paths": ["Woodwinds"], "size_mb": 0},
+    "percussion": {"what": "orchestral percussion, timpani, bass drum; the mallets live here too", "paths": ["Percussion", "VSCO 1 Percussion"], "size_mb": 0},
+    "keys": {"what": "piano, organ, harpsichord", "paths": ["Keys"], "size_mb": 0},
+    "misc": {"what": "one-shots and world colours", "paths": ["Miscellania Raw"], "size_mb": 0}
+  },
+  "default_parts": ["strings"],
+  "notes": "Fetched with scripts/library_fetch.py vsco2_ce --part strings (the whole library is 2.3 GB). `verified` stays false until scripts/library_ingest.py --name vsco2_ce --licence 'CC0 1.0' --licence-read has scanned a real copy on this machine and written its `patches` menu. Chamber/hall sets resolve as recorded_wet (part_profile): they already hold their room, do not re-room them. Samples stay in the project (libs/), never committed."
+}

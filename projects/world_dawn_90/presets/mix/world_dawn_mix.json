@@ -1,0 +1,37 @@
+{
+  "name": "world_dawn_mix",
+  "character": "An upbeat open-air world-fusion cue: ceilidh fiddle, German oom-pah, an Afro-Indian groove and a Western finale around one listener, with the dawn birds sitting in the gaps of the music.",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "note": "list only what differs from references/data/mix_defaults.json; mastering.highpass_hz stays the shipped 24 Hz unless a measured row asks for more",
+  "immersive": {
+    "enabled": true,
+    "engine": "hoa_bus",
+    "order": 4,
+    "anchor_max_span_deg": 6.0,
+    "max_deg_per_sec": {
+      "anchor": 10.0,
+      "mover": 120.0
+    },
+    "height_by_role": {
+      "melody": 6.0,
+      "lead": 6.0,
+      "vocal": 22.0,
+      "pad": 18.0,
+      "texture": 20.0,
+      "environment": 38.0,
+      "chord": 8.0,
+      "bass": 0.0,
+      "drum": 0.0,
+      "percussion": 0.0,
+      "drone": 0.0,
+      "ostinato": 0.0,
+      "arp": 30.0,
+      "counter": 8.0,
+      "fx": 10.0
+    },
+    "max_elevation": 60.0,
+    "min_height_tracks": 3,
+    "stereo_decode": "speakers"
+  }
+}

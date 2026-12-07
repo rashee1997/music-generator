@@ -1,0 +1,15 @@
+{
+ "overrides": {
+  "artist": "Music Generator",
+  "album": "Arabian Oudh Perfume",
+  "publisher": "",
+  "copyright": "",
+  "isrc": ""
+ },
+ "derive_from_score": {
+  "title": true,
+  "genre": true,
+  "comment": true,
+  "year": true
+ }
+}

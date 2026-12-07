@@ -1,0 +1,16 @@
+{
+  "name": "world_dawn",
+  "character": "An upbeat 90-second world-fusion cue led by one tune carried hand to hand between traditions over a steady pulse, judged like a melodic piece with a groove under it.",
+  "extends": "melodic",
+  "flags": [],
+  "rows": {},
+  "focus": {
+    "roles": [
+      "melody",
+      "lead",
+      "vocal"
+    ],
+    "label": "a line the ear can follow",
+    "reason": "this type is defined by a figure, so a piece that declares it must carry one; the same list means a lead or a vocal is checked exactly like a melody"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.9999999999999999,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.4999999999999999,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 1.00 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "Sunrise",
+      "start_s": 0.0,
+      "end_s": 11.25,
+      "energy": 0.35,
+      "level_db": -31.94595912575745
+    },
+    {
+      "name": "Jig",
+      "start_s": 11.25,
+      "end_s": 28.125,
+      "energy": 0.65,
+      "level_db": -24.8397280239375
+    },
+    {
+      "name": "Polka",
+      "start_s": 28.125,
+      "end_s": 45.0,
+      "energy": 0.75,
+      "level_db": -21.610661764404412
+    },
+    {
+      "name": "Groove",
+      "start_s": 45.0,
+      "end_s": 67.5,
+      "energy": 0.85,
+      "level_db": -20.064805913653085
+    },
+    {
+      "name": "Finale",
+      "start_s": 67.5,
+      "end_s": 90.0,
+      "energy": 1.0,
+      "level_db": -18.181625063728777
+    }
+  ]
+}

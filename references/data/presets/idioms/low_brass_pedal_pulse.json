@@ -1,0 +1,34 @@
+{
+  "name": "low_brass_pedal_pulse",
+  "family": "blown_brass",
+  "roles": [
+    "bass"
+  ],
+  "what": "Low brass on the root in half notes with a fifth on the off-bar: weight, not melody.",
+  "register": [
+    40,
+    58
+  ],
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "r",
+      1.8,
+      1.0
+    ],
+    [
+      2,
+      "5",
+      1.8,
+      0.7
+    ]
+  ],
+  "vary": [
+    "drop_octave",
+    "accent_shift",
+    "neighbour"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922 English edition, public domain; Adler, The Study of Orchestration). The cell and accents are starting values, not a transcription of any score."
+}

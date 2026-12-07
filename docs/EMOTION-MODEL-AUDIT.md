@@ -6,7 +6,7 @@ Evidence labels (as in `docs/NEUROCHEMICAL-AFFECT-PLAN.md`): **[repo]** read in 
 **[measured]** timed or counted here; **[lit-memory]** cited from memory, *not* re-read this session, so it must go through
 Phase 3.3 (R2) before any number depends on it; **[start]** a modelling choice with no measurement behind it.
 
-Not done: `references/mixing/quality-gate.md` was not read in full (AGENTS.md section 6 and the plan doc were used for the
+Not done: `references/mixing/quality-gate.md` was not read in full (CHECKLIST.md section 6 and the plan doc were used for the
 gate rules). No audio was rendered: `projects/*/out/` is absent from this checkout, so nothing below was run against a master.
 
 ---
@@ -29,7 +29,7 @@ advisory-only rows (never FAIL), and a promotion rule (plan section 4.1) are dec
 | 5. Relative / trajectory scoring | per-piece percentile normalisation; `emotion.arc_arousal` (Spearman vs sheet `energy`); `chem.arc_variety`; `k_des` habituation | rolling z-score events, 15-30 s habituation autocorrelation, narrative-arc correlation at sub-section resolution |
 
 **Recommendation:** do not create a second integrator beside `chem_model`. Two models of "the listener's state" produce two
-verdicts and break the one-verdict principle (AGENTS.md section 10 rule 1 states it for the video gate; the same logic applies).
+verdicts and break the one-verdict principle (CHECKLIST.md section 10 rule 1 states it for the video gate; the same logic applies).
 `scripts/emotion_model.py` should be a thin facade over `chem_model` plus three new sibling modules (section 3).
 
 ---
@@ -147,7 +147,7 @@ discretisation `z <- z*exp((alpha + i*w)*dt) + dt*(F - z|z|^2)` so it stays stab
 
 ### 2.5 Advisory vs hard gate
 
-**Advisory only.** AGENTS.md section 6 and the plan (section 4.1) already forbid `chem.*` from failing a piece, and the
+**Advisory only.** CHECKLIST.md section 6 and the plan (section 4.1) already forbid `chem.*` from failing a piece, and the
 predictive evidence (AUC 0.56-0.60; recovery effect g = 0.15 n.s.) would not survive a FAIL. A new hard gate would also
 violate rule 19 (a row must be satisfiable) in the cases where the sheet declares silence, a flat bed or a deliberate dissonance.
 

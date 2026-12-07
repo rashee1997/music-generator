@@ -1,0 +1,68 @@
+{
+  "name": "violin_lead",
+  "description": "A solo violin carrying the musical-theatre leap of a sixth and the stepwise fall back to the tonic.",
+  "character": "A solo violin carrying the musical-theatre leap of a sixth and the stepwise fall back to the tonic.",
+  "gm": "violin",
+  "family": "bowed",
+  "role": "melody",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": 6.0,
+    "elevation": 6.0,
+    "distance": 1.6,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.0,
+      "keyframes": [
+        {
+          "bar": 1,
+          "azimuth": 28,
+          "elevation": 6,
+          "distance": 2.8
+        },
+        {
+          "bar": 5,
+          "azimuth": 6,
+          "elevation": 6,
+          "distance": 1.6
+        },
+        {
+          "bar": 11,
+          "azimuth": 0,
+          "elevation": 8,
+          "distance": 1.4
+        },
+        {
+          "bar": 14,
+          "azimuth": 0,
+          "elevation": 8,
+          "distance": 1.4
+        }
+      ]
+    }
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 180
+    }
+  ],
+  "gain_db": -4.5,
+  "reverb": 0.22,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  },
+  "sources": [
+    "KB indian-film-fusion (rhythm-first layering, raga-safe voicing, call and response) and KB pan-indian",
+    "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "idea": "A game's title and menu theme: a lullaby hummed by a rotary siren, answered by a thumb piano and haunted by a waterphone ghost a semitone away, circling the player's head in a hall that grows into a cold vault and settles back so the menu can loop.",
+  "hook": {
+    "track": "hook",
+    "at_bar": 5,
+    "shape": "eight notes over two five-beat bars (3+2): A G F E-flat falling by step, then F E-flat D and a drop to the A below after a rest; a lullaby's sigh that lands on the flat second and leaps down a fifth instead of resolving."
+  },
+  "form": [
+    "Invocation, bars 1-4 (0-16 s): wire drone, a drawn breath, a creak, a far hum of A G F and three knocks.",
+    "Theme, bars 5-12 (16-48 s): the siren states the tune at bar 5, the thumb piano answers at bar 7, the tune sequences up a third at bar 9, answered again at 11; the heart enters.",
+    "Haunting, bars 13-20 (48-80 s): the tune inverted at 13, an octave down at 15 with the ghost a bar late, augmented at 17; the hall grows.",
+    "Apparition, bars 21-26 (80-104 s): a hard knock, the heart four over five, the vault; the tune at full voice at 22 and an octave up at 24 with its ghost.",
+    "Return, bars 27-30 (104-120 s): the tune soft and near, a held A, one heartbeat and a cut breath; the drone on D hands back to the start."
+  ],
+  "orchestration": [
+    "hook: siren_voice (modelled rotary siren with a vowel formant over a sampled spike-fiddle) sings the tune.",
+    "shadow: rod_ghost (bowed waterphone rods over a metal pad) plays the tune a bar late and a semitone under.",
+    "answer: thumb_answer (mbira tines over echoing drops) plays the second bar of the tune.",
+    "drone: wire_floor (a rubbed steel wire with a detuned twin over a double bass), re-bowed every two bars.",
+    "heart: house_heart (kettledrum membrane over a low thud): lub-dub twice a bar, four across the bar in the apparition, a lone lub at the end.",
+    "creaks: floor_creak (a dragged plank, stick-slip friction) at no grid position.",
+    "breath and knock: drawn_breath swells before each turn; knock is three knocks, one that arrives, one on the way out."
+  ],
+  "bold_choices": [
+    {
+      "choice": "the tune is sung by a rotary air-raid siren with a vowel formant, answered by a waterphone and a thumb piano, with no glass, flute or music-box tone anywhere",
+      "why": "the first version's glass played like a flute and sat in the genre's usual palette; a siren is a sound with a built-in dread that the brief's 'not classic DNA' asks for, and its slow rotor spin-up makes every note rise into being",
+      "evidence": "hook track hybrid:siren_voice (project preset hum_siren); shadow hybrid:rod_ghost (waterphone_rods); answer hybrid:thumb_answer (thumb_tines)"
+    },
+    {
+      "choice": "the field is the theme: the voices circle the player on opposite sides, the hall grows twice and a stone vault holds the peak",
+      "why": "a game theme is heard for minutes with the player at its centre; where the sound stands is its identity, and the gate can measure the room changes",
+      "evidence": "space preset scenes at Haunting, Apparition and Return; trajectories per section for hook, shadow, answer, creaks, breath"
+    },
+    {
+      "choice": "5/4 grouped 3+2 at 75 BPM, thirty bars of exactly four seconds, ending on a held A and a heartbeat without its second beat",
+      "why": "the extra two beats make a rocked cradle that is pushed once too often; the ending that does not resolve leaves a menu loop pulling back to the drone",
+      "evidence": "score ts [5,4], bpm 75; heart last note bar 30 with no dub; hook last note A held"
+    }
+  ],
+  "generic_version": "A detuned music-box waltz over a sul-ponticello string cluster, a whispered child sample, a low braam on every section turn and a reverb that gets bigger as the scare approaches.",
+  "copy_ok": [
+    "heart",
+    "drone"
+  ]
+}

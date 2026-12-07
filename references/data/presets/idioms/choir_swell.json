@@ -1,0 +1,27 @@
+{
+  "name": "choir_swell",
+  "family": "voice",
+  "roles": [
+    "pad"
+  ],
+  "what": "Choir swell: long vowel pad with slow consonant breath, for wonder/reveal.",
+  "register": [
+    55,
+    74
+  ],
+  "art": "sustain",
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "r+3+5",
+      4.0,
+      0.7
+    ]
+  ],
+  "vary": [
+    "thin"
+  ],
+  "cadence": "thin",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). Starting values, not a transcription."
+}

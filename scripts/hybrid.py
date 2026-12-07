@@ -28,7 +28,7 @@ PREFIX = 'hybrid:'
 SOURCES = ('model', 'sf2')
 LAYER_KEYS = {'name', 'source', 'instrument', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'why'}
 TOP_KEYS = {'name', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
-            'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', '_source'}
+            'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', '_source'}
 RANGES = {'gain_db': (-40.0, 12.0), 'transpose': (-36, 36), 'delay_ms': (0.0, 250.0), 'hpf_hz': (20.0, 8000.0), 'lpf_hz': (200.0, 20000.0),
           'velocity_scale': (0.1, 2.0)}
 MAX_LAYERS = 4
@@ -63,6 +63,9 @@ def problems(p):
     if not isinstance(p, dict):
         return ['a hybrid preset must be an object']
     out += [f'unknown key "{k}" (known: {", ".join(sorted(TOP_KEYS))})' for k in p if k not in TOP_KEYS]
+    if p.get('fx'):
+        import fx_engine
+        out += [f'fx: {w}' for w in fx_engine.problems(p['fx'])]
     for k in ('character', 'layers', 'sources'):
         if k not in p:
             out.append(f'missing "{k}"')

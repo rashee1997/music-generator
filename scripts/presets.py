@@ -344,41 +344,17 @@ def scaffold(kind, name, project_dir, from_name=None, full=False):
                      ornament=True, cadence=True, tempo=[80, 120], avoid_instruments=[]),
         'mix': dict(name=name, character='ONE SENTENCE: what this music is (genre, mood, density) and why the mix below suits it', lead_band_hz=2000, carve_db=-4.0, max_boost_db=12.0, active_db=-55.0,
                     lead_db_margin=3.0, inst_eq={}, seating={}, level_by_role={},
-                    # strings that ring with the music (references/mixing/mixing-and-mastering.md, section 8b)
-                    sympathetic_resonance=dict(enabled=False, sources=[], tuning='score_scale', low_hz=110.0,
-                                               strings=7, partials=3, q=300.0, level_db=-26.0, width=0.5, spatial={}),
                     note='write only what this piece changes: a key left out is the shipped default (references/data/mix_defaults.json), so nothing has to be restated. '
                          '`presets.py scaffold mix --full` writes every section and role chain out as a starting point.',
-                    # the strategies (references/mixing/mixing-and-mastering.md, section 8b). The defaults are what this engine
-                    # always did; switch one on per piece rather than loosening a gate row.
-                    gain_staging=dict(strategy='legacy', ref_lufs=-24.0, block_s=0.4, max_cut_db=24.0,
-                                      peak_headroom_db=-1.0, crest_preserve_db=0.0, sparse_active_frac=0.0,
-                                      ref_by_role={}),                      # adaptive: per-role reference, peak/crest guard
-                    dynamics=dict(engine='pedalboard', knee_db=0.0, detector='peak', stereo_link=True,
-                                  lookahead_ms=0.0, parallel=1.0, sidechain_hp_hz=0.0, sidechain_lp_hz=0.0,
-                                  multiband=None, dynamic_eq=None, transient=None),   # engine='dsp' reaches scripts/dsp.py
-                    spectral=dict(max_auto_cut_db=0.0, preserve_spectrum_roles=['environment']),   # 0 = no clamp on carve_db
-                    space=dict(auto_env_blend=dict(enabled=True),                                  # lift instrument sends when ambience is present
-                               # the room send each role starts with (starting values: a dry bass, a wet pad). Delete a role to give it `default`
-                               send_by_role=dict(default=0.18, bass=0.0, drum=0.08, percussion=0.08, pad=0.30, texture=0.30,
-                                                 drone=0.26, melody=0.22, lead=0.22, vocal=0.22, environment=0.20),
-                               drr=dict(enabled=False, target_db=0.0), tail_guard_db=-62.0),
-                    sidechain=dict(mode='legacy', band_hz=[250.0, 3800.0], residual=0.3, env_plateau=True),  # legacy|explicit|off
-                    automation=dict(curve='linear'),                                                   # linear|cosine|exponential
-                    mastering=dict(profile='default'),                                                 # naming a profile in mastering.profiles
-                    # headphone immersion: heights by role, every placed track on the measured-head route, reflections from their own
-                    # directions. Off by default; set enabled true for a piece that should surround and lift (references/spatial/immersive-spatial.md)
-                    immersive=dict(enabled=False, height_by_role=dict(melody=6, pad=15, environment=40, chord=0, bass=0, drum=0),
-                                   max_elevation=60, min_height_tracks=1,
-                                   pair=dict(width_deg_bed=40.0, width_deg_stereo=12.0),
-                                   # a listener's own head set: empty = the bundled FABIAN; else a name in presets/hrtf/ or a path
-                                   hrtf=dict(dataset=''),
-                                   gate=dict(max_late_iacc=0.4),
-                                   # Immersive 2.0: one ambisonic field for the whole piece, decoded once. Moving sources
-                                   # keep their room; trajectory keyframes and space scenes need it. "per_stem" is the
-                                   # older engine (scripts/spatial_engine/hoa.py, references/spatial/immersive-spatial.md)
-                                   engine='hoa_bus', order=5, anchor_max_span_deg=6.0,
-                                   max_deg_per_sec=dict(anchor=10.0, mover=120.0))),
+                    # The strategy blocks (gain_staging, dynamics, spectral, space, sidechain, automation, mastering,
+                    # immersive, sympathetic_resonance) are deliberately NOT restated here: `scaffold --full` copies the
+                    # shipped values out of references/data/mix_defaults.json. This template used to freeze its own copy,
+                    # and the copy drifted: it still wrote `gain_staging.strategy: legacy` (one reference loudness for
+                    # every part, no crest guard) and `spectral.max_auto_cut_db: 0.0` (the carve cap silently off) long
+                    # after the defaults had been fixed, so a piece scaffolded with --full had its written dynamics
+                    # flattened and its beds carved without a limit. A template that duplicates a default can only
+                    # disagree with it, so it no longer does.
+                    ),
         # "gm" is the General MIDI sound the instrument is built on (see soundbank.py --list); the rest is the staging
         # the SoundFont renderer's performance features: what a played part gets beyond one sample per key. The shipped
         # defaults are references/data/presets/performance/performance.json; a project writes only what its own parts need.
@@ -577,10 +553,16 @@ def scaffold(kind, name, project_dir, from_name=None, full=False):
         body = {k: v for k, v in body.items() if k not in mix_schema.DEFAULTS}
     if kind == 'mix' and full:   # `--full`: the whole starting set written out, every role chain and spectral profile visible and editable
         import mix_schema
-        body.setdefault('render', copy.deepcopy(mix_schema.DEFAULTS.get('render') or {}))
-        body.setdefault('role_chains', copy.deepcopy(mix_schema.ROLE_CHAINS))
+        # The shipped defaults are the starting set: copy them, then lay the project's own keys over them. Never a
+        # second hand-written copy (a frozen copy is how this scaffold kept writing the pre-fix `legacy` gain staging
+        # and the disabled carve cap after the defaults had been fixed).
+        decided = {k: v for k, v in body.items() if k not in mix_schema.DEFAULTS}
+        body = copy.deepcopy({k: v for k, v in mix_schema.DEFAULTS.items() if not k.startswith('_')})
+        body.update(decided)
+        body['role_chains'] = copy.deepcopy(mix_schema.ROLE_CHAINS)
         body['spectral'] = dict(body.get('spectral') or {})
-        body['spectral'].setdefault('profiles', copy.deepcopy(mix_schema.SPECTRAL_PROFILES))
+        body['spectral']['profiles'] = copy.deepcopy(mix_schema.SPECTRAL_PROFILES)
+        (body.get('mastering') or {}).pop('profiles', None)   # the loudness profiles are references/data/master_targets.json, not a preset key
     with open(path, 'w', encoding='utf-8') as fh:
         json.dump(body, fh, indent=2)
     return path
@@ -611,6 +593,14 @@ def main():
     a = ap.parse_args()
     if a.project:
         add_project(a.project)
+        # run as a script this file is `__main__`, and every module that does `import presets` (the hybrid and instrument
+        # checks) gets a second copy with no project roots: hand the project to that copy too, or a hybrid's model layer
+        # in the project is reported as an unknown preset
+        canon = sys.modules.get('presets')
+        if canon is None and __name__ == '__main__':
+            import presets as canon
+        if canon is not None and canon is not sys.modules.get(__name__):
+            canon.add_project(a.project)
     if a.cmd == 'list':
         for kind in KINDS:
             for name, p in load(kind).items():

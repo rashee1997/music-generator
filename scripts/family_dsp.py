@@ -95,7 +95,7 @@ def cutoff_for(velocity, midi_pitch, h_lo, h_hi, gamma=1.0, fc_min=400.0, fc_max
 
 
 def velocity_brightness(y, sr, events, h_lo, h_hi, gamma=1.0, jitter_oct=0.0, fc_min=400.0, fc_max=12000.0, drive_k=0.0, ramp_ms=15.0,
-                    hold_s=0.3, seed=0, bank=9):
+                    hold_s=0.3, seed=0, bank=9, envelope_decay_s=None, sustain_frac=1.0, transient_db=0.0):
     """The stem with each note's brightness following its written velocity (the law is in the module docstring).
 
     The cutoff curve is piecewise constant per note (a note holds its cutoff until the next one starts, or `hold_s` after its end),
@@ -119,6 +119,18 @@ def velocity_brightness(y, sr, events, h_lo, h_hi, gamma=1.0, jitter_oct=0.0, fc
         if i1 > i0:
             curve[i0:i1] = min(L, top)
             drive[i0:i1] = 1.0 + float(drive_k) * float(np.clip(v, 0.0, 1.0)) ** float(gamma)
+            # brightness envelope: a struck/plucked note is brightest at the onset and settles to sustain_frac of its
+            # cutoff over envelope_decay_s (a real SF2 velocity layer does this via its own filter envelope; a one-layer
+            # bank holds one cutoff, so the law decays it). sustain_frac=1 is the old constant-cutoff behaviour.
+            if envelope_decay_s and float(envelope_decay_s) > 0 and float(sustain_frac) < 1.0:
+                dn = int(float(envelope_decay_s) * sr)
+                seg = curve[i0:i1]
+                if len(seg) > 2:
+                    sus = L + float(np.log2(max(float(sustain_frac), 1e-3)))
+                    m = min(len(seg), dn)
+                    t = np.linspace(0.0, 1.0, m)
+                    seg[:m] = seg[:m] * (1 - t) + sus * t if len(seg) >= m else seg
+                    curve[i0:i1] = seg
     w = max(1, int(sr * ramp_ms / 1000.0))
     smooth = lambda c: np.convolve(np.pad(c, (w, w), mode='edge'), np.ones(2 * w + 1) / (2 * w + 1), mode='valid')[:n]
     curve = smooth(curve)
@@ -146,7 +158,23 @@ def velocity_brightness(y, sr, events, h_lo, h_hi, gamma=1.0, jitter_oct=0.0, fc
     stack = np.stack(outs)                                   # (bank, n, channels)
     res = stack[idx, np.arange(n)] * (1.0 - frac) + stack[idx + 1, np.arange(n)] * frac
     rin, rout = float(np.sqrt(np.mean(y ** 2))), float(np.sqrt(np.mean(res ** 2)))
-    return (res * (rin / rout)).astype(np.float32) if rout > 1e-9 and rin > 1e-9 else res.astype(np.float32)
+    res = (res * (rin / rout)).astype(np.float32) if rout > 1e-9 and rin > 1e-9 else res.astype(np.float32)
+    # transient emphasis: a hard onset carries a short high-band lift (mallet/bow bite a one-layer sample lacks).
+    if transient_db:
+        groups2 = _note_groups(events)
+        if groups2:
+            times = [g[0] for g in groups2]
+            ms = [6.0] * len(times)
+            # reuse soften_onsets in reverse: a 6 ms bright window per onset via a transient shaper on the envelope
+            e = _env(res, sr, 8.0)
+            lift = float(10 ** (float(transient_db) / 20.0)) - 1.0
+            for t0 in times:
+                i0 = int(max(0.0, t0) * sr)
+                i1 = min(len(res), i0 + int(0.012 * sr))
+                if i1 > i0:
+                    w = np.linspace(1.0, 0.0, i1 - i0).astype(np.float32)[:, None]
+                    res[i0:i1] = (res[i0:i1] * (1.0 + lift * w)).astype(np.float32)
+    return res
 
 
 def velocity_attack(y, sr, events, ms_soft, ms_hard=3.0, power=1.5):
@@ -180,7 +208,40 @@ def apply(stem, inst_cfg, tr, sr, seed=0, events=None):
         if beh.get('velocity_brightness') and not legacy_bands:
             t = beh['velocity_brightness']
             y = velocity_brightness(y, sr, events, t['h_lo'], t['h_hi'], t.get('gamma', 1.0), t.get('jitter_oct', 0.0),
-                                t.get('fc_min', 400.0), t.get('fc_max', 12000.0), t.get('drive_k', 0.0), seed=seed)
+                                t.get('fc_min', 400.0), t.get('fc_max', 12000.0), t.get('drive_k', 0.0), seed=seed,
+                                envelope_decay_s=t.get('envelope_decay_s'), sustain_frac=t.get('sustain_frac', 1.0),
+                                transient_db=t.get('transient_db', 0.0))
+    if beh.get('air'):
+        a = beh['air']
+        y = air_synthesis(y, sr, a.get('hz', 9000.0), a.get('max_lift_db', 1.5), a.get('window_db', 6.0))
     if beh.get('noise'):
         y = noise_layer(y, sr, beh['noise']['kind'], beh['noise']['level_db'], seed)
     return y
+
+
+def air_synthesis(y, sr, hz=9000.0, max_lift_db=1.5, window_db=6.0):
+    """Synthesise the band a band-limited sample set does not hold (8-16 kHz 'air').
+
+    An EQ shelf scales what exists; if a GM sample holds nothing above 8 kHz, a shelf is silence. This excites the
+    existing 4-8 kHz band harmonically (soft saturation), high-passes it at `hz`, and blends it under the stem by at
+    most `max_lift_db`, only while the stem is within `window_db` of its peak (so quiet passages do not hiss).
+    Starting values; measured by realism.air. A recorded_wet part (VSCO hall set) skips this via treatment.plan.
+    """
+    y = np.asarray(y, dtype=np.float32)
+    if len(y) == 0 or float(max_lift_db) <= 0:
+        return y
+    e = _env(y, sr, 40.0)
+    pk = float(e.max()) if len(e) else 0.0
+    if pk <= 1e-9:
+        return y
+    gate = np.clip((e / pk - float(10 ** (-float(window_db) / 20.0))) / max(1e-6, 1.0 - float(10 ** (-float(window_db) / 20.0))), 0.0, 1.0).astype(np.float32)[:, None]
+    out = np.array(y, dtype=np.float32, copy=True)
+    lo = min(float(hz) * 0.55, sr * 0.4)
+    sos = signal.butter(2, [lo / (sr / 2), min(float(hz), sr * 0.48) / (sr / 2)], 'band', output='sos')
+    amt = float(10 ** (float(max_lift_db) / 20.0)) - 1.0
+    for c in range(out.shape[1]):
+        band = signal.sosfilt(sos, y[:, c]).astype(np.float32)
+        exc = (np.tanh(3.0 * band) / 3.0).astype(np.float32)
+        tail = signal.sosfilt(signal.butter(2, min(float(hz), sr * 0.48) / (sr / 2), 'high', output='sos'), exc).astype(np.float32)
+        out[:, c] = (out[:, c] + amt * gate[:, 0] * tail).astype(np.float32)
+    return out

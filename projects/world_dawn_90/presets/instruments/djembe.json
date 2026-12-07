@@ -1,0 +1,121 @@
+{
+  "kind": "instrument",
+  "name": "djembe",
+  "summary": "Djembe: Deep bass from the open head, a sharp slap, and a ringing tone.",
+  "engine": "instrument/2",
+  "range": [
+    40,
+    62
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.4
+  },
+  "voices": [
+    {
+      "name": "head",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0015
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "t60": 0.224,
+          "damp_exp": 0.8,
+          "gain_exp": 1.0,
+          "strike_spread": 0.2,
+          "ratios": [
+            1.0,
+            1.5,
+            1.98,
+            2.44,
+            2.9
+          ]
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "kettle",
+      "gain_db": -4.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.002
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 90.0,
+          "n": 2,
+          "ratios": [
+            1.0,
+            1.7
+          ],
+          "t60": 0.051,
+          "damp_exp": 0.7,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    },
+    {
+      "name": "mallet",
+      "gain_db": -30.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.004,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            300,
+            4000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap). A goatskin membrane over a goblet cavity whose bass resonance is measured near 65-80 Hz. Its membrane modes (about 1 : 1.5 : 1.98 : 2.44 : 2.9 in one measurement) are not the ideal membrane ratios. The recipe covers MIDI 40-62 of the instrument's 40-67. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (djembe bass resonance 65-80 Hz; second-hand, from search summaries, not read in full)"
+  ],
+  "family": "struck_membrane",
+  "character": "A djembe: the African engine of the groove, bass on the beat, tone and slap between them.",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 6,
+    "drift_ms": 5,
+    "vel_sigma": 7
+  },
+  "spatial": {
+    "azimuth": 78,
+    "elevation": 0.0,
+    "distance": 2.2,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  }
+}

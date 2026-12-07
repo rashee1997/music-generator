@@ -1,0 +1,18 @@
+{
+  "_what": "How a recorded room impulse response is prepared at load (scripts/mix_engine/measured_ir.py). A space preset's room.ir block overrides direct_cut_ms and fade_in_ms per room.",
+  "load": {
+    "direct_cut_ms": 2.5,
+    "fade_in_ms": 1.0,
+    "onset_share": 0.1,
+    "floor_tail_share": 0.1,
+    "floor_margin_db": 3.0,
+    "smooth_s": 0.01,
+    "tail_fade_s": 0.05,
+    "provenance": "Starting values. direct_cut_ms removes the first arrival and 2.5 ms after it (the dry stem carries the direct sound); the floor is the mean energy of the last 10 % of the file and the tail stops 3 dB above it, the usual practice before a Schroeder integral (ISO 3382-1 asks for a decay at least 35 dB above the noise for T30)."
+  },
+  "t30": {
+    "from_db": -5.0,
+    "to_db": -25.0,
+    "provenance": "ISO 3382-1: T20 evaluated from -5 to -25 dB and extrapolated to 60 dB; used here because a converted IR may not hold the 45 dB a T30 needs."
+  }
+}

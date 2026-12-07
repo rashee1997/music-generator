@@ -1,0 +1,12 @@
+file: /home/user/music-generator/projects/hollow_lullaby/out/_draft_hollow_lullaby.wav
+duration_s: 120.000
+sample_rate: 44100
+sections:
+  Invocation: 0.00-16.00 s, dyn 0.35
+  Theme: 16.00-48.00 s, dyn 0.60
+  Haunting: 48.00-80.00 s, dyn 0.75
+  Apparition: 80.00-104.00 s, dyn 1.00
+  Return: 104.00-120.00 s, dyn 0.35
+flagged times: 2
+  0.035s stem.tick [PASS] drone
+  8.011s stem.tick [PASS] heart

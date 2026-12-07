@@ -1,0 +1,16 @@
+{
+  "name": "tiger_night_chase",
+  "character": "A 60-second 7/8 cinematic chase: one ostinato that changes every bar is the subject, dissonance is wanted, the character is not resolved, and the only near-silence is a written rest over a continuing forest bed.",
+  "extends": "tense",
+  "flags": ["tense"],
+  "detect": {
+    "keywords": ["tiger", "chase", "forest", "night"]
+  },
+  "focus": {
+    "roles": ["drone", "melody", "lead", "ostinato", "vocal", "bass"],
+    "fallback": "balance.layers",
+    "label": "a running ostinato: the pulse and its low end carry the piece",
+    "reason": "the brief is a chase; the subject is the pulse, not a tune, and the low strings plus the invented pulse are the figure"
+  },
+  "rows": {}
+}

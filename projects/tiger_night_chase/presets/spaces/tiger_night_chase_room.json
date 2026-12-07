@@ -1,0 +1,75 @@
+{
+  "name": "tiger_night_chase_room",
+  "kind": "spaces",
+  "character": "Open sal forest at night: trunks close enough to give early reflections, a canopy overhead that returns a soft dark ceiling tap, and no walls, so a distant roar is heard by its room rather than its level.",
+  "room": {
+    "rt60": 2.2,
+    "pre_delay_ms": 18,
+    "hf_decay": 0.55,
+    "early_level": 0.35
+  },
+  "reflections": {
+    "path_physics": true,
+    "ref_m": 1.5,
+    "ground_delay_ms": 6.5,
+    "ground_gain": 0.4,
+    "ground_cutoff_hz": 3600,
+    "lateral_delay_ms": 12.0,
+    "lateral_gain": 0.32,
+    "lateral_cutoff_hz": 2800,
+    "ceiling_delay_ms": 15.0,
+    "ceiling_gain": 0.38,
+    "rear_delay_ms": 24.0,
+    "rear_gain": 0.3,
+    "geometry": {
+      "width_m": 45.0,
+      "depth_m": 70.0,
+      "height_m": 20.0,
+      "listener": {"x": 22.5, "y": 24.0, "z": 1.6},
+      "materials": {"floor": "earth", "ceiling": "foliage", "walls": "foliage"},
+      "material_set": "room_materials",
+      "max_order": 2,
+      "max_taps": 10,
+      "min_level_db": -34.0
+    },
+    "late": {
+      "enabled": true,
+      "rt60_s": "auto",
+      "pre_delay_ms": "auto",
+      "hf_decay": 0.55,
+      "level_db": -15.0,
+      "count": 8,
+      "spread_deg": 90.0,
+      "rise_s": 0.04,
+      "seed": 29,
+      "bands_hz": [125, 250, 500, 1000, 2000, 4000, 8000]
+    }
+  },
+  "distance": {
+    "ref_m": 1.5,
+    "falloff": 0.18,
+    "air_damping": 0.45,
+    "min_cutoff_hz": 2800,
+    "reverb_exponent": 0.75,
+    "pre_delay_law": {"base_ms": 32.0, "per_m": 3.5, "max_ms": 30.0}
+  },
+  "binaural": {"bed": false, "spot": true},
+  "scenes": [
+    {
+      "anchor": {"section": "the pass"},
+      "transition_bars": 1,
+      "space_overrides": {
+        "geometry": {
+          "height_m": 34.0,
+          "materials": {"floor": "earth", "ceiling": "open", "walls": "foliage"}
+        },
+        "late": {"level_db": -11.0}
+      }
+    }
+  ],
+  "sources": [
+    "knowledgebase/sound-design/room-and-reverb.md: open spaces are heard by early reflections and a weak returning tail rather than by a long reverberation.",
+    "references/spatial/acoustic-laws.md: ground and ceiling reflection delay/gain laws used for the 6.5 ms floor tap and the 15 ms canopy tap.",
+    "No measurement found: ESTIMATE rt60 2.2 s for a 20 m canopy forest at night; no impulse response was recorded for this cue."
+  ]
+}

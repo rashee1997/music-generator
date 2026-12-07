@@ -76,6 +76,13 @@ load_when:
   the previous chord still ring into it, so a hush is quiet, not silent, unless the tail is cut.
 - The trailer recipe's reveal fanfare at beat 66 falls inside the 38 s silence (the hush runs 65.9 to 67.4 beats).
   Move it to beat 67.5 or later if the reveal should land after the silence.
+- The GPU path of `scripts/compute.py` is exercised by its CPU kernel and fallbacks in the tests.
+- Binaural rendering uses one measured head (FABIAN) unless a listener's own `.sofa` or `.mat` set is supplied.
+- The stereo master is a headphone render or a loudspeaker render, chosen by `immersive.stereo_decode`.
+- The 7.1, 7.1.2 and 7.1.4 layout files are stored as `itu_bs2051_system_h`, `_i`, `_j`; in ITU-R BS.2051 the letter H
+  names the 22.2 system, so do not claim BS.2051 conformance for the 7.1 family until the files are compared and renamed.
+- Random sources are redrawn when a piece's length changes, so a row can pass on one render and fail on the next: fix
+  the track, not the row.
 
 ## Lessons from a long render session (cinematic cue, all deliverable formats)
 

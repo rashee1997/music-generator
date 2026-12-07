@@ -96,6 +96,10 @@ presets/hrtf/
 
 # project sample libraries and engines (large, fetched per project)
 projects/*/libs/
+# Sample libraries fetched by scripts/library_fetch.py: hundreds of MB to several GB, and most licences
+# (SSO Sampling Plus, NBO, Philharmonia) do not allow the samples or a converted bank to be redistributed.
+# The catalogue and its licences are committed; the audio is fetched per machine.
+libs/
 projects/*/out/_draft_*
 projects/*/stems/
 projects/*/midi/

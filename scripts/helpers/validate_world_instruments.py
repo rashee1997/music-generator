@@ -198,7 +198,7 @@ def scaffold(doc, iid, force=False, project=None, name=None, approximate=False):
         p['notes'] = 'APPROXIMATION: this is a stand-in recipe, not a model of the instrument. ' + p['notes']
     if name:
         p['name'] = name
-    # a project's own preset (AGENTS.md 2.2: write only into the project); the shipped folder only when no project is given
+    # a project's own preset (CHECKLIST.md 2.2: write only into the project); the shipped folder only when no project is given
     dest = os.path.join(project, 'presets', 'instruments') if project else PRESETS
     os.makedirs(dest, exist_ok=True)
     path = os.path.join(dest, p['name'] + '.json')

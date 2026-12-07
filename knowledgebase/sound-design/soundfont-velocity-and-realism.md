@@ -59,7 +59,7 @@ None of these comes from a source. Change them to the instrument and say so.
 | `velocity_timbre.points` for a bowed or blown part | [[25, 1800], [60, 3200], [100, 6500], [127, 9500]] Hz | follows the direction in section 1 (soft is darker) and the 2.1 kHz to 4.1 kHz corner range the existing `dynamic_tilt` comment gives; not calibrated |
 | `velocity_timbre.points` for a struck or plucked part | [[25, 2500], [60, 4500], [127, 9500]] Hz | plucked and struck sounds keep more top end at low velocity; a working figure |
 | `velocity_timbre.bands` | 4 | each band is one render of the track; four steps are small enough that no note jumps audibly between neighbours, an unmeasured judgement |
-| Layering a short attack over a sustained patch | one track of `pizzicato` or `timpani` under `strings`, or `staccato` horn under a pad | the technique in AGENTS.md section 4b item 6; no measurement |
+| Layering a short attack over a sustained patch | one track of `pizzicato` or `timpani` under `strings`, or `staccato` horn under a pad | the technique in CHECKLIST.md section 4b item 6; no measurement |
 
 ## 5. What the engine does with them
 

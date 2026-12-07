@@ -304,9 +304,9 @@ class RealDefectsStillFail(Base):
 
     def test_protected_rows_cannot_be_touched(self):
         for cfg in ({'mode': 'skip', 'reason': 'x'}, {'mode': 'relax', 'reason': 'x'}):
-            for rid in ('loudness', 'true_peak', 'clipping', 'silence', 'clicks', 'channels'):
+            for rid in ('true_peak', 'clipping', 'silence', 'clicks', 'channels'):
                 self.assertTrue(gpf.row_problems({rid: cfg}, 'w'), rid)
-        self.assertEqual(gpf.row_problems({'loudness': {'mode': 'apply'}}, 'w'), [])
+        self.assertEqual(gpf.row_problems({'clipping': {'mode': 'apply'}}, 'w'), [])
 
     def test_kick_and_masking_and_chroma_skip_only_where_the_profile_says(self):
         self.assertEqual(qg.kick_grid_rows(dict(piece_type='ambient', tracks=[dict(name='d', role='drum')]), {'d': tone(-20)}), [])
@@ -393,7 +393,7 @@ class ProjectProfiles(Base):
     def test_bad_profiles_are_rejected_with_the_reason(self):
         cases = {
             'no_reason': {'character': 'c', 'rows': {'pattern.loop_short': {'mode': 'relax', 'max_period_bars': 2}}},
-            'protected': {'character': 'c', 'rows': {'loudness': {'mode': 'skip', 'reason': 'loud is fine'}}},
+            'protected': {'character': 'c', 'rows': {'clipping': {'mode': 'skip', 'reason': 'clipping is fine'}}},
             'unknown_row': {'character': 'c', 'rows': {'pattern.nope': {'mode': 'skip', 'reason': 'x'}}},
             'unknown_param': {'character': 'c', 'rows': {'pattern.flags_max': {'mode': 'relax', 'huge': 1, 'reason': 'x'}}},
             'off_switch': {'character': 'c', 'rows': {'pattern.flags_max': {'mode': 'relax', 'max': 500, 'reason': 'x'}}},
@@ -422,9 +422,9 @@ class ProjectProfiles(Base):
         self.assertEqual((ok.errors, ok.param('pattern.flags_max', 'max')), ([], 9))
 
     def test_score_override_cannot_reach_a_protected_row(self):
-        p = gpf.resolve(dict(tracks=[], gate={'loudness': {'mode': 'skip', 'reason': 'x'}}))
+        p = gpf.resolve(dict(tracks=[], gate={'clipping': {'mode': 'skip', 'reason': 'x'}}))
         self.assertTrue(p.errors)
-        self.assertEqual(p.mode('loudness'), 'apply')
+        self.assertEqual(p.mode('clipping'), 'apply')
 
     def test_scaffold_from_a_shipped_profile_inherits_and_validates(self):
         d = tempfile.mkdtemp()

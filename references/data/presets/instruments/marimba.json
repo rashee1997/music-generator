@@ -2,6 +2,7 @@
   "kind": "instrument",
   "name": "marimba",
   "engine": "instrument/2",
+  "family": "struck_pitched",
   "summary": "Rosewood bar with its first two overtones tuned to a twelfth and two octaves, over a quarter-wave tube that radiates the fundamental, and a felt mallet's own click.",
   "range": [
     45,
@@ -92,6 +93,9 @@
       ],
       "events": {
         "kind": "single"
+      },
+      "velocity": {
+        "level_exp": 1.0
       }
     }
   ],

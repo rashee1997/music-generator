@@ -808,8 +808,14 @@ def warnings(project, score=None):
         import sfz_libs
         out += sfz_libs.sfz_warnings(score, project)
         refs = {t for t, _, _ in sfz_libs.score_refs(score)}
+        import part_profile
         for t in score.get('tracks', []):          # the libraries' authors: "reverb is essential"
-            if t.get('name') in refs and float(t.get('reverb', (presets.find_instrument(str(t.get('instrument', ''))) or {}).get('reverb', 0.0))) <= 0.0:
+            if t.get('name') not in refs:
+                continue
+            inst_cfg = presets.find_instrument(str(t.get('instrument', ''))) or {}
+            if part_profile.is_wet(part_profile.for_track(t, inst_cfg)):
+                continue      # the room is on the sample: adding reverb is the fault, not the fix (VSCO audit F1)
+            if float(t.get('reverb', inst_cfg.get('reverb', 0.0))) <= 0.0:
                 out.append(f'track "{t.get("name")}" plays an SFZ library with no reverb: the libraries are dry and recorded in different rooms; set reverb on the instrument preset')
     if score is not None and not score.get('piece_type'):
         import gate_profiles

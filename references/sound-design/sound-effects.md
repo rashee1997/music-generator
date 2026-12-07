@@ -69,7 +69,7 @@ A sound is a stack of voices, each `excite -> resonator -> events`:
 
 | Part | Choices |
 |---|---|
-| excite | `impact` (1 - cos pulse, `tau` = contact time), `noise` (white, pink, brown, band, burst envelope), `friction` (fractal noise, `beta`, speed curve, stick-slip), `periodic` (pulse train, glide, jitter), `burst` |
+| excite | `impact` (damped contact pulse `(t/tau)exp(1-t/tau)`, `tau` = contact time), `noise` (white, pink, brown, band, burst envelope), `friction` (fractal noise, `beta`, speed curve, stick-slip), `periodic` (pulse train, glide, jitter), `burst` |
 | resonator | `modal` (damped sinusoids; laws string, tube_closed, bar, membrane, power, or your own ratios; `t60`, damping slope), `bandpass`, `formant`, `bubble` (Minnaert, f = 3.26 / r), `none` |
 | events | `single`, `periodic`, `poisson`, `gamma`, `cluster`, `bounce` (restitution), `sequence`, `continuous` |
 | vary | `size` (lognormal, exp, marshall_palmer), `pitch_exp`, `amp_exp`, `level_spread_db` |

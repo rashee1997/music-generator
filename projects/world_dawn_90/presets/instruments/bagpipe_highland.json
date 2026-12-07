@@ -1,0 +1,144 @@
+{
+  "kind": "instrument",
+  "name": "bagpipe_highland",
+  "summary": "APPROXIMATION (physics the engine lacks): Great Highland Bagpipe: Loud, nasal and bright, with continuous drones and sharp ornamented grace notes.",
+  "engine": "instrument/2",
+  "range": [
+    68,
+    82
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "reed",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 14,
+        "noise_mix": 0.04,
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "tube_closed",
+          "f1": "note",
+          "n": 8,
+          "t60": 0.15,
+          "damp_exp": 0.12,
+          "gain_exp": 0.15
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              900,
+              350,
+              1.0
+            ],
+            [
+              2000,
+              700,
+              0.2
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.0,
+        "cents": 6,
+        "delay_s": 0.35,
+        "ease_s": 0.4
+      },
+      "velocity": {
+        "brightness": 0.2
+      },
+      "gain_db": -8.0
+    },
+    {
+      "name": "air",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          600,
+          7000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            800,
+            7000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 10.0
+      }
+    }
+  ],
+  "notes": "APPROXIMATION: this is a stand-in recipe, not a model of the instrument. Double-reed chanter and single-reed drones driven by a constant bag pressure; modelled as a periodic exciter. A conical chanter and cylindrical drones with a continuous tone. Double-reed chanter and single-reed drones couple to the bag pressure; a periodic exciter with formants only approximates the drone beating. Values are starting values, not measurements of one instrument. User note after delivery: the chanter was piercing and masked the drums; reed voice -8 dB, 14 harmonics, formants moved down to 900/2000 Hz (starting values, not measured).",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "knowledgebase/cultures/western.md (repository note, status unverified)",
+    "reports/research_world_instruments_europe_reeds.md (chanter pitch; range computed from low A 470-480 Hz; second-hand, from search summaries, not read in full)"
+  ],
+  "family": "blown_reed",
+  "character": "A Highland bagpipe chanter (stamped approximation: no closed-loop pipe model exists): the Scottish voice, continuous air with no vibrato, in the jig and the finale's memory.",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8,
+    "drift_ms": 6,
+    "vel_sigma": 5
+  },
+  "spatial": {
+    "azimuth": -110,
+    "elevation": 0.0,
+    "distance": 3.0,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.0,
+      "keyframes": [
+        {
+          "bar": 7,
+          "azimuth": -110,
+          "elevation": 0,
+          "distance": 3.0
+        },
+        {
+          "bar": 13,
+          "azimuth": -75,
+          "elevation": 2,
+          "distance": 2.2
+        },
+        {
+          "bar": 19,
+          "azimuth": -62,
+          "elevation": 4,
+          "distance": 2.0
+        }
+      ]
+    }
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 120.0
+  }
+}

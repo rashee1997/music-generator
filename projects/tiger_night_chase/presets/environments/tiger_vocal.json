@@ -1,0 +1,118 @@
+{
+ "name": "tiger_vocal",
+ "description": "The tiger as five located calls inside a very quiet night-forest air bed, so the animal is a source in the world rather than a band instrument.",
+ "character": "One animal moving around the listener in the dark: a moan far left, a distant answer behind, the close pass at 33 s, a far roar behind and a last chuff as the forest wins.",
+ "atmosphere": {
+  "temp_c": 24,
+  "rh": 88
+ },
+ "layers": [
+  {
+   "name": "air",
+   "primitive": "noise_bed",
+   "kind": "bed",
+   "gain_db": -30.0,
+   "low_hz": 120,
+   "high_hz": 2600,
+   "decorrelate": 0.85
+  },
+  {
+   "name": "moan_left",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -20.0,
+   "first_s": 4.5,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": 150,
+    "elevation": 0,
+    "distance": 40
+   }
+  },
+  {
+   "name": "answer_back",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -26.0,
+   "first_s": 21.0,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": 128,
+    "elevation": 0,
+    "distance": 62
+   }
+  },
+  {
+   "name": "the_pass",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -6.0,
+   "first_s": 33.0,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": -110,
+    "elevation": 0,
+    "distance": 30,
+    "trajectory": {
+     "spatial_role": "mover",
+     "doppler_strength": 1.0,
+     "keyframes": [
+      {
+       "bar": 22.0,
+       "azimuth": -110,
+       "distance": 30.0
+      },
+      {
+       "bar": 23.4,
+       "azimuth": -158,
+       "distance": 9.0
+      },
+      {
+       "bar": 24.6,
+       "azimuth": 118,
+       "distance": 18.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "far_behind",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -22.0,
+   "first_s": 46.5,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": 172,
+    "elevation": 0,
+    "distance": 55
+   }
+  },
+  {
+   "name": "last_chuff",
+   "primitive": "animal_call",
+   "call": "tiger_close_roar",
+   "kind": "spot",
+   "gain_db": -28.0,
+   "first_s": 54.0,
+   "bouts_per_min": 0.01,
+   "spatial": {
+    "azimuth": 166,
+    "elevation": 0,
+    "distance": 75
+   }
+  }
+ ],
+ "blending": {
+  "overall_gain_db": -2.0,
+  "high_pass_hz": 24
+ },
+ "sources": [
+  "tiger_call"
+ ]
+}

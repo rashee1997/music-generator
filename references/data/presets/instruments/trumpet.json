@@ -2,6 +2,7 @@
   "kind": "instrument",
   "name": "trumpet",
   "engine": "instrument/2",
+  "family": "blown_brass",
   "summary": "Lip reed into an open horn: a full harmonic series, a bell formant near 1.2 kHz, and a spectrum that gets much brighter as the player blows harder (brassiness).",
   "range": [
     45,

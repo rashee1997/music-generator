@@ -111,7 +111,7 @@ the saddle's centre and gain; Hopf `alpha`, drive gain, and any coupling; the se
 and read by `arc_report.py --emotion`, `listen.py` and `rca.py` from `presets/gate/data/emotion.json`. No second hook in `quality_gate.py`,
 no second integrator, no row that can FAIL. Every number is a block with a `why` in a preset
 (`references/data/presets/gate/chem/*.json`, `config.py` already rejects a number without one) and, if a gate row reads it, in `rows.json`
-with a `source` (AGENTS.md rule 18). The control rate is 56 Hz, not 50 Hz: the NAP rate is 22400/10 = 2240 Hz [repo], and 2240/50 = 44.8 is not an
+with a `source` (CHECKLIST.md rule 18). The control rate is 56 Hz, not 50 Hz: the NAP rate is 22400/10 = 2240 Hz [repo], and 2240/50 = 44.8 is not an
 integer, whereas 2240/40 = 56 is.
 
 ### 3.1 Weber onset edge (stage 2)

@@ -1,0 +1,39 @@
+{
+  "name": "sub_bass",
+  "character": "A dry synth bass under the hybrid pulse: one root per chord, held, with the sub and the low mid kept together so the console mix has one owner below 100 Hz.",
+  "description": "A dry synth bass under the hybrid pulse: one root per chord, held, with the sub and the low mid kept together so the console mix has one owner below 100 Hz.",
+  "gm": "synth_bass",
+  "family": "synth",
+  "role": "bass",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 5.0,
+    "drift_ms": 4.0,
+    "vel_sigma": 4.0
+  },
+  "spatial": {
+    "azimuth": 0.0,
+    "elevation": 0.0,
+    "distance": 1.2,
+    "space": "redline_apex_tunnel",
+    "kind": "spot",
+    "binaural": true
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 26
+    },
+    {
+      "type": "lp",
+      "f": 150
+    }
+  ],
+  "gain_db": -4.0,
+  "reverb": 0.0,
+  "sources": [
+    "KB cinematic-hybrid-scoring (low weight at the turning points; the sub needs one owner)",
+    "KB low-end-and-virtual-bass (a small speaker does not reproduce the fundamental; the master adds the harmonics)",
+    "ESTIMATE: level, EQ and placement are starting values for this piece, not measurements"
+  ]
+}

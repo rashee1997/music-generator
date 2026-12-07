@@ -2,6 +2,7 @@
   "kind": "instrument",
   "name": "piano",
   "engine": "instrument/2",
+  "family": "keys",
   "summary": "Hammer on stiff strings: partials stretched by inharmonicity (more in the treble), a prompt attack over a slower aftersound, and the hammer's own noise.",
   "range": [
     21,
@@ -147,7 +148,7 @@
       },
       "velocity": {
         "brightness": 0.5,
-        "tau_shorten": 0.5
+        "tau_shorten": 0.62
       }
     },
     {
@@ -192,6 +193,9 @@
       ],
       "events": {
         "kind": "single"
+      },
+      "velocity": {
+        "level_exp": 1.0
       }
     }
   ],

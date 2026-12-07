@@ -1,0 +1,618 @@
+{
+  "title": "Hollow Lullaby",
+  "project": "Hollow Lullaby: an original 3D haunted game (title / intro and menu theme)",
+  "version": 1,
+  "medium": "game",
+  "brief": "Create a 2 minutes 3D haunted game track intro theme for my game, don't follow classic DNA or existing project for inspiration, create new unique out of the box theme be creative, use hybrid instruments, creative dynamic space etc. (Revision: it is theme music for the game intro and menu, not scene music; use new, more creative and immersive instruments, not glass.)",
+  "audience": "players on console or PC with headphones or speakers, at the title screen and menu of a 3D haunted game; they hear it for minutes at a time, so it has to haunt without exhausting and loop back into itself.",
+  "purpose": "A two-minute theme that is the game's musical identity: one hummable, unresolved lullaby, sung by a siren and answered by a thumb piano, in a 3D field that circles the player, and handed back to its own beginning so a menu can loop it.",
+  "point_of_view": "the player's head at the centre of a haunted space: the voices circle it at different distances, and the music is never louder than the player is close.",
+  "job": [
+    "state one memorable unresolved lullaby in the first thirty seconds",
+    "make the player's head the centre of a circling, haunted field",
+    "build to one apparition peak and settle back into a calm menu state",
+    "hand the end to the start so a menu can loop"
+  ],
+  "story": "A lullaby hummed by something that is not a throat, answered by a toy from another room, circled by a second voice a semitone away, fills a hall that grows larger and colder until the voices stand all around you, then falls back to the hum and one missing heartbeat.",
+  "duration_s": 120.0,
+  "in_point_s": 0.0,
+  "out_point_s": 120.0,
+  "ending": "tail_out",
+  "feel": [
+    "haunted",
+    "immersive",
+    "uneasy",
+    "hypnotic"
+  ],
+  "avoid_feel": [
+    "triumphant",
+    "comic",
+    "jump-scare",
+    "cathedral-epic"
+  ],
+  "sections": [
+    {
+      "name": "Invocation",
+      "start_s": 0.0,
+      "end_s": 16.0,
+      "energy": 0.35,
+      "action": "the menu opens in a dark hall",
+      "music": "a wire drone, a drawn breath, a creak, a hum of A G F far off, three knocks",
+      "role": "establish"
+    },
+    {
+      "name": "Theme",
+      "start_s": 16.0,
+      "end_s": 48.0,
+      "energy": 0.6,
+      "action": "the title theme states itself",
+      "music": "the siren voice sings the lullaby, a thumb piano answers its second bar, the lullaby sequences up a third; the heart enters",
+      "role": "build"
+    },
+    {
+      "name": "Haunting",
+      "start_s": 48.0,
+      "end_s": 80.0,
+      "energy": 0.75,
+      "action": "the hall grows and the voices circle",
+      "music": "the tune inverted (it asks), an octave down in the floor, then augmented over three and a half bars; the waterphone ghost sings a bar late and a semitone under; the hall is larger",
+      "role": "build"
+    },
+    {
+      "name": "Apparition",
+      "start_s": 80.0,
+      "end_s": 104.0,
+      "energy": 1.0,
+      "action": "the haunting is all around the player",
+      "music": "one hard knock; the heart doubles four over five; the hall becomes a stone vault; the tune at full voice, then an octave up with its ghost an octave up too; creaks overhead",
+      "role": "peak"
+    },
+    {
+      "name": "Return",
+      "start_s": 104.0,
+      "end_s": 120.0,
+      "energy": 0.35,
+      "action": "the menu settles",
+      "music": "the vault relaxes to the hall; the tune soft and near; a held A, one heartbeat and a cut breath; the drone is on D, ready to loop",
+      "role": "release"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "Lullaby",
+      "first_at_s": 8.0,
+      "shape": "A G F E-flat | F E-flat D, rest, A below: a falling sigh that lands on the flat second and leaps a fifth down instead of resolving",
+      "returns": "hummed at 8 s, stated at 16 s, up a third at 32 s, inverted at 48 s, an octave down at 56 s, augmented at 64 s, full voice at 84 s, an octave up at 92 s, soft and near at 104 s, a held A at 116 s"
+    }
+  ],
+  "instruments": [
+    "drone",
+    "heart",
+    "hook",
+    "shadow",
+    "answer",
+    "creaks",
+    "breath",
+    "knock"
+  ],
+  "avoid_sounds": [
+    "glass or flute-like tones",
+    "music box",
+    "sul ponticello cluster",
+    "whispered child sample",
+    "braam",
+    "jump-scare stab",
+    "sung words",
+    "real door or floor recordings"
+  ],
+  "pulse": "free",
+  "tempo_bpm": [
+    75,
+    75
+  ],
+  "key": "D",
+  "mode": "phrygian",
+  "energy": 0.55,
+  "space": "hollow_lullaby_room",
+  "hits_at": [
+    12.0,
+    80.0,
+    92.0
+  ],
+  "hits": [
+    {
+      "t": 12.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "three knocks",
+      "why": "the question the menu asks before the theme begins"
+    },
+    {
+      "t": 80.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "one hard knock and the heart doubling",
+      "why": "the apparition arrives as a knock and a heartbeat, not a braam"
+    },
+    {
+      "t": 92.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the tune an octave up with its ghost",
+      "why": "the peak is a clash of two voices, not a chord"
+    }
+  ],
+  "mix_intent": {
+    "hero": "hook",
+    "support": [
+      "drone",
+      "heart",
+      "answer",
+      "shadow"
+    ],
+    "sits_under": [
+      "creaks",
+      "breath",
+      "knock"
+    ],
+    "must_hear": [
+      "the siren-voiced lullaby by 20 s",
+      "the field circling the head",
+      "the heart double at 80 s"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -24.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "game console (stereo asset, -24 LUFS, -1 dBTP ceiling, -1.5 dBTP mastered)",
+    "output_targets": [
+      "stereo"
+    ],
+    "played_on": "console or PC speakers and headphones; the stereo master is a two-speaker decode of an ambisonic field, so it carries no baked headphone HRTF; the headphone render is a separate binaural file"
+  },
+  "references": [
+    "the practice of making a horror cue out of a place's acoustics rather than its stingers",
+    "the lullaby-as-threat idea in games and films, here kept as one unresolved tune rather than a music-box waltz",
+    "knowledgebase/genre-and-feel/dynamic-flow.md section 4: sub-bass heartbeat under a held minor-second rub, used and then bent"
+  ],
+  "spatial_staging": {
+    "drone": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 3.2,
+      "space": "hollow_lullaby_room"
+    },
+    "heart": {
+      "azimuth": -30.0,
+      "elevation": -16.0,
+      "distance": 2.6,
+      "space": "hollow_lullaby_room"
+    },
+    "hook": {
+      "azimuth": 160.0,
+      "elevation": 14.0,
+      "distance": 7.0,
+      "space": "hollow_lullaby_room"
+    },
+    "shadow": {
+      "azimuth": -150.0,
+      "elevation": 10.0,
+      "distance": 9.0,
+      "space": "hollow_lullaby_room"
+    },
+    "answer": {
+      "azimuth": -70.0,
+      "elevation": 20.0,
+      "distance": 4.5,
+      "space": "hollow_lullaby_room"
+    },
+    "creaks": {
+      "azimuth": 60.0,
+      "elevation": 30.0,
+      "distance": 6.0,
+      "space": "hollow_lullaby_room"
+    },
+    "breath": {
+      "azimuth": 180.0,
+      "elevation": 12.0,
+      "distance": 3.0,
+      "space": "hollow_lullaby_room"
+    },
+    "knock": {
+      "azimuth": 88.0,
+      "elevation": 2.0,
+      "distance": 4.5,
+      "space": "hollow_lullaby_room"
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "why": "the field is the identity of the theme: the siren voice and the waterphone ghost circle the player at opposite sides, the thumb piano answers from above, the creaks pass overhead, and at the apparition the voices close to a metre, so where the sound is is the haunting.",
+    "engine": "hoa_bus",
+    "anchors": [
+      "drone",
+      "heart",
+      "knock"
+    ],
+    "movers": [
+      {
+        "part": "hook",
+        "why": "the lullaby is the character; it circles the player and comes closer at the peak",
+        "path": "160 degrees behind at 7.5 m in the invocation, 22 degrees ahead at 2.6 m in the theme, 45 degrees left at 3 m in the haunting, in front at 1.4 m in the apparition, and 150 degrees behind at 5 m in the return"
+      },
+      {
+        "part": "shadow",
+        "why": "the second voice keeps the opposite side of the head",
+        "path": "150 degrees left behind at 9 m in the invocation, 140 degrees left in the theme, 100 degrees left at 3.5 m in the haunting, 120 degrees right at 2 m in the apparition, back to 150 degrees left in the return"
+      },
+      {
+        "part": "answer",
+        "why": "the answers come from above and from the side, as if from a shelf",
+        "path": "110 degrees left at 7 m, 70 degrees left and 20 degrees up in the theme, 70 degrees right in the haunting, 100 degrees left at 2.4 m in the apparition, 100 degrees right at 6 m in the return"
+      },
+      {
+        "part": "creaks",
+        "why": "the house settles around and over the player",
+        "path": "70 degrees right, 60 degrees left, 125 degrees right, straight overhead at 52 degrees up and 1.6 m in the apparition, 90 degrees left in the return"
+      },
+      {
+        "part": "breath",
+        "why": "the breath circles before each turn",
+        "path": "behind at 4 m, 90 degrees right, 90 degrees left, behind at 1.2 m in the apparition, in front in the return"
+      }
+    ],
+    "height": {
+      "drone": 0.0,
+      "heart": 0.0,
+      "hook": 14.0,
+      "shadow": 10.0,
+      "answer": 18.0,
+      "creaks": 30.0,
+      "breath": 12.0,
+      "knock": 0.0
+    },
+    "room_changes": [
+      {
+        "at_section": "Haunting",
+        "why": "the hall grows to a larger wooden room: the voices circle in more air"
+      },
+      {
+        "at_section": "Apparition",
+        "why": "the hall becomes a stone vault: a colder, longer tail for the peak"
+      },
+      {
+        "at_section": "Return",
+        "why": "the vault relaxes to the hall so the menu can settle and loop"
+      }
+    ],
+    "must_hear": [
+      "the voices on opposite sides of the head from 16 s",
+      "the hall grow at 48 s",
+      "the stone vault at 80 s"
+    ],
+    "deliverables": [
+      "stereo"
+    ],
+    "notes": "The sheet records intent; the presets execute it. The mix's immersive engine is the ambisonic bus, decoded to the BS.775 stereo layout, so the stereo master carries no headphone HRTF. Section names are the vocabulary the space scenes and trajectories are anchored to. Nothing in the immersive path is auditioned by listen.py."
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "scary",
+      "mysterious",
+      "nostalgic"
+    ],
+    "registers": [
+      "game_console"
+    ],
+    "scenes": [
+      "dread",
+      "establish"
+    ],
+    "tensions": [
+      "silence_before",
+      "pedal"
+    ],
+    "avoid": [
+      "triumphant",
+      "joyful"
+    ]
+  },
+  "piece_type": "hollow_lullaby",
+  "gate_reason": "A two-minute game theme with one figure: it starts from the shipped `cinematic` profile and keeps the melodic rows, because the lullaby has to exist, develop and stay audible; `hollow_lullaby` is this project's own profile.",
+  "video": {
+    "enabled": false,
+    "why": "no picture: a title theme is not scored to a cut"
+  },
+  "notes": "No ambience or sound effects were added: the knocks, creaks and breaths are played instruments, not recordings. The rooms are modelled, not measured. The ending hands back to the beginning so a menu can loop it, but the delivered file is a tail-out, not a seamless loop.",
+  "idiom": {
+    "tradition": "horror-game title music as an identity theme: one bent children's song, a pulse that is a heartbeat, and a space that is part of the theme",
+    "why": "the brief asks for a haunted theme that does not follow classic DNA; the genre's usual answers are listed as the generic version, and the piece uses unusual instruments (a siren, a waterphone, a rubbed wire), distance and a missing beat instead",
+    "conventions": [
+      "one short tune that is stated, developed and never resolved",
+      "a low sustained bed with a semitone rub",
+      "a heartbeat as pulse",
+      "a settling return for a looping menu"
+    ],
+    "avoid_conventions": [
+      "a music-box waltz",
+      "sul ponticello strings",
+      "a whispered child sample",
+      "a braam on every turn",
+      "glass or flute tones"
+    ],
+    "cues": {
+      "mode": "D phrygian: the flat second (E-flat) is the home of the tune's sigh and the clash of the apparition",
+      "tempo": "75 BPM, 5/4 grouped 3+2",
+      "articulation": "slow-rising siren voice, plucked answers, irregular single creaks",
+      "density": "thin in the invocation and return, full in the haunting and apparition",
+      "ornamentation": "none; the rub of two voices a semitone apart is the ornament"
+    },
+    "sources": [
+      "knowledgebase/sound-design/unconventional-instruments.md (siren, waterphone, blaster-beam gaps)",
+      "knowledgebase/genre-and-feel/dynamic-flow.md (horror archetypes, used and departed from)",
+      "knowledgebase/media/game-score-dos-and-donts.md",
+      "reports/research_haunted_game_theme_dread_hybrid_instruments_spatial_rooms.md"
+    ]
+  },
+  "meter": {
+    "plan": "5/4 grouped 3+2 for all thirty bars at 75 BPM",
+    "why": "a lullaby wants a rocking three, and the extra two beats are the limp: the cradle is pushed once too often, so the tune is always a little late home; thirty bars of four seconds are exactly 120.0 seconds",
+    "considered": [
+      {
+        "meter": "3/4",
+        "rejected_because": "it is the lullaby and music-box waltz bar exactly, the horror clich\u00e9 this brief asks to avoid; the tune would sound like the generic version"
+      },
+      {
+        "meter": "4/4",
+        "rejected_because": "the pulse is not the subject here, and a square bar would make the heartbeat a kick drum and the hook a pop phrase"
+      },
+      {
+        "meter": "6/8 grouped 3+3",
+        "rejected_because": "it rocks evenly and comfortingly; a cradle that never stumbles is the wrong threat"
+      }
+    ]
+  },
+  "harmony_plan": [
+    {
+      "section": "Invocation",
+      "root": "D",
+      "why": "the tonic as the floor under a far hum",
+      "pedal": true
+    },
+    {
+      "section": "Theme",
+      "root": "D",
+      "move": "D and A, with an E-flat chord under the sequence at bar 9",
+      "counter_hook": "the thumb piano answers the second bar of the tune"
+    },
+    {
+      "section": "Haunting",
+      "root": "D",
+      "move": "Dm - Eb - Cm - Dm, two bars each",
+      "counter_hook": "the ghost sings the tune a bar late and a semitone under"
+    },
+    {
+      "section": "Apparition",
+      "root": "D",
+      "move": "E-flat major over a D1 pedal",
+      "counter_hook": "the ghost an octave up at the peak"
+    },
+    {
+      "section": "Return",
+      "root": "D",
+      "move": "D and A, then D, A and D an octave up for the last bar",
+      "counter_hook": "the tune soft and near, a held A"
+    }
+  ],
+  "acoustics": {
+    "why": "one big wood-and-plaster hall that grows (a larger room at the haunting, a stone vault at the apparition) and relaxes back for the return, so the space is part of the theme but not a scene",
+    "space": "hollow_lullaby_room",
+    "room": {
+      "rt60_s": "auto: the engine's estimate from each scene's geometry and materials; the hall is 8 x 14 x 6 m of wood and plaster, the haunting room 10 x 18 x 8 m, the apparition vault 12 x 24 x 11 m of concrete",
+      "geometry": {
+        "width_m": 8.0,
+        "depth_m": 14.0,
+        "height_m": 6.0,
+        "materials": {
+          "floor": "wood",
+          "ceiling": "plaster",
+          "walls": "plaster"
+        }
+      },
+      "materials": "wood, plaster, concrete from references/data/presets/materials/room_materials.json"
+    },
+    "sources": [
+      "references/spatial/acoustic-laws.md",
+      "references/data/presets/materials/room_materials.json",
+      "reports/research_haunted_game_theme_dread_hybrid_instruments_spatial_rooms.md"
+    ],
+    "measurements": [
+      "rt60_s is not typed: the space preset's late field uses `rt60_s: auto`; no impulse response of any room here exists"
+    ]
+  },
+  "predicted_gate_conflicts": [],
+  "instrumentation": {
+    "why": "Eight custom hybrids, none a General MIDI part standing alone: a siren sung as a voice, a waterphone ghost, a thumb piano answer, a rubbed wire floor, a plank creak, a drawn breath, a heart membrane and a door knock, each a model over a sampled body.",
+    "parts": [
+      {
+        "part": "hook",
+        "why": "the tune needs a voice that is not a throat or a flute: a rotary siren with a vowel formant spins up into each note; weighed and rejected: a cristal baschet or glass harmonica (the glass sounded like a flute in the first version), a theremin (the genre clich\u00e9) and a solo soprano (sung words)",
+        "preset": "hybrid:siren_voice",
+        "family": "bowed",
+        "bank": "generaluser_gs (rebab layer) + project synth:hum_siren model",
+        "role": "melody",
+        "articulations": [
+          "slow rise",
+          "legato"
+        ],
+        "range": [
+          45,
+          84
+        ]
+      },
+      {
+        "part": "shadow",
+        "why": "a second voice that is metal and water, not a second siren: bowed waterphone rods drift off the pitch against the tune; rejected: a string section and a synth pad",
+        "preset": "hybrid:rod_ghost",
+        "family": "bowed",
+        "bank": "generaluser_gs (metal pad layer) + project synth:waterphone_rods model",
+        "role": "counter",
+        "articulations": [
+          "bowed swell"
+        ],
+        "range": [
+          48,
+          84
+        ]
+      },
+      {
+        "part": "answer",
+        "why": "the tune answered like a toy on a shelf: mbira tines over echoing drops; rejected: a celesta or music box (the genre clich\u00e9) and a harp",
+        "preset": "hybrid:thumb_answer",
+        "family": "struck_pitched",
+        "bank": "generaluser_gs (echo drops layer) + project synth:thumb_tines model",
+        "role": "counter",
+        "articulations": [
+          "plucked"
+        ],
+        "range": [
+          48,
+          87
+        ]
+      },
+      {
+        "part": "drone",
+        "why": "the house's floor: a long rubbed steel wire with a detuned twin, beating slowly; rejected: a synth sub (no inharmonic life) and a plain double bass",
+        "preset": "hybrid:wire_floor",
+        "family": "bowed",
+        "bank": "generaluser_gs (contrabass layer) + project synth:deep_wire model",
+        "role": "drone",
+        "articulations": [
+          "re-bowed every two bars"
+        ],
+        "range": [
+          24,
+          72
+        ]
+      },
+      {
+        "part": "heart",
+        "why": "the pulse as a pitched floorboard, not a kick; rejected: a kick drum and a clock tick",
+        "preset": "hybrid:house_heart",
+        "family": "struck_membrane",
+        "bank": "generaluser_gs (timpani layer) + synth:timpani model",
+        "role": "ostinato",
+        "articulations": [
+          "lub then dub"
+        ],
+        "range": [
+          26,
+          62
+        ]
+      },
+      {
+        "part": "creaks",
+        "why": "irregular pitched creaks from a dragged plank; rejected: a field recording of wood (ambience was not asked for) and a pizzicato bass",
+        "preset": "hybrid:floor_creak",
+        "family": "bowed",
+        "bank": "generaluser_gs (fret noise layer) + project synth:plank_drag model",
+        "role": "fx",
+        "articulations": [
+          "single creaks"
+        ],
+        "range": [
+          36,
+          84
+        ]
+      },
+      {
+        "part": "breath",
+        "why": "the inhale before each turn; rejected: a white-noise riser",
+        "preset": "hybrid:drawn_breath",
+        "family": "blown_reed",
+        "bank": "generaluser_gs (breath noise layer) + project synth:draw_breath model",
+        "role": "fx",
+        "articulations": [
+          "swell"
+        ],
+        "range": [
+          48,
+          84
+        ]
+      },
+      {
+        "part": "knock",
+        "why": "three knocks as a question and one that arrives; rejected: an orchestra hit and a braam",
+        "preset": "hybrid:knock",
+        "family": "struck_membrane",
+        "bank": "generaluser_gs (woodblock layer) + synth:timpani model",
+        "role": "fx",
+        "articulations": [
+          "single strike"
+        ],
+        "range": [
+          36,
+          72
+        ]
+      }
+    ]
+  },
+  "expression": {
+    "sonic_picture": "A low rubbed-wire hum in a dark hall, a drawn breath, three knocks; then a siren hums a lullaby from behind your head, a thumb piano answers from above, a second ghostly voice a semitone away circles to your other side; the hall grows, the lullaby turns over and sinks into the floor; at 80 s a hard knock, the heart doubles, the room becomes a stone vault and the voices stand around you; then everything falls back to the hum, one heartbeat and a breath that is cut.",
+    "performer": "The siren rises slowly into each note and wobbles with its rotor; the waterphone ghost starts as a shimmer and drifts off the pitch; the thumb piano plays softly and never rushes; the creaks come as if the beams chose them; the heart is felt more than struck.",
+    "producer_moves": "The voices are placed on opposite sides of the head and swap sides at the apparition; the hall grows twice and relaxes once; the last bar is emptied to a held note, one beat and a breath.",
+    "anti_generic": "The generic version is a music-box waltz, a sul-ponticello cluster, a whispered child and a braam; what stops it is a siren sung as a lullaby, a waterphone ghost, a limping 5/4, a space that circles the player, and a heartbeat that loses its second beat.",
+    "cues": [
+      {
+        "section": "Invocation",
+        "arousal": "low",
+        "mode_register": "D phrygian, low wire and a far hum",
+        "tempo_trend": "steady",
+        "dynamics": "pp to p",
+        "articulation": "slow bloom, three knocks",
+        "timbre": "dark, far, dull"
+      },
+      {
+        "section": "Theme",
+        "arousal": "medium",
+        "mode_register": "D phrygian, the tune in the mid register",
+        "tempo_trend": "steady, the heart entering",
+        "dynamics": "p to mp",
+        "articulation": "rising siren voice, plucked answers",
+        "timbre": "close hall, a little brighter"
+      },
+      {
+        "section": "Haunting",
+        "arousal": "medium to high",
+        "mode_register": "D phrygian, chords Dm Eb Cm Dm",
+        "tempo_trend": "steady",
+        "dynamics": "mp to mf",
+        "articulation": "inverted, octave-down and augmented tune against a ghost",
+        "timbre": "a larger wooden room"
+      },
+      {
+        "section": "Apparition",
+        "arousal": "high",
+        "mode_register": "E-flat major over a D pedal; the tune an octave up",
+        "tempo_trend": "the heart four over five",
+        "dynamics": "f",
+        "articulation": "full-voice tune, ghost an octave up, creaks overhead",
+        "timbre": "a cold stone vault"
+      },
+      {
+        "section": "Return",
+        "arousal": "low",
+        "mode_register": "D and A",
+        "tempo_trend": "steady",
+        "dynamics": "p to pp",
+        "articulation": "soft near voice, a held A",
+        "timbre": "the hall again"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "emotional_lift",
+  "what": "Emotional lift: solo/long lead, warm pad bed, counterline answering in rests, slow crescendo, final section widest and warmest.",
+  "source": "Common practice underscore (Rimsky-Korsakov Principles of Orchestration 1922, public domain). Starting values.",
+  "pulse_bpm": [72, 96],
+  "meter": [4, 4],
+  "lanes": {"carrier": "solo lead (cello/flute/vocal)", "answer": "counterline", "bed": "string pad + piano", "pulse": "soft percussion", "colour": "choir pad"},
+  "density_map": {"open": ["carrier", "bed"], "build": ["carrier", "answer", "bed"], "climax": ["carrier", "answer", "bed", "colour", "pulse"], "reveal": ["carrier", "bed"]},
+  "register": {"bass": [36, 48], "mid": [50, 69], "lead": [69, 84]},
+  "doubling": "never double the lead in the same register; counterline in the lead's rests",
+  "rest_rule": "answer speaks only in carrier rests; at least one part rests per section",
+  "hits": "gentle swell, no hard cut unless sheet declares it",
+  "idioms": ["string_pad_breathing", "choir_breath_pad", "violin_runs_scale", "cello_pulse_8ths"]
+}

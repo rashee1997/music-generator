@@ -350,8 +350,17 @@ class SympatheticDefault(unittest.TestCase):
         specs = {f't{i}': dict(role=r) for i, r in enumerate(roles)}
         return theatrical.sympathetic_bed(score, stems, specs, mx, SR), theatrical
 
-    def test_a_preset_that_never_mentions_it_gets_a_quiet_bed(self):
+    EXPLICIT = dict(enabled=True, tuning='score_key', low_hz=110.0, strings=7, partials=3, q=300.0,
+                    level_db=-34.0, width=0.5, sources=[])
+
+    def test_a_preset_that_never_mentions_it_gets_no_bed(self):
+        # 2026-12-04: the auto bed is gone. It added a tuned resonator layer no score declared, and the mix preset
+        # is where a piece says what it wants.
         bed, _ = self._bed()
+        self.assertIsNone(bed)
+
+    def test_a_preset_that_names_it_gets_a_quiet_bed(self):
+        bed, _ = self._bed(dict(self.EXPLICIT))
         self.assertIsNotNone(bed)
         self.assertEqual(bed.shape[1], 2)
 
@@ -371,7 +380,7 @@ class SympatheticDefault(unittest.TestCase):
         self.assertTrue(all(x >= 110.0 - 1e-6 for x in f))
 
     def test_the_bed_is_quiet(self):
-        bed, _ = self._bed()
+        bed, _ = self._bed(dict(self.EXPLICIT))
         ref = np.sqrt(np.mean(np.sin(2 * np.pi * 261.6 * np.arange(SR * 2) / SR) ** 2)) * 0.2
         self.assertLess(float(np.sqrt(np.mean(bed ** 2))), ref * 10 ** (-30.0 / 20.0))
 

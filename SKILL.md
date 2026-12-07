@@ -23,6 +23,15 @@ Use this skill when:
 - Fixing robotic, flat, or unbalanced music
 - Working with specific cultural styles (Carnatic, Arabic, African, East Asian, etc.)
 
+## Stance: compose first, verify second
+
+The engine is deep (physical models, simulated microphone arrays, recorded libraries, hybrid instruments, any bar,
+any palette) and the rules exist so a good idea survives the render, not so a bad one can pass a row. Read
+`AGENTS.md` section 0 before this: have an idea, write the music, then run the checklist in
+`CHECKLIST.md`. A number in the rules (parts, bars, rejected alternatives, attempts) is a
+starting point for a decision, never a quota: meet it where it serves the piece and write down why where it does
+not. A green gate says the render is not faulty; it never says the piece is good.
+
 ## Quick Start
 
 Run from the skill directory with its virtual environment:
@@ -38,8 +47,9 @@ Follow these steps in order. Never skip steps.
 | Step | Action | Output | Check |
 |---|---|---|---|
 | 1 | **Create project** | `python scripts/setup_project.py --new-project <dir> --title "<Title>" [--genre orchestral|rock_band|hiphop|jazz_ensemble|world_percussion|game_loop|dance|ambient|cinematic]` (`--genre` makes the project gate profile extend a shipped genre profile; `--media game|film` seeds the register and loudness of a game or film-scene score from `references/data/media/` (see `python scripts/media_profile.py`); add `--ambience` only if requested; `--new-film <dir> --fps 25` for a reel) | Project structure with direction/, presets/, scores/, out/, reports/, STATUS.md |
+| 1b | **Compose first** | Write `<dir>/direction/composer_brief.json` (idea, hook, form, orchestration, the bold choices - three is a good number, one can be enough - and the generic version it is not) per [`references/workflow/compose-first.md`](references/workflow/compose-first.md); write motifs and figures as phrases (`scripts/phrase.py`, `scripts/idioms.py`), try several developments (`scripts/candidates.py`) and keep the best | `python scripts/composer_brief.py check <dir> [--score <score>]` passes; stage 2 prints `preflight.composer_brief` |
 | 2 | **Research** | `python scripts/research_kb.py <dir> --topic "<topic>" --tags <tags>`. Add web sources via TinyFish (see the `use-tinyfish` skill). For ambience/effects, use `--sounds` and document real references with licenses/measurements. | `reports/research_<topic>.md` with KB citations and sources |
-| 2a | **Lessons** | `python scripts/lessons.py find "<brief and expected hard parts>"`; on any failing row `lessons.py suggest --log <log>` before changing anything; after a fix `lessons.py update|add` (AGENTS.md rule 22) | The lesson ids you applied |
+| 2a | **Lessons** | `python scripts/lessons.py find "<brief and expected hard parts>"`; on any failing row `lessons.py suggest --log <log>` before changing anything; after a fix `lessons.py update|add` (CHECKLIST.md rule 22) | The lesson ids you applied |
 | 2b | **Load references** | `python scripts/find_references.py "<the brief in plain words>" --top 5`. Then open only the files it returns, and inside them only the sections it names. | The list of files you will actually open, and why |
 | 3 | **Direction sheet** | Copy `templates/direction_sheet.json` to `<dir>/direction/direction_<title>.json`. Fill all fields per [`references/workflow/music-direction.md`](references/workflow/music-direction.md). For video, run `scripts/video_score.py` first. An immersive piece also fills `immersive` (why the field does a job, anchors and movers, height plan, room changes, deliverables) per [`references/workflow/directing-space.md`](references/workflow/directing-space.md) - the keyframes and rooms themselves stay in the presets. | Complete sheet with job, feel, sections, motifs, hits, mix_intent, spatial_staging, immersive |
 | 3b | **Craft pass** | Before any note, write the six answers of [`references/workflow/director-craft.md`](references/workflow/director-craft.md) §1 (hook, arc, density map, lanes, contrast, ending) in `STATUS.md`. A ringtone, alert or loop also follows [`references/scoring/short-form-and-ringtones.md`](references/scoring/short-form-and-ringtones.md). | Six written answers; the sheet's `expression.anti_generic` filled |
@@ -48,7 +58,7 @@ Follow these steps in order. Never skip steps.
 | 4 | **Create presets** | `python scripts/presets.py scaffold instruments/vocals/environments/calls/sfx <name> --project <dir>`. Every project also has its own mix preset (`scaffold mix <name> --project <dir>`, only what the piece changes; the rest is `references/data/mix_defaults.json`); the gate refuses the shipped default. Each needs unique spatial placement. A `calls` preset is one animal's call as data, played by an environment layer (`"primitive": "animal_call"`). | Presets in project with character, spatial.azimuth/distance |
 | 5 | **Write score** | Create `<dir>/scores/<title>_score.json` (declarative, references presets). Use [`templates/custom_score_template.py`](templates/custom_score_template.py) for exact control. | Valid JSON with tracks referencing presets |
 | 6 | **Render & gate** | `python scripts/pipeline.py <dir>/scores/<title>_score.json --project <dir>` | `out/master.wav` (a copy of the newest version), `out/master_vNN.wav`, `out/versions.json`, `<master>.json` tags, `stems/`, `midi/`, `reports/ci_report.json` with 0 FAIL |
-| 7 | **Revise** | Change ONE lever at a time ([`references/workflow/music-direction-revision.md`](references/workflow/music-direction-revision.md) §6). Re-run step 6 until green (max 5 attempts, recorded by `python scripts/gate_guard.py <project>`, which exits 3 with `[STOP]` when the count stops coming down). Never loosen a threshold on your own: a tier-1 row cannot be relaxed at all, and the tier-1 rows `rows.json` marks `"relax": "ask"` are waived only by the user (`gate_profiles.py relax --user-approved`, which writes `"waiver": true`). A tier-2 row that matters asks the user first (AGENTS.md rule 20). Revising a certified piece: AGENTS.md rule 21 (a new part, a lifted EQ or a layered hit each move another row). | All gates pass |
+| 7 | **Revise** | Change ONE lever at a time ([`references/workflow/music-direction-revision.md`](references/workflow/music-direction-revision.md) §6). Re-run step 6 until green (max 5 attempts, recorded by `python scripts/gate_guard.py <project>`, which exits 3 with `[STOP]` when the count stops coming down). Never loosen a threshold on your own: a tier-1 row cannot be relaxed at all, and the tier-1 rows `rows.json` marks `"relax": "ask"` are waived only by the user (`gate_profiles.py relax --user-approved`, which writes `"waiver": true`). A tier-2 row that matters asks the user first (CHECKLIST.md rule 20). Revising a certified piece: CHECKLIST.md rule 21 (a new part, a lifted EQ or a layered hit each move another row). | All gates pass |
 | 8 | **Listen & deliver** | `python scripts/listen.py out/master.wav --direction direction/<sheet>.json` | Verify and report results |
 | 8b | **Exports (after certification)** | `python scripts/notation_export.py <score> --musicxml out/<p>.musicxml --midi out/<p>.mid`; `python scripts/adaptive_export.py <project> --verify`. Neither changes the verdict. | MusicXML/MIDI for a person; a validated manifest and clean loop seams for a game |
 
@@ -129,6 +139,11 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `adaptive_export.py` | adaptive package manifest: build, validate, verify loop seams |
 | `reference_match.py` | measure a mix against a reference master and propose (not apply) moves |
 | `instrument_synth.py` | any pitched instrument declared in JSON, no SoundFont and no recording: `list`, `laws`, `check`, `note`, `export-sfz` (engine: `scripts/instrument_engine/`) |
+| `model_check.py` | does a modelled instrument play like the thing it claims: peak, sustain, attack, velocity brightness, DC, folding; `--all`, `--preset`, `--json` |
+| `orchestrate.py` | compile an orchestration recipe (`chase`, `trailer_build`, `emotional_lift`, `dread`) into an arrangement JSON for `arrange.py` |
+| `library_catalog.py` | the library catalogue: `list` (`--installed`, `--commercial`), `show <id>`, `needs <instrument>`, `refresh`, `rebuild` |
+| `library_fetch.py` | need-driven download: `--need`, `--part`, `--max-gb`, `--dry-run`; refuses unread licences and over-budget sizes |
+| `library_ingest.py` | scan a downloaded library into a project `sfzlib` preset with a `patches` menu, a bank spec draft, and `--probe` to prove it renders |
 | `listen.py` | earshot readings and measurements against a direction sheet |
 | `research_kb.py` | knowledge-base sections into `reports/research_<topic>.md` |
 | `find_references.py` | the reference finder: `--tags`, `--list`, `--check` |
@@ -145,7 +160,11 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `video-mixer/deliver/reel.py` | place certified cues on a reel, one program, one verdict (`--mux`) |
 | `clone_instrument.py` | clone an instrument from a recording, export an SFZ |
 | `extract_pipeline.py` | song to MIDI and stems: `setup`, `run`, `status`, `kb` |
-| `sfz_libs.py`, `sfz_render.py` | optional SFZ libraries and the renderer that plays them |
+| `sfz_libs.py`, `sfz_render.py`, `sfz_py.py` | SFZ libraries (install per project) and the renderer that plays them: `sfizz_render` when installed, the built-in Python engine `sfz_py.py` (parser + sampler, no binary) when it is not |
+| `part_profile.py` | per-track `sf2_dry` / `recorded_wet` resolver (explicit `library_profile`, `sfz` backend, library name, bank layers) and the project mode the render prints |
+| `spectral_model.py` | `analyse` a recorded note into partials and noise; `spectral/1` presets resynthesise any pitch, length, dynamic and vibrato from recordings |
+| `phrase.py`, `idioms.py`, `candidates.py`, `composer_brief.py` | compose first: motifs and developments as phrases, orchestral figures varied on every repeat, ranked developments, the one-page brief and its check |
+| `helpers/ir_convert.py`, `mix_engine/measured_ir.py` | a measured room impulse response as the shared reverb (array recordings decoded to a cardioid pair) |
 | `sfz_catalog.py` | the catalog of 14 open SFZ libraries: list, search, recommend what a score is missing, install, `alternatives` fallback chain |
 | `helpers/version_manager.py` | the delivery record (`list --project <dir>`) |
 | `helpers/ingest_metadata.py` | rewrite the tags beside a master |
@@ -246,9 +265,12 @@ exists so the agent can decide values, not so it can be quoted.
 | A place by its physics (biome) | [`references/spatial/biomes.md`](references/spatial/biomes.md) |
 | Effects on a part (riser, downlifter, tape stop, reverse swell, freeze, pass-by, Pedalboard plugins, a VST3) | [`references/sound-design/fx-engine.md`](references/sound-design/fx-engine.md), `scripts/fx_engine/` |
 | SFX/ambience/foley | [`references/sound-design/sound-effects.md`](references/sound-design/sound-effects.md), [`references/spatial/physical-scene.md`](references/spatial/physical-scene.md), [`references/spatial/environments-as-presets.md`](references/spatial/environments-as-presets.md) |
-| SFZ orchestra | [`references/instruments-and-vocals/sfz-libraries.md`](references/instruments-and-vocals/sfz-libraries.md), `scripts/sfz_libs.py` |
+| A measured room, a modelled body, a spectral model | [`references/spatial/measured-rooms.md`](references/spatial/measured-rooms.md) |
+| Composing the piece | [`references/workflow/compose-first.md`](references/workflow/compose-first.md) |
 | Instrument cloning/extraction | [`references/instruments-and-vocals/instrument-cloning.md`](references/instruments-and-vocals/instrument-cloning.md), [`references/workflow/extraction.md`](references/workflow/extraction.md) |
 | Mixing/mastering | [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md), `scripts/mixer.py`, `scripts/mix_diagnostics.py` |
+| A part sounds dull, flat or synthetic (corrective timbre) | `scripts/treatment.py`, `references/data/presets/treatment/treatment.json`, [`knowledgebase/sound-design/corrective-dsp-policy.md`](knowledgebase/sound-design/corrective-dsp-policy.md) |
+| A library whose samples already carry the room (VSCO, a wet SFZ set, a multi-layer bank) | `scripts/part_profile.py`, the `recorded_wet` section of `references/data/mix_defaults.json`, [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md) section 5 |
 | Gate failures | [`references/mixing/quality-gate.md`](references/mixing/quality-gate.md), `scripts/gate_profiles.py` |
 | Intent, mood words, focus | [`references/workflow/intent-and-focus.md`](references/workflow/intent-and-focus.md), `scripts/intent.py` |
 | Instrument the bank does not have, a modelled colour, `synth:` | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), `scripts/instrument_synth.py` (`laws` prints the schema), `scripts/instrument_engine/`, `references/data/presets/instruments/`, [`knowledgebase/sound-design/instrument-acoustics.md`](knowledgebase/sound-design/instrument-acoustics.md) |
@@ -271,13 +293,18 @@ Not checked: taste, real-instrument realism, fit in final video.
 Next: <one suggested change>.
 ```
 
-## Notes & Limits
+## Notes
 
-- GM SoundFont used by default; SFZ libraries optional. No sung words in standard synthesis (choirs/hums are textures).
-- A SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
+- Parts play their General MIDI program through the SoundFont, or their own model (`synth:`, `hybrid:`, spectral). No sung words in standard synthesis (choirs/hums are textures).
+- A GM SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
+- Each part is mixed for the sample it is: `sf2_dry` (family laws, `dynamic_tilt`, full room send - unchanged) or `recorded_wet` (a recorded hall/chamber library: send and stereo-room taps x `1 - input_dryness`, a 300 Hz-6 kHz reflection band, the baked tail gated, the synthetic one-layer laws skipped, stereo kept as a pair). Detection is per track (`scripts/part_profile.py`), the numbers are the `recorded_wet` section of `references/data/mix_defaults.json`, and the render logs `[mix] project mode sf2|vsco|hybrid`. Override a part with `library_profile` / `input_dryness` only on evidence.
+- Corrective timbre is resolved in one place: `scripts/treatment.py` gives a part **one** brightness law, **one** saturator and **one** attack shaper. A family law replaces the stem-wide stand-in instead of stacking under it, a recorded library gets none, percussion keeps its front, and the stem is level-matched afterwards. Each stage used to be level-compensated on its own, so two laws could run on one part and no gate row could see it; the render prints `[treatment] <part>: ...` naming what each part got.
+- The shipped mix defaults are chosen so a piece does not have to fight them (`presets.py scaffold mix --full` copies them out of `references/data/mix_defaults.json` rather than restating them, so a scaffold can never freeze an older, worse set): `gain_staging.strategy` is `adaptive` with a per-role reference and a crest guard, `auto_carve` and `sympathetic_resonance` are off, `stereo_room` is off, the room send is per role (`bass` and `sub` dry), `mastering.rest_dip` is null so a written rest is silent, and `mastering.crest_floor_db` 8 stops a loudness target from flattening the piece. `python scripts/mix_schema.py --defaults` prints them.
+- The SFZ path needs no installed binary: without `sfizz_render` it renders through `sfz_py.py`, a renderer in this skill (velocity layers, round robin, keyswitches, choke groups, release samples, loops, filters, envelopes), one stem with each voice at its onset. No CC1/CC11 crossfade, pitch bend or sustain pedal; a loop needs `loop_start`/`loop_end` in the `.sfz`. Say which backend ran.
+- The gate stops warning about a missing reverb on a `recorded_wet` part, because its room is on the sample; it still expects a `space` decision and a mix preset of the project.
 - See [`AGENTS.md`](AGENTS.md) for complete rules and [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md) for full limits.
 
 - The structural rows (`feature.*`) are tier 3: they report, never fail, and none of their numbers is calibrated.

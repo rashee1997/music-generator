@@ -1,0 +1,55 @@
+{
+  "duration_s": 60.0,
+  "sections": [
+    {
+      "name": "Ignition",
+      "start_s": 0.0,
+      "end_s": 10.0,
+      "dyn": 0.35
+    },
+    {
+      "name": "Launch",
+      "start_s": 10.0,
+      "end_s": 30.0,
+      "dyn": 0.78
+    },
+    {
+      "name": "Drift",
+      "start_s": 30.0,
+      "end_s": 40.0,
+      "dyn": 0.48
+    },
+    {
+      "name": "Apex",
+      "start_s": 40.0,
+      "end_s": 60.0,
+      "dyn": 0.95
+    }
+  ],
+  "flags": [
+    [
+      2.5194,
+      "stem.tick",
+      "pulse",
+      "PASS"
+    ],
+    [
+      8.7771,
+      "stem.tick",
+      "stabs",
+      "PASS"
+    ],
+    [
+      22.5117,
+      "stem.tick",
+      "rails",
+      "PASS"
+    ],
+    [
+      30.0234,
+      "stem.tick",
+      "choir",
+      "PASS"
+    ]
+  ]
+}

@@ -11,7 +11,7 @@ Two modules, each a pure function over numbers, so the context model can be
 tested without a video file:
 
     shot_scale  how wide the shot is (the camera-distance rule in
-                references/workflow/music-direction.md section 2.4)
+                references/workflow/music-direction-fields.md section 2.4)
     speech      where speech is, so "dialogue present" stops meaning
                 "the container has an audio stream"
 

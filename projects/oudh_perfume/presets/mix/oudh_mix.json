@@ -1,0 +1,14 @@
+{
+ "name": "oudh_mix",
+ "character": "A luxury perfume commercial mix: the oud hero sits forward and dry-ish, strings and choir bloom around it, darbuka pulse only in the last third, leave the 250-3800 Hz voice-over band free.",
+ "carve_db": -4.0,
+ "max_boost_db": 12.0,
+ "note": "list only what differs from references/data/mix_defaults.json",
+ "mastering": {
+  "crest_floor_db": 8.0
+ },
+ "lead_carve": {
+  "enabled": true,
+  "from_intent": true
+ }
+}

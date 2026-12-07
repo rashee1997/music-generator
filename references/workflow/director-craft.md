@@ -82,7 +82,7 @@ A blend is one piece in which each tradition does what it is best at. It is not 
 2. **Give each tradition a job.** A lead voice, a rhythmic engine, an ornament layer, a bed. Not an equal share of bars.
 3. **Keep each instrument's own gesture, and write it.** A bent note, a slide, a plucked pattern, a breath: put it in the
    notes (`gl`, `gs`, `c` on the GM path) and in the `performer` field. The SFZ path cannot send a glide or a microtonal
-   offset (`AGENTS.md` 3b): a part that needs one goes to a path that can.
+   offset (`CHECKLIST.md` 3b): a part that needs one goes to a path that can.
 4. **Fixed-pitch instruments fix the tuning.** A piano, marimba or kalimba is equal-tempered. A bending instrument may lean
    toward its own tradition's inflection, but a semitone rub against a fixed-pitch part on the same note is roughness, not
    colour: keep the bend on the passing notes and land on the shared scale degree.

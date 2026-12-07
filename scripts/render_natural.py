@@ -645,6 +645,38 @@ def _is_sfz_track(tr):
     return bool(tr.get('sfz') or (inst_cfg and inst_cfg.get('sfz')))
 
 
+def _is_wet_track(tr, inst_cfg=None):
+    """True when this part plays a recording that already carries its room (see part_profile.py).
+
+    Every existing part is a dry single-layer bank, so this is False for the whole SF2/GM path and nothing it
+    gates changes there.
+    """
+    import part_profile
+    return part_profile.is_wet(part_profile.for_track(tr, inst_cfg))
+
+
+def _bank_laws(stem, tr, inst_cfg, role, ev, seed):
+    """The corrective timbre stages this part gets, resolved in one place (`scripts/treatment.py`).
+
+    A one-layer bank needs stand-ins for the velocity layers it does not have; a recorded library already holds
+    them and takes none. `treatment.plan` decides which stages run and writes one line saying so, so a render can
+    report what it did instead of leaving two stacked laws to be inferred from the audio.
+
+    Before treatment.py this function applied `enhance_sf2_dynamics` (a stem-wide tilt and saturator) *and then*
+    `family_dsp.apply` (a per-note brightness law and saturator, an attack law, a noise layer, snap and flare) to
+    the same stem. Each stage was level-compensated, so no gate row could see the accumulation: the part was
+    darkened twice and saturated twice and every measured number stayed green.
+    """
+    if _is_wet_track(tr, inst_cfg):
+        return stem
+    import treatment
+    return treatment.apply(stem, role=role, inst_cfg=inst_cfg, tr=tr, events=ev, sr=SR, seed=seed,
+                           velocity=_mean_vel(ev), layers='one',
+                           preset_attack_ms=float(tr.get('onset_fade_ms')
+                                                  or (inst_cfg or {}).get('onset_fade_ms') or 0.0),
+                           name=tr.get('name'))
+
+
 def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, quality=10, polyphony=256):
     """Stem for a track played by an SFZ library. Returns None only when the block says fallback "gm" and the library is missing
     (a warning is printed and recorded in REPORT); any other failure raises with the command that fixes it."""
@@ -683,6 +715,8 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
         raise RuntimeError(f'track "{name}": {ex}')
     _record(name, sfz=f"{blk['library']}/{blk['patch']}")
     tilt = _tilt_block(tr, inst_cfg, name)
+    if tilt and _is_wet_track(tr, inst_cfg):   # a recorded library is not flat: the tilt law is for one-layer banks
+        tilt = None
     if tilt:                                   # a library with one velocity layer is as flat as a SoundFont
         x = dsp.dynamic_tilt(x, sr=SR, velocity=_mean_vel(ev), **tilt)
     return x
@@ -1171,7 +1205,9 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 elif len(part) < n:
                     part = np.pad(part, ((0, n - len(part)), (0, 0)))
                 hit = hit + part
-        return family_dsp.apply(dsp.enhance_sf2_dynamics(hit, sr=SR, role=role, velocity=_mean_vel(ev)), inst_cfg, tr, SR, seed)
+        import treatment
+        return treatment.apply(hit, role=role, inst_cfg=inst_cfg, tr=tr, events=ev, sr=SR, seed=seed,
+                               velocity=_mean_vel(ev), layers='one', name=tr.get('name'))
 
     # note-off times: let a plucked body ring past the written note-off, but never into a re-strike of the same pitch
     # (a note-off on a shared channel cuts every sounding instance of that pitch, including the new one).
@@ -1370,12 +1406,13 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 vox.add(t_rel + rel['hold_ms'] / 1000.0, 'off', rc, e['p'])
             if open_p.get(ch) == e['p']:
                 open_p[ch] = None
-        stem = mechanics.add(vox.render(tail=3.0), tr, ev, sr=SR, seed=seed)
+        wet = _is_wet_track(tr, inst_cfg)
+        stem = vox.render(tail=3.0) if wet else mechanics.add(vox.render(tail=3.0), tr, ev, sr=SR, seed=seed)
         fade_ms, skip_sounding = _onset_ramp(inst_cfg, tr)
         if fade_ms > 0:   # the preset's own 2-3 ms ramp, for sampled patches that start on a step
             stem = dsp.soften_onsets(stem, sr=SR, times=[e['t'] for e in ev], ms=fade_ms,
                                      skip_sounding=skip_sounding)
-        return family_dsp.apply(dsp.enhance_sf2_dynamics(stem, sr=SR, role=role, velocity=_mean_vel(ev)), inst_cfg, tr, SR, seed, events=ev)
+        return _bank_laws(stem, tr, inst_cfg, role, ev, seed)
 
     # shared channel (piano, guitar, plucked, mallets)
     vox.program(0, bank, preset)
@@ -1410,11 +1447,12 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             vox.add(max(0.0, t_rel - 0.002), 'prog', rc, rel['bank'], preset + rel['program_offset'])
             vox.add(t_rel, 'on', rc, e['p'], rv)
             vox.add(t_rel + rel['hold_ms'] / 1000.0, 'off', rc, e['p'])
-    stem = mechanics.add(vox.render(tail=3.5), tr, ev, sr=SR, seed=seed)
+    wet = _is_wet_track(tr, inst_cfg)
+    stem = vox.render(tail=3.5) if wet else mechanics.add(vox.render(tail=3.5), tr, ev, sr=SR, seed=seed)
     fade_ms = float(tr.get('onset_fade_ms') or (inst_cfg or {}).get('onset_fade_ms') or 0.0)
     if fade_ms > 0:   # the preset's own 2-3 ms ramp, for sampled patches that start on a step
         stem = dsp.soften_onsets(stem, sr=SR, times=[e['t'] for e in ev], ms=fade_ms)
-    return family_dsp.apply(dsp.enhance_sf2_dynamics(stem, sr=SR, role=role, velocity=_mean_vel(ev)), inst_cfg, tr, SR, seed, events=ev)
+    return _bank_laws(stem, tr, inst_cfg, role, ev, seed)
 
 
 def _track_cache_dir():
@@ -1430,7 +1468,7 @@ def _track_cache_dir():
     return d
 
 
-_RENDERER_VERSION = 'natural-12'   # bump when the renderer changes what a stem sounds like or reports
+_RENDERER_VERSION = 'natural-18'   # bump when the renderer changes what a stem sounds like or reports (18: recorded-library playback removed, parts play their GM program or their own model; 12: realism defaults)
 _CODE_HASH = None
 
 
@@ -1440,7 +1478,8 @@ _CODE_HASH = None
 _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py', 'humanize.py', 'vocals.py',
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
-                'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py',
+                'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py', 'spectral_model.py',
+                'engine_data.py', '../references/data/presets/spectral/spectral.json',
                 '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
                 '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
@@ -1503,6 +1542,17 @@ def _preset_fingerprint(tr):
             if cfg:
                 out[kind] = cfg
                 break
+    # a hybrid is a preset of layers, and each model layer plays through a preset of its own (a project's
+    # `instruments/<name>.json`): editing that model must invalidate the stem too, or a re-render replays the old sound
+    layer_models = {}
+    for layer in ((out.get('instrument') or {}).get('layers') or []):
+        if isinstance(layer, dict) and layer.get('source') == 'model' and layer.get('instrument'):
+            try:
+                layer_models[str(layer['instrument'])] = presets.find_instrument(layer['instrument'])
+            except Exception:
+                layer_models[str(layer['instrument'])] = None
+    if layer_models:
+        out['layer_models'] = layer_models
     # round robin, key-off and legato samples, and the microphone sets a bank is mixed from, are presets too: editing
     # one must not leave a cached stem that was rendered with the old numbers
     try:

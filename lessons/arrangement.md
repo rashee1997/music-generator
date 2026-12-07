@@ -46,4 +46,23 @@ lessons:
   fix: run meter.py --suggest with the brief, pick one bar and a grouping (2+2+3, 3+2, 3+3+2), write why and two rejected bars, use a meter_plan at a section turn
   avoid: a 7/8 written as a 4/4 bar with a missing beat; a 3/4 bridge added because the form wanted air
   evidence: natural-12 meter upgrade
+- id: A07
+  title: A development made in the scale is not yet in the chord
+  keywords: [inversion, sequence, motivic, candidates, develop, harmonic_resolution_feel, tension]
+  rows: [harmonic_resolution_feel]
+  symptom: 'harmonic_resolution_feel FAILs on a figure whose returns were developed (inverted, sequenced): most tension notes sit a semitone from a sounding chord tone and leap away'
+  cause: motivic transforms snap to the key's scale, not to the chord sounding under each note; an inversion of a chord-tone theme lands on passing tones
+  check: list the developed notes against the harmony pitch classes active at each onset (pattern_audit.harmonic_resolution_feel on the score, no render needed)
+  fix: 'after the development, run scripts/harmony_fit.py on the developed windows: each clashing note moves to the nearest scale pitch that does not clash, a chord tone first, in the line''s direction'
+  avoid: relaxing feel.resolution; deleting the development to quiet the row
+  evidence: 'antigravity_theme_after: 6 of 8 tension notes unresolved (75 %, limit 40 %) -> PASS after 9 horn notes moved'
+- id: A08
+  title: a velocity arch at the ceiling clicks the finale; a stopping drone makes holes
+  keywords: [velocity arch, click, finale, harmonium, drone, dropout, overlap, pattern]
+  rows: [clicks, stem.dropout, stem.cut, pattern]
+  symptom: a +-28 % arch cleared pattern but the finale hit 127 and clicks failed 0.12 s after the crash; a held model drone re-attacked on the same pitch left 65-205 ms holes
+  cause: velocity clamped at 127 and limiter work; the cleaner trims a held note re-attacked on the same pitch
+  fix: arch that peaks at the written velocity (0.60-1.00); alternate drone voicings that share no pitch and overlap by 0.5 beat; keep the drone sounding under rests
+  avoid: same-pitch re-attack of a held model note
+  evidence: world_dawn_90
 ---

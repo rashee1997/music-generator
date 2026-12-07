@@ -1,0 +1,87 @@
+{
+  "name": "rod_ghost",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    48,
+    84
+  ],
+  "character": "INVENTED. The tune's other half: steel rods of a waterphone bowed with a hair of water-beat, over a sampled metallic pad, so a note starts as a shimmer and never quite settles on one pitch.",
+  "layers": [
+    {
+      "name": "rods",
+      "source": "model",
+      "instrument": "waterphone_rods",
+      "gain_db": -2.0,
+      "pitch_range": [
+        48,
+        84
+      ],
+      "why": "bowed steel rods with a second detuned mode set for the water (project preset waterphone_rods)"
+    },
+    {
+      "name": "pad",
+      "source": "sf2",
+      "instrument": "metal_pad",
+      "gain_db": -13.0,
+      "hpf_hz": 250,
+      "why": "a sampled metallic pad so the shimmer has a bed under it"
+    }
+  ],
+  "sources": [
+    "knowledgebase/sound-design/unconventional-instruments.md (waterphone: bowed steel rods, water adds chorusing, overtones unpredictable)",
+    "project preset instruments/waterphone_rods.json (ratios are a stand-in, not a measurement). STARTING VALUES; not auditioned."
+  ],
+  "spatial": {
+    "azimuth": -150,
+    "elevation": 10,
+    "distance": 9.0,
+    "space": "hollow_lullaby_room",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.25,
+      "keyframes": [
+        {
+          "section": "Invocation",
+          "azimuth": -150,
+          "elevation": 10,
+          "distance": 9.0
+        },
+        {
+          "section": "Theme",
+          "azimuth": -140,
+          "elevation": 12,
+          "distance": 6.5
+        },
+        {
+          "section": "Haunting",
+          "azimuth": -100,
+          "elevation": 14,
+          "distance": 3.5
+        },
+        {
+          "section": "Apparition",
+          "azimuth": 120,
+          "elevation": 8,
+          "distance": 2.0
+        },
+        {
+          "section": "Return",
+          "azimuth": -150,
+          "elevation": 10,
+          "distance": 7.0
+        }
+      ]
+    }
+  },
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 10.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 4.0
+  },
+  "role": "counter",
+  "family": "bowed"
+}

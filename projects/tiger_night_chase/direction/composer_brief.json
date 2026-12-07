@@ -1,0 +1,43 @@
+{
+  "idea": "A guide runs a black sal forest at night and a tigress hunts him; the music never shows the cat, it measures the shrinking distance between them for sixty seconds.",
+  "hook": {
+    "track": "pursuit_bass",
+    "at_bar": 3,
+    "shape": "three falling low notes D-C-Bb (1-b7-b6) on eighths grouped 2+2+3, the third note landing where the bar breathes"
+  },
+  "form": [
+    "bars 1-8: the cell appears three eighths at a time under a forest that is louder than the music; a moan arrives from forty metres",
+    "bars 9-20: the cell becomes a running ostinato, the kit takes the accents the bass leaves, the harmony refuses to land",
+    "bars 21-26: the band is cut dead for one bar; the roar arrives behind and crosses to the front; the chase resumes on a low cluster",
+    "bars 27-36: the cell doubles an octave up on the pipa, the strings climb, the harmony lifts a step to F and the hero is still running",
+    "bars 37-40: only the cell and a heartbeat remain, then a bare fifth D-A with no third while the forest keeps breathing"
+  ],
+  "orchestration": [
+    "contrabass carries the cell from bar 3, forceful by bar 27, and no bar is an exact copy of the one before",
+    "the invented hybrid pulse doubles the cell from bar 17 for pressure, an octave above the bass",
+    "pipa is the twig snap and the claw: dry single notes at the edges of bars, never a tune",
+    "tremolo strings hold one cluster per section and change only the note that has to change",
+    "orchestral kit: taiko_don on the grouping accents, shaker in eighths only while the chase runs, floor toms for the fill into 39 s",
+    "the tiger is an environment call, never a band instrument: 40 m at 4.5 s, 2.5 m behind at 33 s, 55 m behind at 46.5 s"
+  ],
+  "bold_choices": [
+    {
+      "choice": "7/8 at 140 BPM in 2+2+3, so forty bars are exactly sixty seconds",
+      "why": "the limp keeps the listener off balance; 4/4 would turn the chase into a treadmill",
+      "evidence": "score ts [7,8]; plan.sections ends at bar 40 = 60.0 s"
+    },
+    {
+      "choice": "the tiger is an environment call with a distance, not a percussion hit",
+      "why": "a roar inside the band is a monster movie; a roar placed in the field is a fact about the world the hero is in",
+      "evidence": "env:tiger_vocal at 4.5 s, 33.0 s and 46.5 s, with a trajectory across bar 22-24"
+    },
+    {
+      "choice": "the band is cut for one full bar at 33.0 s and the roar lands in the hole",
+      "why": "a chase needs the moment where the pursuer is closer than the music admits; the forest never stops, so the file is never silent",
+      "evidence": "no band notes between beat 77 and 80.5; hits[2] at 33.0 s kind musical sync hard"
+    }
+  ],
+  "generic_version": "The generic version is a four-on-the-floor trailer with a braam every eight bars and a lion sample; this piece is a 7/8 pulse whose accents change every bar and a cat heard only by its distance.",
+  "copy_ok": [],
+  "max_copy_share": 0.35
+}

@@ -1,7 +1,7 @@
 ---
 title: SFZ libraries
-summary: Installing, finding and rendering multisampled libraries, and the mix and space they still need.
-tags: [sfz, orchestra, samples, library, sfizz, sonatina, multisample]
+summary: Installing, finding and rendering multisampled libraries, the CPU path without the binary, and the mix and space they still need.
+tags: [sfz, orchestra, samples, library, sfizz, sonatina, multisample, pysfizz, pure-python, cpu, vsco, wet]
 load_when:
   - the brief asks for real samples or a full orchestra
   - a named library must be installed
@@ -144,9 +144,32 @@ a scoop and a bow-direction swell still belong to the GM path or the vocal engin
 colour. Judge the result with `naturalness_check.py` (`spec_flux`, `flatness`) and the `modulation_flutter` gate row, and
 report that neither is an ear.
 
+## A library that already carries its room
+
+Some libraries are recorded in a hall or a chamber and the sample is the room: VSCO 2 Community Edition, most orchestral
+sets, and any bank whose audit reports three or more velocity layers. Feeding such a part to the room generators a second
+time stacks two halls under one note. The engine classifies every track before the mix (`scripts/part_profile.py`, logged
+once as `[mix] project mode sf2|vsco|hybrid: n/m recorded_wet`) and holds two profiles:
+
+| Profile | How a track resolves | What the mix does |
+|---|---|---|
+| `sf2_dry` | everything else: the GM SoundFont, a one-layer bank | unchanged: family laws, `dynamic_tilt`, 120 Hz reflection high-pass, full send and stereo room |
+| `recorded_wet` | an explicit `library_profile` / `input_dryness`; an `sfz` backend; a known recorded library name; a bank audit with 3+ layers or `recorded_room: true` | send and stereo-room taps x `(1 - input_dryness)`, reflection band 300 Hz - 6 kHz, air floor 7 kHz, recorded tail gated before loudness, boost capped at 6 dB, stereo kept as a pair, synthetic family laws and mechanics skipped |
+
+A piece can hold both, and each part is routed by its own profile. The numbers are the `recorded_wet` section of
+`references/data/mix_defaults.json` (`input_dryness` 0.75 is a starting value, not a measurement of any one library). The
+`space` preset is still an arrangement decision - a wet library needs less of it, not none. Override a part only on a
+measurement or the user's word:
+
+```json
+"library_profile": "recorded_wet"      // or "sf2_dry", or "auto" (the default detection)
+"input_dryness": 0.6                   // 0 = a dry sample, 1 = the room is the sound
+```
+
 ## The gate
-Project gate: an SFZ track needs its library installed, the patch to exist, and the engine (the message names the command). Warnings: the credit
-line of each library used (and a share-alike reminder), and an SFZ track with no reverb. The mix of such a piece still needs its own `mix_preset`.
+Project gate: an SFZ track needs its library installed, the patch to exist, and the engine (the message names the command, and the
+CPU path satisfies it). Warnings: the credit line of each library used (and a share-alike reminder), and an SFZ track with no reverb - a
+`recorded_wet` track is exempt, because its room is on the sample. The mix of such a piece still needs its own `mix_preset`.
 
 ## Example
 `<project_dir>/grand-canyon/` is an example project with a Grand Canyon style orchestra: `<project_dir>/grand-canyon/presets/mix/grand_canyon_mix.json`,
@@ -171,6 +194,43 @@ render does not finish. Never call the binary by hand without both.
   costs memory and disk on a cold page cache.
 - **Stem cache:** `<project>/.cache/stems`, keyed on the track, tempo map, seed, resolved presets, the SoundFont
   and a hash of `render_natural.py` + `dsp.py`. Editing either file re-renders every stem.
+
+## The CPU path: a renderer of our own
+
+`sfizz_render` is pinned to 1.2.3 and prebuilt for Windows. On a host without it, `sfz_render.py` plays the patch
+through `scripts/sfz_py.py`, a renderer written here: it parses the `.sfz` and renders its regions in numpy, with no
+binary and no libsfizz. `pysfizz` is only a second try when this engine refuses a patch; the binary stays preferred
+when the host can run it (`sfz_libs.py engine --project <dir>`).
+
+The opcode semantics are sfzformat.com's (its opcode reference, and the `loop_mode`, `ampeg` and `amp_veltrack`
+pages). What it reads:
+
+| Area | Opcodes | Behaviour |
+|---|---|---|
+| structure | `<control>`/`default_path`, `<global>`, `<master>`, `<group>`, `<region>`, `#include`, `#define $X v` | inheritance in file order; a value may hold spaces; macros substituted, includes followed |
+| mapping | `key`, `lokey`/`hikey` (numbers or `c#4`), `lovel`/`hivel`, `pitch_keycenter`, `pitch_keytrack`, `tune`, `transpose` | ratio `2^(((p-c)*keytrack + tune + 100*transpose)/1200)`; a region plays only inside its key and velocity range |
+| variation | `seq_length`/`seq_position`, `sw_last`/`sw_lokey`/`sw_hikey` | round robin advances once per note-on; a note inside the switch range sets the active `sw_last` |
+| life | `group`, `off_group`, `off_time`, `trigger=release`, `rt_decay` | a `group` chokes every sounding `off_group` of that number; release regions play at note-off with the note-on's velocity |
+| sample | `loop_mode` (`no_loop`, `one_shot`, `loop_continuous`, `loop_sustain`), `loop_start`, `loop_end`, `offset`, `end`, `direction=reverse` | linear interpolation at the playback ratio; loop end inclusive; `one_shot` ignores note-off |
+| amp | `volume`, `amplitude`, `pan`, `amp_veltrack`, `ampeg_delay/hold/attack/decay/sustain/release`, `ampeg_vel2attack/release` | velocity gain is the documented `(v/127)^2` at `amp_veltrack=100`; envelope times take seconds or `%` of the sample |
+| filter | `fil_type` (`lpf_1p/2p`, `hpf_1p/2p`, `bpf_2p`, `brf_2p`), `cutoff`, `resonance`, `fil_keytrack` | an RBJ biquad per voice, in the frequency domain; resonance in dB, `0` is Butterworth |
+
+Output is one stereo float32 stem with every voice at its onset, deterministic for the same events and library.
+Nothing is written to disk and no audio device opens.
+
+What this path cannot send, and what must therefore not be claimed:
+
+| Missing | What happens instead | What to do |
+|---|---|---|
+| CC1/CC11 crossfade | the written arc and the per-note arch are applied as a relative level curve over the rendered note | write the arc in the score, and expect the library's base timbre at a soft note rather than its soft dynamic layer |
+| pitch bend, glide | the slurred-legato glide is not heard | mark the phrasing `legato` as usual, but do not describe a scoop or a slide |
+| sustain pedal | nothing holds a note past its written length | write the length the player would hold |
+| loop points stored in the audio file | a region without `loop_start`/`loop_end` plays whole | set the loop in the `.sfz`, or accept the decay |
+| `xfade_*`, `lorand`/`hirand`, ARIA-only modulations | not applied; the region plays without them | if a patch depends on one, install `sfizz_render` |
+| a progress line | stdout is quiet until the stem returns | do not kill it: parsing and loading the samples take the first seconds |
+
+Cost is per note in numpy (one interpolated voice plus its envelope and filter), so a dense part is slower than one
+binary pass but needs no install step and no external process.
 
 ## Slurred legato (the user's rule)
 

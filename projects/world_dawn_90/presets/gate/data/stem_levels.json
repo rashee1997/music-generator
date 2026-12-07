@@ -1,0 +1,402 @@
+{
+  "rows": [
+    {
+      "stem": "accordion",
+      "table": [
+        {
+          "section": "Sunrise",
+          "start_s": 0.0,
+          "measured_db": -22.29,
+          "expected_db": -26.28,
+          "dyn": 0.35
+        },
+        {
+          "section": "Jig",
+          "start_s": 11.25,
+          "measured_db": -20.19,
+          "expected_db": -20.9,
+          "dyn": 0.65
+        },
+        {
+          "section": "Polka",
+          "start_s": 28.125,
+          "measured_db": -19.17,
+          "expected_db": -19.66,
+          "dyn": 0.75
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -20.33,
+          "expected_db": -17.16,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "bagpipe_highland",
+      "table": [
+        {
+          "section": "Jig",
+          "start_s": 11.25,
+          "measured_db": -18.33,
+          "expected_db": -18.33,
+          "dyn": 0.65
+        }
+      ]
+    },
+    {
+      "stem": "balafon",
+      "table": [
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -31.7,
+          "expected_db": -31.7,
+          "dyn": 0.85
+        }
+      ]
+    },
+    {
+      "stem": "bass_groove",
+      "table": [
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -29.98,
+          "expected_db": -28.5,
+          "dyn": 0.85
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -25.56,
+          "expected_db": -27.09,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "bodhran",
+      "table": [
+        {
+          "section": "Sunrise",
+          "start_s": 0.0,
+          "measured_db": -34.84,
+          "expected_db": -40.31,
+          "dyn": 0.35
+        },
+        {
+          "section": "Jig",
+          "start_s": 11.25,
+          "measured_db": -34.93,
+          "expected_db": -34.93,
+          "dyn": 0.65
+        },
+        {
+          "section": "Polka",
+          "start_s": 28.125,
+          "measured_db": -39.2,
+          "expected_db": -33.69,
+          "dyn": 0.75
+        }
+      ]
+    },
+    {
+      "stem": "brass_choir",
+      "table": [
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -31.49,
+          "expected_db": -31.49,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "clarinet",
+      "table": [
+        {
+          "section": "Polka",
+          "start_s": 28.125,
+          "measured_db": -16.92,
+          "expected_db": -19.41,
+          "dyn": 0.75
+        },
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -18.32,
+          "expected_db": -18.32,
+          "dyn": 0.85
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -18.6,
+          "expected_db": -16.91,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "djembe",
+      "table": [
+        {
+          "section": "Polka",
+          "start_s": 28.125,
+          "measured_db": -27.61,
+          "expected_db": -32.17,
+          "dyn": 0.75
+        },
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -31.09,
+          "expected_db": -31.09,
+          "dyn": 0.85
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -35.97,
+          "expected_db": -29.68,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "fiddle",
+      "table": [
+        {
+          "section": "Sunrise",
+          "start_s": 0.0,
+          "measured_db": -43.09,
+          "expected_db": -40.8,
+          "dyn": 0.35
+        },
+        {
+          "section": "Jig",
+          "start_s": 11.25,
+          "measured_db": -38.18,
+          "expected_db": -35.43,
+          "dyn": 0.65
+        },
+        {
+          "section": "Polka",
+          "start_s": 28.125,
+          "measured_db": -34.18,
+          "expected_db": -34.18,
+          "dyn": 0.75
+        },
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -32.34,
+          "expected_db": -33.1,
+          "dyn": 0.85
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -29.36,
+          "expected_db": -31.68,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "harmonium",
+      "table": [
+        {
+          "section": "Sunrise",
+          "start_s": 0.0,
+          "measured_db": -28.84,
+          "expected_db": -33.57,
+          "dyn": 0.35
+        },
+        {
+          "section": "Jig",
+          "start_s": 11.25,
+          "measured_db": -26.95,
+          "expected_db": -28.2,
+          "dyn": 0.65
+        },
+        {
+          "section": "Polka",
+          "start_s": 28.125,
+          "measured_db": -26.5,
+          "expected_db": -26.95,
+          "dyn": 0.75
+        },
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -26.71,
+          "expected_db": -25.87,
+          "dyn": 0.85
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -27.07,
+          "expected_db": -24.45,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "piano_stage",
+      "table": [
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -30.49,
+          "expected_db": -30.49,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "stage_kit",
+      "table": [
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -17.74,
+          "expected_db": -17.74,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "strings_swell",
+      "table": [
+        {
+          "section": "Sunrise",
+          "start_s": 0.0,
+          "measured_db": -49.89,
+          "expected_db": -52.35,
+          "dyn": 0.35
+        },
+        {
+          "section": "Jig",
+          "start_s": 11.25,
+          "measured_db": -46.97,
+          "expected_db": -46.97,
+          "dyn": 0.65
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -29.43,
+          "expected_db": -43.23,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "tabla",
+      "table": [
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -26.25,
+          "expected_db": -31.95,
+          "dyn": 0.85
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -36.19,
+          "expected_db": -30.54,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "tuba",
+      "table": [
+        {
+          "section": "Polka",
+          "start_s": 28.125,
+          "measured_db": -37.51,
+          "expected_db": -37.51,
+          "dyn": 0.75
+        }
+      ]
+    },
+    {
+      "stem": "world_air",
+      "table": [
+        {
+          "section": "Sunrise",
+          "start_s": 0.0,
+          "measured_db": -51.33,
+          "expected_db": -57.95,
+          "dyn": 0.35
+        },
+        {
+          "section": "Jig",
+          "start_s": 11.25,
+          "measured_db": -50.81,
+          "expected_db": -52.57,
+          "dyn": 0.65
+        },
+        {
+          "section": "Polka",
+          "start_s": 28.125,
+          "measured_db": -51.68,
+          "expected_db": -51.33,
+          "dyn": 0.75
+        },
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -52.49,
+          "expected_db": -50.24,
+          "dyn": 0.85
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -50.06,
+          "expected_db": -48.83,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "world_chant",
+      "table": [
+        {
+          "section": "Groove",
+          "start_s": 45.0,
+          "measured_db": -27.06,
+          "expected_db": -26.59,
+          "dyn": 0.85
+        },
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -24.65,
+          "expected_db": -25.18,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "world_choir",
+      "table": [
+        {
+          "section": "Finale",
+          "start_s": 67.5,
+          "measured_db": -21.45,
+          "expected_db": -21.45,
+          "dyn": 1.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+stem gate: 0 FAIL, 0 WARN, 54 rows, profile arabian_oudh_perfume, 1887 ms
+[PASS] stem.dc: stem "darbuka": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)
+[PASS] stem.clipping: stem "darbuka": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "darbuka": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[INFO] stem.dropout: stem "darbuka": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+[INFO] stem.cut: stem "darbuka": not applied: a percussive stem has no sustained level to cut at a section boundary
+[INFO] stem.edge: stem "darbuka": not applied: a percussive note length is a trigger, not a sound length
+[INFO] stem.tick: stem "darbuka": not applied: a percussive stem is allowed a pulse
+[PASS] stem.dead: stem "darbuka": own median -32.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.dc: stem "ney": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "ney": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "ney": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "ney": longest hole 0 ms (limit 20-1000 ms), floor -132.8 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "ney": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "ney": audible span 0.000-47.635 s against score notes 0.000-47.633 s: leading silence 0 ms, trailing silence -2 ms (limit 25 ms)
+[PASS] stem.dead: stem "ney": own median -22.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.flatness: stem "ney": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+[PASS] stem.dc: stem "oud": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "oud": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "oud": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "oud": longest hole 0 ms (limit 20-1000 ms), floor -89.3 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "oud": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "oud": audible span 0.000-62.515 s against score notes 0.000-60.833 s: leading silence 0 ms, trailing silence -1682 ms (limit 25 ms)
+[PASS] stem.dead: stem "oud": own median -28.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.flatness: stem "oud": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+[PASS] stem.dc: stem "oudh_choir": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "oudh_choir": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "oudh_choir": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "oudh_choir": longest hole 0 ms (limit 20-1000 ms), floor -107.5 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "oudh_choir": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "oudh_choir": audible span 0.000-55.610 s against score notes 37.667-54.000 s: leading silence -37667 ms, trailing silence -1610 ms (limit 25 ms)
+[PASS] stem.dead: stem "oudh_choir": own median -23.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+[PASS] stem.vocal: vocal stem: DC 0.00000, 0 click event(s)
+[PASS] stem.dc: stem "qanun": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "qanun": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "qanun": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "qanun": longest hole 0 ms (limit 20-1000 ms), floor -90.2 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "qanun": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "qanun": audible span 10.595-56.820 s against score notes 10.667-51.967 s: leading silence -72 ms, trailing silence -4853 ms (limit 25 ms)
+[PASS] stem.tick: stem "qanun": onset autocorrelation 0.34 at a 325 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 47 strong onset(s) of 826, 11 on the grid, IOI CV 2.015; peak rise 4.83 dB at those onsets over 47 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "qanun": own median -27.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.flatness: stem "qanun": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+[PASS] stem.dc: stem "strings_swell": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "strings_swell": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "strings_swell": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "strings_swell": longest hole 0 ms (limit 20-1000 ms), floor -90.5 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "strings_swell": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "strings_swell": audible span 2.680-59.290 s against score notes 2.667-58.533 s: leading silence 13 ms, trailing silence -757 ms (limit 25 ms)
+[PASS] stem.tick: stem "strings_swell": onset autocorrelation 0.49 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 27 strong onset(s) of 484, 12 on the grid, IOI CV 0.982; peak rise 0.86 dB at those onsets over 27 onset(s) (min 3); tempogram peak ratio 0.86, PLP peak ratio 1.00
+[PASS] stem.dead: stem "strings_swell": own median -43.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.flatness: stem "strings_swell": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+[INFO] piece_type: arabian_oudh_perfume (declared)
+[INFO] focus: judged around a figure, a texture or a drone carrying the scene
+[INFO] focus: a cue may be led by a line, by a texture or by a held drone; all three are the scene's centre
+[INFO] gate_relax: pattern.loop_short: min_distinct_frac=0.06 (a cue holds a pad, a drone or an ostinato for a whole section on purpose; 6 % of the bars differing is the floor, so a part that never changes is still flagged while a section-level bed is not)

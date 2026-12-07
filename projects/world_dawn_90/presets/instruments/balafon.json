@@ -1,0 +1,125 @@
+{
+  "kind": "instrument",
+  "name": "balafon",
+  "summary": "Balafon: Buzzy, warm, a wooden bar with a gourd and a spider-web membrane buzz.",
+  "engine": "instrument/2",
+  "range": [
+    55,
+    88
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.3
+  },
+  "voices": [
+    {
+      "name": "bar",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 4,
+          "ratios": [
+            1.0,
+            3.92,
+            9.24,
+            16.27
+          ],
+          "t60": 0.55,
+          "damp_exp": 1.0,
+          "gain_exp": 1.15,
+          "strike_spread": 0.12,
+          "t60_at_hz": 261.6
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "tube",
+      "gain_db": -7.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 2,
+          "ratios": [
+            1.0,
+            3.0
+          ],
+          "t60": 0.1,
+          "damp_exp": 1.0,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "mallet",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A mallet strikes a wooden bar (contact time about 0.4 ms in the model so the spectrum reaches the upper modes). A free-free bar (modes 1 : 2.757 : 5.404 for a uniform bar; tuned wooden bars carry ratios near 1 : 3.9 : 9.2) over a closed resonating tube or gourd. The membrane (mirliton) buzz is not in the bar model. The resonator under the bar is a gourd or cavity (a Helmholtz resonator, one resonance), not a quarter-wave tube (1 : 3); the recipe's tube voice is a stand-in. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Bork, I., Applied Acoustics 46 (1995)",
+    "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+    "knowledgebase/cultures/african.md (repository note, status unverified)"
+  ],
+  "family": "struck_pitched",
+  "character": "A balafon: a gourd-resonated wooden xylophone carrying the African riff in the groove, warm and dry, not a bell.",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8,
+    "drift_ms": 6,
+    "vel_sigma": 6
+  },
+  "spatial": {
+    "azimuth": 142,
+    "elevation": 0.0,
+    "distance": 2.8,
+    "kind": "spot",
+    "binaural": true
+  },
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 250.0
+  }
+}

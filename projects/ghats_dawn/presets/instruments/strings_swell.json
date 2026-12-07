@@ -1,0 +1,38 @@
+{
+  "name": "strings_swell",
+  "description": "A string section holding each chord and swelling with the sun.",
+  "character": "A string section holding each chord and swelling with the sun.",
+  "gm": "strings",
+  "family": "bowed",
+  "role": "pad",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": -102,
+    "elevation": 18.0,
+    "distance": 4.2,
+    "kind": "spot",
+    "binaural": true
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 120
+    }
+  ],
+  "gain_db": -9.0,
+  "reverb": 0.3,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  },
+  "sources": [
+    "KB indian-film-fusion (rhythm-first layering, raga-safe voicing, call and response) and KB pan-indian",
+    "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements"
+  ]
+}

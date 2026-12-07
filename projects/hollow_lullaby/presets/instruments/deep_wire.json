@@ -1,0 +1,82 @@
+{
+  "kind": "instrument",
+  "name": "deep_wire",
+  "engine": "instrument/2",
+  "family": "plucked",
+  "range": [
+    24,
+    60
+  ],
+  "sustain": false,
+  "summary": "INVENTED. An eighteen-foot wire strung through a cellar (the idea of a blaster beam, made smaller and played with a bow): a long, heavy steel string rubbed by friction, with a second string a hair off pitch so the floor slowly beats.",
+  "velocity": {
+    "level_exp": 1.0
+  },
+  "voices": [
+    {
+      "name": "wire",
+      "excite": {
+        "kind": "friction",
+        "beta": 0.6,
+        "speed": 0.1,
+        "amp_exp": 0.5,
+        "slip_hz": "note",
+        "slip_depth": 0.5
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 6,
+          "t60": 5.0,
+          "damp_exp": 0.4,
+          "gain_exp": 1.7,
+          "strike_spread": 0.05
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "twin",
+      "gain_db": -5.0,
+      "excite": {
+        "kind": "friction",
+        "beta": 0.55,
+        "speed": 0.1,
+        "slip_hz": "note",
+        "slip_depth": 0.5
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 4,
+          "ratios": [
+            1.004,
+            2.008,
+            3.012,
+            4.016
+          ],
+          "t60": 5.5,
+          "damp_exp": 0.4,
+          "gain_exp": 2.0
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      }
+    }
+  ],
+  "notes": "INVENTED INSTRUMENT: the blaster beam has no published spectrum, ratios, T60 or range (a documented gap), so this does not model it; it is a long rubbed steel string. The two voices are strings 0.4 % apart (about 0.15 Hz of beating at 38 Hz). The harmonic series is the ideal string law; a real thick wire is stiff and slightly inharmonic. Not auditioned. Revision: the upper partials were weakened (6 modes, gain_exp 1.7) because the D2 and A2 wires' fifth and third partials (E4 and F-sharp4) beat against each other (measured by roughness_forecast diagnose at 3 s).",
+  "sources": [
+    "knowledgebase/sound-design/unconventional-instruments.md (repository note, partly sourced): blaster beam row (no measured spectrum, so declared invented)",
+    "Fletcher & Rossing, The Physics of Musical Instruments (1998): string modes and stiffness"
+  ]
+}

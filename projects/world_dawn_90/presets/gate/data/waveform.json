@@ -1,0 +1,73 @@
+{
+  "duration_s": 90.86192743764173,
+  "sections": [
+    {
+      "name": "Sunrise",
+      "start_s": 0.0,
+      "end_s": 11.25,
+      "dyn": 0.35
+    },
+    {
+      "name": "Jig",
+      "start_s": 11.25,
+      "end_s": 28.125,
+      "dyn": 0.65
+    },
+    {
+      "name": "Polka",
+      "start_s": 28.125,
+      "end_s": 45.0,
+      "dyn": 0.75
+    },
+    {
+      "name": "Groove",
+      "start_s": 45.0,
+      "end_s": 67.5,
+      "dyn": 0.85
+    },
+    {
+      "name": "Finale",
+      "start_s": 67.5,
+      "end_s": 90.0,
+      "dyn": 1.0
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "harmonium",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "world_air",
+      "PASS"
+    ],
+    [
+      3.7732,
+      "stem.tick",
+      "accordion",
+      "PASS"
+    ],
+    [
+      3.7849,
+      "stem.tick",
+      "strings_swell",
+      "PASS"
+    ],
+    [
+      52.5235,
+      "stem.tick",
+      "bass_groove",
+      "PASS"
+    ],
+    [
+      67.5236,
+      "stem.tick",
+      "piano_stage",
+      "PASS"
+    ]
+  ]
+}

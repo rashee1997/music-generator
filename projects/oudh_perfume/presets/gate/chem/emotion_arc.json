@@ -1,0 +1,51 @@
+{
+ "name": "emotion_arc",
+ "character": "A luxurious oudh perfume ad that opens in mysterious stillness and blooms into a majestic, warm crescendo.",
+ "provenance": "Where the words come from: the brief (quoted below), the direction sheet's sections and feel, and the research notes listed under `research`.",
+ "brief": "create a new project for arabian oudh perfume commercial for 60 sec beautiful ad music",
+ "research": [
+  "reports/research_arabian_oudh.md"
+ ],
+ "sections": [
+  {
+   "section": "Reveal",
+   "emotions": [
+    "mysterious",
+    "calm"
+   ],
+   "why": "the oud alone over a desert hum: a mysterious, calm opening for the bottle (research: hijaz desert mystique)"
+  },
+  {
+   "section": "Approach",
+   "emotions": [
+    "dreamy",
+    "mysterious"
+   ],
+   "why": "ney heterophony and qanun pools bloom the scent: dreamy and mysterious (research: saltanah, tarab)"
+  },
+  {
+   "section": "Desire",
+   "emotions": [
+    "passionate",
+    "dreamy"
+   ],
+   "why": "the ney carries the hook while the darbuka pulses: the scent becoming desire"
+  },
+  {
+   "section": "Climax",
+   "emotions": [
+    "majestic",
+    "passionate"
+   ],
+   "why": "full oud, darbuka, choir and strings at the reveal: majestic and passionate (brief: beautiful ad climax)"
+  },
+  {
+   "section": "Button",
+   "emotions": [
+    "calm",
+    "majestic"
+   ],
+   "why": "the oud final D on the tail: calm, majestic close for the logo"
+  }
+ ]
+}

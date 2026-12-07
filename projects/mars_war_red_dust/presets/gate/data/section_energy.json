@@ -1,0 +1,43 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "INFO",
+  "value": 1.0,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.5,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "section levels or promised energies are constant: not judged",
+  "table": [
+    {
+      "name": "section 1",
+      "start_s": 0.0,
+      "end_s": 22.711383219954648,
+      "energy": 0.5,
+      "level_db": -29.912671452414244
+    },
+    {
+      "name": "section 2",
+      "start_s": 22.711383219954648,
+      "end_s": 45.422766439909296,
+      "energy": 0.5,
+      "level_db": -16.67428675212543
+    },
+    {
+      "name": "section 3",
+      "start_s": 45.422766439909296,
+      "end_s": 68.13414965986394,
+      "energy": 0.5,
+      "level_db": -16.298862647138577
+    },
+    {
+      "name": "section 4",
+      "start_s": 68.13414965986394,
+      "end_s": 90.84553287981859,
+      "energy": 0.5,
+      "level_db": -31.077635581584342
+    }
+  ]
+}

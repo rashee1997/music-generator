@@ -1,0 +1,7 @@
+rho: 0.800
+section,start_s,end_s,promised,level_db
+Reveal,0.00,8.00,0.350,-29.93
+Approach,8.00,21.30,0.600,-32.82
+Desire,21.30,37.30,0.800,-25.81
+Climax,37.30,50.70,1.000,-21.15
+Button,50.70,58.70,0.700,-23.73

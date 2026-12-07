@@ -1,0 +1,20 @@
+{
+ "name": "rca",
+ "findings": [
+  {
+   "row": "stem.dead",
+   "stem": "extra0",
+   "verdict": "fault",
+   "cause": "a quiet section",
+   "evidence": [
+    "stem \"extra0\": own median -29.3 dBFS, worst section shortfall 13.3 dB (limit 12 dB), active sections 3; dropped in a section"
+   ],
+   "where": [
+    "the score: the velocities and the dynamics curve in that section, or the part's own level"
+   ],
+   "tolerance": "bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])",
+   "do_next": "a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix",
+   "cost": "code"
+  }
+ ]
+}

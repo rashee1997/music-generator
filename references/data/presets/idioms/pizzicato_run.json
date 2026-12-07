@@ -1,0 +1,46 @@
+{
+  "name": "pizzicato_run",
+  "family": "plucked",
+  "roles": [
+    "ostinato"
+  ],
+  "what": "Pizzicato run: light eighth run for playfulness, answered by strings.",
+  "register": [
+    55,
+    79
+  ],
+  "art": "pizzicato",
+  "cell_beats": 2,
+  "steps": [
+    [
+      0,
+      "r",
+      0.5,
+      0.6
+    ],
+    [
+      0.5,
+      "3",
+      0.5,
+      0.6
+    ],
+    [
+      1.0,
+      "5",
+      0.5,
+      0.7
+    ],
+    [
+      1.5,
+      "8",
+      0.5,
+      0.8
+    ]
+  ],
+  "vary": [
+    "neighbour",
+    "accent_shift"
+  ],
+  "cadence": "fill",
+  "source": "common orchestral practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). Starting values, not a transcription."
+}

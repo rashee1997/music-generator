@@ -4,7 +4,7 @@ Status: DESIGN ONLY. No pipeline code was changed. Date: 2026-11-23. Goal: every
 
 Evidence labels used below: **[repo]** read in this repo; **[measured]** timed in this session; **[lit]** from literature or
 package pages I could only skim via search (verify before citing in a KB file); **[start]** a starting value with no
-source yet (AGENTS rule 16 requires this label on the same line as the number).
+source yet (CHECKLIST.md rule 16 requires this label on the same line as the number).
 
 ## 0. Findings that change the brief
 

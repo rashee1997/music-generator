@@ -1,0 +1,121 @@
+{
+  "duration_s": 126.20641723356009,
+  "sections": [
+    {
+      "name": "Weightless",
+      "start_s": 0.0,
+      "end_s": 15.0,
+      "dyn": 0.25
+    },
+    {
+      "name": "Ascent",
+      "start_s": 15.0,
+      "end_s": 30.0,
+      "dyn": 0.5
+    },
+    {
+      "name": "Orbit",
+      "start_s": 30.0,
+      "end_s": 48.75,
+      "dyn": 0.8
+    },
+    {
+      "name": "Singularity",
+      "start_s": 48.75,
+      "end_s": 58.5938,
+      "dyn": 1.0
+    },
+    {
+      "name": "Horizon",
+      "start_s": 58.5938,
+      "end_s": 62.3438,
+      "dyn": 0.3
+    },
+    {
+      "name": "Debris",
+      "start_s": 62.3438,
+      "end_s": 73.5938,
+      "dyn": 0.3
+    },
+    {
+      "name": "Escape",
+      "start_s": 73.5938,
+      "end_s": 99.8438,
+      "dyn": 0.85
+    },
+    {
+      "name": "Drift",
+      "start_s": 99.8438,
+      "end_s": 118.5938,
+      "dyn": 0.25
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "organ_pedal",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "pan_clock",
+      "PASS"
+    ],
+    [
+      15.0349,
+      "stem.tick",
+      "piano_arp",
+      "PASS"
+    ],
+    [
+      15.0581,
+      "stem.tick",
+      "strings_bed",
+      "PASS"
+    ],
+    [
+      22.535,
+      "stem.tick",
+      "cello_pulse",
+      "PASS"
+    ],
+    [
+      30.0118,
+      "stem.tick",
+      "brass_low",
+      "PASS"
+    ],
+    [
+      30.035,
+      "stem.tick",
+      "harp_arp",
+      "PASS"
+    ],
+    [
+      30.0582,
+      "stem.tick",
+      "choir_oohs",
+      "PASS"
+    ],
+    [
+      30.0698,
+      "stem.tick",
+      "organ_chords",
+      "PASS"
+    ],
+    [
+      62.3688,
+      "stem.tick",
+      "glass_debris",
+      "PASS"
+    ],
+    [
+      65.4222,
+      "stem.tick",
+      "debris_harp",
+      "PASS"
+    ]
+  ]
+}

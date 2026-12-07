@@ -48,4 +48,33 @@ lessons:
   fix: per-note brightness on GM comes from family velocity_brightness; CC74 is delivered to SFZ; say which ran
   avoid: claiming a brighter GM note from CC74
   evidence: natural-12 strike_response
+- id: E07
+  title: 'vocal choir layers: formant shifts widen vocal.ring and flatten level'
+  keywords: [vocal.ring, F3-F5, formant_scale, singer_formant, level vs velocity, choir layers]
+  rows: [vocal.ring, vocal]
+  symptom: 'vocal choir FAIL: singer-formant cluster spans 747 Hz (limit 720) and note level vs velocity correlation 0.46 (min 0.5)'
+  cause: layers with formant_scale 1.12 and 0.86 pull F3-F5 apart; small velocity steps between bars give the level row little to read
+  check: the vocal rows in the render log
+  fix: narrow the layer formant_scales (1.05 and 0.92), set technique.singer_formant 0.9 and write bar velocities in wide steps (34 to 118)
+  avoid: relaxing the vocal rows
+  evidence: 'ghats_dawn render 11: both vocal rows cleared after the fix'
+- id: E09
+  title: 'odd meters: a bar is num*4/den quarter beats'
+  keywords: [odd meter bug, bar length, beats per bar, pattern_audit, section_stats, shape contrast spread, 6/8 density]
+  rows: [shape.contrast]
+  symptom: 'a 7/8 piece read as 7 quarter beats per bar: section bounds doubled and shape.contrast compared 77 vs 79 instead of the real bar counts'
+  cause: pattern_audit._beats_per_bar returned the time signature numerator, and audit_detail/section_stats used it
+  check: 'tests/test_spiral_series.py BarLength: 7/8 = 3.5, 6/8 = 3.0, 4/4 = 4.0'
+  fix: return num*4/den from _beats_per_bar and call it from section_stats and audit_detail, so odd meters keep their real length
+  avoid: using ts[0] as the bar length; it is the numerator, not the beat count
+  evidence: 'projects/redline_apex, 2026-12-04, 7/8 at 168 BPM: 48 bars = 60.0 s'
+- id: E10
+  title: a loop fold defeats end.abrupt; deliver a fixed-length tail-out
+  keywords: [loop fold, loop_seconds, end.abrupt tail, 67 BPM artifact, tempo.audio periodicity, game loop, seamless loop, tail-out]
+  rows: [end.abrupt, tempo.audio]
+  symptom: 'a 60 s cue with loop_seconds:60 folded a 10.5 s room tail onto the start: end -29.2 dBFS (limit -45), 4.4 dB decay, and the fold created a 2.5-beat period that tempo.audio read as 67 BPM'
+  cause: loop_seconds superimposes the tail on the head to make a seamless loop; the gate has no loop-aware end row, so the folded file cannot pass end.abrupt
+  fix: remove loop_seconds; cut the master at duration_s with a short squared fade (60.0 s, -80.6 dBFS, 52.5 dB decay). The 48-bar arrangement can still be looped by an engine at 60 s
+  avoid: using loop_seconds on a cue with a long reverb tail; the fold moves the tail into the first bar
+  evidence: projects/redline_apex, render4.log, 2026-12-04
 ---

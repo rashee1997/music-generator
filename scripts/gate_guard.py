@@ -20,7 +20,7 @@
     python3 scripts/gate_guard.py <project> --history     # what the attempts did
     python3 scripts/gate_guard.py <project> --reset       # a new cue, or a deliberate restart
 
-AGENTS 8.2 and 17d say it in words: after five attempts that do not lower the FAIL count, stop, write the failure log
+CHECKLIST.md 8.2 and 17d say it in words: after five attempts that do not lower the FAIL count, stop, write the failure log
 and the rca verdict in `STATUS.md`, report, and ask. This is that rule as a check rather than a hope - the failure it
 guards against is an agent turning a knob for the sixth time because a number moved somewhere.
 
@@ -94,7 +94,7 @@ def save_history(project, doc):
     path = history_path(project)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     doc['_source'] = ('gate_guard.py: one entry per render attempt - the FAIL count, the rows that failed and when. '
-                      'It is the record the stop rule reads (AGENTS 8.2): five attempts without a lower count stop the loop.')
+                      'It is the record the stop rule reads (CHECKLIST.md 8.2): five attempts without a lower count stop the loop.')
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(doc, f, indent=1)
         f.write('\n')

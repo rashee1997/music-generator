@@ -46,4 +46,13 @@ lessons:
   fix: 'per-sfx Gain in the mix preset fx table: engines -5 dB, road and tyres -4, device and alarm -3; leave impacts, horn, walkie (the cut-scene hits) alone'
   avoid: 'one cut on the whole fx role: it also lowers the hits the brief wants loud'
   evidence: 'quiet_frequency_trailer 2026-11-28: SFX cuts applied and certified in v05, but the stem-level SFX/music ratio (+3.4 dB) is measured before the mix gains, so the new balance in the final mix is not measured. Not listened to'
+- id: Y07
+  title: a recorded library fed to the room generators a second time
+  keywords: [double room, recorded samples, VSCO, SFZ library, wet sample, reverb send, recorded_wet, library_profile, muddy, distant]
+  symptom: a sampled string or brass part sits behind the mix with a slap after every note, and its stem is hotter around 300-600 Hz than the score's balance suggests
+  cause: the library was recorded in a hall and the chain still added the project send, the stereo room and the reflection taps
+  check: the render's "[mix] project mode" line and the part's resolved profile (part_profile.for_track); a recorded library should read recorded_wet
+  fix: let the resolver classify it (a known library name, an "sfz" backend or a bank with 3+ layers already is recorded_wet), otherwise set library_profile to recorded_wet or input_dryness on the track or its preset
+  avoid: muting the reverb or shortening the room to compensate, and EQing the mud; the send is already 1 - input_dryness
+  evidence: engine fix, tests/test_recorded_wet_dsp.py
 ---

@@ -1,0 +1,4216 @@
+{
+  "_what": "Free sample libraries an agent may adopt, with the licence that decides whether a cue may be sold and whether a converted bank may be shipped. Read by scripts/library_catalog.py and scripts/library_fetch.py; refresh re-reads the upstream index, curated entries keep their parts and notes.",
+  "provenance": "Generated from the sfzinstruments.github.io instruments.yml index (machine-readable, licence per entry) plus curated entries whose pages were fetched and read: VSCO 2 CE and VCSL (github license CC0-1.0), Sonatina (peastman/sso README, CC Sampling Plus 1.0), No Budget Orchestra (ssj71 repo), Meta Open Sound (facebookincubator, CC0-1.0 / CC BY 4.0). A licence in `unread` is NOT free to use until someone reads the page; non-commercial entries are kept only to say why they are excluded.",
+  "updated": "2026-12-04",
+  "count": 153,
+  "libraries": [
+    {
+      "id": "black_and_blue_basses",
+      "name": "Black And Blue Basses",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://karoryfer-samples.myshopify.com/pages/free-black-and-blue-basses",
+      "version": "1.001",
+      "size": "961 MB",
+      "description": "Two 5-string bass guitars.",
+      "families": [
+        "strings",
+        "guitar"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/releases/download/v1.001/Black_And_Blue_Basses_1001.zip",
+          "format": "wav",
+          "size": "961 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "fashionbass",
+      "name": "Fashionbass",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-fashionbass",
+      "version": "1.001",
+      "size": "302 MB",
+      "description": "The bass sampled here <a href='http://killer.jp/bass/kb-simmony.html'> looks odd with the shape which is a bit like a Rick bass that's been flipped upside down and redrawn by a fashion designer, and the big mirror pickguard</a>, but it's pretty much a typical Jazz bass underneath all that.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.fashionbass/releases/download/v1.001/Karoryfer.Fashionbass.v1.001.zip",
+          "format": "wav",
+          "size": "302 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "growlybass",
+      "name": "Growlybass",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-growlybass",
+      "version": "1.002",
+      "size": "160 MB",
+      "description": "Squier Jazz bass.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.growlybass/releases/download/v1.002/Karoryfer.Growlybass.v1.002.zip",
+          "format": "wav",
+          "size": "160 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "pastabass",
+      "name": "Pastabass",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-pastabass",
+      "version": "1.101",
+      "size": "301 MB",
+      "description": "Squier Bass VI.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.pastabass/releases/download/v1.101/Karoryfer.Pastabass.v1.101.zip",
+          "format": "wav",
+          "size": "301 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "swagbass",
+      "name": "Swagbass",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-swagbass",
+      "version": "1.001",
+      "size": "138 MB",
+      "description": "The first instrument released under the Karoryfer Samples name is a simple sample library of a bass guitar with fake Louis Vuitton fabric glued to it.",
+      "families": [
+        "strings",
+        "guitar"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.swagbass/releases/download/v1.001/Karoryfer.Swagbass.v1.001.zip",
+          "format": "wav",
+          "size": "138 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "war_tuba",
+      "name": "War Tuba",
+      "author": "Karoryfer Samples",
+      "category": "Brass",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-war-tuba",
+      "version": "1.002",
+      "size": "104 MB",
+      "description": "War Tuba is a tuba sample library created with the tuba player from <a href='https://hanba1926.bandcamp.com/'> Ha\u0144ba!, Karoryfer Lecolds' surprisingly successful folk-punk band</a>.",
+      "families": [
+        "brass",
+        "folk"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.war-tuba/releases/download/v1.002/Karoryfer_War_Tuba_v1002.zip",
+          "format": "wav",
+          "size": "104 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "virtuosity_drums",
+      "name": "Virtuosity Drums",
+      "author": "Versilian Studios LLC",
+      "category": "Drum Machines",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Versilian Studios LLC",
+      "homepage": "https://versilian-studios.com/virtuosity-drums/",
+      "version": "",
+      "size": "1.1 GB",
+      "description": "Jazz drum kit in collaboration with Karoryfer Samples.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "big_rusty_drums",
+      "name": "Big Rusty Drums",
+      "author": "Karoryfer Samples",
+      "category": "Drums",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://karoryfer-samples.myshopify.com/pages/free-big-rusty-drums",
+      "version": "1.000",
+      "size": "2.3 GB",
+      "description": "An oversized drum kit from 1980s Poland.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "frankensnare",
+      "name": "Frankensnare",
+      "author": "Karoryfer Samples",
+      "category": "Drums",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://karoryfer-samples.myshopify.com/pages/free-frankensnare",
+      "version": "2.000",
+      "size": "900 MB",
+      "description": "A collection of snare drums from the small to the huge.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "gogodze_phu_vol_ii",
+      "name": "Gogodze Phu Vol II",
+      "author": "Karoryfer Samples",
+      "category": "Drums",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-gogodze-phu-vol-ii",
+      "version": "1.001",
+      "size": "133 MB",
+      "description": "A variable fidelity drum kit - lo-fi, hi-fi or anywhere inbetween.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-ii/releases/download/v1.001/Karoryfer_Gogodze_Phu_vol_II.v1.001.zip",
+          "format": "wav",
+          "size": "133 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "sm_drums",
+      "name": "SM Drums",
+      "author": "Scott McLean, Tod Stillwell, Suleiman Ali",
+      "category": "Drums",
+      "licence": "Public Domain",
+      "licence_text": "Public Domain",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "pd",
+      "attribution": "Scott McLean, Tod Stillwell, Suleiman Ali",
+      "homepage": "https://smmdrums.wordpress.com/for-sfz-sforzando/",
+      "version": "1.2",
+      "size": "2.2+ GB",
+      "description": "Deeply Sampled Free Drums for the Masses.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/file/d/1DHs_jQyNGfls6j3mvyO9F8DpK8vkySLa/view?usp=sharing",
+          "format": "wav",
+          "size": "2.2 GB"
+        },
+        {
+          "url": "https://drive.google.com/file/d/0B8sahgYlFzKrLWFITU1hY0tSNE0/view?usp=sharing",
+          "format": "",
+          "size": "2.3 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "swirly_drums",
+      "name": "Swirly Drums",
+      "author": "Karoryfer Samples",
+      "category": "Drums",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://karoryfer-samples.myshopify.com/pages/free-swirly-drums",
+      "version": "1.100",
+      "size": "1.6 GB",
+      "description": "Punk/indie drums and unusual percussion played with brushes.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "unruly_drums",
+      "name": "Unruly Drums",
+      "author": "Karoryfer Samples",
+      "category": "Drums",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://karoryfer-samples.myshopify.com/pages/free-unruly-drums",
+      "version": "1.000",
+      "size": "2 GB",
+      "description": "A strange drum kit where every drum, including the kick, is a snare.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "etherealwinds_harp_ii_ce",
+      "name": "Etherealwinds Harp II CE",
+      "author": "Versilian Studios LLC",
+      "category": "Folk",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Versilian Studios LLC",
+      "homepage": "https://versilian-studios.com/etherealwinds-harp/",
+      "version": "",
+      "size": "200 MB",
+      "description": "Folk lever harp.",
+      "families": [
+        "woodwinds",
+        "strings_plucked",
+        "folk"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "horse_pulse",
+      "name": "Horse Pulse",
+      "author": "Karoryfer Samples",
+      "category": "Folk",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-horse-pulse",
+      "version": "",
+      "size": "180 MB",
+      "description": "Bass tagelharpa played pizzicato.",
+      "families": [
+        "strings",
+        "strings_plucked"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/Karoryfer.HorsePulse/releases/download/v1.000/Karoryfer_Horse_Pulse_1000.zip",
+          "format": "",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "ganjo",
+      "name": "ganjo",
+      "author": "itsclipping",
+      "category": "Folk",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "itsclipping",
+      "homepage": "https://github.com/sfzinstruments/ganjo",
+      "version": "",
+      "size": "23 MB",
+      "description": "A 6-string guitar banjo.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/ganjo/releases/download/v1.000/ganjo-v1.000.zip",
+          "format": "",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "black_and_green_guitars",
+      "name": "Black_And_Green_Guitars",
+      "author": "Karoryfer Samples",
+      "category": "Guitars",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-black-and-green-guitars",
+      "version": "",
+      "size": "500 MB",
+      "description": "Two hollowbody electric guitars.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/releases/download/v1.000/Karoryfer_Black_And_Green_Guitars_1000.zip",
+          "format": "",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "emilyguitar",
+      "name": "Emilyguitar",
+      "author": "Karoryfer Samples",
+      "category": "Guitars",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-emilyguitar",
+      "version": "",
+      "size": "",
+      "description": "A simple general-purpose guitar library.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "shinyguitar",
+      "name": "Shinyguitar",
+      "author": "Karoryfer Samples",
+      "category": "Guitars",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-shinyguitar",
+      "version": "",
+      "size": "352 MB",
+      "description": "A shiny black archtop guitar, and our first library to get a graphical user interface.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "ergo_electric_upright_bass",
+      "name": "Ergo electric upright bass",
+      "author": "Karoryfer Samples",
+      "category": "Misc",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-ergo-eub",
+      "version": "",
+      "size": "",
+      "description": "One huge solid stick of mahogany, four long and thick strings, a piezo pickup and not much more - that's the Ergo electric upright bass we sampled.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "ethan_winer_collection",
+      "name": "Ethan Winer Collection",
+      "author": "Ethan Winer",
+      "category": "Misc",
+      "licence": "Public Domain",
+      "licence_text": "Public Domain",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "pd",
+      "attribution": "Ethan Winer",
+      "homepage": "https://github.com/sfzinstruments/EthanWiner.Soundfonts/",
+      "version": "",
+      "size": "17 MB",
+      "description": "A small-size instruments collection.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "meta_open_sound",
+      "name": "Meta Open Sound",
+      "author": "Meta Creative Audio",
+      "category": "Misc",
+      "aliases": [
+        "oculus audio pack",
+        "meta piano"
+      ],
+      "licence": "CC0-1.0 (instruments) / CC BY 4.0 (Oculus Audio Pack)",
+      "licence_class": "cc0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Meta Open Sound (CC0 1.0); Oculus Audio Pack CC BY 4.0",
+      "homepage": "https://github.com/facebookincubator/Meta-open-sound",
+      "size": "131 MB",
+      "description": "Multi-sampled piano, nylon guitar and steel guitar with design specs (note mapping, velocity layers) plus 289 game and VR sound effects.",
+      "families": [
+        "keys",
+        "guitar",
+        "percussion"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/facebookincubator/Meta-open-sound.git",
+      "ref": "main",
+      "root": ".",
+      "parts": {
+        "piano": {
+          "paths": [
+            "piano"
+          ],
+          "what": "velocity-layered piano, 24-bit WAV"
+        },
+        "guitar": {
+          "paths": [
+            "guitar"
+          ],
+          "what": "nylon and steel guitars"
+        },
+        "sfx": {
+          "paths": [
+            "sfx",
+            "index"
+          ],
+          "what": "game/VR effects, CC BY 4.0 (credit required)"
+        }
+      },
+      "ingest": "WAV: library_ingest -> soundbank_build. SFX: sfx:/env: presets.",
+      "provenance": "github.com/facebookincubator/Meta-open-sound license CC0-1.0 (GitHub API) + README licence section",
+      "notes": "The design spec per instrument documents the velocity layers, so a built bank has known layer counts. The Oculus Audio Pack needs a credit line.",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false
+    },
+    {
+      "id": "vcsl",
+      "name": "Versilian Community Sample Library",
+      "author": "Versilian Studios LLC",
+      "category": "Misc",
+      "aliases": [
+        "vsl community"
+      ],
+      "licence": "CC0-1.0",
+      "licence_class": "cc0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "VCSL, Versilian Studios LLC, CC0 1.0",
+      "homepage": "https://versilian-studios.com/vcsl",
+      "size": "4+ GB",
+      "version": "1.2.2",
+      "description": "General-purpose CC0 library: 4000+ orchestral, world and experimental instruments with SFZ patches. Broadest CC0 source for colours the orchestra lacks.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "mallets",
+        "keys",
+        "guitar",
+        "folk",
+        "voice"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/sgossner/VCSL.git",
+      "ref": "master",
+      "root": ".",
+      "parts": {
+        "aerophones": {
+          "paths": [
+            "Aerophones"
+          ],
+          "what": "flutes, reeds, brass, whistles"
+        },
+        "chordophones": {
+          "paths": [
+            "Chordophones"
+          ],
+          "what": "strings, guitars, harps, zithers"
+        },
+        "idiophones": {
+          "paths": [
+            "Idiophones"
+          ],
+          "what": "mallets, bells, metal, glass"
+        },
+        "membranophones": {
+          "paths": [
+            "Membranophones"
+          ],
+          "what": "drums, timpani, world percussion"
+        },
+        "electrophones": {
+          "paths": [
+            "Electrophones"
+          ],
+          "what": "synths, TX81Z"
+        }
+      },
+      "ingest": "SFZ: sfz_render. WAV: library_ingest -> soundbank_build.",
+      "provenance": "github.com/sgossner/VCSL license CC0-1.0 (GitHub API) + repository README",
+      "notes": "World and experimental instruments: the palette widener, not a section library.",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false
+    },
+    {
+      "id": "iowa_mis",
+      "name": "University of Iowa Musical Instrument Samples",
+      "author": "Lawrence Fritts, University of Iowa EMS",
+      "category": "Orchestra",
+      "aliases": [
+        "iowa",
+        "mis",
+        "uiowa"
+      ],
+      "licence": "stated: may be used for any projects, without restrictions (no named licence)",
+      "licence_class": "pd",
+      "licence_url": "https://theremin.music.uiowa.edu/MIS.html",
+      "attribution": "University of Iowa Musical Instrument Samples (Electronic Music Studios)",
+      "homepage": "https://theremin.music.uiowa.edu/MIS.html",
+      "size": "~2 GB",
+      "description": "Anechoic solo instrument recordings at three dynamics (pp/mf/ff): the classic source for real velocity layers in winds, brass and strings.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "mallets",
+        "keys",
+        "guitar"
+      ],
+      "source_kind": "manual",
+      "manual": "https://theremin.music.uiowa.edu/MIS.html",
+      "parts": {
+        "woodwinds": {
+          "manual": "https://theremin.music.uiowa.edu/MIS.html",
+          "what": "flute, oboe, clarinet, bassoon, saxophones"
+        },
+        "brass": {
+          "manual": "https://theremin.music.uiowa.edu/MIS.html",
+          "what": "horn, trumpet, trombone, tuba"
+        },
+        "strings": {
+          "manual": "https://theremin.music.uiowa.edu/MIS.html",
+          "what": "violin, viola, cello, bass (1997 and 2012 sets)"
+        },
+        "percussion": {
+          "manual": "https://theremin.music.uiowa.edu/MIS.html",
+          "what": "marimba, xylophone, vibraphone, bells, cymbals, gongs"
+        }
+      },
+      "ingest": "AIFF/WAV: library_ingest -> soundbank_build (real pp/mf/ff layers).",
+      "provenance": "theremin.music.uiowa.edu/MIS.html fetched 2026-12-04: \"may be downloaded and used for any projects, without restrictions\"",
+      "notes": "Anechoic and dry: NOT recorded_wet, so it needs the project room. Three dynamics per note make a genuine multi-layer bank, which is why this is the best fix for 'loud is only louder'. No named licence: cite the page and the fetch date in the report.",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false
+    },
+    {
+      "id": "vsco2_ce",
+      "name": "VSCO 2 Community Edition",
+      "author": "Versilian Studios LLC",
+      "category": "Orchestra",
+      "aliases": [
+        "vsco",
+        "vsco2",
+        "vs chamber orchestra"
+      ],
+      "licence": "CC0-1.0",
+      "licence_class": "cc0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0",
+      "homepage": "https://versilian-studios.com/vsco-community",
+      "size": "2.3 GB",
+      "version": "2.1.1",
+      "description": "Open orchestral subset with the common articulations as WAV + SFZ, recorded dry to lightly roomed. The strongest CC0 orchestral source; chamber and hall sets carry their own room.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "mallets",
+        "keys"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/sgossner/VSCO-2-CE.git",
+      "ref": "master",
+      "root": ".",
+      "parts": {
+        "strings": {
+          "paths": [
+            "Strings"
+          ],
+          "what": "violins, violas, cellos, basses, ensembles, pizzicato, tremolo"
+        },
+        "brass": {
+          "paths": [
+            "Brass"
+          ],
+          "what": "horn, trumpet, trombone, tuba"
+        },
+        "woodwinds": {
+          "paths": [
+            "Woodwinds"
+          ],
+          "what": "flute, oboe, clarinet, bassoon"
+        },
+        "percussion": {
+          "paths": [
+            "Percussion",
+            "VSCO 1 Percussion"
+          ],
+          "what": "orchestral percussion, timpani, bass drum"
+        },
+        "keys": {
+          "paths": [
+            "Keys"
+          ],
+          "what": "piano, organ, harpsichord"
+        },
+        "misc": {
+          "paths": [
+            "Miscellania Raw"
+          ],
+          "what": "one-shots and world colours"
+        }
+      },
+      "ingest": "SFZ: sfz_render (sfz_py / sfizz). WAV: library_ingest -> soundbank_build -> soundbank_audit.",
+      "provenance": "github.com/sgossner/VSCO-2-CE license field CC0-1.0 (GitHub API) + versilian-studios.com/vsco-community licence text fetched 2026-12-04",
+      "notes": "Chamber/hall sets resolve as recorded_wet (part_profile): they already hold their room, do not re-room them. Samples stay in the project, never committed.",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false
+    },
+    {
+      "id": "gogodze_phu_vol_i",
+      "name": "Gogodze Phu Vol I",
+      "author": "Karoryfer Samples",
+      "category": "Percussion",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-gogodze-phu-vol-i",
+      "version": "",
+      "size": "",
+      "description": "A percussion collection with five bobobo drums from Ghana and a cajon recorded in Poland.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "scarypiano",
+      "name": "Scarypiano",
+      "author": "Karoryfer Samples",
+      "category": "Pianos",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-scarypiano",
+      "version": "",
+      "size": "",
+      "description": "Scarypiano came about almost by accident - one of us was writing a review of some <a href='https://dehumaniser.com/'>software that's designed to be used for making monster voices for video and game post-production</a>, and he tested its batch processing feature on some piano samples.",
+      "families": [
+        "keys",
+        "voice"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "splendid_grand_piano",
+      "name": "Splendid Grand Piano",
+      "author": "AKAI",
+      "category": "Pianos",
+      "licence": "Public Domain",
+      "licence_text": "Public Domain",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "pd",
+      "attribution": "AKAI",
+      "homepage": "https://github.com/sfzinstruments/SplendidGrandPiano/",
+      "version": "",
+      "size": "77 MB",
+      "description": "Steinway Piano.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vcsl_keys",
+      "name": "VCSL Keys",
+      "author": "Versilian Studios LLC",
+      "category": "Pianos",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Versilian Studios LLC",
+      "homepage": "https://versilian-studios.com/vcsl-keys/",
+      "version": "",
+      "size": "680 MB",
+      "description": "A collection of pianos and harpsichords from VCSL",
+      "families": [
+        "keys",
+        "strings_plucked"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "bigcat_cello",
+      "name": "Bigcat Cello",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-karoryfer-x-bigcat-cello",
+      "version": "",
+      "size": "",
+      "description": "A flexible cello.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "d_smolken_double_bass",
+      "name": "D. Smolken Double Bass",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/d-smolkens-double-bass",
+      "version": "",
+      "size": "",
+      "description": "The first sample library from one of Karoryfer's developers.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "meatbass",
+      "name": "Meatbass",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-meatbass",
+      "version": "",
+      "size": "",
+      "description": "1958 Otto Rubner acoustic double bass.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "sneakybass",
+      "name": "Sneakybass",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-sneakybass",
+      "version": "",
+      "size": "324 MB",
+      "description": "Double bass played pizzicato at very quiet volume.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/karoryfer.sneakybass/releases/download/v1.000/Sneakybass_v1.000.zip",
+          "format": "",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "string_cyborgs",
+      "name": "String Cyborgs",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-string-cyborgs",
+      "version": "",
+      "size": "",
+      "description": "Part violin family, part machine.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "caveman_cosmonaut",
+      "name": "Caveman Cosmonaut",
+      "author": "Karoryfer Samples",
+      "category": "Synthesizers",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-caveman-cosmonaut",
+      "version": "",
+      "size": "",
+      "description": "A totally anachronistic synthesizer made from samples of a Unitra B 11 transistor organ made in Poland in 1983.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "cowsynth",
+      "name": "Cowsynth",
+      "author": "Karoryfer Samples",
+      "category": "Synthesizers",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-cowsynth",
+      "version": "",
+      "size": "",
+      "description": "For thousands of years, bagpipes have been the sonic terrorist's weapon of choice. Cowsynth brings that terror to the 21st century by taking samples of bagpipes and treating them as oscillators in a simple synthesizer.",
+      "families": [
+        "folk"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "minifreak_pads",
+      "name": "Minifreak Pads",
+      "author": "SHLD Music",
+      "category": "Synthesizers",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "SHLD Music",
+      "homepage": "https://drolez.com/blog/music/ableton-free-sound-packs.php#minifreak",
+      "version": "",
+      "size": "265 MB",
+      "description": "5 sonic landscapes multi-sampled from the Arturia Minifreak: VerdantMa, SereneLake, FroznToundra, LushValley, HillFactory. Atmospheric / cinematic style",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "wavestate_pads",
+      "name": "Wavestate Pads",
+      "author": "SHLD Music",
+      "category": "Synthesizers",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "SHLD Music",
+      "homepage": "https://drolez.com/blog/music/ableton-free-sound-packs.php#wavestate",
+      "version": "",
+      "size": "160 MB",
+      "description": "3 sonic landscapes multi-sampled from the Korg Wavestate: ElectricRain, MistyMountain and MossyForest. A mix of virtual analog and digital layers",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "272_merry_orks",
+      "name": "272 Merry Orks",
+      "author": "Karoryfer Samples",
+      "category": "Vocals",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-272-merry-orks",
+      "version": "",
+      "size": "",
+      "description": "This is an early predecessor to Marie Ork. Samples of female death metal vocals.",
+      "families": [
+        "voice"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "bear_sax",
+      "name": "Bear Sax",
+      "author": "Karoryfer Samples",
+      "category": "Woodwinds",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-bear-sax",
+      "version": "",
+      "size": "",
+      "description": "Samples of a very nice Conn baritone saxophone from 1926.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "squidpipes",
+      "name": "Squidpipes",
+      "author": "Karoryfer Samples",
+      "category": "Woodwinds",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-squidpipes",
+      "version": "",
+      "size": "",
+      "description": "April Fool's bagpipes library, using the mantle of a large squid as the bag, PVC pipes which were trimmed to produce each new note, and an oboe reed.",
+      "families": [
+        "woodwinds",
+        "folk"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "weresax",
+      "name": "Weresax",
+      "author": "Karoryfer Samples",
+      "category": "Woodwinds",
+      "licence": "CC0-1.0",
+      "licence_text": "CC0-1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": false,
+      "licence_class": "cc0",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/pages/free-weresax",
+      "version": "",
+      "size": "",
+      "description": "Alto saxophone sample library.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "baconwulf",
+      "name": "Baconwulf",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/baconwulf",
+      "version": "1.000",
+      "size": "4.8 GB",
+      "description": "Bass guitar with extended low range and extended techniques.",
+      "families": [
+        "strings",
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "beefowulf_bass",
+      "name": "Beefowulf Bass",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/beefowulf-bass",
+      "version": "1.000",
+      "size": "1.2 GB",
+      "description": "Warm bass guitar for R&B and hip-hop.",
+      "families": [
+        "strings",
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "kalimbass",
+      "name": "Kalimbass",
+      "author": "Malaclypse the Younger",
+      "category": "Basses",
+      "licence": "MIT",
+      "licence_text": "MIT",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "mit",
+      "attribution": "Malaclypse the Younger",
+      "homepage": "https://docs.google.com/document/d/15XBK9LqTsNRG14JD23bidiAvaEaj8UXcT8O8PDTnS3o",
+      "version": "1.23.06a",
+      "size": "",
+      "description": "Electric kalimba bass.",
+      "families": [
+        "strings",
+        "mallets"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/file/d/1rQZzrFHcB-6HcrbEUB0niMaKBcMDI_A7",
+          "format": "flac",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "karniszbass",
+      "name": "Karniszbass",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/karniszbass",
+      "version": "1.000",
+      "size": "1.4 GB",
+      "description": "Two-string acoustic bass built around a wooden curtain rod.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "rickenbacker_4001",
+      "name": "Rickenbacker 4001",
+      "author": "Project 16",
+      "category": "Basses",
+      "licence": "CC-BY-NC-SA-3.0",
+      "licence_text": "CC-BY-NC-SA-3.0",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Project 16",
+      "homepage": "https://github.com/sfzinstruments/Project16Rickenbacker4001/",
+      "version": "1",
+      "size": "508 MB",
+      "description": "Multisampled fingered, muted and slap patches.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "secret_agent_bass",
+      "name": "Secret Agent Bass",
+      "author": "Karoryfer Samples",
+      "category": "Basses",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/secret-agent-bass",
+      "version": "1.000",
+      "size": "5.4 GB",
+      "description": "1972 Polish hollowbody bass guitar.",
+      "families": [
+        "strings",
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "standard_bass",
+      "name": "Standard Bass",
+      "author": "Unreal Instruments",
+      "category": "Basses",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/standard-bass",
+      "version": "2",
+      "size": "233 MB",
+      "description": "Multi Articulation Bass",
+      "families": [
+        "strings"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/uc?id=1Xp4p4l3qIkQM2kAZf6al0Lpo3NQpcRwk&export=download",
+          "format": "flac",
+          "size": "233 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "all_sfz_bundle",
+      "name": "All SFZ Bundle",
+      "author": "VGTrumpet",
+      "category": "Brass",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/all-sfz-bundle/",
+      "version": "",
+      "size": "3.21 GB",
+      "description": "8 SFZ sample libraries set up to work with MIDI, Wind and Breath controllers.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "northern_trumpets",
+      "name": "Northern Trumpets",
+      "author": "VGTrumpet",
+      "category": "Brass",
+      "licence": "Free",
+      "licence_text": "Free",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/northern-trumpets-sfz/",
+      "version": "",
+      "size": "887 MB",
+      "description": "Trumpet played by Vladimir Galaktionov.",
+      "families": [
+        "brass"
+      ],
+      "downloads": [],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vg_flugelhorn",
+      "name": "VG Flugelhorn",
+      "author": "VGTrumpet",
+      "category": "Brass",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/vg-flugelhorn-sfz/",
+      "version": "",
+      "size": "511 MB",
+      "description": "All samples were played and recorded by Vladimir Galaktionov.",
+      "families": [
+        "brass"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vg_soul_trumpet",
+      "name": "VG Soul Trumpet",
+      "author": "VGTrumpet",
+      "category": "Brass",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/vg-soul-trumpet-sfz/",
+      "version": "",
+      "size": "210 MB",
+      "description": "All samples were played and recorded by Vladimir Galaktionov.",
+      "families": [
+        "brass"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vg_trombone",
+      "name": "VG Trombone",
+      "author": "VGTrumpet",
+      "category": "Brass",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/vg-trombone-sfz/",
+      "version": "",
+      "size": "337 MB",
+      "description": "All samples were played by Maxim Piganov.",
+      "families": [
+        "brass"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vg_trumpet_harmon_muted",
+      "name": "VG Trumpet Harmon muted",
+      "author": "VGTrumpet",
+      "category": "Brass",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/vg-trumpet-harmon-muted-sfz/",
+      "version": "",
+      "size": "272 MB",
+      "description": "All samples were played and recorded by Vladimir Galaktionov.",
+      "families": [
+        "brass"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "various",
+      "name": "(various)",
+      "author": "Wave Alchemy",
+      "category": "Drum Machines",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Wave Alchemy",
+      "homepage": "https://www.wavealchemy.co.uk/?s=sfz",
+      "version": "",
+      "size": "",
+      "description": "More than two dozen commercial sample libraries by Wave Alchemy include sfz drumkit mappings. Libraries which contain other elements such as loops and synth samples have sfz mappings for the drums only.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "various",
+      "name": "(various)",
+      "author": "Samples From Mars",
+      "category": "Drum Machines",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Samples From Mars",
+      "homepage": "https://samplesfrommars.com/collections/sfz/drum-machine-samples",
+      "version": "",
+      "size": "",
+      "description": "More than twenty commercial drum machine sample libraries by Samples From Mars include sfz mappings.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "game_boy_drum_kit",
+      "name": "Game Boy Drum Kit",
+      "author": "Bedroom Producers Blog",
+      "category": "Drum Machines",
+      "licence": "unread",
+      "licence_text": "unread",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Bedroom Producers Blog",
+      "homepage": "https://bedroomproducersblog.com/2015/04/08/game-boy-drum-kit/",
+      "version": "",
+      "size": "4.14 MB",
+      "description": "Game Boy drum samples recorded by Fairly Confusing Waveforms, with both Kontakt and sfz instruments included.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "mfb_tanzbar_drum_samples",
+      "name": "MFB Tanzbar Drum Samples",
+      "author": "Wave Alchemy",
+      "category": "Drum Machines",
+      "licence": "unread",
+      "licence_text": "unread",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Wave Alchemy",
+      "homepage": "https://www.wavealchemy.co.uk/blog/free-mfb-tanzbar-drum-samples/",
+      "version": "",
+      "size": "6.5 MB",
+      "description": "Unlike the other free Wave Alchemy drum samples, this MFB Tanzbar library includes sfz mappings.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "drs_kit",
+      "name": "DRS Kit",
+      "author": "DrumGizmo Team",
+      "category": "Drums",
+      "licence": "CC-BY-4.0",
+      "licence_text": "CC-BY-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "DrumGizmo Team",
+      "homepage": "https://github.com/sfzinstruments/DrumGizmo.DRSKit/",
+      "version": "1.0",
+      "size": "754.2 MB",
+      "description": "DrumGizmo DRSKit v1.0 sfz instrument port",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "g1",
+      "name": "G1",
+      "author": "TKDrums",
+      "category": "Drums",
+      "licence": "Freemium",
+      "licence_text": "Freemium",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "TKDrums",
+      "homepage": "https://tkd-sound.booth.pm/items/1208913",
+      "version": "",
+      "size": "6.25+ MB",
+      "description": "Gretsch drum kit with Basic (free), Standard and Extreme versions, all with sfz and Kontakt instruments.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "l1",
+      "name": "L1",
+      "author": "TKDrums",
+      "category": "Drums",
+      "licence": "Freemium",
+      "licence_text": "Freemium",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "TKDrums",
+      "homepage": "https://tkd-sound.booth.pm/items/1745035",
+      "version": "",
+      "size": "19.2+ MB",
+      "description": "Ludwig drum kit with Basic (free), Standard and Extreme versions, all with sfz and Kontakt instruments.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "muldjord_kit",
+      "name": "Muldjord Kit",
+      "author": "DrumGizmo Team",
+      "category": "Drums",
+      "licence": "CC-BY-4.0",
+      "licence_text": "CC-BY-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "DrumGizmo Team",
+      "homepage": "https://github.com/sfzinstruments/DrumGizmo.MuldjordKit/",
+      "version": "1.0",
+      "size": "347.3 MB",
+      "description": "DrumGizmo MuldjordKit v1.0 sfz instrument port",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "naked_drums",
+      "name": "Naked Drums",
+      "author": "Wilkinson Audio",
+      "category": "Drums",
+      "licence": "CC-BY-4.0",
+      "licence_text": "CC-BY-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "Wilkinson Audio",
+      "homepage": "https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums/",
+      "version": "",
+      "size": "1.3 GB",
+      "description": "Multi-mics drumkit with 10 round-robins, up to 5 velocity layers and several mic layers",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "salamander_drumkit",
+      "name": "Salamander Drumkit",
+      "author": "Alexander Holm",
+      "category": "Drums",
+      "licence": "CC-BY-SA-3.0",
+      "licence_text": "CC-BY-SA-3.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "share_alike": true,
+      "licence_class": "cc_by_sa",
+      "attribution": "Alexander Holm",
+      "homepage": "https://archive.org/details/SalamanderDrumkit",
+      "version": "",
+      "size": "~370 MB",
+      "description": "A creative commons licenced drum library mapped with sfz",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "https://archive.org/download/SalamanderDrumkit/SalamanderDrumkit_archive.torrent",
+          "format": "wav",
+          "size": "369,7 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "sam_s_sonor",
+      "name": "Sam's Sonor",
+      "author": "Sam Greene",
+      "category": "Drums",
+      "licence": "CC-BY-SA-4.0",
+      "licence_text": "CC-BY-SA-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "share_alike": true,
+      "licence_class": "cc_by_sa",
+      "attribution": "Sam Greene",
+      "homepage": "https://github.com/sfzinstruments/SamsSonor/",
+      "version": "",
+      "size": "",
+      "description": "Sam Greene Sonor Force 3001.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "1912",
+      "name": "1912",
+      "author": "Unreal Instruments",
+      "category": "Folk",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/1912",
+      "version": "",
+      "size": "218 MB",
+      "description": "Physical 5 Strings",
+      "families": [
+        "strings"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/uc?id=1xOSOAQUgAHX_zbn4zn6KK0V8_LDR6a_W&export=download",
+          "format": "flac",
+          "size": "218 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "fourth_tagelharpa",
+      "name": "Fourth Tagelharpa",
+      "author": "Karoryfer Samples",
+      "category": "Folk",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/fourt-tagelharpa",
+      "version": "1.000",
+      "size": "0.8 GB",
+      "description": "Tagelharpa with sympathetic resonance strings.",
+      "families": [
+        "strings",
+        "strings_plucked"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "kay_5_string_banjo",
+      "name": "Kay 5-String Banjo",
+      "author": "FlameStudios",
+      "category": "Folk",
+      "licence": "GPL-3.0-or-later",
+      "licence_text": "GPL-3.0-or-later",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "share_alike": true,
+      "licence_class": "gpl",
+      "attribution": "FlameStudios",
+      "homepage": "https://github.com/sfzinstruments/FlameStudios.Kay5StringBanjo/",
+      "version": "",
+      "size": "425 MB",
+      "description": "A 5 string closed back banjo.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "kemen\u00e7e_of_the_black_sea",
+      "name": "Kemen\u00e7e Of The Black Sea",
+      "author": "Karoryfer Samples",
+      "category": "Folk",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/kemence-of-the-black-sea",
+      "version": "1.000",
+      "size": "900 MB",
+      "description": "Box-shaped kemen\u00e7e, played more like a violin.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "koto",
+      "name": "Koto",
+      "author": "Unreal Instruments",
+      "category": "Folk",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/koto",
+      "version": "",
+      "size": "212 MB",
+      "description": "13 Strings KOTO",
+      "families": [
+        "strings"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/uc?id=1gJLM4OhADQoTSusjra23xM1NIb2s5WFK&export=download",
+          "format": "flac",
+          "size": "212 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "mf_tin_whistle",
+      "name": "MF Tin Whistle",
+      "author": "Markus Fiedler",
+      "category": "Folk",
+      "licence": "CC BY-NC-SA 3.0 (with modifications)",
+      "licence_text": "CC BY-NC-SA 3.0 (with modifications)",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Markus Fiedler",
+      "homepage": "https://www.fiedler-audio.de/creative-commons-library/",
+      "version": "2.0",
+      "size": "10 MB",
+      "description": "A tin whistle in D with breath noises and ornamentations triggered via velocity layering.",
+      "families": [
+        "folk"
+      ],
+      "downloads": [
+        {
+          "url": "http://www.fiedler-audio.de/cc-sounds/mf-tin-whistle2-ogg.zip",
+          "format": "ogg vorbis",
+          "size": "10 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "nanfo",
+      "name": "Nanfo",
+      "author": "Karoryfer Samples",
+      "category": "Folk",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/nanfo",
+      "version": "2.000",
+      "size": "2 GB",
+      "description": "Over a dozen West African instruments - harps, xylophones, flutes etc.",
+      "families": [
+        "woodwinds",
+        "mallets",
+        "strings_plucked",
+        "folk"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "three_tagelharpas",
+      "name": "Three Tagelharpas",
+      "author": "Karoryfer Samples",
+      "category": "Folk",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/three-tagelharpas",
+      "version": "1.000",
+      "size": "2.2 GB",
+      "description": "Tagelharpa, strakharpa and bass tagelharpa.",
+      "families": [
+        "strings",
+        "strings_plucked"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "turkish_rebab",
+      "name": "Turkish Rebab",
+      "author": "Karoryfer Samples",
+      "category": "Folk",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/turkish-rebab",
+      "version": "1.000",
+      "size": "300 MB",
+      "description": "A spike rebab played in the traditional Turkish style.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "world_instruments",
+      "name": "World Instruments",
+      "author": "Garritan",
+      "category": "Folk",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/world-instruments/",
+      "version": "",
+      "size": "",
+      "description": "More than 350 instruments from around the world.",
+      "families": [
+        "folk"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "blue_jeans_and_moonbeams",
+      "name": "Blue Jeans And Moonbeams",
+      "author": "Malaclypse the Younger",
+      "category": "Guitars",
+      "licence": "MIT",
+      "licence_text": "MIT",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "mit",
+      "attribution": "Malaclypse the Younger",
+      "homepage": "https://docs.google.com/document/d/15XBK9LqTsNRG14JD23bidiAvaEaj8UXcT8O8PDTnS3o",
+      "version": "4.23.04",
+      "size": "",
+      "description": "Electric and acoustic guitar.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/file/d/1ekz211jPZlSYQTrBlYdWaIvhYKVpDZKX",
+          "format": "flac",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "glockenskull_guitar",
+      "name": "Glockenskull Guitar",
+      "author": "Karoryfer Samples",
+      "category": "Guitars",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/glockenskull-guitar",
+      "version": "1.000",
+      "size": "2 GB",
+      "description": "Late Soviet electric guitar.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "metal_gtx",
+      "name": "Metal GTX",
+      "author": "Unreal Instruments",
+      "category": "Guitars",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/metal-gtx",
+      "version": "",
+      "size": "1.3 GB",
+      "description": "Multi Articulation Electric Guitar",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/uc?id=1FurY3_x_tog_56irX1VDNyRCUt5JD7bO&export=download",
+          "format": "flac",
+          "size": "1.3 GB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "secret_agent_guitar",
+      "name": "Secret Agent Guitar",
+      "author": "Karoryfer Samples",
+      "category": "Guitars",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/secret-agent-guitar",
+      "version": "1.000",
+      "size": "3.7 GB",
+      "description": "12-string hollowbody electric guitar made in 1972 in Poland.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "snowkiss_guitar",
+      "name": "Snowkiss Guitar",
+      "author": "Karoryfer Samples",
+      "category": "Guitars",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/snowkiss-guitar",
+      "version": "1.000",
+      "size": "5.6 GB",
+      "description": "Boutique Jazzmaster-style guitar with extended techinques.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "standard_guitar",
+      "name": "Standard Guitar",
+      "author": "Unreal Instruments",
+      "category": "Guitars",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/standard-guitar",
+      "version": "",
+      "size": "716 MB",
+      "description": "Multi Articulation Electric Guitar",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/uc?id=1uoV7icZV1_IjiOGKM7Wm5_K5UkF41Fm3&export=download",
+          "format": "flac",
+          "size": "716 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "surfkiss",
+      "name": "Surfkiss",
+      "author": "Karoryfer Samples",
+      "category": "Guitars",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/surfkiss",
+      "version": "1.000",
+      "size": "3.7 GB",
+      "description": "Boutique Jazzmaster-style guitar with lots of extended techinques.",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "the_slapper",
+      "name": "The Slapper",
+      "author": "Unreal Instruments",
+      "category": "Guitars",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/the-slapper",
+      "version": "",
+      "size": "854 MB",
+      "description": "Slap Guitars",
+      "families": [
+        "guitar"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/uc?id=1YmHJuK_98V4nBzahUX_o5XaJiy_hE_bU&export=download",
+          "format": "flac",
+          "size": "854 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "classic_pipe_organs",
+      "name": "Classic Pipe Organs",
+      "author": "Garritan",
+      "category": "Keyboards",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/classic-pipe-organs/",
+      "version": "",
+      "size": "",
+      "description": "Six different pipe organs.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "sforzatron",
+      "name": "Sforzatron",
+      "author": "Plogue",
+      "category": "Keyboards",
+      "licence": "unread",
+      "licence_text": "unread",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Plogue",
+      "homepage": "https://www.plogue.com/products/sforzando-banks.html",
+      "version": "",
+      "size": "",
+      "description": "Here\u2019s Plogue\u2019s offering of the now famous Taijiguy Free Mellotron samples.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "mslp_vibes",
+      "name": "MSLP Vibes",
+      "author": "Bandshed Records",
+      "category": "Melodic Percussion",
+      "licence": "CC-BY-3.0",
+      "licence_text": "CC-BY-3.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "Bandshed Records",
+      "homepage": "http://www.bandshed.net/sounds/sfz/",
+      "version": "",
+      "size": "19 MB",
+      "description": "A sampled vibraphone, 3 octaves, one sample each note, one velocity layer.",
+      "families": [
+        "mallets"
+      ],
+      "downloads": [
+        {
+          "url": "http://www.bandshed.net/sounds/sfz/vibes.zip",
+          "format": "wav",
+          "size": "19 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "terkelsen_s_marimba",
+      "name": "Terkelsen's Marimba",
+      "author": "Lars Terkelsen, S Christian Collins",
+      "category": "Melodic Percussion",
+      "licence": "unread",
+      "licence_text": "unread",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Lars Terkelsen, S Christian Collins",
+      "homepage": "https://github.com/sfzinstruments/Terkelsen.Marimba",
+      "version": "",
+      "size": "50 MB",
+      "description": "Marimba sampled in stereo with 3 velocity layers, every note sampled. Converted from the original GigaSampler version by S. Christian Collins www.schristiancollins.com",
+      "families": [
+        "mallets"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/Terkelsen.Marimba/archive/refs/heads/master.zip",
+          "format": "wav (16bit)",
+          "size": "50 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "tubular_bells_ii",
+      "name": "Tubular Bells II",
+      "author": "Versilian Studios LLC",
+      "category": "Melodic Percussion",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Versilian Studios LLC",
+      "homepage": "https://versilian-studios.com/tubular-bells-ii/",
+      "version": "",
+      "size": "1.7 GB",
+      "description": "Three sets of tubular bells/orchestral chimes.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "classic_series_collection",
+      "name": "Classic Series Collection",
+      "author": "Versilian Studios LLC",
+      "category": "Misc",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Versilian Studios LLC",
+      "homepage": "https://versilian-studios.com/classic-series/",
+      "version": "",
+      "size": "2.3 GB",
+      "description": "Anthology of mallets, harpsichords, and pianos.",
+      "families": [
+        "mallets",
+        "keys",
+        "strings_plucked"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "concert_and_marching_band_2",
+      "name": "Concert and Marching Band 2",
+      "author": "Garritan",
+      "category": "Misc",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/concert-marching-band-2/",
+      "version": "",
+      "size": "1.4 GB",
+      "description": "Marching band winds, brass and percussion.",
+      "families": [
+        "brass",
+        "woodwinds",
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "freepats",
+      "name": "FreePats sound banks",
+      "author": "FreePats project and set authors",
+      "category": "Misc",
+      "aliases": [
+        "freepats",
+        "zenvoid"
+      ],
+      "licence": "per set: many CC0, some CC BY / GPL. Read the individual set page.",
+      "licence_class": "unread",
+      "licence_url": "https://freepats.zenvoid.org/",
+      "attribution": "FreePats project and each set author",
+      "homepage": "https://freepats.zenvoid.org/",
+      "size": "per set",
+      "description": "SF2/SFZ instrument sets by instrument: piano, organ, guitars, strings, reeds, flutes, synths, ethnic and percussion.",
+      "families": [
+        "keys",
+        "guitar",
+        "strings",
+        "woodwinds",
+        "brass",
+        "percussion",
+        "folk",
+        "mallets"
+      ],
+      "source_kind": "manual",
+      "manual": "https://freepats.zenvoid.org/",
+      "parts": {
+        "per-set": {
+          "manual": "https://freepats.zenvoid.org/",
+          "what": "choose the individual set page; the licence differs per set"
+        }
+      },
+      "ingest": "SF2: render_natural (audit first). SFZ: sfz_render.",
+      "provenance": "freepats.zenvoid.org reached 2026-12-04 and lists the sets; per-set licences were NOT read",
+      "notes": "The licence class is `unread` on purpose: 'FreePats' is not one licence. Read the set's own page, then add a curated entry for that set with its licence.",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "verified": false
+    },
+    {
+      "id": "g_town_church_sampling_project",
+      "name": "G-Town Church Sampling Project",
+      "author": "Tobias Marberger",
+      "category": "Misc",
+      "licence": "CC Sampling Plus 1.0",
+      "licence_text": "CC Sampling Plus 1.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "music_only": true,
+      "licence_class": "sampling_plus",
+      "attribution": "Tobias Marberger",
+      "homepage": "https://github.com/sfzinstruments/GTownChurchSamplingProject/",
+      "version": "",
+      "size": "750 MB",
+      "description": "Set of music samples recorded in a local church in Grebbestad, Sweden.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "jazz_and_big_band_3",
+      "name": "Jazz and Big Band 3",
+      "author": "Garritan",
+      "category": "Misc",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/jazz-big-band-3/",
+      "version": "",
+      "size": "",
+      "description": "Horns, keys, bass, and rhythm section.",
+      "families": [
+        "strings",
+        "brass"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "orcophony",
+      "name": "Orcophony",
+      "author": "Karoryfer Samples",
+      "category": "Misc",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/orcophony",
+      "version": "1.000",
+      "size": "7.6 GB",
+      "description": "A medieval-fantasy collection with a goblin theme.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "the_halfling",
+      "name": "The Halfling",
+      "author": "Production Voices",
+      "category": "Misc",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Production Voices",
+      "homepage": "https://www.productionvoices.com/product/the-halfling-for-sforzando/",
+      "version": "",
+      "size": "",
+      "description": "Upright piano plus soundscapes. Compact sforzando version of larger Kontakt library.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "harps",
+      "name": "Harps",
+      "author": "Garritan",
+      "category": "Orchestra",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/harps/",
+      "version": "",
+      "size": "",
+      "description": "Three orchestral harps.",
+      "families": [
+        "strings_plucked"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "instant_orchestra",
+      "name": "Instant Orchestra",
+      "author": "Garritan",
+      "category": "Orchestra",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/instant-orchestra/",
+      "version": "",
+      "size": "",
+      "description": "Orchestral instrument combinations.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "nbo",
+      "name": "No Budget Orchestra",
+      "author": "Mihai Sorohan and contributors",
+      "category": "Orchestra",
+      "aliases": [
+        "no budget orchestra"
+      ],
+      "licence": "custom terms: commercial music use allowed, commercial sample libraries not",
+      "licence_class": "sampling_plus",
+      "licence_url": "https://github.com/ssj71/No-Budget-Orchestra/blob/master/license.txt",
+      "attribution": "No Budget Orchestra (Mihai Sorohan and contributors)",
+      "homepage": "https://github.com/ssj71/No-Budget-Orchestra",
+      "size": "~1 GB",
+      "description": "Sections and solo instruments (basses, cellos, clarinet, bassoon, choir, drums, keys) as SFZ over free samples.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "keys",
+        "voice",
+        "guitar"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/ssj71/No-Budget-Orchestra.git",
+      "ref": "master",
+      "root": ".",
+      "parts": {
+        "strings": {
+          "paths": [
+            "CelloSect",
+            "Basses",
+            "JgViolins",
+            "SoloCello",
+            "SoloViola",
+            "SoloViolin",
+            "SoloViolin2"
+          ],
+          "what": "cello section, basses, violins, solo strings"
+        },
+        "woodwinds": {
+          "paths": [
+            "ClarinetSect",
+            "BassoonSect",
+            "FluteSect",
+            "SaxSect",
+            "SoloClarinet",
+            "SoloBassoon",
+            "SoloFlute",
+            "Recorder",
+            "Harmonica",
+            "Melodica"
+          ],
+          "what": "clarinet, bassoon, flute, saxophones, solos"
+        },
+        "brass": {
+          "paths": [
+            "TromboneSect",
+            "TrumpetSect",
+            "Tubas",
+            "SoloTrombone",
+            "SoloTrumpet",
+            "SoloTuba",
+            "TrumpetMute"
+          ],
+          "what": "trombones, trumpets, tubas, solos"
+        },
+        "percussion": {
+          "paths": [
+            "Timpani",
+            "OrchBassDrum",
+            "OrchCym",
+            "Glock",
+            "Marimba",
+            "MslpVibes",
+            "Chimes",
+            "Tabla",
+            "Timbales",
+            "AVL_Drumkits_1.0",
+            "AVL_Drumkits_Percussion-1.0",
+            "gmkit",
+            "BrushKit",
+            "Snare",
+            "Kick"
+          ],
+          "what": "timpani, bass drum, cymbals, mallets, kits"
+        },
+        "keys": {
+          "paths": [
+            "LittleLizardPiano_LSfix",
+            "Rhodes",
+            "StereoRhodes",
+            "Wurly",
+            "Wurt",
+            "hpiano",
+            "dx7_piano",
+            "B3",
+            "Clavinet",
+            "Accordion",
+            "Farfisa",
+            "Calliope",
+            "Mellowtron"
+          ],
+          "what": "piano, Rhodes, organ, clavinet"
+        },
+        "voice": {
+          "paths": [
+            "Choir"
+          ],
+          "what": "choir"
+        },
+        "guitar": {
+          "paths": [
+            "Nylon",
+            "SteelGtr",
+            "Strat",
+            "StereoLesPaul",
+            "YamahaGtr",
+            "Banjo",
+            "RealBanjo",
+            "Mandolin",
+            "FenderPick",
+            "Rickenbacker"
+          ],
+          "what": "acoustic and electric guitars, banjo, mandolin"
+        },
+        "bass_guitar": {
+          "paths": [
+            "AcousBass",
+            "FenderBass2",
+            "JazzBass",
+            "GretchBass",
+            "Rickenbacker",
+            "SoloBass",
+            "pastabass",
+            "Fretless"
+          ],
+          "what": "electric and acoustic bass guitars"
+        },
+        "world": {
+          "paths": [
+            "AfricanDrum",
+            "SteelDrums",
+            "Tabla"
+          ],
+          "what": "world percussion colours"
+        }
+      },
+      "ingest": "sfz_render / sfz_py",
+      "provenance": "ssj71/No-Budget-Orchestra license.txt read 2026-12-04: (2) \"You may use the sample content as an integral part of your musical composition, in combination with other sounds, for both personal and commercial purpose\"; (1) may not be used for commercial sample libraries",
+      "notes": "Samples must not be sold as a library; music may be sold. bank_redistribute_ok is false.",
+      "commercial_ok": true,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "music_only": true
+    },
+    {
+      "id": "personal_orchestra_5",
+      "name": "Personal Orchestra 5",
+      "author": "Garritan",
+      "category": "Orchestra",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/personal-orchestra-5/",
+      "version": "",
+      "size": "",
+      "description": "Traditional orchestral library.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "philharmonia",
+      "name": "Philharmonia Orchestra Sound Samples",
+      "author": "Philharmonia Orchestra",
+      "category": "Orchestra",
+      "aliases": [
+        "philharmonia",
+        "philharmonia samples"
+      ],
+      "licence": "stated: free including commercial works; may not be sold or offered as samples",
+      "licence_class": "sampling_plus",
+      "licence_url": "https://philharmonia.co.uk/resources/sound-samples/",
+      "attribution": "Philharmonia Orchestra Sound Samples",
+      "homepage": "https://philharmonia.co.uk/resources/sound-samples/",
+      "size": "~4 GB total, per-family downloads",
+      "description": "Standard orchestral instruments plus guitar, mandolin, banjo and a large percussion set, free for any music including commercial releases.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "guitar",
+        "folk"
+      ],
+      "source_kind": "manual",
+      "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+      "parts": {
+        "woodwinds": {
+          "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+          "what": "woodwind family zip"
+        },
+        "brass": {
+          "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+          "what": "brass family zip"
+        },
+        "strings": {
+          "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+          "what": "strings family zip"
+        },
+        "percussion": {
+          "manual": "https://philharmonia.co.uk/resources/sound-samples/",
+          "what": "percussion family zip"
+        }
+      },
+      "ingest": "WAV: library_ingest -> soundbank_build, or layer under a sustained patch.",
+      "provenance": "philharmonia.co.uk/resources/sound-samples licensing text fetched 2026-12-04: \"free to use these samples as you wish, including releasing them as part of a commercial work. The only restriction is that they must not be sold or made available 'as is'\"",
+      "notes": "Mostly isolated notes rather than a played multisample per interval: use it as an attack layer or for colour, not as the main section. bank_redistribute_ok is false.",
+      "commercial_ok": true,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "music_only": true
+    },
+    {
+      "id": "sso",
+      "name": "Sonatina Symphonic Orchestra",
+      "author": "Mattias Westlund; Peter Eastman",
+      "category": "Orchestra",
+      "aliases": [
+        "sonatina",
+        "sso"
+      ],
+      "licence": "CC Sampling Plus 1.0",
+      "licence_class": "sampling_plus",
+      "licence_url": "https://creativecommons.org/licenses/sampling+/1.0/",
+      "attribution": "Sonatina Symphonic Orchestra, Mattias Westlund and Peter Eastman, CC Sampling Plus 1.0",
+      "homepage": "https://github.com/peastman/sso",
+      "size": "1.39 GB",
+      "version": "4.0",
+      "description": "Free sampled orchestra with sustain, staccato, legato, pizzicato, tremolo, keyswitch and mod-wheel (performance) patches.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion",
+        "strings_plucked"
+      ],
+      "source_kind": "git",
+      "repo": "https://github.com/peastman/sso.git",
+      "ref": "master",
+      "root": "Sonatina Symphonic Orchestra",
+      "parts": {
+        "strings": {
+          "paths": [
+            "Strings - Notation",
+            "Strings - Performance",
+            "Samples/1st Violins",
+            "Samples/2nd Violins",
+            "Samples/Violas",
+            "Samples/Celli",
+            "Samples/Basses",
+            "Samples/Harp",
+            "Samples-looped"
+          ],
+          "what": "section strings and harp"
+        },
+        "brass": {
+          "paths": [
+            "Brass - Notation",
+            "Brass - Performance",
+            "Samples/Horn",
+            "Samples/Trumpet",
+            "Samples/Trombone",
+            "Samples/Tuba",
+            "Samples-looped"
+          ],
+          "what": "horns, trumpets, trombones, tuba"
+        },
+        "woodwinds": {
+          "paths": [
+            "Woodwinds - Notation",
+            "Woodwinds - Performance",
+            "Samples/Flute",
+            "Samples/Oboe",
+            "Samples/Clarinet",
+            "Samples/Bassoon",
+            "Samples-looped"
+          ],
+          "what": "flute, oboe, clarinet, bassoon"
+        },
+        "percussion": {
+          "paths": [
+            "Percussion",
+            "Samples/Timpani",
+            "Samples/Cymbals",
+            "Samples/Glockenspiel"
+          ],
+          "what": "timpani, cymbals, mallets"
+        }
+      },
+      "ingest": "sfz_render / sfz_py (v4 patches). Articulation patches exist: use keyswitch or separate patches per `art`.",
+      "provenance": "peastman/sso README, fetched 2026-12-04: \"SSO may be used and distributed under the terms of the Creative Commons Sampling Plus 1.0 license\"",
+      "notes": "Music made with it may be sold. The samples may NOT be redistributed commercially, so do not ship a converted SF2 bank built from SSO. bank_redistribute_ok is false.",
+      "commercial_ok": true,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "music_only": true
+    },
+    {
+      "id": "virtual_playing_orchestra",
+      "name": "Virtual Playing Orchestra",
+      "author": "Paul Battersby",
+      "category": "Orchestra",
+      "licence": "unread",
+      "licence_text": "unread",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Paul Battersby",
+      "homepage": "http://virtualplaying.com/virtual-playing-orchestra/",
+      "version": "3.2",
+      "size": "618 MB",
+      "description": "This is a full, free orchestral sample library featuring section and solo instruments for woodwinds, brass, strings and percussion.",
+      "families": [
+        "strings",
+        "brass",
+        "woodwinds",
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "http://virtualplaying.com/virtual-playing-orchestra/#download",
+          "format": "wav",
+          "size": "617 MB"
+        },
+        {
+          "url": "http://virtualplaying.com/go/virtual-playing-orchestra-v3-2-standard-scripts/",
+          "format": "sfz",
+          "size": "545 KB"
+        },
+        {
+          "url": "http://virtualplaying.com/go/virtual-playing-orchestra-v3-2-performance-scripts/",
+          "format": "sfz",
+          "size": "360 KB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "bjdnielpercussions",
+      "name": "BJDNielPercussions",
+      "author": "Yi Yunseok",
+      "category": "Percussion",
+      "licence": "CC-BY-SA-4.0",
+      "licence_text": "CC-BY-SA-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "share_alike": true,
+      "licence_class": "cc_by_sa",
+      "attribution": "Yi Yunseok",
+      "homepage": "https://YGGDRASIL-STUDIO.GitHub.io/BJDNielSounds",
+      "version": "1.0.0",
+      "size": "4.17 MB",
+      "description": "Unique percussion sound samples such as kick stomps, joint, claps, uke spike, nutshell waistband, and hand shaker made with Ball-Jointed Doll Niel.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/YGGDRASIL-STUDIO/BJDNielSounds/releases/download/v1.0.0/BJDNielPercussions.tar.gz",
+          "format": "wav (24bit)",
+          "size": "4.17 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "breezy_day",
+      "name": "Breezy Day",
+      "author": "Malaclypse the Younger",
+      "category": "Percussion",
+      "licence": "MIT",
+      "licence_text": "MIT",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "mit",
+      "attribution": "Malaclypse the Younger",
+      "homepage": "https://docs.google.com/document/d/15XBK9LqTsNRG14JD23bidiAvaEaj8UXcT8O8PDTnS3o",
+      "version": "2.21.08",
+      "size": "",
+      "description": "Wind chime.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/file/d/1eHBfilUKLgEwFdvNMoNsmHQE27a3LnDq",
+          "format": "flac",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "castanets",
+      "name": "Castanets",
+      "author": "TKDrums",
+      "category": "Percussion",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "TKDrums",
+      "homepage": "https://tkd-sound.booth.pm/items/1754433",
+      "version": "",
+      "size": "",
+      "description": "Castanets. Kontakt version also included. Free demo version available.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "dim_cabasa",
+      "name": "Dim Cabasa",
+      "author": "kinwie",
+      "category": "Percussion",
+      "licence": "CC-BY-4.0",
+      "licence_text": "CC-BY-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "kinwie",
+      "homepage": "https://github.com/sfzinstruments/kinwie.dim-cabasa/",
+      "version": "",
+      "size": "12 MB",
+      "description": "Cabasa",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "epic_tom",
+      "name": "Epic Tom",
+      "author": "Unreal Instruments",
+      "category": "Percussion",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/epic-tom",
+      "version": "",
+      "size": "153 MB",
+      "description": "Hexadeca Tom",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/uc?id=1Fn72nQs--h9iVzJlP3rJjcvakA-b309h&export=download",
+          "format": "flac",
+          "size": "153 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "ghana_drums",
+      "name": "Ghana Drums",
+      "author": "Karoryfer Samples",
+      "category": "Percussion",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/ghana-drums",
+      "version": "1.000",
+      "size": "1.4 GB",
+      "description": "Drums, bells and shakers from West Africa.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "kitchen_x",
+      "name": "Kitchen X",
+      "author": "Unreal Instruments",
+      "category": "Percussion",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/kitchen-x",
+      "version": "",
+      "size": "169 MB",
+      "description": "Kitchen Percussion",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/uc?id=1MEdT-6Ihha_1ZEM2u08MzgVGHSIZ9ACU&export=download",
+          "format": "flac",
+          "size": "169 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "rawcowbell",
+      "name": "RawCowbell",
+      "author": "TKDrums",
+      "category": "Percussion",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "TKDrums",
+      "homepage": "https://tkd-sound.booth.pm/items/2461913",
+      "version": "",
+      "size": "",
+      "description": "Three cowbells. Kontakt version also included. Free demo version available.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "simple_tamb",
+      "name": "Simple Tamb",
+      "author": "TKDrums",
+      "category": "Percussion",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "TKDrums",
+      "homepage": "https://tkd-sound.booth.pm/items/2477823",
+      "version": "",
+      "size": "",
+      "description": "Tambourine samples. Kontakt version also included. Free demo version available.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "the_clap",
+      "name": "The Clap",
+      "author": "Malaclypse the Younger",
+      "category": "Percussion",
+      "licence": "MIT",
+      "licence_text": "MIT",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "mit",
+      "attribution": "Malaclypse the Younger",
+      "homepage": "https://docs.google.com/document/d/15XBK9LqTsNRG14JD23bidiAvaEaj8UXcT8O8PDTnS3o",
+      "version": "1.22.07",
+      "size": "",
+      "description": "Hand percussion simulating a drum kit.",
+      "families": [
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/file/d/1o8eKny3l5YJWGfrO18ISsmw0SSEZcetK",
+          "format": "flac",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "wind_chime",
+      "name": "Wind Chime",
+      "author": "Unreal Instruments",
+      "category": "Percussion",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Unreal Instruments",
+      "homepage": "https://unreal-instruments.wixsite.com/unreal-instruments/wind-chime",
+      "version": "",
+      "size": "1006 MB",
+      "description": "Wind Chime Percussion",
+      "families": [
+        "woodwinds",
+        "percussion"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/open?id=1ZTifS6mozIfoMKYUydgDOUrFl700k6ed",
+          "format": "flac",
+          "size": "1006 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "accurate_salamander_project",
+      "name": "Accurate-Salamander Project",
+      "author": "Chisato Yamauchi",
+      "category": "Pianos",
+      "licence": "CC-BY",
+      "licence_text": "CC-BY",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "Chisato Yamauchi",
+      "homepage": "https://www.ir.isas.jaxa.jp/~cyamauch/AccurateSalamander/",
+      "version": "6.0",
+      "size": "1.6 GB",
+      "description": "Salamander Grand Piano with improved tuning and dynamic consistency.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "cfx_concert_grand",
+      "name": "CFX Concert Grand",
+      "author": "Garritan",
+      "category": "Pianos",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/cfx-concert-grand-virtual-piano/",
+      "version": "",
+      "size": "",
+      "description": "Yamaha CFX recorded at Abbey Road.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "cfx_lite",
+      "name": "CFX Lite",
+      "author": "Garritan",
+      "category": "Pianos",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Garritan",
+      "homepage": "https://www.garritan.com/products/cfx-concert-grand-virtual-piano-lite/",
+      "version": "",
+      "size": "",
+      "description": "One close mic perspective from CFX Concert Grand.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "church_steinway",
+      "name": "Church Steinway",
+      "author": "Pianobook",
+      "category": "Pianos",
+      "licence": "unread",
+      "licence_text": "unread",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Pianobook",
+      "homepage": "https://www.pianobook.co.uk/library/church-steinway/",
+      "version": "",
+      "size": "104 MB",
+      "description": "Steinway Model D recorded in a church in Glasgow.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "concert_grand_compact",
+      "name": "Concert Grand Compact",
+      "author": "Production Voices",
+      "category": "Pianos",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Production Voices",
+      "homepage": "https://www.productionvoices.com/product/concert-grand-compact/",
+      "version": "",
+      "size": "",
+      "description": "Steinway Model D. Compact sforzando version of larger Kontakt library.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "death_piano",
+      "name": "Death Piano",
+      "author": "Production Voices",
+      "category": "Pianos",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Production Voices",
+      "homepage": "https://www.productionvoices.com/product/death-piano-sforzando/",
+      "version": "",
+      "size": "",
+      "description": "Processed piano. Also available in a Kontakt version.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "electric_v",
+      "name": "Electric V",
+      "author": "Production Voices",
+      "category": "Pianos",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Production Voices",
+      "homepage": "https://www.productionvoices.com/product/electric-v/",
+      "version": "",
+      "size": "",
+      "description": "Classic electric piano.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "estate_grand",
+      "name": "Estate Grand",
+      "author": "Production Voices",
+      "category": "Pianos",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Production Voices",
+      "homepage": "https://www.productionvoices.com/product/estate-grand-for-sforzando/",
+      "version": "",
+      "size": "3.9 GB",
+      "description": "Kawai GS 60.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "estate_grand_le",
+      "name": "Estate Grand LE",
+      "author": "Production Voices",
+      "category": "Pianos",
+      "licence": "unread",
+      "licence_text": "unread",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Production Voices",
+      "homepage": "https://www.productionvoices.com/estate-grand-le-for-sforzando/",
+      "version": "",
+      "size": "650 MB",
+      "description": "Kawai GS 60. Free version of Estate Grand",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "greg_sullivan_e_pianos",
+      "name": "Greg Sullivan E-Pianos",
+      "author": "Greg Sullivan",
+      "category": "Pianos",
+      "licence": "CC-BY-3.0",
+      "licence_text": "CC-BY-3.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "Greg Sullivan",
+      "homepage": "https://github.com/sfzinstruments/GregSullivan.E-Pianos/",
+      "version": "",
+      "size": "21.5 MB",
+      "description": "3 piano instruments made by Greg Sullivan.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "headroom_piano",
+      "name": "Headroom Piano",
+      "author": "Bengt Nilsson",
+      "category": "Pianos",
+      "licence": "CC-BY-4.0",
+      "licence_text": "CC-BY-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "Bengt Nilsson",
+      "homepage": "https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano/",
+      "version": "",
+      "size": "156.2 MB",
+      "description": "Yamaha C3 Grand Piano.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "livingroom_upright_micro_sfz",
+      "name": "LivingRoom Upright - Micro SFZ",
+      "author": "KeyPleezer",
+      "category": "Pianos",
+      "licence": "CC-BY-SA-4.0",
+      "licence_text": "CC-BY-SA-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "share_alike": true,
+      "licence_class": "cc_by_sa",
+      "attribution": "KeyPleezer",
+      "homepage": "https://keypleezer.com/livingroom-upright-piano/free-edition/micro-sfz/",
+      "version": "",
+      "size": "107 MB",
+      "description": "Micro free version of <a href='https://keypleezer.com/livingroom-upright-piano/'>LivingRoom Upright Piano, a sampled character upright piano</a>.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [
+        {
+          "url": "https://keypleezer.com/livingroom-upright-piano/free-edition/micro-sfz/",
+          "format": "flac",
+          "size": "107 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "maestro_concert_grand_piano",
+      "name": "Maestro Concert Grand Piano",
+      "author": "Mats Helgesson",
+      "category": "Pianos",
+      "licence": "Custom",
+      "licence_text": "Custom",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Mats Helgesson",
+      "homepage": "https://github.com/sfzinstruments/MatsHelgesson.MaestroConcertGrandPiano/",
+      "version": "",
+      "size": "268.5 MB",
+      "description": "Yamaha CF-3 Grand Piano.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "piannette",
+      "name": "PiAnnette",
+      "author": "fisound",
+      "category": "Pianos",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "fisound",
+      "homepage": "https://fisound.com/products/piannette-electric-piano-library",
+      "version": "",
+      "size": "350 MB",
+      "description": "A Hohner PianetT electric piano.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "piano_in_162",
+      "name": "Piano in 162",
+      "author": "Ivy Audio",
+      "category": "Pianos",
+      "licence": "unread",
+      "licence_text": "unread",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Ivy Audio",
+      "homepage": "http://ivyaudio.com/Piano-in-162",
+      "version": "",
+      "size": "4.9 GB",
+      "description": "A Steinway Model B Grand Piano, sampled with five dynamic levels, two round robins, pedal on and off samples, and two mic positions.",
+      "families": [
+        "keys"
+      ],
+      "downloads": [
+        {
+          "url": "magnet:?xt=urn:btih:4c1609b3098a309a32b6ce848dc3711b5182d9c9&dn=Ivy%20Audio%20-%20Piano%20in%20162%20sfz.zip&tr=udp%3a%2f%2ftracker.openbittorrent.com%3a80%2fannounce&tr=udp%3a%2f%2ftracker.publicbt.com%3a80%2fannounce&tr=udp%3a%2f%2ftracker.ccc.de%3a80%2fannounce",
+          "format": "",
+          "size": "4.9 GB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "production_grand_compact",
+      "name": "Production Grand Compact",
+      "author": "Production Voices",
+      "category": "Pianos",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Production Voices",
+      "homepage": "https://www.productionvoices.com/product/production-grand-compact/",
+      "version": "",
+      "size": "",
+      "description": "Yamaha C7. Compact sforzando version of larger Kontakt library.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "salamander_grand_piano",
+      "name": "Salamander Grand Piano",
+      "author": "Alexander Holm",
+      "category": "Pianos",
+      "licence": "CC-BY-3.0",
+      "licence_text": "CC-BY-3.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "Alexander Holm",
+      "homepage": "http://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#SalamanderGrandPiano",
+      "version": "3",
+      "size": "394+ MB",
+      "description": "Yamaha C5, recorded with two AKG c414 disposed in an AB position ~12cm above the strings, 48kHz 24bit, 16 velocity layers.",
+      "families": [
+        "strings",
+        "keys"
+      ],
+      "downloads": [
+        {
+          "url": "http://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPianoV3+20161209_48khz24bit.tar.xz",
+          "format": "wav (24bit)",
+          "size": "1.18 GB"
+        },
+        {
+          "url": "http://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPianoV3+20161209_44khz16bit.tar.xz",
+          "format": "wav (16bit)",
+          "size": "394 MB"
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "jrhodes3c",
+      "name": "jRhodes3c",
+      "author": "Jeff Learman",
+      "category": "Pianos",
+      "licence": "CC-BY-NC-SA-4.0",
+      "licence_text": "CC-BY-NC-SA-4.0",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Jeff Learman",
+      "homepage": "https://github.com/sfzinstruments/jlearman.jRhodes3c/",
+      "version": "",
+      "size": "18 MB",
+      "description": "1977 Rhodes Mark I Stage 73, looped",
+      "families": [
+        "keys"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/jlearman.jRhodes3c/archive/refs/heads/master.zip",
+          "format": "flac (16bit)",
+          "size": "18 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "jrhodes3d",
+      "name": "jRhodes3d",
+      "author": "Jeff Learman",
+      "category": "Pianos",
+      "licence": "CC-BY-NC-4.0",
+      "licence_text": "CC-BY-NC-4.0",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "unread",
+      "attribution": "Jeff Learman",
+      "homepage": "https://github.com/sfzinstruments/jlearman.jRhodes3d/",
+      "version": "",
+      "size": "92 MB",
+      "description": "1977 Rhodes Mark I Stage 73, unlooped, with velocity crossfade option. License for samples: CC-BY-NC License for everything else: CC0 License for musicians using this to make music: CC0",
+      "families": [
+        "keys"
+      ],
+      "downloads": [
+        {
+          "url": "https://github.com/sfzinstruments/jlearman.jRhodes3d/archive/refs/heads/master.zip",
+          "format": "flac (16bit)",
+          "size": "92 MB"
+        }
+      ],
+      "verified": false,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "merciful_cello",
+      "name": "Merciful Cello",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/merciful-cello",
+      "version": "1.000",
+      "size": "0.9 GB",
+      "description": "Cello with true sampled vibrato and legato.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "strange_string_summer",
+      "name": "Strange String Summer",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/strange-string-summer",
+      "version": "1.000",
+      "size": "1.2 GB",
+      "description": "A texture library featuring both bowed strings and folk instruments.",
+      "families": [
+        "strings",
+        "folk"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vengeful_bass",
+      "name": "Vengeful Bass",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/vengeful-bass",
+      "version": "1.000",
+      "size": "2.2 GB",
+      "description": "Double bass with a wide range of extended techniques.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vengeful_cello",
+      "name": "Vengeful Cello",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/vengeful-cello",
+      "version": "2.000",
+      "size": "1.8 GB",
+      "description": "Cello with a wide range of extended techniques and bonus string-based synthesizer.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vengeful_viola",
+      "name": "Vengeful Viola",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/vengeful-viola",
+      "version": "1.000",
+      "size": "750 MB",
+      "description": "Viola with a wide range of extended techniques.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vengeful_violin",
+      "name": "Vengeful Violin",
+      "author": "Karoryfer Samples",
+      "category": "Strings",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/vengeful-violin",
+      "version": "1.000",
+      "size": "900 MB",
+      "description": "Violin with a wide range of extended techniques.",
+      "families": [
+        "strings"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "tofurkey",
+      "name": "Tofurkey",
+      "author": "Malaclypse the Younger",
+      "category": "Synthesizers",
+      "licence": "MIT",
+      "licence_text": "MIT",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "mit",
+      "attribution": "Malaclypse the Younger",
+      "homepage": "https://docs.google.com/document/d/15XBK9LqTsNRG14JD23bidiAvaEaj8UXcT8O8PDTnS3o",
+      "version": "1.20.12",
+      "size": "",
+      "description": "No-sample synth.",
+      "families": [
+        "misc"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/file/d/1mYDHcbNjoZOOmVF5boaB7kbL73wjZ973",
+          "format": "",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "dandelion_witch",
+      "name": "Dandelion Witch",
+      "author": "Karoryfer Samples",
+      "category": "Vocals",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/dandelion-witch",
+      "version": "1.000",
+      "size": "250 MB",
+      "description": "Traditional Polish highland female vocal.",
+      "families": [
+        "voice"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "hadzi_fia",
+      "name": "Hadzi-Fia",
+      "author": "Karoryfer Samples",
+      "category": "Vocals",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/hadzi-fia",
+      "version": "1.000",
+      "size": "1.6 GB",
+      "description": "Deep male solo vocal singing in the Ewe language from West Africa.",
+      "families": [
+        "voice"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "hadzi_hevi",
+      "name": "Hadzi-Hevi",
+      "author": "Karoryfer Samples",
+      "category": "Vocals",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/hadzi-hevi",
+      "version": "1.000",
+      "size": "1.5 GB",
+      "description": "Female solo vocal singing in the Ewe language from West Africa.",
+      "families": [
+        "voice"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "hadziha",
+      "name": "Hadziha",
+      "author": "Karoryfer Samples",
+      "category": "Vocals",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/hadziha",
+      "version": "1.000",
+      "size": "980 MB",
+      "description": "Female choir singing in the Ewe, Akan and Ga-Adangbe language from West Africa.",
+      "families": [
+        "voice"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "hster",
+      "name": "Hster",
+      "author": "Karoryfer Samples",
+      "category": "Vocals",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/hster",
+      "version": "1.000",
+      "size": "1 GB",
+      "description": "Mezzosoprano vocal singing in reconstructed Proto-Indo-European.",
+      "families": [
+        "voice"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "torgbe",
+      "name": "Torgbe",
+      "author": "Karoryfer Samples",
+      "category": "Vocals",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "Karoryfer Samples",
+      "homepage": "https://shop.karoryfer.com/products/torgbe",
+      "version": "1.000",
+      "size": "1 GB",
+      "description": "Male choir singing in the Ewe, Akan and Ga-Adangbe and languages from West Africa.",
+      "families": [
+        "voice"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "ixox_flute",
+      "name": "Ixox Flute",
+      "author": "Xavier Hosxe",
+      "category": "Woodwinds",
+      "licence": "CC-BY-4.0",
+      "licence_text": "CC-BY-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "Xavier Hosxe",
+      "homepage": "https://github.com/sfzinstruments/Ixox.Flute/",
+      "version": "",
+      "size": "10.7 MB",
+      "description": "sfz version of the Xavier Hosxe's VSTi plugin.",
+      "families": [
+        "woodwinds",
+        "strings_plucked",
+        "folk"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "mtg_solo_sax",
+      "name": "MTG Solo Sax",
+      "author": "Music Technology Group (MTG)",
+      "category": "Woodwinds",
+      "licence": "CC-BY-4.0",
+      "licence_text": "CC-BY-4.0",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "cc_by",
+      "attribution": "Music Technology Group (MTG)",
+      "homepage": "https://github.com/sfzinstruments/MTG.SoloSax/",
+      "version": "",
+      "size": "110 MB",
+      "description": "A complete set of Soprano, Alto, Tenor and Baritone solo saxophones.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "party_pipes",
+      "name": "Party Pipes",
+      "author": "Malaclypse the Younger",
+      "category": "Woodwinds",
+      "licence": "MIT",
+      "licence_text": "MIT",
+      "commercial_ok": true,
+      "bank_redistribute_ok": true,
+      "credit": true,
+      "licence_class": "mit",
+      "attribution": "Malaclypse the Younger",
+      "homepage": "https://docs.google.com/document/d/15XBK9LqTsNRG14JD23bidiAvaEaj8UXcT8O8PDTnS3o",
+      "version": "1.20.12",
+      "size": "",
+      "description": "Wind instruments, some common and some whimsical.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [
+        {
+          "url": "https://drive.google.com/file/d/1RFncYx_OUlfsjQ61TO-VG8syK720u1_M",
+          "format": "flac",
+          "size": ""
+        }
+      ],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vg_alto_saxophone",
+      "name": "VG Alto Saxophone",
+      "author": "VGTrumpet",
+      "category": "Woodwinds",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/vg-alto-saxophone-sfz/",
+      "version": "",
+      "size": "634 MB",
+      "description": "Saxophone played by Alexandr Dovgopoly.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vg_clarinet",
+      "name": "VG Clarinet",
+      "author": "VGTrumpet",
+      "category": "Woodwinds",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/vg-clarinet-sfz/",
+      "version": "",
+      "size": "491 MB",
+      "description": "All samples were played and recorded by Oleg Grymov.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vg_soprano_saxophone",
+      "name": "VG Soprano Saxophone",
+      "author": "VGTrumpet",
+      "category": "Woodwinds",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/vg-soprano-saxophone-sfz/",
+      "version": "",
+      "size": "397 MB",
+      "description": "All samples were played and recorded by Ivan Borodzhiev, Petr Momchev and Andrea Sanchez.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    },
+    {
+      "id": "vg_tenor_saxophone",
+      "name": "VG Tenor Saxophone",
+      "author": "VGTrumpet",
+      "category": "Woodwinds",
+      "licence": "Commercial",
+      "licence_text": "Commercial",
+      "commercial_ok": false,
+      "bank_redistribute_ok": false,
+      "credit": true,
+      "licence_class": "commercial",
+      "attribution": "VGTrumpet",
+      "homepage": "https://vgtrumpet.com/product/vg-tenor-saxophone-sfz/",
+      "version": "",
+      "size": "424 MB",
+      "description": "All samples were played and recorded by Mikhail Savin and Andrea Sanchez.",
+      "families": [
+        "woodwinds"
+      ],
+      "downloads": [],
+      "verified": true,
+      "source": "sfzinstruments.github.io instruments.yml"
+    }
+  ]
+}

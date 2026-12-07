@@ -53,12 +53,15 @@ class Presets(unittest.TestCase):
             d = os.path.join(td, 'presets', 'instruments')
             os.makedirs(d)
             p = dict(isyn.preset('handpan'))
-            p['modes'] = dict(p['modes'], t60=0.4)
+            p['voices'] = [dict(v) for v in p['voices']]
+            p['voices'][0] = dict(p['voices'][0])
+            p['voices'][0]['resonators'] = [dict(r) for r in p['voices'][0]['resonators']]
+            p['voices'][0]['resonators'][0]['t60'] = 0.4
             with open(os.path.join(d, 'handpan.json'), 'w', encoding='utf-8') as f:
                 json.dump(p, f)
             presets.add_project(td)
             try:
-                self.assertEqual(isyn.preset('handpan')['modes']['t60'], 0.4)
+                self.assertEqual(isyn.preset('handpan')['voices'][0]['resonators'][0]['t60'], 0.4)
             finally:
                 presets.reset_projects()
 
@@ -110,7 +113,7 @@ class Sound(unittest.TestCase):
         try:
             cfg = presets.find_instrument('synth:handpan')
             self.assertIsInstance(cfg, dict)
-            self.assertEqual(cfg.get('engine'), 'modal/1')
+            self.assertEqual(cfg.get('engine'), 'instrument/2')
             self.assertEqual(cfg.get('range'), [48, 79])
             self.assertIsNone(presets.find_instrument('synth:no_such_instrument'))
         finally:
@@ -118,8 +121,12 @@ class Sound(unittest.TestCase):
 
     def test_the_aliasing_guard_adds_a_noise_bed_and_a_body(self):
         p = isyn.preset('handpan')
-        self.assertIn('noise', p)
-        self.assertIn('body', p)
+        voices = p['voices']
+        self.assertTrue(any((v.get('excite') or {}).get('kind') == 'noise' for v in voices), 'no noise bed')
+        # the Helmholtz body is a fixed resonance under every note, so it is a second stage of the sounding voice
+        body = [r for v in voices for r in v.get('resonators') or []
+                if r.get('kind') == 'modal' and r.get('f1') not in (None, 'note')]
+        self.assertTrue(body, 'no body resonance')
 
 
 class Renderer(unittest.TestCase):
@@ -231,7 +238,9 @@ class Declared(unittest.TestCase):
         p['voices'][0]['excite'] = dict(kind='impact', tau=0.0006)
         p['voices'][0]['events'] = dict(kind='single')
         p['voices'][0]['resonators'][0]['gain_exp'] = 0.8
-        p['voices'][0]['velocity'] = dict(brightness=0.6)
+        # a harder strike is a brighter contact in two ways: more upper-mode gain and a shorter contact time. Both are
+        # declared here, because the contact pulse has no spectral notch to stand in for the second one.
+        p['voices'][0]['velocity'] = dict(brightness=0.6, tau_shorten=0.75)
         self.assertEqual(isyn.validate(p), [])
 
         def centroid(vel):
@@ -255,8 +264,17 @@ class Declared(unittest.TestCase):
         self.assertGreater(np.abs(z[int(SR * 0.5):int(SR * 0.9)]).max(), 1e-3)
 
     def test_a_legacy_preset_still_renders_through_the_same_call(self):
-        self.assertEqual(isyn.preset('handpan')['engine'], 'modal/1')
-        self.assertGreater(np.abs(isyn.render_note('handpan', 60, 0.4, 100)).max(), 0.01)
+        # `modal/1` is frozen but still supported: one exciter, one mode bank, a fixed body and a noise bed. No shipped
+        # preset uses it any more (both that did are instrument/2 now), so the format is exercised with its own preset.
+        legacy = dict(kind='instrument', name='legacy_probe', engine='modal/1', range=[48, 84], sustain=False,
+                      excitation=dict(kind='impact', tau=0.004),
+                      modes=dict(ratios=[1.0, 2.0, 3.0, 4.7], t60=1.6, damp_exp=0.7, gain_exp=1.0),
+                      body=dict(f1=110.0, ratios=[1.0, 1.9], t60=0.4, damp_exp=0.7),
+                      noise=dict(color='pink', band=[1500.0, 9000.0], level_db=-32.0, tau=0.02),
+                      velocity=dict(attack_shorten=0.4, level_exp=1.3),
+                      sources=['a test preset'])
+        self.assertEqual(isyn.validate(legacy), [])
+        self.assertGreater(np.abs(isyn.render_note(legacy, 60, 0.4, 100)).max(), 0.01)
 
     def test_the_schema_lists_its_whole_space(self):
         text = isyn.describe()

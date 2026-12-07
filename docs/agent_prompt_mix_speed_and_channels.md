@@ -43,7 +43,7 @@ Do not parallelise more before 1 to 3 are measured, and do not touch Pedalboard 
 ## Acceptance
 * Before and after, on `projects/palace_chase` (the score `scores/the_mayan_palace_score.json`, targets changed to `immersive_7_1_2` only): per-stage timings from the pipeline's `[TIME]` report, and the gate rows byte-identical in id and level, values within 0.01 LU and 0.1 dB. Paste both tables in the final message.
 * `python3 -m unittest discover tests` green; new tests per Part A item 6 and per speed step (the faster path equals the old path on a fixture within tolerance).
-* `python scripts/lint_coverage.py` and the preflight tests still pass; docs updated (`quality-gate.md`, `immersive-deliverables.md`, `AGENTS.md` 8.4a, `SKILL.md`).
+* `python scripts/lint_coverage.py` and the preflight tests still pass; docs updated (`quality-gate.md`, `immersive-deliverables.md`, `CHECKLIST.md` 8.4a, `SKILL.md`).
 * No project-specific value in the engine; every number that is new lives in a preset with a source or the words "starting value".
 * Commit each step with the Co-Authored-By trailer used in this repository, push to `ccr-3a0c8741-kv7qx8` after each green step.
 

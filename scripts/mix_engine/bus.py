@@ -51,6 +51,16 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         raise ValueError('mix_stems needs at least one stem')
     ctx = _context_for(score, ctx)
     mx = _mix()
+    # what the piece plays, per track: a dry bank or a recording that carries its room. Logged once per mix, so a
+    # hybrid piece says which parts took the recorded path instead of leaving it to be inferred from the sends.
+    if not STATE.get('profile_logged'):
+        try:
+            import part_profile
+            _mode, _profs = part_profile.project_modes(score)
+            print('  [mix] ' + part_profile.summary(_profs))
+            STATE['profile_logged'] = True
+        except Exception as _ex:
+            print(f'  [mix] part profile not resolved ({_ex}); every part mixes as a dry bank')
     space_name = ctx.space_name or score.get('space') or score.get('room', 'hall')
     n = max(len(v) for v in stems.values())
     specs = {}
@@ -309,8 +319,18 @@ def mix_and_master(score, stems, out_path, master=True, sr=SR, report=True, ctx=
     release_stems()                 # a previous piece's stems must not accumulate in one process
     mix = mix_stems(score, stems, sr, ctx)
     loop = score.get('loop_seconds')
+    duration = score.get('duration_s') or (score.get('master') or {}).get('duration_s')
     if loop:
         mix = wrap_loop(mix, loop, sr)
+    elif duration:
+        # A fixed-length cue (a 60 s theme, an ad, a loop that must end on its last bar): the room tail is cut at the
+        # written length and the end fade below does the release. Without this, trim_tail follows a long reverb past
+        # the written duration (measured: a 60 s cue with a 2.6 s room rendered 70.5 s).
+        n = int(round(float(duration) * sr))
+        if len(mix) < n:
+            mix = np.pad(mix, ((0, n - len(mix)), (0, 0)))
+        else:
+            mix = mix[:n]
     else:
         mix = trim_tail(mix, sr)
     m = dict(score.get('master', {}))
