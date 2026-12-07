@@ -1,0 +1,378 @@
+{
+ "stamp": "20261201T223127",
+ "project": "afro_forest_compare",
+ "level": "FAIL",
+ "sources": {
+  "score": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\afro_forest_compare\\scores\\main_score.json",
+  "gate_data": [
+   "attempts.json",
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rca.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "7 processed stems from .cache/mix",
+  "master": "out\\_draft_afro_forest_compare.wav",
+  "verdict": "2026-12-01T16:59:48Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 6.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -6.0,
+   "detail": "6 clustered impulse event(s) (MAD), 6 LPC frame(s); 64 event(s) rejected as a dense burst, 29 as a steep attack; max cluster span 1.451 ms"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master"
+  ],
+  "skipped": {
+   "stems": 16
+  }
+ },
+ "model": {
+  "first_order": true,
+  "rows": 8,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   }
+  ]
+ },
+ "plan": {
+  "status": "nothing to move",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {
+   "clicks::-": [
+    -6.0,
+    -6.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    8.210863260194046e-06,
+    8.210863260194046e-06
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.0996458280200978,
+    0.0996458280200978
+   ]
+  },
+  "conflicts": [],
+  "closed": [],
+  "burned": [],
+  "notes": [],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 1,
+    "baseline": 6,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 7.08,
+    "moves": {
+     "hf.shekere": -12.0
+    },
+    "times": [
+     22.87
+    ],
+    "verdict": "better",
+    "robust": 0.0,
+    "proved": false
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 3,
+    "baseline": 6,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 7.08,
+    "moves": {
+     "hf.shekere": -9.0
+    },
+    "times": [
+     7.876,
+     20.691,
+     22.87
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 4,
+    "baseline": 6,
+    "margin_db": null,
+    "unverified": false,
+    "resolution_db": 7.08,
+    "moves": {
+     "hf.shekere": -6.0
+    },
+    "times": [
+     7.876,
+     19.452,
+     20.691,
+     22.247
+    ],
+    "verdict": "better",
+    "robust": 0.0
+   }
+  ]
+ },
+ "forensics": [
+  {
+   "t": 9.755,
+   "step": 0.06679,
+   "threshold": 0.02,
+   "over_threshold_db": 10.47,
+   "z": 42.9,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.77,
+   "owners": [
+    {
+     "stem": "shekere",
+     "share": 0.992,
+     "signed": -0.05093
+    }
+   ],
+   "raw_step_fs": 0.0572,
+   "notes": []
+  },
+  {
+   "t": 12.286,
+   "step": 0.02902,
+   "threshold": 0.02,
+   "over_threshold_db": 3.23,
+   "z": 18.6,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": 0.54,
+   "owners": [
+    {
+     "stem": "shekere",
+     "share": 0.966,
+     "signed": -0.01529
+    }
+   ],
+   "raw_step_fs": 0.0436,
+   "notes": []
+  },
+  {
+   "t": 12.9107,
+   "step": 0.03076,
+   "threshold": 0.02,
+   "over_threshold_db": 3.74,
+   "z": 19.7,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.61,
+   "owners": [
+    {
+     "stem": "shekere",
+     "share": 0.959,
+     "signed": 0.01949
+    }
+   ],
+   "raw_step_fs": 0.045,
+   "notes": []
+  },
+  {
+   "t": 14.7671,
+   "step": 0.02216,
+   "threshold": 0.02,
+   "over_threshold_db": 0.89,
+   "z": 14.2,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": 0.48,
+   "owners": [
+    {
+     "stem": "shekere",
+     "share": 0.948,
+     "signed": 0.0106
+    }
+   ],
+   "raw_step_fs": 0.0269,
+   "notes": []
+  },
+  {
+   "t": 15.3781,
+   "step": 0.07401,
+   "threshold": 0.02,
+   "over_threshold_db": 11.37,
+   "z": 47.5,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.74,
+   "owners": [
+    {
+     "stem": "shekere",
+     "share": 0.995,
+     "signed": -0.0547
+    }
+   ],
+   "raw_step_fs": 0.0799,
+   "notes": []
+  },
+  {
+   "t": 16.6493,
+   "step": 0.02806,
+   "threshold": 0.02,
+   "over_threshold_db": 2.94,
+   "z": 18.0,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": 0.56,
+   "owners": [
+    {
+     "stem": "shekere",
+     "share": 0.939,
+     "signed": 0.01523
+    }
+   ],
+   "raw_step_fs": 0.0347,
+   "notes": []
+  }
+ ],
+ "notes": [
+  "clicks: sham replay (no change) reproduces the gate's 6 event(s) exactly (decomposition R^2 0.489); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 7.1 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.49); gains balafon 0.86, cello 1.81, djembe 1.53, forest 0.18, kora 4.20, shekere 1.18, violin 1.03",
+  "event 9.755s [single source] shekere 99%; step 0.0668 vs threshold 0.0200 (+10.5 dB over)",
+  "event 12.286s [single source] shekere 97%; step 0.0290 vs threshold 0.0200 (+3.2 dB over)  (fit unreliable)",
+  "event 12.911s [single source] shekere 96%; step 0.0308 vs threshold 0.0200 (+3.7 dB over)",
+  "event 14.767s [single source] shekere 95%; step 0.0222 vs threshold 0.0200 (+0.9 dB over)  (fit unreliable)",
+  "event 15.378s [single source] shekere 100%; step 0.0740 vs threshold 0.0200 (+11.4 dB over)",
+  "event 16.649s [single source] shekere 94%; step 0.0281 vs threshold 0.0200 (+2.9 dB over)  (fit unreliable)"
+ ]
+}

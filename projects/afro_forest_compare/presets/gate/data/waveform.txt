@@ -1,0 +1,18 @@
+file: D:\Vasima\.agents\skills\music-generator\projects\afro_forest_compare\out\_draft_afro_forest_compare.wav
+duration_s: 31.483
+sample_rate: 44100
+sections:
+  First Light, Wet Leaves: 0.00-7.50 s, dyn 0.34
+  Kora Call: 7.50-16.88 s, dyn 0.62
+  Drum Answer: 16.88-22.50 s, dyn 0.86
+  The Forest Keeps It: 22.50-30.00 s, dyn 0.34
+flagged times: 9
+  0.035s stem.tick [PASS] cello
+  0.035s stem.tick [PASS] forest
+  3.796s stem.tick [PASS] balafon
+  9.757s clicks [FAIL] master
+  12.286s clicks [FAIL] master
+  12.911s clicks [FAIL] master
+  14.767s clicks [FAIL] master
+  15.381s clicks [FAIL] master
+  16.649s clicks [FAIL] master

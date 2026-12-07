@@ -1,0 +1,429 @@
+{
+  "character": "Immersive tense forest chase heard from inside it: a close, dark, narrow orchestra (staccato and marcato strings, short brass, timpani, bass drum and conga) with a thin forest bed far under it, overhead. The jungle is told by the music itself (col legno rattle, flute runs, timpani, a minor-second pulse). Drums follow the strings and sit back; low strings and bass drum carry the weight; the free-sample brightness at 3-5 kHz is cut; one shared forest room joins everything; the forest dips under the big hits. Three custom modelled synth layers (bowed cluster, sine drone, breath noise) carry the high tension overhead in the immersive field; the original SoundFont orchestra and its soul are unchanged.",
+  "lead_band_hz": 2000,
+  "carve_db": -4.0,
+  "max_boost_db": 9.0,
+  "lead_db_margin": 3.0,
+  "level_by_role": {
+    "melody": -3,
+    "counter": -6,
+    "chord": -8,
+    "pad": -10,
+    "bass": -6,
+    "drum": -6,
+    "lift": -8,
+    "fx": -3,
+    "environment": -20.0
+  },
+  "widen_by_role": {
+    "pad": 0.4,
+    "chord": 0.3,
+    "counter": 0.2,
+    "arp": 0.2,
+    "melody": 0.0,
+    "bass": 0.0,
+    "drum": 0.0,
+    "lift": 0.3,
+    "fx": 0.0
+  },
+  "inst_eq": {
+    "jag_violins_trem": [
+      {
+        "type": "hp",
+        "f": 80
+      },
+      {
+        "type": "peak",
+        "f": 3800,
+        "gain": -2.5,
+        "q": 1.0
+      },
+      {
+        "type": "highshelf",
+        "f": 9000,
+        "gain": -1.0,
+        "q": 0.7
+      }
+    ],
+    "jag_violins_stac": [
+      {
+        "type": "peak",
+        "f": 3536.0,
+        "gain": -1.0,
+        "q": 1.0
+      }
+    ],
+    "jag_violins_harm": [
+      {
+        "type": "peak",
+        "f": 3536.0,
+        "gain": -10.0,
+        "q": 0.9
+      }
+    ],
+    "jag_violas_stac": [
+      {
+        "type": "hp",
+        "f": 80
+      },
+      {
+        "type": "peak",
+        "f": 3800,
+        "gain": -2.5,
+        "q": 1.0
+      },
+      {
+        "type": "highshelf",
+        "f": 9000,
+        "gain": -1.0,
+        "q": 0.7
+      }
+    ],
+    "jag_celli_marc": [
+      {
+        "type": "hp",
+        "f": 35
+      },
+      {
+        "type": "peak",
+        "f": 100,
+        "gain": 1.5,
+        "q": 0.8
+      },
+      {
+        "type": "peak",
+        "f": 260,
+        "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "jag_celli_sus": [
+      {
+        "type": "hp",
+        "f": 35
+      },
+      {
+        "type": "peak",
+        "f": 100,
+        "gain": 1.5,
+        "q": 0.8
+      },
+      {
+        "type": "peak",
+        "f": 260,
+        "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "jag_basses_stac": [
+      {
+        "type": "hp",
+        "f": 35
+      },
+      {
+        "type": "peak",
+        "f": 100,
+        "gain": 1.5,
+        "q": 0.8
+      },
+      {
+        "type": "peak",
+        "f": 260,
+        "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "jag_basses_sus": [
+      {
+        "type": "hp",
+        "f": 35
+      },
+      {
+        "type": "peak",
+        "f": 100,
+        "gain": 1.5,
+        "q": 0.8
+      },
+      {
+        "type": "peak",
+        "f": 260,
+        "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "jag_horns_marc": [
+      {
+        "type": "hp",
+        "f": 70
+      },
+      {
+        "type": "peak",
+        "f": 300,
+        "gain": -2.0,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 3600,
+        "gain": -3.5,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 5500,
+        "gain": -3.0,
+        "q": 1.2
+      }
+    ],
+    "jag_horns_sus": [
+      {
+        "type": "hp",
+        "f": 70
+      },
+      {
+        "type": "peak",
+        "f": 300,
+        "gain": -2.0,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 3600,
+        "gain": -3.5,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 5500,
+        "gain": -3.0,
+        "q": 1.2
+      }
+    ],
+    "jag_trombones_marc": [
+      {
+        "type": "hp",
+        "f": 70
+      },
+      {
+        "type": "peak",
+        "f": 300,
+        "gain": -2.0,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 3600,
+        "gain": -3.5,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 5500,
+        "gain": -3.0,
+        "q": 1.2
+      }
+    ],
+    "jag_trombones_sus": [
+      {
+        "type": "hp",
+        "f": 70
+      },
+      {
+        "type": "peak",
+        "f": 300,
+        "gain": -2.0,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 3600,
+        "gain": -3.5,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 5500,
+        "gain": -3.0,
+        "q": 1.2
+      }
+    ],
+    "jag_flutes_run": [
+      {
+        "type": "hp",
+        "f": 80
+      },
+      {
+        "type": "peak",
+        "f": 3800,
+        "gain": -2.5,
+        "q": 1.0
+      },
+      {
+        "type": "highshelf",
+        "f": 9000,
+        "gain": -1.0,
+        "q": 0.7
+      }
+    ],
+    "jag_celli_legno": [
+      {
+        "type": "hp",
+        "f": 35
+      },
+      {
+        "type": "peak",
+        "f": 100,
+        "gain": 1.5,
+        "q": 0.8
+      },
+      {
+        "type": "peak",
+        "f": 260,
+        "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "jag_timpani": [
+      {
+        "type": "hp",
+        "f": 30
+      },
+      {
+        "type": "peak",
+        "f": 400,
+        "gain": -2.0,
+        "q": 1.0
+      },
+      {
+        "type": "peak",
+        "f": 3500,
+        "gain": 1.5,
+        "q": 1.0
+      }
+    ],
+    "jag_bassdrum": [
+      {
+        "type": "hp",
+        "f": 28
+      },
+      {
+        "type": "peak",
+        "f": 60,
+        "gain": 2.0,
+        "q": 0.9
+      },
+      {
+        "type": "peak",
+        "f": 350,
+        "gain": -3.0,
+        "q": 1.0
+      }
+    ],
+    "jag_conga": [
+      {
+        "type": "hp",
+        "f": 120
+      },
+      {
+        "type": "peak",
+        "f": 4500,
+        "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "synth:jag_synth_cluster": [
+      {
+        "type": "hp",
+        "f": 120
+      },
+      {
+        "type": "peak",
+        "f": 2800,
+        "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "synth:jag_synth_drone": [
+      {
+        "type": "hp",
+        "f": 40
+      },
+      {
+        "type": "peak",
+        "f": 220,
+        "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "synth:jag_synth_breath": [
+      {
+        "type": "hp",
+        "f": 800
+      },
+      {
+        "type": "peak",
+        "f": 6000,
+        "gain": -3.0,
+        "q": 1.0
+      }
+    ]
+  },
+  "seating": {
+    "jag_violins_trem": -0.45,
+    "jag_violins_stac": -0.3,
+    "jag_violins_harm": -0.2,
+    "jag_violas_stac": 0.1,
+    "jag_celli_marc": 0.35,
+    "jag_celli_sus": 0.35,
+    "jag_basses_stac": 0.55,
+    "jag_basses_sus": 0.55,
+    "jag_horns_marc": 0.4,
+    "jag_horns_sus": 0.4,
+    "jag_trombones_marc": 0.5,
+    "jag_trombones_sus": 0.5,
+    "jag_flutes_run": -0.35,
+    "jag_celli_legno": 0.2,
+    "jag_timpani": 0.0,
+    "jag_bassdrum": 0.0,
+    "jag_conga": 0.25,
+    "synth:jag_synth_cluster": 0.0,
+    "synth:jag_synth_drone": -0.1,
+    "synth:jag_synth_breath": 0.3
+  },
+  "spatial": {
+    "air_absorption_ref_distance": 3.0,
+    "air_absorption_damping": 0.45,
+    "min_air_cutoff_hz": 2200.0,
+    "direct_falloff_scale": 0.2,
+    "reverb_distance_scale": 0.8
+  },
+  "immersive": {
+    "enabled": true,
+    "height_by_role": {
+      "melody": 8,
+      "pad": 28,
+      "environment": 38,
+      "chord": 5,
+      "counter": 0,
+      "bass": 0,
+      "drum": 0,
+      "fx": 22
+    },
+    "max_elevation": 60,
+    "min_height_tracks": 2,
+    "gate": {
+      "max_late_iacc": 0.4
+    },
+    "engine": "hoa_bus",
+    "order": 5,
+    "decoder": "allrad",
+    "stereo_decode": "speakers",
+    "anchor_max_span_deg": 6.0,
+    "max_deg_per_sec": {
+      "anchor": 10.0,
+      "mover": 120.0
+    },
+    "stereo_layout": "stereo_bs775"
+  },
+  "name": "black_jaguar_mix"
+}

@@ -1,0 +1,22 @@
+{
+ "name": "green_call_and_answer",
+ "character": "A 30-second Western/Afro fusion cue: a kora and a balafon carry a 6/8 figure that turns to 9/8, a bowed violin answers, a cello holds the tonic, djembe and shekere carry the pulse, and an African forest bed sits under it. Judged as a melodic piece because the kora carries a figure, with a percussion section and a continuous ambience that the rows must treat as the arrangement, not as a fault.",
+ "flags": [],
+ "focus": {
+  "roles": [
+   "melody",
+   "lead",
+   "vocal"
+  ],
+  "label": "a line the ear can follow",
+  "reason": "the kora carries the cell, so a piece that declares this type must carry a figure; a lead or a vocal is checked exactly like a melody"
+ },
+ "rows": {
+  "tempo.audio": {
+   "mode": "relax",
+   "reason": "measured 192.5 BPM against the declared 96.0: the autocorrelation locked onto the eighth-note grid of a 6/8 ostinato (the beat tracker reads 97.5). The audio is at the written tempo; the row's own octave tolerance is what a compound-meter piece needs, set to 1 so a reading of exactly 2x or 0.5x the declared tempo is accepted Measured in the last render: master 96.5 BPM.",
+   "octave_ok": 1.0
+  }
+ },
+ "extends": "melodic"
+}

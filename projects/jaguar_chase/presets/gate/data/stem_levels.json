@@ -1,0 +1,559 @@
+{
+  "rows": [
+    {
+      "stem": "jag_bassdrum",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -18.24,
+          "expected_db": -19.03,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -18.72,
+          "expected_db": -16.82,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -17.47,
+          "expected_db": -14.88,
+          "dyn": 1.0
+        },
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -16.67,
+          "expected_db": -21.81,
+          "dyn": 0.45
+        }
+      ]
+    },
+    {
+      "stem": "jag_basses_stac",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -40.58,
+          "expected_db": -42.78,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -40.57,
+          "expected_db": -40.57,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -30.34,
+          "expected_db": -38.63,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_basses_sus",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -45.66,
+          "expected_db": -46.27,
+          "dyn": 0.45
+        },
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -44.34,
+          "expected_db": -43.49,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -39.91,
+          "expected_db": -41.28,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -37.55,
+          "expected_db": -39.34,
+          "dyn": 1.0
+        },
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -45.2,
+          "expected_db": -46.27,
+          "dyn": 0.45
+        },
+        {
+          "section": "outro",
+          "start_s": 73.0,
+          "measured_db": -51.85,
+          "expected_db": -52.49,
+          "dyn": 0.22
+        }
+      ]
+    },
+    {
+      "stem": "jag_celli_legno",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -44.84,
+          "expected_db": -40.11,
+          "dyn": 0.62
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -30.73,
+          "expected_db": -35.96,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_celli_marc",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -46.76,
+          "expected_db": -38.78,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -36.57,
+          "expected_db": -36.57,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -36.48,
+          "expected_db": -34.63,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_celli_sus",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -27.81,
+          "expected_db": -39.32,
+          "dyn": 0.45
+        },
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -37.07,
+          "expected_db": -36.54,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -36.54,
+          "expected_db": -34.32,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -32.11,
+          "expected_db": -32.39,
+          "dyn": 1.0
+        },
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -36.85,
+          "expected_db": -39.32,
+          "dyn": 0.45
+        }
+      ]
+    },
+    {
+      "stem": "jag_conga",
+      "table": [
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -24.66,
+          "expected_db": -25.89,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -25.08,
+          "expected_db": -23.95,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_flutes_run",
+      "table": [
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -16.7,
+          "expected_db": -15.67,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -14.15,
+          "expected_db": -13.73,
+          "dyn": 1.0
+        },
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -15.67,
+          "expected_db": -20.67,
+          "dyn": 0.45
+        }
+      ]
+    },
+    {
+      "stem": "jag_horns_marc",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -45.48,
+          "expected_db": -42.45,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -40.24,
+          "expected_db": -40.24,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -33.72,
+          "expected_db": -38.3,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_horns_sus",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -48.06,
+          "expected_db": -48.58,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -49.23,
+          "expected_db": -46.37,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -46.74,
+          "expected_db": -44.43,
+          "dyn": 1.0
+        },
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -46.61,
+          "expected_db": -51.36,
+          "dyn": 0.45
+        }
+      ]
+    },
+    {
+      "stem": "jag_synth_breath",
+      "table": [
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -30.32,
+          "expected_db": -30.16,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -27.96,
+          "expected_db": -28.23,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_synth_cluster",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -27.68,
+          "expected_db": -27.4,
+          "dyn": 0.45
+        },
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -24.39,
+          "expected_db": -24.62,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -24.62,
+          "expected_db": -22.4,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -20.27,
+          "expected_db": -20.46,
+          "dyn": 1.0
+        },
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -28.47,
+          "expected_db": -27.4,
+          "dyn": 0.45
+        }
+      ]
+    },
+    {
+      "stem": "jag_synth_drone",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -21.68,
+          "expected_db": -24.87,
+          "dyn": 0.45
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -22.35,
+          "expected_db": -19.87,
+          "dyn": 0.8
+        }
+      ]
+    },
+    {
+      "stem": "jag_timpani",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -28.04,
+          "expected_db": -28.66,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -21.64,
+          "expected_db": -26.45,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -26.93,
+          "expected_db": -24.51,
+          "dyn": 1.0
+        },
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -28.11,
+          "expected_db": -31.45,
+          "dyn": 0.45
+        }
+      ]
+    },
+    {
+      "stem": "jag_trombones_marc",
+      "table": [
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -34.26,
+          "expected_db": -32.93,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -29.55,
+          "expected_db": -30.99,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_trombones_sus",
+      "table": [
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -32.37,
+          "expected_db": -32.37,
+          "dyn": 0.45
+        }
+      ]
+    },
+    {
+      "stem": "jag_violas_stac",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -46.2,
+          "expected_db": -44.98,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -42.76,
+          "expected_db": -42.76,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -40.13,
+          "expected_db": -40.83,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_violins_harm",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -37.53,
+          "expected_db": -41.58,
+          "dyn": 0.45
+        },
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -41.58,
+          "expected_db": -38.8,
+          "dyn": 0.62
+        },
+        {
+          "section": "outro",
+          "start_s": 73.0,
+          "measured_db": -45.55,
+          "expected_db": -47.79,
+          "dyn": 0.22
+        }
+      ]
+    },
+    {
+      "stem": "jag_violins_stac",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -44.62,
+          "expected_db": -45.08,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -42.86,
+          "expected_db": -42.86,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -30.97,
+          "expected_db": -40.93,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "jag_violins_trem",
+      "table": [
+        {
+          "section": "stare",
+          "start_s": 0.0,
+          "measured_db": -49.76,
+          "expected_db": -50.65,
+          "dyn": 0.45
+        },
+        {
+          "section": "build",
+          "start_s": 11.0,
+          "measured_db": -53.55,
+          "expected_db": -47.87,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 22.0,
+          "measured_db": -47.87,
+          "expected_db": -45.65,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 43.0,
+          "measured_db": -43.85,
+          "expected_db": -43.72,
+          "dyn": 1.0
+        },
+        {
+          "section": "close",
+          "start_s": 68.0,
+          "measured_db": -42.34,
+          "expected_db": -50.65,
+          "dyn": 0.45
+        }
+      ]
+    }
+  ]
+}

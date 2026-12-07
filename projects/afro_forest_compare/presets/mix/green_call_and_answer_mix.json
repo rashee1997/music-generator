@@ -1,0 +1,63 @@
+{
+  "name": "green_call_and_answer_mix",
+  "character": "A 30-second Western/Afro fusion cue at 96 bpm in 6/8 turning to 9/8: a kora and a balafon carry the front, a cello holds the floor, djembe and shekere do the pulse, and a forest bed wraps around all of it. The mix keeps the kora's 900 Hz-3.4 kHz band free of the ambience and lets the leaf bed live in the sides.",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "lead_carve": {
+    "enabled": true,
+    "from_intent": true
+  },
+  "inst_eq": {
+    "kora": [
+      {
+        "type": "hp",
+        "f": 190.0
+      },
+      {
+        "type": "peak",
+        "f": 2600.0,
+        "gain": 1.5,
+        "q": 1.0
+      }
+    ],
+    "synth:balafon": [
+      {
+        "type": "peak",
+        "f": 1100.0,
+        "gain": -1.5,
+        "q": 1.2
+      }
+    ],
+    "cello_low": [
+      {
+        "type": "hp",
+        "f": 55.0
+      }
+    ],
+    "shekere": [
+      {
+        "type": "peak",
+        "f": 1000.0,
+        "gain": 4.0,
+        "q": 0.7
+      },
+      {
+        "type": "highshelf",
+        "f": 2200.0,
+        "gain": -12.0
+      }
+    ]
+  },
+  "level_by_role": {
+    "melody": 0.0,
+    "counter": -2.0,
+    "ostinato": -3.0,
+    "bass": -4.0,
+    "drum": -5.0,
+    "environment": -3.0
+  },
+  "mastering": {
+    "crest_floor_db": 9.0
+  },
+  "note": "only what differs from references/data/mix_defaults.json; mastering.highpass_hz stays the shipped 24 Hz"
+}

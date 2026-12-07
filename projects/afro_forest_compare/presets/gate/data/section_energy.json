@@ -1,0 +1,43 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.7378647873726218,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.23786478737262184,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 0.74 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "First Light, Wet Leaves",
+      "start_s": 0.0,
+      "end_s": 7.5,
+      "energy": 0.34,
+      "level_db": -22.00303180338824
+    },
+    {
+      "name": "Kora Call",
+      "start_s": 7.5,
+      "end_s": 16.875,
+      "energy": 0.62,
+      "level_db": -17.63056176467676
+    },
+    {
+      "name": "Drum Answer",
+      "start_s": 16.875,
+      "end_s": 22.5,
+      "energy": 0.86,
+      "level_db": -20.89760628467467
+    },
+    {
+      "name": "The Forest Keeps It",
+      "start_s": 22.5,
+      "end_s": 30.0,
+      "energy": 0.34,
+      "level_db": -30.38549202838727
+    }
+  ]
+}

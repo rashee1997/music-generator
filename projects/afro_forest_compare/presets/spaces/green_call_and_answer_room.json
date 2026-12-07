@@ -1,0 +1,44 @@
+{
+  "name": "green_call_and_answer_room",
+  "character": "A forest clearing, not a hall: almost no tail, a leafy early reflection from every side and a canopy that eats the top end, so distance reads as damping rather than as reverb.",
+  "room": {
+    "rt60": 1.6,
+    "pre_delay_ms": 16,
+    "hf_decay": 0.7,
+    "early_level": 0.3
+  },
+  "reflections": {
+    "ground_delay_ms": 9.2,
+    "ground_gain": 0.3,
+    "ground_cutoff_hz": 2600.0,
+    "lateral_delay_ms": 22.0,
+    "lateral_gain": 0.26,
+    "lateral_cutoff_hz": 2000.0,
+    "reverb_decay_s": 1.5,
+    "ceiling_delay_ms": 18.0,
+    "ceiling_gain": 0.24,
+    "rear_delay_ms": 28.0,
+    "rear_gain": 0.22
+  },
+  "distance": {
+    "ref_m": 1.5,
+    "falloff": 0.22,
+    "air_damping": 0.55,
+    "min_cutoff_hz": 2700.0,
+    "reverb_exponent": 0.55,
+    "pre_delay_law": {
+      "base_ms": 30.0,
+      "per_m": 3.0,
+      "max_ms": 40.0
+    }
+  },
+  "binaural": {
+    "bed": false,
+    "spot": true
+  },
+  "sources": [
+    "The shipped forest_canopy room carries hf_decay 0.45 and a 2.8 s tail; a clearing is more open, so this one carries hf_decay 0.7 and rt60 1.6",
+    "KB sfx-ambience law 4 (the music sits in the centre with no pre-delay; the place sits around it)",
+    "STARTING VALUE: rt60, reflection delays and distance law are estimates for an open forest, not measurements of a site"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "description": "celli_marc of the chase orchestra, played by the General MIDI SoundFont sound \"cello\" (no SFZ)",
+  "role": "bass",
+  "gm": "cello",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": 30.0,
+    "distance": 3.3,
+    "elevation": 0.0
+  },
+  "gain_db": -4.0,
+  "reverb": 0.16,
+  "name": "jag_celli_marc"
+}

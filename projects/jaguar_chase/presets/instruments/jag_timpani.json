@@ -1,0 +1,19 @@
+{
+  "description": "timpani of the chase orchestra, played by the General MIDI SoundFont sound \"timpani\" (no SFZ)",
+  "role": "drum",
+  "gm": "timpani",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 12.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 7.0
+  },
+  "spatial": {
+    "azimuth": -60.0,
+    "distance": 3.3,
+    "elevation": 0.0
+  },
+  "gain_db": -5.0,
+  "reverb": 0.24,
+  "name": "jag_timpani"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "emotion_arc",
+  "character": "Wonder at a place that is alive, then delight when the hands answer, then calm: the forest is the constant and the music is what visits it.",
+  "provenance": "The words come from the brief (quoted), from the sheet's feel list and section roles, and from the research notes listed under `research`. Valence and arousal are read from references/data/presets/intent/valence_arousal.json, never typed here.",
+  "brief": "\"create a 30 sec audio ... full culture mix of westrn and afro , enviroinemnet is african deep forest us realistic ambience fro resarch its\" and \"be creative dont lock into 4/4 , use dynamic 6/8 like that\"",
+  "research": [
+    "reports/research_west_african_kora_and_balafon_with_western_cello_african_rainforest_bio_acoustics_and_ambience.md",
+    "reports/research_african_deep_forest_ambience_canopy_air_cicadas_leaf_drip_distant_birds.md",
+    "knowledgebase/cultures/african.md"
+  ],
+  "sections": [
+    {
+      "section": "First Light, Wet Leaves",
+      "emotions": [
+        "wonder",
+        "calm"
+      ],
+      "why": "the brief asks for the African deep forest, and the first section is the place alone: the kora states one cell and the forest is louder than the music, which is what makes a listener look around"
+    },
+    {
+      "section": "Kora Call",
+      "emotions": [
+        "hopeful"
+      ],
+      "why": "the balafon and djembe enter as an answer, which is the fusion's turn: the research's call-and-response shape (one voice at a time) is what carries the lift here rather than a louder chord"
+    },
+    {
+      "section": "Drum Answer",
+      "emotions": [
+        "joyful"
+      ],
+      "why": "the meter opens to 9/8 and the hands take over: the brief asks for a dynamic 6/8, and its peak is the moment the compound pulse widens, not a hit"
+    },
+    {
+      "section": "The Forest Keeps It",
+      "emotions": [
+        "calm",
+        "dreamy"
+      ],
+      "why": "the brief asks for the forest as the environment, so the piece ends inside it: one D left ringing under the cicadas, nothing resolved by force"
+    }
+  ]
+}

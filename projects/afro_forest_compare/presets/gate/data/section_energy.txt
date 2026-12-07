@@ -1,0 +1,6 @@
+rho: 0.738
+section,start_s,end_s,promised,level_db
+First Light, Wet Leaves,0.00,7.50,0.340,-22.00
+Kora Call,7.50,16.88,0.620,-17.63
+Drum Answer,16.88,22.50,0.860,-20.90
+The Forest Keeps It,22.50,30.00,0.340,-30.39

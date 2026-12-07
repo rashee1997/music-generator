@@ -1,0 +1,192 @@
+{
+  "kind": "instrument",
+  "name": "jag_synth_breath",
+  "engine": "instrument/2",
+  "summary": "Custom modelled breath texture: a bowed string pushed toward bow-hair noise (25% noise mix, strong bow-noise voice) for the jungle closing in overhead. Physically modelled (instrument/2), not a SoundFont sample.",
+  "range": [
+    55,
+    100
+  ],
+  "sustain": true,
+  "articulation": "legato",
+  "velocity": {
+    "level_exp": 1.15
+  },
+  "registers": [
+    {
+      "from": 89,
+      "to": 100,
+      "why": "A mode bank of 16 partials aliases above E6: the top of the instrument keeps 8, which is also where a real violin's upper partials have left the useful band.",
+      "voices": {
+        "string": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "law": "string",
+              "f1": "note",
+              "n": 8,
+              "t60": 0.2,
+              "damp_exp": 0.2,
+              "gain_exp": 0.0,
+              "strike_spread": 0.03
+            },
+            {
+              "kind": "formant",
+              "formants": [
+                [
+                  290,
+                  300,
+                  1.0
+                ],
+                [
+                  900,
+                  2500,
+                  0.55
+                ],
+                [
+                  3000,
+                  2200,
+                  0.95
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "voices": [
+    {
+      "name": "string",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 12,
+        "noise_mix": 0.25,
+        "attack": 0.08,
+        "jitter": 0.004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 16,
+          "t60": 0.2,
+          "damp_exp": 0.2,
+          "gain_exp": 0.0,
+          "strike_spread": 0.03
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              290,
+              300,
+              1.0
+            ],
+            [
+              900,
+              2500,
+              0.55
+            ],
+            [
+              3000,
+              2200,
+              0.95
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 6.0,
+        "cents": 22,
+        "delay_s": 0.2,
+        "ease_s": 0.3
+      },
+      "velocity": {
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "bow",
+      "gain_db": -16.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          1800,
+          9000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 8.0
+      }
+    }
+  ],
+  "notes": "The bowed string is driven by stick-slip, and its steady motion is a Helmholtz sawtooth: a periodic source with 1/h partials is that motion, and the string's modes are what the body sees. A friction model would be the bow itself and would take an envelope, not a note, to sound right (the engine's friction source is a surface read at a speed, which is a rub, not a bow). The body is a series formant stage: A0 near 290 Hz, a body floor through the midrange, and the broad 2.5-3 kHz bridge hill, which is why a violin keeps its identity across the register. Bow hair is its own noise voice so it is audible at pp and vanishes at ff (soft_gain_db).",
+  "sources": [
+    "Wolfe (UNSW), 'The bowed string': bowing maintains the rich harmonic spectrum, and a plucked string's high harmonics fade first. https://phys.unsw.edu.au/jw/Bows.html",
+    "Fletcher & Rossing, The Physics of Musical Instruments, 2nd ed. (1998): bowed-string spectra fall about 6 dB/octave; a good violin body has a dip between 1 and 2 kHz and a broad peak near 3 kHz.",
+    "Serafin & Smith (CCRMA), bowed-string physical models; Helmholtz motion (stick-slip) as the source.",
+    "Potter (1980), Applebaum (1986), Rolland et al. (2000), collected in 'A Pilot Study of Relationships Between Pitch Register and Dynamic Level and Vibrato Rate and Width in Professional Violinists' (2010): performers' vibrato 5-7.5 Hz.",
+    "Evenant, Film Scoring: Introduction To Action Cues (2024): high rhythmic activity, minor-second/tritone/cluster dissonance for tension. https://www.evenant.com/articles/film-scoring-introduction-to-action-cues"
+  ],
+  "spatial": {
+    "azimuth": 60.0,
+    "distance": 3.52,
+    "elevation": 34.0,
+    "trajectory": {
+      "mode": "keyframes",
+      "keyframes": [
+        {
+          "section": "chase",
+          "bar": 1,
+          "azimuth": 70.0,
+          "elevation": 24.0,
+          "distance": 7.0
+        },
+        {
+          "section": "climax",
+          "bar": 1,
+          "azimuth": 10.0,
+          "elevation": 48.0,
+          "distance": 5.5
+        },
+        {
+          "section": "close",
+          "bar": 1,
+          "azimuth": -35.0,
+          "elevation": 18.0,
+          "distance": 6.8
+        },
+        {
+          "section": "outro",
+          "bar": 1,
+          "azimuth": -60.0,
+          "elevation": 8.0,
+          "distance": 7.5
+        }
+      ]
+    }
+  },
+  "character": "Custom modelled breath texture: a bowed string pushed toward bow-hair noise (25% noise mix, strong bow-noise voice) for the jungle closing in overhead. Physically modelled (instrument/2), not a SoundFont sample.",
+  "family": "bowed"
+}

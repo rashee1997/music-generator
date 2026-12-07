@@ -1,0 +1,28 @@
+{
+  "name": "kora",
+  "instrument": "harp",
+  "description": "Kora: a 21-string calabash harp-lute, played here by the General MIDI harp (the nearest GM pluck).",
+  "character": "Kora plucked close to the listener: the thumbs running a kumbengo figure under the melody, each note left to ring instead of being damped.",
+  "family": "plucked",
+  "role": "melody",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 4.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": -6.0,
+    "elevation": 2.0,
+    "distance": 1.8,
+    "space": "green_call_and_answer_room",
+    "binaural": false
+  },
+  "gain_db": -4.5,
+  "reverb": 0.26,
+  "sources": [
+    "knowledgebase/cultures/african.md section 2.1 (kora: 21-string calabash harp-lute, thumbs and index fingers in interlocking polyrhythmic arpeggios; kumbengo ostinato vs birimintingo runs)",
+    "references/scoring/world-music.md section 3 (Africa: kora -> harp)",
+    "STARTING VALUE: seating and level; the GM harp is a stand-in, not a kora recording"
+  ]
+}

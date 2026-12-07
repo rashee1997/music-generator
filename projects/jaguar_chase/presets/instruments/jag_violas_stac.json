@@ -1,0 +1,19 @@
+{
+  "description": "violas_stac of the chase orchestra, played by the General MIDI SoundFont sound \"viola\" (no SFZ)",
+  "role": "chord",
+  "gm": "viola",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": 0.0,
+    "distance": 3.3,
+    "elevation": 18.0
+  },
+  "gain_db": -5.0,
+  "reverb": 0.18,
+  "name": "jag_violas_stac"
+}

@@ -1,0 +1,30 @@
+{
+  "name": "shekere",
+  "gm": "standard",
+  "description": "Shekere (beaded gourd rattle) on the GM shaker key: the offbeat air of the 6/8.",
+  "character": "Beads on a gourd, shaking the offbeats: a dry airy tick that never becomes a hi-hat.",
+  "role": "drum",
+  "mechanics_class": "percussion",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 2.0,
+    "drift_ms": 3.0,
+    "vel_sigma": 7.0
+  },
+  "spatial": {
+    "azimuth": 58.0,
+    "elevation": 4.0,
+    "distance": 4.0,
+    "space": "green_call_and_answer_room",
+    "binaural": true
+  },
+  "gain_db": -6.0,
+  "reverb": 0.12,
+  "onset_fade_ms": 3.0,
+  "sources": [
+    "knowledgebase/cultures/african.md section 2.2 (the axatse beaded gourd: down on the bell strokes, up against the palm in the spaces)",
+    "references/scoring/world-music.md section 3 (shekere/hosho: GM shaker stand-ins)",
+    "STARTING VALUE: seating and level"
+  ],
+  "onset_fade_all": true
+}

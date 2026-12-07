@@ -1,0 +1,19 @@
+{
+  "description": "basses_stac of the chase orchestra, played by the General MIDI SoundFont sound \"contrabass\" (no SFZ)",
+  "role": "bass",
+  "gm": "contrabass",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": 90.0,
+    "distance": 3.3,
+    "elevation": 0.0
+  },
+  "gain_db": -5.0,
+  "reverb": 0.14,
+  "name": "jag_basses_stac"
+}

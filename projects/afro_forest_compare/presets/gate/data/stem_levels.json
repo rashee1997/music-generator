@@ -1,0 +1,181 @@
+{
+  "rows": [
+    {
+      "stem": "balafon",
+      "table": [
+        {
+          "section": "First Light, Wet Leaves",
+          "start_s": 0.0,
+          "measured_db": -28.12,
+          "expected_db": -30.24,
+          "dyn": 0.34
+        },
+        {
+          "section": "Kora Call",
+          "start_s": 7.5,
+          "measured_db": -26.38,
+          "expected_db": -25.03,
+          "dyn": 0.62
+        },
+        {
+          "section": "Drum Answer",
+          "start_s": 16.875,
+          "measured_db": -24.03,
+          "expected_db": -22.18,
+          "dyn": 0.86
+        },
+        {
+          "section": "The Forest Keeps It",
+          "start_s": 22.5,
+          "measured_db": -31.45,
+          "expected_db": -30.24,
+          "dyn": 0.34
+        }
+      ]
+    },
+    {
+      "stem": "cello",
+      "table": [
+        {
+          "section": "First Light, Wet Leaves",
+          "start_s": 0.0,
+          "measured_db": -47.28,
+          "expected_db": -50.63,
+          "dyn": 0.34
+        },
+        {
+          "section": "Kora Call",
+          "start_s": 7.5,
+          "measured_db": -41.08,
+          "expected_db": -45.41,
+          "dyn": 0.62
+        },
+        {
+          "section": "Drum Answer",
+          "start_s": 16.875,
+          "measured_db": -47.99,
+          "expected_db": -42.57,
+          "dyn": 0.86
+        },
+        {
+          "section": "The Forest Keeps It",
+          "start_s": 22.5,
+          "measured_db": -53.6,
+          "expected_db": -50.63,
+          "dyn": 0.34
+        }
+      ]
+    },
+    {
+      "stem": "djembe",
+      "table": [
+        {
+          "section": "Kora Call",
+          "start_s": 7.5,
+          "measured_db": -24.15,
+          "expected_db": -24.15,
+          "dyn": 0.62
+        },
+        {
+          "section": "Drum Answer",
+          "start_s": 16.875,
+          "measured_db": -23.29,
+          "expected_db": -21.31,
+          "dyn": 0.86
+        },
+        {
+          "section": "The Forest Keeps It",
+          "start_s": 22.5,
+          "measured_db": -26.97,
+          "expected_db": -29.37,
+          "dyn": 0.34
+        }
+      ]
+    },
+    {
+      "stem": "kora",
+      "table": [
+        {
+          "section": "First Light, Wet Leaves",
+          "start_s": 0.0,
+          "measured_db": -44.1,
+          "expected_db": -48.19,
+          "dyn": 0.34
+        },
+        {
+          "section": "Kora Call",
+          "start_s": 7.5,
+          "measured_db": -38.97,
+          "expected_db": -42.97,
+          "dyn": 0.62
+        },
+        {
+          "section": "Drum Answer",
+          "start_s": 16.875,
+          "measured_db": -46.29,
+          "expected_db": -40.13,
+          "dyn": 0.86
+        },
+        {
+          "section": "The Forest Keeps It",
+          "start_s": 22.5,
+          "measured_db": -52.49,
+          "expected_db": -48.19,
+          "dyn": 0.34
+        }
+      ]
+    },
+    {
+      "stem": "shekere",
+      "table": [
+        {
+          "section": "Kora Call",
+          "start_s": 7.5,
+          "measured_db": -68.83,
+          "expected_db": -68.83,
+          "dyn": 0.62
+        },
+        {
+          "section": "Drum Answer",
+          "start_s": 16.875,
+          "measured_db": -67.34,
+          "expected_db": -65.99,
+          "dyn": 0.86
+        },
+        {
+          "section": "The Forest Keeps It",
+          "start_s": 22.5,
+          "measured_db": -71.19,
+          "expected_db": -74.05,
+          "dyn": 0.34
+        }
+      ]
+    },
+    {
+      "stem": "violin",
+      "table": [
+        {
+          "section": "Kora Call",
+          "start_s": 7.5,
+          "measured_db": -18.7,
+          "expected_db": -18.7,
+          "dyn": 0.62
+        },
+        {
+          "section": "Drum Answer",
+          "start_s": 16.875,
+          "measured_db": -18.17,
+          "expected_db": -15.86,
+          "dyn": 0.86
+        },
+        {
+          "section": "The Forest Keeps It",
+          "start_s": 22.5,
+          "measured_db": -19.36,
+          "expected_db": -23.92,
+          "dyn": 0.34
+        }
+      ]
+    }
+  ]
+}

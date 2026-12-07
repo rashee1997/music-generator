@@ -1,0 +1,26 @@
+{
+  "name": "cello_low",
+  "instrument": "cello",
+  "description": "One low bowed cello holding the tonic, retriggered each bar so the sample never dies.",
+  "character": "A cello low in the clearing, bow changes on the bar line, no vibrato but the natural swell of a long note: the Western half of the piece holding the floor under the kora.",
+  "family": "bowed",
+  "role": "bass",
+  "spatial": {
+    "azimuth": 14.0,
+    "elevation": -4.0,
+    "distance": 2.4,
+    "space": "green_call_and_answer_room",
+    "binaural": true
+  },
+  "gain_db": -9.0,
+  "reverb": 0.22,
+  "sources": [
+    "knowledgebase/cultures/western.md (the low bowed line as the floor of the harmony)",
+    "knowledgebase/sound-design/performance-features.md (a sustained part is retriggered each bar, because a sampled sustained note dies)",
+    "STARTING VALUE: seating and level; nothing auditioned"
+  ],
+  "articulation": {
+    "gate": 1.0,
+    "overlap_ms": 25
+  }
+}

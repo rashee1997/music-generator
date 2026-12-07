@@ -1,0 +1,19 @@
+{
+  "description": "violins_stac of the chase orchestra, played by the General MIDI SoundFont sound \"violin\" (no SFZ)",
+  "role": "melody",
+  "gm": "violin",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 8.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": -30.0,
+    "distance": 3.52,
+    "elevation": 18.0
+  },
+  "gain_db": -3.0,
+  "reverb": 0.18,
+  "name": "jag_violins_stac"
+}

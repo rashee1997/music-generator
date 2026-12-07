@@ -1,0 +1,22 @@
+stem,section,measured_db,expected_db,dyn
+balafon,First Light, Wet Leaves,-28.12,-30.24,0.34
+balafon,Kora Call,-26.38,-25.03,0.62
+balafon,Drum Answer,-24.03,-22.18,0.86
+balafon,The Forest Keeps It,-31.45,-30.24,0.34
+cello,First Light, Wet Leaves,-47.28,-50.63,0.34
+cello,Kora Call,-41.08,-45.41,0.62
+cello,Drum Answer,-47.99,-42.57,0.86
+cello,The Forest Keeps It,-53.6,-50.63,0.34
+djembe,Kora Call,-24.15,-24.15,0.62
+djembe,Drum Answer,-23.29,-21.31,0.86
+djembe,The Forest Keeps It,-26.97,-29.37,0.34
+kora,First Light, Wet Leaves,-44.1,-48.19,0.34
+kora,Kora Call,-38.97,-42.97,0.62
+kora,Drum Answer,-46.29,-40.13,0.86
+kora,The Forest Keeps It,-52.49,-48.19,0.34
+shekere,Kora Call,-68.83,-68.83,0.62
+shekere,Drum Answer,-67.34,-65.99,0.86
+shekere,The Forest Keeps It,-71.19,-74.05,0.34
+violin,Kora Call,-18.7,-18.7,0.62
+violin,Drum Answer,-18.17,-15.86,0.86
+violin,The Forest Keeps It,-19.36,-23.92,0.34

@@ -1,0 +1,85 @@
+{
+  "duration_s": 31.48312925170068,
+  "sections": [
+    {
+      "name": "First Light, Wet Leaves",
+      "start_s": 0.0,
+      "end_s": 7.5,
+      "dyn": 0.34
+    },
+    {
+      "name": "Kora Call",
+      "start_s": 7.5,
+      "end_s": 16.875,
+      "dyn": 0.62
+    },
+    {
+      "name": "Drum Answer",
+      "start_s": 16.875,
+      "end_s": 22.5,
+      "dyn": 0.86
+    },
+    {
+      "name": "The Forest Keeps It",
+      "start_s": 22.5,
+      "end_s": 30.0,
+      "dyn": 0.34
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "cello",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "forest",
+      "PASS"
+    ],
+    [
+      3.7965,
+      "stem.tick",
+      "balafon",
+      "PASS"
+    ],
+    [
+      9.7574,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      12.2861,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      12.9107,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      14.7671,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      15.3806,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      16.6493,
+      "clicks",
+      "master",
+      "FAIL"
+    ]
+  ]
+}

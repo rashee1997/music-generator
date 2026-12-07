@@ -1,0 +1,762 @@
+{
+ "stamp": "20261207T162611",
+ "project": "amazon-jaguar-sf2",
+ "level": "FAIL",
+ "sources": {
+  "score": "D:\\Vasima\\test-sfx\\amazon-jaguar-sf2\\scores\\chase_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "21 processed stems from .cache/mix",
+  "master": "out\\_draft_amazon_jaguar_sf2.wav",
+  "verdict": "2026-12-07T09:30:39Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -1.0,
+   "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 167 event(s) rejected as a dense burst, 64 as a steep attack; max cluster span 1.338 ms"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master",
+   "stems"
+  ],
+  "skipped": {}
+ },
+ "model": {
+  "first_order": true,
+  "rows": 24,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.jag_violins_stac",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "jag_violins_stac",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_stac high shelf at 5500 Hz: inst_eq[\"jag_violins_stac\"]"
+   },
+   {
+    "id": "hf.jag_conga",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "jag_conga",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_conga high shelf at 5500 Hz: inst_eq[\"jag_conga\"]"
+   },
+   {
+    "id": "gain.jag_violins_stac",
+    "domain": "stems",
+    "kind": "gain",
+    "stem": "jag_violins_stac",
+    "current": -3.0,
+    "lo": -9.0,
+    "hi": 3.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_stac instrument trim"
+   },
+   {
+    "id": "inst_eq.jag_violins_stac.0",
+    "domain": "stems",
+    "kind": "eq",
+    "stem": "jag_violins_stac",
+    "current": -1.0,
+    "lo": -13.0,
+    "hi": 11.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_stac peak 3536 Hz q1"
+   },
+   {
+    "id": "note.jag_violins_stac.d",
+    "domain": "stems",
+    "kind": "note_len",
+    "stem": "jag_violins_stac",
+    "current": 0.1708,
+    "lo": 0.11080000000000001,
+    "hi": 0.2308,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "jag_violins_stac written note length (mean 0.1708 beats)"
+   }
+  ]
+ },
+ "plan": {
+  "status": "replay",
+  "worst_safety": -1.0,
+  "deltas": {
+   "hf.jag_conga": -3.0,
+   "hf.jag_violins_stac": -3.0
+  },
+  "clearing": {
+   "hf.jag_conga": -3.0,
+   "hf.jag_violins_stac": -3.0
+  },
+  "predicted": {
+   "clicks::-": [
+    -1.0,
+    -1.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.03392832850880293,
+    0.03392832850880293
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09975402801394087,
+    0.09975402801394087
+   ],
+   "stem.dc::jag_violins_stac": [
+    0.09993851906923693,
+    0.09993851906923693
+   ],
+   "stem.clipping::jag_violins_stac": [
+    0.0,
+    0.0
+   ],
+   "stem.clicks::jag_violins_stac": [
+    0.0,
+    0.0
+   ],
+   "stem.dropout::jag_violins_stac": [
+    1.0,
+    1.0
+   ],
+   "stem.cut::jag_violins_stac": [
+    2.0,
+    2.0
+   ],
+   "stem.edge::jag_violins_stac": [
+    1.0,
+    1.0
+   ],
+   "stem.dead::jag_violins_stac": [
+    2.0,
+    2.0
+   ],
+   "stem.flatness::jag_violins_stac": [
+    2.0,
+    2.0
+   ]
+  },
+  "conflicts": [
+   {
+    "lever": "hf.jag_violins_stac",
+    "text": "jag_violins_stac high shelf at 5500 Hz: inst_eq[\"jag_violins_stac\"]",
+    "unit": "dB",
+    "feasible": [
+     9.0,
+     0.0
+    ],
+    "bounds": [
+     -12.0,
+     0.0
+    ],
+    "rows": [
+     {
+      "row": "clicks",
+      "needs": 9.0,
+      "safety": -1.0
+     }
+    ],
+    "why": "jag_violins_stac high shelf at 5500 Hz: inst_eq[\"jag_violins_stac\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
+   }
+  ],
+  "closed": [],
+  "burned": [],
+  "notes": [
+   "no admissible move improves the binding rows: every lever is burned, closed or already optimal",
+   "clearing set read from a replay through the gate's own checker, not from the linear model; the next render is the measurement"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -3.0,
+     "hf.jag_violins_stac": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0,
+    "proved": true
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -3.0,
+     "hf.jag_violins_stac": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -6.0,
+     "hf.jag_violins_stac": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -3.0,
+     "hf.jag_violins_stac": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -6.0,
+     "hf.jag_violins_stac": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -9.0,
+     "hf.jag_violins_stac": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -6.0,
+     "hf.jag_violins_stac": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -9.0,
+     "hf.jag_violins_stac": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -9.0,
+     "hf.jag_violins_stac": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "iterative",
+    "value": 0,
+    "baseline": 1,
+    "near3": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "times": [],
+    "verdict": "clears",
+    "moves": {
+     "hf.jag_conga": -3.0,
+     "hf.jag_bassdrum": -3.0
+    },
+    "robust": 0.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_violins_stac": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_conga": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 1.37,
+    "moves": {
+     "hf.jag_violins_stac": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   }
+  ]
+ },
+ "forensics": [
+  {
+   "t": 63.0166,
+   "step": 0.02199,
+   "threshold": 0.02136,
+   "over_threshold_db": 0.25,
+   "z": 8.2,
+   "kind": "coincident transients",
+   "trusted": true,
+   "fit_ratio": 0.91,
+   "owners": [
+    {
+     "stem": "jag_conga",
+     "share": 0.572,
+     "signed": 0.01337
+    },
+    {
+     "stem": "jag_violins_stac",
+     "share": 0.232,
+     "signed": 0.00541
+    }
+   ],
+   "raw_step_fs": 0.0487,
+   "notes": [
+    {
+     "track": "jag_conga",
+     "pitch": 63,
+     "velocity": 80,
+     "onset_s": 63.0191,
+     "after_onset_ms": -2.5,
+     "written_len": 0.2
+    },
+    {
+     "track": "jag_violins_stac",
+     "pitch": 81,
+     "velocity": 64,
+     "onset_s": 63.0,
+     "after_onset_ms": 16.6,
+     "written_len": 0.3
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "clicks: sham replay (no change) reproduces the gate's 1 event(s) exactly (decomposition R^2 0.95); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 1.4 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.95); gains forest_night 13.76, jag_bassdrum 1.20, jag_basses_stac 1.74, jag_basses_sus 1.58, jag_celli_legno 2.10, jag_celli_marc 1.75, jag_celli_sus 1.56, jag_conga 0.96, jag_flutes_run 1.35, jag_horns_marc 1.00, jag_horns_sus 1.05, jag_synth_breath 0.21, jag_synth_cluster 0.07, jag_timpani 0.86, jag_trombones_marc 1.03, jag_trombones_sus 1.01, jag_violas_stac 1.50, jag_violins_harm 1.33, jag_violins_stac 1.83, jag_violins_trem 1.52",
+  "event 63.017s [coincident transients] jag_conga 57%, jag_violins_stac 23%; step 0.0220 vs threshold 0.0214 (+0.2 dB over); nearest onset jag_conga p63 v80 -2 ms",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (1, 2, 4, 3) -> (0, 1, 0, 0) after jag_conga -3 dB, jag_bassdrum -3 dB",
+  "jag_violins_stac: the tightest gap in the score is 4 ms at beat spacing 0.448 s (134 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "jag_violins_stac: the tightest gap in the score is 4 ms at beat spacing 0.448 s (134 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "risk closure: the levers that move this row belong to jag_violins_stac, so every row of those stems was loaded as a constraint before the plan was solved"
+ ]
+}

@@ -1,0 +1,60 @@
+stem gate: 0 FAIL, 0 WARN, 59 rows, profile green_call_and_answer, 146 ms
+[PASS] stem.dc: stem "balafon": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "balafon": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "balafon": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "balafon": longest hole 0 ms (limit 20-1000 ms), floor -75.4 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "balafon": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "balafon": audible span 3.715-28.880 s against score notes 3.750-27.188 s: leading silence -35 ms, trailing silence -1692 ms (limit 25 ms)
+[PASS] stem.tick: stem "balafon": onset autocorrelation 0.49 at a 313 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 58 strong onset(s) of 505, 37 on the grid, IOI CV 0.528; peak rise 5.53 dB at those onsets over 58 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00; not a tick: 100% of the part's written notes start on that period, so the pulse is in the score
+[PASS] stem.dead: stem "balafon": own median -27.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dc: stem "cello": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "cello": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "cello": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "cello": longest hole 0 ms (limit 20-1000 ms), floor -90.8 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "cello": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "cello": audible span 0.000-30.535 s against score notes 0.000-30.000 s: leading silence 0 ms, trailing silence -535 ms (limit 25 ms)
+[PASS] stem.tick: stem "cello": onset autocorrelation 0.48 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 124 strong onset(s) of 327, 52 on the grid, IOI CV 2.027; peak rise 0.01 dB at those onsets over 124 onset(s) (min 3); tempogram peak ratio 0.84, PLP peak ratio 1.00
+[PASS] stem.dead: stem "cello": own median -47.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.flatness: stem "cello": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+[PASS] stem.dc: stem "djembe": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
+[PASS] stem.clipping: stem "djembe": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "djembe": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 19 event(s) rejected as a dense burst, 14 as a steep attack; max cluster span 1.293 ms
+[INFO] stem.dropout: stem "djembe": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+[INFO] stem.cut: stem "djembe": not applied: a percussive stem has no sustained level to cut at a section boundary
+[INFO] stem.edge: stem "djembe": not applied: a percussive note length is a trigger, not a sound length
+[INFO] stem.tick: stem "djembe": not applied: a percussive stem is allowed a pulse
+[PASS] stem.dead: stem "djembe": own median -24.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.dc: stem "forest": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "forest": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "forest": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "forest": longest hole 0 ms (limit 20-1000 ms), floor -89.9 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "forest": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.tick: stem "forest": onset autocorrelation 0.45 at a 128 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 270 strong onset(s) of 270, 92 on the grid, IOI CV 0.321; peak rise 1.63 dB at those onsets over 270 onset(s) (min 3); tempogram peak ratio 0.73, PLP peak ratio 0.99
+[PASS] stem.dc: stem "kora": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "kora": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "kora": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "kora": longest hole 0 ms (limit 20-1000 ms), floor -93.1 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "kora": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "kora": audible span 0.000-30.565 s against score notes 0.000-30.000 s: leading silence 0 ms, trailing silence -565 ms (limit 25 ms)
+[PASS] stem.dead: stem "kora": own median -45.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.flatness: stem "kora": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+[PASS] stem.dc: stem "shekere": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "shekere": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "shekere": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 27 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[INFO] stem.dropout: stem "shekere": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+[INFO] stem.cut: stem "shekere": not applied: a percussive stem has no sustained level to cut at a section boundary
+[INFO] stem.edge: stem "shekere": not applied: a percussive note length is a trigger, not a sound length
+[INFO] stem.tick: stem "shekere": not applied: a percussive stem is allowed a pulse
+[PASS] stem.dead: stem "shekere": own median -68.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.dc: stem "violin": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "violin": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "violin": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "violin": longest hole 0 ms (limit 20-1000 ms), floor -67.0 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "violin": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[PASS] stem.edge: stem "violin": audible span 9.395-24.345 s against score notes 9.375-24.062 s: leading silence 20 ms, trailing silence -282 ms (limit 25 ms)
+[PASS] stem.dead: stem "violin": own median -18.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.flatness: stem "violin": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+[INFO] piece_type: green_call_and_answer (declared)
+[INFO] focus: judged around a line the ear can follow
+[INFO] focus: the kora carries the cell, so a piece that declares this type must carry a figure; a lead or a vocal is checked exactly like a melody
+[INFO] gate_relax: tempo.audio: octave_ok=1.0 (measured 192.5 BPM against the declared 96.0: the autocorrelation locked onto the eighth-note grid of a 6/8 ostinato (the beat tracker reads 97.5). The audio is at the written tempo; the row's own octave tolerance is what a compound-meter piece needs, set to 1 so a reading of exactly 2x or 0.5x the declared tempo is accepted Measured in the last render: master 96.5 BPM.)

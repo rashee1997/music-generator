@@ -1,0 +1,31 @@
+{
+  "name": "performance",
+  "character": "Three takes of every repeated note and slurred joins on the bowed line: the balafon's hard mallet lands on a slightly different part of the bar each time, and the violin phrase is bowed across the barline instead of re-attacked. This is the file the A/B comparison flips.",
+  "round_robin": {
+    "roles": [
+      "ostinato",
+      "counter"
+    ],
+    "takes": 1,
+    "variation": 0.0
+  },
+  "legato": {
+    "roles": [
+      "counter"
+    ],
+    "window_s": 0.12,
+    "crossfade_ms": 30.0,
+    "articulations": [
+      "legato",
+      "slur"
+    ],
+    "enabled": false
+  },
+  "release": {
+    "enabled": false
+  },
+  "mics": {
+    "enabled": false
+  },
+  "note": "A/B comparison: this file is the only thing flipped between the two renders. A/B comparison: this file is the only thing flipped between the two renders. deep-merges over references/data/presets/performance/performance.json. The roles are narrowed to the two parts that can deliver: the modelled balafon (ostinato) and the modelled violin (counter). A SoundFont part here plays GeneralUser GS, which holds one sample per key and no key-off, transition or second microphone set - measured by soundbank_audit.py - so `release` and `mics` are turned off for this project instead of being a promise the bank cannot keep, and `preflight.performance_features` would name each part that asked for one. The A/B comparison flips `takes`, `variation` and the legato articulation list, nothing else."
+}

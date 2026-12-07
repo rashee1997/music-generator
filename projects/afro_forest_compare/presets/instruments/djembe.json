@@ -1,0 +1,46 @@
+{
+  "name": "djembe",
+  "gm": "standard",
+  "description": "Djembe strokes on GM percussion keys: bass, tone and slap.",
+  "character": "A djembe a few metres back: bass, tone and slap, the hands not quite on the grid.",
+  "family": "struck_membrane",
+  "role": "drum",
+  "mechanics_class": "percussion",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 3.0,
+    "drift_ms": 4.0,
+    "vel_sigma": 6.0
+  },
+  "spatial": {
+    "azimuth": -62.0,
+    "elevation": -2.0,
+    "distance": 4.4,
+    "space": "green_call_and_answer_room",
+    "binaural": true
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 70.0
+    },
+    {
+      "type": "peak",
+      "f": 380.0,
+      "gain": 1.0,
+      "q": 1.0
+    },
+    {
+      "type": "lp",
+      "f": 9000.0
+    }
+  ],
+  "gain_db": -6.0,
+  "reverb": 0.14,
+  "onset_fade_ms": 1.5,
+  "sources": [
+    "knowledgebase/cultures/african.md section 2.1 (djembe: high-tension goblet drum, three strokes - bass, tone, slap)",
+    "references/scoring/world-music.md section 3 (percussion: djembe_bass/tone/slap on the standard kit)",
+    "STARTING VALUE: seating, level and onset ramp"
+  ]
+}

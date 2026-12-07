@@ -1,0 +1,104 @@
+{
+  "name": "green_forest_deep",
+  "character": "A Congo-basin forest floor at mid-morning: air and leaf-hiss through the canopy, a cicada drone that never stops, a narrow katydid band answering it, water still coming off the leaves, and a bird two trees away.",
+  "description": "African deep forest: canopy air, cicada drone, katydid band, leaf drip, distant birds.",
+  "layers": [
+    {
+      "name": "canopy_air",
+      "primitive": "noise_bed",
+      "kind": "bed",
+      "gain_db": -13.0,
+      "color": "pink",
+      "low_hz": 110.0,
+      "high_hz": 1700.0,
+      "mod_rate_hz": 0.05,
+      "mod_depth": 0.14,
+      "mod_turbulence": 0.7,
+      "decorrelate": 0.5,
+      "spatial": {
+        "azimuth": 0.0,
+        "elevation": 45.0,
+        "distance": 10.0
+      }
+    },
+    {
+      "name": "cicada_drone",
+      "primitive": "stridulation_bed",
+      "kind": "bed",
+      "gain_db": -16.0,
+      "low_hz": 4200.0,
+      "high_hz": 8600.0,
+      "pulse_rate_hz": 7.5,
+      "pulse_depth": 0.3,
+      "spatial": {
+        "azimuth": 55.0,
+        "elevation": 32.0,
+        "distance": 16.0
+      }
+    },
+    {
+      "name": "katydid_band",
+      "primitive": "stridulation_bed",
+      "kind": "bed",
+      "gain_db": -20.0,
+      "low_hz": 4600.0,
+      "high_hz": 5500.0,
+      "pulse_rate_hz": 21.0,
+      "pulse_depth": 0.7,
+      "spatial": {
+        "azimuth": -72.0,
+        "elevation": 12.0,
+        "distance": 20.0
+      }
+    },
+    {
+      "name": "leaf_drip",
+      "primitive": "impulse_cluster",
+      "kind": "spot",
+      "gain_db": -21.0,
+      "event_rate": 2.2,
+      "freq_low": 1100.0,
+      "freq_high": 3400.0,
+      "decay_ms": 22.0,
+      "spatial": {
+        "azimuth": 24.0,
+        "elevation": 42.0,
+        "distance": 7.0
+      }
+    },
+    {
+      "name": "far_birds",
+      "primitive": "fm_chirp_cluster",
+      "kind": "spot",
+      "gain_db": -19.0,
+      "f0_low": 1200.0,
+      "f0_high": 3000.0,
+      "event_rate": 0.35,
+      "dur_low": 0.12,
+      "dur_high": 0.35,
+      "echo_ms": 45.0,
+      "echo_db": -14.0,
+      "echo_lp_hz": 2500.0,
+      "spatial": {
+        "azimuth": -35.0,
+        "elevation": 15.0,
+        "distance": 24.0
+      }
+    }
+  ],
+  "blending": {
+    "high_pass_hz": 140.0,
+    "vocal_pocket_notch_hz": 2200.0,
+    "vocal_pocket_notch_db": -3.0,
+    "overall_gain_db": -4.0
+  },
+  "sources": [
+    "rainforest_canopy_bio_acoustics"
+  ],
+  "note": "KB sfx-ambience, laws 1, 2 and 4 (a continuous bed is high-passed at 140 Hz and notched around 2.2 kHz so the kora's band stays clear; discrete events step forward in the musical rests; the place sits around the listener, the band in front) | Berman 2026, Global Ecology and Biogeography: tropical soundscapes stratify into narrow continuous bands - frog and cricket choruses on a fixed narrow frequency, cicadas as continuous drones, https://onlinelibrary.wiley.com/doi/full/10.1111/geb.70224 | Hart et al. 2015, Behavioral Ecology 26(3): cicadas mask bird communication in a tropical rainforest and birds sing in non-overlapping bands, so the birds here sit at 1.2-3 kHz, under the 4.2-8.6 kHz cicada band | Kirschel et al. 2004, JASA 116 (Cameroon): African rainforest ambient noise rises from low to high frequency with distinctive bands, so the air bed is quiet above 1.7 kHz and the cicadas own the top | Virunga anuran soundscape 2024: anuran calls dominate 1-5 kHz | tropical gryllid dominant frequencies 3-7 kHz, IISc evergreen-forest study 2007 | No measurement found: ESTIMATE of levels, pulse rates, bout rate and positions - nothing here was auditioned and no field recording was analysed | Licence: analysed only - no recording was downloaded or kept; the papers and the public database were consulted online and the preset stores no audio.",
+  "spatial": {
+    "kind": "bed",
+    "azimuth": 0.0,
+    "distance": 12.0
+  }
+}
