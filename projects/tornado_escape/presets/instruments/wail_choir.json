@@ -5,7 +5,7 @@
  "role": "pad",
  "sfz": {
   "library": "sso",
-  "patch": "Strings - Notation/Violas Legato",
+  "patch": "Strings - Performance/Violas Legato",
   "fallback": "viola"
  },
  "family": "bowed",

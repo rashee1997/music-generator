@@ -5,7 +5,7 @@
  "role": "melody",
  "sfz": {
   "library": "sso",
-  "patch": "Woodwinds - Notation/Cor Anglais Solo Legato",
+  "patch": "Woodwinds - Performance/Cor Anglais Solo Legato",
   "fallback": "english_horn"
  },
  "family": "blown_reed",

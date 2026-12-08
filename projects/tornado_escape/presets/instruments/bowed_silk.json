@@ -5,7 +5,7 @@
  "role": "melody",
  "sfz": {
   "library": "sso",
-  "patch": "Strings - Notation/1st Violins Legato",
+  "patch": "Strings - Performance/1st Violins Legato",
   "fallback": "violin"
  },
  "family": "bowed",

@@ -5,7 +5,7 @@
  "role": "chord",
  "sfz": {
   "library": "sso",
-  "patch": "Brass - Notation/Horns Legato",
+  "patch": "Brass - Performance/Horns Legato",
   "fallback": "french_horn"
  },
  "family": "blown_brass",

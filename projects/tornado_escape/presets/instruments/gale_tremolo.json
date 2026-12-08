@@ -5,7 +5,7 @@
  "role": "pad",
  "sfz": {
   "library": "sso",
-  "patch": "Strings - Performance/2nd Violins Sustain",
+  "patch": "Strings - Performance/2nd Violins Legato",
   "fallback": "tremolo_strings"
  },
  "family": "bowed",
