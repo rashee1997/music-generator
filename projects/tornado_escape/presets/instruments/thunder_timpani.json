@@ -10,9 +10,9 @@
  },
  "family": "struck_pitched",
  "spatial": {
-  "azimuth": 0.0,
+  "azimuth": 0,
   "distance": 3.1,
-  "elevation": 0.0
+  "elevation": -5
  },
  "range": [
   36,

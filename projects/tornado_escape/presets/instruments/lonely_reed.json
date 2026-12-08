@@ -6,7 +6,8 @@
  "sfz": {
   "library": "sso",
   "patch": "Woodwinds - Performance/Cor Anglais Solo Legato",
-  "fallback": "english_horn"
+  "fallback": "english_horn",
+  "cc": "modwheel"
  },
  "family": "blown_reed",
  "spatial": {

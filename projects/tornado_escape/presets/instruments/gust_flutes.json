@@ -10,9 +10,9 @@
  },
  "family": "blown_reed",
  "spatial": {
-  "azimuth": -15.0,
+  "azimuth": -15,
   "distance": 2.4,
-  "elevation": 6.0
+  "elevation": 18
  },
  "range": [
   60,

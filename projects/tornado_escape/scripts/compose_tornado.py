@@ -48,7 +48,7 @@ def tone(bar, k, target):                      # chord tone k (0 root, 1 third, 
 def level(bar):                                # the written dynamic line, 0..1, per bar (STATUS.md: the dynamic line)
     s, i = sec_of(bar), bar - SEC[sec_of(bar)][0]
     return {'green_sky': lambda: 0.5 + 0.03 * i, 'sighting': lambda: 0.62 + 0.04 * i, 'run': lambda: 0.78 + 0.01 * i, 'debris': lambda: 0.95 + 0.007 * i,
-            'eye': lambda: (0.4, 0.4, 0.42, 0.42, 0.45, 0.45)[i], 'wall': lambda: 0.98 + 0.002 * i, 'daybreak': lambda: (0.5, 0.4, 0.3, 0.2)[i]}[s]()
+            'eye': lambda: (0.5, 0.5, 0.52, 0.52, 0.55, 0.55)[i], 'wall': lambda: 0.98 + 0.002 * i, 'daybreak': lambda: (0.6, 0.55, 0.5, 0.45)[i]}[s]()
 
 
 VEL_FLOOR, VEL_SPAN = 32, 91                   # the recorded layers are steepest below velocity ~40 (knowledgebase hybrid-sf2-sso-mixing): the quiet end starts at 32
@@ -97,7 +97,7 @@ for bar in range(60):
         n('floor_shaker', bar, 0, 3.4, 26 if s != 'wall' else 27, V(bar, 0, 0.7))
     else:
         for k, d in zip(HEADS, (0.9, 0.9, 1.5)):
-            n('floor_shaker', bar, k, d, bass_root(bar), V(bar, 10 if k == 0 else 0, 0.85))
+            n('floor_shaker', bar, k, d, bass_root(bar), V(bar, 10 if k == 0 else 0, 0.72))
     # ---- ostinato_engine (celli): tonic, fifth, octave and a flat-second neighbour; one note changes per repeat
     if 8 <= bar < SLAM + 1 or SEC['wall'][0] <= bar < SEC['wall'][1]:
         root = near((CH[PROG[bar]][0] + shift(bar)) % 12, 43)
@@ -110,7 +110,7 @@ for bar in range(60):
                 if bar < 10 and k not in HEADS or bar == SLAM - 1 and k != 0:
                     continue
                 acc = 12 if k == 0 else 8 if k == 4 else 5 if k == 2 else -7
-                n('ostinato_engine', bar, k, 0.46, root + off, V(bar, acc, 0.95))
+                n('ostinato_engine', bar, k, 0.46, root + off, V(bar, acc, 0.78))
     # ---- grit_viola: the road, off the group heads; fragments of the cell in the run
     if (SEC['run'][0] <= bar < SEC['debris'][1] and bar < SLAM - 1) or SEC['wall'][0] <= bar < SEC['wall'][1] or 12 <= bar < 16:
         ks = (5,) if bar < 16 else (1, 3, 5)
@@ -143,7 +143,7 @@ for bar in range(60):
             if bar % 4 == 3 and k == 3:
                 continue                                                          # the figure breathes: a rest every fourth bar
             dur = 0.9 if (k == 6 and bar % 4 == 1) else 0.5 if k in HEADS else 0.3  # heads lean, the rest snap, one held pickup
-            n('snap_staccato', bar, k, dur, tone(bar, deg, targets[k] + shiftup), V(bar, 10 if k in HEADS else -14 if k == 5 else -3, 0.6 + 0.1 * (bar % 4)))
+            n('snap_staccato', bar, k, dur, tone(bar, deg, targets[k] + shiftup), V(bar, 10 if k in HEADS else -14 if k == 5 else -3, 0.5 + 0.08 * (bar % 4)))
     if bar == SLAM:
         for k in (0, 1, 2):
             n('snap_staccato', bar, 0, 0.45, tone(bar, k, 71), 112 + 5 * k)
@@ -185,8 +185,8 @@ for bar in range(60):
     elif s == 'daybreak' and bar < 58:
         n('siren_horns', bar, 0, 3.4, 50, V(bar, 0, 0.7))
     if bar == SLAM:
-        n('siren_horns', bar, 0, 0.5, 50, 125)
-        n('siren_horns', bar, 0, 0.5, 57, 121)
+        n('siren_horns', bar, 0, 1.4, 50, 125)
+        n('siren_horns', bar, 0, 1.4, 57, 121)
     # ---- blast_trombones: marcato accents that land with the cellos
     if bar in (14, 15):
         n('blast_trombones', bar, 0, 0.6, tone(bar, 0, 46), 66 + 12 * (bar - 14))
@@ -198,7 +198,7 @@ for bar in range(60):
             n('blast_trombones', bar, k, 0.6, tone(bar, 0 if k != 2 else 2, 46), V(bar, 8, 1.0))
     if bar == SLAM:
         for k in (0, 2):
-            n('blast_trombones', bar, 0, 0.5, tone(bar, k, 47), 127)
+            n('blast_trombones', bar, 0, 1.2, tone(bar, k, 47), 127)
     # ---- gust_flutes: whispers, then runs thrown across the stage like a gust; the cell's last group in the run
     if bar == 7:
         for k, idx in zip((4, 5, 6), (7, 8, 9)):
@@ -213,11 +213,11 @@ for bar in range(60):
         elif bar % 2 == 0 or s == 'debris':
             st = 7 + (bar * 3) % 5 if s == 'run' else 9
             for k in range(7):
-                n('gust_flutes', bar, k, 0.9 if k == 6 else 0.5 if k in HEADS else 0.3, sc(st + k, bar), V(bar, 0, 0.88))
+                n('gust_flutes', bar, k, 0.9 if k == 6 else 0.5 if k in HEADS else 0.3, sc(st + k, bar), V(bar, 0, 0.72))
     elif s == 'wall':
         st = 9 + (bar - 46) % 4
         for k in range(7):
-            n('gust_flutes', bar, k, 0.9 if k == 6 else 0.5 if k in HEADS else 0.3, sc(st + k, bar), V(bar, 3 if k in HEADS else 0, 0.95))
+            n('gust_flutes', bar, k, 0.9 if k == 6 else 0.5 if k in HEADS else 0.3, sc(st + k, bar), V(bar, 3 if k in HEADS else 0, 0.75))
     # ---- lonely_reed (cor anglais): the hook first, alone; the eye; the resolved cell
     if bar in (2, 5):
         lo = -1 if bar == 5 else 0
@@ -257,7 +257,7 @@ for bar in range(60):
     # ---- ice_shimmer (glockenspiel + celesta-like ring): the bright top, on the group heads of the sighting and the wall
     if s == 'sighting' and bar % 2 == 1 or s == 'wall' and bar % 2 == 0:
         for k, idx in zip(HEADS, (4, 5, 4)):
-            n('ice_shimmer', bar, k, 1.4, sc(idx + (7 if s == 'wall' else 7) , bar), V(bar, 4, 0.9))
+            n('ice_shimmer', bar, k, 1.4, sc(idx, bar), V(bar, 4, 0.9))
     # ---- thunder_timpani: rolls under swells, hits on the heads, a gap, one soft heartbeat in the eye
     tp = bass_root(bar, 38)
     if bar == 7:
@@ -291,6 +291,9 @@ for bar in range(60):
     if s == 'wall':
         n('wail_choir', bar, 0, 3.4, tone(bar, 1, 64), V(bar, -6, 0.9))
         n('wail_choir', bar, 0, 3.4, tone(bar, 1, 76), V(bar, -10, 0.9))
+# the top end: a piccolo doubles the flute runs an octave up (only where it stays in its range), violin harmonics shimmer over the run and the wall
+T['frost_piccolo'] = [dict(n, p=n['p'] + 12, v=max(1, n['v'] - 14 + 4 * (int(n['t'] // BAR) % 4))) for n in T.get('gust_flutes', []) if n['t'] >= 16 * BAR and n['p'] + 12 <= 100 and int(n['t'] // BAR) % 3 != 0]
+
 # the eye: the choir sings the cell inverted around A, an octave down, one note every three beats; the glockenspiel answers with the cell itself
 for k, idx in enumerate(CELL):
     inv = 8 - idx
@@ -298,7 +301,7 @@ for k, idx in enumerate(CELL):
     T.setdefault('wail_choir', []).append(dict(t=round(ts, 4), d=3.1, p=sc(inv - 7), v=34 + 3 * min(k, 6 - k) + rng.randint(-2, 2)))
 for rep, (t0, v0) in enumerate(((t_(40), 34), (t_(43) + 0.5, 26))):
     for k, idx in enumerate(CELL):
-        T.setdefault('ice_shimmer', []).append(dict(t=round(t0 + 1.5 * k, 4), d=1.4, p=sc(idx + 7), v=v0 + rng.randint(-2, 2) + (4 if k in (0, 2, 4) else 0)))
+        T.setdefault('ice_shimmer', []).append(dict(t=round(t0 + 1.5 * k, 4), d=1.4, p=sc(idx), v=v0 + rng.randint(-2, 2) + (4 if k in (0, 2, 4) else 0)))
 
 with open(PROJECT / "direction" / "direction_tornado.json", encoding='utf-8') as fh:
     sheet = json.load(fh)
@@ -309,8 +312,6 @@ for name in order:
     notes = sorted(T.get(name, []), key=lambda e: (e['t'], e['p']))
     if not notes:
         continue
-    hy = json.load(open(PROJECT / 'presets' / 'hybrids' / f'{name}.json'))
-    patch = SFZ_ONLY.get(name) or next(ly['patch'] for ly in hy['layers'] if ly['source'] == 'sfz')
     tracks.append(dict(name=name, instrument=name, role=parts[name]['role'], notes=notes))
 
 total = 60 * BAR

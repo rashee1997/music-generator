@@ -1,5 +1,5 @@
 {
- "stamp": "20261208T183101",
+ "stamp": "20261208T192131",
  "project": "tornado_escape",
  "level": "FAIL",
  "sources": {
@@ -17,30 +17,40 @@
    "stereo.json",
    "waveform.json"
   ],
-  "stems": "15 processed stems from .cache/mix",
+  "stems": "17 processed stems from .cache/mix",
   "master": "out/_draft_tornado_escape.wav",
-  "verdict": "2026-12-08T18:26:51Z"
+  "verdict": "2026-12-08T19:17:38Z"
  },
  "binding": [
   {
    "row": "clicks",
    "stem": null,
    "level": "FAIL",
-   "value": 3.0,
+   "value": 1.0,
    "threshold": 0.0,
    "unit": "events",
-   "safety": -3.0,
-   "detail": "3 clustered impulse event(s) (MAD), 3 LPC frame(s); 225 event(s) rejected as a dense burst, 59 as a steep attack; max cluster span 1.497 ms"
+   "safety": -1.0,
+   "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 631 event(s) rejected as a dense burst, 129 as a steep attack; max cluster span 1.497 ms"
   },
   {
    "row": "dropout",
    "stem": null,
    "level": "FAIL",
-   "value": 745.0000000000045,
+   "value": 800.0000000000043,
    "threshold": 20.0,
    "unit": "ms",
-   "safety": -36.25,
-   "detail": "longest hole 745 ms (limit 20-1000 ms), floor -72.6 dBFS; 3 hole(s)"
+   "safety": -39.0,
+   "detail": "longest hole 800 ms (limit 20-1000 ms), floor -74.3 dBFS; 5 hole(s)"
+  },
+  {
+   "row": "tempo.audio",
+   "stem": null,
+   "level": "FAIL",
+   "value": 14.692058941334636,
+   "threshold": 2.88,
+   "unit": "BPM",
+   "safety": -11.8121,
+   "detail": "measured 129.3 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 4.7x the median); beat tracker said 139.7; four-quarter drift 78.5 BPM reported, not decisive"
   }
  ],
  "advisory": [
@@ -137,14 +147,15 @@
  ],
  "domains": {
   "run": [
-   "master",
-   "stems"
+   "master"
   ],
-  "skipped": {}
+  "skipped": {
+   "stems": 18
+  }
  },
  "model": {
   "first_order": true,
-  "rows": 28,
+  "rows": 8,
   "levers": [
    {
     "id": "render.oversample",
@@ -159,56 +170,20 @@
     "text": "master oversampling before the limiter"
    },
    {
-    "id": "hf.snap_staccato",
+    "id": "hf.bowed_silk",
     "domain": "master",
     "kind": "hf_shelf",
-    "stem": "snap_staccato",
+    "stem": "bowed_silk",
     "current": 0.0,
     "lo": -12.0,
     "hi": 0.0,
     "step": 0.5,
     "unit": "dB",
-    "text": "snap_staccato high shelf at 5500 Hz: inst_eq[\"snap_staccato\"]"
-   },
-   {
-    "id": "hf.wail_choir",
-    "domain": "master",
-    "kind": "hf_shelf",
-    "stem": "wail_choir",
-    "current": 0.0,
-    "lo": -12.0,
-    "hi": 0.0,
-    "step": 0.5,
-    "unit": "dB",
-    "text": "wail_choir high shelf at 5500 Hz: inst_eq[\"wail_choir\"]"
-   },
-   {
-    "id": "gain.bowed_silk",
-    "domain": "master",
-    "kind": "gain",
-    "stem": "bowed_silk",
-    "current": 0.0,
-    "lo": -6.0,
-    "hi": 6.0,
-    "step": 0.5,
-    "unit": "dB",
-    "text": "bowed_silk instrument trim"
-   },
-   {
-    "id": "note.bowed_silk.d",
-    "domain": "master",
-    "kind": "note_len",
-    "stem": "bowed_silk",
-    "current": 1.8113,
-    "lo": 1.7512999999999999,
-    "hi": 1.8713,
-    "step": 0.010416666666666666,
-    "unit": "beats",
-    "text": "bowed_silk written note length (mean 1.8113 beats)"
+    "text": "bowed_silk high shelf at 5500 Hz: inst_eq[\"bowed_silk\"]"
    },
    {
     "id": "gain.wail_choir",
-    "domain": "stems",
+    "domain": "master",
     "kind": "gain",
     "stem": "wail_choir",
     "current": 0.0,
@@ -220,7 +195,7 @@
    },
    {
     "id": "note.wail_choir.d",
-    "domain": "stems",
+    "domain": "master",
     "kind": "note_len",
     "stem": "wail_choir",
     "current": 3.3323,
@@ -234,30 +209,29 @@
  },
  "plan": {
   "status": "replay (unproven)",
-  "worst_safety": -36.25000000000023,
+  "worst_safety": null,
   "deltas": {
-   "hf.wail_choir": -12.0
+   "hf.bowed_silk": -3.0
   },
   "clearing": {
-   "hf.snap_staccato": -6.0,
-   "hf.wail_choir": -9.0
+   "hf.bowed_silk": -3.0
   },
   "predicted": {
    "clicks::-": [
-    -3.0,
-    -4.333333333333333
+    -1.0,
+    -1.0
    ],
    "dropout::-": [
-    -36.25000000000023,
-    -36.25000000000023
+    -39.00000000000021,
+    -39.00000000000021
    ],
    "loudness::-": [
     0.02,
     0.02
    ],
    "true peak::-": [
-    0.0002498336005085644,
-    0.0002498336005085644
+    0.171792456105725,
+    0.171792456105725
    ],
    "cut.hard::-": [
     2.0,
@@ -272,80 +246,17 @@
     0.0
    ],
    "master.dc::-": [
-    0.09962153987188287,
-    0.09962153987188287
-   ],
-   "stem.dc::wail_choir": [
-    0.09996498908688492,
-    0.09996498908688492
-   ],
-   "stem.clipping::wail_choir": [
-    0.0,
-    0.0
-   ],
-   "stem.clicks::wail_choir": [
-    0.0,
-    0.0
-   ],
-   "stem.dropout::wail_choir": [
-    1.0,
-    1.0
-   ],
-   "stem.cut::wail_choir": [
-    2.0,
-    2.0
-   ],
-   "stem.edge::wail_choir": [
-    1.0,
-    1.0
-   ],
-   "stem.tick::wail_choir": [
-    0.02,
-    0.02
-   ],
-   "stem.dead::wail_choir": [
-    2.0,
-    2.0
-   ],
-   "stem.flatness::wail_choir": [
-    2.0,
-    2.0
-   ],
-   "stem.vocal::wail_choir": [
-    0.0,
-    0.0
+    0.09964759012334677,
+    0.09964759012334677
    ]
   },
-  "conflicts": [
-   {
-    "lever": "hf.wail_choir",
-    "text": "wail_choir high shelf at 5500 Hz: inst_eq[\"wail_choir\"]",
-    "unit": "dB",
-    "feasible": [
-     27.0,
-     0.0
-    ],
-    "bounds": [
-     -12.0,
-     0.0
-    ],
-    "rows": [
-     {
-      "row": "clicks",
-      "needs": 27.0,
-      "safety": -3.0
-     }
-    ],
-    "why": "wail_choir high shelf at 5500 Hz: inst_eq[\"wail_choir\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
-   }
-  ],
+  "conflicts": [],
   "closed": [
    "dropout"
   ],
   "burned": [],
   "notes": [
-   "no admissible combination clears clicks, dropout; the best set leaves it at safety -36.25. The rows that limit it have no lever here - fix those first, or change the piece rather than the knob",
-   "best candidate clears the modelled row with 2 dB of margin but the model's own error is 17.2 dB: this is a direction, not a proof, and the next render is the test (it will be recorded against this prediction)"
+   "best candidate clears the modelled row with 3 dB of margin but the model's own error is 23.4 dB: this is a direction, not a proof, and the next render is the test (it will be recorded against this prediction)"
   ],
   "experiments": [
    {
@@ -353,13 +264,12 @@
     "key": "clicks::-",
     "kind": "hf_shelf",
     "value": 0,
-    "baseline": 3,
-    "margin_db": 2.0,
+    "baseline": 1,
+    "margin_db": 3.0,
     "unverified": false,
-    "resolution_db": 17.21,
+    "resolution_db": 23.41,
     "moves": {
-     "hf.snap_staccato": -6.0,
-     "hf.wail_choir": -9.0
+     "hf.bowed_silk": -3.0
     },
     "times": [],
     "verdict": "clears",
@@ -371,13 +281,12 @@
     "key": "clicks::-",
     "kind": "hf_shelf",
     "value": 0,
-    "baseline": 3,
-    "margin_db": 2.0,
+    "baseline": 1,
+    "margin_db": 3.0,
     "unverified": false,
-    "resolution_db": 17.21,
+    "resolution_db": 23.41,
     "moves": {
-     "hf.snap_staccato": -9.0,
-     "hf.wail_choir": -9.0
+     "hf.bowed_silk": -6.0
     },
     "times": [],
     "verdict": "clears",
@@ -388,47 +297,12 @@
     "key": "clicks::-",
     "kind": "hf_shelf",
     "value": 0,
-    "baseline": 3,
-    "margin_db": 2.0,
+    "baseline": 1,
+    "margin_db": 3.0,
     "unverified": false,
-    "resolution_db": 17.21,
+    "resolution_db": 23.41,
     "moves": {
-     "hf.snap_staccato": -6.0,
-     "hf.wail_choir": -6.0
-    },
-    "times": [],
-    "verdict": "clears",
-    "robust": 0.75
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 0,
-    "baseline": 3,
-    "margin_db": 2.0,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -9.0,
-     "hf.wail_choir": -6.0
-    },
-    "times": [],
-    "verdict": "clears",
-    "robust": 0.67
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 0,
-    "baseline": 3,
-    "margin_db": 1.0,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -3.0,
-     "hf.wail_choir": -9.0
+     "hf.bowed_silk": -9.0
     },
     "times": [],
     "verdict": "clears",
@@ -439,293 +313,46 @@
     "key": "clicks::-",
     "kind": "hf_shelf",
     "value": 0,
-    "baseline": 3,
-    "margin_db": 1.0,
+    "baseline": 1,
+    "margin_db": 3.0,
     "unverified": false,
-    "resolution_db": 17.21,
+    "resolution_db": 23.41,
     "moves": {
-     "hf.snap_staccato": -3.0,
-     "hf.wail_choir": -6.0
+     "hf.bowed_silk": -12.0
     },
     "times": [],
     "verdict": "clears",
-    "robust": 0.67
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "iterative",
-    "value": 1,
-    "baseline": 3,
-    "near3": 6,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "times": [],
-    "verdict": "better",
-    "moves": {
-     "hf.snap_staccato": -6.0
-    },
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 1,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -3.0
-    },
-    "times": [
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 1,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -6.0
-    },
-    "times": [
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 1,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -3.0,
-     "hf.wail_choir": -3.0
-    },
-    "times": [
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.5
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 1,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -9.0
-    },
-    "times": [
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 1,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -6.0,
-     "hf.wail_choir": -3.0
-    },
-    "times": [
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.33
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 1,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -12.0
-    },
-    "times": [
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 1,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.snap_staccato": -9.0,
-     "hf.wail_choir": -3.0
-    },
-    "times": [
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.5
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.wail_choir": -6.0
-    },
-    "times": [
-     49.025,
-     55.03
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.wail_choir": -9.0
-    },
-    "times": [
-     49.025,
-     55.03
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 3,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 17.21,
-    "moves": {
-     "hf.wail_choir": -12.0
-    },
-    "times": [
-     49.025,
-     55.03
-    ],
-    "verdict": "better",
-    "robust": 0.0
+    "robust": 1.0
    }
   ]
  },
  "forensics": [
   {
-   "t": 49.0222,
-   "step": 0.02462,
+   "t": 53.8159,
+   "step": 0.0208,
    "threshold": 0.02,
-   "over_threshold_db": 1.8,
-   "z": 49.2,
+   "over_threshold_db": 0.34,
+   "z": 28.5,
    "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 0.87,
+   "trusted": false,
+   "fit_ratio": 0.6,
    "owners": [
     {
-     "stem": "snap_staccato",
-     "share": 0.962,
-     "signed": 0.02097
+     "stem": "bowed_silk",
+     "share": 0.94,
+     "signed": 0.01271
     }
    ],
-   "raw_step_fs": 0.047,
-   "notes": []
-  },
-  {
-   "t": 55.0303,
-   "step": 0.02742,
-   "threshold": 0.02,
-   "over_threshold_db": 2.74,
-   "z": 54.8,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 0.95,
-   "owners": [
-    {
-     "stem": "snap_staccato",
-     "share": 0.872,
-     "signed": -0.02261
-    }
-   ],
-   "raw_step_fs": 0.0557,
-   "notes": []
-  },
-  {
-   "t": 84.6796,
-   "step": 0.03089,
-   "threshold": 0.02,
-   "over_threshold_db": 3.78,
-   "z": 61.8,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 0.95,
-   "owners": [
-    {
-     "stem": "wail_choir",
-     "share": 0.998,
-     "signed": 0.02935
-    }
-   ],
-   "raw_step_fs": 0.0486,
+   "raw_step_fs": 0.0279,
    "notes": []
   }
  ],
  "notes": [
-  "clicks: sham replay (no change) reproduces the gate's 3 event(s) exactly (decomposition R^2 0.569); counterfactuals below are priced on a model that passes its own test",
-  "clicks: model resolution 17.2 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
-  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.57); gains blast_trombones 2.12, bowed_silk 2.10, debris_snap 0.26, floor_shaker 2.21, gale_tremolo 2.23, glass_arp 1.71, grit_viola 2.40, gust_flutes 2.26, ice_shimmer 1.25, lonely_reed 2.22, ostinato_engine 2.30, siren_horns 2.15, snap_staccato 2.33, thunder_timpani 2.06, wail_choir 2.21",
-  "event 49.022s [single source] snap_staccato 96%; step 0.0246 vs threshold 0.0200 (+1.8 dB over)",
-  "event 55.030s [single source] snap_staccato 87%; step 0.0274 vs threshold 0.0200 (+2.7 dB over)",
-  "event 84.680s [single source] wail_choir 100%; step 0.0309 vs threshold 0.0200 (+3.8 dB over)",
-  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (3, 1, 1, 4) -> (1, 1, 1, 3) after snap_staccato -6 dB",
-  "dropout has 3 event(s) at 57.620s, 85.330s, 85.505s; the transient is bowed_silk 58%, lonely_reed 37%, floor_shaker 3%",
-  "wail_choir: the tightest gap in the score is 42 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
-  "wail_choir: the tightest gap in the score is 42 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
-  "risk closure: the levers that move this row belong to wail_choir, so every row of those stems was loaded as a constraint before the plan was solved"
+  "clicks: sham replay (no change) reproduces the gate's 1 event(s) exactly (decomposition R^2 0.673); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 23.4 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.67); gains blast_trombones 1.59, bowed_silk 1.49, debris_snap -0.08, floor_shaker 1.03, frost_harmonics 1.41, frost_piccolo 1.29, gale_tremolo 1.59, glass_arp 1.22, grit_viola 1.72, gust_flutes 1.60, ice_shimmer 0.82, lonely_reed 1.62, ostinato_engine 1.64, siren_horns 1.52, snap_staccato 1.64, thunder_timpani 1.66, wail_choir 1.60",
+  "event 53.816s [single source] bowed_silk 94%; step 0.0208 vs threshold 0.0200 (+0.3 dB over)  (fit unreliable)",
+  "dropout has 5 event(s) at 57.585s, 59.745s, 86.025s, 86.785s; the transient is wail_choir 58%, bowed_silk 37%, ice_shimmer 2%",
+  "tempo.audio: no domain module examines this row yet"
  ]
 }

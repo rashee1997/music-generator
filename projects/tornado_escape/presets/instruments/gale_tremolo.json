@@ -6,7 +6,8 @@
  "sfz": {
   "library": "sso",
   "patch": "Strings - Performance/2nd Violins Legato",
-  "fallback": "tremolo_strings"
+  "fallback": "tremolo_strings",
+  "cc": "modwheel"
  },
  "family": "bowed",
  "spatial": {

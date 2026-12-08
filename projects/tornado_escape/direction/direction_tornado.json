@@ -118,7 +118,8 @@
     "glass_arp",
     "thunder_timpani",
     "wail_choir",
-    "ice_shimmer"
+    "ice_shimmer",
+    "frost_piccolo"
   ],
   "avoid_sounds": [
     "sound effects",
@@ -489,6 +490,20 @@
             "because": "too ceremonial"
           }
         ]
+      },
+      {
+        "part": "frost_piccolo",
+        "preset": "frost_piccolo",
+        "family": "blown_reed",
+        "role": "counter",
+        "why": "a piccolo an octave over the flute runs: the recorded top of the wind, where the strings and flutes stop",
+        "backend": "sfz:sso (sfizz_render): Piccolo Solo Sustain (looped)",
+        "rejected": [
+          {
+            "instrument": "an EQ high shelf",
+            "because": "it scales what exists; the samples hold nothing up there"
+          }
+        ]
       }
     ],
     "vocabulary": [
@@ -561,9 +576,9 @@
       "elevation": 4.0
     },
     "gust_flutes": {
-      "azimuth": -15.0,
+      "azimuth": -15,
       "distance": 2.4,
-      "elevation": 6.0
+      "elevation": 18
     },
     "lonely_reed": {
       "azimuth": 5.0,
@@ -576,19 +591,24 @@
       "elevation": 0.0
     },
     "thunder_timpani": {
-      "azimuth": 0.0,
+      "azimuth": 0,
       "distance": 3.1,
-      "elevation": 0.0
+      "elevation": -5
     },
     "wail_choir": {
-      "azimuth": 0.0,
+      "azimuth": -5,
       "distance": 3.4,
-      "elevation": 8.0
+      "elevation": 35
     },
     "ice_shimmer": {
       "azimuth": 70.0,
       "distance": 2.4,
       "elevation": 5.0
+    },
+    "frost_piccolo": {
+      "azimuth": -75,
+      "distance": 1.8,
+      "elevation": 30
     }
   },
   "immersive": {

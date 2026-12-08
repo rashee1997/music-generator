@@ -6,7 +6,8 @@
  "sfz": {
   "library": "sso",
   "patch": "Strings - Performance/1st Violins Legato",
-  "fallback": "violin"
+  "fallback": "violin",
+  "cc": "modwheel"
  },
  "family": "bowed",
  "spatial": {
