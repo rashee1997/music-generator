@@ -1,0 +1,52 @@
+{
+ "name": "bowed_silk",
+ "character": "Violins that have a real bow and a hall's air: a recorded section for the body, a SoundFont ensemble high-passed and a hair late on top.",
+ "invention": false,
+ "sustain": true,
+ "layers": [
+  {
+   "name": "bow",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Strings - Notation/1st Violins Legato",
+   "gain_db": -2.0,
+   "fallback": "violin",
+   "job": "body",
+   "why": "the recorded bow: scrape on the attack, a legato transition between notes, velocity layers that move with the written dynamics",
+   "gap_db": 0.0
+  },
+  {
+   "name": "air",
+   "source": "sf2",
+   "instrument": "string_ensemble",
+   "gain_db": -11.0,
+   "hpf_hz": 500,
+   "lpf_hz": 10000,
+   "delay_ms": 14,
+   "job": "air",
+   "why": "a wide ensemble above 500 Hz, a little late, so the recorded section opens into a hall without losing its own bow",
+   "gap_db": -9.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): 1st Violins Legato",
+  "General MIDI string ensemble through the project SoundFont",
+  "layering practice from knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md; gains and the delay are starting values"
+ ],
+ "range": [
+  55,
+  96
+ ],
+ "spatial": {
+  "azimuth": -45.0,
+  "distance": 3.2,
+  "elevation": 0.0
+ },
+ "family": "bowed",
+ "role": "melody",
+ "balance": {
+  "measured": true,
+  "anchor": "bow",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}

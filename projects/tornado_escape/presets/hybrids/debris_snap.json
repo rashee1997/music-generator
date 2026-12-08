@@ -1,0 +1,50 @@
+{
+ "name": "debris_snap",
+ "character": "Col legno cellos with a pizzicato crack: the hail of splintered wood thrown at the listener.",
+ "invention": false,
+ "sustain": false,
+ "layers": [
+  {
+   "name": "wood",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Strings - Notation/Celli Col Legno",
+   "gain_db": -2.0,
+   "fallback": "pizzicato_strings",
+   "job": "body",
+   "why": "the stick on the string: a recorded rattle with natural variation",
+   "gap_db": 0.0
+  },
+  {
+   "name": "crack",
+   "source": "sf2",
+   "instrument": "pizzicato_strings",
+   "gain_db": -25.0,
+   "hpf_hz": 900,
+   "job": "attack",
+   "why": "a bright pluck over the wood so each hit has a crack and a pitch the ear can follow",
+   "gap_db": -8.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Celli Col Legno",
+  "General MIDI pizzicato strings through the project SoundFont",
+  "col legno as a percussive colour: general orchestration practice, starting values"
+ ],
+ "range": [
+  36,
+  72
+ ],
+ "spatial": {
+  "azimuth": 35.0,
+  "distance": 3.4,
+  "elevation": 0.0
+ },
+ "family": "bowed",
+ "role": "chord",
+ "balance": {
+  "measured": true,
+  "anchor": "wood",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}

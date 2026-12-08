@@ -9,9 +9,12 @@ A General MIDI program is a legitimate choice and a bad default. This tool widen
 `--suggest` lists, for the brief's own words (and the timbre words data/presets/palette/moods.json maps them to):
   - ANCHORS    the instruments the brief names (a duduk is a duduk), from the world-instruments database and the hybrids;
   - COLOURS    database instruments whose sound fits the brief's feel, each with its `synth:<id>` backend and scaffold command;
-  - HYBRIDS    model + SoundFont instruments (`hybrid:<name>`) whose character fits;
+  - HYBRIDS    instruments of two or more sources (`hybrid:<name>`: a model, a SoundFont program, an SFZ patch) whose character fits;
   - WILDCARDS  unconventional picks the brief did not ask for (an invented model or hybrid), chosen deterministically from the brief so a
                different brief widens differently - the instrument a human would not have thought of;
+  - SSO + SF2  recipes (references/data/presets/orchestra/instrument_notes.json) that put a Sonatina SSO patch, played by sfizz, under or beside
+               a SoundFont program or a model. SFZ is the SECONDARY source of the skill: it is offered as a layer, where the recording earns it;
+               a part played by a library alone needs the user's request (the sheet's `instrumentation.sfz_requested`) or a written reason;
   - GM         the General MIDI fallback, last.
 It never picks for you: write the choice in the sheet's `instrumentation.parts[]` with a `why` and two instruments you rejected.
 
@@ -77,7 +80,7 @@ def suggest(brief, project=None, per_group=4, avoid=()):
     doc = moods(project)
     bw = _words(brief)
     feel = {t for w in bw for t in doc['words'].get(w, [])}
-    out = dict(anchors=[], colours=[], hybrids=[], wildcards=[], gm=[], brief_words=bw, feel_words=sorted(feel))
+    out = dict(anchors=[], colours=[], hybrids=[], wildcards=[], sfz_layers=[], gm=[], brief_words=bw, feel_words=sorted(feel))
     seen = set()
     scored = []
     for e in _db():
@@ -117,6 +120,15 @@ def suggest(brief, project=None, per_group=4, avoid=()):
              for e in _db() if e['id'] not in seen and e['engine_synthesis_blueprint']['feasibility'] != 'closed_loop_future' and not _avoided(e, avoid)]
     pool.sort(key=lambda it: hashlib.sha256((str(brief) + it['backend']).encode()).hexdigest())
     out['wildcards'] = pool[:int(doc['rules']['wildcards'])]
+    # SFZ (Sonatina SSO through sfizz) is the SECONDARY source: offered as a layer of a hybrid, after the custom and hybrid colours, never as a bare part
+    try:
+        import instrument_notes
+        notes = instrument_notes.load(project)
+        out['sfz_layers'] = [dict(backend='hybrid:' + r['name'], name=r['name'], instrument=k, why=r['character'],
+                                  how=f'python scripts/instrument_notes.py scaffold-hybrid {k}/{r["name"]} --project <dir>   (use when: {r["use_when"]})')
+                             for s, hit, k, r in instrument_notes.suggest(notes, brief, per_group, project)]
+    except Exception:
+        out['sfz_layers'] = []
     out['gm'] = [dict(backend='<general midi name>', name='a GM program', why='the fallback or a layer under a custom part, never the default',
                       how='python scripts/soundbank_audit.py <bank>')]
     out['rules'] = doc['rules']
@@ -148,6 +160,22 @@ def report(score, sheet=None, project=None):
         flags.append('every part is a General MIDI or SFZ program: the palette is inherited. Run `python scripts/palette.py --suggest "<the brief>"` and field at least one custom or hybrid colour')
     elif played and share < float(rules['min_custom_share']) and len(played) >= 4:
         flags.append(f'{custom} of {len(played)} parts are custom (a model, a hybrid or a clone); the palette leans on stock programs (aim for about {rules["min_custom_share"]:.0%})')
+    # SFZ is the secondary source: a part played by a library alone needs the user's request, or a written reason; as a hybrid layer it is
+    # the intended use. A hybrid's combination (sfz+sf2, model+sf2+sfz, ...) is reported so the sheet can say what each custom part is made of.
+    combos = {}
+    try:
+        import hybrid
+        for t in played:
+            if classify(t.get('instrument')) == 'hybrid':
+                combos[str(t.get('instrument'))] = hybrid.combo(hybrid.preset(t.get('instrument')))
+    except Exception:
+        pass
+    bare_sfz = [t.get('name', t.get('instrument')) for t in played if classify(t.get('instrument')) == 'sfz' or (t.get('sfz') and classify(t.get('instrument')) == 'gm')]
+    requested = bool(((sheet or {}).get('instrumentation') or {}).get('sfz_requested'))
+    if bare_sfz and not requested:
+        flags.append(f'{len(bare_sfz)} part(s) are played by an SFZ library on their own ({", ".join(map(str, bare_sfz[:4]))}): SFZ is the secondary source. '
+                     'Make it a layer of a hybrid (python scripts/instrument_notes.py suggest "<the brief>"), or set the sheet\'s '
+                     'instrumentation.sfz_requested to the user\'s own words if they asked for the library')
     if sheet is not None:
         parts = ((sheet.get('instrumentation') or {}).get('parts')) or []
         if not parts:
@@ -156,7 +184,7 @@ def report(score, sheet=None, project=None):
             bare = [p.get('part', '?') for p in parts if len(str(p.get('why', '')).strip()) < 12]
             if bare:
                 flags.append(f'parts with no reason: {", ".join(map(str, bare[:5]))}')
-    return dict(distinct=len(set(names)), parts=len(played), kinds=kinds, custom_share=round(share, 2), flags=flags)
+    return dict(distinct=len(set(names)), parts=len(played), kinds=kinds, custom_share=round(share, 2), flags=flags, hybrid_combos=combos)
 
 
 def main(argv=None):
@@ -174,8 +202,10 @@ def main(argv=None):
             print(json.dumps(r, indent=2))
             return 0
         print(f'brief words: {", ".join(r["brief_words"])}\nfeel words : {", ".join(r["feel_words"]) or "none matched (add a mood word)"}')
-        for label, key in (('ANCHORS (the brief names them)', 'anchors'), ('COLOURS (their sound fits)', 'colours'), ('HYBRIDS (model + SoundFont)', 'hybrids'),
-                           ('WILDCARDS (what a human would not have thought of)', 'wildcards'), ('FALLBACK', 'gm')):
+        for label, key in (('ANCHORS (the brief names them)', 'anchors'), ('COLOURS (their sound fits)', 'colours'), ('HYBRIDS (two or more sources)', 'hybrids'),
+                           ('WILDCARDS (what a human would not have thought of)', 'wildcards'),
+                           ('SSO + SF2 HYBRID RECIPES (SFZ is the secondary source: a layer, chosen where the recording earns it)', 'sfz_layers'),
+                           ('FALLBACK', 'gm')):
             print(f'\n{label}')
             for it in r[key]:
                 print(f'  {it["backend"]:<28} {it["name"]}: {it["why"]}' + (f'  [{it["how"]}]' if key != 'gm' else ''))

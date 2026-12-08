@@ -1,0 +1,55 @@
+{
+ "name": "gust_flutes",
+ "character": "Flute runs with a piccolo glitter and a recorded breath: the gust and swirl that the strings cannot play.",
+ "invention": false,
+ "sustain": false,
+ "layers": [
+  {
+   "name": "breath",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Woodwinds - Notation/Flutes Staccato",
+   "gain_db": -2.0,
+   "fallback": "flute",
+   "job": "body",
+   "why": "recorded flute staccato with real breath on every onset: the speech of a fast run",
+   "gap_db": 0.0
+  },
+  {
+   "name": "glitter",
+   "source": "sf2",
+   "instrument": "piccolo",
+   "gain_db": -30.5,
+   "hpf_hz": 1500,
+   "pitch_range": [
+    72,
+    96
+   ],
+   "delay_ms": 3,
+   "job": "air",
+   "why": "a piccolo's bright top, kept to the upper notes, that lifts the run into a whistle without thinning its body",
+   "gap_db": -11.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Flutes Staccato",
+  "General MIDI piccolo through the project SoundFont",
+  "starting values"
+ ],
+ "range": [
+  60,
+  103
+ ],
+ "spatial": {
+  "azimuth": -15.0,
+  "distance": 4.0,
+  "elevation": 6.0
+ },
+ "family": "blown_reed",
+ "role": "counter",
+ "balance": {
+  "measured": true,
+  "anchor": "breath",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}

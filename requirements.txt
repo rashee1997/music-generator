@@ -45,7 +45,11 @@ numba>=0.60
 # - ffmpeg (required for video-mixer: video probing, muxing, dialogue extraction)
 
 
-# Optional second CPU SFZ engine: pysfizz wraps libsfizz (BSD-2-Clause). scripts/sfz_py.py is the built-in renderer and
-# needs nothing beyond numpy and soundfile; sfz_render.py tries pysfizz only when the built-in engine cannot play a patch.
-# The SF2/GM path never needs either.
+# SFZ engines, in the order sfz_render.py tries them (the default policy "auto"):
+#   1. sfizz_render, the sfizz command line renderer: the DEFAULT (CC1/CC11, pitch bend, pedal). Not a pip package:
+#      `python scripts/setup_project.py --sfz-engine` installs it once for every project (a prebuilt release, or built from the pinned source on Linux/macOS).
+#   2. libsfizz through pysfizz (BSD-2-Clause), below: note by note, so no CC crossfades. Used when sfizz_render is absent.
+#   3. scripts/sfz_py.py, the built-in renderer (numpy and soundfile only): the last resort.
+# SFZ (Sonatina Symphonic Orchestra and others) is the SECONDARY source of the skill: a layer inside a `hybrid:` next to a SoundFont or a
+# model, or a part the user asked for. The SF2/GM path never needs any of these.
 pysfizz==0.1.3

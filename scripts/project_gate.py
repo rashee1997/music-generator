@@ -61,7 +61,7 @@ ENDINGS = ('hard_out', 'tail_out', 'combination')
 # Checked only when a sheet carries them, so a piece written before the blocks existed stays valid; a piece that carries
 # one must fill it, because a half-written block is a promise nobody can keep.
 IDIOM_KEYS = ('tradition', 'why', 'conventions', 'avoid_conventions', 'sources', 'cues')
-INSTRUMENTATION_KEYS = ('parts', 'why', 'vocabulary')
+INSTRUMENTATION_KEYS = ('parts', 'why', 'vocabulary', 'sfz_requested')
 PART_KEYS = ('part', 'preset', 'family', 'bank', 'role', 'why', 'articulations', 'range', 'backend', 'rejected')
 ACOUSTICS_KEYS = ('why', 'space', 'room', 'sources', 'measurements')
 CONFLICT_KEYS = ('row', 'why', 'expected', 'score_sha256')

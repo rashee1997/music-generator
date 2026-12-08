@@ -45,9 +45,11 @@ the score see one instrument. Use it for an instrument that does not exist: a bo
  "sources": ["the physics each model layer rests on"]}
 ```
 
-A layer is a `model` (any `instrument/2` or `modal/1` preset, played as `synth:<name>`, through the mic array) or an `sf2` (a General MIDI name). Per layer: `gain_db`,
-`transpose`, `delay_ms`, `hpf_hz`, `lpf_hz`, `velocity_scale`, `pitch_range`, and a `why`. A hybrid must have at least one of each source, a `sources` list and a reason per
-layer, or `presets.py validate` and the project gate refuse it. Every layer plays the same humanized performance (the same seed). Seven ship: `glass_cello`, `breath_choir`,
+A layer is a `model` (any `instrument/2` or `modal/1` preset, played as `synth:<name>`, through the mic array), an `sf2` (a General MIDI name) or an `sfz` (a recorded library:
+`library`, `patch`, an optional `sfz` block with `backend`, and a `fallback` General MIDI name for a machine without the library; SFZ is the secondary source and sfizz plays it).
+Per layer: `gain_db`, `transpose`, `delay_ms`, `hpf_hz`, `lpf_hz`, `velocity_scale`, `pitch_range`, `job` (body, colour, attack, sub, air...) and a `why`. A hybrid must have **at least two
+different sources**, a `sources` list and a reason per layer, or `presets.py validate` and the project gate refuse it. The SSO + SF2 (+ model) recipes, the musical notes per
+instrument and how to choose between the sources are in `references/workflow/orchestral-hybrid-craft.md` and `scripts/instrument_notes.py`. Every layer plays the same humanized performance (the same seed). Seven ship: `glass_cello`, `breath_choir`,
 `steel_music_box`, `ember_santoor`, `bowl_pad`, `glass_celesta`, `rail_marimba`, built on two invented models, `rail_harp` and `glass_santoor`. An invented model is declared an
 invention in its summary and notes; its decay times and stiffness are starting values for the sound, never measurements of an object. A hybrid is a stem, not a recording of a
 real instrument, and the report says which layers played.

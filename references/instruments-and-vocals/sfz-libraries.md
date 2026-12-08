@@ -1,16 +1,43 @@
 ---
 title: SFZ libraries
-summary: Installing, finding and rendering multisampled libraries, the CPU path without the binary, and the mix and space they still need.
-tags: [sfz, orchestra, samples, library, sfizz, sonatina, multisample, pysfizz, pure-python, cpu, vsco, wet]
+summary: Installing, finding and rendering multisampled libraries (the secondary source, played by sfizz by default), their use as hybrid layers next to a SoundFont, the engine order, and the mix and space they still need.
+tags: [sfz, orchestra, samples, library, sfizz, sonatina, sso, hybrid, multisample, pysfizz, pure-python, cpu, vsco, wet, backend]
 load_when:
   - the brief asks for real samples or a full orchestra
   - a named library must be installed
+  - a hybrid instrument pairs a recorded library (SSO) with a SoundFont
 ---
 
 # SFZ sample libraries (optional, per project)
 
 The default sound is the GM SoundFont. A track can instead be played by a multisampled **SFZ library** that lives in the project.
 Nothing is shipped in the skill and nothing downloads unless you run a command. A score with no SFZ track renders exactly as before.
+
+## Where SFZ sits: the secondary source, played by sfizz
+- **SFZ (for example the Sonatina Symphonic Orchestra, SSO) is the secondary source.** The usual place for it is a **layer of a `hybrid:`**
+  beside a SoundFont layer or a model layer (next section). A part played by an SFZ library alone needs the user's request
+  (`instrumentation.sfz_requested: true` in the direction sheet) or a written reason; `palette.py` / `feature.palette` flag a bare SFZ part otherwise.
+- **sfizz is the default player.** `sfz_render.render` tries the engines in this order and prints a `[sfz]` line when the first is not the one used:
+
+| Order | Engine | What it can do | When it plays |
+|---|---|---|---|
+| 1 | `sfizz_render` (sfizz command line) | CC1/CC11 crossfades, pitch bend, pedal, whole patch in one pass | the default; install once with `python scripts/setup_project.py --sfz-engine` (a prebuilt release, or built from the pinned source on Linux/macOS: git, cmake, a C++ compiler) |
+| 2 | libsfizz through `pysfizz` | the same sample engine, **note by note**: no CC crossfade, bend or pedal | `sfizz_render` is absent and `pip install pysfizz` is |
+| 3 | `scripts/sfz_py.py` (built in) | a simple SFZ subset, numpy only | neither of the above; the last resort |
+
+  Override with the track or preset `sfz.backend` (`auto|sfizz|sfizz_render|libsfizz|builtin`) or `MUSICGEN_SFZ_BACKEND`. A forced engine that
+  cannot play the patch falls through to the next and the render says so. **Say in the report which back-end played each part.**
+- Linux/macOS have no official prebuilt `sfizz_render`; `sfz_libs.py engine` builds the tag pinned in `references/data/presets/sfzlib/sfizz.json`
+  (`build.ref`, cmake flags from the preset) and deletes the build tree. `pysfizz` alone (point 2) can play a patch but not CC11 swells:
+  a part that relies on a dynamic crossfade needs engine 1.
+
+## SFZ layers in a hybrid (SSO + SF2, and a model where it earns it)
+A hybrid layer with `"source": "sfz"` names a `library` (a registry name, e.g. `sso`), a `patch` (`Strings - Notation/1st Violins Legato`), an optional
+`sfz` block (`backend`, CC mapping) and a `fallback` General MIDI program that plays when the library is not installed (the render warns, never fails).
+The recorded layer carries the attack and the human bow; the SoundFont layer carries sustain, weight and any band the recording lacks; a model layer
+adds what neither has. A hybrid needs **two different sources**. Recipes and per-instrument musical notes: `python scripts/instrument_notes.py`;
+the craft page is `references/workflow/orchestral-hybrid-craft.md`. A hybrid whose SFZ layers carry at least half of the gain resolves
+`recorded_wet` (it keeps the recording's own room, sends less to the project space); a lighter one stays `sf2_dry`.
 
 ## What it is and is not
 - It plays recorded orchestral samples (velocity layers, round-robins, looped sustains, a legato trigger) through `sfizz_render`, offline.

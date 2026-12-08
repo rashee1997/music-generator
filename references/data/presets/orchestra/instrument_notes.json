@@ -1,0 +1,954 @@
+{
+  "name": "instrument_notes",
+  "character": "Per-instrument musical notes for a Hollywood-level cue: where each instrument speaks, what the film idiom does with it, which dynamics and articulation it needs, what Sonatina SSO (played by sfizz) and a General MIDI SoundFont each give it, and the SSO + SF2 hybrid recipes (a few with a model layer) that give it what neither source has alone. Read by scripts/instrument_notes.py and scripts/palette.py.",
+  "status": "starting value",
+  "provenance": "Craft advice, not measurement. Registers are standard orchestration ranges written as sounding MIDI notes (C4 = 60) and are starting values like references/data/presets/orchestra/ranges.json; the film idioms (pedal and ostinato pressure, low-brass weight, tremolo escalation, a hit followed by silence) follow knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md, which is partly sourced and says so. Recipe gains and delays are starting values to be measured on the piece (sound_fit.py, soundbank_audit.py), never a claim about any one library. SSO patch names are those of the library as installed (Sonatina Symphonic Orchestra, CC Sampling Plus 1.0).",
+  "sources": [
+    "knowledgebase/genre-and-feel/orchestral-writing.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md",
+    "references/data/presets/orchestra/ranges.json",
+    "references/instruments-and-vocals/sfz-libraries.md"
+  ],
+  "dynamics": {
+    "ladder": {
+      "ppp": "velocity 20-30: a breath; only in a solo or a bed",
+      "pp": "34-44: the floor of a cue; a held chord under a held breath",
+      "p": "48-60: tension that is still contained",
+      "mp": "62-74: the working level of a bed",
+      "mf": "76-88: a melody that must be heard over a bed",
+      "f": "92-104: the first real pressure",
+      "ff": "106-118: a climax; a part that is ff all the time has no ff",
+      "fff": "120-127: one hit, once; it needs the silence before it to be an event"
+    },
+    "arcs": {
+      "terraced crescendo": "the level rises in steps with each added instrument, not by a ramp on one: the ear counts voices as loudness (strings -> + horns -> + trombones -> + timpani)",
+      "swell and cut": "CC11 rises 6 to 8 bars and drops to silence on the downbeat of the hit: the cut is the loudest event",
+      "breath before the hit": "the bar before an impact thins to one held note or nothing; the hit then needs fewer dB to land",
+      "stop-time slam": "everything stops for a beat inside maximum pressure; the pulse resumes a semitone or a fourth higher",
+      "pressure by density": "stay at mf and add notes per beat instead of dB: sixteenths replace eighths, a second voice doubles the first"
+    },
+    "rules": [
+      "One dynamic idea per section: write it in the sheet (`expression`) before the first note, then draw velocities to it.",
+      "Contrast beats loudness: a cue whose whole length sits within 6 dB of its peak reads as flat however loud the peak is.",
+      "A written velocity that never moves is an arranging fault; vary it by phrase shape (rise to the beat that matters, fall away after it).",
+      "SSO 'Notation' patches read velocity as loudness and change layer with it; a note drawn at 40 and one at 110 are different recordings, so use the whole range.",
+      "SSO 'Performance' patches read the mod wheel (CC1) for loudness: with sfizz_render a dynamics curve is a controller stream; with libsfizz it is a level curve.",
+      "A SoundFont program has one layer per key: make its dynamics with velocity_scale per layer, the hybrid's gain ratio, and (for the part) the sheet's brightness-by-velocity laws, never by hoping it gets brighter.",
+      "Keep headroom for the master: the engine's adaptive gain staging and crest guard are the defaults; leave them alone unless a measurement says otherwise."
+    ]
+  },
+  "instruments": {
+    "violins": {
+      "label": "Violins I and II (section)",
+      "family": "strings",
+      "aliases": ["violin", "violins", "fiddle", "first violins", "second violins"],
+      "gm": "violin",
+      "gm_also": ["string_ensemble", "tremolo_strings", "pizzicato_strings", "fast_strings"],
+      "sso": {
+        "sustain": "Strings - Notation/1st Violins Sustain",
+        "legato": "Strings - Notation/1st Violins Legato",
+        "staccato": "Strings - Notation/1st Violins Staccato",
+        "marcato": "Strings - Notation/1st Violins Marcato",
+        "tremolo": "Strings - Notation/2nd Violins Tremolo",
+        "pizzicato": "Strings - Notation/1st Violins Pizzicato",
+        "col_legno": "Strings - Notation/1st Violins Col Legno",
+        "harmonics": "Strings - Notation/1st Violins Harmonics"
+      },
+      "sweet_range": [67, 91],
+      "limits": [55, 100],
+      "register_note": "G3 to about E7 sounds; above C7 the sample is thin and the tone is a whistle, which is a colour, not a melody",
+      "musical_notes": [
+        "The melody voice of the orchestra: carry the theme at 67-84 where the section sings; go to the top octave only for a climax or for fear.",
+        "Tremolo in the upper register is wind, panic and electricity at once; stack it over a held low pedal and it is the sound of weather.",
+        "Fast figures belong to staccato or spiccato at 140-170 bpm eighths; a legato patch smears anything faster than sixteenths at 120.",
+        "Divide the section: violins I on the tune, violins II a third or sixth below, or II on an ostinato under I.",
+        "Harmonics and sul ponticello (tremolo) are cold, thin, high: use them for the eye of a storm, the held breath before the next gust."
+      ],
+      "hollywood": {
+        "job": "melody, then the top of every build",
+        "dynamics": "start a build at p with tremolo, climb in a terraced crescendo; keep the top voice 6-10 dB under the brass at ff so it still reads",
+        "articulation": "legato for the theme, marcato or staccato for the chase, tremolo for pressure; switch articulation at a phrase boundary, never mid-note",
+        "phrasing": "arch each phrase: the note that matters is the one the line leans on, and the line falls away after it",
+        "in_a_chase": "short repeated staccato figure in the second violins (chord tones, a few changed per repeat) under a sustained high first-violin line",
+        "ending": "a held harmonic or a tremolo that thins to nothing after the last hit"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a recorded bow: scrape and noise on the attack, four velocity layers, a real section spread, a legato transition",
+        "sf2_gives": "a steady, wide, even ensemble pad with no bow noise and a bright top; a pizzicato and a fast-strings program SSO does not name",
+        "pair_when": "the SSO section sounds close and dry and you want air and width on top (add the SF2 ensemble high-passed and a little late), or the SF2 sounds like a keyboard and you want a bow under it"
+      },
+      "mix": "SSO strings are recorded wet-ish; send less to the project room. Cut the SF2 layer below 400 Hz so only the SSO carries the body.",
+      "hybrid_recipes": [
+        {
+          "name": "bowed_silk",
+          "character": "Violins that have a real bow and a hall's air: a recorded section for the body, a SoundFont ensemble high-passed and a hair late on top.",
+          "tags": ["strings", "violins", "sustain", "melody", "lyrical", "hollywood", "wide", "air", "sweeping", "legato", "heroic"],
+          "use_when": "a theme or a held top line must sound like people playing, and the dry sample on its own sounds close and small",
+          "avoid_when": "a fast figure (the legato patch smears it) or a part that must stay very quiet and intimate (the ensemble layer adds size)",
+          "sustain": true,
+          "range": [55, 96],
+          "layers": [
+            {"name": "bow", "source": "sfz", "library": "sso", "patch": "Strings - Notation/1st Violins Legato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "violin", "job": "body", "why": "the recorded bow: scrape on the attack, a legato transition between notes, velocity layers that move with the written dynamics"},
+            {"name": "air", "source": "sf2", "instrument": "string_ensemble", "gain_db": -12.4, "gap_db": -9.0, "hpf_hz": 500, "lpf_hz": 10000, "delay_ms": 14, "job": "air", "why": "a wide ensemble above 500 Hz, a little late, so the recorded section opens into a hall without losing its own bow"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): 1st Violins Legato", "General MIDI string ensemble through the project SoundFont", "layering practice from knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md; gains and the delay are starting values"]
+        },
+        {
+          "name": "gale_tremolo",
+          "character": "Tremolo violins that sound like wind through a wire: a recorded tremolo for the shiver and a SoundFont tremolo, brighter and higher, for the whistle on top.",
+          "tags": ["tremolo", "storm", "wind", "gale", "tension", "dread", "violins", "pressure", "weather", "chase", "escape"],
+          "use_when": "weather, panic, electricity or a held tension over a pedal; the pressure bed of a chase",
+          "avoid_when": "a melody (a tremolo has no pitch contour to follow) or a quiet, sad bed",
+          "sustain": true,
+          "range": [60, 100],
+          "layers": [
+            {"name": "shiver", "source": "sfz", "library": "sso", "patch": "Strings - Notation/2nd Violins Tremolo", "gain_db": -2.0, "gap_db": 0.0, "fallback": "tremolo_strings", "job": "body", "why": "the recorded tremolo: irregular bow reversals no loop repeats, which a pitched wind needs to be believable"},
+            {"name": "whistle", "source": "sf2", "instrument": "tremolo_strings", "gain_db": -6.0, "gap_db": -8.0, "hpf_hz": 900, "transpose": 12, "pitch_range": [60, 90], "delay_ms": 6, "job": "shimmer", "why": "an octave up and high-passed, a thin bright tremolo that reads as the whistle of air over the section"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): 2nd Violins Tremolo", "General MIDI tremolo strings through the project SoundFont", "tremolo as escalation and sul-ponticello as ice: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 2; gains are starting values"]
+        },
+        {
+          "name": "snap_staccato",
+          "character": "Driving staccato violins with a pizzicato click on the front: the engine of a chase figure.",
+          "tags": ["staccato", "ostinato", "chase", "drive", "pulse", "violins", "rhythm", "run", "urgent", "escape"],
+          "use_when": "a repeated eighth or sixteenth figure that must articulate every note and carry the pulse",
+          "avoid_when": "a lyrical line or anywhere the click would sound like a keyboard",
+          "sustain": false,
+          "range": [55, 96],
+          "layers": [
+            {"name": "bite", "source": "sfz", "library": "sso", "patch": "Strings - Notation/2nd Violins Staccato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "violin", "job": "body", "why": "a recorded short bow: the figure's body and its natural decay"},
+            {"name": "click", "source": "sf2", "instrument": "pizzicato_strings", "gain_db": -16.1, "gap_db": -10.0, "hpf_hz": 700, "job": "attack", "why": "a sharp, dry pluck under the first millisecond of each note so the figure speaks even when the section is swamped by brass"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): 2nd Violins Staccato", "General MIDI pizzicato strings through the project SoundFont", "repeated-figure pressure: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 1; gains are starting values"]
+        }
+      ]
+    },
+    "violas": {
+      "label": "Violas (section)",
+      "family": "strings",
+      "aliases": ["viola", "violas", "inner strings"],
+      "gm": "viola",
+      "gm_also": ["slow_strings"],
+      "sso": {
+        "sustain": "Strings - Notation/Violas Sustain",
+        "legato": "Strings - Notation/Violas Legato",
+        "marcato": "Strings - Notation/Violas Marcato",
+        "staccato": "Strings - Notation/Violas Staccato",
+        "tremolo": "Strings - Notation/Violas Tremolo",
+        "pizzicato": "Strings - Notation/Violas Pizzicato"
+      },
+      "sweet_range": [55, 79],
+      "limits": [48, 91],
+      "register_note": "C3 up; the dark, slightly nasal middle that fills a chord between the cellos and the violins",
+      "musical_notes": [
+        "The inner motor: repeated or rocking figures in violas make a harmonic pulse that does not compete with the tune above it.",
+        "A viola line doubled an octave under the first violins thickens a theme without adding a new colour.",
+        "Marcato violas on the off-beats give a chase its lean-forward feel."
+      ],
+      "hollywood": {
+        "job": "inner pulse and harmonic glue",
+        "dynamics": "one step quieter than the violins and cellos around them; they should be felt, not picked out",
+        "articulation": "marcato or staccato ostinato; legato only for the held middle of a chord",
+        "in_a_chase": "off-beat marcato figure that fills the gaps between cello downbeats",
+        "ending": "the last voice to stop: a held middle note under the final chord"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a convincing section and real bite on marcato; the dark middle that the GM viola flattens",
+        "sf2_gives": "a solo-viola colour with a little vibrato, to give a doubled line a single voice's edge",
+        "pair_when": "the SSO viola section sounds like a pad and you want a person in it"
+      },
+      "mix": "Keep violas near the centre-left and below the cello downbeats; they should not appear as a distinct instrument in the mix.",
+      "hybrid_recipes": [
+        {
+          "name": "grit_viola",
+          "character": "A marcato viola section with a soloist's rasp inside it: recorded bite for the figure, a SoundFont viola for the single-player edge.",
+          "tags": ["viola", "marcato", "inner", "ostinato", "grit", "pulse", "chase", "urgent", "dark"],
+          "use_when": "an inner rocking or off-beat figure that must have bite but should not sound like a keyboard",
+          "avoid_when": "a lyrical, held middle voice (use the legato patch alone, or the cellos)",
+          "sustain": false,
+          "range": [48, 84],
+          "layers": [
+            {"name": "section", "source": "sfz", "library": "sso", "patch": "Strings - Notation/Violas Marcato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "viola", "job": "body", "why": "the section's marcato: a recorded accent with a decay that sits on the beat"},
+            {"name": "soloist", "source": "sf2", "instrument": "viola", "gain_db": -12.1, "gap_db": -8.0, "hpf_hz": 220, "delay_ms": 9, "job": "colour", "why": "a single player's rasp a hair late, so the figure has an edge the section average rounds off"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Violas Marcato", "General MIDI viola through the project SoundFont", "inner-voice pulse in the chase idiom: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md; gains are starting values"]
+        }
+      ]
+    },
+    "celli": {
+      "label": "Celli (section)",
+      "family": "strings",
+      "aliases": ["cello", "celli", "cellos", "low strings"],
+      "gm": "cello",
+      "gm_also": ["slow_strings", "pizzicato_strings"],
+      "sso": {
+        "sustain": "Strings - Notation/Celli Sustain",
+        "legato": "Strings - Notation/Celli Legato",
+        "marcato": "Strings - Notation/Celli Marcato",
+        "staccato": "Strings - Notation/Celli Staccato",
+        "tremolo": "Strings - Notation/Celli Tremolo",
+        "pizzicato": "Strings - Notation/Celli Pizzicato",
+        "col_legno": "Strings - Notation/Celli Col Legno"
+      },
+      "sweet_range": [36, 69],
+      "limits": [36, 84],
+      "register_note": "C2 up; below C3 the section is the weight of the string choir, above A4 it is a tenor melody",
+      "musical_notes": [
+        "The great doubler: celli carry the bass an octave above the basses, or the theme an octave below the violins, and make either bigger.",
+        "A rhythmic ostinato in the celli (eighths on a pedal, one note changed per repeat) is the standard engine of a chase.",
+        "Col legno is wood hitting strings: a rattle that sounds like debris or hail; use it as percussion, not as pitch.",
+        "A solo-register cello melody at mp is the heart of a quiet scene; keep the tune above 48."
+      ],
+      "hollywood": {
+        "job": "the engine room and the warm low melody",
+        "dynamics": "drive at mf with accents at f; when the pulse must grow, add the basses and the horns instead of raising the celli",
+        "articulation": "marcato or staccato for the engine; sustain for the pad; col legno for hail and debris",
+        "in_a_chase": "marcato eighths on the tonic, the fifth and a flat second, one note changed per repeat; basses on beats 1 and 3",
+        "ending": "the last pulse to stop; leave one bar of bare cello before the final chord"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a real low string with a body and rosin; strong marcato and a convincing col legno",
+        "sf2_gives": "a clean solid cello sine under the figure; a pizzicato that is dry and tight",
+        "pair_when": "the ostinato must be heard through a thick mix (add the SF2 cello above 150 Hz) or you want a pluck under each marcato"
+      },
+      "mix": "Roll the SF2 layer off below 150 Hz so the SSO carries the low end. Send little reverb: the section is already in a room.",
+      "hybrid_recipes": [
+        {
+          "name": "ostinato_engine",
+          "character": "A cello ostinato with a recorded bow and a clean fundamental under it: the engine of a chase that still cuts through brass.",
+          "tags": ["celli", "cello", "ostinato", "marcato", "engine", "chase", "drive", "pulse", "low", "escape", "pursuit", "hollywood"],
+          "use_when": "a repeated low figure must drive for minutes without sounding mechanical and without being buried by horns",
+          "avoid_when": "a slow lyrical cello melody (use the legato patch alone)",
+          "sustain": false,
+          "range": [36, 72],
+          "layers": [
+            {"name": "bow", "source": "sfz", "library": "sso", "patch": "Strings - Notation/Celli Marcato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "cello", "job": "body", "why": "recorded marcato: each note has its own accent and decay, so a repeated figure does not sound identical"},
+            {"name": "core", "source": "sf2", "instrument": "cello", "gain_db": -20.0, "gap_db": -7.0, "hpf_hz": 150, "delay_ms": 6, "job": "sustain", "why": "a clean cello fundamental above 150 Hz that keeps the pitch audible when horns and drums fill the mix"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Celli Marcato", "General MIDI cello through the project SoundFont", "ostinato as the carrier of pressure: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 1; gains are starting values"]
+        },
+        {
+          "name": "debris_snap",
+          "character": "Col legno cellos with a pizzicato crack: the hail of splintered wood thrown at the listener.",
+          "tags": ["col legno", "debris", "hail", "percussive", "rattle", "wood", "impact", "storm", "cellos", "texture", "rhythm"],
+          "use_when": "a rhythmic texture of small hard impacts that must be pitched a little (debris, hail, rattling)",
+          "avoid_when": "any sustained or lyrical writing",
+          "sustain": false,
+          "range": [36, 72],
+          "layers": [
+            {"name": "wood", "source": "sfz", "library": "sso", "patch": "Strings - Notation/Celli Col Legno", "gain_db": -2.0, "gap_db": 0.0, "fallback": "pizzicato_strings", "job": "body", "why": "the stick on the string: a recorded rattle with natural variation"},
+            {"name": "crack", "source": "sf2", "instrument": "pizzicato_strings", "gain_db": -26.3, "gap_db": -8.0, "hpf_hz": 900, "job": "attack", "why": "a bright pluck over the wood so each hit has a crack and a pitch the ear can follow"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Celli Col Legno", "General MIDI pizzicato strings through the project SoundFont", "col legno as a percussive colour: general orchestration practice, starting values"]
+        }
+      ]
+    },
+    "basses": {
+      "label": "Double basses (section)",
+      "family": "strings",
+      "aliases": ["bass", "basses", "double bass", "contrabass", "low strings"],
+      "gm": "contrabass",
+      "gm_also": ["acoustic_bass", "synth_bass"],
+      "sso": {
+        "sustain": "Strings - Notation/Basses Sustain",
+        "legato": "Strings - Notation/Basses Legato",
+        "marcato": "Strings - Notation/Basses Marcato",
+        "staccato": "Strings - Notation/Basses Staccato",
+        "pizzicato": "Strings - Notation/Basses Pizzicato",
+        "tremolo": "Strings - Notation/Basses Tremolo"
+      },
+      "sweet_range": [28, 55],
+      "limits": [24, 67],
+      "register_note": "E1 up; the written notes sound an octave lower than they look, so write the pitch you want to hear",
+      "musical_notes": [
+        "The floor: the basses own the lowest octave; keep them on the root and the fifth and let the chord move above them.",
+        "A pedal in the basses (one held note under changing chords) makes even very dissonant chords stay coherent.",
+        "Pizzicato basses are a heartbeat; a bar of them alone before a hit is the oldest trick for tension.",
+        "Do not fill the bottom octave with more than one pitch at a time; two notes there is mud."
+      ],
+      "hollywood": {
+        "job": "the pedal and the pulse",
+        "dynamics": "mostly p to mf: the weight comes from the pitch, and low notes at ff swamp the master",
+        "articulation": "sustain for the pedal, marcato for the beat, pizzicato for the pulse",
+        "in_a_chase": "quarters on the root in marcato, doubled with the celli an octave above",
+        "ending": "hold the last root under the silence, then cut with the hit"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "bow, growl and a real room around the low notes",
+        "sf2_gives": "a clean, sub-heavy fundamental that translates on small speakers; a synth sub no recording contains",
+        "pair_when": "the SSO basses vanish on laptop speakers (add the SF2 fundamental or a low-passed synth-bass sub)"
+      },
+      "mix": "Low-pass the SF2 or sub layer near 140 Hz and keep it mono; check the sub-bass share before pushing the gain.",
+      "hybrid_recipes": [
+        {
+          "name": "floor_shaker",
+          "character": "Basses with a recorded growl and a low-passed sub under them: the floor that moves a room and still reads on a phone.",
+          "tags": ["basses", "bass", "pedal", "sub", "weight", "low", "floor", "dread", "pulse", "trailer", "storm", "rumble"],
+          "use_when": "a pedal or a root pulse must be felt as weight and still be audible on small speakers",
+          "avoid_when": "a fast low line (the sub layer smears it) or a piece that already has a sub from a model",
+          "sustain": true,
+          "range": [24, 55],
+          "layers": [
+            {"name": "growl", "source": "sfz", "library": "sso", "patch": "Strings - Notation/Basses Marcato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "contrabass", "job": "body", "why": "recorded double bass: the growl of the string and the room's low reflection"},
+            {"name": "sub", "source": "sf2", "instrument": "synth_bass", "gain_db": -21.0, "gap_db": -12.0, "lpf_hz": 140, "job": "weight", "why": "a low-passed fundamental that carries the pitch under 140 Hz on speakers that cannot reproduce the recorded bass"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Basses Marcato", "General MIDI synth bass through the project SoundFont", "low brass and sub weight as pressure carriers: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 1; gains and the corner are starting values"]
+        }
+      ]
+    },
+    "harp": {
+      "label": "Concert harp",
+      "family": "strings",
+      "aliases": ["harp", "arpeggio", "glissando"],
+      "gm": "harp",
+      "gm_also": ["music_box", "celesta"],
+      "sso": {"sustain": "Concert Harp"},
+      "sweet_range": [36, 96],
+      "limits": [24, 103],
+      "register_note": "the whole range speaks; the middle three octaves are the warm centre",
+      "musical_notes": [
+        "Arpeggios outline a chord as light; a rising run into a downbeat is a lift, a falling one is a drop.",
+        "Glissandi are one scale, not a cluster: write a diatonic or pentatonic scale and the harp sounds right.",
+        "Low harp notes are a soft, deep thump: good under a held string chord for weight without brass."
+      ],
+      "hollywood": {
+        "job": "light on a chord; the breath between two storms",
+        "dynamics": "p to mf; never loud, it cannot be",
+        "articulation": "let notes ring; stop a run on a rest so the sound clears",
+        "in_a_chase": "an arpeggio figure at 16ths in the middle register as a bright rhythmic filler between brass hits",
+        "ending": "a single low note or a rising arpeggio that dissolves"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a real harp: the plucked attack, the sympathetic decay",
+        "sf2_gives": "a bright, tuned bell on top that survives a thick mix",
+        "pair_when": "the harp must shine above strings and brass (add a celesta or a music-box octave up)"
+      },
+      "mix": "A harp is dry in SSO: a short plate-like room helps; keep the highs from clashing with piccolo.",
+      "hybrid_recipes": [
+        {
+          "name": "glass_arp",
+          "character": "A concert harp with a celesta glimmer an octave above: arpeggios that sparkle and still have the warmth of strings.",
+          "tags": ["harp", "arpeggio", "sparkle", "glass", "light", "shimmer", "wonder", "magic", "eye", "calm", "bright"],
+          "use_when": "arpeggios that must glitter over strings or brass, or a calm moment in the eye of a storm",
+          "avoid_when": "a warm, dark, intimate harp part (use the SSO harp alone)",
+          "sustain": false,
+          "range": [36, 96],
+          "layers": [
+            {"name": "strings", "source": "sfz", "library": "sso", "patch": "Concert Harp", "gain_db": -2.0, "gap_db": 0.0, "fallback": "harp", "job": "body", "why": "the recorded harp: plucked attack and a decay a SoundFont harp does not have"},
+            {"name": "glimmer", "source": "sf2", "instrument": "celesta", "gain_db": -14.1, "gap_db": -10.0, "transpose": 12, "pitch_range": [48, 84], "delay_ms": 4, "job": "shimmer", "why": "a celesta an octave above, a hair late: sparkle on the top without the harp losing its warmth"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Concert Harp", "General MIDI celesta through the project SoundFont", "starting values; measure the top-octave level against the strings"]
+        }
+      ]
+    },
+    "horns": {
+      "label": "French horns (section)",
+      "family": "brass",
+      "aliases": ["horn", "horns", "french horn"],
+      "gm": "french_horn",
+      "gm_also": ["brass_section", "synth_brass"],
+      "sso": {
+        "sustain": "Brass - Notation/Horns Sustain",
+        "legato": "Brass - Notation/Horns Legato",
+        "marcato": "Brass - Notation/Horns Marcato",
+        "staccato": "Brass - Notation/Horns Staccato"
+      },
+      "sweet_range": [48, 77],
+      "limits": [34, 84],
+      "register_note": "the middle of the horn (about C3 to F5) is its heroic centre; above C5 it strains, below C3 it growls",
+      "musical_notes": [
+        "The call and the pad: open fifths and octaves in the horns are the sound of a heroic or an epic space.",
+        "Stopped or low-register horns are menace; open, high-register horns are triumph. Choose by register, not only by dynamic.",
+        "Four horns can play a four-note chord; a line for the whole section is best in unison or two parts.",
+        "A swell from p to ff over 6-8 bars, cut off by the hit, is the signature horn gesture."
+      ],
+      "hollywood": {
+        "job": "heroic call, brass pad, the 'something big is coming' swell",
+        "dynamics": "p to ff, with the swell as the signature; hold ff for a beat, not a bar",
+        "articulation": "sustain and legato for the call, marcato for the shouts, staccato for the stabs",
+        "phrasing": "give a long note a shape: attack, a held middle with a slight fall, a taper at the end",
+        "in_a_chase": "short rhythmic marcato stabs in unison on the strong beats, over the celli engine",
+        "ending": "a held fifth that fades under the final hit's decay"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a convincing section with the right bloom and bell sound at mf; an excellent middle register",
+        "sf2_gives": "a brass edge and presence at f; a synth-brass thickness no section recording has",
+        "pair_when": "the SSO horns sound polite at ff (add the SF2 brass section above 250 Hz, a little late)"
+      },
+      "mix": "Brass at ff dominates a master: bring the strings down 2 to 3 dB at the climax rather than pushing the horns, and check the crest.",
+      "hybrid_recipes": [
+        {
+          "name": "heroic_horns",
+          "character": "A recorded horn section with a brass-section edge on the front: a call that opens at p and bites at ff.",
+          "tags": ["horns", "horn", "heroic", "brass", "call", "swell", "triumph", "epic", "fanfare", "hollywood", "rescue", "hope"],
+          "use_when": "a call or a swell that must be warm at p and still cut through a full orchestra at f",
+          "avoid_when": "a quiet, lyrical solo horn (the added edge is wrong at p)",
+          "sustain": true,
+          "range": [36, 84],
+          "layers": [
+            {"name": "section", "source": "sfz", "library": "sso", "patch": "Brass - Notation/Horns Sustain", "gain_db": -2.0, "gap_db": 0.0, "fallback": "french_horn", "job": "body", "why": "the section's bloom: a recorded horn sound with its own attack and the warm decay"},
+            {"name": "edge", "source": "sf2", "instrument": "brass_section", "gain_db": -14.2, "gap_db": -9.0, "hpf_hz": 250, "delay_ms": 8, "velocity_scale": 0.9, "job": "attack", "why": "a brass-section bite a few milliseconds late, so the front of each note has presence at f without the recording turning shrill"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Horns Sustain", "General MIDI brass section through the project SoundFont", "low and mid brass as weight and pressure: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 1; gains are starting values"]
+        },
+        {
+          "name": "siren_horns",
+          "character": "Legato horns riding on a synth-brass wall: the warning that does not stop, a storm siren with the dignity of an orchestra.",
+          "tags": ["horns", "siren", "warning", "alarm", "legato", "synth", "brass", "wall", "dread", "storm", "tornado", "danger"],
+          "use_when": "a held, rising warning tone; a pedal chord that must feel inhuman and large at once",
+          "avoid_when": "a heroic or tender call (the synth wall reads as electronic)",
+          "sustain": true,
+          "range": [36, 84],
+          "layers": [
+            {"name": "section", "source": "sfz", "library": "sso", "patch": "Brass - Notation/Horns Legato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "french_horn", "job": "body", "why": "recorded legato horns: the human part of the warning"},
+            {"name": "wall", "source": "sf2", "instrument": "synth_brass", "gain_db": -11.7, "gap_db": -10.0, "hpf_hz": 180, "lpf_hz": 5000, "delay_ms": 10, "job": "colour", "why": "a synthetic brass wall that makes the chord feel larger than any section could play"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Horns Legato", "General MIDI synth brass through the project SoundFont", "starting values; measure the share of the synth layer in the 1-4 kHz band"]
+        }
+      ]
+    },
+    "trumpets": {
+      "label": "Trumpets (section)",
+      "family": "brass",
+      "aliases": ["trumpet", "trumpets", "fanfare"],
+      "gm": "trumpet",
+      "gm_also": ["muted_trumpet", "brass_section"],
+      "sso": {
+        "sustain": "Brass - Notation/Trumpets Sustain",
+        "legato": "Brass - Notation/Trumpets Legato",
+        "marcato": "Brass - Notation/Trumpets Marcato",
+        "staccato": "Brass - Notation/Trumpets Staccato"
+      },
+      "sweet_range": [60, 84],
+      "limits": [55, 89],
+      "register_note": "the upper-mid is the voice; the extreme top (above C6) is a shriek, a colour for terror",
+      "musical_notes": [
+        "Fanfare intervals (fourths, fifths, octaves) say 'announcement'; a minor second in the top voice says 'alarm'.",
+        "Staccato triplets or sixteenths on one note are the oldest alarm in the orchestra.",
+        "Muted trumpets are thin and metallic: good for tension under a quiet scene."
+      ],
+      "hollywood": {
+        "job": "announcement, alarm, the top of a climax",
+        "dynamics": "f to ff at the peak only; at mp it is a distant call",
+        "articulation": "marcato and staccato for alarms, legato for a heroic line",
+        "in_a_chase": "a repeated top-voice figure on two adjacent notes over the horns, or none at all: leave the trumpets for the climax",
+        "ending": "a single held note that falls away, or silence"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a real section tone with air in the bell",
+        "sf2_gives": "a harder edge and a muted colour SSO lacks",
+        "pair_when": "the alarm must cut (add a muted SF2 trumpet above 700 Hz)"
+      },
+      "mix": "Trumpets are very bright: low-pass them near 9 kHz if the master's top end hardens; keep the section right of centre.",
+      "hybrid_recipes": [
+        {
+          "name": "alarm_trumpets",
+          "character": "A recorded trumpet section with a muted, metallic bite on the attack: the alarm that cuts through a full orchestra.",
+          "tags": ["trumpets", "trumpet", "alarm", "siren", "staccato", "marcato", "warning", "fanfare", "metal", "urgent", "tornado", "danger"],
+          "use_when": "a repeated alarm figure at the top of the mix; a fanfare that must not be buried",
+          "avoid_when": "a sad or intimate line",
+          "sustain": false,
+          "range": [55, 89],
+          "layers": [
+            {"name": "section", "source": "sfz", "library": "sso", "patch": "Brass - Notation/Trumpets Staccato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "trumpet", "job": "body", "why": "recorded staccato trumpets: a bell sound with the correct blare and a decay"},
+            {"name": "bite", "source": "sf2", "instrument": "muted_trumpet", "gain_db": -18.3, "gap_db": -9.0, "hpf_hz": 700, "job": "attack", "why": "a muted trumpet over the front of the note: a thin metallic edge that cuts through brass and strings"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Trumpets Staccato", "General MIDI muted trumpet through the project SoundFont", "starting values"]
+        }
+      ]
+    },
+    "trombones": {
+      "label": "Trombones (section)",
+      "family": "brass",
+      "aliases": ["trombone", "trombones", "low brass"],
+      "gm": "trombone",
+      "gm_also": ["brass_section", "synth_brass"],
+      "sso": {
+        "sustain": "Brass - Notation/Trombones Sustain",
+        "legato": "Brass - Notation/Trombones Legato",
+        "marcato": "Brass - Notation/Trombones Marcato",
+        "staccato": "Brass - Notation/Trombones Staccato"
+      },
+      "sweet_range": [40, 70],
+      "limits": [34, 77],
+      "register_note": "E2 to about Bb4; the low tenor trombone is the voice of the apocalypse chord",
+      "musical_notes": [
+        "Three trombones in close harmony at p and ff are both the sound of danger: choose a chord with a flat second or a tritone for menace.",
+        "A trombone slide (glissando) down a minor third is a groan; use it once.",
+        "Accents with the drums: trombone staccatos land beside low strings and percussion on the beat."
+      ],
+      "hollywood": {
+        "job": "the low-brass blast and the accent",
+        "dynamics": "mostly a swell to a single ff hit; a held ff for more than two bars is exhausting",
+        "articulation": "marcato for the blast, staccato for accents beside the drums, sustain for a chord under a quiet scene",
+        "in_a_chase": "short accents on the strong beats with the timpani and the bass drum",
+        "ending": "a low chord that decays under the final impact"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a believable section tone, with bloom at f",
+        "sf2_gives": "a fatter low end and a brass bite above it",
+        "pair_when": "the trombones sound polite and you want the blast of a trailer"
+      },
+      "mix": "Trombones and horns share the midrange: separate them by register and by pan, not by gain.",
+      "hybrid_recipes": [
+        {
+          "name": "blast_trombones",
+          "character": "A recorded trombone section with a brass-section blare riding the top: a low-brass blast that opens at p and screams at ff.",
+          "tags": ["trombones", "trombone", "blast", "low brass", "accent", "braam", "trailer", "impact", "storm", "danger", "menace"],
+          "use_when": "the low-brass blast or an accent on the beat that must carry weight",
+          "avoid_when": "a quiet low chord that should not draw the ear",
+          "sustain": true,
+          "range": [34, 77],
+          "layers": [
+            {"name": "section", "source": "sfz", "library": "sso", "patch": "Brass - Notation/Trombones Marcato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "trombone", "job": "body", "why": "recorded marcato trombones: the correct tone with a punch"},
+            {"name": "blare", "source": "sf2", "instrument": "brass_section", "gain_db": -20.0, "gap_db": -10.0, "hpf_hz": 300, "delay_ms": 6, "job": "attack", "why": "a bright blare that helps the section sit in front of the strings at ff"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Trombones Marcato", "General MIDI brass section through the project SoundFont", "low brass as weight: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 1; starting values"]
+        }
+      ]
+    },
+    "tuba": {
+      "label": "Tuba",
+      "family": "brass",
+      "aliases": ["tuba", "bass brass", "sub brass"],
+      "gm": "tuba",
+      "gm_also": ["synth_bass", "synth_bass_2"],
+      "sso": {
+        "sustain": "Brass - Notation/Tuba Sustain",
+        "legato": "Brass - Notation/Tuba Legato",
+        "marcato": "Brass - Notation/Tuba Marcato",
+        "staccato": "Brass - Notation/Tuba Staccato"
+      },
+      "sweet_range": [28, 53],
+      "limits": [26, 65],
+      "register_note": "very low and very loud at ff: it is a weight, not a melody",
+      "musical_notes": [
+        "Double the basses an octave up for a bigger floor, or give the tuba the pedal alone for a darker one.",
+        "A single tuba note under a held chord is the lowest 'something is wrong' in the orchestra.",
+        "Fast notes are not its job: it speaks in half notes and wholes."
+      ],
+      "hollywood": {
+        "job": "the lowest brass weight under the climax",
+        "dynamics": "mf to f; at ff it can crowd the master",
+        "articulation": "sustain and marcato; staccato only on the beat",
+        "in_a_chase": "a root pulse on the downbeat, with the basses and the bass drum",
+        "ending": "the last low note under the final hit"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a real tuba tone and breath",
+        "sf2_gives": "a clean sub that translates on small speakers",
+        "pair_when": "the SSO tuba is inaudible on laptop speakers"
+      },
+      "mix": "Cut the sub layer above 160 Hz and keep it centred.",
+      "hybrid_recipes": [
+        {
+          "name": "ground_tuba",
+          "character": "A recorded tuba with a low-passed synth sub: the weight under a climax that survives small speakers.",
+          "tags": ["tuba", "sub", "weight", "low", "ground", "floor", "trailer", "impact", "dread", "storm", "brass"],
+          "use_when": "a root note that must be felt as weight at the climax",
+          "avoid_when": "fast bass figures",
+          "sustain": true,
+          "range": [26, 65],
+          "layers": [
+            {"name": "bell", "source": "sfz", "library": "sso", "patch": "Brass - Notation/Tuba Marcato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "tuba", "job": "body", "why": "the recorded tuba: breath and bell on a low note"},
+            {"name": "sub", "source": "sf2", "instrument": "synth_bass_2", "gain_db": -18.9, "gap_db": -13.0, "lpf_hz": 130, "job": "weight", "why": "a low-passed fundamental that keeps the pitch audible on speakers that drop the recording's lowest octave"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Tuba Marcato", "General MIDI synth bass 2 through the project SoundFont", "starting values"]
+        }
+      ]
+    },
+    "flutes": {
+      "label": "Flutes, piccolo and alto flute",
+      "family": "woodwinds",
+      "aliases": ["flute", "flutes", "piccolo", "alto flute", "wind", "run"],
+      "gm": "flute",
+      "gm_also": ["piccolo", "pan_flute", "whistle"],
+      "sso": {
+        "staccato": "Woodwinds - Notation/Flutes Staccato",
+        "sustain": "Woodwinds - Notation/Flutes Sustain",
+        "marcato": "Woodwinds - Notation/Flutes Marcato",
+        "legato": "Woodwinds - Notation/Flute Solo 1 Legato",
+        "piccolo": "Woodwinds - Notation/Piccolo Solo Staccato",
+        "alto": "Woodwinds - Notation/Alto Flute Solo Sustain"
+      },
+      "sweet_range": [72, 96],
+      "limits": [60, 103],
+      "register_note": "the top octave is bright and fast; the bottom octave is breathy and weak against anything",
+      "musical_notes": [
+        "Fast runs and trills: flutes and piccolos can play what no brass or strings can, so they are the running water, the gust, the swirl.",
+        "A piccolo doubling the violins' top line an octave above adds a glitter that reads as a sparkle or a scream.",
+        "A flute needs breath: a phrase longer than about eight seconds needs a gap.",
+        "Alto flute is the dark, breathy cousin: use it for a quiet scene or the eye of a storm."
+      ],
+      "hollywood": {
+        "job": "speed, swirl and the top-end colour",
+        "dynamics": "p to mf; they never win a fight, so they decorate it",
+        "articulation": "staccato runs, legato for a lyric line, marcato for punctuation",
+        "in_a_chase": "rapid ascending runs that 'whip up' at the start of a bar and fall away",
+        "ending": "a held high note that fades or a descending run"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a recorded flute with real breath on the attack and the section blend",
+        "sf2_gives": "a steady, pure tone and a pan-flute breath SSO lacks",
+        "pair_when": "you want a breathy swirl: the SSO staccato for the speech, a SF2 pan flute for the air"
+      },
+      "mix": "Keep flutes above the string melody and below the piccolo: separate by register. Their highs can harshen the master at ff.",
+      "hybrid_recipes": [
+        {
+          "name": "gust_flutes",
+          "character": "Flute runs with a piccolo glitter and a recorded breath: the gust and swirl that the strings cannot play.",
+          "tags": ["flutes", "flute", "gust", "wind", "run", "swirl", "staccato", "fast", "storm", "escape", "chase", "air", "tornado"],
+          "use_when": "fast rising or swirling runs that should read as wind or a whipped gust",
+          "avoid_when": "a quiet, dark scene (use the alto flute alone)",
+          "sustain": false,
+          "range": [60, 103],
+          "layers": [
+            {"name": "breath", "source": "sfz", "library": "sso", "patch": "Woodwinds - Notation/Flutes Staccato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "flute", "job": "body", "why": "recorded flute staccato with real breath on every onset: the speech of a fast run"},
+            {"name": "glitter", "source": "sf2", "instrument": "piccolo", "gain_db": -32.0, "gap_db": -11.0, "hpf_hz": 1500, "pitch_range": [72, 96], "delay_ms": 3, "job": "air", "why": "a piccolo's bright top, kept to the upper notes, that lifts the run into a whistle without thinning its body"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Flutes Staccato", "General MIDI piccolo through the project SoundFont", "starting values"]
+        },
+        {
+          "name": "breath_run",
+          "character": "A solo flute legato with a pan-flute air under it: a lyric line that sounds breathed rather than played.",
+          "tags": ["flute", "legato", "breath", "air", "lyric", "quiet", "eye", "calm", "pan flute", "melody", "solo"],
+          "use_when": "a solo flute melody that should sound breathy and human",
+          "avoid_when": "fast runs (the legato smears them)",
+          "sustain": true,
+          "range": [60, 100],
+          "layers": [
+            {"name": "solo", "source": "sfz", "library": "sso", "patch": "Woodwinds - Notation/Flute Solo 1 Legato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "flute", "job": "body", "why": "recorded solo flute with legato transitions: a true line"},
+            {"name": "air", "source": "sf2", "instrument": "pan_flute", "gain_db": -17.7, "gap_db": -10.0, "hpf_hz": 600, "delay_ms": 18, "job": "air", "why": "a pan flute's breath behind the note: an exhale that arrives slightly after the pitch"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Flute Solo 1 Legato", "General MIDI pan flute through the project SoundFont", "starting values"]
+        }
+      ]
+    },
+    "oboes": {
+      "label": "Oboe and cor anglais",
+      "family": "woodwinds",
+      "aliases": ["oboe", "oboes", "cor anglais", "english horn"],
+      "gm": "oboe",
+      "gm_also": ["english_horn"],
+      "sso": {
+        "sustain": "Woodwinds - Notation/Oboes Sustain",
+        "legato": "Woodwinds - Notation/Oboe Solo Legato",
+        "staccato": "Woodwinds - Notation/Oboes Staccato",
+        "cor_anglais": "Woodwinds - Notation/Cor Anglais Solo Legato"
+      },
+      "sweet_range": [60, 86],
+      "limits": [58, 93],
+      "register_note": "the nasal, plaintive middle; the cor anglais sits a fifth lower and darker",
+      "musical_notes": [
+        "A solo oboe or cor anglais is a lonely human voice in a large space: write a slow descending phrase and leave silence after it.",
+        "Oboe tone pierces a thick texture: it can carry a line over the strings at mp.",
+        "Do not write a long held note at ff: the tone becomes harsh."
+      ],
+      "hollywood": {
+        "job": "the lonely line; the human voice in a vast space",
+        "dynamics": "p to mf",
+        "articulation": "legato, with a slight breath between phrases",
+        "in_a_chase": "rarely used; better in the calm after the storm",
+        "ending": "a single falling line that stops mid-air"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a solo reed with a believable attack and a vibrato",
+        "sf2_gives": "a steadier tone and a cor anglais colour",
+        "pair_when": "the SSO line should be darker and wider (add the SF2 english horn an octave below at a low level)"
+      },
+      "mix": "A solo reed needs a little space but not much: use the project's room.",
+      "hybrid_recipes": [
+        {
+          "name": "lonely_reed",
+          "character": "A cor anglais solo with an english-horn depth: the single human voice left after the storm.",
+          "tags": ["cor anglais", "oboe", "reed", "lonely", "aftermath", "solo", "plaintive", "grief", "calm", "quiet", "survivor", "melody"],
+          "use_when": "a solo melody in the aftermath, quiet and exposed",
+          "avoid_when": "a loud passage",
+          "sustain": true,
+          "range": [55, 89],
+          "layers": [
+            {"name": "voice", "source": "sfz", "library": "sso", "patch": "Woodwinds - Notation/Cor Anglais Solo Legato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "english_horn", "job": "body", "why": "a recorded solo cor anglais with legato"},
+            {"name": "depth", "source": "sf2", "instrument": "english_horn", "gain_db": -14.5, "gap_db": -10.0, "transpose": -12, "pitch_range": [64, 88], "lpf_hz": 2500, "delay_ms": 12, "job": "weight", "why": "an english horn an octave below, low-passed and late: the hollow body behind the voice"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Cor Anglais Solo Legato", "General MIDI english horn through the project SoundFont", "starting values"]
+        }
+      ]
+    },
+    "clarinets": {
+      "label": "Clarinets and bass clarinet",
+      "family": "woodwinds",
+      "aliases": ["clarinet", "clarinets", "bass clarinet"],
+      "gm": "clarinet",
+      "gm_also": ["bassoon"],
+      "sso": {
+        "sustain": "Woodwinds - Notation/Clarinets Sustain",
+        "staccato": "Woodwinds - Notation/Clarinets Staccato",
+        "bass": "Woodwinds - Notation/Bass Clarinet Solo Sustain",
+        "bass_legato": "Woodwinds - Notation/Bass Clarinet Solo Legato"
+      },
+      "sweet_range": [50, 84],
+      "limits": [50, 94],
+      "register_note": "the 'chalumeau' (low) register is dark and woody; the bass clarinet is a rasp and a growl",
+      "musical_notes": [
+        "A bass clarinet pedal is an uneasy, breathy low drone: darker than a horn, lighter than a bass.",
+        "A staccato clarinet figure is a nervous chatter, good for a chase's middle voice.",
+        "Fast arpeggios fit the clarinet better than any other woodwind."
+      ],
+      "hollywood": {
+        "job": "the dark woodwind under tension",
+        "dynamics": "p to mf",
+        "articulation": "staccato for the chatter, sustain for the breathing drone",
+        "in_a_chase": "staccato arpeggios under the violins",
+        "ending": "a long low note that fades"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a woody, breathy low register with a real air",
+        "sf2_gives": "a steady pitch and a clear top",
+        "pair_when": "the bass clarinet must read in a dense low mix (add the SF2 clarinet an octave up)"
+      },
+      "mix": "Keep the bass clarinet below 800 Hz when the cellos play; they share its register.",
+      "hybrid_recipes": [
+        {
+          "name": "low_reed_menace",
+          "character": "A bass clarinet drone with a clarinet an octave up: a breathy, uneasy low reed that cuts through a dark mix.",
+          "tags": ["bass clarinet", "clarinet", "low", "drone", "menace", "breath", "dread", "uneasy", "tension", "storm", "reed", "woodwind"],
+          "use_when": "a breathy pedal or a low line that must be heard in a dark mix",
+          "avoid_when": "a bright scene",
+          "sustain": true,
+          "range": [38, 88],
+          "layers": [
+            {"name": "bass", "source": "sfz", "library": "sso", "patch": "Woodwinds - Notation/Bass Clarinet Solo Sustain", "gain_db": -2.0, "gap_db": 0.0, "fallback": "clarinet", "job": "body", "why": "recorded bass clarinet with its breath and rasp"},
+            {"name": "voice", "source": "sf2", "instrument": "clarinet", "gain_db": -18.5, "gap_db": -10.0, "transpose": 12, "pitch_range": [40, 76], "delay_ms": 8, "job": "air", "why": "a clarinet an octave up that gives the low drone a pitch the ear can find in a thick texture"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Bass Clarinet Solo Sustain", "General MIDI clarinet through the project SoundFont", "starting values"]
+        }
+      ]
+    },
+    "bassoons": {
+      "label": "Bassoons and contrabassoon",
+      "family": "woodwinds",
+      "aliases": ["bassoon", "bassoons", "contrabassoon"],
+      "gm": "bassoon",
+      "gm_also": ["tuba"],
+      "sso": {
+        "sustain": "Woodwinds - Notation/Bassoons Sustain",
+        "staccato": "Woodwinds - Notation/Bassoons Staccato",
+        "contra_staccato": "Woodwinds - Notation/Contrabassoon Solo Staccato",
+        "contra_sustain": "Woodwinds - Notation/Contrabassoon Solo Sustain"
+      },
+      "sweet_range": [36, 72],
+      "limits": [34, 77],
+      "register_note": "the reedy growl of the low range; a contrabassoon an octave below that is a rumble",
+      "musical_notes": [
+        "A contrabassoon staccato on the root doubles the basses with a 'buzz' that reads as a machine.",
+        "Bassoons bridge the horns and the strings: they fill the midrange the clarinets cannot.",
+        "Staccato bassoon figures are comic in a light mood and ominous in a dark one: the harmony decides."
+      ],
+      "hollywood": {
+        "job": "low buzz and the gap-filler",
+        "dynamics": "mp to f",
+        "articulation": "staccato for the buzz, sustain for a pad",
+        "in_a_chase": "a low staccato doubling the celli and basses",
+        "ending": "a held low note that fades"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a woody, buzzy reed with real attacks",
+        "sf2_gives": "a clean pitch and a synthetic sub",
+        "pair_when": "the SSO contrabassoon is inaudible (add a low-passed SF2 bassoon)"
+      },
+      "mix": "A contrabassoon sits with the basses; avoid doubling the same pitch in more than two instruments.",
+      "hybrid_recipes": [
+        {
+          "name": "buzz_bassoon",
+          "character": "A contrabassoon staccato with a bassoon body: a low reed buzz that makes the bass line sound mechanical and menacing.",
+          "tags": ["bassoon", "contrabassoon", "buzz", "staccato", "low", "machine", "menace", "dread", "pulse", "reed", "storm"],
+          "use_when": "a low staccato doubling that should add a buzz to the bass pulse",
+          "avoid_when": "a warm low pad",
+          "sustain": false,
+          "range": [24, 72],
+          "layers": [
+            {"name": "contra", "source": "sfz", "library": "sso", "patch": "Woodwinds - Notation/Contrabassoon Solo Staccato", "gain_db": -2.0, "gap_db": 0.0, "fallback": "bassoon", "job": "body", "why": "recorded contrabassoon staccato: the buzz and the breath of the bottom reed"},
+            {"name": "body", "source": "sf2", "instrument": "bassoon", "gain_db": -25.6, "gap_db": -8.0, "hpf_hz": 100, "delay_ms": 5, "job": "colour", "why": "a bassoon above it for a pitch the ear can follow"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Contrabassoon Solo Staccato", "General MIDI bassoon through the project SoundFont", "starting values"]
+        }
+      ]
+    },
+    "timpani": {
+      "label": "Timpani",
+      "family": "percussion",
+      "aliases": ["timpani", "kettle drums", "drums", "thunder", "taiko"],
+      "gm": "timpani",
+      "gm_also": ["taiko", "melodic_tom"],
+      "sso": {"hits": "Percussion/Timpani"},
+      "sweet_range": [38, 55],
+      "limits": [36, 57],
+      "register_note": "pitched drums: write the pitch you want (D2 to about A3); a roll builds and a single hit lands",
+      "musical_notes": [
+        "A timpani roll under a swell is the standard way to raise the temperature of an orchestra without adding a note.",
+        "A single timpani hit on the downbeat is the sound of a decision; keep it for a moment that matters.",
+        "Tune the drums to the harmony: a hit on a pitch that fights the chord is a clash, not an impact.",
+        "Leave a gap after the biggest hit: the room's decay is part of the sound."
+      ],
+      "hollywood": {
+        "job": "thunder, the pulse, the exclamation point",
+        "dynamics": "rolls from pp to ff over four to eight bars; a single ff hit once",
+        "articulation": "roll (many soft notes) for the swell, single hard hits for the beat",
+        "in_a_chase": "a driving quarter pulse with a hit on every second beat, one gap before the climax",
+        "ending": "a roll that falls to silence, or a single hit followed by a bar of silence"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "real kettle drums with real skin noise and a room decay",
+        "sf2_gives": "a taiko's deep boom that SSO does not have",
+        "pair_when": "the SSO timpani needs weight (add a low taiko), or a model for a sub drop that no recording gives"
+      },
+      "mix": "Timpani is very dynamic: let it through the compressor, do not flatten it. A low sub layer needs a high-pass at 30 Hz.",
+      "hybrid_recipes": [
+        {
+          "name": "thunder_timpani",
+          "character": "Timpani that are real drums with a taiko's boom under them and a modelled membrane's sub drop: thunder that is also a hit.",
+          "tags": ["timpani", "thunder", "drum", "hit", "impact", "taiko", "boom", "sub", "weight", "storm", "tornado", "trailer", "percussion"],
+          "use_when": "a hit or a roll that must be heard as an event and felt as weight",
+          "avoid_when": "a quiet, intimate piece",
+          "sustain": false,
+          "range": [36, 57],
+          "layers": [
+            {"name": "skins", "source": "sfz", "library": "sso", "patch": "Percussion/Timpani", "gain_db": -2.0, "gap_db": 0.0, "fallback": "timpani", "job": "body", "why": "recorded kettle drums: the stick on the skin and the room's decay"},
+            {"name": "boom", "source": "sf2", "instrument": "taiko", "gain_db": -21.5, "gap_db": -7.0, "lpf_hz": 2500, "delay_ms": 4, "job": "weight", "why": "a taiko's low boom, a few ms late, that makes the hit feel larger than a single drum"},
+            {"name": "drop", "source": "model", "instrument": "timpani", "gain_db": -22.8, "gap_db": -8.0, "lpf_hz": 400, "pitch_range": [38, 60], "job": "weight", "why": "a modelled membrane at the written pitch, low-passed: a sub body and a long membrane decay that no sample library has (the model starts at D2, so it cannot go an octave down)"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Timpani", "General MIDI taiko through the project SoundFont", "the modelled timpani is the project's physical-model preset (references/data/presets/instruments/timpani.json); trailer impact layering: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 3; gains are starting values"]
+        }
+      ]
+    },
+    "mallets": {
+      "label": "Tuned percussion (glockenspiel, celeste, vibraphone, marimba, chimes, crotales)",
+      "family": "percussion",
+      "aliases": ["glockenspiel", "celeste", "celesta", "vibraphone", "marimba", "chimes", "bells", "mallets", "xylophone"],
+      "gm": "glockenspiel",
+      "gm_also": ["celesta", "vibraphone", "marimba", "xylophone", "tubular_bells", "music_box"],
+      "sso": {
+        "glock": "Percussion/Glockenspiel",
+        "celeste": "Percussion/Celeste",
+        "chimes": "Percussion/Chimes",
+        "vibraphone": "Percussion/Vibraphone",
+        "marimba": "Percussion/Marimba Hits",
+        "xylophone": "Percussion/Xylophone",
+        "crotales": "Percussion/Crotales"
+      },
+      "sweet_range": [60, 100],
+      "limits": [48, 108],
+      "register_note": "bright and short; low marimba notes are woody thuds, high glockenspiel notes are glass",
+      "musical_notes": [
+        "A glockenspiel or celeste doubling the tune an octave or two up adds a sparkle without a new line.",
+        "A marimba ostinato is a soft, woody pulse: an alternative to strings for a pattern that must not shout.",
+        "Chimes are a ritual bell: a single chime on the downbeat of a section is an event.",
+        "Short, bright notes decay fast: leave space between them."
+      ],
+      "hollywood": {
+        "job": "sparkle, a ritual bell, a rhythmic colour",
+        "dynamics": "p to mf",
+        "articulation": "let notes ring unless an ostinato wants them dry",
+        "in_a_chase": "a marimba or xylophone ostinato in the gaps, kept out of the strings' register",
+        "ending": "one bell that rings into silence"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "a real mallet and a believable ring",
+        "sf2_gives": "a brighter, longer sustain and a music-box colour",
+        "pair_when": "the SSO bell is too short to ring (add a music-box layer a bit later)"
+      },
+      "mix": "Keep the top-octave bells under the piccolo and flutes in level.",
+      "hybrid_recipes": [
+        {
+          "name": "ice_shimmer",
+          "character": "A glockenspiel with a music-box ring behind it: cold glass that outlasts its own strike.",
+          "tags": ["glockenspiel", "bells", "ice", "glass", "shimmer", "cold", "sparkle", "eye", "calm", "magic", "stillness"],
+          "use_when": "a high, cold sparkle that must ring into the silence of an eye or an aftermath",
+          "avoid_when": "a dense passage where a long ring would smear",
+          "sustain": false,
+          "range": [72, 108],
+          "layers": [
+            {"name": "strike", "source": "sfz", "library": "sso", "patch": "Percussion/Glockenspiel", "gain_db": -2.0, "gap_db": 0.0, "fallback": "glockenspiel", "job": "attack", "why": "the recorded strike: a real mallet on a real bar"},
+            {"name": "ring", "source": "sf2", "instrument": "music_box", "gain_db": -20.5, "gap_db": -9.0, "delay_ms": 20, "job": "tail", "why": "a music-box ring behind the strike: the tail a glockenspiel sample is too short to give"}
+          ],
+          "sources": ["Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Glockenspiel", "General MIDI music box through the project SoundFont", "starting values"]
+        }
+      ]
+    },
+    "choir": {
+      "label": "Choir (voices)",
+      "family": "choir",
+      "aliases": ["choir", "chorus", "voices", "aah", "ooh", "vocal"],
+      "gm": "choir_aahs",
+      "gm_also": ["voice_oohs", "synth_voice", "space_voice"],
+      "sso": {},
+      "sweet_range": [48, 84],
+      "limits": [43, 91],
+      "register_note": "SSO has no voices; a choir here is a SoundFont and a model, which is an honest choice: say so",
+      "musical_notes": [
+        "A choir adds a human, sacred or tragic dimension: sustained oohs on a chord under an orchestral swell are the classic fear-and-awe colour.",
+        "Write in open voicing (a fifth and an octave below, a third above) to avoid the thick, muddy cluster.",
+        "Keep text-less vowels (aah, ooh): a SoundFont choir cannot sing words, and the attempt shows."
+      ],
+      "hollywood": {
+        "job": "the human wail and the sacred weight",
+        "dynamics": "pp to mf as a bed; ff only at the climax",
+        "articulation": "long swells, entering a beat before the hit",
+        "in_a_chase": "rarely; better as a held cluster in the eye of the storm",
+        "ending": "a held chord that fades into silence"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "nothing: the SSO parts installed here have no choir",
+        "sf2_gives": "a sustained aah, with a loop that is always the same",
+        "pair_when": "the SoundFont choir sounds like a pad: add a modelled breath or a theremin-like upper partial for movement"
+      },
+      "mix": "A choir at the same level as the strings turns them to mud: keep it 3 to 6 dB below the strings in the midrange.",
+      "hybrid_recipes": [
+        {
+          "name": "wail_choir",
+          "character": "A SoundFont choir with a modelled theremin shimmer above it: voices that wail and drift rather than hold a pad.",
+          "tags": ["choir", "wail", "voices", "ghost", "sacred", "dread", "fear", "awe", "storm", "drift", "ethereal", "theremin"],
+          "use_when": "a human wail over a storm, or a held cluster in the eye of it",
+          "avoid_when": "a warm, tender scene",
+          "sustain": true,
+          "range": [43, 91],
+          "layers": [
+            {"name": "voices", "source": "sf2", "instrument": "choir_aahs", "gain_db": -3.0, "gap_db": 0.0, "job": "body", "why": "a sustained aah: the human body of the sound"},
+            {"name": "drift", "source": "model", "instrument": "theremin", "gain_db": -36.8, "gap_db": -11.0, "hpf_hz": 600, "transpose": 12, "pitch_range": [48, 84], "job": "shimmer", "why": "a modelled theremin an octave up, high-passed: a slow wobble that stops the loop of the sampled choir from sounding static"}
+          ],
+          "sources": ["General MIDI choir aahs through the project SoundFont", "the modelled theremin is the project's physical-model preset (references/data/presets/instruments/theremin.json)", "starting values"]
+        }
+      ]
+    },
+    "piano": {
+      "label": "Piano and low keyboard pulses",
+      "family": "keys",
+      "aliases": ["piano", "keys", "keyboard", "pulse"],
+      "gm": "grand_piano",
+      "gm_also": ["bright_piano", "electric_piano"],
+      "sso": {},
+      "sweet_range": [36, 84],
+      "limits": [21, 108],
+      "register_note": "the SSO parts installed here have no piano: the SoundFont plays it; a low piano pulse is a modern-score staple",
+      "musical_notes": [
+        "A low piano octave pulse with the pedal down is a heartbeat and a ground at once.",
+        "A piano ostinato at 16ths in the middle register doubles the cello engine with a hard attack.",
+        "A single piano note in a pause is a signal: use it as a pivot."
+      ],
+      "hollywood": {
+        "job": "the pulse and the hard attack",
+        "dynamics": "mp for a bed, f for a hit",
+        "articulation": "staccato or short pedal for a pulse; a long pedal for a drone",
+        "in_a_chase": "an octave pulse on the root doubling the basses",
+        "ending": "a single note that decays into silence"
+      },
+      "sso_vs_sf2": {
+        "sso_gives": "nothing",
+        "sf2_gives": "a hard attack and a sustained tail",
+        "pair_when": "a modelled piano layer would add a hammer thump (see references/data/presets/instruments/piano.json)"
+      },
+      "mix": "A piano pulse competes with the cello engine: separate by register or alternate beats.",
+      "hybrid_recipes": []
+    }
+  }
+}

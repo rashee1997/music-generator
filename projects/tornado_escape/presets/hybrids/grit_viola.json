@@ -1,0 +1,51 @@
+{
+ "name": "grit_viola",
+ "character": "A marcato viola section with a soloist's rasp inside it: recorded bite for the figure, a SoundFont viola for the single-player edge.",
+ "invention": false,
+ "sustain": false,
+ "layers": [
+  {
+   "name": "section",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Strings - Notation/Violas Marcato",
+   "gain_db": -2.0,
+   "fallback": "viola",
+   "job": "body",
+   "why": "the section's marcato: a recorded accent with a decay that sits on the beat",
+   "gap_db": 0.0
+  },
+  {
+   "name": "soloist",
+   "source": "sf2",
+   "instrument": "viola",
+   "gain_db": -10.8,
+   "hpf_hz": 220,
+   "delay_ms": 9,
+   "job": "colour",
+   "why": "a single player's rasp a hair late, so the figure has an edge the section average rounds off",
+   "gap_db": -8.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Violas Marcato",
+  "General MIDI viola through the project SoundFont",
+  "inner-voice pulse in the chase idiom: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md; gains are starting values"
+ ],
+ "range": [
+  48,
+  84
+ ],
+ "spatial": {
+  "azimuth": -10.0,
+  "distance": 3.3,
+  "elevation": 0.0
+ },
+ "family": "bowed",
+ "role": "chord",
+ "balance": {
+  "measured": true,
+  "anchor": "section",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}

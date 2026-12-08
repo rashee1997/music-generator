@@ -637,7 +637,12 @@ def _register_split(tr):
 def _is_sfz_track(tr):
     """True when render_track would take the SFZ path for this track (mirrors its dispatch order)."""
     raw_inst = str(tr.get('instrument', 'piano'))
-    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
+    if hybrid.is_hybrid(raw_inst):                         # a hybrid with an SFZ layer is scheduled with the SFZ tracks: it holds an sfizz process
+        try:
+            return bool(hybrid.sfz_layers(hybrid.preset(raw_inst)))
+        except ValueError:
+            return False
+    if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
         return False
     if raw_inst.startswith('sfz:'):
         return True
@@ -703,8 +708,9 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
         b = float(b) if np.ndim(b) == 0 else b
         return curve_at(_g_pts, b) * (curve_at(_t_pts, b) if _t_pts is not None else 1.0)
     offs = np.array([e['t'] + e['dur'] for e in ev], dtype=float)
+    played = {}                                          # filled by the renderer: which engine played the part, and why the others did not
     try:
-        x = sfz_render.render(ev, offs, tm, blk, dyn_level, SR, quality=quality, polyphony=polyphony)
+        x = sfz_render.render(ev, offs, tm, blk, dyn_level, SR, quality=quality, polyphony=polyphony, report=played)
     except sfz_render.SfzUnavailable as ex:
         if blk.get('fallback') == 'gm':
             msg = f'track "{name}": SFZ library unavailable, played by the GM SoundFont instead ({ex})'
@@ -713,7 +719,9 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
             _count('sfz_fallback')
             return None
         raise RuntimeError(f'track "{name}": {ex}')
-    _record(name, sfz=f"{blk['library']}/{blk['patch']}")
+    _record(name, sfz=f"{blk['library']}/{blk['patch']}", sfz_backend=played.get('backend'), sfz_skipped=played.get('skipped') or None)
+    if played.get('backend') in ('libsfizz', 'builtin') or played.get('skipped'):    # sfizz_render is the default: say when it was not the one
+        sys.stderr.write(f"[sfz] {name}: played by {played.get('backend')} ({'; '.join(f'{b}: {w}' for b, w in (played.get('skipped') or {}).items()) or 'by request'})\n")
     tilt = _tilt_block(tr, inst_cfg, name)
     if tilt and _is_wet_track(tr, inst_cfg):   # a recorded library is not flat: the tilt law is for one-layer banks
         tilt = None
@@ -995,7 +1003,10 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         if out is not None:
             return out
         sfz_tried = True
-        raw_inst = 'piano'                                 # fallback "gm" was set and the library is missing: reported by _sfz_track
+        # fallback "gm" was set and the library is missing: reported by _sfz_track. A hybrid's SFZ layer names the General MIDI
+        # program that stands in for it (`fallback_gm`); a bare `sfz:` track has none and plays the piano, as it always did.
+        raw_inst = str((tr.get('sfz') or {}).get('fallback_gm') or 'piano')
+        tr = dict(tr, instrument=raw_inst)                 # the bank lookup below reads the track's own instrument: name the GM stand-in, not the library
     inst = _name(raw_inst)
     inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(inst)
     vocal_cfg = presets.find_vocal(raw_inst) or presets.find_vocal(inst)
@@ -1475,7 +1486,7 @@ _CODE_HASH = None
 # Every module whose code can change a stem's bytes. The five files this used to hash left the vocal engine,
 # the physical-scene core, the sound model, the spatial engine and the presets loader out: editing any of them
 # returned a stale stem from the cache, which is the one thing a cache keyed on code must never do.
-_RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py', 'humanize.py', 'vocals.py',
+_RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'sfz_py.py', 'sfz_cpu.py', 'environment.py', 'humanize.py', 'vocals.py',
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
                 'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py', 'spectral_model.py',
@@ -1505,24 +1516,34 @@ def _sfz_patch_id(tr):
         import sfz_libs
         import sfz_render
         raw_inst = str(tr.get('instrument', 'piano'))
-        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
+        if hybrid.is_hybrid(raw_inst):                     # a hybrid holds one patch per SFZ layer, each with its own engine
+            ids = [(lname, _patch_file_id(sfz_libs, blk), sfz_render.resolved_backend(blk))
+                   for lname, blk in sfz_libs.hybrid_sfz_blocks(tr)]
+            return ids or None
+        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
             return None
         inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(_name(raw_inst))
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
         if not blk:
             return None
-        for lib, patch in sfz_libs.block_choices(blk):
-            if not lib or not patch:
-                continue
-            try:
-                path = sfz_libs.find_patch(lib, patch)
-            except (LookupError, SystemExit):
-                continue
-            st = os.stat(path)
-            return [str(path), st.st_size, int(st.st_mtime)]
-        return 'unresolved'
+        # the engine is part of the sound: sfizz_render, libsfizz and the built-in renderer do not play a patch identically
+        return [_patch_file_id(sfz_libs, blk), sfz_render.resolved_backend(blk)]
     except Exception:
         return 'unresolved'
+
+
+def _patch_file_id(sfz_libs, blk):
+    """[path, size, mtime] of the first installed patch of an sfz block (its own, then its alternatives), or 'unresolved'."""
+    for lib, patch in sfz_libs.block_choices(blk):
+        if not lib or not patch:
+            continue
+        try:
+            path = sfz_libs.find_patch(lib, patch)
+        except (LookupError, SystemExit):
+            continue
+        st = os.stat(path)
+        return [str(path), st.st_size, int(st.st_mtime)]
+    return 'unresolved'
 
 
 def _preset_fingerprint(tr):

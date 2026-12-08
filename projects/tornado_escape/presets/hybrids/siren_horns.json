@@ -1,0 +1,52 @@
+{
+ "name": "siren_horns",
+ "character": "Legato horns riding on a synth-brass wall: the warning that does not stop, a storm siren with the dignity of an orchestra.",
+ "invention": false,
+ "sustain": true,
+ "layers": [
+  {
+   "name": "section",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Brass - Notation/Horns Legato",
+   "gain_db": -2.0,
+   "fallback": "french_horn",
+   "job": "body",
+   "why": "recorded legato horns: the human part of the warning",
+   "gap_db": 0.0
+  },
+  {
+   "name": "wall",
+   "source": "sf2",
+   "instrument": "synth_brass",
+   "gain_db": -10.7,
+   "hpf_hz": 180,
+   "lpf_hz": 5000,
+   "delay_ms": 10,
+   "job": "colour",
+   "why": "a synthetic brass wall that makes the chord feel larger than any section could play",
+   "gap_db": -10.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Horns Legato",
+  "General MIDI synth brass through the project SoundFont",
+  "starting values; measure the share of the synth layer in the 1-4 kHz band"
+ ],
+ "range": [
+  36,
+  84
+ ],
+ "spatial": {
+  "azimuth": 40.0,
+  "distance": 4.4,
+  "elevation": 4.0
+ },
+ "family": "blown_brass",
+ "role": "chord",
+ "balance": {
+  "measured": true,
+  "anchor": "section",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}

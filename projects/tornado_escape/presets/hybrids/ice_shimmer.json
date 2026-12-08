@@ -1,0 +1,50 @@
+{
+ "name": "ice_shimmer",
+ "character": "A glockenspiel with a music-box ring behind it: cold glass that outlasts its own strike.",
+ "invention": false,
+ "sustain": false,
+ "layers": [
+  {
+   "name": "strike",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Percussion/Glockenspiel",
+   "gain_db": -2.0,
+   "fallback": "glockenspiel",
+   "job": "attack",
+   "why": "the recorded strike: a real mallet on a real bar",
+   "gap_db": 0.0
+  },
+  {
+   "name": "ring",
+   "source": "sf2",
+   "instrument": "music_box",
+   "gain_db": -19.2,
+   "delay_ms": 20,
+   "job": "tail",
+   "why": "a music-box ring behind the strike: the tail a glockenspiel sample is too short to give",
+   "gap_db": -9.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Glockenspiel",
+  "General MIDI music box through the project SoundFont",
+  "starting values"
+ ],
+ "range": [
+  72,
+  108
+ ],
+ "spatial": {
+  "azimuth": 70.0,
+  "distance": 4.0,
+  "elevation": 5.0
+ },
+ "family": "struck_pitched",
+ "role": "arp",
+ "balance": {
+  "measured": true,
+  "anchor": "strike",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}

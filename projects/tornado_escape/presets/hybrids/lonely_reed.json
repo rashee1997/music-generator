@@ -1,0 +1,56 @@
+{
+ "name": "lonely_reed",
+ "character": "A cor anglais solo with an english-horn depth: the single human voice left after the storm.",
+ "invention": false,
+ "sustain": true,
+ "layers": [
+  {
+   "name": "voice",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Woodwinds - Notation/Cor Anglais Solo Legato",
+   "gain_db": -2.0,
+   "fallback": "english_horn",
+   "job": "body",
+   "why": "a recorded solo cor anglais with legato",
+   "gap_db": 0.0
+  },
+  {
+   "name": "depth",
+   "source": "sf2",
+   "instrument": "english_horn",
+   "gain_db": -12.6,
+   "transpose": -12,
+   "pitch_range": [
+    64,
+    88
+   ],
+   "lpf_hz": 2500,
+   "delay_ms": 12,
+   "job": "weight",
+   "why": "an english horn an octave below, low-passed and late: the hollow body behind the voice",
+   "gap_db": -10.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Cor Anglais Solo Legato",
+  "General MIDI english horn through the project SoundFont",
+  "starting values"
+ ],
+ "range": [
+  55,
+  89
+ ],
+ "spatial": {
+  "azimuth": 5.0,
+  "distance": 3.8,
+  "elevation": 0.0
+ },
+ "family": "blown_reed",
+ "role": "melody",
+ "balance": {
+  "measured": true,
+  "anchor": "voice",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}
