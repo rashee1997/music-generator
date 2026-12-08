@@ -2,27 +2,27 @@
   "meta": {
     "stage": "stem",
     "mode": "full",
-    "fails": 2,
+    "fails": 0,
     "warns": 0,
     "rows": 135,
     "profile": "tornado_escape",
-    "total_ms": 9800.131675999182,
+    "total_ms": 12332.693391999981,
     "timings": {
-      "blast_trombones": 1951.6758890003985,
-      "bowed_silk": 1492.657739000606,
-      "debris_snap": 1919.782449000195,
-      "floor_shaker": 420.19929899925046,
-      "gale_tremolo": 1957.7834090005126,
-      "glass_arp": 1927.786924999964,
-      "grit_viola": 1855.1781139995,
-      "gust_flutes": 828.7476870000319,
-      "ice_shimmer": 1869.753615999798,
-      "lonely_reed": 996.2574479995965,
-      "ostinato_engine": 1733.5705080004118,
-      "siren_horns": 1645.8731020002233,
-      "snap_staccato": 1044.0328129998306,
-      "thunder_timpani": 489.89552300008654,
-      "wail_choir": 1298.8397720000648
+      "blast_trombones": 2732.59125200002,
+      "bowed_silk": 1399.6311049999974,
+      "debris_snap": 2996.535037000001,
+      "floor_shaker": 512.6819939999905,
+      "gale_tremolo": 1484.117614000013,
+      "glass_arp": 1558.317058,
+      "grit_viola": 1592.1029849999968,
+      "gust_flutes": 892.0261039999957,
+      "ice_shimmer": 1823.872491000003,
+      "lonely_reed": 1036.8205920000264,
+      "ostinato_engine": 1550.9059420000142,
+      "siren_horns": 1508.7344370000153,
+      "snap_staccato": 1171.3276600000029,
+      "thunder_timpani": 539.2504980000012,
+      "wail_choir": 1628.6993710000104
     },
     "workers": 3,
     "metrics": [
@@ -101,7 +101,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"blast_trombones\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"blast_trombones\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 37 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           23.5,
           66.6,
@@ -281,19 +281,14 @@
         "row": "stem.cut",
         "stage": "stem",
         "stem": "bowed_silk",
-        "level": "FAIL",
-        "value": 68.62600426388667,
+        "level": "PASS",
+        "value": 0.0,
         "unit": "dB",
         "threshold": 12.0,
-        "margin": 56.62600426388667,
-        "worst_times_s": [
-          58.355,
-          58.36,
-          58.365,
-          58.37
-        ],
+        "margin": -12.0,
+        "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"bowed_silk\": largest un-recovered step 68.6 dB over ~10 ms (limit 12 dB), 4 location(s) near a boundary/end",
+        "detail": "stem \"bowed_silk\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 4 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           51.1,
           68.6,
@@ -459,7 +454,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"debris_snap\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"debris_snap\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 23 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           12.6,
           12.3,
@@ -825,7 +820,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"gale_tremolo\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"gale_tremolo\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 5 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           68.1,
           70.3,
@@ -1030,7 +1025,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"glass_arp\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"glass_arp\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 15 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           13.9,
           49.3,
@@ -1231,7 +1226,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"grit_viola\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"grit_viola\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 13 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           36.5,
           67.0,
@@ -1418,7 +1413,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"gust_flutes\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"gust_flutes\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 27 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           15.3,
           13.3,
@@ -1759,7 +1754,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"lonely_reed\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"lonely_reed\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 11 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           13.4,
           16.0,
@@ -1908,17 +1903,14 @@
         "row": "stem.cut",
         "stage": "stem",
         "stem": "ostinato_engine",
-        "level": "FAIL",
-        "value": 14.752212964626963,
+        "level": "PASS",
+        "value": 0.0,
         "unit": "dB",
         "threshold": 12.0,
-        "margin": 2.7522129646269633,
-        "worst_times_s": [
-          58.35,
-          58.355
-        ],
+        "margin": -12.0,
+        "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"ostinato_engine\": largest un-recovered step 14.8 dB over ~10 ms (limit 12 dB), 2 location(s) near a boundary/end",
+        "detail": "stem \"ostinato_engine\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 4 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           14.8,
           14.6,
@@ -2101,7 +2093,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"siren_horns\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"siren_horns\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 2 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           14.9,
           12.3
@@ -2289,7 +2281,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"snap_staccato\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"snap_staccato\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 3 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           39.4,
           33.6,
@@ -2615,7 +2607,7 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"wail_choir\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
+        "detail": "stem \"wail_choir\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 2 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
           44.7,
           41.1
@@ -2793,7 +2785,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"blast_trombones\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"blast_trombones\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 37 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -2836,9 +2828,9 @@
       "detail": "stem \"bowed_silk\": longest hole 0 ms (limit 20-1000 ms), floor -87.1 dBFS; 0 hole(s)"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"bowed_silk\": largest un-recovered step 68.6 dB over ~10 ms (limit 12 dB), 4 location(s) near a boundary/end"
+      "detail": "stem \"bowed_silk\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 4 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -2878,7 +2870,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"debris_snap\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"debris_snap\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 23 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -2968,7 +2960,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"gale_tremolo\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"gale_tremolo\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 5 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -3013,7 +3005,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"glass_arp\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"glass_arp\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 15 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -3058,7 +3050,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"grit_viola\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"grit_viola\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 13 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -3103,7 +3095,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"gust_flutes\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"gust_flutes\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 27 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -3188,7 +3180,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"lonely_reed\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"lonely_reed\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 11 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -3226,9 +3218,9 @@
       "detail": "stem \"ostinato_engine\": longest hole 0 ms (limit 20-1000 ms), floor -80.8 dBFS; 0 hole(s)"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"ostinato_engine\": largest un-recovered step 14.8 dB over ~10 ms (limit 12 dB), 2 location(s) near a boundary/end"
+      "detail": "stem \"ostinato_engine\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 4 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -3273,7 +3265,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"siren_horns\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"siren_horns\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 2 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -3318,7 +3310,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"snap_staccato\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"snap_staccato\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 3 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
@@ -3398,7 +3390,7 @@
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"wail_choir\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+      "detail": "stem \"wail_choir\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 2 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
