@@ -65,7 +65,7 @@ def t_(bar, k=0.0):
 T = {}
 
 
-LEAD_BEATS = {'gale_tremolo': 0.07}            # the SSO tremolo patch speaks ~27 ms after the written beat (stem.edge, attempt 2): played that far ahead, as a section does
+LEAD_BEATS = {'gale_tremolo': 0.132}            # the SSO tremolo patch speaks ~27 ms after the written beat (stem.edge, attempt 2): played that far ahead, as a section does
 
 
 def n(track, bar, k, d, p, v):
