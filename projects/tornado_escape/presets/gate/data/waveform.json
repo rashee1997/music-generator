@@ -1,5 +1,5 @@
 {
-  "duration_s": 84.48879818594105,
+  "duration_s": 85.25743764172336,
   "sections": [
     {
       "name": "green_sky",
@@ -40,31 +40,19 @@
     {
       "name": "daybreak",
       "start_s": 81.667,
-      "end_s": 84.48879818594105,
+      "end_s": 85.25743764172336,
       "dyn": 0.2
     }
   ],
   "flags": [
     [
-      0.27,
+      1.225,
       "dropout",
       "master",
       "FAIL"
     ],
     [
-      0.445,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      0.525,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      1.245,
+      1.335,
       "dropout",
       "master",
       "FAIL"
@@ -76,25 +64,37 @@
       "PASS"
     ],
     [
-      2.17,
+      1.74,
       "dropout",
       "master",
       "FAIL"
     ],
     [
-      3.52,
+      2.33,
       "dropout",
       "master",
       "FAIL"
     ],
     [
-      3.86,
+      2.36,
       "dropout",
       "master",
       "FAIL"
     ],
     [
-      3.97,
+      2.525,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      2.675,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      4.36,
       "dropout",
       "master",
       "FAIL"
@@ -112,7 +112,7 @@
       "PASS"
     ],
     [
-      14.6402,
+      14.6286,
       "stem.tick",
       "siren_horns",
       "PASS"
@@ -124,25 +124,31 @@
       "PASS"
     ],
     [
-      21.8848,
+      21.8732,
       "stem.tick",
       "blast_trombones",
       "PASS"
     ],
     [
-      42.1094,
+      42.121,
       "stem.tick",
       "debris_snap",
       "PASS"
     ],
     [
-      58.3169,
+      52.9961,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      58.3401,
       "stem.tick",
       "ice_shimmer",
       "PASS"
     ],
     [
-      58.3517,
+      58.3401,
       "stem.tick",
       "wail_choir",
       "PASS"
