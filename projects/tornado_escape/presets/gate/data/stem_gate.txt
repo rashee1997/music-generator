@@ -1,4 +1,4 @@
-stem gate: 1 FAIL, 0 WARN, 126 rows, profile tornado_escape, 9454 ms
+stem gate: 0 FAIL, 0 WARN, 126 rows, profile tornado_escape, 2118 ms
 [PASS] stem.dc: stem "blast_trombones": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "blast_trombones": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "blast_trombones": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -43,14 +43,14 @@ stem gate: 1 FAIL, 0 WARN, 126 rows, profile tornado_escape, 9454 ms
 [PASS] stem.tick: stem "glass_arp": onset autocorrelation 0.31 at a 116 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 54 strong onset(s) of 409, 28 on the grid, IOI CV 1.956; peak rise 5.78 dB at those onsets over 54 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
 [PASS] stem.dead: stem "glass_arp": own median -38.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
 [PASS] stem.flatness: stem "glass_arp": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "grit_viola": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "grit_viola": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "grit_viola": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "grit_viola": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[FAIL] stem.dropout: stem "grit_viola": longest hole 25 ms (limit 20-1000 ms), floor -98.5 dBFS; 1 hole(s)
+[PASS] stem.dropout: stem "grit_viola": longest hole 0 ms (limit 20-1000 ms), floor -95.7 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "grit_viola": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 11 step(s) skipped that start below -90 dBFS (inaudible residue)
-[PASS] stem.edge: stem "grit_viola": audible span 0.000-82.260 s against score notes 0.000-81.542 s: leading silence 0 ms, trailing silence -718 ms (limit 25 ms)
-[PASS] stem.tick: stem "grit_viola": onset autocorrelation 0.39 at a 418 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 92 strong onset(s) of 462, 20 on the grid, IOI CV 1.626; peak rise 7.94 dB at those onsets over 92 onset(s) (min 3); tempogram peak ratio 0.95, PLP peak ratio 1.00
-[PASS] stem.dead: stem "grit_viola": own median -38.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "grit_viola": audible span 0.000-82.365 s against score notes 0.000-81.542 s: leading silence 0 ms, trailing silence -823 ms (limit 25 ms)
+[PASS] stem.tick: stem "grit_viola": onset autocorrelation 0.37 at a 418 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 86 strong onset(s) of 481, 20 on the grid, IOI CV 1.692; peak rise 7.84 dB at those onsets over 86 onset(s) (min 3); tempogram peak ratio 0.96, PLP peak ratio 1.00
+[PASS] stem.dead: stem "grit_viola": own median -39.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "grit_viola": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "gust_flutes": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "gust_flutes": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
