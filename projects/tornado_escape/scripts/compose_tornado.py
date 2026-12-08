@@ -112,8 +112,8 @@ for bar in range(60):
     # ---- grit_viola: the road, off the group heads; fragments of the cell in the run
     if (SEC['run'][0] <= bar < SEC['debris'][1] and bar < SLAM - 1) or SEC['wall'][0] <= bar < SEC['wall'][1] or 12 <= bar < 16:
         ks = (5,) if bar < 16 else (1, 3, 5)
-        for k in ks:
-            n('grit_viola', bar, k, 0.3, tone(bar, 1 if k != 5 else 2, 59 + (bar % 3)), V(bar, 0, 0.8))
+        for j, k in enumerate(ks):                                              # the road: a held lean on the last hit, a ghost between, a swell over four bars
+            n('grit_viola', bar, k, 0.3 if k != 5 else 0.7, tone(bar, 1 if k != 5 else 2, 59 + (bar % 3)), V(bar, (4, -16, 10)[j % 3] if len(ks) > 1 else 6, 0.55 + 0.1 * (bar % 4)))
         if SEC['run'][0] <= bar < SEC['debris'][0] and bar % 4 == 1:         # fragmentation: the last group of the cell, D Eb D
             for k, idx in zip((4, 5, 6), (0, 1, 0)):
                 n('grit_viola', bar, k, 0.4, sc(idx + 0, bar), V(bar, 14, 0.9))
@@ -138,7 +138,10 @@ for bar in range(60):
         targets = (64, 67, 71, 76, 79, 83, 79)
         shiftup = (bar * 3) % 5 + (3 if bar >= 24 else 0)
         for k, deg in enumerate((0, 1, 2, 0, 1, 2, 1)):
-            n('snap_staccato', bar, k, 0.3, tone(bar, deg, targets[k] + shiftup), V(bar, 10 if k in HEADS else -3, 0.82))
+            if bar % 4 == 3 and k == 3:
+                continue                                                          # the figure breathes: a rest every fourth bar
+            dur = 0.9 if (k == 6 and bar % 4 == 1) else 0.5 if k in HEADS else 0.3  # heads lean, the rest snap, one held pickup
+            n('snap_staccato', bar, k, dur, tone(bar, deg, targets[k] + shiftup), V(bar, 10 if k in HEADS else -14 if k == 5 else -3, 0.6 + 0.1 * (bar % 4)))
     if bar == SLAM:
         for k in (0, 1, 2):
             n('snap_staccato', bar, 0, 0.45, tone(bar, k, 71), 112 + 5 * k)
@@ -208,11 +211,11 @@ for bar in range(60):
         elif bar % 2 == 0 or s == 'debris':
             st = 7 + (bar * 3) % 5 if s == 'run' else 9
             for k in range(7):
-                n('gust_flutes', bar, k, 0.35, sc(st + k, bar), V(bar, 0, 0.88))
+                n('gust_flutes', bar, k, 0.9 if k == 6 else 0.5 if k in HEADS else 0.3, sc(st + k, bar), V(bar, 0, 0.88))
     elif s == 'wall':
         st = 9 + (bar - 46) % 4
         for k in range(7):
-            n('gust_flutes', bar, k, 0.35, sc(st + k, bar), V(bar, 3 if k in HEADS else 0, 0.95))
+            n('gust_flutes', bar, k, 0.9 if k == 6 else 0.5 if k in HEADS else 0.3, sc(st + k, bar), V(bar, 3 if k in HEADS else 0, 0.95))
     # ---- lonely_reed (cor anglais): the hook first, alone; the eye; the resolved cell
     if bar in (2, 5):
         lo = -1 if bar == 5 else 0
@@ -279,7 +282,7 @@ for bar in range(60):
         for k in range(7):
             if bar == SLAM - 1 and k % 2:
                 continue
-            n('debris_snap', bar, k, 0.22, tone(bar, k % 3, 55), V(bar, 0, 0.85, 6))
+            n('debris_snap', bar, k, 0.22, tone(bar, k % 3, 55), V(bar, 8 if k in HEADS else -6, 0.6 + 0.1 * (bar % 4), 6))
             if bar < SLAM - 1:
                 T.setdefault('debris_snap', []).append(dict(t=round(bar * BAR + k * 0.5 + 0.25, 4), d=0.18, p=tone(bar, (k + 1) % 3, 58), v=V(bar, -14, 0.8, 6)))
     elif 28 <= bar < 32:
@@ -312,7 +315,7 @@ total = 60 * BAR
 score = dict(
     title='Tornado Escape', bpm=144.0, ts=[7, 8], seed=77, key='D', mode='phrygian', humanize='natural',
     space='tornado_escape_room', mix_preset='tornado_escape_mix', piece_type='tornado_escape',
-    dynamics=[[0, 0.4], [28, 0.5], [56, 0.72], [112, 0.93], [136.0, 1.0], [136.6, 0.3], [140, 0.3], [160.9, 0.4], [161, 1.0], [196, 1.0], [200, 0.55], [210, 0.2]],
+    dynamics=[[0, 0.55], [28, 0.6], [56, 0.74], [112, 0.93], [136.0, 1.0], [136.6, 0.45], [140, 0.45], [160.9, 0.55], [161, 1.0], [196, 1.0], [200, 0.55], [210, 0.2]],
     ritard=0.0, ritard_beats=0,
     master=dict(lufs=-16.0, true_peak=-1.5, tone='neutral'), output_targets=['stereo'],
     focus='groove', intent=sheet['intent'],
