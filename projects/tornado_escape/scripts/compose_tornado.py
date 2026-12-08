@@ -227,8 +227,8 @@ for bar in range(60):
             n('lonely_reed', bar, k, 0.48 if k < 6 else 5.0, p, 62 + (6 if k in HEADS else 0))
     # ---- glass_arp (harp): shimmer, rising runs, glissandi as wind, the final D major
     if s == 'green_sky' and bar % 2 == 1:
-        n('glass_arp', bar, 0, 1.2, sc(11 + (bar // 2) % 2), 46 + 2 * bar)
-        n('glass_arp', bar, 3, 1.0, sc(8), 44 + 2 * bar)
+        n('glass_arp', bar, 0, 1.2, sc(11 + (bar // 2) % 2), 54 + 2 * bar)
+        n('glass_arp', bar, 3, 1.0, sc(8), 52 + 2 * bar)
     elif s == 'sighting' and bar % 2 == 1 or bar in (16, 20, 24, 28, 32) or (s == 'wall' and bar % 2 == 0):
         up = s != 'run' and bar != 32
         for k in range(7):
@@ -240,7 +240,7 @@ for bar in range(60):
         for k, p in enumerate((62, 66, 69, 74, 78, 81, 86) if bar == 57 else (66, 69, 74, 78, 81, 86, 90)):
             n('glass_arp', bar, k, 1.2 if k < 6 else 2.3, p, 55 - 10 * (bar - 57))
     elif bar == 59:
-        n('glass_arp', bar, 0, 3.4, 74, 28)
+        n('glass_arp', bar, 0, 2.4, 74, 44)   # a harp note cannot be held 3.4 beats: written to its decay
     # ---- thunder_timpani: rolls under swells, hits on the heads, a gap, one soft heartbeat in the eye
     tp = bass_root(bar, 38)
     if bar == 7:
