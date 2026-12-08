@@ -65,8 +65,11 @@ def t_(bar, k=0.0):
 T = {}
 
 
+LEAD_BEATS = {'gale_tremolo': 0.07}            # the SSO tremolo patch speaks ~27 ms after the written beat (stem.edge, attempt 2): played that far ahead, as a section does
+
+
 def n(track, bar, k, d, p, v):
-    T.setdefault(track, []).append(dict(t=t_(bar, k), d=round(d, 3), p=int(p), v=int(max(1, min(127, v)))))
+    T.setdefault(track, []).append(dict(t=max(0.0, round(t_(bar, k) - LEAD_BEATS.get(track, 0.0), 4)), d=round(d, 3), p=int(p), v=int(max(1, min(127, v)))))
 
 
 def roll(track, bar, count, spacing, pitch, lo, hi, d=0.24):
@@ -194,7 +197,7 @@ for bar in range(60):
     # ---- gust_flutes: whispers, then runs thrown across the stage like a gust; the cell's last group in the run
     if bar == 7:
         for k, idx in zip((4, 5, 6), (7, 8, 9)):
-            n('gust_flutes', bar, k, 0.35, sc(idx, bar), 36 + 4 * (k - 4))
+            n('gust_flutes', bar, k, 0.35, sc(idx, bar), 50 + 4 * (k - 4))
     elif 12 <= bar < 16:
         for k in range(3, 7):
             n('gust_flutes', bar, k, 0.35, sc(7 + k - 3 + (bar - 12), bar), V(bar, 0, 0.7))
@@ -224,8 +227,8 @@ for bar in range(60):
             n('lonely_reed', bar, k, 0.48 if k < 6 else 5.0, p, 62 + (6 if k in HEADS else 0))
     # ---- glass_arp (harp): shimmer, rising runs, glissandi as wind, the final D major
     if s == 'green_sky' and bar % 2 == 1:
-        n('glass_arp', bar, 0, 1.2, sc(11 + (bar // 2) % 2), 30 + 2 * bar)
-        n('glass_arp', bar, 3, 1.0, sc(8), 28 + 2 * bar)
+        n('glass_arp', bar, 0, 1.2, sc(11 + (bar // 2) % 2), 46 + 2 * bar)
+        n('glass_arp', bar, 3, 1.0, sc(8), 44 + 2 * bar)
     elif s == 'sighting' and bar % 2 == 1 or bar in (16, 20, 24, 28, 32) or (s == 'wall' and bar % 2 == 0):
         up = s != 'run' and bar != 32
         for k in range(7):
@@ -235,7 +238,7 @@ for bar in range(60):
     elif bar in (57, 58):
         # the climb stays inside the SSO harp's key map (it ends at MIDI 96): bar 58 climbs to F# (the major third) on top
         for k, p in enumerate((62, 66, 69, 74, 78, 81, 86) if bar == 57 else (66, 69, 74, 78, 81, 86, 90)):
-            n('glass_arp', bar, k, 1.2 if k < 6 else 3.0, p, 55 - 10 * (bar - 57))
+            n('glass_arp', bar, k, 1.2 if k < 6 else 2.3, p, 55 - 10 * (bar - 57))
     elif bar == 59:
         n('glass_arp', bar, 0, 3.4, 74, 28)
     # ---- thunder_timpani: rolls under swells, hits on the heads, a gap, one soft heartbeat in the eye
