@@ -236,7 +236,7 @@
   },
   "instrumentation": {
     "why": "Sonatina Symphonic Orchestra (recorded, secondary source) under a General MIDI SoundFont (weight and tail) in every part; the choir and the timpani add a modelled layer because the SSO parts installed here have no choir and a timpani needs a sub",
-    "sfz_requested": false,
+    "sfz_requested": true,
     "parts": [
       {
         "part": "floor_shaker",
@@ -244,7 +244,7 @@
         "family": "bowed",
         "role": "bass",
         "why": "the sub-floor: recorded double basses under a synth-bass layer that holds the low D when the room shakes",
-        "backend": "hybrid:floor_shaker (sso: Basses Marcato + sf2: synth_bass)",
+        "backend": "sfz:sso (sfizz_render): sso: Basses Marcato",
         "rejected": [
           {
             "instrument": "a bare GM contrabass",
@@ -262,7 +262,7 @@
         "family": "bowed",
         "role": "bass",
         "why": "the engine of the chase: a marcato cello ostinato in 7/8 with a clean GM cello underneath for the pitch",
-        "backend": "hybrid:ostinato_engine (sso: Celli Marcato + sf2: cello)",
+        "backend": "sfz:sso (sfizz_render): sso: Celli Marcato",
         "rejected": [
           {
             "instrument": "a synth arpeggiator",
@@ -280,7 +280,7 @@
         "family": "bowed",
         "role": "chord",
         "why": "the road under the tyres: marcato violas with a plucked snap, the middle of the orchestra",
-        "backend": "hybrid:grit_viola (sso: Violas Marcato + sf2: viola)",
+        "backend": "sfz:sso (sfizz_render): sso: Violas Marcato",
         "rejected": [
           {
             "instrument": "a string-ensemble pad",
@@ -298,7 +298,7 @@
         "family": "bowed",
         "role": "pad",
         "why": "the wind rising: second violins tremolo escalating in steps",
-        "backend": "hybrid:gale_tremolo (sso: 2nd Violins Tremolo + sf2: tremolo_strings)",
+        "backend": "sfz:sso (sfizz_render): sso: 2nd Violins Tremolo",
         "rejected": [
           {
             "instrument": "a synth riser",
@@ -316,7 +316,7 @@
         "family": "bowed",
         "role": "counter",
         "why": "panic: staccato violins answering the cello engine",
-        "backend": "hybrid:snap_staccato (sso: 2nd Violins Staccato + sf2: pizzicato_strings)",
+        "backend": "sfz:sso (sfizz_render): sso: 2nd Violins Staccato",
         "rejected": [
           {
             "instrument": "spiccato GM only",
@@ -334,7 +334,7 @@
         "family": "bowed",
         "role": "melody",
         "why": "the human voice of the cue: legato violins carry the gust cell, the eye and the wall",
-        "backend": "hybrid:bowed_silk (sso: 1st Violins Legato + sf2: string_ensemble)",
+        "backend": "sfz:sso (sfizz_render): sso: 1st Violins Legato",
         "rejected": [
           {
             "instrument": "a solo violin",
@@ -352,7 +352,7 @@
         "family": "blown_brass",
         "role": "chord",
         "why": "the warning that does not stop: legato horns over a synth-brass wall",
-        "backend": "hybrid:siren_horns (sso: Horns Legato + sf2: synth_brass)",
+        "backend": "sfz:sso (sfizz_render): sso: Horns Legato",
         "rejected": [
           {
             "instrument": "trumpets",
@@ -370,7 +370,7 @@
         "family": "blown_brass",
         "role": "chord",
         "why": "the storm weight: marcato trombones that land with the cello accents",
-        "backend": "hybrid:blast_trombones (sso: Trombones Marcato + sf2: brass_section)",
+        "backend": "sfz:sso (sfizz_render): sso: Trombones Marcato",
         "rejected": [
           {
             "instrument": "a tuba",
@@ -388,7 +388,7 @@
         "family": "blown_reed",
         "role": "counter",
         "why": "the gust itself: staccato flute runs with a piccolo glitter, thrown across the stage",
-        "backend": "hybrid:gust_flutes (sso: Flutes Staccato + sf2: piccolo)",
+        "backend": "sfz:sso (sfizz_render): sso: Flutes Staccato",
         "rejected": [
           {
             "instrument": "a wind-machine SFX",
@@ -406,7 +406,7 @@
         "family": "blown_reed",
         "role": "melody",
         "why": "the cor anglais: the lonely voice that states the cell first and ends the cue",
-        "backend": "hybrid:lonely_reed (sso: Cor Anglais Solo Legato + sf2: english_horn)",
+        "backend": "sfz:sso (sfizz_render): sso: Cor Anglais Solo Legato",
         "rejected": [
           {
             "instrument": "an oboe",
@@ -424,7 +424,7 @@
         "family": "plucked",
         "role": "arp",
         "why": "the harp: glissandi as wind, and the final rising D major",
-        "backend": "hybrid:glass_arp (sso: Concert Harp + sf2: celesta)",
+        "backend": "sfz:sso (sfizz_render): sso: Concert Harp",
         "rejected": [
           {
             "instrument": "a celesta alone",
@@ -442,7 +442,7 @@
         "family": "struck_pitched",
         "role": "drum",
         "why": "thunder: real timpani, a taiko boom and a modelled membrane drop in one stem, tuned to D and Eb",
-        "backend": "hybrid:thunder_timpani (sso: Timpani + sf2: taiko + model: timpani)",
+        "backend": "sfz:sso (sfizz_render): sso: Timpani",
         "rejected": [
           {
             "instrument": "a taiko only",
@@ -460,7 +460,7 @@
         "family": "voice",
         "role": "pad",
         "why": "the eye: a choir (SoundFont, SSO has none) with a modelled theremin wail, INVENTED as a hybrid",
-        "backend": "hybrid:wail_choir (sf2: choir_aahs + model: theremin)",
+        "backend": "sfz:sso (sfizz_render): sf2: choir_aahs",
         "rejected": [
           {
             "instrument": "a solo soprano",
@@ -478,7 +478,7 @@
         "family": "struck_pitched",
         "role": "arp",
         "why": "the eye: a glockenspiel with a music box, cold and glassy over the choir",
-        "backend": "hybrid:ice_shimmer (sso: Glockenspiel + sf2: music_box)",
+        "backend": "sfz:sso (sfizz_render): sso: Glockenspiel",
         "rejected": [
           {
             "instrument": "a vibraphone",
@@ -498,7 +498,8 @@
       "col legno",
       "legato",
       "glissando"
-    ]
+    ],
+    "sfz_request_note": "the user: \"Ok make it fully sfz. Still freaking like low signal FM\" (2026-12-08): every part is the recorded SSO library played by sfizz_render; no SSO choir exists, so wail_choir is the violas legato"
   },
   "acoustics": {
     "why": "a flat open plain with no walls: a long soft tail, a big pre-delay, damped highs; the orchestra is heard at a distance from the road",

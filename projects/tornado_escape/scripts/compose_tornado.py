@@ -79,6 +79,8 @@ def roll(track, bar, count, spacing, pitch, lo, hi, d=0.24):
         T.setdefault(track, []).append(dict(t=round(bar * BAR + k * spacing, 4), d=d, p=int(pitch), v=int(max(1, min(127, v)))))
 
 
+# the user asked for the piece fully on the recorded library (sfizz plays every part); SSO has no choir, so the choir part is the violas, legato
+SFZ_ONLY = {'wail_choir': 'Strings - Notation/Violas Legato'}
 HEADS = (0, 2, 4)                              # the 2+2+3 group heads: where the cellos accent and the brass land
 
 
@@ -307,7 +309,9 @@ for name in order:
     notes = sorted(T.get(name, []), key=lambda e: (e['t'], e['p']))
     if not notes:
         continue
-    tracks.append(dict(name=name, instrument=f'hybrid:{name}', role=parts[name]['role'], notes=notes))
+    hy = json.load(open(PROJECT / 'presets' / 'hybrids' / f'{name}.json'))
+    patch = SFZ_ONLY.get(name) or next(ly['patch'] for ly in hy['layers'] if ly['source'] == 'sfz')
+    tracks.append(dict(name=name, instrument=f'sfz:sso/{patch}', role=parts[name]['role'], notes=notes))
 
 total = 60 * BAR
 score = dict(

@@ -133,7 +133,7 @@
  "tracks": [
   {
    "name": "floor_shaker",
-   "instrument": "hybrid:floor_shaker",
+   "instrument": "sfz:sso/Strings - Notation/Basses Marcato",
    "role": "bass",
    "notes": [
     {
@@ -932,7 +932,7 @@
   },
   {
    "name": "ostinato_engine",
-   "instrument": "hybrid:ostinato_engine",
+   "instrument": "sfz:sso/Strings - Notation/Celli Marcato",
    "role": "bass",
    "notes": [
     {
@@ -2589,7 +2589,7 @@
   },
   {
    "name": "grit_viola",
-   "instrument": "hybrid:grit_viola",
+   "instrument": "sfz:sso/Strings - Notation/Violas Marcato",
    "role": "chord",
    "notes": [
     {
@@ -3316,7 +3316,7 @@
   },
   {
    "name": "gale_tremolo",
-   "instrument": "hybrid:gale_tremolo",
+   "instrument": "sfz:sso/Strings - Notation/2nd Violins Tremolo",
    "role": "pad",
    "notes": [
     {
@@ -3605,7 +3605,7 @@
   },
   {
    "name": "snap_staccato",
-   "instrument": "hybrid:snap_staccato",
+   "instrument": "sfz:sso/Strings - Notation/2nd Violins Staccato",
    "role": "counter",
    "notes": [
     {
@@ -4926,7 +4926,7 @@
   },
   {
    "name": "bowed_silk",
-   "instrument": "hybrid:bowed_silk",
+   "instrument": "sfz:sso/Strings - Notation/1st Violins Legato",
    "role": "melody",
    "notes": [
     {
@@ -5527,7 +5527,7 @@
   },
   {
    "name": "siren_horns",
-   "instrument": "hybrid:siren_horns",
+   "instrument": "sfz:sso/Brass - Notation/Horns Legato",
    "role": "chord",
    "notes": [
     {
@@ -6080,7 +6080,7 @@
   },
   {
    "name": "blast_trombones",
-   "instrument": "hybrid:blast_trombones",
+   "instrument": "sfz:sso/Brass - Notation/Trombones Marcato",
    "role": "chord",
    "notes": [
     {
@@ -6591,7 +6591,7 @@
   },
   {
    "name": "gust_flutes",
-   "instrument": "hybrid:gust_flutes",
+   "instrument": "sfz:sso/Woodwinds - Notation/Flutes Staccato",
    "role": "counter",
    "notes": [
     {
@@ -7582,7 +7582,7 @@
   },
   {
    "name": "lonely_reed",
-   "instrument": "hybrid:lonely_reed",
+   "instrument": "sfz:sso/Woodwinds - Notation/Cor Anglais Solo Legato",
    "role": "melody",
    "notes": [
     {
@@ -7739,7 +7739,7 @@
   },
   {
    "name": "glass_arp",
-   "instrument": "hybrid:glass_arp",
+   "instrument": "sfz:sso/Concert Harp",
    "role": "arp",
    "notes": [
     {
@@ -8472,7 +8472,7 @@
   },
   {
    "name": "thunder_timpani",
-   "instrument": "hybrid:thunder_timpani",
+   "instrument": "sfz:sso/Percussion/Timpani",
    "role": "drum",
    "notes": [
     {
@@ -9433,7 +9433,7 @@
   },
   {
    "name": "wail_choir",
-   "instrument": "hybrid:wail_choir",
+   "instrument": "sfz:sso/Strings - Notation/Violas Legato",
    "role": "pad",
    "notes": [
     {
@@ -9626,7 +9626,7 @@
   },
   {
    "name": "ice_shimmer",
-   "instrument": "hybrid:ice_shimmer",
+   "instrument": "sfz:sso/Percussion/Glockenspiel",
    "role": "arp",
    "notes": [
     {
