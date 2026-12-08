@@ -43,9 +43,9 @@ gust_flutes,run,-32.71,-32.96,0.75
 gust_flutes,debris,-32.46,-31.38,0.9
 gust_flutes,wall,-30.26,-30.46,1.0
 gust_flutes,daybreak,-47.44,-44.44,0.2
-ice_shimmer,sighting,-55.42,-55.42,0.45
-ice_shimmer,eye,-79.36,-64.96,0.15
-ice_shimmer,wall,-40.8,-48.48,1.0
+ice_shimmer,sighting,-41.18,-41.18,0.45
+ice_shimmer,eye,-66.56,-50.72,0.15
+ice_shimmer,wall,-30.58,-34.25,1.0
 lonely_reed,green_sky,-44.54,-41.11,0.25
 lonely_reed,eye,-43.05,-45.55,0.15
 lonely_reed,daybreak,-40.33,-43.05,0.2

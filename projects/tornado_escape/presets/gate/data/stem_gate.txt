@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 134 rows, profile tornado_escape, 8357 ms
+stem gate: 0 FAIL, 0 WARN, 134 rows, profile tornado_escape, 2232 ms
 [PASS] stem.dc: stem "blast_trombones": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "blast_trombones": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "blast_trombones": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -68,14 +68,14 @@ stem gate: 0 FAIL, 0 WARN, 134 rows, profile tornado_escape, 8357 ms
 [PASS] stem.edge: stem "gust_flutes": audible span 11.030-82.245 s against score notes 11.042-81.833 s: leading silence -12 ms, trailing silence -412 ms (limit 25 ms)
 [PASS] stem.dead: stem "gust_flutes": own median -34.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
 [PASS] stem.flatness: stem "gust_flutes": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "ice_shimmer": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "ice_shimmer": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "ice_shimmer": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
-[PASS] stem.clicks: stem "ice_shimmer": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 76 event(s) rejected as a dense burst, 1 as a steep attack; max cluster span 1.134 ms
+[PASS] stem.clicks: stem "ice_shimmer": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "ice_shimmer": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
-[PASS] stem.cut: stem "ice_shimmer": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 21 step(s) skipped that start below -90 dBFS (inaudible residue)
-[PASS] stem.edge: stem "ice_shimmer": audible span 13.135-80.840 s against score notes 13.125-80.167 s: leading silence 10 ms, trailing silence -673 ms (limit 25 ms)
-[PASS] stem.tick: stem "ice_shimmer": onset autocorrelation 0.32 at a 418 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 28 strong onset(s) of 271, 14 on the grid, IOI CV 3.129; peak rise 17.76 dB at those onsets over 28 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "ice_shimmer": own median -55.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.cut: stem "ice_shimmer": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 15 step(s) skipped that start below -90 dBFS (inaudible residue)
+[PASS] stem.edge: stem "ice_shimmer": audible span 13.125-80.380 s against score notes 13.125-80.167 s: leading silence 0 ms, trailing silence -213 ms (limit 25 ms)
+[PASS] stem.tick: stem "ice_shimmer": onset autocorrelation 0.36 at a 418 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 28 strong onset(s) of 321, 13 on the grid, IOI CV 2.730; peak rise 9.11 dB at those onsets over 28 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00; not a tick: 68% of the part's written notes start on that period, so the pulse is in the score
+[PASS] stem.dead: stem "ice_shimmer": own median -41.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "ice_shimmer": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "lonely_reed": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "lonely_reed": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)

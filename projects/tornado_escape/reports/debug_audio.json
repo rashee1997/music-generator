@@ -1,5 +1,5 @@
 {
- "stamp": "20261208T192753",
+ "stamp": "20261208T193215",
  "project": "tornado_escape",
  "level": "FAIL",
  "sources": {
@@ -19,38 +19,28 @@
   ],
   "stems": "17 processed stems from .cache/mix",
   "master": "out/_draft_tornado_escape.wav",
-  "verdict": "2026-12-08T19:21:31Z"
+  "verdict": "2026-12-08T19:27:54Z"
  },
  "binding": [
   {
    "row": "clicks",
    "stem": null,
    "level": "FAIL",
-   "value": 5.0,
+   "value": 2.0,
    "threshold": 0.0,
    "unit": "events",
-   "safety": -5.0,
-   "detail": "5 clustered impulse event(s) (MAD), 5 LPC frame(s); 519 event(s) rejected as a dense burst, 125 as a steep attack; max cluster span 1.497 ms"
-  },
-  {
-   "row": "dropout",
-   "stem": null,
-   "level": "FAIL",
-   "value": 195.0000000000074,
-   "threshold": 20.0,
-   "unit": "ms",
-   "safety": -8.75,
-   "detail": "longest hole 195 ms (limit 20-1000 ms), floor -74.1 dBFS; 17 hole(s)"
+   "safety": -2.0,
+   "detail": "2 clustered impulse event(s) (MAD), 2 LPC frame(s); 384 event(s) rejected as a dense burst, 112 as a steep attack; max cluster span 1.497 ms"
   },
   {
    "row": "tempo.audio",
    "stem": null,
    "level": "FAIL",
-   "value": 47.25463595298851,
+   "value": 38.87453692706285,
    "threshold": 2.88,
    "unit": "BPM",
-   "safety": -44.3746,
-   "detail": "measured 96.7 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 6.5x the median); beat tracker said 95.7; four-quarter drift 60.8 BPM reported, not decisive"
+   "safety": -35.9945,
+   "detail": "measured 105.1 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 4.5x the median); beat tracker said 105.5; four-quarter drift 86.1 BPM reported, not decisive"
   }
  ],
  "advisory": [
@@ -154,7 +144,7 @@
  },
  "model": {
   "first_order": true,
-  "rows": 46,
+  "rows": 28,
   "levers": [
    {
     "id": "render.oversample",
@@ -181,18 +171,6 @@
     "text": "gale_tremolo high shelf at 5500 Hz: inst_eq[\"gale_tremolo\"]"
    },
    {
-    "id": "hf.bowed_silk",
-    "domain": "master",
-    "kind": "hf_shelf",
-    "stem": "bowed_silk",
-    "current": 0.0,
-    "lo": -12.0,
-    "hi": 0.0,
-    "step": 0.5,
-    "unit": "dB",
-    "text": "bowed_silk high shelf at 5500 Hz: inst_eq[\"bowed_silk\"]"
-   },
-   {
     "id": "hf.wail_choir",
     "domain": "master",
     "kind": "hf_shelf",
@@ -203,54 +181,6 @@
     "step": 0.5,
     "unit": "dB",
     "text": "wail_choir high shelf at 5500 Hz: inst_eq[\"wail_choir\"]"
-   },
-   {
-    "id": "hf.ice_shimmer",
-    "domain": "master",
-    "kind": "hf_shelf",
-    "stem": "ice_shimmer",
-    "current": 0.0,
-    "lo": -12.0,
-    "hi": 0.0,
-    "step": 0.5,
-    "unit": "dB",
-    "text": "ice_shimmer high shelf at 5500 Hz: inst_eq[\"ice_shimmer\"]"
-   },
-   {
-    "id": "gain.bowed_silk",
-    "domain": "master",
-    "kind": "gain",
-    "stem": "bowed_silk",
-    "current": 0.0,
-    "lo": -6.0,
-    "hi": 6.0,
-    "step": 0.5,
-    "unit": "dB",
-    "text": "bowed_silk instrument trim"
-   },
-   {
-    "id": "note.bowed_silk.d",
-    "domain": "master",
-    "kind": "note_len",
-    "stem": "bowed_silk",
-    "current": 1.8113,
-    "lo": 1.7512999999999999,
-    "hi": 1.8713,
-    "step": 0.010416666666666666,
-    "unit": "beats",
-    "text": "bowed_silk written note length (mean 1.8113 beats)"
-   },
-   {
-    "id": "gain.ice_shimmer",
-    "domain": "stems",
-    "kind": "gain",
-    "stem": "ice_shimmer",
-    "current": 0.0,
-    "lo": -6.0,
-    "hi": 6.0,
-    "step": 0.5,
-    "unit": "dB",
-    "text": "ice_shimmer instrument trim"
    },
    {
     "id": "gain.wail_choir",
@@ -275,45 +205,36 @@
     "step": 0.010416666666666666,
     "unit": "beats",
     "text": "wail_choir written note length (mean 3.3323 beats)"
-   },
-   {
-    "id": "note.ice_shimmer.d",
-    "domain": "stems",
-    "kind": "note_len",
-    "stem": "ice_shimmer",
-    "current": 1.4,
-    "lo": 1.3399999999999999,
-    "hi": 1.46,
-    "step": 0.010416666666666666,
-    "unit": "beats",
-    "text": "ice_shimmer written note length (mean 1.4 beats)"
    }
   ]
  },
  "plan": {
-  "status": "partial",
-  "worst_safety": -8.75000000000037,
+  "status": "replay (unproven)",
+  "worst_safety": -2.0,
   "deltas": {
-   "hf.wail_choir": -12.0,
-   "hf.ice_shimmer": -12.0
+   "hf.wail_choir": -9.0,
+   "hf.gale_tremolo": -3.0
   },
-  "clearing": {},
+  "clearing": {
+   "hf.wail_choir": -9.0,
+   "hf.gale_tremolo": -3.0
+  },
   "predicted": {
    "clicks::-": [
-    -5.0,
-    -7.666666666666666
-   ],
-   "dropout::-": [
-    -8.75000000000037,
-    -8.75000000000037
+    -2.0,
+    -2.0
    ],
    "loudness::-": [
     0.02,
     0.02
    ],
    "true peak::-": [
-    0.00025024384301586267,
-    0.00025024384301586267
+    0.001322200885849038,
+    0.001322200885849038
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
    ],
    "cut.hard::-": [
     2.0,
@@ -328,44 +249,8 @@
     0.0
    ],
    "master.dc::-": [
-    0.09947816140617939,
-    0.09947816140617939
-   ],
-   "stem.dc::ice_shimmer": [
-    0.09999271241692878,
-    0.09999271241692878
-   ],
-   "stem.clipping::ice_shimmer": [
-    0.0,
-    0.0
-   ],
-   "stem.clicks::ice_shimmer": [
-    0.0,
-    0.0
-   ],
-   "stem.dropout::ice_shimmer": [
-    1.0,
-    1.0
-   ],
-   "stem.cut::ice_shimmer": [
-    2.0,
-    2.0
-   ],
-   "stem.edge::ice_shimmer": [
-    0.6000000000000085,
-    0.6000000000000085
-   ],
-   "stem.tick::ice_shimmer": [
-    0.15614332572343764,
-    0.15614332572343764
-   ],
-   "stem.dead::ice_shimmer": [
-    2.0,
-    2.0
-   ],
-   "stem.flatness::ice_shimmer": [
-    2.0,
-    2.0
+    0.09948672391929984,
+    0.09948672391929984
    ],
    "stem.dc::wail_choir": [
     0.09974870150644133,
@@ -414,7 +299,7 @@
     "text": "wail_choir high shelf at 5500 Hz: inst_eq[\"wail_choir\"]",
     "unit": "dB",
     "feasible": [
-     45.0,
+     18.0,
      0.0
     ],
     "bounds": [
@@ -424,517 +309,136 @@
     "rows": [
      {
       "row": "clicks",
-      "needs": 45.0,
-      "safety": -5.0
+      "needs": 18.0,
+      "safety": -2.0
      }
     ],
     "why": "wail_choir high shelf at 5500 Hz: inst_eq[\"wail_choir\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
-   },
-   {
-    "lever": "hf.ice_shimmer",
-    "text": "ice_shimmer high shelf at 5500 Hz: inst_eq[\"ice_shimmer\"]",
-    "unit": "dB",
-    "feasible": [
-     45.0,
-     0.0
-    ],
-    "bounds": [
-     -12.0,
-     0.0
-    ],
-    "rows": [
-     {
-      "row": "clicks",
-      "needs": 45.0,
-      "safety": -5.0
-     }
-    ],
-    "why": "ice_shimmer high shelf at 5500 Hz: inst_eq[\"ice_shimmer\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
    }
   ],
-  "closed": [
-   "dropout"
-  ],
+  "closed": [],
   "burned": [],
   "notes": [
-   "no admissible combination clears clicks, dropout; the best set leaves it at safety -8.75. The rows that limit it have no lever here - fix those first, or change the piece rather than the knob"
+   "no admissible move improves the binding rows: every lever is burned, closed or already optimal",
+   "best candidate clears the modelled row with 0 dB of margin but the model's own error is 5.6 dB: this is a direction, not a proof, and the next render is the test (it will be recorded against this prediction)"
   ],
   "experiments": [
    {
     "row": "clicks",
     "key": "clicks::-",
-    "kind": "iterative",
-    "value": 1,
-    "baseline": 5,
-    "near3": 7,
-    "margin_db": null,
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 2,
+    "margin_db": 0.0,
     "unverified": false,
-    "resolution_db": 8.95,
-    "times": [],
-    "verdict": "better",
+    "resolution_db": 5.6,
     "moves": {
-     "hf.bowed_silk": -6.0,
-     "hf.gale_tremolo": -3.0,
-     "hf.ice_shimmer": -6.0
+     "hf.wail_choir": -9.0,
+     "hf.gale_tremolo": -3.0
     },
-    "robust": 0.0,
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0,
     "proved": false
    },
    {
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
+    "value": 0,
+    "baseline": 2,
+    "margin_db": 0.0,
     "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.bowed_silk": -3.0
-    },
-    "times": [
-     67.088,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.wail_choir": -6.0
-    },
-    "times": [
-     46.846,
-     67.088
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.bowed_silk": -6.0
-    },
-    "times": [
-     67.088,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     46.846,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -3.0,
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.wail_choir": -9.0
-    },
-    "times": [
-     46.846,
-     67.088
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.bowed_silk": -9.0
-    },
-    "times": [
-     67.088,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.ice_shimmer": -9.0
-    },
-    "times": [
-     46.846,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -6.0,
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     46.846,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -6.0,
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     46.846,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -3.0,
-     "hf.ice_shimmer": -9.0
-    },
-    "times": [
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -6.0,
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -9.0,
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     46.846,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -6.0,
-     "hf.bowed_silk": -9.0
-    },
-    "times": [
-     67.088,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -6.0,
-     "hf.ice_shimmer": -9.0
-    },
-    "times": [
-     46.846,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
      "hf.wail_choir": -9.0,
-     "hf.ice_shimmer": -6.0
+     "hf.gale_tremolo": -6.0
     },
-    "times": [
-     46.846,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
    },
    {
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
+    "value": 0,
+    "baseline": 2,
+    "margin_db": 0.0,
     "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -6.0,
-     "hf.ice_shimmer": -9.0
-    },
-    "times": [
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -9.0,
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -9.0,
-     "hf.ice_shimmer": -9.0
-    },
-    "times": [
-     46.846,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
      "hf.wail_choir": -9.0,
-     "hf.bowed_silk": -9.0
+     "hf.gale_tremolo": -9.0
     },
-    "times": [
-     67.088,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
    },
    {
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
+    "value": 0,
+    "baseline": 2,
+    "margin_db": 0.0,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
-     "hf.wail_choir": -9.0,
-     "hf.ice_shimmer": -9.0
+     "hf.wail_choir": -6.0,
+     "hf.gale_tremolo": -6.0
     },
-    "times": [
-     46.846,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
+    "times": [],
+    "verdict": "clears",
+    "robust": 0.75
    },
    {
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 2,
-    "baseline": 5,
-    "margin_db": null,
+    "value": 0,
+    "baseline": 2,
+    "margin_db": 0.0,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
-     "hf.bowed_silk": -9.0,
-     "hf.ice_shimmer": -9.0
+     "hf.wail_choir": -6.0,
+     "hf.gale_tremolo": -3.0
     },
-    "times": [
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
+    "times": [],
+    "verdict": "clears",
+    "robust": 0.67
    },
    {
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
+    "value": 0,
+    "baseline": 2,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 5.6,
+    "moves": {
+     "hf.wail_choir": -6.0,
+     "hf.gale_tremolo": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 0.67
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
      "hf.gale_tremolo": -3.0
     },
     "times": [
-     46.846,
-     67.088,
      84.68
     ],
     "verdict": "better",
@@ -944,431 +448,15 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
-     "hf.bowed_silk": -3.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -6.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     46.846,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.wail_choir": -3.0
-    },
-    "times": [
-     46.846,
-     67.088,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -3.0,
-     "hf.ice_shimmer": -3.0
-    },
-    "times": [
-     46.846,
-     67.088,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -3.0,
-     "hf.ice_shimmer": -3.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -9.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.ice_shimmer": -9.0
-    },
-    "times": [
-     46.846,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -6.0,
-     "hf.bowed_silk": -3.0
-    },
-    "times": [
-     67.088,
-     70.015,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -6.0,
-     "hf.ice_shimmer": -3.0
-    },
-    "times": [
-     46.846,
-     67.088,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -3.0,
-     "hf.bowed_silk": -6.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -6.0,
-     "hf.bowed_silk": -3.0
-    },
-    "times": [
-     67.088,
-     67.315,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -3.0,
-     "hf.ice_shimmer": -6.0
-    },
-    "times": [
-     46.846,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -6.0,
-     "hf.ice_shimmer": -3.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -12.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.ice_shimmer": -12.0
-    },
-    "times": [
-     46.846,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -6.0,
      "hf.wail_choir": -6.0
     },
     "times": [
-     46.846,
-     67.088,
-     70.015
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -6.0,
-     "hf.bowed_silk": -6.0
-    },
-    "times": [
-     67.088,
-     70.015,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -9.0,
-     "hf.ice_shimmer": -3.0
-    },
-    "times": [
-     46.846,
-     67.088,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -3.0,
-     "hf.bowed_silk": -9.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -6.0,
-     "hf.bowed_silk": -6.0
-    },
-    "times": [
-     67.088,
-     67.315,
      77.247
     ],
     "verdict": "better",
@@ -1378,186 +466,15 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -9.0,
-     "hf.bowed_silk": -3.0
-    },
-    "times": [
-     67.088,
-     67.315,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -3.0,
-     "hf.ice_shimmer": -9.0
-    },
-    "times": [
-     46.846,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.bowed_silk": -9.0,
-     "hf.ice_shimmer": -3.0
-    },
-    "times": [
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -6.0,
-     "hf.wail_choir": -9.0
-    },
-    "times": [
-     46.846,
-     67.088,
-     70.015
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -6.0,
-     "hf.bowed_silk": -9.0
-    },
-    "times": [
-     67.088,
-     70.015,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -6.0,
-     "hf.ice_shimmer": -9.0
-    },
-    "times": [
-     46.846,
-     67.896,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 3,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -9.0,
-     "hf.bowed_silk": -6.0
-    },
-    "times": [
-     67.088,
-     67.315,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.ice_shimmer": -3.0
-    },
-    "times": [
-     46.846,
-     67.088,
-     77.247,
-     84.68
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
      "hf.gale_tremolo": -6.0
     },
     "times": [
-     46.846,
-     67.088,
-     70.015,
      84.68
     ],
     "verdict": "better",
@@ -1567,61 +484,34 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.wail_choir": -6.0
-    },
-    "times": [
-     46.846,
-     67.088,
-     67.315,
-     77.247
-    ],
-    "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
      "hf.wail_choir": -3.0,
-     "hf.bowed_silk": -3.0
+     "hf.gale_tremolo": -3.0
     },
     "times": [
-     67.088,
-     67.315,
-     77.247,
      84.68
     ],
     "verdict": "better",
-    "robust": 0.0
+    "robust": 0.5
    },
    {
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
      "hf.wail_choir": -9.0
     },
     "times": [
-     46.846,
-     67.088,
-     67.315,
      77.247
     ],
     "verdict": "better",
@@ -1631,19 +521,15 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
-     "hf.gale_tremolo": -6.0,
-     "hf.wail_choir": -3.0
+     "hf.gale_tremolo": -9.0
     },
     "times": [
-     46.846,
-     67.088,
-     70.015,
      84.68
     ],
     "verdict": "better",
@@ -1653,40 +539,34 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
-     "hf.wail_choir": -6.0,
-     "hf.ice_shimmer": -3.0
+     "hf.wail_choir": -3.0,
+     "hf.gale_tremolo": -6.0
     },
     "times": [
-     46.846,
-     67.088,
-     67.315,
-     77.247
+     84.68
     ],
     "verdict": "better",
-    "robust": 0.0
+    "robust": 0.33
    },
    {
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
      "hf.wail_choir": -12.0
     },
     "times": [
-     46.846,
-     67.088,
-     67.315,
      77.247
     ],
     "verdict": "better",
@@ -1696,19 +576,15 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
-     "hf.gale_tremolo": -9.0,
-     "hf.bowed_silk": -3.0
+     "hf.gale_tremolo": -12.0
     },
     "times": [
-     67.088,
-     70.015,
-     70.076,
      84.68
     ],
     "verdict": "better",
@@ -1718,153 +594,66 @@
     "row": "clicks",
     "key": "clicks::-",
     "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
+    "value": 1,
+    "baseline": 2,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
+    "resolution_db": 5.6,
     "moves": {
-     "hf.wail_choir": -9.0,
-     "hf.ice_shimmer": -3.0
+     "hf.wail_choir": -3.0,
+     "hf.gale_tremolo": -9.0
     },
     "times": [
-     46.846,
-     67.088,
-     67.315,
-     77.247
+     84.68
     ],
     "verdict": "better",
-    "robust": 0.0
+    "robust": 0.5
    },
    {
     "row": "clicks",
     "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
+    "kind": "iterative",
+    "value": 2,
+    "baseline": 2,
+    "near3": 7,
     "margin_db": null,
     "unverified": false,
-    "resolution_db": 8.95,
-    "moves": {
-     "hf.gale_tremolo": -9.0,
-     "hf.wail_choir": -6.0
-    },
-    "times": [
-     46.846,
-     67.088,
-     70.015,
-     70.076
-    ],
+    "resolution_db": 5.6,
+    "times": [],
     "verdict": "better",
-    "robust": 0.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 4,
-    "baseline": 5,
-    "margin_db": null,
-    "unverified": false,
-    "resolution_db": 8.95,
     "moves": {
-     "hf.gale_tremolo": -9.0,
-     "hf.wail_choir": -9.0
+     "hf.bowed_silk": -3.0
     },
-    "times": [
-     46.846,
-     67.088,
-     70.015,
-     70.076
-    ],
-    "verdict": "better",
     "robust": 0.0
    }
   ]
  },
  "forensics": [
   {
-   "t": 46.8459,
-   "step": 0.02028,
-   "threshold": 0.02,
-   "over_threshold_db": 0.12,
-   "z": 36.6,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 0.71,
-   "owners": [
-    {
-     "stem": "bowed_silk",
-     "share": 0.918,
-     "signed": 0.01393
-    }
-   ],
-   "raw_step_fs": 0.0753,
-   "notes": []
-  },
-  {
-   "t": 67.0911,
-   "step": 0.04694,
-   "threshold": 0.02,
-   "over_threshold_db": 7.41,
-   "z": 84.7,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 0.8,
-   "owners": [
-    {
-     "stem": "ice_shimmer",
-     "share": 0.917,
-     "signed": 0.03483
-    }
-   ],
-   "raw_step_fs": 0.0515,
-   "notes": []
-  },
-  {
-   "t": 67.3151,
-   "step": 0.02045,
-   "threshold": 0.02,
-   "over_threshold_db": 0.19,
-   "z": 36.9,
-   "kind": "mixed",
-   "trusted": true,
-   "fit_ratio": 0.77,
-   "owners": [
-    {
-     "stem": "gale_tremolo",
-     "share": 0.659,
-     "signed": 0.01405
-    }
-   ],
-   "raw_step_fs": 0.0719,
-   "notes": []
-  },
-  {
    "t": 77.2473,
-   "step": 0.02631,
+   "step": 0.02588,
    "threshold": 0.02,
-   "over_threshold_db": 2.38,
-   "z": 47.5,
+   "over_threshold_db": 2.24,
+   "z": 44.9,
    "kind": "single source",
    "trusted": true,
    "fit_ratio": 0.9,
    "owners": [
     {
      "stem": "gale_tremolo",
-     "share": 0.952,
-     "signed": 0.02286
+     "share": 0.951,
+     "signed": 0.0224
     }
    ],
-   "raw_step_fs": 0.0575,
+   "raw_step_fs": 0.0564,
    "notes": []
   },
   {
    "t": 84.6796,
-   "step": 0.03928,
+   "step": 0.03864,
    "threshold": 0.02,
-   "over_threshold_db": 5.86,
-   "z": 70.9,
+   "over_threshold_db": 5.72,
+   "z": 67.0,
    "kind": "single source",
    "trusted": true,
    "fit_ratio": 0.93,
@@ -1872,30 +661,23 @@
     {
      "stem": "wail_choir",
      "share": 0.999,
-     "signed": 0.03667
+     "signed": 0.03577
     }
    ],
-   "raw_step_fs": 0.0626,
+   "raw_step_fs": 0.0616,
    "notes": []
   }
  ],
  "notes": [
-  "clicks: sham replay (no change) reproduces the gate's 5 event(s) exactly (decomposition R^2 0.782); counterfactuals below are priced on a model that passes its own test",
-  "clicks: model resolution 8.9 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
-  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.78); gains blast_trombones 1.62, bowed_silk 1.51, debris_snap 0.45, floor_shaker 1.06, frost_piccolo 1.23, gale_tremolo 1.63, glass_arp 1.27, grit_viola 1.75, gust_flutes 1.67, ice_shimmer 1.42, lonely_reed 1.69, ostinato_engine 1.57, siren_horns 1.52, snap_staccato 1.69, thunder_timpani 1.05, wail_choir 1.61",
-  "event 46.846s [single source] bowed_silk 92%; step 0.0203 vs threshold 0.0200 (+0.1 dB over)",
-  "event 67.091s [single source] ice_shimmer 92%; step 0.0469 vs threshold 0.0200 (+7.4 dB over)",
-  "event 67.315s [mixed] gale_tremolo 66%; step 0.0204 vs threshold 0.0200 (+0.2 dB over)",
-  "event 77.247s [single source] gale_tremolo 95%; step 0.0263 vs threshold 0.0200 (+2.4 dB over)",
-  "event 84.680s [single source] wail_choir 100%; step 0.0393 vs threshold 0.0200 (+5.9 dB over)",
-  "clicks: cutting the band of gale_tremolo is NOT monotone (replay: -3 dB -> 3 event(s), -6 dB -> 4 event(s), -9 dB -> 5 event(s), -12 dB -> 5 event(s) against 5 now): its highs set the floor the threshold is taken against, so the lever is priced at zero and the cut belongs on the part that makes the transient",
-  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (5, 4, 3, 2) -> (1, 3, 2, 1) after bowed_silk -6 dB, gale_tremolo -3 dB, ice_shimmer -6 dB",
-  "dropout has 8 event(s) at 87.705s, 87.915s, 88.000s, 88.105s; the transient is bowed_silk 100%, floor_shaker 0%, glass_arp 0%",
-  "ice_shimmer: the tightest gap in the score is 42 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "clicks: sham replay (no change) reproduces the gate's 2 event(s) exactly (decomposition R^2 0.811); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 5.6 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.81); gains blast_trombones 1.52, bowed_silk 1.49, debris_snap 0.40, floor_shaker 1.29, frost_piccolo 1.21, gale_tremolo 1.60, glass_arp 1.24, grit_viola 1.71, gust_flutes 1.63, ice_shimmer 1.65, lonely_reed 1.63, ostinato_engine 1.60, siren_horns 1.48, snap_staccato 1.66, thunder_timpani 1.06, wail_choir 1.57",
+  "event 77.247s [single source] gale_tremolo 95%; step 0.0259 vs threshold 0.0200 (+2.2 dB over)",
+  "event 84.680s [single source] wail_choir 100%; step 0.0386 vs threshold 0.0200 (+5.7 dB over)",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (2, 4, 3, 4) -> (2, 3, 1, 1) after bowed_silk -3 dB",
   "wail_choir: the tightest gap in the score is 42 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
-  "ice_shimmer: the tightest gap in the score is 42 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
   "wail_choir: the tightest gap in the score is 42 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
   "tempo.audio: no domain module examines this row yet",
-  "risk closure: the levers that move this row belong to ice_shimmer, wail_choir, so every row of those stems was loaded as a constraint before the plan was solved"
+  "risk closure: the levers that move this row belong to wail_choir, so every row of those stems was loaded as a constraint before the plan was solved"
  ]
 }

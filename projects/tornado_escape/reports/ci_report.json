@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-08T19:27:54Z",
+  "timestamp": "2026-12-08T19:32:15Z",
   "status": "FAILED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/tornado_escape/out/_draft_tornado_escape.wav",
     "midi": "/home/user/music-generator/projects/tornado_escape/midi/tornado_score.mid",
-    "duration_s": 90.60820861678005,
+    "duration_s": 87.5,
     "sample_rate": 44100,
     "outputs": [
       "stereo"
@@ -25,11 +25,11 @@
     "stem_count": 15
   },
   "measurements": {
-    "integrated_lufs": -16.02812156037809,
-    "true_peak_dbtp": -1.5007507315290476,
-    "crest_factor_db": 19.944513842807005,
-    "mono_loss_db": -2.4918921808540335,
-    "mono_phone_loss_db": -2.8426525427044598,
+    "integrated_lufs": -16.01073243358288,
+    "true_peak_dbtp": -1.5039666026575471,
+    "crest_factor_db": 19.674567499934955,
+    "mono_loss_db": -2.534964134693061,
+    "mono_phone_loss_db": -2.8507099242249123,
     "clipped_samples": 0,
     "mean_roughness": 0.051,
     "max_roughness": 0.0867,
@@ -38,35 +38,35 @@
     "spiral_strain_end": 0.53
   },
   "ci_summary": {
-    "pass": 188,
+    "pass": 192,
     "warn": 38,
-    "fail": 8
+    "fail": 5
   },
   "ci_tiers": {
     "1": {
       "name": "invariant",
       "blocks": "render-and-mix",
       "rows": 148,
-      "pass": 134,
-      "warn": 2,
-      "fail": 3,
+      "pass": 137,
+      "warn": 1,
+      "fail": 1,
       "info": 9
     },
     "2": {
       "name": "expressive",
       "blocks": "certification",
       "rows": 69,
-      "pass": 44,
+      "pass": 45,
       "warn": 20,
-      "fail": 3,
+      "fail": 2,
       "info": 2
     },
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 44,
+      "rows": 45,
       "pass": 7,
-      "warn": 12,
+      "warn": 13,
       "fail": 0,
       "info": 25
     },
@@ -431,7 +431,7 @@
     {
       "level": "PASS",
       "check": "stem.dc",
-      "detail": "stem \"ice_shimmer\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"ice_shimmer\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -441,7 +441,7 @@
     {
       "level": "PASS",
       "check": "stem.clicks",
-      "detail": "stem \"ice_shimmer\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 76 event(s) rejected as a dense burst, 1 as a steep attack; max cluster span 1.134 ms"
+      "detail": "stem \"ice_shimmer\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
     },
     {
       "level": "PASS",
@@ -451,22 +451,22 @@
     {
       "level": "PASS",
       "check": "stem.cut",
-      "detail": "stem \"ice_shimmer\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 21 step(s) skipped that start below -90 dBFS (inaudible residue)"
+      "detail": "stem \"ice_shimmer\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 15 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
       "check": "stem.edge",
-      "detail": "stem \"ice_shimmer\": audible span 13.135-80.840 s against score notes 13.125-80.167 s: leading silence 10 ms, trailing silence -673 ms (limit 25 ms)"
+      "detail": "stem \"ice_shimmer\": audible span 13.125-80.380 s against score notes 13.125-80.167 s: leading silence 0 ms, trailing silence -213 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "check": "stem.tick",
-      "detail": "stem \"ice_shimmer\": onset autocorrelation 0.32 at a 418 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 28 strong onset(s) of 271, 14 on the grid, IOI CV 3.129; peak rise 17.76 dB at those onsets over 28 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      "detail": "stem \"ice_shimmer\": onset autocorrelation 0.36 at a 418 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 28 strong onset(s) of 321, 13 on the grid, IOI CV 2.730; peak rise 9.11 dB at those onsets over 28 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00; not a tick: 68% of the part's written notes start on that period, so the pulse is in the score"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"ice_shimmer\": own median -55.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"ice_shimmer\": own median -41.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
@@ -989,9 +989,9 @@
       "detail": "\"wail_choir\" (viola): all 31 note(s) inside 48-88"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "check": "orch.range",
-      "detail": "\"ice_shimmer\" (glockenspiel): 41 note(s) down to 62, 17 semitone(s) under the lowest (79). Move them in, give the line to an instrument that has them, or set \"extended_range\": true on the track if the extreme register is the point"
+      "detail": "\"ice_shimmer\" (celesta): all 41 note(s) inside 72-108"
     },
     {
       "level": "PASS",
@@ -1086,7 +1086,7 @@
     {
       "level": "PASS",
       "check": "orch.playable",
-      "detail": "\"ice_shimmer\" (glockenspiel): within the voices, speed and breath of one player"
+      "detail": "\"ice_shimmer\" (celesta): within the voices, speed and breath of one player"
     },
     {
       "level": "WARN",
@@ -1166,7 +1166,7 @@
     {
       "level": "PASS",
       "check": "spatial_staging",
-      "detail": "0 of 14 staged track(s) use the binaural route; L/R correlation 0.13"
+      "detail": "0 of 14 staged track(s) use the binaural route; L/R correlation 0.12"
     },
     {
       "level": "PASS",
@@ -1181,7 +1181,7 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "dynamics move (short-term loudness std 10.7 dB, range 26.8 LU)"
+      "detail": "dynamics move (short-term loudness std 9.5 dB, range 25.0 LU)"
     },
     {
       "level": "WARN",
@@ -1191,27 +1191,32 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 14.5 LU, PSR 10.7 LU, LRA 22.1 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 14.5 LU, PSR 10.4 LU, LRA 22.3 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
-      "level": "FAIL",
+      "level": "WARN",
+      "check": "master.mono_bands",
+      "detail": "the 1000-2000 Hz band folds to mono -3.0 dB (correlation +0.00): a broadband correlation does not see this; check that part's width"
+    },
+    {
+      "level": "PASS",
       "check": "silence",
-      "detail": "silent gap of 1 s or more at 87.5s (under -60 dBFS)"
+      "detail": "no silent gap of 1 s or more in the middle of the piece"
     },
     {
       "level": "FAIL",
       "check": "clicks",
-      "detail": "5 click event(s): 0 single-sample jump(s) above 0.5 FS; high-pass MAD found 5 and LPC 5. Check the sample start or add a 2-5 ms fade-in at that note"
+      "detail": "2 click event(s): 0 single-sample jump(s) above 0.5 FS; high-pass MAD found 2 and LPC 2. Check the sample start or add a 2-5 ms fade-in at that note"
     },
     {
-      "level": "WARN",
+      "level": "PASS",
       "check": "natural_aliasing",
-      "detail": "15-22 kHz holds -42.3 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
+      "detail": "15-22 kHz holds -46.6 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
     },
     {
       "level": "WARN",
       "check": "cochlear_roughness",
-      "detail": "one-frame roughness at 84.5s (0.087 > 0.077), 1 frame(s) of 11 (a FAIL needs 4): reads as a transient or a drum hit, not a sustained clash"
+      "detail": "one-frame roughness at 84.5s (0.087 > 0.077), 1 frame(s) of 11 (a FAIL needs 3): reads as a transient or a drum hit, not a sustained clash"
     },
     {
       "level": "PASS",
@@ -1231,27 +1236,27 @@
     {
       "level": "PASS",
       "check": "channel.bars",
-      "detail": "stereo: 63 bars checked on 2 channel(s); no isolated channel jump, dropout, balance swing or polarity conflict in any bar"
+      "detail": "stereo: 61 bars checked on 2 channel(s); no isolated channel jump, dropout, balance swing or polarity conflict in any bar"
     },
     {
       "level": "FAIL",
       "check": "stereo.correlation",
-      "detail": "stereo: inter-channel correlation +0.13 (floor +0.15: below it the centre is cancelling)"
+      "detail": "stereo: inter-channel correlation +0.12 (floor +0.15: below it the centre is cancelling)"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "check": "dropout",
-      "detail": "longest hole 195 ms (limit 20-1000 ms), floor -74.1 dBFS; 17 hole(s)"
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -73.3 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
       "check": "cut.hard",
-      "detail": "largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 2 step(s) skipped that start below -90 dBFS (inaudible residue)"
+      "detail": "largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 1 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
       "check": "end.abrupt",
-      "detail": "end level -143.8 dBFS (limit -45), decay over final 300 ms 80.2 dB (limit 12); natural release"
+      "detail": "end level -126.3 dBFS (limit -45), decay over final 300 ms 68.3 dB (limit 12); natural release"
     },
     {
       "level": "PASS",
@@ -1266,7 +1271,7 @@
     {
       "level": "FAIL",
       "check": "tempo.audio",
-      "detail": "measured 96.7 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 6.5x the median); beat tracker said 95.7; four-quarter drift 60.8 BPM reported, not decisive"
+      "detail": "measured 105.1 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 4.5x the median); beat tracker said 105.5; four-quarter drift 86.1 BPM reported, not decisive"
     },
     {
       "level": "PASS",
@@ -1316,7 +1321,7 @@
     {
       "level": "INFO",
       "check": "masking.excess",
-      "detail": "the beds sit above the figure in 4000-5600 Hz +44.3 dB, 2800-4000 Hz +43.0 dB, 8000-11000 Hz +41.9 dB (band-level masking proxy; a report, not a threshold)"
+      "detail": "the beds sit above the figure in 2800-4000 Hz +43.0 dB, 4000-5600 Hz +42.5 dB, 2000-2800 Hz +39.1 dB (band-level masking proxy; a report, not a threshold)"
     },
     {
       "level": "INFO",
@@ -1351,7 +1356,7 @@
     {
       "level": "INFO",
       "check": "chem.reward_build",
-      "detail": "the build earns the strongest measured change at 67.2 s (the sheet declares no hits_at): 16.5 s of lead, rank correlation +0.60, peak 0.63. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "the build earns the strongest measured change at 67.2 s (the sheet declares no hits_at): 18.5 s of lead, rank correlation +0.60, peak 0.62. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
       "level": "INFO",
@@ -1371,12 +1376,12 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "the drive pool averages 0.29 (want 0.4); bar syncopation 0.33 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.09 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "the drive pool averages 0.29 (want 0.4); bar syncopation 0.33 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.08 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "INFO",
       "check": "chem.recovery",
-      "detail": "the piece comes down: 44% below its peak, load ends at 0.02, arousal at 0.36. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
+      "detail": "the piece comes down: 42% below its peak, load ends at 0.02, arousal at 0.36. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
     },
     {
       "level": "INFO",
@@ -1401,17 +1406,17 @@
     {
       "level": "WARN",
       "check": "modulation_flutter",
-      "detail": "\"snap_staccato\" (counter) swings 0.25 of its level at 6-25 Hz (around 71.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
-    },
-    {
-      "level": "WARN",
-      "check": "modulation_flutter",
       "detail": "\"bowed_silk\" (melody) swings 0.27 of its level at 6-25 Hz (around 79.5s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
     },
     {
       "level": "WARN",
       "check": "modulation_flutter",
       "detail": "\"gust_flutes\" (counter) swings 0.45 of its level at 6-25 Hz (around 69.5s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
+    },
+    {
+      "level": "WARN",
+      "check": "modulation_flutter",
+      "detail": "\"snap_staccato\" (counter) swings 0.25 of its level at 6-25 Hz (around 71.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels."
     },
     {
       "level": "WARN",
@@ -1431,17 +1436,17 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
+      "detail": "\"ostinato_engine\" and \"thunder_timpani\" overlap within 4 dB in sub, low-mid, mid; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:spectral overlap",
       "detail": "\"gale_tremolo\" and \"bowed_silk\" overlap within 4 dB in sub, mid, presence, brilliance; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"grit_viola\" and \"blast_trombones\" overlap within 4 dB in low-mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:spectral overlap",
-      "detail": "\"grit_viola\" and \"gust_flutes\" overlap within 4 dB in mid, presence, air; separate them with level, pan or a complementary EQ rather than more compression"
+      "detail": "\"floor_shaker\" and \"thunder_timpani\" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "INFO",
@@ -1451,7 +1456,7 @@
     {
       "level": "WARN",
       "check": "mix:intelligibility",
-      "detail": "the lead sits -9.8 dB against the beds in 1-4 kHz: words and articulation will be covered. Carve the beds there or lift the lead"
+      "detail": "the lead sits -0.1 dB against the beds in 1-4 kHz: words and articulation will be covered. Carve the beds there or lift the lead"
     },
     {
       "level": "INFO",
@@ -1461,7 +1466,7 @@
     {
       "level": "PASS",
       "check": "music21_tonality",
-      "detail": "strong tonal center in B- major (correlation 0.75)"
+      "detail": "strong tonal center in B- major (correlation 0.73)"
     },
     {
       "level": "INFO",
@@ -1476,7 +1481,7 @@
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "745 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "716 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -1485,7 +1490,7 @@
     "stopped": null,
     "cache": {
       "dir": "/home/user/music-generator/projects/tornado_escape/.cache/mix",
-      "hits": 0,
+      "hits": 1,
       "stems": 15
     },
     "stages": {
@@ -1496,23 +1501,23 @@
         "warns": 0,
         "rows": 134,
         "profile": "tornado_escape",
-        "total_ms": 8356.925780999973,
+        "total_ms": 2232.079330000033,
         "timings": {
-          "blast_trombones": 1950.39827100004,
-          "bowed_silk": 1072.0120189999989,
-          "floor_shaker": 715.1008470000306,
-          "frost_piccolo": 1296.7079809999404,
-          "gale_tremolo": 1472.3104779999403,
-          "glass_arp": 1360.5557199999794,
-          "grit_viola": 1276.3889740000423,
-          "gust_flutes": 858.1717829999889,
-          "ice_shimmer": 1623.1885249999323,
-          "lonely_reed": 968.2081920000201,
-          "ostinato_engine": 1407.4370929999986,
-          "siren_horns": 1361.7922789999284,
-          "snap_staccato": 1094.1074679999474,
-          "thunder_timpani": 502.95761299992137,
-          "wail_choir": 1537.8681690000349
+          "blast_trombones": 0.0,
+          "bowed_silk": 0.0,
+          "floor_shaker": 0.0,
+          "frost_piccolo": 0.0,
+          "gale_tremolo": 0.0,
+          "glass_arp": 0.0,
+          "grit_viola": 0.0,
+          "gust_flutes": 0.0,
+          "ice_shimmer": 1864.495648000002,
+          "lonely_reed": 0.0,
+          "ostinato_engine": 0.0,
+          "siren_horns": 0.0,
+          "snap_staccato": 0.0,
+          "thunder_timpani": 0.0,
+          "wail_choir": 0.0
         },
         "workers": 3,
         "metrics": [
@@ -3001,18 +3006,18 @@
             "stage": "stem",
             "stem": "ice_shimmer",
             "level": "PASS",
-            "value": 7.287583071232148e-08,
+            "value": 3.140605778978021e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009999271241692878,
+            "margin": -0.0009996859394221021,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ice_shimmer\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "detail": "stem \"ice_shimmer\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -2.548636125316042e-09,
-              -1.3044961164238553e-09
+              -2.0847125109163245e-14,
+              1.1841689316605463e-13
             ],
-            "drift": 7.287583071232148e-08
+            "drift": 3.140605778978021e-07
           },
           {
             "row": "stem.clipping",
@@ -3039,12 +3044,12 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ice_shimmer\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 76 event(s) rejected as a dense burst, 1 as a steep attack; max cluster span 1.134 ms",
+            "detail": "stem \"ice_shimmer\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms",
             "mad_count": 0,
             "lpc_count": 0,
-            "rejected": 76,
-            "attacks_ignored": 1,
-            "max_cluster_span_ms": 1.1337868480725624
+            "rejected": 0,
+            "attacks_ignored": 0,
+            "max_cluster_span_ms": 0.0
           },
           {
             "row": "stem.dropout",
@@ -3071,16 +3076,16 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ice_shimmer\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 21 step(s) skipped that start below -90 dBFS (inaudible residue)",
+            "detail": "stem \"ice_shimmer\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 15 step(s) skipped that start below -90 dBFS (inaudible residue)",
             "drops": [
-              35.5,
-              27.4,
-              48.1,
-              45.9,
-              15.6,
-              55.5,
-              42.5,
-              41.7
+              21.8,
+              21.5,
+              17.4,
+              12.7,
+              15.2,
+              24.0,
+              25.7,
+              18.4
             ],
             "exempted": []
           },
@@ -3089,15 +3094,15 @@
             "stage": "stem",
             "stem": "ice_shimmer",
             "level": "PASS",
-            "value": 9.999999999999787,
+            "value": 0.0,
             "unit": "ms",
             "threshold": 25.0,
-            "margin": -15.000000000000213,
+            "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ice_shimmer\": audible span 13.135-80.840 s against score notes 13.125-80.167 s: leading silence 10 ms, trailing silence -673 ms (limit 25 ms)",
-            "head_ms": 10.0,
-            "tail_ms": -673.3,
+            "detail": "stem \"ice_shimmer\": audible span 13.125-80.380 s against score notes 13.125-80.167 s: leading silence 0 ms, trailing silence -213 ms (limit 25 ms)",
+            "head_ms": 0.0,
+            "tail_ms": -213.3,
             "fail": false
           },
           {
@@ -3105,23 +3110,23 @@
             "stage": "stem",
             "stem": "ice_shimmer",
             "level": "PASS",
-            "value": 0.31877133485531245,
+            "value": 0.3615480501497929,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": -0.03122866514468753,
+            "margin": 0.011548050149792932,
             "worst_times_s": [
               13.1657
             ],
             "calibrated": false,
-            "detail": "stem \"ice_shimmer\": onset autocorrelation 0.32 at a 418 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 28 strong onset(s) of 271, 14 on the grid, IOI CV 3.129; peak rise 17.76 dB at those onsets over 28 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
+            "detail": "stem \"ice_shimmer\": onset autocorrelation 0.36 at a 418 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 28 strong onset(s) of 321, 13 on the grid, IOI CV 2.730; peak rise 9.11 dB at those onsets over 28 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00; not a tick: 68% of the part's written notes start on that period, so the pulse is in the score",
             "periodic": false,
             "period_ms": 417.9591836734694,
             "events": 28,
-            "cv": 3.1286451074155184,
-            "grid_matched": 14,
-            "tempogram_ratio": 0.9999999999952003,
-            "plp_ratio": 0.999999999998801,
-            "rise_db": 17.764,
+            "cv": 2.7297282335602104,
+            "grid_matched": 13,
+            "tempogram_ratio": 0.9999999999940886,
+            "plp_ratio": 0.9999999999988762,
+            "rise_db": 9.111,
             "rise_onsets": 28
           },
           {
@@ -3135,28 +3140,28 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"ice_shimmer\": own median -55.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+            "detail": "stem \"ice_shimmer\": own median -41.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "sighting",
                 "start_s": 11.667,
-                "measured_db": -55.42,
-                "expected_db": -55.42,
+                "measured_db": -41.18,
+                "expected_db": -41.18,
                 "dyn": 0.45
               },
               {
                 "section": "eye",
                 "start_s": 58.333,
-                "measured_db": -79.36,
-                "expected_db": -64.96,
+                "measured_db": -66.56,
+                "expected_db": -50.72,
                 "dyn": 0.15
               },
               {
                 "section": "wall",
                 "start_s": 67.083,
-                "measured_db": -40.8,
-                "expected_db": -48.48,
+                "measured_db": -30.58,
+                "expected_db": -34.25,
                 "dyn": 1.0
               }
             ],
@@ -4259,12 +4264,12 @@
           }
         ],
         "duration_s": 90.48460317460318,
-        "cached_stems": 0,
-        "measured_stems": 15
+        "cached_stems": 14,
+        "measured_stems": 1
       },
       "mix": {
         "stage": "mix",
-        "fails": 8,
+        "fails": 5,
         "warns": 38,
         "metrics": [
           {
@@ -4272,29 +4277,26 @@
             "stage": "mix",
             "stem": null,
             "level": "FAIL",
-            "value": 5.0,
+            "value": 2.0,
             "unit": "events",
             "threshold": 0.0,
-            "margin": 5.0,
+            "margin": 2.0,
             "worst_times_s": [
-              46.8459,
-              67.0882,
-              67.3151,
               77.2473,
               84.6796
             ],
             "calibrated": true,
-            "detail": "5 clustered impulse event(s) (MAD), 5 LPC frame(s); 519 event(s) rejected as a dense burst, 125 as a steep attack; max cluster span 1.497 ms"
+            "detail": "2 clustered impulse event(s) (MAD), 2 LPC frame(s); 384 event(s) rejected as a dense burst, 112 as a steep attack; max cluster span 1.497 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -16.02812156037809,
+            "value": -16.01073243358288,
             "unit": "LUFS",
             "threshold": -16.0,
-            "margin": -2.4718784396219107,
+            "margin": -2.4892675664171193,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-16.0 LUFS vs target -16.0 (tolerance 2.5 LU)"
@@ -4304,10 +4306,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.5007507315290476,
+            "value": -1.5039666026575471,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -0.000750731529047588,
+            "margin": -0.003966602657547114,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -4316,23 +4318,14 @@
             "row": "dropout",
             "stage": "mix",
             "stem": null,
-            "level": "FAIL",
-            "value": 195.0000000000074,
+            "level": "PASS",
+            "value": 0.0,
             "unit": "ms",
             "threshold": 20.0,
-            "margin": 175.0000000000074,
-            "worst_times_s": [
-              87.705,
-              87.915,
-              88.0,
-              88.105,
-              88.15,
-              88.24,
-              88.38,
-              88.435
-            ],
+            "margin": -20.0,
+            "worst_times_s": [],
             "calibrated": false,
-            "detail": "longest hole 195 ms (limit 20-1000 ms), floor -74.1 dBFS; 17 hole(s)"
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -73.3 dBFS; 0 hole(s)"
           },
           {
             "row": "cut.hard",
@@ -4345,20 +4338,20 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 2 step(s) skipped that start below -90 dBFS (inaudible residue)"
+            "detail": "largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 1 step(s) skipped that start below -90 dBFS (inaudible residue)"
           },
           {
             "row": "end.abrupt",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 80.23580241825269,
+            "value": 68.28697157532856,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -68.23580241825269,
+            "margin": -56.286971575328565,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "end level -143.8 dBFS (limit -45), decay over final 300 ms 80.2 dB (limit 12); natural release"
+            "detail": "end level -126.3 dBFS (limit -45), decay over final 300 ms 68.3 dB (limit 12); natural release"
           },
           {
             "row": "clipping",
@@ -4378,10 +4371,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 5.218385938206032e-06,
+            "value": 5.132760807001546e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000994781614061794,
+            "margin": -0.0009948672391929985,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
@@ -4391,13 +4384,13 @@
             "stage": "mix",
             "stem": null,
             "level": "FAIL",
-            "value": 47.25463595298851,
+            "value": 38.87453692706285,
             "unit": "BPM",
             "threshold": 2.88,
-            "margin": 44.374635952988505,
+            "margin": 35.994536927062846,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "measured 96.7 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 6.5x the median); beat tracker said 95.7; four-quarter drift 60.8 BPM reported, not decisive"
+            "detail": "measured 105.1 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 4.5x the median); beat tracker said 105.5; four-quarter drift 86.1 BPM reported, not decisive"
           },
           {
             "row": "section.energy",
@@ -4417,49 +4410,49 @@
                 "start_s": 0.0,
                 "end_s": 11.667,
                 "energy": 0.25,
-                "level_db": -45.22401259292011
+                "level_db": -45.367532542673466
               },
               {
                 "name": "sighting",
                 "start_s": 11.667,
                 "end_s": 23.333,
                 "energy": 0.45,
-                "level_db": -35.21850548478177
+                "level_db": -34.487669240837405
               },
               {
                 "name": "run",
                 "start_s": 23.333,
                 "end_s": 46.667,
                 "energy": 0.75,
-                "level_db": -26.324864827499216
+                "level_db": -26.468384899243258
               },
               {
                 "name": "debris",
                 "start_s": 46.667,
                 "end_s": 58.333,
                 "energy": 0.9,
-                "level_db": -22.718156528372102
+                "level_db": -22.86167659522038
               },
               {
                 "name": "eye",
                 "start_s": 58.333,
                 "end_s": 67.083,
                 "energy": 0.15,
-                "level_db": -48.190998234847086
+                "level_db": -48.33474480371272
               },
               {
                 "name": "wall",
                 "start_s": 67.083,
                 "end_s": 81.667,
                 "energy": 1.0,
-                "level_db": -19.499677402941547
+                "level_db": -19.251918118572977
               },
               {
                 "name": "daybreak",
                 "start_s": 81.667,
                 "end_s": 87.5,
                 "energy": 0.2,
-                "level_db": -40.23695365680663
+                "level_db": -40.383344034375604
               }
             ]
           }
@@ -4679,6 +4672,18 @@
         "stereo.correlation: stereo: inter-channel correlation +0.13 (floor +0.15: below it the centre is cancelling)",
         "dropout: longest hole 195 ms (limit 20-1000 ms), floor -74.1 dBFS; 17 hole(s)",
         "tempo.audio: measured 96.7 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 6.5x the median); beat tracker said 95.7; four-quarter drift 60.8 BPM reported, not decisive",
+        "spatial.z_separation: \"gust_flutes\" and \"snap_staccato\", \"bowed_silk\" and \"gale_tremolo\", \"gust_flutes\" and \"thunder_timpani\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.60) and sit 23 deg apart (azimuth 23, elevation 0); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth; gust_flutes and snap_staccato has no binaural route, so a staged height is not rendered: set \"binaural\": true"
+      ]
+    },
+    {
+      "attempt": 20,
+      "time": "2026-12-08T19:32:15Z",
+      "fails": 5,
+      "failing": [
+        "pattern: 4 repetition or flatness flags: the piece reads as a loop, not a composition",
+        "clicks: 2 click event(s): 0 single-sample jump(s) above 0.5 FS; high-pass MAD found 2 and LPC 2. Check the sample start or add a 2-5 ms fade-in at that note",
+        "stereo.correlation: stereo: inter-channel correlation +0.12 (floor +0.15: below it the centre is cancelling)",
+        "tempo.audio: measured 105.1 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 4.5x the median); beat tracker said 105.5; four-quarter drift 86.1 BPM reported, not decisive",
         "spatial.z_separation: \"gust_flutes\" and \"snap_staccato\", \"bowed_silk\" and \"gale_tremolo\", \"gust_flutes\" and \"thunder_timpani\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.60) and sit 23 deg apart (azimuth 23, elevation 0); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth; gust_flutes and snap_staccato has no binaural route, so a staged height is not rendered: set \"binaural\": true"
       ]
     }

@@ -1,5 +1,5 @@
 file: /home/user/music-generator/projects/tornado_escape/out/_draft_tornado_escape.wav
-duration_s: 90.608
+duration_s: 87.500
 sample_rate: 44100
 sections:
   green_sky: 0.00-11.67 s, dyn 0.25
@@ -9,7 +9,7 @@ sections:
   eye: 58.33-67.08 s, dyn 0.15
   wall: 67.08-81.67 s, dyn 1.00
   daybreak: 81.67-87.50 s, dyn 0.20
-flagged times: 21
+flagged times: 10
   0.035s stem.tick [PASS] grit_viola
   1.498s stem.tick [PASS] glass_arp
   5.863s stem.tick [PASS] wail_choir
@@ -18,16 +18,5 @@ flagged times: 21
   13.166s stem.tick [PASS] ice_shimmer
   14.629s stem.tick [PASS] siren_horns
   20.434s stem.tick [PASS] blast_trombones
-  46.846s clicks [FAIL] master
-  67.088s clicks [FAIL] master
-  67.315s clicks [FAIL] master
   77.247s clicks [FAIL] master
   84.680s clicks [FAIL] master
-  87.705s dropout [FAIL] master
-  87.915s dropout [FAIL] master
-  88.000s dropout [FAIL] master
-  88.105s dropout [FAIL] master
-  88.150s dropout [FAIL] master
-  88.240s dropout [FAIL] master
-  88.380s dropout [FAIL] master
-  88.435s dropout [FAIL] master

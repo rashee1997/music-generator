@@ -354,22 +354,22 @@
         {
           "section": "sighting",
           "start_s": 11.667,
-          "measured_db": -55.42,
-          "expected_db": -55.42,
+          "measured_db": -41.18,
+          "expected_db": -41.18,
           "dyn": 0.45
         },
         {
           "section": "eye",
           "start_s": 58.333,
-          "measured_db": -79.36,
-          "expected_db": -64.96,
+          "measured_db": -66.56,
+          "expected_db": -50.72,
           "dyn": 0.15
         },
         {
           "section": "wall",
           "start_s": 67.083,
-          "measured_db": -40.8,
-          "expected_db": -48.48,
+          "measured_db": -30.58,
+          "expected_db": -34.25,
           "dyn": 1.0
         }
       ]
