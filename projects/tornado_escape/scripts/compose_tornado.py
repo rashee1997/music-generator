@@ -47,8 +47,8 @@ def tone(bar, k, target):                      # chord tone k (0 root, 1 third, 
 
 def level(bar):                                # the written dynamic line, 0..1, per bar (STATUS.md: the dynamic line)
     s, i = sec_of(bar), bar - SEC[sec_of(bar)][0]
-    return {'green_sky': lambda: 0.22 + 0.02 * i, 'sighting': lambda: 0.42 + 0.04 * i, 'run': lambda: 0.78 + 0.01 * i, 'debris': lambda: 0.95 + 0.007 * i,
-            'eye': lambda: (0.2, 0.2, 0.22, 0.22, 0.25, 0.25)[i], 'wall': lambda: 0.98 + 0.002 * i, 'daybreak': lambda: (0.5, 0.4, 0.3, 0.2)[i]}[s]()
+    return {'green_sky': lambda: 0.5 + 0.03 * i, 'sighting': lambda: 0.62 + 0.04 * i, 'run': lambda: 0.78 + 0.01 * i, 'debris': lambda: 0.95 + 0.007 * i,
+            'eye': lambda: (0.4, 0.4, 0.42, 0.42, 0.45, 0.45)[i], 'wall': lambda: 0.98 + 0.002 * i, 'daybreak': lambda: (0.5, 0.4, 0.3, 0.2)[i]}[s]()
 
 
 VEL_FLOOR, VEL_SPAN = 32, 91                   # the recorded layers are steepest below velocity ~40 (knowledgebase hybrid-sf2-sso-mixing): the quiet end starts at 32
@@ -220,14 +220,14 @@ for bar in range(60):
     if bar in (2, 5):
         lo = -1 if bar == 5 else 0
         for k, idx in enumerate(CELL):
-            n('lonely_reed', bar, k, 0.48 if k < 6 else 2.4, sc(idx + lo, bar), 52 + (8 if bar == 5 else 0) + (6 if k in HEADS else 0))
+            n('lonely_reed', bar, k, 0.48 if k < 6 else 2.4, sc(idx + lo, bar), 84 + (8 if bar == 5 else 0) + (6 if k in HEADS else 0))
     elif bar == 7:
-        n('lonely_reed', bar, 0, 3.4, 69, 40)
+        n('lonely_reed', bar, 0, 3.4, 69, 78)
     elif s == 'eye' and bar in (41, 43, 45):
-        n('lonely_reed', bar, 0, 3.4 if bar < 45 else 3.4, (69, 62, 63)[(bar - 41) // 2], 38 + 2 * ((bar - 41) // 2))
+        n('lonely_reed', bar, 0, 3.4 if bar < 45 else 3.4, (69, 62, 63)[(bar - 41) // 2], 72 + 3 * ((bar - 41) // 2))
     elif bar == 56:
         for k, p in enumerate((69, 70, 69, 66, 62, 66, 69)):   # A Bb A F# | D F# A: the flat second leaves
-            n('lonely_reed', bar, k, 0.48 if k < 6 else 5.0, p, 62 + (6 if k in HEADS else 0))
+            n('lonely_reed', bar, k, 0.48 if k < 6 else 5.0, p, 86 + (6 if k in HEADS else 0))
     # ---- glass_arp (harp): shimmer, rising runs, glissandi as wind, the final D major
     if s == 'green_sky' and bar % 2 == 1:
         n('glass_arp', bar, 0, 1.2, sc(11 + (bar // 2) % 2), 54 + 2 * bar)
@@ -244,6 +244,18 @@ for bar in range(60):
             n('glass_arp', bar, k, 1.2 if k < 6 else 2.3, p, 55 - 10 * (bar - 57))
     elif bar == 59:
         n('glass_arp', bar, 0, 2.0, 74, 44)   # a harp note cannot be held 3.4 beats: written to its decay
+    # ---- the sky is not empty: violas hold the pedal's fifth, a timpani swell on each pair of bars, the choir opens from bar 4
+    if s == 'green_sky' and bar < 7:
+        n('grit_viola', bar, 0, 3.4, near((CH[PROG[bar]][2]) % 12, 45), V(bar, -4, 0.8))
+        n('bowed_silk', bar, 0, 3.4, tone(bar, 0, 69), V(bar, -10, 0.8))
+        if bar % 2 == 0:
+            roll('thunder_timpani', bar, 6, EIGHTH, 38, 40, 78, 0.45)
+    if s == 'green_sky' and bar >= 4:
+        n('wail_choir', bar, 0, 3.4, tone(bar, 1, 62), V(bar, -14, 0.8))
+    # ---- ice_shimmer (glockenspiel + celesta-like ring): the bright top, on the group heads of the sighting and the wall
+    if s == 'sighting' and bar % 2 == 1 or s == 'wall' and bar % 2 == 0:
+        for k, idx in zip(HEADS, (4, 5, 4)):
+            n('ice_shimmer', bar, k, 1.4, sc(idx + (7 if s == 'wall' else 7) , bar), V(bar, 4, 0.9))
     # ---- thunder_timpani: rolls under swells, hits on the heads, a gap, one soft heartbeat in the eye
     tp = bass_root(bar, 38)
     if bar == 7:
@@ -277,20 +289,6 @@ for bar in range(60):
     if s == 'wall':
         n('wail_choir', bar, 0, 3.4, tone(bar, 1, 64), V(bar, -6, 0.9))
         n('wail_choir', bar, 0, 3.4, tone(bar, 1, 76), V(bar, -10, 0.9))
-    # ---- debris_snap (col legno + pizzicato): rattle in the debris, a trace before and after
-    if s == 'debris' and bar < SLAM:
-        for k in range(7):
-            if bar == SLAM - 1 and k % 2:
-                continue
-            n('debris_snap', bar, k, 0.22, tone(bar, k % 3, 55), V(bar, 8 if k in HEADS else -6, 0.6 + 0.1 * (bar % 4), 6))
-            if bar < SLAM - 1:
-                T.setdefault('debris_snap', []).append(dict(t=round(bar * BAR + k * 0.5 + 0.25, 4), d=0.18, p=tone(bar, (k + 1) % 3, 58), v=V(bar, -14, 0.8, 6)))
-    elif 28 <= bar < 32:
-        n('debris_snap', bar, 6, 0.22, tone(bar, 1, 55), V(bar, -4, 0.7))
-    elif s == 'wall' and bar >= 52:
-        for k in (1, 3, 5):
-            n('debris_snap', bar, k, 0.22, tone(bar, k % 3, 55), V(bar, 0, 0.8))
-
 # the eye: the choir sings the cell inverted around A, an octave down, one note every three beats; the glockenspiel answers with the cell itself
 for k, idx in enumerate(CELL):
     inv = 8 - idx

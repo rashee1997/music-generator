@@ -118,7 +118,6 @@
     "glass_arp",
     "thunder_timpani",
     "wail_choir",
-    "debris_snap",
     "ice_shimmer"
   ],
   "avoid_sounds": [
@@ -474,24 +473,6 @@
         ]
       },
       {
-        "part": "debris_snap",
-        "preset": "debris_snap",
-        "family": "bowed",
-        "role": "chord",
-        "why": "the debris rattle: col legno celli with pizzicato snap",
-        "backend": "hybrid:debris_snap (sso: Celli Col Legno + sf2: pizzicato_strings)",
-        "rejected": [
-          {
-            "instrument": "a snare",
-            "because": "no pitch, and it is a drum kit"
-          },
-          {
-            "instrument": "a woodblock",
-            "because": "too cartoonish"
-          }
-        ]
-      },
-      {
         "part": "ice_shimmer",
         "preset": "ice_shimmer",
         "family": "struck_pitched",
@@ -603,11 +584,6 @@
       "azimuth": 0.0,
       "distance": 5.6,
       "elevation": 8.0
-    },
-    "debris_snap": {
-      "azimuth": 35.0,
-      "distance": 3.4,
-      "elevation": 0.0
     },
     "ice_shimmer": {
       "azimuth": 70.0,
