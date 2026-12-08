@@ -2,26 +2,26 @@
   "meta": {
     "stage": "stem",
     "mode": "full",
-    "fails": 1,
+    "fails": 0,
     "warns": 0,
     "rows": 126,
     "profile": "tornado_escape",
-    "total_ms": 4394.521288000078,
+    "total_ms": 2122.8004340000552,
     "timings": {
       "blast_trombones": 0.0,
-      "bowed_silk": 1052.37393099992,
+      "bowed_silk": 0.0,
       "floor_shaker": 0.0,
-      "gale_tremolo": 1998.1521610000073,
+      "gale_tremolo": 1851.1509410000144,
       "glass_arp": 0.0,
       "grit_viola": 0.0,
       "gust_flutes": 0.0,
       "ice_shimmer": 0.0,
-      "lonely_reed": 1162.5450179999461,
+      "lonely_reed": 0.0,
       "ostinato_engine": 0.0,
-      "siren_horns": 1674.8836720000781,
+      "siren_horns": 0.0,
       "snap_staccato": 0.0,
       "thunder_timpani": 0.0,
-      "wail_choir": 2176.4456280000104
+      "wail_choir": 0.0
     },
     "workers": 3,
     "metrics": [
@@ -580,18 +580,18 @@
         "stage": "stem",
         "stem": "gale_tremolo",
         "level": "PASS",
-        "value": 5.080701825794568e-07,
+        "value": 3.298771054636693e-07,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009994919298174205,
+        "margin": -0.0009996701228945364,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"gale_tremolo\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+        "detail": "stem \"gale_tremolo\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          4.07461989375703e-09,
-          -1.9113722568431553e-09
+          2.779416761439532e-13,
+          1.8038020168195967e-13
         ],
-        "drift": 5.080701825794568e-07
+        "drift": 3.298771054636693e-07
       },
       {
         "row": "stem.clipping",
@@ -629,22 +629,15 @@
         "row": "stem.dropout",
         "stage": "stem",
         "stem": "gale_tremolo",
-        "level": "FAIL",
-        "value": 789.999999999992,
+        "level": "PASS",
+        "value": 0.0,
         "unit": "ms",
         "threshold": 20.0,
-        "margin": 769.999999999992,
-        "worst_times_s": [
-          72.025
-        ],
+        "margin": -20.0,
+        "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"gale_tremolo\": longest hole 790 ms (limit 20-1000 ms), floor -86.9 dBFS; 1 hole(s)",
-        "holes": [
-          {
-            "start_s": 72.025,
-            "length_ms": 790.0
-          }
-        ]
+        "detail": "stem \"gale_tremolo\": longest hole 0 ms (limit 20-1000 ms), floor -86.7 dBFS; 0 hole(s)",
+        "holes": []
       },
       {
         "row": "stem.cut",
@@ -657,16 +650,11 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"gale_tremolo\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 9 step(s) skipped that start below -90 dBFS (inaudible residue)",
+        "detail": "stem \"gale_tremolo\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 3 step(s) skipped that start below -90 dBFS (inaudible residue)",
         "drops": [
-          13.3,
-          17.2,
-          18.2,
-          13.6,
-          19.0,
-          16.1,
-          33.6,
-          28.3
+          13.7,
+          13.5,
+          21.2
         ],
         "exempted": []
       },
@@ -675,15 +663,15 @@
         "stage": "stem",
         "stem": "gale_tremolo",
         "level": "PASS",
-        "value": 0.0,
+        "value": 11.666666666666714,
         "unit": "ms",
         "threshold": 25.0,
-        "margin": -25.0,
+        "margin": -13.333333333333286,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"gale_tremolo\": audible span 5.775-85.025 s against score notes 5.778-84.487 s: leading silence -3 ms, trailing silence -538 ms (limit 25 ms)",
-        "head_ms": -3.3,
-        "tail_ms": -538.3,
+        "detail": "stem \"gale_tremolo\": audible span 5.790-85.085 s against score notes 5.778-84.578 s: leading silence 12 ms, trailing silence -507 ms (limit 25 ms)",
+        "head_ms": 11.7,
+        "tail_ms": -506.7,
         "fail": false
       },
       {
@@ -691,24 +679,24 @@
         "stage": "stem",
         "stem": "gale_tremolo",
         "level": "PASS",
-        "value": 0.7382422228516602,
+        "value": 0.761240241999212,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": 0.3882422228516602,
+        "margin": 0.41124024199921205,
         "worst_times_s": [
-          5.8166
+          5.8282
         ],
         "calibrated": false,
-        "detail": "stem \"gale_tremolo\": onset autocorrelation 0.74 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 71 strong onset(s) of 424, 33 on the grid, IOI CV 1.168; peak rise 2.48 dB at those onsets over 71 onset(s) (min 3); tempogram peak ratio 0.90, PLP peak ratio 1.00",
+        "detail": "stem \"gale_tremolo\": onset autocorrelation 0.76 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 169 strong onset(s) of 423, 79 on the grid, IOI CV 1.787; peak rise 1.78 dB at those onsets over 169 onset(s) (min 3); tempogram peak ratio 0.90, PLP peak ratio 1.00",
         "periodic": false,
         "period_ms": 92.87981859410431,
-        "events": 71,
-        "cv": 1.1681526093560894,
-        "grid_matched": 33,
-        "tempogram_ratio": 0.9048482714674774,
-        "plp_ratio": 0.9999999999985019,
-        "rise_db": 2.482,
-        "rise_onsets": 71
+        "events": 169,
+        "cv": 1.7868873722264456,
+        "grid_matched": 79,
+        "tempogram_ratio": 0.9015542089313362,
+        "plp_ratio": 0.99999999999834,
+        "rise_db": 1.778,
+        "rise_onsets": 169
       },
       {
         "row": "stem.dead",
@@ -721,56 +709,56 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"gale_tremolo\": own median -43.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve",
+        "detail": "stem \"gale_tremolo\": own median -43.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "green_sky",
             "start_s": 0.0,
-            "measured_db": -46.81,
-            "expected_db": -48.22,
+            "measured_db": -46.98,
+            "expected_db": -48.29,
             "dyn": 0.25
           },
           {
             "section": "sighting",
             "start_s": 11.667,
             "measured_db": -43.42,
-            "expected_db": -43.12,
+            "expected_db": -43.19,
             "dyn": 0.45
           },
           {
             "section": "run",
             "start_s": 23.333,
-            "measured_db": -39.87,
-            "expected_db": -38.68,
+            "measured_db": -39.84,
+            "expected_db": -38.75,
             "dyn": 0.75
           },
           {
             "section": "debris",
             "start_s": 46.667,
-            "measured_db": -38.37,
-            "expected_db": -37.1,
+            "measured_db": -38.45,
+            "expected_db": -37.17,
             "dyn": 0.9
           },
           {
             "section": "eye",
             "start_s": 58.333,
-            "measured_db": -44.01,
-            "expected_db": -52.66,
+            "measured_db": -44.15,
+            "expected_db": -52.73,
             "dyn": 0.15
           },
           {
             "section": "wall",
             "start_s": 67.083,
-            "measured_db": -35.66,
-            "expected_db": -36.18,
+            "measured_db": -35.57,
+            "expected_db": -36.25,
             "dyn": 1.0
           },
           {
             "section": "daybreak",
             "start_s": 81.667,
-            "measured_db": -43.12,
-            "expected_db": -50.16,
+            "measured_db": -43.19,
+            "expected_db": -50.23,
             "dyn": 0.2
           }
         ],
@@ -2634,8 +2622,8 @@
       }
     ],
     "duration_s": 90.57748299319728,
-    "cached_stems": 9,
-    "measured_stems": 5
+    "cached_stems": 13,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -2771,7 +2759,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"gale_tremolo\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"gale_tremolo\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -2784,29 +2772,29 @@
       "detail": "stem \"gale_tremolo\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"gale_tremolo\": longest hole 790 ms (limit 20-1000 ms), floor -86.9 dBFS; 1 hole(s)"
+      "detail": "stem \"gale_tremolo\": longest hole 0 ms (limit 20-1000 ms), floor -86.7 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
       "row": "stem.cut",
-      "detail": "stem \"gale_tremolo\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 9 step(s) skipped that start below -90 dBFS (inaudible residue)"
+      "detail": "stem \"gale_tremolo\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 3 step(s) skipped that start below -90 dBFS (inaudible residue)"
     },
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"gale_tremolo\": audible span 5.775-85.025 s against score notes 5.778-84.487 s: leading silence -3 ms, trailing silence -538 ms (limit 25 ms)"
+      "detail": "stem \"gale_tremolo\": audible span 5.790-85.085 s against score notes 5.778-84.578 s: leading silence 12 ms, trailing silence -507 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"gale_tremolo\": onset autocorrelation 0.74 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 71 strong onset(s) of 424, 33 on the grid, IOI CV 1.168; peak rise 2.48 dB at those onsets over 71 onset(s) (min 3); tempogram peak ratio 0.90, PLP peak ratio 1.00"
+      "detail": "stem \"gale_tremolo\": onset autocorrelation 0.76 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 169 strong onset(s) of 423, 79 on the grid, IOI CV 1.787; peak rise 1.78 dB at those onsets over 169 onset(s) (min 3); tempogram peak ratio 0.90, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"gale_tremolo\": own median -43.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve"
+      "detail": "stem \"gale_tremolo\": own median -43.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve"
     },
     {
       "level": "PASS",

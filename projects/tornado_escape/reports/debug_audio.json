@@ -1,5 +1,5 @@
 {
- "stamp": "20261208T181858",
+ "stamp": "20261208T182651",
  "project": "tornado_escape",
  "level": "FAIL",
  "sources": {
@@ -19,28 +19,28 @@
   ],
   "stems": "15 processed stems from .cache/mix",
   "master": "out/_draft_tornado_escape.wav",
-  "verdict": "2026-12-08T18:14:55Z"
+  "verdict": "2026-12-08T18:22:59Z"
  },
  "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -1.0,
+   "detail": "1 clustered impulse event(s) (MAD), 1 LPC frame(s); 79 event(s) rejected as a dense burst, 26 as a steep attack; max cluster span 1.429 ms"
+  },
   {
    "row": "dropout",
    "stem": null,
    "level": "FAIL",
-   "value": 700.0000000000028,
+   "value": 714.9999999999964,
    "threshold": 20.0,
    "unit": "ms",
-   "safety": -34.0,
-   "detail": "longest hole 700 ms (limit 20-1000 ms), floor -72.2 dBFS; 6 hole(s)"
-  },
-  {
-   "row": "tempo.audio",
-   "stem": null,
-   "level": "FAIL",
-   "value": 4.643836823600651,
-   "threshold": 2.88,
-   "unit": "BPM",
-   "safety": -1.7638,
-   "detail": "measured 148.6 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 6.0x the median); beat tracker said 139.7; four-quarter drift 96.6 BPM reported, not decisive"
+   "safety": -34.75,
+   "detail": "longest hole 715 ms (limit 20-1000 ms), floor -71.8 dBFS; 3 hole(s)"
   }
  ],
  "advisory": [
@@ -160,52 +160,68 @@
     "text": "master oversampling before the limiter"
    },
    {
-    "id": "gain.lonely_reed",
+    "id": "hf.wail_choir",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "wail_choir",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "wail_choir high shelf at 5500 Hz: inst_eq[\"wail_choir\"]"
+   },
+   {
+    "id": "gain.bowed_silk",
     "domain": "master",
     "kind": "gain",
-    "stem": "lonely_reed",
+    "stem": "bowed_silk",
     "current": 0.0,
     "lo": -6.0,
     "hi": 6.0,
     "step": 0.5,
     "unit": "dB",
-    "text": "lonely_reed instrument trim"
+    "text": "bowed_silk instrument trim"
    },
    {
-    "id": "note.lonely_reed.d",
+    "id": "note.bowed_silk.d",
     "domain": "master",
     "kind": "note_len",
-    "stem": "lonely_reed",
-    "current": 1.2816,
-    "lo": 1.2216,
-    "hi": 1.3416000000000001,
+    "stem": "bowed_silk",
+    "current": 1.8113,
+    "lo": 1.7512999999999999,
+    "hi": 1.8713,
     "step": 0.010416666666666666,
     "unit": "beats",
-    "text": "lonely_reed written note length (mean 1.2816 beats)"
+    "text": "bowed_silk written note length (mean 1.8113 beats)"
    }
   ]
  },
  "plan": {
-  "status": "nothing to move",
+  "status": "replay (unproven)",
   "worst_safety": null,
-  "deltas": {},
-  "clearing": {},
+  "deltas": {
+   "hf.wail_choir": -12.0
+  },
+  "clearing": {
+   "hf.wail_choir": -12.0
+  },
   "predicted": {
-   "dropout::-": [
-    -34.00000000000014,
-    -34.00000000000014
-   ],
    "clicks::-": [
-    0.0,
-    0.0
+    -1.0,
+    -1.0
+   ],
+   "dropout::-": [
+    -34.749999999999815,
+    -34.749999999999815
    ],
    "loudness::-": [
     0.02,
     0.02
    ],
    "true peak::-": [
-    0.008184324161343811,
-    0.008184324161343811
+    0.02,
+    0.02
    ],
    "cut.hard::-": [
     2.0,
@@ -220,8 +236,8 @@
     0.0
    ],
    "master.dc::-": [
-    0.09963440321349418,
-    0.09963440321349418
+    0.09946863048760538,
+    0.09946863048760538
    ]
   },
   "conflicts": [],
@@ -229,12 +245,121 @@
    "dropout"
   ],
   "burned": [],
-  "notes": [],
-  "experiments": []
+  "notes": [
+   "best candidate clears the modelled row with 3 dB of margin but the model's own error is 27.0 dB: this is a direction, not a proof, and the next render is the test (it will be recorded against this prediction)"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 3.0,
+    "unverified": false,
+    "resolution_db": 27.01,
+    "moves": {
+     "hf.wail_choir": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0,
+    "proved": false
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "iterative",
+    "value": 0,
+    "baseline": 1,
+    "near3": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 27.01,
+    "times": [],
+    "verdict": "clears",
+    "moves": {
+     "hf.wail_choir": -6.0
+    },
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 27.01,
+    "moves": {
+     "hf.wail_choir": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": false,
+    "resolution_db": 27.01,
+    "moves": {
+     "hf.wail_choir": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 27.01,
+    "moves": {
+     "hf.wail_choir": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   }
+  ]
  },
- "forensics": [],
+ "forensics": [
+  {
+   "t": 84.6796,
+   "step": 0.02086,
+   "threshold": 0.02,
+   "over_threshold_db": 0.36,
+   "z": 62.3,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": 0.51,
+   "owners": [
+    {
+     "stem": "wail_choir",
+     "share": 0.997,
+     "signed": 0.01063
+    }
+   ],
+   "raw_step_fs": 0.0324,
+   "notes": []
+  }
+ ],
  "notes": [
-  "dropout has 6 event(s) at 57.660s, 59.670s, 61.185s, 62.635s; the transient is lonely_reed 61%, bowed_silk 20%, floor_shaker 7%",
-  "tempo.audio: no domain module examines this row yet"
+  "clicks: sham replay (no change) reproduces the gate's 1 event(s) exactly (decomposition R^2 0.362); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 27.0 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.36); gains blast_trombones 0.94, bowed_silk 1.26, debris_snap 0.29, floor_shaker 1.15, gale_tremolo 1.31, glass_arp 0.94, grit_viola 1.44, gust_flutes 1.02, ice_shimmer 0.32, lonely_reed 0.98, ostinato_engine 1.32, siren_horns 0.95, snap_staccato 1.35, thunder_timpani 0.80, wail_choir 0.80",
+  "event 84.680s [single source] wail_choir 100%; step 0.0209 vs threshold 0.0200 (+0.4 dB over)  (fit unreliable)",
+  "clicks: iterative replay, profile (events at 0/1/2/3 dB tighter) (1, 1, 1, 1) -> (0, 0, 0, 1) after wail_choir -6 dB",
+  "dropout has 3 event(s) at 57.645s, 59.670s, 85.135s; the transient is bowed_silk 49%, lonely_reed 26%, wail_choir 15%"
  ]
 }

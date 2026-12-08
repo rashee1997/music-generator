@@ -1,5 +1,5 @@
 {
-  "duration_s": 85.22478458049886,
+  "duration_s": 85.6327664399093,
   "sections": [
     {
       "name": "green_sky",
@@ -40,7 +40,7 @@
     {
       "name": "daybreak",
       "start_s": 81.667,
-      "end_s": 85.22478458049886,
+      "end_s": 85.6327664399093,
       "dyn": 0.2
     }
   ],
@@ -58,7 +58,7 @@
       "PASS"
     ],
     [
-      5.8398,
+      5.8282,
       "stem.tick",
       "gale_tremolo",
       "PASS"
@@ -82,13 +82,19 @@
       "PASS"
     ],
     [
+      14.617,
+      "stem.tick",
+      "siren_horns",
+      "PASS"
+    ],
+    [
       20.4336,
       "stem.tick",
       "blast_trombones",
       "PASS"
     ],
     [
-      57.66,
+      57.645,
       "dropout",
       "master",
       "FAIL"
@@ -100,31 +106,13 @@
       "FAIL"
     ],
     [
-      61.185,
-      "dropout",
+      84.6796,
+      "clicks",
       "master",
       "FAIL"
     ],
     [
-      62.635,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      65.495,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      67.0824,
-      "stem.tick",
-      "siren_horns",
-      "PASS"
-    ],
-    [
-      84.835,
+      85.135,
       "dropout",
       "master",
       "FAIL"

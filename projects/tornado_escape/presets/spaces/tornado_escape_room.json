@@ -1,39 +1,39 @@
 {
-  "name": "tornado_escape_room",
-  "character": "a flat open plain with no walls: one long soft tail, a big pre-delay and damped highs, so an orchestra heard across a field keeps its attacks and loses its air",
-  "room": {
-    "rt60": 2.6,
-    "pre_delay_ms": 42,
-    "hf_decay": 0.5,
-    "early_level": 0.3
-  },
-  "reflections": {
-    "ground_delay_ms": 6.5,
-    "ground_gain": 0.55,
-    "ground_cutoff_hz": 4500,
-    "lateral_delay_ms": 14.0,
-    "lateral_gain": 0.3,
-    "lateral_cutoff_hz": 3600,
-    "reverb_decay_s": 2.6,
-    "ceiling_delay_ms": 15.0,
-    "ceiling_gain": 0.15,
-    "rear_delay_ms": 24.0,
-    "rear_gain": 0.25
-  },
-  "distance": {
-    "ref_m": 1.5,
-    "falloff": 0.18,
-    "air_damping": 0.4,
-    "min_cutoff_hz": 3200,
-    "reverb_exponent": 0.65,
-    "pre_delay_law": {
-      "base_ms": 32.0,
-      "per_m": 3.5,
-      "max_ms": 30.0
-    }
-  },
-  "binaural": {
-    "bed": false,
-    "spot": true
+ "name": "tornado_escape_room",
+ "character": "a close, dry stage in front of the orchestra: the SSO already holds its own hall, so the project room only glues the parts with a short bright tail (a wide-open plain with a long dark tail made the cue sound distant and veiled, like a far microphone in wind: measured 0.7 % of the energy above 4 kHz)",
+ "room": {
+  "rt60": 1.6,
+  "pre_delay_ms": 18,
+  "hf_decay": 0.9,
+  "early_level": 0.2
+ },
+ "reflections": {
+  "ground_delay_ms": 6.5,
+  "ground_gain": 0.25,
+  "ground_cutoff_hz": 9000,
+  "lateral_delay_ms": 14.0,
+  "lateral_gain": 0.2,
+  "lateral_cutoff_hz": 9000,
+  "reverb_decay_s": 1.6,
+  "ceiling_delay_ms": 15.0,
+  "ceiling_gain": 0.1,
+  "rear_delay_ms": 24.0,
+  "rear_gain": 0.12
+ },
+ "distance": {
+  "ref_m": 1.5,
+  "falloff": 0.06,
+  "air_damping": 0.08,
+  "min_cutoff_hz": 14000,
+  "reverb_exponent": 0.5,
+  "pre_delay_law": {
+   "base_ms": 32.0,
+   "per_m": 3.5,
+   "max_ms": 30.0
   }
+ },
+ "binaural": {
+  "bed": false,
+  "spot": true
+ }
 }

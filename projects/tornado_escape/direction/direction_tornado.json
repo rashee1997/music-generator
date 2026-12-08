@@ -522,72 +522,72 @@
   "spatial_staging": {
     "floor_shaker": {
       "azimuth": 50.0,
-      "distance": 3.5,
+      "distance": 2.1,
       "elevation": 0.0
     },
     "ostinato_engine": {
       "azimuth": 25.0,
-      "distance": 3.4,
+      "distance": 2.0,
       "elevation": 0.0
     },
     "grit_viola": {
       "azimuth": -10.0,
-      "distance": 3.3,
+      "distance": 2.0,
       "elevation": 0.0
     },
     "gale_tremolo": {
       "azimuth": -30.0,
-      "distance": 3.4,
+      "distance": 2.0,
       "elevation": 6.0
     },
     "snap_staccato": {
       "azimuth": -38.0,
-      "distance": 3.3,
+      "distance": 2.0,
       "elevation": 0.0
     },
     "bowed_silk": {
       "azimuth": -45.0,
-      "distance": 3.2,
+      "distance": 1.9,
       "elevation": 0.0
     },
     "siren_horns": {
       "azimuth": 40.0,
-      "distance": 4.4,
+      "distance": 2.6,
       "elevation": 4.0
     },
     "blast_trombones": {
       "azimuth": 20.0,
-      "distance": 4.6,
+      "distance": 2.8,
       "elevation": 4.0
     },
     "gust_flutes": {
       "azimuth": -15.0,
-      "distance": 4.0,
+      "distance": 2.4,
       "elevation": 6.0
     },
     "lonely_reed": {
       "azimuth": 5.0,
-      "distance": 3.8,
+      "distance": 2.3,
       "elevation": 0.0
     },
     "glass_arp": {
       "azimuth": -70.0,
-      "distance": 3.6,
+      "distance": 2.2,
       "elevation": 0.0
     },
     "thunder_timpani": {
       "azimuth": 0.0,
-      "distance": 5.2,
+      "distance": 3.1,
       "elevation": 0.0
     },
     "wail_choir": {
       "azimuth": 0.0,
-      "distance": 5.6,
+      "distance": 3.4,
       "elevation": 8.0
     },
     "ice_shimmer": {
       "azimuth": 70.0,
-      "distance": 4.0,
+      "distance": 2.4,
       "elevation": 5.0
     }
   },

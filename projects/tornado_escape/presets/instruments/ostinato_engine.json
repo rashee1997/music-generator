@@ -11,7 +11,7 @@
  "family": "bowed",
  "spatial": {
   "azimuth": 25.0,
-  "distance": 3.4,
+  "distance": 2.0,
   "elevation": 0.0
  },
  "range": [
@@ -24,7 +24,7 @@
   "drift_ms": 6.0,
   "vel_sigma": 4.0
  },
- "gain_db": 0.0,
+ "gain_db": -7.0,
  "reverb": 0.2,
  "sources": [
   "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Celli Marcato",

@@ -39,43 +39,43 @@
         {
           "section": "green_sky",
           "start_s": 0.0,
-          "measured_db": -51.72,
-          "expected_db": -44.94,
+          "measured_db": -48.05,
+          "expected_db": -48.88,
           "dyn": 0.25
         },
         {
           "section": "sighting",
           "start_s": 11.667,
-          "measured_db": -40.36,
-          "expected_db": -39.83,
+          "measured_db": -44.38,
+          "expected_db": -43.77,
           "dyn": 0.45
         },
         {
           "section": "run",
           "start_s": 23.333,
-          "measured_db": -34.3,
-          "expected_db": -35.39,
+          "measured_db": -38.17,
+          "expected_db": -39.34,
           "dyn": 0.75
         },
         {
           "section": "debris",
           "start_s": 46.667,
-          "measured_db": -31.14,
-          "expected_db": -33.81,
+          "measured_db": -35.48,
+          "expected_db": -37.75,
           "dyn": 0.9
         },
         {
           "section": "wall",
           "start_s": 67.083,
-          "measured_db": -29.46,
-          "expected_db": -32.9,
+          "measured_db": -35.62,
+          "expected_db": -36.84,
           "dyn": 1.0
         },
         {
           "section": "daybreak",
           "start_s": 81.667,
-          "measured_db": -58.54,
-          "expected_db": -46.88,
+          "measured_db": -53.87,
+          "expected_db": -50.82,
           "dyn": 0.2
         }
       ]
@@ -140,50 +140,50 @@
         {
           "section": "green_sky",
           "start_s": 0.0,
-          "measured_db": -46.64,
-          "expected_db": -46.03,
+          "measured_db": -46.98,
+          "expected_db": -48.29,
           "dyn": 0.25
         },
         {
           "section": "sighting",
           "start_s": 11.667,
-          "measured_db": -45.21,
-          "expected_db": -40.92,
+          "measured_db": -43.42,
+          "expected_db": -43.19,
           "dyn": 0.45
         },
         {
           "section": "run",
           "start_s": 23.333,
-          "measured_db": -40.76,
-          "expected_db": -36.49,
+          "measured_db": -39.84,
+          "expected_db": -38.75,
           "dyn": 0.75
         },
         {
           "section": "debris",
           "start_s": 46.667,
-          "measured_db": -40.32,
-          "expected_db": -34.9,
+          "measured_db": -38.45,
+          "expected_db": -37.17,
           "dyn": 0.9
         },
         {
           "section": "eye",
           "start_s": 58.333,
-          "measured_db": -42.75,
-          "expected_db": -50.47,
+          "measured_db": -44.15,
+          "expected_db": -52.73,
           "dyn": 0.15
         },
         {
           "section": "wall",
           "start_s": 67.083,
-          "measured_db": -36.55,
-          "expected_db": -33.99,
+          "measured_db": -35.57,
+          "expected_db": -36.25,
           "dyn": 1.0
         },
         {
           "section": "daybreak",
           "start_s": 81.667,
-          "measured_db": -40.92,
-          "expected_db": -47.97,
+          "measured_db": -43.19,
+          "expected_db": -50.23,
           "dyn": 0.2
         }
       ]
@@ -354,22 +354,22 @@
         {
           "section": "green_sky",
           "start_s": 0.0,
-          "measured_db": -48.48,
-          "expected_db": -46.55,
+          "measured_db": -49.95,
+          "expected_db": -46.95,
           "dyn": 0.25
         },
         {
           "section": "eye",
           "start_s": 58.333,
-          "measured_db": -51.67,
-          "expected_db": -50.98,
+          "measured_db": -48.89,
+          "expected_db": -51.38,
           "dyn": 0.15
         },
         {
           "section": "daybreak",
           "start_s": 81.667,
-          "measured_db": -44.96,
-          "expected_db": -48.48,
+          "measured_db": -45.14,
+          "expected_db": -48.89,
           "dyn": 0.2
         }
       ]
@@ -413,36 +413,36 @@
         {
           "section": "sighting",
           "start_s": 11.667,
-          "measured_db": -48.45,
-          "expected_db": -41.42,
+          "measured_db": -38.64,
+          "expected_db": -40.04,
           "dyn": 0.45
         },
         {
           "section": "run",
           "start_s": 23.333,
-          "measured_db": -36.98,
-          "expected_db": -36.98,
+          "measured_db": -35.61,
+          "expected_db": -35.61,
           "dyn": 0.75
         },
         {
           "section": "debris",
           "start_s": 46.667,
-          "measured_db": -29.51,
-          "expected_db": -35.4,
+          "measured_db": -32.25,
+          "expected_db": -34.02,
           "dyn": 0.9
         },
         {
           "section": "wall",
           "start_s": 67.083,
-          "measured_db": -28.28,
-          "expected_db": -34.49,
+          "measured_db": -31.73,
+          "expected_db": -33.11,
           "dyn": 1.0
         },
         {
           "section": "daybreak",
           "start_s": 81.667,
-          "measured_db": -45.74,
-          "expected_db": -48.47,
+          "measured_db": -37.49,
+          "expected_db": -47.09,
           "dyn": 0.2
         }
       ]
@@ -533,22 +533,22 @@
         {
           "section": "green_sky",
           "start_s": 0.0,
-          "measured_db": -51.1,
-          "expected_db": -51.1,
+          "measured_db": -45.83,
+          "expected_db": -44.61,
           "dyn": 0.25
         },
         {
           "section": "eye",
           "start_s": 58.333,
-          "measured_db": -65.29,
-          "expected_db": -55.53,
+          "measured_db": -44.61,
+          "expected_db": -49.05,
           "dyn": 0.15
         },
         {
           "section": "wall",
           "start_s": 67.083,
-          "measured_db": -28.35,
-          "expected_db": -39.06,
+          "measured_db": -31.68,
+          "expected_db": -32.57,
           "dyn": 1.0
         }
       ]
