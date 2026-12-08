@@ -234,7 +234,7 @@ for bar in range(60):
         for k in range(7):
             idx = (2 + k + bar % 3) if s == 'sighting' else (7 + k + (bar // 2) % 3) if s == 'wall' else (14 - k - (bar // 4) % 3)
             at = sum(0.3 * 0.92 ** j for j in range(k))        # the run accelerates: its onsets are not a grid
-            T.setdefault('glass_arp', []).append(dict(t=round(bar * BAR + at, 4), d=1.0 if (s == 'wall' and k == 6) else 0.4, p=sc(idx, bar), v=V(bar, 0, 0.7)))   # a wall run lands on a held note
+            T.setdefault('glass_arp', []).append(dict(t=round(bar * BAR + at, 4), d=1.0 if (s == 'wall' and k >= 5) else 0.4, p=sc(idx, bar), v=V(bar, 0, 0.7)))   # a wall run lands on a held note
     elif bar in (57, 58):
         # the climb stays inside the SSO harp's key map (it ends at MIDI 96): bar 58 climbs to F# (the major third) on top
         for k, p in enumerate((62, 66, 69, 74, 78, 81, 86) if bar == 57 else (66, 69, 74, 78, 81, 86, 90)):
