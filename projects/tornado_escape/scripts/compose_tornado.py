@@ -246,7 +246,7 @@ for bar in range(60):
         n('glass_arp', bar, 0, 2.0, 74, 44)   # a harp note cannot be held 3.4 beats: written to its decay
     # ---- the sky is not empty: violas hold the pedal's fifth, a timpani swell on each pair of bars, the choir opens from bar 4
     if s == 'green_sky' and bar < 7:
-        n('grit_viola', bar, 0, 3.4, near((CH[PROG[bar]][2]) % 12, 45), V(bar, -4, 0.8))
+        n('grit_viola', bar, 0, 3.62, near((CH[PROG[bar]][2]) % 12, 54), V(bar, -4, 0.8))
         n('bowed_silk', bar, 0, 3.4, tone(bar, 0, 69), V(bar, -10, 0.8))
         if bar % 2 == 0:
             roll('thunder_timpani', bar, 6, EIGHTH, 38, 40, 78, 0.45)
