@@ -1,0 +1,548 @@
+{
+  "rows": [
+    {
+      "stem": "blast_trombones",
+      "table": [
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -55.8,
+          "expected_db": -59.2,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -56.01,
+          "expected_db": -54.76,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -52.07,
+          "expected_db": -53.18,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -33.15,
+          "expected_db": -52.26,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "bowed_silk",
+      "table": [
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -46.73,
+          "expected_db": -40.87,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -36.43,
+          "expected_db": -36.43,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -33.08,
+          "expected_db": -34.85,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -31.19,
+          "expected_db": -33.93,
+          "dyn": 1.0
+        },
+        {
+          "section": "daybreak",
+          "start_s": 81.667,
+          "measured_db": -59.6,
+          "expected_db": -47.91,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "debris_snap",
+      "table": [
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -47.03,
+          "expected_db": -44.02,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -42.4,
+          "expected_db": -42.44,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -42.44,
+          "expected_db": -41.52,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "floor_shaker",
+      "table": [
+        {
+          "section": "green_sky",
+          "start_s": 0.0,
+          "measured_db": -54.76,
+          "expected_db": -43.17,
+          "dyn": 0.25
+        },
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -38.07,
+          "expected_db": -38.07,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -33.67,
+          "expected_db": -33.63,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -30.45,
+          "expected_db": -32.05,
+          "dyn": 0.9
+        },
+        {
+          "section": "eye",
+          "start_s": 58.333,
+          "measured_db": -60.42,
+          "expected_db": -47.61,
+          "dyn": 0.15
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -29.93,
+          "expected_db": -31.13,
+          "dyn": 1.0
+        },
+        {
+          "section": "daybreak",
+          "start_s": 81.667,
+          "measured_db": -50.04,
+          "expected_db": -45.11,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "gale_tremolo",
+      "table": [
+        {
+          "section": "green_sky",
+          "start_s": 0.0,
+          "measured_db": -62.73,
+          "expected_db": -53.26,
+          "dyn": 0.25
+        },
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -53.72,
+          "expected_db": -48.15,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -41.98,
+          "expected_db": -43.71,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -35.05,
+          "expected_db": -42.13,
+          "dyn": 0.9
+        },
+        {
+          "section": "eye",
+          "start_s": 58.333,
+          "measured_db": -48.15,
+          "expected_db": -57.69,
+          "dyn": 0.15
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -38.08,
+          "expected_db": -41.22,
+          "dyn": 1.0
+        },
+        {
+          "section": "daybreak",
+          "start_s": 81.667,
+          "measured_db": -55.21,
+          "expected_db": -55.19,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "glass_arp",
+      "table": [
+        {
+          "section": "green_sky",
+          "start_s": 0.0,
+          "measured_db": -60.48,
+          "expected_db": -49.2,
+          "dyn": 0.25
+        },
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -44.09,
+          "expected_db": -44.1,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -39.1,
+          "expected_db": -39.66,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -30.13,
+          "expected_db": -38.08,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -34.69,
+          "expected_db": -37.16,
+          "dyn": 1.0
+        },
+        {
+          "section": "daybreak",
+          "start_s": 81.667,
+          "measured_db": -59.34,
+          "expected_db": -51.14,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "grit_viola",
+      "table": [
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -46.68,
+          "expected_db": -41.84,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -37.65,
+          "expected_db": -37.4,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -35.5,
+          "expected_db": -35.82,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -33.59,
+          "expected_db": -34.91,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "gust_flutes",
+      "table": [
+        {
+          "section": "green_sky",
+          "start_s": 0.0,
+          "measured_db": -52.04,
+          "expected_db": -43.58,
+          "dyn": 0.25
+        },
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -45.23,
+          "expected_db": -38.47,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -34.03,
+          "expected_db": -34.03,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -33.77,
+          "expected_db": -32.45,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -31.5,
+          "expected_db": -31.53,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "ice_shimmer",
+      "table": [
+        {
+          "section": "eye",
+          "start_s": 58.333,
+          "measured_db": -72.59,
+          "expected_db": -81.43,
+          "dyn": 0.15
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -66.92,
+          "expected_db": -64.95,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "lonely_reed",
+      "table": [
+        {
+          "section": "green_sky",
+          "start_s": 0.0,
+          "measured_db": -61.85,
+          "expected_db": -59.91,
+          "dyn": 0.25
+        },
+        {
+          "section": "eye",
+          "start_s": 58.333,
+          "measured_db": -70.44,
+          "expected_db": -64.35,
+          "dyn": 0.15
+        },
+        {
+          "section": "daybreak",
+          "start_s": 81.667,
+          "measured_db": -50.29,
+          "expected_db": -61.85,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "ostinato_engine",
+      "table": [
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -43.14,
+          "expected_db": -36.5,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -33.38,
+          "expected_db": -32.06,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -29.09,
+          "expected_db": -30.48,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -28.23,
+          "expected_db": -29.56,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "siren_horns",
+      "table": [
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -49.36,
+          "expected_db": -43.03,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -38.6,
+          "expected_db": -38.6,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -31.51,
+          "expected_db": -37.01,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -29.57,
+          "expected_db": -36.1,
+          "dyn": 1.0
+        },
+        {
+          "section": "daybreak",
+          "start_s": 81.667,
+          "measured_db": -45.34,
+          "expected_db": -50.08,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "snap_staccato",
+      "table": [
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -37.76,
+          "expected_db": -36.85,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -35.26,
+          "expected_db": -35.26,
+          "dyn": 0.9
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -32.25,
+          "expected_db": -34.35,
+          "dyn": 1.0
+        }
+      ]
+    },
+    {
+      "stem": "thunder_timpani",
+      "table": [
+        {
+          "section": "green_sky",
+          "start_s": 0.0,
+          "measured_db": -50.04,
+          "expected_db": -41.34,
+          "dyn": 0.25
+        },
+        {
+          "section": "sighting",
+          "start_s": 11.667,
+          "measured_db": -42.84,
+          "expected_db": -36.23,
+          "dyn": 0.45
+        },
+        {
+          "section": "run",
+          "start_s": 23.333,
+          "measured_db": -36.23,
+          "expected_db": -31.79,
+          "dyn": 0.75
+        },
+        {
+          "section": "debris",
+          "start_s": 46.667,
+          "measured_db": -32.62,
+          "expected_db": -30.21,
+          "dyn": 0.9
+        },
+        {
+          "section": "eye",
+          "start_s": 58.333,
+          "measured_db": -55.06,
+          "expected_db": -45.77,
+          "dyn": 0.15
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -31.3,
+          "expected_db": -29.3,
+          "dyn": 1.0
+        },
+        {
+          "section": "daybreak",
+          "start_s": 81.667,
+          "measured_db": -35.17,
+          "expected_db": -43.28,
+          "dyn": 0.2
+        }
+      ]
+    },
+    {
+      "stem": "wail_choir",
+      "table": [
+        {
+          "section": "eye",
+          "start_s": 58.333,
+          "measured_db": -60.73,
+          "expected_db": -59.33,
+          "dyn": 0.15
+        },
+        {
+          "section": "wall",
+          "start_s": 67.083,
+          "measured_db": -34.59,
+          "expected_db": -42.86,
+          "dyn": 1.0
+        }
+      ]
+    }
+  ]
+}

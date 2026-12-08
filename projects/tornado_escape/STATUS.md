@@ -53,3 +53,16 @@ A 4/4 trailer riser: a synth drone, a whoosh, a hit on every downbeat, a GM stri
 
 ## What I could not hear
 No ear. `listen.py`'s numbers and the gate are the only evidence; nothing in this cue was auditioned.
+
+## Render log (not certified)
+Stem gate FAIL count over six renders: 8 -> 5 -> 3 -> 2 -> 1 -> 0. Causes found by measurement, each fixed in the score (`scripts/compose_tornado.py`):
+harp notes above the SSO key map (MIDI 93/98 silent), quiet-section velocities too low for the steep recorded layers, a harp run on a fixed grid (`stem.tick`),
+a harp note written longer than its decay (`stem.edge`), a tremolo patch speaking ~27 ms late (played 0.07 beat ahead), and an inaudible celesta tail truncation
+(-128 dBFS) that landed on a section boundary (`stem.cut`; user chose retiming over a waiver, so the row passes by timing, not because the truncation went away).
+
+Attempt 6 passed the stem gate (0 FAIL) and failed the full gate at **6 FAIL, not certified**:
+- `pattern` and `pattern.track_flags_max` (`snap_staccato` carries 2 repetition flags)
+- `silence` (gaps >= 1 s at 9.5 s, 57.5 s, 64.5 s) and `dropout` (longest hole 895 ms, 23 holes)
+- `tempo.audio` (measured 140.1 BPM vs 144.0)
+- `spatial.z_separation` (three part pairs 23 deg apart, limit 25 deg or 15 deg of height)
+No root-cause run (`rca.py`) has been done on these yet; the user asked to stop rendering at this point. Nothing was listened to (`listen.py` not run).
