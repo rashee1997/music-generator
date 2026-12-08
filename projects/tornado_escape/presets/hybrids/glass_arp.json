@@ -19,7 +19,7 @@
    "name": "glimmer",
    "source": "sf2",
    "instrument": "celesta",
-   "gain_db": -12.9,
+   "gain_db": -13.4,
    "transpose": 12,
    "pitch_range": [
     48,

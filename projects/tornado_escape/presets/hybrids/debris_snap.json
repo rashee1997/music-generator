@@ -19,7 +19,7 @@
    "name": "crack",
    "source": "sf2",
    "instrument": "pizzicato_strings",
-   "gain_db": -25.0,
+   "gain_db": -24.7,
    "hpf_hz": 900,
    "job": "attack",
    "why": "a bright pluck over the wood so each hit has a crack and a pitch the ear can follow",

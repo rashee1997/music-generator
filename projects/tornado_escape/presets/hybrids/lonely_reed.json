@@ -19,7 +19,7 @@
    "name": "depth",
    "source": "sf2",
    "instrument": "english_horn",
-   "gain_db": -12.6,
+   "gain_db": -12.3,
    "transpose": -12,
    "pitch_range": [
     64,

@@ -19,7 +19,7 @@
    "name": "whistle",
    "source": "sf2",
    "instrument": "tremolo_strings",
-   "gain_db": -4.7,
+   "gain_db": -4.3,
    "hpf_hz": 900,
    "transpose": 12,
    "pitch_range": [

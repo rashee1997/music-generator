@@ -1,0 +1,48 @@
+[UNKNOWN] stem.cut on bowed_silk  -  no analyzer for this row yet
+    stem "bowed_silk": largest un-recovered step 70.1 dB over ~10 ms (limit 12 dB), 4 location(s) near a boundary/end
+    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
+    tolerance: bounded relaxation exists: drop_db 12.0 (range 8.0..20.0), location_ms 75.0 (range 25.0..200.0)
+    do next (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver
+
+[UNKNOWN] stem.dead on floor_shaker  -  no processed stem to measure
+    stem "floor_shaker": own median -40.8 dBFS, worst section shortfall 12.4 dB (limit 12 dB), active sections 7; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+
+[UNKNOWN] stem.cut on glass_arp  -  no analyzer for this row yet
+    stem "glass_arp": largest un-recovered step 49.2 dB over ~10 ms (limit 12 dB), 2 location(s) near a boundary/end
+    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
+    tolerance: bounded relaxation exists: drop_db 12.0 (range 8.0..20.0), location_ms 75.0 (range 25.0..200.0)
+    do next (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver
+
+[UNKNOWN] stem.edge on glass_arp  -  no processed stem to measure
+    stem "glass_arp": audible span 1.460-86.755 s against score notes 1.458-87.458 s: leading silence 2 ms, trailing silence 703 ms (limit 25 ms)
+    fix here: re-render
+    tolerance: bounded relaxation exists: max_silence_ms 25.0 (range 5.0..100.0)
+    do next (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver
+
+[UNKNOWN] stem.tick on glass_arp  -  no analyzer for this row yet
+    stem "glass_arp": onset autocorrelation 0.40 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 48 strong onset(s) of 408, 23 on the grid, IOI CV 1.900; peak rise 8.22 dB at those onsets over 48 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
+    tolerance: bounded relaxation exists: rho 0.35 (range 0.2..0.6), min_events 6 (range 3..12), cv_max 0.05 (range 0.01..0.2), rise_db 3.0 (range 1.5..8.0), score_match_share 0.6 (range 0.3..0.95), tol_ms 40.0 (range 10.0..100.0)
+    do next (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver
+
+[UNKNOWN] stem.dead on glass_arp  -  no processed stem to measure
+    stem "glass_arp": own median -43.5 dBFS, worst section shortfall 15.3 dB (limit 12 dB), active sections 6; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+
+[UNKNOWN] stem.dead on gust_flutes  -  no processed stem to measure
+    stem "gust_flutes": own median -34.7 dBFS, worst section shortfall 13.9 dB (limit 12 dB), active sections 5; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+
+[UNKNOWN] stem.dead on thunder_timpani  -  no processed stem to measure
+    stem "thunder_timpani": own median -37.1 dBFS, worst section shortfall 13.1 dB (limit 12 dB), active sections 7; dropped in a section
+    fix here: re-render
+    tolerance: bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])
+    do next (code): a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix
+

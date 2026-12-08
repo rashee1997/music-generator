@@ -19,7 +19,7 @@
    "name": "soloist",
    "source": "sf2",
    "instrument": "viola",
-   "gain_db": -10.8,
+   "gain_db": -10.4,
    "hpf_hz": 220,
    "delay_ms": 9,
    "job": "colour",

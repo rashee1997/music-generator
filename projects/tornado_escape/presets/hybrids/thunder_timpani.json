@@ -19,7 +19,7 @@
    "name": "boom",
    "source": "sf2",
    "instrument": "taiko",
-   "gain_db": -20.4,
+   "gain_db": -20.0,
    "lpf_hz": 2500,
    "delay_ms": 4,
    "job": "weight",
@@ -30,7 +30,7 @@
    "name": "drop",
    "source": "model",
    "instrument": "timpani",
-   "gain_db": -22.1,
+   "gain_db": -21.9,
    "lpf_hz": 400,
    "pitch_range": [
     38,

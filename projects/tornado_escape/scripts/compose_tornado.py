@@ -51,8 +51,11 @@ def level(bar):                                # the written dynamic line, 0..1,
             'eye': lambda: (0.2, 0.2, 0.22, 0.22, 0.25, 0.25)[i], 'wall': lambda: 0.98 + 0.002 * i, 'daybreak': lambda: (0.5, 0.4, 0.3, 0.2)[i]}[s]()
 
 
+VEL_FLOOR, VEL_SPAN = 32, 91                   # the recorded layers are steepest below velocity ~40 (knowledgebase hybrid-sf2-sso-mixing): the quiet end starts at 32
+
+
 def V(bar, acc=0, amp=1.0, spread=4):          # velocity: the SSO layers switch recording with it, so the whole range is used
-    return max(1, min(127, int(18 + 105 * level(bar) * amp + acc + rng.randint(-spread, spread))))
+    return max(1, min(127, int(VEL_FLOOR + VEL_SPAN * level(bar) * amp + acc + rng.randint(-spread, spread))))
 
 
 def t_(bar, k=0.0):
@@ -227,10 +230,12 @@ for bar in range(60):
         up = s != 'run' and bar != 32
         for k in range(7):
             idx = (2 + k + bar % 3) if s == 'sighting' else (7 + k + (bar // 2) % 3) if s == 'wall' else (14 - k - (bar // 4) % 3)
-            T.setdefault('glass_arp', []).append(dict(t=round(bar * BAR + k * 0.25, 4), d=0.4, p=sc(idx, bar), v=V(bar, 0, 0.7)))
+            at = sum(0.3 * 0.92 ** j for j in range(k))        # the run accelerates: its onsets are not a grid
+            T.setdefault('glass_arp', []).append(dict(t=round(bar * BAR + at, 4), d=0.4, p=sc(idx, bar), v=V(bar, 0, 0.7)))
     elif bar in (57, 58):
-        for k, p in enumerate((62, 66, 69, 74, 78, 81, 86)):
-            n('glass_arp', bar, k, 1.2 if k < 6 else 3.0, p + (12 if bar == 58 and k > 4 else 0), 55 - 10 * (bar - 57))
+        # the climb stays inside the SSO harp's key map (it ends at MIDI 96): bar 58 climbs to F# (the major third) on top
+        for k, p in enumerate((62, 66, 69, 74, 78, 81, 86) if bar == 57 else (66, 69, 74, 78, 81, 86, 90)):
+            n('glass_arp', bar, k, 1.2 if k < 6 else 3.0, p, 55 - 10 * (bar - 57))
     elif bar == 59:
         n('glass_arp', bar, 0, 3.4, 74, 28)
     # ---- thunder_timpani: rolls under swells, hits on the heads, a gap, one soft heartbeat in the eye

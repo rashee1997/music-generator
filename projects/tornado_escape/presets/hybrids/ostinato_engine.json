@@ -19,7 +19,7 @@
    "name": "core",
    "source": "sf2",
    "instrument": "cello",
-   "gain_db": -18.7,
+   "gain_db": -18.3,
    "hpf_hz": 150,
    "delay_ms": 6,
    "job": "sustain",

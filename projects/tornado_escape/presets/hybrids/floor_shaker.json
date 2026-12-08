@@ -19,7 +19,7 @@
    "name": "sub",
    "source": "sf2",
    "instrument": "synth_bass",
-   "gain_db": -19.5,
+   "gain_db": -19.1,
    "lpf_hz": 140,
    "job": "weight",
    "why": "a low-passed fundamental that carries the pitch under 140 Hz on speakers that cannot reproduce the recorded bass",

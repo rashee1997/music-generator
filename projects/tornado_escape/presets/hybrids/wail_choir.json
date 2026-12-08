@@ -17,7 +17,7 @@
    "name": "drift",
    "source": "model",
    "instrument": "theremin",
-   "gain_db": -36.0,
+   "gain_db": -35.7,
    "hpf_hz": 600,
    "transpose": 12,
    "pitch_range": [

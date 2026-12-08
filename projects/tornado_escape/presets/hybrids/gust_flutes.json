@@ -19,7 +19,7 @@
    "name": "glitter",
    "source": "sf2",
    "instrument": "piccolo",
-   "gain_db": -30.5,
+   "gain_db": -30.1,
    "hpf_hz": 1500,
    "pitch_range": [
     72,

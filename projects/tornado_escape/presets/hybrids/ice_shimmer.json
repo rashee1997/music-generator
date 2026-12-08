@@ -19,7 +19,7 @@
    "name": "ring",
    "source": "sf2",
    "instrument": "music_box",
-   "gain_db": -19.2,
+   "gain_db": -19.0,
    "delay_ms": 20,
    "job": "tail",
    "why": "a music-box ring behind the strike: the tail a glockenspiel sample is too short to give",

@@ -19,7 +19,7 @@
    "name": "click",
    "source": "sf2",
    "instrument": "pizzicato_strings",
-   "gain_db": -14.5,
+   "gain_db": -14.2,
    "hpf_hz": 700,
    "job": "attack",
    "why": "a sharp, dry pluck under the first millisecond of each note so the figure speaks even when the section is swamped by brass",

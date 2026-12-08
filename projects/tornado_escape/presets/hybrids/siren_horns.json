@@ -19,7 +19,7 @@
    "name": "wall",
    "source": "sf2",
    "instrument": "synth_brass",
-   "gain_db": -10.7,
+   "gain_db": -10.4,
    "hpf_hz": 180,
    "lpf_hz": 5000,
    "delay_ms": 10,

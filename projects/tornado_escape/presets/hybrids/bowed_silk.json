@@ -19,7 +19,7 @@
    "name": "air",
    "source": "sf2",
    "instrument": "string_ensemble",
-   "gain_db": -11.0,
+   "gain_db": -10.7,
    "hpf_hz": 500,
    "lpf_hz": 10000,
    "delay_ms": 14,
