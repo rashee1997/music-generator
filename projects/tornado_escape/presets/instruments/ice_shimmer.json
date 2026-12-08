@@ -1,0 +1,35 @@
+{
+ "name": "ice_shimmer",
+ "description": "A glockenspiel with a music-box ring behind it: cold glass that outlasts its own strike.",
+ "gm": "glockenspiel",
+ "role": "arp",
+ "sfz": {
+  "library": "sso",
+  "patch": "Percussion/Glockenspiel",
+  "fallback": "glockenspiel"
+ },
+ "family": "struck_pitched",
+ "spatial": {
+  "azimuth": 70.0,
+  "distance": 4.0,
+  "elevation": 5.0
+ },
+ "range": [
+  72,
+  108
+ ],
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 6.0,
+  "drift_ms": 6.0,
+  "vel_sigma": 4.0
+ },
+ "gain_db": 0.0,
+ "reverb": 0.2,
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Glockenspiel",
+  "General MIDI music box through the project SoundFont",
+  "starting values"
+ ],
+ "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
+}

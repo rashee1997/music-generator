@@ -1,0 +1,35 @@
+{
+ "name": "ostinato_engine",
+ "description": "A cello ostinato with a recorded bow and a clean fundamental under it: the engine of a chase that still cuts through brass.",
+ "gm": "cello",
+ "role": "bass",
+ "sfz": {
+  "library": "sso",
+  "patch": "Strings - Notation/Celli Marcato",
+  "fallback": "cello"
+ },
+ "family": "bowed",
+ "spatial": {
+  "azimuth": 25.0,
+  "distance": 3.4,
+  "elevation": 0.0
+ },
+ "range": [
+  36,
+  72
+ ],
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 6.0,
+  "drift_ms": 6.0,
+  "vel_sigma": 4.0
+ },
+ "gain_db": 0.0,
+ "reverb": 0.2,
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Celli Marcato",
+  "General MIDI cello through the project SoundFont",
+  "ostinato as the carrier of pressure: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 1; gains are starting values"
+ ],
+ "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
+}

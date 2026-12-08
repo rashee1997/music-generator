@@ -189,16 +189,16 @@ for bar in range(60):
         n('siren_horns', bar, 0, 0.5, 57, 121)
     # ---- blast_trombones: marcato accents that land with the cellos
     if bar in (14, 15):
-        n('blast_trombones', bar, 0, 0.6, tone(bar, 0, 40), 66 + 12 * (bar - 14))
+        n('blast_trombones', bar, 0, 0.6, tone(bar, 0, 46), 66 + 12 * (bar - 14))
     elif SEC['run'][0] <= bar < SLAM - 1:
         for k in ((0, 4) if s == 'run' else HEADS):
-            n('blast_trombones', bar, k, 0.55, tone(bar, 0 if k != 2 else 2, 40), V(bar, 8 if k == 0 else 2, 0.9))
+            n('blast_trombones', bar, k, 0.55, tone(bar, 0 if k != 2 else 2, 46), V(bar, 8 if k == 0 else 2, 0.9))
     elif s == 'wall':
         for k in HEADS:
-            n('blast_trombones', bar, k, 0.6, tone(bar, 0 if k != 2 else 2, 40), V(bar, 8, 1.0))
+            n('blast_trombones', bar, k, 0.6, tone(bar, 0 if k != 2 else 2, 46), V(bar, 8, 1.0))
     if bar == SLAM:
         for k in (0, 2):
-            n('blast_trombones', bar, 0, 0.5, tone(bar, k, 41), 127)
+            n('blast_trombones', bar, 0, 0.5, tone(bar, k, 47), 127)
     # ---- gust_flutes: whispers, then runs thrown across the stage like a gust; the cell's last group in the run
     if bar == 7:
         for k, idx in zip((4, 5, 6), (7, 8, 9)):
@@ -245,7 +245,7 @@ for bar in range(60):
         for k, p in enumerate((62, 66, 69, 74, 78, 81, 86) if bar == 57 else (66, 69, 74, 78, 81, 86, 90)):
             n('glass_arp', bar, k, 1.2 if k < 6 else 2.3, p, 55 - 10 * (bar - 57))
     elif bar == 59:
-        n('glass_arp', bar, 0, 2.0, 74, 44)   # a harp note cannot be held 3.4 beats: written to its decay
+        n('glass_arp', bar, 0, 1.5, 74, 44)   # a harp note cannot be held 3.4 beats: written to its decay
     # ---- the sky is not empty: violas hold the pedal's fifth, a timpani swell on each pair of bars, the choir opens from bar 4
     if s == 'green_sky' and bar < 7:
         n('grit_viola', bar, 0, 3.62, near((CH[PROG[bar]][2]) % 12, 54), V(bar, -4, 0.8))
@@ -311,7 +311,7 @@ for name in order:
         continue
     hy = json.load(open(PROJECT / 'presets' / 'hybrids' / f'{name}.json'))
     patch = SFZ_ONLY.get(name) or next(ly['patch'] for ly in hy['layers'] if ly['source'] == 'sfz')
-    tracks.append(dict(name=name, instrument=f'sfz:sso/{patch}', role=parts[name]['role'], notes=notes))
+    tracks.append(dict(name=name, instrument=name, role=parts[name]['role'], notes=notes))
 
 total = 60 * BAR
 score = dict(

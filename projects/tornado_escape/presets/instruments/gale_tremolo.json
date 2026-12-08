@@ -1,0 +1,35 @@
+{
+ "name": "gale_tremolo",
+ "description": "Tremolo violins that sound like wind through a wire: a recorded tremolo for the shiver and a SoundFont tremolo, brighter and higher, for the whistle on top.",
+ "gm": "tremolo_strings",
+ "role": "pad",
+ "sfz": {
+  "library": "sso",
+  "patch": "Strings - Performance/2nd Violins Tremolo",
+  "fallback": "tremolo_strings"
+ },
+ "family": "bowed",
+ "spatial": {
+  "azimuth": -30.0,
+  "distance": 3.4,
+  "elevation": 6.0
+ },
+ "range": [
+  60,
+  100
+ ],
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 6.0,
+  "drift_ms": 6.0,
+  "vel_sigma": 4.0
+ },
+ "gain_db": 0.0,
+ "reverb": 0.2,
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): 2nd Violins Tremolo",
+  "General MIDI tremolo strings through the project SoundFont",
+  "tremolo as escalation and sul-ponticello as ice: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 2; gains are starting values"
+ ],
+ "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
+}

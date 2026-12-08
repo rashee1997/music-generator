@@ -2,122 +2,19 @@
  "name": "rca",
  "findings": [
   {
-   "row": "dropout",
-   "stem": null,
-   "verdict": "fault",
-   "cause": "rest",
-   "evidence": [
-    "25 ms at 0.270 s (84.22 s before the end); master -71.1 dB there, floor -76.2 dB; carried by floor_shaker -82 dB, ice_shimmer -120 dB, wail_choir -120 dB, thunder_timpani -120 dB",
-    "  -> rest: no stem in the score sounds there: a gap between phrases the row reads as a hole",
-    "20 ms at 0.445 s (84.04 s before the end); master -71.6 dB there, floor -76.2 dB; carried by floor_shaker -83 dB, ice_shimmer -120 dB, wail_choir -120 dB, thunder_timpani -120 dB",
-    "  -> rest: no stem in the score sounds there: a gap between phrases the row reads as a hole",
-    "710 ms at 0.525 s (83.96 s before the end); master -74.5 dB there, floor -76.2 dB; carried by floor_shaker -85 dB, ice_shimmer -120 dB, wail_choir -120 dB, thunder_timpani -120 dB",
-    "  -> rest: no stem in the score sounds there: a gap between phrases the row reads as a hole"
-   ],
-   "where": [
-    "the score: a rest the row reads as a hole; fill it or make it a declared silence"
-   ],
-   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0), honour_rests True (choices [True])",
-   "do_next": "a stem or the mix falls to nothing outside a declared rest: check the note durations against the section edge (the renderer clips a note at the bar line), and check the reverb tail",
-   "cost": "render",
-   "holes": [
-    {
-     "start_s": 0.27,
-     "length_ms": 25.0
-    },
-    {
-     "start_s": 0.445,
-     "length_ms": 20.0
-    },
-    {
-     "start_s": 0.525,
-     "length_ms": 710.0
-    }
-   ]
-  },
-  {
-   "row": "tempo.audio",
-   "stem": null,
+   "row": "stem.tick",
+   "stem": "gale_tremolo",
    "verdict": "unknown",
    "cause": "no analyzer for this row yet",
    "evidence": [
-    "measured 140.1 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 13.3x the median); beat tracker said 147.7; four-quarter drift 95.0 BPM reported, not decisive"
+    "stem \"gale_tremolo\": onset autocorrelation 0.64 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 10 strong onset(s) of 734, 6 on the grid, IOI CV 0.794; peak rise 3.14 dB at those onsets over 10 onset(s) (min 3); tempogram peak ratio 0.91, PLP peak ratio 1.00"
    ],
    "where": [
     "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
    ],
-   "tolerance": "bounded relaxation exists: tol_bpm 2.0 (range 1.0..5.0), tol_pct 2.0 (range 1.0..5.0), drift_bpm 2.0 (range 1.0..5.0), octave_ok 0.0 (range 0.0..1.0)",
-   "do_next": "the measured tempo disagrees with the declared one: either the tempo map is wrong or the beat tracker locked onto a subdivision - if it is the tracker, record a measured skip with its reason in the score `gate`",
-   "cost": "code"
-  },
-  {
-   "row": "pattern",
-   "stem": null,
-   "verdict": "unknown",
-   "cause": "no analyzer for this row yet",
-   "evidence": [
-    "5 repetition or flatness flags: the piece reads as a loop, not a composition"
-   ],
-   "where": [
-    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
-   ],
-   "tolerance": "this row is not a gate-profile row: its limit lives in a target preset or in code",
-   "do_next": "read the row's detail: it names the measurement and the value. If the cause is not obvious, run `python3 scripts/rca.py <project> --row <name>` before changing anything",
+   "tolerance": "bounded relaxation exists: rho 0.35 (range 0.2..0.6), min_events 6 (range 3..12), cv_max 0.05 (range 0.01..0.2), rise_db 3.0 (range 1.5..8.0), score_match_share 0.6 (range 0.3..0.95), tol_ms 40.0 (range 10.0..100.0)",
+   "do_next": "fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver",
    "cost": "render"
-  },
-  {
-   "row": "pattern.track_flags_max",
-   "stem": null,
-   "verdict": "unknown",
-   "cause": "no analyzer for this row yet",
-   "evidence": [
-    "'snap_staccato' carries 2 of the flags on its own (limit 2): one part doing the same thing for the whole piece is heard as a loop even when every other part varies"
-   ],
-   "where": [
-    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
-   ],
-   "tolerance": "bounded relaxation exists: max 2 (range 1..6)",
-   "do_next": "this row is the piece's own promise: change the notes, the arrangement or the direction sheet that made the promise - do not relax the number unless rca.py shows the piece was right and the row was wrong",
-   "cost": "session"
-  },
-  {
-   "row": "silence",
-   "stem": null,
-   "verdict": "unknown",
-   "cause": "no analyzer for this row yet",
-   "evidence": [
-    "silent gap of 1 s or more at 9.5s, 57.5s, 64.5s (under -60 dBFS)",
-    "around 9.5 s: floor_shaker -69 dB, lonely_reed -110 dB, gale_tremolo -114 dB, wail_choir -120 dB, glass_arp -120 dB"
-   ],
-   "where": [
-    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
-   ],
-   "tolerance": "protected: no profile or score can change it, so the audio is the only fix",
-   "do_next": "a silent gap sits inside the piece where the sheet did not declare one: either fill it (a held pad, a tail) or declare the rest on the hit (`silence_after_s`) so the row and the scene agree",
-   "cost": "session"
-  },
-  {
-   "row": "spatial.z_separation",
-   "stem": null,
-   "verdict": "fault",
-   "cause": "two parts hold the same midrange at the same place",
-   "evidence": [
-    "\"gust_flutes\" and \"snap_staccato\", \"ostinato_engine\" and \"siren_horns\", \"blast_trombones\" and \"thunder_timpani\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.62) and sit 23 deg apart (azimuth 23, elevation 0); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth; gust_flutes and snap_staccato has no binaural route, so a staged height is not rendered: set \"binaural\": true",
-    "pair gust_flutes/wail_choir: band overlap 0.73 (limit 0.50), 15 deg apart (az 15, el 0); needs 25 deg or 15 deg of height [height not rendered for one of them: set binaural]",
-    "pair gale_tremolo/grit_viola: band overlap 0.59 (limit 0.50), 20 deg apart (az 20, el 0); needs 25 deg or 15 deg of height [height not rendered for one of them: set binaural]",
-    "pair blast_trombones/thunder_timpani: band overlap 0.56 (limit 0.50), 20 deg apart (az 20, el 0); needs 25 deg or 15 deg of height [height not rendered for one of them: set binaural]",
-    "pair ostinato_engine/siren_horns: band overlap 0.56 (limit 0.50), 15 deg apart (az 15, el 0); needs 25 deg or 15 deg of height [height not rendered for one of them: set binaural]",
-    "near miss ostinato_engine/wail_choir: overlap 0.70, 25 deg apart (limit 25); a move that closes on it fails the row with a new name",
-    "near miss blast_trombones/floor_shaker: overlap 0.65, 30 deg apart (limit 25); a move that closes on it fails the row with a new name",
-    "near miss bowed_silk/gust_flutes: overlap 0.60, 30 deg apart (limit 25); a move that closes on it fails the row with a new name",
-    "no placement of the movable parts clears every pair; thunder_timpani, ostinato_engine are anchors and do not travel: the overlap itself has to fall (a level, a register or a density change in the score), not the angle"
-   ],
-   "where": [
-    "presets: the parts' azimuth/elevation (scripts/staging.py in a project); anchors (bass, drums) move in azimuth only"
-   ],
-   "tolerance": "bounded relaxation exists: overlap_min 0.5 (range 0.2..0.9), min_sep_deg 25.0 (range 5.0..90.0), min_elev_deg 15.0 (range 0.0..45.0)",
-   "do_next": "this row is the piece's own promise: change the notes, the arrangement or the direction sheet that made the promise - do not relax the number unless rca.py shows the piece was right and the row was wrong",
-   "cost": "session"
   }
  ]
 }

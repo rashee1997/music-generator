@@ -235,7 +235,7 @@
     ]
   },
   "instrumentation": {
-    "why": "Sonatina Symphonic Orchestra (recorded, secondary source) under a General MIDI SoundFont (weight and tail) in every part; the choir and the timpani add a modelled layer because the SSO parts installed here have no choir and a timpani needs a sub",
+    "why": "Sonatina Symphonic Orchestra (recorded, secondary source) under a General MIDI SoundFont (weight and tail) in every part; the choir and the timpani add a modelled layer because the SSO parts installed here have no choir and a timpani needs a sub Fully on the recorded SSO library at the user's request (\"make it fully sfz\"); sfizz_render plays every part; the SSO has no choir, so wail_choir is the legato violas.",
     "sfz_requested": true,
     "parts": [
       {
@@ -498,8 +498,7 @@
       "col legno",
       "legato",
       "glissando"
-    ],
-    "sfz_request_note": "the user: \"Ok make it fully sfz. Still freaking like low signal FM\" (2026-12-08): every part is the recorded SSO library played by sfizz_render; no SSO choir exists, so wail_choir is the violas legato"
+    ]
   },
   "acoustics": {
     "why": "a flat open plain with no walls: a long soft tail, a big pre-delay, damped highs; the orchestra is heard at a distance from the road",
