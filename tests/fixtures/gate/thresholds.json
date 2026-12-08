@@ -96,6 +96,7 @@
     "clicks": {},
     "clipping": {},
     "cut.hard": {
+      "audible_floor_db": -90.0,
       "drop_db": 12.0,
       "location_ms": 75.0
     },
@@ -481,6 +482,7 @@
     },
     "stem.clipping": {},
     "stem.cut": {
+      "audible_floor_db": -90.0,
       "drop_db": 12.0,
       "location_ms": 75.0
     },

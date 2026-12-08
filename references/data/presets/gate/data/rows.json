@@ -125,7 +125,7 @@
      "default": -90.0,
      "low": -120.0,
      "high": -60.0,
-     "source": "engineering floor: a 16-bit file's quantisation noise sits near -96 dBFS, so a step that starts below -90 dBFS is a decay residue, not an edit (measured: bowed_silk -148 to -221 dBFS, ostinato_engine -112 to -127 dBFS)"
+     "source": "starting value (engineering floor): a 16-bit file's quantisation noise sits near -96 dBFS, so a step that starts below -90 dBFS is a decay residue, not an edit (measured: bowed_silk -148 to -221 dBFS, ostinato_engine -112 to -127 dBFS)"
     }
    }
   },
@@ -327,7 +327,7 @@
      "default": -90.0,
      "low": -120.0,
      "high": -60.0,
-     "source": "engineering floor: a 16-bit file's quantisation noise sits near -96 dBFS, so a step that starts below -90 dBFS is a decay residue, not an edit (measured: bowed_silk -148 to -221 dBFS, ostinato_engine -112 to -127 dBFS)"
+     "source": "starting value (engineering floor): a 16-bit file's quantisation noise sits near -96 dBFS, so a step that starts below -90 dBFS is a decay residue, not an edit (measured: bowed_silk -148 to -221 dBFS, ostinato_engine -112 to -127 dBFS)"
     }
    }
   },
