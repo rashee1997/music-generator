@@ -1,4 +1,4 @@
-shape: 1025 bins x 7344 frames
+shape: 1025 bins x 7543 frames
 frame_hop_s: 0.0116
-peak_db: 41.2
-band_db: 20-200Hz -0.6, 200-2000Hz -14.2, 2000-6000Hz -33.6, 6000-16000Hz -57.4
+peak_db: 41.5
+band_db: 20-200Hz 1.3, 200-2000Hz -9.0, 2000-6000Hz -27.4, 6000-16000Hz -51.3

@@ -1,5 +1,5 @@
 {
-  "duration_s": 85.25743764172336,
+  "duration_s": 87.57038548752834,
   "sections": [
     {
       "name": "green_sky",
@@ -40,69 +40,33 @@
     {
       "name": "daybreak",
       "start_s": 81.667,
-      "end_s": 85.25743764172336,
+      "end_s": 87.5,
       "dyn": 0.2
     }
   ],
   "flags": [
     [
-      1.225,
-      "dropout",
-      "master",
-      "FAIL"
+      0.0348,
+      "stem.tick",
+      "grit_viola",
+      "PASS"
     ],
     [
-      1.335,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      1.4861,
+      1.5209,
       "stem.tick",
       "glass_arp",
       "PASS"
     ],
     [
-      1.74,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      2.33,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      2.36,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      2.525,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      2.675,
-      "dropout",
-      "master",
-      "FAIL"
-    ],
-    [
-      4.36,
-      "dropout",
-      "master",
-      "FAIL"
+      5.8398,
+      "stem.tick",
+      "gale_tremolo",
+      "PASS"
     ],
     [
       5.863,
       "stem.tick",
-      "gale_tremolo",
+      "wail_choir",
       "PASS"
     ],
     [
@@ -112,15 +76,15 @@
       "PASS"
     ],
     [
-      14.6286,
+      13.1657,
       "stem.tick",
-      "siren_horns",
+      "ice_shimmer",
       "PASS"
     ],
     [
-      18.5644,
+      14.6402,
       "stem.tick",
-      "grit_viola",
+      "siren_horns",
       "PASS"
     ],
     [
@@ -130,28 +94,16 @@
       "PASS"
     ],
     [
-      42.121,
-      "stem.tick",
-      "debris_snap",
-      "PASS"
-    ],
-    [
-      52.9961,
+      76.196,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      58.3401,
-      "stem.tick",
-      "ice_shimmer",
-      "PASS"
-    ],
-    [
-      58.3401,
-      "stem.tick",
-      "wail_choir",
-      "PASS"
+      87.27,
+      "dropout",
+      "master",
+      "FAIL"
     ]
   ]
 }
