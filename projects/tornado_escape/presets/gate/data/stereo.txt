@@ -1,5 +1,5 @@
-windows: 349
-min: -0.308
-median: 0.146
-max: 0.886
+windows: 361
+min: -0.294
+median: 0.150
+max: 0.692
 channels: 2

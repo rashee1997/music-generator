@@ -1,5 +1,5 @@
 {
-  "duration_s": 87.64816326530612,
+  "duration_s": 90.60820861678005,
   "sections": [
     {
       "name": "green_sky",
@@ -58,15 +58,15 @@
       "PASS"
     ],
     [
-      5.8282,
-      "stem.tick",
-      "gale_tremolo",
-      "PASS"
-    ],
-    [
       5.863,
       "stem.tick",
       "wail_choir",
+      "PASS"
+    ],
+    [
+      5.9675,
+      "stem.tick",
+      "gale_tremolo",
       "PASS"
     ],
     [
@@ -82,7 +82,7 @@
       "PASS"
     ],
     [
-      14.617,
+      14.6286,
       "stem.tick",
       "siren_horns",
       "PASS"
@@ -94,43 +94,79 @@
       "PASS"
     ],
     [
-      23.4173,
-      "stem.tick",
-      "frost_harmonics",
-      "PASS"
-    ],
-    [
-      53.8159,
+      46.8459,
       "clicks",
       "master",
       "FAIL"
     ],
     [
-      57.585,
+      67.0882,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      67.3151,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      77.2473,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      84.6796,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      87.705,
       "dropout",
       "master",
       "FAIL"
     ],
     [
-      59.745,
+      87.915,
       "dropout",
       "master",
       "FAIL"
     ],
     [
-      86.025,
+      88.0,
       "dropout",
       "master",
       "FAIL"
     ],
     [
-      86.785,
+      88.105,
       "dropout",
       "master",
       "FAIL"
     ],
     [
-      87.13,
+      88.15,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      88.24,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      88.38,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      88.435,
       "dropout",
       "master",
       "FAIL"

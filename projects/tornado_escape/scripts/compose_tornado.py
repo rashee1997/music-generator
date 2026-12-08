@@ -257,7 +257,7 @@ for bar in range(60):
     # ---- ice_shimmer (glockenspiel + celesta-like ring): the bright top, on the group heads of the sighting and the wall
     if s == 'sighting' and bar % 2 == 1 or s == 'wall' and bar % 2 == 0:
         for k, idx in zip(HEADS, (4, 5, 4)):
-            n('ice_shimmer', bar, k, 1.4, sc(idx, bar), V(bar, 4, 0.9))
+            n('ice_shimmer', bar, k, 1.4, sc(idx + 7, bar), V(bar, 4, 0.9))
     # ---- thunder_timpani: rolls under swells, hits on the heads, a gap, one soft heartbeat in the eye
     tp = bass_root(bar, 38)
     if bar == 7:
@@ -301,7 +301,7 @@ for k, idx in enumerate(CELL):
     T.setdefault('wail_choir', []).append(dict(t=round(ts, 4), d=3.1, p=sc(inv - 7), v=34 + 3 * min(k, 6 - k) + rng.randint(-2, 2)))
 for rep, (t0, v0) in enumerate(((t_(40), 34), (t_(43) + 0.5, 26))):
     for k, idx in enumerate(CELL):
-        T.setdefault('ice_shimmer', []).append(dict(t=round(t0 + 1.5 * k, 4), d=1.4, p=sc(idx), v=v0 + rng.randint(-2, 2) + (4 if k in (0, 2, 4) else 0)))
+        T.setdefault('ice_shimmer', []).append(dict(t=round(t0 + 1.5 * k, 4), d=1.4, p=sc(idx + 7), v=v0 + rng.randint(-2, 2) + (4 if k in (0, 2, 4) else 0)))
 
 with open(PROJECT / "direction" / "direction_tornado.json", encoding='utf-8') as fh:
     sheet = json.load(fh)
@@ -319,7 +319,7 @@ score = dict(
     title='Tornado Escape', bpm=144.0, ts=[7, 8], seed=77, key='D', mode='phrygian', humanize='natural',
     space='tornado_escape_room', mix_preset='tornado_escape_mix', piece_type='tornado_escape',
     dynamics=[[0, 0.55], [28, 0.6], [56, 0.74], [112, 0.93], [136.0, 1.0], [136.6, 0.45], [140, 0.45], [160.9, 0.55], [161, 1.0], [196, 1.0], [200, 0.55], [210, 0.2]],
-    ritard=0.0, ritard_beats=0,
+    ritard=0.0, ritard_beats=0, duration_s=87.5,
     master=dict(lufs=-16.0, true_peak=-1.5, tone='neutral'), output_targets=['stereo'],
     focus='groove', intent=sheet['intent'],
     plan=dict(sections=[dict(name=s['name'], start_s=s['start_s'], end_s=s['end_s'], energy=s['energy']) for s in sheet['sections']]),

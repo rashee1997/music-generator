@@ -1,12 +1,12 @@
 {
  "name": "ice_shimmer",
- "description": "A glockenspiel with a music-box ring behind it: cold glass that outlasts its own strike.",
- "gm": "glockenspiel",
+ "description": "a recorded celesta: the glockenspiel put 47 dB more energy in 2.5-5 kHz than in the mids (spectral.equal_loudness); the celesta keeps its tone in the mids",
+ "gm": "celesta",
  "role": "arp",
  "sfz": {
   "library": "sso",
-  "patch": "Percussion/Glockenspiel",
-  "fallback": "glockenspiel"
+  "patch": "Percussion/Celeste",
+  "fallback": "celesta"
  },
  "family": "struck_pitched",
  "spatial": {
@@ -15,7 +15,7 @@
   "elevation": 5.0
  },
  "range": [
-  72,
+  60,
   108
  ],
  "humanize": {
@@ -27,9 +27,7 @@
  "gain_db": 0.0,
  "reverb": 0.2,
  "sources": [
-  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Glockenspiel",
-  "General MIDI music box through the project SoundFont",
-  "starting values"
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Celeste"
  ],
  "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
 }
