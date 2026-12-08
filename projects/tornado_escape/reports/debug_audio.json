@@ -1,5 +1,5 @@
 {
- "stamp": "20261208T181054",
+ "stamp": "20261208T181858",
  "project": "tornado_escape",
  "level": "FAIL",
  "sources": {
@@ -19,38 +19,28 @@
   ],
   "stems": "15 processed stems from .cache/mix",
   "master": "out/_draft_tornado_escape.wav",
-  "verdict": "2026-12-08T18:06:45Z"
+  "verdict": "2026-12-08T18:14:55Z"
  },
  "binding": [
-  {
-   "row": "clicks",
-   "stem": null,
-   "level": "FAIL",
-   "value": 1.0,
-   "threshold": 0.0,
-   "unit": "events",
-   "safety": -1.0,
-   "detail": "1 clustered impulse event(s) (MAD), 1 LPC frame(s); 408 event(s) rejected as a dense burst, 105 as a steep attack; max cluster span 1.497 ms"
-  },
   {
    "row": "dropout",
    "stem": null,
    "level": "FAIL",
-   "value": 25.000000000005684,
+   "value": 700.0000000000028,
    "threshold": 20.0,
    "unit": "ms",
-   "safety": -0.25,
-   "detail": "longest hole 25 ms (limit 20-1000 ms), floor -76.0 dBFS; 1 hole(s)"
+   "safety": -34.0,
+   "detail": "longest hole 700 ms (limit 20-1000 ms), floor -72.2 dBFS; 6 hole(s)"
   },
   {
    "row": "tempo.audio",
    "stem": null,
    "level": "FAIL",
-   "value": 47.860013757890485,
+   "value": 4.643836823600651,
    "threshold": 2.88,
    "unit": "BPM",
-   "safety": -44.98,
-   "detail": "measured 96.1 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 9.6x the median); beat tracker said 139.7; four-quarter drift 60.0 BPM reported, not decisive"
+   "safety": -1.7638,
+   "detail": "measured 148.6 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 6.0x the median); beat tracker said 139.7; four-quarter drift 96.6 BPM reported, not decisive"
   }
  ],
  "advisory": [
@@ -147,14 +137,15 @@
  ],
  "domains": {
   "run": [
-   "master",
-   "stems"
+   "master"
   ],
-  "skipped": {}
+  "skipped": {
+   "stems": 18
+  }
  },
  "model": {
   "first_order": true,
-  "rows": 24,
+  "rows": 8,
   "levers": [
    {
     "id": "render.oversample",
@@ -169,68 +160,52 @@
     "text": "master oversampling before the limiter"
    },
    {
-    "id": "hf.bowed_silk",
+    "id": "gain.lonely_reed",
     "domain": "master",
-    "kind": "hf_shelf",
-    "stem": "bowed_silk",
+    "kind": "gain",
+    "stem": "lonely_reed",
     "current": 0.0,
-    "lo": -12.0,
-    "hi": 0.0,
+    "lo": -6.0,
+    "hi": 6.0,
     "step": 0.5,
     "unit": "dB",
-    "text": "bowed_silk high shelf at 5500 Hz: inst_eq[\"hybrid:bowed_silk\"]"
+    "text": "lonely_reed instrument trim"
    },
    {
-    "id": "note.siren_horns.d",
+    "id": "note.lonely_reed.d",
     "domain": "master",
     "kind": "note_len",
-    "stem": "siren_horns",
-    "current": 2.7778,
-    "lo": 2.7178,
-    "hi": 2.8378,
+    "stem": "lonely_reed",
+    "current": 1.2816,
+    "lo": 1.2216,
+    "hi": 1.3416000000000001,
     "step": 0.010416666666666666,
     "unit": "beats",
-    "text": "siren_horns written note length (mean 2.7778 beats)"
-   },
-   {
-    "id": "note.bowed_silk.d",
-    "domain": "stems",
-    "kind": "note_len",
-    "stem": "bowed_silk",
-    "current": 1.8113,
-    "lo": 1.7512999999999999,
-    "hi": 1.8713,
-    "step": 0.010416666666666666,
-    "unit": "beats",
-    "text": "bowed_silk written note length (mean 1.8113 beats)"
+    "text": "lonely_reed written note length (mean 1.2816 beats)"
    }
   ]
  },
  "plan": {
-  "status": "replay (unproven)",
-  "worst_safety": -1.0,
-  "deltas": {
-   "hf.bowed_silk": -9.0
-  },
-  "clearing": {
-   "hf.bowed_silk": -9.0
-  },
+  "status": "nothing to move",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
   "predicted": {
-   "clicks::-": [
-    -1.0,
-    -1.0
-   ],
    "dropout::-": [
-    -0.2500000000002842,
-    -0.2500000000002842
+    -34.00000000000014,
+    -34.00000000000014
+   ],
+   "clicks::-": [
+    0.0,
+    0.0
    ],
    "loudness::-": [
     0.02,
     0.02
    ],
    "true peak::-": [
-    0.0002498336005085644,
-    0.0002498336005085644
+    0.008184324161343811,
+    0.008184324161343811
    ],
    "cut.hard::-": [
     2.0,
@@ -245,155 +220,21 @@
     0.0
    ],
    "master.dc::-": [
-    0.09968413076771421,
-    0.09968413076771421
-   ],
-   "stem.dc::bowed_silk": [
-    0.09995158375793586,
-    0.09995158375793586
-   ],
-   "stem.clipping::bowed_silk": [
-    0.0,
-    0.0
-   ],
-   "stem.clicks::bowed_silk": [
-    0.0,
-    0.0
-   ],
-   "stem.dropout::bowed_silk": [
-    1.0,
-    1.0
-   ],
-   "stem.cut::bowed_silk": [
-    2.0,
-    2.0
-   ],
-   "stem.edge::bowed_silk": [
-    1.0,
-    1.0
-   ],
-   "stem.dead::bowed_silk": [
-    2.0,
-    2.0
-   ],
-   "stem.flatness::bowed_silk": [
-    2.0,
-    2.0
+    0.09963440321349418,
+    0.09963440321349418
    ]
   },
-  "conflicts": [
-   {
-    "lever": "hf.bowed_silk",
-    "text": "bowed_silk high shelf at 5500 Hz: inst_eq[\"hybrid:bowed_silk\"]",
-    "unit": "dB",
-    "feasible": [
-     9.0,
-     0.0
-    ],
-    "bounds": [
-     -12.0,
-     0.0
-    ],
-    "rows": [
-     {
-      "row": "clicks",
-      "needs": 9.0,
-      "safety": -1.0
-     }
-    ],
-    "why": "bowed_silk high shelf at 5500 Hz: inst_eq[\"hybrid:bowed_silk\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
-   }
-  ],
+  "conflicts": [],
   "closed": [
    "dropout"
   ],
   "burned": [],
-  "notes": [
-   "no admissible move improves the binding rows: every lever is burned, closed or already optimal",
-   "best candidate clears the modelled row with 3 dB of margin but the model's own error is 12.2 dB: this is a direction, not a proof, and the next render is the test (it will be recorded against this prediction)"
-  ],
-  "experiments": [
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 0,
-    "baseline": 1,
-    "margin_db": 3.0,
-    "unverified": false,
-    "resolution_db": 12.23,
-    "moves": {
-     "hf.bowed_silk": -9.0
-    },
-    "times": [],
-    "verdict": "clears",
-    "robust": 1.0,
-    "proved": false
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 0,
-    "baseline": 1,
-    "margin_db": 3.0,
-    "unverified": false,
-    "resolution_db": 12.23,
-    "moves": {
-     "hf.bowed_silk": -12.0
-    },
-    "times": [],
-    "verdict": "clears",
-    "robust": 1.0
-   },
-   {
-    "row": "clicks",
-    "key": "clicks::-",
-    "kind": "hf_shelf",
-    "value": 0,
-    "baseline": 1,
-    "margin_db": 0.0,
-    "unverified": false,
-    "resolution_db": 12.23,
-    "moves": {
-     "hf.bowed_silk": -6.0
-    },
-    "times": [],
-    "verdict": "clears",
-    "robust": 1.0
-   }
-  ]
+  "notes": [],
+  "experiments": []
  },
- "forensics": [
-  {
-   "t": 76.1967,
-   "step": 0.02092,
-   "threshold": 0.02,
-   "over_threshold_db": 0.39,
-   "z": 54.2,
-   "kind": "single source",
-   "trusted": true,
-   "fit_ratio": 0.83,
-   "owners": [
-    {
-     "stem": "bowed_silk",
-     "share": 0.959,
-     "signed": -0.01747
-    }
-   ],
-   "raw_step_fs": 0.0707,
-   "notes": []
-  }
- ],
+ "forensics": [],
  "notes": [
-  "clicks: sham replay (no change) reproduces the gate's 1 event(s) exactly (decomposition R^2 0.612); counterfactuals below are priced on a model that passes its own test",
-  "clicks: model resolution 12.2 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
-  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.61); gains blast_trombones 2.34, bowed_silk 2.41, debris_snap -0.76, floor_shaker 2.76, gale_tremolo 2.62, glass_arp 1.96, grit_viola 2.71, gust_flutes 2.09, ice_shimmer 0.34, lonely_reed 1.93, ostinato_engine 2.54, siren_horns 1.81, snap_staccato 2.52, thunder_timpani 0.81, wail_choir 1.50",
-  "event 76.197s [single source] bowed_silk 96%; step 0.0209 vs threshold 0.0200 (+0.4 dB over)",
-  "dropout has 1 event(s) at 87.270s; the transient is siren_horns 99%, bowed_silk 1%, floor_shaker 0%",
-  "bowed_silk: the tightest gap in the score is 8 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
-  "bowed_silk: the tightest gap in the score is 8 ms at beat spacing 0.417 s (144 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
-  "tempo.audio: no domain module examines this row yet",
-  "risk closure: the levers that move this row belong to bowed_silk, so every row of those stems was loaded as a constraint before the plan was solved"
+  "dropout has 6 event(s) at 57.660s, 59.670s, 61.185s, 62.635s; the transient is lonely_reed 61%, bowed_silk 20%, floor_shaker 7%",
+  "tempo.audio: no domain module examines this row yet"
  ]
 }

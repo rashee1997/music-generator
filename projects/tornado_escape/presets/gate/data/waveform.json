@@ -1,5 +1,5 @@
 {
-  "duration_s": 87.57038548752834,
+  "duration_s": 85.22478458049886,
   "sections": [
     {
       "name": "green_sky",
@@ -40,7 +40,7 @@
     {
       "name": "daybreak",
       "start_s": 81.667,
-      "end_s": 87.5,
+      "end_s": 85.22478458049886,
       "dyn": 0.2
     }
   ],
@@ -52,7 +52,7 @@
       "PASS"
     ],
     [
-      1.5209,
+      1.4977,
       "stem.tick",
       "glass_arp",
       "PASS"
@@ -70,7 +70,7 @@
       "PASS"
     ],
     [
-      11.6912,
+      11.7029,
       "stem.tick",
       "ostinato_engine",
       "PASS"
@@ -82,25 +82,49 @@
       "PASS"
     ],
     [
-      14.6402,
-      "stem.tick",
-      "siren_horns",
-      "PASS"
-    ],
-    [
-      21.8732,
+      20.4336,
       "stem.tick",
       "blast_trombones",
       "PASS"
     ],
     [
-      76.196,
-      "clicks",
+      57.66,
+      "dropout",
       "master",
       "FAIL"
     ],
     [
-      87.27,
+      59.67,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      61.185,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      62.635,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      65.495,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      67.0824,
+      "stem.tick",
+      "siren_horns",
+      "PASS"
+    ],
+    [
+      84.835,
       "dropout",
       "master",
       "FAIL"

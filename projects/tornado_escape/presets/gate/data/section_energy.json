@@ -3,62 +3,62 @@
   "stage": "mix",
   "stem": null,
   "level": "PASS",
-  "value": 1.0,
+  "value": 0.9642857142857145,
   "unit": "rho",
   "threshold": 0.5,
-  "margin": 0.5,
+  "margin": 0.4642857142857145,
   "worst_times_s": [],
   "calibrated": false,
-  "detail": "Spearman rho 1.00 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "detail": "Spearman rho 0.96 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
   "table": [
     {
       "name": "green_sky",
       "start_s": 0.0,
       "end_s": 11.667,
       "energy": 0.25,
-      "level_db": -51.3604777944628
+      "level_db": -50.25187148279606
     },
     {
       "name": "sighting",
       "start_s": 11.667,
       "end_s": 23.333,
       "energy": 0.45,
-      "level_db": -38.29557097313115
+      "level_db": -34.671721227930945
     },
     {
       "name": "run",
       "start_s": 23.333,
       "end_s": 46.667,
       "energy": 0.75,
-      "level_db": -28.18667964903118
+      "level_db": -25.2150316287071
     },
     {
       "name": "debris",
       "start_s": 46.667,
       "end_s": 58.333,
       "energy": 0.9,
-      "level_db": -23.066809337791092
+      "level_db": -21.13883957202854
     },
     {
       "name": "eye",
       "start_s": 58.333,
       "end_s": 67.083,
       "energy": 0.15,
-      "level_db": -56.56291510904051
+      "level_db": -61.39968980879159
     },
     {
       "name": "wall",
       "start_s": 67.083,
       "end_s": 81.667,
       "energy": 1.0,
-      "level_db": -19.34736639681079
+      "level_db": -18.259459166570338
     },
     {
       "name": "daybreak",
       "start_s": 81.667,
-      "end_s": 87.5,
+      "end_s": 85.22478458049886,
       "energy": 0.2,
-      "level_db": -54.90748734991836
+      "level_db": -35.71240736254316
     }
   ]
 }

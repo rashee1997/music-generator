@@ -1,4 +1,4 @@
-stem gate: 1 FAIL, 0 WARN, 126 rows, profile tornado_escape, 2140 ms
+stem gate: 0 FAIL, 0 WARN, 126 rows, profile tornado_escape, 2998 ms
 [PASS] stem.dc: stem "blast_trombones": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "blast_trombones": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "blast_trombones": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -25,22 +25,22 @@ stem gate: 1 FAIL, 0 WARN, 126 rows, profile tornado_escape, 2140 ms
 [INFO] stem.tick: stem "floor_shaker": not applied: a percussive stem is allowed a pulse
 [PASS] stem.dead: stem "floor_shaker": own median -33.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve
 [INFO] stem.flatness: stem "floor_shaker": not applied: a percussive stem is not a sustained tone
-[PASS] stem.dc: stem "gale_tremolo": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "gale_tremolo": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "gale_tremolo": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "gale_tremolo": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "gale_tremolo": longest hole 0 ms (limit 20-1000 ms), floor -86.8 dBFS; 0 hole(s)
-[PASS] stem.cut: stem "gale_tremolo": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 5 step(s) skipped that start below -90 dBFS (inaudible residue)
-[FAIL] stem.edge: stem "gale_tremolo": audible span 5.830-84.975 s against score notes 5.804-84.513 s: leading silence 26 ms, trailing silence -462 ms (limit 25 ms)
-[PASS] stem.tick: stem "gale_tremolo": onset autocorrelation 0.75 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 4 strong onset(s) of 411, 3 on the grid, IOI CV 0.507; peak rise 33.75 dB at those onsets over 4 onset(s) (min 3); tempogram peak ratio 0.90, PLP peak ratio 1.00
-[PASS] stem.dead: stem "gale_tremolo": own median -41.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve
+[PASS] stem.cut: stem "gale_tremolo": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 2 step(s) skipped that start below -90 dBFS (inaudible residue)
+[PASS] stem.edge: stem "gale_tremolo": audible span 5.790-85.035 s against score notes 5.778-84.487 s: leading silence 12 ms, trailing silence -548 ms (limit 25 ms)
+[PASS] stem.tick: stem "gale_tremolo": onset autocorrelation 0.76 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 9 strong onset(s) of 391, 6 on the grid, IOI CV 1.299; peak rise 2.45 dB at those onsets over 9 onset(s) (min 3); tempogram peak ratio 0.90, PLP peak ratio 1.00
+[PASS] stem.dead: stem "gale_tremolo": own median -40.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 7; follows the curve
 [PASS] stem.flatness: stem "gale_tremolo": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "glass_arp": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "glass_arp": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "glass_arp": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 3 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "glass_arp": longest hole 0 ms (limit 20-1000 ms), floor -191.4 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "glass_arp": longest hole 0 ms (limit 20-1000 ms), floor -191.6 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "glass_arp": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 39 step(s) skipped that start below -90 dBFS (inaudible residue)
 [PASS] stem.edge: stem "glass_arp": audible span 1.455-86.785 s against score notes 1.458-86.792 s: leading silence -3 ms, trailing silence 7 ms (limit 25 ms)
-[PASS] stem.tick: stem "glass_arp": onset autocorrelation 0.26 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 49 strong onset(s) of 425, 25 on the grid, IOI CV 1.852; peak rise 6.48 dB at those onsets over 49 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.tick: stem "glass_arp": onset autocorrelation 0.26 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 49 strong onset(s) of 421, 25 on the grid, IOI CV 1.852; peak rise 6.48 dB at those onsets over 49 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
 [PASS] stem.dead: stem "glass_arp": own median -36.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
 [PASS] stem.flatness: stem "glass_arp": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "grit_viola": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
