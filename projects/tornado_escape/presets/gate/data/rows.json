@@ -2559,25 +2559,27 @@
     "stage": "mix",
     "stem": null,
     "level": "FAIL",
-    "value": 1.0,
+    "value": 3.0,
     "unit": "events",
     "threshold": 0.0,
-    "margin": 1.0,
+    "margin": 3.0,
     "worst_times_s": [
+     49.025,
+     55.0303,
      84.6796
     ],
     "calibrated": true,
-    "detail": "1 clustered impulse event(s) (MAD), 1 LPC frame(s); 79 event(s) rejected as a dense burst, 26 as a steep attack; max cluster span 1.429 ms"
+    "detail": "3 clustered impulse event(s) (MAD), 3 LPC frame(s); 225 event(s) rejected as a dense burst, 59 as a steep attack; max cluster span 1.497 ms"
    },
    {
     "row": "loudness",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -16.171741520415484,
+    "value": -16.20247388901592,
     "unit": "LUFS",
     "threshold": -16.0,
-    "margin": -2.328258479584516,
+    "margin": -2.29752611098408,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-16.2 LUFS vs target -16.0 (tolerance 2.5 LU)"
@@ -2587,10 +2589,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -1.49678746223455,
+    "value": -1.5007495008015257,
     "unit": "dBTP",
     "threshold": -1.5,
-    "margin": 0.003212537765449941,
+    "margin": -0.0007495008015256932,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -2600,17 +2602,17 @@
     "stage": "mix",
     "stem": null,
     "level": "FAIL",
-    "value": 714.9999999999964,
+    "value": 745.0000000000045,
     "unit": "ms",
     "threshold": 20.0,
-    "margin": 694.9999999999964,
+    "margin": 725.0000000000045,
     "worst_times_s": [
-     57.645,
-     59.67,
-     85.135
+     57.62,
+     85.33,
+     85.505
     ],
     "calibrated": false,
-    "detail": "longest hole 715 ms (limit 20-1000 ms), floor -71.8 dBFS; 3 hole(s)"
+    "detail": "longest hole 745 ms (limit 20-1000 ms), floor -72.6 dBFS; 3 hole(s)"
    },
    {
     "row": "cut.hard",
@@ -2623,20 +2625,20 @@
     "margin": -12.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end"
+    "detail": "largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end; 2 step(s) skipped that start below -90 dBFS (inaudible residue)"
    },
    {
     "row": "end.abrupt",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 65.13794129437795,
+    "value": 56.421421367050726,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -53.13794129437795,
+    "margin": -44.421421367050726,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "end level -126.5 dBFS (limit -45), decay over final 300 ms 65.1 dB (limit 12); natural release"
+    "detail": "end level -130.6 dBFS (limit -45), decay over final 300 ms 56.4 dB (limit 12); natural release"
    },
    {
     "row": "clipping",
@@ -2656,26 +2658,26 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 5.313695123946207e-06,
+    "value": 3.7846012811712726e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009946863048760537,
+    "margin": -0.0009962153987188287,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
+    "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
    },
    {
     "row": "tempo.audio",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 1.4385396963968446,
+    "value": 0.9943459430212158,
     "unit": "BPM",
     "threshold": 2.88,
-    "margin": -1.4414603036031552,
+    "margin": -1.885654056978784,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "measured 145.4 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 3.3x the median); beat tracker said 139.7; four-quarter drift 93.2 BPM reported, not decisive"
+    "detail": "measured 145.0 BPM vs 144.0 (tolerance 2.9) from the onset-envelope autocorrelation (peak 3.6x the median); beat tracker said 143.6; four-quarter drift 92.1 BPM reported, not decisive"
    },
    {
     "row": "section.energy",
@@ -2695,49 +2697,49 @@
       "start_s": 0.0,
       "end_s": 11.667,
       "energy": 0.25,
-      "level_db": -48.40241767375737
+      "level_db": -47.95103311564207
      },
      {
       "name": "sighting",
       "start_s": 11.667,
       "end_s": 23.333,
       "energy": 0.45,
-      "level_db": -33.73702245561319
+      "level_db": -34.34434690473571
      },
      {
       "name": "run",
       "start_s": 23.333,
       "end_s": 46.667,
       "energy": 0.75,
-      "level_db": -24.79015314887318
+      "level_db": -26.133493725752402
      },
      {
       "name": "debris",
       "start_s": 46.667,
       "end_s": 58.333,
       "energy": 0.9,
-      "level_db": -20.969575666985353
+      "level_db": -22.129818422929958
      },
      {
       "name": "eye",
       "start_s": 58.333,
       "end_s": 67.083,
       "energy": 0.15,
-      "level_db": -56.22391477361717
+      "level_db": -54.71214042651785
      },
      {
       "name": "wall",
       "start_s": 67.083,
       "end_s": 81.667,
       "energy": 1.0,
-      "level_db": -18.278478609447518
+      "level_db": -18.427143555420333
      },
      {
       "name": "daybreak",
       "start_s": 81.667,
-      "end_s": 85.6327664399093,
+      "end_s": 86.16190476190476,
       "energy": 0.2,
-      "level_db": -38.125997219921054
+      "level_db": -39.6642562794991
      }
     ]
    }

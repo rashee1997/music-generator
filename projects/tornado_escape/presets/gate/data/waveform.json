@@ -1,5 +1,5 @@
 {
-  "duration_s": 85.6327664399093,
+  "duration_s": 86.16190476190476,
   "sections": [
     {
       "name": "green_sky",
@@ -40,7 +40,7 @@
     {
       "name": "daybreak",
       "start_s": 81.667,
-      "end_s": 85.6327664399093,
+      "end_s": 86.16190476190476,
       "dyn": 0.2
     }
   ],
@@ -94,13 +94,19 @@
       "PASS"
     ],
     [
-      57.645,
-      "dropout",
+      49.025,
+      "clicks",
       "master",
       "FAIL"
     ],
     [
-      59.67,
+      55.0303,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      57.62,
       "dropout",
       "master",
       "FAIL"
@@ -112,7 +118,13 @@
       "FAIL"
     ],
     [
-      85.135,
+      85.33,
+      "dropout",
+      "master",
+      "FAIL"
+    ],
+    [
+      85.505,
       "dropout",
       "master",
       "FAIL"

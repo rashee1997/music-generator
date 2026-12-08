@@ -6,12 +6,12 @@
     "warns": 0,
     "rows": 126,
     "profile": "tornado_escape",
-    "total_ms": 2122.8004340000552,
+    "total_ms": 372.5091040000734,
     "timings": {
       "blast_trombones": 0.0,
       "bowed_silk": 0.0,
       "floor_shaker": 0.0,
-      "gale_tremolo": 1851.1509410000144,
+      "gale_tremolo": 0.0,
       "glass_arp": 0.0,
       "grit_viola": 0.0,
       "gust_flutes": 0.0,
@@ -2622,8 +2622,8 @@
       }
     ],
     "duration_s": 90.57748299319728,
-    "cached_stems": 13,
-    "measured_stems": 1
+    "cached_stems": 14,
+    "measured_stems": 0
   },
   "rows": [
     {
