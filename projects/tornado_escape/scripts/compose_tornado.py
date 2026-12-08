@@ -124,17 +124,17 @@ for bar in range(60):
     # ---- gale_tremolo (violins II tremolo): weather over the pedal; climbs a step per bar in the sighting
     if bar < SLAM - 0 and not (s == 'eye'):
         if s == 'green_sky' and bar >= 4:
-            n('gale_tremolo', bar, 0, 3.4, (69, 69, 70, 69)[bar - 4], V(bar, 0, 0.7))
+            n('gale_tremolo', bar, 0, 3.62, (69, 69, 70, 69)[bar - 4], V(bar, 0, 0.7))
         elif s == 'sighting':
-            n('gale_tremolo', bar, 0, 3.4, sc(4 + i, bar), V(bar, 0, 0.85))
+            n('gale_tremolo', bar, 0, 3.62, sc(4 + i, bar), V(bar, 0, 0.85))
         elif s == 'run':
-            n('gale_tremolo', bar, 0, 3.4, tone(bar, 2, 76), V(bar, 0, 0.8))
+            n('gale_tremolo', bar, 0, 3.62, tone(bar, 2, 76), V(bar, 0, 0.8))
         elif s == 'debris' and bar < SLAM:
-            n('gale_tremolo', bar, 0, 3.4, tone(bar, 2, 72), V(bar, 4, 0.9))
+            n('gale_tremolo', bar, 0, 3.62, tone(bar, 2, 72), V(bar, 4, 0.9))
     if s == 'wall':
-        n('gale_tremolo', bar, 0, 3.4, tone(bar, 2, 88), V(bar, 0, 0.95))
+        n('gale_tremolo', bar, 0, 3.62, tone(bar, 2, 88), V(bar, 0, 0.95))
     if s == 'daybreak' and bar < 58:
-        n('gale_tremolo', bar, 0, 3.4, 81, V(bar, 0, 0.6))
+        n('gale_tremolo', bar, 0, 3.62, 81, V(bar, 0, 0.6))
     # ---- snap_staccato (violins II staccato): panic, a rising chord-tone figure, targets shifting every other bar
     if SEC['run'][0] <= bar < SLAM - 1 or s == 'wall':
         targets = (64, 67, 71, 76, 79, 83, 79)
