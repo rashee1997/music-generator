@@ -12,7 +12,7 @@
   },
   "spatial": {
     "azimuth": -38.0,
-    "elevation": 14.0,
+    "elevation": 34.0,
     "distance": 3.2,
     "kind": "spot",
     "binaural": true
@@ -39,5 +39,8 @@
     "library": "vsco2_ce",
     "instrument": "violins",
     "tail_s": 3.0
-  }
+  },
+  "notes": [
+    "MEASURED: spatial.z_separation (render 11) read this part and strings_theme holding 500-4000 Hz in the climax 12 deg apart, 4 deg of height; STARTING VALUE: elevation 14 -> 34 (inside the row's +25..35 for strings), 16 deg above strings_theme"
+  ]
 }
