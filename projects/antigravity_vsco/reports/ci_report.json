@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-09T09:25:58Z",
+  "timestamp": "2026-12-09T09:53:08Z",
   "status": "FAILED",
   "deliverables": {
     "master_wav": "/home/user/music-generator/projects/antigravity_vsco/out/_draft_antigravity_vsco.wav",
@@ -41,11 +41,11 @@
     "stem_count": 23
   },
   "measurements": {
-    "integrated_lufs": -14.230488512949357,
-    "true_peak_dbtp": -1.5007482700741783,
-    "crest_factor_db": 16.30570757073794,
-    "mono_loss_db": -0.6243595276202001,
-    "mono_phone_loss_db": -0.7971979891628775,
+    "integrated_lufs": -14.2128785162306,
+    "true_peak_dbtp": -1.5007488854378301,
+    "crest_factor_db": 16.2810697246039,
+    "mono_loss_db": -0.6281124121296587,
+    "mono_phone_loss_db": -0.8180657260364848,
     "clipped_samples": 0,
     "mean_roughness": 0.0293,
     "max_roughness": 0.0963,
@@ -55,8 +55,8 @@
   },
   "ci_summary": {
     "pass": 279,
-    "warn": 40,
-    "fail": 2
+    "warn": 39,
+    "fail": 1
   },
   "ci_tiers": {
     "1": {
@@ -72,19 +72,19 @@
       "name": "expressive",
       "blocks": "certification",
       "rows": 90,
-      "pass": 63,
+      "pass": 64,
       "warn": 24,
-      "fail": 2,
+      "fail": 1,
       "info": 1
     },
     "3": {
       "name": "advisory",
       "blocks": "nothing",
       "rows": 43,
-      "pass": 7,
-      "warn": 15,
+      "pass": 6,
+      "warn": 14,
       "fail": 0,
-      "info": 21
+      "info": 23
     },
     "unclassified": [
       "delivery.direction",
@@ -1507,7 +1507,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 12.7 LU, PSR 7.6 LU, LRA 14.2 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 12.7 LU, PSR 7.7 LU, LRA 14.2 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -1617,7 +1617,7 @@
     {
       "level": "WARN",
       "check": "imm_band",
-      "detail": "harp_arp, choir_oohs sit high but hold under 0.3% of their energy above 4 kHz: pinna cues live up there, so they will not sound high"
+      "detail": "harp_arp, choir_oohs, debris_oboe sit high but hold under 0.3% of their energy above 4 kHz: pinna cues live up there, so they will not sound high"
     },
     {
       "level": "WARN",
@@ -1682,7 +1682,7 @@
     {
       "level": "FAIL",
       "check": "spatial.z_separation",
-      "detail": "\"piano_arp\" and \"sing_trombones\", \"organ_chords\" and \"sing_contrabass\", \"debris_oboe\" and \"organ_pedal\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.82) and sit 9 deg apart (azimuth 5, elevation 8); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth"
+      "detail": "\"cello_pulse\" and \"sing_trombones\", \"sing_violins_cluster\" and \"strings_theme\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.54) and sit 15 deg apart (azimuth 15, elevation 0); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth"
     },
     {
       "level": "PASS",
@@ -1720,9 +1720,9 @@
       "detail": "vocal \"choir_oohs\": pitch within 6 cents of the score on average (vibrato excluded)"
     },
     {
-      "level": "FAIL",
+      "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"choir_oohs\": note level vs velocity correlation 0.49 (min 0.5); levels are being normalised or flattened"
+      "detail": "vocal \"choir_oohs\": note level vs velocity correlation 0.98 (min 0.5)"
     },
     {
       "level": "PASS",
@@ -1797,7 +1797,7 @@
     {
       "level": "INFO",
       "check": "chem.reward_build",
-      "detail": "the build earns the strongest measured change at 75.0 s (the sheet declares no hits_at): 20.0 s of lead, rank correlation +0.63, peak 0.59. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "the build earns the strongest measured change at 75.0 s (the sheet declares no hits_at): 20.0 s of lead, rank correlation +0.59, peak 0.59. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
       "level": "INFO",
@@ -1817,7 +1817,7 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "the drive pool averages 0.17 (want 0.4); measured pulse clarity 0.14 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "the drive pool averages 0.17 (want 0.4); measured pulse clarity 0.15 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "INFO",
@@ -1877,17 +1877,17 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
+      "detail": "\"pan_clock\" and \"choir_oohs\" overlap within 4 dB in low-mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
+    },
+    {
+      "level": "WARN",
+      "check": "mix:spectral overlap",
       "detail": "\"glass_debris\" and \"strings_bed\" overlap within 4 dB in low-mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
       "detail": "\"glass_debris\" and \"sing_violins_cluster\" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:spectral overlap",
-      "detail": "\"pan_clock\" and \"choir_oohs\" overlap within 4 dB in low-mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "WARN",
@@ -1907,22 +1907,22 @@
     {
       "level": "PASS",
       "check": "music21_tonality",
-      "detail": "D minor (confidence 0.69) matches target D minor"
+      "detail": "D minor (confidence 0.68) matches target D minor"
     },
     {
-      "level": "PASS",
-      "check": "music21_bass_register",
-      "detail": "bass anchored naturally at MIDI 26 - 26"
+      "level": "INFO",
+      "check": "music21_registers",
+      "detail": "register note: 'int' object has no attribute 'lower'"
     },
     {
-      "level": "WARN",
-      "check": "music21_melody_monotony",
-      "detail": "single pitch repeated in 100% of melody notes"
+      "level": "INFO",
+      "check": "music21_contour",
+      "detail": "contour note: 'int' object has no attribute 'lower'"
     },
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "1759 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "417 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -1942,7 +1942,7 @@
         "warns": 0,
         "rows": 202,
         "profile": "antigravity_theme",
-        "total_ms": 6337.496679000025,
+        "total_ms": 373.48769999994147,
         "timings": {
           "brass_low": 0.0,
           "cello_pulse": 0.0,
@@ -5825,8 +5825,8 @@
       },
       "mix": {
         "stage": "mix",
-        "fails": 2,
-        "warns": 40,
+        "fails": 1,
+        "warns": 39,
         "metrics": [
           {
             "row": "clicks",
@@ -5839,17 +5839,17 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 766 event(s) rejected as a dense burst, 106 as a steep attack; max cluster span 1.497 ms"
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 755 event(s) rejected as a dense burst, 108 as a steep attack; max cluster span 1.497 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -14.230488512949357,
+            "value": -14.2128785162306,
             "unit": "LUFS",
             "threshold": -14.0,
-            "margin": -2.269511487050643,
+            "margin": -2.2871214837694005,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-14.2 LUFS vs target -14.0 (tolerance 2.5 LU)"
@@ -5859,10 +5859,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.5007482700741783,
+            "value": -1.5007488854378301,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -0.0007482700741783255,
+            "margin": -0.0007488854378301379,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -5898,10 +5898,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 51.7064740878608,
+            "value": 51.706247241494886,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -39.7064740878608,
+            "margin": -39.706247241494886,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "end level -93.0 dBFS (limit -45), decay over final 300 ms 51.7 dB (limit 12); natural release"
@@ -5924,10 +5924,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 4.442838499865061e-06,
+            "value": 4.1940456526152864e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009955571615001349,
+            "margin": -0.0009958059543473848,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -5950,56 +5950,56 @@
                 "start_s": 0.0,
                 "end_s": 15.0,
                 "energy": 0.25,
-                "level_db": -28.532587083531965
+                "level_db": -28.511718567971904
               },
               {
                 "name": "Ascent",
                 "start_s": 15.0,
                 "end_s": 30.0,
                 "energy": 0.5,
-                "level_db": -18.182794920131542
+                "level_db": -18.161890635323356
               },
               {
                 "name": "Orbit",
                 "start_s": 30.0,
                 "end_s": 48.75,
                 "energy": 0.8,
-                "level_db": -19.926112947003315
+                "level_db": -19.905208434971048
               },
               {
                 "name": "Singularity",
                 "start_s": 48.75,
                 "end_s": 58.5938,
                 "energy": 1.0,
-                "level_db": -13.600126448723797
+                "level_db": -13.611815016123353
               },
               {
                 "name": "Horizon",
                 "start_s": 58.5938,
                 "end_s": 62.3438,
                 "energy": 0.3,
-                "level_db": -22.593750361812315
+                "level_db": -22.57274821992216
               },
               {
                 "name": "Debris",
                 "start_s": 62.3438,
                 "end_s": 73.5938,
                 "energy": 0.3,
-                "level_db": -26.238398987352213
+                "level_db": -26.215866307647218
               },
               {
                 "name": "Escape",
                 "start_s": 73.5938,
                 "end_s": 99.8438,
                 "energy": 0.85,
-                "level_db": -16.145090500462207
+                "level_db": -16.12427220831865
               },
               {
                 "name": "Drift",
                 "start_s": 99.8438,
                 "end_s": 118.5938,
                 "energy": 0.25,
-                "level_db": -27.245377899828114
+                "level_db": -27.224474803184982
               }
             ]
           }
@@ -6287,6 +6287,14 @@
       "failing": [
         "spatial.z_separation: \"piano_arp\" and \"sing_trombones\", \"organ_chords\" and \"sing_contrabass\", \"debris_oboe\" and \"organ_pedal\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.82) and sit 9 deg apart (azimuth 5, elevation 8); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth",
         "vocal: vocal \"choir_oohs\": note level vs velocity correlation 0.49 (min 0.5); levels are being normalised or flattened"
+      ]
+    },
+    {
+      "attempt": 35,
+      "time": "2026-12-09T09:53:08Z",
+      "fails": 1,
+      "failing": [
+        "spatial.z_separation: \"cello_pulse\" and \"sing_trombones\", \"sing_violins_cluster\" and \"strings_theme\" both hold the 500-4000 Hz band in the climax (envelope overlap 0.54) and sit 15 deg apart (azimuth 15, elevation 0); the limit is 25 deg apart or 15 deg of height. Give one part an elevated arc (for a strings-versus-low-brass collision: strings out at about +-50 deg azimuth, +25..35 deg elevation; low brass and timpani anchored at about +-20 deg, -10..0 deg) or move one 25 deg or more in azimuth"
       ]
     }
   ]
