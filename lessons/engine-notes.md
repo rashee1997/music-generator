@@ -136,4 +136,13 @@ lessons:
   fix: breathing.inhale_floor_hold_s (default 1.5 s, an estimate) keeps the floor only that long around a phrase, ramped; null keeps the old behaviour.
   avoid: Lowering inhale_floor_db for every voice (the air in a one-second gap is right), or gating the stem in the mix.
   evidence: tests/test_vocals_engine.py test_a_long_rest_is_silent_not_a_hiss_bed; projects/antigravity_vsco render 8.
+- id: E18
+  title: The recorded-part tail gate read the raw sample and pumped every VSCO part
+  keywords: [wind, bare mic, flutter, pumping, tail gate, expander, recorded_wet, VSCO, zero crossing]
+  symptom: A VSCO render sounded like a bare microphone in heavy wind, though the plain stems summed (even through the same hall IR) sounded clean.
+  cause: mix_engine wet_tail_gate (runs only on recorded_wet parts) compared each raw sample with -55 dBFS. A waveform crosses zero every cycle, so the gain fell to nothing there and spent 120 ms recovering; on the real stems that added 4-19 dB of 4-30 Hz flutter and cost 5-12 dB of level, which gain staging then lifted back up with the noise.
+  check: A/B the same 10 s as plain summed stems against the pipeline mix; measure 4-30 Hz modulation per band; then run each chain stage on one stem.
+  fix: The gate follows an envelope (block peaks at the control rate, 5/80 ms follower) and smooths its gain (20 ms down, release_ms up). Tests use sine tones, not DC, which never cross zero.
+  avoid: Turning the gate off, or a master-side fix; test a level detector with DC only.
+  evidence: tests/test_recorded_wet_dsp.py TailGate tone tests (fail on the old code); organ_chords flutter -21.4 -> -2.5 dB old, -21.3 new.
 ---

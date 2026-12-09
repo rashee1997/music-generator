@@ -107,6 +107,25 @@ class TailGate(unittest.TestCase):
         y = dsp_utils.wet_tail_gate(x, SR, {'threshold_db': -55.0, 'release_ms': 10.0, 'ratio': 4.0})
         np.testing.assert_allclose(y, x, atol=1e-6)
 
+    def test_a_tone_above_the_threshold_is_not_chopped_at_its_zero_crossings(self):
+        # the first version read the raw sample: every zero crossing of a waveform dropped the gain to nothing
+        t = np.arange(SR) / SR
+        tone = (10 ** (-40 / 20) * np.sin(2 * np.pi * 220.0 * t)).astype(np.float32)
+        x = np.stack([tone, tone], 1)
+        y = dsp_utils.wet_tail_gate(x, SR, {'threshold_db': -55.0, 'release_ms': 120.0, 'ratio': 4.0})
+        np.testing.assert_allclose(y[SR // 10:], x[SR // 10:], atol=1e-6)
+
+    def test_a_quiet_tail_is_pushed_down_smoothly_not_pumped(self):
+        t = np.arange(SR) / SR
+        tone = (10 ** (-70 / 20) * np.sin(2 * np.pi * 220.0 * t)).astype(np.float32)
+        x = np.stack([tone, tone], 1)
+        y = dsp_utils.wet_tail_gate(x, SR, {'threshold_db': -55.0, 'release_ms': 120.0, 'ratio': 4.0})
+        seg = np.abs(y[SR // 2:, 0]) / np.maximum(np.abs(x[SR // 2:, 0]), 1e-12)
+        on = np.abs(x[SR // 2:, 0]) > 0.5 * float(np.abs(x).max())          # gain read where the tone is not near zero
+        g = seg[on]
+        self.assertLess(float(np.median(g)), 0.5)                            # pushed down
+        self.assertLess(float(g.max() / max(g.min(), 1e-12)), 1.5)          # one steady gain, not a pumping one
+
     def test_it_never_closes_to_silence(self):
         x = np.full((SR, 2), 1e-6, np.float32)
         y = dsp_utils.wet_tail_gate(x, SR, {'threshold_db': -55.0, 'release_ms': 10.0, 'ratio': 4.0})

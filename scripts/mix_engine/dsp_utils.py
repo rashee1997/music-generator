@@ -618,26 +618,38 @@ def wet_tail_gate(x, sr, cfg):
     A sampled part's own tail has no note to end it, so ten voices' halls overlap between phrases and every level
     stage above them lifts them together (F3/F9 in the VSCO audit). This is a downward expander, not a gate: it
     never closes to silence, so a quiet phrase does not step in and out.
+
+    The level it compares with the threshold is an ENVELOPE (block peaks at the control rate, a peak follower with
+    `detect_attack_ms` / `detect_release_ms`), never the raw sample. The first version read |x| sample by sample: a
+    waveform passes zero every cycle, so the gain fell to nothing at each zero crossing and spent `release_ms`
+    climbing back, pumping every recorded part (measured on a VSCO viola bed: -13 dB of level, +7 to +9 dB of
+    4-30 Hz flutter; heard as "a bare microphone in heavy wind"). The gain is then smoothed: down over `attack_ms`,
+    up over `release_ms`.
     """
     x = to_stereo(x)
     if not len(x):
         return x
-    thr_db = float((cfg or {}).get('threshold_db', -55.0))
-    ratio = max(1.0, float((cfg or {}).get('ratio', 4.0)))
-    rel_ms = max(1.0, float((cfg or {}).get('release_ms', 120.0)))
+    cfg = cfg or {}
+    thr_db = float(cfg.get('threshold_db', -55.0))
+    ratio = max(1.0, float(cfg.get('ratio', 4.0)))
+    rel_ms = max(1.0, float(cfg.get('release_ms', 120.0)))
+    att_ms = max(1.0, float(cfg.get('attack_ms', 20.0)))
     thr = 10.0 ** (thr_db / 20.0)
-    env = np.max(np.abs(x), axis=1).astype(np.float32)
-    under = np.minimum(1.0, env / max(thr, 1e-9))                  # 1 at the threshold, 0 in silence
-    g = np.where(env < thr, np.power(np.maximum(under, 1e-6), ratio - 1.0), 1.0).astype(np.float32)
-    # release smoothing on the way up (gain returning to 1): one pole at `release_ms`, instant on the way down
-    a = float(np.exp(-1.0 / max(1.0, rel_ms * 1e-3 * sr)))
-    out = np.empty_like(g)
-    prev = 1.0
-    for i in range(len(g)):
-        v = g[i]
-        prev = v if v < prev else a * prev + (1.0 - a) * v
-        out[i] = prev
-    return (x * out[:, None]).astype(np.float32)
+    rate = float(dsp.CONTROL_RATE)
+    blk = max(1, int(sr // rate))
+    mono = np.abs(x).max(axis=1)
+    n = len(mono) // blk + 1
+    peaks = np.pad(mono, (0, n * blk - len(mono))).reshape(n, blk).max(1)
+    env = dsp._follow_rows(peaks[:, None].astype(np.float64), rate, float(cfg.get('detect_attack_ms', 5.0)),
+                           float(cfg.get('detect_release_ms', 80.0)))[:, 0]
+    env[0] = peaks[0]                                  # start from the material, not from rest
+    under = np.minimum(1.0, env / max(thr, 1e-9))      # 1 at the threshold, 0 in silence
+    g = np.where(env < thr, np.power(np.maximum(under, 1e-6), ratio - 1.0), 1.0)
+    # gain smoothing: falls over attack_ms, returns over release_ms (a follower on 1 - g, so "attack" is the dip)
+    dip = dsp._follow_rows((1.0 - g)[:, None], rate, att_ms, rel_ms)[:, 0]
+    gs = np.clip(1.0 - dip, 1e-6, 1.0)
+    curve = np.interp(np.arange(len(mono)), np.arange(n) * blk + blk / 2, gs).astype(np.float32)
+    return (x * curve[:, None]).astype(np.float32)
 
 
 def reverb_send_level(spec, mx=None, space=None):
