@@ -26,7 +26,19 @@ What it implements (the SFZ v1/v2 opcodes a multisampled library uses):
     `#include`, `#define $name value` and `$name` substitution;
   * mapping - `key`, `lokey`/`hikey` (numbers or note names), `lovel`/`hivel`, `pitch_keycenter`, `pitch_keytrack`,
     `tune`, `transpose`, `offset`, `end`, `direction=reverse`;
-  * round robin - `seq_length`/`seq_position`; keyswitches - `sw_last`, `sw_lokey`, `sw_hikey`;
+  * round robin - `seq_length`/`seq_position`, and random round robin `lorand`/`hirand` (one seeded draw per note-on,
+    so two takes never sound together: playing both was a comb-filtered, chorused "FM radio" tone on every VSCO
+    staccato, pizzicato and spiccato patch); keyswitches - `sw_last`, `sw_lokey`, `sw_hikey`, `sw_default`
+    (a KS patch was silent until a keyswitch was pressed), and a track's `keyswitches` map read from each note's `art`;
+  * controllers - `loccN`/`hiccN` region ranges and the crossfade set `xfin_loccN`, `xfin_hiccN`, `xfout_loccN`,
+    `xfout_hiccN`, `xfin/xfout_lovel/hivel`, `xf_cccurve`, `xf_velcurve`. The track's dynamics curve is the value of its
+    `cc` controller; when the patch reads that controller the crossfade carries the dynamics (a modwheel patch changes
+    timbre with the arc, as in sfizz) and the relative level ride is not applied on top;
+  * loops from the WAV `smpl` chunk when the .sfz gives none (an absent `loop_mode` follows the file, as SFZ v1 says),
+    an opt-in crossfaded `auto_loop` for libraries recorded without loops, and a fade where a sample runs out under a
+    held note instead of a held last value (a DC step and a sudden silence);
+  * a release floor (`play.min_release_s`), a repeated pitch releasing the voice it replaces (`play.same_key`), a
+    voice-steal at `polyphony`, and four-point cubic reads with an anti-alias low-pass when a sample is pitched up;
   * release samples - `trigger=release` (with `rt_decay`), played and panned from the note-off;
   * choke groups - `group`, `off_group`, `off_time`;
   * sample playback - `loop_mode` (`no_loop`, `one_shot`, `loop_continuous`, `loop_sustain`), `loop_start`,
@@ -39,13 +51,10 @@ What it implements (the SFZ v1/v2 opcodes a multisampled library uses):
 
 Limits, stated rather than hidden (sfizz_render still does these):
 
-  * no CC1/CC11 crossfade. The dynamics arc is a relative level curve over the rendered note (the same compromise the
-    previous CPU path made), so a modwheel patch keeps its base timbre;
+  * a controller value is read per sample for crossfades but once, at the note-on, for locc/hicc selection;
   * no pitch bend, no sustain pedal: the score's own note lengths are what sounds;
-  * loop points stored in the audio file's metadata are not read (soundfile does not expose them): a looping region
-    needs `loop_start`/`loop_end`, otherwise the sample plays whole;
-  * the `xfade_*`, `lorand`/`hirand` and ARIA-only modulations are not applied; a region that depends on one plays
-    without it.
+  * ARIA-only modulations, `*_oncc` modulation targets and `amp_velcurve_N` are not applied; a region that depends on
+    one plays without it.
 
 Nothing here writes a file or opens an audio device. Output is deterministic: the same events and the same library
 give the same samples, in the same order.
@@ -53,11 +62,12 @@ give the same samples, in the same order.
 import math
 import os
 import re
+import zlib
 from pathlib import Path
 
 import numpy as np
 
-VERSION = '1.0'
+VERSION = '2.0'
 _SAMPLE_CACHE = {}
 _CACHE_MAX = 8                       # loaded samples kept alive; one patch reuses a few
 _PATCH_CACHE = {}                    # (path, mtime, size) -> Patch
@@ -224,6 +234,23 @@ def _sample_path(value, base):
     return path if path.is_absolute() else (base / path)
 
 
+_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc)(\d+)$')
+
+
+def _cc_ops(raw):
+    """{kind: {cc number: value}} for the per-controller opcodes a region carries (locc/hicc and the xfade set)."""
+    out = {}
+    for k, v in raw.items():
+        m = _CC_OP.match(k)
+        if not m:
+            continue
+        try:
+            out.setdefault(m.group(1), {})[int(m.group(2))] = float(v)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
 def _region(raw, base):
     """One region's opcodes as typed values, with the format defaults applied."""
     g = raw.get
@@ -231,8 +258,22 @@ def _region(raw, base):
     lokey = _pitch(g('lokey'), key if key is not None else 0)
     hikey = _pitch(g('hikey'), key if key is not None else 127)
     center = _pitch(g('pitch_keycenter'), key if key is not None else 60)
-    loop_mode = str(g('loop_mode', 'no_loop')).strip().lower()
+    # An absent loop_mode means "what the sample says" (SFZ v1): looped when the file carries a `smpl` loop. It is
+    # resolved when the sample is first read, so None is kept here.
+    loop_mode = str(g('loop_mode')).strip().lower() if g('loop_mode') is not None else None
+    cc = _cc_ops(raw)
     return {
+        'lorand': _num(raw, 'lorand', 0.0), 'hirand': _num(raw, 'hirand', 1.0),
+        'locc': cc.get('locc', {}), 'hicc': cc.get('hicc', {}),
+        'xfin_locc': cc.get('xfin_locc', {}), 'xfin_hicc': cc.get('xfin_hicc', {}),
+        'xfout_locc': cc.get('xfout_locc', {}), 'xfout_hicc': cc.get('xfout_hicc', {}),
+        'xfin_lovel': _num(raw, 'xfin_lovel', 0.0), 'xfin_hivel': _num(raw, 'xfin_hivel', 0.0),
+        'xfout_lovel': _num(raw, 'xfout_lovel', 127.0), 'xfout_hivel': _num(raw, 'xfout_hivel', 127.0),
+        'xf_velcurve': str(g('xf_velcurve', 'power')).strip().lower(),
+        'xf_cccurve': str(g('xf_cccurve', 'power')).strip().lower(),
+        'sw_default': _pitch(g('sw_default'), None),
+        'note_polyphony': int(_num(raw, 'note_polyphony', 0)) or None,
+        'release_set': 'ampeg_release' in raw,
         'sample': _sample_path(g('sample'), base),
         'lokey': min(lokey, hikey), 'hikey': max(lokey, hikey),
         'lovel': int(_num(raw, 'lovel', 0)), 'hivel': int(_num(raw, 'hivel', 127)),
@@ -317,6 +358,11 @@ def parse_patch(path):
             regions.append(_region(raw, base))
         # <curve>, <effect>, <midi> and ARIA headers carry no playable region
     patch = Patch(path, regions, control, base)
+    patch.sw_default = next((r['sw_default'] for r in regions if r.get('sw_default') is not None), None)
+    patch.cc_used = set()
+    for r in regions:
+        for k in ('locc', 'hicc', 'xfin_locc', 'xfin_hicc', 'xfout_locc', 'xfout_hicc'):
+            patch.cc_used.update(r[k])
     if len(_PATCH_CACHE) > 64:
         _PATCH_CACHE.clear()
     _PATCH_CACHE[key] = patch
@@ -347,6 +393,163 @@ def _load_sample(path):
     got = (data, float(fs), np.arange(len(data), dtype=np.float64))
     _SAMPLE_CACHE[key] = got
     return got
+
+
+_LOOP_CACHE = {}
+_AA_CACHE = {}
+_XF_CACHE = {}
+
+
+def smpl_loop(path):
+    """(start, end) frames of the first loop in a WAV file's `smpl` chunk, or None. soundfile does not expose the
+    chunk, so it is read here: RIFF chunks are walked, the smpl header is 36 bytes, each loop record 24 bytes with its
+    start and end at bytes 8 and 12 (Microsoft RIFF `smpl` chunk layout)."""
+    key = str(path)
+    if key in _LOOP_CACHE:
+        return _LOOP_CACHE[key]
+    loop = None
+    try:
+        import struct
+        with open(path, 'rb') as f:
+            head = f.read(12)
+            if head[:4] == b'RIFF' and head[8:12] == b'WAVE':
+                while True:
+                    ch = f.read(8)
+                    if len(ch) < 8:
+                        break
+                    cid, n = ch[:4], struct.unpack('<I', ch[4:8])[0]
+                    if cid == b'smpl':
+                        body = f.read(n)
+                        if len(body) >= 60 and struct.unpack('<I', body[28:32])[0] >= 1:
+                            s, e = struct.unpack('<II', body[44:52])
+                            if e > s:
+                                loop = (int(s), int(e))
+                        break
+                    f.seek(n + (n & 1), 1)
+    except (OSError, ValueError):
+        loop = None
+    _LOOP_CACHE[key] = loop
+    return loop
+
+
+def _antialiased(path, data, fs, step):
+    """The sample low-passed below the Nyquist of its transposed playback, so a note pitched up does not fold its
+    top octave back into the audible band (linear and cubic readers do not band-limit). Only when the read step is
+    above 1; cached per sample and per quarter-step bucket."""
+    if step <= 1.02:
+        return data
+    bucket = round(step * 4) / 4.0
+    key = (str(path), bucket)
+    got = _AA_CACHE.get(key)
+    if got is not None:
+        return got
+    from scipy.signal import butter, sosfilt
+    fc = 0.45 * fs / max(bucket, 1.0)
+    sos = butter(8, fc, btype='lowpass', fs=fs, output='sos')
+    got = sosfilt(sos, data, axis=0).astype(np.float32)
+    if len(_AA_CACHE) > 32:
+        _AA_CACHE.pop(next(iter(_AA_CACHE)))
+    _AA_CACHE[key] = got
+    return got
+
+
+def _xfade_loop(path, data, ls, le, xf):
+    """A copy of the sample whose loop end is equal-power crossfaded into the audio just before the loop start, so the
+    jump from le back to ls is seamless (the standard sampler loop crossfade; soundbank_build.loop_crossfade does the
+    same when a bank is built)."""
+    key = (str(path), ls, le, xf)
+    got = _XF_CACHE.get(key)
+    if got is not None:
+        return got
+    xf = int(min(xf, ls, le - ls - 1))
+    out = data.copy()
+    if xf >= 16:
+        t = np.linspace(0.0, 1.0, xf, dtype=np.float32)[:, None]
+        fade_out, fade_in = np.cos(t * np.pi / 2), np.sin(t * np.pi / 2)
+        out[le - xf + 1:le + 1] = data[le - xf + 1:le + 1] * fade_out + data[ls - xf + 1:ls + 1] * fade_in
+    if len(_XF_CACHE) > 32:
+        _XF_CACHE.pop(next(iter(_XF_CACHE)))
+    _XF_CACHE[key] = out
+    return out
+
+
+def _cubic_read(data, pos):
+    """Four-point cubic Hermite (Catmull-Rom) read of `data` at fractional positions: flatter passband and much lower
+    images than linear interpolation, at four reads per output sample."""
+    n = len(data)
+    i = np.floor(pos).astype(np.int64)
+    f = (pos - i).astype(np.float32)[:, None]
+    x0 = data[np.clip(i - 1, 0, n - 1)]
+    x1 = data[np.clip(i, 0, n - 1)]
+    x2 = data[np.clip(i + 1, 0, n - 1)]
+    x3 = data[np.clip(i + 2, 0, n - 1)]
+    c1 = 0.5 * (x2 - x0)
+    c2 = x0 - 2.5 * x1 + 2.0 * x2 - 0.5 * x3
+    c3 = 0.5 * (x3 - x0) + 1.5 * (x1 - x2)
+    return (((c3 * f + c2) * f + c1) * f + x1).astype(np.float32)
+
+
+# Playback options a track's sfz block (or its library preset) can set; every one is data, read by render_track.
+#   min_release_s   - the shortest release a note gets at its note-off; a patch with no ampeg_release would otherwise
+#                     stop dead (SFZ default 0.001 s), cutting the room the sample was recorded in
+#   auto_loop       - for a library recorded without loops (VSCO 2 CE): when a note outlasts its sample, loop the
+#                     steady middle of the recording with a crossfade instead of letting it run out
+#   sample_end_fade_s - when a sample runs out under a held note and no loop is possible, fade its last frames
+#                     instead of holding the last value (a DC step and a silence)
+#   same_key        - "release": a repeated pitch releases the voice it replaces (one string cannot sound twice);
+#                     "stack": every note rings on (the old behaviour)
+#   interp          - "cubic" (default) or "linear"
+PLAY_DEFAULTS = dict(min_release_s=0.03, sample_end_fade_s=0.04, same_key='release', same_key_release_s=0.12,
+                     interp='cubic', auto_loop=None)
+AUTO_LOOP_DEFAULTS = dict(start_frac=0.35, end_frac=0.8, xfade_s=0.35, min_loop_s=0.6)
+STATS = {}
+
+
+def _count(key, n=1):
+    STATS[key] = STATS.get(key, 0) + n
+
+
+def play_options(blk):
+    """PLAY_DEFAULTS overlaid by the block's `play` object (a library preset's `play` is merged in by sfz_render)."""
+    opts = dict(PLAY_DEFAULTS)
+    raw = (blk or {}).get('play') or {}
+    unknown = sorted(set(raw) - set(PLAY_DEFAULTS))
+    if unknown:
+        raise ValueError(f'sfz play takes only {", ".join(sorted(PLAY_DEFAULTS))} (got {", ".join(unknown)})')
+    opts.update(raw)
+    al = opts.get('auto_loop')
+    if al is True:
+        opts['auto_loop'] = dict(AUTO_LOOP_DEFAULTS)
+    elif isinstance(al, dict):
+        bad = sorted(set(al) - set(AUTO_LOOP_DEFAULTS))
+        if bad:
+            raise ValueError(f'auto_loop takes only {", ".join(sorted(AUTO_LOOP_DEFAULTS))} (got {", ".join(bad)})')
+        opts['auto_loop'] = dict(AUTO_LOOP_DEFAULTS, **al)
+    elif al not in (None, False):
+        raise ValueError(f'auto_loop must be true, false or an object, got {al!r}')
+    else:
+        opts['auto_loop'] = None
+    if opts['same_key'] not in ('release', 'stack'):
+        raise ValueError('same_key must be "release" or "stack"')
+    if opts['interp'] not in ('cubic', 'linear'):
+        raise ValueError('interp must be "cubic" or "linear"')
+    return opts
+
+
+def _xf_gain(x, lo_in, hi_in, lo_out, hi_out, curve):
+    """SFZ crossfade gain for a controller or velocity value x (array or scalar): fades in over [lo_in, hi_in] and out
+    over [lo_out, hi_out]; 'power' is the equal-power curve (sqrt), 'gain' linear."""
+    x = np.asarray(x, dtype=np.float64)
+    g = np.ones_like(x)
+    if hi_in > lo_in:
+        g = g * np.clip((x - lo_in) / (hi_in - lo_in), 0.0, 1.0)
+    elif hi_in == lo_in and hi_in > 0:
+        g = g * (x >= hi_in)
+    if hi_out > lo_out:
+        g = g * np.clip((hi_out - x) / (hi_out - lo_out), 0.0, 1.0)
+    elif hi_out == lo_out and lo_out < 127:
+        g = g * (x <= lo_out)
+    return np.sqrt(g) if curve == 'power' else g
 
 
 def _biquad(kind, fc, q, sr):
@@ -429,8 +632,11 @@ def _env_gain(times, delay, hold, attack, decay, sustain):
 
 
 # ------------------------------------------------------------------ one voice
-def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level):
-    """(audio [n,2] float32, onset seconds) for one region playing one note."""
+def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True):
+    """(audio [n,2] float32, onset seconds) for one region playing one note.
+
+    `opts` are the playback options (`play_options`); `level_curve` False skips the relative dynamics curve, for a patch
+    whose own controller crossfade already carries the track's dynamics."""
     data, fs, axis = _load_sample(reg['sample'])
     n_src = len(data)
     start = int(np.clip(reg['offset'], 0, n_src - 1))
@@ -442,7 +648,12 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level):
 
     # one_shot (and every release sample) plays the whole sample and ignores note-off; the rest hold until the
     # note ends, then take their release
-    one_shot = reg['loop_mode'] == 'one_shot' or reg['trigger'].startswith('release')
+    opts = PLAY_DEFAULTS if opts is None else opts
+    file_loop = smpl_loop(reg['sample'])
+    mode = reg['loop_mode']
+    if mode is None:                                  # SFZ: no loop_mode means the sample's own loop, if it has one
+        mode = 'loop_continuous' if file_loop else 'no_loop'
+    one_shot = mode == 'one_shot' or reg['trigger'].startswith('release')
     if one_shot:
         n_hold = max(1, int(round((stop - start) / step)))
         n_rel = 0
@@ -450,23 +661,46 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level):
         dur = max(0.02, float(off_s) - float(on_s))
         n_hold = max(1, int(round(dur * sr)))
         rel_s = _seconds(reg['release'], sample_s) + max(0.0, reg['vel2release']) * max(0.0, (127 - vel) / 127.0)
+        rel_s = max(rel_s, float(opts.get('min_release_s') or 0.0))
         n_rel = int(round(rel_s * sr)) if rel_s * sr > 8 else 0
 
-    mode = reg['loop_mode']
     looping = mode in ('loop_continuous', 'loop_sustain')
-    ls = max(0, reg['loop_start'])
-    le = reg['loop_end'] if reg['loop_end'] > 0 else stop - 1
+    if reg['loop_end'] > 0:
+        ls, le = max(0, reg['loop_start']), reg['loop_end']
+    elif file_loop:
+        ls, le = file_loop
+    else:
+        ls, le = max(0, reg['loop_start']), stop - 1
     le = int(min(max(le, ls), n_src - 1))
     looping = looping and le > ls
+    # A note held past the end of a sample recorded without a loop: loop the steady middle with a crossfade (opt-in
+    # per library), so a long note keeps sounding instead of running out into silence.
+    al = opts.get('auto_loop')
+    # only the HELD part decides: a short note whose release outlasts its recording just lets the recording's own
+    # decay finish (a spiccato's 4 s release over a 1 s sample is not a reason to loop it)
+    needed = (start + step * n_hold) > (stop - 1)
+    if not looping and not one_shot and not reg['reverse'] and al and needed:
+        a0 = start + int(float(al['start_frac']) * (stop - start))
+        a1 = start + int(float(al['end_frac']) * (stop - start))
+        if (a1 - a0) / fs >= float(al['min_loop_s']):
+            ls, le, looping = a0, a1, True
+            data = _xfade_loop(reg['sample'], data, ls, le, int(float(al['xfade_s']) * fs))
+            _count('auto_looped')
+    elif needed and not looping and not one_shot:
+        _count('sample_ran_out')
     span = float(le - ls + 1)
 
     idx = start + step * np.arange(n_hold, dtype=np.float64)
     if reg['reverse']:
         idx = (stop - 1) - (idx - start)
+    ran_out_at = None
     if looping:
         over = idx > le
         idx[over] = ls + np.mod(idx[over] - ls, span)
     else:
+        past = np.nonzero(idx > stop - 1)[0]
+        if len(past) and not reg['reverse']:
+            ran_out_at = int(past[0])
         np.minimum(idx, stop - 1, out=idx)
 
     if n_rel:
@@ -475,7 +709,12 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level):
         elif reg['reverse']:
             rel_pos = np.maximum(idx[-1] - step * np.arange(1, n_rel + 1), start)
         else:
-            rel_pos = np.minimum(idx[-1] + step * np.arange(1, n_rel + 1), stop - 1)
+            rel_pos = idx[-1] + step * np.arange(1, n_rel + 1)
+            if ran_out_at is None:
+                p2 = np.nonzero(rel_pos > stop - 1)[0]
+                if len(p2):
+                    ran_out_at = n_hold + int(p2[0])
+            rel_pos = np.minimum(rel_pos, stop - 1)
         pos = np.concatenate([idx, rel_pos])
     else:
         pos = idx
@@ -488,9 +727,22 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level):
     else:
         gain = gain_pre
 
-    y = np.empty((len(pos), 2), np.float32)
-    for c in range(2):
-        y[:, c] = np.interp(pos, axis, data[:, c])
+    if ran_out_at is not None:
+        # the recording has ended under the note: fade its last frames to zero instead of holding the final value
+        # (which is a DC step, then a dead silence, then a thump when the release fades that step out)
+        k = max(2, int(float(opts.get('sample_end_fade_s') or 0.0) * sr))
+        a = max(0, ran_out_at - k)
+        gain = gain.copy()
+        gain[a:ran_out_at] *= np.linspace(1.0, 0.0, ran_out_at - a)
+        gain[ran_out_at:] = 0.0
+
+    src = _antialiased((reg['sample'], ls, le) if looping else reg['sample'], data, fs, step) if opts.get('interp', 'cubic') == 'cubic' else data
+    if opts.get('interp', 'cubic') == 'cubic':
+        y = _cubic_read(src, pos)
+    else:
+        y = np.empty((len(pos), 2), np.float32)
+        for c in range(2):
+            y[:, c] = np.interp(pos, axis, src[:, c])
     y *= gain[:, None].astype(np.float32)
 
     vg = (max(0.0, float(vel)) / 127.0) ** (2.0 * max(0.0, reg['amp_veltrack']) / 100.0)
@@ -503,17 +755,20 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level):
     y[:, 0] *= np.float32(gl)
     y[:, 1] *= np.float32(gr)
 
-    # dynamics: a relative level curve over the note (this engine has no CC crossfade)
+    # dynamics: a relative level curve over the note, unless the patch's own controller crossfade carries them
+    if not level_curve:
+        return y, float(on_s)
     lv0 = _level(dyn_level, on_s)
-    if abs(lv0 - 1.0) > 1e-6:
-        t_axis = float(on_s) + np.arange(len(y), dtype=np.float64) / sr
-        try:
-            curve = np.asarray(dyn_level(t_axis), dtype=np.float64)
-            if curve.shape != t_axis.shape:
-                curve = np.full(len(t_axis), float(np.mean(curve)))
-            y *= np.clip(curve / lv0, 0.05, 4.0)[:, None].astype(np.float32)
-        except Exception:
-            y *= np.float32(1.0 / lv0)
+    t_axis = float(on_s) + np.arange(len(y), dtype=np.float64) / sr
+    try:
+        curve = np.asarray(dyn_level(t_axis), dtype=np.float64)
+        if curve.shape != t_axis.shape:
+            curve = np.full(len(t_axis), float(np.mean(curve)))
+        rel = np.clip(curve / lv0, 0.05, 4.0)
+        if np.ptp(rel) > 1e-6 or abs(rel[0] - 1.0) > 1e-6:   # a flat curve leaves the samples untouched
+            y *= rel[:, None].astype(np.float32)
+    except Exception:
+        pass
     return y, float(on_s)
 
 
@@ -551,7 +806,24 @@ def _sw_range(patch):
     return (min(los) if los else 0, max(his))
 
 
-def _candidates(patch, pitch, vel, last_sw):
+CC_INITIAL = {7: 100.0, 10: 64.0, 11: 127.0}      # MIDI's power-on controller values; every other controller starts at 0
+
+
+def _cc_ok(r, cc_now):
+    """locc/hicc: the region plays only while each named controller is inside its range."""
+    for n, lo in r['locc'].items():
+        if cc_now(n) < lo:
+            return False
+    for n, hi in r['hicc'].items():
+        if cc_now(n) > hi:
+            return False
+    return True
+
+
+def _candidates(patch, pitch, vel, last_sw, rand=None, cc_now=None):
+    """Regions a note-on triggers. `rand` is the note's one random number in [0, 1) (SFZ draws one per note-on and
+    every lorand/hirand range is tested against it, so two takes of a round robin never sound together); None keeps
+    the old behaviour (no random filter). `cc_now(n)` is the value of controller n at the note-on."""
     out = []
     for r in patch.regions:
         if r['trigger'] != 'attack' or r['sample'] is None:
@@ -560,14 +832,34 @@ def _candidates(patch, pitch, vel, last_sw):
             continue
         if r['sw_last'] is not None and last_sw != r['sw_last']:
             continue
+        if rand is not None and not (r.get('lorand', 0.0) <= rand < r.get('hirand', 1.0)
+                                     or (rand >= 1.0 and r.get('hirand', 1.0) >= 1.0)):
+            continue
+        if cc_now is not None and not _cc_ok(r, cc_now):
+            continue
         out.append(r)
     return out
 
 
-def _release_candidates(patch, pitch, vel):
+def _release_candidates(patch, pitch, vel, rand=None):
     return [r for r in patch.regions
             if r['trigger'] in ('release', 'release_key') and r['sample'] is not None
-            and r['lokey'] <= pitch <= r['hikey'] and r['lovel'] <= vel <= r['hivel']]
+            and r['lokey'] <= pitch <= r['hikey'] and r['lovel'] <= vel <= r['hivel']
+            and (rand is None or r.get('lorand', 0.0) <= rand < r.get('hirand', 1.0))]
+
+
+def _xfade_curve(r, vel, cc_curve):
+    """The region's crossfade gain for this note: a scalar for velocity crossfades, times a per-sample curve for each
+    controller crossfade (`cc_curve(n)` is that controller's value over the voice). 1.0 when the region has none."""
+    g = 1.0
+    if r['xfin_hivel'] > 0 or r['xfout_lovel'] < 127:
+        g = float(_xf_gain(vel, r['xfin_lovel'], r['xfin_hivel'], r['xfout_lovel'], r['xfout_hivel'], r['xf_velcurve']))
+    nums = set(r['xfin_locc']) | set(r['xfout_locc']) | set(r['xfin_hicc']) | set(r['xfout_hicc'])
+    for n in nums:
+        x = cc_curve(n)
+        g = g * _xf_gain(x, r['xfin_locc'].get(n, 0.0), r['xfin_hicc'].get(n, 0.0),
+                         r['xfout_locc'].get(n, 127.0), r['xfout_hicc'].get(n, 127.0), r['xf_cccurve'])
+    return g
 
 
 # ------------------------------------------------------------------ track
@@ -601,8 +893,32 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
     if arch is None:
         arch = {'release_db': 2.5, 'release_s': 0.12}
 
+    opts = play_options(blk)
+    poly = max(1, int(polyphony or 256))
+    ccn = {'expression': 11, 'volume': 7, 'modwheel': 1}.get(str(blk.get('cc', 'expression')), None)
+    controls = {int(k): float(v) for k, v in (blk.get('controls') or {}).items()}
+    # the track's dynamics curve drives its controller only when the patch reads that controller (a crossfade or a
+    # locc/hicc range): then the patch, not a level ride, carries the dynamics, exactly as sfizz plays it
+    cc_driven = ccn is not None and ccn in getattr(patch, 'cc_used', set())
+
+    def cc_value(num, t):
+        """Controller `num` at time(s) t: the track's dynamics curve on its own controller, else a constant."""
+        if cc_driven and num == ccn:
+            try:
+                v = np.asarray(dyn_level(t), dtype=np.float64) * 127.0
+            except Exception:
+                v = np.asarray(127.0)
+            return np.clip(v, 0.0, 127.0)
+        return np.full(np.shape(t), controls.get(num, CC_INITIAL.get(num, 0.0)), dtype=np.float64) \
+            if np.ndim(t) else controls.get(num, CC_INITIAL.get(num, 0.0))
+
+    seed = zlib.crc32(f'{Path(patch_path).name}|{blk.get("seed", 0)}|{blk.get("rr_seed", 0)}'.encode())
+    rng = np.random.default_rng(seed)
+    uses_rand = any(r.get('lorand', 0.0) > 0.0 or r.get('hirand', 1.0) < 1.0 for r in patch.regions)
+    ks = {str(k): int(_pitch(v, v)) for k, v in (blk.get('keyswitches') or {}).items()}
+
     order = sorted(range(len(ev)), key=lambda i: float(ev[i]['t']))
-    last_sw, counters, active = None, {}, []
+    last_sw, counters, active = getattr(patch, 'sw_default', None), {}, []
     sw = _sw_range(patch)
 
     def place(voice):
@@ -623,6 +939,17 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 keep.append(v)
         active[:] = keep
 
+    def choke(v, at, fade_s):
+        """End a sounding voice at `at` with a fade of `fade_s` (it stays in the mix up to there)."""
+        cut = int(max(0, (at - v['at']) * sr))
+        if cut >= len(v['y']):
+            return False
+        k = min(len(v['y']) - cut, max(2, int(fade_s * sr)))
+        v['y'] = v['y'][:cut + k].copy()
+        v['y'][cut:] *= np.linspace(1.0, 0.0, k, dtype=np.float32)[:, None]
+        v['end'] = min(v['end'], at + fade_s)
+        return True
+
     for i in order:
         e = ev[i]
         p, vel, on = int(e['p']), int(np.clip(round(float(e['v'])), 1, 127)), float(e['t'])
@@ -630,7 +957,14 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         flush(on)
         if sw and sw[0] <= p <= sw[1]:
             last_sw = p
-        cands = _candidates(patch, p, vel, last_sw)
+            continue                                   # a keyswitch note selects; it does not sound
+        art = e.get('art')
+        if art is not None and str(art) in ks:
+            last_sw = ks[str(art)]
+        rand = float(rng.random()) if uses_rand else None
+        cands = _candidates(patch, p, vel, last_sw, rand=rand, cc_now=lambda num: float(cc_value(num, on)))
+        if uses_rand and cands:
+            _count('rand_selected')
         by_seq = {}
         for r in cands:
             by_seq.setdefault(r['seq_length'], []).append(r)
@@ -643,8 +977,22 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 chosen += hit or rs[:1]
             else:
                 chosen += rs
+        if chosen and opts['same_key'] == 'release':
+            for v in active:
+                if v.get('p') == p and v['reg']['trigger'] == 'attack' and v['at'] < on:
+                    if choke(v, on, float(opts['same_key_release_s'])):
+                        _count('same_key_released')
         for r in chosen:
-            y, at = _render_voice(r, p, vel, on, off, sr, dyn_level)
+            y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven)
+            if cc_driven or r['xfin_hivel'] > 0 or r['xfout_lovel'] < 127:
+                t_axis = on + np.arange(len(y), dtype=np.float64) / sr
+                g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis))
+                if np.ndim(g):
+                    y *= np.asarray(g, dtype=np.float32)[:, None]
+                elif g != 1.0:
+                    y *= np.float32(g)
+                if not np.any(y):
+                    continue
             y = _arch_gain(y, sr, arch)
             if r['group']:                             # this group chokes every sounding off_group of the same number
                 for v in list(active):
@@ -657,14 +1005,20 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                             v['end'] = on
                             place(v)
                         active.remove(v)
-            active.append({'y': y, 'at': at, 'reg': r, 'end': off + tail})
+            active.append({'y': y, 'at': at, 'reg': r, 'end': off + tail, 'p': p})
+        # polyphony: past the limit the oldest sounding voice is stolen with a short fade (a sampler's voice steal)
+        sounding = [v for v in active if v['at'] + len(v['y']) / sr > on and v['at'] <= on + 1e-9]
+        if len(sounding) > poly:
+            for v in sorted(sounding, key=lambda v: v['at'])[:len(sounding) - poly]:
+                if choke(v, on, 0.01):
+                    _count('voices_stolen')
         # release-trigger regions play from the note-off, with the note-on's velocity
-        for r in _release_candidates(patch, p, vel):
+        for r in _release_candidates(patch, p, vel, rand=rand):
             ring = _release_ring(r)
-            y, at = _render_voice(r, p, vel, off, off + ring, sr, lambda t: 1.0)
+            y, at = _render_voice(r, p, vel, off, off + ring, sr, lambda t: 1.0, opts=opts)
             if r['rt_decay']:
                 y *= np.float32(10.0 ** (-r['rt_decay'] * (off - on) / 20.0))
-            active.append({'y': y, 'at': at, 'reg': r, 'end': off + ring + 1.0})
+            active.append({'y': y, 'at': at, 'reg': r, 'end': off + ring + 1.0, 'p': None})
     flush(1e18)
 
     hp = float(blk.get('dc_hp_hz', 0.0) or 0.0)

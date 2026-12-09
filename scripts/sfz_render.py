@@ -257,7 +257,99 @@ def _is_mono(ev, tol=0.03):
     return all(b - a > tol for a, b in zip(ts, ts[1:]))
 
 
+# A score's articulation word -> the names a library's `articulations` map may use for it, best first. The last
+# resort for any word is the instrument's default patch.
+ART_ALIASES = {
+    'sustain': ('sustain', 'sus', 'arco', 'legato', 'long'),
+    'legato': ('legato', 'sustain', 'sus', 'arco', 'long'),
+    'long': ('sustain', 'legato', 'long'),
+    'staccato': ('staccato', 'spiccato', 'stac', 'short'),
+    'spiccato': ('spiccato', 'staccato', 'short'),
+    'short': ('staccato', 'spiccato', 'short'),
+    'marcato': ('marcato', 'staccato', 'spiccato', 'accent'),
+    'accent': ('marcato', 'staccato', 'accent'),
+    'pizz': ('pizz', 'pizzicato'),
+    'pizzicato': ('pizz', 'pizzicato'),
+    'tremolo': ('tremolo', 'trem', 'roll'),
+    'trem': ('tremolo', 'trem', 'roll'),
+    'roll': ('roll', 'tremolo'),
+    'muted': ('muted', 'mute', 'con_sordino', 'stopped'),
+    'stopped': ('stopped', 'muted', 'mute'),
+    'soft': ('sustain_soft', 'sustain'),
+    'sustain_soft': ('sustain_soft', 'sustain'),
+    'damped': ('staccato', 'spiccato', 'pizz'),
+}
+
+
+def patch_for_art(arts, art, default):
+    """The patch a note's `art` plays from an instrument's `articulations` map, or the default patch."""
+    if not art:
+        return arts.get(default) or next(iter(arts.values()))
+    a = str(art).strip().lower()
+    for name in (a,) + ART_ALIASES.get(a, ()):
+        if name in arts:
+            return arts[name]
+    return arts.get(default) or next(iter(arts.values()))
+
+
+def expand_block(blk):
+    """A track's sfz block with its library's data folded in: `instrument` resolves to a default patch and an
+    `articulations` map, and the library's (then the instrument's) `play` defaults sit under the block's own `play`.
+    A block with neither is returned unchanged, so every existing score plays exactly as before."""
+    blk = dict(blk)
+    entry = sfz_libs.registry().get(str(blk.get('library', '')).lower()) or {}
+    inst = None
+    if blk.get('instrument'):
+        inst = (entry.get('instruments') or {}).get(blk['instrument'])
+        if inst is None:
+            raise SfzUnavailable(f'library {blk.get("library")} has no instrument "{blk["instrument"]}". '
+                                 f'Known: {sorted(entry.get("instruments") or {})}')
+        arts = dict(inst['articulations'])
+        arts.update(blk.get('articulations') or {})
+        blk['articulations'] = arts
+        default = inst.get('default', next(iter(inst['articulations'])))
+        blk.setdefault('patch', arts.get(default))
+        blk.setdefault('articulation_default', default)
+        if 'trim_db' in inst:
+            blk.setdefault('trim_db', inst['trim_db'])
+    play = dict(entry.get('play') or {})
+    play.update((inst or {}).get('play') or {})
+    play.update(blk.get('play') or {})
+    if play:
+        blk['play'] = play
+    return blk
+
+
 def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
+    """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing.
+
+    A block with an `articulations` map (directly, or from a library `instrument`) is played as one sub-render per
+    patch: each note goes to the patch its `art` names (ART_ALIASES), so one part can move between sustain, spiccato,
+    pizzicato and tremolo like a real section, on libraries that keep each articulation in its own .sfz (VSCO 2 CE).
+    """
+    blk = expand_block(blk)
+    arts = blk.get('articulations')
+    if arts:
+        default = blk.get('articulation_default') or next(iter(arts))
+        groups = {}
+        for i, e in enumerate(ev):
+            groups.setdefault(patch_for_art(arts, e.get('art'), default), []).append(i)
+        base = {k: v for k, v in blk.items() if k not in ('articulations', 'articulation_default', 'instrument')}
+        outs = []
+        for patch, idx in groups.items():
+            sub = _render_one([ev[i] for i in idx], [offs[i] for i in idx], tm, dict(base, patch=patch), dyn_level,
+                              sr, project, quality, polyphony)
+            outs.append(sub)
+            print(f'  [sfz] {blk.get("library")}/{blk.get("instrument") or ""} {patch}: {len(idx)} notes', flush=True)
+        n = max((len(o) for o in outs), default=0)
+        y = np.zeros((n, 2), np.float32)
+        for o in outs:
+            y[:len(o)] += o
+        return y
+    return _render_one(ev, offs, tm, blk, dyn_level, sr, project, quality, polyphony)
+
+
+def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
     """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing.
 
     The engine is `sfizz_render` when the binary is installed (unchanged), and the built-in Python renderer in

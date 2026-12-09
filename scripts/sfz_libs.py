@@ -61,7 +61,12 @@ LIB_KEYS = {'name', 'character', 'type', 'licence', 'licence_url', 'share_alike'
             'parts', 'default_parts', 'notes', 'trim_db', '_source', 'kind', 'families', 'verified',
             # `patches` is written by scripts/library_ingest.py: {family: [{patch, articulations, vel_layers, keyswitch,
             # release, rr, range}]} - the menu a score picks a patch from, so an agent need not guess a patch path.
-            'patches'}
+            'patches',
+            # `play` - the library's playback defaults for scripts/sfz_py.py (auto_loop, min_release_s, same_key, interp);
+            # a track's own `sfz.play` overrides each key. `instruments` - {id: {family, range, default, articulations:
+            # {art: patch}, notes}}: an instrument a score names instead of a patch, each note's `art` choosing the patch.
+            'play', 'instruments'}
+INSTRUMENT_KEYS = {'family', 'range', 'default', 'articulations', 'notes', 'play', 'trim_db'}
 FAMILIES = ('strings', 'brass', 'woodwinds', 'winds', 'choir', 'harp', 'percussion', 'drums', 'piano', 'electric_piano', 'keys', 'guitar',
             'synth', 'world', 'ensemble')
 ENGINE_KEYS = {'name', 'character', 'type', 'licence', 'licence_url', 'share_alike', 'attribution', 'homepage', 'platforms', 'notes',
@@ -125,6 +130,27 @@ def entry_problems(name, e):
         for d in e.get('default_parts', []):
             if d not in parts:
                 out.append(f'{where}: default_parts names unknown part "{d}"')
+        if 'play' in e:
+            try:
+                import sfz_py
+                sfz_py.play_options({'play': e['play']})
+            except ValueError as ex:
+                out.append(f'{where}.play: {ex}')
+        for iname, inst in (e.get('instruments') or {}).items():
+            w = f'{where}.instruments.{iname}'
+            for k in inst:
+                if k not in INSTRUMENT_KEYS:
+                    out.append(f'{w}: unknown key "{k}"')
+            arts = inst.get('articulations')
+            if not isinstance(arts, dict) or not arts:
+                out.append(f'{w}: needs "articulations" {{art: patch}}')
+            elif inst.get('default', next(iter(arts))) not in arts:
+                out.append(f'{w}: default "{inst.get("default")}" is not one of its articulations')
+            rg = inst.get('range')
+            if rg is not None and not (isinstance(rg, list) and len(rg) == 2 and 0 <= rg[0] <= rg[1] <= 127):
+                out.append(f'{w}: range must be [low, high] MIDI keys')
+            if inst.get('family') and inst['family'] not in FAMILIES:
+                out.append(f'{w}: family must be one of {list(FAMILIES)}')
     else:
         pl = e.get('platforms')
         if not isinstance(pl, dict) or not pl:
@@ -668,7 +694,21 @@ def score_refs(score):
             cfg = presets.find_instrument(inst)
             if not blk and cfg:
                 blk = cfg.get('sfz')
-        if blk:
+        if blk and (blk.get('instrument') or blk.get('articulations')):
+            # an instrument played by articulation: every patch one of its notes will actually reach is checked
+            import sfz_render
+            try:
+                full = sfz_render.expand_block(dict(blk))
+            except Exception as ex:
+                out.append((t.get('name', inst), blk.get('library'), f'<{ex}>'))
+                continue
+            arts = full['articulations']
+            default = full.get('articulation_default') or next(iter(arts))
+            used = sorted({sfz_render.patch_for_art(arts, n.get('art'), default) for n in t.get('notes', [])}
+                          or {sfz_render.patch_for_art(arts, None, default)})
+            for patch in used:
+                out.append((t.get('name', inst), full.get('library'), patch))
+        elif blk:
             lib, _, ref = str(blk.get('patch') or '').partition('/')
             out.append((t.get('name', inst), blk.get('library') or lib, ref if not blk.get('library') else blk.get('patch')))
     return out
@@ -685,6 +725,12 @@ def score_blocks(score):
             blk = {'library': lib, 'patch': ref}
         elif not blk:
             blk = (presets.find_instrument(inst) or {}).get('sfz')
+        if blk and blk.get('instrument'):
+            try:                                  # an instrument block names its default patch once expanded
+                import sfz_render
+                blk = sfz_render.expand_block(dict(blk))
+            except Exception:
+                pass
         if blk:
             out.append((t.get('name', inst), blk))
     return out

@@ -68,6 +68,8 @@ These are not negotiable.
 | **The bar is chosen, not inherited** | Before the first note the sheet's `meter` block carries the bar, a real `why` and the bars you weighed and rejected (`meter.considered`); the candidates come from `python scripts/meter.py --suggest "<the brief>"` (step 4.9d). Default to *not* 4/4 — but 4/4 is a legitimate choice when the pulse is the subject (a groove, a march, a loop, a club cue, a hit on the downbeat, a pop hook), and it is the wrong reason to avoid it that the rule names, not the bar itself. | `feature.meter` (tier 3, advisory), `meter.decision_problems` |
 | **A repeat is not a return** | A motif that returns is developed (a plan from `references/data/presets/development/plans.json`, or the project's own), not copied. The plan is written in STATUS.md and the return is measured. A part that repeats by design (a clock, a pedal, a groove cell) is listed in the brief's `copy_ok` and is not a defect. | `feature.theme`, `feature.form` |
 | **An instruction is not a quota** | A number in this file (a count of parts, of bars, of rejected alternatives, of attempts) is a starting point for a decision. Meet it when it serves the piece; when it does not, write down why in `STATUS.md` and choose the music. Never add an instrument, an odd bar or a modulation to satisfy a count, and never remove one to satisfy a row. | the written reason, the director's review |
+| **Tension is written, not hoped for** | A section the brief needs tense is declared in `direction/notes.json` with its `tension` and the device that makes it tense (a cluster, a minor ninth, a tritone pedal, a polychord, an octatonic cell), and every instrument's notes are written there as pitches. A tense section written as triads fails before the render. In a declared tense section `harmony_fit` keeps the clash and the roughness ceiling does not judge it; a calm section is judged as before | `notes_plan.py check`, `preflight.notes_plan` |
+| **A library instrument is named, not guessed** | On VSCO 2 CE (and any library preset with `instruments`), a part names its instrument and writes an `art` per note; the patch per articulation, the sampled range and the playback defaults come from the library preset. Never guess a patch path | `sfz_render.expand_block`, `notes_plan.py check` ranges |
 | **Do not fight what the defaults already do** | The engine already stages gain per role with a crest guard, keeps one room, sends per role, and leaves auto-carve, the resonator bed, the second stereo room and the rest dip **off** on purpose. Turning one on is a decision with a reason in the preset, said in the report. | `references/data/mix_defaults.json` `_provenance`, `python scripts/mix_schema.py --defaults` |
 
 ---
@@ -89,7 +91,11 @@ So the music comes first and the compliance work follows it (`references/workflo
 3. **Check the realisation:** `composer_brief.py check <project> --score <score>` — the hook is where the brief says, and
    no part repeats more than half its bars exactly unless the brief lists it in `copy_ok`. Stage 2 runs the same check on
    every render as `preflight.composer_brief`.
-4. **Real sources where they exist.** A space that has a measured impulse response declares it (`room.ir`, with source and
+4. **Write the notes of every instrument** in `<project>/direction/notes.json` (`scripts/notes_plan.py`,
+   `references/workflow/arranging-for-tension.md`): sections with a declared tension and the device that carries it,
+   one part per instrument with its real pitches and articulations. `notes_plan.py check` must pass before
+   `notes_plan.py build` writes the score.
+5. **Real sources where they exist.** A space that has a measured impulse response declares it (`room.ir`, with source and
    licence); a modelled solo part can be a `spectral/1` instrument analysed from recordings (`scripts/spectral_model.py`);
    every other part plays its General MIDI program or its own model.
 

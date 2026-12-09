@@ -468,6 +468,11 @@ def harmonic_resolution_feel(score):
     harm_notes = [n for t in harm_tracks for n in t.get('notes', []) if isinstance(n.get('p'), (int, float))]
     if not harm_notes:
         return rows
+    try:                                     # a section the notes plan declares tense keeps its clashes (harmony_fit does too)
+        import harmony_fit
+        tense_windows = harmony_fit.tension_windows(score)
+    except Exception:
+        tense_windows = []
 
     scale_pcs = None
     k_obj = score.get('key')
@@ -500,6 +505,8 @@ def harmonic_resolution_feel(score):
             if abs(mn.get('c', 0.0)) >= 15 or abs(mn.get('gl', 0.0)) >= 20:
                 continue
             t_mel = mn['t']
+            if any(a <= t_mel < b for a, b in tense_windows):
+                continue
             mel_pc = int(round(_pitch_cont(mn))) % 12
 
             active_h = [int(round(_pitch_cont(hn))) % 12 for hn in harm_notes if hn['t'] <= t_mel < hn['t'] + hn.get('d', 1.0) + 0.25]

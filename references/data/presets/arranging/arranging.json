@@ -1,0 +1,676 @@
+{
+  "_what": "Arranging data for scripts/notes_plan.py: tension devices as pitch material (semitones above a root), what each orchestral instrument does well under tension, and the rules a direction/notes.json is checked against. Facts are in knowledgebase/genre-and-feel/tension-orchestration.md; every number here is a starting value unless it names a measurement.",
+  "_provenance": "Written 2026-12-09. Device pitch sets are the standard spellings (Persichetti, Twentieth-Century Harmony, 1961, ch. 3, 5, 9; Messiaen mode 2 for the octatonic; the minor-major seventh of Herrmann's Psycho/Vertigo writing); instrument guidance follows Adler, The Study of Orchestration (3rd ed.) and the VSCO 2 CE sampled ranges measured in references/data/presets/sfzlib/vsco2_ce.json. The tension measure and its thresholds are starting values calibrated on fixtures in tests/test_notes_plan.py, not on listening.",
+  "tension_devices": {
+    "pedal": {
+      "what": "one pitch held under moving harmony; the ear waits for it to move",
+      "intervals": [
+        0
+      ],
+      "tension": 0.35,
+      "realise": {
+        "strings": "contrabass + celli sustain or tremolo, octave doubled",
+        "brass": "tuba/trombone sustain pp",
+        "percussion": "timpani roll on the pedal"
+      },
+      "never_resolves_into": "the bass moving to the tonic in the last bar"
+    },
+    "tritone_pedal": {
+      "what": "pedal plus its tritone: the most unstable fifth",
+      "intervals": [
+        0,
+        6
+      ],
+      "tension": 0.6,
+      "realise": {
+        "strings": "celli on the root, violas tremolo on the tritone",
+        "brass": "horns stopped on the tritone over a tuba root"
+      }
+    },
+    "semitone_cluster": {
+      "what": "three or four adjacent semitones in one register: a grinding band, the core of horror and threat",
+      "intervals": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "tension": 0.9,
+      "min_voices": 3,
+      "realise": {
+        "strings": "divisi violins/violas tremolo, one player group per semitone, entering one by one",
+        "woodwinds": "flute + oboe + clarinet a semitone apart, no vibrato",
+        "brass": "horns muted, a semitone apart, crescendo"
+      },
+      "voicing": "keep the cluster inside one octave and one family first; spreading it over octaves softens it to a colour"
+    },
+    "minor_ninth_stack": {
+      "what": "a minor ninth (13 semitones) between two voices: the sharpest interval an orchestra can sustain without sounding like a mistake",
+      "intervals": [
+        0,
+        13
+      ],
+      "tension": 0.8,
+      "realise": {
+        "strings": "contrabass/celli root, violins a minor ninth above",
+        "brass": "trombone root, trumpet a minor ninth above, marcato"
+      }
+    },
+    "minor_major_seventh": {
+      "what": "minor triad with a major seventh (0 3 7 11): the suspense chord",
+      "intervals": [
+        0,
+        3,
+        7,
+        11
+      ],
+      "tension": 0.75,
+      "realise": {
+        "strings": "full section, the major seventh on top in violins, held tremolo",
+        "brass": "low brass triad, horn on the major seventh"
+      }
+    },
+    "octatonic_cell": {
+      "what": "half-whole scale (0 1 3 4 6 7 9 10): symmetrical, so it never lands on a tonic",
+      "intervals": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        10
+      ],
+      "tension": 0.7,
+      "use": "ostinati and runs; a melodic cell of 3-4 notes from it repeats and is transposed by a minor third, staying unresolved",
+      "realise": {
+        "strings": "spiccato celli/violas ostinato",
+        "woodwinds": "clarinet/flute runs",
+        "percussion": "marimba cell"
+      }
+    },
+    "whole_tone_drift": {
+      "what": "whole-tone set (0 2 4 6 8 10): no semitones, no fifths, so it floats without a centre; mystery more than threat",
+      "intervals": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "tension": 0.5,
+      "realise": {
+        "harp": "arpeggio across the set",
+        "woodwinds": "flute/clarinet thirds drifting",
+        "percussion": "glockenspiel"
+      }
+    },
+    "polychord_tritone": {
+      "what": "two major triads a tritone apart sounded together (C + F#): bright on top, wrong underneath; adventure peril",
+      "intervals": [
+        0,
+        4,
+        7,
+        6,
+        10,
+        13
+      ],
+      "tension": 0.85,
+      "realise": {
+        "brass": "low brass on the lower triad, horns/trumpets on the upper, marcato",
+        "strings": "low strings lower triad, violins upper triad tremolo"
+      }
+    },
+    "chromatic_crawl": {
+      "what": "inner voices move by semitone against a fixed outer voice: harmony that slides instead of progressing",
+      "intervals": [
+        0,
+        1
+      ],
+      "tension": 0.65,
+      "use": "each moving voice steps one semitone per 1-2 bars, the voices moving in contrary directions",
+      "realise": {
+        "strings": "violas and 2nd violins crawling under held 1st violins",
+        "woodwinds": "clarinet and bassoon crawling in thirds"
+      }
+    },
+    "cluster_entry_staggered": {
+      "what": "a cluster built one voice at a time, each entry pp and swelling: tension that grows without a beat",
+      "intervals": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tension": 0.85,
+      "use": "one new semitone every 1-2 beats, the earlier voices still sounding"
+    },
+    "ostinato_odd_grouping": {
+      "what": "a repeated cell whose length does not divide the bar (5 or 7 notes in a 4/4 or 6/8 bar), so its accent drifts",
+      "intervals": [
+        0,
+        1,
+        3,
+        7
+      ],
+      "tension": 0.6,
+      "realise": {
+        "strings": "celli spiccato",
+        "percussion": "timpani or low drum",
+        "woodwinds": "bassoon staccato"
+      }
+    }
+  },
+  "instrument_writing": {
+    "violins": {
+      "range_sampled": [
+        55,
+        86
+      ],
+      "range_written": [
+        55,
+        103
+      ],
+      "registers": {
+        "dark": [
+          55,
+          64
+        ],
+        "warm": [
+          64,
+          76
+        ],
+        "bright": [
+          76,
+          86
+        ],
+        "strained": [
+          86,
+          103
+        ]
+      },
+      "tension": [
+        "semitone_cluster in divisi tremolo above A5 (81)",
+        "minor ninth over the bass",
+        "high sustained harmonic-like pp sustain_soft",
+        "spiccato octatonic ostinato"
+      ],
+      "articulations": [
+        "sustain",
+        "sustain_soft",
+        "spiccato",
+        "pizz",
+        "tremolo"
+      ],
+      "avoid": "a long melodic lead alone in the sampled chamber section above D6: the section thins; double with flute or use solo_violin"
+    },
+    "violas": {
+      "range_sampled": [
+        48,
+        86
+      ],
+      "range_written": [
+        48,
+        91
+      ],
+      "registers": {
+        "dark": [
+          48,
+          57
+        ],
+        "warm": [
+          57,
+          69
+        ],
+        "bright": [
+          69,
+          81
+        ]
+      },
+      "tension": [
+        "inner chromatic_crawl",
+        "tritone against the bass",
+        "spiccato ostinato under the theme"
+      ],
+      "articulations": [
+        "sustain",
+        "sustain_soft",
+        "spiccato",
+        "pizz",
+        "tremolo"
+      ]
+    },
+    "celli": {
+      "range_sampled": [
+        36,
+        77
+      ],
+      "range_written": [
+        36,
+        84
+      ],
+      "registers": {
+        "dark": [
+          36,
+          48
+        ],
+        "warm": [
+          48,
+          62
+        ],
+        "bright": [
+          62,
+          77
+        ]
+      },
+      "tension": [
+        "spiccato odd-grouping ostinato in the low octave",
+        "tremolo pedal",
+        "a heroic tenor-register line in a climax (55-69)"
+      ],
+      "articulations": [
+        "sustain",
+        "sustain_soft",
+        "spiccato",
+        "pizz",
+        "tremolo"
+      ]
+    },
+    "contrabass": {
+      "range_sampled": [
+        24,
+        60
+      ],
+      "range_written": [
+        28,
+        60
+      ],
+      "registers": {
+        "dark": [
+          24,
+          36
+        ],
+        "warm": [
+          36,
+          48
+        ]
+      },
+      "tension": [
+        "pedal",
+        "pizz hits on the downbeat of a hit point",
+        "spiccato doubling of the celli ostinato an octave down"
+      ],
+      "articulations": [
+        "sustain",
+        "spiccato",
+        "pizz",
+        "tremolo"
+      ],
+      "avoid": "a solo bass is thin: always double celli or low brass for weight"
+    },
+    "horn": {
+      "range_sampled": [
+        33,
+        77
+      ],
+      "range_written": [
+        34,
+        77
+      ],
+      "registers": {
+        "dark": [
+          34,
+          48
+        ],
+        "warm": [
+          48,
+          65
+        ],
+        "heroic": [
+          60,
+          72
+        ],
+        "strained": [
+          72,
+          77
+        ]
+      },
+      "tension": [
+        "muted/stopped semitone pairs",
+        "a rising heroic call that ends on a tritone",
+        "sustain swell pp to ff (velocity 40 -> 118) across 2 bars"
+      ],
+      "articulations": [
+        "sustain",
+        "staccato",
+        "muted"
+      ],
+      "avoid": "velocities under 95 never reach the brassy top layer: a climax written at 90 sounds polite"
+    },
+    "trumpet": {
+      "range_sampled": [
+        52,
+        84
+      ],
+      "registers": {
+        "warm": [
+          55,
+          67
+        ],
+        "bright": [
+          67,
+          79
+        ],
+        "strained": [
+          79,
+          84
+        ]
+      },
+      "tension": [
+        "muted (straight) clusters a semitone apart",
+        "marcato stabs on a minor ninth over the bass"
+      ],
+      "articulations": [
+        "sustain",
+        "staccato",
+        "muted",
+        "harmon"
+      ]
+    },
+    "trombone": {
+      "range_sampled": [
+        34,
+        70
+      ],
+      "registers": {
+        "dark": [
+          34,
+          46
+        ],
+        "warm": [
+          46,
+          60
+        ],
+        "bright": [
+          60,
+          70
+        ]
+      },
+      "tension": [
+        "low clusters (pp, close voiced)",
+        "marcato stabs",
+        "tritone pedal with the tuba"
+      ],
+      "articulations": [
+        "sustain",
+        "staccato"
+      ]
+    },
+    "tuba": {
+      "range_sampled": [
+        29,
+        62
+      ],
+      "registers": {
+        "dark": [
+          29,
+          41
+        ],
+        "warm": [
+          41,
+          53
+        ]
+      },
+      "tension": [
+        "pedal under everything",
+        "low staccato hits with timpani"
+      ],
+      "articulations": [
+        "sustain",
+        "staccato"
+      ]
+    },
+    "flute": {
+      "range_sampled": [
+        60,
+        96
+      ],
+      "registers": {
+        "breathy": [
+          60,
+          69
+        ],
+        "warm": [
+          69,
+          81
+        ],
+        "bright": [
+          81,
+          96
+        ]
+      },
+      "tension": [
+        "low breathy register pp (the flute's darkest colour)",
+        "octatonic runs",
+        "a semitone trill-like alternation written as 16ths"
+      ],
+      "articulations": [
+        "sustain",
+        "sustain_nv",
+        "expressive",
+        "staccato"
+      ]
+    },
+    "piccolo": {
+      "range_sampled": [
+        67,
+        94
+      ],
+      "tension": [
+        "shrill high minor second over violins at a climax"
+      ],
+      "articulations": [
+        "sustain",
+        "staccato"
+      ]
+    },
+    "oboe": {
+      "range_sampled": [
+        58,
+        89
+      ],
+      "registers": {
+        "reedy": [
+          58,
+          67
+        ],
+        "warm": [
+          67,
+          79
+        ],
+        "pinched": [
+          79,
+          89
+        ]
+      },
+      "tension": [
+        "a plaintive line a minor ninth above the bass",
+        "pinched high register for unease"
+      ],
+      "articulations": [
+        "sustain",
+        "sustain_nv",
+        "staccato"
+      ]
+    },
+    "clarinet": {
+      "range_sampled": [
+        50,
+        90
+      ],
+      "registers": {
+        "chalumeau": [
+          50,
+          59
+        ],
+        "throat": [
+          59,
+          64
+        ],
+        "clarion": [
+          64,
+          81
+        ]
+      },
+      "tension": [
+        "chalumeau pp: the darkest woodwind colour",
+        "chromatic_crawl in thirds with bassoon"
+      ],
+      "articulations": [
+        "sustain",
+        "staccato"
+      ]
+    },
+    "bassoon": {
+      "range_sampled": [
+        34,
+        75
+      ],
+      "tension": [
+        "staccato octatonic bass figure",
+        "high-register strain (60-72) for unease"
+      ],
+      "articulations": [
+        "sustain",
+        "sustain_vib",
+        "staccato"
+      ]
+    },
+    "harp": {
+      "range_sampled": [
+        28,
+        101
+      ],
+      "tension": [
+        "whole_tone_drift arpeggios",
+        "low-register single notes as a bell-like hit"
+      ],
+      "articulations": [
+        "pluck"
+      ]
+    },
+    "timpani": {
+      "range_sampled": [
+        36,
+        60
+      ],
+      "tension": [
+        "roll crescendo into a hit",
+        "two drums a tritone apart"
+      ],
+      "articulations": [
+        "hit",
+        "roll"
+      ]
+    },
+    "marimba": {
+      "range_sampled": [
+        41,
+        96
+      ],
+      "tension": [
+        "octatonic cell ostinato in the low register"
+      ],
+      "articulations": [
+        "hit"
+      ]
+    },
+    "glockenspiel": {
+      "range_sampled": [
+        67,
+        96
+      ],
+      "tension": [
+        "a single high minor second ping above a pp cluster"
+      ],
+      "articulations": [
+        "hit"
+      ]
+    }
+  },
+  "textures": {
+    "jungle_adventure": {
+      "what": "motion, discovery and danger in a forest: an ostinato that never stops, a heroic call that keeps being interrupted, a dense living bed",
+      "lanes": {
+        "engine": "celli + contrabass spiccato ostinato (odd grouping)",
+        "call": "horns, the hook",
+        "peril": "trombones/trumpets marcato polychord stabs",
+        "canopy": "violins tremolo high, cluster colour",
+        "life": "flute/clarinet octatonic flurries",
+        "ground": "timpani + low perc hits"
+      },
+      "devices": [
+        "ostinato_odd_grouping",
+        "polychord_tritone",
+        "octatonic_cell",
+        "pedal"
+      ]
+    },
+    "dread": {
+      "lanes": {
+        "bed": "contrabass pedal",
+        "grind": "violin cluster tremolo",
+        "voice": "low flute or clarinet chalumeau"
+      },
+      "devices": [
+        "semitone_cluster",
+        "cluster_entry_staggered",
+        "tritone_pedal"
+      ]
+    },
+    "wonder": {
+      "lanes": {
+        "shimmer": "harp + glockenspiel whole-tone",
+        "line": "solo violin or flute",
+        "bed": "strings sustain_soft"
+      },
+      "devices": [
+        "whole_tone_drift",
+        "pedal"
+      ]
+    },
+    "chase": {
+      "lanes": {
+        "engine": "low strings spiccato",
+        "stabs": "brass marcato",
+        "runs": "woodwind octatonic runs",
+        "ground": "timpani"
+      },
+      "devices": [
+        "ostinato_odd_grouping",
+        "octatonic_cell",
+        "minor_ninth_stack"
+      ]
+    }
+  },
+  "notes_plan": {
+    "provenance": "Starting values for scripts/notes_plan.py check. A section declared tense must SOUND tense: the fraction of its sounding time where some pair of notes forms a minor second, a tritone or a major seventh / minor ninth (interval class 1 covers the minor second, major seventh and minor ninth; 6 is the tritone) must reach `min_tense_frac`. A calm section is not forced to be consonant.",
+    "tense_threshold": 0.6,
+    "min_tense_frac": 0.3,
+    "tense_interval_classes": [
+      1,
+      6
+    ],
+    "grid_beats": 0.25,
+    "max_flat_velocity_run": 8,
+    "max_copied_phrase_frac": 0.5,
+    "min_parts": 2
+  },
+  "harmony_fit": {
+    "provenance": "In a window the direction marks tense, harmony_fit leaves a semitone clash where it is: the clash is the device.",
+    "keep_in_tension": true
+  }
+}

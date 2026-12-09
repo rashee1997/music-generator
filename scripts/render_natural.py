@@ -713,7 +713,7 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
             _count('sfz_fallback')
             return None
         raise RuntimeError(f'track "{name}": {ex}')
-    _record(name, sfz=f"{blk['library']}/{blk['patch']}")
+    _record(name, sfz=f"{blk['library']}/{blk.get('instrument') or blk.get('patch')}")
     tilt = _tilt_block(tr, inst_cfg, name)
     if tilt and _is_wet_track(tr, inst_cfg):   # a recorded library is not flat: the tilt law is for one-layer banks
         tilt = None
@@ -1511,6 +1511,17 @@ def _sfz_patch_id(tr):
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
         if not blk:
             return None
+        blk = sfz_render.expand_block(blk)
+        if blk.get('articulations'):                       # every patch the part can play is in the key
+            found = []
+            for patch in sorted(set(blk['articulations'].values())):
+                try:
+                    path = sfz_libs.find_patch(blk['library'], patch)
+                except (LookupError, SystemExit):
+                    continue
+                st = os.stat(path)
+                found.append([str(path), st.st_size, int(st.st_mtime)])
+            return found or 'unresolved'
         for lib, patch in sfz_libs.block_choices(blk):
             if not lib or not patch:
                 continue

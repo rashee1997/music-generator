@@ -215,6 +215,17 @@ def forecast_rows(score, lookup=None, top=3):
     except Exception as ex:                      # a missing dependency or an odd score must not block a render
         return [('INFO', 'preflight.roughness_partials', f'not forecast: {ex}')]
     flagged, med = flag_frames(fc)
+    try:                                         # a section the notes plan declares tense is rough on purpose
+        import naturalness_check
+        tense = naturalness_check._tense_windows_s(score)
+    except Exception:
+        tense = []
+    if tense:
+        kept = [fl for fl in flagged if not any(a <= fl['t'] < b for a, b in tense)]
+        if len(kept) < len(flagged) and not kept:
+            return [('PASS', 'preflight.roughness_partials', f'{len(flagged)} rough frame(s), all inside sections the notes '
+                     'plan declares tense (the clash is the device)')]
+        flagged = kept
     if not flagged:
         return [('PASS', 'preflight.roughness_partials', 'no frame stands out in the partial-level roughness forecast')]
     flagged.sort(key=lambda d: -d['value'])

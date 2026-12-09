@@ -37,8 +37,22 @@ def _role(t):
         return t.get('role')
 
 
-def fit(score, track, windows):
-    """(new score, notes moved). `windows` is [(start_beat, end_beat)]."""
+def tension_windows(score):
+    """[(start_beat, end_beat)] of the sections a notes plan declares tense (score['notes_plan_sections'], written by
+    notes_plan.py build), when arranging.json says a clash there is kept."""
+    import engine_data
+    arr = engine_data.load('arranging')
+    if not arr.get('harmony_fit', {}).get('keep_in_tension', True):
+        return []
+    import notes_plan
+    thr = float(arr['notes_plan']['tense_threshold'])
+    return [(notes_plan.bar_start(score, s['from_bar']), notes_plan.bar_start(score, int(s['to_bar']) + 1)) for s in score.get('notes_plan_sections') or []
+            if float(s.get('tension', 0.0)) >= thr]
+
+
+def fit(score, track, windows, keep=None):
+    """(new score, notes moved). `windows` is [(start_beat, end_beat)]. A note inside a `keep` window (default: the
+    sections the notes plan declares tense) is left where it is: there the semitone clash is the device, not a fault."""
     import engine_data
     cfg = engine_data.block('composition', 'harmony_fit')
     reach, bonus, against = int(cfg['max_move_semitones']), float(cfg['chord_tone_bonus']), float(cfg['against_direction_cost'])
@@ -52,10 +66,11 @@ def fit(score, track, windows):
     if not tr:
         raise ValueError(f'no track "{track}" in the score')
     notes = sorted(tr[0]['notes'], key=lambda n: float(n['t']))
+    keep = tension_windows(s) if keep is None else keep
     moved = 0
     for i, n in enumerate(notes):
         t = float(n['t'])
-        if 'p' not in n or not any(a <= t < b for a, b in windows):
+        if 'p' not in n or not any(a <= t < b for a, b in windows) or any(a <= t < b for a, b in keep):
             continue
         pcs = {pc for a, b, pc in harm if a <= t < b}
         p = int(n['p'])
