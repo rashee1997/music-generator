@@ -48,10 +48,21 @@ Reading: the samples and the hall are not the cause (A and B keep clean harmonic
    pitchless rumble and lifts the floor ~2 dB (the "wind").
 The master chain changes little (C vs D).
 
-Open:
-- [ ] Which stage of the per-stem chain adds the flutter and hiss (wet tail gate, compressor, EQ/air, placement taps): per-stage
-      measurement on strings_bed, piano_arp, cello_pulse, horn_theme is running.
-- [ ] Fix those stages for `recorded_wet` parts in the engine/defaults (not by loosening a row), re-render, repeat the A/B.
+ROOT CAUSE (found by running each chain stage on one stem): `wet_tail_gate`, the expander that runs only on recorded_wet
+parts, read the raw sample instead of an envelope. Every zero crossing dropped its gain to nothing for 120 ms. Measured
+on the stems (10 s at 30-40 s, 4-30 Hz flutter):
+
+| stem | raw | old gate | fixed gate | level lost by the old gate |
+|---|---|---|---|---|
+| strings_bed 60-300 | -13.8 | -5.0 | -13.8 | 4.9 dB |
+| piano_arp 300-1.5k | -10.3 | -2.8 | -10.3 | 6.9 dB |
+| cello_pulse 300-1.5k | -2.5 | -0.8 | -2.1 | 12.4 dB |
+| horn_theme 300-1.5k | -26.4 | -5.5 | -26.4 | 6.8 dB |
+| organ_chords 60-300 | -21.4 | -2.5 | -21.3 | 11.7 dB |
+
+- [x] Fixed in mix_engine/dsp_utils.py (envelope detector, smoothed gain), tone tests that fail on the old code, lesson E18.
+- [ ] Render 9 with the fix, then repeat the A/B.
+- [ ] The ambisonic bus still smears 60-300 Hz (C vs F above); re-measure after render 9 before touching it.
 - [ ] Stage 6 (gate suite) segfaults on every render since render 5 (dmesg: python3 segfault): find the module; the master is
       not certified, only drafts exist.
 - [ ] listen.py has not run (earshot is not installed): nothing was heard.
