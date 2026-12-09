@@ -16,6 +16,46 @@ Copied from projects/antigravity_theme_after (which keeps its GM render and hist
       `python ../../scripts/notes_plan.py build . --out scores/antigravity_score.json` (the plan's `into` keeps the arranged tracks)
 - [x] composer_brief.py check passes (a new bold choice: the Singularity is a cluster, not a chord)
 
+## "Bare mic in heavy wind" - root-cause log (renders 6-8, 2026-12-09)
+The user heard render 5's draft as "recorded on a bare mic in heavy wind". Nobody here can listen: everything below is measured.
+
+Fixed (committed, general engine/library fixes, no project names in the engine):
+- [x] organ_pedal played OrganLoudPedal, whose own sample is wind noise (inter-harmonic share -10.5 dB): now `sustain_soft`
+      (OrganQuietPedal, -33.9 dB). Stem noise share -10.5 -> -32.0 dB. Master moved only 2-3 dB, so not the main cause.
+- [x] VSCO samples carry their recording room's low rumble (upright piano floor median 75 Hz). sfz_py `play.sub_hp` 0.5 high-passes every
+      pitched voice an octave under its fundamental (4th-order Butterworth); on in vsco2_ce.json, off for the drum map.
+      piano_theme 60-300 Hz floor -62 -> -79 dBFS. Lesson E16.
+- [x] The modelled choir breathed `inhale_floor_db` through its 30 s rest (a -63 dBFS hiss bed from 0 s; first note at 30 s).
+      `breathing.inhale_floor_hold_s` 1.5 s keeps the floor near phrases only; the choir stem now starts at 27.9 s. Lesson E17.
+- [x] Engine bug found on the way: the stem cache key did not cover sfz_py.py, a library preset's `play` options or the vocal
+      defaults, so a fix to them returned stale stems. All three are now in the key (tests in test_audit_render.py).
+
+A/B on a 10 s clip (30-40 s, loudness matched to -20 LUFS; scratchpad, not committed). Flutter = 4-30 Hz amplitude
+modulation of the band (wind on a microphone is this), floor = 20th-percentile inter-harmonic share:
+
+| version | flutter 60-300 | flutter 300-1.5k | floor | >4 kHz | L/R corr |
+|---|---|---|---|---|---|
+| A plain SFZ stems, summed | -7.9 | -14.0 | -21.1 | -20.8 | 0.44 |
+| B A + the same measured hall IR, -8 dB send | -9.0 | -15.2 | -20.8 | -21.5 | 0.41 |
+| C full pipeline (draft) | -7.6 | -12.3 | -17.1 | -18.5 | 0.59 |
+| D pipeline before the master chain | -7.5 | -12.3 | -16.9 | -19.0 | 0.60 |
+| E per-stem chains + placement only | -6.4 | -10.0 | -18.6 | -15.7 | 0.22 |
+| F pipeline without the ambisonic bus | -6.8 | -10.0 | -18.8 | -15.4 | 0.18 |
+
+Reading: the samples and the hall are not the cause (A and B keep clean harmonic lines). The SF2-era mix processing is:
+1. the per-stem chains/placement (E): +4 dB mid-band flutter, +5 dB hiss above 4 kHz, the image decorrelated to 0.2 (the "bare mic");
+2. the order-4 ambisonic bus that the stereo master is decoded from (C/D vs F): smears the 60-300 Hz harmonic lines into a
+   pitchless rumble and lifts the floor ~2 dB (the "wind").
+The master chain changes little (C vs D).
+
+Open:
+- [ ] Which stage of the per-stem chain adds the flutter and hiss (wet tail gate, compressor, EQ/air, placement taps): per-stage
+      measurement on strings_bed, piano_arp, cello_pulse, horn_theme is running.
+- [ ] Fix those stages for `recorded_wet` parts in the engine/defaults (not by loosening a row), re-render, repeat the A/B.
+- [ ] Stage 6 (gate suite) segfaults on every render since render 5 (dmesg: python3 segfault): find the module; the master is
+      not certified, only drafts exist.
+- [ ] listen.py has not run (earshot is not installed): nothing was heard.
+
 # Earlier history (copied from antigravity_theme_after)
 
 ## Flow (SKILL.md)
