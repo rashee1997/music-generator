@@ -65,4 +65,13 @@ lessons:
   fix: 'sfz_py.render_track now joins notes itself, reading sfz_render.py''s own blk keys (slur_overlap_s, slur_glide_cents/_s, slur_vel_scale): a softened velocity and a short pitch glide in _render_voice, skipped for staccato/marcato/pizz/tremolo/spiccato/harmonics.'
   avoid: Fixing this with reverb or a room tail (a filter, not a time-domain join); loosening orch.legato's gap limit instead of tagging only contiguous conjunct runs.
   evidence: tests/test_sfz_py_v2.py LegatoSlur (fails on the old code); antigravity_vsco score's horn_theme/strings_theme/violin_runs now carry art=legato on conjunct runs
+- id: E23
+  title: A listening review's stereo/EQ claims need checking against measurement
+  keywords: [listening claim, stereo width, lead_carve, pitch_salience, masking]
+  symptom: A review of a render names 3 mix problems (200-400Hz buildup at tutti, lead buried at climax, left-heavy stereo); none match the gate's own measured rows.
+  cause: 'Audio-only listening claims are a weak measure (same caveat as valence_sign). 2 of 3 did not hold: measured L/R differed only 0.3-0.6dB, and 200-400Hz was no higher relatively at tutti than in quiet sections. The 3rd was real: ear.pitch_salience already measured horn_theme keeping pitch in 22% of frames (want 50%).'
+  check: 'Before editing a preset for a reviewed defect, measure it: L/R band RMS per section for width, band RMS vs broadband across sections for buildup, and check an existing gate row for the same measurement.'
+  fix: 'Fixed only what measured true: enabled mix.lead_carve (mode masking, source horn_theme), citing the ear.pitch_salience number. It ducks a bed only where it collides with the horn, not a fixed dip.'
+  avoid: 'Applying all 3 fixes on the review alone: no return-bus EQ hook exists for the first, no measured support for the third.'
+  evidence: antigravity_mix.json lead_carve block; render 13 ear.pitch_salience horn_theme 22%; ad-hoc L/R measurement of _draft_antigravity_vsco.wav
 ---

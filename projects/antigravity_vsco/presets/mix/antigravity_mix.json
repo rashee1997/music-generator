@@ -4,6 +4,18 @@
   "carve_db": -4.0,
   "max_boost_db": 12.0,
   "note": "Starting values: -14 LUFS and -1.5 dBTP follow KB cinematic-hybrid-scoring section 4 (film music mastered at about -14 LUFS: per search result); the crest floor is a working figure; room send per role is the scaffold's, not calibrated. The ambisonic bus is order 4 (25 channels), the shipped value of the other immersive projects; heights follow the instrument presets; stereo_decode speakers because the stereo master is for loudspeakers. The master high-pass is 80 Hz, third order (starting value; with the pedal point held on D2 and A2 the 1 s drift was still 0.00128 at 50 Hz fourth order; drift against a limit of 0.001 was 0.00214 with none, 0.00152 at 30 Hz third order, 0.00121 at 45 Hz third order) from the 34-45 Hz organ pedal; the cinematic reference lists this fix.",
+  "lead_carve": {
+    "enabled": true,
+    "mode": "masking",
+    "source": "horn_theme",
+    "note": "render 13's ear.pitch_salience measured horn_theme keeping its pitch in only 22% of its pitched frames (want 50%): its f0 is lost under the beds during the 48-58s/88-97s tutti. Turned on, not left at the default off, because this is the row's own measurement, not a guess; masking mode carves only the band(s) where a bed actually collides with the horn's signal, and only while the horn is sounding, instead of a fixed always-on dip.",
+    "ratio": 2.0,
+    "threshold_db": -30.0,
+    "attack_ms": 6.0,
+    "release_ms": 120.0,
+    "max_bands": 2,
+    "mask_floor_db": 0.0
+  },
   "gain_staging": {
     "strategy": "legacy",
     "ref_lufs": -24.0,
