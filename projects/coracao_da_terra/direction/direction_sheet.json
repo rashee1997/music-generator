@@ -1,0 +1,731 @@
+{
+  "title": "Coracao da Terra",
+  "project": "Standalone cinematic adventure cue (90 s), reel or trailer bed",
+  "version": 1,
+  "medium": "film",
+  "brief": "90 sec music for hi tense adventures travel to center of the earth for treasure hunt In amazon forest, be creative and innovative, use sf2 and hybrid instruments, output should be hollywood quality, not like classic 90 syntpads",
+  "audience": "a cinema or a good-headphone audience that has already seen the canopy; no dialogue under the cue, so the midrange stays open for the horn",
+  "purpose": "a continuous 90-second descent: forest, rope, stone, gold, trap. One three-note cell carries it and is transformed, not repeated; the end is a closing door, not a cadence.",
+  "point_of_view": "the hunter's ears on a rope: above him the canopy is loud and alive, below him it is stone; the music is the depth, so it thins as it descends and only widens when the space does",
+  "job": [
+    "place the Amazon in ten seconds with air and one breath flute, without a single bar of 'ethnic' percussion",
+    "make the descent audible as depth: density and register fall, the pulse stops, the room grows",
+    "transform the compass cell into a major-key version at the gold so the reveal is recognition, not a new tune",
+    "close the piece on an unresolved F# with a b6 over it, so the treasure hunt ends on a threat"
+  ],
+  "story": "A hole in the forest floor, a rope, a fall through wet stone, a chamber of gold that is really a door, and a hunter left inside it.",
+  "duration_s": 90.0,
+  "in_point_s": 0.0,
+  "out_point_s": 90.0,
+  "ending": "tail_out",
+  "feel": [
+    "adventurous",
+    "tense",
+    "wondrous",
+    "primal"
+  ],
+  "avoid_feel": [
+    "dreamy",
+    "playful"
+  ],
+  "sections": [
+    {
+      "name": "A boca verde",
+      "start_s": 0.0,
+      "end_s": 17.5,
+      "energy": 0.18,
+      "action": "The canopy at first light: a hole where a root should be, a rope disappearing into it, the hunter listening before he descends.",
+      "music": "Forest bed alone for two bars, a sub-bass fifth from bar 1, one breath note, then the compass cell on the quena at bar 3 over an open fifth; tremolo strings enter as air at bar 4; percussion is one shaker and one soft bombo at 5.0 s.",
+      "role": "place"
+    },
+    {
+      "name": "A corda",
+      "start_s": 17.5,
+      "end_s": 37.5,
+      "energy": 0.62,
+      "action": "He takes the weight and goes down hand over hand; the shaft narrows; the light above becomes a coin.",
+      "music": "The hybrid plucked ostinato starts on bar 8 in 9/8, the quena sequences the cell over F#m-D-Bm-E, strings move with it, brass adds four stabs at bars 12-15, taiko and surdo take the grouping accents.",
+      "role": "build"
+    },
+    {
+      "name": "A goela de pedra",
+      "start_s": 37.5,
+      "end_s": 52.5,
+      "energy": 0.38,
+      "action": "The rope runs out and he falls; wet stone, then a chamber so large the torch does not reach the roof; one bar of nothing but the room.",
+      "music": "A hybrid impact and sub drop at bar 16, the pulse stops, a semitone cluster (F#-G-C) swells and widens, the quena states the cell augmented and low, bar 19 is a written hole, then a tritone (C#-G) pulls him toward the light.",
+      "role": "rupture"
+    },
+    {
+      "name": "A camara de ouro",
+      "start_s": 52.5,
+      "end_s": 72.5,
+      "energy": 1.0,
+      "action": "Gold, floor to ceiling, worked into a door; he reaches out; the air tastes of metal.",
+      "music": "Key flips to A major on an impact at 52.5 s: horn takes the theme, quena answers with the cell's 6 raised to D#, glass-celesta arpeggios, tremolo strings wide and high, low brass sustained underneath, no ostinato and no kit weight beyond taiko and shaker.",
+      "role": "peak"
+    },
+    {
+      "name": "A armadilha",
+      "start_s": 72.5,
+      "end_s": 90.0,
+      "energy": 0.85,
+      "action": "The gold moves: a counterweight, a stone door, a caixa roll, the rope cut above him. The last thing heard is the door meeting the floor.",
+      "music": "Back to F# minor with a b2 (G) at bar 31, the ostinato returns compressed into five bars with brass stabs on the 2+2+2+3 grouping, bar 34 drops to the bed for one bar, bars 35-36 are the final tutti on F# plus D held to 90.0 s.",
+      "role": "button"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "the compass cell",
+      "first_at_s": 5.0,
+      "shape": "three notes rising a fourth and leaning a semitone further (F#, C#, D in F# minor), the third held across the 3-group of the bar; in A major the D becomes D#",
+      "returns": "sequenced at bars 8-15 (F#5, octave down at the Bm, on E at bar 12), augmented and low in the cavern at bar 17, transformed to major at bars 22-29, fragmented to two notes at bar 32, and finally held as F# + D by the tutti at bar 35"
+    }
+  ],
+  "instruments": [
+    "bussola_quena",
+    "corda_pulse",
+    "abismo_low",
+    "mata_strings",
+    "pedra_horn",
+    "metal_brass",
+    "ouro_shimmer",
+    "golpe_hits",
+    "kit_mata",
+    "mata_bed"
+  ],
+  "avoid_sounds": [
+    "warm synth pad",
+    "choir aahs",
+    "riser into every cut",
+    "four-on-the-floor kick",
+    "Hollywood 'ethnic' hand-drum montage"
+  ],
+  "pulse": "steady",
+  "tempo_bpm": [
+    108,
+    108
+  ],
+  "key": "F#",
+  "mode": "minor",
+  "energy": 0.6,
+  "space": "coracao_da_terra_room",
+  "hits_at": [
+    5.0,
+    17.5,
+    37.5,
+    45.0,
+    52.5,
+    72.5,
+    85.0
+  ],
+  "hits": [
+    {
+      "t": 5.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the first breath of the quena, alone over a low fifth",
+      "why": "the hook has to be heard before anything is loud enough to hide it"
+    },
+    {
+      "t": 17.5,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "the hybrid ostinato lands on the downbeat with a soft bombo",
+      "why": "the rope takes the hunter's weight on the frame the descent begins"
+    },
+    {
+      "t": 37.5,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "hybrid impact plus sub drop, the pulse stops on the same beat",
+      "why": "the fall: the low end is the event, and stopping the ostinato is the fall itself"
+    },
+    {
+      "t": 45.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "one bar of nothing: the band drops out and only the room and the forest are left",
+      "why": "the silence before the reveal, so the gold does not have to be louder",
+      "silence_after_s": 0.8
+    },
+    {
+      "t": 52.5,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "the A-major arrival: impact, horn theme, glass shimmer",
+      "why": "the reveal lands on the frame and the mode change is the reveal"
+    },
+    {
+      "t": 72.5,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "the trap springs: impact, b2 in the bass, brass stabs restart the ostinato",
+      "why": "the gold was a mechanism; the music has to become one again"
+    },
+    {
+      "t": 85.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "the final tutti on F# with D above, held and dying inside the room",
+      "why": "the door closes; the cue ends on an unresolved b6 instead of a cadence"
+    }
+  ],
+  "mix_intent": {
+    "hero": "bussola_quena",
+    "support": [
+      "pedra_horn",
+      "corda_pulse"
+    ],
+    "sits_under": [
+      "mata_strings",
+      "mata_bed"
+    ],
+    "must_hear": [
+      "the cell in its first three notes at 5.0 s",
+      "the ostinato arriving under it at 17.5 s",
+      "the bar of nothing at 45.0 s",
+      "the D# at 55.0 s: the same cell, brighter",
+      "the b6 over F# at 85.0 s"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -14.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "cinema",
+    "output_targets": [
+      "stereo"
+    ],
+    "played_on": "a dubbing stage fold-down and good headphones; the stereo master is the deliverable the brief asked for, so no loudspeaker format is claimed that was not heard"
+  },
+  "references": [
+    "in words: a modern adventure cue that treats depth as the arrangement - the pulse is the rope and the mode change is the treasure",
+    "in words: the low end belongs to the stone (sub, contrabass, taiko) and the canopy belongs to the bed and the breath flute",
+    "no copyrighted track was quoted or analysed"
+  ],
+  "meter": {
+    "plan": "9/8 grouped 2+2+2+3, 108 BPM",
+    "why": "a descent is a stride, not a bar of dance: 9/8 lets the bar breathe in twos and then land once, so every bar has one 'foot finding rock' at the 3-group; at 108 the bar is 2.5 s and 36 bars are exactly the ninety seconds the brief asked for",
+    "considered": [
+      {
+        "meter": "4/4",
+        "rejected_because": "it makes the pulse the subject, which is right for a groove and wrong for a journey; it is also the generic version of this brief"
+      },
+      {
+        "meter": "7/8 (2+2+3)",
+        "rejected_because": "a 7/8 limp is a chase meter - it keeps falling forward, which is right for a pursuit and wrong for a man being lowered who must feel the weight of each stem of rope"
+      }
+    ]
+  },
+  "acoustics": {
+    "why": "the cue starts in open canopy (no walls, early reflections off leaves and ground, no hard tail) and ends in a stone chamber (a long dark tail, a strong rear reflection, a ceiling that returns the horn). One space carries both by distance and by the room send per role, so the piece does not cut between two rooms.",
+    "space": "coracao_da_terra_room",
+    "room": {
+      "geometry": "canopy 25 m up, trunks 3-7 m apart, then a vertical shaft 2 m wide and a domed chamber about 30 m across",
+      "rt60_s": [
+        2.2,
+        3.0
+      ],
+      "materials": "leaf litter and damp bark absorb the top first; the chamber is wet limestone, which returns a dark, slow tail and almost nothing above 6 kHz"
+    },
+    "sources": [
+      "knowledgebase/sound-design/room-and-reverb.md",
+      "references/spatial/acoustic-laws.md"
+    ],
+    "measurements": [
+      "No impulse response was recorded for this cue: ESTIMATE the 2.2 s canopy and 3.0 s chamber times from the geometry above and the room preset; the engine's one room sits between them and the per-role send does the rest"
+    ]
+  },
+  "instrumentation": {
+    "why": "the brief asks for SoundFont instruments and hybrids, not synth pads: six sampled parts carry the body and four hybrids carry the colours that no bank has, so the piece is played by samples and models rather than by a preset pad",
+    "parts": [
+      {
+        "part": "bussola_quena",
+        "preset": "bussola_quena",
+        "family": "blown_reed",
+        "bank": "GeneralUser-GS",
+        "role": "melody",
+        "backend": "General MIDI quena through the default SoundFont (sf2_dry)",
+        "why": "a breath flute is the one sound that can be alone in a forest without being a synth; the cell needs a player's breath before the stone arrives",
+        "rejected": [
+          {
+            "instrument": "duduk",
+            "because": "a duduk would place the cue in Anatolia and its reed sound is too soft to cut through the A-major tutti"
+          },
+          {
+            "instrument": "pan_flute / zampona",
+            "because": "the pan flute's hocket is an Andean signature and would name a place the Amazon brief does not"
+          }
+        ],
+        "articulations": [
+          "breathy attack",
+          "legato",
+          "morendo"
+        ],
+        "range": "F#4-D6 (66-86), one D#6 at 87 in the gold"
+      },
+      {
+        "part": "corda_pulse",
+        "preset": "corda_engine",
+        "family": "plucked",
+        "bank": "hybrid: rail_harp model + sampled charango",
+        "role": "ostinato",
+        "backend": "hybrid:corda_engine (INVENTED: project preset presets/hybrids/corda_engine.json)",
+        "why": "the rope is metal and gut at once: the modelled rod gives the tick of tension and the charango's small body gives it weight; it is the only part that must never stop inside a section",
+        "rejected": [
+          {
+            "instrument": "synth arpeggio",
+            "because": "a saw or square arpeggio is the 90s-pad sound the brief rules out"
+          },
+          {
+            "instrument": "pizzicato strings",
+            "because": "a pizzicato bed is rounder and warmer; it would make the descent comfortable"
+          }
+        ],
+        "articulations": [
+          "plucked",
+          "muted"
+        ],
+        "range": "D3-C5 (50-71)"
+      },
+      {
+        "part": "abismo_low",
+        "preset": "abismo_low",
+        "family": "bowed",
+        "bank": "GeneralUser-GS",
+        "role": "bass",
+        "backend": "General MIDI contrabass through the default SoundFont (sf2_dry)",
+        "why": "one low owner for the whole cue: the stone under everything, from the first fifth in the forest to the b2 under the trap",
+        "rejected": [
+          {
+            "instrument": "synth sub",
+            "because": "a pure sine sub cannot carry a b2 and would read as a sound effect rather than an instrument"
+          },
+          {
+            "instrument": "tuba",
+            "because": "the tuba is saved for the brass at the doors; two low winds would blur the pedal"
+          }
+        ],
+        "articulations": [
+          "arco",
+          "sustain"
+        ],
+        "range": "E1-A3 (28-57)"
+      },
+      {
+        "part": "mata_strings",
+        "preset": "mata_strings",
+        "family": "bowed",
+        "bank": "GeneralUser-GS",
+        "role": "pad",
+        "backend": "General MIDI tremolo strings through the default SoundFont (sf2_dry)",
+        "why": "tremolo is the air and the pressure at once: it holds the cluster in the cavern and widens the A-major chord at the gold without adding a synth pad",
+        "rejected": [
+          {
+            "instrument": "warm_pad / halo_pad",
+            "because": "the brief names classic 90s synth pads as the thing to avoid; a tremolo section is played by players"
+          },
+          {
+            "instrument": "choir",
+            "because": "a choir would answer the gold with awe, and this gold is a trap"
+          }
+        ],
+        "articulations": [
+          "tremolo",
+          "sustain"
+        ],
+        "range": "D3-C5 (50-73)"
+      },
+      {
+        "part": "pedra_horn",
+        "preset": "pedra_horn",
+        "family": "blown_brass",
+        "bank": "hybrid: trumpet model + sampled french horn",
+        "role": "lead",
+        "backend": "hybrid:pedra_horn (INVENTED: project preset presets/hybrids/pedra_horn.json)",
+        "why": "the gold theme needs a horn with more flare than a sample has and more body than a model has; the modelled brass swell starts the note and the sampled horn carries it, 25 ms late, like a player behind the beat",
+        "rejected": [
+          {
+            "instrument": "french_horn alone",
+            "because": "a dry GM horn has no swell and the theme's arrival would be a note, not a breath"
+          },
+          {
+            "instrument": "trombone",
+            "because": "the trombone is the stab and the weight; a trombone theme would make the gold sarcastic"
+          }
+        ],
+        "articulations": [
+          "swell",
+          "sustain",
+          "morendo"
+        ],
+        "range": "G2-A4 (43-69)"
+      },
+      {
+        "part": "metal_brass",
+        "preset": "metal_brass",
+        "family": "blown_brass",
+        "bank": "GeneralUser-GS",
+        "role": "chord",
+        "backend": "General MIDI trombone through the default SoundFont (sf2_dry)",
+        "why": "the doors: four stabs on the descent, sustained weight under the horn at the gold, and the 2+2+2+3 stabs when the trap springs",
+        "rejected": [
+          {
+            "instrument": "brass_section",
+            "because": "a section patch would double the horn and lose the single player's attack the stab needs"
+          },
+          {
+            "instrument": "orchestra_hit",
+            "because": "a sampled hit is the cliche the brief asked to avoid; the weight comes from written low brass"
+          }
+        ],
+        "articulations": [
+          "accented",
+          "sustain"
+        ],
+        "range": "F2-Bb4 (41-70)"
+      },
+      {
+        "part": "ouro_shimmer",
+        "preset": "glass_celesta",
+        "family": "struck_pitched",
+        "bank": "hybrid: glass_santoor model + sampled celesta",
+        "role": "arp",
+        "backend": "hybrid:glass_celesta (shipped preset, declared INVENTED) with a project spatial placement",
+        "why": "gold has to sound like something struck and cold, not like a pad; the glass courses ring for seconds and the celesta gives the first tick",
+        "rejected": [
+          {
+            "instrument": "tubular_bells",
+            "because": "church bells would make the chamber sacred"
+          },
+          {
+            "instrument": "crystal / crystal pad",
+            "because": "a glassy pad is the other half of the sound the brief rejects"
+          }
+        ],
+        "articulations": [
+          "struck",
+          "let ring"
+        ],
+        "range": "G4-A6 (79-91)"
+      },
+      {
+        "part": "golpe_hits",
+        "preset": "trailer_impact",
+        "family": "struck_membrane",
+        "bank": "hybrid: timpani model + sampled taiko",
+        "role": "fx",
+        "backend": "hybrid:trailer_impact (shipped preset, declared INVENTED)",
+        "why": "four events (the fall, the gold, the trap, the door) each need one weight that is physical and recorded at the same time; a written impact is repeatable and sits in the same room as the score",
+        "rejected": [
+          {
+            "instrument": "sfx:impact_cinematic",
+            "because": "a synthesised impact is a sound effect with no pitch relation to the cue; the hybrid is tuned to F# and can be written"
+          },
+          {
+            "instrument": "timpani alone",
+            "because": "a timpani roll is orchestral speech for 'something large'; the hybrid keeps the pitch and loses the convention"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "D2-F#2 (38-42)"
+      },
+      {
+        "part": "kit_mata",
+        "preset": "orchestral",
+        "family": "struck_membrane",
+        "bank": "GeneralUser-GS orchestral kit",
+        "role": "drum",
+        "backend": "General MIDI orchestral kit",
+        "why": "a floor rather than a groove: taiko_don on the grouping accents, surdo and bombo for the deep beat, shaker for the surface humidity, a caixa roll for the trap and two crashes for the doors",
+        "rejected": [
+          {
+            "instrument": "full rock kit",
+            "because": "backbeat and hats would turn an adventure into a trailer for a car"
+          },
+          {
+            "instrument": "batucada set (pandeiro, agogo, cuica)",
+            "because": "a samba battery would name Brazil literally and make the forest a party; the brief says tense"
+          }
+        ],
+        "articulations": [
+          "struck"
+        ],
+        "range": "unpitched"
+      },
+      {
+        "part": "mata_bed",
+        "preset": "env:coracao_canopy",
+        "family": "synth",
+        "bank": "environment engine (synthesised from measured bands)",
+        "role": "environment",
+        "backend": "environment primitive bank: noise_bed, stridulation_bed, impulse_cluster, fm_chirp_cluster, songbird_phrase, frog_trill",
+        "why": "the place itself, and the thing that keeps sounding when the band stops at 45.0 s; two bird phrases and a frog trill are located spots, the rest is a bed",
+        "rejected": [
+          {
+            "instrument": "field recording",
+            "because": "no licence was read for a rainforest recording and a synthesised bed from measured bands is honest"
+          },
+          {
+            "instrument": "rain only",
+            "because": "rain alone is weather; the brief needs a place full of small life"
+          }
+        ],
+        "articulations": [
+          "continuous"
+        ],
+        "range": "broadband"
+      }
+    ],
+    "vocabulary": [
+      "morendo",
+      "senza vibrato",
+      "accent",
+      "let ring"
+    ]
+  },
+  "spatial_staging": {
+    "bussola_quena": {
+      "azimuth": -8.0,
+      "elevation": 6.0,
+      "distance": 2.6,
+      "space": "coracao_da_terra_room"
+    },
+    "corda_pulse": {
+      "azimuth": -34.0,
+      "elevation": 4.0,
+      "distance": 3.2,
+      "space": "coracao_da_terra_room"
+    },
+    "abismo_low": {
+      "azimuth": 0.0,
+      "elevation": -4.0,
+      "distance": 1.6,
+      "space": "coracao_da_terra_room"
+    },
+    "mata_strings": {
+      "azimuth": 56.0,
+      "elevation": 30.0,
+      "distance": 4.0,
+      "space": "coracao_da_terra_room"
+    },
+    "pedra_horn": {
+      "azimuth": 14.0,
+      "elevation": 8.0,
+      "distance": 3.4,
+      "space": "coracao_da_terra_room"
+    },
+    "metal_brass": {
+      "azimuth": -18.0,
+      "elevation": 6.0,
+      "distance": 2.8,
+      "space": "coracao_da_terra_room"
+    },
+    "ouro_shimmer": {
+      "azimuth": 82.0,
+      "elevation": 24.0,
+      "distance": 4.4,
+      "space": "coracao_da_terra_room"
+    },
+    "golpe_hits": {
+      "azimuth": -58.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "coracao_da_terra_room"
+    },
+    "kit_mata": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 2.2,
+      "space": "coracao_da_terra_room"
+    },
+    "mata_bed": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 1.5,
+      "space": "coracao_da_terra_room"
+    }
+  },
+  "immersive": {
+    "enabled": false,
+    "why": "the brief asks for a 90-second cue, not a loudspeaker format, and a height mix that was not heard should not be claimed; the space still does the depth through distance, elevation and the room send",
+    "engine": "hoa_bus",
+    "anchors": [
+      "abismo_low",
+      "kit_mata"
+    ],
+    "movers": [],
+    "height": {
+      "mata_strings": 14.0,
+      "mata_bed": 20.0,
+      "ouro_shimmer": 20.0
+    },
+    "room_changes": [],
+    "must_hear": [
+      "the canopy above and the stone below, by distance rather than by level"
+    ],
+    "deliverables": [
+      "stereo"
+    ],
+    "notes": "immersion is off on purpose: one two-channel master is delivered. Elevations above are carried by the per-track spatial blocks and the binaural spot mode, not by a multichannel render."
+  },
+  "expression": {
+    "sonic_picture": "Ten seconds of a forest that is louder than the music, one breath flute that seems to come from the ground, then a plucked tick that starts walking a rope downward; the middle of the piece stops and leaves a hole the size of a bar; then the same three notes come back a semitone brighter inside a room made of gold; and the last thing heard is a door and a chord with no third that never resolves.",
+    "performer": "The quena player breathes before the first note and lets the long D go flat as it dies; the plucked player keeps the tension even and lets the accents move across the grouping instead of hitting the same eighth every bar; the horn player leans into the swell a beat late and never plays a clean attack in the cavern; the trombones are short and rude at the doors and legato nowhere; the kit player is a percussionist, not a drummer.",
+    "producer_moves": "the field grows with the room, not with the fader: the same music is put further away in the cavern and closer at the gold; the hole at 45.0 s is a mute, not a fade; the final chord keeps its b6 and loses its third.",
+    "anti_generic": "The generic version is a synth-pad bed, a riser into every hit, a taiko roll and a choir at the gold, in D minor, with the treasure announced by a modulation; what stops this one is a three-note cell whose sixth changes from flat to natural, an ostinato that is silent for the whole reveal, and a bar of nothing before it.",
+    "cues": [
+      {
+        "section": "A boca verde",
+        "arousal": "low and held",
+        "mode_register": "F# minor, open fifth, no third",
+        "tempo_trend": "none yet",
+        "dynamics": "pp to p",
+        "articulation": "breath, no accent",
+        "timbre": "air, wet leaves, one wooden tick"
+      },
+      {
+        "section": "A corda",
+        "arousal": "mid, climbing bar by bar",
+        "mode_register": "F# minor over a pedal",
+        "tempo_trend": "steady, no rubato",
+        "dynamics": "mp to f",
+        "articulation": "short plucks, accented taiko",
+        "timbre": "tensioned metal and gut, low brass"
+      },
+      {
+        "section": "A goela de pedra",
+        "arousal": "drops, then one spike and a hole",
+        "mode_register": "cluster F#-G-C, then a tritone",
+        "tempo_trend": "the pulse stops",
+        "dynamics": "ff at the fall, one bar of room, p after",
+        "articulation": "cut, then sustained",
+        "timbre": "stone, sub, distant flute"
+      },
+      {
+        "section": "A camara de ouro",
+        "arousal": "highest, but still",
+        "mode_register": "A major, added 6",
+        "tempo_trend": "broader without slowing",
+        "dynamics": "f to ff",
+        "articulation": "swelled horn, let-ring glass",
+        "timbre": "gold: struck glass over a wide string bed"
+      },
+      {
+        "section": "A armadilha",
+        "arousal": "high and closing",
+        "mode_register": "F# minor with b2",
+        "tempo_trend": "steadier and harder",
+        "dynamics": "ff, one bar of bed, then the door",
+        "articulation": "stabs, caixa roll",
+        "timbre": "metal mechanism, then the room"
+      }
+    ],
+    "theme": {
+      "contour": "rise a fourth, lean up a semitone, hold: F#-C#-D with the D long",
+      "interval_character": "one perfect fourth and one minor second - the two intervals that say 'open' and 'wrong' at once",
+      "rhythm_cell": "eighth, eighth, held across the 3-group (1.0 + 1.0 + 2.5 quarter beats of a 9/8 bar)",
+      "why_memorable": "the long note is the one that leans, so the memory is a tension rather than a tune; raising that note to D# in the gold uses the same memory for the opposite feeling",
+      "variation_plan": "statement bar 3, sequence bars 8-15 (octave down at the Bm, on E at bar 12), augmentation bar 17, major transformation bars 22-29, fragmentation bar 32, liquidation into F#+D at bar 35"
+    }
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "adventure",
+      "epic",
+      "tense"
+    ],
+    "registers": [
+      "cinematic"
+    ],
+    "scenes": [
+      "reveal",
+      "chase",
+      "dread"
+    ],
+    "tensions": [
+      "ostinato",
+      "pedal",
+      "tritone"
+    ],
+    "avoid": [
+      "dreamy",
+      "playful"
+    ]
+  },
+  "piece_type": "coracao_da_terra",
+  "gate_reason": "the piece is an adventure cue with a written hole, a mode change and an unresolved ending, so it is judged as a cinematic cue on its own profile (cloned from cinematic): pressure, hits and space are the subject, and no cadence is expected",
+  "harmony_plan": [
+    {
+      "section": "A boca verde",
+      "root": "F# pedal, open fifth only",
+      "pedal": true,
+      "why": "nothing has happened yet and no chord should be promised; the pedal is the forest floor"
+    },
+    {
+      "section": "A corda",
+      "move": "F#m - D - Bm - E over a held F# in the contrabass, twice, with the b6 (D) arriving on the last beat of every other bar",
+      "counter_hook": "the quena drops an octave over the Bm while the pedal stays F#"
+    },
+    {
+      "section": "A goela de pedra",
+      "root": "F# with b2 and the tritone C#-G",
+      "move": "no functional harmony: a cluster (F#-G-C) widens to (G-C#-D-G), then a bare tritone pulls toward the chamber",
+      "counter_hook": "the cell is augmented over a chord that refuses to be one"
+    },
+    {
+      "section": "A camara de ouro",
+      "root": "A major",
+      "move": "A - E - F#m - D, then A - E - D - E; the bVI of the old key becomes the tonic, which is why the b6 of the cell becomes its 6",
+      "counter_hook": "the horn holds the third of each chord while the quena leans on the added 6"
+    },
+    {
+      "section": "A armadilha",
+      "move": "F#m - G (bII) - F#m - D - E, then F# with D above it: the b2 is the mechanism and the b6 is the door",
+      "counter_hook": "the ostinato moves by semitone (F# to G) under a cell that does not move at all"
+    }
+  ],
+  "predicted_gate_conflicts": [
+    {
+      "row": "scene.silence_honoured",
+      "why": "the bar at 45.0 s is written as a hole but the forest bed is an environment part that keeps sounding on purpose, because the picture never goes silent",
+      "expected": "the bed reads above the silence floor inside the declared window",
+      "score_sha256": "4a3ca83fd81b7d8ea35bc767cfeaa047da871e0259d4ba5f37a2964c57982fc8"
+    },
+    {
+      "row": "roughness",
+      "why": "the cavern holds a semitone cluster (F#-G) and a tritone (C#-G) on purpose for one and a half bars",
+      "expected": "roughness near the cluster only, not sustained through the piece",
+      "score_sha256": "4a3ca83fd81b7d8ea35bc767cfeaa047da871e0259d4ba5f37a2964c57982fc8"
+    }
+  ],
+  "video": {
+    "enabled": false,
+    "source": null,
+    "fps": null,
+    "cuts": [],
+    "cut_source": null,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only sheet: no picture was supplied, so enabled stays false. The sections are the imagined cut, not a measured one."
+  },
+  "notes": "Every field is a target someone can check. Sections are on bar lines of 2.5 s (9/8 at 108 BPM); hits_at are the seven moments the mix must land. The forest bed runs for the whole file so the written hole at 45.0 s is a hole and not digital silence. The ostinato is absent from the gold chamber by design; that absence is the biggest contrast in the cue."
+}

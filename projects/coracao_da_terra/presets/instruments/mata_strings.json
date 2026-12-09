@@ -1,0 +1,48 @@
+{
+  "name": "mata_strings",
+  "description": "Tremolo strings used as air and pressure: the cluster in the shaft and the wide bed under the gold chamber.",
+  "character": "A section playing at the tip with a fast, even tremolo: it can be almost inaudible in the canopy and still fill a stone chamber, and it never sounds like a pad because every note is re-bowed.",
+  "gm": "tremolo_strings",
+  "role": "pad",
+  "family": "bowed",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 9.0,
+    "drift_ms": 10.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": 56.0,
+    "elevation": 30.0,
+    "distance": 4.0,
+    "binaural": true
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 180.0
+    },
+    {
+      "type": "peak",
+      "f": 3200.0,
+      "gain": -1.5,
+      "q": 1.0
+    },
+    {
+      "type": "lp",
+      "f": 9000.0
+    }
+  ],
+  "gain_db": -3.0,
+  "reverb": 0.3,
+  "articulation": {
+    "overlap_ms": 60.0,
+    "gate": 1.0,
+    "release_ms": 600.0
+  },
+  "mechanics_class": "bowed",
+  "sources": [
+    "knowledgebase/sound-design/instrument-acoustics.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+  ]
+}

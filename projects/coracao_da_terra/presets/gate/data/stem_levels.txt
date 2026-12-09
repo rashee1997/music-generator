@@ -1,0 +1,43 @@
+stem,section,measured_db,expected_db,dyn
+abismo_low,A boca verde,-51.65,-56.12,0.18
+abismo_low,A corda,-45.38,-45.38,0.62
+abismo_low,A goela de pedra,-52.64,-49.63,0.38
+abismo_low,A camara de ouro,-34.22,-41.23,1.0
+abismo_low,A armadilha,-34.78,-42.64,0.85
+bussola_quena,A boca verde,-52.54,-54.64,0.18
+bussola_quena,A corda,-43.89,-43.89,0.62
+bussola_quena,A goela de pedra,-47.95,-48.15,0.38
+bussola_quena,A camara de ouro,-31.15,-39.74,1.0
+bussola_quena,A armadilha,-42.82,-41.15,0.85
+corda_pulse,A corda,-20.1,-20.1,0.62
+corda_pulse,A goela de pedra,-26.8,-24.35,0.38
+corda_pulse,A armadilha,-18.21,-17.36,0.85
+golpe_hits,A goela de pedra,-22.02,-28.47,0.38
+golpe_hits,A camara de ouro,-21.47,-20.06,1.0
+golpe_hits,A armadilha,-21.43,-21.47,0.85
+kit_mata,A boca verde,-61.97,-47.47,0.18
+kit_mata,A corda,-36.73,-36.73,0.62
+kit_mata,A goela de pedra,-43.62,-40.98,0.38
+kit_mata,A camara de ouro,-35.63,-32.58,1.0
+kit_mata,A armadilha,-28.36,-33.99,0.85
+mata_bed,A boca verde,-38.42,-47.96,0.18
+mata_bed,A corda,-37.63,-37.22,0.62
+mata_bed,A goela de pedra,-37.22,-41.47,0.38
+mata_bed,A camara de ouro,-36.67,-33.07,1.0
+mata_bed,A armadilha,-37.06,-34.48,0.85
+mata_strings,A boca verde,-61.81,-63.66,0.18
+mata_strings,A corda,-52.91,-52.91,0.62
+mata_strings,A goela de pedra,-57.94,-57.17,0.38
+mata_strings,A camara de ouro,-39.96,-48.76,1.0
+mata_strings,A armadilha,-38.27,-50.17,0.85
+metal_brass,A corda,-42.39,-39.49,0.62
+metal_brass,A goela de pedra,-48.84,-43.75,0.38
+metal_brass,A camara de ouro,-30.57,-35.34,1.0
+metal_brass,A armadilha,-33.65,-36.75,0.85
+ouro_shimmer,A boca verde,-64.78,-57.04,0.18
+ouro_shimmer,A corda,-45.46,-46.3,0.62
+ouro_shimmer,A camara de ouro,-38.59,-42.15,1.0
+ouro_shimmer,A armadilha,-44.19,-43.56,0.85
+pedra_horn,A goela de pedra,-28.69,-30.95,0.38
+pedra_horn,A camara de ouro,-23.96,-22.55,1.0
+pedra_horn,A armadilha,-22.18,-23.96,0.85

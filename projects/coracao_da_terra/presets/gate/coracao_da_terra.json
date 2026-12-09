@@ -1,0 +1,8 @@
+{
+  "name": "coracao_da_terra",
+  "character": "An adventure cue judged as a cinematic cue that never resolves: the pressure, the hits and the written hole are the subject, the mode change at 52.5 s replaces a cadence, and the tense flag is what tells the gate not to expect a homecoming from the melody.",
+  "extends": "cinematic",
+  "flags": [
+    "tense"
+  ]
+}

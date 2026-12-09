@@ -1,0 +1,17 @@
+{
+  "name": "performance",
+  "character": "The cue needs a breath front on the flute, a hard tongue on the trombones and a late swell on the horn. Every sampled part plays the default General MIDI bank, which holds one sample per key: no round robin, no key-off sample, no legato transition and one microphone set, so none of those features is declared here. The models deliver their own velocity life and take variation through the instrument engine.",
+  "note": "round_robin, release, legato and mics are switched off because the default General MIDI bank (GeneralUser GS) carries one variant per program, no release samples, no transition samples and a single microphone set. Declaring them would be a promise the bank cannot keep. mic_array stays on for the two project hybrids, because their model layers are heard through simulated microphone positions (a simulation, never a recording).",
+  "round_robin": {
+    "enabled": false
+  },
+  "release": {
+    "enabled": false
+  },
+  "legato": {
+    "enabled": false
+  },
+  "mics": {
+    "enabled": false
+  }
+}

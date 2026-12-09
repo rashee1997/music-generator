@@ -1,0 +1,156 @@
+{
+  "master": "coracao_da_terra.wav",
+  "report": {
+    "source": {
+      "sr": 44100,
+      "seconds": 90.25,
+      "stems": 10
+    },
+    "1_timbre_loudness": {
+      "value": -7.84,
+      "hf_shift_db": -17.7,
+      "centroid_quiet_hz": 524.8,
+      "centroid_loud_hz": 212.8,
+      "verdict": "WARN",
+      "note": "loud and quiet differ mainly in volume"
+    },
+    "2_ensemble": {
+      "value": 3,
+      "tracks": 3,
+      "verdict": "WARN",
+      "note": "3 player(s) across 3 section part(s); each section is one player multiplied"
+    },
+    "3_transient": {
+      "value": 0.9519,
+      "onsets": 169,
+      "verdict": "PASS",
+      "note": "attacks vary"
+    },
+    "4_depth": {
+      "value": -4.46,
+      "wet_share": 0.7365,
+      "verdict": "PASS",
+      "note": "detail sits in front of the room"
+    },
+    "6_distance": {
+      "value": 12,
+      "far": 2,
+      "missing_model": 2,
+      "predicted_4k_loss_db": 0.56,
+      "verdict": "WARN",
+      "note": "2 far source(s) have no temperature/humidity air model"
+    },
+    "7_openness": {
+      "value": -21.7,
+      "verdict": "WARN",
+      "note": "the top closes in at density"
+    },
+    "8_phrasing": {
+      "value": 0.76,
+      "peak_pct": 1.71,
+      "elastic": false,
+      "verdict": "WARN",
+      "note": "metronomic at the bar"
+    },
+    "5_low_mid": {
+      "value": 2.65,
+      "low_mid_over_sub_db": 0.53,
+      "low_mid_growth_db": 8.77,
+      "sub_growth_db": 10.82,
+      "verdict": "WARN",
+      "note": "low-mids thicken or grow into the peak"
+    },
+    "9_vibrato": {
+      "value": 0.82,
+      "parts": {
+        "abismo_low": 0.33,
+        "mata_strings": 1.0,
+        "pedra_horn": 0.82
+      },
+      "verdict": "PASS",
+      "note": "every sustained part moves in pitch"
+    },
+    "10_repetition": {
+      "value": 0.05,
+      "parts": {
+        "abismo_low": 0.0,
+        "bussola_quena": 0.0,
+        "corda_pulse": 0.0,
+        "golpe_hits": 0.0,
+        "kit_mata": 0.05,
+        "mata_bed": 0.0,
+        "mata_strings": 0.0,
+        "metal_brass": 0.0,
+        "ouro_shimmer": 0.0,
+        "pedra_horn": 0.0
+      },
+      "verdict": "PASS",
+      "note": "repeated attacks differ"
+    },
+    "11_velocity_response": {
+      "value": 0.03,
+      "parts": {
+        "abismo_low": -0.03,
+        "bussola_quena": 0.01,
+        "corda_pulse": 0.0,
+        "metal_brass": 0.18,
+        "ouro_shimmer": 0.06,
+        "pedra_horn": 0.64
+      },
+      "centroid_spread_octaves": {
+        "abismo_low": 0.304,
+        "bussola_quena": 0.164,
+        "corda_pulse": 0.19,
+        "metal_brass": 0.211,
+        "ouro_shimmer": 0.073,
+        "pedra_horn": 0.215
+      },
+      "verdict": "WARN",
+      "note": "5 part(s) get louder but not brighter with velocity (a one-sample layer): abismo_low, bussola_quena, corda_pulse, metal_brass, ouro_shimmer"
+    },
+    "12_coherence": {
+      "value": 0.53,
+      "mid": 0.51,
+      "verdict": "PASS",
+      "note": "the top of the mix is decorrelated between the channels"
+    },
+    "13_sub_weight": {
+      "value": -22.0,
+      "loss_db": 14.6,
+      "carriers": 2,
+      "verdict": "WARN",
+      "note": "2 stem(s) carry the sub (golpe_hits, ouro_shimmer) but the master keeps 14.6 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+    },
+    "14_air": {
+      "value": -32.6,
+      "band_limited": 5,
+      "verdict": "PASS",
+      "note": "the top octave is present"
+    },
+    "15_dynamic_scale": {
+      "value": 15.4,
+      "basis": "section means",
+      "verdict": "PASS",
+      "note": "a wide gap between the quiet and the loud passages"
+    },
+    "16_impact_attack": {
+      "value": 13.8,
+      "parts": 1,
+      "soft_attack": 0,
+      "verdict": "PASS",
+      "note": "struck onsets rise fast or carry a click"
+    },
+    "17_foreground": {
+      "value": null,
+      "verdict": "N/A",
+      "note": "the score declares no `foreground` voices"
+    },
+    "18_harmonic_motion": {
+      "value": 4,
+      "sections": 5,
+      "moving_bass_sections": 5,
+      "verdict": "PASS",
+      "note": "4 pitch-class change(s) between sections; 5 section(s) move the bass"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "idea": "A treasure hunter is lowered on a rope through a hole in the Amazon floor and falls through stone into a gold chamber, where the gold turns out to be a trap that closes on him; the cue follows the descent and never lets him out.",
+  "hook": {
+    "track": "bussola_quena",
+    "at_bar": 3,
+    "shape": "three notes that rise a fourth and lean one semitone further (F#, C#, D), the D held across the last three eighths of the bar: a question that points downward, played on a breath flute over nothing but forest."
+  },
+  "form": [
+    "A boca verde (bars 1-7): the forest, one breath-fragment of the cell, a low fifth underneath; nothing is a chord yet.",
+    "A corda (bars 8-15): the rope takes weight. A plucked ostinato in 9/8 (2+2+2+3) starts on the downbeat of bar 8 and the cell is sequenced over it, dropping an octave at the Bm and rising at the E.",
+    "A goela de pedra (bars 16-21): the descent. The pulse stops, an impact and a sub drop at bar 16, a semitone cluster swells, then one bar where the band is gone and only the room and the forest breathe (bar 19); the cell returns augmented and dying.",
+    "A camara de ouro (bars 22-29): the key flips to A major and the cell's b6 becomes a natural 6 - same contour, another world. The horn takes the theme, the glass shimmer arpeggiates, the pulse is absent because the discovery is not a chase.",
+    "A armadilha e o bater da porta (bars 30-36): back to F# minor with a b2 (G) under it, the ostinato compressed to five bars, a one-bar hole at bar 34, then the final tutti on F# with a b6 (D) above it: the door closes, nothing resolves."
+  ],
+  "orchestration": [
+    "The breath flute (quena) owns bars 1-15 and 22-29: alone in the forest, then doubled by the horn at the gold.",
+    "The hybrid plucked ostinato is the rope: it is the only part that never stops inside its sections, and it is deliberately absent from the gold chamber.",
+    "Tremolo strings hold the air; the low brass is saved for the two doors (the descent and the trap), so that weight means an event and not a texture.",
+    "Percussion is a floor and a clock, never a groove: taiko and surdo on the grouping accents, a Brazilian caixa roll only where the trap springs.",
+    "The glass-celesta hybrid is a colour that only exists where gold is: sparse shards before the reveal, an arpeggio inside it, one dying ping after."
+  ],
+  "bold_choices": [
+    {
+      "choice": "The gold chamber is in A major and the cell's flat sixth becomes a natural sixth (D to D#) instead of a new theme being written",
+      "why": "the listener should recognise the same three-note shape as the thing that was promised in the forest, transformed by what it found; a new tune would make the reveal a different piece",
+      "evidence": "bussola_quena bar 23 (F#5, C#6, D#6) and pedra_horn bar 22-29 in A major"
+    },
+    {
+      "choice": "The ostinato is silent for the whole gold chamber (bars 22-29)",
+      "why": "the rope-pulse is the tension of being lowered; stopping it is the biggest contrast available in a 90-second cue, and it makes the trap's return at bar 30 feel like a mechanism restarting",
+      "evidence": "corda_pulse has no notes between bar 16 and bar 29 except two cavern bars"
+    },
+    {
+      "choice": "Bar 19 is a written hole: every musical part stops for one bar (2.5 s) and only the forest bed and the room tail sound, then the cell returns augmented and quiet before the gold",
+      "why": "the trailer literature puts the silence before the reveal, not after the hit; a hole here makes the A-major arrival at 52.5 s land without a louder mix",
+      "evidence": "scores plan section 'A goela de pedra', hits[3] at 45.0 s with silence_after_s 2.2; every track has a gap at beats 81.0-85.5"
+    }
+  ],
+  "generic_version": "A four-on-the-floor trailer bed with a synth pad, a riser into every cut, a taiko roll and a choir 'aah' at the gold, in D minor, with the treasure announced by a modulation rather than by a transformed motif.",
+  "copy_ok": [
+    "corda_pulse",
+    "kit_mata"
+  ],
+  "max_copy_share": 0.35
+}

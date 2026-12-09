@@ -122,4 +122,11 @@ lessons:
   fix: move the anchors around the listener (drone -88, pulse 80, piano -60, strings -102 degrees) rather than the movers; the ratio went to -4 dB
   avoid: loosening the window
   evidence: ghats_dawn render 5
+- id: M15
+  title: 'clicks on the master while every stem measures zero: the repair is per stem, the sum is not'
+  keywords: [clicks, master, stems zero, repair, sum, delivery level]
+  symptom: the clicks row fails on the delivered master (11-15 events, 0 single-sample jumps) while gate_checks.check_clicks returns 0 on all ten stems
+  cause: render_natural already runs dsp.repair_clicks per stem, so the bank's single-sample steps are gone from each part; the summed master is never repaired, and the +12 dB the master gain adds lifts the quiet leftover steps over the 0.02 FS floor the row measures on
+  fix: 'measure first: check_clicks on the draft and on every stem (stems 0 = the sum owns it); set mastering.repair_clicks (opt-in, default false) so master_chain repairs the delivered sum with the gate''s own rule after the loudness loop, then re-runs the ceiling limiter; glue off and bigger onset_fade_ms did not change the count (measured)'
+  avoid: chasing this with per-part fades when every stem already measures 0
 ---

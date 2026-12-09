@@ -55,4 +55,11 @@ lessons:
   fix: let the resolver classify it (a known library name, an "sfz" backend or a bank with 3+ layers already is recorded_wet), otherwise set library_profile to recorded_wet or input_dryness on the track or its preset
   avoid: muting the reverb or shortening the room to compensate, and EQing the mud; the send is already 1 - input_dryness
   evidence: engine fix, tests/test_recorded_wet_dsp.py
+- id: Y08
+  title: abrupt cutoff from dry short release and low reverb sends
+  keywords: [abrupt cutoff, dry release, reverb tail, send_by_role, release_ms, tail_guard_db, trim_tail, hard mute]
+  symptom: instruments stop with almost no lingering reverb or delay tail; reads as a hard track mute or sudden splice, especially synth chords and final brass
+  cause: reverb sends in the mix preset were low (0.08-0.30), sustained parts had short release_ms (110-320 ms), tail_guard_db -62 trimmed the master 150 ms past the last loud sample, and struck hybrids are non-sustaining by design
+  fix: raise send_by_role values, lengthen release_ms on sustained parts (quena 320, brass 260, strings 600, bass 320), lower tail_guard_db to -72; keep struck hybrids short by design
+  evidence: coracao_da_terra 2026-12-09 perceptual feedback
 ---

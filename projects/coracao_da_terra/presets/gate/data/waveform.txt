@@ -1,0 +1,16 @@
+file: /workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/out/_draft_coracao_da_terra.wav
+duration_s: 90.251
+sample_rate: 44100
+sections:
+  A boca verde: 0.00-17.50 s, dyn 0.18
+  A corda: 17.50-37.50 s, dyn 0.62
+  A goela de pedra: 37.50-52.50 s, dyn 0.38
+  A camara de ouro: 52.50-72.50 s, dyn 1.00
+  A armadilha: 72.50-90.00 s, dyn 0.85
+flagged times: 6
+  0.035s stem.tick [PASS] mata_bed
+  5.016s stem.tick [PASS] abismo_low
+  7.546s stem.tick [PASS] mata_strings
+  13.607s stem.tick [PASS] ouro_shimmer
+  17.543s stem.tick [PASS] corda_pulse
+  27.539s stem.tick [PASS] metal_brass

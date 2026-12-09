@@ -1,0 +1,41 @@
+{
+  "name": "corda_engine",
+  "character": "An invented tension instrument: a struck metal rod (rail_harp model) sounding through the small gut-and-wood body of a sampled charango, so one stem ticks like a rope under load and still has a body. The model gives the attack and the metal; the sample gives the box.",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    48,
+    72
+  ],
+  "layers": [
+    {
+      "name": "rod",
+      "source": "model",
+      "instrument": "rail_harp",
+      "gain_db": -4.0,
+      "why": "a stiff struck rod's partials give the metal tick and the sense of tension; the model's physics is the rail_harp preset's"
+    },
+    {
+      "name": "body",
+      "source": "sf2",
+      "instrument": "charango",
+      "gain_db": -7.0,
+      "hpf_hz": 220,
+      "lpf_hz": 5200,
+      "delay_ms": 6.0,
+      "why": "a sampled small charango body under the tick gives the note weight and a plucked front, six milliseconds late like a body resonating after the strike"
+    }
+  ],
+  "sources": [
+    "Smith, J. O., Physical Audio Signal Processing (CCRMA): struck-bar and waveguide models.",
+    "The rail_harp model preset's own sources (references/data/presets/instruments/rail_harp.json).",
+    "Charango body size and tuning from knowledgebase/world_instruments_db.json (charango entry)."
+  ],
+  "notes": "The range is where both layers speak: the rail_harp model runs 36-72 and the charango sample 50-77, so the shared range is 50-72 and the preset claims 48-72 as its starting value with the body thinning at the bottom. Declared INVENTED: no single instrument is a metal rod on a charango body.",
+  "family": "plucked",
+  "spatial": {
+    "azimuth": -34.0,
+    "elevation": 4.0,
+    "distance": 3.2
+  }
+}

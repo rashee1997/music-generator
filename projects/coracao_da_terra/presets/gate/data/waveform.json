@@ -1,0 +1,73 @@
+{
+  "duration_s": 90.25149659863946,
+  "sections": [
+    {
+      "name": "A boca verde",
+      "start_s": 0.0,
+      "end_s": 17.5,
+      "dyn": 0.18
+    },
+    {
+      "name": "A corda",
+      "start_s": 17.5,
+      "end_s": 37.5,
+      "dyn": 0.62
+    },
+    {
+      "name": "A goela de pedra",
+      "start_s": 37.5,
+      "end_s": 52.5,
+      "dyn": 0.38
+    },
+    {
+      "name": "A camara de ouro",
+      "start_s": 52.5,
+      "end_s": 72.5,
+      "dyn": 1.0
+    },
+    {
+      "name": "A armadilha",
+      "start_s": 72.5,
+      "end_s": 90.0,
+      "dyn": 0.85
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "mata_bed",
+      "PASS"
+    ],
+    [
+      5.0155,
+      "stem.tick",
+      "abismo_low",
+      "PASS"
+    ],
+    [
+      7.5465,
+      "stem.tick",
+      "mata_strings",
+      "PASS"
+    ],
+    [
+      13.6069,
+      "stem.tick",
+      "ouro_shimmer",
+      "PASS"
+    ],
+    [
+      17.5427,
+      "stem.tick",
+      "corda_pulse",
+      "PASS"
+    ],
+    [
+      27.5389,
+      "stem.tick",
+      "metal_brass",
+      "PASS"
+    ]
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "abismo_low",
+  "description": "Contrabass as the single low owner: the stone under the cue, from the first open fifth in the canopy to the b2 under the trap.",
+  "character": "A big bowed string with more wood than growl: it holds a pedal without wobbling, and its short notes at the doors read as weight rather than rhythm.",
+  "gm": "contrabass",
+  "role": "bass",
+  "family": "bowed",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 6.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 6.0
+  },
+  "spatial": {
+    "azimuth": 0.0,
+    "elevation": -4.0,
+    "distance": 1.6
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 30.0
+    },
+    {
+      "type": "peak",
+      "f": 90.0,
+      "gain": 1.2,
+      "q": 0.9
+    },
+    {
+      "type": "lp",
+      "f": 1600.0
+    }
+  ],
+  "gain_db": -1.0,
+  "reverb": 0.16,
+  "articulation": {
+    "overlap_ms": 20.0,
+    "gate": 0.94,
+    "release_ms": 320.0
+  },
+  "mechanics_class": "bowed",
+  "sources": [
+    "knowledgebase/sound-design/instrument-acoustics.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+  ]
+}

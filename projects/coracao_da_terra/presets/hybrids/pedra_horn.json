@@ -1,0 +1,41 @@
+{
+  "name": "pedra_horn",
+  "character": "An invented stone horn: a modelled brass flare (trumpet model, periodic exciter through a formant stack) starting the note, with a sampled french horn carrying the body twenty-five milliseconds behind it, so the swell arrives before the note's weight does. It is a horn that breathes in a cave.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    43,
+    72
+  ],
+  "layers": [
+    {
+      "name": "flare",
+      "source": "model",
+      "instrument": "trumpet",
+      "gain_db": -5.0,
+      "why": "the nonlinear brass model supplies the swell and the flare above the note; it is what a dry GM horn cannot do"
+    },
+    {
+      "name": "body",
+      "source": "sf2",
+      "instrument": "french_horn",
+      "gain_db": -2.0,
+      "hpf_hz": 90,
+      "lpf_hz": 6000,
+      "delay_ms": 25.0,
+      "why": "a sampled horn gives the weight and the hall-less core; twenty-five milliseconds late reads as a player leaning into the note rather than a doubled patch"
+    }
+  ],
+  "sources": [
+    "Campbell; Stevenson and Campbell, nonlinear brass propagation (formant stack and flare, starting values).",
+    "The trumpet model preset's own sources (references/data/presets/instruments/trumpet.json).",
+    "knowledgebase/sound-design/instrument-acoustics.md (brass register and formant behaviour)."
+  ],
+  "notes": "Range 43-72: the trumpet model speaks 45-82 and the horn sample 34-77, so the shared range starts at 45; 43 is claimed as a starting value where the flare layer thins. Declared INVENTED: the two layers are 25 ms apart, which no single player produces.",
+  "family": "blown_brass",
+  "spatial": {
+    "azimuth": 14.0,
+    "elevation": 8.0,
+    "distance": 3.4
+  }
+}

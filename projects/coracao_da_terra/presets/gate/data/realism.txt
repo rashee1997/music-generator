@@ -1,0 +1,55 @@
+Realism report  90.25 s, 44100 Hz, 10 dry stem(s)
+[WARN] timbre loudness value -7.84  (hf_shift_db=-17.7, centroid_quiet_hz=524.8, centroid_loud_hz=212.8)
+         loud and quiet differ mainly in volume
+         target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones
+[WARN] ensemble       value 3  (tracks=3)
+         3 player(s) across 3 section part(s); each section is one player multiplied
+         target: a section part declares 2+ players; a solo declares none
+[PASS] transient      value 0.9519  (onsets=169)
+         attacks vary
+         target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995
+[PASS] depth          value -4.46  (wet_share=0.7365)
+         detail sits in front of the room
+         target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it
+[WARN] low mid        value 2.65  (low_mid_over_sub_db=0.53, low_mid_growth_db=8.77, sub_growth_db=10.82)
+         low-mids thicken or grow into the peak
+         target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak
+[WARN] distance       value 12  (far=2, missing_model=2, predicted_4k_loss_db=0.56)
+         2 far source(s) have no temperature/humidity air model
+         target: a source beyond 4 m uses the ISO 9613-1 air model or says why not
+[WARN] openness       value -21.7
+         the top closes in at density
+         target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece
+[WARN] phrasing       value 0.76  (peak_pct=1.71)
+         metronomic at the bar
+         target: bar-scale tempo deviation 1-8 % over the body, excluding the final ritardando
+[PASS] vibrato        value 0.82  (parts={'abismo_low': 0.33, 'mata_strings': 1.0, 'pedra_horn': 0.82})
+         every sustained part moves in pitch
+         target: a sustained part moves 3-9 Hz by 10 cents or more in 30 % of its stable held windows (starting value)
+[PASS] repetition     value 0.05  (parts={'abismo_low': 0.0, 'bussola_quena': 0.0, 'corda_pulse': 0.0, 'golpe_hits': 0.0, 'kit_mata': 0.05, 'mata_bed': 0.0, 'mata_strings': 0.0, 'metal_brass': 0.0, 'ouro_shimmer': 0.0, 'pedra_horn': 0.0})
+         repeated attacks differ
+         target: under 40 % of a part's same-pitch attacks are the same sample twice (spectral similarity 0.995, starting value)
+[WARN] velocity response value 0.03  (parts={'abismo_low': -0.03, 'bussola_quena': 0.01, 'corda_pulse': 0.0, 'metal_brass': 0.18, 'ouro_shimmer': 0.06, 'pedra_horn': 0.64}, centroid_spread_octaves={'abismo_low': 0.304, 'bussola_quena': 0.164, 'corda_pulse': 0.19, 'metal_brass': 0.211, 'ouro_shimmer': 0.073, 'pedra_horn': 0.215})
+         5 part(s) get louder but not brighter with velocity (a one-sample layer): abismo_low, bussola_quena, corda_pulse, metal_brass, ouro_shimmer
+         target: brightness follows written velocity, correlation 0.30 or more once pitch is removed (starting value; the literature reads 0.62 for loudness)
+[PASS] coherence      value 0.53  (mid=0.51)
+         the top of the mix is decorrelated between the channels
+         target: inter-channel coherence 2-8 kHz at most 0.85 (starting value)
+[WARN] sub weight     value -22.0  (loss_db=14.6, carriers=2)
+         2 stem(s) carry the sub (golpe_hits, ouro_shimmer) but the master keeps 14.6 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
+         target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value
+[PASS] air            value -32.6  (band_limited=5)
+         the top octave is present
+         target: 8-16 kHz share of the master at least -40 dB; parts with no air in their samples are named (starting value)
+[PASS] dynamic scale  value 15.4  (basis=section means)
+         a wide gap between the quiet and the loud passages
+         target: loudest section mean at least 10 dB above the quietest (starting value)
+[PASS] impact attack  value 13.8  (parts=1, soft_attack=0)
+         struck onsets rise fast or carry a click
+         target: a struck part rises in 30 ms or less or carries a click above -18 dB (starting value)
+[N/A ] foreground     not measured
+         the score declares no `foreground` voices
+         target: a voice the score declares in `foreground` is within 12 dB of the loudest part while it plays (starting value)
+[PASS] harmonic motion value 4  (sections=5, moving_bass_sections=5)
+         4 pitch-class change(s) between sections; 5 section(s) move the bass
+         target: a section over 20 s moves the bass or declares a `pedal` (starting value)

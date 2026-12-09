@@ -1,0 +1,361 @@
+{
+ "stamp": "20261208T212610",
+ "project": "coracao_da_terra",
+ "level": "FAIL",
+ "sources": {
+  "score": "/workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/scores/coracao_da_terra_score.json",
+  "gate_data": [
+   "attempts.json",
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "10 processed stems from .cache/mix",
+  "master": "out/_draft_coracao_da_terra.wav",
+  "verdict": "2026-12-08T21:19:49Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 11.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -11.0,
+   "detail": "11 clustered impulse event(s) (MAD), 11 LPC frame(s); 163 event(s) rejected as a dense burst, 33 as a steep attack; max cluster span 1.474 ms"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master"
+  ],
+  "skipped": {
+   "stems": 14
+  }
+ },
+ "model": {
+  "first_order": true,
+  "rows": 8,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.kit_mata",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "kit_mata",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "kit_mata high shelf at 5500 Hz: inst_eq[\"orchestral\"]"
+   }
+  ]
+ },
+ "plan": {
+  "status": "nothing to move",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {
+   "clicks::-": [
+    -11.0,
+    -11.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.00011322607806259673,
+    0.00011322607806259673
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09933677607043444,
+    0.09933677607043444
+   ]
+  },
+  "conflicts": [],
+  "closed": [
+   "clicks"
+  ],
+  "burned": [],
+  "notes": [],
+  "experiments": []
+ },
+ "forensics": [
+  {
+   "t": 10.8695,
+   "step": 0.03894,
+   "threshold": 0.02,
+   "over_threshold_db": 5.79,
+   "z": 17.5,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.88,
+   "owners": [
+    {
+     "stem": "kit_mata",
+     "share": 0.946,
+     "signed": 0.03227
+    }
+   ],
+   "raw_step_fs": 0.0374,
+   "notes": []
+  },
+  {
+   "t": 16.6934,
+   "step": 0.03425,
+   "threshold": 0.02,
+   "over_threshold_db": 4.67,
+   "z": 15.4,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.87,
+   "owners": [
+    {
+     "stem": "kit_mata",
+     "share": 0.96,
+     "signed": 0.02876
+    }
+   ],
+   "raw_step_fs": 0.0333,
+   "notes": []
+  },
+  {
+   "t": 18.3504,
+   "step": 0.03824,
+   "threshold": 0.02,
+   "over_threshold_db": 5.63,
+   "z": 17.2,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.87,
+   "owners": [
+    {
+     "stem": "kit_mata",
+     "share": 0.986,
+     "signed": 0.03363
+    }
+   ],
+   "raw_step_fs": 0.0353,
+   "notes": []
+  },
+  {
+   "t": 18.9129,
+   "step": 0.04003,
+   "threshold": 0.02,
+   "over_threshold_db": 6.03,
+   "z": 18.0,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.88,
+   "owners": [
+    {
+     "stem": "kit_mata",
+     "share": 0.913,
+     "signed": -0.03231
+    }
+   ],
+   "raw_step_fs": 0.0443,
+   "notes": []
+  },
+  {
+   "t": 24.9956,
+   "step": 0.03748,
+   "threshold": 0.02,
+   "over_threshold_db": 5.45,
+   "z": 16.8,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.93,
+   "owners": [
+    {
+     "stem": "kit_mata",
+     "share": 0.993,
+     "signed": -0.03453
+    }
+   ],
+   "raw_step_fs": 0.0405,
+   "notes": []
+  },
+  {
+   "t": 25.554,
+   "step": 0.03609,
+   "threshold": 0.02,
+   "over_threshold_db": 5.13,
+   "z": 16.2,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.86,
+   "owners": [
+    {
+     "stem": "kit_mata",
+     "share": 0.926,
+     "signed": -0.02874
+    }
+   ],
+   "raw_step_fs": 0.0381,
+   "notes": []
+  },
+  {
+   "t": 30.8382,
+   "step": 0.04369,
+   "threshold": 0.02,
+   "over_threshold_db": 6.79,
+   "z": 19.6,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.88,
+   "owners": [
+    {
+     "stem": "kit_mata",
+     "share": 0.931,
+     "signed": 0.03565
+    }
+   ],
+   "raw_step_fs": 0.0458,
+   "notes": []
+  },
+  {
+   "t": 31.3901,
+   "step": 0.03839,
+   "threshold": 0.02,
+   "over_threshold_db": 5.66,
+   "z": 17.3,
+   "kind": "single source",
+   "trusted": true,
+   "fit_ratio": 0.87,
+   "owners": [
+    {
+     "stem": "kit_mata",
+     "share": 0.966,
+     "signed": 0.03441
+    }
+   ],
+   "raw_step_fs": 0.0341,
+   "notes": []
+  }
+ ],
+ "notes": [
+  "clicks: the sham replay does NOT reproduce the gate (model 11 vs gate 8; missing at [], extra at [35.011, 55.055, 61.961]): every candidate below is UNVERIFIED and is shown for direction only",
+  "clicks: model resolution 4.0 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.90); gains abismo_low 2.86, bussola_quena 2.36, corda_pulse 1.99, golpe_hits 1.53, kit_mata 2.41, mata_bed 3.02, mata_strings 0.89, metal_brass 2.33, ouro_shimmer 1.01, pedra_horn 1.93",
+  "event 10.870s [single source] kit_mata 95%; step 0.0389 vs threshold 0.0200 (+5.8 dB over)",
+  "event 16.693s [single source] kit_mata 96%; step 0.0343 vs threshold 0.0200 (+4.7 dB over)",
+  "event 18.350s [single source] kit_mata 99%; step 0.0382 vs threshold 0.0200 (+5.6 dB over)",
+  "event 18.913s [single source] kit_mata 91%; step 0.0400 vs threshold 0.0200 (+6.0 dB over)",
+  "event 24.996s [single source] kit_mata 99%; step 0.0375 vs threshold 0.0200 (+5.5 dB over)",
+  "event 25.554s [single source] kit_mata 93%; step 0.0361 vs threshold 0.0200 (+5.1 dB over)",
+  "event 30.838s [single source] kit_mata 93%; step 0.0437 vs threshold 0.0200 (+6.8 dB over)",
+  "event 31.390s [single source] kit_mata 97%; step 0.0384 vs threshold 0.0200 (+5.7 dB over)",
+  "clicks: cutting the band of kit_mata is NOT monotone (replay: -6 dB -> 20 event(s), -3 dB -> 22 event(s), -9 dB -> 24 event(s), -12 dB -> 28 event(s) against 11 now): its highs set the floor the threshold is taken against, so the lever is priced at zero and the cut belongs on the part that makes the transient"
+ ]
+}

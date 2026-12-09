@@ -1,0 +1,7 @@
+rho: 1.000
+section,start_s,end_s,promised,level_db
+A boca verde,0.00,17.50,0.180,-33.71
+A corda,17.50,37.50,0.620,-23.39
+A goela de pedra,37.50,52.50,0.380,-28.94
+A camara de ouro,52.50,72.50,1.000,-14.69
+A armadilha,72.50,90.00,0.850,-18.39

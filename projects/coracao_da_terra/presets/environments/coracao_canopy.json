@@ -1,0 +1,68 @@
+{
+  "name": "coracao_canopy",
+  "description": "Amazon canopy at first light: a leaf-and-air bed, a wide insect layer, water finding its way down through leaves, two bird phrases on opposite sides and one frog far below. Synthesised from measured bands and published call features, not sampled.",
+  "character": "The forest is the loudest thing in the first two bars and the only thing left at 45.0 s: humid air moving, an insect layer that never stops, drips off leaves, and life that answers from the sides without ever becoming a bird sample.",
+  "atmosphere": {
+    "temp_c": 27,
+    "rh": 92
+  },
+  "layers": [
+    {
+      "name": "canopy_air",
+      "primitive": "noise_bed",
+      "kind": "bed",
+      "gain_db": -17.0,
+      "low_hz": 110,
+      "high_hz": 2300,
+      "decorrelate": 0.85
+    },
+    {
+      "name": "insects_wide",
+      "primitive": "stridulation_bed",
+      "kind": "bed",
+      "gain_db": -26.0,
+      "pan": 0.45,
+      "pulse_depth": 0.22,
+      "pulse_rate_hz": 9.0,
+      "low_hz": 5000.0,
+      "high_hz": 7600.0
+    },
+    {
+      "name": "answer_phrase",
+      "primitive": "animal_call",
+      "call": "songbird_phrase",
+      "kind": "spot",
+      "gain_db": -32.0,
+      "first_s": 2.0,
+      "bouts_per_min": 0.6,
+      "spatial": {
+        "azimuth": 58,
+        "elevation": 12,
+        "distance": 10
+      }
+    },
+    {
+      "name": "frog_below",
+      "primitive": "animal_call",
+      "call": "frog_trill",
+      "kind": "spot",
+      "gain_db": -35.0,
+      "first_s": 39.5,
+      "bouts_per_min": 0.8,
+      "spatial": {
+        "azimuth": 124,
+        "elevation": -18,
+        "distance": 20
+      }
+    }
+  ],
+  "blending": {
+    "overall_gain_db": 8.0,
+    "high_pass_hz": 95
+  },
+  "sources": [
+    "amazon_rainforest",
+    "songbird_phrase",
+    "frog_trill"
+  ]
+}

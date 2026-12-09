@@ -1,0 +1,47 @@
+{
+  "name": "metal_brass",
+  "description": "Trombones as the doors: four stabs on the descent, sustained weight under the horn at the gold, and the 2+2+2+3 stabs when the trap springs.",
+  "character": "Short, rude, single-player brass: a hard tongue, no vibrato, and a low register that is felt in the floor rather than heard as a chord.",
+  "gm": "trombone",
+  "role": "chord",
+  "family": "blown_brass",
+  "humanize": {
+    "preset": "punchy",
+    "timing_ms": 5.0,
+    "drift_ms": 4.0,
+    "vel_sigma": 7.0
+  },
+  "spatial": {
+    "azimuth": -18.0,
+    "elevation": 6.0,
+    "distance": 2.8
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 70.0
+    },
+    {
+      "type": "peak",
+      "f": 400.0,
+      "gain": -2.0,
+      "q": 1.0
+    },
+    {
+      "type": "lp",
+      "f": 7500.0
+    }
+  ],
+  "gain_db": -3.0,
+  "reverb": 0.2,
+  "articulation": {
+    "overlap_ms": 10.0,
+    "gate": 0.88,
+    "release_ms": 260.0
+  },
+  "mechanics_class": "lip_reed",
+  "sources": [
+    "knowledgebase/sound-design/instrument-acoustics.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+  ]
+}

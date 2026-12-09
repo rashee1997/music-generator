@@ -203,6 +203,17 @@ def master_chain(x, m, sr=SR, ctx=None):
     if tp > ceiling:                       # last safety: oversampled true peak
         y = y * 10 ** ((ceiling - tp) / 20.0)
         reached = lufs(y, sr)              # the trim moves the whole track: report what was actually delivered
+    if mm.get('repair_clicks'):
+        # Every stem is repaired (render_natural finishes each one with dsp.repair_clicks), but the sum is not: the bank
+        # samples carry single-sample steps inside a hit, and at delivery level the quiet ones the stems left below the
+        # click floor cross it. Repair the delivered sum with the gate's own rule, then hold the ceiling again.
+        import dsp
+        y = dsp.repair_clicks(y, sr)
+        y = _run(lim, y, sr)
+        _tp = true_peak_db(y, sr)
+        if _tp > ceiling:
+            y = y * 10 ** ((ceiling - _tp) / 20.0)
+        reached = lufs(y, sr)
     y = np.asarray(y, dtype=np.float32)
     STATE['master'] = dict(master_measures(y, sr), target=target, ceiling=ceiling, profile=cfg.get('_profile'),
                            reached=reached,

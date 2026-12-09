@@ -1,0 +1,52 @@
+{
+  "name": "emotion_arc",
+  "character": "The cue moves from a forest that is only mysterious, through the determination of a descent, into a dark and tense shaft, then opens into wonder at the gold before closing on the same pressure it started under - the treasure does not buy a resolution.",
+  "provenance": "Words come from the user's brief (quoted below), the direction sheet's sections, feel and expression cues, and the research note listed under `research`. Valence and arousal are read from references/data/presets/intent/valence_arousal.json, never typed here.",
+  "brief": "90 sec music for hi tense adventures travel to center of the earth for treasure hunt In amazon forest, be creative and innovative, use sf2 and hybrid instruments, output should be hollywood quality, not like classic 90 syntpads",
+  "research": [
+    "reports/research_amazon_jungle_descent_treasure_cinematic.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+  ],
+  "sections": [
+    {
+      "section": "A boca verde",
+      "emotions": [
+        "mysterious",
+        "wonder"
+      ],
+      "why": "the brief is a treasure hunt in a forest, and the sheet's first section is a hole with a rope in it: the question is open and the place is larger than the person, so nothing is answered yet"
+    },
+    {
+      "section": "A corda",
+      "emotions": [
+        "adventure",
+        "determined"
+      ],
+      "why": "the descent begins on the frame at 17.5 s; the brief says 'adventures travel' and the research note's build shape says one pulse that does not stop while the same material accumulates"
+    },
+    {
+      "section": "A goela de pedra",
+      "emotions": [
+        "tense",
+        "scary"
+      ],
+      "why": "the fall and the bar of silence: the brief's 'hi tense' is at its most literal here, and the research note's tension devices name the cluster, the tritone and the unresolved dissonance as what makes an off-screen threat audible"
+    },
+    {
+      "section": "A camara de ouro",
+      "emotions": [
+        "wonder",
+        "epic"
+      ],
+      "why": "the reveal: the brief asks for a treasure, the sheet's cue is 'still at the highest arousal', and the research note's reveal scene says the music must not be louder than the fact - so the emotion is scale and awe, not triumph"
+    },
+    {
+      "section": "A armadilha",
+      "emotions": [
+        "dark_epic",
+        "tense"
+      ],
+      "why": "the gold was a door: the brief's tension returns with weight aimed at the listener, and the sheet ends on an unresolved b6, which is the research note's 'power without triumph'"
+    }
+  ]
+}

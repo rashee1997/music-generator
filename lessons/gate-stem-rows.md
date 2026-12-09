@@ -30,7 +30,7 @@ lessons:
   check: scan the stem for 20 ms frames under (median - 45 dB) and read the times against the score's note ends
   fix: write each bar's note to the bar line (4.0 beats), set the preset articulation {gate 1.0, overlap_ms 25}; retrigger every bar
   avoid: 'tying one note across eight seconds (a sampled double bass dies: a 495 ms hole)'
-  evidence: qf_basses, indo finger_bass, 2026-11-28
+  evidence: qf_basses, indo finger_bass 2026-11-28; coracao_da_terra quena 2026-12-08 (gate 0.9 -> 50 ms hole and a 51.7 dB cut at the last note; gate 1.05, overlap 24 fixed both)
 - id: S04
   title: a 1000 ms hole in an sfx stem at the declared silence
   keywords: [stem.dropout, 1000 ms, declared silence, in_silence, engine, rest, limit]

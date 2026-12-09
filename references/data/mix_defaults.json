@@ -613,7 +613,8 @@
   "true_peak_write_guard_db": 0.001,
   "validate_export": true,
   "report": true,
-  "fx": []
+  "fx": [],
+  "repair_clicks": false
  },
  "theatrical": {
   "enabled": false,

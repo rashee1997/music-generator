@@ -1,0 +1,50 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.9999999999999999,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.4999999999999999,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 1.00 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "A boca verde",
+      "start_s": 0.0,
+      "end_s": 17.5,
+      "energy": 0.18,
+      "level_db": -33.70945873862444
+    },
+    {
+      "name": "A corda",
+      "start_s": 17.5,
+      "end_s": 37.5,
+      "energy": 0.62,
+      "level_db": -23.394163052802462
+    },
+    {
+      "name": "A goela de pedra",
+      "start_s": 37.5,
+      "end_s": 52.5,
+      "energy": 0.38,
+      "level_db": -28.941071757630638
+    },
+    {
+      "name": "A camara de ouro",
+      "start_s": 52.5,
+      "end_s": 72.5,
+      "energy": 1.0,
+      "level_db": -14.692985295286737
+    },
+    {
+      "name": "A armadilha",
+      "start_s": 72.5,
+      "end_s": 90.0,
+      "energy": 0.85,
+      "level_db": -18.394709678226544
+    }
+  ]
+}
