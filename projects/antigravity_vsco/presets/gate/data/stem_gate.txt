@@ -1,12 +1,12 @@
-stem gate: 3 FAIL, 0 WARN, 202 rows, profile antigravity_theme, 16593 ms
+stem gate: 0 FAIL, 0 WARN, 202 rows, profile antigravity_theme, 3114 ms
 [PASS] stem.dc: stem "brass_low": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "brass_low": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "brass_low": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "brass_low": longest hole 0 ms (limit 20-1000 ms), floor -89.8 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "brass_low": longest hole 0 ms (limit 20-1000 ms), floor -95.6 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "brass_low": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "brass_low": audible span 29.955-114.045 s against score notes 30.000-113.344 s: leading silence -45 ms, trailing silence -701 ms (limit 25 ms)
-[FAIL] stem.tick: stem "brass_low": onset autocorrelation 0.58 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 16 strong onset(s) of 691, 8 on the grid, IOI CV 1.273; peak rise 5.54 dB at those onsets over 16 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "brass_low": own median -36.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "brass_low": audible span 29.975-114.035 s against score notes 30.000-113.344 s: leading silence -25 ms, trailing silence -691 ms (limit 25 ms)
+[PASS] stem.tick: stem "brass_low": onset autocorrelation 0.69 at a 209 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 318 strong onset(s) of 555, 67 on the grid, IOI CV 3.643; peak rise 1.77 dB at those onsets over 318 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "brass_low": own median -43.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "brass_low": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "cello_pulse": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "cello_pulse": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -70,12 +70,12 @@ stem gate: 3 FAIL, 0 WARN, 202 rows, profile antigravity_theme, 16593 ms
 [PASS] stem.dead: stem "harp_arp": own median -42.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "harp_arp": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "horn_theme": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
-[FAIL] stem.clipping: stem "horn_theme": 1884 sample(s) at/above 0.999 FS, 196 flat-top run(s)
+[PASS] stem.clipping: stem "horn_theme": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "horn_theme": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "horn_theme": longest hole 0 ms (limit 20-1000 ms), floor -70.7 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "horn_theme": longest hole 0 ms (limit 20-1000 ms), floor -76.7 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "horn_theme": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "horn_theme": audible span 14.995-98.115 s against score notes 15.047-96.609 s: leading silence -52 ms, trailing silence -1506 ms (limit 25 ms)
-[PASS] stem.dead: stem "horn_theme": own median -13.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dead: stem "horn_theme": own median -19.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
 [PASS] stem.flatness: stem "horn_theme": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "organ_chords": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "organ_chords": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -172,14 +172,14 @@ stem gate: 3 FAIL, 0 WARN, 202 rows, profile antigravity_theme, 16593 ms
 [PASS] stem.edge: stem "strings_theme": audible span 29.995-97.910 s against score notes 30.028-96.591 s: leading silence -33 ms, trailing silence -1319 ms (limit 25 ms)
 [PASS] stem.dead: stem "strings_theme": own median -32.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "strings_theme": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "taiko_hits": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
-[FAIL] stem.clipping: stem "taiko_hits": 272 sample(s) at/above 0.999 FS, 13 flat-top run(s)
+[PASS] stem.dc: stem "taiko_hits": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.clipping: stem "taiko_hits": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "taiko_hits": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [INFO] stem.dropout: stem "taiko_hits": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
 [INFO] stem.cut: stem "taiko_hits": not applied: a percussive stem has no sustained level to cut at a section boundary
 [INFO] stem.edge: stem "taiko_hits": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "taiko_hits": not applied: a percussive stem is allowed a pulse
-[PASS] stem.dead: stem "taiko_hits": own median -20.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.dead: stem "taiko_hits": own median -25.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [PASS] stem.dc: stem "timpani_hits": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "timpani_hits": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "timpani_hits": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
