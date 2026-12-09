@@ -8,6 +8,7 @@ measure first. They are read before research and before any fix, and updated aft
 | `gate-stem-rows.md` | stem-stage rows that blocked a render: dead, dropout, tick, edge |
 | `gate-master-rows.md` | master and scene rows: clicks, silence, hit surprise, arc, roughness, channel bars, tempo, pattern |
 | `sfx-realism.md` | sound-model effects that sounded fake or too loud: engines, tyres, radio, beds, repeats |
+| `spatial.md` | spatial & expressive scoring (HOA + HRTF): silences, elevation, low-end, dynamics, ambient beds |
 | `mixing.md` | levels, the mix preset and its `fx` table, loudness, section levels |
 | `arrangement.md` | notes and rhythm: repetition, held notes, registers, rests, endings |
 | `engine-notes.md` | faults found in the engine and the workarounds in force |

@@ -294,3 +294,19 @@ The pipeline automatically:
 4. Mixes with the distance air filter, width, and the distance-scaled reverb send ($DRR$).
 5. Masters with `pb.BrickwallLimiter` (-16.0 LUFS, -1.5 dBTP).
 6. Audits with the 7 Stage CI Quality Gate.
+
+---
+
+## 5. Spatial & expressive scoring (HOA + HRTF) — lessons
+
+Apply these principles creatively across any genre, mood, or instrumentation. They are guidelines for musical impact and spatial clarity, not rigid formulas.
+
+1. **Protect intentional silences & dynamic breaks.** When the arrangement calls for a grand pause, stop-time hit, or sharp drop in energy, ensure sustained layers (pads, drones, held strings/synths, and ambient tails) also cut, gate, or sharply duck during the gap. Letting a continuous pad or drone bleed across a planned pause softens the contrast and robs the next entrance of its impact.
+
+2. **Use bold elevation & timbral separation for overhead elements.** Measured HRTF decoding from an HOA bus is naturally smooth and uncolored, so moderate elevations (20°–35°) can subtly blend into ear-level instruments during dense passages. When a texture, atmosphere, or climactic layer is meant to be unmistakably felt *overhead*, push its elevation or trajectory higher toward the zenith (50°–75°) and give it distinct timbral contrast from front/ear-level leads.
+
+3. **Anchor low-end weight & physical punch.** Keep bass foundations and primary percussive impacts anchored at 0° elevation for phase clarity and solid stereo/immersive fold-down. Because natural HOA binaural decoding avoids artificial low-mid coloration, ensure low-end instruments and impact hits have enough sub/low-mid weight and headroom to feel physically grounded—especially at structural peaks.
+
+4. **Balance micro-expression with macro-dynamic contrast.** Use expressive velocity layering to give instruments human phrasing, smooth sustains, and natural articulation—but do not let smoothness flatten the overall energy arc. Maintain clear dynamic headroom between quiet/intimate sections, builds, and full climaxes so the piece breathes and hits hard when it peaks.
+
+5. **Let environmental & ambient beds breathe.** Avoid leaving ambient or room beds static across an entire cue. Use real 3D spatial placement (including upper-hemisphere surround) paired with gentle dynamic ducking under dense sections so the environment steps back during peaks and naturally blooms around the listener during quiet moments, pauses, and outros.
