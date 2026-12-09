@@ -1,0 +1,35 @@
+{
+ "name": "thunder_timpani",
+ "description": "Timpani that are real drums with a taiko's boom under them and a modelled membrane's sub drop: thunder that is also a hit.",
+ "gm": "timpani",
+ "role": "drum",
+ "sfz": {
+  "library": "sso",
+  "patch": "Percussion/Timpani",
+  "fallback": "timpani"
+ },
+ "family": "struck_pitched",
+ "spatial": {
+  "azimuth": 0,
+  "distance": 3.1,
+  "elevation": -5
+ },
+ "range": [
+  36,
+  57
+ ],
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 6.0,
+  "drift_ms": 6.0,
+  "vel_sigma": 4.0
+ },
+ "gain_db": 0.0,
+ "reverb": 0.2,
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Timpani",
+  "General MIDI taiko through the project SoundFont",
+  "the modelled timpani is the project's physical-model preset (references/data/presets/instruments/timpani.json); trailer impact layering: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 3; gains are starting values"
+ ],
+ "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
+}

@@ -1,0 +1,51 @@
+{
+ "name": "blast_trombones",
+ "character": "A recorded trombone section with a brass-section blare riding the top: a low-brass blast that opens at p and screams at ff.",
+ "invention": false,
+ "sustain": true,
+ "layers": [
+  {
+   "name": "section",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Brass - Notation/Trombones Marcato",
+   "gain_db": -2.0,
+   "fallback": "trombone",
+   "job": "body",
+   "why": "recorded marcato trombones: the correct tone with a punch",
+   "gap_db": 0.0
+  },
+  {
+   "name": "blare",
+   "source": "sf2",
+   "instrument": "brass_section",
+   "gain_db": -18.4,
+   "hpf_hz": 300,
+   "delay_ms": 6,
+   "job": "attack",
+   "why": "a bright blare that helps the section sit in front of the strings at ff",
+   "gap_db": -10.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Trombones Marcato",
+  "General MIDI brass section through the project SoundFont",
+  "low brass as weight: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 1; starting values"
+ ],
+ "range": [
+  34,
+  77
+ ],
+ "spatial": {
+  "azimuth": 20.0,
+  "distance": 4.6,
+  "elevation": 4.0
+ },
+ "family": "blown_brass",
+ "role": "chord",
+ "balance": {
+  "measured": true,
+  "anchor": "section",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}

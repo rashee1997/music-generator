@@ -1,0 +1,778 @@
+{
+  "title": "Tornado Escape",
+  "project": "sample cue: SSO + SoundFont hybrid instruments, sfizz default render",
+  "version": 1,
+  "medium": "film",
+  "brief": "create a sample project for the concept of escaping from a tornado, no need for SFX, be creative, use hybrid SSO and SF2 instruments, hollywood level dynamic output",
+  "audience": "a film or trailer audience in a cinema or on headphones; they know the genre of disaster-chase scoring",
+  "purpose": "an 88 s orchestral escape cue: a green sky, a run, debris, the eye and the wall, ending in daybreak; told by the orchestra alone",
+  "point_of_view": "inside the car with the driver: the orchestra is the wind and the road, nothing is shown that the driver cannot feel",
+  "job": [
+    "carry one unbroken escape from the first green light to dawn",
+    "let the gust cell be the one tune the listener keeps",
+    "put one real silence (the eye) inside maximum pressure",
+    "end on relief that is not a fanfare"
+  ],
+  "story": "A green sky, the funnel drops, the run, the debris hit, the eye, the back wall, daybreak.",
+  "duration_s": 87.5,
+  "in_point_s": 0.0,
+  "out_point_s": 87.5,
+  "ending": "tail_out",
+  "feel": [
+    "tense",
+    "urgent",
+    "cinematic",
+    "dangerous",
+    "vast"
+  ],
+  "avoid_feel": [
+    "cheerful",
+    "playful",
+    "robotic",
+    "thin"
+  ],
+  "sections": [
+    {
+      "name": "green_sky",
+      "start_s": 0.0,
+      "end_s": 11.667,
+      "energy": 0.25,
+      "action": "the sky turns green, the air goes still; a car on an open road",
+      "music": "D pedal in the basses, a glass harp shimmer, one solo cor anglais states the gust cell",
+      "role": "establish"
+    },
+    {
+      "name": "sighting",
+      "start_s": 11.667,
+      "end_s": 23.333,
+      "energy": 0.45,
+      "action": "the funnel drops on the horizon; the driver floors it",
+      "music": "the cello ostinato (7/8, 2+2+3) enters, violins tremolo and climb, violins state the cell",
+      "role": "build"
+    },
+    {
+      "name": "run",
+      "start_s": 23.333,
+      "end_s": 46.667,
+      "energy": 0.75,
+      "action": "the road, flat out, the funnel gaining",
+      "music": "full orchestra: staccato violins, viola grit, horn calls, trombone accents, timpani, flutes in the gust",
+      "role": "peak"
+    },
+    {
+      "name": "debris",
+      "start_s": 46.667,
+      "end_s": 58.333,
+      "energy": 0.9,
+      "action": "the road throws wreckage; the car is hit",
+      "music": "col legno rattle, marcato brass, horns state the cell at half speed, a stop-time slam at the end",
+      "role": "peak"
+    },
+    {
+      "name": "eye",
+      "start_s": 58.333,
+      "end_s": 67.083,
+      "energy": 0.15,
+      "action": "the ditch; the eye passes over: terrible calm",
+      "music": "choir wail and glockenspiel, the cell inverted and slow, cor anglais alone, no pulse",
+      "role": "release"
+    },
+    {
+      "name": "wall",
+      "start_s": 67.083,
+      "end_s": 81.667,
+      "energy": 1.0,
+      "action": "the back wall hits; everything at once",
+      "music": "a semitone up (Eb), tutti, rhythm displaced one eighth, timpani and low brass",
+      "role": "peak"
+    },
+    {
+      "name": "daybreak",
+      "start_s": 81.667,
+      "end_s": 87.5,
+      "energy": 0.2,
+      "action": "dawn over flattened fields; alive",
+      "music": "a held D major chord, harp rising, the cell resolves to D F# A",
+      "role": "button"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "gust cell",
+      "first_at_s": 2.917,
+      "shape": "A Bb | A F | D Eb D in 2+2+3 eighths: a push, a drop of a third, a flat-second wobble home",
+      "returns": "sequenced up in sighting, fragmented to D Eb D in the run, doubled in length by the horns in the debris, inverted and slow by the choir in the eye, a semitone up and one eighth late in the wall, resolved to D F# A in daybreak"
+    }
+  ],
+  "instruments": [
+    "floor_shaker",
+    "ostinato_engine",
+    "grit_viola",
+    "gale_tremolo",
+    "snap_staccato",
+    "bowed_silk",
+    "siren_horns",
+    "blast_trombones",
+    "gust_flutes",
+    "lonely_reed",
+    "glass_arp",
+    "thunder_timpani",
+    "wail_choir",
+    "ice_shimmer",
+    "frost_piccolo"
+  ],
+  "avoid_sounds": [
+    "sound effects",
+    "wind noise",
+    "ambience",
+    "synth riser",
+    "heroic major cadence before daybreak"
+  ],
+  "pulse": "asymmetric",
+  "piece_type": "tornado_escape",
+  "tempo_bpm": [
+    144,
+    144
+  ],
+  "meter": {
+    "plan": "7/8",
+    "grouping": "2+2+3",
+    "why": "a gait that limps forward and never settles: running on a wet road from something behind you. The 2+2+3 groups give the cello engine three accents to land the brass on, and the bar is never quite square.",
+    "considered": [
+      {
+        "plan": "4/4",
+        "rejected_because": "the generic chase: a square bar makes the funnel a march; the lurch is the subject here, not the pulse"
+      },
+      {
+        "plan": "6/8",
+        "rejected_because": "a gallop: it reads as a horse or pirate chase and its two even groups have no limp"
+      }
+    ]
+  },
+  "key": "D",
+  "mode": "phrygian",
+  "energy": 0.8,
+  "space": "tornado_escape_room",
+  "hits_at": [
+    56.875,
+    67.083
+  ],
+  "hits": [
+    {
+      "t": 56.875,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "tutti slam on the downbeat of the last debris bar, then nothing",
+      "why": "the car is hit: the only way to make the eye feel quiet is to stop the music first",
+      "silence_after_s": 1.0
+    },
+    {
+      "t": 67.083,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the wall: tutti a semitone up on the downbeat",
+      "why": "the climax arrives as a lift, not a louder copy"
+    }
+  ],
+  "mix_intent": {
+    "hero": "bowed_silk",
+    "support": [
+      "ostinato_engine",
+      "siren_horns",
+      "blast_trombones"
+    ],
+    "sits_under": [
+      "floor_shaker",
+      "thunder_timpani"
+    ],
+    "must_hear": [
+      "the gust cell in the cor anglais by 4 s",
+      "the cello ostinato from the sighting",
+      "the silence in the last debris bar",
+      "the choir wail in the eye"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -16,
+  "true_peak_max": -1.0,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "cinema",
+    "output_targets": [
+      "stereo"
+    ],
+    "played_on": "cinema and headphones"
+  },
+  "references": [
+    "in words: low-string ostinato with trombone and timpani accents, a cor anglais theme, a choir for the eye, a stop-time slam and a calm that is louder than the storm"
+  ],
+  "idiom": {
+    "tradition": "Hollywood disaster and action scoring",
+    "why": "the research names an unstoppable pulse, low brass weight, constant percussion and a deliberate lull as the pressure kit (KB cinematic-hybrid-scoring sections 1 and 3); this cue is that kit in an odd bar",
+    "conventions": [
+      "a low ostinato of chord tones that changes a few notes each repeat",
+      "trombone accents with the cello staccato",
+      "a pedal point under changing chords",
+      "a sudden silence before the biggest hit"
+    ],
+    "avoid_conventions": [
+      "a synth riser",
+      "a four-on-the-floor kick",
+      "a heroic major cadence before the final bar",
+      "wind or siren effects (the brief forbids SFX)"
+    ],
+    "cues": {
+      "mode": "D Phrygian, a semitone up for the wall",
+      "tempo": "144, locked",
+      "articulation": "marcato, staccato, tremolo, col legno",
+      "density": "sparse, building, full, silent, full, sparse",
+      "ornamentation": "flute runs and harp glissandi as wind"
+    },
+    "sources": [
+      "reports/research_tornado_escape_pursuit_orchestral_cinematic.md",
+      "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+    ]
+  },
+  "instrumentation": {
+    "why": "Sonatina Symphonic Orchestra (recorded, secondary source) under a General MIDI SoundFont (weight and tail) in every part; the choir and the timpani add a modelled layer because the SSO parts installed here have no choir and a timpani needs a sub Fully on the recorded SSO library at the user's request (\"make it fully sfz\"); sfizz_render plays every part; the SSO has no choir, so wail_choir is the legato violas.",
+    "sfz_requested": true,
+    "parts": [
+      {
+        "part": "floor_shaker",
+        "preset": "floor_shaker",
+        "family": "bowed",
+        "role": "bass",
+        "why": "the sub-floor: recorded double basses under a synth-bass layer that holds the low D when the room shakes",
+        "backend": "sfz:sso (sfizz_render): sso: Basses Marcato",
+        "rejected": [
+          {
+            "instrument": "a bare GM contrabass",
+            "because": "no recorded bow"
+          },
+          {
+            "instrument": "a sine sub",
+            "because": "too clean for a rumble"
+          }
+        ]
+      },
+      {
+        "part": "ostinato_engine",
+        "preset": "ostinato_engine",
+        "family": "bowed",
+        "role": "bass",
+        "why": "the engine of the chase: a marcato cello ostinato in 7/8 with a clean GM cello underneath for the pitch",
+        "backend": "sfz:sso (sfizz_render): sso: Celli Marcato",
+        "rejected": [
+          {
+            "instrument": "a synth arpeggiator",
+            "because": "mechanical, the cue is orchestral"
+          },
+          {
+            "instrument": "pizzicato",
+            "because": "too light for a funnel"
+          }
+        ]
+      },
+      {
+        "part": "grit_viola",
+        "preset": "grit_viola",
+        "family": "bowed",
+        "role": "chord",
+        "why": "the road under the tyres: marcato violas with a plucked snap, the middle of the orchestra",
+        "backend": "sfz:sso (sfizz_render): sso: Violas Marcato",
+        "rejected": [
+          {
+            "instrument": "a string-ensemble pad",
+            "because": "hides the rhythm"
+          },
+          {
+            "instrument": "a bare viola sample",
+            "because": "no weight"
+          }
+        ]
+      },
+      {
+        "part": "gale_tremolo",
+        "preset": "gale_tremolo",
+        "family": "bowed",
+        "role": "pad",
+        "why": "the wind rising: second violins tremolo escalating in steps",
+        "backend": "sfz:sso (sfizz_render): sso: 2nd Violins Tremolo",
+        "rejected": [
+          {
+            "instrument": "a synth riser",
+            "because": "not orchestral"
+          },
+          {
+            "instrument": "flautando strings",
+            "because": "too gentle for a gale"
+          }
+        ]
+      },
+      {
+        "part": "snap_staccato",
+        "preset": "snap_staccato",
+        "family": "bowed",
+        "role": "counter",
+        "why": "panic: staccato violins answering the cello engine",
+        "backend": "sfz:sso (sfizz_render): sso: 2nd Violins Staccato",
+        "rejected": [
+          {
+            "instrument": "spiccato GM only",
+            "because": "no recorded attack"
+          },
+          {
+            "instrument": "a piano ostinato",
+            "because": "SSO has none, and a pedal would blur 7/8"
+          }
+        ]
+      },
+      {
+        "part": "bowed_silk",
+        "preset": "bowed_silk",
+        "family": "bowed",
+        "role": "melody",
+        "why": "the human voice of the cue: legato violins carry the gust cell, the eye and the wall",
+        "backend": "sfz:sso (sfizz_render): sso: 1st Violins Legato",
+        "rejected": [
+          {
+            "instrument": "a solo violin",
+            "because": "too intimate for a tutti"
+          },
+          {
+            "instrument": "a synth lead",
+            "because": "the brief wants an orchestra"
+          }
+        ]
+      },
+      {
+        "part": "siren_horns",
+        "preset": "siren_horns",
+        "family": "blown_brass",
+        "role": "chord",
+        "why": "the warning that does not stop: legato horns over a synth-brass wall",
+        "backend": "sfz:sso (sfizz_render): sso: Horns Legato",
+        "rejected": [
+          {
+            "instrument": "trumpets",
+            "because": "too heroic for people running"
+          },
+          {
+            "instrument": "a Wagner tuba",
+            "because": "not in either bank"
+          }
+        ]
+      },
+      {
+        "part": "blast_trombones",
+        "preset": "blast_trombones",
+        "family": "blown_brass",
+        "role": "chord",
+        "why": "the storm weight: marcato trombones that land with the cello accents",
+        "backend": "sfz:sso (sfizz_render): sso: Trombones Marcato",
+        "rejected": [
+          {
+            "instrument": "a tuba",
+            "because": "too slow for the 7/8 accents"
+          },
+          {
+            "instrument": "synth brass alone",
+            "because": "no air"
+          }
+        ]
+      },
+      {
+        "part": "gust_flutes",
+        "preset": "gust_flutes",
+        "family": "blown_reed",
+        "role": "counter",
+        "why": "the gust itself: staccato flute runs with a piccolo glitter, thrown across the stage",
+        "backend": "sfz:sso (sfizz_render): sso: Flutes Staccato",
+        "rejected": [
+          {
+            "instrument": "a wind-machine SFX",
+            "because": "the brief forbids SFX"
+          },
+          {
+            "instrument": "clarinet runs",
+            "because": "too dark to read as air"
+          }
+        ]
+      },
+      {
+        "part": "lonely_reed",
+        "preset": "lonely_reed",
+        "family": "blown_reed",
+        "role": "melody",
+        "why": "the cor anglais: the lonely voice that states the cell first and ends the cue",
+        "backend": "sfz:sso (sfizz_render): sso: Cor Anglais Solo Legato",
+        "rejected": [
+          {
+            "instrument": "an oboe",
+            "because": "too bright and nasal for this solitude"
+          },
+          {
+            "instrument": "a duduk",
+            "because": "a different culture, and not in either bank"
+          }
+        ]
+      },
+      {
+        "part": "glass_arp",
+        "preset": "glass_arp",
+        "family": "plucked",
+        "role": "arp",
+        "why": "the harp: glissandi as wind, and the final rising D major",
+        "backend": "sfz:sso (sfizz_render): sso: Concert Harp",
+        "rejected": [
+          {
+            "instrument": "a celesta alone",
+            "because": "too sweet"
+          },
+          {
+            "instrument": "a synth pluck",
+            "because": "too clean"
+          }
+        ]
+      },
+      {
+        "part": "thunder_timpani",
+        "preset": "thunder_timpani",
+        "family": "struck_pitched",
+        "role": "drum",
+        "why": "thunder: real timpani, a taiko boom and a modelled membrane drop in one stem, tuned to D and Eb",
+        "backend": "sfz:sso (sfizz_render): sso: Timpani",
+        "rejected": [
+          {
+            "instrument": "a taiko only",
+            "because": "no pitch"
+          },
+          {
+            "instrument": "a synth sub hit",
+            "because": "the model layer is the sub, but only under real drums"
+          }
+        ]
+      },
+      {
+        "part": "wail_choir",
+        "preset": "wail_choir",
+        "family": "voice",
+        "role": "pad",
+        "why": "the eye: a choir (SoundFont, SSO has none) with a modelled theremin wail, INVENTED as a hybrid",
+        "backend": "sfz:sso (sfizz_render): sf2: choir_aahs",
+        "rejected": [
+          {
+            "instrument": "a solo soprano",
+            "because": "too operatic"
+          },
+          {
+            "instrument": "a synth pad",
+            "because": "generic"
+          }
+        ]
+      },
+      {
+        "part": "ice_shimmer",
+        "preset": "ice_shimmer",
+        "family": "struck_pitched",
+        "role": "arp",
+        "why": "the eye: a glockenspiel with a music box, cold and glassy over the choir",
+        "backend": "sfz:sso (sfizz_render): sso: Glockenspiel",
+        "rejected": [
+          {
+            "instrument": "a vibraphone",
+            "because": "too warm"
+          },
+          {
+            "instrument": "bells",
+            "because": "too ceremonial"
+          }
+        ]
+      },
+      {
+        "part": "frost_piccolo",
+        "preset": "frost_piccolo",
+        "family": "blown_reed",
+        "role": "counter",
+        "why": "a piccolo an octave over the flute runs: the recorded top of the wind, where the strings and flutes stop",
+        "backend": "sfz:sso (sfizz_render): Piccolo Solo Sustain (looped)",
+        "rejected": [
+          {
+            "instrument": "an EQ high shelf",
+            "because": "it scales what exists; the samples hold nothing up there"
+          }
+        ]
+      }
+    ],
+    "vocabulary": [
+      "tremolo",
+      "staccato",
+      "marcato",
+      "col legno",
+      "legato",
+      "glissando"
+    ]
+  },
+  "acoustics": {
+    "why": "a flat open plain with no walls: a long soft tail, a big pre-delay, damped highs; the orchestra is heard at a distance from the road",
+    "space": "tornado_escape_room",
+    "room": {
+      "geometry": "open plain, ground reflection only",
+      "rt60_s": [
+        2.6,
+        2.6
+      ],
+      "materials": "grass and soil: highs die quickly"
+    },
+    "sources": [
+      "reports/research_tornado_escape_pursuit_orchestral_cinematic.md"
+    ],
+    "measurements": [
+      "none: starting values, not measured"
+    ]
+  },
+  "predicted_gate_conflicts": [],
+  "spatial_staging": {
+    "floor_shaker": {
+      "azimuth": 50.0,
+      "distance": 2.1,
+      "elevation": 0.0
+    },
+    "ostinato_engine": {
+      "azimuth": 25.0,
+      "distance": 2.0,
+      "elevation": 0.0
+    },
+    "grit_viola": {
+      "azimuth": -10.0,
+      "distance": 2.0,
+      "elevation": 0.0
+    },
+    "gale_tremolo": {
+      "azimuth": -30.0,
+      "distance": 2.0,
+      "elevation": 6.0
+    },
+    "snap_staccato": {
+      "azimuth": -38.0,
+      "distance": 2.0,
+      "elevation": 0.0
+    },
+    "bowed_silk": {
+      "azimuth": -45.0,
+      "distance": 1.9,
+      "elevation": 0.0
+    },
+    "siren_horns": {
+      "azimuth": 40.0,
+      "distance": 2.6,
+      "elevation": 4.0
+    },
+    "blast_trombones": {
+      "azimuth": 20.0,
+      "distance": 2.8,
+      "elevation": 4.0
+    },
+    "gust_flutes": {
+      "azimuth": -15,
+      "distance": 2.4,
+      "elevation": 18
+    },
+    "lonely_reed": {
+      "azimuth": 5.0,
+      "distance": 2.3,
+      "elevation": 0.0
+    },
+    "glass_arp": {
+      "azimuth": -70.0,
+      "distance": 2.2,
+      "elevation": 0.0
+    },
+    "thunder_timpani": {
+      "azimuth": 0,
+      "distance": 3.1,
+      "elevation": -5
+    },
+    "wail_choir": {
+      "azimuth": -5,
+      "distance": 3.4,
+      "elevation": 35
+    },
+    "ice_shimmer": {
+      "azimuth": 70.0,
+      "distance": 2.4,
+      "elevation": 5.0
+    },
+    "frost_piccolo": {
+      "azimuth": -75,
+      "distance": 1.8,
+      "elevation": 30
+    }
+  },
+  "immersive": {
+    "enabled": false,
+    "why": "stereo delivery only for this sample"
+  },
+  "expression": {
+    "sonic_picture": "first 10 s: a low D and a glass harp in an empty field, a cor anglais states the cell; middle: the cello engine in 7/8 with brass and drums, a slam, then the eye; last note: a held D major chord with the harp rising",
+    "performer": "a studio orchestra under pressure: strings dig in on the 2+2+3 accents, brass lands with the cellos, drums follow the strings",
+    "producer_moves": "the bass sits under the engine; brass and timpani step back for the cor anglais; the eye is left dry and quiet; the wall is the loudest, not the densest",
+    "anti_generic": "the generic version is a 4/4 riser to a taiko hit; this limps in 7/8 and takes its climax from a silence",
+    "cues": [
+      {
+        "section": "green_sky",
+        "arousal": "medium",
+        "mode_register": "D Phrygian, low pedal plus one solo high line",
+        "tempo_trend": "steady 144 (7/8), no push yet",
+        "dynamics": "pp rising to mp",
+        "articulation": "sustained, tremolo ghost",
+        "timbre": "thin, glassy, still"
+      },
+      {
+        "section": "sighting",
+        "arousal": "high",
+        "mode_register": "D Phrygian, ostinato in the low strings",
+        "tempo_trend": "steady 144, the figure speeds up by density",
+        "dynamics": "mp to mf",
+        "articulation": "marcato, tremolo, staccato entries",
+        "timbre": "dark, closing in"
+      },
+      {
+        "section": "run",
+        "arousal": "high",
+        "mode_register": "D Phrygian, chords Dm Eb F Gm Bb C A",
+        "tempo_trend": "steady 144",
+        "dynamics": "f, accents on the 2+2+3 groups",
+        "articulation": "staccato, marcato, runs",
+        "timbre": "full, urgent"
+      },
+      {
+        "section": "debris",
+        "arousal": "high",
+        "mode_register": "D Phrygian, marcato brass over the pedal",
+        "tempo_trend": "steady 144, the last bar is a stop",
+        "dynamics": "ff, then a bar of nothing",
+        "articulation": "col legno, marcato",
+        "timbre": "rattling, dense"
+      },
+      {
+        "section": "eye",
+        "arousal": "low",
+        "mode_register": "D with Bb and F, slow chords",
+        "tempo_trend": "no pulse, free",
+        "dynamics": "pp",
+        "articulation": "sustained, glissando wail",
+        "timbre": "cold, vast, quiet"
+      },
+      {
+        "section": "wall",
+        "arousal": "high",
+        "mode_register": "Eb Phrygian (a semitone up), tutti",
+        "tempo_trend": "steady 144, displaced one eighth",
+        "dynamics": "ff",
+        "articulation": "everything, marcato brass",
+        "timbre": "huge, saturated"
+      },
+      {
+        "section": "daybreak",
+        "arousal": "low",
+        "mode_register": "D major third arrives, harp rising",
+        "tempo_trend": "steady, then the held chord fades",
+        "dynamics": "mp to pp",
+        "articulation": "legato, harp glissando",
+        "timbre": "warm, open"
+      }
+    ],
+    "theme": {
+      "contour": "a push up, a drop of a third, a wobble home",
+      "interval_character": "minor second then a falling third",
+      "rhythm_cell": "2+2+3 eighths",
+      "why_memorable": "seven notes that never settle on the beat and end on the flat second",
+      "variation_plan": "sequence, fragment, augment, invert, lift a semitone, resolve to D F# A"
+    }
+  },
+  "focus": "groove",
+  "intent": {
+    "emotions": [
+      "tense"
+    ],
+    "registers": [
+      "cinematic"
+    ],
+    "scenes": [
+      "chase"
+    ]
+  },
+  "gate_reason": "cinematic escape: the project profile (presets/gate/tornado_escape.json) extends cinematic; the eye and the stop-time bar are deliberate silences",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "in_s": 0.0,
+    "out_s": null,
+    "fps": null,
+    "duration_s": null,
+    "cuts": [],
+    "cut_source": null,
+    "motion_hits": 0,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only sample"
+  },
+  "notes": "Sample for the SSO + SF2 hybrid workflow. Per-instrument creative notes: python scripts/instrument_notes.py show <instrument>.",
+  "harmony_plan": [
+    {
+      "section": "green_sky",
+      "root": "D pedal",
+      "why": "the pedal keeps the held breath coherent while the cor anglais states the cell over it",
+      "pedal": true
+    },
+    {
+      "section": "sighting",
+      "root": "D pedal with Eb",
+      "why": "the ostinato rubs against the pedal by a flat second; harmony begins to move only in the last two bars",
+      "move": "Dm -> Eb"
+    },
+    {
+      "section": "run",
+      "root": "Dm",
+      "why": "the chase moves through Dm Eb F Gm Bb C A so the ostinato changes its chord tones every bar",
+      "move": "Dm Eb F Gm Bb C A"
+    },
+    {
+      "section": "debris",
+      "root": "Bb",
+      "why": "the road throws the key: Bb C Dm Eb with marcato brass, ending on a Dm slam",
+      "move": "Bb C Dm Eb"
+    },
+    {
+      "section": "eye",
+      "root": "D",
+      "why": "the pulse stops: slow Dm Bb F Gm with the choir over a D drone",
+      "move": "Dm Bb F Gm"
+    },
+    {
+      "section": "wall",
+      "root": "Eb",
+      "why": "the whole progression lifts a semitone so the climax is a change, not a repeat",
+      "move": "Eb Fb Gb Ab (a semitone above the run)"
+    },
+    {
+      "section": "daybreak",
+      "root": "D",
+      "why": "the flat second finally leaves: Bb Gm A D major, the third F# arrives",
+      "move": "Bb Gm A D"
+    }
+  ]
+}

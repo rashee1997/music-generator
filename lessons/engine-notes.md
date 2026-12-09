@@ -77,4 +77,33 @@ lessons:
   fix: remove loop_seconds; cut the master at duration_s with a short squared fade (60.0 s, -80.6 dBFS, 52.5 dB decay). The 48-bar arrangement can still be looped by an engine at 60 s
   avoid: using loop_seconds on a cue with a long reverb tail; the fold moves the tail into the first bar
   evidence: projects/redline_apex, render4.log, 2026-12-04
+- id: E11
+  title: a missing SFZ library with fallback gm crashed in the bank lookup
+  keywords: [sfz fallback, fallback gm, unknown instrument sfz, resolve_track, hybrid sfz layer, missing library, KeyError]
+  rows: [preflight.sfz]
+  symptom: 'a track "sfz:<lib>/<patch>" with sfz.fallback "gm" and the library absent printed "played by the GM SoundFont instead" and then raised KeyError: unknown instrument "sfz:<lib>/<patch>"'
+  cause: _render_track set raw_inst to the GM stand-in but soundbank.resolve_track read the track's own instrument, still the sfz name; the test that covered it was skipped on every host without sfizz_render
+  check: run tests/test_sfz_libs.py with SFIZZ_RENDER pointing at a real binary, so the Engine class is not skipped
+  fix: after the fallback, render with tr = dict(tr, instrument=<the GM name>); a hybrid sfz layer names it in fallback_gm
+  avoid: trusting a test class that skips when the engine is missing; run it once with the engine present
+  evidence: tests/test_sfz_libs.py Engine.test_fallback_gm_plays_the_soundfont_and_says_so, 2026-12-08
+- id: E12
+  title: libsfizz (pysfizz) plays notes one at a time; only sfizz_render sends CC1/CC11
+  keywords: [pysfizz, libsfizz, render_note, sfizz_render, cc11 crossfade, dynamics arc, backend order, sso, secondary source]
+  rows: [preflight.sfz]
+  symptom: 'an SSO "Performance" patch that crossfades on CC1 sounded at one dynamic when the part was played by pysfizz'
+  cause: pysfizz exposes render_note only, so there is no controller stream, bend or pedal; the dynamics arc becomes a level curve over each note
+  check: render the same two-bar swell with sfizz_render and with MUSICGEN_SFZ_BACKEND=libsfizz and compare the second-half RMS (tests/test_sfizz_hybrid.py, real engine)
+  fix: install sfizz_render (setup_project.py --sfz-engine, built from the pinned source on Linux); use "Notation" patches (velocity layers) where only libsfizz is available
+  avoid: claiming a CC swell the player cannot send; say which back-end played each part
+  evidence: scripts/sfz_render.py backend_order, 2026-12-08
+- id: E13
+  title: written hybrid layer gains do not give the written gaps; the sources play at different levels
+  keywords: [hybrid, gain_db, gap_db, sso, sf2, model layer, layer balance, velocity slope, hybrid_balance, thunder_timpani]
+  symptom: a hybrid recipe wrote "SSO -2 dB, SoundFont -9 dB, model -10 dB" and the timpani stem held 97-99 % of its energy under 150 Hz, the model layer carrying it
+  cause: the layer gain is applied to a layer whose raw level was never compared; measured here the SoundFont layer is a median 6 dB hotter than the SSO layer at one velocity (range -4 to +19 dB) and the SSO layer is twice as steep across velocity
+  check: python scripts/hybrid_balance.py <hybrid> --project <dir>; every layer should say balanced and the slope warning should be read
+  fix: state the intended gap per layer (gap_db) and let hybrid_balance.py --apply set gain_db from the measured raw levels at the velocities the score uses; a re-run on its output changes nothing
+  avoid: copying a recipe's gain_db into a piece without measuring it; applying a suggestion that moves a gain outside the layer range (the tool refuses)
+  evidence: knowledgebase/sound-design/hybrid-sf2-sso-mixing.md, tests/test_hybrid_balance.py, 2026-12-08
 ---

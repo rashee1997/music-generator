@@ -1,0 +1,56 @@
+{
+ "name": "gale_tremolo",
+ "character": "Tremolo violins that sound like wind through a wire: a recorded tremolo for the shiver and a SoundFont tremolo, brighter and higher, for the whistle on top.",
+ "invention": false,
+ "sustain": true,
+ "layers": [
+  {
+   "name": "shiver",
+   "source": "sfz",
+   "library": "sso",
+   "patch": "Strings - Notation/2nd Violins Tremolo",
+   "gain_db": -2.0,
+   "fallback": "tremolo_strings",
+   "job": "body",
+   "why": "the recorded tremolo: irregular bow reversals no loop repeats, which a pitched wind needs to be believable",
+   "gap_db": 0.0
+  },
+  {
+   "name": "whistle",
+   "source": "sf2",
+   "instrument": "tremolo_strings",
+   "gain_db": -4.3,
+   "hpf_hz": 900,
+   "transpose": 12,
+   "pitch_range": [
+    60,
+    90
+   ],
+   "delay_ms": 6,
+   "job": "shimmer",
+   "why": "an octave up and high-passed, a thin bright tremolo that reads as the whistle of air over the section",
+   "gap_db": -8.0
+  }
+ ],
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): 2nd Violins Tremolo",
+  "General MIDI tremolo strings through the project SoundFont",
+  "tremolo as escalation and sul-ponticello as ice: knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 2; gains are starting values"
+ ],
+ "range": [
+  60,
+  100
+ ],
+ "spatial": {
+  "azimuth": -30.0,
+  "distance": 3.4,
+  "elevation": 6.0
+ },
+ "family": "bowed",
+ "role": "pad",
+ "balance": {
+  "measured": true,
+  "anchor": "shiver",
+  "note": "layer gains set by scripts/hybrid_balance.py from single-note renders of each layer alone; a starting value, not a mix"
+ }
+}

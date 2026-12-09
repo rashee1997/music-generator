@@ -83,7 +83,7 @@ def install(venv, uv, *args):
         run([venv_python(venv), '-m', 'pip', 'install', *args])
 
 
-def scaffold_project(proj_path, title="New Composition", ambience=False, genre=None, media=None, platform=None):
+def scaffold_project(proj_path, title="New Composition", ambience=False, genre=None, media=None, platform=None, hybrids=None):
     """ambience=False (default): no environment preset or track. Ambience is added only when the user asked for it."""
     proj_dir = Path(proj_path).resolve()
     direction_dir = proj_dir / 'direction'
@@ -104,10 +104,20 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     video_dir = presets_dir / 'video'        # scoring to picture: probe, direction map, mix, master, mux (scripts/video_score.py)
     gate_dir = presets_dir / 'gate'          # this piece's gate profile (gate_profiles.py new <name> --project <dir>)
     ref_dir = proj_dir / 'reference'         # measured real-sound metrics (reference/<slug>.json), URLs and licences
+    hyb_dir = presets_dir / 'hybrids'        # the piece's own hybrid instruments: SSO (sfz) + SoundFont (sf2) + model layers (scripts/hybrid.py)
     slug = ''.join(c if c.isalnum() else '_' for c in title.lower()).strip('_') or 'piece'
 
-    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
+    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, video_dir, gate_dir, ref_dir, hyb_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
         d.mkdir(parents=True, exist_ok=True)
+
+    # Hybrid recipes asked for with --hybrid <instrument>/<recipe>: copied from references/data/presets/orchestra/instrument_notes.json into
+    # the project as its own presets. Edit them: a recipe copied without a reason of your own is the inherited palette again.
+    if hybrids:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import instrument_notes as _notes
+        _doc = _notes.load()
+        for ref in hybrids:
+            print('  hybrid preset:', _notes.scaffold(_doc, ref, str(proj_dir), force=False))
 
     # The emotion arc is mandatory too (CHECKLIST.md step 4.10). The template is invalid on purpose - an empty brief, no research and
     # placeholder words - so the pipeline's [EMOTION] stage says it is unfilled until the brief and the research are written in.
@@ -562,17 +572,20 @@ The pipeline will not render until a note cites the knowledge base and lists at 
     # 4. Generate STATUS.md
     status_content = f'''# Project Status: {title}
 
-## Flow (SKILL.md): tick each step, note decisions below
+## Flow (SKILL.md and CHECKLIST.md hold the detail): tick each step, note decisions below
 - [x] 1. Project scaffolded (direction/ presets/ scores/ midi/ stems/ reports/ scripts/ out/)
-- [ ] 2. Research: `research_kb.py` note citing the knowledge base + web sources (reports/research_<topic>.md);
+- [ ] 2. Lessons and research: `lessons.py find "<brief>"`, then `research_kb.py` note citing the knowledge base + web sources (reports/research_<topic>.md); for an orchestral or hybrid brief add the tags `hybrid,sso,sf2,mixing` (cites `hybrid-sf2-sso-mixing`);
       for every ambience or effect the score uses: `--sounds a,b` and fill each "Real-world references" section (2 sources, licence)
-- [ ] 3. Direction sheet filled (direction/direction_sheet.json)
-- [ ] 4. Presets for every non-built-in instrument / vocal (presets/instruments, presets/vocals), each ambience (presets/environments)
-      and tuned one-hit effect (presets/sfx), each listing its "sources"
-- [ ] 5. Score written (scores/*.json) referencing presets by exact name
-- [ ] 6. `pipeline.py scores/<title>_score.json --project .` renders out/<project>.wav, midi/, stems/, reports/ci_report.json
-- [ ] 7. Revise one lever at a time until 0 FAIL (max 5 attempts, then report)
-- [ ] 8. listen.py on out/<project>.wav; deliver
+- [ ] 3. The idea, craft pass, harmony plan, development plan and meter decision (below, and direction/composer_brief.json); direction sheet (direction/direction_sheet.json)
+- [ ] 4. Palette (CHECKLIST 4.9e): `palette.py --suggest "<brief>"`, `instrument_notes.py suggest "<brief>"` / `show <instrument>` / `dynamics`.
+      Choose per part and write its `why` and two rejected: a `synth:` model, a `hybrid:` (SSO + SoundFont, a model where the physics earns it), or a GM fallback.
+      SFZ (SSO) is the SECONDARY source: a layer inside a hybrid, or a part the user asked for (`instrumentation.sfz_requested`). sfizz_render plays it by default.
+- [ ] 5. Presets: hybrids (`instrument_notes.py scaffold-hybrid <instrument>/<recipe> --project .`, then edit, then `hybrid_balance.py <hybrid> --project . --apply` until every layer is balanced), instruments, vocals, space, mix, gate profile
+      (each listing its "sources"); `presets.py validate --project .`
+- [ ] 6. Emotion arc (presets/gate/chem/emotion_arc.json); the score written by a script in scripts/ into scores/*.json, referencing presets by exact name; `preflight_lint.py`
+- [ ] 7. `pipeline.py scores/<title>_score.json --project .` renders out/<project>.wav, midi/, stems/, reports/ci_report.json
+- [ ] 8. Revise one lever at a time until 0 FAIL (max 5 attempts, then report); say which back-end played every part
+- [ ] 9. listen.py on out/<project>.wav; the director's review; deliver
 
 ## Rules
 1. Never monolithic: sound and space in presets/, notes in scores/, intent in direction/.
@@ -582,6 +595,8 @@ The pipeline will not render until a note cites the knowledge base and lists at 
    spectral profiles, space, sidechain.mode (legacy|explicit|off) and the mastering profile.
    `python scripts/presets.py show mix default` prints every key with its shipped value.
    `spatial.elevation` and `spatial.space` are stored but not applied.
+5. SFZ engines: `sfizz_render` (default) -> libsfizz -> built-in. `python scripts/setup_project.py --sfz-engine` installs the player once,
+   `python scripts/sfz_libs.py get sso --project .` the Sonatina Symphonic Orchestra. A track or preset `sfz.backend` (or MUSICGEN_SFZ_BACKEND) overrides the order.
 
 ## Decisions / feedback
 '''
@@ -605,6 +620,7 @@ The pipeline will not render until a note cites the knowledge base and lists at 
     print("      spaces/              (<title>_room.json: write its character sentence)")
     print("      mix/                 (<title>_mix.json: character sentence + the strategies: gain staging, dynamics,")
     print("                            spectral profiles, space, sidechain, mastering profile; role_chains written out)")
+    print("      hybrids/             (the piece's own hybrid instruments: SSO + SoundFont + model layers; instrument_notes.py scaffold-hybrid, or --hybrid at creation)")
     print("      sfx/                 (one-hit effects; empty: the shipped defaults work until you tune one)")
     print("      gate/                (this piece's gate profile: gate_profiles.py new <name> --project <dir>)")
     print("      gate/chem/emotion_arc.json   (MANDATORY: the emotions each section carries, from the brief and the research; CHECKLIST.md 4.10)")
@@ -625,7 +641,7 @@ The pipeline will not render until a note cites the knowledge base and lists at 
     print("      <project>_vNN.wav    (every certified version; earlier ones are never overwritten; other formats are <project>_<format>.wav)")
     print("      versions.json        (each version with the gate failures it cleared)")
     print("    STATUS.md              (Project tracking and decisions)")
-    print("\nNext: 2) research_kb.py  3) fill direction/  4) presets  5) score  6) pipeline.py (blocked until 2-4 are done):")
+    print("\nNext: 2) lessons.py + research_kb.py  3) craft pass + direction/  4) palette.py --suggest + instrument_notes.py suggest  5) presets  6) emotion arc + score  7) pipeline.py (blocked until 2-5 are done):")
     print(f"  {venv_python(SKILL / '.venv')} {skill_scripts_str}/pipeline.py {scores_dir / 'main_score.json'} --project {proj_dir}")
 
 
@@ -718,6 +734,12 @@ def main():
     ap.add_argument('--media', choices=['game', 'film'], default=None, help='with --new-project: a game score or a film scene score; seeds the sheet\'s register (the master\'s loudness) from references/data/media/ (scripts/media_profile.py)')
     ap.add_argument('--platform', choices=['console', 'mobile', 'vr', 'underscore'], default=None, help='with --media game: console (default), mobile or vr')
     ap.add_argument('--title', default='New Composition', help='title of the piece when scaffolding a new project')
+    ap.add_argument('--hybrid', action='append', default=None, metavar='INSTRUMENT/RECIPE',
+                    help='with --new-project: copy an SSO + SoundFont (+ model) hybrid recipe into presets/hybrids/ (repeatable); the list: python scripts/instrument_notes.py list')
+    ap.add_argument('--sfz-engine', action='store_true',
+                    help="install the sfizz_render SFZ player (the default SFZ engine) into the skill's libs/engine for every project, then exit")
+    ap.add_argument('--sso', action='store_true',
+                    help="with --new-project: also download the Sonatina Symphonic Orchestra (SFZ) into the project's libs/sfz")
     ap.add_argument('--ears', action='store_true', help='also install earshot and download its models (about 1 GB)')
     ap.add_argument('--soundfonts', nargs='?', const='all', default=None, metavar='NAMES',
                     help='download optional SoundFont banks into assets/soundfonts/ (all, or a comma-separated list: '
@@ -727,8 +749,17 @@ def main():
     ap.add_argument('--earshot-home', default=str(EARSHOT_HOME), help='where earshot keeps its models')
     args = ap.parse_args()
 
+    if args.sfz_engine:
+        sys.path.insert(0, str(SKILL / 'scripts'))
+        import sfz_libs
+        sfz_libs.install_engine(str(SKILL))
+        return
+
     if args.new_project:
-        scaffold_project(args.new_project, title=args.title, ambience=args.ambience, genre=args.genre, media=args.media, platform=args.platform)
+        scaffold_project(args.new_project, title=args.title, ambience=args.ambience, genre=args.genre, media=args.media, platform=args.platform,
+                         hybrids=args.hybrid)
+        if args.sso:
+            run([sys.executable, str(SKILL / 'scripts' / 'sfz_libs.py'), 'get', 'sso', '--project', args.new_project, '--yes'])
         return
 
     if args.new_film:
@@ -794,6 +825,7 @@ def main():
     print('\nSetup finished.')
     print(f'  Activate: {activate}   (or call {venv_python(venv)} directly)')
     print('  Try:      python scripts/compose.py --list')
+    print('  SFZ:      python scripts/setup_project.py --sfz-engine   (installs sfizz_render, the default SFZ player; SFZ/SSO stays the secondary source)')
     if args.ears:
         print('  Listen:   python scripts/listen.py cue.wav --direction templates/direction_sheet.json')
         print(f'            (models live in {Path(args.earshot_home).expanduser()}; listen.py finds them there)')

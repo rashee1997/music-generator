@@ -1,0 +1,34 @@
+{
+ "name": "wail_choir",
+ "description": "The SSO has no choir: the legato violas sing the high wail, a recorded string section holding the vowel line.",
+ "gm": "viola",
+ "role": "pad",
+ "sfz": {
+  "library": "sso",
+  "patch": "Strings - Performance/Violas Legato",
+  "fallback": "viola",
+  "cc": "modwheel"
+ },
+ "family": "bowed",
+ "spatial": {
+  "azimuth": -5,
+  "distance": 3.4,
+  "elevation": 35
+ },
+ "range": [
+  48,
+  88
+ ],
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 6.0,
+  "drift_ms": 6.0,
+  "vel_sigma": 4.0
+ },
+ "gain_db": 0.0,
+ "reverb": 0.2,
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Violas Legato"
+ ],
+ "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
+}

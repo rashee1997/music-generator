@@ -32,6 +32,7 @@ Read one file at a time. `scripts/research_kb.py` pulls the file a piece needs.
 | `media/game-music.md` | Stem layers, transition modes and loop folding | unverified |
 | `media/game-sfx.md` | Hit variation, impact stages, footstep surfaces and interface tones | unverified |
 | `media/video-scoring.md` | Frame-locked tempo, hit windows and voice-over ducking bands | unverified |
+| `sound-design/hybrid-sf2-sso-mixing.md` | Measured level, velocity slope, tone and attack of an SSO layer against a SoundFont and a model layer, and how to choose and balance the layers of a hybrid | partly-sourced |
 | `sound-design/corrective-dsp-policy.md` | The five corrective stages a one-layer bank needs, why a family law replaces the stem-wide one, and why two level-compensated stages on one stem cannot be seen by a level-based gate row | partly-sourced |
 | `sound-design/instrument-acoustics.md` | How real instruments make sound, family by family: excitation, partial ratios, damping, fixed bodies, attack times, loudness as brightness, measured vibrato | partly-sourced |
 | `sound-design/unconventional-instruments.md` | The instruments a bank does not have (theremin, ondes Martenot, Cristal Baschet, musical saw, glass harmonica, singing bowl, waterphone, blaster beam, siren) and what is measured about each | partly-sourced |

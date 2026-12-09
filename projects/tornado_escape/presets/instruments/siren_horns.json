@@ -1,0 +1,36 @@
+{
+ "name": "siren_horns",
+ "description": "Legato horns riding on a synth-brass wall: the warning that does not stop, a storm siren with the dignity of an orchestra.",
+ "gm": "french_horn",
+ "role": "chord",
+ "sfz": {
+  "library": "sso",
+  "patch": "Brass - Performance/Horns Legato",
+  "fallback": "french_horn",
+  "cc": "modwheel"
+ },
+ "family": "blown_brass",
+ "spatial": {
+  "azimuth": 40.0,
+  "distance": 2.6,
+  "elevation": 4.0
+ },
+ "range": [
+  36,
+  84
+ ],
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 6.0,
+  "drift_ms": 6.0,
+  "vel_sigma": 4.0
+ },
+ "gain_db": 0.0,
+ "reverb": 0.2,
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Horns Legato",
+  "General MIDI synth brass through the project SoundFont",
+  "starting values; measure the share of the synth layer in the 1-4 kHz band"
+ ],
+ "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
+}

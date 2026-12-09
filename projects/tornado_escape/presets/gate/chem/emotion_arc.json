@@ -1,0 +1,67 @@
+{
+  "name": "emotion_arc",
+  "character": "Dread that becomes a run, one impossible calm and then daylight: the pressure never relaxes until the eye, and the relief at the end is quiet, not triumphant.",
+  "provenance": "User brief (quoted) + direction sheet sections + research notes. Valence/arousal are read from references/data/presets/intent/valence_arousal.json by the loader, never typed here.",
+  "brief": "create a sample project for the concept of escaping from a tornado ... hollywood level dynamic output",
+  "research": [
+    "reports/research_tornado_escape_pursuit_orchestral_cinematic.md"
+  ],
+  "sections": [
+    {
+      "section": "green_sky",
+      "emotions": [
+        "mysterious",
+        "tense"
+      ],
+      "why": "the held breath before the storm: pedal point and one solo reed (research: pedal keeps dissonance coherent)"
+    },
+    {
+      "section": "sighting",
+      "emotions": [
+        "tense",
+        "scary"
+      ],
+      "why": "the funnel drops: tremolo escalation and the ostinato entering (research: tremolo is tension from escalation)"
+    },
+    {
+      "section": "run",
+      "emotions": [
+        "energetic",
+        "determined"
+      ],
+      "why": "the full chase: a pulse that does not stop, trombone accents beside low strings (research: pressure carriers)"
+    },
+    {
+      "section": "debris",
+      "emotions": [
+        "scary",
+        "dark_epic"
+      ],
+      "why": "the road attacks: marcato brass and col legno rattle ending in a stop-time slam"
+    },
+    {
+      "section": "eye",
+      "emotions": [
+        "calm",
+        "mysterious"
+      ],
+      "why": "the deliberate lull: the pulse stops, a choir and a glockenspiel, because a cue that is exciting throughout is not exciting (research section 3)"
+    },
+    {
+      "section": "wall",
+      "emotions": [
+        "dark_epic",
+        "epic"
+      ],
+      "why": "the back wall: the climax lifted a semitone, tutti, the loudest stretch"
+    },
+    {
+      "section": "daybreak",
+      "emotions": [
+        "hopeful",
+        "tender"
+      ],
+      "why": "relief: the third finally arrives (D F# A), harp rising, not a fanfare"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+ "name": "gust_flutes",
+ "description": "Flute runs with a piccolo glitter and a recorded breath: the gust and swirl that the strings cannot play.",
+ "gm": "flute",
+ "role": "counter",
+ "sfz": {
+  "library": "sso",
+  "patch": "Woodwinds - Notation/Flutes Staccato",
+  "fallback": "flute"
+ },
+ "family": "blown_reed",
+ "spatial": {
+  "azimuth": -15,
+  "distance": 2.4,
+  "elevation": 18
+ },
+ "range": [
+  60,
+  103
+ ],
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 6.0,
+  "drift_ms": 6.0,
+  "vel_sigma": 4.0
+ },
+ "gain_db": -7.0,
+ "reverb": 0.2,
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Flutes Staccato",
+  "General MIDI piccolo through the project SoundFont",
+  "starting values"
+ ],
+ "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
+}

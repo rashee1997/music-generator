@@ -1,0 +1,33 @@
+{
+ "name": "ice_shimmer",
+ "description": "a recorded celesta: the glockenspiel put 47 dB more energy in 2.5-5 kHz than in the mids (spectral.equal_loudness); the celesta keeps its tone in the mids",
+ "gm": "celesta",
+ "role": "arp",
+ "sfz": {
+  "library": "sso",
+  "patch": "Percussion/Celeste",
+  "fallback": "celesta"
+ },
+ "family": "struck_pitched",
+ "spatial": {
+  "azimuth": 70.0,
+  "distance": 2.4,
+  "elevation": 5.0
+ },
+ "range": [
+  60,
+  108
+ ],
+ "humanize": {
+  "preset": "natural",
+  "timing_ms": 6.0,
+  "drift_ms": 6.0,
+  "vel_sigma": 4.0
+ },
+ "gain_db": 0.0,
+ "reverb": 0.2,
+ "sources": [
+  "Sonatina Symphonic Orchestra (CC Sampling Plus 1.0): Celeste"
+ ],
+ "note": "fully SFZ at the user's request: the recorded library alone, played by sfizz_render; a starting value, not a mix"
+}
