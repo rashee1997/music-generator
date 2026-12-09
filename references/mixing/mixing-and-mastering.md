@@ -238,7 +238,7 @@ role chains; each section has a provenance line, the loudness profiles are `refe
 keeps the ranges, the enums and `validate()`. A piece's mix is the project's own preset (`presets.py scaffold mix <name> --project <dir>`): it
 lists only what the piece changes, a key it leaves out is the default, and `project_gate` requires the preset to be the project's, not the
 shipped one, and described. `presets.py show mix default` prints every key with its shipped value; `scaffold mix --full` writes them all out. The `recorded_wet` section holds the starting values for a part that already carries its room
-(see section 5); `scripts/part_profile.py` decides which parts read it and the render logs the project mode. The `hybrid_balance` section holds the measurement settings of `scripts/hybrid_balance.py` (probe velocities and pitch placement, note length, the level under which a note counts as not played, the tolerance, the slope warning, the anchor layer); the renderer never reads it, and a piece overrides it in its own mix preset.
+(see section 5); `scripts/part_profile.py` decides which parts read it and the render logs the project mode.
 
 ## 13. Mixing techniques as effects (parallel compression, de-essing, gates, saturation, width, delays, resonators)
 

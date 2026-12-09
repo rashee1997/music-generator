@@ -18,7 +18,6 @@
   "render": "starting values: worker counts and cache settings",
   "auto_carve": "off by default (2026-12-04): a fixed -4 dB dip at 2 kHz on every bed whose band already carried a role-chain bell. `max_db` caps it at 3 dB now that `spectral.max_auto_cut_db` is 3.0 rather than 0.0, which had silently disabled the cap. `lead_carve` (signal-driven) is the preferred route.",
   "recorded_wet": "starting values for a part that already carries its room (an SFZ/VSCO library or a bank with >= 3 velocity layers): input_dryness 0.75 is the share of the room the recording already holds, so the added send, the stereo-room taps and the early-reflection level are scaled by (1 - 0.75); the reflection high-pass 300 Hz and low-pass 6000 Hz are the two ends the audit measured as the comb window (136-407 Hz nulls) and the dead-air ceiling; min_air_cutoff 7000 Hz keeps the distance law out of a recorded part's air band. Not a measurement of any one library: `sf2_dry` parts read none of it.",
-  "hybrid_balance": "starting values for scripts/hybrid_balance.py, which renders each layer of a hybrid alone and compares the written layer gains with the measured ones: probe_velocities 45/85/115 are a soft, a middle and a loud MIDI velocity; probe_pitch_fractions place the probe notes at 30% and 60% of the hybrid's range (or of fallback_range when it names none); probe_beats/probe_gap_beats/probe_bpm/probe_seed/probe_humanize fix the render so two runs agree; silent_db -90 is a note too quiet to have been played (the patch maps no sample there); slope_spread_warn_db 6 flags layers whose level moves more than 6 dB apart across velocities; tolerance_db 1.5 is the gap between written and measured balance below which a layer is called balanced; anchor_layer names the layer the others are measured against (null: the layer with the highest written gain_db). A project overrides any of it in its mix preset under hybrid_balance. Measurement settings, not mix settings: the renderer never reads them.",
   "role_chains": "starting values: the EQ and compressor each role starts with (references/mixing/mixing-and-mastering.md section 3)",
   "mastering.fx": "mastering.fx (2026-11-28): an fx chain run on the summed master after the tone, glue and width and before the rest dip, virtual bass and limiter; empty by default, so every older master is unchanged."
  },
@@ -708,23 +707,8 @@
   "min_air_cutoff_hz": 7000.0,
   "max_boost_db": 6.0,
   "min_recorded_layers": 3,
-  "hybrid_wet_share": 0.5,
   "library_names": ["vsco", "versilian", "sonatina", "sso"],
   "tail_gate": {"threshold_db": -55.0, "release_ms": 120.0, "ratio": 4.0}
- },
- "hybrid_balance": {
-  "probe_velocities": [45, 85, 115],
-  "probe_pitch_fractions": [0.3, 0.6],
-  "fallback_range": [48, 84],
-  "probe_beats": 1.5,
-  "probe_gap_beats": 1.0,
-  "probe_bpm": 60,
-  "probe_seed": 3,
-  "probe_humanize": "tight",
-  "silent_db": -90.0,
-  "slope_spread_warn_db": 6.0,
-  "tolerance_db": 1.5,
-  "anchor_layer": null
  },
  "sympathetic_resonance": {
   "enabled": false,

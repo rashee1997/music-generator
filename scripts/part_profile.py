@@ -44,7 +44,6 @@ DEFAULTS = {                       # used only when the mix defaults cannot be r
     'max_boost_db': 6.0,
     'library_names': ['vsco', 'versilian', 'sonatina', 'sso'],
     'min_recorded_layers': 3,
-    'hybrid_wet_share': 0.5,       # a hybrid whose SFZ layers carry at least this share of its level is recorded_wet (a starting value)
 }
 
 
@@ -105,24 +104,6 @@ def _sfz_block(tr=None, inst_cfg=None):
     return dict(blk) if blk else None
 
 
-def _hybrid_share(tr, inst_cfg):
-    """(share, n) for a `hybrid:` track that has SFZ layers: the share of its layers' summed linear gain that the SFZ layers carry, and how
-    many there are. None for any other track, and for a hybrid with no SFZ layer (that one is dry, as every model+SoundFont hybrid was).
-
-    A hybrid is one stem, so it gets one profile. A recorded layer brings its room with it; when those layers carry at least half of the
-    level (`hybrid_wet_share` in mix_defaults.json, a starting value) the stem sends less to the project room, like any recorded part. A
-    hybrid whose recording is only a shimmer under a dry body stays dry. An explicit `library_profile` on the hybrid always wins."""
-    if not str((tr or {}).get('instrument', '')).lower().startswith('hybrid:'):
-        return None
-    layers = [ly for ly in ((inst_cfg or {}).get('layers') or []) if isinstance(ly, dict)]
-    sfz = [ly for ly in layers if ly.get('source') == 'sfz']
-    if not sfz:
-        return None
-    amp = lambda ly: 10.0 ** (float(ly.get('gain_db', 0.0)) / 20.0)
-    total = sum(amp(ly) for ly in layers)
-    return (sum(amp(ly) for ly in sfz) / total if total else 0.0), len(sfz)
-
-
 def _names(tr, inst_cfg, blk):
     """Every name a wet-library match may look at: the instrument, the preset's name, the SFZ library and patch path."""
     out = [str((tr or {}).get('instrument', '')),
@@ -175,16 +156,7 @@ def resolve(tr=None, inst_cfg=None, cfg=None):
     if mode:
         reasons.append(source)
     else:
-        hy = _hybrid_share(tr, inst_cfg)
-        if hy is not None:
-            share, n = hy
-            if share >= float(cfg.get('hybrid_wet_share', 0.5)):
-                mode, source = MODE_WET, 'hybrid-sfz-share'
-                reasons.append(f'hybrid: {n} sfz layer(s) carry {share:.0%} of the layers\' level, so the stem is a recording with its room')
-            else:
-                mode, source = MODE_DRY, 'hybrid-sfz-share'
-                reasons.append(f'hybrid: its sfz layers carry only {share:.0%} of the level; the stem stays dry and is roomed by the project')
-        elif blk:
+        if blk:
             mode, source = MODE_WET, 'sfz-backend'
             reasons.append(f'sfz back-end ({blk.get("library", "?")}/{blk.get("patch", "?")})')
         if not mode:
