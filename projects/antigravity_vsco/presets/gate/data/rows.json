@@ -3812,17 +3812,17 @@
     "margin": 0.0,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 766 event(s) rejected as a dense burst, 106 as a steep attack; max cluster span 1.497 ms"
+    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 755 event(s) rejected as a dense burst, 108 as a steep attack; max cluster span 1.497 ms"
    },
    {
     "row": "loudness",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -14.230488512949357,
+    "value": -14.2128785162306,
     "unit": "LUFS",
     "threshold": -14.0,
-    "margin": -2.269511487050643,
+    "margin": -2.2871214837694005,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-14.2 LUFS vs target -14.0 (tolerance 2.5 LU)"
@@ -3832,10 +3832,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -1.5007482700741783,
+    "value": -1.5007488854378301,
     "unit": "dBTP",
     "threshold": -1.5,
-    "margin": -0.0007482700741783255,
+    "margin": -0.0007488854378301379,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -3871,10 +3871,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 51.7064740878608,
+    "value": 51.706247241494886,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -39.7064740878608,
+    "margin": -39.706247241494886,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "end level -93.0 dBFS (limit -45), decay over final 300 ms 51.7 dB (limit 12); natural release"
@@ -3897,10 +3897,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 4.442838499865061e-06,
+    "value": 4.1940456526152864e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009955571615001349,
+    "margin": -0.0009958059543473848,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -3923,56 +3923,56 @@
       "start_s": 0.0,
       "end_s": 15.0,
       "energy": 0.25,
-      "level_db": -28.532587083531965
+      "level_db": -28.511718567971904
      },
      {
       "name": "Ascent",
       "start_s": 15.0,
       "end_s": 30.0,
       "energy": 0.5,
-      "level_db": -18.182794920131542
+      "level_db": -18.161890635323356
      },
      {
       "name": "Orbit",
       "start_s": 30.0,
       "end_s": 48.75,
       "energy": 0.8,
-      "level_db": -19.926112947003315
+      "level_db": -19.905208434971048
      },
      {
       "name": "Singularity",
       "start_s": 48.75,
       "end_s": 58.5938,
       "energy": 1.0,
-      "level_db": -13.600126448723797
+      "level_db": -13.611815016123353
      },
      {
       "name": "Horizon",
       "start_s": 58.5938,
       "end_s": 62.3438,
       "energy": 0.3,
-      "level_db": -22.593750361812315
+      "level_db": -22.57274821992216
      },
      {
       "name": "Debris",
       "start_s": 62.3438,
       "end_s": 73.5938,
       "energy": 0.3,
-      "level_db": -26.238398987352213
+      "level_db": -26.215866307647218
      },
      {
       "name": "Escape",
       "start_s": 73.5938,
       "end_s": 99.8438,
       "energy": 0.85,
-      "level_db": -16.145090500462207
+      "level_db": -16.12427220831865
      },
      {
       "name": "Drift",
       "start_s": 99.8438,
       "end_s": 118.5938,
       "energy": 0.25,
-      "level_db": -27.245377899828114
+      "level_db": -27.224474803184982
      }
     ]
    }
