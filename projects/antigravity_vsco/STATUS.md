@@ -69,6 +69,47 @@ on the stems (10 s at 30-40 s, 4-30 Hz flutter):
       not certified, only drafts exist.
 - [ ] listen.py has not run (earshot is not installed): nothing was heard.
 
+## After render 9: numba fix, the vocal dynamics row, spatial separation, the hard note-to-note cut (2026-12-09)
+
+- [x] Stage 6's segfault was a stale numba cache shipped inside site-packages/librosa, not this project's code:
+      `scripts/numba_cache.py` points `NUMBA_CACHE_DIR` at a fresh repo-local directory before pipeline.py and
+      quality_gate.py import numpy. Lesson E19. Stage 6 now completes (render 10).
+- [x] Render 10: 2 FAIL. `spatial.z_separation` (two climax pairs 9-15 deg apart, one height) fixed in the instrument
+      presets and the direction sheet (cello_pulse elevation 0 -> 25, sing_violins_cluster 14 -> 34); commit history
+      above. `vocal.dynamics` on choir_oohs read 0.49 (min 0.5) though the line follows velocity by ear of the
+      numbers: root cause was `performance.render_phrase`'s own measurement, not the singing - `note_rms` was taken
+      from `pre_contour` (already built before the phrase arc and breath pressure) and then divided by
+      `arc*press` again, putting the arc's inverse on the reading. Fixed; new test
+      `tests/test_vocals_engine.py test_note_level_reading_is_not_moved_by_the_phrase_arc` fails on the old code.
+      Lesson E20. The choir alone now reads 0.70-0.98 depending on the section playing.
+- [x] A 20 s A/B (five parts, SF2 vs VSCO, identical notes, plain sum) found the project's "velocity clash" /
+      "not clear" complaint is mostly VSCO's own setup, not the engine or the five-part arrangement: `gain_db` was
+      copied from the SF2 presets onto a differently-recorded bank (a harp 6 dB too loud on SF2's scale, a trombone
+      that doesn't move with velocity at all), and the slow trombone attack (552 ms) is the recorded player's swell.
+      `projects/antigravity_vsco/ab_20s/README.md` and `analysis.json` have the numbers; `LISTENING_PROMPT.md` and
+      a blind listening pass (X/Y/Z) by a multimodal model confirmed the balance finding and surfaced a second,
+      real one below. Lesson E21. gain_db has not been re-measured and fixed project-wide yet (next step).
+- [x] **Root cause of "hard transitions between two strokes" (user, and confirmed by the blind listening test on
+      two independent models):** `sfz_py.py`'s CPU path - the one actually rendering here, since `sfizz_render` is
+      not installed - read a note's `art` only to pick a keyswitch. It never joined two notes the way
+      `sfz_render.py`'s sfizz path already does for `art: "legato"` (a softened second attack, a short pitch
+      glide, the first note's tail overlapping into the second). Every legato-worthy pair in this piece was
+      therefore two separate full-velocity attacks at a fixed pitch, which is exactly what both models described.
+      Fixed: `sfz_py.render_track` now does its own join (same `slur_overlap_s`/`slur_glide_cents`/`slur_glide_s`/
+      `slur_vel_scale` keys `sfz_render.py` uses), skipped for a staccato/marcato/pizz/tremolo/spiccato/harmonics
+      patch name. New tests `tests/test_sfz_py_v2.py LegatoSlur` (4, fail on the old code). Lesson E22.
+      `horn_theme`, `strings_theme` and `violin_runs` now carry `art: "legato"` on their contiguous conjunct runs
+      (36/38, 26/26, 118/118 notes) so the engine's new capability is actually used; `cello_pulse` (ostinato),
+      `harp_arp` (plucked, doesn't slur) and the percussion were left alone on purpose.
+      `python scripts/preflight_lint.py` reports 0 FAIL on the updated score; one `orch.legato` WARN remains on
+      `violin_runs` (a genuine 0.625-beat rest between two runs, under the linter's 2.0-beat "clearly a rest"
+      cutoff) - advisory only, not a gate row, and the engine's own join window (0.15 s) does not bridge it.
+- [ ] Not yet re-rendered with the legato join and the spatial fix together; not yet re-measured against the
+      5-part A/B. gain_db has not been remeasured project-wide from the full SF2/VSCO comparison.
+- [ ] listen.py has not run (earshot is not installed): nothing in this section was heard by this agent; the two
+      "hard transition" diagnoses above are two different multimodal models' listening, read and acted on, not this
+      agent's own hearing.
+
 # Earlier history (copied from antigravity_theme_after)
 
 ## Flow (SKILL.md)

@@ -249,6 +249,79 @@ class SfzPyV2(unittest.TestCase):
                 self.py.play_options({'play': {'sub_hp': bad}})
 
 
+def _peak_freq(y, sr, a, b):
+    """The dominant frequency over [a, b) seconds (FFT peak, the test tones are clean sines, no other voice
+    sounding loudly enough in this window to move it)."""
+    seg = np.asarray(y[int(a * sr):int(b * sr), 0], dtype=np.float64)
+    if len(seg) < 8:
+        return 0.0
+    seg = seg * np.hanning(len(seg))
+    return float(np.argmax(np.abs(np.fft.rfft(seg))) * sr / len(seg))
+
+
+class LegatoSlur(unittest.TestCase):
+    """render_track's own slur join (sfz_py has no sfizz CC path to lean on): a note marked art "legato" that
+    follows another one closely starts near the note before it and glides to its written pitch, and sounds a
+    little softer, instead of a second full-velocity attack at a fixed pitch next to the first (E22).
+
+    Note 1 ends well before any measurement window (its own duration, not the slur extension, which only moves
+    the note's recorded off time, not when its sample has actually decayed away) so every window reads note 2
+    alone."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._td = tempfile.TemporaryDirectory()
+        cls.root = Path(cls._td.name)
+        import sfz_py
+        cls.py = sfz_py
+        cls.t1 = _tone(cls.root / 'legato_t1.wav', 440.0, 0.6)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._td.cleanup()
+
+    def setUp(self):
+        self.py.clear_cache()
+        self.py.STATS.clear()
+
+    _sfz = SfzPyV2._sfz
+    _render = SfzPyV2._render
+
+    def _pair(self, patch, art2='legato', glide_cents=-1200.0, vel_scale=0.5, glide_s=0.05):
+        sfz = self._sfz(f'<region> sample={self.t1} lokey=0 hikey=127 pitch_keycenter=69\n', f'{patch}.sfz')
+        # note 1: 0.0-0.3 (an octave below). note 2 (art2): starts at 0.32, 20 ms after note 1's written off,
+        # inside the 150 ms join window; it runs to 0.9, long past note 1's release.
+        notes = [(0.0, 69, 100, 0.3, 'legato'), (0.32, 81, 100, 0.6, art2)]
+        return self._render(sfz, notes, blk={'patch': patch, 'slur_glide_cents': glide_cents,
+                                             'slur_glide_s': glide_s, 'slur_vel_scale': vel_scale})
+
+    def test_a_legato_join_starts_near_the_previous_pitch_and_glides_to_its_own(self):
+        y = self._pair('sustain')
+        early = _peak_freq(y, SR, 0.325, 0.35)     # 5-30 ms into note 2: still gliding
+        late = _peak_freq(y, SR, 0.5, 0.56)        # 180 ms in, long past the 50 ms glide: settled
+        self.assertLess(early, 700, ('a legato join should not already be at the new note\'s full pitch (880 Hz)', early))
+        self.assertGreater(late, 800, late)
+
+    def test_a_legato_join_is_softer_than_the_note_it_follows(self):
+        y = self._pair('sustain')
+        ref = self._pair('ref', glide_cents=0.0, glide_s=0.0, vel_scale=1.0)
+        joined = _db(_rms(y, SR, 0.5, 0.56))
+        plain = _db(_rms(ref, SR, 0.5, 0.56))
+        self.assertLess(joined, plain - 3.0, (joined, plain))
+
+    def test_a_staccato_patch_is_never_slurred(self):
+        y = self._pair('staccato_hard')
+        early = _peak_freq(y, SR, 0.325, 0.35)
+        self.assertGreater(early, 800, ('a staccato patch name must disable the slur join entirely', early))
+
+    def test_two_separate_phrases_are_not_joined(self):
+        sfz = self._sfz(f'<region> sample={self.t1} lokey=0 hikey=127 pitch_keycenter=69\n', 'gap.sfz')
+        notes = [(0.0, 69, 100, 0.2, 'legato'), (0.6, 81, 100, 0.5, 'legato')]   # well past the 150 ms window
+        y = self._render(sfz, notes, blk={'patch': 'sustain', 'slur_glide_cents': -1200.0, 'slur_glide_s': 0.05})
+        early = _peak_freq(y, SR, 0.605, 0.63)
+        self.assertGreater(early, 800, ('two notes with a real rest between them are not one bow stroke', early))
+
+
 class Articulations(unittest.TestCase):
     """sfz_render: a library instrument resolves to patches; each note's art picks its patch."""
 

@@ -47,4 +47,22 @@ lessons:
   fix: note_rms is the RMS of pre_contour over the note's middle, with no division.
   avoid: Lowering vocal.dynamics min_corr, or flattening the arc to pass the row.
   evidence: tests/test_vocals_engine.py test_note_level_reading_is_not_moved_by_the_phrase_arc (fails on the old code); projects/antigravity_vsco choir_oohs per-note log.
+- id: E21
+  title: A VSCO reorchestration kept SF2 part levels and lost velocity brightness
+  keywords: [VSCO, SF2, gain_db, velocity, velocity_timbre, balance]
+  symptom: 'A VSCO reorchestration of an SF2 cue is not clear: backgrounds buried or too loud, loud/soft notes alike or backwards, the bass swells slowly, cello pulses smear.'
+  cause: 'gain_db was copied from the SF2 presets, but the banks are recorded at different levels (a 20 dB RMS spread where parts should differ by ~6 dB). VSCO 2 CE has one velocity layer per patch, so velocity moves level, never tone; velocity_timbre is refused on an sfz: track by design. The slow trombone attack is the player''s swell, not a default.'
+  check: 'A/B the SF2 and VSCO projects on identical notes: compare active-frame RMS and level-vs-velocity correlation; read the SFZ region''s ampeg_attack and lovel/hivel before asking for a velocity layer.'
+  fix: 'Measure each VSCO part''s active-frame RMS against its SF2 twin on the same notes; set gain_db from that offset, never by ear. For an sfz: track with a velocity problem, pick a patch with real velocity layers, or say the bank only moves level.'
+  avoid: 'Adding velocity_timbre to an sfz: track (blocked by design); changing a deliberate swell to fix attack time without asking.'
+  evidence: projects/antigravity_vsco/ab_20s/ (README.md, analysis.json, LISTENING_PROMPT.md)
+- id: E22
+  title: sfz_py's CPU path never joined legato notes; every one was a re-bow
+  keywords: [legato, slur, hard cut, re-bow, sfz_py, attack, portamento]
+  symptom: 'Two conjunct notes sound like two players stopping and restarting: a fresh full-bite attack on every note even when they overlap.'
+  cause: sfz_py.render_track (the CPU path, used whenever sfizz_render is missing) reads a note's art only for a keyswitch; it never joins two notes the way sfz_render.py's sfizz path does for art=legato. sfizz_render is not installed here, so VSCO always played the unjoined path.
+  check: 'grep art in sfz_py.py: before the fix it appears only in the keyswitch branch. Render two sustain notes marked legato close together and look for a second fixed-pitch attack.'
+  fix: 'sfz_py.render_track now joins notes itself, reading sfz_render.py''s own blk keys (slur_overlap_s, slur_glide_cents/_s, slur_vel_scale): a softened velocity and a short pitch glide in _render_voice, skipped for staccato/marcato/pizz/tremolo/spiccato/harmonics.'
+  avoid: Fixing this with reverb or a room tail (a filter, not a time-domain join); loosening orch.legato's gap limit instead of tagging only contiguous conjunct runs.
+  evidence: tests/test_sfz_py_v2.py LegatoSlur (fails on the old code); antigravity_vsco score's horn_theme/strings_theme/violin_runs now carry art=legato on conjunct runs
 ---

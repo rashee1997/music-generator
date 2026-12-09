@@ -655,11 +655,14 @@ def _env_gain(times, delay, hold, attack, decay, sustain):
 
 
 # ------------------------------------------------------------------ one voice
-def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True):
+def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True, glide_cents=0.0, glide_s=0.0):
     """(audio [n,2] float32, onset seconds) for one region playing one note.
 
     `opts` are the playback options (`play_options`); `level_curve` False skips the relative dynamics curve, for a patch
-    whose own controller crossfade already carries the track's dynamics."""
+    whose own controller crossfade already carries the track's dynamics. `glide_cents`/`glide_s`: this note is slurred
+    in from the one before it (render_track's join), so it starts `glide_cents` off pitch and slides to its written
+    pitch over `glide_s` seconds, instead of a fresh attack at a fixed pitch — the one difference between a joined
+    note and an ordinary one at this level (the softer velocity is applied by the caller, before region selection)."""
     data, fs, axis = _load_sample(reg['sample'])
     n_src = len(data)
     start = int(np.clip(reg['offset'], 0, n_src - 1))
@@ -713,7 +716,18 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
         _count('sample_ran_out')
     span = float(le - ls + 1)
 
-    idx = start + step * np.arange(n_hold, dtype=np.float64)
+    n_glide = int(round(glide_s * sr)) if (glide_cents and glide_s > 0 and not reg['reverse'] and not one_shot) else 0
+    n_glide = min(n_glide, max(0, n_hold - 1))
+    if n_glide > 0:
+        # a per-sample playback rate, ramped from `glide_cents` off pitch to on pitch over the glide window, then the
+        # ordinary constant rate: idx is the rate's running sum, so the glide is heard as a pitch slide, not a step.
+        ramp = glide_cents * (1.0 - np.arange(n_glide, dtype=np.float64) / n_glide)
+        step_arr = np.full(n_hold, step, dtype=np.float64)
+        step_arr[:n_glide] = step * 2.0 ** (ramp / 1200.0)
+        advanced = np.concatenate(([0.0], np.cumsum(step_arr)[:-1]))
+        idx = start + advanced
+    else:
+        idx = start + step * np.arange(n_hold, dtype=np.float64)
     if reg['reverse']:
         idx = (stop - 1) - (idx - start)
     ran_out_at = None
@@ -948,6 +962,27 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
     last_sw, counters, active = getattr(patch, 'sw_default', None), {}, []
     sw = _sw_range(patch)
 
+    # Slurred legato, matched to sfz_render.py's sfizz path (CHECKLIST.md section 3b): consecutive notes marked
+    # art "legato" are one bow stroke, not two fresh attacks, on a bowed/blown sustaining patch. A new attack is
+    # never silenced for this (a model has no key-off or recorded transition sample to join on): the previous
+    # note's tail is made to ring into the new one, the new note's bite is softened, and it starts a little off
+    # pitch and glides in, so two overlapping full-velocity attacks at a fixed pitch do not read as a hard cut.
+    pname = str(blk.get('patch', '')).lower()
+    slur_ok = not any(w in pname for w in ('staccato', 'marcato', 'pizz', 'tremolo', 'spiccato', 'col_legno',
+                                           'col legno', 'harmonics'))
+    slur_ov = float(blk.get('slur_overlap_s', 0.025))
+    glide_cents = float(blk.get('slur_glide_cents', -20.0))
+    glide_s = float(blk.get('slur_glide_s', 0.04))
+    soft_v = float(blk.get('slur_vel_scale', 0.88))
+    offs = list(offs)
+    slurred_in = set()
+    if slur_ok:
+        for a_i, b_i in zip(order, order[1:]):
+            if ev[a_i].get('art') == 'legato' and ev[b_i].get('art') == 'legato' \
+                    and ev[b_i]['t'] > ev[a_i]['t'] + 0.01 and ev[b_i]['t'] - float(offs[a_i]) < 0.15:
+                slurred_in.add(b_i)
+                offs[a_i] = ev[b_i]['t'] + slur_ov
+
     def place(voice):
         i0 = int(round((voice['at'] - t0) * sr))
         y = voice['y']
@@ -979,7 +1014,10 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
 
     for i in order:
         e = ev[i]
-        p, vel, on = int(e['p']), int(np.clip(round(float(e['v'])), 1, 127)), float(e['t'])
+        p, on = int(e['p']), float(e['t'])
+        slurred = i in slurred_in
+        raw_v = float(e['v']) * (soft_v if slurred else 1.0)
+        vel = int(np.clip(round(raw_v), 1, 127))
         off = max(float(offs[i]), on + 0.02)
         flush(on)
         if sw and sw[0] <= p <= sw[1]:
@@ -1010,7 +1048,8 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                     if choke(v, on, float(opts['same_key_release_s'])):
                         _count('same_key_released')
         for r in chosen:
-            y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven)
+            y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
+                                  glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0)
             if cc_driven or r['xfin_hivel'] > 0 or r['xfout_lovel'] < 127:
                 t_axis = on + np.arange(len(y), dtype=np.float64) / sr
                 g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis))
