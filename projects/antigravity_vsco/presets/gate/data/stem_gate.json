@@ -6,11 +6,11 @@
     "warns": 0,
     "rows": 202,
     "profile": "antigravity_theme",
-    "total_ms": 3214.060442000118,
+    "total_ms": 577.6206150003418,
     "timings": {
       "brass_low": 0.0,
       "cello_pulse": 0.0,
-      "choir_oohs": 2787.9695600004197,
+      "choir_oohs": 0.0,
       "debris_clarinet": 0.0,
       "debris_harp": 0.0,
       "debris_oboe": 0.0,
@@ -3884,8 +3884,8 @@
       }
     ],
     "duration_s": 123.72689342403628,
-    "cached_stems": 22,
-    "measured_stems": 1
+    "cached_stems": 23,
+    "measured_stems": 0
   },
   "rows": [
     {
