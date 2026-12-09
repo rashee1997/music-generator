@@ -1,0 +1,851 @@
+{
+ "title": "Antigravity (VSCO)",
+ "project": "A two-minute orchestral space cue in object-based spatial audio (stereo, 7.1 and ADM objects): a fast object closes, collides, and the survivors escape",
+ "version": 2,
+ "medium": "film cue",
+ "brief": "create a 60 second sample theme, antigravity, in the manner of a large-scale space-exploration film score: orchestra, organ, deep space | update: 120 seconds, ADM object based spatial, 8 channel, suspense, tension, a high-speed space object, collision, escaping; the music should visualise the story; FLAC 8 channel output",
+ "audience": "a viewer or listener who wants to feel the scale of space and a small human hope inside it",
+ "purpose": "a 120 second cue in which every spatial move is a story beat: the object approaches from far behind, the impact lands in the middle of the room at 60 s, debris scatters, and the survivors escape",
+ "point_of_view": "a traveller in the dark: the floor is a low organ, the clock is a dry tick, and the theme is a human voice that grows",
+ "job": [
+  "state a simple eight-note theme in the first twenty seconds so it can be remembered",
+  "add one lever at each section (a pulse, a new voice, the full ensemble, the peak)",
+  "end the cue as a cliff: a hard cut into a held organ pedal and a single piano note, not a fade of the peak"
+ ],
+ "story": "a pedal and a clock; a far object appears; it comes closer and faster; impact and a cut to silence; fragments flying outward; a fast escape and a heroic climb; relief",
+ "duration_s": 118.59,
+ "in_point_s": 0.0,
+ "out_point_s": 118.59,
+ "ending": "tail_out",
+ "feel": [
+  "suspense",
+  "tension",
+  "dread",
+  "wonder",
+  "relief"
+ ],
+ "avoid_feel": [
+  "comic",
+  "cheerful",
+  "flat"
+ ],
+ "sections": [
+  {
+   "name": "Weightless",
+   "start_s": 0.0,
+   "end_s": 15.0,
+   "energy": 0.25,
+   "action": "stillness: a low organ pedal, a dry clock tick and a soft piano state the theme alone",
+   "music": "the organ pedal holds the root and fifth; a struck steel handpan ticks every beat; the piano plays the eight-note theme once, softly",
+   "role": "place",
+   "meter": "4/4"
+  },
+  {
+   "name": "Ascent",
+   "start_s": 15.0,
+   "end_s": 30.0,
+   "energy": 0.5,
+   "action": "detection: something is out there; a pulse and a bed arrive under the theme, and a far object streaks behind the listener",
+   "music": "a French horn takes the theme an octave down; the piano arpeggio, the tremolo strings and the cellos begin; the first timpani hits; a first far violin run crosses behind the listener",
+   "role": "establish",
+   "meter": "4/4"
+  },
+  {
+   "name": "Orbit",
+   "start_s": 30.0,
+   "end_s": 48.75,
+   "energy": 0.8,
+   "action": "the object closes at high speed and the full ensemble arrives",
+   "music": "strings and horn play the theme, the harp doubles the arpeggio, organ chords and choir join, low trombone swells, timpani on every bar and a roll at the end; the violin runs get faster and nearer, and the handpan tick hardens",
+   "role": "build",
+   "meter": "5/4"
+  },
+  {
+   "name": "Singularity",
+   "start_s": 48.75,
+   "end_s": 58.59,
+   "energy": 1.0,
+   "action": "the final rush: the object arrives at the centre of the room",
+   "music": "strings and horn climb in octaves from D to D, the organ is loudest, timpani rolls into each turn; the violin streak is at its fastest and nearest",
+   "role": "peak",
+   "meter": "7/8"
+  },
+  {
+   "name": "Horizon",
+   "start_s": 58.59,
+   "end_s": 62.34,
+   "energy": 0.3,
+   "action": "the collision on the downbeat of bar 16, then a hard cut into silence",
+   "music": "timpani and taiko on the downbeat of the last bar of the first half, then only the organ pedal and one piano note ring",
+   "role": "button",
+   "meter": "4/4"
+  },
+  {
+   "name": "Debris",
+   "start_s": 62.34,
+   "end_s": 73.59,
+   "energy": 0.3,
+   "action": "the aftermath: cold, empty, fragments flying outward; the clock has stopped",
+   "music": "the pedal alone and a quiet low bed over a three-beat rocking figure: the clock has stopped and nothing falls on a four any more; a rubbed glass and the harp throw glints to the left and right and up; the piano remembers two notes of the theme",
+   "role": "transition",
+   "meter": "3/4"
+  },
+  {
+   "name": "Escape",
+   "start_s": 73.59,
+   "end_s": 99.84,
+   "energy": 0.85,
+   "action": "survival: the clock restarts, a fast pulse, a heroic theme, a second climb to the top",
+   "music": "a sixteenth-note piano arpeggio and harp orbit cut against 7/8, cello eighths, timpani and taiko, strings and horn sing the first phrase of the theme and the climbing line answers, violin runs flee and recede",
+   "role": "build",
+   "meter": "7/8"
+  },
+  {
+   "name": "Drift",
+   "start_s": 99.84,
+   "end_s": 118.59,
+   "energy": 0.25,
+   "action": "relief: silence returns, one held chord, a slow clock and a last high piano note",
+   "music": "the pedal, a soft open D and A chord in the strings, organ and choir, the piano fragment, one high piano D",
+   "role": "button",
+   "meter": "5/4"
+  }
+ ],
+ "motifs": [
+  {
+   "name": "the Antigravity theme",
+   "first_at_s": 0.0,
+   "shape": "eight slow notes: up a fifth, down to the third, up to the root of the next chord, up a minor third, then a fall to the fifth of the last chord; every note is a chord tone",
+   "returns": "15 s: horn. 30 s: strings and horn. 45 s: the climbing line. 71 s: two notes. 78 s: heroic horn and strings an octave apart. 94 s: the climbing line again. 108 s: two notes and one high piano D"
+  }
+ ],
+ "instruments": [
+  "organ_pedal",
+  "organ_chords",
+  "piano_theme",
+  "piano_arp",
+  "harp_arp",
+  "horn_theme",
+  "strings_theme",
+  "strings_bed",
+  "cello_pulse",
+  "brass_low",
+  "timpani_hits",
+  "pan_clock",
+  "choir_oohs",
+  "violin_runs",
+  "taiko_hits",
+  "glass_debris",
+  "debris_harp",
+  "sing_violins_cluster",
+  "sing_trombones",
+  "sing_trumpets",
+  "sing_contrabass",
+  "debris_clarinet",
+  "debris_oboe"
+ ],
+ "avoid_sounds": [
+  "synth lead",
+  "drum kit",
+  "electric guitar",
+  "four-on-the-floor kick",
+  "sound effects"
+ ],
+ "pulse": "steady",
+ "tempo_bpm": [
+  60,
+  68
+ ],
+ "key": "D",
+ "mode": "minor",
+ "energy": 0.6,
+ "space": "antigravity_room",
+ "hits_at": [
+  30.0,
+  58.59,
+  62.34
+ ],
+ "hits": [
+  {
+   "t": 30.0,
+   "kind": "musical",
+   "sync": "soft",
+   "sound": "the full ensemble and the first rush of the object",
+   "why": "the approach must feel like a new level"
+  },
+  {
+   "t": 58.59,
+   "kind": "musical",
+   "sync": "hard",
+   "sound": "timpani and taiko on one hit at the centre of the room, the object arriving",
+   "why": "the collision is the centre of the story"
+  },
+  {
+   "t": 62.34,
+   "kind": "musical",
+   "sync": "hard",
+   "sound": "a cut into silence, then glints flying outward",
+   "why": "a cut is stronger than a decay, and the debris needs a clean start"
+  }
+ ],
+ "mix_intent": {
+  "hero": "horn_theme",
+  "support": [
+   "piano_theme",
+   "strings_theme",
+   "organ_chords",
+   "brass_low",
+   "violin_runs"
+  ],
+  "sits_under": [
+   "organ_pedal",
+   "piano_arp",
+   "harp_arp",
+   "strings_bed",
+   "cello_pulse",
+   "timpani_hits",
+   "clock_tick",
+   "choir_oohs",
+   "taiko_hits",
+   "debris_celesta",
+   "debris_harp"
+  ],
+  "must_hear": [
+   "the organ pedal from the first second",
+   "the theme in the middle register",
+   "the hard cut at the end",
+   "the object approaching from behind",
+   "the debris flying outward",
+   "the object leaving"
+  ],
+  "leave_free_hz": []
+ },
+ "loudness_lufs": -14.0,
+ "true_peak_max": -1.5,
+ "delivery": {
+  "format": "wav",
+  "sample_rate": 44100,
+  "bit_depth": 24,
+  "stage": "web",
+  "output_targets": [
+   "stereo",
+   "immersive_7_1",
+   "adm_bw64"
+  ]
+ },
+ "references": [
+  "a sustained pipe-organ pedal under a rising pulsed arpeggio, low brass swells at the turning points, a simple theme that returns larger, and a hard cut into silence",
+  "a dry clock-like tick that keeps time under the whole cue, with a single human line rising out of the dark"
+ ],
+ "spatial_staging": {
+  "organ_pedal": {
+   "azimuth": -10.0,
+   "elevation": 0.0,
+   "distance": 3.5,
+   "space": "antigravity_room"
+  },
+  "organ_chords": {
+   "azimuth": 75.0,
+   "elevation": 12.0,
+   "distance": 4.0,
+   "space": "antigravity_room"
+  },
+  "piano_theme": {
+   "azimuth": -25.0,
+   "elevation": 6.0,
+   "distance": 1.8,
+   "space": "antigravity_room"
+  },
+  "piano_arp": {
+   "azimuth": 25.0,
+   "elevation": 8.0,
+   "distance": 2.2,
+   "space": "antigravity_room"
+  },
+  "harp_arp": {
+   "azimuth": 100.0,
+   "elevation": 28.0,
+   "distance": 2.8,
+   "space": "antigravity_room"
+  },
+  "horn_theme": {
+   "azimuth": 0.0,
+   "elevation": 6.0,
+   "distance": 2.6,
+   "space": "antigravity_room"
+  },
+  "strings_theme": {
+   "azimuth": -50.0,
+   "elevation": 18.0,
+   "distance": 3.0,
+   "space": "antigravity_room"
+  },
+  "strings_bed": {
+   "azimuth": 50.0,
+   "elevation": 24.0,
+   "distance": 3.5,
+   "space": "antigravity_room"
+  },
+  "cello_pulse": {
+   "azimuth": -80.0,
+   "elevation": 0.0,
+   "distance": 2.8,
+   "space": "antigravity_room"
+  },
+  "brass_low": {
+   "azimuth": -140.0,
+   "elevation": 0.0,
+   "distance": 3.5,
+   "space": "antigravity_room"
+  },
+  "timpani_hits": {
+   "azimuth": 105.0,
+   "elevation": 0.0,
+   "distance": 4.0,
+   "space": "antigravity_room"
+  },
+  "pan_clock": {
+   "azimuth": 118.0,
+   "elevation": 14.0,
+   "distance": 1.6,
+   "space": "antigravity_room"
+  },
+  "choir_oohs": {
+   "azimuth": -110.0,
+   "elevation": 36.0,
+   "distance": 4.5,
+   "space": "antigravity_room"
+  },
+  "violin_runs": {
+   "azimuth": -160.0,
+   "elevation": 8.0,
+   "distance": 10.0,
+   "space": "antigravity_room"
+  },
+  "taiko_hits": {
+   "azimuth": 150.0,
+   "elevation": 0.0,
+   "distance": 4.5,
+   "space": "antigravity_room"
+  },
+  "glass_debris": {
+   "azimuth": -16.0,
+   "elevation": 28.0,
+   "distance": 1.1,
+   "space": "antigravity_room"
+  },
+  "debris_harp": {
+   "azimuth": 20.0,
+   "elevation": 30.0,
+   "distance": 1.2,
+   "space": "antigravity_room"
+  }
+ },
+ "expression": {
+  "sonic_picture": "In the first ten seconds a very low organ pedal sits under a struck steel handpan ticking on the beat while a close soft piano plays eight slow notes; a far violin streak appears behind the listener and comes closer and faster; at 60 s every instrument lands on one hit in the centre and stops; a rubbed glass and the harp throw fragments outward; the steel clock restarts as a fast pulse and a heroic line escapes; the last note is one high piano D.",
+  "performer": "The organist holds the pedal and swells the manuals slowly. The pianist plays the theme softly, letting each note ring, and keeps the arpeggio even. The horn player breathes at the end of each two-bar phrase. The cellists keep the eighth-note pulse and dig in on the beat. The timpanist plays single hits on the turns and a roll into the peak. The handpan player taps the note-field with two fingers, letting the octave and twelfth ring, and stops dead at the cut. The glass player rubs the rim with a wet finger in one slow pass per note, so a glint swells in and dies away instead of being struck.",
+  "producer_moves": "Each section adds one lever: the pedal and the steel tick, then the horn and the pulse, then the full ensemble, then the climbing line. The organ is the loudest voice at the peak. The last bar stops everything except the pedal and one piano note: the cut is the effect. The two modelled instruments sit in the same hall as the orchestra and are high-passed out of the organ low end, and each is layered with a sampled partner (the pan with the piano arpeggio and the cello pulse, the glass with the harp glints) so room and noise come from real players. The object is a moving source: it comes from behind, hits at the centre and leaves. The room opens into a vast cold space after the impact.",
+  "anti_generic": "The generic version is a pad and a drum loop that swells and fades; this one has a theme that is stated, carried, doubled and climbed, a clock that never stops until the cut, and an ending that ends the cue instead of fading it.",
+  "cues": [
+   {
+    "section": "Weightless",
+    "arousal": "low",
+    "mode_register": "D minor, low pedal and middle piano",
+    "tempo_trend": "steady",
+    "dynamics": "piano",
+    "articulation": "sustained and ringing",
+    "timbre": "dark and bare"
+   },
+   {
+    "section": "Ascent",
+    "arousal": "mid",
+    "mode_register": "D minor, middle register",
+    "tempo_trend": "steady",
+    "dynamics": "mezzo piano",
+    "articulation": "legato horn over even arpeggio",
+    "timbre": "warm and round"
+   },
+   {
+    "section": "Orbit",
+    "arousal": "high",
+    "mode_register": "D minor, middle to high register",
+    "tempo_trend": "steady",
+    "dynamics": "forte",
+    "articulation": "sustained strings and horn with a pulse",
+    "timbre": "full and wide"
+   },
+   {
+    "section": "Singularity",
+    "arousal": "high",
+    "mode_register": "D minor, highest register",
+    "tempo_trend": "steady",
+    "dynamics": "fortissimo",
+    "articulation": "a climbing line in octaves",
+    "timbre": "bright and massive"
+   },
+   {
+    "section": "Horizon",
+    "arousal": "low",
+    "mode_register": "D, one held pedal and one piano note",
+    "tempo_trend": "steady",
+    "dynamics": "mezzo forte",
+    "articulation": "ringing",
+    "timbre": "bare"
+   },
+   {
+    "section": "Debris",
+    "arousal": "low",
+    "mode_register": "D minor, one pedal and glints",
+    "tempo_trend": "steady",
+    "dynamics": "piano",
+    "articulation": "ringing glints",
+    "timbre": "cold and bare"
+   },
+   {
+    "section": "Escape",
+    "arousal": "high",
+    "mode_register": "D minor with hope, high register",
+    "tempo_trend": "steady",
+    "dynamics": "forte",
+    "articulation": "a fast pulse and a heroic theme",
+    "timbre": "bright and full"
+   },
+   {
+    "section": "Drift",
+    "arousal": "low",
+    "mode_register": "D, a held open chord and one note",
+    "tempo_trend": "steady",
+    "dynamics": "mezzo piano",
+    "articulation": "ringing and falling",
+    "timbre": "soft"
+   }
+  ],
+  "theme": {
+   "contour": "up a fifth, down to the third, then up a sixth to the next chord and a step on; a fall of a fourth to rest on the fifth",
+   "interval_character": "mostly leaps of a third and a fifth between chord tones, no passing notes: slow and open",
+   "rhythm_cell": "eight half-note pulses, one per two beats, so the theme breathes at the speed of a slow clock",
+   "why_memorable": "every note is a chord tone held for two beats: it can be hummed after one hearing and it sounds larger each time it is doubled",
+   "variation_plan": "piano alone; horn an octave down; strings and horn together; the notes rise into a climbing line; one piano note alone"
+  }
+ },
+ "immersive": {
+  "enabled": true,
+  "why": "the cue is a story told by where things are: the object arrives from far behind and hits at the centre, the debris flies outward, the ship leaves behind; the organ and low brass are the hull around the listener",
+  "engine": "hoa_bus",
+  "anchors": [
+   "organ_pedal",
+   "cello_pulse",
+   "brass_low",
+   "timpani_hits",
+   "horn_theme",
+   "pan_clock",
+   "taiko_hits"
+  ],
+  "movers": [
+   {
+    "part": "harp_arp",
+    "why": "the sparkle orbits the listener once and a half during the orbit section, the way a body circles a mass",
+    "path": "starts behind on the right at 2.8 m and 28 degrees up, passes the front, then the rear left and comes back across the front by the end"
+   },
+   {
+    "part": "strings_theme",
+    "why": "the strings arrive: the theme is carried in from behind to the front left as the ensemble swells",
+    "path": "starts behind on the left at 5.5 m, closes to 3 m at 50 degrees left by bar 12 and stays"
+   },
+   {
+    "part": "choir_oohs",
+    "why": "a human glow rises over the listener at the peak",
+    "path": "stays behind on the left at 110 degrees and rises from 15 to 45 degrees up as the climbing line builds"
+   },
+   {
+    "part": "piano_arp",
+    "why": "the pulse drifts slowly right and back so the field breathes",
+    "path": "25 degrees right, drifting to 45 by bar 10 and back"
+   },
+   {
+    "part": "violin_runs",
+    "why": "it is the object: it approaches, collides and then leaves as the escaping ship",
+    "path": "from far behind on the left at 10 m, closing to the front at 1.2 m by the collision at 60 s, then from the centre to behind on the right at 10 m over the escape"
+   },
+   {
+    "part": "glass_debris",
+    "why": "fragments thrown out of the impact, ringing as they cool",
+    "path": "from close in front and 28 degrees up outward to 108 degrees on the left at 6 m over seven bars"
+   },
+   {
+    "part": "debris_harp",
+    "why": "fragments thrown out of the impact on the other side",
+    "path": "from the centre outward to 120 degrees on the right and 35 degrees up over seven bars"
+   }
+  ],
+  "height": {
+   "strings_theme": 18,
+   "strings_bed": 24,
+   "organ_chords": 12,
+   "harp_arp": 28,
+   "choir_oohs": 36,
+   "piano_theme": 6,
+   "piano_arp": 8,
+   "horn_theme": 6,
+   "violin_runs": 8,
+   "debris_harp": 35,
+   "pan_clock": 14,
+   "glass_debris": 28
+  },
+  "room_changes": [
+   {
+    "at_section": "Orbit",
+    "why": "the hall opens into a vast space as the full ensemble arrives",
+    "transition_s": 7.5
+   },
+   {
+    "at_section": "Horizon",
+    "why": "the cut: the space collapses to a small dry room so the last two notes sit close and bare",
+    "transition_s": 0.4
+   },
+   {
+    "at_section": "Debris",
+    "why": "after the impact the space is vast, cold and empty",
+    "transition_s": 7.5
+   }
+  ],
+  "must_hear": [
+   "the steel handpan tick under the opening",
+   "the strings arriving from behind at the orbit section",
+   "the harp circling the listener",
+   "the room collapsing at the last bar",
+   "the object approaching from behind",
+   "the impact in the middle of the room",
+   "the debris flying outward"
+  ],
+  "deliverables": [
+   "stereo",
+   "immersive_7_1",
+   "adm_bw64"
+  ],
+  "notes": "the sheet records intent; the mix, space and instrument presets execute it. Heights, keyframes and room geometry are in presets. A 7.1 layout has no height channels, so elevation is carried in the stereo (binaural-aware) path and in the field that is decoded to the eight speakers; a 7.1.4 target would add the overhead pair."
+ },
+ "focus": "melody",
+ "intent": {
+  "emotions": [
+   "wonder",
+   "hopeful"
+  ],
+  "registers": [
+   "cinematic"
+  ],
+  "scenes": [
+   "reveal"
+  ],
+  "tensions": [
+   "rising_line",
+   "ostinato"
+  ],
+  "avoid": [
+   "four_on_floor"
+  ]
+ },
+ "piece_type": "antigravity_theme",
+ "gate_reason": "a film cue with a figure, a peak and a hard cut, judged by the project's own profile `antigravity_theme`, which extends `cinematic` and changes no row",
+ "video": {
+  "enabled": false,
+  "source": null,
+  "fps": null,
+  "cuts": [],
+  "cut_source": null,
+  "cut_sync": {
+   "early_ms": 45,
+   "late_ms": 125
+  },
+  "dialogue": {
+   "present": false,
+   "duck_db": -9.0,
+   "snr_min_db": 15.0
+  },
+  "master_profile": null,
+  "deliverable": null,
+  "preset": "default",
+  "notes": "music-only piece"
+ },
+ "notes": "Version 2: the same piece re-orchestrated on VSCO 2 Community Edition (CC0, a sampled orchestra recorded in a room, velocity-layered, played by the in-house sfz_py renderer); nothing is played by a SoundFont. Each part names a VSCO instrument and each note's art picks its patch (cello spiccato for the pulse and sustain for held notes, timpani rolls on their roll patch). VSCO 2 CE has no choir and no taiko: the choir is the vocal engine's layered formant choir (modelled singers, not samples) and the taiko hits are the VSCO concert bass drum. The piano is an upright, not a grand. The two modelled colours stay: synth:antigravity_pan (a handpan, note-fields 1:2:3 over an 85 Hz cavity) and synth:antigravity_glass (a rubbed glass). The tension is now written: direction/notes.json adds a staggered violin cluster, a trombone tritone pedal, climbing trumpet minor ninths and a bass tremolo to Singularity (measured 14% tense before, 100% after), and a clarinet semitone crawl and an oboe minor ninth to Debris (0% before, 83% after). Build: arrange.py scores/antigravity_arrangement.json -o scores/antigravity_base.json, then notes_plan.py build <project> --out scores/antigravity_score.json. Meter is dynamic (see `meter`): 5/4 in Orbit and Drift, 7/8 in Singularity and Escape, 3/4 in Debris, 4/4 for the opening, the approach and the collision bar.",
+ "idiom": {
+  "tradition": "large-scale orchestral space-exploration film scoring",
+  "why": "the brief asks for a space-exploration film score, not a culture: this is the film-music idiom of a low organ floor, a dry clock, a theme that returns larger and a cut instead of a cadence. It borrows the devices, never a composer melody",
+  "conventions": [
+   "a sustained pipe-organ pedal as the floor of the whole cue, changing chord above a held root",
+   "a dry, regular pulse that does not stop until the cut, so the cue has a spine",
+   "a simple diatonic theme (D minor, chord tones only) that is stated small and doubled larger each time",
+   "low brass and timpani at the turning points, with the note before a hit quiet: the contrast is the hit",
+   "a hard cut into silence instead of a cadence, then a bare pedal and one note"
+  ],
+  "avoid_conventions": [
+   "braams, risers and a taiko drop as shorthand for scale",
+   "a drum-kit groove or a four-on-the-floor pulse under a space cue",
+   "quoting an existing film theme, or naming a composer in the sheet",
+   "a pad-and-loop background with no figure, which is what the brief gets by default",
+   "sound effects: the object, the debris and the escape are instruments, not SFX"
+  ],
+  "sources": [
+   "reports/research_deep_space_cinematic_theme.md",
+   "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md",
+   "references/scoring/cinematic-commercial-grade.md"
+  ],
+  "cues": {
+   "mode": "D minor, one chord a bar through i-VI-iv-v; no dominant, so nothing resolves",
+   "tempo": "64 BPM, one bar every 3.75 s, so a two-beat theme note is 1.875 s",
+   "articulation": "sustained arco and organ; a struck steel tick; a rubbed glass; timpani hits and rolls",
+   "density": "sparse at both ends (a pedal, a tick, a piano), full at the peak (eleven parts)",
+   "ornamentation": "none: the glass and the pan are the only colour, and the theme has no passing notes"
+  }
+ },
+ "instrumentation": {
+  "why": "a recorded orchestra (VSCO 2 CE) in place of the SoundFont: organ pedal and manuals, an upright piano, harp, horn, strings, trombone and timpani state and carry the theme; trumpets, clarinet, oboe and basses are added only where the notes plan writes tension; two modelled colours (handpan clock, rubbed glass) and a modelled choir no library here has",
+  "parts": [
+   {
+    "part": "organ_pedal",
+    "preset": "organ_pedal",
+    "family": "keys",
+    "role": "drone",
+    "why": "the floor: D2 and A2 under every section, high-passed on the master"
+   },
+   {
+    "part": "organ_chords",
+    "preset": "organ_chords",
+    "family": "keys",
+    "role": "pad",
+    "why": "the manuals swell under the peak; a sampled organ with top end the strings lack"
+   },
+   {
+    "part": "piano_theme",
+    "preset": "piano_theme",
+    "family": "keys",
+    "role": "counter",
+    "why": "states the theme alone first and remembers two notes after the cut"
+   },
+   {
+    "part": "piano_arp",
+    "preset": "piano_arp",
+    "family": "keys",
+    "role": "arp",
+    "why": "the even sixteenth pulse from Ascent to the peak, and the escape pulse"
+   },
+   {
+    "part": "harp_arp",
+    "preset": "harp_arp",
+    "family": "plucked",
+    "role": "arp",
+    "why": "doubles the arpeggio and orbits the listener; a real pluck in the band"
+   },
+   {
+    "part": "horn_theme",
+    "preset": "horn_theme",
+    "family": "blown_brass",
+    "role": "lead",
+    "why": "the carrier: the whole theme from Ascent, in octaves at the peak"
+   },
+   {
+    "part": "strings_theme",
+    "preset": "strings_theme",
+    "family": "bowed",
+    "role": "lead",
+    "why": "the theme arrives from behind and doubles the horn, bowed"
+   },
+   {
+    "part": "strings_bed",
+    "preset": "strings_bed",
+    "family": "bowed",
+    "role": "chord",
+    "why": "the held harmony that fills the hall from Orbit; no line of its own"
+   },
+   {
+    "part": "cello_pulse",
+    "preset": "cello_pulse",
+    "family": "bowed",
+    "role": "ostinato",
+    "why": "the eighth-note engine of the build and of the escape"
+   },
+   {
+    "part": "brass_low",
+    "preset": "brass_low",
+    "family": "blown_brass",
+    "role": "bass",
+    "why": "trombone weight at the turning points only; brass flares above its onset velocity"
+   },
+   {
+    "part": "timpani_hits",
+    "preset": "timpani_hits",
+    "family": "struck_membrane",
+    "role": "drum",
+    "why": "single hits on the turns, the roll into the peak, the collision"
+   },
+   {
+    "part": "pan_clock",
+    "preset": "synth:antigravity_pan",
+    "family": "synth",
+    "role": "arp",
+    "why": "the clock: no bank has a handpan and its 1:2:3 note-fields are measured physics (Rossing); layered with the piano arpeggio"
+   },
+   {
+    "part": "choir_oohs",
+    "preset": "choir_oohs",
+    "family": "voice",
+    "role": "pad",
+    "why": "a human glow over the listener at the peak: the vocal engine's layered choir on \"oo\" (modelled singers; VSCO has no choir)"
+   },
+   {
+    "part": "violin_runs",
+    "preset": "violin_runs",
+    "family": "bowed",
+    "role": "counter",
+    "why": "the object: a fast bowed streak that approaches, hits and leaves"
+   },
+   {
+    "part": "taiko_hits",
+    "preset": "taiko_hits",
+    "family": "struck_membrane",
+    "role": "drum",
+    "why": "the collision and the escape pulse on the VSCO concert bass drum (VSCO has no taiko)"
+   },
+   {
+    "part": "glass_debris",
+    "preset": "synth:antigravity_glass",
+    "family": "synth",
+    "role": "arp",
+    "why": "the wreck ringing: no bank has a glass harmonica and a rubbed glass is friction excitation (Rossing 2004); layered with the harp glints"
+   },
+   {
+    "part": "debris_harp",
+    "preset": "debris_harp",
+    "family": "plucked",
+    "role": "arp",
+    "why": "the hand in the debris: real plucked glints beside the modelled glass"
+   },
+   {
+    "part": "sing_violins_cluster",
+    "preset": "sing_violins_cluster",
+    "family": "bowed",
+    "role": "pad",
+    "why": "Singularity: a cluster built one semitone per beat in tremolo, the pull as a sound"
+   },
+   {
+    "part": "sing_trombones",
+    "preset": "sing_trombones",
+    "family": "blown_brass",
+    "role": "bass",
+    "why": "Singularity: D against G sharp, a tritone pedal that swells each bar"
+   },
+   {
+    "part": "sing_trumpets",
+    "preset": "sing_trumpets",
+    "family": "blown_brass",
+    "role": "fx",
+    "why": "Singularity: minor-ninth stabs on the 2+2+3, a semitone higher each bar"
+   },
+   {
+    "part": "sing_contrabass",
+    "preset": "sing_contrabass",
+    "family": "bowed",
+    "role": "bass",
+    "why": "Singularity: low D tremolo, the gravity well"
+   },
+   {
+    "part": "debris_clarinet",
+    "preset": "debris_clarinet",
+    "family": "blown_reed",
+    "role": "counter",
+    "why": "Debris: a chalumeau semitone crawl around A over the D pedal"
+   },
+   {
+    "part": "debris_oboe",
+    "preset": "debris_oboe",
+    "family": "blown_reed",
+    "role": "counter",
+    "why": "Debris: E flat held a minor ninth above the pedal, no vibrato"
+   }
+  ],
+  "vocabulary": [
+   "arco",
+   "sustained",
+   "struck",
+   "rubbed",
+   "rolled",
+   "tremolo"
+  ]
+ },
+ "acoustics": {
+  "why": "one large stone hall for every part, so the modelled instruments and the sampled orchestra share one building; it opens into a much larger cold space at Orbit and after the impact, and collapses to a small dry room at the cut so the last two notes sit close",
+  "space": "antigravity_room",
+  "room": {
+   "geometry": "a stone hall about 50 x 70 x 35 m, opening to 60 x 80 x 45 m after the impact and closing to 12 x 16 x 7 m at the cut",
+   "rt60_s": 2.8,
+   "materials": [
+    "stone",
+    "wood",
+    "cold air"
+   ]
+  },
+  "sources": [
+   "presets/spaces/antigravity_room.json (rt60 2.8 s, pre-delay 30 ms, hf_decay 0.5: the value the cue is rendered and measured with)",
+   "reports/research_deep_space_cinematic_theme.md",
+   "references/spatial/acoustic-laws.md (one room, shared: rule 13)"
+  ],
+  "measurements": [
+   "STARTING VALUE: the three room sizes and their late levels are the piece own preset values, chosen for the story, not measured in a hall"
+  ]
+ },
+ "harmony_plan": [
+  {
+   "section": "Weightless",
+   "root": "D",
+   "key": "D minor",
+   "move": "Dm - Bb - Gm - Am (i - VI - iv - v), one chord a bar; the v is a minor v, so nothing resolves"
+  },
+  {
+   "section": "Ascent",
+   "root": "D",
+   "key": "D minor",
+   "move": "the same i - VI - iv - v cycle under a pulse; the Am at the section end hands over to the build"
+  },
+  {
+   "section": "Orbit",
+   "root": "D",
+   "key": "D minor",
+   "move": "the cycle again with the full ensemble; the Am of the last bar pushes back to Dm rather than closing"
+  },
+  {
+   "section": "Singularity",
+   "pedal": true,
+   "root": "D",
+   "why": "the climax holds Dm for three bars so the climbing line, not the harmony, is what rises"
+  },
+  {
+   "section": "Horizon",
+   "pedal": true,
+   "root": "D",
+   "why": "one bar: the collision is a rhythm and a cut, not a chord change; the harmony is already home"
+  },
+  {
+   "section": "Debris",
+   "pedal": true,
+   "root": "D",
+   "why": "four bars of Dm under the fragments: after the cut the piece is emptied, and a chord change would restart it"
+  },
+  {
+   "section": "Escape",
+   "root": "D",
+   "key": "D minor",
+   "move": "Dm - Bb - Gm - Am for four bars (the cycle returns with the clock), then a Dm pedal for the second climb"
+  },
+  {
+   "section": "Drift",
+   "pedal": true,
+   "root": "D",
+   "why": "the open D and A fifth to the end: relief is a chord that stays, and the sheet asks for no cadence"
+  }
+ ],
+ "meter": {
+  "plan": "4/4 (Weightless, Ascent) -> 5/4 (Orbit) -> 7/8 (Singularity) -> 4/4 (Horizon, one bar) -> 3/4 (Debris) -> 7/8 (Escape) -> 5/4 (Drift); 32 bars, 126.5 beats at 64 BPM, 118.6 s",
+  "why": "the clock is the subject, so the pulse is the subject and the bar is what changes. The opening and the first approach stand on a four because the body must be able to count it. Orbit takes a fifth beat: the bar opens as the object closes, and the collision is a square 4/4 bar because the hit must land where the ear expects one. Singularity takes the other direction, 7/8, so the downbeat stops falling under the rush; the same 7/8 carries Escape, where the heroic theme is displaced against a limp, and Debris rocks in 3 because the clock has stopped and nothing is left to count four with. Drift opens back to 5/4 and lets the last chord breathe across the bar. Every change lands on a section turn, never mid-phrase (references/workflow/meter-and-tempo.md)"
+ },
+ "predicted_gate_conflicts": []
+}

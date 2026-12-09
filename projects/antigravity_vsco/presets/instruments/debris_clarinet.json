@@ -1,0 +1,43 @@
+{
+  "name": "debris_clarinet",
+  "description": "A clarinet in the chalumeau, pp, crawling a semitone at a time around A against the D pedal: something broken drifting past.",
+  "character": "A clarinet in the chalumeau, pp, crawling a semitone at a time around A against the D pedal: something broken drifting past.",
+  "family": "blown_reed",
+  "role": "counter",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 6.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": -12.0,
+    "elevation": 6.0,
+    "distance": 4.2,
+    "kind": "spot",
+    "binaural": true
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 120
+    }
+  ],
+  "gain_db": -7.0,
+  "reverb": 0.28,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.09,
+    "release_ms": 300.0
+  },
+  "sources": [
+    "KB tension-orchestration (the device and the instrument that carries it) and references/workflow/arranging-for-tension.md; the notes are in direction/notes.json",
+    "ESTIMATE: azimuth, distance, level and reverb are starting values on the orchestral seating of this piece, not measurements",
+    "VSCO 2 Community Edition (CC0, Versilian Studios; library preset references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions): instrument \"clarinet\". No GM fallback."
+  ],
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "clarinet",
+    "tail_s": 3.0
+  }
+}

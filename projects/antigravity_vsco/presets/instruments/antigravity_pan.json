@@ -1,0 +1,66 @@
+{
+  "kind": "instrument",
+  "name": "antigravity_pan",
+  "engine": "modal/1",
+  "family": "synth",
+  "description": "A steel handpan used as the object's clock: struck note-fields tuned 1:2:3 over a cavity boom, in the piece's stone hall.",
+  "character": "A struck steel tongue that keeps time: each hit is a soft mallet on a tuned note-field, the octave and twelfth ring with it, and the body's own boom sits under the lowest note. It is the clock of the cue, and the object has weight because you can hear what it is made of.",
+  "range": [55, 79],
+  "sustain": false,
+  "excitation": {
+    "kind": "impact",
+    "tau": 0.005
+  },
+  "modes": {
+    "ratios": [1.0, 2.0, 3.0, 4.78, 6.31],
+    "t60": 1.1,
+    "damp_exp": 0.85,
+    "gain_exp": 1.3,
+    "strike_spread": 0.28
+  },
+  "body": {
+    "f1": 85.0,
+    "ratios": [1.0, 1.72],
+    "t60": 0.5,
+    "damp_exp": 0.9
+  },
+  "noise": {
+    "color": "pink",
+    "band": [900.0, 7000.0],
+    "level_db": -35.0,
+    "tau": 0.025
+  },
+  "velocity": {
+    "attack_shorten": 0.5,
+    "level_exp": 1.45
+  },
+  "sources": [
+    "Rossing, 'The HANG: a hand played steel drum', ASA 142nd Meeting (2001): the principal modes of each note-field are tuned 1:2:3 (2.5:2:1 in the highest notes); https://acoustics.org/pressroom/httpdocs/142nd/rossing.html",
+    "Rossing, 'Acoustics of percussion instruments: an update', Acoustical Science and Technology 25(6) (2004): seven to nine note-fields A3-G5 around a central ding, modes 2 and 3 tuned to harmonics 2 and 3; https://www.jstage.jst.go.jp/article/ast/25/6/25_6_406/_pdf",
+    "Wessel, 'Sound of the HANG' (2008): measured spectra show the 1:2:3 partials plus a cavity (Helmholtz) peak near 85 Hz; the body's f1 is that measurement; https://acoustics.org/pressroom/httpdocs/155th/wessel.htm",
+    "Physics Today, 'The extraordinary sound of the hang' (2009): the 1:2:3 tuning means one strike excites the other note-fields, which is the ring this preset keeps; https://physicstoday.aip.org/quick-study/the-extraordinary-sound-of-the-hang",
+    "STARTING VALUE: the two untuned upper ratios (4.78, 6.31) are the shipped handpan preset's, kept so the strike reads as steel rather than a sine chord; strike_spread 0.28 is this player, not a measurement",
+    "STARTING VALUE: t60 1.1 s against the 2.4 s of a free-standing handpan, because at 64 BPM a full-length ring would overlap the next three ticks and thicken the midrange the theme sits in; every tick clears before the next beat"
+  ],
+  "spatial": {
+    "azimuth": 118.0,
+    "elevation": 14.0,
+    "distance": 1.6,
+    "kind": "spot",
+    "binaural": true
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 200
+    }
+  ],
+  "gain_db": -11.0,
+  "reverb": 0.1,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  },
+  "notes": "The cavity boom near 85 Hz is high-passed at 200 Hz because the organ pedal owns the low end in this cue; the pan's job is the tick, not the sub. Its top mode (6.31 x the fundamental) at G5 reaches about 5 kHz, so it never reads as a whistle. Layered with the real piano arpeggio and the cello pulse: the model supplies the strike and the tuning, the sampled parts supply the room and the noise."
+}

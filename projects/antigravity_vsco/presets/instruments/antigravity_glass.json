@@ -1,0 +1,93 @@
+{
+  "kind": "instrument",
+  "name": "antigravity_glass",
+  "engine": "modal/1",
+  "family": "synth",
+  "description": "A rubbed glass instrument in the cue's huge cold hall: friction excitation on the wall's bending mode and its first harmonics, with a long ring.",
+  "character": "A wet finger around the rim of a tuned glass: the wall rings on one bending mode and its harmonics, the pitch swells in rather than being struck, and the tail lasts in the hall long after the hand has moved on. It is the wreck's glass and the cold air of the empty space.",
+  "range": [60, 90],
+  "sustain": true,
+  "excitation": {
+    "kind": "friction",
+    "beta": 1.25,
+    "speed": 1.0,
+    "amp_exp": 1.0,
+    "slip_hz": 5.0,
+    "slip_depth": 0.22
+  },
+  "modes": {
+    "ratios": [1.0, 2.71, 5.15],
+    "t60": 3.8,
+    "damp_exp": 0.6,
+    "gain_exp": 1.85,
+    "strike_spread": 0.09
+  },
+  "body": {
+    "f1": 230.0,
+    "ratios": [1.0, 1.94],
+    "t60": 0.6,
+    "damp_exp": 0.6
+  },
+  "noise": {
+    "color": "pink",
+    "band": [2800.0, 12000.0],
+    "level_db": -33.0,
+    "tau": 0.09
+  },
+  "velocity": {
+    "attack_shorten": 0.2,
+    "level_exp": 1.1
+  },
+  "sources": [
+    "Rossing, 'Acoustics of glass harmonicas', ASA 147th Meeting (2004): rubbing the rim with a wet finger excites mainly the (2,0) mode and its harmonics by stick-slip, and the sound pulsates 4-8 times a second as the finger travels; slip_hz 5 sits in that measured range; https://acoustics.org/pressroom/httpdocs/147th/Rossing_Harmonicas1.htm",
+    "Serafin, Wilkerson and Smith, 'Modeling Bowl Resonators Using Circular Waveguide Networks', DAFx-02 (2002): glass and bowl modes resemble a bell's; a rub is a stick-slip excitation, not an impact; https://www.dafx.de/papers/DAFX02_Serafin_Wilkerson_Smith_bowl_resonators.pdf",
+    "JASA, 'Acoustics of the glass harmonica' (1994): a rubbed glass generally excites a single mode, while a strike excites the bell-like series; https://doi.org/10.1121/1.408458",
+    "Chladni free-circular-plate mode ratios 1 : 2.71 : 5.15 (the (2,0) family), the same ratios the shipped glass preset cites; the 8.34 fourth ratio is dropped here because at this part's register it would land above 8 kHz and read as a whistle",
+    "STARTING VALUE: t60 3.8 s and the -33 dB noise bed are this hall and this player, not measurements"
+  ],
+  "spatial": {
+    "azimuth": -16.0,
+    "elevation": 28.0,
+    "distance": 1.1,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 1.0,
+      "keyframes": [
+        {
+          "bar": 17,
+          "azimuth": -16,
+          "elevation": 28,
+          "distance": 1.1
+        },
+        {
+          "bar": 24,
+          "azimuth": -108,
+          "elevation": 28,
+          "distance": 6.0
+        },
+        {
+          "bar": 32,
+          "azimuth": -108,
+          "elevation": 28,
+          "distance": 6.0
+        }
+      ]
+    }
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 300
+    }
+  ],
+  "gain_db": -9.0,
+  "reverb": 0.12,
+  "articulation": {
+    "overlap_ms": 0.0,
+    "gate": 1.05,
+    "release_ms": 400.0
+  },
+  "notes": "Rubbed, not struck: the note swells in on a slip and holds while the finger moves, so a written note is a held glass. The top mode (5.15 x the fundamental) at F#6 reaches about 7.6 kHz, under the 8 kHz ceiling a model should keep. Layered with the real harp glints: the model is the cold ring, the harp is the hand."
+}

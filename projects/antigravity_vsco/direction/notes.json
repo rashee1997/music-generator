@@ -1,0 +1,190 @@
+{
+  "into": "scores/antigravity_base.json",
+  "score": {
+    "title": "Antigravity",
+    "bpm": 64,
+    "key": "D",
+    "mode": "minor"
+  },
+  "sections": [
+    {
+      "name": "Weightless",
+      "from_bar": 1,
+      "to_bar": 4,
+      "tension": 0.15,
+      "emotion": "wonder",
+      "why": "the piano states the theme over the organ pedal: nothing pulls yet"
+    },
+    {
+      "name": "Ascent",
+      "from_bar": 5,
+      "to_bar": 8,
+      "tension": 0.35,
+      "emotion": "hopeful",
+      "why": "the horn takes the theme and the pulse starts; the harmony still turns Dm Bb Gm Am"
+    },
+    {
+      "name": "Orbit",
+      "from_bar": 9,
+      "to_bar": 12,
+      "tension": 0.45,
+      "emotion": "epic",
+      "why": "5/4, the horn's inversion against the strings: contrary motion is the pull, not dissonance"
+    },
+    {
+      "name": "Singularity",
+      "from_bar": 13,
+      "to_bar": 15,
+      "tension": 0.9,
+      "devices": [
+        "cluster_entry_staggered",
+        "tritone_pedal",
+        "minor_ninth_stack"
+      ],
+      "emotion": "tense",
+      "why": "the ship is caught. The arrangement held a D-minor triad for three bars here and measured 14% tense: the climax sounded like a chord, not a gravity well. Now the violins build a five-semitone cluster one note per beat, the trombones hold D against G sharp, the trumpets stab a minor ninth in the 2+2+3 of the 7/8 and climb a semitone a bar, and the basses tremolo on low D"
+    },
+    {
+      "name": "Horizon",
+      "from_bar": 16,
+      "to_bar": 16,
+      "tension": 0.3,
+      "emotion": "awe",
+      "why": "the hard cut: timpani and bass drum on the downbeat, then the room rings; the cluster stops dead so the cut is a cut"
+    },
+    {
+      "name": "Debris",
+      "from_bar": 17,
+      "to_bar": 20,
+      "tension": 0.65,
+      "devices": [
+        "chromatic_crawl",
+        "minor_ninth_stack"
+      ],
+      "emotion": "lonely",
+      "why": "fragments in 3/4 after the cut. It measured 0% tense, so the wreck sounded like a lullaby; a clarinet crawls by semitones around A against the D pedal and an oboe holds E flat a minor ninth above it, pp, so the quiet is uneasy"
+    },
+    {
+      "name": "Escape",
+      "from_bar": 21,
+      "to_bar": 28,
+      "tension": 0.55,
+      "devices": [
+        "ostinato_odd_grouping"
+      ],
+      "emotion": "adventure",
+      "why": "the 7/8 drive and the theme backwards at double speed; already 45% tense from the ostinato against the theme, left as written"
+    },
+    {
+      "name": "Drift",
+      "from_bar": 29,
+      "to_bar": 32,
+      "tension": 0.1,
+      "emotion": "peaceful",
+      "why": "a held chord and one high piano note: free of the pull"
+    }
+  ],
+  "parts": [
+    {
+      "name": "sing_violins_cluster",
+      "role": "pad",
+      "instrument": "sing_violins_cluster",
+      "writing": "violins",
+      "phrases": [
+        {
+          "bar": 13,
+          "device": "cluster_entry_staggered",
+          "root": "A5",
+          "beats": 10.5,
+          "v": 78,
+          "art": "tremolo",
+          "stagger": 1.0,
+          "why": "A5 to C#6, one semitone per beat, all release together on the cut at bar 16"
+        }
+      ]
+    },
+    {
+      "name": "sing_trombones",
+      "role": "bass",
+      "instrument": "sing_trombones",
+      "writing": "trombone",
+      "phrases": [
+        {
+          "bar": 13,
+          "notes": "D3+G#3:3.5:88 D3+G#3:3.5:100 D3+G#3:3.5:112",
+          "art": "sustain",
+          "why": "the tritone pedal, one swell per bar, louder each bar (88, 100, 112: the loud layer only past v 95)"
+        }
+      ]
+    },
+    {
+      "name": "sing_trumpets",
+      "role": "fx",
+      "instrument": "sing_trumpets",
+      "writing": "trumpet",
+      "phrases": [
+        {
+          "bar": 13,
+          "notes": "D4+Eb5:1:96:marcato D4+Eb5:1:84:marcato D4+Eb5:1.5:104:marcato",
+          "repeat": 3,
+          "transpose": [
+            0,
+            1,
+            2
+          ],
+          "vel_step": [
+            0,
+            6,
+            12
+          ],
+          "why": "a minor ninth on the 2+2+3, a semitone higher each bar: the alarm rises with the pull"
+        }
+      ]
+    },
+    {
+      "name": "sing_contrabass",
+      "role": "bass",
+      "instrument": "sing_contrabass",
+      "writing": "contrabass",
+      "phrases": [
+        {
+          "bar": 13,
+          "notes": "D1:10.5",
+          "v": 92,
+          "art": "tremolo",
+          "why": "the low D in tremolo under the tritone: rumble, not pitch"
+        }
+      ]
+    },
+    {
+      "name": "debris_clarinet",
+      "role": "counter",
+      "instrument": "debris_clarinet",
+      "writing": "clarinet",
+      "phrases": [
+        {
+          "bar": 17,
+          "notes": "A3:3:40 Bb3:2:46 A3:1:42 G#3:3:44 A3:1:38 Bb3:2:42",
+          "art": "sustain",
+          "why": "a semitone crawl around A in the chalumeau: Bb against the bed's A, G# a tritone over the pedal; never lands"
+        }
+      ]
+    },
+    {
+      "name": "debris_oboe",
+      "role": "counter",
+      "instrument": "debris_oboe",
+      "writing": "oboe",
+      "phrases": [
+        {
+          "bar": 17,
+          "beat": 2,
+          "notes": "Eb5:5:36 r:1 Eb5:4:32",
+          "art": "sustain_nv",
+          "why": "E flat a minor ninth above the D pedal, no vibrato, enters late and twice: a cold signal"
+        }
+      ]
+    }
+  ],
+  "_what": "Tension layers for the VSCO re-orchestration of Antigravity: the arrangement (scores/antigravity_arrangement.json -> arrange.py -> scores/antigravity_base.json) keeps the theme and form; these parts are built into it."
+}

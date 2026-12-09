@@ -1,0 +1,77 @@
+{
+  "name": "emotion_arc",
+  "character": "The feeling each section of Antigravity should carry, in the repository's own emotion words: a still, wondering opening; a detection that tightens; a wonder that grows into energy; a rush that is tense and loud; a collision that is frightening and then empty; a cold aftermath; a hopeful escape; and a relief that is close and warm. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (the mean of its words); nothing is typed here.",
+  "provenance": "The words come from the brief's own terms (\"suspense, tension, ... escaping ... suspense\") and the direction sheet's feel (suspense, tension, dread, wonder, relief) and sections, checked against reports/research_deep_space_cinematic_theme.md: its 'Decisions taken from this research' item 4 names each section's words with the cue that carries it (register, tempo, mode, density), and knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md section 1 says pressure comes from a pulse that does not stop, low weight at the turning points and unresolved harmony, which is why the tense sections are the loud ones. The coordinates are the vocabulary's starting values, not measurements of a listener.",
+  "brief": "create a 60 second sample theme, antigravity, in the manner of a large-scale space-exploration film score: orchestra, organ, deep space | update: 120 seconds, suspense, tension, a high-speed space object, collision, escaping; the music should visualise the story",
+  "research": [
+    "reports/research_deep_space_cinematic_theme.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md",
+    "references/data/presets/intent/valence_arousal.json"
+  ],
+  "sections": [
+    {
+      "section": "Weightless",
+      "emotions": [
+        "mysterious",
+        "wonder"
+      ],
+      "why": "the sheet's place is still (energy 0.25): one low organ pedal, a steel tick and a soft piano state the theme in the dark, and the brief opens with 'deep space' before there is anything to fear; mysterious holds the question open and wonder carries the scale of the opening rather than dread."
+    },
+    {
+      "section": "Ascent",
+      "emotions": [
+        "tense",
+        "wonder"
+      ],
+      "why": "the sheet's establish (energy 0.5) is detection: something is out there, the horn takes the theme an octave down and a pulse starts. The brief's own word for this half is 'suspense', which resolves to tense plus the wonder of the far object."
+    },
+    {
+      "section": "Orbit",
+      "emotions": [
+        "wonder",
+        "energetic"
+      ],
+      "why": "the sheet's build (energy 0.8): the object closes at high speed, the full ensemble arrives and the harp orbits. The scale still leads (wonder) and the pulse now carries it (energetic), which is the 'rising or accelerating device' of the KB's pressure table."
+    },
+    {
+      "section": "Singularity",
+      "emotions": [
+        "tense",
+        "energetic"
+      ],
+      "why": "the sheet's peak (energy 1.0): strings and horn climb in octaves, the organ is loudest, timpani roll into each turn. The brief says 'tension' and 'a high-speed space object'; this is where both are at full."
+    },
+    {
+      "section": "Horizon",
+      "emotions": [
+        "scary",
+        "sad"
+      ],
+      "why": "the collision on the downbeat of bar 16 and the hard cut: the brief's 'collision'. scary is the impact and sad is what is left in the bare bar after the cut (one held pedal and one piano note), not grief, because nothing has been mourned yet."
+    },
+    {
+      "section": "Debris",
+      "emotions": [
+        "mysterious",
+        "sad"
+      ],
+      "why": "the aftermath (energy 0.3): the clock has stopped, the pedal alone under cold glints thrown outward. The sheet asks for 'cold and bare'; the wreck is a question (mysterious) with the loss in it (sad)."
+    },
+    {
+      "section": "Escape",
+      "emotions": [
+        "hopeful",
+        "energetic"
+      ],
+      "why": "the sheet's second build (energy 0.85): the clock restarts as a fast pulse, the theme returns heroic, and the brief's last word for the story is 'escaping'. hopeful is the sheet's feel and energetic is the sixteenth-note pulse that carries it."
+    },
+    {
+      "section": "Drift",
+      "emotions": [
+        "hopeful",
+        "tender"
+      ],
+      "why": "the sheet's button (energy 0.25): relief, one held open chord, a slow clock and a last high piano D. The sheet's feel word is 'relief'; tender is the close, unguarded register it ends in, and it is not nostalgic because the sheet's avoid_feel and the brief both refuse looking back."
+    }
+  ]
+}
