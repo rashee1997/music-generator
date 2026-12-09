@@ -229,6 +229,17 @@ class PhraseEngine(unittest.TestCase):
         self.assertGreater(len(mid), int(0.02 * SR))                  # a real portamento, not a jump
         self.assertTrue(np.all(np.diff(seg) > -0.5))                  # monotonic when overshoot is off
 
+    def test_note_level_reading_is_not_moved_by_the_phrase_arc(self):
+        # the dynamics row pairs note_rms with velocity: the phrase arc is shape, not velocity, and must not
+        # leak into the reading (it once did, inverted, and the row failed a choir that followed velocity)
+        note = [dict(t=0.0, dur=3.0, p=67, v=60)]
+        rd = []
+        for arc in (0.0, 8.0):
+            c = _flat_cfg()
+            c['dynamics']['phrase_arc_db'] = arc
+            rd.append(20 * np.log10(_phrase(note, c, hum=False)['note_rms'][0]))
+        self.assertLess(abs(rd[0] - rd[1]), 0.5, rd)
+
     def test_overshoot_then_settles(self):
         r = _phrase(MEL, _flat_cfg(performance=dict(overshoot_cents=15.0, overshoot_frac=0.3)))
         seg = _cents(r['f0'][int(1.0 * SR):int(1.6 * SR)])

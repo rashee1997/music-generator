@@ -223,7 +223,7 @@ def render(events, sr=44100, cfg=None, seed=1, hum=False, default_vowel=None, vo
                 # velocities broke the pairing the dynamics row measures: two singers with different
                 # calibration cancelled to a correlation of 0.00 on a line that was perfectly
                 # dynamic (measured on a 2-voice preset). note_rms is already relative (it is divided
-                # by the phrase arc and breath pressure when it is taken).
+                # before the phrase arc and breath pressure are applied).
                 R['note_rms'] += list(r['note_rms'])
             # one continuous airflow for the whole line: floor in the gaps, a gap-proportional rise into each
             # phrase, a release after it. Nothing is dropped into silence as a short event.

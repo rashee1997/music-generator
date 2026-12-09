@@ -11,6 +11,7 @@ measure first. They are read before research and before any fix, and updated aft
 | `mixing.md` | levels, the mix preset and its `fx` table, loudness, section levels |
 | `arrangement.md` | notes and rhythm: repetition, held notes, registers, rests, endings |
 | `engine-notes.md` | faults found in the engine and the workarounds in force |
+| `render-faults.md` | faults heard in a finished render (noise, pumping, a wrong level reading) and their root causes |
 | `process.md` | how a session goes wrong: renders, files, scaffolds, reporting, asking |
 
 Find before you fix: `python scripts/lessons.py find "stem.dropout 35 ms hole after a rest"`. Read a whole log's failures:
