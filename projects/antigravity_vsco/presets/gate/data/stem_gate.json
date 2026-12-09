@@ -6,9 +6,9 @@
     "warns": 0,
     "rows": 202,
     "profile": "antigravity_theme",
-    "total_ms": 3113.5859290002372,
+    "total_ms": 511.12900899988745,
     "timings": {
-      "brass_low": 2418.523135999749,
+      "brass_low": 0.0,
       "cello_pulse": 0.0,
       "choir_oohs": 0.0,
       "debris_clarinet": 0.0,
@@ -16,7 +16,7 @@
       "debris_oboe": 0.0,
       "glass_debris": 0.0,
       "harp_arp": 0.0,
-      "horn_theme": 1245.525282000017,
+      "horn_theme": 0.0,
       "organ_chords": 0.0,
       "organ_pedal": 0.0,
       "pan_clock": 0.0,
@@ -28,7 +28,7 @@
       "sing_violins_cluster": 0.0,
       "strings_bed": 0.0,
       "strings_theme": 0.0,
-      "taiko_hits": 1278.4896380003374,
+      "taiko_hits": 0.0,
       "timpani_hits": 0.0,
       "violin_runs": 0.0
     },
@@ -3868,8 +3868,8 @@
       }
     ],
     "duration_s": 123.72689342403628,
-    "cached_stems": 20,
-    "measured_stems": 3
+    "cached_stems": 23,
+    "measured_stems": 0
   },
   "rows": [
     {
