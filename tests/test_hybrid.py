@@ -35,7 +35,7 @@ class Preset(unittest.TestCase):
             mut(p)
             return hybrid.problems(p)
         self.assertTrue(broken(lambda p: p['layers'].pop()))                                       # one layer is not a hybrid
-        self.assertTrue(any('at least two different sources' in x for x in broken(lambda p: p['layers'][1].update(source='model', instrument='flute'))))
+        self.assertTrue(any('at least one' in x for x in broken(lambda p: p['layers'][1].update(source='model', instrument='flute'))))
         self.assertTrue(broken(lambda p: p['layers'][0].update(instrument='no_such_model')))
         self.assertTrue(broken(lambda p: p['layers'][1].update(instrument='no_such_gm_name')))
         self.assertTrue(broken(lambda p: p['layers'][0].update(gain_db=99)))

@@ -1,5 +1,0 @@
-{
-  "name": "performance",
-  "character": "ONE SENTENCE: what this piece needs of its parts and why (a repeated line that needs round robin, a sustaining part that needs key-off samples, a section with two mics, a modelled strike that needs takes)",
-  "note": "list only what differs from references/data/presets/performance/performance.json; a feature is inert until the engine can deliver it: a bank built with soundbank_build.py, or a model that has takes"
-}

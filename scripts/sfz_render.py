@@ -27,11 +27,7 @@ A track plays through SFZ when its instrument is "sfz:<library>/<patch>", or its
             "legato_overlap_s": 0.04,      # legato patches: each note ends this long after the next starts
             "tail_s": 3.0,                 # room for the release to ring out
             "trim_db": 0.0,                # level of the stem (the library's own level differs from the GM bank)
-            "backend": "auto",             # which engine plays it: auto (sfizz_render, then libsfizz, then the built-in), sfizz, sfizz_render, libsfizz, builtin
             "fallback": null}              # "gm": play the GM SoundFont instead when the library is missing (reported, never silent)
-
-sfizz is the default engine and the SFZ path is the SECONDARY source of the skill: a library part is chosen (by the user's request, or as a
-layer of a `hybrid:` instrument whose recorded body the piece needs), never inherited. See AGENTS.md section 1 and CHECKLIST.md section 3b.
 
 Humanization (timing, velocity) happens before this, in render_natural, exactly as for the GM path. Dynamics become controller curves.
 Nothing here is random: the same score gives the same samples (sfizz_render is reproducible, measured).
@@ -261,105 +257,33 @@ def _is_mono(ev, tol=0.03):
     return all(b - a > tol for a, b in zip(ts, ts[1:]))
 
 
-# ---------------------------------------------------------------- which engine plays the patch
-# sfizz is the default player. Three back-ends, in this order of preference:
-#   sfizz_render  the sfizz command-line renderer (full SFZ: CC1/CC11 crossfades, pitch bend, sustain pedal, legato slurs).
-#                 Prebuilt for Windows; on Linux/macOS `sfz_libs.py engine --project <p>` builds the pinned 1.2.3 from source.
-#   libsfizz      the same engine through the `pysfizz` wheel: one `render_note` per note, so the dynamics arc is a level
-#                 curve over each note (no CC crossfade, bend or pedal). Wheels exist for Linux, macOS and Windows.
-#   builtin       `sfz_py.py`, the renderer in this skill: a last resort for a host with neither of the above.
-# `auto` (the default) walks that list; a track's `sfz.backend` or the MUSICGEN_SFZ_BACKEND environment variable narrows it:
-#   auto | sfizz (sfizz_render, then libsfizz; never the built-in) | sfizz_render | libsfizz | builtin
-BACKENDS = ('sfizz_render', 'libsfizz', 'builtin')
-BACKEND_CHOICES = {'auto': BACKENDS, 'sfizz': BACKENDS[:2], 'sfizz_render': ('sfizz_render',), 'binary': ('sfizz_render',),
-                   'libsfizz': ('libsfizz',), 'pysfizz': ('libsfizz',), 'cpu': ('libsfizz',),
-                   'builtin': ('builtin',), 'sfz_py': ('builtin',)}
+def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
+    """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing.
 
-
-def backend_order(blk=None):
-    """The back-ends to try, in order, for this block: its `backend`, else $MUSICGEN_SFZ_BACKEND, else `auto`."""
-    want = str((blk or {}).get('backend') or os.environ.get('MUSICGEN_SFZ_BACKEND') or 'auto').strip().lower()
-    if want not in BACKEND_CHOICES:
-        raise SfzUnavailable(f'sfz backend "{want}" is not one of {", ".join(sorted(BACKEND_CHOICES))}')
-    return BACKEND_CHOICES[want]
-
-
-def backend_available(name, project=None):
-    """(ok, why-not) for one back-end on this host. Cheap: no library is loaded."""
-    if name == 'sfizz_render':
-        return (True, '') if sfz_libs.find_engine(project) else (False, 'sfizz_render is not installed (sfz_libs.py engine --project <project>)')
-    if name == 'libsfizz':
-        try:
-            import sfz_cpu
-        except Exception as ex:
-            return False, f'sfz_cpu could not be imported ({ex})'
-        got = sfz_cpu.info()
-        return (True, '') if got.get('engine') else (False, got.get('why', 'pysfizz is not installed (pip install pysfizz)'))
-    if name == 'builtin':
-        return True, ''
-    return False, f'unknown back-end {name}'
-
-
-def resolved_backend(blk=None, project=None):
-    """The first back-end of the block's order that this host has (the one a render would use), or None. Part of a stem's cache key."""
-    try:
-        for b in backend_order(blk):
-            if backend_available(b, project)[0]:
-                return b
-    except SfzUnavailable:
-        return 'invalid'
-    return None
-
-
-def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256, report=None):
-    """Stereo float32 stem for one track. Raises SfzUnavailable when the library or every allowed engine is missing.
-
-    sfizz plays it: `sfizz_render` when installed, else libsfizz (`pysfizz`), else the built-in `sfz_py.py` (see BACKENDS). `report`, a
-    dict, receives `backend` (the one that played) and `skipped` ({back-end: why}), so the render log and the report can say which
-    engine played every part. A back-end that is installed but fails on a patch passes the track to the next one in `auto`;
-    in a narrowed order (`sfizz`, `libsfizz`, ...) the failure is raised, never hidden.
+    The engine is `sfizz_render` when the binary is installed (unchanged), and the built-in Python renderer in
+    `sfz_py.py` when it is not (then pysfizz, if installed, as a second try): the library is offline and
+    CPU-bound either way, and a Linux or macOS host no longer has to convert a VSCO `.sfz` library to a
+    SoundFont to hear it.
     """
+    import soundfile as sf
     try:
         blk = sfz_libs.effective_block(blk, project)          # the library it asks for, or the first of its `alternatives` that is installed
     except LookupError as ex:
         raise SfzUnavailable(str(ex))
-    order = backend_order(blk)
-    skipped = {}
-    for k, name in enumerate(order):
-        ok, why = backend_available(name, project)
-        if not ok:
-            skipped[name] = why
-            continue
+    if not sfz_libs.find_engine(project):
+        # The built-in renderer first: it ships with the skill and needs no binary or optional package.
+        import sfz_py
         try:
-            x = _PLAYERS[name](ev, offs, blk, dyn_level, sr, project, quality, polyphony)
-        except Exception as ex:
-            if not isinstance(ex, SfzUnavailable) and type(ex).__name__ not in ('SfzPyUnavailable', 'SfzCpuUnavailable'):
-                raise                                          # a bug, not a missing engine: never pass it to another engine
-            skipped[name] = str(ex)
-            if k + 1 < len(order):
-                continue
-            raise SfzUnavailable('; '.join(f'{b}: {w}' for b, w in skipped.items()))
-        if report is not None:
-            report['backend'] = name
-            report['skipped'] = skipped
-        return x
-    raise SfzUnavailable('no SFZ engine is available (' + '; '.join(f'{b}: {w}' for b, w in skipped.items())
-                         + '). Install sfizz: python scripts/sfz_libs.py engine --project <project>, or pip install pysfizz')
-
-
-def _play_builtin(ev, offs, blk, dyn_level, sr, project, quality, polyphony):
-    import sfz_py
-    return sfz_py.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality, polyphony=polyphony)
-
-
-def _play_libsfizz(ev, offs, blk, dyn_level, sr, project, quality, polyphony):
-    import sfz_cpu
-    return sfz_cpu.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality, polyphony=polyphony)
-
-
-def _play_binary(ev, offs, blk, dyn_level, sr, project, quality, polyphony):
-    """The sfizz_render subprocess: MIDI with the dynamics as CC11 (or the block's `cc`), slurs, pitch glide and the sustain marker."""
-    import soundfile as sf
+            return sfz_py.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
+                                       polyphony=polyphony)
+        except sfz_py.SfzPyUnavailable as py_ex:
+            try:
+                import sfz_cpu
+                return sfz_cpu.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
+                                            polyphony=polyphony)
+            except Exception as ex2:
+                raise SfzUnavailable(f'{py_ex}; libsfizz did not play it either ({ex2}). Install the binary: '
+                                     f'sfz_libs.py engine --project <project>')
     exe, sfz = resolve(blk, project)
     pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S)
     with tempfile.TemporaryDirectory() as td:
@@ -424,6 +348,3 @@ def _play_binary(ev, offs, blk, dyn_level, sr, project, quality, polyphony):
     entry = sfz_libs.registry().get(blk['library'], {})
     trim = float(blk.get('trim_db', entry.get('trim_db', 0.0)))
     return (x * 10 ** (trim / 20.0)).astype(np.float32)
-
-
-_PLAYERS = {'sfizz_render': _play_binary, 'libsfizz': _play_libsfizz, 'builtin': _play_builtin}

@@ -339,7 +339,6 @@ def _stem_rows(name, audio, track, score, secs, dur, gp):
             boundaries = [s['start_s'] for s in secs if s['start_s'] > 0.05]
             res = gc.check_cut(sig, boundaries, drop_db=gp.param('stem.cut', 'drop_db'),
                                location_ms=gp.param('stem.cut', 'location_ms'),
-                               audible_floor_db=gp.param('stem.cut', 'audible_floor_db'),
                                intentional_cut_windows=cut_windows.windows_of(score))
             _emit(rows, metrics, 'stem.cut', 'FAIL' if res['value'] > res['threshold'] else 'PASS', res, name)
         else:

@@ -21,7 +21,7 @@ The direction sheet, the research and the gate test a piece; they do not write i
 | `idea` | one sentence: what happens, to whom |
 | `hook` | `track`, `at_bar` and the `shape` in words |
 | `form` | what each section does to the hook |
-| `orchestration` | who carries what, at which dynamic (for an orchestra, per instrument: `instrument_notes.py show <instrument>`) |
+| `orchestration` | who carries what, at which dynamic |
 | `bold_choices` | exactly three, each `{choice, why, evidence}`: where in the score it is |
 | `generic_version` | the piece an inattentive composer would write for this brief |
 | `copy_ok` | parts that repeat by design (a clock, a pedal) |

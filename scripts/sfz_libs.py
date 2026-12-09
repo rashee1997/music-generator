@@ -65,10 +65,7 @@ LIB_KEYS = {'name', 'character', 'type', 'licence', 'licence_url', 'share_alike'
 FAMILIES = ('strings', 'brass', 'woodwinds', 'winds', 'choir', 'harp', 'percussion', 'drums', 'piano', 'electric_piano', 'keys', 'guitar',
             'synth', 'world', 'ensemble')
 ENGINE_KEYS = {'name', 'character', 'type', 'licence', 'licence_url', 'share_alike', 'attribution', 'homepage', 'platforms', 'notes',
-               '_source', 'kind',
-               # `build` is the recipe `sfz_libs.py engine` follows where no binary is prebuilt (pinned git tag + cmake flags);
-               # `backends` documents the order the renderer tries (scripts/sfz_render.py BACKENDS).
-               'build', 'backends'}
+               '_source', 'kind'}
 PART_KEYS = {'size_mb', 'what', 'paths', 'url', 'hosts', 'sha256', 'manual', 'manual_note'}
 
 
@@ -138,14 +135,6 @@ def entry_problems(name, e):
                     out.append(f'{where}.{plat}: url must be https')
                 if a.get('url') and not a.get('hosts'):
                     out.append(f'{where}.{plat}: url needs "hosts"')
-        b = e.get('build')
-        if b is not None:
-            if not isinstance(b, dict) or not str(b.get('repo', '')).startswith('https://'):
-                out.append(f'{where}.build: needs an https "repo"')
-            elif not str(b.get('ref', '')).strip():
-                out.append(f'{where}.build: needs a pinned "ref" (a git tag), never a moving branch')
-            elif not isinstance(b.get('cmake', {}), dict) or any(not re.fullmatch(r'[A-Z0-9_]+', str(k)) for k in b.get('cmake', {})):
-                out.append(f'{where}.build.cmake: a map of CMake option names (upper-case) to values')
     return out
 
 
@@ -481,11 +470,10 @@ def engine_name():
 
 
 def find_engine(project=None):
-    """Path to sfizz_render: $SFIZZ_RENDER, then <project>/libs/engine/**, then the skill's own libs/engine/** (where setup_project.py
-    --sfz-engine installs it once for every project), then PATH. None when not found."""
+    """Path to sfizz_render: $SFIZZ_RENDER, then <project>/libs/engine/**, then PATH. None when not found."""
     if os.environ.get('SFIZZ_RENDER') and Path(os.environ['SFIZZ_RENDER']).exists():
         return Path(os.environ['SFIZZ_RENDER'])
-    for pr in ([Path(project)] if project else []) + project_dirs() + [Path(__file__).resolve().parent.parent]:
+    for pr in ([Path(project)] if project else []) + project_dirs():
         hits = sorted((pr / 'libs' / 'engine').rglob(engine_name())) if (pr / 'libs' / 'engine').is_dir() else []
         if hits:
             return hits[0]
@@ -493,60 +481,12 @@ def find_engine(project=None):
     return Path(w) if w else None
 
 
-def build_engine(project, dest=None, jobs=None, quiet=False):
-    """Build the pinned sfizz (git tag in the sfizz preset's `build.ref`) into <project>/libs/engine/sfizz/bin/sfizz_render.
-
-    Linux and macOS have no prebuilt sfizz_render, and sfizz is the default SFZ player, so the skill builds it: a shallow clone of
-    the tag with its submodules, then cmake with only the renderer switched on (no plug-ins, no JACK, no tests). Needs git, cmake and a
-    C++ compiler; every step is printed, and a failure names the step. The clone and build tree is deleted afterwards."""
-    e = get_entry('sfizz', 'engine')
-    b = e.get('build') or {}
-    if not b.get('repo'):
-        raise SystemExit('the sfizz preset has no "build" recipe')
-    missing = [t for t in ('git', 'cmake') if not shutil.which(t)] + ([] if (shutil.which('c++') or shutil.which('g++') or shutil.which('clang++')) else ['a C++ compiler'])
-    if missing:
-        raise SystemExit(f'cannot build sfizz_render: missing {", ".join(missing)}. Install them (e.g. apt-get install git cmake g++) '
-                         f'or `pip install pysfizz` for the note-by-note libsfizz engine')
-    root = (Path(dest) if dest else Path(project) / 'libs' / 'engine') / 'sfizz'
-    exe = root / 'bin' / engine_name()
-    if exe.exists():
-        print(f'engine ready: {exe}')
-        return exe
-    work = root.parent / '.build'
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True, exist_ok=True)
-    src, bld = work / 'src', work / 'build'
-
-    def run(step, cmd, cwd=None):
-        print(f'  [{step}] {" ".join(map(str, cmd))}', flush=True)
-        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
-        if r.returncode:
-            raise SystemExit(f'sfizz build failed at "{step}": {(r.stdout + r.stderr).strip()[-600:]}')
-
-    n = str(jobs or os.cpu_count() or 2)
-    run('clone', ['git', 'clone', '--recursive', '--depth', '1', '--branch', b['ref'], b['repo'], str(src)])
-    flags = [f'-D{k}={v}' for k, v in (b.get('cmake') or {}).items()]
-    run('configure', ['cmake', '-S', str(src), '-B', str(bld), '-DCMAKE_BUILD_TYPE=Release'] + flags)
-    run('compile', ['cmake', '--build', str(bld), '--target', 'sfizz_render', '-j', n])
-    built = next(iter(sorted(bld.rglob(engine_name()))), None)
-    if not built:
-        raise SystemExit(f'sfizz built, but {engine_name()} is not in {bld}')
-    (root / 'bin').mkdir(parents=True, exist_ok=True)
-    shutil.copy2(built, exe)
-    lic = src / 'LICENSE'
-    if lic.exists():
-        shutil.copy2(lic, root / 'LICENSE')
-    shutil.rmtree(work, ignore_errors=True)
-    print(f'engine ready: {exe} (sfizz {b["ref"]}, built from source)')
-    return exe
-
-
 def install_engine(project, dest=None, yes=True, quiet=False):
     e = get_entry('sfizz', 'engine')
     plat = {'win32': 'win32', 'darwin': 'darwin'}.get(sys.platform, 'linux')
     a = e['platforms'][plat]
     if not a.get('url') or not a.get('exe'):
-        return build_engine(project, dest, quiet=quiet)         # no prebuilt binary for this host: build the pinned release
+        raise SystemExit(f'no prebuilt sfizz_render for {plat}: {a.get("note", "")}')
     root = Path(dest) if dest else Path(project) / 'libs' / 'engine'
     target = root / 'sfizz'
     arc = root / '.downloads' / url_name(a['url'])
@@ -716,25 +656,8 @@ def remove(name, project, dest=None):
 
 
 # ---------------------------------------------------------------- score references
-def hybrid_sfz_blocks(track):
-    """[(layer name, sfz block)] for the `source: "sfz"` layers of a `hybrid:<name>` track (empty for any other track, or an unknown hybrid).
-
-    A layer's block is its `sfz` settings plus its `library` and `patch`; `fallback`, `alternatives` and `backend` ride along when the layer
-    names them. This is the one place that reads a hybrid's SFZ layers, so the project gate, the renderer's cache key and the catalogue agree."""
-    inst = str((track or {}).get('instrument', ''))
-    if not inst.lower().startswith('hybrid:'):
-        return []
-    try:
-        import hybrid
-        p = hybrid.preset(inst)
-    except Exception:
-        return []
-    return [(ly.get('name', 'layer'), hybrid.sfz_block(ly)) for ly in p.get('layers', []) if isinstance(ly, dict) and ly.get('source') == 'sfz']
-
-
 def score_refs(score):
-    """[(track name, library, patch ref)] for tracks that play an SFZ library: instrument 'sfz:lib/patch', a preset's sfz block, or an
-    SFZ layer of a hybrid (named '<track>.<layer>')."""
+    """[(track name, library, patch ref)] for tracks that play an SFZ library: instrument 'sfz:lib/patch' or a preset's sfz block."""
     out = []
     for t in score.get('tracks', []):
         inst = str(t.get('instrument', ''))
@@ -743,19 +666,16 @@ def score_refs(score):
             blk = {'patch': inst[4:]}
         else:
             cfg = presets.find_instrument(inst)
-            if not blk and cfg and not inst.lower().startswith('hybrid:'):
+            if not blk and cfg:
                 blk = cfg.get('sfz')
         if blk:
             lib, _, ref = str(blk.get('patch') or '').partition('/')
             out.append((t.get('name', inst), blk.get('library') or lib, ref if not blk.get('library') else blk.get('patch')))
-        for lname, lblk in hybrid_sfz_blocks(t):
-            out.append((f'{t.get("name", inst)}.{lname}', lblk.get('library'), lblk.get('patch')))
     return out
 
 
 def score_blocks(score):
-    """[(track name, sfz block)] for tracks played by an SFZ library, as the renderer reads them (a hybrid's SFZ layers are
-    listed as '<track>.<layer>')."""
+    """[(track name, sfz block)] for tracks played by an SFZ library, as the renderer reads them."""
     out = []
     for t in score.get('tracks', []):
         inst = str(t.get('instrument', ''))
@@ -763,12 +683,10 @@ def score_blocks(score):
         if inst.startswith('sfz:'):
             lib, _, ref = inst[4:].partition('/')
             blk = {'library': lib, 'patch': ref}
-        elif not blk and not inst.lower().startswith('hybrid:'):
+        elif not blk:
             blk = (presets.find_instrument(inst) or {}).get('sfz')
         if blk:
             out.append((t.get('name', inst), blk))
-        for lname, lblk in hybrid_sfz_blocks(t):
-            out.append((f'{t.get("name", inst)}.{lname}', lblk))
     return out
 
 
@@ -776,51 +694,36 @@ def sfz_problems(score, project):
     """Project gate: an SFZ track needs its library, its patch (or one of its alternatives) and an engine. Messages carry the fix command."""
     out = []
     with_alternatives = {t for t, b in score_blocks(score) if b.get('alternatives')}
-    # a layer that names a General MIDI `fallback` plays it when the library is absent: a warning (sfz_warnings), not a failure
-    soft = {t for t, b in score_blocks(score) if b.get('fallback') == 'gm' and b.get('fallback_gm')}
     for track, blk in score_blocks(score):
-        if track in with_alternatives and track not in soft:
+        if track in with_alternatives:
             try:
                 effective_block(blk, project)
             except LookupError as ex:
                 out.append(f'track "{track}": none of its libraries is installed ({ex}). Find one: sfz_catalog.py recommend <score> --project <project>')
     for track, lib, ref in score_refs(score):
-        if track in with_alternatives or track in soft:
+        if track in with_alternatives:
             continue
         try:
             get_entry(lib, 'library')
             find_patch(lib, ref, project)
         except (LookupError, SystemExit) as ex:
             out.append(f'track "{track}": {ex}')
-    if score_refs(score) and not engine_summary(project)['playing']:
-        out.append('SFZ tracks need an engine and this host has none: sfizz_render is not installed, pysfizz is not installed '
-                   'and the built-in renderer cannot be imported (numpy, scipy and soundfile are required). '
-                   'Run: sfz_libs.py engine --project <project>   (or pip install pysfizz)')
+    if score_refs(score) and not find_engine(project):
+        try:
+            import sfz_py
+            cpu = sfz_py.available()
+        except Exception:
+            cpu = False
+        if not cpu:
+            try:
+                import sfz_cpu
+                cpu = sfz_cpu.available()
+            except Exception:
+                cpu = False
+        if not cpu:
+            out.append('SFZ tracks need an engine: scripts/sfz_py.py ships with the skill, so this host cannot '
+                       'import it (numpy, scipy and soundfile are required). Run: sfz_libs.py engine --project <project>')
     return out
-
-
-def engine_summary(project=None):
-    """Which SFZ engines this host has, in the order a render prefers them: {backends: {name: bool}, playing, why}.
-
-    `playing` is the back-end `auto` would use (sfizz_render, then libsfizz, then the built-in), None when there is none. The
-    built-in counts only when sfz_py can be imported."""
-    have = {'sfizz_render': bool(find_engine(project)), 'libsfizz': False, 'builtin': False}
-    why = {}
-    try:
-        import sfz_cpu
-        got = sfz_cpu.info()
-        have['libsfizz'] = bool(got.get('engine'))
-        if not have['libsfizz']:
-            why['libsfizz'] = got.get('why', '')
-    except Exception as ex:
-        why['libsfizz'] = str(ex)
-    try:
-        import sfz_py
-        have['builtin'] = bool(sfz_py.available())
-    except Exception as ex:
-        why['builtin'] = str(ex)
-    playing = next((b for b in ('sfizz_render', 'libsfizz', 'builtin') if have[b]), None)
-    return dict(backends=have, playing=playing, why=why)
 
 
 def sfz_warnings(score, project):
@@ -832,22 +735,19 @@ def sfz_warnings(score, project):
             seen.add(lib)
             msg = f'SFZ library "{lib}" ({e["licence"]}): put "{e["attribution"]}" in the project credits'
             out.append(msg + ('; it has share-alike parts, so do not redistribute the sample files' if e.get('share_alike') else ''))
-    for track, blk in score_blocks(score):                   # a hybrid layer whose library is absent plays its GM stand-in: say so before the render
-        if blk.get('fallback') == 'gm' and blk.get('fallback_gm'):
+    if score_refs(score) and not find_engine(project):
+        try:
+            import sfz_py
+            got = sfz_py.info()
+        except Exception:
             try:
-                effective_block(blk, project)
-            except LookupError:
-                out.append(f'track "{track}": library "{blk.get("library")}" is not installed, so this layer will play the General MIDI '
-                           f'"{blk["fallback_gm"]}" instead. Install it for the real sound: sfz_libs.py get {blk.get("library")} --project <project>')
-    if score_refs(score):
-        eng = engine_summary(project)
-        if eng['playing'] == 'libsfizz':
-            out.append('SFZ tracks play on the CPU path, through libsfizz (pysfizz), the sfizz engine one note at a time: sfizz_render is not installed, so the '
-                       'dynamics arc is a level curve over each note, and no CC crossfade, pitch bend or sustain pedal is sent. '
-                       'For the full engine run: sfz_libs.py engine --project <project>')
-        elif eng['playing'] == 'builtin':
-            out.append('SFZ tracks play on the CPU path, through the built-in renderer (sfz_py.py), the last-resort engine: neither sfizz_render nor '
-                       'pysfizz is installed. Run: sfz_libs.py engine --project <project>   (or pip install pysfizz)')
+                import sfz_cpu
+                got = sfz_cpu.info()
+            except Exception:
+                got = {'engine': None}
+        if got.get('engine'):
+            out.append(f'SFZ tracks play on the CPU path ({got["engine"]} {got.get("version", "?")}): sfizz_render is not '
+                       'installed, so the dynamics arc is a level curve, and no pitch bend or sustain pedal is sent')
     return out
 
 

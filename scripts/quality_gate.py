@@ -958,8 +958,7 @@ def master_extra_rows(score, wav_path, out, metrics=None, project_dir=None):
 
     # the sheet's hard cuts, and any list the score already carries (the pipeline attached them before rendering)
     windows = sorted(set(cut_windows.windows_of(score)) | set(cut_windows.windows_of(cut_windows.from_sheet(sheet)['windows'])))
-    res = gc.check_cut(program_sig, boundaries, intentional_cut_windows=windows,
-                       audible_floor_db=gate_profiles.resolve(score).param('cut.hard', 'audible_floor_db'))
+    res = gc.check_cut(program_sig, boundaries, intentional_cut_windows=windows)
     level = 'FAIL' if res['value'] > res['threshold'] else 'PASS'
     _row(out, level, 'cut.hard', res['detail'])
     _metric(metrics, row='cut.hard', stage='mix', stem=None, level=level, value=res['value'], unit=res['unit'],
