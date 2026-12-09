@@ -1,5 +1,5 @@
 {
- "stamp": "20261209T105950",
+ "stamp": "20261209T112429",
  "project": "antigravity_vsco",
  "level": "FAIL",
  "sources": {
@@ -18,17 +18,17 @@
   ],
   "stems": "23 processed stems from .cache/mix",
   "master": "out/_draft_antigravity_vsco.wav",
-  "verdict": "2026-12-09T09:53:08Z"
+  "verdict": "2026-12-09T10:59:50Z"
  },
  "binding": [
   {
    "row": "tempo.audio",
    "stem": null,
    "level": "FAIL",
-   "value": 58.74384036433332,
+   "value": 58.744051316109534,
    "threshold": 2.0,
    "unit": "BPM",
-   "safety": -56.7438,
+   "safety": -56.7441,
    "detail": "measured 122.7 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.5x the median); beat tracker said 129.2; four-quarter drift 65.2 BPM reported, not decisive"
   }
  ],

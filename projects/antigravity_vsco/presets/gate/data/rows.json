@@ -3819,10 +3819,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -14.372198953006025,
+    "value": -14.372176584937005,
     "unit": "LUFS",
     "threshold": -14.0,
-    "margin": -2.1278010469939748,
+    "margin": -2.127823415062995,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-14.4 LUFS vs target -14.0 (tolerance 2.5 LU)"
@@ -3832,10 +3832,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -1.5007488854378301,
+    "value": -1.5007482700741783,
     "unit": "dBTP",
     "threshold": -1.5,
-    "margin": -0.0007488854378301379,
+    "margin": -0.0007482700741783255,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -3871,10 +3871,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 51.70640329810344,
+    "value": 51.706295219835596,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -39.70640329810344,
+    "margin": -39.706295219835596,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "end level -93.1 dBFS (limit -45), decay over final 300 ms 51.7 dB (limit 12); natural release"
@@ -3897,10 +3897,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 3.4051583491790124e-06,
+    "value": 3.4083682524273322e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000996594841650821,
+    "margin": -0.0009965916317475727,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -3910,10 +3910,10 @@
     "stage": "mix",
     "stem": null,
     "level": "FAIL",
-    "value": 58.74384036433332,
+    "value": 58.744051316109534,
     "unit": "BPM",
     "threshold": 2.0,
-    "margin": 56.74384036433332,
+    "margin": 56.744051316109534,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "measured 122.7 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.5x the median); beat tracker said 129.2; four-quarter drift 65.2 BPM reported, not decisive"
@@ -3936,56 +3936,56 @@
       "start_s": 0.0,
       "end_s": 15.0,
       "energy": 0.25,
-      "level_db": -28.661988380242253
+      "level_db": -28.661966051151417
      },
      {
       "name": "Ascent",
       "start_s": 15.0,
       "end_s": 30.0,
       "energy": 0.5,
-      "level_db": -19.244217566125027
+      "level_db": -19.244197074135933
      },
      {
       "name": "Orbit",
       "start_s": 30.0,
       "end_s": 48.75,
       "energy": 0.8,
-      "level_db": -19.974602965273046
+      "level_db": -19.974582472288382
      },
      {
       "name": "Singularity",
       "start_s": 48.75,
       "end_s": 58.5938,
       "energy": 1.0,
-      "level_db": -13.715103695938689
+      "level_db": -13.715080447345173
      },
      {
       "name": "Horizon",
       "start_s": 58.5938,
       "end_s": 62.3438,
       "energy": 0.3,
-      "level_db": -22.124849467522495
+      "level_db": -22.124831155341198
      },
      {
       "name": "Debris",
       "start_s": 62.3438,
       "end_s": 73.5938,
       "energy": 0.3,
-      "level_db": -26.488937981700875
+      "level_db": -26.488916984029647
      },
      {
       "name": "Escape",
       "start_s": 73.5938,
       "end_s": 99.8438,
       "energy": 0.85,
-      "level_db": -16.27307614826156
+      "level_db": -16.27305435445816
      },
      {
       "name": "Drift",
       "start_s": 99.8438,
       "end_s": 118.5938,
       "energy": 0.25,
-      "level_db": -27.45266399621253
+      "level_db": -27.452644673688052
      }
     ]
    }
