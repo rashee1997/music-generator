@@ -1481,7 +1481,8 @@ _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'sfz_py.py', 'en
                 'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py', 'spectral_model.py',
                 'engine_data.py', '../references/data/presets/spectral/spectral.json',
                 '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
-                '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
+                '../references/data/presets/performance/performance.json',
+                '../references/data/vocal-engine-data/defaults.json')   # a family's behaviour is code and data of the stem
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
 # loudspeaker, object and ambisonic deliverables, so a fix to one of them used to throw away every cached stem of every project
 _RENDER_PACKAGES = ('vocal_engine', 'phys_core', 'env_engine', 'sfx_engine', 'spatial_hrtf',

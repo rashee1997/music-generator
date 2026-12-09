@@ -127,4 +127,13 @@ lessons:
   fix: sfz_py play option sub_hp (a ratio of the played note's fundamental; VSCO sets 0.5, one octave under it, true 4th-order Butterworth) on every pitched voice; a drum map opts out with play.sub_hp null.
   avoid: A master high-pass or a broadband denoiser (the first cuts the real bass, the second smears the notes), or an EQ shelf per part.
   evidence: tests/test_sfz_py_v2.py test_sub_hp_removes_rumble_under_the_fundamental_and_keeps_the_note; projects/antigravity_vsco render 7 against render 6.
+- id: E17
+  title: A modelled choir that rests for 30 s breathes a hiss bed the whole time
+  keywords: [choir, breath, hiss, wind, airflow, inhale_floor_db, rest, vocal engine]
+  symptom: The choir stem was broadband noise from 0 s though its first note was at 30 s, 31 dB under its singing level; twelve voices of it under the orchestra read as wind on a microphone.
+  cause: breath.airflow_env held inhale_floor_db (-44 dB re the voice) across the whole line, before the first phrase and through every rest, for each of the twelve singers.
+  check: Plot the vocal stem's spectrogram before its first note; per-second RMS there should be silence, not a flat level.
+  fix: breathing.inhale_floor_hold_s (default 1.5 s, an estimate) keeps the floor only that long around a phrase, ramped; null keeps the old behaviour.
+  avoid: Lowering inhale_floor_db for every voice (the air in a one-second gap is right), or gating the stem in the mix.
+  evidence: tests/test_vocals_engine.py test_a_long_rest_is_silent_not_a_hiss_bed; projects/antigravity_vsco render 8.
 ---

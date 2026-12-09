@@ -116,14 +116,14 @@ def airflow_env(n, sr, B, spans, jitter=None):
     `spans` are the sung (t0, voiced_end) pairs in seconds. Every gap gets an inhalation that rises through
     most of the gap and peaks `inhale_lead_ms` before the next phrase, then crossfades under the voice's
     attack (`inhale_crossfade_ms`); every phrase gets a decaying release. Between those, the envelope sits on
-    `inhale_floor_db` - air, not silence. Level and length follow the gap, so a long rest is a slow quiet
+    `inhale_floor_db` - air, not silence - within `inhale_floor_hold_s` of a phrase (`floor_gate`). Level and length follow the gap, so a long rest is a slow quiet
     breath and a catch breath is short and firmer.
 
     `jitter` is one `(shift_s, duration_scale)` per gap, moving that inhalation inside its own gap and
     scaling its length. It is per gap on purpose: shifting the whole envelope would move the releases too,
     and a singer's breath is not the same person's reaction time as their exhale."""
     floor = 10.0 ** (float(B['inhale_floor_db']) / 20.0)
-    env = np.full(n, floor, dtype=float)
+    env = np.zeros(n, dtype=float)            # the floor is laid in at the end, where `floor_gate` allows it
     t = np.arange(n) / sr
     peak_db = float(B['inhale_peak_db'])
     rel_db = float(B['release_peak_db'])
@@ -172,7 +172,29 @@ def airflow_env(n, sr, B, spans, jitter=None):
     # ending) can step the level and be heard as an object. Then hold the floor, so the bed never goes to zero.
     w = np.hanning(max(3, int(0.03 * sr)))
     env = _conv_same(env, w / w.sum())
-    return np.maximum(env, floor)
+    return np.maximum(env, floor * floor_gate(n, sr, spans, B.get('inhale_floor_hold_s')))
+
+
+def floor_gate(n, sr, spans, hold_s):
+    """Where the airflow floor exists, as a 0..1 gain: from `hold_s` before a phrase to `hold_s` after it, with
+    `hold_s`-long smooth ramps, so a rest longer than twice that falls to silence. None or a negative hold keeps
+    the floor everywhere (the old behaviour).
+
+    The floor is the air of a singer who is about to sing or has just sung. A singer resting through 30 s of
+    orchestra breathes quietly through the nose, not across the room; holding the floor there turned twelve
+    choir voices into a continuous hiss bed under the whole piece, which reads as wind on a microphone."""
+    if hold_s is None or float(hold_s) < 0 or not spans:
+        return np.ones(n)
+    hold = int(round(float(hold_s) * sr))
+    g = np.zeros(n)
+    for t0, t1 in spans:
+        a, b = max(0, int(t0 * sr) - hold), min(n, int(t1 * sr) + hold)
+        if b > a:
+            g[a:b] = 1.0
+    if hold > 2:
+        k = np.hanning(2 * hold + 1)              # a ramp of `hold` on each side of every edge
+        g = np.clip(_conv_same(g, k / k.sum()), 0.0, 1.0)
+    return g
 
 
 def bed(sr, rng, B, ref_rms, spans, n, character=0.0, jitter=None):

@@ -419,6 +419,22 @@ class Breathing(unittest.TestCase):
         peak_gap = 20 * np.log10(float(gap.max()) + 1e-12)
         self.assertLess(peak_gap, -10.0)                                # a breath, not a note
 
+    def test_a_long_rest_is_silent_not_a_hiss_bed(self):
+        """The floor lives around phrases: 20 s before a choir's first entry is silence, a short gap keeps air."""
+        B = dict(data.defaults()['breathing'])
+        spans = [(20.0, 22.0), (23.0, 25.0)]
+        n = int(27.0 * SR)
+        x = breath.bed(SR, np.random.default_rng(1), B, 0.1, spans, n)
+        frames = n // 1024
+        e = np.sqrt(np.mean(x[:frames * 1024].reshape(frames, 1024) ** 2, axis=1) + 1e-20)
+        rest = e[:int(15.0 * SR / 1024)]
+        gap = e[int(22.3 * SR / 1024):int(22.7 * SR / 1024)]
+        self.assertLess(float(rest.max()), 1e-6)                         # nobody breathes across the room at rest
+        self.assertGreater(float(gap.min()), float(e.max()) * 1e-3)      # a one-second gap is still air
+        B['inhale_floor_hold_s'] = None                                  # the old behaviour stays reachable
+        y = breath.bed(SR, np.random.default_rng(1), B, 0.1, spans, n)
+        self.assertGreater(float(np.sqrt(np.mean(y[:int(15 * SR)] ** 2))), 1e-5)
+
     def test_plan_inhales_needs_room(self):
         B = data.defaults()['breathing']
         plan = breath.plan_inhales_detailed([(0.0, 3.0), (3.1, 5.0), (6.0, 8.0)], B)

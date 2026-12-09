@@ -545,6 +545,7 @@
         "inhale_max_s": {"type": "number", "minimum": 0.1, "maximum": 5},
         "inhale_peak_db": {"type": "number", "minimum": -60, "maximum": -6},
         "inhale_floor_db": {"type": "number", "minimum": -90, "maximum": -20},
+        "inhale_floor_hold_s": {"type": ["number", "null"], "minimum": -1, "maximum": 30, "description": "the airflow floor exists only this long before and after a phrase, ramped over the same time; null or negative holds it everywhere. ESTIMATE 1.5 s: a resting singer's nose breathing is not heard from the hall"},
         "inhale_crossfade_ms": {"type": "number", "minimum": 0, "maximum": 300},
         "release_peak_db": {"type": "number", "minimum": -60, "maximum": -12},
         "inhale_body_hz": {
