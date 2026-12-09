@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-08T21:32:12Z",
+  "timestamp": "2026-12-09T04:18:31Z",
   "status": "PASSED",
   "deliverables": {
     "master_wav": "/workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/out/coracao_da_terra.wav",
     "midi": "/workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/midi/coracao_da_terra_score.mid",
-    "duration_s": 90.25149659863946,
+    "duration_s": 90.25925170068027,
     "sample_rate": 44100,
     "outputs": [
       "stereo"
@@ -26,8 +26,8 @@
     "stems_dir": "/workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/stems",
     "stem_count": 10,
     "metadata": "/workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/out/coracao_da_terra.json",
-    "version": 1,
-    "versioned_master": "coracao_da_terra_v01.wav",
+    "version": 2,
+    "versioned_master": "coracao_da_terra_v02.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -36,24 +36,24 @@
       "comment",
       "license"
     ],
-    "versioned_metadata": "/workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/out/coracao_da_terra_v01.json"
+    "versioned_metadata": "/workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/out/coracao_da_terra_v02.json"
   },
   "measurements": {
-    "integrated_lufs": -14.074497361077995,
-    "true_peak_dbtp": -1.5003409089036421,
-    "crest_factor_db": 15.465538123095984,
-    "mono_loss_db": -0.12641738447842693,
-    "mono_phone_loss_db": -0.6928145262305405,
+    "integrated_lufs": -14.04211982882939,
+    "true_peak_dbtp": -1.5025170052214831,
+    "crest_factor_db": 15.444043919132884,
+    "mono_loss_db": -0.12869178652101412,
+    "mono_phone_loss_db": -0.6981928113758574,
     "clipped_samples": 0,
-    "mean_roughness": 0.0314,
-    "max_roughness": 0.068,
+    "mean_roughness": 0.0313,
+    "max_roughness": 0.0674,
     "witek_bsi": 2.29,
     "melodic_entropy_bits": 3.46,
     "spiral_strain_end": 0.85
   },
   "ci_summary": {
     "pass": 131,
-    "warn": 18,
+    "warn": 16,
     "fail": 0
   },
   "ci_tiers": {
@@ -78,9 +78,9 @@
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 34,
+      "rows": 32,
       "pass": 4,
-      "warn": 11,
+      "warn": 9,
       "fail": 0,
       "info": 19
     },
@@ -710,16 +710,6 @@
       "detail": "Track 'bussola_quena': onsets/velocities against melodic surprise: timing rho +0.58; velocity rho +0.22 (want at least +0.15)"
     },
     {
-      "level": "WARN",
-      "check": "expr.agogic_coupling",
-      "detail": "Track 'pedra_horn.body': onsets/velocities against melodic surprise: timing rho +0.58; velocity rho -0.17 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
-    },
-    {
-      "level": "WARN",
-      "check": "expr.agogic_coupling",
-      "detail": "Track 'pedra_horn.flare': onsets/velocities against melodic surprise: timing rho +0.58; velocity rho -0.17 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight"
-    },
-    {
       "level": "PASS",
       "check": "spatial_staging",
       "detail": "1 of 8 staged track(s) use the binaural route; L/R correlation 0.94"
@@ -732,7 +722,7 @@
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "loudness -14.1 LUFS vs target -14.0 (-0.1)"
+      "detail": "loudness -14.0 LUFS vs target -14.0 (-0.0)"
     },
     {
       "level": "PASS",
@@ -742,7 +732,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 12.6 LU, PSR 8.6 LU, LRA 16.5 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 12.5 LU, PSR 8.6 LU, LRA 16.5 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -757,12 +747,12 @@
     {
       "level": "WARN",
       "check": "natural_aliasing",
-      "detail": "15-22 kHz holds -38.8 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
+      "detail": "15-22 kHz holds -38.9 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
     },
     {
       "level": "PASS",
       "check": "cochlear_roughness",
-      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.031, max 0.068 <= 0.070)"
+      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.031, max 0.067 <= 0.070)"
     },
     {
       "level": "PASS",
@@ -802,7 +792,7 @@
     {
       "level": "PASS",
       "check": "end.abrupt",
-      "detail": "end level -121.6 dBFS (limit -45), decay over final 300 ms 66.3 dB (limit 12); natural release"
+      "detail": "end level -122.8 dBFS (limit -45), decay over final 300 ms 67.5 dB (limit 12); natural release"
     },
     {
       "level": "PASS",
@@ -917,7 +907,7 @@
     {
       "level": "INFO",
       "check": "ear.iacc",
-      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.65 (window 0.1..0.98, reported only: the piece is not immersive)"
+      "detail": "interaural correlation of the neural patterns, 500-880 Hz: mean 0.64 (window 0.1..0.98, reported only: the piece is not immersive)"
     },
     {
       "level": "INFO",
@@ -927,12 +917,12 @@
     {
       "level": "WARN",
       "check": "chem.reward_build",
-      "detail": "it rises through the lead-up at rank correlation +0.32 (want +0.40). 20.0 s lead, peak 0.58. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
+      "detail": "it rises through the lead-up at rank correlation +0.30 (want +0.40). 20.0 s lead, peak 0.58. Lever: lengthen the build before the hit, withhold the tonic, or move the arrival later in the score. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity"
     },
     {
       "level": "WARN",
       "check": "chem.reward_arrival",
-      "detail": "the consummation pool peaks at 0.49 at 75.8 s (want 0.5); the hit changes the level by +2.4 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
+      "detail": "the consummation pool peaks at 0.50 at 75.8 s (want 0.5); the hit changes the level by +2.4 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged"
     },
     {
       "level": "INFO",
@@ -947,7 +937,7 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "the drive pool averages 0.26 (want 0.4); measured pulse clarity 0.14 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
+      "detail": "the drive pool averages 0.27 (want 0.4); measured pulse clarity 0.16 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo"
     },
     {
       "level": "INFO",
@@ -1036,7 +1026,7 @@
     "stopped": null,
     "cache": {
       "dir": "/workspace/chats/2581b444ced1291e97721569/projects/coracao_da_terra/.cache/mix",
-      "hits": 0,
+      "hits": 1,
       "stems": 10
     },
     "stages": {
@@ -1047,7 +1037,7 @@
         "warns": 0,
         "rows": 88,
         "profile": "coracao_da_terra",
-        "total_ms": 1816.4838370003054,
+        "total_ms": 500.5227689998719,
         "timings": {
           "abismo_low": 0.0,
           "bussola_quena": 0.0,
@@ -1057,7 +1047,7 @@
           "mata_bed": 0.0,
           "mata_strings": 0.0,
           "metal_brass": 0.0,
-          "ouro_shimmer": 1546.9256559999849,
+          "ouro_shimmer": 0.0,
           "pedra_horn": 0.0
         },
         "workers": 3,
@@ -1431,18 +1421,18 @@
             "stage": "stem",
             "stem": "corda_pulse",
             "level": "PASS",
-            "value": 7.038097411176962e-06,
+            "value": 7.0380971534985125e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000992961902588823,
+            "margin": -0.0009929619028465014,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"corda_pulse\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
             "channel_means": [
-              2.8496659542743185e-12,
-              2.412847458022656e-12
+              2.9261277546440663e-12,
+              2.4659509776577876e-12
             ],
-            "drift": 7.038097411176962e-06
+            "drift": 7.0380971534985125e-06
           },
           {
             "row": "stem.clipping",
@@ -1533,10 +1523,10 @@
             "stage": "stem",
             "stem": "corda_pulse",
             "level": "PASS",
-            "value": 0.6406182076252727,
+            "value": 0.6406182077915206,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": 0.2906182076252727,
+            "margin": 0.2906182077915206,
             "worst_times_s": [
               17.5427
             ],
@@ -1547,7 +1537,7 @@
             "events": 105,
             "cv": 3.6533366565942202,
             "grid_matched": 38,
-            "tempogram_ratio": 0.9979989273783281,
+            "tempogram_ratio": 0.9979989273789847,
             "plp_ratio": 0.9999999999988206,
             "rise_db": 2.599,
             "rise_onsets": 105
@@ -2820,13 +2810,13 @@
           }
         ],
         "duration_s": 95.85301587301588,
-        "cached_stems": 9,
-        "measured_stems": 1
+        "cached_stems": 10,
+        "measured_stems": 0
       },
       "mix": {
         "stage": "mix",
         "fails": 0,
-        "warns": 18,
+        "warns": 16,
         "metrics": [
           {
             "row": "clicks",
@@ -2839,30 +2829,30 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 164 event(s) rejected as a dense burst, 38 as a steep attack; max cluster span 1.474 ms"
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 164 event(s) rejected as a dense burst, 37 as a steep attack; max cluster span 1.474 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -14.074497361077995,
+            "value": -14.04211982882939,
             "unit": "LUFS",
             "threshold": -14.0,
-            "margin": -2.425502638922005,
+            "margin": -2.4578801711706095,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "-14.1 LUFS vs target -14.0 (tolerance 2.5 LU)"
+            "detail": "-14.0 LUFS vs target -14.0 (tolerance 2.5 LU)"
           },
           {
             "row": "true peak",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.5003409089036421,
+            "value": -1.5025170052214831,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -0.0003409089036421342,
+            "margin": -0.0025170052214831262,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -2898,13 +2888,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 66.30136964799493,
+            "value": 67.50522137247825,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -54.30136964799493,
+            "margin": -55.505221372478246,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "end level -121.6 dBFS (limit -45), decay over final 300 ms 66.3 dB (limit 12); natural release"
+            "detail": "end level -122.8 dBFS (limit -45), decay over final 300 ms 67.5 dB (limit 12); natural release"
           },
           {
             "row": "clipping",
@@ -2924,10 +2914,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 6.709025951713129e-06,
+            "value": 6.963242067297167e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009932909740482869,
+            "margin": -0.0009930367579327028,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
@@ -2937,10 +2927,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 0.04876469549627416,
+            "value": 0.04852788179472611,
             "unit": "BPM",
             "threshold": 2.16,
-            "margin": -2.111235304503726,
+            "margin": -2.111472118205274,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "measured 108.0 BPM vs 108.0 (tolerance 2.2) from the onset-envelope autocorrelation (peak 4.2x the median); beat tracker said 107.7; four-quarter drift 1.3 BPM reported, not decisive"
@@ -2963,35 +2953,35 @@
                 "start_s": 0.0,
                 "end_s": 17.5,
                 "energy": 0.18,
-                "level_db": -33.70945873862444
+                "level_db": -33.694772705026494
               },
               {
                 "name": "A corda",
                 "start_s": 17.5,
                 "end_s": 37.5,
                 "energy": 0.62,
-                "level_db": -23.394163052802462
+                "level_db": -23.41828890211675
               },
               {
                 "name": "A goela de pedra",
                 "start_s": 37.5,
                 "end_s": 52.5,
                 "energy": 0.38,
-                "level_db": -28.941071757630638
+                "level_db": -28.93989750948695
               },
               {
                 "name": "A camara de ouro",
                 "start_s": 52.5,
                 "end_s": 72.5,
                 "energy": 1.0,
-                "level_db": -14.692985295286737
+                "level_db": -14.636727143511497
               },
               {
                 "name": "A armadilha",
                 "start_s": 72.5,
                 "end_s": 90.0,
                 "energy": 0.85,
-                "level_db": -18.394709678226544
+                "level_db": -18.32599832803333
               }
             ]
           }
@@ -3076,6 +3066,12 @@
     {
       "attempt": 9,
       "time": "2026-12-08T21:32:12Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 10,
+      "time": "2026-12-09T04:18:31Z",
       "fails": 0,
       "failing": []
     }
