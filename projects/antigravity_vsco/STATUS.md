@@ -61,7 +61,9 @@ on the stems (10 s at 30-40 s, 4-30 Hz flutter):
 | organ_chords 60-300 | -21.4 | -2.5 | -21.3 | 11.7 dB |
 
 - [x] Fixed in mix_engine/dsp_utils.py (envelope detector, smoothed gain), tone tests that fail on the old code, lesson E18.
-- [ ] Render 9 with the fix, then repeat the A/B.
+- [x] Render 9 with the fix (draft only; Stage 6 segfaulted again). Same 10 s A/B, loudness-matched, old pipeline -> render 9:
+      flutter 60-300 -7.6 -> -9.0 (plain SFZ + hall: -9.0), flutter 300-1.5k -12.3 -> -16.1 (plain: -14.0),
+      floor -17.1 -> -18.9 (plain: -21.1), >4 kHz -18.5 -> -20.6 (plain: -20.8). The flutter is gone; the floor is still ~2 dB over plain.
 - [ ] The ambisonic bus still smears 60-300 Hz (C vs F above); re-measure after render 9 before touching it.
 - [ ] Stage 6 (gate suite) segfaults on every render since render 5 (dmesg: python3 segfault): find the module; the master is
       not certified, only drafts exist.
