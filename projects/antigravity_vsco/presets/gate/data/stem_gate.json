@@ -6,31 +6,31 @@
     "warns": 0,
     "rows": 202,
     "profile": "antigravity_theme",
-    "total_ms": 16670.11808999996,
+    "total_ms": 3214.060442000118,
     "timings": {
-      "brass_low": 3776.605717000166,
-      "cello_pulse": 2587.8860359998725,
-      "choir_oohs": 0.0,
-      "debris_clarinet": 1674.8005470008138,
-      "debris_harp": 2643.709928000135,
-      "debris_oboe": 1674.1730449994066,
+      "brass_low": 0.0,
+      "cello_pulse": 0.0,
+      "choir_oohs": 2787.9695600004197,
+      "debris_clarinet": 0.0,
+      "debris_harp": 0.0,
+      "debris_oboe": 0.0,
       "glass_debris": 0.0,
-      "harp_arp": 2839.0130379993934,
-      "horn_theme": 1835.5525599999964,
-      "organ_chords": 3151.3524530000723,
-      "organ_pedal": 2665.235782000309,
+      "harp_arp": 0.0,
+      "horn_theme": 0.0,
+      "organ_chords": 0.0,
+      "organ_pedal": 0.0,
       "pan_clock": 0.0,
-      "piano_arp": 2201.5330260001065,
-      "piano_theme": 2722.3580810004933,
+      "piano_arp": 0.0,
+      "piano_theme": 0.0,
       "sing_contrabass": 0.0,
-      "sing_trombones": 1616.0260910000943,
-      "sing_trumpets": 932.3212959998273,
-      "sing_violins_cluster": 1441.0371100002521,
-      "strings_bed": 2464.7548249995452,
-      "strings_theme": 1730.9841289998076,
+      "sing_trombones": 0.0,
+      "sing_trumpets": 0.0,
+      "sing_violins_cluster": 0.0,
+      "strings_bed": 0.0,
+      "strings_theme": 0.0,
       "taiko_hits": 0.0,
-      "timpani_hits": 952.7107049998449,
-      "violin_runs": 1425.957853
+      "timpani_hits": 0.0,
+      "violin_runs": 0.0
     },
     "workers": 3,
     "metrics": [
@@ -392,18 +392,18 @@
         "stage": "stem",
         "stem": "choir_oohs",
         "level": "PASS",
-        "value": 1.2366731331871536e-06,
+        "value": 1.2353537617188611e-06,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009987633268668129,
+        "margin": -0.000998764646238281,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"choir_oohs\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          -3.604467744937856e-08,
-          -2.4621175342433052e-08
+          -1.0322663767337403e-11,
+          -1.1694411579431434e-10
         ],
-        "drift": 1.2366731331871536e-06
+        "drift": 1.2353537617188611e-06
       },
       {
         "row": "stem.clipping",
@@ -477,8 +477,8 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"choir_oohs\": audible span 0.000-110.840 s against score notes 30.037-109.256 s: leading silence -30037 ms, trailing silence -1584 ms (limit 25 ms)",
-        "head_ms": -30037.5,
+        "detail": "stem \"choir_oohs\": audible span 27.935-110.840 s against score notes 30.037-109.256 s: leading silence -2102 ms, trailing silence -1584 ms (limit 25 ms)",
+        "head_ms": -2102.5,
         "tail_ms": -1583.7,
         "fail": false
       },
@@ -487,24 +487,24 @@
         "stage": "stem",
         "stem": "choir_oohs",
         "level": "PASS",
-        "value": 0.5761398457020651,
+        "value": 0.892208358948902,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": 0.22613984570206513,
+        "margin": 0.5422083589489021,
         "worst_times_s": [
-          0.0348
+          28.131
         ],
         "calibrated": false,
-        "detail": "stem \"choir_oohs\": onset autocorrelation 0.58 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1100 strong onset(s) of 1100, 425 on the grid, IOI CV 0.402; peak rise 1.90 dB at those onsets over 1100 onset(s) (min 3); tempogram peak ratio 0.73, PLP peak ratio 1.00",
+        "detail": "stem \"choir_oohs\": onset autocorrelation 0.89 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 584 strong onset(s) of 589, 233 on the grid, IOI CV 5.024; peak rise 1.56 dB at those onsets over 584 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
         "periodic": false,
         "period_ms": 92.87981859410431,
-        "events": 1100,
-        "cv": 0.4023773979739575,
-        "grid_matched": 425,
-        "tempogram_ratio": 0.7325137895975098,
-        "plp_ratio": 0.9999999999975159,
-        "rise_db": 1.895,
-        "rise_onsets": 1100
+        "events": 584,
+        "cv": 5.024248466081249,
+        "grid_matched": 233,
+        "tempogram_ratio": 0.9974504837355009,
+        "plp_ratio": 0.9999999999977228,
+        "rise_db": 1.556,
+        "rise_onsets": 584
       },
       {
         "row": "stem.dead",
@@ -523,8 +523,8 @@
           {
             "section": "Orbit",
             "start_s": 30.0,
-            "measured_db": -35.92,
-            "expected_db": -34.52,
+            "measured_db": -35.93,
+            "expected_db": -34.53,
             "dyn": 0.8
           },
           {
@@ -3884,8 +3884,8 @@
       }
     ],
     "duration_s": 123.72689342403628,
-    "cached_stems": 5,
-    "measured_stems": 18
+    "cached_stems": 22,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -4001,12 +4001,12 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"choir_oohs\": audible span 0.000-110.840 s against score notes 30.037-109.256 s: leading silence -30037 ms, trailing silence -1584 ms (limit 25 ms)"
+      "detail": "stem \"choir_oohs\": audible span 27.935-110.840 s against score notes 30.037-109.256 s: leading silence -2102 ms, trailing silence -1584 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"choir_oohs\": onset autocorrelation 0.58 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 1100 strong onset(s) of 1100, 425 on the grid, IOI CV 0.402; peak rise 1.90 dB at those onsets over 1100 onset(s) (min 3); tempogram peak ratio 0.73, PLP peak ratio 1.00"
+      "detail": "stem \"choir_oohs\": onset autocorrelation 0.89 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 584 strong onset(s) of 589, 233 on the grid, IOI CV 5.024; peak rise 1.56 dB at those onsets over 584 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
