@@ -86,7 +86,8 @@
     "min_release_s": 0.25,
     "same_key": "release",
     "same_key_release_s": 0.15,
-    "interp": "cubic"
+    "interp": "cubic",
+    "sub_hp": 0.5
   },
   "instruments": {
     "violins": {
@@ -362,7 +363,10 @@
       "articulations": {
         "hit": "GM-StylePerc"
       },
-      "notes": "GM drum-map keys: bass drum 35/36, snare 38, crash 49, tam-tam/gong and suspended cymbal on the kit's cymbal keys."
+      "notes": "GM drum-map keys: bass drum 35/36, snare 38, crash 49, tam-tam/gong and suspended cymbal on the kit's cymbal keys. play.sub_hp is off here: a drum-map key is a slot, not a fundamental.",
+      "play": {
+        "sub_hp": null
+      }
     },
     "piano": {
       "family": "keys",
@@ -404,5 +408,5 @@
       "notes": "Measured: 36-66, one velocity layer; the pedal division, for a floor under the orchestra. MEASURED noise: the loud pedal stop (OrganLoudPedal, Rode_Pedal_04.wav) carries the organ's wind noise in the recording, a noise floor -10.5 dB under the note (20th-percentile spectral floor, 4096-point STFT), heard as wind in a mix when it is held under a whole piece; the quiet pedal (OrganQuietPedal) measures -33.9 dB and the other VSCO sustain patches -28 to -42 dB. Default is the quiet stop; use the loud one only for a short, loud swell."
     }
   },
-  "notes": "Patch menu measured 2026-12-09 from the SFZ branch (scripts/sfz_py.py parse of every .sfz: key range, velocity layers, round robin, release). The shipped preset used to clone ref 'master', which holds only WAVs: no .sfz existed, so every VSCO patch lookup failed. Ranges are the sampled ranges, not the instruments' full written ranges. Play an instrument with {\"sfz\": {\"library\": \"vsco2_ce\", \"instrument\": \"celli\"}}: each note's `art` picks its patch from `articulations` (sfz_render.expand_block). It is a chamber-sized library: for a large-orchestra weight, double sections at the octave and write the loud velocity layer. The room is in the recording (part_profile resolves it recorded_wet). Samples stay in the project (libs/), never committed."
+  "notes": "Patch menu measured 2026-12-09 from the SFZ branch (scripts/sfz_py.py parse of every .sfz: key range, velocity layers, round robin, release). The shipped preset used to clone ref 'master', which holds only WAVs: no .sfz existed, so every VSCO patch lookup failed. Ranges are the sampled ranges, not the instruments' full written ranges. Play an instrument with {\"sfz\": {\"library\": \"vsco2_ce\", \"instrument\": \"celli\"}}: each note's `art` picks its patch from `articulations` (sfz_render.expand_block). It is a chamber-sized library: for a large-orchestra weight, double sections at the octave and write the loud velocity layer. The room is in the recording (part_profile resolves it recorded_wet). Samples stay in the project (libs/), never committed. sub_hp 0.5 (sfz_py play option): every pitched voice is high-passed one octave under its fundamental. Measured on this library (2026-12, quietest 10 % of 50 ms windows of each sample, Welch spectrum): the upright piano's floor sits at a 75 Hz median with 90 % of its energy under 520 Hz, the contrabass tremolo and trombone floors are almost all under 200 Hz; rendered, the piano parts carried a pitchless 30-300 Hz band under notes at 600-1000 Hz for the whole piece."
 }

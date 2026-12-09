@@ -499,8 +499,14 @@ def _cubic_read(data, pos):
 #   same_key        - "release": a repeated pitch releases the voice it replaces (one string cannot sound twice);
 #                     "stack": every note rings on (the old behaviour)
 #   interp          - "cubic" (default) or "linear"
+#   sub_hp          - a ratio of the played note's fundamental (0.5 = one octave under it), or null: a 4-pole high-pass
+#                     at that frequency on every voice. A harmonic source radiates no partial below its fundamental, so
+#                     what a sample holds down there is the room it was recorded in (HVAC, traffic, the stage floor, a
+#                     piano's frame and pedal thumps). Twenty parts that each carry that rumble sum to a broadband 60-300
+#                     Hz band with no pitch in it, which reads as a microphone in the wind. Pitched instruments only: a
+#                     drum's key is a map slot, not a fundamental. Skipped where the cut would fall under 20 Hz.
 PLAY_DEFAULTS = dict(min_release_s=0.03, sample_end_fade_s=0.04, same_key='release', same_key_release_s=0.12,
-                     interp='cubic', auto_loop=None)
+                     interp='cubic', auto_loop=None, sub_hp=None)
 AUTO_LOOP_DEFAULTS = dict(start_frac=0.35, end_frac=0.8, xfade_s=0.35, min_loop_s=0.6)
 STATS = {}
 
@@ -533,7 +539,18 @@ def play_options(blk):
         raise ValueError('same_key must be "release" or "stack"')
     if opts['interp'] not in ('cubic', 'linear'):
         raise ValueError('interp must be "cubic" or "linear"')
+    sh = opts.get('sub_hp')
+    if sh is not None and (isinstance(sh, bool) or not isinstance(sh, (int, float)) or not 0.0 < float(sh) <= 1.0):
+        raise ValueError(f'sub_hp must be null or a ratio of the fundamental in (0, 1], got {sh!r}')
     return opts
+
+
+def sub_hp_hz(pitch, ratio):
+    """The sub-fundamental high-pass frequency for a MIDI pitch (12-TET, A4 = 440 Hz), or None when off or under 20 Hz."""
+    if not ratio:
+        return None
+    fc = float(ratio) * 440.0 * 2.0 ** ((float(pitch) - 69.0) / 12.0)
+    return fc if fc >= 20.0 else None
 
 
 def _xf_gain(x, lo_in, hi_in, lo_out, hi_out, curve):
@@ -605,10 +622,16 @@ def _apply_filter(y, reg, pitch, sr):
     return y
 
 
-def _highpass(y, hz, sr):
-    """A 4-pole Butterworth-shaped high-pass, for a track's optional `dc_hp_hz`."""
-    for _ in range(2):
-        ba = _biquad('hpf_2p', hz, 0.7071, sr)
+# the two section Qs of a 4th-order Butterworth (1 / (2 cos(pi/8)), 1 / (2 cos(3 pi/8))): maximally flat above the cut,
+# so a note an octave over it loses 0.02 dB, where two Q 0.707 sections lose 0.5 dB
+BUTTER4_Q = (0.5412, 1.3066)
+
+
+def _highpass(y, hz, sr, qs=(0.7071, 0.7071)):
+    """A 4-pole high-pass: two Q 0.707 sections for a track's optional `dc_hp_hz`, or `BUTTER4_Q` for a true
+    Butterworth response."""
+    for q in qs:
+        ba = _biquad('hpf_2p', hz, q, sr)
         y = _filter_fft(y, ba[0], ba[1], sr)
     return y
 
@@ -750,6 +773,10 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
 
     if reg['cutoff']:
         y = _apply_filter(y, reg, pitch, sr)
+    hp = sub_hp_hz(pitch, opts.get('sub_hp'))
+    if hp is not None:
+        y = _highpass(y, hp, sr, BUTTER4_Q)
+        _count('sub_hp')
 
     gl, gr = _pan_gains(reg['pan'])
     y[:, 0] *= np.float32(gl)

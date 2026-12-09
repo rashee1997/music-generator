@@ -118,4 +118,13 @@ lessons:
   fix: Find the post-step from the diff (beats 32-52 and 78.5-106.5 on horn_theme), replay it, confirm the rebuild equals the delivered score exactly, and write the full build command in STATUS.md.
   avoid: Relaxing the row, or editing the horn by hand to pass it.
   evidence: projects/antigravity_vsco STATUS.md build order; harmony_fit.py --window 32:52 --window 78.5:106.5 reproduces antigravity_theme_after's score byte for byte.
+- id: E16
+  title: A recorded library's room rumble sums into "a microphone in the wind"
+  keywords: [noise, rumble, wind, bare mic, VSCO, upright piano, sub_hp, high-pass, room noise, hiss]
+  symptom: A VSCO render sounded like a bare microphone in heavy wind; the master's spectrogram showed a pitchless, turbulent 60-300 Hz band under every quiet passage while the notes sat at 600-1000 Hz.
+  cause: The samples carry their recording room's low-frequency floor (upright piano floor median 75 Hz, 90 % under 520 Hz; contrabass tremolo and trombone floors almost all under 200 Hz). Each note plays it for its whole length, and twenty parts sum it.
+  check: Spectrogram the master on a log axis under the lowest written note; per stem, a 60-300 Hz floor under 10 dB below its band level is a source.
+  fix: sfz_py play option sub_hp (a ratio of the played note's fundamental; VSCO sets 0.5, one octave under it, true 4th-order Butterworth) on every pitched voice; a drum map opts out with play.sub_hp null.
+  avoid: A master high-pass or a broadband denoiser (the first cuts the real bass, the second smears the notes), or an EQ shelf per part.
+  evidence: tests/test_sfz_py_v2.py test_sub_hp_removes_rumble_under_the_fundamental_and_keeps_the_note; projects/antigravity_vsco render 7 against render 6.
 ---

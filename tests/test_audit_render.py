@@ -124,6 +124,24 @@ class TestDownload(unittest.TestCase):
 class TestCacheKey(unittest.TestCase):
     def test_sfz_libs_in_hashed_code(self):
         self.assertIn('sfz_libs.py', rn._RENDER_CODE)
+        self.assertIn('sfz_py.py', rn._RENDER_CODE)        # the in-house player makes the bytes of every SFZ stem
+
+    def test_library_play_options_change_key(self):
+        tr = {'name': 'v', 'instrument': 'sfz:lib/Patch', 'notes': []}
+
+        class TM:
+            secs = np.arange(4.0)
+        import sfz_render
+        with tempfile.TemporaryDirectory() as d:
+            patch = Path(d) / 'Patch.sfz'
+            patch.write_text('<region>')
+            import sfz_libs
+            keys = []
+            for play in ({}, {'sub_hp': 0.5}):
+                with mock.patch.object(sfz_libs, 'find_patch', return_value=patch), \
+                        mock.patch.object(sfz_render, 'expand_block', side_effect=lambda b, p=play: dict(b, play=p)):
+                    keys.append(rn._track_cache_key(tr, 1, (4, 4), 0.5, TM(), None, rn.SR))
+            self.assertNotEqual(keys[0], keys[1])
 
     def test_sfz_patch_changes_key(self):
         tr = {'name': 'v', 'instrument': 'sfz:lib/Patch', 'notes': []}

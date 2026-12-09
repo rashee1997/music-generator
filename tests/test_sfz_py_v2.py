@@ -220,6 +220,34 @@ class SfzPyV2(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.py.play_options({'play': {'loop_forever': True}})
 
+    # ------------------------------------------------------------ sub-fundamental high-pass
+    def test_sub_hp_removes_rumble_under_the_fundamental_and_keeps_the_note(self):
+        import soundfile as sf
+        t = np.arange(int(SR * 0.6)) / SR
+        y = 0.4 * np.sin(2 * np.pi * 440.0 * t) + 0.2 * np.sin(2 * np.pi * 60.0 * t)   # a note over room rumble
+        path = self.root / 'rumble.wav'
+        sf.write(path, y.astype(np.float32), SR)
+        sfz = self._sfz(f'<region> sample={path} key=69 pitch_keycenter=69\n', 'rumble.sfz')
+
+        def band_db(out, hz):
+            seg = np.asarray(out[int(0.1 * SR):int(0.5 * SR), 0], dtype=np.float64)
+            spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
+            f = np.fft.rfftfreq(len(seg), 1.0 / SR)
+            return _db(spec[np.abs(f - hz) < 8].max())
+        off = self._render(sfz, [(0.0, 69, 100, 0.55)])
+        on = self._render(sfz, [(0.0, 69, 100, 0.55)], blk={'play': {'sub_hp': 0.5}})
+        self.assertLess(band_db(on, 60.0) - band_db(off, 60.0), -30.0)      # the rumble is gone
+        self.assertLess(abs(band_db(on, 440.0) - band_db(off, 440.0)), 0.5)  # the note is not touched
+        self.assertGreater(self.py.STATS.get('sub_hp', 0), 0)
+
+    def test_sub_hp_is_off_under_20_hz_and_rejects_a_bad_value(self):
+        self.assertIsNone(self.py.sub_hp_hz(24, 0.5))          # C1 is 32.7 Hz: half of it is under 20 Hz
+        self.assertAlmostEqual(self.py.sub_hp_hz(69, 0.5), 220.0)
+        self.assertIsNone(self.py.sub_hp_hz(69, None))
+        for bad in (True, 0, 1.5, 'half'):
+            with self.assertRaises(ValueError):
+                self.py.play_options({'play': {'sub_hp': bad}})
+
 
 class Articulations(unittest.TestCase):
     """sfz_render: a library instrument resolves to patches; each note's art picks its patch."""
