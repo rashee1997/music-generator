@@ -40,11 +40,13 @@
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
     "MEASURED: the pedal's 5th harmonic (about 367 Hz, an F#4) sat 18 Hz from the horn's F4 in the Bb bar and cochlear_roughness read the beating (0.076 against 0.070); STARTING VALUE: low-pass at 260 Hz, so the pedal is the floor of the cue and its upper harmonics do not collide with the theme",
     "MEASURED: at 57-59 s the dry pedal stem carries its 6th harmonic A4 (440 Hz, +20 dB) and a weaker Bb4 (466 Hz, -17 dB), 25 Hz apart, and the master tail at 60.6 s shows the same pair (cochlear_roughness 0.077 against 0.070 at 61.0 s, with 260 Hz low-pass); STARTING VALUE: low-pass at 160 Hz, so only the pedal's fundamental and second partial remain",
-    "VSCO 2 Community Edition (CC0, Versilian Studios; library preset references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions): instrument \"organ_pedal\" - the pedal division of a recorded pipe organ (VSCO OrganLoudPedal), the floor the theme drifts over. No GM fallback: the piece is played by the library or not at all."
+    "VSCO 2 Community Edition (CC0, Versilian Studios; library preset references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions): instrument \"organ_pedal\" - the pedal division of a recorded pipe organ (VSCO OrganLoudPedal), the floor the theme drifts over. No GM fallback: the piece is played by the library or not at all.",
+    "MEASURED: the user heard the draft as \"a bare mic in heavy wind\". The organ_pedal stem had a noise floor -10.5 dB under its note (the loudest noise of the 23 stems by 15 dB), and the raw OrganLoudPedal sample measures the same -10.5 dB: the organ's wind noise is in the recording. The quiet pedal stop measures -33.9 dB; the part plays sustain_soft (OrganQuietPedal)."
   ],
   "sfz": {
     "library": "vsco2_ce",
     "instrument": "organ_pedal",
-    "tail_s": 3.0
+    "tail_s": 3.0,
+    "articulation_default": "sustain_soft"
   }
 }

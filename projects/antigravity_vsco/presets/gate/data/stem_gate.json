@@ -6,7 +6,7 @@
     "warns": 0,
     "rows": 202,
     "profile": "antigravity_theme",
-    "total_ms": 638.0851820003954,
+    "total_ms": 2773.299274999772,
     "timings": {
       "brass_low": 0.0,
       "cello_pulse": 0.0,
@@ -18,7 +18,7 @@
       "harp_arp": 0.0,
       "horn_theme": 0.0,
       "organ_chords": 0.0,
-      "organ_pedal": 0.0,
+      "organ_pedal": 2237.5660190000417,
       "pan_clock": 0.0,
       "piano_arp": 0.0,
       "piano_theme": 0.0,
@@ -1705,18 +1705,18 @@
         "stage": "stem",
         "stem": "organ_pedal",
         "level": "PASS",
-        "value": 4.355899537880647e-06,
+        "value": 7.562575262139774e-08,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009956441004621195,
+        "margin": -0.0009999243742473787,
         "worst_times_s": [],
         "calibrated": false,
         "detail": "stem \"organ_pedal\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          6.849236732343931e-09,
-          3.0357530414597776e-09
+          2.7006251886328862e-09,
+          4.510588914046294e-09
         ],
-        "drift": 4.355899537880647e-06
+        "drift": 7.562575262139774e-08
       },
       {
         "row": "stem.clipping",
@@ -1761,7 +1761,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"organ_pedal\": longest hole 0 ms (limit 20-1000 ms), floor -68.8 dBFS; 0 hole(s)",
+        "detail": "stem \"organ_pedal\": longest hole 0 ms (limit 20-1000 ms), floor -82.8 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -1777,9 +1777,9 @@
         "calibrated": false,
         "detail": "stem \"organ_pedal\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          14.5,
-          35.5,
-          27.1
+          15.7,
+          49.1,
+          47.1
         ],
         "exempted": []
       },
@@ -1794,9 +1794,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"organ_pedal\": audible span 0.000-117.785 s against score notes 0.000-117.094 s: leading silence 0 ms, trailing silence -691 ms (limit 25 ms)",
+        "detail": "stem \"organ_pedal\": audible span 0.000-117.815 s against score notes 0.000-117.094 s: leading silence 0 ms, trailing silence -721 ms (limit 25 ms)",
         "head_ms": 0.0,
-        "tail_ms": -691.2,
+        "tail_ms": -721.2,
         "fail": false
       },
       {
@@ -1804,24 +1804,24 @@
         "stage": "stem",
         "stem": "organ_pedal",
         "level": "PASS",
-        "value": 0.4350831187738841,
+        "value": 0.24718324381150494,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": 0.08508311877388414,
+        "margin": -0.10281675618849503,
         "worst_times_s": [
-          0.0464
+          0.0929
         ],
         "calibrated": false,
-        "detail": "stem \"organ_pedal\": onset autocorrelation 0.44 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 886 strong onset(s) of 933, 222 on the grid, IOI CV 0.845; peak rise 0.96 dB at those onsets over 886 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00",
+        "detail": "stem \"organ_pedal\": onset autocorrelation 0.25 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 442 strong onset(s) of 1620, 176 on the grid, IOI CV 1.126; peak rise 0.27 dB at those onsets over 442 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 0.98",
         "periodic": false,
-        "period_ms": 162.53968253968253,
-        "events": 886,
-        "cv": 0.8453288869673886,
-        "grid_matched": 222,
-        "tempogram_ratio": 0.7358776043607582,
-        "plp_ratio": 0.999999999996582,
-        "rise_db": 0.964,
-        "rise_onsets": 886
+        "period_ms": 92.87981859410431,
+        "events": 442,
+        "cv": 1.1264081526668783,
+        "grid_matched": 176,
+        "tempogram_ratio": 0.739321382923096,
+        "plp_ratio": 0.9804895509295388,
+        "rise_db": 0.268,
+        "rise_onsets": 442
       },
       {
         "row": "stem.dead",
@@ -1834,49 +1834,49 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"organ_pedal\": own median -24.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve",
+        "detail": "stem \"organ_pedal\": own median -38.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "Weightless",
             "start_s": 0.0,
-            "measured_db": -28.0,
-            "expected_db": -32.6,
+            "measured_db": -41.79,
+            "expected_db": -46.28,
             "dyn": 0.25
           },
           {
             "section": "Ascent",
             "start_s": 15.0,
-            "measured_db": -24.93,
-            "expected_db": -26.58,
+            "measured_db": -38.59,
+            "expected_db": -40.26,
             "dyn": 0.5
           },
           {
             "section": "Orbit",
             "start_s": 30.0,
-            "measured_db": -23.67,
-            "expected_db": -22.5,
+            "measured_db": -37.37,
+            "expected_db": -36.17,
             "dyn": 0.8
           },
           {
             "section": "Singularity",
             "start_s": 48.75,
-            "measured_db": -18.72,
-            "expected_db": -20.56,
+            "measured_db": -32.75,
+            "expected_db": -34.24,
             "dyn": 1.0
           },
           {
             "section": "Debris",
             "start_s": 62.3438,
-            "measured_db": -27.27,
-            "expected_db": -31.02,
+            "measured_db": -40.84,
+            "expected_db": -44.69,
             "dyn": 0.3
           },
           {
             "section": "Escape",
             "start_s": 73.5938,
-            "measured_db": -22.5,
-            "expected_db": -21.97,
+            "measured_db": -36.24,
+            "expected_db": -35.65,
             "dyn": 0.85
           }
         ],
@@ -3868,8 +3868,8 @@
       }
     ],
     "duration_s": 123.72689342403628,
-    "cached_stems": 23,
-    "measured_stems": 0
+    "cached_stems": 22,
+    "measured_stems": 1
   },
   "rows": [
     {
@@ -4325,7 +4325,7 @@
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"organ_pedal\": longest hole 0 ms (limit 20-1000 ms), floor -68.8 dBFS; 0 hole(s)"
+      "detail": "stem \"organ_pedal\": longest hole 0 ms (limit 20-1000 ms), floor -82.8 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -4335,17 +4335,17 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"organ_pedal\": audible span 0.000-117.785 s against score notes 0.000-117.094 s: leading silence 0 ms, trailing silence -691 ms (limit 25 ms)"
+      "detail": "stem \"organ_pedal\": audible span 0.000-117.815 s against score notes 0.000-117.094 s: leading silence 0 ms, trailing silence -721 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"organ_pedal\": onset autocorrelation 0.44 at a 163 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 886 strong onset(s) of 933, 222 on the grid, IOI CV 0.845; peak rise 0.96 dB at those onsets over 886 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 1.00"
+      "detail": "stem \"organ_pedal\": onset autocorrelation 0.25 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 442 strong onset(s) of 1620, 176 on the grid, IOI CV 1.126; peak rise 0.27 dB at those onsets over 442 onset(s) (min 3); tempogram peak ratio 0.74, PLP peak ratio 0.98"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"organ_pedal\": own median -24.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve"
+      "detail": "stem \"organ_pedal\": own median -38.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve"
     },
     {
       "level": "PASS",
