@@ -346,6 +346,19 @@ def verdicts(r, bpm=None, target=None):
     return out
 
 
+def _tense_windows_s(score):
+    """[(start s, end s)] of the sections a notes plan declares tense, at the score's bpm (a tempo map is not applied:
+    the windows are whole sections, so a few percent of drift does not move a frame across an edge that matters)."""
+    if not score or not score.get('notes_plan_sections'):
+        return []
+    try:
+        import harmony_fit
+        bpm = float(score.get('bpm', 120.0))
+        return [(a * 60.0 / bpm, b * 60.0 / bpm) for a, b in harmony_fit.tension_windows(score)]
+    except Exception:
+        return []
+
+
 def cochlear_roughness_check(path_or_audio, sr=44100, score=None, model=None):
     """2.1 Cochlear sensory roughness, two models.
 
@@ -556,6 +569,18 @@ def cochlear_roughness_check(path_or_audio, sr=44100, score=None, model=None):
                 excluded += 1
         r_arr = r_all[~np.isnan(r_all)]
         r_leg = r_legacy[~np.isnan(r_legacy)]
+    # A section the notes plan declares tense (direction/notes.json, carried into the score by notes_plan.py build) is
+    # rough on purpose: a cluster or a minor ninth is the device, and judging it against a ceiling for consonant music
+    # pushed every tense cue back to triads. Its frames are reported, never judged, and the row says how many.
+    tense_s = _tense_windows_s(score)
+    if tense_s:
+        for i, t_ in enumerate(frame_times):
+            if not np.isnan(r_all[i]) and any(a <= t_ < b for a, b in tense_s):
+                r_all[i] = np.nan
+                r_legacy[i] = np.nan
+                excluded += 1
+        r_arr = r_all[~np.isnan(r_all)]
+        r_leg = r_legacy[~np.isnan(r_legacy)]
     if len(r_arr) < TONAL_MIN_FRAMES:
         # Nothing to judge is stated, never a silent pass: a noise bed or a percussion-only piece has no resolved partials to beat.
         return ([('INFO', 'cochlear_roughness',
@@ -574,7 +599,7 @@ def cochlear_roughness_check(path_or_audio, sr=44100, score=None, model=None):
     rel_thresh = max(abs_thresh, k_ROUGHNESS_RELATIVE() * r_med)
 
     rows = []
-    clause = (f' ({excluded} frame(s) inside a scene window that waives this ceiling not judged)' if excluded else '')
+    clause = (f' ({excluded} frame(s) inside a scene window that waives this ceiling or a section the notes plan declares tense not judged)' if excluded else '')
     if model_name != 'legacy':
         rows.append(('INFO', 'cochlear_roughness_legacy',
                      f'legacy model on the same frames: median {legacy_med:.3f}, max {legacy_max:.3f} '

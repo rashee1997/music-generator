@@ -207,8 +207,7 @@ def master_chain(x, m, sr=SR, ctx=None):
         # Every stem is repaired (render_natural finishes each one with dsp.repair_clicks), but the sum is not: the bank
         # samples carry single-sample steps inside a hit, and at delivery level the quiet ones the stems left below the
         # click floor cross it. Repair the delivered sum with the gate's own rule, then hold the ceiling again.
-        import dsp
-        y = dsp.repair_clicks(y, sr)
+        y = dsp.repair_clicks(y, sr)      # the module-level dsp: a local import here made dsp unbound at the crest guard above
         y = _run(lim, y, sr)
         _tp = true_peak_db(y, sr)
         if _tp > ceiling:

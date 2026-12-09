@@ -811,10 +811,12 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
     for i, e in enumerate(notes):                          # measurements the quality gate reads
         a, b = s[i] + int(0.4 * (e_[i] - s[i])), s[i] + int(0.9 * (e_[i] - s[i]))
         if b > a + 64:
+            # pre_contour is taken before the phrase arc and the breath pressure are applied, so it already holds
+            # only what velocity sets. Dividing it by arc * press again (as this did) put the inverse of the arc
+            # on the reading: on a 12-voice choir two notes one velocity step apart read 3.8 dB apart, the
+            # wrong way round, and the dynamics row fell to 0.49 on a line whose level followed velocity.
             meas = pre_contour[a:b]
-            denom = (arc[a:b] * press[a:b] + 1e-18)
-            meas_corr = meas / denom
-            note_rms.append(float(np.sqrt(np.mean(meas_corr ** 2))))
+            note_rms.append(float(np.sqrt(np.mean(meas ** 2))))
             note_v.append(float(e.get('v', 80)))
             dev.append(float(np.mean(cents_nov[a:b]) - base[i]))
     sig = sig * cal * level * arc * flutter * (10 ** (acc_db / 20.0)) * gate * press

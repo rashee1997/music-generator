@@ -1,0 +1,202 @@
+{
+ "parts": {
+  "sf2": {
+   "horn_theme": {
+    "rms_db": -41.2,
+    "vel_level_corr": 0.4460808791352405,
+    "db_per_10_vel": 1.2192858671869504,
+    "vel_bright_corr": 0.5590379763893211,
+    "attack_ms": 171.3,
+    "floor_db": -25.5,
+    "hf_db": -39.8,
+    "n_notes": 9
+   },
+   "strings_theme": {
+    "rms_db": -43.2,
+    "vel_level_corr": 0.514663002783684,
+    "db_per_10_vel": 1.5523003589125874,
+    "vel_bright_corr": 0.4408990306614019,
+    "attack_ms": 336.5,
+    "floor_db": -31.6,
+    "hf_db": -18.8,
+    "n_notes": 9
+   },
+   "cello_pulse": {
+    "rms_db": -37.2,
+    "vel_level_corr": 0.7393198156249701,
+    "db_per_10_vel": 2.9916355706197124,
+    "vel_bright_corr": 0.020429091532627695,
+    "attack_ms": 242.0,
+    "floor_db": -28.2,
+    "hf_db": -45.0,
+    "n_notes": 33
+   },
+   "brass_low": {
+    "rms_db": -35.4,
+    "vel_level_corr": -0.3576177387632828,
+    "db_per_10_vel": -0.5565279635749433,
+    "vel_bright_corr": 0.7328066397375396,
+    "attack_ms": 59.4,
+    "floor_db": -34.2,
+    "hf_db": -35.8,
+    "n_notes": 4
+   },
+   "harp_arp": {
+    "rms_db": -38.3,
+    "vel_level_corr": 0.054476681646551194,
+    "db_per_10_vel": 0.30909727971243117,
+    "vel_bright_corr": 0.6659883506455468,
+    "attack_ms": 77.6,
+    "floor_db": -29.4,
+    "hf_db": -45.9,
+    "n_notes": 68
+   }
+  },
+  "vsco": {
+   "horn_theme": {
+    "rms_db": -30.2,
+    "vel_level_corr": 0.8371551379937511,
+    "db_per_10_vel": 1.2245983809701122,
+    "vel_bright_corr": 0.29643621932188047,
+    "attack_ms": 180.1,
+    "floor_db": -26.0,
+    "hf_db": -47.6,
+    "n_notes": 9
+   },
+   "strings_theme": {
+    "rms_db": -33.4,
+    "vel_level_corr": 0.6492138391844785,
+    "db_per_10_vel": 2.4275963118827733,
+    "vel_bright_corr": -0.3080508689427486,
+    "attack_ms": 284.2,
+    "floor_db": -30.0,
+    "hf_db": -12.3,
+    "n_notes": 9
+   },
+   "cello_pulse": {
+    "rms_db": -38.6,
+    "vel_level_corr": 0.81501697217652,
+    "db_per_10_vel": 2.831950940779743,
+    "vel_bright_corr": 0.18698388409611258,
+    "attack_ms": 106.9,
+    "floor_db": -19.6,
+    "hf_db": -33.7,
+    "n_notes": 33
+   },
+   "brass_low": {
+    "rms_db": -36.8,
+    "vel_level_corr": -0.0032426851571115438,
+    "db_per_10_vel": -0.011880651166320784,
+    "vel_bright_corr": 0.5133559344083768,
+    "attack_ms": 551.8,
+    "floor_db": -31.3,
+    "hf_db": -34.7,
+    "n_notes": 4
+   },
+   "harp_arp": {
+    "rms_db": -44.4,
+    "vel_level_corr": -0.15293162675282057,
+    "db_per_10_vel": -0.5268492761462696,
+    "vel_bright_corr": 0.5051934828155497,
+    "attack_ms": 77.9,
+    "floor_db": -22.5,
+    "hf_db": -34.0,
+    "n_notes": 68
+   }
+  }
+ },
+ "masking": {
+  "sf2": {
+   "horn_theme": 59.0,
+   "strings_theme": 70.0,
+   "cello_pulse": 75.3,
+   "brass_low": 86.4,
+   "harp_arp": 70.8,
+   "_pairs": {
+    "horn_theme/strings_theme": 1.4,
+    "horn_theme/cello_pulse": 4.3,
+    "horn_theme/brass_low": 2.6,
+    "horn_theme/harp_arp": 5.0,
+    "strings_theme/cello_pulse": 2.5,
+    "strings_theme/brass_low": 6.3,
+    "strings_theme/harp_arp": 2.8,
+    "cello_pulse/brass_low": 7.4,
+    "cello_pulse/harp_arp": 11.6,
+    "brass_low/harp_arp": 4.9
+   }
+  },
+  "vsco": {
+   "horn_theme": 94.6,
+   "strings_theme": 93.1,
+   "cello_pulse": 76.3,
+   "brass_low": 58.7,
+   "harp_arp": 32.7,
+   "_pairs": {
+    "horn_theme/strings_theme": 4.0,
+    "horn_theme/cello_pulse": 5.0,
+    "horn_theme/brass_low": 7.1,
+    "horn_theme/harp_arp": 4.5,
+    "strings_theme/cello_pulse": 2.4,
+    "strings_theme/brass_low": 4.8,
+    "strings_theme/harp_arp": 2.5,
+    "cello_pulse/brass_low": 5.9,
+    "cello_pulse/harp_arp": 7.3,
+    "brass_low/harp_arp": 6.2
+   }
+  },
+  "vsco_matched": {
+   "horn_theme": 54.3,
+   "strings_theme": 77.5,
+   "cello_pulse": 87.0,
+   "brass_low": 83.5,
+   "harp_arp": 72.1,
+   "_pairs": {
+    "horn_theme/strings_theme": 2.6,
+    "horn_theme/cello_pulse": 4.8,
+    "horn_theme/brass_low": 8.1,
+    "horn_theme/harp_arp": 8.3,
+    "strings_theme/cello_pulse": 3.5,
+    "strings_theme/brass_low": 5.2,
+    "strings_theme/harp_arp": 3.9,
+    "cello_pulse/brass_low": 6.5,
+    "cello_pulse/harp_arp": 9.8,
+    "brass_low/harp_arp": 9.1
+   }
+  }
+ },
+ "mix": {
+  "sf2": {
+   "lr_corr": 0.36,
+   "crest_db": 18.0,
+   "low_mid_200_500_db": -3.5,
+   "mud_ratio_db": 6.4,
+   "presence_1k_4k_db": -9.8,
+   "hf_4k_db": -30.0,
+   "floor_db": -20.9,
+   "flutter_60_300": -19.5,
+   "flutter_300_1500": -23.0
+  },
+  "vsco": {
+   "lr_corr": 0.76,
+   "crest_db": 15.9,
+   "low_mid_200_500_db": -4.0,
+   "mud_ratio_db": 3.6,
+   "presence_1k_4k_db": -7.6,
+   "hf_4k_db": -19.2,
+   "floor_db": -23.1,
+   "flutter_60_300": -17.4,
+   "flutter_300_1500": -21.7
+  },
+  "vsco_matched": {
+   "lr_corr": 0.4,
+   "crest_db": 14.9,
+   "low_mid_200_500_db": -3.9,
+   "mud_ratio_db": 4.1,
+   "presence_1k_4k_db": -8.1,
+   "hf_4k_db": -24.0,
+   "floor_db": -19.5,
+   "flutter_60_300": -15.7,
+   "flutter_300_1500": -19.2
+  }
+ }
+}

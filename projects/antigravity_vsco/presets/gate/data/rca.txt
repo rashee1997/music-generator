@@ -1,0 +1,6 @@
+[UNKNOWN] tempo.audio  -  no analyzer for this row yet
+    measured 122.7 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.5x the median); beat tracker said 129.2; four-quarter drift 65.2 BPM reported, not decisive
+    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
+    tolerance: bounded relaxation exists: tol_bpm 2.0 (range 1.0..5.0), tol_pct 2.0 (range 1.0..5.0), drift_bpm 2.0 (range 1.0..5.0), octave_ok 0.0 (range 0.0..1.0)
+    do next (code): the measured tempo disagrees with the declared one: either the tempo map is wrong or the beat tracker locked onto a subdivision - if it is the tracker, record a measured skip with its reason in the score `gate`
+

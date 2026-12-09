@@ -375,8 +375,12 @@ def research_block_problems(sheet):
     return bad
 
 
+NOT_SHEETS = ('composer_brief.json', 'notes.json')   # direction/ files with their own checkers (composer_brief.py, notes_plan.py)
+
+
 def direction_problems(project):
-    sheets = sorted((project / 'direction').glob('*.json')) if (project / 'direction').is_dir() else []
+    sheets = sorted(s for s in (project / 'direction').glob('*.json') if s.name not in NOT_SHEETS) \
+        if (project / 'direction').is_dir() else []
     if not sheets:
         return ['no direction/*.json (copy templates/direction_sheet.json and fill it)']
     last = []

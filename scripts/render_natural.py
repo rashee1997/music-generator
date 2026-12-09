@@ -713,7 +713,7 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
             _count('sfz_fallback')
             return None
         raise RuntimeError(f'track "{name}": {ex}')
-    _record(name, sfz=f"{blk['library']}/{blk['patch']}")
+    _record(name, sfz=f"{blk['library']}/{blk.get('instrument') or blk.get('patch')}")
     tilt = _tilt_block(tr, inst_cfg, name)
     if tilt and _is_wet_track(tr, inst_cfg):   # a recorded library is not flat: the tilt law is for one-layer banks
         tilt = None
@@ -1475,13 +1475,14 @@ _CODE_HASH = None
 # Every module whose code can change a stem's bytes. The five files this used to hash left the vocal engine,
 # the physical-scene core, the sound model, the spatial engine and the presets loader out: editing any of them
 # returned a stale stem from the cache, which is the one thing a cache keyed on code must never do.
-_RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'environment.py', 'humanize.py', 'vocals.py',
+_RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'sfz_py.py', 'environment.py', 'humanize.py', 'vocals.py',
                 'sound_model.py', 'clone_instrument.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
                 'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py', 'spectral_model.py',
                 'engine_data.py', '../references/data/presets/spectral/spectral.json',
                 '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
-                '../references/data/presets/performance/performance.json')   # a family's behaviour is code and data of the stem
+                '../references/data/presets/performance/performance.json',
+                '../references/data/vocal-engine-data/defaults.json')   # a family's behaviour is code and data of the stem
 # `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
 # loudspeaker, object and ambisonic deliverables, so a fix to one of them used to throw away every cached stem of every project
 _RENDER_PACKAGES = ('vocal_engine', 'phys_core', 'env_engine', 'sfx_engine', 'spatial_hrtf',
@@ -1500,7 +1501,9 @@ def _code_hash():
 def _sfz_patch_id(tr):
     """For a track played from an SFZ library: the resolved patch file, its size and mtime. Installing, replacing or
     removing a library changes the stem without touching the score or the code, so it belongs in the key. None for any
-    other track. Resolves the way sfz_render.render does (the first installed of the block and its alternatives)."""
+    other track. Resolves the way sfz_render.render does (the first installed of the block and its alternatives).
+    A block expanded from a library preset carries the library's articulation map and `play` options: they change the
+    bytes as much as the patch does, so the expanded block is part of the identity too."""
     try:
         import sfz_libs
         import sfz_render
@@ -1511,6 +1514,18 @@ def _sfz_patch_id(tr):
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
         if not blk:
             return None
+        blk = sfz_render.expand_block(blk)
+        expanded = json.loads(json.dumps(blk, sort_keys=True, default=str))
+        if blk.get('articulations'):                       # every patch the part can play is in the key
+            found = []
+            for patch in sorted(set(blk['articulations'].values())):
+                try:
+                    path = sfz_libs.find_patch(blk['library'], patch)
+                except (LookupError, SystemExit):
+                    continue
+                st = os.stat(path)
+                found.append([str(path), st.st_size, int(st.st_mtime)])
+            return {'patches': found or 'unresolved', 'block': expanded}
         for lib, patch in sfz_libs.block_choices(blk):
             if not lib or not patch:
                 continue
@@ -1519,7 +1534,7 @@ def _sfz_patch_id(tr):
             except (LookupError, SystemExit):
                 continue
             st = os.stat(path)
-            return [str(path), st.st_size, int(st.st_mtime)]
+            return {'patches': [str(path), st.st_size, int(st.st_mtime)], 'block': expanded}
         return 'unresolved'
     except Exception:
         return 'unresolved'

@@ -163,6 +163,7 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `sfz_libs.py`, `sfz_render.py`, `sfz_py.py` | SFZ libraries (install per project) and the renderer that plays them: `sfizz_render` when installed, the built-in Python engine `sfz_py.py` (parser + sampler, no binary) when it is not |
 | `part_profile.py` | per-track `sf2_dry` / `recorded_wet` resolver (explicit `library_profile`, `sfz` backend, library name, bank layers) and the project mode the render prints |
 | `spectral_model.py` | `analyse` a recorded note into partials and noise; `spectral/1` presets resynthesise any pitch, length, dynamic and vibrato from recordings |
+| `notes_plan.py` | the notes of every instrument from `direction/notes.json`: sections with declared tension and devices, checked (ranges, articulations, a tense section that sounds consonant) and built into the score |
 | `phrase.py`, `idioms.py`, `candidates.py`, `composer_brief.py` | compose first: motifs and developments as phrases, orchestral figures varied on every repeat, ranked developments, the one-page brief and its check |
 | `helpers/ir_convert.py`, `mix_engine/measured_ir.py` | a measured room impulse response as the shared reverb (array recordings decoded to a cardioid pair) |
 | `sfz_catalog.py` | the catalog of 14 open SFZ libraries: list, search, recommend what a score is missing, install, `alternatives` fallback chain |

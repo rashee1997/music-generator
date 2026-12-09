@@ -407,6 +407,7 @@
     "inhale_max_s": 1.1,
     "inhale_peak_db": -26.0,
     "inhale_floor_db": -44.0,
+    "inhale_floor_hold_s": 1.5,
     "inhale_crossfade_ms": 60.0,
     "release_peak_db": -36.0,
     "inhale_band_hz": [
@@ -1041,6 +1042,10 @@
     "breathing.inhale_floor_db": [
       -90,
       -20
+    ],
+    "breathing.inhale_floor_hold_s": [
+      -1,
+      30
     ],
     "breathing.inhale_crossfade_ms": [
       0,

@@ -77,4 +77,45 @@ lessons:
   fix: remove loop_seconds; cut the master at duration_s with a short squared fade (60.0 s, -80.6 dBFS, 52.5 dB decay). The 48-bar arrangement can still be looped by an engine at 60 s
   avoid: using loop_seconds on a cue with a long reverb tail; the fold moves the tail into the first bar
   evidence: projects/redline_apex, render4.log, 2026-12-04
+- id: E11
+  title: 'VSCO sounds like a weak FM radio: random round-robin takes stacked'
+  keywords: [VSCO, lorand, hirand, random round robin, phasing, comb filter, chorus, FM radio, sfz_py, stacked takes]
+  symptom: staccato, spiccato and pizzicato VSCO parts sound hollow, chorused and phasey, like a detuned radio
+  cause: sfz_py ignored lorand/hirand, so both takes of every random round robin played on every note (40 regions in VSCO 2 CE)
+  check: sfz_py.STATS rand_selected counts one per note; tests/test_sfz_py_v2.py test_lorand_plays_one_take_per_note
+  fix: 'fixed in sfz_py 2.0: one seeded random draw per note-on selects one take'
+  evidence: tests/test_sfz_py_v2.py; 2026-12-09
+- id: E12
+  title: a long VSCO note stops dead in the middle
+  keywords: [VSCO, abrupt silence, sample ran out, no loop, auto_loop, sustain, dropout, DC hold, smpl chunk]
+  rows: [stem.dropout, stem.dead]
+  symptom: a held string or horn note goes silent after 4-15 s, sometimes with a thump at the release
+  cause: VSCO samples have no loops; sfz_py held the last sample value past the end of the file, and WAV smpl loops were never read
+  check: sfz_py.STATS sample_ran_out > 0 in the render log
+  fix: sfz_py reads smpl loops, fades a run-out sample, and the vsco2_ce preset sets play.auto_loop (crossfaded loop of the steady middle)
+  evidence: tests/test_sfz_py_v2.py; horn 20 s note holds -26 dB
+- id: E13
+  title: VSCO library had no patches at all
+  keywords: [vsco2_ce, ref master, SFZ branch, no .sfz, find_patch, library_fetch, sparse checkout]
+  symptom: every vsco2_ce patch lookup fails and parts fall back or error
+  cause: the shipped sfzlib preset cloned ref master, which holds only WAV files; the 75 .sfz patches live on the SFZ branch
+  fix: vsco2_ce.json source.ref is SFZ, root empty, a core part fetches /*.sfz; play an instrument by name (sfz.instrument), never guess a patch
+  evidence: 2026-12-09 git ls-tree of both branches
+- id: E14
+  title: a keyswitch patch is silent
+  keywords: [keyswitch, sw_default, sw_last, KS patch, silent, Violin-KS, articulation]
+  symptom: a *-KS.sfz part renders silence until some note in the keyswitch range is played
+  cause: sfz_py ignored sw_default, so no region matched before a keyswitch
+  fix: sfz_py 2.0 starts from sw_default; a note's art picks a keyswitch from the block's keyswitches map. Prefer sfz.instrument (one patch per articulation) on VSCO
+  evidence: tests/test_sfz_py_v2.py test_sw_default_sounds_before_any_keyswitch
+- id: E15
+  title: A rebuilt score is not the delivered score until every post-step is replayed
+  keywords: [arrange, harmony_fit, rebuild, copy project, horn, resolution]
+  rows: [harmonic_resolution_feel]
+  symptom: A copied project rebuilt from its arrangement failed harmonic_resolution_feel on the horn (6 of 8 unresolved), while the delivered score passed the same row.
+  cause: The delivered score had a harmony_fit pass on the horn after arrange.py (STATUS said so in prose; no command was recorded), so arrange.py alone gave 9 different horn notes.
+  check: Diff the rebuilt score against the delivered one track by track before changing anything; only the post-processed tracks differ.
+  fix: Find the post-step from the diff (beats 32-52 and 78.5-106.5 on horn_theme), replay it, confirm the rebuild equals the delivered score exactly, and write the full build command in STATUS.md.
+  avoid: Relaxing the row, or editing the horn by hand to pass it.
+  evidence: projects/antigravity_vsco STATUS.md build order; harmony_fit.py --window 32:52 --window 78.5:106.5 reproduces antigravity_theme_after's score byte for byte.
 ---

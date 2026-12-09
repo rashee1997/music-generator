@@ -21,6 +21,8 @@ Rows
     preflight.range         FAIL  a note is above or below the sampled range of its SFZ patch (it plays silent or stretched)
     preflight.composer_brief WARN no direction/composer_brief.json; FAIL an incomplete brief or a hook not played where it
                                   says; WARN a part that repeats more than max_copy_share of its bars exactly
+    preflight.notes_plan    INFO no direction/notes.json; FAIL a plan error (range, schema) or a section declared tense
+                                  that the score plays consonant; WARN a copied repeat, a flat velocity run, an unknown art
     preflight.sfx_length    FAIL  a one-shot's event is cut before its sound has played 75 % of its length (the cut is a click)
     preflight.section_edge  WARN  a sparse sound starts in one section and its tail runs into another that has none of its events
     preflight.unison        WARN  two instruments hold the same pitch above middle C for three beats or more (beating, roughness)
@@ -165,6 +167,8 @@ def default_patch_range(block, project_dir=None):
     """The sounding key range of an instrument preset's `sfz` block, or None when the library is not installed."""
     try:
         import sfz_libs
+        import sfz_render
+        block = sfz_render.expand_block(block)        # a library `instrument` resolves to its default patch
         eff = sfz_libs.effective_block(block, project_dir)
         path = sfz_libs.find_patch(eff['library'], eff['patch'], project_dir)
     except Exception:
@@ -539,6 +543,18 @@ def full_checks(score, project_dir=None, **kw):
     return rows
 
 
+def _sung(track, preset, name):
+    """True when the renderer plays this track with the formant vocal engine, not a SoundFont bank: the same test
+    render_natural makes (`synthesis: formant` on the track or its preset, or a vocal preset of that name)."""
+    if track.get('synthesis') == 'formant' or (preset or {}).get('synthesis') == 'formant':
+        return True
+    try:
+        import presets
+        return bool(presets.find_vocal(name))
+    except Exception:
+        return False
+
+
 def performance_rows(score, lookup):
     """`preflight.performance_features`: the performance features a piece declares against what the part can deliver.
 
@@ -589,6 +605,8 @@ def performance_rows(score, lookup):
         preset = _preset(lookup, kind, name) or {}
         if preset.get('sfz') or t.get('sfz'):
             continue                                    # the SFZ path has real layers and its own articulation gate
+        if _sung(t, preset, name):
+            continue                                    # the vocal engine plays it (render_natural's vocal_cfg): no bank
         try:
             want = bp.wanted(t, preset)
         except ValueError as exc:
@@ -676,6 +694,8 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += choir_layer_rows(score, lookup)
     rows += performance_rows(score, lookup)
     rows += brief_rows(score, project_dir)
+    import notes_plan
+    rows += notes_plan.preflight_rows(score, project_dir)
     import preflight_levels
     rows += preflight_levels.checks(score)
     import roughness_forecast

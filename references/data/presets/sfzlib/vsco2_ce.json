@@ -1,29 +1,412 @@
 {
   "name": "vsco2_ce",
-  "character": "VSCO 2 Community Edition (Versilian): CC0 multisampled orchestra and world instruments as WAV + SFZ, chamber and hall sets. Strongest open orchestral source; play via SFZ (sfz_py/sfizz) or convert vetted patches to SF2 with soundbank_build.py after audit.",
+  "character": "VSCO 2 Community Edition (Versilian): CC0 multisampled chamber orchestra as WAV + SFZ, recorded in a room. Each articulation is its own patch (sustain, staccato, spiccato, pizzicato, tremolo, mute); dynamics are VELOCITY layers (2-10 per patch), not a modwheel crossfade; short notes carry random (lorand) or sequential round robin; nothing is looped, so a note longer than its 4-15 s recording needs auto_loop.",
   "type": "library",
   "licence": "CC0 1.0",
   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "share_alike": false,
   "attribution": "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0",
   "homepage": "https://versilian-studios.com/vsco-community",
-  "families": ["strings", "brass", "woodwinds", "percussion", "keys", "world"],
-  "verified": false,
+  "families": [
+    "strings",
+    "brass",
+    "woodwinds",
+    "percussion",
+    "harp",
+    "keys"
+  ],
+  "verified": true,
   "source": {
     "kind": "git",
     "repo": "https://github.com/sgossner/VSCO-2-CE.git",
-    "ref": "master",
-    "root": "."
+    "ref": "SFZ",
+    "root": ""
   },
   "entry": ".",
   "parts": {
-    "strings": {"what": "violins, violas, cellos, basses, ensembles, pizzicato, tremolo", "paths": ["Strings"], "size_mb": 0},
-    "brass": {"what": "horn, trumpet, trombone, tuba", "paths": ["Brass"], "size_mb": 0},
-    "woodwinds": {"what": "flute, oboe, clarinet, bassoon", "paths": ["Woodwinds"], "size_mb": 0},
-    "percussion": {"what": "orchestral percussion, timpani, bass drum; the mallets live here too", "paths": ["Percussion", "VSCO 1 Percussion"], "size_mb": 0},
-    "keys": {"what": "piano, organ, harpsichord", "paths": ["Keys"], "size_mb": 0},
-    "misc": {"what": "one-shots and world colours", "paths": ["Miscellania Raw"], "size_mb": 0}
+    "core": {
+      "what": "the 75 .sfz patches (always fetched)",
+      "paths": [
+        "/*.sfz"
+      ],
+      "size_mb": 1
+    },
+    "strings": {
+      "what": "violin, viola, cello sections; solo violin; solo contrabass; harp",
+      "paths": [
+        "Strings"
+      ],
+      "size_mb": 1500
+    },
+    "brass": {
+      "what": "F horn, trumpet (open and muted), tenor trombone, tuba",
+      "paths": [
+        "Brass"
+      ],
+      "size_mb": 600
+    },
+    "woodwinds": {
+      "what": "piccolo, flute, oboe, clarinet, bassoon",
+      "paths": [
+        "Woodwinds"
+      ],
+      "size_mb": 500
+    },
+    "percussion": {
+      "what": "timpani (hits and rolls), glockenspiel, marimba, xylophone, tubular bells, GM-style kit",
+      "paths": [
+        "Percussion"
+      ],
+      "size_mb": 400
+    },
+    "keys": {
+      "what": "upright pianos and organ",
+      "paths": [
+        "Keys"
+      ],
+      "size_mb": 600
+    }
   },
-  "default_parts": ["strings"],
-  "notes": "Fetched with scripts/library_fetch.py vsco2_ce --part strings (the whole library is 2.3 GB). `verified` stays false until scripts/library_ingest.py --name vsco2_ce --licence 'CC0 1.0' --licence-read has scanned a real copy on this machine and written its `patches` menu. Chamber/hall sets resolve as recorded_wet (part_profile): they already hold their room, do not re-room them. Samples stay in the project (libs/), never committed."
+  "default_parts": [
+    "core",
+    "strings",
+    "brass",
+    "woodwinds",
+    "percussion",
+    "keys"
+  ],
+  "trim_db": 0.0,
+  "play": {
+    "auto_loop": {
+      "start_frac": 0.3,
+      "end_frac": 0.75,
+      "xfade_s": 0.4,
+      "min_loop_s": 0.8
+    },
+    "min_release_s": 0.25,
+    "same_key": "release",
+    "same_key_release_s": 0.15,
+    "interp": "cubic",
+    "sub_hp": 0.5
+  },
+  "instruments": {
+    "violins": {
+      "family": "strings",
+      "range": [
+        55,
+        86
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "ViolinEnsSusVib",
+        "sustain_soft": "ViolinEnsSusVib-Quiet",
+        "spiccato": "ViolinEnsSpic",
+        "staccato": "ViolinEnsSpic",
+        "pizz": "ViolinEnsPizz",
+        "tremolo": "ViolinEnsTrem"
+      },
+      "notes": "Section top is D6 (86). For a line above it use solo_violin (to C7) or flute/piccolo doubling."
+    },
+    "violas": {
+      "family": "strings",
+      "range": [
+        48,
+        86
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "ViolaEnsSusVib",
+        "sustain_soft": "ViolaEnsSusVib-Quiet",
+        "spiccato": "ViolaEnsSpic",
+        "staccato": "ViolaEnsSpic",
+        "pizz": "ViolaEnsPizz",
+        "tremolo": "ViolaEnsTrem"
+      }
+    },
+    "celli": {
+      "family": "strings",
+      "range": [
+        36,
+        77
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "CelloEnsSusVib",
+        "sustain_soft": "CelloEnsSusVib-Quiet",
+        "spiccato": "CelloEnsSpic",
+        "staccato": "CelloEnsSpic",
+        "pizz": "CelloEnsPizz",
+        "tremolo": "CelloEnsTrem"
+      }
+    },
+    "contrabass": {
+      "family": "strings",
+      "range": [
+        24,
+        60
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "ContrabassSusVB",
+        "sustain_nv": "ContrabassSusNV",
+        "sustain_soft": "ContrabassSusVB-Quiet",
+        "spiccato": "ContrabassSpic",
+        "staccato": "ContrabassSpic",
+        "pizz": "ContrabassPizz",
+        "tremolo": "ContrabassTrem"
+      },
+      "notes": "A SOLO bass, not a section: layer with celli an octave up or double it for weight."
+    },
+    "solo_violin": {
+      "family": "strings",
+      "range": [
+        55,
+        96
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "SViolinVib",
+        "sustain_soft": "SViolinVib-Quiet",
+        "spiccato": "SViolinSpic",
+        "staccato": "SViolinSpic",
+        "pizz": "SViolinPizz",
+        "tremolo": "SViolinTrem"
+      }
+    },
+    "harp": {
+      "family": "harp",
+      "range": [
+        28,
+        101
+      ],
+      "default": "pluck",
+      "articulations": {
+        "pluck": "Harp"
+      }
+    },
+    "horn": {
+      "family": "brass",
+      "range": [
+        33,
+        77
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "FHornSus",
+        "staccato": "FHornStac",
+        "marcato": "FHornStac",
+        "muted": "FHornMute",
+        "stopped": "FHornMute"
+      },
+      "notes": "8 velocity layers: the brassy top layer only sounds at v >= 95, so a climax must be WRITTEN loud."
+    },
+    "trumpet": {
+      "family": "brass",
+      "range": [
+        52,
+        84
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "TrumpetSus",
+        "sustain_vib": "TrumpetSusVib",
+        "staccato": "TrumpetStac",
+        "marcato": "TrumpetStac",
+        "muted": "TrumpetStraightMuteSus",
+        "harmon": "TrumpetHarmonMuteSus"
+      }
+    },
+    "trombone": {
+      "family": "brass",
+      "range": [
+        34,
+        70
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "TromboneSus",
+        "sustain_vib": "TromboneVib",
+        "staccato": "TromboneStac",
+        "marcato": "TromboneStac"
+      }
+    },
+    "tuba": {
+      "family": "brass",
+      "range": [
+        29,
+        62
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "TubaSus",
+        "staccato": "TubaStac",
+        "marcato": "TubaStac"
+      }
+    },
+    "piccolo": {
+      "family": "woodwinds",
+      "range": [
+        67,
+        94
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "PiccoloSus",
+        "staccato": "PiccoloStac"
+      }
+    },
+    "flute": {
+      "family": "woodwinds",
+      "range": [
+        60,
+        96
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "FluteSusVib",
+        "sustain_nv": "FluteSusNV",
+        "expressive": "FluteExpVib",
+        "staccato": "FluteStac"
+      }
+    },
+    "oboe": {
+      "family": "woodwinds",
+      "range": [
+        58,
+        89
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "OboeSusVib",
+        "sustain_nv": "OboeSusNV",
+        "staccato": "OboeStac"
+      }
+    },
+    "clarinet": {
+      "family": "woodwinds",
+      "range": [
+        50,
+        90
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "ClarinetSus",
+        "staccato": "ClarinetStac"
+      }
+    },
+    "bassoon": {
+      "family": "woodwinds",
+      "range": [
+        34,
+        75
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "BassoonSus",
+        "sustain_vib": "BassoonVib",
+        "staccato": "BassoonStac"
+      }
+    },
+    "timpani": {
+      "family": "percussion",
+      "range": [
+        36,
+        60
+      ],
+      "default": "hit",
+      "articulations": {
+        "hit": "Timpani",
+        "roll": "TimpaniRolls",
+        "tremolo": "TimpaniRolls"
+      }
+    },
+    "glockenspiel": {
+      "family": "percussion",
+      "range": [
+        67,
+        96
+      ],
+      "default": "hit",
+      "articulations": {
+        "hit": "Glockenspiel"
+      }
+    },
+    "marimba": {
+      "family": "percussion",
+      "range": [
+        41,
+        96
+      ],
+      "default": "hit",
+      "articulations": {
+        "hit": "Marimba"
+      }
+    },
+    "tubular_bells": {
+      "family": "percussion",
+      "range": [
+        60,
+        79
+      ],
+      "default": "hit",
+      "articulations": {
+        "hit": "TubularBells"
+      }
+    },
+    "orch_perc": {
+      "family": "percussion",
+      "range": [
+        32,
+        104
+      ],
+      "default": "hit",
+      "articulations": {
+        "hit": "GM-StylePerc"
+      },
+      "notes": "GM drum-map keys: bass drum 35/36, snare 38, crash 49, tam-tam/gong and suspended cymbal on the kit's cymbal keys. play.sub_hp is off here: a drum-map key is a slot, not a fundamental.",
+      "play": {
+        "sub_hp": null
+      }
+    },
+    "piano": {
+      "family": "keys",
+      "range": [
+        24,
+        103
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "VSUpright1",
+        "sustain_soft": "UprightPiano"
+      },
+      "notes": "Measured from the patch regions: VSUpright1 24-103 with 4 velocity layers; UprightPiano 21-108 with 3 (a second, duller upright). An upright, not a concert grand: say so in the report."
+    },
+    "organ": {
+      "family": "keys",
+      "range": [
+        36,
+        96
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "OrganLoud",
+        "sustain_soft": "OrganQuiet"
+      },
+      "notes": "Measured: 36-96, one velocity layer each (velocity changes level only); OrganQuiet is the softer registration. A pipe organ recorded in its room."
+    },
+    "organ_pedal": {
+      "family": "keys",
+      "range": [
+        36,
+        66
+      ],
+      "default": "sustain_soft",
+      "articulations": {
+        "sustain": "OrganLoudPedal",
+        "sustain_soft": "OrganQuietPedal"
+      },
+      "notes": "Measured: 36-66, one velocity layer; the pedal division, for a floor under the orchestra. MEASURED noise: the loud pedal stop (OrganLoudPedal, Rode_Pedal_04.wav) carries the organ's wind noise in the recording, a noise floor -10.5 dB under the note (20th-percentile spectral floor, 4096-point STFT), heard as wind in a mix when it is held under a whole piece; the quiet pedal (OrganQuietPedal) measures -33.9 dB and the other VSCO sustain patches -28 to -42 dB. Default is the quiet stop; use the loud one only for a short, loud swell."
+    }
+  },
+  "notes": "Patch menu measured 2026-12-09 from the SFZ branch (scripts/sfz_py.py parse of every .sfz: key range, velocity layers, round robin, release). The shipped preset used to clone ref 'master', which holds only WAVs: no .sfz existed, so every VSCO patch lookup failed. Ranges are the sampled ranges, not the instruments' full written ranges. Play an instrument with {\"sfz\": {\"library\": \"vsco2_ce\", \"instrument\": \"celli\"}}: each note's `art` picks its patch from `articulations` (sfz_render.expand_block). It is a chamber-sized library: for a large-orchestra weight, double sections at the octave and write the loud velocity layer. The room is in the recording (part_profile resolves it recorded_wet). Samples stay in the project (libs/), never committed. sub_hp 0.5 (sfz_py play option): every pitched voice is high-passed one octave under its fundamental. Measured on this library (2026-12, quietest 10 % of 50 ms windows of each sample, Welch spectrum): the upright piano's floor sits at a 75 Hz median with 90 % of its energy under 520 Hz, the contrabass tremolo and trombone floors are almost all under 200 Hz; rendered, the piano parts carried a pitchless 30-300 Hz band under notes at 600-1000 Hz for the whole piece."
 }

@@ -1,0 +1,49 @@
+{
+  "name": "cello_pulse",
+  "description": "Cellos playing a steady eighth-note pulse on the root and fifth, the engine under the cue.",
+  "character": "Cellos playing a steady eighth-note pulse on the root and fifth, the engine under the cue.",
+  "gm": "cello",
+  "family": "bowed",
+  "role": "ostinato",
+  "humanize": {
+    "preset": "tight",
+    "timing_ms": 6.0,
+    "drift_ms": 6.0,
+    "vel_sigma": 5.0
+  },
+  "spatial": {
+    "azimuth": -80.0,
+    "elevation": 25.0,
+    "distance": 2.8,
+    "kind": "spot",
+    "binaural": true
+  },
+  "eq": [
+    {
+      "type": "hp",
+      "f": 60
+    }
+  ],
+  "gain_db": -3,
+  "reverb": 0.2,
+  "articulation": {
+    "overlap_ms": 70.0,
+    "gate": 1.0,
+    "release_ms": 300.0
+  },
+  "sources": [
+    "KB cinematic-hybrid-scoring (a sustained organ or low-string bed, a pulse that keeps going, low brass at the turning points: per its section 2) | the part's job in the cue",
+    "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
+    "PATCH CHANGED from CelloEnsSpic (spiccato) to CelloEnsSusVib: the original GM design plays this pulse as sustained, connected eighths (measured: silent for 1.8 % of the written time in GM, 19.4 % with the spiccato patch). Notes join with a 60 ms crossfade (50 ms on a repeated pitch); the pulse is carried by the velocity accents.",
+    "VSCO 2 Community Edition (CC0, Versilian Studios; library preset references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions): instrument \"celli\" - VSCO cello ensemble: spiccato for the pulse, sustain for the held notes (each note names its art). No GM fallback: the piece is played by the library or not at all."
+  ],
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "celli",
+    "tail_s": 3.0,
+    "articulation_default": "spiccato"
+  },
+  "notes": [
+    "MEASURED: spatial.z_separation (render 11) read this part and sing_trombones holding 500-4000 Hz in the climax 15 deg apart at the same height; STARTING VALUE: elevation 0 -> 25 (strings lifted, low brass kept at 0, the row's own advice), 25 deg of height from the trombones"
+  ]
+}

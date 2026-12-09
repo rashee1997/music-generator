@@ -1,0 +1,183 @@
+{
+  "name": "choir_oohs",
+  "category": "choir_layered",
+  "phonetic_sound": "oo / oh / ah, opening with level",
+  "register_range": [
+    "C2",
+    "A5"
+  ],
+  "role": "pad",
+  "character": "Twelve modelled singers far behind and above the orchestra: a breathy high \"oo\" at the quiet entries, women and men in octaves as the orbit opens, the full \"ah\" only at the singularity.",
+  "sources": [
+    "vocal_choir_cinematic (shipped preset, the layered choir: KB theatrical-realism)",
+    "KB cinematic-hybrid-scoring section 2: a choir as a colour at the peak, not a pad under everything",
+    "ESTIMATE: azimuth, distance, level and the moving path are the GM part's values, kept so the 7.1 stage is unchanged; not re-measured",
+    "Played by the vocal engine (formant synthesis), not a sample library and not a SoundFont: say so in the report"
+  ],
+  "vowel": "u",
+  "expression": "cinematic",
+  "ensemble": {
+    "voices": 12,
+    "cohesion": 0.55,
+    "layers": [
+      {
+        "name": "air_high",
+        "voices": 4,
+        "select": "highest",
+        "shift": 12,
+        "vowel": "u",
+        "vel": [
+          1,
+          75
+        ],
+        "level_db": -4.0,
+        "pan_width": 0.8,
+        "distance_m": 4.0,
+        "overrides": {
+          "source": {
+            "register": "head",
+            "breathiness": 0.3
+          },
+          "vibrato": {
+            "depth_cents": 8.0,
+            "delay_s": 0.9
+          },
+          "tract": {
+            "formant_scale": 1.12
+          }
+        }
+      },
+      {
+        "name": "women",
+        "voices": 6,
+        "select": "highest",
+        "vowel": "u",
+        "vel": [
+          1,
+          127
+        ],
+        "level_db": 0.0,
+        "pan_width": 0.6,
+        "distance_m": 3.0,
+        "overrides": {
+          "source": {
+            "register": "modal"
+          },
+          "vibrato": {
+            "depth_cents": 18.0,
+            "delay_s": 0.5
+          }
+        }
+      },
+      {
+        "name": "altos",
+        "voices": 5,
+        "select": "middle",
+        "vowel": "u",
+        "vel": [
+          40,
+          127
+        ],
+        "level_db": -1.5,
+        "pan_width": 0.5,
+        "distance_m": 3.2,
+        "overrides": {
+          "tract": {
+            "formant_scale": 1.0
+          },
+          "vibrato": {
+            "depth_cents": 16.0
+          }
+        }
+      },
+      {
+        "name": "men",
+        "voices": 6,
+        "select": "lowest",
+        "shift": -12,
+        "vowel": "u",
+        "vel": [
+          40,
+          127
+        ],
+        "level_db": -0.5,
+        "pan_width": 0.6,
+        "distance_m": 3.4,
+        "overrides": {
+          "source": {
+            "register": "chest"
+          },
+          "tract": {
+            "formant_scale": 0.86
+          },
+          "vibrato": {
+            "depth_cents": 14.0
+          }
+        }
+      },
+      {
+        "name": "tutti_forte",
+        "voices": 8,
+        "select": "all",
+        "vowel": "a",
+        "vel": [
+          95,
+          127
+        ],
+        "level_db": 1.0,
+        "pan_width": 0.9,
+        "distance_m": 2.6,
+        "overrides": {
+          "source": {
+            "register": "chest",
+            "breathiness": 0.02
+          },
+          "technique": {
+            "singer_formant": 0.8
+          },
+          "dynamics": {
+            "timbre_follow": 0.7
+          },
+          "vibrato": {
+            "depth_cents": 30.0,
+            "rate_hz": 5.6
+          }
+        }
+      }
+    ]
+  },
+  "description": "A distant mixed choir on \"oo\" opening to \"oh\", doubling the top of the chord: a human glow over the peak.",
+  "gain_db": -9.5,
+  "reverb": 0.35,
+  "spatial": {
+    "azimuth": -110.0,
+    "elevation": 36.0,
+    "distance": 4.5,
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+      "spatial_role": "mover",
+      "doppler_strength": 0.0,
+      "keyframes": [
+        {
+          "bar": 9,
+          "azimuth": -110,
+          "elevation": 15,
+          "distance": 4.5
+        },
+        {
+          "bar": 13,
+          "azimuth": -110,
+          "elevation": 45,
+          "distance": 3.5
+        },
+        {
+          "bar": 16,
+          "azimuth": -110,
+          "elevation": 45,
+          "distance": 3.5
+        }
+      ]
+    }
+  }
+}

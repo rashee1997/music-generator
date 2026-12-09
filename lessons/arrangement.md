@@ -65,4 +65,30 @@ lessons:
   fix: arch that peaks at the written velocity (0.60-1.00); alternate drone voicings that share no pitch and overlap by 0.5 beat; keep the drone sounding under rests
   avoid: same-pitch re-attack of a held model note
   evidence: world_dawn_90
+- id: A09
+  title: a high-tension cue written as triads
+  keywords: [tension, dissonance, cluster, minor ninth, tritone, consonant, harmony_fit, roughness, notes plan, devices, thriller]
+  rows: [cochlear_roughness, preflight.notes_plan]
+  symptom: the brief asks for high tension and the cue sounds like a dark hymn
+  cause: 'every tool placed notes on the chord: idioms are scale degrees over a chord plan, harmony_fit moved semitone clashes onto chord tones, and the roughness row judged a cluster as a fault'
+  check: 'python scripts/notes_plan.py report <project>: tense% of each tense section'
+  fix: write direction/notes.json with sections (tension 0-1, devices) and the pitches of each part; use device phrases (semitone_cluster, minor_ninth_stack, polychord_tritone, octatonic_cell); build the score with notes_plan.py build. Tense sections keep their clashes in harmony_fit and are not judged by the roughness ceiling
+  evidence: scripts/notes_plan.py; tests/test_notes_plan.py
+- id: A10
+  title: a VSCO climax sounds polite
+  keywords: [VSCO, velocity layers, brass climax, horn ff, top layer, chamber orchestra, doubling, octave, weight]
+  symptom: the brass climax has no blare and the strings sound small
+  cause: VSCO dynamics are velocity layers; the brassy horn layer only sounds above v 95, and the library is chamber-sized
+  fix: write climax velocities 100-120 on brass, ramp with cresc or vel_step, double celli with contrabass an octave down and violins with flute/piccolo above D6
+  evidence: vsco2_ce.json instruments measured 2026-12-09
+- id: A11
+  title: 'Re-orchestrating an arranged score: build the tension into it, do not rewrite it'
+  keywords: [notes plan, into, arrange, meter_plan, re-orchestrate, vsco, climax, triad]
+  rows: [preflight.notes_plan, harmonic_resolution_feel]
+  symptom: 'An arrange.py piece (Antigravity) held a D-minor triad at its climax: Singularity measured 14% tense, Debris 0%.'
+  cause: The arrangement puts every bed on the section's chord. A plan measured alone missed the base's pedal, and its bars ignored the meter changes.
+  check: python3 scripts/notes_plan.py report <project> (with "into" set) before and after; the calm sections should not move.
+  fix: 'Keep the arrangement as the source of the theme and form; write only the tension parts in direction/notes.json with "into": "scores/<base>.json"; build arrange.py -> (harmony_fit as the original did) -> notes_plan.py build. Bars follow the score''s meter_plan. In the declared tense windows harmony_fit, the roughness ceiling and harmonic_resolution_feel keep the clash.'
+  avoid: Rewriting a whole arranged score into notes.json, or a cluster in every section to raise a number.
+  evidence: 'projects/antigravity_vsco: Singularity 14% -> 100%, Debris 0% -> 83%, Weightless and Drift 0% before and after.'
 ---

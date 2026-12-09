@@ -708,7 +708,7 @@
   "max_boost_db": 6.0,
   "min_recorded_layers": 3,
   "library_names": ["vsco", "versilian", "sonatina", "sso"],
-  "tail_gate": {"threshold_db": -55.0, "release_ms": 120.0, "ratio": 4.0}
+  "tail_gate": {"threshold_db": -55.0, "release_ms": 120.0, "ratio": 4.0, "attack_ms": 20.0, "detect_attack_ms": 5.0, "detect_release_ms": 80.0}
  },
  "sympathetic_resonance": {
   "enabled": false,
