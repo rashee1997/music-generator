@@ -34,12 +34,14 @@
   "sources": [
     "KB cinematic-hybrid-scoring (a pulse that keeps going, low brass and sub weight at the turning points, the last section a peak or a cliff: its section 2) | the part's job in the cue",
     "ESTIMATE: azimuth, distance, level and EQ are starting values for this piece, not measurements",
-    "VSCO 2 Community Edition (CC0, Versilian Studios; library preset references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions): instrument \"orch_perc\" - no taiko in VSCO 2 CE: the concert bass drum (GM-map key 36 in GM-StylePerc) plays the same hits. No GM fallback: the piece is played by the library or not at all."
+    "VSCO 2 Community Edition (CC0, Versilian Studios; library preset references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions): instrument \"orch_perc\" - no taiko in VSCO 2 CE: the concert bass drum (GM-map key 36 in GM-StylePerc) plays the same hits. No GM fallback: the piece is played by the library or not at all.",
+    "MEASURED: the stem peaked at 1.34 FS (stem.clipping) on the VSCO bass drum at v 111; trim_db -5.0 puts the peak near 0.75 FS before the mix."
   ],
   "mechanics_class": "struck",
   "sfz": {
     "library": "vsco2_ce",
     "instrument": "orch_perc",
-    "tail_s": 3.0
+    "tail_s": 3.0,
+    "trim_db": -5.0
   }
 }
