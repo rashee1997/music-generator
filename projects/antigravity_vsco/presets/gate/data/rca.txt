@@ -1,18 +1,6 @@
-[UNKNOWN] stem.tick on brass_low  -  no analyzer for this row yet
-    stem "brass_low": onset autocorrelation 0.58 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 16 strong onset(s) of 691, 8 on the grid, IOI CV 1.273; peak rise 5.54 dB at those onsets over 16 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[UNKNOWN] tempo.audio  -  no analyzer for this row yet
+    measured 122.7 BPM vs 64.0 (tolerance 2.0) from the onset-envelope autocorrelation (peak 6.5x the median); beat tracker said 129.2; four-quarter drift 65.2 BPM reported, not decisive
     fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
-    tolerance: bounded relaxation exists: rho 0.35 (range 0.2..0.6), min_events 6 (range 3..12), cv_max 0.05 (range 0.01..0.2), rise_db 3.0 (range 1.5..8.0), score_match_share 0.6 (range 0.3..0.95), tol_ms 40.0 (range 10.0..100.0)
-    do next (render): fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver
-
-[UNKNOWN] stem.clipping on horn_theme  -  no analyzer for this row yet
-    stem "horn_theme": 1884 sample(s) at/above 0.999 FS, 196 flat-top run(s)
-    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
-    tolerance: protected: no profile or score can change it, so the audio is the only fix
-    do next (render): the stem itself clips before the mix: lower that instrument's velocity or its preset gain, do not fix it in the master
-
-[UNKNOWN] stem.clipping on taiko_hits  -  no analyzer for this row yet
-    stem "taiko_hits": 272 sample(s) at/above 0.999 FS, 13 flat-top run(s)
-    fix here: measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause
-    tolerance: protected: no profile or score can change it, so the audio is the only fix
-    do next (render): the stem itself clips before the mix: lower that instrument's velocity or its preset gain, do not fix it in the master
+    tolerance: bounded relaxation exists: tol_bpm 2.0 (range 1.0..5.0), tol_pct 2.0 (range 1.0..5.0), drift_bpm 2.0 (range 1.0..5.0), octave_ok 0.0 (range 0.0..1.0)
+    do next (code): the measured tempo disagrees with the declared one: either the tempo map is wrong or the beat tracker locked onto a subdivision - if it is the tracker, record a measured skip with its reason in the score `gate`
 
