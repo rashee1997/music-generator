@@ -145,4 +145,13 @@ lessons:
   fix: The gate follows an envelope (block peaks at the control rate, 5/80 ms follower) and smooths its gain (20 ms down, release_ms up). Tests use sine tones, not DC, which never cross zero.
   avoid: Turning the gate off, or a master-side fix; test a level detector with DC only.
   evidence: tests/test_recorded_wet_dsp.py TailGate tone tests (fail on the old code); organ_chords flutter -21.4 -> -2.5 dB old, -21.3 new.
+- id: E19
+  title: The gate suite segfaulted on a numba cache shipped with librosa
+  keywords: [segfault, Stage 6, numba, librosa, localmax, estimate_tuning, cache, NUMBA_CACHE_DIR]
+  symptom: Stage 6 died silently on every render (dmesg segfault); test_tempo_octave segfaulted and test_chroma_analysis failed on a clean tree.
+  cause: librosa compiles with cache=True and the installed package carried .nbi/.nbc files built elsewhere; loading them crashed librosa.util.localmax (estimate_tuning -> piptrack). NUMBA_DISABLE_JIT does not help.
+  check: python3 -X faulthandler on the crashing entry point; repeat the call with NUMBA_CACHE_DIR set to a fresh directory.
+  fix: scripts/numba_cache.py sets NUMBA_CACHE_DIR to the repo's .cache/numba unless the user set one; pipeline.py, quality_gate.py and tests/conftest.py import it first.
+  avoid: Deleting files in site-packages (a new container brings them back) or skipping the chroma rows.
+  evidence: tests/test_tempo_octave.py and tests/test_chroma_analysis.py pass (15); the standalone gate's traceback in STATUS.md.
 ---

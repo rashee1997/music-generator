@@ -55,6 +55,7 @@ SKILL_DIR = os.path.dirname(SCRIPTS_DIR)
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
+import numba_cache  # noqa: F401,E402  (before anything imports numba or librosa)
 import cli_util
 import compose
 import cut_windows
