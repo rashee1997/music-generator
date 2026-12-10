@@ -178,7 +178,7 @@ def build_project(session, mapping=None, embed=True, include_notes=False, base_d
                                         key=int(n['p']), channel=0, vel=vel))
             if notes.notes:
                 notes_track = Utility.create_track(notes.name, {ContentType.NOTES}, MixerRole.REGULAR, 1.0, 0.5)
-                notes_track.channel.mute = None
+                notes_track.channel.mute = BoolParameter(value=True)
                 notes_track.channel.destination = master.channel
                 notes_track.channel.volume = RealParameter(value=0.0, unit=Unit.DECIBEL)
                 notes_track.color = colour
