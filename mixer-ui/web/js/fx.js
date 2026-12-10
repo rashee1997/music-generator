@@ -258,11 +258,16 @@ export function buildEffect(ctx, fx, library) {
     // the sweep is the one effect whose parameter follows the transport, so it is built here with its scheduler
     const f = ctx.createBiquadFilter(); f.type = p.kind; f.Q.value = p.q; f.frequency.value = p.f_start_hz;
     wetIn.connect(f); f.connect(wetOut);
-    sweep = (when, span) => {
+    // `frac` of the sweep has already gone by (the playhead is inside it): start from where the sweep is now
+    sweep = (when, span, frac = 0) => {
+      const a = Math.max(20, p.f_start_hz), z = Math.max(20, p.f_end_hz);
+      const at = p.curve === 'linear' ? a + frac * (z - a) : a * Math.pow(z / a, frac);
       f.frequency.cancelScheduledValues(0);
-      f.frequency.setValueAtTime(p.f_start_hz, when);
-      if (p.curve === 'linear') f.frequency.linearRampToValueAtTime(p.f_end_hz, when + Math.max(0.01, span));
-      else f.frequency.exponentialRampToValueAtTime(Math.max(20, p.f_end_hz), when + Math.max(0.01, span));
+      f.frequency.setValueAtTime(at, when);
+      const left = span * (1 - frac);
+      if (left <= 0) return;
+      if (p.curve === 'linear') f.frequency.linearRampToValueAtTime(z, when + Math.max(0.01, left));
+      else f.frequency.exponentialRampToValueAtTime(z, when + Math.max(0.01, left));
     };
   }
   const mix = p.mix == null ? 1 : p.mix;
@@ -285,8 +290,8 @@ export function buildEffect(ctx, fx, library) {
     }
     if (sweep) {
       const span = (isFinite(end) ? end : start + 8) - start;
-      if (pos <= start) sweep(now + (start - pos), span);
-      else sweep(now - (pos - start), span);
+      if (pos <= start) sweep(now + (start - pos), span, 0);
+      else sweep(now, span, Math.min(1, (pos - start) / Math.max(1e-6, span)));
     }
   }
   schedule(0, ctx.currentTime);

@@ -5,6 +5,7 @@
 import { api } from './api.js';
 import { AudioEngine } from './audio.js';
 import { detect, frames } from './mess.js';
+import { editedKeys, editedScenes, pathOf, sceneAt } from './motion.js';
 import { createStage } from './stage.js';
 import { h, renderMaster, renderTrack } from './strip.js';
 import { createTimeline } from './timeline.js';
@@ -15,11 +16,11 @@ const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', count
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
 const colorOf = (t) => ROLE_COLOR[t.role] || '#c9d1e6';
-const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix'];
+const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys'];
 
 const st = {
   projects: [], pid: null, S: null, lib: null, tel: null,
-  edits: {}, masterChain: null, origMaster: [], selected: null, ab: false,
+  edits: {}, sceneEdits: {}, masterChain: null, origMaster: [], selected: null, ab: false,
   F: null, M: null, past: [], future: [],
 };
 const audio = new AudioEngine();
@@ -29,17 +30,54 @@ let stage = null, timeline = null;
 function original(t) {
   const stel = st.tel && st.tel.stems && st.tel.stems[t.name];
   return { gain_db: t.gain_db ?? 0, send: t.send ?? 0, widen: t.widen ?? 0, spatial: t.spatial || {}, eq_mix: t.eq_mix || [],
-    fx_mix: t.fx_mix || [], pan: t.pan, library_profile: t.library_profile, stage_gain_db: stel ? stel.stage_gain_db : 0 };
+    fx_mix: t.fx_mix || [], keys: {}, pan: t.pan, library_profile: t.library_profile, stage_gain_db: stel ? stel.stage_gain_db : 0 };
 }
 function valuesOf(t) {
   const o = original(t);
   return st.ab ? o : Object.assign(o, st.edits[t.name] || {});
 }
-const changed = () => Object.keys(st.edits).length + (st.masterChain ? 1 : 0);
+const changed = () => Object.keys(st.edits).length + Object.keys(st.sceneEdits).length + (st.masterChain ? 1 : 0);
 
-function snapshot() { return JSON.stringify({ e: st.edits, m: st.masterChain }); }
+// ------------------------------------------------------------------------------------------------ what moves
+// A moving part's path (motion.js: the engine's sampled path, or a PCHIP through the edited keys) and the rooms over
+// time. Both exist only on the ambisonic bus; on any other route every part stays at its place and one room plays.
+const hoa = () => !!(st.S && st.S.space && st.S.space.route && st.S.space.route.hoa);
+const pathCache = new Map();
+function pathOfTrack(t) {
+  if (!t.motion || !hoa()) return null;
+  const keys = valuesOf(t).keys || {}, k = JSON.stringify(keys);
+  const c = pathCache.get(t.name);
+  if (c && c.k === k && c.S === st.S) return c.fn;
+  const fn = pathOf(t.motion, keys, (st.S.mix || {}).immersive);
+  pathCache.set(t.name, { k, S: st.S, fn });
+  return fn;
+}
+function scenesNow() { return editedScenes((st.S && st.S.space && st.S.space.scenes) || [], st.ab ? {} : st.sceneEdits); }
+function placeNow(t) {
+  const p = pathOfTrack(t);
+  return p ? p(audio.position()) : (valuesOf(t).spatial || {});
+}
+let lastRoom = -1, lastPathKey = '';
+function refreshMotion(force) {
+  if (!st.S || !stage) return;
+  const sc = scenesNow(), i = sc.length > 1 && hoa() ? sceneAt(sc, audio.position()) : -1;
+  if (force || i !== lastRoom) { stage.setRoom(i >= 0 ? sc[i] : (sc[0] && sc[0].geometry && hoa() ? sc[0] : null)); lastRoom = i; }
+  const key = JSON.stringify([st.selected, st.ab, Object.fromEntries(st.S.tracks.filter((t) => t.motion).map((t) => [t.name, valuesOf(t).keys]))]);
+  if (force || key !== lastPathKey) {
+    lastPathKey = key;
+    stage.setPaths(st.S.tracks.filter((t) => pathOfTrack(t)).map((t) => {
+      const fn = pathOfTrack(t), pts = [];
+      for (let x = 0; x <= st.S.duration_s; x += 0.25) { const p = fn(x); pts.push([p.azimuth, p.elevation, p.distance]); }
+      return { name: t.name, color: colorOf(t), points: pts, keys: editedKeys(t.motion, valuesOf(t).keys), selected: t.name === st.selected };
+    }));
+  }
+  stage.update(placeNow);
+}
+function refresh() { pathCache.clear(); refreshMotion(true); scheduleMess(); renderPanel(); updateBar(); timeline && timeline.draw(); }
+
+function snapshot() { return JSON.stringify({ e: st.edits, m: st.masterChain, s: st.sceneEdits }); }
 function remember() { st.past.push(snapshot()); if (st.past.length > 200) st.past.shift(); st.future = []; }
-function restore(s) { const x = JSON.parse(s); st.edits = x.e; st.masterChain = x.m; audio.masterChain = st.masterChain || st.origMaster; audio.rebuildAll(); refresh(); }
+function restore(s) { const x = JSON.parse(s); st.edits = x.e; st.masterChain = x.m; st.sceneEdits = x.s || {}; audio.masterChain = st.masterChain || st.origMaster; audio.rebuildAll(); refresh(); }
 function undo() { if (!st.past.length) return; st.future.push(snapshot()); restore(st.past.pop()); toast('Undone'); }
 function redo() { if (!st.future.length) return; st.past.push(snapshot()); restore(st.future.pop()); toast('Redone'); }
 
@@ -51,20 +89,44 @@ function edit(t, patch, opts = {}) {
   for (const k of Object.keys(cur)) if (JSON.stringify(cur[k]) === JSON.stringify(o[k])) delete cur[k];
   if (Object.keys(cur).length) st.edits[t.name] = cur; else delete st.edits[t.name];
   if (opts.rebuild) audio.buildTrack(t); else audio.setLevel(t);
-  stage && stage.update(valuesOf);
+  if ('keys' in patch) { refreshMotion(); timeline && timeline.draw(); }
+  stage && stage.update(placeNow);
   if (!opts.light) scheduleMess();
   updateBar();
   if (opts.rerender) renderPanel();
 }
 function commit() { pendingMemo = false; }
 
+// one key of a moving part (keys: {<index>: {azimuth, elevation, distance}} over the preset's keyframes)
+function editKey(t, index, patch, opts = {}) {
+  const cur = Object.assign({}, valuesOf(t).keys || {});
+  cur[index] = Object.assign({}, cur[index] || {}, patch);
+  edit(t, { keys: cur }, Object.assign({ rebuild: true }, opts));
+}
+
+// one room of the space (scene index, or "base" for the room before the first scene)
+let roomTimer = null;
+function editScene(key, patch) {
+  if (!pendingMemo) { remember(); pendingMemo = true; }
+  const orig = ((st.S.space || {}).scenes || []).find((x) => (x.index == null ? 'base' : x.index) === key) || {};
+  const was = { transition_s: orig.fade_s, level_db: orig.level_db, hf_decay: orig.hf_decay,
+    width_m: (orig.geometry || {}).width_m, depth_m: (orig.geometry || {}).depth_m, height_m: (orig.geometry || {}).height_m };
+  const cur = Object.assign({}, st.sceneEdits[key] || {}, patch);
+  for (const k of Object.keys(cur)) if (cur[k] === was[k]) delete cur[k];
+  if (Object.keys(cur).length) st.sceneEdits[key] = cur; else delete st.sceneEdits[key];
+  clearTimeout(roomTimer); roomTimer = setTimeout(() => audio.rebuildAll(), 300);    // new rooms: new impulse responses
+  refreshMotion(true); timeline.draw(); scheduleMess(); updateBar();
+}
+
 // ------------------------------------------------------------------------------------------------ mess
 let messTimer = null;
 function scheduleMess() { clearTimeout(messTimer); messTimer = setTimeout(computeMess, 200); }
 function computeMess() {
   if (!st.S) return;
-  st.F = frames(st.S, st.tel, valuesOf, audio.ctx);
-  st.M = detect(st.S, st.F, valuesOf);
+  const sc = scenesNow();
+  const opts = { pathOf: hoa() ? pathOfTrack : null, rtAt: hoa() && sc.length > 1 ? (x) => sc[sceneAt(sc, x)].rt60 || 0 : null };
+  st.F = frames(st.S, st.tel, valuesOf, audio.ctx, opts);
+  st.M = detect(st.S, st.F, (t) => valuesOf(t), opts);
   timeline.setData(st.S, st.F, st.M, valuesOf, colorOf);
   stage.setCrowd(st.M.issues.filter((i) => i.kind === 'crowd').map((i) => i.stems));
   renderIssues();
@@ -90,7 +152,7 @@ function renderIssues() {
 function goIssue(i) {
   const t = st.S.tracks.find((x) => x.name === i.stems[0]);
   if (t) select(t);
-  if (i.kind !== 'crowd') { timeline.focus(i.t0, i.t1); audio.seek(i.t0); timeline.setTime(i.t0); }
+  if (i.kind !== 'crowd' || i.moving) { timeline.focus(i.t0, i.t1); audio.seek(i.t0); timeline.setTime(i.t0); }
 }
 
 // ------------------------------------------------------------------------------------------------ panel
@@ -98,7 +160,7 @@ function toggleMute(t) { t._mute = !t._mute; audio.refreshMutes(); scheduleMess(
 function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); }
 function select(t) {
   st.selected = t ? t.name : null;
-  stage.setSelected(st.selected); stage.update(valuesOf); timeline.setSelected(st.selected);
+  stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
   renderPanel();
 }
 function renderPanel() {
@@ -106,7 +168,10 @@ function renderPanel() {
   const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
   if (!st.S) return;
   if (!t) {
+    const sc = scenesNow();
     renderMaster(el, { session: st.S, library: st.lib, masterChain: st.masterChain || st.origMaster, volume: audio.volume,
+      scenes: sc, current: sc.length > 1 ? sceneAt(sc, audio.position()) : 0, onScene: editScene, onCommit: commit,
+      onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
       onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); } });
     return;
@@ -119,6 +184,8 @@ function renderPanel() {
     onMute: () => toggleMute(t),
     onSolo: () => toggleSolo(t),
     onPreviewBypass: () => audio.buildTrack(t),
+    onKey: (i, patch) => editKey(t, i, patch),
+    onGo: (x) => { audio.seek(x); timeline.setTime(x); refreshMotion(); renderPanel(); },
   });
 }
 
@@ -143,7 +210,7 @@ async function openProject(pid, score) {
   setBusy('Loading project…');
   try {
     const [S, lib] = await Promise.all([api.session(pid, score), st.lib ? st.lib : api.fxLibrary()]);
-    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.past = []; st.future = []; st.selected = null; st.ab = false;
+    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; pathCache.clear(); st.past = []; st.future = []; st.selected = null; st.ab = false;
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
     if (S.telemetry_available) { try { st.tel = await api.telemetry(pid); } catch { /* computed later */ } }
@@ -151,7 +218,8 @@ async function openProject(pid, score) {
     history.replaceState(null, '', `?${new URLSearchParams(Object.assign(Object.fromEntries(new URLSearchParams(location.search)), { project: pid }))}`);
     await audio.load(S, lib, valuesOf);
     if (audio.mode === 'stems') { await audio.loadStems((i, n) => setBusy(`Loading stems ${i}/${n}…`)); }
-    stage.setData(S.tracks, valuesOf, colorOf, S.space);
+    stage.setData(S.tracks, placeNow, colorOf, S.space);
+    refreshMotion(true);
     timeline.fit();
     computeMess(); select(null); updateBar();
     const sc = $('score'), list = S.scores || [];
@@ -179,6 +247,7 @@ function payload(dry) {
     for (const k of EDIT_KEYS) if (k in e) tracks[name][k] = k === 'fx_mix' ? clean(e[k]) : k === 'eq_mix' ? clean(e[k]) : e[k];
   }
   const p = { dry_run: dry, tracks, score: st.S.score_file };
+  if (Object.keys(st.sceneEdits).length) p.scenes = st.sceneEdits;
   if (st.masterChain) p.master_fx = clean(st.masterChain);
   return p;
 }
@@ -199,7 +268,7 @@ async function save() {
     if (!res.ok) return toast(res.problems.join('; '), true);
     toast(`Saved ${res.written.length} file(s)`);
     const keep = st.selected;
-    st.edits = {}; st.masterChain = null;
+    st.edits = {}; st.sceneEdits = {}; st.masterChain = null;
     await openProjectQuiet(keep);
   } catch (e) { toast(e.message, true); }
 }
@@ -207,13 +276,14 @@ async function save() {
 async function openProjectQuiet(keep) {
   const pos = audio.position();
   const S = await api.session(st.pid, st.S && st.S.score_file);
-  st.S = S; st.origMaster = S.mix.master_fx || []; audio.masterChain = st.origMaster;
+  st.S = S; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.origMaster;
   if (S.telemetry_available) { try { st.tel = await api.telemetry(st.pid); } catch { /* */ } }
   const bufs = audio.buffers;
   await audio.load(S, st.lib, valuesOf);
   audio.buffers = bufs; audio.pos0 = pos;
   if (audio.mode === 'stems' && !bufs.size) await audio.loadStems();
-  stage.setData(S.tracks, valuesOf, colorOf, S.space);
+  stage.setData(S.tracks, placeNow, colorOf, S.space);
+  refreshMotion(true);
   computeMess(); select(S.tracks.find((t) => t.name === keep) || null); updateBar();
 }
 
@@ -278,6 +348,7 @@ function modal(title, body, okText) {
 function tick() {
   const t = audio.position();
   $('time').textContent = fmt(t);
+  if (st.S && (audio.playing || t !== tick.last)) { tick.last = t; refreshMotion(); }
   if (audio.playing) {
     timeline.setTime(t);
     stage.meters((n) => audio.levelDb(n));
@@ -297,7 +368,18 @@ function togglePlay() {
 async function main() {
   stage = await createStage($('stage'), {
     onSelect: (t) => select(t),
-    onMove: (t, sp) => { edit(t, { spatial: Object.assign({}, valuesOf(t).spatial, sp) }, { rebuild: true }); if (st.selected === t.name) renderPanel(); },
+    onMove: (t, sp) => {
+      const keys = pathOfTrack(t) ? editedKeys(t.motion, valuesOf(t).keys) : [];
+      if (keys.length) {                    // a moving part: the drag moves the key nearest the playhead, heard at that key
+        const now = audio.position(), k = keys.reduce((a, b) => (Math.abs(b.t - now) < Math.abs(a.t - now) ? b : a));
+        if (Math.abs(k.t - now) > 0.05) {
+          audio.seek(k.t); timeline.setTime(k.t);
+          toast(`Moving key ${k.index + 1} (${k.anchor.section || `${k.t} s`}) of ${t.name}: the playhead jumped to it`);
+        }
+        editKey(t, k.index, sp);
+      } else edit(t, { spatial: Object.assign({}, valuesOf(t).spatial, sp) }, { rebuild: true });
+      if (st.selected === t.name) renderPanel();
+    },
     onCommit: commit,
   });
   $('stagekind').textContent = stage.kind === '3d' ? '3D' : 'top view (3D library not loaded)';
@@ -306,7 +388,9 @@ async function main() {
     onSelect: (t) => t && select(t),
     onMute: toggleMute,
     onSolo: toggleSolo,
+    scenes: scenesNow,
   });
+  audio.pathOf = pathOfTrack; audio.scenesOf = scenesNow;
   $('score').addEventListener('change', (e) => openProject(st.pid, e.target.value));
   audio.onEnded = () => { $('play').textContent = '▶'; };
   $('project').addEventListener('change', (e) => openProject(e.target.value));
@@ -329,7 +413,7 @@ async function main() {
   $('play').addEventListener('click', togglePlay);
   $('stop').addEventListener('click', () => { audio.stop(); $('play').textContent = '▶'; timeline.setTime(0); });
   $('route').addEventListener('change', (e) => audio.setRoute(e.target.value));
-  $('ab').addEventListener('click', () => { st.ab = !st.ab; audio.rebuildAll(); stage.update(valuesOf); scheduleMess(); renderPanel(); updateBar(); toast(st.ab ? 'Hearing the saved mix (B)' : 'Hearing your changes (A)'); });
+  $('ab').addEventListener('click', () => { st.ab = !st.ab; pathCache.clear(); audio.rebuildAll(); refreshMotion(true); scheduleMess(); renderPanel(); updateBar(); toast(st.ab ? 'Hearing the saved mix (B)' : 'Hearing your changes (A)'); });
   $('undo').addEventListener('click', undo); $('redo').addEventListener('click', redo);
   $('save').addEventListener('click', save); $('render').addEventListener('click', render);
   $('telemetry').addEventListener('click', telemetry);

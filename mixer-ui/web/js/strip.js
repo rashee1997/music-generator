@@ -4,6 +4,9 @@
 
 import { bandNode } from './audio.js';
 import { SUPPORT, withDefaults } from './fx.js';
+import { editedKeys } from './motion.js';
+
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -50,7 +53,11 @@ export function renderTrack(el, o) {
 
   const sp = v.spatial || {};
   const setSp = (k) => (x) => o.onChange({ spatial: Object.assign({}, v.spatial, { [k]: x }) }, { rebuild: true });
+  const moving = !!t.motion;
   el.append(h('details', { open: true }, h('summary', {}, 'Level and place'),
+    moving ? h('div', { class: 'note' }, (t.preset || {}).kind === 'hybrids'
+      ? 'This part moves (see Movement). Left/Right, Height and Distance below are its rest place. Loudness, Echo and Spread are not saved for a hybrid: its preset holds placement only.'
+      : 'This part moves (see Movement): Left/Right, Height and Distance below are its rest place.') : '',
     slider('Loudness', v.gain_db ?? 0, -30, 12, 0.5, 'dB', (x) => o.onChange({ gain_db: x }), o.onCommit, 'gain_db: the part\'s level after its gain stage'),
     slider('Echo', v.send ?? 0, 0, 1, 0.01, '', (x) => o.onChange({ send: x }), o.onCommit, 'reverb: how much of the part goes to the shared room'),
     slider('Spread', v.widen ?? 0, 0, 1, 0.01, '', (x) => o.onChange({ widen: x }, { light: true }), o.onCommit, 'widen: stereo spread of the part (render only; the preview keeps its width)'),
@@ -58,6 +65,7 @@ export function renderTrack(el, o) {
     slider('Height', sp.elevation ?? 0, -30, 90, 1, '°', setSp('elevation'), o.onCommit, 'spatial.elevation'),
     slider('Distance', sp.distance ?? 1.5, 0.5, 12, 0.1, 'm', setSp('distance'), o.onCommit, 'spatial.distance: further is quieter, darker and wetter (the engine\'s distance law)')));
 
+  if (t.motion) el.append(movementSection(o));
   el.append(toneSection(o));
   el.append(fxSection('Effects', o, {
     readOnly: [
@@ -74,6 +82,63 @@ export function renderTrack(el, o) {
   }
 }
 
+// ------------------------------------------------------------------------------------------------ movement (keyframes)
+function movementSection(o) {
+  const { track: t, values: v } = o, m = t.motion;
+  const keys = editedKeys(m, v.keys);
+  const route = (o.session.space || {}).route || {};
+  const box = h('details', { open: true }, h('summary', {}, `Movement · ${keys.length ? `${keys.length} keys` : m.mode}`),
+    h('div', { class: 'note' },
+      route.hoa ? '' : h('b', {}, 'This mix does not use the ambisonic bus, so the render keeps this part still. '),
+      m.mode === 'keyframes'
+        ? `The part travels between these places on a smooth curve that passes through each one (the engine's PCHIP path). Fastest move ${m.max_deg_per_s ?? '?'}°/s.`
+        : `A ${m.mode} path, drawn from the preset; edit it in the preset file.`,
+      m.anchored ? ' It is held within a few degrees of its rest place (a low part has no direction cue that survives motion).' : '',
+      m.doppler ? ` Doppler ${m.doppler} (the render only).` : '',
+      ' Drag the part on the stage to move the key nearest the playhead.'));
+  for (const k of keys) {
+    const at = k.anchor.section ? `${k.anchor.section}${k.anchor.bar ? ` bar ${k.anchor.bar}` : ''}` : k.anchor.bar ? `bar ${k.anchor.bar}` : `${k.t}s`;
+    const set = (ax) => (x) => o.onKey(k.index, { [ax]: x });
+    const near = o.now && Math.abs(o.now() - k.t) < 0.05;
+    box.append(h('div', { class: `keyrow ${near ? 'here' : ''}` },
+      h('div', { class: 'keyhead' }, h('b', {}, `Key ${k.index + 1}`), ` · ${at} · ${mmss(k.t)}`, h('div', { class: 'grow' }),
+        h('button', { title: 'Move the playhead to this key', onclick: () => o.onGo(k.t) }, 'Go')),
+      slider('Left ↔ Right', k.azimuth, -180, 180, 1, '°', set('azimuth'), o.onCommit, `keyframes[${k.index}].azimuth`),
+      slider('Height', k.elevation, -30, 90, 1, '°', set('elevation'), o.onCommit, `keyframes[${k.index}].elevation`),
+      slider('Distance', k.distance, 0.5, 12, 0.1, 'm', set('distance'), o.onCommit, `keyframes[${k.index}].distance`)));
+  }
+  return box;
+}
+
+// ------------------------------------------------------------------------------------------------ the room over time
+function roomSection(o) {
+  const s = o.session, sp = s.space || {}, scenes = o.scenes || [];
+  const route = sp.route || {};
+  const box = h('details', { open: true }, h('summary', {}, `Room over time · ${scenes.length} rooms`),
+    h('div', { class: 'note' },
+      route.hoa ? '' : h('b', {}, 'This mix does not use the ambisonic bus: the render keeps one room. '),
+      `The space "${sp.name}" changes as the piece goes: each room fades in over its time and replaces the one before. `,
+      'Decay marked "auto" is worked out by the engine from the box and its materials (Eyring), so a new size changes it at the next render. ',
+      sp.path ? h('i', {}, `Saved to ${sp.path}.`) : ''));
+  scenes.forEach((sc, i) => {
+    const key = sc.index == null ? 'base' : sc.index, g = sc.geometry, set = (k) => (x) => o.onScene(key, { [k]: x });
+    const mats = sc.materials ? Object.entries(sc.materials).map(([a, b]) => `${a} ${b}`).join(', ') : '';
+    const here = o.current === i;
+    box.append(h('div', { class: `keyrow ${here ? 'here' : ''}` },
+      h('div', { class: 'keyhead' }, h('b', {}, i === 0 ? `Start: ${sc.label}` : sc.label), ` · ${mmss(sc.start_s)}`, h('div', { class: 'grow' }),
+        h('button', { title: 'Move the playhead here', onclick: () => o.onGo(sc.start_s + (sc.fade_s || 0)) }, 'Go')),
+      h('div', { class: 'sub' }, `Decay ${sc.rt60 ?? '?'} s${sc.auto ? ' (auto)' : ''}${sc.resized ? ' → worked out again on save' : ''} · pre-delay ${sc.pre_delay_ms ?? '?'} ms`,
+        g ? ` · ${g.width_m}×${g.depth_m}×${g.height_m} m` : '', mats ? ` · ${mats}` : ''),
+      i > 0 ? slider('Fade in', sc.fade_s, 0.05, 8, 0.05, 's', set('transition_s'), o.onCommit, `scenes[${sc.index}].transition_s`) : '',
+      sc.level_db != null ? slider('Tail level', sc.level_db, -40, 0, 0.5, 'dB', set('level_db'), o.onCommit, 'late.level_db: how loud the room\'s tail is') : '',
+      sc.hf_decay != null ? slider('Tail darkness', sc.hf_decay, 0.05, 1.5, 0.01, '', set('hf_decay'), o.onCommit, 'late.hf_decay: lower = the highs die sooner') : '',
+      g ? slider('Width', g.width_m, 1, 400, 0.5, 'm', set('width_m'), o.onCommit, 'geometry.width_m') : '',
+      g ? slider('Length', g.depth_m, 1, 1000, 1, 'm', set('depth_m'), o.onCommit, 'geometry.depth_m') : '',
+      g ? slider('Height', g.height_m, 1, 200, 0.5, 'm', set('height_m'), o.onCommit, 'geometry.height_m') : ''));
+  });
+  return box;
+}
+
 // ------------------------------------------------------------------------------------------------ master panel
 export function renderMaster(el, o) {
   const { session: s } = o;
@@ -83,9 +148,10 @@ export function renderMaster(el, o) {
     h('div', { class: 'head' }, h('div', { class: 'swatch', style: 'background:#fff' }), h('div', {}, h('b', {}, 'Master'),
       h('div', { class: 'sub' }, `target ${(s.master || {}).lufs ?? '?'} LUFS, peak ${(s.master || {}).true_peak ?? '?'} dBTP, tone ${(s.master || {}).tone || 'neutral'}`))),
     h('div', { class: 'note' }, (s.mix || {}).character || '', h('br'),
-      h('i', {}, `Room: ${(s.space || {}).name || '—'} (${(s.space || {}).rt60 ?? '?'} s). The preview limits at the peak target; it does not normalise to the LUFS target as the render does.`)),
+      h('i', {}, `Room: ${(s.space || {}).name || '—'} (${(s.space || {}).rt60 ?? '?'} s on the stereo route${((s.space || {}).scenes || []).length > 1 ? '; it changes over time, below' : ''}). The preview limits at the peak target; it does not normalise to the LUFS target as the render does.`)),
     h('details', { open: true }, h('summary', {}, 'Listening'),
-      slider('Preview volume', o.volume, 0, 1.5, 0.01, '', o.onVolume, null, 'preview only; never saved'))),
+      slider('Preview volume', o.volume, 0, 1.5, 0.01, '', o.onVolume, null, 'preview only; never saved')));
+  if ((o.scenes || []).length > 1) el.append(roomSection(o));
   el.append(fxSection('Master effects', o, { readOnly: [], chain: o.masterChain, setChain: o.onMasterChain, session: s, library: o.library }));
   el.append(h('div', { class: 'note' }, `High-pass ${ms.highpass_hz ?? 24} Hz · glue ${ms.glue ? `${ms.glue.ratio}:1 at ${ms.glue.threshold_db} dB` : 'off'} · mix preset ${(s.mix || {}).path || '—'}`));
 }

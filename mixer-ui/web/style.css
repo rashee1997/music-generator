@@ -116,3 +116,9 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .tl-role { color: var(--sub); font-size: 10px; }
 .tl-ms { padding: 0 5px; font-size: 10px; line-height: 16px; }
 .tl-ms.on { background: #4a3a1a; border-color: #ffb84d; } .tl-ms.on.solo { background: #1a3a4a; border-color: #4dd2ff; }
+.tl-roomlabel { position: absolute; top: 102px; left: 8px; } .tl-gut { position: relative; }
+.keyrow { border-top: 1px solid #232a3d; padding: 6px 0 2px; }
+.keyrow.here { background: rgba(111,124,255,0.10); }
+.keyhead { display: flex; align-items: center; gap: 4px; font-size: 12px; margin-bottom: 2px; }
+.keyhead .grow { flex: 1; }
+.keyrow .sub { font-size: 11px; color: #8f99b5; margin-bottom: 4px; }

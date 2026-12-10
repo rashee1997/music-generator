@@ -160,6 +160,8 @@ def _grid(sess, tm, end_beat):
             tempos.append(dict(t=sec(pt[0]), bpm=float(pt[1])))
         except Exception:
             continue
+    if (not tempos or tempos[0]['t'] > 1e-6) and sess.get('bpm'):
+        tempos.insert(0, dict(t=0.0, bpm=float(sess['bpm'])))       # the ruler always opens with the score's tempo
     markers = []
     for m in sess.get('markers') or []:
         try:
@@ -213,7 +215,7 @@ def session(pid, score=None):
         stems_meta = _load_json(os.path.join(pdir, 'stems', 'stems.json'), {}) or {}
         fx_table = (mix_raw or {}).get('fx') or {}
         inst_eq = (mix_raw or {}).get('inst_eq') or {}
-        tracks = []
+        tracks, specs_for_motion = [], []
         for tr in sess.get('tracks') or []:
             tname = str(tr.get('name'))
             inst = str(tr.get('instrument') or tname)
@@ -259,6 +261,7 @@ def session(pid, score=None):
                 if key in fx_table:
                     shared_fx.append(dict(key=key, chain=_resolved_chain(fx_table[key], warnings, f'mix.fx.{key}')))
             pre = preset or {}
+            specs_for_motion.append(dict(tr, name=tname))
             tracks.append(dict(
                 name=tname, instrument=inst, inst_key=inst_key, role=tr.get('role'), role_source=tr.get('role_source'),
                 preset=dict(kind=kind, path=_show(src, pdir), owned=owned,
@@ -286,6 +289,24 @@ def session(pid, score=None):
         if any(t['stem'] for t in tracks):
             end_s = max([end_s] + [t['stem']['start_s'] + float(t['stem']['length_s'] or 0) for t in tracks if t['stem']])
         room = (space_cfg.get('room') or {}) if isinstance(space_cfg, dict) else {}
+        import motion
+        imm_resolved = mix_resolved.get('immersive') or {}
+        space_name = (sess.get('space') or {}).get('name')
+        try:
+            scene_list = motion.scenes(space_cfg if isinstance(space_cfg, dict) else {}, score, tm, warnings)
+            space_name = ((space_cfg.get('name') if isinstance(space_cfg, dict) else None) or score.get('space')
+                          or (sess.get('space') or {}).get('name'))
+            if scene_list and space_name:
+                scene_list[0]['label'] = space_name
+        except Exception as exc:
+            warnings.append(f'space scenes unavailable ({exc})')
+            scene_list = []
+        for t, spec in zip(tracks, specs_for_motion):
+            try:
+                t['motion'] = motion.track_path(spec, imm_resolved, score, end_s, warnings)
+            except Exception as exc:
+                warnings.append(f'{t["name"]}: path unavailable ({exc})')
+                t['motion'] = None
         out = dict(
             id=pid, name=name, path=pdir, title=sess.get('title'), bpm=score.get('bpm'), ts=sess.get('ts'), key=score.get('key'),
             mode=score.get('mode'), duration_s=round(end_s, 3), sample_rate=sess.get('sample_rate'),
@@ -296,9 +317,12 @@ def session(pid, score=None):
             sections=sections, hits=hits, dynamics=dyn,
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             master=dict(score.get('master') or {}),
-            space=dict(name=(sess.get('space') or {}).get('name'), rt60=room.get('rt60'),
+            # the space the mix resolver uses for THIS score (daw_session reads the first file in presets/spaces/)
+            space=dict(name=space_name, rt60=room.get('rt60'),
                        pre_delay_ms=room.get('pre_delay_ms'), hf_decay=room.get('hf_decay'),
-                       early_level=room.get('early_level'), binaural=space_cfg.get('binaural') if isinstance(space_cfg, dict) else None),
+                       early_level=room.get('early_level'), binaural=space_cfg.get('binaural') if isinstance(space_cfg, dict) else None,
+                       scenes=scene_list, route=motion.route(mix_resolved),
+                       path=_show((space_cfg or {}).get('_source'), pdir) if isinstance(space_cfg, dict) and space_cfg.get('_source') else None),
             mix=dict(path=_show(mix_path, pdir),
                      name=(mix_raw or {}).get('name') or score.get('mix_preset'),
                      character=(mix_raw or {}).get('character'),

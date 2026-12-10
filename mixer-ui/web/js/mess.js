@@ -7,6 +7,10 @@
 //
 // Thresholds: overlap_db / overlap_bands come from the mix preset's `diagnostics` (mix_defaults.json: 4 dB, 3 bands),
 // the active floor from `gain_staging.active_db` (-55 dB). The rest are starting values named in START below.
+//
+// Time-varying space (opts): `pathOf(track)` gives a moving part's place at any time, so its distance loss and its
+// crowding are judged frame by frame; `rtAt(t)` gives the decay of the room heard at t (a scene's own rt60), so an
+// echo is judged by the room it rings in.
 
 import { bandNode, directGain } from './audio.js';
 import { dbToGain } from './fx.js';
@@ -41,7 +45,7 @@ function eqOffsets(ctx, bands) {
 }
 
 // Per stem: {lvl: Float32Array[frames], band: Float32Array[frames*8], onsets: [s], active fraction}
-export function frames(session, telemetry, valuesOf, ctx) {
+export function frames(session, telemetry, valuesOf, ctx, opts = {}) {
   const n = Math.ceil((session.duration_s || 1) / HOP) + 1;
   const out = new Map();
   const law = (session.mix || {}).distance_law || {};
@@ -49,7 +53,10 @@ export function frames(session, telemetry, valuesOf, ctx) {
     const v = valuesOf(t);
     const eq = eqOffsets(ctx, [...((t.role_chain || {}).eq || []), ...(v.eq_mix || []), ...(t.eq_preset || [])]);
     const d = Math.max(0.5, (v.spatial || {}).distance ?? 1.5);
-    const shift = (v.gain_db || 0) + 20 * Math.log10(directGain(d, law)) + (t._mute ? -120 : 0);
+    const path = opts.pathOf ? opts.pathOf(t) : null;
+    const base = (v.gain_db || 0) + (t._mute ? -120 : 0);
+    const dist = new Float32Array(n).fill(20 * Math.log10(directGain(d, law)));
+    if (path) for (let f = 0; f < n; f++) dist[f] = 20 * Math.log10(directGain(Math.max(0.5, path(f * HOP).distance), law));
     const lvl = new Float32Array(n).fill(-120), band = new Float32Array(n * 8).fill(-120);
     let onsets = [];
     const tel = telemetry && telemetry.stems && telemetry.stems[t.name];
@@ -58,6 +65,7 @@ export function frames(session, telemetry, valuesOf, ctx) {
       for (let i = 0; i < tel.rms_db.length; i++) {
         const f = Math.floor((tel.start_frame + i) / r);
         if (f >= n) break;
+        const shift = base + dist[f];
         lvl[f] = Math.max(lvl[f], tel.rms_db[i] + sg + shift);
         for (let b = 0; b < 8; b++) band[f * 8 + b] = Math.max(band[f * 8 + b], tel.bands_db[i][b] + sg + shift + eq[b]);
       }
@@ -79,7 +87,7 @@ export function frames(session, telemetry, valuesOf, ctx) {
         if (vel > 0) onsets.push(s);
       }
       for (let f = 0; f < n; f++) {
-        let tot = 0;
+        let tot = 0; const shift = base + dist[f];
         for (let b = 0; b < 8; b++) {
           const p = pow[f * 8 + b];
           tot += p;
@@ -88,7 +96,8 @@ export function frames(session, telemetry, valuesOf, ctx) {
         lvl[f] = tot > 0 ? 10 * Math.log10(tot) + shift : -120;
       }
     }
-    out.set(t.name, { lvl, band, onsets, estimated: !tel });
+    out.set(t.name, { lvl, band, onsets, estimated: !tel,
+      place: path ? Array.from({ length: n }, (_, f) => path(f * HOP)) : null });
   }
   return { n, stems: out };
 }
@@ -105,12 +114,12 @@ function runs(flags, minLen = 2) {        // [[f0, f1]] of consecutive true fram
 
 function angle(a, b) {
   const r = Math.PI / 180;
-  const v = (s) => [Math.cos(s.el * r) * Math.sin(s.az * r), Math.sin(s.el * r), Math.cos(s.el * r) * Math.cos(s.az * r)];
+  const v = (s) => { const az = (s.azimuth ?? 0) * r, el = (s.elevation ?? 0) * r; return [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)]; };
   const x = v(a), y = v(b);
   return Math.acos(Math.max(-1, Math.min(1, x[0] * y[0] + x[1] * y[1] + x[2] * y[2]))) / r;
 }
 
-export function detect(session, F, valuesOf) {
+export function detect(session, F, valuesOf, opts = {}) {
   const mix = session.mix || {}, diag = mix.diagnostics || {};
   const overlapDb = diag.overlap_db ?? 4, overlapBands = diag.overlap_bands ?? 3;
   const floor = (mix.gain_staging || {}).active_db ?? -55;
@@ -151,45 +160,61 @@ export function detect(session, F, valuesOf) {
       fix: `Lower one of them, move them apart on the stage, or cut "${bands[0]}" on one with Tone.` });
   }
 
-  // 2 crowding: two parts at nearly the same place that play together and share bands
-  const place = (t) => { const s = valuesOf(t).spatial || {}; return { az: s.azimuth ?? 0, el: s.elevation ?? 0, d: s.distance ?? 1.5 }; };
+  // 2 crowding: two parts at nearly the same place, while both play, sharing bands. A moving part is placed frame by
+  // frame along its path, so two paths that cross are caught where they cross and nowhere else.
+  const still = (t) => { const s = valuesOf(t).spatial || {}; return { azimuth: s.azimuth ?? 0, elevation: s.elevation ?? 0, distance: s.distance ?? 1.5 }; };
+  const at = (t, s, f) => (s.place ? s.place[f] : still(t));
   for (let i = 0; i < tracks.length; i++) for (let j = i + 1; j < tracks.length; j++) {
     const A = tracks[i], B = tracks[j];
     if (RHYTHM_CENTRE.has(A.role) && RHYTHM_CENTRE.has(B.role)) continue;   // the floor centre is their seat by design
-    const pa = place(A), pb = place(B), ang = angle(pa, pb);
-    if (ang >= START.crowd_deg || Math.abs(pa.d - pb.d) >= START.crowd_m) continue;
-    const a = F.stems.get(A.name), b = F.stems.get(B.name);
-    let both = 0, either = 0, dot = 0, na = 0, nb = 0;
+    const a = F.stems.get(A.name), b = F.stems.get(B.name), moving = !!(a.place || b.place);
+    if (!moving) {
+      const pa = still(A), pb = still(B);
+      if (angle(pa, pb) >= START.crowd_deg || Math.abs(pa.distance - pb.distance) >= START.crowd_m) continue;
+    }
+    let both = 0, either = 0, dot = 0, na = 0, nb = 0, close = 0, angSum = 0;
     const flags = new Array(n).fill(false);
     for (let f = 0; f < n; f++) {
       const x = present(a, f), y = present(b, f);
       if (x || y) either++;
-      if (x && y) {
-        both++; flags[f] = true;
-        for (let q = 0; q < 8; q++) {
-          const u = dbToGain(a.band[f * 8 + q]), w = dbToGain(b.band[f * 8 + q]); dot += u * w; na += u * u; nb += w * w;
-        }
+      if (!(x && y)) continue;
+      both++;
+      const pa = at(A, a, f), pb = at(B, b, f), ang = angle(pa, pb);
+      if (ang >= START.crowd_deg || Math.abs(pa.distance - pb.distance) >= START.crowd_m) continue;
+      close++; angSum += ang; flags[f] = true;
+      for (let q = 0; q < 8; q++) {
+        const u = dbToGain(a.band[f * 8 + q]), w = dbToGain(b.band[f * 8 + q]); dot += u * w; na += u * u; nb += w * w;
       }
     }
-    if (!both || both / Math.max(1, either) < 0.2) continue;
-    const sim = dot / Math.sqrt(na * nb + 1e-30);
+    if (!close) continue;
+    if (!moving && both / Math.max(1, either) < 0.2) continue;
+    const rs = moving ? runs(flags, 3) : [[0, n]];
+    if (!rs.length) continue;
+    const sim = dot / Math.sqrt(na * nb + 1e-30), ang = angSum / close;
     const sev = (1 - ang / START.crowd_deg) * 0.5 + sim * 0.5;
     for (let f = 0; f < n; f++) if (flags[f]) heat.crowd[f] = Math.max(heat.crowd[f], sev);
-    issues.push({ kind: 'crowd', severity: sev, t0: 0, t1: session.duration_s, stems: [A.name, B.name],
-      text: `${A.name} and ${B.name} stand in the same spot (${ang.toFixed(0)}° apart) and blur into one`,
-      fix: 'Drag one of them left/right or up on the stage, or push one further back.' });
+    const when = moving ? ` while ${rs.slice(0, 2).map(([f0, f1]) => `${fmt(f0 * HOP)}–${fmt(f1 * HOP)}`).join(', ')}` : '';
+    issues.push({ kind: 'crowd', severity: sev, t0: moving ? rs[0][0] * HOP : 0, t1: moving ? rs[0][1] * HOP : session.duration_s,
+      stems: [A.name, B.name], moving,
+      text: `${A.name} and ${B.name} stand in the same spot (${ang.toFixed(0)}° apart)${when} and blur into one`,
+      fix: moving ? 'Move a keyframe of the moving part (stage drag at that moment, or its Movement keys) so the paths do not meet.'
+        : 'Drag one of them left/right or up on the stage, or push one further back.' });
   }
 
   // 3 reverb tail bleed: a part stops, its echo is still ringing when another part hits in the same bands
-  const rt = (session.space || {}).rt60 || 0;
+  const rt0 = (session.space || {}).rt60 || 0, rtAt = opts.rtAt || (() => rt0);
+  let rtMax = rt0;
+  for (let f = 0; f < n; f += 4) rtMax = Math.max(rtMax, rtAt(f * HOP));
   for (const A of tracks) {
     const v = valuesOf(A), a = F.stems.get(A.name);
     const fxRev = [...(A.fx_preset || []), ...(v.fx_mix || [])].filter((x) => x.type === 'reverb' && !x._bypass);
     const tails = [];
-    if (rt > 0 && (v.send || 0) > 0) tails.push([rt, 20 * Math.log10(v.send)]);
-    for (const x of fxRev) tails.push([x.decay_s ?? 1.8, x.wet_db ?? -12]);
-    if (!tails.length) continue;
-    const T = Math.max(...tails.map(([r, w]) => r * Math.max(0, w + START.tail_floor_db) / 60));
+    const fxTails = fxRev.map((x) => [x.decay_s ?? 1.8, x.wet_db ?? -12]);
+    const sendDb = (v.send || 0) > 0 ? 20 * Math.log10(v.send) : null;
+    const tailAt = (t) => Math.max(0, ...[...fxTails, ...(sendDb != null ? [[rtAt(t), sendDb]] : [])]
+      .map(([r, w]) => r * Math.max(0, w + START.tail_floor_db) / 60));
+    if (!fxTails.length && sendDb == null) continue;
+    const T = Math.max(...[...fxTails, ...(sendDb != null ? [[rtMax, sendDb]] : [])].map(([r, w]) => r * Math.max(0, w + START.tail_floor_db) / 60));
     if (T < 0.3) continue;
     // an exposed tail: the part goes quiet and stays quiet for at least min(T, 1 s); a tail under the part's own next
     // note is covered by that note
@@ -211,18 +236,19 @@ export function detect(session, F, valuesOf) {
       }
       if (dot / Math.sqrt(na * nb + 1e-30) < 0.5) continue;
       const hits = [];
-      for (const e of ends) for (const o of b.onsets) if (o > e + 0.05 && o < e + T) { hits.push([e, o]); break; }
+      for (const e of ends) { const Te = tailAt(e); if (Te < 0.3) continue; for (const o of b.onsets) if (o > e + 0.05 && o < e + Te) { hits.push([e, o, Te]); break; } }
       if (!hits.length) continue;
       const groups = [];
       for (const [e, o] of hits) {
         const g = groups[groups.length - 1];
         if (g && o - g.t1 < 4) g.t1 = o; else groups.push({ t0: e, t1: o });
       }
-      const sev = Math.min(1, T / 3) * Math.min(1, 0.4 + groups.length / 10);
+      const Tw = Math.max(...hits.map((x) => x[2]));
+      const sev = Math.min(1, Tw / 3) * Math.min(1, 0.4 + groups.length / 10);
       for (const g of groups) for (let f = Math.floor(g.t0 / HOP); f <= Math.min(n - 1, Math.ceil(g.t1 / HOP)); f++) heat.bleed[f] = Math.max(heat.bleed[f], sev);
       const when = groups.slice(0, 3).map((g) => fmt(g.t1)).join(', ') + (groups.length > 3 ? ` and ${groups.length - 3} more` : '');
       issues.push({ kind: 'bleed', severity: sev * 0.8, t0: groups[0].t0, t1: groups[0].t1, stems: [A.name, B.name],
-        text: `The echo of ${A.name} (~${T.toFixed(1)} s) is still ringing when ${B.name} comes in (${when})`,
+        text: `The echo of ${A.name} (~${Tw.toFixed(1)} s${opts.rtAt ? ' in that room' : ''}) is still ringing when ${B.name} comes in (${when})`,
         fix: `Less Echo on ${A.name}, or a shorter reverb in its effects.` });
     }
   }

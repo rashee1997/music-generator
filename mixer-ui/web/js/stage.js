@@ -2,6 +2,9 @@
 // a flat top view otherwise; both speak the same interface and the same engine convention:
 //   azimuth  degrees, 0 = front, + = right (the engine pans by sin(az));  elevation degrees, + = up;  distance metres >= 0.5
 // Drag a part to move it on the floor; Shift+drag (or the right column's Height) to raise it. Right-drag orbits, wheel zooms.
+// placeOf(track) is where a part is NOW (a moving part follows its path with the playhead); setPaths draws each moving
+// part's whole path with its keys; setRoom draws the room heard now as its box around the listener (the space
+// preset's geometry: x = width, -z = length ahead, y = height, the listener at geometry.listener).
 
 const RINGS = [1, 2, 3, 5, 8];
 const R = Math.PI / 180;
@@ -32,7 +35,7 @@ function threeStage(THREE, el, cb) {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
   const orbit = { yaw: 0, pitch: 0.75, dist: 13, target: new THREE.Vector3(0, 0, -1) };
   const place = () => {
     cam.position.set(orbit.target.x + orbit.dist * Math.sin(orbit.yaw) * Math.cos(orbit.pitch),
@@ -56,10 +59,43 @@ function threeStage(THREE, el, cb) {
   nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0, -0.27); head.add(nose); head.position.y = 0.1; scene.add(head);
   const room = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicMaterial({ color: 0x6f7cff, wireframe: true, transparent: true, opacity: 0.025 }));
   scene.add(room);
+  const box = new THREE.Group(); scene.add(box);
+  const paths = new THREE.Group(); scene.add(paths);
+  let roomKey = null;
   const crowdLines = new THREE.Group(); scene.add(crowdLines);
   const items = new Map();
   let selected = null, drag = null;
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+
+  function setRoom(sc) {
+    const g = sc && sc.geometry, k = g ? JSON.stringify([g, sc.label]) : null;
+    if (k === roomKey) return;
+    roomKey = k; box.clear(); room.visible = !g;
+    if (!g) return;
+    const L = g.listener, x0 = -L.x, x1 = g.width_m - L.x, y0 = -L.z, y1 = g.height_m - L.z, z0 = L.y, z1 = -(g.depth_m - L.y);
+    const geo = new THREE.BoxGeometry(x1 - x0, y1 - y0, Math.abs(z1 - z0));
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xb4bcff, transparent: true, opacity: 0.85 }));
+    edges.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, Math.abs(z1 - z0)).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x6f7cff, transparent: true, opacity: 0.08, side: THREE.DoubleSide }));
+    floor.position.set((x0 + x1) / 2, y0 + 0.01, (z0 + z1) / 2);
+    const lab = label(THREE, `${sc.label} · ${g.width_m}×${g.depth_m}×${g.height_m} m · ${sc.rt60 ?? '?'} s`, '#aab3ff');
+    lab.scale.multiplyScalar(2.2); lab.position.set(0, Math.min(y1, 4) + 0.6, Math.max(z1, -9));
+    box.add(edges, floor, lab);
+  }
+
+  function setPaths(list) {
+    paths.clear();
+    for (const p of list || []) {
+      const pts = p.points.map(([az, el, d]) => new THREE.Vector3(...toXYZ(az, el, d)));
+      paths.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: p.selected ? 0.9 : 0.35 })));
+      for (const k of p.keys) {
+        const m = new THREE.Mesh(new THREE.OctahedronGeometry(p.selected ? 0.14 : 0.09), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color) }));
+        m.position.set(...toXYZ(k.azimuth, k.elevation, k.distance)); paths.add(m);
+      }
+    }
+  }
 
   function setData(tracks, valuesOf, colorOf, space) {
     for (const it of items.values()) scene.remove(it.group);
@@ -82,7 +118,7 @@ function threeStage(THREE, el, cb) {
 
   function update(valuesOf) {
     for (const it of items.values()) {
-      const s = valuesOf(it.t).spatial || {};
+      const s = valuesOf(it.t) || {};
       const [x, y, z] = toXYZ(s.azimuth ?? 0, s.elevation ?? 0, s.distance ?? 1.5);
       it.ball.position.set(x, y, z); it.shadow.position.set(x, 0.01, z); it.lab.position.set(x, y + 0.5, z);
       it.stem.geometry.setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, y, z)]);
@@ -156,7 +192,7 @@ function threeStage(THREE, el, cb) {
   }
   new ResizeObserver(resize).observe(el); resize(); place();
   (function loop() { renderer.render(scene, cam); requestAnimationFrame(loop); })();
-  return { kind: '3d', setData, update, setCrowd, meters, setSelected: (n) => { selected = n; }, resize };
+  return { kind: '3d', setData, update, setCrowd, meters, setRoom, setPaths, setSelected: (n) => { selected = n; }, resize };
 }
 
 function label(THREE, text, color) {
@@ -172,7 +208,7 @@ function label(THREE, text, color) {
 function flatStage(el, cb) {
   const c = document.createElement('canvas'); el.appendChild(c);
   const g = c.getContext('2d');
-  let tracks = [], valuesOf = null, colorOf = null, selected = null, crowd = [], levels = new Map(), drag = null;
+  let tracks = [], valuesOf = null, colorOf = null, selected = null, crowd = [], levels = new Map(), drag = null, paths = [], roomSc = null;
   const scale = () => Math.min(c.width, c.height) / 2 / 9;
   const xy = (s) => { const [x, , z] = toXYZ(s.azimuth ?? 0, 0, (s.distance ?? 1.5) * Math.cos((s.elevation ?? 0) * R)); return [c.width / 2 + x * scale(), c.height / 2 + z * scale()]; };
   function draw() {
@@ -183,16 +219,27 @@ function flatStage(el, cb) {
     g.fillText('front', c.width / 2 - 12, 14 * dpr);
     g.fillStyle = '#c9d1e6'; g.beginPath(); g.arc(c.width / 2, c.height / 2, 6 * dpr, 0, 7); g.fill();
     if (!valuesOf) return;
+    const G = roomSc && roomSc.geometry;
+    if (G) {
+      const L = G.listener, k = scale();
+      g.strokeStyle = '#8f9bff'; g.strokeRect(c.width / 2 - L.x * k, c.height / 2 - (G.depth_m - L.y) * k, G.width_m * k, G.depth_m * k);
+      g.fillStyle = '#aab3ff'; g.fillText(`${roomSc.label} · ${G.width_m}×${G.depth_m} m`, c.width / 2 - L.x * k + 4, Math.max(14 * dpr, c.height / 2 - (G.depth_m - L.y) * k + 14 * dpr));
+    }
+    for (const p of paths) {
+      g.strokeStyle = p.color; g.globalAlpha = p.selected ? 0.9 : 0.35; g.beginPath();
+      p.points.forEach(([az, el, d], i) => { const [x, y] = xy({ azimuth: az, elevation: el, distance: d }); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.stroke(); g.globalAlpha = 1;
+    }
     g.strokeStyle = '#ff5a5a'; g.setLineDash([5, 4]);
     for (const [a, b] of crowd) {
       const A = tracks.find((t) => t.name === a), B = tracks.find((t) => t.name === b);
       if (!A || !B) continue;
-      const p = xy(valuesOf(A).spatial || {}), q = xy(valuesOf(B).spatial || {});
+      const p = xy(valuesOf(A) || {}), q = xy(valuesOf(B) || {});
       g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke();
     }
     g.setLineDash([]);
     for (const t of tracks) {
-      const s = valuesOf(t).spatial || {}, [x, y] = xy(s);
+      const s = valuesOf(t) || {}, [x, y] = xy(s);
       const lv = levels.get(t.name) ?? -60, rad = (6 + Math.max(0, (lv + 60) / 4) + (s.elevation ?? 0) / 10) * dpr;
       g.globalAlpha = t._mute ? 0.3 : 1; g.fillStyle = colorOf(t); g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
       if (t.name === selected) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; }
@@ -202,15 +249,15 @@ function flatStage(el, cb) {
   }
   const hitAt = (ev) => {
     const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, px = (ev.clientX - r.left) * dpr, py = (ev.clientY - r.top) * dpr;
-    return { px, py, t: tracks.slice().reverse().find((t) => { const [x, y] = xy(valuesOf(t).spatial || {}); return Math.hypot(x - px, y - py) < 14 * dpr; }) };
+    return { px, py, t: tracks.slice().reverse().find((t) => { const [x, y] = xy(valuesOf(t) || {}); return Math.hypot(x - px, y - py) < 14 * dpr; }) };
   };
   c.addEventListener('pointerdown', (ev) => {
     const h = hitAt(ev); cb.onSelect && cb.onSelect(h.t || null);
-    if (h.t) { drag = { t: h.t, y: ev.clientY, el: (valuesOf(h.t).spatial || {}).elevation ?? 0 }; c.setPointerCapture(ev.pointerId); }
+    if (h.t) { drag = { t: h.t, y: ev.clientY, el: (valuesOf(h.t) || {}).elevation ?? 0 }; c.setPointerCapture(ev.pointerId); }
   });
   c.addEventListener('pointermove', (ev) => {
     if (!drag) return;
-    const s = valuesOf(drag.t).spatial || {};
+    const s = valuesOf(drag.t) || {};
     if (ev.shiftKey) { cb.onMove(drag.t, { azimuth: s.azimuth ?? 0, distance: s.distance ?? 1.5, elevation: Math.max(-30, Math.min(90, Math.round(drag.el + (drag.y - ev.clientY) / 2))) }); return; }
     const h = hitAt(ev), x = (h.px - c.width / 2) / scale(), z = (h.py - c.height / 2) / scale();
     const p = fromXYZ(x, 0, z);
@@ -223,7 +270,8 @@ function flatStage(el, cb) {
   return {
     kind: 'flat',
     setData: (tr, v, col) => { tracks = tr; valuesOf = v; colorOf = col; },
-    update: () => {}, setCrowd: (p) => { crowd = p; }, setSelected: (n) => { selected = n; },
+    update: (v) => { if (v) valuesOf = v; }, setCrowd: (p) => { crowd = p; }, setSelected: (n) => { selected = n; },
+    setRoom: (sc) => { roomSc = sc; }, setPaths: (p) => { paths = p || []; },
     meters: (lv) => { for (const t of tracks) levels.set(t.name, lv(t.name)); }, resize,
   };
 }

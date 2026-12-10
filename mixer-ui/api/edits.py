@@ -6,6 +6,11 @@ Where an edit is written (sound and space stay in presets/, AGENTS.md section 1)
            a project override file with only those keys (presets.load deep-merges project files over shipped ones).
   eq_mix -> the mix preset's `inst_eq[<instrument>]`;  fx_mix -> the mix preset's `fx[<instrument>]`;
   master_fx -> the mix preset's `mastering.fx`.
+  keys{<i>: {azimuth, elevation, distance}} -> the track preset's `spatial.trajectory.keyframes[i]` (a hybrid preset
+        too: it holds `spatial`, never a level); checked by spatial_engine.trajectory.path before it is written.
+  scenes{<i>|"base": {transition_s, level_db, hf_decay, width_m, depth_m, height_m}} -> the space preset's
+        `scenes[i]` (`transition_s`, `space_overrides.late`, `space_overrides.geometry`) or, for "base", its
+        `reflections.late` / `reflections.geometry`; checked by spatial_hrtf.room.late_cfg on every resulting room.
 Every chain is checked with fx_engine.problems and the whole mix preset with mix_schema.validate before a byte is
 written; the files a save replaces are copied to <project>/.ui_backups/<time>/ first.
 """
@@ -44,6 +49,75 @@ def _clean_spatial(sp):
                 raise ValueError(f'spatial.{k}: {v} is outside {lo:g}..{hi:g}')
             out[k] = round(v, 2)
     return out
+
+
+def _diff(file, key, track, old, new):
+    """One change row per setting that differs: spatial.azimuth, spatial.trajectory.keyframes[2], ..."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        rows = []
+        for k in list(old) + [k for k in new if k not in old]:
+            if old.get(k) != new.get(k):
+                rows += _diff(file, f'{key}.{k}', track, old.get(k), new.get(k))
+        return rows
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        return [r for i, (a, b) in enumerate(zip(old, new)) if a != b for r in _diff(file, f'{key}[{i}]', track, a, b)] \
+            or []
+    return [dict(file=file, key=key, track=track, old=old, new=new)]
+
+
+def _keyed_trajectory(traj, keys):
+    """A copy of `traj` with the page's keyframe edits applied (the caller runs trajectory.path on it)."""
+    out = copy.deepcopy(traj or {})
+    frames = out.get('keyframes')
+    if not frames:
+        raise ValueError('this part has no trajectory keyframes to edit')
+    for idx, vals in (keys or {}).items():
+        i = int(idx)
+        if not 0 <= i < len(frames):
+            raise ValueError(f'keyframe {i + 1} does not exist (the path has {len(frames)})')
+        frames[i] = dict(frames[i], **_clean_spatial(vals or {}))
+    return out
+
+
+SCENE_RANGES = {'transition_s': (0.01, 30.0), 'level_db': (-60.0, 0.0), 'hf_decay': (0.05, 1.5),
+                'width_m': (0.5, 2000.0), 'depth_m': (0.5, 2000.0), 'height_m': (0.5, 500.0)}
+
+
+def _apply_scene(space, key, vals):
+    """Write one scene's (or the base room's) edits into a space preset dict, in place. Returns [(key, old, new)]."""
+    vals = vals or {}
+    for k, v in vals.items():
+        if k not in SCENE_RANGES:
+            raise ValueError(f'{k} is not a scene setting the page edits ({", ".join(SCENE_RANGES)})')
+        lo, hi = SCENE_RANGES[k]
+        if not lo <= float(v) <= hi:
+            raise ValueError(f'{k} {v} is outside {lo:g}..{hi:g}')
+    done = []
+    if key == 'base':
+        root, where = space.setdefault('reflections', {}), 'reflections'
+        if 'transition_s' in vals:
+            raise ValueError('the room before the first scene has no transition')
+    else:
+        scenes = space.get('scenes') or []
+        i = int(key)
+        if not 0 <= i < len(scenes):
+            raise ValueError(f'scene {i + 1} does not exist (the space has {len(scenes)})')
+        sc = scenes[i]
+        if 'transition_s' in vals:
+            old = sc.get('transition_s')
+            sc.pop('transition_bars', None)
+            sc['transition_s'] = round(float(vals['transition_s']), 3)
+            done.append((f'scenes[{i}].transition_s', old, sc['transition_s']))
+        root, where = sc.setdefault('space_overrides', {}), f'scenes[{i}].space_overrides'
+    for k, block in (('level_db', 'late'), ('hf_decay', 'late'), ('width_m', 'geometry'), ('depth_m', 'geometry'),
+                     ('height_m', 'geometry')):
+        if k in vals:
+            b = root.setdefault(block, {})
+            old, new = b.get(k), round(float(vals[k]), 3)
+            if old != new:
+                b[k] = new
+                done.append((f'{where}.{block}.{k}', old, new))
+    return done
 
 
 def save(pid, payload):
@@ -93,29 +167,45 @@ def save(pid, payload):
                     preset_keys['widen'] = round(v, 3)
                 if 'spatial' in ed:
                     preset_keys['spatial'] = _clean_spatial(ed['spatial'] or {})
-            except (TypeError, ValueError) as exc:
+                if ed.get('keys'):
+                    _k, _p = _find_preset(inst)
+                    traj = _keyed_trajectory(((_p or {}).get('spatial') or {}).get('trajectory'), ed['keys'])
+                    from spatial_engine import trajectory
+                    trajectory.path(traj, 0.0, 0.0, 1.5, 6400, 640, score)       # raises on a bad path
+                    preset_keys.setdefault('spatial', {})['trajectory'] = traj
+            except (TypeError, ValueError, KeyError) as exc:
                 problems.append(f'{tname}: {exc}')
                 continue
             if preset_keys:
                 kind, preset = _find_preset(inst)
-                if not preset or kind not in ('instruments', 'vocals', 'environments'):
-                    problems.append(f'{tname}: no instrument/vocal/environment preset for {inst!r}; level and placement '
-                                    'need one (presets.py scaffold)')
+                level = [k for k in ('gain_db', 'reverb', 'widen') if k in preset_keys]
+                if not preset or kind not in ('instruments', 'vocals', 'environments', 'hybrids'):
+                    problems.append(f'{tname}: no instrument/vocal/environment/hybrid preset for {inst!r}; level and '
+                                    'placement need one (presets.py scaffold)')
+                elif kind == 'hybrids' and level:
+                    problems.append(f'{tname}: a hybrid preset holds placement, never a level ({", ".join(level)}): '
+                                    'hybrid.TOP_KEYS; set those on the score track or a layer')
                 else:
                     src = preset.get('_source')
                     owned = bool(src) and os.path.abspath(src).startswith(os.path.abspath(pdir) + os.sep)
                     pname = preset.get('name') or os.path.splitext(os.path.basename(src or inst_key))[0]
                     path = src if owned else os.path.join(pdir, 'presets', kind, f'{pname}.json')
-                    d = doc(path, {'name': pname, 'note': 'project override written by the browser mixer over the shipped '
-                                                          'preset of the same name (presets.load deep-merges it)'})
+                    d = doc(path, {'name': pname, ('notes' if kind == 'hybrids' else 'note'):
+                                   'project override written by the browser mixer over the shipped preset of the same '
+                                   'name (presets.load deep-merges it)'})
                     for k, v in preset_keys.items():
                         if k == 'spatial':
                             sp = dict(d.get('spatial') or {})
                             sp.update(v)
                             v = sp
                         if d.get(k) != v:
-                            changes.append(dict(file=_show(path, pdir), key=k, track=tname, old=d.get(k), new=v))
+                            changes += _diff(_show(path, pdir), k, tname, d.get(k), v)
                             d[k] = v
+                    if kind == 'hybrids':
+                        import hybrid
+                        merged = presets._deep_merge(dict(preset), d) if not owned else d
+                        new_pr = [p for p in hybrid.problems(merged) if p not in hybrid.problems(preset)]
+                        problems += [f'{tname}: hybrid preset: {p}' for p in new_pr]
             if 'eq_mix' in ed or 'fx_mix' in ed:
                 if not mix_path:
                     problems.append(f'{tname}: the project has no mix preset of its own to hold EQ/fx (score.mix_preset)')
@@ -154,6 +244,33 @@ def save(pid, payload):
                             changes.append(dict(file=_show(mix_path, pdir), key=f'fx.{inst_key}', track=tname,
                                                 old=old, new=table.get(inst_key)))
                             m['fx'] = table
+        if payload.get('scenes'):
+            sname = score.get('space')
+            sp = presets.find_space(sname) if sname else None
+            if not sp:
+                problems.append(f'scenes: the score names no space preset ({sname!r})')
+            else:
+                src = sp.get('_source')
+                owned = bool(src) and os.path.abspath(src).startswith(os.path.abspath(pdir) + os.sep)
+                path = src if owned else os.path.join(pdir, 'presets', 'spaces', f'{sname}.json')
+                d = doc(path, {'name': sname})
+                if not owned:                              # a list is not deep-merged: the override holds all scenes
+                    d.setdefault('scenes', copy.deepcopy(sp.get('scenes') or []))
+                try:
+                    for key, vals in payload['scenes'].items():
+                        for k, old_v, new_v in _apply_scene(d, key, vals):
+                            changes.append(dict(file=_show(path, pdir), key=k, track=None, old=old_v, new=new_v))
+                    from spatial_engine import hoa
+                    from spatial_hrtf import room as hroom
+                    full = presets._deep_merge(dict(sp), d) if not owned else d
+                    cfg = full.get('reflections') or {}
+                    hroom.late_cfg(cfg)
+                    for i, sc in enumerate(full.get('scenes') or []):
+                        cfg = hoa._merge(cfg, sc.get('space_overrides'))
+                        hroom.late_cfg(cfg)
+                        hoa.scene_fade_samples(sc, 1.0, 44100)
+                except (TypeError, ValueError, KeyError) as exc:
+                    problems.append(f'scenes: {exc}')
         if 'master_fx' in payload:
             chain = payload['master_fx'] or []
             pr = _fx_problems(chain) if chain else []

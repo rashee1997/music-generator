@@ -2,6 +2,7 @@
 //
 //   ┌ gutter ─────────┬ ruler: bar numbers + beats, time, markers, meter and tempo changes ──────────┐  pinned
 //   │                 │ Structure: the score's sections (shade = energy), hits, the dynamics curve   │
+//   │                 │ Room (when the space has scenes): which room is heard, its fade, its decay   │
 //   ├ part names ─────┼ one lane per part: where it plays, its notes, each effect's time span        ┤  scrolls
 //   │ (M / S, colour) │ ... (the names and the lanes scroll together)                                │  vertically
 //   ├─────────────────┼ Loudness: every part's share of the level, coloured by role                  ┤  pinned
@@ -14,13 +15,15 @@
 
 import { HOP } from './mess.js';
 import { h } from './strip.js';
+import { editedKeys } from './motion.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
-const TOP_H = 92, BOT_H = 132;
+const BOT_H = 132, ROOM_Y = 100, ROOM_H = 18;
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createTimeline(wrap, cb) {
-  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 30, follow = true;
+  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 30, follow = true, TOP_H = 92;
+  const scenes = () => (cb.scenes ? cb.scenes() : ((S && S.space && S.space.scenes) || []));
   const view = { t0: 0, t1: 60 };
 
   // ------------------------------------------------------------------ DOM
@@ -37,11 +40,14 @@ export function createTimeline(wrap, cb) {
   const headGut = h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Bars · time'),
     h('div', { class: 'tl-gutlabel', style: 'margin-top:4px' }, 'Markers · meter · tempo'),
     h('div', { class: 'tl-gutlabel', style: 'margin-top:14px' }, 'Structure'), zoomBtns);
+  const roomLabel = h('div', { class: 'tl-gutlabel tl-roomlabel', hidden: true }, 'Room');
+  headGut.append(roomLabel);
   const footGut = h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Loudness'),
     ...KIND.map(([, n, col]) => h('div', { class: 'tl-messlabel', style: `color:${col}` }, n)));
   const mid = h('div', { class: 'tl-mid' }, h('div', { class: 'tl-rows' }, names, lanes));
+  const head = h('div', { class: 'tl-head', style: `height:${TOP_H}px` }, headGut, top);
   const root = h('div', { class: 'tl' },
-    h('div', { class: 'tl-head', style: `height:${TOP_H}px` }, headGut, top),
+    head,
     mid,
     h('div', { class: 'tl-foot', style: `height:${BOT_H}px` }, footGut, bot));
   wrap.replaceChildren(root);
@@ -138,6 +144,18 @@ export function createTimeline(wrap, cb) {
       S.dynamics.forEach(([t, v], i) => { const x = X(t), y = y0 + yh - 2 - v * (yh - 6); i ? g.lineTo(x, y) : g.moveTo(x, y); });
       g.stroke();
     }
+    const sc = scenes();
+    if (sc.length > 1) {                      // which room is heard: a block per scene, its fade as a ramp
+      const hoa = S.space.route && S.space.route.hoa, rtMax = Math.max(...sc.map((x) => x.rt60 || 0), 0.5);
+      sc.forEach((x, i) => {
+        const a = X(x.start_s), b = X(i + 1 < sc.length ? sc[i + 1].start_s : S.duration_s), f = X(x.start_s + (x.fade_s || 0)) - a;
+        const shade = 0.15 + 0.55 * Math.min(1, (x.rt60 || 0) / rtMax);
+        g.fillStyle = hoa ? `rgba(143,155,255,${shade})` : `rgba(120,120,140,${shade * 0.5})`;
+        g.beginPath(); g.moveTo(a, ROOM_Y + ROOM_H); g.lineTo(a + f, ROOM_Y); g.lineTo(b, ROOM_Y); g.lineTo(b, ROOM_Y + ROOM_H); g.closePath(); g.fill();
+        g.fillStyle = '#e8ecf7'; g.font = '10px system-ui';
+        g.fillText(`${x.label} · ${x.rt60 ?? '?'} s${x.geometry ? ` · ${x.geometry.width_m}×${x.geometry.depth_m} m` : ''}`, a + Math.max(4, f + 3), ROOM_Y + 12, Math.max(0, b - a - f - 6));
+      });
+    }
     playhead(g, TOP_H);
   }
 
@@ -180,6 +198,16 @@ export function createTimeline(wrap, cb) {
         g.strokeStyle = fx._bypass ? '#555c70' : '#ffd166'; g.lineWidth = 1.5;
         g.beginPath(); g.moveTo(a, y0 + hh); g.lineTo(a, y0 + 2); g.lineTo(b, y0 + 2); g.lineTo(b, y0 + hh); g.stroke(); g.lineWidth = 1;
         g.fillStyle = '#ffd166'; g.font = '9px system-ui'; g.fillText(fx.type, a + 3, y0 + 11);
+      }
+      if (t.motion) {                       // where the part's path has a key (a moving part)
+        const keys = editedKeys(t.motion, v.keys), ym = y0 + rowH / 2;
+        g.strokeStyle = 'rgba(255,255,255,0.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, ym); g.lineTo(w, ym); g.stroke(); g.setLineDash([]);
+        for (const k of keys) {
+          const x = X(k.t), r = Math.min(6, rowH / 3), edited = v.keys && v.keys[k.index];
+          g.fillStyle = edited ? '#ffd166' : '#ffffff'; g.strokeStyle = '#0d1019';
+          g.beginPath(); g.moveTo(x, ym - r); g.lineTo(x + r, ym); g.lineTo(x, ym + r); g.lineTo(x - r, ym); g.closePath(); g.fill(); g.stroke();
+          if (rowH >= 26) { g.fillStyle = '#cfd6ea'; g.font = '9px system-ui'; g.fillText(`${Math.round(k.azimuth)}° ${k.distance.toFixed(1)}m`, x + r + 2, ym - 3); }
+        }
       }
     });
     playhead(g, H);
@@ -280,6 +308,9 @@ export function createTimeline(wrap, cb) {
     setData(session, frames, mess, v, col) {
       const fresh = S !== session;
       S = session; F = frames; M = mess; valuesOf = v; colorOf = col;
+      const want = scenes().length > 1 ? ROOM_Y + ROOM_H + 2 : 92;
+      if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H}px`; }
+      roomLabel.hidden = scenes().length <= 1;
       if (fresh) refreshRows();
       draw();
     },
