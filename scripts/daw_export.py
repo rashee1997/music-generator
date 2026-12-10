@@ -183,8 +183,17 @@ def build_project(session, mapping=None, embed=True, include_notes=False, base_d
                 notes_track.channel.volume = RealParameter(value=0.0, unit=Unit.DECIBEL)
                 notes_track.color = colour
                 notes_track.comment = 'the written notes, muted: the audio track above is what was rendered'
+                # wrap the notes in a Clip: some DAWs (openDAW) only read note content that lives inside a clip,
+                # and reject a bare Notes timeline as "content outside of clips"
+                end = max(float(n['t']) + max(0.05, float(n.get('d') or 0.1))
+                          for n in tr['notes'] if isinstance(n.get('p'), (int, float)))
+                note_clip = Clip(time=0.0, duration=round(end, 4), content=notes,
+                                 content_time_unit=TimeUnit.BEATS, name=notes.name)
+                clips = Clips(time_unit=TimeUnit.BEATS)
+                clips.track = notes_track
+                clips.clips.append(note_clip)
                 notes.track = notes_track
-                lanes.lanes.append(notes)
+                lanes.lanes.append(clips)
                 project.structure.append(notes_track)
                 facts['notes_tracks'] += 1
 
