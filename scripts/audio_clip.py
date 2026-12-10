@@ -1,0 +1,96 @@
+"""A recorded file as a part: `instrument: "audio:<preset>"`.
+
+A user may bring a part the engine does not play (a dry vocal, a guitar take, a field recording). The file is a
+sound, so it is declared in a preset, never in the score: `presets/instruments/<preset>.json` holds
+
+    "audio": {"file": "stems/custom/<name>.wav",      # relative to the project (or absolute)
+              "source": "who recorded it",  "licence": "under what terms it may be used"}
+
+and the score's track only says when it plays: every note is one clip, `t`/`d` in beats as for any part, with
+`kw.offset_s` (where in the file the clip starts, default 0) and `v` (a gain 0..1, or a MIDI velocity). Pitch is
+ignored: a recording is not transposed. The file is read as it is (resampled to the render rate when it differs,
+mono duplicated to both channels); nothing is added to it here, because its treatment is the mix's (`fx`, `inst_eq`,
+placement), exactly as for a rendered stem.
+"""
+import os
+
+import numpy as np
+
+import presets
+
+LIMIT_S = 1200.0            # a clip longer than 20 minutes is refused rather than allocated
+
+
+def problems(p):
+    """Problems with an instrument preset's `audio` block (empty = good)."""
+    a = (p or {}).get('audio')
+    if a is None:
+        return []
+    if not isinstance(a, dict) or not str(a.get('file') or '').strip():
+        return ['audio needs {"file": "<path>", "source": ..., "licence": ...}']
+    out = []
+    if not str(a.get('source') or '').strip() or not str(a.get('licence') or '').strip():
+        out.append('audio: a recorded file states its "source" and "licence"')
+    if not os.path.exists(resolve(p)):
+        out.append(f'audio: {a["file"]} does not exist')
+    return out
+
+
+def resolve(p):
+    """The file of an `audio` block: absolute, else relative to the project that holds the preset."""
+    f = str(p['audio']['file'])
+    if os.path.isabs(f):
+        return f
+    src = p.get('_source') or ''
+    # <project>/presets/instruments/<name>.json -> <project>
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(src)))) if src else os.getcwd()
+    return os.path.join(root, f)
+
+
+_CACHE = {}
+
+
+def load(path, sr):
+    """(frames, 2) float32 at `sr`."""
+    key = (os.path.abspath(path), os.path.getmtime(path), sr)
+    if key in _CACHE:
+        return _CACHE[key]
+    import soundfile as sf
+    x, fs = sf.read(path, dtype='float32', always_2d=True)
+    if len(x) / fs > LIMIT_S:
+        raise ValueError(f'{path}: {len(x) / fs:.0f} s is longer than {LIMIT_S:.0f} s')
+    x = x[:, :2] if x.shape[1] >= 2 else np.repeat(x, 2, axis=1)
+    if fs != sr:
+        from math import gcd
+        from scipy.signal import resample_poly
+        g = gcd(int(fs), int(sr))
+        x = resample_poly(x, sr // g, int(fs) // g, axis=0).astype(np.float32)
+    _CACHE.clear()
+    _CACHE[key] = x
+    return x
+
+
+def render(tr, tm, sr):
+    """The stem of an `audio:` track: each note places the file (from kw.offset_s) for the note's length."""
+    raw = str(tr.get('instrument', ''))
+    p = presets.find_instrument(raw)
+    if not p or not isinstance(p.get('audio'), dict):
+        raise ValueError(f'track "{tr.get("name", raw)}": {raw} needs a preset with an "audio" block '
+                         f'(presets/instruments/{raw.split(":", 1)[1]}.json)')
+    bad = problems(p)
+    if bad:
+        raise ValueError(f'track "{tr.get("name", raw)}": ' + '; '.join(bad))
+    x = load(resolve(p), sr)
+    out = np.zeros((int(tm.sec(tm.total_beats) * sr) + sr, 2), np.float32)
+    for n in tr.get('notes', []):
+        t0, t1 = float(tm.sec(n['t'])), float(tm.sec(n['t'] + n.get('d', 1.0)))
+        off = int(max(0.0, float((n.get('kw') or {}).get('offset_s', 0.0))) * sr)
+        seg = x[off:off + max(0, int((t1 - t0) * sr))]
+        v = float(n.get('v', 1.0))
+        g = v / 127.0 if v > 1.0 else v
+        i0 = int(t0 * sr)
+        if i0 >= len(out):
+            continue
+        seg = seg[:len(out) - i0]
+        out[i0:i0 + len(seg)] += seg * g
+    return out

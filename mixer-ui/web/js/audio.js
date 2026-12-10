@@ -93,6 +93,35 @@ export class AudioEngine {
     this.chains = new Map(); this.buffers = new Map(); this.sources = [];
     this.playing = false; this.pos0 = 0; this.t0 = 0; this.mode = 'stems'; this.route = 'speakers';
     this.volume = 0.8; this.onEnded = null; this.timer = null; this.noteCursor = new Map();
+    // edited parts: name -> [[start_s, dur_s, pitch, vel]] played as the note sketch (a rendered stem holds the old
+    // notes until the next render); a recorded part (t.audio) always plays as clips: name -> [[start_s, dur_s, offset_s, gain]]
+    this.noteOverride = new Map(); this.clipOverride = new Map();
+  }
+
+  clipsOf(t) {
+    if (this.clipOverride.has(t.name)) return this.clipOverride.get(t.name);
+    return (t.notes || []).map((n) => [n[0], n[1], n[8] || 0, (n[3] || 127) / 127]);
+  }
+
+  notesOf(t) { return this.noteOverride.get(t.name) || t.notes; }
+
+  // the parts played from their notes: every part with no stem to play, and every part whose notes were edited
+  sketched(t) { return !t.audio && (this.mode !== 'stems' || this.noteOverride.has(t.name) || !this.buffers.has(t.name)); }
+
+  setOverrides(notes, clips) {
+    const was = this.playing, pos = this.position();
+    if (was) this.pause();
+    this.noteOverride = notes; this.clipOverride = clips;
+    if (was) this.play(pos);
+  }
+
+  async loadAudioClips() {                     // the recorded parts' files, whatever the mode
+    await Promise.all(this.session.tracks.filter((t) => t.audio && t.audio.url && !this.buffers.has(t.name)).map(async (t) => {
+      try {
+        const res = await fetch((window.__apiBase || '') + t.audio.url);
+        this.buffers.set(t.name, await this.ctx.decodeAudioData(await res.arrayBuffer()));
+      } catch (e) { console.warn('recording', t.name, e); }
+    }));
   }
 
   ensure() {
@@ -122,7 +151,7 @@ export class AudioEngine {
   }
 
   async loadStems(onProgress) {
-    const withStem = this.session.tracks.filter((t) => t.stem);
+    const withStem = this.session.tracks.filter((t) => t.stem && !t.audio);
     let done = 0;
     await Promise.all(withStem.map(async (t) => {
       try {
@@ -161,7 +190,7 @@ export class AudioEngine {
     lim.threshold.value = (s.master || {}).true_peak ?? -1.0; lim.ratio.value = 20; lim.knee.value = 0;
     lim.attack.value = 0.001; lim.release.value = 0.12; chainTo(lim);
     const vol = ctx.createGain(); vol.gain.value = this.volume; chainTo(vol);
-    const an = ctx.createAnalyser(); an.fftSize = 2048; chainTo(an);
+    const an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0.7; chainTo(an);
     an.connect(ctx.destination);
     // the shared room: one IR from the space preset, the return filtered as mix `space.return` says
     const sp = s.space || {}, ret = ((mix.space || {}).return) || {};
@@ -270,7 +299,7 @@ export class AudioEngine {
     }
     const level = ctx.createGain(); level.gain.value = dbToGain(v.gain_db); to(level);
     const mute = ctx.createGain(); mute.gain.value = this.audible(t) ? 1 : 0; to(mute);
-    const meter = ctx.createAnalyser(); meter.fftSize = 1024; mute.connect(meter);
+    const meter = ctx.createAnalyser(); meter.fftSize = 2048; mute.connect(meter);
     // placement
     const law = mix.distance_law || {};
     const sp = v.spatial || {};
@@ -399,6 +428,25 @@ export class AudioEngine {
     c.send.gain.setTargetAtTime(sendLevel(v, this.session.mix || {}), this.ctx.currentTime, 0.02);
   }
 
+  // {rms, peak} in dBFS of one part after its chain (the meters of the track headers and the mixer)
+  meter(name) {
+    const c = this.chains.get(name);
+    if (!c || !this.playing) return { rms: -100, peak: -100 };
+    c.meter.getFloatTimeDomainData(c.buf);
+    let s = 0, pk = 0;
+    for (let i = 0; i < c.buf.length; i++) { const x = c.buf[i]; s += x * x; if (Math.abs(x) > pk) pk = Math.abs(x); }
+    return { rms: 10 * Math.log10(s / c.buf.length + 1e-12), peak: 20 * Math.log10(pk + 1e-9) };
+  }
+
+  // the spectrum (dB per FFT bin) of the master, or of one part when `name` is given; null when nothing plays
+  spectrum(name) {
+    const a = name ? (this.chains.get(name) || {}).meter : this.master && this.master.analyser;
+    if (!a) return null;
+    if (!a._spec || a._spec.length !== a.frequencyBinCount) a._spec = new Float32Array(a.frequencyBinCount);
+    a.getFloatFrequencyData(a._spec);
+    return { db: a._spec, sr: this.ctx.sampleRate, size: a.fftSize };
+  }
+
   levelDb(name) {
     const c = this.chains.get(name);
     if (!c) return -100;
@@ -428,10 +476,23 @@ export class AudioEngine {
       if (c.motion) this.scheduleMotion(c, this.pos0, this.t0);
     }
     this.scheduleRooms(this.pos0, this.t0);
+    for (const t of this.session.tracks) {              // recorded parts: each clip from its offset in the file
+      const buf = t.audio && this.buffers.get(t.name), c = this.chains.get(t.name);
+      if (!buf || !c) continue;
+      for (const [s, d, off, g] of this.clipsOf(t)) {
+        if (s + d <= this.pos0) continue;
+        const skip = Math.max(0, this.pos0 - s), o = off + skip, len = d - skip;
+        if (o >= buf.duration || len <= 0) continue;
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const gn = ctx.createGain(); gn.gain.value = g; src.connect(gn); gn.connect(c.input);
+        src.start(this.t0 + Math.max(0, s - this.pos0), o, Math.min(len, buf.duration - o));
+        this.sources.push(src);
+      }
+    }
     if (this.mode === 'stems') {
       for (const t of this.session.tracks) {
         const buf = this.buffers.get(t.name), c = this.chains.get(t.name);
-        if (!buf || !c) continue;
+        if (!buf || !c || t.audio || this.noteOverride.has(t.name)) continue;
         const start = (t.stem && t.stem.start_s) || 0;
         const src = ctx.createBufferSource(); src.buffer = buf; src.connect(c.input);
         if (this.pos0 < start) src.start(this.t0 + (start - this.pos0), 0);
@@ -439,16 +500,16 @@ export class AudioEngine {
         else continue;
         this.sources.push(src);
       }
-    } else {
-      this.noteCursor.clear();
-      for (const t of this.session.tracks) {
-        let i = 0;
-        while (i < t.notes.length && t.notes[i][0] + t.notes[i][1] < this.pos0) i++;
-        this.noteCursor.set(t.name, i);
-      }
-      this.scheduleNotes();
-      this.timer = setInterval(() => this.scheduleNotes(), 60);
     }
+    this.noteCursor.clear();
+    for (const t of this.session.tracks) {
+      if (!this.sketched(t)) continue;
+      const ns = this.notesOf(t);
+      let i = 0;
+      while (i < ns.length && ns[i][0] + ns[i][1] < this.pos0) i++;
+      this.noteCursor.set(t.name, i);
+    }
+    if (this.noteCursor.size) { this.scheduleNotes(); this.timer = setInterval(() => this.scheduleNotes(), 60); }
     this.endTimer = setInterval(() => {
       if (this.position() > (this.session.duration_s || 0) + 2) { this.pause(); this.pos0 = 0; this.onEnded && this.onEnded(); }
     }, 250);
@@ -459,10 +520,11 @@ export class AudioEngine {
     const ctx = this.ctx, horizon = this.position() + 0.3;
     for (const t of this.session.tracks) {
       const c = this.chains.get(t.name);
-      if (!c) continue;
+      if (!c || !this.noteCursor.has(t.name)) continue;
+      const ns = this.notesOf(t);
       let i = this.noteCursor.get(t.name) || 0;
-      while (i < t.notes.length && t.notes[i][0] < horizon) {
-        const [s, d, p, vel] = t.notes[i];
+      while (i < ns.length && ns[i][0] < horizon) {
+        const [s, d, p, vel] = ns[i];
         const when = this.t0 + (s - this.pos0);
         if (when + d > ctx.currentTime) this.voice(t, c.input, Math.max(ctx.currentTime, when), d, p, vel);
         i++;
@@ -495,6 +557,13 @@ export class AudioEngine {
     g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(amp, when + atk);
     g.gain.setTargetAtTime(0, when + Math.max(atk, dur), 0.08);
     o.start(when); o.stop(when + dur + 0.6); this.sources.push(o);
+  }
+
+  audition(t, pitch, vel = 100) {               // one note through the part's chain, for the note editor
+    const ctx = this.ensure(), c = this.chains.get(t.name);
+    if (!c || t.audio) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    this.voice(t, c.input, ctx.currentTime + 0.01, 0.35, pitch, vel);
   }
 
   stopSources() {

@@ -180,7 +180,7 @@ def find_instrument(name):
     s = str(name)
     if s.lower().startswith('hybrid:'):               # a hybrid is its own preset kind, but readers ask for it as an instrument
         return exact('hybrids', s.split(':', 1)[1])
-    if s.lower().startswith('synth:'):
+    if s.lower().startswith(('synth:', 'audio:')):     # audio:<preset> is a recorded file declared by its preset (audio_clip.py)
         s = s.split(':', 1)[1]
     return _find('instruments', s)
 
@@ -222,6 +222,8 @@ def validate():
                 problems += [f'hybrids/{name}: {w} ({p.get("_source")})' for w in hybrid.problems(p)]
             if kind == 'instruments':                 # which SoundFont plays it, and where in a non-GM bank
                 problems += [f'instruments/{name}: {w} ({p.get("_source")})' for w in soundfont_problems(p)]
+                import audio_clip                     # a recorded part (audio:<preset>): its file, source and licence
+                problems += [f'instruments/{name}: {w} ({p.get("_source")})' for w in audio_clip.problems(p)]
             if kind == 'mix':                         # unknown key, bad range, malformed EQ band, unknown profile
                 import mix_schema
                 problems += [f'mix/{name}: {w} ({p.get("_source")})' for w in mix_schema.validate(p)]

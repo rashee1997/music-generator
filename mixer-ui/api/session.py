@@ -171,6 +171,26 @@ def _grid(sess, tm, end_beat):
     return dict(bars=bars, beats=beats, meters=meters, tempos=tempos, markers=markers)
 
 
+def _beatmap(tm, end_beat, step=0.25):
+    """[[beat, seconds]] every `step` beats past the end: the page converts between the two by interpolating this
+    (an edited note is written back in beats, which is what a score holds)."""
+    out, b = [], 0.0
+    while b <= end_beat + 64:
+        out.append([b, round(float(tm.sec(b)), 5)])
+        b += step
+    return out
+
+
+def _theory():
+    """Key names and the engine's scales (theory.MODES, world scales included), for the key editor and the piano
+    roll's in-scale rows."""
+    try:
+        import theory
+        return dict(names=list(theory.NAMES), pcs=dict(theory.NOTE_PC), modes={k: list(v) for k, v in theory.MODES.items()})
+    except Exception:
+        return dict(names=[], pcs={}, modes={})
+
+
 def session(pid, score=None):
     """Everything the page needs for one project, in seconds, with each value's source."""
     pdir = project_dir(pid)
@@ -235,16 +255,32 @@ def session(pid, score=None):
                                                           if (preset or {}).get(k) is not None}, mix_resolved)
             except Exception:
                 role_chain = ((defaults.get('role_chains') or {}).get(tr.get('role')) or {})
+            # [start_s, dur_s, pitch, velocity 0..127, art, t (beats), d (beats), index in the score, clip offset_s]
+            # a score writes v as a gain 0..1 or as a MIDI velocity (sfx/audio read it the same way): shown as 0..127
             notes = []
-            for n in tr.get('notes') or []:
+            for i, n in enumerate(tr.get('notes') or []):
                 try:
                     s0 = tm.sec(float(n['t']))
                     s1 = tm.sec(float(n['t']) + float(n.get('d', 0.0)))
                     s0, s1 = float(s0), float(s1)
-                    notes.append([round(s0, 4), round(max(0.01, s1 - s0), 4), int(n.get('p', 60)), int(n.get('v', 80)),
-                                  n.get('art')])
+                    v = float(n.get('v', 80))
+                    notes.append([round(s0, 4), round(max(0.01, s1 - s0), 4), int(n.get('p', 60)),
+                                  int(round(v * 127)) if v <= 1.0 else int(round(v)), n.get('art'),
+                                  round(float(n['t']), 4), round(float(n.get('d', 0.0)), 4), i,
+                                  float((n.get('kw') or {}).get('offset_s', 0.0))])
                 except Exception:
                     continue
+            audio = None
+            if inst.lower().startswith('audio:') and isinstance((preset or {}).get('audio'), dict):
+                try:
+                    import audio_clip
+                    f = audio_clip.resolve(preset)
+                    rel = os.path.relpath(f, os.path.join(pdir, 'stems', 'custom'))
+                    audio = dict(file=_show(f, pdir), exists=os.path.exists(f), source=preset['audio'].get('source'),
+                                 licence=preset['audio'].get('licence'),
+                                 url=None if rel.startswith('..') or os.sep in rel else f'/api/project/{pid}/custom/{rel}')
+                except Exception as exc:
+                    warnings.append(f'{tname}: recorded file unavailable ({exc})')
             stem_file = os.path.join(pdir, 'stems', f'{tname}.wav')
             stem = None
             if os.path.exists(stem_file):
@@ -278,7 +314,7 @@ def session(pid, score=None):
                 fx_mix=_resolved_chain(named_fx, warnings, f'mix.fx.{inst_key}'),
                 fx_mix_raw=named_fx,
                 duck_by=pre.get('duck_by'), duck_db=pre.get('duck_db'),
-                notes=notes, stem=stem))
+                notes=notes, stem=stem, audio=audio))
         dyn = []
         for pt in score.get('dynamics') or []:
             try:
@@ -316,6 +352,7 @@ def session(pid, score=None):
             output_targets=score.get('output_targets'),
             sections=sections, hits=hits, dynamics=dyn,
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
+            beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),
             master=dict(score.get('master') or {}),
             # the space the mix resolver uses for THIS score (daw_session reads the first file in presets/spaces/)
             space=dict(name=space_name, rt60=room.get('rt60'),

@@ -286,6 +286,106 @@ def save(pid, payload):
                                         old=ms.get('fx'), new=chain))
                     ms['fx'] = chain
                     m['mastering'] = ms
+        # the score itself: a part's notes (in beats, as a score holds them), the tempo, the key (with or without moving
+        # the pitched notes), and a recorded part taken out again. A change here is composition: it is heard after a render.
+        if score_path and (payload.get('notes') or payload.get('score_meta') or payload.get('remove_tracks')):
+            sd = doc(score_path, {})
+            sshow = _show(score_path, pdir)
+            tby = {str(t.get('name') or t.get('instrument')): t for t in sd.get('tracks') or [] if isinstance(t, dict)}
+            for tname, notes in (payload.get('notes') or {}).items():
+                tr = tby.get(tname)
+                if tr is None:
+                    problems.append(f'{tname}: not a track of the score')
+                    continue
+                old = list(tr.get('notes') or [])
+                gain_scale = bool(old) and all(float(n.get('v', 80)) <= 1.0 for n in old if isinstance(n, dict))
+                if not old:
+                    gain_scale = str(tr.get('instrument', '')).startswith(('audio:', 'sfx:'))
+                new = []
+                try:
+                    for n in notes:
+                        t_b, d_b, p, v = float(n[0]), float(n[1]), int(n[2]), float(n[3])
+                        idx = n[4] if len(n) > 4 else None
+                        if not (t_b >= 0 and 0 < d_b <= 4096 and 0 <= p <= 127 and 1 <= v <= 127):
+                            raise ValueError(f'note {n[:4]} out of range (t >= 0, 0 < d, pitch 0..127, velocity 1..127)')
+                        base = dict(old[idx]) if isinstance(idx, int) and 0 <= idx < len(old) and isinstance(old[idx], dict) else {}
+                        base.update(t=round(t_b, 4), d=round(d_b, 4), p=p, v=round(v / 127.0, 4) if gain_scale else int(round(v)))
+                        if len(n) > 5 and n[5] is not None:
+                            off = float(n[5])
+                            if off < 0:
+                                raise ValueError('a clip offset is >= 0 s')
+                            kw = dict(base.get('kw') or {})
+                            if off > 0:
+                                kw['offset_s'] = round(off, 4)
+                            else:
+                                kw.pop('offset_s', None)
+                            if kw:
+                                base['kw'] = kw
+                            else:
+                                base.pop('kw', None)
+                        new.append(base)
+                except (TypeError, ValueError, IndexError) as exc:
+                    problems.append(f'{tname}.notes: {exc}')
+                    continue
+                new.sort(key=lambda n: (n['t'], n['p']))
+                if new != old:
+                    kept = sum(1 for n in notes if len(n) > 4 and isinstance(n[4], int))
+                    changes.append(dict(file=sshow, key=f'tracks[{tname}].notes', track=tname, old=f'{len(old)} notes',
+                                        new=f'{len(new)} notes ({len(new) - kept} new, {max(0, len(old) - kept)} removed)'))
+                    tr['notes'] = new
+            meta = payload.get('score_meta') or {}
+            if 'bpm' in meta:
+                try:
+                    b = float(meta['bpm'])
+                    if not 20 <= b <= 400:
+                        raise ValueError(f'bpm {b} is outside 20..400')
+                    if b != sd.get('bpm'):
+                        changes.append(dict(file=sshow, key='bpm', track=None, old=sd.get('bpm'), new=b))
+                        sd['bpm'] = int(b) if b == int(b) else round(b, 3)
+                except (TypeError, ValueError) as exc:
+                    problems.append(f'bpm: {exc}')
+            if 'key' in meta or 'mode' in meta or meta.get('transpose'):
+                try:
+                    import theory
+                    k = meta.get('key', sd.get('key'))
+                    m = meta.get('mode', sd.get('mode'))
+                    if k not in theory.NOTE_PC:
+                        raise ValueError(f'key {k!r} is not one of {", ".join(theory.NAMES)}')
+                    if m not in theory.MODES:
+                        raise ValueError(f'mode {m!r} is not a scale of theory.MODES')
+                    for kk, vv in (('key', k), ('mode', m)):
+                        if sd.get(kk) != vv:
+                            changes.append(dict(file=sshow, key=kk, track=None, old=sd.get(kk), new=vv))
+                            sd[kk] = vv
+                    tr_n = int(meta.get('transpose') or 0)
+                    if not -24 <= tr_n <= 24:
+                        raise ValueError('transpose is -24..24 semitones')
+                    if tr_n:
+                        import roles
+                        moved = 0
+                        for t in sd.get('tracks') or []:
+                            raw = str(t.get('instrument', ''))
+                            if raw.startswith(('audio:', 'sfx:', 'env:')) or roles.canonical(t.get('role'), default='') in ('drum', 'percussion', 'environment', 'fx'):
+                                continue
+                            for n in t.get('notes') or []:
+                                if isinstance(n, dict) and isinstance(n.get('p'), (int, float)):
+                                    n['p'] = int(min(127, max(0, n['p'] + tr_n)))
+                                    moved += 1
+                        changes.append(dict(file=sshow, key='notes (pitched parts)', track=None, old='as written',
+                                            new=f'{tr_n:+d} semitones ({moved} notes; drums, recordings and effects stay)'))
+                except (TypeError, ValueError) as exc:
+                    problems.append(f'key: {exc}')
+            for tname in payload.get('remove_tracks') or []:
+                tr = tby.get(tname)
+                if tr is None:
+                    problems.append(f'{tname}: not a track of the score')
+                elif not str(tr.get('instrument', '')).startswith('audio:'):
+                    problems.append(f'{tname}: only a recorded part added here can be removed from the page; '
+                                    'a composed part is the composer\'s to remove')
+                else:
+                    sd['tracks'] = [t for t in sd['tracks'] if t is not tr]
+                    changes.append(dict(file=sshow, key=f'tracks[{tname}]', track=tname, old=tr.get('instrument'),
+                                        new='removed (its file and preset stay)'))
         if mix_path and mix_path in files:
             try:
                 import mix_schema

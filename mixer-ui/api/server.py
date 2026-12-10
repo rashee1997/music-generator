@@ -27,6 +27,8 @@ Routes
   POST /api/project/<p>/render             start pipeline.py on the project's score; returns the job
   GET  /api/jobs/<id>                      {state, returncode, log}
   GET  /api/fx-library                     the effect library and the shipped chain presets
+  POST /api/project/<id>/upload?name=&role=&start=&source=&licence=   a recorded part (raw audio body)
+  GET  /api/project/<id>/custom/<file>      a recorded part as dropped
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -46,6 +48,7 @@ import common  # noqa: E402  (puts scripts/ on sys.path)
 import edits  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
+import uploads  # noqa: E402
 import projects  # noqa: E402
 import session  # noqa: E402
 
@@ -124,7 +127,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
+        if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'upload':
+            return self._guard(lambda: self._upload(parts[2]))
         self._guard(lambda: self._post(parts, self._body()))
+
+    def _upload(self, pid):
+        """A recorded file as the raw request body; its name, role, start and licence in the query (uploads.py)."""
+        n = int(self.headers.get('Content-Length') or 0)
+        if n > uploads.MAX_BYTES:
+            raise ValueError('the file is too large')
+        data = self.rfile.read(n) if n else b''
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        res = uploads.add_recording(pid, data, q)
+        return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
 
     def _get(self, parts):
         if parts[:1] == ['api']:
@@ -139,6 +154,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, session.session(parts[2], (q.get('score') or [None])[0]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'telemetry':
                 return self._file(os.path.join(projects.project_dir(parts[2]), 'stems', 'telemetry.json'))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'custom':
+                sd = os.path.join(projects.project_dir(parts[2]), 'stems', 'custom')
+                if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
+                    return self._send(404, {'error': 'no such recording'})
+                return self._file(os.path.join(sd, parts[4]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'stem':
                 sd = os.path.join(projects.project_dir(parts[2]), 'stems')
                 if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):

@@ -10,9 +10,13 @@
 //
 // The bar/beat grid, the markers and the tempo/meter marks are the session's `grid` (mixer-ui/api/session._grid): the
 // same meter plan, tempo points and markers daw_session hands to the .dawproject export, placed by the engine's TempoMap.
-// Mouse: click = move the playhead (and select the lane's part), drag = scroll in time, Ctrl/Alt + wheel = zoom,
-// Shift + wheel = scroll in time, plain wheel over the lanes = scroll the parts.
+// Mouse: the ruler scrubs; in the lanes (Edit, the default) a phrase is a region: click selects it, drag moves it on the
+// snap (Alt copies), a recorded clip's edges trim it, an empty drag selects the notes in a time range, Del removes,
+// double-click opens the part in the Editor. With Pan (the hand) a drag scrolls in time. Ctrl/Alt + wheel = zoom,
+// Shift + wheel = scroll in time, plain wheel over the lanes = scroll the parts. An audio file dropped on a lane or the
+// empty space below becomes a recorded part starting where it was dropped.
 
+import { snapBeat } from './beats.js';
 import { HOP } from './mess.js';
 import { h } from './strip.js';
 import { editedKeys } from './motion.js';
@@ -22,7 +26,9 @@ const BOT_H = 132, ROOM_Y = 100, ROOM_H = 18;
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createTimeline(wrap, cb) {
-  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 30, follow = true, TOP_H = 92;
+  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, follow = true, TOP_H = 92;
+  let mode = 'edit', tsnap = 'beat', esel = null, edrag = null;          // esel: {name, idx: Set} of the working notes
+  const meters = new Map();                                               // part -> {cv, m}
   const scenes = () => (cb.scenes ? cb.scenes() : ((S && S.space && S.space.scenes) || []));
   const view = { t0: 0, t1: 60 };
 
@@ -35,13 +41,15 @@ export function createTimeline(wrap, cb) {
     h('button', { title: 'Zoom in (Ctrl+wheel)', onclick: () => zoomAt(null, 1 / 1.5) }, '+'),
     h('button', { title: 'Taller lanes', onclick: () => { rowH = Math.min(80, rowH + 6); layout(); } }, '↕+'),
     h('button', { title: 'Shorter lanes', onclick: () => { rowH = Math.max(18, rowH - 6); layout(); } }, '↕−'),
+    h('button', { class: 'tl-mode on', title: 'Edit: select, move and copy phrases and clips (drag), trim clips', onclick: () => setMode('edit') }, '↖'),
+    h('button', { class: 'tl-mode', title: 'Pan: a drag scrolls in time', onclick: () => setMode('pan') }, '✋'),
+    h('select', { class: 'tl-snap', title: 'Snap when moving in the timeline', onchange: (e) => { tsnap = e.target.value; } },
+      h('option', { value: 'bar' }, 'Bar'), h('option', { value: 'beat', selected: true }, 'Beat'), h('option', { value: 'off' }, 'Off')),
     h('label', { class: 'tl-follow', title: 'Keep the playhead in view' },
       h('input', { type: 'checkbox', checked: true, onchange: (e) => { follow = e.target.checked; } }), 'follow'));
   const headGut = h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Bars · time'),
     h('div', { class: 'tl-gutlabel', style: 'margin-top:4px' }, 'Markers · meter · tempo'),
     h('div', { class: 'tl-gutlabel', style: 'margin-top:14px' }, 'Structure'), zoomBtns);
-  const roomLabel = h('div', { class: 'tl-gutlabel tl-roomlabel', hidden: true }, 'Room');
-  headGut.append(roomLabel);
   const footGut = h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Loudness'),
     ...KIND.map(([, n, col]) => h('div', { class: 'tl-messlabel', style: `color:${col}` }, n)));
   const mid = h('div', { class: 'tl-mid' }, h('div', { class: 'tl-rows' }, names, lanes));
@@ -64,18 +72,27 @@ export function createTimeline(wrap, cb) {
   // ------------------------------------------------------------------ rows (sidebar)
   function refreshRows() {
     if (!S) return;
-    names.replaceChildren(...S.tracks.map((t) => h('div', {
+    meters.clear();
+    names.replaceChildren(...S.tracks.map((t) => {
+      const cv = h('canvas', { class: 'tl-meter' });
+      meters.set(t.name, { cv, m: { rms: -100, held: -100, heldAt: 0, max: -100 } });
+      const edited = cb.isEdited && cb.isEdited(t);
+      return h('div', {
       class: `tl-name ${t.name === selected ? 'sel' : ''} ${t._mute ? 'muted' : ''}`, style: `height:${rowH}px`,
-      title: `${t.name}\n${t.instrument} · ${t.role || '?'}${t.stem ? '' : ' · no stem'}`,
+      title: `${t.name}\n${t.instrument} · ${t.role || '?'}${t.audio ? ' · recorded file' : t.stem ? '' : ' · no stem'}${edited ? '\nnotes edited: heard as a sketch until the next render' : ''}`,
       onclick: () => cb.onSelect && cb.onSelect(t),
+      ondblclick: () => cb.onOpenEditor && cb.onOpenEditor(t),
       onmouseenter: () => hover(t), onmouseleave: () => hover(null),
     },
     h('span', { class: 'tl-dot', style: `background:${colorOf(t)}` }),
-    h('span', { class: 'tl-nm' }, t.name),
+    h('span', { class: 'tl-nm' }, t.audio ? `🎙 ${t.name}` : t.name, edited ? h('span', { class: 'tl-edited', title: 'notes edited (sketch until render)' }, ' ✎') : ''),
     rowH >= 24 ? h('span', { class: 'tl-role' }, t.role || '') : '',
     h('button', { class: `tl-ms ${t._mute ? 'on' : ''}`, title: 'Mute (preview)', onclick: (e) => { e.stopPropagation(); cb.onMute && cb.onMute(t); } }, 'M'),
-    h('button', { class: `tl-ms ${t._solo ? 'on solo' : ''}`, title: 'Solo (preview)', onclick: (e) => { e.stopPropagation(); cb.onSolo && cb.onSolo(t); } }, 'S'))));
+    h('button', { class: `tl-ms ${t._solo ? 'on solo' : ''}`, title: 'Solo (preview)', onclick: (e) => { e.stopPropagation(); cb.onSolo && cb.onSolo(t); } }, 'S'),
+    cv);
+    }));
   }
+  function setMode(m) { mode = m; root.querySelectorAll('.tl-mode').forEach((b, i) => b.classList.toggle('on', (i === 0) === (m === 'edit'))); lanes.style.cursor = m === 'pan' ? 'grab' : 'default'; }
 
   // ------------------------------------------------------------------ drawing
   const barEvery = (px, min) => [1, 2, 4, 8, 16, 32, 64].find((k) => px * k >= min) || 128;
@@ -154,7 +171,7 @@ export function createTimeline(wrap, cb) {
         g.fillStyle = hoa ? `rgba(143,155,255,${shade})` : `rgba(120,120,140,${shade * 0.5})`;
         g.beginPath(); g.moveTo(a, ROOM_Y + ROOM_H); g.lineTo(a + f, ROOM_Y); g.lineTo(b, ROOM_Y); g.lineTo(b, ROOM_Y + ROOM_H); g.closePath(); g.fill();
         g.fillStyle = '#e8ecf7'; g.font = '10px system-ui';
-        g.fillText(`${x.label} · ${x.rt60 ?? '?'} s${x.geometry ? ` · ${x.geometry.width_m}×${x.geometry.depth_m} m` : ''}`, a + Math.max(4, f + 3), ROOM_Y + 12, Math.max(0, b - a - f - 6));
+        g.fillText(`${i === 0 ? 'Room: ' : ''}${x.label} · ${x.rt60 ?? '?'} s${x.geometry ? ` · ${x.geometry.width_m}×${x.geometry.depth_m} m` : ''}`, a + Math.max(4, f + 3), ROOM_Y + 12, Math.max(0, b - a - f - 6));
       });
     }
     playhead(g, TOP_H);
@@ -182,15 +199,26 @@ export function createTimeline(wrap, cb) {
         }
         g.globalAlpha = 1;
       }
-      if (t.notes.length && rowH >= 18) {   // the notes, scaled to the lane's own pitch range
-        let lo = 127, hi = 0; for (const n of t.notes) { lo = Math.min(lo, n[2]); hi = Math.max(hi, n[2]); }
-        g.fillStyle = t._mute ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.8)';
+      const ns = notesSec(t), isSel = esel && esel.name === t.name;
+      if (cb.isEdited && cb.isEdited(t) && !t.audio) {     // the stem holds the old notes: the lane says so
+        g.fillStyle = 'rgba(255,209,102,0.06)'; g.fillRect(0, y0, w, rowH - 1);
+      }
+      for (const r of regions(t, ns)) {     // phrases (or clips) as regions, like a DAW's clips
+        if (r.s1 < view.t0 || r.s0 > view.t1) continue;
+        const a = X(r.s0), b = X(r.s1), on = isSel && r.idx.some((i) => esel.idx.has(i));
+        g.fillStyle = on ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.05)'; g.fillRect(a, y0 + 1, b - a, hh);
+        g.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,0.22)'; g.lineWidth = on ? 1.5 : 1; g.strokeRect(a + 0.5, y0 + 1.5, b - a - 1, hh - 1); g.lineWidth = 1;
+        if (t.audio) drawClip(g, t, r, y0, hh);
+      }
+      if (ns.length && rowH >= 18 && !t.audio) {   // the notes, scaled to the lane's own pitch range
+        let lo = 127, hi = 0; for (const n of ns) { lo = Math.min(lo, n[2]); hi = Math.max(hi, n[2]); }
         const nh = Math.max(1.5, Math.min(4, hh / Math.max(6, hi - lo + 1)));
-        for (const [st, d, p] of t.notes) {
-          if (st + d < view.t0 || st > view.t1) continue;
+        ns.forEach(([st, d, p], i) => {
+          if (st + d < view.t0 || st > view.t1) return;
+          g.fillStyle = isSel && esel.idx.has(i) ? '#ffd166' : t._mute ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.8)';
           const yy = y0 + 3 + (hh - 6 - nh) * (1 - (p - lo) / Math.max(1, hi - lo));
           g.fillRect(X(st), yy, Math.max(1.5, X(st + d) - X(st) - 0.5), nh);
-        }
+        });
       }
       const v = valuesOf(t);                // effects with a time span
       for (const fx of [...(t.fx_preset || []), ...(v.fx_mix || [])]) {
@@ -211,8 +239,134 @@ export function createTimeline(wrap, cb) {
         }
       }
     });
+    if (edrag && edrag.kind === 'range') {
+      const y0 = edrag.row * rowH, a = Math.min(edrag.x0, edrag.x1), b = Math.max(edrag.x0, edrag.x1);
+      g.fillStyle = 'rgba(111,124,255,0.18)'; g.fillRect(a, y0, b - a, rowH); g.strokeStyle = '#6f7cff'; g.strokeRect(a + 0.5, y0 + 0.5, b - a, rowH - 1);
+    }
+    if (dropAt) { g.fillStyle = 'rgba(62,224,161,0.25)'; g.fillRect(X(dropAt.s), 0, 3, H); }
     playhead(g, H);
   }
+
+  // ------------------------------------------------------------------ notes as the page edits them
+  // [[s, d, p, v]] in seconds: the edited notes when there are, else the score's
+  const notesSec = (t) => (cb.notesOf ? cb.notesOf(t) : t.notes);
+  // phrases: notes closer than a gap (two beats, at least 0.5 s) belong together; a recorded part's clip is one region
+  function regions(t, ns) {
+    const out = [];
+    if (t.audio) { ns.forEach((n, i) => out.push({ s0: n[0], s1: n[0] + n[1], idx: [i] })); return out; }
+    const order = ns.map((n, i) => i).sort((a, b) => ns[a][0] - ns[b][0]);
+    const gap = Math.max(0.5, 2 * 60 / ((S && S.bpm) || 120));
+    for (const i of order) {
+      const [st, d] = ns[i], r = out[out.length - 1];
+      if (r && st - r.s1 <= gap) { r.s1 = Math.max(r.s1, st + d); r.idx.push(i); } else out.push({ s0: st, s1: st + d, idx: [i] });
+    }
+    return out;
+  }
+  function drawClip(g, t, r, y0, hh) {
+    const buf = cb.bufferOf && cb.bufferOf(t), n = notesSec(t)[r.idx[0]];
+    g.fillStyle = '#e8ecf7'; g.font = '10px system-ui'; g.fillText(t.name, X(r.s0) + 4, y0 + 11);
+    if (!buf || !n) return;
+    const d0 = buf.getChannelData(0), sr = buf.sampleRate, mid = y0 + hh / 2 + 4, amp = hh / 2 - 6, off = n[4] || 0;
+    g.fillStyle = 'rgba(220,228,255,0.6)';
+    const xa = Math.max(0, X(r.s0)), xb = Math.min(W(), X(r.s1));
+    for (let x = Math.floor(xa); x < xb; x++) {
+      const i0 = Math.floor((T(x) - r.s0 + off) * sr), i1 = Math.floor((T(x + 1) - r.s0 + off) * sr);
+      let pk = 0; for (let j = Math.max(0, i0); j < Math.min(d0.length, i1); j += Math.max(1, (i1 - i0) >> 5)) pk = Math.max(pk, Math.abs(d0[j]));
+      g.fillRect(x, mid - pk * amp, 1, Math.max(1, pk * amp * 2));
+    }
+  }
+
+  // ------------------------------------------------------------------ editing in the lanes
+  const clock = () => cb.clock();
+  function snapS(sec) {                     // a time on the timeline's snap, in seconds
+    if (tsnap === 'off') return sec;
+    const k = clock(), b = k.beat(sec);
+    return k.sec(tsnap === 'bar' ? snapBeat(k, b, 'bar') : snapBeat(k, b, 4 / k.barAt(b).den));
+  }
+  function laneHit(t, x) {                  // the region under x: {r, edge: 'start'|'end'|null}
+    const ns = notesSec(t);
+    for (const r of regions(t, ns)) {
+      const a = X(r.s0), b = X(r.s1);
+      if (x >= a - 2 && x <= b + 2) return { r, edge: t.audio && x - a < 6 ? 'start' : t.audio && b - x < 6 ? 'end' : null };
+    }
+    return null;
+  }
+  function editDown(ev) {
+    const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, row = Math.floor(y / rowH), t = S && S.tracks[row];
+    if (!t) return false;
+    cb.onSelect && cb.onSelect(t);
+    const hit = laneHit(t, x);
+    if (hit) {
+      const inSel = esel && esel.name === t.name && hit.r.idx.some((i) => esel.idx.has(i));
+      if (!inSel) esel = { name: t.name, idx: new Set(hit.r.idx) };
+      else if (ev.shiftKey) { hit.r.idx.forEach((i) => esel.idx.add(i)); }
+      edrag = { kind: hit.edge || 'move', t, x0: x, s0: T(x), copy: ev.altKey, hit };
+    } else {
+      esel = null;
+      edrag = { kind: 'range', t, row, x0: x, x1: x };
+      cb.onSeek && cb.onSeek(Math.max(0, T(x)));
+    }
+    drawLanes();
+    return true;
+  }
+  function editMove(ev) {
+    if (!edrag) return;
+    const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left;
+    if (edrag.kind === 'range') { edrag.x1 = x; drawLanes(); return; }
+    edrag.x1 = x; edrag.moved = Math.abs(x - edrag.x0) > 3;
+    if (!edrag.moved) return;
+    const base = edrag.hit.r.s0, want = snapS(base + (T(x) - edrag.s0));
+    edrag.ds = want - base;
+    cb.onLanePreview && cb.onLanePreview(edrag.t, esel.idx, edrag.kind, edrag.ds, edrag.copy);
+  }
+  function editUp() {
+    const d = edrag; edrag = null;
+    if (!d) return;
+    if (d.kind === 'range') {
+      const a = T(Math.min(d.x0, d.x1)), b = T(Math.max(d.x0, d.x1));
+      if (Math.abs(d.x1 - d.x0) > 3) {
+        const idx = new Set(); notesSec(d.t).forEach((n, i) => { if (n[0] < b && n[0] + n[1] > a) idx.add(i); });
+        esel = idx.size ? { name: d.t.name, idx } : null;
+      }
+      drawLanes(); return;
+    }
+    if (d.moved && d.ds) esel = cb.onLaneEdit ? cb.onLaneEdit(d.t, esel.idx, d.kind, d.ds, d.copy) || esel : esel;
+    else cb.onLanePreview && cb.onLanePreview(null);
+    drawLanes();
+  }
+  lanes.addEventListener('dblclick', (ev) => {
+    const r = lanes.getBoundingClientRect(), t = S && S.tracks[Math.floor((ev.clientY - r.top) / rowH)];
+    if (t) cb.onOpenEditor && cb.onOpenEditor(t, T(ev.clientX - r.left));
+  });
+  lanes.tabIndex = 0;
+  lanes.addEventListener('keydown', (e) => {
+    if (!esel) return;
+    const t = S.tracks.find((x) => x.name === esel.name);
+    if (!t) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); cb.onLaneDelete && cb.onLaneDelete(t, esel.idx); esel = null; drawLanes(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+      e.preventDefault(); e.stopPropagation();
+      const ns = notesSec(t), a = Math.min(...[...esel.idx].map((i) => ns[i][0])), b = Math.max(...[...esel.idx].map((i) => ns[i][0] + ns[i][1]));
+      const len = snapS(b) - snapS(a) || (b - a);
+      esel = cb.onLaneEdit ? cb.onLaneEdit(t, esel.idx, 'move', len, true) || esel : esel; drawLanes();
+    } else if (e.key === 'Escape') { esel = null; drawLanes(); }
+  });
+
+  // ------------------------------------------------------------------ dropping a recorded part
+  let dropAt = null;
+  root.addEventListener('dragover', (ev) => {
+    if (!ev.dataTransfer || ![...ev.dataTransfer.types].includes('Files')) return;
+    ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy';
+    const r = lanes.getBoundingClientRect();
+    dropAt = { s: Math.max(0, snapS(T(ev.clientX - r.left))) }; drawLanes();
+  });
+  root.addEventListener('dragleave', (ev) => { if (!root.contains(ev.relatedTarget)) { dropAt = null; drawLanes(); } });
+  root.addEventListener('drop', (ev) => {
+    ev.preventDefault();
+    const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0], at = dropAt ? dropAt.s : now;
+    dropAt = null; drawLanes();
+    if (f && cb.onDropFile) cb.onDropFile(f, at);
+  });
 
   function drawBot() {
     const w = W(), g = size(bot, w, BOT_H);
@@ -278,6 +432,14 @@ export function createTimeline(wrap, cb) {
   // the hand and the stage box and the room crossfade follow it. Shift+drag there pans; everywhere else a drag pans.
   function attach(c, rowOf) {
     c.addEventListener('pointerdown', (ev) => {
+      if (c === lanes && mode === 'edit' && ev.button === 0 && !ev.shiftKey) {
+        if (editDown(ev)) {
+          lanes.focus();
+          const mv = (e) => editMove(e), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); editUp(); };
+          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+          return;
+        }
+      }
       const r = c.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
       const st = { x: ev.clientX, t0: view.t0, t1: view.t1, moved: false };
       const scrub = c === top && !ev.shiftKey && ev.button === 0;
@@ -326,7 +488,6 @@ export function createTimeline(wrap, cb) {
       S = session; F = frames; M = mess; valuesOf = v; colorOf = col;
       const want = scenes().length > 1 ? ROOM_Y + ROOM_H + 2 : 92;
       if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H}px`; }
-      roomLabel.hidden = scenes().length <= 1;
       if (fresh) refreshRows();
       draw();
     },
@@ -346,6 +507,12 @@ export function createTimeline(wrap, cb) {
       }
     },
     refreshRows: () => { refreshRows(); drawLanes(); },
+    // live meters in the part headers: levelOf(name) -> {rms, peak}; step/draw come from mixerview.js
+    meters(levelOf, step, drawFn) {
+      const t = performance.now();
+      for (const [n, x] of meters) { step(x.m, levelOf(n), t); drawFn(x.cv, x.m, false); }
+    },
+    clearSelection() { esel = null; drawLanes(); },
     draw,
   };
 }
