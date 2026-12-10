@@ -29,6 +29,11 @@ Routes
   GET  /api/fx-library                     the effect library and the shipped chain presets
   POST /api/project/<id>/upload?name=&role=&start=&source=&licence=   a recorded part (raw audio body)
   GET  /api/project/<id>/custom/<file>      a recorded part as dropped
+  GET  /api/project/<p>/design/catalog     what an instrument design can be made of (designer.py)
+  POST /api/project/<p>/design/start       {kind: model|hybrid, from | world | blank}: a preset to edit
+  POST /api/project/<p>/design/check       {kind, preset}: the engine's problems and the project's rules
+  POST /api/project/<p>/design/audition    {kind, preset, notes?}: a WAV of the engine's render of a short phrase
+  POST /api/project/<p>/design/save        {kind, preset, overwrite?, assign? | add_track?}: presets/(hybrids|instruments)/<name>.json
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -45,6 +50,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import common  # noqa: E402  (puts scripts/ on sys.path)
+import designer  # noqa: E402
 import edits  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
@@ -152,6 +158,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, layouts.list_layouts((q.get('project') or [None])[0]))
             if len(parts) == 3 and parts[1] == 'project':
                 return self._send(200, session.session(parts[2], (q.get('score') or [None])[0]))
+            if parts[3:] == ['design', 'catalog'] and parts[1] == 'project':
+                return self._send(200, designer.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'telemetry':
                 return self._file(os.path.join(projects.project_dir(parts[2]), 'stems', 'telemetry.json'))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'custom':
@@ -179,6 +187,17 @@ class Handler(BaseHTTPRequestHandler):
         return self._file(target)
 
     def _post(self, parts, body):
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'design':
+            pid, act = parts[2], parts[4]
+            if act == 'start':
+                return self._send(200, designer.start(pid, body))
+            if act == 'check':
+                return self._send(200, designer.check(pid, body))
+            if act == 'audition':
+                return self._send(200, designer.audition(pid, body), 'audio/wav')
+            if act == 'save':
+                res = designer.save(pid, body)
+                return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if parts == ['api', 'open']:
             return self._send(200, projects.open_path(body.get('path')))
         if len(parts) == 4 and parts[:2] == ['api', 'project']:

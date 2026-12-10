@@ -27,4 +27,15 @@ export const api = {
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),
   render: (id, opts) => call('POST', `/api/project/${id}/render`, opts || {}),
   job: (jobId) => call('GET', `/api/jobs/${jobId}`),
+  design: {
+    catalog: (id) => call('GET', `/api/project/${id}/design/catalog`),
+    start: (id, body) => call('POST', `/api/project/${id}/design/start`, body),
+    check: (id, body) => call('POST', `/api/project/${id}/design/check`, body),
+    save: (id, body) => call('POST', `/api/project/${id}/design/save`, body),
+    async audition(id, body) {                     // a WAV of the engine's render
+      const res = await fetch(base + `/api/project/${id}/design/audition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }
+      return res.arrayBuffer();
+    },
+  },
 };

@@ -8,6 +8,7 @@ import { createClock, pitchName } from './beats.js';
 import { createMixerView, drawMeter, stepMeter } from './mixerview.js';
 import { createPianoRoll } from './pianoroll.js';
 import { createSpectrum } from './spectrum.js';
+import { createDesigner } from './designer.js';
 import { detect, frames } from './mess.js';
 import { propose } from './fixes.js';
 import { check, defaultInstall, group, installed, isFaulty } from './layouts.js';
@@ -33,7 +34,7 @@ const st = {
   noteEdits: {}, scoreMeta: {}, removeTracks: [],    // the score: edited notes (beats) per part, bpm/key, recorded parts taken out
   lanePreview: null,                                 // {name, arr} while a region is dragged in the timeline
 };
-let clock = createClock(null), editor = null, mixerView = null, spectrum = null;
+let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null;
 const audio = new AudioEngine();
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, timeline = null;
@@ -467,6 +468,7 @@ async function openProject(pid, score) {
     if (audio.mode === 'stems') { await audio.loadStems((i, n) => setBusy(`Loading stems ${i}/${n}…`)); }
     await audio.loadAudioClips(); pushOverrides();
     if (editor) { editor.setTrack(null, []); $('edname').textContent = ''; }
+    if (designer) designer.reset();
     stage.setData(S.tracks, placeNow, colorOf, S.space);
     drawSpeakers(); stage.setFocus(null); st.hover = null;
     refreshMotion(true);
@@ -678,6 +680,7 @@ function showDock(tab) {
   document.querySelectorAll('.dock-body').forEach((d) => { d.hidden = d.dataset.tab !== tab; });
   if (tab === 'mixer' && mixerView) mixerView.build();
   if (tab === 'editor' && editor) requestAnimationFrame(() => editor.draw());
+  if (tab === 'design' && designer && st.S) designer.show();
   localStorage.setItem('mixer.view', JSON.stringify(view));
 }
 
@@ -835,6 +838,13 @@ async function main() {
   spectrum = createSpectrum($('dock-spectrum'), {
     selected: () => st.selected, playing: () => audio.playing, spectrum: (n) => audio.spectrum(n),
     colorOf: (n) => { const t = st.S && st.S.tracks.find((x) => x.name === n); return t ? colorOf(t) : '#fff'; },
+  });
+  designer = createDesigner($('dock-design'), {
+    pid: () => st.pid, toast, selected: () => st.selected, ctx: () => audio.ensure(),
+    onSaved: async (r, body) => {
+      if (!body.assign && !body.add_track) return;
+      await openProjectQuiet(body.assign || body.add_track.name);
+    },
   });
   document.querySelectorAll('#workspaces button').forEach((b) => b.addEventListener('click', () => {
     const w = WS[b.dataset.ws]; view = Object.assign({}, view, w, { ws: b.dataset.ws }); layout(); if (w.tab) showDock(w.tab);
