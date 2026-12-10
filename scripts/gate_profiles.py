@@ -266,7 +266,7 @@ def expression_problems(expr, where):
     if expr is None:
         return []
     if not isinstance(expr, dict):
-        return [f'{where}: "expression" must be an object ({', '.join(EXPRESSION_KEYS)})']
+        return [f"{where}: \"expression\" must be an object ({', '.join(EXPRESSION_KEYS)})"]
     problems = []
     for k in expr:
         if k not in EXPRESSION_KEYS + ('_source',):
@@ -366,7 +366,7 @@ def scene_problems(scene, where):
     if scene is None:
         return []
     if not isinstance(scene, dict):
-        return [f'{where}: "scene" must be an object ({', '.join(SCENE_KEYS)})']
+        return [f"{where}: \"scene\" must be an object ({', '.join(SCENE_KEYS)})"]
     try:
         doc = scene_contract()
     except (OSError, ValueError) as exc:

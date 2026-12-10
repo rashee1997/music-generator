@@ -952,6 +952,118 @@
           "unit": "dB"
         }
       }
+    },
+    "reverb": {
+      "character": "A generated room: a noise tail decaying 60 dB in decay_s with a predelay and a damped top end, added under the dry stem.",
+      "params": {
+        "decay_s": {"default": 1.8, "min": 0.1, "max": 12.0, "unit": "s", "text": "time for the tail to fall 60 dB"},
+        "predelay_ms": {"default": 12.0, "min": 0.0, "max": 200.0, "unit": "ms", "text": "silence before the tail starts"},
+        "damp_hz": {"default": 9000.0, "min": 500.0, "max": 20000.0, "unit": "Hz", "text": "low-pass of the tail; lower is darker"},
+        "wet_db": {"default": -12.0, "min": -40.0, "max": 6.0, "unit": "dB", "text": "the tail against the stem"}
+      }
+    },
+    "delay": {
+      "character": "A feedback delay: repeats every time_s, each quieter by feedback and darker by damp_hz.",
+      "params": {
+        "time_s": {"default": 0.28, "min": 0.01, "max": 4.0, "unit": "s", "text": "time between repeats"},
+        "feedback": {"default": 0.35, "min": 0.0, "max": 0.92, "text": "how loud each repeat is against the one before"},
+        "damp_hz": {"default": 8000.0, "min": 500.0, "max": 20000.0, "unit": "Hz", "text": "low-pass applied on every repeat"},
+        "wet_db": {"default": -12.0, "min": -40.0, "max": 6.0, "unit": "dB", "text": "the repeats against the stem"}
+      }
+    },
+    "chorus": {
+      "character": "A chorus: a modulated short delay mixed under the dry stem, thickening and doubling it.",
+      "automatable": true,
+      "params": {
+        "rate_hz": {"default": 0.8, "min": 0.05, "max": 12.0, "unit": "Hz", "text": "LFO rate of the delay modulation"},
+        "depth_ms": {"default": 4.0, "min": 0.0, "max": 12.0, "unit": "ms", "text": "how far the delay swings"},
+        "base_ms": {"default": 20.0, "min": 5.0, "max": 50.0, "unit": "ms", "text": "centre of the swinging delay"},
+        "wet_db": {"default": -9.0, "min": -40.0, "max": 6.0, "unit": "dB", "text": "the doubled signal against the stem"}
+      }
+    },
+    "flanger": {
+      "character": "A flanger: a faster, shallower modulated delay with feedback, the comb sweeping through the spectrum.",
+      "automatable": true,
+      "params": {
+        "rate_hz": {"default": 0.5, "min": 0.05, "max": 12.0, "unit": "Hz", "text": "LFO rate of the delay modulation"},
+        "depth_ms": {"default": 2.0, "min": 0.0, "max": 8.0, "unit": "ms", "text": "how far the delay swings"},
+        "base_ms": {"default": 8.0, "min": 1.0, "max": 30.0, "unit": "ms", "text": "centre of the swinging delay"},
+        "feedback": {"default": 0.4, "min": 0.0, "max": 0.9, "text": "how much of the comb feeds back"},
+        "wet_db": {"default": -9.0, "min": -40.0, "max": 6.0, "unit": "dB", "text": "the combed signal against the stem"}
+      }
+    },
+    "phaser": {
+      "character": "A phaser: a series of allpass sections whose frequencies sweep with the LFO.",
+      "automatable": true,
+      "params": {
+        "rate_hz": {"default": 0.4, "min": 0.05, "max": 12.0, "unit": "Hz", "text": "LFO rate of the sweep"},
+        "stages": {"default": 4, "min": 1, "max": 12, "text": "how many allpass sections in series"}
+      }
+    },
+    "autopan": {
+      "character": "Auto-pan: the stereo image walks left and right with the LFO.",
+      "automatable": true,
+      "params": {
+        "rate_hz": {"default": 0.5, "min": 0.05, "max": 12.0, "unit": "Hz", "text": "how fast the image walks"},
+        "depth": {"default": 0.8, "min": 0.0, "max": 1.0, "text": "0 stays centre, 1 reaches the edges"}
+      }
+    },
+    "distortion": {
+      "character": "Distortion: a tanh waveshaper driven harder, darkened by tone_hz, level restored.",
+      "params": {
+        "drive": {"default": 3.0, "min": 1.0, "max": 30.0, "text": "how far into saturation the signal is pushed"},
+        "tone_hz": {"default": 8000.0, "min": 500.0, "max": 20000.0, "unit": "Hz", "text": "low-pass after the shaper; lower is darker"},
+        "level_db": {"default": 0.0, "min": -24.0, "max": 12.0, "unit": "dB", "text": "output level against the input"}
+      }
+    },
+    "bitcrush": {
+      "character": "A bitcrush: quantised to bits bits and downsampled by rate_factor, the lo-fi staircase.",
+      "params": {
+        "bits": {"default": 8, "min": 1, "max": 16, "text": "how many steps of amplitude"},
+        "rate_factor": {"default": 4, "min": 1, "max": 32, "text": "how far the sample rate is divided"}
+      }
+    },
+    "stereo_width": {
+      "character": "Stereo width: the mid/side balance scaled by width (0 mono, 1 unchanged, 2 twice as wide).",
+      "params": {
+        "width": {"default": 1.4, "min": 0.0, "max": 2.0, "text": "side gain against the mid"}
+      }
+    },
+    "exciter": {
+      "character": "An exciter: the band above corner_hz is saturated and added back, for air the samples lack.",
+      "automatable": true,
+      "params": {
+        "corner_hz": {"default": 5000.0, "min": 1000.0, "max": 16000.0, "unit": "Hz", "text": "where the excited band starts"},
+        "drive": {"default": 3.0, "min": 1.0, "max": 20.0, "text": "how hard the band is saturated"},
+        "amount_db": {"default": -18.0, "min": -40.0, "max": 0.0, "unit": "dB", "text": "the excited band against the stem"}
+      }
+    },
+    "compressor": {
+      "character": "A plain peak compressor: above threshold_db the gain falls by 1 - 1/ratio, with makeup_db added back.",
+      "params": {
+        "threshold_db": {"default": -18.0, "min": -48.0, "max": 0.0, "unit": "dB", "text": "level above which compression starts"},
+        "ratio": {"default": 3.0, "min": 1.0, "max": 20.0, "text": "input dB over output dB above the threshold"},
+        "attack_ms": {"default": 5.0, "min": 0.1, "max": 200.0, "unit": "ms", "text": "how fast the gain falls"},
+        "release_ms": {"default": 120.0, "min": 10.0, "max": 2000.0, "unit": "ms", "text": "how fast the gain recovers"},
+        "makeup_db": {"default": 3.0, "min": -12.0, "max": 24.0, "unit": "dB", "text": "gain added after the compression"}
+      }
+    },
+    "custom": {
+      "character": "A project-built fx from data: mode picks the shape (modulate, shape, echo, space, pan) and the numbers shape it. Any standard fx is one of these with the right numbers; no new effect name is needed.",
+      "automatable": true,
+      "params": {
+        "mode": {"default": "modulate", "type": "string", "text": "which shape to build: modulate, shape, echo, space or pan", "choices": ["modulate", "shape", "echo", "space", "pan"]},
+        "curve": {"default": "tanh", "type": "string", "text": "waveshape curve when mode is shape", "choices": ["tanh", "hardclip", "fold", "square"]},
+        "rate_hz": {"default": 1.0, "min": 0.05, "max": 12.0, "unit": "Hz", "text": "LFO rate for modulate and pan"},
+        "depth": {"default": 0.5, "min": 0.0, "max": 1.0, "text": "how deep the modulation or pan goes"},
+        "drive": {"default": 2.0, "min": 1.0, "max": 30.0, "text": "waveshape drive when mode is shape"},
+        "time_s": {"default": 0.25, "min": 0.01, "max": 4.0, "unit": "s", "text": "repeat time when mode is echo"},
+        "feedback": {"default": 0.35, "min": 0.0, "max": 0.92, "text": "repeat level when mode is echo"},
+        "damp_hz": {"default": 8000.0, "min": 500.0, "max": 20000.0, "unit": "Hz", "text": "darkening of repeats and tails"},
+        "decay_s": {"default": 1.5, "min": 0.1, "max": 12.0, "unit": "s", "text": "tail length when mode is space"},
+        "predelay_ms": {"default": 10.0, "min": 0.0, "max": 200.0, "unit": "ms", "text": "silence before the tail when mode is space"},
+        "wet_db": {"default": -12.0, "min": -40.0, "max": 6.0, "unit": "dB", "text": "the added signal against the stem (echo and space)"}
+      }
     }
   }
 }

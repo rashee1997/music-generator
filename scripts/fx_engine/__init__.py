@@ -34,7 +34,7 @@ deterministic: the same chain, stem and seed give the same samples.
 """
 import numpy as np
 
-from . import core, host, mixfx, modfx, spacefx, spec, timefx
+from . import core, genericfx, host, mixfx, modfx, spacefx, spec, timefx
 from . import spec as spec_mod
 
 # type -> (function, mode, window). mode "ranged": blended in inside the window from `window(p, n, sr)` (default: start_s..end_s);
@@ -68,6 +68,18 @@ EFFECTS = {
     'ping_delay': (mixfx.ping_delay, 'ranged', None),
     'pedalboard': (host.pedalboard, 'ranged', None),
     'external': (host.external, 'ranged', None),
+    'reverb': (genericfx.reverb, 'ranged', None),
+    'delay': (genericfx.delay, 'ranged', None),
+    'chorus': (genericfx.chorus, 'ranged', None),
+    'flanger': (genericfx.flanger, 'ranged', None),
+    'phaser': (genericfx.phaser, 'ranged', None),
+    'autopan': (genericfx.autopan, 'ranged', None),
+    'distortion': (genericfx.distortion, 'ranged', None),
+    'bitcrush': (genericfx.bitcrush, 'ranged', None),
+    'stereo_width': (genericfx.stereo_width, 'ranged', None),
+    'exciter': (genericfx.exciter, 'ranged', None),
+    'compressor': (genericfx.compressor, 'ranged', None),
+    'custom': (genericfx.custom, 'ranged', None),
 }
 
 problems = spec.problems

@@ -92,6 +92,27 @@ problem of the chain together. Run `python -c "import fx_engine; print(fx_engine
 of effects and ranges, or read `references/data/presets/fx/effects.json`, which is the one place the names, parameters, ranges
 and defaults are written.
 
+## Creating any fx, even one that is not in the library yet
+
+Three doors, in order:
+
+1. **A built-in Pedalboard plugin or a VST3** (`pedalboard` / `external`): any of the allow-listed plugins is already an
+effect, no code needed.
+2. **`custom`**: a data-driven processor (`scripts/fx_engine/genericfx.py`) that builds any standard shape from data —
+`mode` picks `modulate` (LFO on level/pan), `shape` (waveshape), `echo` (feedback delay), `space` (generated reverb) or
+`pan` (auto-pan), and the same parameters shape it. A project writes it as a chain preset in `presets/fx/` like any other;
+no new effect name and no code is needed. This is the door for "an fx that does not exist yet".
+3. **A genuinely new effect**: two files and nothing else — a function `fn(x, sr, p, rng) -> y` in the matching
+`fx_engine` module (same contract, same length, input outside the range unchanged), one entry in
+`references/data/presets/fx/effects.json` (`character` + every parameter with `default`/`min`/`max`/`text`), and one
+line in `fx_engine.EFFECTS`. `fx_engine.library_problems()` then proves the library and the registry agree; an effect
+with no function or a function with no entry is reported, never silently accepted.
+
+The generic processors (`reverb`, `delay`, `chorus`, `flanger`, `phaser`, `autopan`, `distortion`, `bitcrush`,
+`stereo_width`, `exciter`, `compressor`, `custom`) live in `genericfx.py` and cover the standard shapes that used to
+require a Pedalboard plugin. All of them take `mix`/`start_s`/`end_s`/`edge_ms` like every other effect, and the LFO
+ones (`chorus`, `flanger`, `phaser`, `autopan`, `exciter`, `custom`) take `automate`.
+
 ## The effects
 
 | Effect | What it does | Main parameters |
