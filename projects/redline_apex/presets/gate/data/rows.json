@@ -16,8 +16,8 @@
     "calibrated": false,
     "detail": "stem \"canon\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00002 (limit 0.001)",
     "channel_means": [
-     2.6354936351382384e-12,
-     2.068522366514121e-12
+     2.256039267667969e-12,
+     1.622636843756213e-12
     ],
     "drift": 2.3270264748169845e-05
    },
@@ -335,18 +335,18 @@
     "stage": "stem",
     "stem": "drive",
     "level": "PASS",
-    "value": 4.213334440551547e-06,
+    "value": 4.213334950003606e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009957866655594485,
+    "margin": -0.0009957866650499964,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"drive\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -6.054346385451855e-08,
-     -7.13808887013545e-08
+     -5.314767637661683e-08,
+     -6.470354853936489e-08
     ],
-    "drift": 4.213334440551547e-06
+    "drift": 4.213334950003606e-06
    },
    {
     "row": "stem.clipping",
@@ -640,18 +640,18 @@
     "stage": "stem",
     "stem": "hook",
     "level": "PASS",
-    "value": 5.506235929817708e-06,
+    "value": 5.506235727611646e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009944937640701823,
+    "margin": -0.0009944937642723884,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"hook\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
     "channel_means": [
-     1.3642914032696284e-11,
-     8.866224604513273e-12
+     1.3817022375630824e-11,
+     9.065944353615101e-12
     ],
-    "drift": 5.506235929817708e-06
+    "drift": 5.506235727611646e-06
    },
    {
     "row": "stem.clipping",
@@ -796,18 +796,18 @@
     "stage": "stem",
     "stem": "pulse",
     "level": "PASS",
-    "value": 3.1706656753316796e-06,
+    "value": 3.1706661629997173e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009968293343246683,
+    "margin": -0.0009968293338370002,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"pulse\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+    "detail": "stem \"pulse\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -4.418352486679612e-11,
-     -2.96416517817259e-11
+     4.861461658831146e-08,
+     4.862943199417861e-08
     ],
-    "drift": 3.1706656753316796e-06
+    "drift": 3.1706661629997173e-06
    },
    {
     "row": "stem.clipping",
@@ -884,8 +884,8 @@
     "margin": -25.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"pulse\": audible span 2.305-61.145 s against score notes 2.500-58.721 s: leading silence -195 ms, trailing silence -2424 ms (limit 25 ms)",
-    "head_ms": -195.0,
+    "detail": "stem \"pulse\": audible span 0.000-61.145 s against score notes 2.500-58.721 s: leading silence -2500 ms, trailing silence -2424 ms (limit 25 ms)",
+    "head_ms": -2500.0,
     "tail_ms": -2423.6,
     "fail": false
    },
@@ -894,21 +894,21 @@
     "stage": "stem",
     "stem": "pulse",
     "level": "PASS",
-    "value": 0.7592370049592686,
+    "value": 0.7592255004833453,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": 0.4092370049592686,
+    "margin": 0.4092255004833453,
     "worst_times_s": [
      2.5194
     ],
     "calibrated": false,
-    "detail": "stem \"pulse\": onset autocorrelation 0.76 at a 360 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 274 strong onset(s) of 750, 37 on the grid, IOI CV 1.487; peak rise 2.41 dB at those onsets over 274 onset(s) (min 3); tempogram peak ratio 0.97, PLP peak ratio 1.00",
+    "detail": "stem \"pulse\": onset autocorrelation 0.76 at a 360 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 274 strong onset(s) of 765, 37 on the grid, IOI CV 1.487; peak rise 2.41 dB at those onsets over 274 onset(s) (min 3); tempogram peak ratio 0.97, PLP peak ratio 1.00",
     "periodic": false,
     "period_ms": 359.90929705215416,
     "events": 274,
     "cv": 1.487366911505382,
     "grid_matched": 37,
-    "tempogram_ratio": 0.9683758840388013,
+    "tempogram_ratio": 0.9662074655624112,
     "plp_ratio": 0.9999999999986652,
     "rise_db": 2.414,
     "rise_onsets": 274
@@ -1276,18 +1276,18 @@
     "stage": "stem",
     "stem": "stabs",
     "level": "PASS",
-    "value": 3.2196059042811155e-07,
+    "value": 3.2196641326017933e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000999678039409572,
+    "margin": -0.0009996780335867399,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"stabs\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+    "detail": "stem \"stabs\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     1.4850377826827346e-09,
-     1.4879851651756167e-09
+     -4.916188267631762e-12,
+     -1.916260350995056e-12
     ],
-    "drift": 3.2196059042811155e-07
+    "drift": 3.2196641326017933e-07
    },
    {
     "row": "stem.clipping",
@@ -1332,7 +1332,7 @@
     "margin": -20.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"stabs\": longest hole 0 ms (limit 20-1000 ms), floor -192.3 dBFS; 0 hole(s)",
+    "detail": "stem \"stabs\": longest hole 0 ms (limit 20-1000 ms), floor -197.7 dBFS; 0 hole(s)",
     "holes": []
    },
    {
@@ -1348,14 +1348,14 @@
     "calibrated": false,
     "detail": "stem \"stabs\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
     "drops": [
-     24.4,
-     22.0,
      14.4,
      12.5,
      13.2,
      15.2,
      14.3,
-     14.1
+     14.1,
+     15.2,
+     12.8
     ],
     "exempted": []
    },
@@ -1380,21 +1380,21 @@
     "stage": "stem",
     "stem": "stabs",
     "level": "PASS",
-    "value": 0.09820884127921099,
+    "value": 0.09821923922116463,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": -0.251791158720789,
+    "margin": -0.2517807607788354,
     "worst_times_s": [
      8.7771
     ],
     "calibrated": false,
-    "detail": "stem \"stabs\": onset autocorrelation 0.10 at a 708 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 16 strong onset(s) of 64, 3 on the grid, IOI CV 0.934; peak rise 95.60 dB at those onsets over 16 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
+    "detail": "stem \"stabs\": onset autocorrelation 0.10 at a 708 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 16 strong onset(s) of 59, 3 on the grid, IOI CV 0.934; peak rise 95.60 dB at those onsets over 16 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
     "periodic": false,
     "period_ms": 708.2086167800453,
     "events": 16,
     "cv": 0.9336559671158216,
     "grid_matched": 3,
-    "tempogram_ratio": 0.9999999999957295,
+    "tempogram_ratio": 0.9999999999948345,
     "plp_ratio": 0.9999999999988642,
     "rise_db": 95.603,
     "rise_onsets": 16
@@ -1633,10 +1633,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -23.99351815761151,
+    "value": -23.99330490723945,
     "unit": "LUFS",
     "threshold": -24.0,
-    "margin": -2.4935181576115113,
+    "margin": -2.4933049072394518,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-24.0 LUFS vs target -24.0 (tolerance 2.5 LU)"
@@ -1646,13 +1646,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -7.702153056340572,
+    "value": -7.767364840385222,
     "unit": "dBTP",
     "threshold": -1.5,
-    "margin": -6.202153056340572,
+    "margin": -6.267364840385222,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "-7.70 dBTP vs ceiling -1.5"
+    "detail": "-7.77 dBTP vs ceiling -1.5"
    },
    {
     "row": "dropout",
@@ -1685,13 +1685,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 52.460701812926956,
+    "value": 52.51857580208312,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -40.460701812926956,
+    "margin": -40.51857580208312,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "end level -80.6 dBFS (limit -45), decay over final 300 ms 52.5 dB (limit 12); natural release"
+    "detail": "end level -80.7 dBFS (limit -45), decay over final 300 ms 52.5 dB (limit 12); natural release"
    },
    {
     "row": "clipping",
@@ -1711,10 +1711,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 5.863385536391875e-06,
+    "value": 6.014410481020222e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000994136614463608,
+    "margin": -0.0009939855895189798,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)"
@@ -1724,10 +1724,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 0.2992371704622485,
+    "value": 0.2998476055504682,
     "unit": "BPM",
     "threshold": 3.36,
-    "margin": -3.0607628295377514,
+    "margin": -3.0601523944495317,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "measured 167.7 BPM vs 168.0 (tolerance 3.4) from the onset-envelope autocorrelation (peak 3.6x the median); beat tracker said 112.3; four-quarter drift 0.7 BPM reported, not decisive"
@@ -1750,28 +1750,28 @@
       "start_s": 0.0,
       "end_s": 10.0,
       "energy": 0.35,
-      "level_db": -36.11877946193084
+      "level_db": -36.148719860720036
      },
      {
       "name": "Launch",
       "start_s": 10.0,
       "end_s": 30.0,
       "energy": 0.78,
-      "level_db": -26.582123929227617
+      "level_db": -26.587522587614746
      },
      {
       "name": "Drift",
       "start_s": 30.0,
       "end_s": 40.0,
       "energy": 0.48,
-      "level_db": -34.011548415190326
+      "level_db": -33.99783905232484
      },
      {
       "name": "Apex",
       "start_s": 40.0,
       "end_s": 60.0,
       "energy": 0.95,
-      "level_db": -24.366602288582005
+      "level_db": -24.37047352978157
      }
     ]
    }

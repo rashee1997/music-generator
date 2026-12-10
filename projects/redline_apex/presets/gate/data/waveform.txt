@@ -1,4 +1,4 @@
-file: /workspace/chats/f98a598139417a0de056e02f/projects/redline_apex/out/_draft_redline_apex.wav
+file: /home/user/music-generator/projects/redline_apex/out/_draft_redline_apex.wav
 duration_s: 60.000
 sample_rate: 44100
 sections:

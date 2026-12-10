@@ -16,28 +16,28 @@
       "start_s": 0.0,
       "end_s": 10.0,
       "energy": 0.35,
-      "level_db": -36.11877946193084
+      "level_db": -36.148719860720036
     },
     {
       "name": "Launch",
       "start_s": 10.0,
       "end_s": 30.0,
       "energy": 0.78,
-      "level_db": -26.582123929227617
+      "level_db": -26.587522587614746
     },
     {
       "name": "Drift",
       "start_s": 30.0,
       "end_s": 40.0,
       "energy": 0.48,
-      "level_db": -34.011548415190326
+      "level_db": -33.99783905232484
     },
     {
       "name": "Apex",
       "start_s": 40.0,
       "end_s": 60.0,
       "energy": 0.95,
-      "level_db": -24.366602288582005
+      "level_db": -24.37047352978157
     }
   ]
 }
