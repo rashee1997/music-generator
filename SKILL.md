@@ -224,7 +224,8 @@ reports it as skipped. When neither the user nor the score names a format, the d
 `scripts/spatial_engine/` holds the model behind the multichannel targets: vector base amplitude panning over the
 layout's own speakers (Pulkki 1997), a 4th-order Linkwitz-Riley crossover and low-frequency send (Linkwitz 1976),
 all-pass decorrelation for the surround and height channels (Kendall 1995), and the ITU-R BS.775 two-channel fold.
-The gate rows in `scripts/spatial_gate.py` run only for the formats that were requested.
+The gate rows in `scripts/spatial_gate.py` run only for the formats that were requested. What each spatial route
+measures, and what still needs enhancing in it, is in [`references/spatial/spatial-quality-audit.md`](references/spatial/spatial-quality-audit.md).
 
 ## References on demand
 
