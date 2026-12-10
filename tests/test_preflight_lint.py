@@ -225,3 +225,56 @@ class ChoirLayers(unittest.TestCase):
         r = self.rows([dict(name='c', instrument='x_oohs', role='pad', notes=[{'t': 0, 'd': 1, 'p': 60}])], {'x_oohs': {'family': 'voice'}})
         self.assertEqual(r[0][0], 'WARN')
         self.assertEqual(self.rows([dict(name='v', instrument='violin', role='melody', notes=[{'t': 0, 'd': 1, 'p': 60}])], {'violin': {'instrument': 'violin'}}), [])
+
+
+class FxPlan(unittest.TestCase):
+    """preflight.fx_plan: no plan is a WARN, the TODO stub is a FAIL, a written plan passes."""
+    def rows(self, status):
+        with tempfile.TemporaryDirectory() as d:
+            if status is not None:
+                with open(os.path.join(d, 'STATUS.md'), 'w', encoding='utf-8') as fh:
+                    fh.write(status)
+            return pl.fx_plan_rows({'tracks': []}, d)
+
+    def test_no_status_or_no_plan_warns(self):
+        self.assertEqual(level(self.rows(None), 'preflight.fx_plan'), ['WARN'])
+        self.assertEqual(level(self.rows('# Status\n\n## Decisions\n'), 'preflight.fx_plan'), ['WARN'])
+
+    def test_the_todo_stub_fails(self):
+        r = self.rows('## fx_plan (mandatory)\nTODO: <stem> / <section>: <chain>\n')
+        self.assertEqual(level(r, 'preflight.fx_plan'), ['FAIL'])
+
+    def test_a_written_plan_passes(self):
+        r = self.rows('## fx_plan\n- lead / build: my_riser @ 10-24s; why: the build\n- pad / open: dry; why: recorded_wet room\n')
+        self.assertEqual(level(r, 'preflight.fx_plan'), ['PASS'])
+
+
+class FxProject(unittest.TestCase):
+    """preflight.fx_project: a named chain needs a project presets/fx/<name>.json; an inline chain passes."""
+    table = {'instrument:lead': {'fx': 'build_riser'}, 'instrument:pad': {'fx': [{'type': 'tremolo', 'rate_hz': 2.0}]}}
+
+    def rows(self, project_files=()):
+        with tempfile.TemporaryDirectory() as d:
+            fx_dir = os.path.join(d, 'presets', 'fx')
+            os.makedirs(fx_dir, exist_ok=True)
+            for name in project_files:
+                with open(os.path.join(fx_dir, name + '.json'), 'w', encoding='utf-8') as fh:
+                    fh.write('{"name": "%s", "character": "x", "chain": []}' % name)
+            score = {'tracks': [dict(name='lead', instrument='lead', role='melody', notes=[note(0, 1)]),
+                                dict(name='pad', instrument='pad', role='pad', notes=[note(0, 1)])]}
+            return pl.fx_project_rows(score, d, lookup_for(self.table))
+
+    def test_a_shipped_name_with_no_project_file_fails(self):
+        r = self.rows()
+        self.assertEqual(level(r, 'preflight.fx_project'), ['FAIL'])
+        self.assertIn('build_riser', r[0][2])
+
+    def test_the_same_name_with_a_project_file_passes(self):
+        r = self.rows(project_files=('build_riser',))
+        self.assertEqual(level(r, 'preflight.fx_project'), ['PASS'])
+
+    def test_an_inline_chain_is_project_authored(self):
+        with tempfile.TemporaryDirectory() as d:
+            score = {'tracks': [dict(name='pad', instrument='pad', role='pad', notes=[note(0, 1)])]}
+            r = pl.fx_project_rows(score, d, lookup_for(self.table))
+        self.assertEqual(r, [])

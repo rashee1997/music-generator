@@ -101,13 +101,29 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     mix_dir = presets_dir / 'mix'
     perf_dir = presets_dir / 'performance'   # what a bank or a model does beyond one note per key (bank_performance.py)
     sfx_dir = presets_dir / 'sfx'            # one-hit effect presets (optional: the shipped defaults work without it)
+    fx_dir = presets_dir / 'fx'              # project-authored fx chain presets (mandatory: CHECKLIST.md 4.9g; shipped chains are starting points only)
     video_dir = presets_dir / 'video'        # scoring to picture: probe, direction map, mix, master, mux (scripts/video_score.py)
     gate_dir = presets_dir / 'gate'          # this piece's gate profile (gate_profiles.py new <name> --project <dir>)
     ref_dir = proj_dir / 'reference'         # measured real-sound metrics (reference/<slug>.json), URLs and licences
     slug = ''.join(c if c.isalnum() else '_' for c in title.lower()).strip('_') or 'piece'
 
-    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
+    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, fx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
         d.mkdir(parents=True, exist_ok=True)
+
+    # The fx plan is mandatory (CHECKLIST.md 4.9g, AGENTS.md section 1). The presets/fx/ folder holds the project-authored
+    # chains the plan names; a shipped chain in references/data/presets/fx/ is a starting point to copy, rename, retime and
+    # restate, never to place verbatim. The README is documentation only (presets.py loads .json files, not this).
+    fx_readme = fx_dir / 'README.md'
+    if not fx_readme.exists():
+        fx_readme.write_text(
+            '# Project fx chains (mandatory)\n'
+            '\n'
+            'Every treatment the STATUS.md fx_plan calls for is authored here as a JSON chain preset '
+            'with name, character and chain keys, and the instrument preset points at it. '
+            'A shipped chain is a starting point only: copy it here, rename it, '
+            'retime it from this piece sections and hits, and restate its parameters. '
+            'Placing a shipped name with no file here fails preflight.fx_project. '
+            'See references/sound-design/fx-engine.md.\n', encoding='utf-8')
 
     # The emotion arc is mandatory too (CHECKLIST.md step 4.10). The template is invalid on purpose - an empty brief, no research and
     # placeholder words - so the pipeline's [EMOTION] stage says it is unfilled until the brief and the research are written in.
@@ -583,6 +599,12 @@ The pipeline will not render until a note cites the knowledge base and lists at 
    `python scripts/presets.py show mix default` prints every key with its shipped value.
    `spatial.elevation` and `spatial.space` are stored but not applied.
 
+## fx_plan (mandatory, CHECKLIST.md 4.9g)
+TODO: one line per stem x section - the treatment (project chain in presets/fx/, start_s/end_s from the sheet's sections/hits)
+or `dry` with a `why`. A shipped chain is a starting point to copy, rename, retime and restate, never to place verbatim.
+- TODO: <stem> / <section>: <project_chain> @ <start_s>-<end_s>s; why: <the section's job>
+- TODO: <stem> / <section>: dry; why: <recorded_wet room already on the sample / one corrective law already covers it / ...>
+
 ## Decisions / feedback
 '''
     (proj_dir / 'STATUS.md').write_text(status_content, encoding='utf-8')
@@ -606,6 +628,7 @@ The pipeline will not render until a note cites the knowledge base and lists at 
     print("      mix/                 (<title>_mix.json: character sentence + the strategies: gain staging, dynamics,")
     print("                            spectral profiles, space, sidechain, mastering profile; role_chains written out)")
     print("      sfx/                 (one-hit effects; empty: the shipped defaults work until you tune one)")
+    print("      fx/                  (MANDATORY: project-authored fx chains named by the STATUS.md fx_plan; shipped chains are starting points only, never verbatim)")
     print("      gate/                (this piece's gate profile: gate_profiles.py new <name> --project <dir>)")
     print("      gate/chem/emotion_arc.json   (MANDATORY: the emotions each section carries, from the brief and the research; CHECKLIST.md 4.10)")
     if ambience:

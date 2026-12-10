@@ -24,6 +24,8 @@ Rows
     preflight.notes_plan    INFO no direction/notes.json; FAIL a plan error (range, schema) or a section declared tense
                                   that the score plays consonant; WARN a copied repeat, a flat velocity run, an unknown art
     preflight.sfx_length    FAIL  a one-shot's event is cut before its sound has played 75 % of its length (the cut is a click)
+    preflight.fx_plan       WARN  no `fx_plan` in STATUS.md; FAIL the TODO stub setup_project.py scaffolds (the mandatory per-stem fx decision is unwritten)
+    preflight.fx_project    FAIL  an fx chain names a shipped chain with no project presets/fx/<name>.json (shipped defaults are starting points, never verbatim)
     preflight.section_edge  WARN  a sparse sound starts in one section and its tail runs into another that has none of its events
     preflight.unison        WARN  two instruments hold the same pitch above middle C for three beats or more (beating, roughness)
     preflight.figure_level  WARN  a figure-family part (melody, lead, vocal) plays only the quiet sections: the mixer lifts it to full level
@@ -218,6 +220,51 @@ def fx_rows(score, lookup):
             out.append(('FAIL', 'preflight.fx', f'"{label}": ' + ' | '.join(found)))
         else:
             out.append(('PASS', 'preflight.fx', f'"{label}": the fx chain is valid ({len(fx_engine.resolve(chain))} effect(s))'))
+    return out
+
+
+def fx_plan_rows(score, project_dir):
+    """`preflight.fx_plan`: the mandatory fx decision (CHECKLIST 4.9g, AGENTS.md section 1). No project, no row; a project with
+    no fx_plan is a WARN (pieces written before the rule still render and are told), and the TODO stub setup_project.py
+    scaffolds is a FAIL until every stem x section line is written."""
+    if not project_dir:
+        return []
+    path = os.path.join(str(project_dir), 'STATUS.md')
+    if not os.path.exists(path):
+        return [('WARN', 'preflight.fx_plan', 'no STATUS.md: write the fx_plan (one line per stem x section, treatment or deliberate dry with a why) before the presets (CHECKLIST 4.9g)')]
+    try:
+        text = open(path, encoding='utf-8', errors='replace').read()
+    except OSError:
+        return [('WARN', 'preflight.fx_plan', 'STATUS.md could not be read: write the fx_plan there (CHECKLIST 4.9g)')]
+    if 'fx_plan' not in text:
+        return [('WARN', 'preflight.fx_plan', 'no fx_plan in STATUS.md: decide fx for every stem and section (treatment or deliberate dry with a why), project-authored in presets/fx/ (CHECKLIST 4.9g)')]
+    section = text.split('fx_plan', 1)[1]
+    if 'TODO' in section:
+        return [('FAIL', 'preflight.fx_plan', 'fx_plan in STATUS.md still carries the TODO stub setup_project.py scaffolds: write one line per stem x section (treatment or deliberate dry with a why) before the presets (CHECKLIST 4.9g)')]
+    return [('PASS', 'preflight.fx_plan', 'fx_plan in STATUS.md covers the piece (no TODO stub)')]
+
+
+def fx_project_rows(score, project_dir, lookup):
+    """`preflight.fx_project`: every named fx chain is a project-authored presets/fx/<name>.json, never a shipped chain placed
+    verbatim (references/data/presets/fx/). An inline chain (a list of effect dicts in the instrument preset) is project-authored
+    by definition and passes; a string, or a string entry in a list, must resolve to a file in the project. No project, no row."""
+    if not project_dir:
+        return []
+    fx_dir = os.path.join(str(project_dir), 'presets', 'fx')
+    out = []
+    for t in score.get('tracks') or []:
+        kind, name = _kind_name(t)
+        preset = _preset(lookup, kind, name) or {}
+        chain = t.get('fx') or preset.get('fx')
+        if not chain:
+            continue
+        names = [chain] if isinstance(chain, str) else [c for c in (chain or []) if isinstance(c, str)]
+        for n in names:
+            if os.path.isfile(os.path.join(fx_dir, n + '.json')):
+                out.append(('PASS', 'preflight.fx_project', f'"{t.get("name", name)}": fx chain "{n}" is a project file (presets/fx/{n}.json)'))
+            else:
+                out.append(('FAIL', 'preflight.fx_project', f'"{t.get("name", name)}": fx chain "{n}" has no project file presets/fx/{n}.json: '
+                            f'copy a shipped starting point into the project, rename it, retime it from this piece\'s sections and restate its parameters (CHECKLIST 4.9g)'))
     return out
 
 
@@ -684,6 +731,8 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += range_rows(score, lookup, patch_range, project_dir)
     rows += sfx_length_rows(score, lookup)
     rows += fx_rows(score, lookup)
+    rows += fx_plan_rows(score, project_dir)
+    rows += fx_project_rows(score, project_dir, lookup)
     rows += section_edge_rows(score)
     rows += unison_rows(score)
     rows += figure_level_rows(score)
