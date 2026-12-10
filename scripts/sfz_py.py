@@ -52,7 +52,8 @@ What it implements (the SFZ v1/v2 opcodes a multisampled library uses):
 Limits, stated rather than hidden (sfizz_render still does these):
 
   * a controller value is read per sample for crossfades but once, at the note-on, for locc/hicc selection;
-  * no pitch bend, no sustain pedal: the score's own note lengths are what sounds;
+  * sustain pedal (CC64) and per-note pitch bend (`c` cents) ARE implemented (play.pedal / play.bend_range_cents,
+    play.vel_curve for velocity-layer remap); pitch-bend wheel automation and aftertouch are not;
   * ARIA-only modulations, `*_oncc` modulation targets and `amp_velcurve_N` are not applied; a region that depends on
     one plays without it.
 
@@ -499,6 +500,12 @@ def _cubic_read(data, pos):
 #   same_key        - "release": a repeated pitch releases the voice it replaces (one string cannot sound twice);
 #                     "stack": every note rings on (the old behaviour)
 #   interp          - "cubic" (default) or "linear"
+#   pedal           - true: CC64 sustain pedal. A note's off is held until the next pedal-up (phrase gap or track end),
+#                     release rings from there. Piano/harp/organ need this; strings leave it false.
+#   vel_curve       - [[v_in, v_out], ...] piecewise velocity remap, or {"gamma": g}: written velocity -> layer velocity.
+#                     Orchestral libraries key layers on velocity (horn top layer v>=95): remap so the score's arc
+#                     actually reaches it.
+#   bend_range_cents - pitch bend range for per-note `c` cents (default 200 = +-2 semitones, MIDI standard).
 #   sub_hp          - a ratio of the played note's fundamental (0.5 = one octave under it), or null: a 4-pole high-pass
 #                     at that frequency on every voice. A harmonic source radiates no partial below its fundamental, so
 #                     what a sample holds down there is the room it was recorded in (HVAC, traffic, the stage floor, a
@@ -506,7 +513,22 @@ def _cubic_read(data, pos):
 #                     Hz band with no pitch in it, which reads as a microphone in the wind. Pitched instruments only: a
 #                     drum's key is a map slot, not a fundamental. Skipped where the cut would fall under 20 Hz.
 PLAY_DEFAULTS = dict(min_release_s=0.03, sample_end_fade_s=0.04, same_key='release', same_key_release_s=0.12,
-                     interp='cubic', auto_loop=None, sub_hp=None)
+                     interp='cubic', auto_loop=None, sub_hp=None, pedal=False, vel_curve=None, bend_range_cents=200.0)
+
+
+def remap_velocity(v, curve):
+    """Written velocity (0-127) -> layer velocity through a piecewise curve or gamma. Never crosses 1-127."""
+    if not curve:
+        return v
+    v = float(np.clip(float(v), 0.0, 127.0))
+    if isinstance(curve, dict):
+        g = float(curve.get('gamma', 1.0) or 1.0)
+        return int(np.clip(round(127.0 * (v / 127.0) ** g), 1, 127))
+    if isinstance(curve, (list, tuple)) and len(curve) >= 2:
+        xs = [float(p[0]) for p in curve]
+        ys = [float(p[1]) for p in curve]
+        return int(np.clip(round(float(np.interp(v, xs, ys))), 1, 127))
+    return int(np.clip(round(v), 1, 127))
 AUTO_LOOP_DEFAULTS = dict(start_frac=0.35, end_frac=0.8, xfade_s=0.35, min_loop_s=0.6)
 STATS = {}
 
@@ -518,7 +540,11 @@ def _count(key, n=1):
 def play_options(blk):
     """PLAY_DEFAULTS overlaid by the block's `play` object (a library preset's `play` is merged in by sfz_render)."""
     opts = dict(PLAY_DEFAULTS)
-    raw = (blk or {}).get('play') or {}
+    raw = dict((blk or {}).get('play') or {})
+    # legacy flat keys on the block itself (pedal / vel_curve) merge into play
+    for k in ('pedal', 'vel_curve', 'bend_range_cents'):
+        if k in (blk or {}) and k not in raw:
+            raw[k] = blk[k]
     unknown = sorted(set(raw) - set(PLAY_DEFAULTS))
     if unknown:
         raise ValueError(f'sfz play takes only {", ".join(sorted(PLAY_DEFAULTS))} (got {", ".join(unknown)})')
@@ -655,21 +681,23 @@ def _env_gain(times, delay, hold, attack, decay, sustain):
 
 
 # ------------------------------------------------------------------ one voice
-def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True, glide_cents=0.0, glide_s=0.0):
+def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True, glide_cents=0.0, glide_s=0.0, bend_cents=0.0):
     """(audio [n,2] float32, onset seconds) for one region playing one note.
 
     `opts` are the playback options (`play_options`); `level_curve` False skips the relative dynamics curve, for a patch
     whose own controller crossfade already carries the track's dynamics. `glide_cents`/`glide_s`: this note is slurred
     in from the one before it (render_track's join), so it starts `glide_cents` off pitch and slides to its written
     pitch over `glide_s` seconds, instead of a fresh attack at a fixed pitch — the one difference between a joined
-    note and an ordinary one at this level (the softer velocity is applied by the caller, before region selection)."""
+    note and an ordinary one at this level (the softer velocity is applied by the caller, before region selection).
+    `bend_cents`: a static pitch bend for this note (the score's per-note `c` cents, microtonal / expressive).
+    """
     data, fs, axis = _load_sample(reg['sample'])
     n_src = len(data)
     start = int(np.clip(reg['offset'], 0, n_src - 1))
     stop = int(np.clip(reg['end'] or n_src, start + 1, n_src))
     sample_s = (stop - start) / fs
 
-    cents = (pitch - reg['pitch_keycenter']) * reg['pitch_keytrack'] + reg['tune'] + 100.0 * reg['transpose']
+    cents = (pitch - reg['pitch_keycenter']) * reg['pitch_keytrack'] + reg['tune'] + 100.0 * reg['transpose'] + float(bend_cents or 0.0)
     step = (fs / float(sr)) * (2.0 ** (cents / 1200.0))
 
     # one_shot (and every release sample) plays the whole sample and ignores note-off; the rest hold until the
@@ -975,6 +1003,19 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
     glide_s = float(blk.get('slur_glide_s', 0.04))
     soft_v = float(blk.get('slur_vel_scale', 0.88))
     offs = list(offs)
+    # Sustain pedal (CC64): hold each note until the next pedal-up. Pedal-up is the next phrase gap
+    # (> pedal_gap_s) or the track end, so a piano chord rings through the next notes like a real damper.
+    if opts.get('pedal'):
+        gap = float(blk.get('pedal_gap_s', 0.25))
+        starts_sorted = [float(ev[k]['t']) for k in order]
+        for idx, k in enumerate(order):
+            up = None
+            for m in starts_sorted[idx + 1:]:
+                if m > float(ev[k]['t']) + gap:
+                    up = m
+                    break
+            if up is not None:
+                offs[k] = max(float(offs[k]), up - 0.02)
     slurred_in = set()
     if slur_ok:
         for a_i, b_i in zip(order, order[1:]):
@@ -1018,6 +1059,8 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         slurred = i in slurred_in
         raw_v = float(e['v']) * (soft_v if slurred else 1.0)
         vel = int(np.clip(round(raw_v), 1, 127))
+        vel = remap_velocity(vel, opts.get('vel_curve'))
+        bend_c = float(np.clip(float(e.get('c', 0.0) or 0.0), -float(opts.get('bend_range_cents', 200.0)), float(opts.get('bend_range_cents', 200.0))))
         off = max(float(offs[i]), on + 0.02)
         flush(on)
         if sw and sw[0] <= p <= sw[1]:
@@ -1049,7 +1092,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                         _count('same_key_released')
         for r in chosen:
             y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
-                                  glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0)
+                                  glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0, bend_cents=bend_c)
             if cc_driven or r['xfin_hivel'] > 0 or r['xfout_lovel'] < 127:
                 t_axis = on + np.arange(len(y), dtype=np.float64) / sr
                 g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis))

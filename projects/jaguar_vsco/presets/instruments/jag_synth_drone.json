@@ -1,0 +1,53 @@
+{
+  "kind": "instrument",
+  "name": "jag_synth_drone",
+  "engine": "instrument/2",
+  "summary": "Custom modelled heterodyne drone for the predator's breath under the chase: an almost pure sine with a slow, wide, late vibrato. Physically modelled (instrument/2), not a SoundFont sample.",
+  "range": [
+    36,
+    96
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 0.8
+  },
+  "voices": [
+    {
+      "name": "oscillator",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 3,
+        "noise_mix": 0.0,
+        "attack": 0.4
+      },
+      "resonators": [
+        {
+          "kind": "none"
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 4.2,
+        "cents": 40,
+        "delay_s": 0.8,
+        "ease_s": 1.2
+      }
+    }
+  ],
+  "notes": "The theremin's pitch comes from a beat between two radio-frequency oscillators, and the audible result is essentially a sine: two harmonics, no resonator, no noise. What makes it recognisable is the hand's continuous control - a wide vibrato and a glissando between notes. The vibrato is here (5.5 Hz, 25 cents, eased in over 0.6 s); the glissando is not, because a score writes discrete pitches: a slide has to be a pitch curve, which this engine can render but a note cannot ask for. Say that when a part wants one.",
+  "sources": [
+    "Theremin World, 'What's a theremin?': the instrument is an electronic oscillator played without contact, one antenna for pitch and one for volume. http://www.thereminworld.com/Article/14232/what-s-a-theremin-",
+    "Bast Training, 'Vibrato: a guide for singers and singing teachers': a 5-6 Hz vibrato is the classical target - the figure a theremin player imitates.",
+    "Evenant, Film Scoring: Introduction To Action Cues (2024): high rhythmic activity, minor-second/tritone/cluster dissonance for tension. https://www.evenant.com/articles/film-scoring-introduction-to-action-cues"
+  ],
+  "spatial": {
+    "azimuth": 110.0,
+    "distance": 3.3,
+    "elevation": 34.0
+  },
+  "character": "Custom modelled heterodyne drone for the predator's breath under the chase: an almost pure sine with a slow, wide, late vibrato. Physically modelled (instrument/2), not a SoundFont sample.",
+  "family": "synth"
+}

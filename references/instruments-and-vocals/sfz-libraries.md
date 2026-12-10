@@ -144,6 +144,13 @@ a scoop and a bow-direction swell still belong to the GM path or the vocal engin
 colour. Judge the result with `naturalness_check.py` (`spec_flux`, `flatness`) and the `modulation_flutter` gate row, and
 report that neither is an ear.
 
+## Scoring with a recorded library
+
+For the step-by-step for VSCO 2 Community Edition — which `art` to write, how to write velocity so
+the loud layer sounds, how to make a chamber library read as an orchestra, and how to mix the part —
+read `references/instruments-and-vocals/scoring-with-vsco.md`. The rules below are the engine half
+of the same job.
+
 ## A library that already carries its room
 
 Some libraries are recorded in a hall or a chamber and the sample is the room: VSCO 2 Community Edition, most orchestral
@@ -213,6 +220,7 @@ pages). What it reads:
 | life | `group`, `off_group`, `off_time`, `trigger=release`, `rt_decay` | a `group` chokes every sounding `off_group` of that number; release regions play at note-off with the note-on's velocity |
 | sample | `loop_mode` (`no_loop`, `one_shot`, `loop_continuous`, `loop_sustain`), `loop_start`, `loop_end`, `offset`, `end`, `direction=reverse` | linear interpolation at the playback ratio; loop end inclusive; `one_shot` ignores note-off |
 | amp | `volume`, `amplitude`, `pan`, `amp_veltrack`, `ampeg_delay/hold/attack/decay/sustain/release`, `ampeg_vel2attack/release` | velocity gain is the documented `(v/127)^2` at `amp_veltrack=100`; envelope times take seconds or `%` of the sample |
+| expression | `play.pedal`, `play.vel_curve`, `play.bend_range_cents` | sustain pedal, velocity remap into layers, and per-note bend range. Set a `vel_curve` when a written velocity must reach the patch's loud layer |
 | filter | `fil_type` (`lpf_1p/2p`, `hpf_1p/2p`, `bpf_2p`, `brf_2p`), `cutoff`, `resonance`, `fil_keytrack` | an RBJ biquad per voice, in the frequency domain; resonance in dB, `0` is Butterworth |
 
 Output is one stereo float32 stem with every voice at its onset, deterministic for the same events and library.
@@ -223,8 +231,8 @@ What this path cannot send, and what must therefore not be claimed:
 | Missing | What happens instead | What to do |
 |---|---|---|
 | CC1/CC11 crossfade | the written arc and the per-note arch are applied as a relative level curve over the rendered note | write the arc in the score, and expect the library's base timbre at a soft note rather than its soft dynamic layer |
-| pitch bend, glide | the slurred-legato glide is not heard | mark the phrasing `legato` as usual, but do not describe a scoop or a slide |
-| sustain pedal | nothing holds a note past its written length | write the length the player would hold |
+| pitch bend, glide | each note's `c` cents offset bends that voice within `play.bend_range_cents` (plus/minus 200 cents by default); the engine writes a per-note bend marshal so a `legato` run still glides | mark the phrasing `legato` as usual; do not describe a multi-note scoop or a recorded portamento |
+| sustain pedal | `play.pedal: true` holds releases until the phrase gap; without it, a release follows the note-off | set `play.pedal` on a legato piano or harp line; write the length the player would hold otherwise |
 | loop points stored in the audio file | a region without `loop_start`/`loop_end` plays whole | set the loop in the `.sfz`, or accept the decay |
 | `xfade_*`, `lorand`/`hirand`, ARIA-only modulations | not applied; the region plays without them | if a patch depends on one, install `sfizz_render` |
 | a progress line | stdout is quiet until the stem returns | do not kill it: parsing and loading the samples take the first seconds |

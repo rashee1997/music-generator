@@ -1,0 +1,13 @@
+{
+  "name": "genre_cinematic_trailer",
+  "family": "bowed",
+  "roles": ["ostinato", "chord"],
+  "what": "trailer build: low strings pulse, brass swells on bar 4, sub drop, silence, tutti hit",
+  "source": "Hollywood trailer grammar: wall of sound with dialogue-clear centre; starting values",
+  "register": [36, 72],
+  "art": "staccato",
+  "cell_beats": 4,
+  "steps": [[0, "r", 0.5, 1.0], [1, "r", 0.5, 0.6], [2, "5", 0.5, 0.8], [3, "b", 0.5, 0.9]],
+  "vary": ["accent_shift", "octave_lift", "thin"],
+  "cadence": "fill"
+}

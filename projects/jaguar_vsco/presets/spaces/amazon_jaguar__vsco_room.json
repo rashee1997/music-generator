@@ -1,0 +1,43 @@
+{
+  "character": "deep Amazon forest at night: trunks and foliage give short dull reflections, a low leafy canopy overhead, a short damp tail that loses its highs quickly, so everything feels close and enclosed",
+  "room": {
+    "rt60": 1.4,
+    "pre_delay_ms": 18.0,
+    "hf_decay": 0.3,
+    "early_level": 0.24
+  },
+  "reflections": {
+    "ground_delay_ms": 8.0,
+    "ground_gain": 0.3,
+    "ground_cutoff_hz": 3000,
+    "lateral_delay_ms": 40.0,
+    "lateral_gain": 0.22,
+    "lateral_cutoff_hz": 2200,
+    "reverb_decay_s": 1.4,
+    "ceiling_delay_ms": 22.0,
+    "ceiling_gain": 0.25,
+    "rear_delay_ms": 60.0,
+    "rear_gain": 0.15
+  },
+  "distance": {
+    "ref_m": 3.0,
+    "falloff": 0.2,
+    "air_damping": 0.45,
+    "min_cutoff_hz": 2200,
+    "reverb_exponent": 0.8,
+    "pre_delay_law": {
+      "base_ms": 14.0,
+      "per_m": 2.5,
+      "max_ms": 45.0
+    }
+  },
+  "air": {
+    "temp_c": 28.0,
+    "rh": 90.0
+  },
+  "binaural": {
+    "bed": false,
+    "spot": true
+  },
+  "name": "amazon_jaguar__vsco_room"
+}

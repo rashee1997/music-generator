@@ -1,0 +1,48 @@
+{
+  "idea": "A jaguar stares in the Amazon night and the chase runs until the forest alone is left: recorded VSCO strings hammer a D-Eb minor-second heartbeat under brass and drums, with three modelled synths carrying the breath of the jungle overhead.",
+      "hook": {
+        "track": "jag_celli_marc",
+        "at_bar": 9,
+    "shape": "D-Eb repeated: minor-second pulse, quarters into eighths into sixteenths; never resolved until the outro"
+  },
+  "form": [
+    "Stare: low D drone, rising solo-violin tremolo, glassy harmonic; nothing moves.",
+    "Build: the pulse starts in celli/basses, quarters then eighths.",
+    "Chase: marcato eighths, horn/trombone accents, drums follow the strings, solo-violin runs.",
+    "Climax: sixteenth spiccato, syncopated conga/timpani, synth cluster and drone at full tension; two stop-time slams.",
+    "Close: same pulse a semitone up; outro: one slam and the forest alone."
+  ],
+  "orchestration": [
+    "Celli + contrabass carry the D-Eb pulse, doubled at the octave; solo violin carries the tremolo and the run line.",
+    "Horn/trombone marcato accents behind the strings; climaxes written at top velocity so the brassy layer sounds.",
+    "Timpani, bass drum (GM kit slot) and conga-slot percussion follow the strings; one hit shape per part.",
+    "Forest bed thin and ducked under hits; synth cluster/drone/breath overhead only on the pulse peaks."
+  ],
+  "bold_choices": [
+    {
+      "choice": "Recreate the SF2 cue in VSCO recorded_wet instead of another GM render.",
+      "why": "A one-layer SoundFont cannot do recorded dynamics; VSCO velocity layers, round robin and recorded room are the Hollywood difference, not EQ.",
+      "evidence": "every VSCO part resolves recorded_wet in the render log; brass climaxes written >= v95"
+    },
+    {
+      "choice": "Solo violin plays both the tremolo and the flute-run line.",
+      "why": "The Woodwinds part is not in the symlinked library; the run line as strings doubling keeps the chase exposed without a download.",
+      "evidence": "jag_violins_trem and jag_flutes_run both on solo_violin, different spatial positions"
+    },
+    {
+      "choice": "Marcato and col legno become staccato/spiccato at written top velocity.",
+      "why": "VSCO has no marcato or col-legno patch; the library's staccato/spiccato recordings at ff carry the attack without a fake articulation.",
+      "evidence": "jag_celli_marc and jag_celli_legno on celli staccato/spiccato; stated in the report, not hidden"
+    }
+  ],
+  "generic_version": "A 4/4 trailer with a braam on the downbeat, taiko and a choir pad, a riser into every cut and a heroic major cadence.",
+      "copy_ok": [
+        "jag_basses_sus",
+        "forest_night",
+        "jag_celli_sus",
+        "jag_horns_sus",
+        "jag_violas_stac",
+        "jag_violins_trem"
+    ],
+  "max_copy_share": 0.5
+}

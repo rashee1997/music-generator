@@ -1,0 +1,584 @@
+{
+  "title": "Black Jaguar (VSCO)",
+  "project": "jaguar_vsco / amazon-jaguar-vsco",
+  "version": 2,
+  "medium": "film",
+  "brief": "recreate the Amazon Jaguar SF2 chase cue in VSCO, symlinked libs from the ares project, Hollywood magic to avoid retro game style",
+  "audience": "cinema / headphones immersive playback",
+  "purpose": "about 80 s immersive adrenaline chase through the Amazon at night, told by the orchestra alone: no animal voice and no sound effects. A short stare, then a minor-second pulse that speeds up, hard stop-time slams, a half-step lift, an outro.",
+  "point_of_view": "inside the forest with the pursued animal: the orchestra is the jungle, no animal voice, no SFX",
+  "job": [
+    "hold one unbroken chase from stare to outro",
+    "keep the D-Eb pulse as the heartbeat",
+    "deliver full immersive: stereo master plus 7.1.4",
+    "end on a clear release into the forest"
+  ],
+  "story": "A stare in the dark, then the pulse, the chase, the climax with two stop-time slams, a half-step lift, one last hit and the forest alone.",
+  "duration_s": 82,
+  "in_point_s": 0.0,
+  "out_point_s": 81.0,
+  "ending": "tail_out",
+  "feel": [
+    "tense",
+    "urgent",
+    "adrenaline",
+    "immersive",
+    "cinematic",
+    "dangerous"
+  ],
+  "avoid_feel": [
+    "calm",
+    "cheerful",
+    "triumphant",
+    "heroic"
+  ],
+  "sections": [
+    {
+      "name": "stare",
+      "start_s": 0.0,
+      "end_s": 11.0,
+      "energy": 0.45,
+      "action": "dark forest, jaguar staring, nothing moves",
+      "music": "low D drone, rising violin tremolo, glassy harmonic",
+      "role": "establish"
+    },
+    {
+      "name": "build",
+      "start_s": 11.0,
+      "end_s": 22.0,
+      "energy": 0.62,
+      "action": "the pulse starts, quarters then eighths, col legno rattle",
+      "music": "D-Eb minor-second pulse in cellos/basses, timpani swell, synth cluster enters",
+      "role": "build"
+    },
+    {
+      "name": "chase",
+      "start_s": 22.0,
+      "end_s": 43.0,
+      "energy": 0.8,
+      "action": "full pursuit through the trees",
+      "music": "marcato eighths, horn/trombone accents, drums follow strings, flute runs, synth breath on top",
+      "role": "peak"
+    },
+    {
+      "name": "climax",
+      "start_s": 43.0,
+      "end_s": 68.0,
+      "energy": 1.0,
+      "action": "closest, fastest, loudest; two stop-time slams",
+      "music": "sixteenth spiccato, syncopated conga/timpani, synth cluster + drone at full tension",
+      "role": "peak"
+    },
+    {
+      "name": "close",
+      "start_s": 68.0,
+      "end_s": 73.0,
+      "energy": 0.45,
+      "action": "half-step lift, D to Eb, the net tightens",
+      "music": "same pulse a semitone up, brass sustains",
+      "role": "build"
+    },
+    {
+      "name": "outro",
+      "start_s": 73.0,
+      "end_s": 81.0,
+      "energy": 0.22,
+      "action": "one hard hit, chord rings and falls, forest alone",
+      "music": "single slam, ritard, forest bed only",
+      "role": "button"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "jaguar pulse",
+      "first_at_s": 11.0,
+      "shape": "D-Eb minor-second ostinato, quarters into eighths into sixteenths",
+      "returns": "a semitone up at close (68s), alone under the outro hit"
+    }
+  ],
+  "instruments": [
+    "strings",
+    "col legno cellos",
+    "flute runs",
+    "solo violin runs (flute replacement)",
+    "brass",
+    "timpani",
+    "bass drum",
+    "conga",
+    "forest ambience (thin bed)",
+    "synth bowed cluster",
+    "synth sine drone",
+    "synth breath texture"
+  ],
+  "avoid_sounds": [
+    "animal voice",
+    "sound effects",
+    "synth pad clich\u00e9",
+    "major cadence"
+  ],
+  "pulse": "steady",
+  "piece_type": "amazon_jaguar__vsco",
+  "tempo_bpm": [
+    134,
+    134
+  ],
+  "meter": {
+    "plan": "4/4",
+    "why": "the pulse is the subject: a locked 134 BPM heartbeat"
+  },
+  "key": "D",
+  "mode": "minor",
+  "energy": 0.85,
+  "space": "amazon_jaguar__vsco_room",
+  "hits_at": [],
+  "hits": [],
+  "mix_intent": {
+    "hero": "jag_violins_stac",
+    "support": [
+      "jag_celli_marc",
+      "jag_basses_stac",
+      "jag_horns_marc"
+    ],
+    "sits_under": [],
+    "must_hear": [
+      "the D-Eb pulse from 11s",
+      "the stop-time slams",
+      "the synth cluster overhead at climax"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -16,
+  "true_peak_max": -1.0,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "broadcast",
+    "output_targets": [
+      "stereo",
+      "immersive_7_1_4"
+    ],
+    "played_on": "cinema 7.1.4, headphones, stereo systems"
+  },
+  "references": [
+    "in words: a minor-second heartbeat under staccato strings and short brass, col legno rattle, timpani; high tension from clusters and a sine drone overhead"
+  ],
+  "idiom": {
+    "tradition": "western cinematic chase scoring",
+    "why": "the reference research (Evenant action cues) names high rhythmic activity plus minor-second/tritone/cluster dissonance as the tension toolkit; this cue's pulse is that toolkit on a locked beat",
+    "conventions": [
+      "ostinato pulse that only speeds up/densifies",
+      "dissonance that does not resolve until the outro",
+      "hits land on the beat, silences are intentional"
+    ],
+    "avoid_conventions": [
+      "heroic major cadences",
+      "four-on-the-floor",
+      "trailer riser clich\u00e9",
+      "animal-voice or SFX storytelling (the brief forbids it)"
+    ],
+    "cues": {
+      "mode": "D minor, D-Eb semitone as the engine",
+      "tempo": "134 BPM locked, ritard only in outro",
+      "articulation": "staccato, marcato, col legno, tremolo",
+      "density": "sparse stare to full climax",
+      "ornamentation": "flute runs only"
+    },
+    "sources": [
+      "reports/research_amazon_jaguar_chase.md",
+      "https://www.evenant.com/articles/film-scoring-introduction-to-action-cues"
+    ]
+  },
+  "instrumentation": {
+    "why": "VSCO recorded orchestra carries the soul (recorded velocity layers replace the SF2 velocity law); three modelled synths add high tension the bank cannot make (cluster, sine drone, breath noise). Solo violin replaces flute runs (Woodwinds part not in the symlinked library); strings play the run line as doubling.",
+    "parts": [
+      {
+        "part": "strings",
+        "family": "bowed",
+        "role": "melody",
+        "why": "the chase figure: tremolo, staccato, marcato, harmonics (VSCO recorded)"
+      },
+      {
+        "part": "col legno cellos",
+        "family": "bowed",
+        "role": "chord",
+        "why": "col legno rattle in the build (VSCO recorded)"
+      },
+      {
+        "part": "solo violin runs (flute replacement)",
+        "family": "blown_reed",
+        "role": "counter",
+        "why": "the run line doubled in solo violin: Woodwinds samples are not in the symlinked library, so the top line is strings (VSCO)"
+      },
+      {
+        "part": "brass",
+        "family": "blown_brass",
+        "role": "chord",
+        "why": "short accents and sustains behind the strings (VSCO recorded)"
+      },
+      {
+        "part": "timpani",
+        "family": "struck_pitched",
+        "role": "drum",
+        "why": "timpani swells and slams (VSCO recorded)"
+      },
+      {
+        "part": "bass drum",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "bass drum following the strings (VSCO recorded)"
+      },
+      {
+        "part": "conga",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "syncopated conga in the climax (VSCO recorded)"
+      },
+      {
+        "part": "forest ambience (thin bed)",
+        "family": "synth",
+        "role": "environment",
+        "why": "thin measured night-forest bed, ~20 dB under the music"
+      },
+      {
+        "part": "synth bowed cluster",
+        "family": "bowed",
+        "role": "pad",
+        "why": "custom modelled cluster overhead: tension the samples lack"
+      },
+      {
+        "part": "synth sine drone",
+        "family": "synth",
+        "role": "fx",
+        "why": "custom modelled predator breath under the chase"
+      },
+      {
+        "part": "synth breath texture",
+        "family": "synth",
+        "role": "fx",
+        "why": "custom modelled bow-noise breath, jungle closing in"
+      }
+    ],
+    "vocabulary": [
+      "tremolo",
+      "spiccato",
+      "col legno",
+      "marcato",
+      "staccato"
+    ]
+  },
+  "acoustics": {
+    "why": "dense Amazon forest at night: short dull reflections, low leafy ceiling, short damp tail; everything close and enclosed",
+    "space": "amazon_jaguar__vsco_room",
+    "room": {
+      "geometry": "forest clearing, trunks and foliage around",
+      "rt60_s": [
+        1.4,
+        1.4
+      ],
+      "materials": "damp foliage: highs die fast"
+    },
+    "sources": [
+      "reports/research_amazon_jaguar_chase.md"
+    ],
+    "measurements": [
+      "insect wall measured from XC564865 (3.7/5.5 kHz peaks); frogs/drips estimated, marked ESTIMATE in the research note"
+    ]
+  },
+  "predicted_gate_conflicts": [],
+  "spatial_staging": {
+    "jag_violins_trem": {
+      "azimuth": -60.0,
+      "distance": 3.52,
+      "elevation": 18.0
+    },
+    "jag_violins_stac": {
+      "azimuth": -30.0,
+      "distance": 3.52,
+      "elevation": 18.0
+    },
+    "jag_violins_harm": {
+      "azimuth": -30.0,
+      "distance": 3.3,
+      "elevation": 34.0
+    },
+    "jag_violas_stac": {
+      "azimuth": 0.0,
+      "distance": 3.3,
+      "elevation": 18.0
+    },
+    "jag_celli_marc": {
+      "azimuth": 30.0,
+      "distance": 3.3,
+      "elevation": 0.0
+    },
+    "jag_celli_sus": {
+      "azimuth": 60.0,
+      "distance": 3.3,
+      "elevation": 0.0
+    },
+    "jag_basses_stac": {
+      "azimuth": 90.0,
+      "distance": 3.3,
+      "elevation": 0.0
+    },
+    "jag_basses_sus": {
+      "azimuth": 130.0,
+      "distance": 3.3,
+      "elevation": 0.0
+    },
+    "jag_horns_marc": {
+      "azimuth": 40.0,
+      "distance": 3.3,
+      "elevation": 18.0
+    },
+    "jag_horns_sus": {
+      "azimuth": 75.0,
+      "distance": 3.3,
+      "elevation": 18.0
+    },
+    "jag_trombones_marc": {
+      "azimuth": 110.0,
+      "distance": 3.52,
+      "elevation": 18.0
+    },
+    "jag_trombones_sus": {
+      "azimuth": -90.0,
+      "distance": 3.52,
+      "elevation": 18.0
+    },
+    "jag_timpani": {
+      "azimuth": -60.0,
+      "distance": 3.3,
+      "elevation": 0.0
+    },
+    "jag_bassdrum": {
+      "azimuth": -100.0,
+      "distance": 3.3,
+      "elevation": 0.0
+    },
+    "jag_conga": {
+      "azimuth": -120.0,
+      "distance": 3.3,
+      "elevation": 0.0
+    },
+    "jag_flutes_run": {
+      "azimuth": -90.0,
+      "distance": 3.3,
+      "elevation": 34.0
+    },
+    "jag_celli_legno": {
+      "azimuth": 160.0,
+      "distance": 3.3,
+      "elevation": 0.0
+    },
+    "jag_synth_drone": {
+      "distance": 3.3,
+      "azimuth": 110.0,
+      "elevation": 34.0
+    },
+    "jag_synth_cluster": {
+      "distance": 3.3,
+      "azimuth": 20.0,
+      "elevation": 34.0
+    },
+    "jag_synth_breath": {
+      "distance": 3.52,
+      "azimuth": 60.0,
+      "elevation": 34.0
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "why": "the listener is inside the forest: the field carries the geography (strings front, brass behind-right, synth tension overhead, forest all around)",
+    "engine": "hoa_bus",
+    "anchors": [
+      "jag_celli_marc",
+      "jag_bassdrum",
+      "forest_night"
+    ],
+    "movers": [
+      {
+        "part": "jag_synth_breath",
+        "why": "the jungle closes in over the chase",
+        "path": "enters right and high, crosses overhead at climax, falls away in the outro"
+      },
+      {
+        "part": "jag_synth_cluster",
+        "why": "tension rises with the pulse",
+        "path": "quiet overhead in the stare, full overhead height at climax"
+      }
+    ],
+    "height": {
+      "jag_synth_cluster": 35,
+      "jag_synth_drone": 25,
+      "jag_synth_breath": 20,
+      "jag_violins_harm": 30,
+      "forest_night": 38
+    },
+    "room_changes": [
+      {
+        "at_section": "climax",
+        "why": "the clearing opens at the biggest moment: the tail lifts a little",
+        "transition_s": 4.0
+      }
+    ],
+    "must_hear": [
+      "synth cluster overhead at climax",
+      "forest bed all around in the outro"
+    ],
+    "deliverables": [
+      "stereo",
+      "immersive_7_1_4"
+    ],
+    "notes": "numbers live in presets; section names match the score plan.sections"
+  },
+  "expression": {
+    "sonic_picture": "first 10s: a low D drone and a rising tremolo in a close dark room; middle: the D-Eb heartbeat with brass and drums; last note: one slam ringing into forest silence",
+    "performer": "a chase orchestra: strings lean on the beat, drums follow the strings and sit back, the synth cluster swells like a held breath",
+    "producer_moves": "forest dips under big hits; synth layers ride overhead only where the pulse peaks",
+    "anti_generic": "the generic version is a trailer riser into a heroic hit; this stops that with a minor-second heartbeat that never resolves until the forest takes over",
+    "cues": [
+      {
+        "section": "stare",
+        "arousal": "high",
+        "mode_register": "D minor, low plus sparse high",
+        "tempo_trend": "steady 134, ritard in outro",
+        "dynamics": "pp to ff to silence",
+        "articulation": "staccato/marcato/col legno",
+        "timbre": "dark, close, enclosed"
+      },
+      {
+        "section": "build",
+        "arousal": "high",
+        "mode_register": "D minor, low plus sparse high",
+        "tempo_trend": "steady 134, ritard in outro",
+        "dynamics": "pp to ff to silence",
+        "articulation": "staccato/marcato/col legno",
+        "timbre": "dark, close, enclosed"
+      },
+      {
+        "section": "chase",
+        "arousal": "high",
+        "mode_register": "D minor, low plus sparse high",
+        "tempo_trend": "steady 134, ritard in outro",
+        "dynamics": "pp to ff to silence",
+        "articulation": "staccato/marcato/col legno",
+        "timbre": "dark, close, enclosed"
+      },
+      {
+        "section": "climax",
+        "arousal": "high",
+        "mode_register": "D minor, low plus sparse high",
+        "tempo_trend": "steady 134, ritard in outro",
+        "dynamics": "pp to ff to silence",
+        "articulation": "staccato/marcato/col legno",
+        "timbre": "dark, close, enclosed"
+      },
+      {
+        "section": "close",
+        "arousal": "high",
+        "mode_register": "D minor, low plus sparse high",
+        "tempo_trend": "steady 134, ritard in outro",
+        "dynamics": "pp to ff to silence",
+        "articulation": "staccato/marcato/col legno",
+        "timbre": "dark, close, enclosed"
+      },
+      {
+        "section": "outro",
+        "arousal": "high",
+        "mode_register": "D minor, low plus sparse high",
+        "tempo_trend": "steady 134, ritard in outro",
+        "dynamics": "pp to ff to silence",
+        "articulation": "staccato/marcato/col legno",
+        "timbre": "dark, close, enclosed"
+      }
+    ],
+    "theme": {
+      "contour": "pulse cell, not a melody: D-Eb repeated and densified",
+      "interval_character": "minor second, the whole piece",
+      "rhythm_cell": "quarters, eighths, sixteenths",
+      "why_memorable": "the cell is the heartbeat and is never moved",
+      "variation_plan": "semitone up at close, alone under the outro"
+    }
+  },
+  "focus": "groove",
+  "intent": {
+    "emotions": [
+      "tense"
+    ],
+    "registers": [
+      "cinematic"
+    ],
+    "scenes": [
+      "pursuit"
+    ],
+    "avoid": [
+      "major_cadence"
+    ]
+  },
+  "gate_reason": "cinematic chase: the piece's own gate profile (presets/gate/amazon_jaguar__vsco.json) extends tense and targets low roughness with a clear outro release",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "in_s": 0.0,
+    "out_s": null,
+    "fps": null,
+    "duration_s": null,
+    "cuts": [],
+    "cut_source": null,
+    "motion_hits": 0,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only sheet"
+  },
+  "notes": "VSCO (recorded_wet) recreation of the Black Jaguar SF2 chase. Soul kept: D minor, 134 BPM, D-Eb pulse, stare/build/chase/climax/close/outro, night-forest bed. Backend changed: SoundFont orchestra -> VSCO 2 CE via symlinked libs (F:/music-generator-libs/ares_iron_rain/libs). 3 modelled synths kept for cluster/drone/breath tension.",
+  "harmony_plan": [
+    {
+      "section": "stare",
+      "root": "D pedal",
+      "why": "the pedal is the decision: the minor-second pulse rubs against it all the way; close lifts root and pulse together",
+      "pedal": true
+    },
+    {
+      "section": "build",
+      "root": "D pedal",
+      "why": "the pedal is the decision: the minor-second pulse rubs against it all the way; close lifts root and pulse together",
+      "pedal": true
+    },
+    {
+      "section": "chase",
+      "root": "D pedal",
+      "why": "the pedal is the decision: the minor-second pulse rubs against it all the way; close lifts root and pulse together",
+      "pedal": true
+    },
+    {
+      "section": "climax",
+      "root": "D pedal",
+      "why": "the pedal is the decision: the minor-second pulse rubs against it all the way; close lifts root and pulse together",
+      "pedal": true
+    },
+    {
+      "section": "close",
+      "root": "Eb pedal",
+      "why": "the pedal is the decision: the minor-second pulse rubs against it all the way; close lifts root and pulse together",
+      "pedal": true
+    },
+    {
+      "section": "outro",
+      "root": "D pedal",
+      "why": "the pedal is the decision: the minor-second pulse rubs against it all the way; close lifts root and pulse together",
+      "pedal": true
+    }
+  ]
+}

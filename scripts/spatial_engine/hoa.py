@@ -693,13 +693,19 @@ class HoaBus:
         track_space = mixer.resolve_space(sp['space']) if sp.get('space') else None
         near = ((track_space or self.space).get('distance') or {}).get('near_field')
         temp_c, rh = (None if sp.get('temp_c') is None else float(sp['temp_c'])), (None if sp.get('rh') is None else float(sp['rh']))
-        wet = float(spec.get('input_dryness') or 0.0) > 0.0
-        # a recorded stereo stem is a pair in the field too: two sources at +-half width rather than one folded
-        # point that loses the recording's own L/R and ITD (VSCO audit F4)
+        dryness = float(np.clip(float(spec.get('input_dryness') or 0.0), 0.0, 1.0))
+        wet = dryness > 0.0
+        wet_scale = float(1.0 - dryness)
+        # a recorded stereo stem keeps its pair even when L/R correlate (dual-mono section):
+        # folding it to mono then imposing a synthetic ITD destroys the recorded image (VSCO audit F4).
+        # dry stems keep the old correlation gate so legacy renders are bit-identical.
         hw = mixer.pair_half_width(y, sp, self.imm) if p is None and (self.imm or wet) else 0.0
+        if wet and p is None and y.shape[1] == 2 and hw == 0.0:
+            hw = float(sp.get('half_width_deg', 12.0))
         parts = ([(y[:, 0], az - hw, 0.707), (y[:, 1], az + hw, 0.707)] if hw > 0 and y.shape[1] == 2
                  else [(y.mean(axis=1), az, 1.0)])
         back = max(dist, 1.0)                            # the mixer already applied 1/r for the track's own distance
+        baked_m = float(sp.get('baked_distance_m', 2.5)) if wet else 1.0
         dop = float((traj or {}).get('doppler_strength', 1.0)) if (traj or {}).get('doppler', True) else 0.0
         t = np.arange(n, dtype=float) if p is not None else None        # only a moving source reads at fractional positions
         for x, a0, weight in parts:
@@ -707,7 +713,8 @@ class HoaBus:
             raw = x * np.float32(back)
             if p is None:
                 d_s = None
-                direct = airabs.apply(x, dist - 1.0, temp_c, rh, sr=sr) if dist > 1.0 else x
+                air_m = max(0.0, dist - baked_m) if wet else max(0.0, dist - 1.0)
+                direct = airabs.apply(x, air_m, temp_c, rh, sr=sr) if air_m > 0.0 else x
                 g = H.gains(self.order, a0, el)[0]
             else:
                 d_s = trajectory.at_samples(p, 2, 0, n)
@@ -745,7 +752,7 @@ class HoaBus:
             for refl, w in ([(refl_own, None)] if refl_own else states):
                 if not isinstance(refl, dict):
                     continue
-                feed = raw if w is None else np.multiply(raw, w[:n], dtype=np.float32)
+                feed = raw * np.float32(wet_scale) if w is None else np.multiply(raw, w[:n], dtype=np.float32) * np.float32(wet_scale)
                 a, b = (0, n) if (w is None or p is not None) else window_span(w[:n], self.sr)
                 if b > a:                                # outside its window a room's input is zero, so its reflections are too
                     self._reflections(_rows(bus, a, b), feed[a:b], refl, a0, el, dist, p, dop, temp_c, rh)

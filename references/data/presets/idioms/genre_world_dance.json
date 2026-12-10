@@ -1,0 +1,13 @@
+{
+  "name": "genre_world_dance",
+  "family": "percussion",
+  "roles": ["ostinato"],
+  "what": "world dance: odd-meter grove (7/8 as 2+2+3), hand-perc triples, no 4/4 default",
+  "source": "meter decision per brief; starting values",
+  "register": [36, 60],
+  "art": "staccato",
+  "cell_beats": 3.5,
+  "steps": [[0, "r", 0.5, 1.0], [1, "r", 0.5, 0.5], [2, "5", 0.5, 0.8], [3, "b", 0.5, 0.7]],
+  "vary": ["accent_shift", "octave_lift"],
+  "cadence": "fill"
+}

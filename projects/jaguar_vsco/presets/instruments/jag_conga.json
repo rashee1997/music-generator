@@ -1,0 +1,33 @@
+{
+  "name": "jag_conga",
+  "character": "jag_conga of the VSCO chase orchestra: VSCO orch_perc (hit).",
+  "description": "jag_conga played by VSCO 2 Community Edition orch_perc, articulation hit (recorded, chamber room in the sample). Notes carry art=hit; velocities are written to the recorded layers.",
+  "family": "percussion",
+  "role": "drum",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 12.0,
+    "drift_ms": 8.0,
+    "vel_sigma": 7.0
+  },
+  "spatial": {
+    "azimuth": -120.0,
+    "distance": 3.3,
+    "elevation": 0.0
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "orch_perc",
+    "articulation_default": "hit",
+    "cc": "none",
+    "trim_db": -9,
+    "tail_s": 2.5
+  },
+  "gain_db": -9,
+  "reverb": 0.15,
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",
+    "Libs symlinked from projects/ares_iron_rain (F:/music-generator-libs/ares_iron_rain/libs); no samples downloaded.",
+    "STARTING VALUE: gain_db is a starting level for the recorded layer balance; measure against the SF2 twin and adjust from measurement (lessons E21, A10)."
+  ]
+}

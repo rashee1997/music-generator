@@ -1,0 +1,59 @@
+{
+  "name": "emotion_arc",
+  "character": "High, unresolved tension: a predator's stare that becomes a chase and only releases into forest silence at the end.",
+  "provenance": "User brief (quoted) + direction sheet sections + research notes. Valence/arousal read from references/data/presets/intent/valence_arousal.json by the loader, never typed here.",
+  "brief": "recreate the Amazon Jaguar SF2 chase cue in VSCO (symlinked libs from ares), add Hollywood magic to avoid retro game style",
+  "research": [
+    "reports/research_amazon_jaguar_chase_cinematic_vsco.md"
+  ],
+  "sections": [
+    {
+      "section": "stare",
+      "emotions": [
+        "tense",
+        "mysterious"
+      ],
+      "why": "the stare: pressure with no release, a question held open (research: dissonance as tension toolkit)"
+    },
+    {
+      "section": "build",
+      "emotions": [
+        "tense",
+        "determined"
+      ],
+      "why": "the pulse starts and only moves forward; one idea repeated forward"
+    },
+    {
+      "section": "chase",
+      "emotions": [
+        "tense",
+        "tense"
+      ],
+      "why": "full pursuit: high rhythmic activity, minor-second dissonance, synth cluster overhead"
+    },
+    {
+      "section": "climax",
+      "emotions": [
+        "tense",
+        "tense"
+      ],
+      "why": "closest and loudest; stop-time slams are silences inside the pressure, not a release"
+    },
+    {
+      "section": "close",
+      "emotions": [
+        "tense",
+        "tense"
+      ],
+      "why": "half-step lift: the same pressure, a semitone higher, still unresolved"
+    },
+    {
+      "section": "outro",
+      "emotions": [
+        "mysterious",
+        "tense"
+      ],
+      "why": "one hit then the forest alone: the release is the place, not a cadence"
+    }
+  ]
+}

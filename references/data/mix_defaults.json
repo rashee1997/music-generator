@@ -701,6 +701,7 @@
  },
  "recorded_wet": {
   "input_dryness": 0.75,
+  "baked_distance_m": 2.5,
   "skip_stereo_room_above": 0.5,
   "reflection_hpf_hz": 300.0,
   "reflection_lp_hz": 6000.0,
@@ -709,6 +710,27 @@
   "min_recorded_layers": 3,
   "library_names": ["vsco", "versilian", "sonatina", "sso"],
   "tail_gate": {"threshold_db": -55.0, "release_ms": 120.0, "ratio": 4.0, "attack_ms": 20.0, "detect_attack_ms": 5.0, "detect_release_ms": 80.0}
+ },
+ "hollywood_seating": {
+  "note": "Hollywood stage template (starting values, Decca-tree logic): sections share one seating, not per-part pans. Main tree carries image, spots add detail only. Contrabass centered, percussion up-front, harp/piano close. Bass and LFE stay at 0 elevation.",
+  "seats": {
+   "violins": {"azimuth": -30, "distance": 2.5},
+   "violas": {"azimuth": -12, "distance": 2.5},
+   "celli": {"azimuth": 12, "distance": 2.6},
+   "contrabass": {"azimuth": 0, "distance": 2.8},
+   "horn": {"azimuth": -15, "distance": 3.0},
+   "trumpet": {"azimuth": 8, "distance": 3.0},
+   "trombone": {"azimuth": 18, "distance": 3.2},
+   "tuba": {"azimuth": 0, "distance": 3.4},
+   "flute": {"azimuth": -10, "distance": 2.8},
+   "oboe": {"azimuth": -5, "distance": 2.8},
+   "clarinet": {"azimuth": 5, "distance": 2.8},
+   "bassoon": {"azimuth": 12, "distance": 3.0},
+   "harp": {"azimuth": 25, "distance": 2.2},
+   "piano": {"azimuth": -20, "distance": 2.2},
+   "percussion": {"azimuth": 0, "distance": 4.0}
+  },
+  "mic_targets": {"tree": -6, "spot": -12, "room": -18}
  },
  "sympathetic_resonance": {
   "enabled": false,

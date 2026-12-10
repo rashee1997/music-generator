@@ -1,0 +1,29 @@
+{
+  "name": "amazon_jaguar__vsco",
+  "character": "a pure-music cinematic chase (stare, build, climax, outro) on a locked tempo, played by recorded VSCO samples: ostinati and dissonance are the point, but the cue must stay smooth enough to be pleasant and must end on a clear release into the forest",
+  "extends": "tense",
+  "flags": [
+    "tense"
+  ],
+  "detect": {
+    "keywords": [
+      "chase",
+      "jaguar",
+      "pursuit",
+      "cinematic"
+    ]
+  },
+  "rows": {
+    "roughness": {
+      "mode": "relax",
+      "scale": 1.25,
+      "outro_resolve": true,
+      "reason": "a chase wants dissonance, but this cue targets roughness under about 0.75 (stricter than a plain tense cue) and must end on a clear release into the forest"
+    },
+    "tempo.audio": {
+      "mode": "apply",
+      "octave_ok": 1.0,
+      "reason": "the piece is written at 134 BPM and its notes subdivide the bar metronomically; the onset autocorrelation peaks at half that (67 BPM) because the chase figure moves on half notes, while the beat tracker reads 132.5 BPM. A tracker locked to the half of the written pulse is not a tempo error"
+    }
+  }
+}
