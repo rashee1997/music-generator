@@ -29,8 +29,8 @@ async function main() {
   let samples = await openDAW.listSamples();
   let irSample = samples.find((s) => s.name.toLowerCase().includes(IR_NAME_HINT));
   const G: any = globalThis as any;
-  if (!irSample && IR_URL) {
-    const res = await (G.fetch ?? fetch)(IR_URL);
+  if (!irSample && IR_URL && typeof G.fetch === "function") {
+    const res = await G.fetch(IR_URL);
     if (!res.ok) throw new Error(`fetch ${IR_URL} -> ${res.status}`);
     const buf = await res.arrayBuffer();
     let audioData: any = null;
