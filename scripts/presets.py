@@ -425,6 +425,10 @@ def scaffold(kind, name, project_dir, from_name=None, full=False):
                           bands_hz=[125, 250, 500, 1000, 2000, 4000, 8000],
                           surfaces=dict(wood=[0.15, 0.11, 0.10, 0.07, 0.06, 0.07, 0.09],
                                         plaster=[0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05]),
+                          # ISO 17497-1 static scattering: the share of a reflection that leaves as diffuse sound instead of
+                          # the mirror image. The room engine keeps (1 - s) in the image tap and gives the rest to the late
+                          # field; a library with no `scattering` scatters nothing. One number per surface, or one per band.
+                          scattering=dict(wood=0.10, plaster=0.05),
                           sources=[]),
         'gate': dict(name=name, character='ONE SENTENCE: the type of music and why these rules suit it', extends='melodic',
                      flags=[], detect=dict(keywords=[], pulse=[], traits={}),
@@ -513,13 +517,20 @@ def scaffold(kind, name, project_dir, from_name=None, full=False):
                                                       listener=dict(x=5.0, y=4.0, z=1.5),
                                                       materials=dict(floor='wood', ceiling='plaster', walls='plaster'),
                                                       material_set='room_materials', max_order=2, max_taps=8,
-                                                      min_level_db=-30.0),
+                                                      min_level_db=-30.0,
+                                                      # absorbing area that is not a wall: an audience, a carpeted block, a
+                                                      # full stage. A 1400-seat hall is mostly audience: without it the
+                                                      # box decays ten seconds. Each entry is a materials surface + area.
+                                                      absorbers=[dict(surface='audience', area_m2=0.0)]),
                                         # the late field: decorrelated tails from spread directions, not one tail in both ears
                                         # "auto" works the tail out of the geometry above: Eyring's reverberation time per
-                                        # band from the box, its materials and the air, and a start at the room's mixing
-                                        # time. Write numbers instead to set them by hand.
+                                        # band from the box, its materials, its absorbers and the air, and a start at the
+                                        # room's mixing time. Write numbers instead to set them by hand. `level_db: "auto"`
+                                        # sets the tail from the room's critical distance (so the direct-to-reverb ratio
+                                        # follows the box); `offset_db` moves the whole field either way.
                                         late=dict(enabled=False, rt60_s='auto', pre_delay_ms='auto', hf_decay=0.55,
-                                                  level_db=-18.0, count=6, spread_deg=60.0, rise_s=0.02, seed=7,
+                                                  level_db='auto', offset_db=0.0, count=6, spread_deg=60.0,
+                                                  rise_s=0.02, seed=7,
                                                   bands_hz=[125, 250, 500, 1000, 2000, 4000, 8000])),
                        distance=dict(ref_m=1.5, falloff=0.18, air_damping=0.40, min_cutoff_hz=3200, reverb_exponent=0.65,
                                      pre_delay_law=dict(base_ms=32.0, per_m=3.5, max_ms=30.0),

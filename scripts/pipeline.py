@@ -292,10 +292,16 @@ class MusicPipeline:
         stems, tm = rn.build_stems(score, verbose=self.verbose)
         if stems_dir:
             man = write_stems(stems, stems_dir, full=stems_full)
+            import env_parts
+            comp = env_parts.write_components(stems_dir, full=stems_full)
             if self.verbose:
                 kept = sum(m['length_s'] for m in man.values())
                 whole = sum(m['timeline_s'] for m in man.values())
                 print(f"  Exported {len(stems)} stems to: {stems_dir}/ ({'full length' if stems_full else f'active parts only, {kept:.0f} s of {whole:.0f} s'}; stems.json has each start)")
+                if comp:
+                    tracks = len({m['track'] for m in comp.values()})
+                    print(f"  Exported {len(comp)} ambience/biome part(s) of {tracks} track(s) to: {stems_dir}/components/ "
+                          f"(components.json has each part's track and place); the mix still uses the summed bed")
         return stems, tm
 
     # -----------------------------------------------------------------------------------------
@@ -459,9 +465,14 @@ class MusicPipeline:
         """Stage 7: Package deliverables, export MIDI, and write CI report."""
         self.log(7, "Certified Release Packaging")
         if out_midi:
-            compose.export_midi(score, out_midi)
+            # one SMF type 1 for the piece, and one file per part beside it: the meter plan, key, tempo map and the
+            # section/hit markers go in every file, so a single part opened on its own still lines up
+            parts_dir = os.path.join(os.path.dirname(os.path.abspath(out_midi)), 'stems')
+            n_parts = compose.export_midi(score, out_midi, split_dir=parts_dir)
             if self.verbose:
-                print(f"  Exported MIDI: {out_midi}")
+                print(f"  Exported MIDI: {out_midi} ({n_parts} track(s), meter plan, markers)")
+                if os.path.isdir(parts_dir) and os.listdir(parts_dir):
+                    print(f"  Exported {len(os.listdir(parts_dir))} single-track MIDI file(s) to: {parts_dir}/")
 
         # Master audio attributes and neuro-cognitive perception metrics. The gate measured this same audio a
         # moment ago (it is the file it certified); re-running the analysis here measured it twice for one report.

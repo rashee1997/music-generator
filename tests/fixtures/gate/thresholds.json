@@ -351,6 +351,9 @@
       "floor_db": 30.0,
       "max_db": 3.5
     },
+    "mix.room_rt60": {
+      "max_dev_pct": 25.0
+    },
     "modulation_flutter": {
       "warn": 0.18
     },

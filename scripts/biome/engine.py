@@ -243,6 +243,23 @@ class Biome:
         parts = list(self.stream(seconds, chunk_s))
         return np.concatenate(parts) if parts else np.zeros((0, 2), np.float32)
 
+    def render_parts(self, seconds, chunk_s=5.0):
+        """{source name: (n, 2) float32} - the same samples `render` sums, one part per source.
+
+        A biome is several sounds (a wind bed, a stream, an animal) mixed as one bed. Reading them one by one is
+        what lets a project keep each as a stem of its own: the sum of the parts is the bed (to the last bit), so a
+        part can be replaced and the place re-mixed from its components.
+        """
+        total = int(round(float(seconds) * self.sr))
+        step = max(1, int(round(float(chunk_s) * self.sr)))
+        parts, done = {}, 0
+        while done < total:
+            m = min(step, total - done)
+            for k, v in self.step_parts(m).items():
+                parts.setdefault(k, []).append((np.asarray(v) / self.full_scale_pa).astype(np.float32))
+            done += m
+        return {k: np.concatenate(v) for k, v in parts.items()}
+
     def ecology_report(self):
         """The plan of the calls and the rules that shaped it ({} when the preset has no ecology)."""
         return self.planner.report() if self.planner else {}
@@ -257,6 +274,11 @@ def render_preset(cfg, duration_s=30.0, sr=44100, seed=42, score=None, direction
     """Stereo float32 for a `biome/1` preset: the hand-over environment.render_environment_preset uses. `score` and `direction`
     let its ecology read the piece (pockets, sections, hits); `t0_s` is where this bed starts in the piece."""
     return Biome(cfg, sr=sr, seed=seed, score=score, direction=direction, t0_s=t0_s).render(duration_s)
+
+
+def render_parts(cfg, duration_s=30.0, sr=44100, seed=42, score=None, direction=None, t0_s=0.0):
+    """{source name: (n, 2)} of a `biome/1` preset, one part per source. Their sum is `render_preset`."""
+    return Biome(cfg, sr=sr, seed=seed, score=score, direction=direction, t0_s=t0_s).render_parts(duration_s)
 
 
 def is_biome(cfg):

@@ -1246,46 +1246,16 @@ def add_hit_points(score, hits, bpm, bb, key, rng):
     score['dynamics'] = sorted([list(map(float, p)) for p in dyn])
 
 
-def export_midi(score, path):
-    """Standard MIDI of the pitched and drum tracks. Environment/effect tracks (no pitch) are skipped. Preset names resolve through
-    the preset's GM sound; a score with tempo_points is exported on its own tempo map (rubato off), so the beats land where they sound."""
-    import pretty_midi
-    import soundbank as sb
-    import presets as _presets
-    pm = pretty_midi.PrettyMIDI(initial_tempo=score['bpm'])
-    spb = 60.0 / score['bpm']
-    sec = lambda beat: beat * spb
-    if score.get('tempo_points'):
-        import humanize as _hz
-        end = max((n['t'] + n.get('d', 0) for t in score['tracks'] for n in t.get('notes', [])), default=1.0) + 1
-        tm = _hz.TempoMap(score['bpm'], total_beats=end, points=score['tempo_points'], rubato=0.0, wander=0.0, ritard=0.0)
-        sec = lambda beat: float(tm.sec(beat))
-    for tr in score['tracks']:
-        name = str(tr.get('instrument', ''))
-        if tr.get('role') == 'environment' or name.startswith(('env:', 'sfx:')):
-            continue
-        cfg = None
-        try:
-            cfg = _presets.find_instrument(name) or _presets.find_vocal(name)
-        except Exception:
-            cfg = None
-        gm = (cfg or {}).get('gm') or (cfg or {}).get('instrument') or name
-        try:
-            bank, prog, drum = sb.resolve(gm)
-        except KeyError:                       # formant voices (hum, choir, voice) have no GM patch: a choir patch stands in
-            bank, prog, drum = sb.resolve('choir_aahs')
-        if tr.get('role') == 'drum' and any(isinstance(n.get('p'), str) for n in tr.get('notes', [])):
-            drum = True
-        inst = pretty_midi.Instrument(program=0 if drum else prog, is_drum=drum, name=tr.get('name', ''))
-        for n in tr['notes']:
-            if 'p' not in n:
-                continue
-            p = sb.DRUM_KEYS[n['p']] if isinstance(n['p'], str) else int(n['p'])
-            v = n.get('v', 0.7)
-            v = int(np.clip(v * 127 if v <= 1 else v, 1, 127))
-            inst.notes.append(pretty_midi.Note(velocity=v, pitch=p, start=sec(n['t']), end=sec(n['t'] + max(n['d'], 0.05))))
-        pm.instruments.append(inst)
-    pm.write(path)
+def export_midi(score, path, split_dir=None):
+    """Standard MIDI of the pitched and drum tracks, written by `notation_export.write_midi`.
+
+    One SMF type 1, one named track per part on the preset's General MIDI program, with the score's meter plan (so a
+    6/8 piece is not exported as 4/4), its key, its tempo map, section and hit markers, and (by default) CC11 dynamics
+    and pitch bends. Environment and effect tracks have no pitch and are skipped. `split_dir` writes one file per part
+    as well, so a player or a DAW can take a single line.
+    """
+    import notation_export
+    return notation_export.write_midi(score, path, expressive=True, split_dir=split_dir)
 
 
 def describe(score):

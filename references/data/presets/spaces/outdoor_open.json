@@ -15,7 +15,6 @@
     "lateral_delay_ms": 26.0,
     "lateral_gain": 0.12,
     "lateral_cutoff_hz": 2400,
-    "reverb_decay_s": 0.6,
     "ceiling_delay_ms": 45.0,
     "ceiling_gain": 0.04,
     "rear_delay_ms": 35.0,

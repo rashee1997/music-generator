@@ -2641,6 +2641,17 @@
   },
   "expr.tension_ic": {
    "meaning": "harmonic tension (Chew) against melodic information content per two bars (reported)"
+  },
+  "mix.room_rt60": {
+   "meaning": "the decay of the room the piece was mixed in, against the space preset's declared room.rt60",
+   "params": {
+    "max_dev_pct": {
+     "default": 25.0,
+     "low": 5.0,
+     "high": 60.0,
+     "source": "starting value: the width of a T20 on a truncated tail, not a published limit"
+    }
+   }
   }
  }
 }

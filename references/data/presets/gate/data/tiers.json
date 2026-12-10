@@ -205,7 +205,8 @@
         "lfe.sum_coherence",
         "masking.excess",
         "master.micro_dynamics",
-        "master.mono_bands"
+        "master.mono_bands",
+        "mix.room_rt60"
       ]
     }
   },

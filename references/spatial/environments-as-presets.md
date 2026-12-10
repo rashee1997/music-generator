@@ -42,6 +42,29 @@ unless you pass `--ambience`.
 5. **Run the pipeline.** The project gate checks the environment (project-owned, character, a bed, known primitives and keys, no
    ambience built in `scripts/`), the space (project-owned, character) and prints one `staging` line per track.
 
+## A place is also stems (parts)
+
+An environment track is one stereo bed in the mix, but it is made of parts: a layer of a `layers` preset, a scene of
+`scene_layers`, a source of a `biome/1` preset. Stage 4 now writes those parts beside the stems, so a place is editable
+after the render:
+
+```
+stems/<track>.wav                        the bed, which is what the mixer uses
+stems/components/<track>__<part>.wav     each layer, scene or biome source on its own
+stems/components.json                    each part's track, place, start and length
+```
+
+They live under `components/` on purpose: `pipeline.load_stems_from_dir` reads every wav at the top of `stems/` as a
+track, and a component is not a track. The parts sum to the bed where the bed's shaping is linear (the high-pass, the
+vocal notch, the overall gain are applied to each part); with a `target_lufs` the match is measured on the whole bed and
+the parts are the layers before it, which `components.json` records as `target_lufs_bed_only`.
+
+Read the parts with `python scripts/environment.py --parts <preset> --seconds 20 --project <dir>` (it prints the part
+names and their levels), or in code: `environment.render_environment_parts(...)` returns
+`{name: {audio, placed, kind, spatial}}`. A part that says `placed` already carries its own pan and width (a layer, a
+scene, a biome source) — a remix must not pan it again; `spatial` records where the engine put it. The parts are the
+place, not the mix: the mixer still sums the bed, so an edit to a component is heard by mixing from the components.
+
 ## The physical scene form
 
 A place can also be written as a physical scene instead of a list of primitives, and that is the route for a new place:

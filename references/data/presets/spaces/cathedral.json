@@ -23,5 +23,56 @@
   "binaural": {
     "bed": false,
     "spot": true
-  }
+  },
+  "reflections": {
+    "path_physics": true,
+    "ref_m": 1.5,
+    "geometry": {
+      "width_m": 30.0,
+      "depth_m": 80.0,
+      "height_m": 25.0,
+      "listener": {
+        "x": 15.0,
+        "y": 28.0,
+        "z": 1.5
+      },
+      "materials": {
+        "floor": "concrete",
+        "ceiling": "plaster",
+        "walls": "concrete"
+      },
+      "material_set": "room_materials",
+      "absorbers": [
+        {
+          "surface": "audience",
+          "area_m2": 1200.0
+        }
+      ],
+      "max_order": 2,
+      "max_taps": 10,
+      "min_level_db": -32.0
+    },
+    "late": {
+      "enabled": true,
+      "rt60_s": "auto",
+      "pre_delay_ms": "auto",
+      "hf_decay": 0.55,
+      "level_db": "auto",
+      "offset_db": 0.0,
+      "count": 8,
+      "spread_deg": 70.0,
+      "rise_s": 0.03,
+      "seed": 11,
+      "bands_hz": [
+        125,
+        250,
+        500,
+        1000,
+        2000,
+        4000,
+        8000
+      ]
+    }
+  },
+  "note": "The geometry is the room this preset describes: image-source reflections, Eyring decay from the materials and the audience, and a tail that starts at the room's mixing time. Copy it into a project and change the box, the listener and the materials."
 }

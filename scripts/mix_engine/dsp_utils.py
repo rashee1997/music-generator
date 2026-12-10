@@ -214,12 +214,19 @@ def fit(x, n):
 
 
 def make_ir(room='hall', sr=SR, seed=3):
-    """Stereo IR: sparse early reflections + decorrelated noise tail whose highs die faster than lows."""
+    """Stereo IR: sparse early reflections + decorrelated noise tail whose highs die faster than lows.
+
+    A space with `reflections.geometry` is built from that room instead (taps from the image sources, decay per band
+    from Eyring, the tail starting at the mixing time), so the stereo bus and the binaural route describe one room and
+    not two. Thirteen of the shipped spaces carry no geometry: they build exactly the IR they always did.
+    """
     if isinstance(room, str) and room not in ROOMS:
         room = resolve_space(room) or room          # a space preset's name: use the room it describes
+    if isinstance(room, dict) and (room.get('reflections') or {}).get('geometry') and (room.get('room') or {}).get('rt60'):
+        return _ir_from_geometry(room, sr, seed)
     if isinstance(room, dict) and (room.get('room') or {}).get('ir'):
         from . import measured_ir                  # a recorded room (measured_ir.py): its own decay, no synthetic tail
-        return measured_ir.load(room['room']['ir'], sr)
+        return measured_ir.load(room['room']['ir'], sr, declared_rt60=(room.get('room') or {}).get('rt60'))
     if isinstance(room, dict):
         room = (room['room']['rt60'], room['room']['pre_delay_ms'], room['room']['hf_decay'],
                 room['room']['early_level'])
@@ -276,10 +283,54 @@ def make_ir(room='hall', sr=SR, seed=3):
     return out
 
 
+def _ir_from_geometry(space, sr=SR, seed=3):
+    """The stereo room IR of a space that carries `reflections.geometry`, built from that room.
+
+    Three things come from the box and not from `room`'s four numbers: the early reflections are the image sources
+    (`spatial_hrtf.room.taps`), the decay per band is Eyring from the materials (`room.eyring_rt60`), and the tail
+    starts at the room's mixing time instead of the fixed 12 ms build-up. Both masters of a piece then sit in the same
+    room: this IR is the stereo bus's, the per-track route is the binaural one, and they describe one box.
+
+    Unit energy, like every IR here, so a preset's send levels keep their meaning.
+    """
+    from spatial_hrtf import room as rm
+    refl = space['reflections']
+    geom = refl['geometry']
+    bands, t60 = rm.eyring_rt60(geom)
+    t_mid = float(np.mean([v for b, v in zip(bands, t60) if 400.0 <= b <= 1250.0] or t60))
+    mix_ms = rm.mixing_time_ms(geom)
+    n = int((max(float(v) for v in t60) * 1.15 + mix_ms / 1000.0 + 0.05) * sr)
+    ir = np.zeros((n, 2), np.float32)
+    # the diffuse tail: two decorrelated noise tails, one per channel, shaped band by band and rising over one mean
+    # free path. The seed is the IR's own, so a render is repeatable.
+    late = dict(enabled=True, rt60_s=t_mid, rt60_bands_s=[float(v) for v in t60], bands_hz=[float(b) for b in bands],
+                hf_decay=float((refl.get('late') or {}).get('hf_decay', 0.55)), pre_delay_ms=0.0,
+                rise_s=float((refl.get('late') or {}).get('rise_s', mix_ms / 1000.0)))
+    for ch in range(2):
+        tail = rm.late_ir(dict(late, seed=int(seed) + ch), sr)
+        ir[:min(n, len(tail)), ch] += tail[:n]
+    # the specular images, each at its own path length through its surfaces' absorption
+    pre = float((space.get('room') or {}).get('pre_delay_ms') or 0.0)
+    for t in rm.taps(geom, 0.0, 0.0, 1.5, sr=sr):
+        d = int((float(t['delay_ms']) + pre) / 1000.0 * sr)
+        h = rm.absorption_fir(t['coeffs'], bands=bands, sr=sr) * float(t['level'])
+        if d >= n or d + len(h) > n:
+            h = h[:max(0, n - d)]
+        if len(h):
+            g = (float(t['azimuth']) + 90.0) / 180.0 * (np.pi / 2.0)      # constant power, front = centre
+            ir[d:d + len(h), 0] += h * np.float32(np.cos(g))
+            ir[d:d + len(h), 1] += h * np.float32(np.sin(g))
+    ir /= np.float32(np.sqrt((ir.astype(np.float64) ** 2).sum(0, keepdims=True).mean()) + 1e-12)
+    return ir.astype(np.float32)
+
+
 def reverb_bus(x, room='hall', sr=SR, hp=None, lp=None, seed=3, gated=False, gate_thr=-32.0, gate_release_ms=80.0):
     ret = mix_schema.section(_mix(), 'space')['return']
-    hp = float(ret['highpass_hz']) if hp is None else hp
-    lp = float(ret['lowpass_hz']) if lp is None else lp
+    space = room if isinstance(room, dict) else (resolve_space(room) or {})
+    from spatial_hrtf import room as room_mod          # the one owner of a room's numbers, shared with the head route
+    hp_f, lp_f, low_db = room_mod.return_band(space, ret)
+    hp = hp_f if hp is None else hp
+    lp = lp_f if lp is None else lp
     ir = make_ir(room, sr, seed)
     conv = pb.Pedalboard([pb.Convolution(ir.T.copy(), mix=1.0, sample_rate=sr)])
     x = np.pad(x, ((0, len(ir)), (0, 0)))               # room for the tail: pedalboard returns exactly len(input)
@@ -287,7 +338,13 @@ def reverb_bus(x, room='hall', sr=SR, hp=None, lp=None, seed=3, gated=False, gat
     chain = [pb.HighpassFilter(hp), pb.LowpassFilter(lp)]
     if gated:
         chain.append(pb.NoiseGate(threshold_db=gate_thr, release_ms=gate_release_ms))
-    return _run(pb.Pedalboard(chain), wet, sr)
+    out = _run(pb.Pedalboard(chain), wet, sr)
+    if low_db:
+        # the low band comes back at its own level instead of being cut: a shelf, so the room keeps a floor under it
+        import dsp
+        low = dsp.slope_filter(out, sr=sr, f=float(hp) * 2.0, kind='lp', order=2)
+        out = out + low * np.float32(10.0 ** (low_db / 20.0) - 1.0)
+    return out
 
 
 def eq_object(b):

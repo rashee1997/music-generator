@@ -725,6 +725,30 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
 _PIECE = {}                                            # the score being rendered, for biomes whose ecology reads it
 
 
+def _env_bed_and_parts(env_key, seconds, seed, t0):
+    """(parts, the bed) of an environment track: the parts are the sounds it is made of, the bed is their sum.
+
+    The sum is what the mixer used to get from one render; it is the same samples, because the layers' own shaping is
+    applied to each part (`environment.render_environment_parts`), so the bed heard and the parts exported agree.
+    """
+    import environment
+    parts = environment.render_environment_parts(env_key, duration_s=seconds, sr=SR, seed=seed,
+                                                 context=dict(score=_PIECE.get('score'), t0_s=t0))
+    if not parts:
+        return {}, np.zeros((int(seconds * SR), 2), np.float32)
+    bed = np.sum(np.stack([np.asarray(p['audio'], np.float32) for p in parts.values()], axis=0), axis=0)
+    return parts, bed.astype(np.float32)
+
+
+def _register_env_parts(tr, parts, t0, span):
+    """Hand the parts to the export registry, so stage 4 writes them beside the mix."""
+    if not parts:
+        return
+    import env_parts
+    env_parts.register(tr.get('name', 'environment'), parts, sr=SR, t0_s=t0, span_s=span,
+                       env=str(tr.get('environment') or tr.get('instrument') or ''))
+
+
 def _register_biome(tr, env_key, seed, t0, span):
     """A biome environment track tells the spatial module what rendered it, so a bus that places sources can render its emitters."""
     cfg = presets.find_environment(env_key)
@@ -1021,8 +1045,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             # +0.1 s of ambience past the end: the notes say when the place is audible, and a bed that stops on the last
             # written sample leaves its final ~70-100 ms below the stem's own -60 dB line, which reads as a truncated stem
             # (stem.edge). The tail is trimmed by the timeline slice below when it runs past the piece.
-            seg = environment.render_environment_preset(env_key, duration_s=span + 0.1, sr=SR, seed=seed,
-                                                        context=dict(score=_PIECE.get('score'), t0_s=t0))
+            parts, seg = _env_bed_and_parts(env_key, span + 0.1, seed, t0)
             # 20 ms, not 2 s: the stem gate measures a stem's audible span against its written notes, and any fade long
             # enough to shape the entrance put the last ~90-190 ms of every bed 60 dB under the stem's own peak, which
             # reads as a truncated stem. A 20 ms ramp is still click-free, and the bed's own preset shapes the sound.
@@ -1031,15 +1054,23 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 ramp = np.sin(np.linspace(0.0, np.pi / 2.0, fade)) ** 2
                 seg[:fade] *= ramp[:, None]
                 seg[-fade:] *= ramp[::-1][:, None]
+                for _p in parts.values():                  # the parts keep the bed's own entrance and exit
+                    y = _p['audio']
+                    if len(y) >= fade:
+                        y[:fade] *= ramp[:, None]
+                        y[-fade:] *= ramp[::-1][:, None]
             out = np.zeros((int(dur_s * SR), 2), np.float32)
             i0 = int(t0 * SR)
             out[i0:i0 + len(seg)] = seg[:max(0, len(out) - i0)]
+            _register_env_parts(tr, parts, t0, span)
             _record(tr.get('name', 'environment'), dur_s=round(span, 2), start_s=round(t0, 2), env=str(env_key))
             _register_biome(tr, env_key, seed, t0, span + 0.1)
             return out
+        parts, bed = _env_bed_and_parts(env_key, dur_s, seed, 0.0)
+        _register_env_parts(tr, parts, 0.0, dur_s)
         _record(tr.get('name', 'environment'), dur_s=round(dur_s, 2), env=str(env_key))
         _register_biome(tr, env_key, seed, 0.0, dur_s)
-        return environment.render_environment_preset(env_key, duration_s=dur_s, sr=SR, seed=seed, context=dict(score=_PIECE.get('score'), t0_s=0.0))
+        return bed
 
     if tr.get('synthesis') == 'formant' or (inst_cfg and inst_cfg.get('synthesis') == 'formant') or vocal_cfg or inst in vocals.INSTRUMENTS:
         vnotes = [dict(n, p=cli_util.midi_int(n['p'], f"track {tr.get('name')}: ")) for n in tr.get('notes', [])]
@@ -1891,6 +1922,8 @@ def build_stems(score, sfpath=None, seed=None, verbose=True):
     _PIECE['score'] = score                            # an environment track's ecology reads the piece it sits in
     from biome import spatial as _biome_spatial
     _biome_spatial.clear()
+    import env_parts
+    env_parts.clear()                                  # an earlier score's ambience parts must not be exported with this one
     # The caller registers the project (pipeline.py in project mode, run_gate from the score path). This function
     # must not guess one from the working directory: run from the skill folder it would adopt the skill's own
     # presets as a project and demand a per-piece mix preset from a scratch test cue.

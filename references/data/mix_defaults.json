@@ -5,7 +5,7 @@
   "lead_carve": "starting values: the carve the mixer applied before it was data",
   "dynamics": "starting values: compressor and bus settings the engine shipped with",
   "spectral": "starting values: the per-role spectral profiles; a project replaces a profile by name",
-  "space": "starting values: the room send per role and the synthesised tail; references/spatial/acoustic-laws.md for the physics",
+  "space": "starting values: the room send per role and the synthesised tail; references/spatial/acoustic-laws.md for the physics. `return.low_gain_db` keeps the room's low band 3 dB down: a space with a geometry sets its own high-pass from the room's Schroeder frequency instead of one fixed 150 Hz filter (references/spatial/room-physics-audit.md R4).",
   "sidechain": "starting values: the ducking the mixer applied before it was data",
   "automation": "starting values",
   "balance": "starting values: dB margins of the balance rows",
@@ -434,7 +434,8 @@
   },
   "return": {
    "highpass_hz": 150.0,
-   "lowpass_hz": 7500.0
+   "lowpass_hz": 7500.0,
+   "low_gain_db": -3.0
   },
   "cache_ir": true,
   "tail_guard_db": -62.0

@@ -810,6 +810,206 @@ def _match_lufs(x, target_lufs, sr=SR):
     return y.astype(np.float32)
 
 
+def render_environment_parts(name_or_dict, duration_s=30.0, sr=SR, seed=42, context=None):
+    """{part name: dict(audio=(n, 2), placed=bool, spatial=dict, kind=str)} for an environment preset.
+
+    The same sounds `render_environment_preset` mixes into one bed, kept apart: a `layers` preset gives one part per
+    layer, `scene_layers` one per scene, a single `scene` one part, and a `biome/1` preset one per source (which is
+    what its bed sums). `placed` says whether the audio already carries its own pan and width: a layer or a scene does
+    (False is not used here), so a remix must not pan it again; a part that is mono and unplaced would say False and
+    carry its own `spatial` place.
+
+    The bed's shaping is applied to each part when it is linear (high-pass, vocal notch, overall gain), so summing the
+    parts gives the bed. A `target_lufs` match measures the whole and stays on the bed: with one, the parts are the
+    layers before that match and `target_lufs_bed_only` says so.
+    """
+    if isinstance(name_or_dict, dict):
+        cfg = name_or_dict
+        label = str(cfg.get('name') or 'environment')
+    else:
+        cfg = presets.find_environment(name_or_dict)
+        label = str(name_or_dict)
+        if not cfg:
+            raise ValueError(f'unknown environment "{name_or_dict}"; known: {", ".join(sorted(presets.load("environments")))}')
+    ctx = context or {}
+    out = {}
+    if cfg.get('schema'):                                  # a biome: one part per source
+        import biome.engine as _biome
+        b = _biome.Biome(cfg, sr=sr, seed=seed, score=ctx.get('score'), direction=ctx.get('direction'),
+                         t0_s=float(ctx.get('t0_s', 0.0)))
+        for name, audio in b.render_parts(duration_s).items():
+            out[str(name)] = dict(audio=np.asarray(audio, np.float32), placed=True, kind='biome', spatial={})
+        for r in b.report():                                # where each source sits: metadata, not a second pan
+            if r.get('name') in out:
+                out[r['name']]['spatial'] = {k: r[k] for k in ('azimuth', 'elevation', 'distance_m') if r.get(k) is not None}
+        return out
+    import env_engine.render as _env_render
+    if isinstance(cfg.get('scene'), dict):
+        return {str(cfg.get('name') or label): dict(audio=_env_render.render_preset(cfg, duration_s=duration_s, sr=sr, seed=seed),
+                                                    placed=True, kind='scene', spatial={})}
+    if _env_render.has_scene_layers(cfg):
+        n = int(round(float(duration_s) * sr))
+        for i, layer in enumerate(cfg['scene_layers']):
+            st = _env_render.render_scene_layer(layer.get('scene') or {}, duration_s, sr, seed + 101 * i, layer)
+            if len(st) < n:
+                st = np.pad(st, ((0, n - len(st)), (0, 0)))
+            sp = dict(layer.get('spatial') or {})
+            out[str(layer.get('name') or f'scene_{i + 1}')] = dict(audio=np.asarray(st[:n], np.float32), placed=True,
+                                                                  kind='scene_layer', spatial=sp)
+        return out
+    # the bed's own shaping is applied to each layer as well: the high-pass, the notch and the overall gain are
+    # linear, so the parts still sum to the bed. A `target_lufs` match is a measurement of the whole and is left to
+    # the bed; with one, the parts are the layers before that match and `gain_applied` is 1.0.
+    one = (cfg.get('blending') or {}).get('target_lufs') is not None
+    for name, audio in _layer_parts(cfg, duration_s, sr, seed).items():
+        lyr = next((l for l in (cfg.get('layers') or [])
+                    if str(l.get('name') or l.get('primitive') or l.get('type')) == name), {})
+        y = np.asarray(audio, np.float32)
+        if not one:
+            y = _blend(cfg, y.astype(np.float64), sr).astype(np.float32)
+        out[name] = dict(audio=y, placed=True, kind='layer', spatial=dict(lyr.get('spatial') or {}),
+                         target_lufs_bed_only=bool(one))
+    return out
+
+
+def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
+    """One layer of a `layers` environment preset as a stereo layer.
+
+    This is the body every part shares: `render_environment_preset` sums the parts, and
+    `render_environment_parts` hands them over one by one so a layer can be a stem of its own.
+    The preset's `blending` and `target_lufs` are applied to the bed, not here (a loudness match
+    is a measurement of the whole, not of each layer).
+    """
+    rng = np.random.default_rng(0) if rng is None else rng
+    n = int(duration_s * sr) if n is None else int(n)
+    prim = lyr.get('primitive') or lyr.get('type', 'noise_bed')
+    _complain(layer_problems(lyr))         # project mode stops here; legacy mode prints and carries on
+    canon = resolve_primitive(lyr) or 'noise_bed'
+    fn = PRIMITIVES[canon]
+    gain_db = float(lyr.get('gain_db', -18.0))
+    gain_lin = 10.0 ** (gain_db / 20.0)
+
+    kw = {k: lyr[k] for k in _params(fn) if k in lyr and not (k == 'species' and canon != 'bird_chorus')}
+    if canon == 'animal_call' and kw.get('call'):       # the layer's own keys over the named calls preset
+        from env_engine import calls
+        kw = calls.resolve(kw['call'], kw)
+    if canon in ('cricket_chorus', 'animal_call') and 'temp_c' not in kw:   # cold-blooded callers follow the air
+        kw['temp_c'] = float((lyr.get('atmosphere') or cfg.get('atmosphere') or {}).get('temp_c', 20.0))
+    mono = fn(duration_s, sr, rng, **kw)
+    if len(mono) != n:                     # a primitive's own rounding can land 1 sample off duration_s*sr
+        mono = np.pad(mono, (0, n - len(mono))) if len(mono) < n else mono[:n]
+
+    # new physical primitives are brought to a common RMS first, so gain_db means the same for each of them.
+    # Every bed primitive is on this scale now (a cicada layer and an air layer used to sit on different axes).
+    # `normalize: "none"` is the explicit opt-out for a layer whose own level is the point.
+    do_norm = (canon in NORMALIZED or bool(lyr.get('physical')) or lyr.get('species') == 'cricket'
+               or bool(lyr.get('turbulence')))
+    nrm = lyr.get('normalize')
+    if isinstance(nrm, str):
+        do_norm = nrm.strip().lower() not in ('none', 'off', 'raw')
+    elif isinstance(nrm, bool):
+        do_norm = nrm
+    if do_norm:
+        mono = mono / max(1e-9, float(np.sqrt(np.mean(mono ** 2)))) * 0.1
+    mono *= gain_lin
+    gc = lyr.get('gain_curve')             # [[seconds, dB], ...]: the layer's level over time, on top of gain_db
+    if gc:
+        mono *= (10.0 ** (np.interp(np.arange(len(mono)) / sr, [p[0] for p in gc], [p[1] for p in gc]) / 20.0)).astype(mono.dtype)
+    
+    # Distance air absorption (physics-based high frequency attenuation)
+    sp = lyr.get('spatial', {})
+    dist = max(0.5, float(sp.get('distance', 2.0)))
+    atm = lyr.get('atmosphere') or cfg.get('atmosphere')   # {"temp_c": 20, "rh": 50} -> real ISO 9613-1
+    if atm and dist > 1.0:
+        mono = airabs.apply(mono, dist - 1.0, temp_c=_opt(atm.get('temp_c')), rh=_opt(atm.get('rh')), sr=sr)
+    elif dist > 2.0:
+        cutoff = max(3200.0, min(sr * 0.45, 22000.0 / (1.0 + 0.35 * (dist - 2.0))))
+        sos_air = signal.butter(1, cutoff, btype='lowpass', fs=sr, output='sos')
+        mono = signal.sosfilt(sos_air, mono).astype(np.float32)
+
+    # 3D Spatial Pan & Distribution
+    traj = lyr.get('trajectory')
+    dec = float(np.clip(float(lyr.get('decorrelate', 0.0)), 0.0, 1.0))
+    if dec > 0 and not traj:
+        p = np.sin(np.radians(float(sp['azimuth']))) if 'azimuth' in sp else float(lyr.get('pan', 0.0))
+        ang = (np.clip(p, -1.0, 1.0) + 1.0) * (np.pi / 4.0)
+        spot = lyr.get('kind', 'spot' if canon in EVENT_PRIMITIVES else 'bed') == 'spot'
+        r_hi = float(lyr.get('decorrelate_radius', EVENT_RADIUS if spot else BED_RADIUS))
+        wide = decorrelate(mono, sr, seed=int(rng.integers(1 << 20)), r_hi=r_hi) * np.array([np.cos(ang), np.sin(ang)], np.float32)
+        stereo_layer = dec * wide + (1.0 - dec) * _pan_stereo(mono, p)
+    elif traj:
+        az0 = float(traj.get('start_azimuth', -60.0))
+        az1 = float(traj.get('end_azimuth', 60.0))
+        pan_curve = np.linspace(np.sin(np.radians(az0)), np.sin(np.radians(az1)), n)
+        angle = (pan_curve + 1.0) * (np.pi / 4.0)
+        stereo_layer = np.stack([mono * np.cos(angle), mono * np.sin(angle)], axis=1)
+    elif lyr.get('diffuse', False) or prim in ('rain_drops', 'rain'):
+        # Ambient diffuse scatter across stereo field
+        pan_r = rng.uniform(-0.85, 0.85, n)
+        angle = (pan_r + 1.0) * (np.pi / 4.0)
+        stereo_layer = np.stack([mono * np.cos(angle), mono * np.sin(angle)], axis=1)
+    elif sp:
+        az = float(sp.get('azimuth', 0.0))
+        stereo_layer = _pan_stereo(mono, np.sin(np.radians(az)))
+    else:
+        pan_val = float(lyr.get('pan', 0.0))
+        stereo_layer = _pan_stereo(mono, pan_val)
+        
+    return stereo_layer
+
+
+def _layer_parts(cfg, duration_s=30.0, sr=SR, seed=42, n=None):
+    """{part name: stereo layer} for a `layers` environment preset, in the preset's order.
+
+    A part is named after its layer (`name`, else its primitive), numbered when two layers would
+    collide, so the stems a project exports are stable across renders.
+    """
+    n = int(duration_s * sr) if n is None else int(n)
+    rng = np.random.default_rng(seed)
+    out = {}
+    for i, lyr in enumerate(cfg.get('layers') or []):
+        base = str(lyr.get('name') or lyr.get('primitive') or lyr.get('type') or f'layer{i + 1}')
+        name, k = base, 1
+        while name in out:
+            k += 1
+            name = f'{base}_{k}'
+        out[name] = _layer_stereo(lyr, cfg, sr, rng, n, duration_s)
+    return out
+
+
+def _blend(cfg, x, sr=SR):
+    """The preset's bed-level shaping: high-pass, vocal-pocket notch, then a loudness target or an overall gain.
+
+    Linear, except for the loudness match (a measurement of the whole), so a part can be shaped with it too and still
+    sum to the bed, which is what lets a layer be exported as its own stem.
+    """
+    if x.ndim != 2:
+        raise ValueError('a bed is stereo')
+    # Spectral unmasking according to preset's blending configuration
+    blend = cfg.get('blending', {})
+    hp_hz = float(blend.get('high_pass_hz', 0.0))
+    if hp_hz > 20:
+        x[:, 0] = _highpass(x[:, 0], hp_hz, sr)
+        x[:, 1] = _highpass(x[:, 1], hp_hz, sr)
+        
+    notch_hz = float(blend.get('vocal_pocket_notch_hz', 0.0))
+    if notch_hz > 100:
+        notch_db = float(blend.get('vocal_pocket_notch_db', -3.5))
+        b, a = signal.iirnotch(min(sr * 0.45, notch_hz), 3.0, fs=sr)
+        g_notch = 10.0 ** (notch_db / 20.0)
+        x[:, 0] = (1.0 - g_notch) * signal.lfilter(b, a, x[:, 0]) + g_notch * x[:, 0]
+        x[:, 1] = (1.0 - g_notch) * signal.lfilter(b, a, x[:, 1]) + g_notch * x[:, 1]
+
+    # Target loudness or gain scaling from preset
+    target_lufs = blend.get('target_lufs')
+    if target_lufs is not None:
+        x = _match_lufs(x, float(target_lufs), sr)
+    else:
+        overall_db = float(blend.get('overall_gain_db', 0.0))
+        x *= (10.0 ** (overall_db / 20.0))
+    return x
+
+
 def render_environment_preset(name_or_dict, duration_s=30.0, sr=SR, seed=42, context=None):
     """Renders any environmental soundscape preset driven entirely by JSON configuration.
 
@@ -839,107 +1039,11 @@ def render_environment_preset(name_or_dict, duration_s=30.0, sr=SR, seed=42, con
     n = int(duration_s * sr)
     out_stereo = np.zeros((n, 2), dtype=np.float32)
     
-    layers = cfg.get('layers', [])
-    for lyr in layers:
-        prim = lyr.get('primitive') or lyr.get('type', 'noise_bed')
-        _complain(layer_problems(lyr))         # project mode stops here; legacy mode prints and carries on
-        canon = resolve_primitive(lyr) or 'noise_bed'
-        fn = PRIMITIVES[canon]
-        gain_db = float(lyr.get('gain_db', -18.0))
-        gain_lin = 10.0 ** (gain_db / 20.0)
-
-        kw = {k: lyr[k] for k in _params(fn) if k in lyr and not (k == 'species' and canon != 'bird_chorus')}
-        if canon == 'animal_call' and kw.get('call'):       # the layer's own keys over the named calls preset
-            from env_engine import calls
-            kw = calls.resolve(kw['call'], kw)
-        if canon in ('cricket_chorus', 'animal_call') and 'temp_c' not in kw:   # cold-blooded callers follow the air
-            kw['temp_c'] = float((lyr.get('atmosphere') or cfg.get('atmosphere') or {}).get('temp_c', 20.0))
-        mono = fn(duration_s, sr, rng, **kw)
-        if len(mono) != n:                     # a primitive's own rounding can land 1 sample off duration_s*sr
-            mono = np.pad(mono, (0, n - len(mono))) if len(mono) < n else mono[:n]
-
-        # new physical primitives are brought to a common RMS first, so gain_db means the same for each of them.
-        # Every bed primitive is on this scale now (a cicada layer and an air layer used to sit on different axes).
-        # `normalize: "none"` is the explicit opt-out for a layer whose own level is the point.
-        do_norm = (canon in NORMALIZED or bool(lyr.get('physical')) or lyr.get('species') == 'cricket'
-                   or bool(lyr.get('turbulence')))
-        nrm = lyr.get('normalize')
-        if isinstance(nrm, str):
-            do_norm = nrm.strip().lower() not in ('none', 'off', 'raw')
-        elif isinstance(nrm, bool):
-            do_norm = nrm
-        if do_norm:
-            mono = mono / max(1e-9, float(np.sqrt(np.mean(mono ** 2)))) * 0.1
-        mono *= gain_lin
-        gc = lyr.get('gain_curve')             # [[seconds, dB], ...]: the layer's level over time, on top of gain_db
-        if gc:
-            mono *= (10.0 ** (np.interp(np.arange(len(mono)) / sr, [p[0] for p in gc], [p[1] for p in gc]) / 20.0)).astype(mono.dtype)
+    parts = _layer_parts(cfg, duration_s, sr, seed, n)
+    for _part_name, _part in parts.items():      # the bed is the sum of its parts, in the preset's order
+        out_stereo += _part
         
-        # Distance air absorption (physics-based high frequency attenuation)
-        sp = lyr.get('spatial', {})
-        dist = max(0.5, float(sp.get('distance', 2.0)))
-        atm = lyr.get('atmosphere') or cfg.get('atmosphere')   # {"temp_c": 20, "rh": 50} -> real ISO 9613-1
-        if atm and dist > 1.0:
-            mono = airabs.apply(mono, dist - 1.0, temp_c=_opt(atm.get('temp_c')), rh=_opt(atm.get('rh')), sr=sr)
-        elif dist > 2.0:
-            cutoff = max(3200.0, min(sr * 0.45, 22000.0 / (1.0 + 0.35 * (dist - 2.0))))
-            sos_air = signal.butter(1, cutoff, btype='lowpass', fs=sr, output='sos')
-            mono = signal.sosfilt(sos_air, mono).astype(np.float32)
-
-        # 3D Spatial Pan & Distribution
-        traj = lyr.get('trajectory')
-        dec = float(np.clip(float(lyr.get('decorrelate', 0.0)), 0.0, 1.0))
-        if dec > 0 and not traj:
-            p = np.sin(np.radians(float(sp['azimuth']))) if 'azimuth' in sp else float(lyr.get('pan', 0.0))
-            ang = (np.clip(p, -1.0, 1.0) + 1.0) * (np.pi / 4.0)
-            spot = lyr.get('kind', 'spot' if canon in EVENT_PRIMITIVES else 'bed') == 'spot'
-            r_hi = float(lyr.get('decorrelate_radius', EVENT_RADIUS if spot else BED_RADIUS))
-            wide = decorrelate(mono, sr, seed=int(rng.integers(1 << 20)), r_hi=r_hi) * np.array([np.cos(ang), np.sin(ang)], np.float32)
-            stereo_layer = dec * wide + (1.0 - dec) * _pan_stereo(mono, p)
-        elif traj:
-            az0 = float(traj.get('start_azimuth', -60.0))
-            az1 = float(traj.get('end_azimuth', 60.0))
-            pan_curve = np.linspace(np.sin(np.radians(az0)), np.sin(np.radians(az1)), n)
-            angle = (pan_curve + 1.0) * (np.pi / 4.0)
-            stereo_layer = np.stack([mono * np.cos(angle), mono * np.sin(angle)], axis=1)
-        elif lyr.get('diffuse', False) or prim in ('rain_drops', 'rain'):
-            # Ambient diffuse scatter across stereo field
-            pan_r = rng.uniform(-0.85, 0.85, n)
-            angle = (pan_r + 1.0) * (np.pi / 4.0)
-            stereo_layer = np.stack([mono * np.cos(angle), mono * np.sin(angle)], axis=1)
-        elif sp:
-            az = float(sp.get('azimuth', 0.0))
-            stereo_layer = _pan_stereo(mono, np.sin(np.radians(az)))
-        else:
-            pan_val = float(lyr.get('pan', 0.0))
-            stereo_layer = _pan_stereo(mono, pan_val)
-            
-        out_stereo += stereo_layer
-        
-    # Spectral unmasking according to preset's blending configuration
-    blend = cfg.get('blending', {})
-    hp_hz = float(blend.get('high_pass_hz', 0.0))
-    if hp_hz > 20:
-        out_stereo[:, 0] = _highpass(out_stereo[:, 0], hp_hz, sr)
-        out_stereo[:, 1] = _highpass(out_stereo[:, 1], hp_hz, sr)
-        
-    notch_hz = float(blend.get('vocal_pocket_notch_hz', 0.0))
-    if notch_hz > 100:
-        notch_db = float(blend.get('vocal_pocket_notch_db', -3.5))
-        b, a = signal.iirnotch(min(sr * 0.45, notch_hz), 3.0, fs=sr)
-        g_notch = 10.0 ** (notch_db / 20.0)
-        out_stereo[:, 0] = (1.0 - g_notch) * signal.lfilter(b, a, out_stereo[:, 0]) + g_notch * out_stereo[:, 0]
-        out_stereo[:, 1] = (1.0 - g_notch) * signal.lfilter(b, a, out_stereo[:, 1]) + g_notch * out_stereo[:, 1]
-
-    # Target loudness or gain scaling from preset
-    target_lufs = blend.get('target_lufs')
-    if target_lufs is not None:
-        out_stereo = _match_lufs(out_stereo, float(target_lufs), sr)
-    else:
-        overall_db = float(blend.get('overall_gain_db', 0.0))
-        out_stereo *= (10.0 ** (overall_db / 20.0))
-        
-    return out_stereo.astype(np.float32)
+    return _blend(cfg, out_stereo, sr).astype(np.float32)
 
 
 def main():
@@ -951,6 +1055,8 @@ def main():
     ap.add_argument('--project', help='Project folder whose presets/ are read as well')
     ap.add_argument('--seconds', type=float, default=10.0, help='Duration in seconds')
     ap.add_argument('--out', default='environment_out.wav', help='Output WAV path')
+    ap.add_argument('--parts', action='store_true',
+                    help='List the layers, scenes or biome sources this preset is made of (the stems stage 4 exports)')
     args = ap.parse_args()
     if args.primitives:
         print(list_primitives())
@@ -961,6 +1067,15 @@ def main():
         args.preset = dict(layers=[dict(name=args.call, primitive='animal_call', call=args.call, gain_db=-12.0, first_s=0.5)])
     if not args.preset:
         ap.error('give a preset name, --call <calls preset>, or --primitives')
+    if args.parts:
+        parts = render_environment_parts(args.preset, duration_s=args.seconds)
+        print(f'{len(parts)} part(s) of "{args.preset}":')
+        for name, p in parts.items():
+            y = np.asarray(p['audio'], np.float64)
+            rms = float(np.sqrt(np.mean(y ** 2))) if y.size else 0.0
+            print(f"  {name:<24} {p.get('kind', ''):<12} {len(y) / SR:5.1f} s  {20 * np.log10(rms + 1e-12):6.1f} dBFS rms"
+                  f"{'  placed' if p.get('placed') else ''}")
+        return
     audio = render_environment_preset(args.preset, duration_s=args.seconds)
     sf.write(args.out, audio, SR, subtype='PCM_16')
     print(f'Wrote environmental soundscape: {args.out} ({len(audio)/SR:.1f} s, shape {audio.shape})')

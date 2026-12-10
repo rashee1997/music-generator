@@ -506,6 +506,53 @@ def fold_loss(x, sr=44100, nperseg=4096):
     return f, 0.5 * (pl + pr), 0.25 * (pl + pr + 2.0 * np.real(plr))
 
 
+def room_rt60_row(score, out, sr=44100):
+    """mix.room_rt60: the decay of the room the piece was mixed in, against the space preset's declaration.
+
+    Every piece names a space and every space declares `room.rt60`; this is the one row that measures whether the
+    room it got is the room it asked for. It reads the same IR the shared reverb bus convolves with, so a measured
+    recording, an image-source room and the older synthetic tail are all judged the same way, on ISO 3382-1's T20
+    range (Schroeder integral, noise floor removed). The tolerance is wide because T20 over a truncated tail is a
+    measurement with a few percent of its own noise: it catches a preset that declares 2 s and simulates 9, not a
+    rounding difference.
+    """
+    import gate_profiles
+    import mixer
+    gp = gate_profiles.resolve(score)
+    if not gp.on('mix.room_rt60'):
+        return
+    name = score.get('space') or score.get('room')
+    if not name or str(name) == 'none':
+        return
+    try:
+        space = mixer.resolve_space(name) or {}
+    except Exception as exc:
+        _row(out, 'WARN', 'mix_room_rt60', f'the space "{name}" could not be resolved ({exc}); the room is not measured')
+        return
+    declared = float((space.get('room') or {}).get('rt60') or 0.0)
+    if declared <= 0.0:
+        return
+    try:
+        ir = mixer.make_ir(space)
+        from mix_engine import measured_ir
+        mono = np.asarray(ir, dtype=np.float64)
+        mono = mono.mean(axis=1) if mono.ndim == 2 else mono
+        # the mid band, because `room.rt60` is the mid-band decay every law here uses (Eyring's 400-1250 Hz mean); the
+        # broadband decay of a room is always shorter, its top absorbed first
+        from scipy import signal as _sig
+        sos = _sig.butter(2, [400.0, 1600.0], 'band', fs=sr, output='sos')
+        got = float(measured_ir.t30(_sig.sosfilt(sos, mono), sr))
+    except Exception as exc:
+        _row(out, 'WARN', 'mix_room_rt60', f'the room "{name}" could not be measured ({exc})')
+        return
+    dev = 100.0 * (got / declared - 1.0)
+    lim = float(gp.param('mix.room_rt60', 'max_dev_pct'))
+    _row(out, 'WARN' if abs(dev) > lim else 'PASS', 'mix_room_rt60',
+         f'space "{name}": the room decays in {got:.2f} s, the preset declares {declared:.2f} s ({dev:+.0f} %, limit {lim:g} %); '
+         + ('the preset and the room disagree: check the geometry and materials (Eyring) or the IR, not the mix'
+            if abs(dev) > lim else 'the delivered room is the declared one'))
+
+
 def fold_rows(score, path, out, audio=None, sr=44100):
     """mix.band_fold for any two-channel master and imm.low_fold for an immersive one: what a mono speaker loses,
     band by band. A broadband fold-down number hides a single band that cancels."""
@@ -2238,6 +2285,7 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
         immersive_rows(score, rendered, stems, out)
         immersive2_rows(score, rendered, out)
         fold_rows(score, rendered, out)
+        room_rt60_row(score, out)
         ambient_fusion_rows(score, rendered, stems, out=out)
         import ambience_reference as ar                 # WARN only: a render far from its measured real recordings
         dirs = [d for d in (s_dir, os.path.dirname(s_dir) if s_dir else None) if d]

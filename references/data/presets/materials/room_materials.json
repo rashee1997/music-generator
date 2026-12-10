@@ -20,8 +20,15 @@
     "open":      [1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00]
   },
   "open_note": "\"open\" is not a material: it is a surface that is not there (open sky, a missing wall). Nothing comes back from it, by definition, so it carries no source.",
+  "scattering": {
+    "wood": 0.10, "plaster": 0.05, "concrete": 0.02, "glass": 0.03, "carpet": 0.20,
+    "curtain": 0.25, "audience": 0.60, "foliage": 0.55, "metal": 0.02, "water": 0.03,
+    "earth": 0.30, "snow": 0.60, "open": 0.0
+  },
+  "scattering_note": "Static scattering coefficient s per surface (ISO 17497-1): the share of a reflection's energy that leaves as diffuse sound instead of the mirror image. A surface at s = 0 keeps its image; at s = 1 nothing comes back specular. The room engine multiplies each image's energy by (1 - s) and hands the rest to the late field (scripts/spatial_hrtf/room.py, late()). Values are starting values for a furnished room: hard plaster barely scatters, an audience, foliage and snow scatter most of what reaches them. ESTIMATE where no measurement was published for that surface.",
   "sources": [
     "Everest & Pohlmann, Master Handbook of Acoustics, absorption-coefficient tables",
-    "cross-checked against a second published absorption table"
+    "cross-checked against a second published absorption table",
+    "ISO 17497-1, Acoustics - Sound-scattering properties of surfaces, static scattering coefficient"
   ]
 }

@@ -100,14 +100,41 @@ def t30(m, sr):
     return 60.0 / (a - b) * (i25 - i5) / sr
 
 
-def load(block, sr):
-    """The processed stereo IR (float32, unit energy) for a `room.ir` block at rate `sr`."""
+REPORT = {}
+
+
+def verify(x, sr, declared_rt60=None):
+    """(t30 s, declared s or None, ok) for a processed IR: the measurement a declared `rt60` is checked against.
+
+    `t30` has always been here and nothing called it, so a room whose file decays in 3 s could declare 1.2 s and every
+    reader of `rt60` (the late geometry, the LFE rows, the room rows) believed the declaration. A tolerance of 15 % is
+    the width of the measurement itself (T20 over a truncated tail); beyond it the preset is what is wrong, not the
+    render. Measured on the channel with the most energy.
+    """
+    mono = np.asarray(x, dtype=np.float64)
+    if mono.ndim == 2:
+        mono = mono[:, int(np.argmax(np.sum(mono ** 2, axis=0)))]
+    got = float(t30(mono, sr))
+    ok = True
+    if declared_rt60:
+        d = float(declared_rt60)
+        ok = abs(got - d) <= max(0.15 * d, 0.05)
+    return got, (float(declared_rt60) if declared_rt60 else None), ok
+
+
+def load(block, sr, declared_rt60=None):
+    """The processed stereo IR (float32, unit energy) for a `room.ir` block at rate `sr`.
+
+    The t30 of the processed IR is measured and reported (`REPORT[path]`), and compared with the space preset's
+    `room.rt60` when the caller passes it: a measured room is a recording, and a recording's decay is a fact that can
+    disagree with the preset.
+    """
     _check(block)
     path = resolve(str(block['file']))
     c = _cfg()
     cut_ms = float(block.get('direct_cut_ms', c['direct_cut_ms']))
     fade_ms = float(block.get('fade_in_ms', c['fade_in_ms']))
-    key = (path, int(sr), cut_ms, fade_ms)
+    key = (path, int(sr), cut_ms, fade_ms, float(declared_rt60 or 0.0))
     if key in _CACHE:
         return _CACHE[key]
     import soundfile as sf
@@ -133,5 +160,11 @@ def load(block, sr):
     x[k:k + fi] *= np.linspace(0.0, 1.0, min(fi, len(x) - k))[:, None]
     x /= np.sqrt((x ** 2).sum(0, keepdims=True).mean()) + 1e-12
     out = x.astype(np.float32)
+    got_t30, declared, ok = verify(out, sr, declared_rt60)
+    REPORT[str(path)] = dict(t30_s=round(got_t30, 3), declared_s=declared, agrees=bool(ok),
+                             length_s=round(len(out) / float(sr), 3))
+    if not ok:
+        print(f'  [WARN] measured room "{block.get("file")}": the file decays in {got_t30:.2f} s, the space preset '
+              f'declares {declared:.2f} s. Set room.rt60 to the measurement (measured_ir.t30) or use another IR.')
     _CACHE[key] = out
     return out

@@ -26,12 +26,37 @@ A space preset (`presets/spaces/<name>.json`) adds an `ir` block to its `room`:
 
 `file` is relative to the project's `presets/spaces/` (or absolute). `source` and `licence` are required.
 
-At load (`scripts/mix_engine/measured_ir.py`) the file is resampled to the engine rate, the direct sound is removed (the dry
+At load (`scripts/mix_engine/measured_ir.py`) the file is resampled to the engine rate, the direct sound is removed (the
+dry
 stem already carries it), the tail is cut where it meets the measurement's noise floor, and the result is normalised to unit
 energy, the same convention as the synthetic IR, so a mix preset's send levels keep their meaning. Every send in the piece
 goes through it: the stereo route and the ambisonic route share `reverb_bus`.
 
-Keep `rt60` equal to the measured value: rows and the late-field geometry read it.
+The load **measures the room and says so**: `measured_ir.t30` of the processed file is compared with the preset's `rt60`
+and `REPORT[path]` keeps `t30_s`, `declared_s` and `agrees`; a disagreement over 15 % prints a warning at mix time, and
+`mix.room_rt60` reports it as a row. An IR is a recording, so its decay is a fact the preset has to match — not the other
+way round. Write the measurement into `rt60`, and say in the README beside the file which measurement it came from.
+
+## 1b. A room built from its box (no recording)
+
+A space can describe the room instead of recording it: `reflections.geometry` (a shoebox, its materials, its
+`absorbers`) gives the early reflections, `room.eyring_rt60` gives the decay per band, and the mixing time gives where the
+tail starts. When a space has a geometry, `make_ir` builds the **shared stereo IR** from it too — image taps through the
+materials, per-band Eyring decay, the diffuse tail at the mixing time — so the stereo master and the binaural route sit in
+the same room instead of two.
+
+```json
+"geometry": {"width_m": 22, "depth_m": 38, "height_m": 17,
+             "listener": {"x": 11, "y": 13.3, "z": 1.4},
+             "materials": {"floor": "wood", "ceiling": "plaster", "walls": "plaster"},
+             "material_set": "room_materials",
+             "absorbers": [{"surface": "audience", "area_m2": 750}],
+             "max_order": 2, "max_taps": 10, "min_level_db": -32}
+```
+
+`absorbers` is absorbing area that is not a wall: an audience, a carpeted block, a full stage. It matters more than any
+other number here — a 1400-seat hall is mostly people, and without them the same box decays ten seconds instead of two.
+Eyring adds each entry's area to both the absorption and the surface it is spread over.
 
 ## 2. From an array recording to a stereo IR
 

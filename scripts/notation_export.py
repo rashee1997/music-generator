@@ -201,16 +201,151 @@ def _beat_to_sec(points, bpm):
     return sec
 
 
-def write_midi(score, path, expressive=True):
-    """Notes, tempo map and (when expressive) CC11 dynamics and microtonal pitch bends."""
+def _gm(tr):
+    """(program, is_drum) for a track: the preset's General MIDI sound, drum tracks on the drum channel."""
+    import soundbank as sb
+    import presets as _presets
+    name = str(tr.get('instrument', ''))
+    cfg = None
+    try:
+        cfg = _presets.find_instrument(name) or _presets.find_vocal(name)
+    except Exception:
+        cfg = None
+    gm = (cfg or {}).get('gm') or (cfg or {}).get('instrument') or name
+    try:
+        _bank, prog, drum = sb.resolve(gm)
+    except KeyError:                       # a formant voice has no GM patch: a choir stands in
+        _bank, prog, drum = sb.resolve('choir_aahs')
+    if tr.get('role') == 'drum' and any(isinstance(n.get('p'), str) for n in tr.get('notes', [])):
+        drum = True
+    return (0 if drum else int(prog)), bool(drum)
+
+
+def _bar_beat(score, bar):
+    """The beat a 1-based bar starts on, from the meter plan, without needing to know where the piece ends.
+
+    `meter.bar_map` needs a total length, and a section can start past the last note written so far; walking the plan
+    instead gives every bar its place (`_settings` marks sections at bar starts).
+    """
+    import meter as _meter
+    try:
+        plan = _meter.plan_for(score)
+    except Exception:
+        return None
+    idx = max(0, int(bar) - 1)
+    for i, seg in enumerate(plan):
+        bpb = seg['beats_per_bar']
+        if i + 1 < len(plan):
+            stop = plan[i + 1]['at_beat']
+            count = max(0, int(round((stop - seg['at_beat']) / bpb)))
+        else:
+            stop, count = None, idx + 1          # the last meter runs to the end of the piece
+        if idx < count:
+            return seg['at_beat'] + idx * bpb
+        idx -= count
+    return None
+
+
+def _settings(score, pm, sec):
+    """Time signatures, key signature and the section/hit markers, at their own times.
+
+    A MIDI that says 4/4 for a 6/8 piece is not editable: every bar line lands in the wrong place, and a DAW's grid
+    follows it.     The meters come from `meter.plan_for` (a `meter_plan`, or the score's one `ts`), the key from the key
+    and mode, the markers from `plan.sections` (named by bar, recorded as their start beat) and `hits_at` (beats).
+    """
+    import pretty_midi
+    import meter as _meter
+    pm.time_signature_changes = []
+    for seg in _meter.plan_for(score):
+        pm.time_signature_changes.append(
+            pretty_midi.TimeSignature(int(seg['num']), int(seg['den']), float(sec(seg['at_beat']))))
+    try:
+        fifths = key_fifths(score.get('key', 'C'), score.get('mode', 'major'))
+        pm.key_signature_changes.append(pretty_midi.KeySignature(int(fifths), 0.0))
+    except Exception:
+        pass
+    marks = []
+    for s in (score.get('plan') or {}).get('sections') or []:
+        bar = s.get('start_bar')
+        if bar is None:
+            continue
+        beat = _bar_beat(score, int(bar))
+        if beat is not None:
+            marks.append((float(beat), str(s.get('name') or f'bar {bar}')))
+    for i, beat in enumerate(score.get('hits_at') or []):
+        try:
+            marks.append((float(beat), f'hit {i + 1}'))
+        except (TypeError, ValueError):
+            continue
+    pm._codebuff_marks = sorted(marks) if marks else []
+    return pm
+
+
+def _read_track(track):
+    """[(absolute_tick, message)] for a mido track, converting each delta to an absolute tick."""
+    out, now = [], 0
+    for msg in track:
+        now += int(msg.time)
+        out.append((now, msg.copy(time=0)))
+    return out
+
+
+def _emit(path, tempo_pts, marks):
+    """Add the tempo map and the markers to a written MIDI file, in ticks on the file's own grid.
+
+    The notes are written on the beat grid (a beat is `60/bpm` seconds at the nominal tempo), so a beat is exactly
+    `resolution` ticks and every meta event can be placed from a beat without a seconds round trip. that is what keeps
+    a 6/8 bar under a ritardando landing where it sounds. `pretty_midi` 0.2.11 writes its tempo from `_tick_scales`
+    and has no marker type, so both go in here, on the first (timing) track, and the note tracks are untouched.
+    """
+    if not tempo_pts and not marks:
+        return
+    import mido
+    mid = mido.MidiFile(path)
+    res = mid.ticks_per_beat
+    rows = _read_track(mid.tracks[0])
+    add = []
+    for beat, bpm in tempo_pts:
+        add.append((max(0, int(round(float(beat) * res))),
+                    mido.MetaMessage('set_tempo', tempo=int(round(60e6 / float(bpm))), time=0)))
+    for beat, name in marks:
+        add.append((max(0, int(round(float(beat) * res))), mido.MetaMessage('marker', text=str(name), time=0)))
+    if not add:
+        return
+    # a tempo point at beat 0 replaces the nominal one pretty_midi wrote at tick 0
+    if any(tick == 0 for tick, msg in add if msg.type == 'set_tempo'):
+        rows = [(t, m) for t, m in rows if not (t == 0 and m.type == 'set_tempo')]
+    end = [(t, m) for t, m in rows if m.type == 'end_of_track']
+    body = [(t, m) for t, m in rows if m.type != 'end_of_track']
+    body.extend(add)
+    body.sort(key=lambda r: (r[0], 0 if r[1].is_meta and r[1].type in ('set_tempo', 'time_signature', 'key_signature', 'marker') else 1))
+    last = 0
+    track = mido.MidiTrack()
+    for tick, msg in body:
+        track.append(msg.copy(time=max(0, tick - last)))
+        last = max(last, tick)
+    for tick, msg in (end or [(last, mido.MetaMessage('end_of_track', time=0))]):
+        track.append(msg.copy(time=max(0, tick - last)))
+        last = max(last, tick)
+    mid.tracks[0] = track
+    mid.save(path)
+
+
+def write_midi(score, path, expressive=True, split_dir=None):
+    """Notes, the meter plan, the key, section markers, tempo and (when expressive) CC11 dynamics and pitch bends.
+
+    One SMF type 1 with one track per pitched or drum track, named after the track and on the preset's General MIDI
+    program: that is the editable handoff, not a single baked line. `split_dir` additionally writes one file per
+    track (same tempo, meter and markers), so a part can be dropped into a DAW on its own.
+    """
     import pretty_midi
     bpm = float(score.get('bpm', 90.0))
-    sec = _beat_to_sec(score.get('tempo_points'), bpm)
-    pm = pretty_midi.PrettyMIDI(initial_tempo=bpm, resolution=960)
-    if score.get('tempo_points'):
-        pm.tempo_changes = []
-        for b, v in sorted((float(a), float(c)) for a, c in score['tempo_points']):
-            pm.tempo_changes.append(pretty_midi.TempoChange(float(v), sec(b)))
+    res = 960
+    tempo_pts = sorted((float(b), float(v)) for b, v in (score.get('tempo_points') or []))
+    # the file is written on the beat grid (`60/bpm` seconds per beat) so one beat is exactly `res` ticks; the tempo
+    # map is added afterwards as set_tempo events, and playback follows it while every bar line stays put
+    sec = lambda beat: float(beat) * 60.0 / bpm
+    pm = pretty_midi.PrettyMIDI(initial_tempo=bpm, resolution=res)
     curve = sorted((float(b), float(v)) for b, v in (score.get('dynamics') or []))
 
     def dyn_at(beat):
@@ -220,20 +355,21 @@ def write_midi(score, path, expressive=True):
                 val = v
         return val
 
+    built = []
     for tr in score.get('tracks', []):
         if tr.get('role') == 'environment' or str(tr.get('instrument', '')).startswith(('env:', 'sfx:')):
             continue
         drum = tr.get('role') == 'drum'
-        inst = pretty_midi.Instrument(program=0, is_drum=drum, name=str(tr.get('name') or ''))
+        prog, drum = _gm(tr)
+        inst = pretty_midi.Instrument(program=prog, is_drum=drum, name=str(tr.get('name') or ''))
         for n in sorted(tr.get('notes', []), key=lambda x: float(x['t'])):
             if 'p' not in n:
                 continue
-            if isinstance(n['p'], str):
-                continue
             v = float(n.get('v', 0.7))
             vel = int(np.clip(v * 127 if v <= 1 else v, 1, 127))
-            t0, t1 = sec(float(n['t'])), sec(float(n['t']) + max(0.02, float(n.get('d', 0.1))))
-            pitch = int(n['p'])
+            t0 = sec(float(n['t']))
+            t1 = sec(float(n['t']) + max(0.02, float(n.get('d', 0.1))))
+            pitch = int(n['p']) if not isinstance(n['p'], str) else 60
             inst.notes.append(pretty_midi.Note(velocity=vel, pitch=pitch, start=t0, end=t1))
             if not expressive:
                 continue
@@ -248,10 +384,28 @@ def write_midi(score, path, expressive=True):
             if not drum:
                 inst.control_changes.append(pretty_midi.ControlChange(number=11, value=int(np.clip(dyn_at(float(n['t'])) * 127, 0, 127)), time=t0))
         if inst.notes:
-            pm.instruments.append(inst)
+            built.append(inst)
+    _settings(score, pm, sec)
+    pm.instruments.extend(built)
     os.makedirs(os.path.dirname(os.path.abspath(path)) or '.', exist_ok=True)
     pm.write(path)
-    return len(pm.instruments)
+    _emit(path, tempo_pts, getattr(pm, '_codebuff_marks', []))
+
+    if split_dir and built:
+        os.makedirs(split_dir, exist_ok=True)
+        base = os.path.splitext(os.path.basename(path))[0]
+        for inst in built:
+            one = pretty_midi.PrettyMIDI(initial_tempo=bpm, resolution=res)
+            _settings(score, one, sec)
+            one.instruments.append(inst)
+            out = os.path.join(split_dir, f'{base}__{_safe(inst.name)}.mid')
+            one.write(out)
+            _emit(out, tempo_pts, getattr(one, '_codebuff_marks', []))
+    return len(built)
+
+
+def _safe(name):
+    return ''.join(ch if (ch.isalnum() or ch in '-_.') else '_' for ch in str(name)).strip('_') or 'track'
 
 
 def main(argv=None):
@@ -260,6 +414,7 @@ def main(argv=None):
     ap.add_argument('--musicxml', default=None)
     ap.add_argument('--midi', default=None)
     ap.add_argument('--plain-midi', action='store_true', help='notes only, no CC11 or pitch bends')
+    ap.add_argument('--split', default=None, help='also write one MIDI per part into this folder')
     a = ap.parse_args(argv)
     score = json.load(open(a.score, encoding='utf-8'))
     if not (a.musicxml or a.midi):
@@ -268,7 +423,8 @@ def main(argv=None):
     if a.musicxml:
         print(f'{write_musicxml(score, a.musicxml)} part(s) -> {a.musicxml}')
     if a.midi:
-        print(f'{write_midi(score, a.midi, expressive=not a.plain_midi)} instrument(s) -> {a.midi}')
+        n = write_midi(score, a.midi, expressive=not a.plain_midi, split_dir=a.split)
+        print(f'{n} instrument(s) -> {a.midi}' + (f' (+ one file per part in {a.split})' if a.split else ''))
     return 0
 
 

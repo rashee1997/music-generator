@@ -33,6 +33,8 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -804,10 +806,54 @@ def immersive_problems(score, project):
     return out
 
 
+def space_acoustics_warnings(score, project):
+    """A space that declares one room and simulates another. Returns lines, never blocks.
+
+    A space preset holds a decay (`room.rt60`) and, when it carries a geometry, a second description of the same room
+    (box, materials, absorbers) that Eyring turns into a decay of its own. They are allowed to disagree only by the
+    width of the model. The example hall did: 2.1 s declared against 9.6 s from its own box, because a 1400-seat hall
+    is mostly audience and the materials had none (references/spatial/room-physics-audit.md R2).
+    """
+    presets.add_project(str(project))
+    name = (score or {}).get('space') or (score or {}).get('room')
+    if not name or str(name) == 'none':
+        return []
+    try:
+        cfg = presets.exact('spaces', str(name))
+    except Exception:
+        return []
+    if not isinstance(cfg, dict):
+        return []
+    from spatial_hrtf import room as room_mod
+    out = []
+    declared = float((cfg.get('room') or {}).get('rt60') or 0.0)
+    refl = cfg.get('reflections') or {}
+    geom = refl.get('geometry')
+    if geom and declared > 0:
+        bands, t60 = room_mod.eyring_rt60(geom)
+        t_mid = float(np.mean([v for b, v in zip(bands, t60) if 400.0 <= b <= 1250.0] or t60))
+        if declared > 0 and abs(t_mid / declared - 1.0) > 0.30:
+            out.append(f'spaces/{name}: room.rt60 declares {declared:g} s, but Eyring on its own geometry and materials '
+                       f'gives {t_mid:.2f} s. The two describe one room: give the box its absorbers (an audience, a '
+                       f'carpet) or set room.rt60 from the geometry (references/spatial/room-physics-audit.md R2)')
+    late = refl.get('late') or {}
+    got = late.get('rt60_s')
+    if isinstance(got, (int, float)) and declared > 0 and abs(float(got) / declared - 1.0) > 0.20:
+        out.append(f'spaces/{name}: the late field decays in {float(got):g} s while the shared return uses room.rt60 '
+                   f'{declared:g} s, so the stereo and the binaural master sit in two different rooms; write "auto" '
+                   f'or the same number')
+    if 'reverb_decay_s' in refl:
+        out.append(f'spaces/{name}: reflections.reverb_decay_s is read by nothing (the tail\'s decay is room.rt60 or '
+                   f'reflections.late.rt60_s); remove it so the preset says only what it does')
+    return out
+
+
 def warnings(project, score=None):
     """Settings that are stored but not applied, or applied twice. Returns lines, never blocks."""
     out = (double_distance_warnings(score, project) + staging_report(score, project)) if score else []
     presets.add_project(str(project))
+    if score:
+        out += space_acoustics_warnings(score, project)
     if score is not None:
         import sfz_libs
         out += sfz_libs.sfz_warnings(score, project)

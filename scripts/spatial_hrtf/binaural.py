@@ -677,5 +677,14 @@ def late(audio, azimuth_deg, distance_m, refl, sr=SR, order=ORDER, ref_m=1.0):
     acc /= max(1, len(dirs))
     dry = np.sqrt(np.mean(x ** 2) + 1e-12)
     got = np.sqrt(np.mean(acc ** 2) + 1e-12)
-    acc *= (dry / got) * 10 ** (float(cfg.get('level_db', -18.0)) / 20.0)
+    level_db = room.late_level_db(cfg, cfg.get('geometry'))
+    acc *= (dry / got) * 10 ** (float(level_db) / 20.0)
+    # the share of each image that the surfaces scattered instead of mirroring is not lost: it arrives here.
+    # A surface with scattering coefficient s gives up s of a reflection's energy, so the tail grows by the same
+    # share of the early field, which is the specular/scattered split the current room models ask for.
+    geom = cfg.get('geometry')
+    if geom:
+        lost, spec = room.scattered_energy(geom, azimuth_deg, 0.0, distance_m)
+        if spec > 0.0 and lost > 0.0:
+            acc *= np.sqrt(1.0 + lost / spec)
     return acc.astype(np.float32)

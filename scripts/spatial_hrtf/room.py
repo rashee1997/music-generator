@@ -11,9 +11,11 @@ Image-source method (Allen & Berkley 1979): every wall reflects the source into 
 through the wall's absorption, arriving from that image's direction. We keep the `max_taps` strongest images and stop
 below `min_level_db` re the direct sound, because a dense uncountable tail is what the late field is for.
 
-What is not modelled: diffusion from surface roughness (a specular image cannot scatter), diffraction around the
-listener's own body, and coupling through open doors. `scattering` in the preset is recorded and used by the late
-field's direction spread, not by the taps.
+What is not modelled: diffusion from surface roughness, diffraction around the listener's own body, and coupling
+through open doors. Every image is a perfect specular mirror, so a room with hard parallel walls keeps its flutter
+echo: there is no scattering coefficient in the material library and none in the taps. The late field's own spread
+(`late.count`, `late.spread_deg`) is a statistical replacement for that diffusion, not a model of it — where the
+scattered part of a reflection should go is the open item in references/spatial/room-physics-audit.md (R6).
 """
 import collections
 import os
@@ -77,6 +79,55 @@ def coefficients(materials_doc, surface):
     if len(coeff) != len(materials_doc.get('bands_hz') or BANDS_HZ):
         raise ValueError(f'material "{surface}" needs one coefficient per band')
     return np.array(coeff, float)
+
+
+def scattering_coefficient(table, surface):
+    """The static scattering coefficient of a named surface (ISO 17497-1), 0.0 when the library does not state one.
+
+    A surface that scatters sends part of a reflection away from the specular direction: `s` is the share of the
+    incident energy that leaves as diffuse sound, `1 - s` stays in the mirror image. The library's key is
+    `scattering`, per surface, one number or one per band in the table's own band order; a library without the key
+    scatters nothing, which is why every preset written before it still renders the same.
+    """
+    table = table or {}
+    surfaces = {k.lower(): v for k, v in (table.get('scattering') or {}).items()}
+    name = str(surface or '').lower()
+    got = surfaces.get(name)
+    if got is None:
+        return np.zeros(len(table.get('bands_hz') or BANDS_HZ))
+    if isinstance(got, (int, float)):
+        return np.full(len(table.get('bands_hz') or BANDS_HZ), float(got))
+    vals = np.asarray([float(x) for x in got], float)
+    if len(vals) != len(table.get('bands_hz') or BANDS_HZ):
+        raise ValueError(f'materials: scattering for "{name}" needs one value per band or a single number')
+    return vals
+
+
+def volume_surface(geom):
+    """(volume m3, total surface m2) of the shoebox: the two numbers every statistical law here needs."""
+    w, d, h = (float(geom.get(k, v)) for k, v in (('width_m', 10.0), ('depth_m', 12.0), ('height_m', 5.0)))
+    plan = w * d
+    return w * d * h, 2.0 * plan + 2.0 * h * (w + d)
+
+
+def absorbers(geom, table=None):
+    """(area m2, absorption per band) of the geometry's `absorbers`: extra absorbing area that is not a wall.
+
+    A seated audience, a full stage, a carpeted block: an area with its own coefficient, added to the room's
+    absorption and to its effective surface. Without it a hall of 14 000 m3 in plaster and wood decays for ten
+    seconds, which is not what a 1400-seat hall does (the audience is most of the absorption). The block is
+    `"absorbers": [{"surface": "audience", "area_m2": 900}]` and each surface is a name in the materials library.
+    """
+    table = table or material_table((geom or {}).get('material_set'))
+    bands = [float(b) for b in (table.get('bands_hz') or BANDS_HZ)]
+    area = np.zeros(len(bands))
+    for a in (geom or {}).get('absorbers') or []:
+        if not isinstance(a, dict):
+            raise ValueError('geometry.absorbers must be a list of {surface, area_m2}')
+        area += coefficients(table, a.get('surface')) * max(0.0, float(a.get('area_m2', 0.0)))
+    total = sum(max(0.0, float(a.get('area_m2', 0.0))) for a in ((geom or {}).get('absorbers') or [])
+                if isinstance(a, dict))
+    return total, area
 
 
 def absorption_fir(coeffs, bands=BANDS_HZ, sr=SR, taps=FIR_TAPS):
@@ -146,6 +197,10 @@ def taps(geom, azimuth_deg=0.0, elevation_deg=0.0, distance_m=2.0, sr=SR):
     {floor, ceiling, walls}, material_set (a presets/materials name), max_order, max_taps, min_level_db.
     The source sits at the track's own azimuth/elevation/distance from the listener, so a score keeps talking about
     where a part is, while the room decides when its reflections arrive.
+
+    Every image is split by its surfaces' static scattering coefficient (ISO 17497-1): the tap keeps `1 - s` of the
+    energy and the other `s` leaves as diffuse sound, which the late field receives (see `late_level_db` and
+    `scattered_energy`). A library with no `scattering` scatters nothing, so an older preset renders unchanged.
     """
     if not geom:
         return []
@@ -168,6 +223,9 @@ def taps(geom, azimuth_deg=0.0, elevation_deg=0.0, distance_m=2.0, sr=SR):
     a_floor = coefficients(table, mats.get('floor', 'wood'))
     a_ceil = coefficients(table, mats.get('ceiling', 'plaster'))
     a_wall = coefficients(table, mats.get('walls', 'plaster'))
+    s_floor = scattering_coefficient(table, mats.get('floor', 'wood'))
+    s_ceil = scattering_coefficient(table, mats.get('ceiling', 'plaster'))
+    s_wall = scattering_coefficient(table, mats.get('walls', 'plaster'))
 
     order = max(0, int(geom.get('max_order', 2)))
     direct = np.sqrt((sx - lx) ** 2 + (sy - ly) ** 2 + (sz - lz) ** 2)
@@ -189,11 +247,16 @@ def taps(geom, azimuth_deg=0.0, elevation_deg=0.0, distance_m=2.0, sr=SR):
                 coeff *= np.power(np.sqrt(np.clip(1 - a_wall, 0, 1)), nx)
                 coeff *= np.power(np.sqrt(np.clip(1 - a_wall, 0, 1)), ny)
                 coeff *= np.power(np.sqrt(np.clip(1 - (a_ceil if k > 0 else a_floor), 0, 1)), nz)
+                # scattering: the share that stops being a mirror image, per band, after all bounces
+                scat = 1.0 - ((1.0 - np.clip(s_wall, 0, 1)) ** nx * (1.0 - np.clip(s_wall, 0, 1)) ** ny
+                              * (1.0 - np.clip(s_ceil if k > 0 else s_floor, 0, 1)) ** nz)
                 level = float(np.sqrt(np.mean(coeff ** 2))) * direct / path
+                keep = np.sqrt(np.clip(1.0 - scat, 0.0, 1.0))
                 out.append(dict(delay_ms=(path - direct) / c_m * 1000.0, distance_m=float(path), direct_m=float(direct),
                                 azimuth=float(np.degrees(np.arctan2(ix - lx, iy - ly))),
                                 elevation=float(np.degrees(np.arcsin(np.clip((iz - lz) / path, -1, 1)))),
-                                coeffs=coeff, level=level, image=(i, j, k)))
+                                coeffs=coeff, level=level * float(np.sqrt(np.mean(keep ** 2))),
+                                scatter=scat, image=(i, j, k)))
     if not out:
         return []
     floor_db = float(geom.get('min_level_db', -30.0))
@@ -258,7 +321,9 @@ def eyring_rt60(geom, temp_c=None, rh=None):
 
     a_mean is the area-weighted absorption of the six surfaces and m the power attenuation of air per metre
     (ISO 9613-1, from airabs). Eyring and not Sabine, because Sabine over-reads a dead room and never reaches zero
-    for an open one."""
+    for an open one. `geometry.absorbers` (an audience, a stage) add their area to both the absorption and the
+    surface, which is what a hall needs: without it a plaster box of 14 000 m3 reads ten seconds.
+    """
     w, d, h, a_floor, a_ceil, a_wall, bands = _box(geom)
     scripts = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if scripts not in sys.path:
@@ -266,9 +331,95 @@ def eyring_rt60(geom, temp_c=None, rh=None):
     import airabs
     vol, s_plan, s_wall = w * d * h, w * d, 2.0 * h * (w + d)
     surf = 2.0 * s_plan + s_wall
-    a_mean = np.clip((s_plan * (a_floor + a_ceil) + s_wall * a_wall) / surf, 1e-4, 0.999)
+    extra_a, extra_area = absorbers(geom)
+    absorb = s_plan * (a_floor + a_ceil) + s_wall * a_wall + extra_a
+    surface = surf + extra_area
+    a_mean = np.clip(absorb / surface, 1e-4, 0.999)
     m = airabs.alpha_db_per_m(bands, temp_c, rh) / (10.0 / np.log(10.0))      # dB/m -> nepers of power per metre
-    return bands, 24.0 * np.log(10.0) / _c() * vol / (-surf * np.log(1.0 - a_mean) + 4.0 * m * vol)
+    return bands, 24.0 * np.log(10.0) / _c() * vol / (-surface * np.log(1.0 - a_mean) + 4.0 * m * vol)
+
+
+def schroeder_hz(geom, rt60_s):
+    """The frequency above which a room's field is diffuse: 2000 sqrt(T/V). Below it the room is a set of modes."""
+    vol, _ = volume_surface(geom)
+    return 2000.0 * float(np.sqrt(max(0.01, float(rt60_s)) / max(1.0, vol)))
+
+
+def critical_distance(geom, rt60_s):
+    """The distance at which direct and reverberant sound are equal: 0.057 sqrt(V/T) for a diffuse field.
+
+    The number the late field's level must follow. Above it a part is heard through the room, below it the direct
+    sound wins; setting the tail by hand instead breaks that law as soon as the box or the decay changes.
+    """
+    vol, _ = volume_surface(geom)
+    return 0.057 * float(np.sqrt(max(1.0, vol) / max(0.05, float(rt60_s))))
+
+
+def scattered_energy(geom, azimuth_deg=0.0, elevation_deg=0.0, distance_m=2.0):
+    """Total energy of the reflections that stopped being specular, relative to the image taps that stayed.
+
+    `taps` keeps `1 - s` of each image and reports `scatter`; the share it gives up is sound that came off a rough
+    or furnished surface and left in other directions. It is not lost — the late field has to carry it, or a room
+    with absorbent, scattering walls goes quiet in the early field and gains nothing (Acta Acustica 2025, the
+    specular/scattered split coupled to a diffuse model).
+    """
+    kept = taps(geom, azimuth_deg, elevation_deg, distance_m)
+    spec = sum(float(t['level']) ** 2 for t in kept)
+    lost = 0.0
+    for t in kept:
+        s = float(np.mean(np.asarray(t.get('scatter', 0.0), dtype=float)))
+        if s <= 0.0:
+            continue
+        # the tap kept (1 - s) of its energy, so the specular level it carries is sqrt(1 - s) of the image's own
+        lost += float(t['level']) ** 2 * s / max(1e-9, 1.0 - s)
+    return lost, spec
+
+
+def late_level_db(cfg, geom):
+    """The late field's level (`late.level_db`) relative to the dry source, or a number as written.
+
+    A reverberant field is the same level everywhere in the room, so the one number that ties it to the direct sound
+    is the critical distance: with the direct sound falling as 1/d and the tail fixed, a tail `r_c` times weaker than
+    the source at 1 m puts the direct-to-reverberant ratio at 0 dB exactly at `r_c = 0.057 sqrt(V/T)` and 6 dB per
+    doubling of distance below it — which is the law a hand-set fader cannot express. So "auto" is
+    `-20 log10(r_c)`, and `offset_db` (default 0) moves the whole field for a piece that wants it wetter or drier.
+    """
+    got = cfg.get('level_db', -18.0)
+    off = float(cfg.get('offset_db', 0.0) or 0.0)
+    if isinstance(got, str):
+        if got.strip().lower() not in ('auto', 'critical', 'physics'):
+            raise ValueError(f'late.level_db "{got}" is not a level: write dB, or "auto" for the room\'s critical distance')
+        if not geom:
+            raise ValueError('late.level_db "auto" needs reflections.geometry: without a room there is no critical distance')
+        bands, t60 = eyring_rt60(geom)
+        t_mid = float(np.mean([v for b, v in zip(bands, t60) if 400.0 <= b <= 1250.0] or t60))
+        rc = critical_distance(geom, t_mid)
+        return -20.0 * float(np.log10(max(0.05, rc))) + off
+    return float(got) + off
+
+
+def return_band(space, ret):
+    """(high-pass Hz, low-pass Hz, low-shelf dB) for the shared reverb return of `space`.
+
+    The fixed 150 Hz filter (mix_defaults `space.return`) cuts a hall's bass reverb and sits above the modal region
+    of a small room, where the room's colour actually lives: the Schroeder frequency of an 8x6x3 m room at 0.55 s is
+    124 Hz. With a geometry, the high-pass is the room's own lower edge — 0.6 of its Schroeder frequency, never
+    above the preset's own number — and `room.reverb_low_db` (default 0) sets how much of the low band comes back.
+    A space with no geometry keeps exactly the numbers it had.
+    """
+    ret = ret or {}
+    hp = float(ret.get('highpass_hz', 150.0))
+    lp = float(ret.get('lowpass_hz', 7500.0))
+    low_db = float(ret.get('low_gain_db', 0.0) or 0.0)
+    geom = ((space or {}).get('reflections') or {}).get('geometry')
+    if not geom:
+        return hp, lp, low_db
+    bands, t60 = eyring_rt60(geom)
+    t_mid = float(np.mean([v for b, v in zip(bands, t60) if 400.0 <= b <= 1250.0] or t60))
+    f_hp = 0.6 * schroeder_hz(geom, t_mid)
+    hp = float(np.clip(min(hp, f_hp), 20.0, hp))
+    low_db = float(((space or {}).get('room') or {}).get('reverb_low_db', low_db) or 0.0)
+    return hp, lp, low_db
 
 
 def mixing_time_ms(geom):
@@ -282,9 +433,11 @@ def late_cfg(refl):
     """The preset's `late` block with every "auto" worked out from the room's own geometry, so the tail and the
     reflections describe one room. A block with no "auto" comes back as it is."""
     cfg = (refl or {}).get('late') if isinstance(refl, dict) else None
+    geom = (refl or {}).get('geometry') if isinstance(refl, dict) else None
+    if cfg and geom:
+        cfg = dict(cfg, geometry=geom)                 # the late field reads the room for its auto level
     if not cfg or 'auto' not in (cfg.get('rt60_s'), cfg.get('pre_delay_ms')):
         return cfg
-    geom = refl.get('geometry')
     if not geom:
         raise ValueError('late.rt60_s / late.pre_delay_ms "auto" need reflections.geometry: without a room there is '
                          'nothing to work them out from')

@@ -15,11 +15,58 @@
     "lateral_delay_ms": 14.0,
     "lateral_gain": 0.48,
     "lateral_cutoff_hz": 3600,
-    "reverb_decay_s": 2.2,
     "ceiling_delay_ms": 15.0,
     "ceiling_gain": 0.45,
     "rear_delay_ms": 24.0,
-    "rear_gain": 0.4
+    "rear_gain": 0.4,
+    "path_physics": true,
+    "ref_m": 1.5,
+    "geometry": {
+      "width_m": 22.0,
+      "depth_m": 38.0,
+      "height_m": 17.0,
+      "listener": {
+        "x": 11.0,
+        "y": 13.3,
+        "z": 1.5
+      },
+      "materials": {
+        "floor": "wood",
+        "ceiling": "plaster",
+        "walls": "plaster"
+      },
+      "material_set": "room_materials",
+      "absorbers": [
+        {
+          "surface": "audience",
+          "area_m2": 675.0
+        }
+      ],
+      "max_order": 2,
+      "max_taps": 10,
+      "min_level_db": -32.0
+    },
+    "late": {
+      "enabled": true,
+      "rt60_s": "auto",
+      "pre_delay_ms": "auto",
+      "hf_decay": 0.55,
+      "level_db": "auto",
+      "offset_db": 0.0,
+      "count": 8,
+      "spread_deg": 70.0,
+      "rise_s": 0.03,
+      "seed": 11,
+      "bands_hz": [
+        125,
+        250,
+        500,
+        1000,
+        2000,
+        4000,
+        8000
+      ]
+    }
   },
   "distance": {
     "ref_m": 1.5,
@@ -36,5 +83,6 @@
   "binaural": {
     "bed": false,
     "spot": true
-  }
+  },
+  "note": "The geometry is the room this preset describes: image-source reflections, Eyring decay from the materials and the audience, and a tail that starts at the room's mixing time. Copy it into a project and change the box, the listener and the materials."
 }

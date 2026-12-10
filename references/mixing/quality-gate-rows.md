@@ -89,6 +89,13 @@ Probes run through the measured-head route the mixer forces, with the numbers fr
 limits: `references/spatial/immersive-spatial.md`. A failing row is fixed in the score or presets (raise a pad, give the space a ceiling reflection, lower a bass), never by loosening the row. The rows of the ambisonic engine (`imm_kinematics`, `imm_low_fold`, `mix.band_fold`, `imm_iacc_early`, `imm_clarity`) are in
 `immersive-spatial.md`, section 3.
 
+**`mix.room_rt60`** (INFO/WARN, tier 3). The decay of the room the piece was mixed in against the space preset's
+`room.rt60`, measured on the same IR the shared reverb bus convolves with: the IR is band-limited to 400–1600 Hz
+(`room.rt60` is the mid-band decay) and its T20 is read from a Schroeder integral. It is what catches a preset whose
+declaration and whose room are two different places — the example hall declared 2.1 s while its own geometry gave
+9.6 s, because a 1400-seat hall is mostly audience. A synthetic space builds its IR from that same number, so there the
+row can only confirm it; it earns its place on geometry rooms and measured IRs. `max_dev_pct` is a starting value.
+
 **`imm.head_bass`** (WARN; a binaural file only). Reads the delivered pair below `immersive.bass_head.crossover_hz` and
 reports the correlation between the ears and the band's share of the programme. A head has no shadow at 60 Hz, so a
 real source is already coherent down there (0.97 at 40 Hz through this engine); a correlation below `min_rho` (0.9)
