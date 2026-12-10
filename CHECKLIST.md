@@ -100,6 +100,15 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       keyframes placed by bar or section, a room that changes gets `scenes` on the space preset, and a room's tail comes
       from its geometry with `"rt60_s": "auto"`. Bass and drums are anchors and do not travel. Never write a path or a
       room size in a script. `references/spatial/immersive-spatial.md` §2c.
+- [ ] **5.4a** A binaural (or any headphone) deliverable is declared, not inherited: `immersive.hrtf.dataset` names the
+      measured head set (`python scripts/headsets.py measure <name>` first: centre balance, ITD/ILD at 60 deg, diffuse
+      tilt) and `hrtf.symmetrise` is on for a new piece (a dummy head puts a centre 1.6 dB off-axis; off keeps every
+      older render bit-identical). `hrtf.fallback` decides what happens without the head data - `analytic` warns once and
+      renders the whole piece on `spatial.py`, `refuse` stops - and no piece may mix both routes.
+      `immersive.bass_head` stays on unless a measurement says otherwise: below its crossover both ears carry one band,
+      which is what stops a headphone master from putting a direction in the bottom octave. An AmbiX deliverable may set
+      `immersive.rotation` (yaw/pitch/roll) and must then still pass `python -m spatial_engine.rotate --self-test`.
+      `references/spatial/immersive-spatial.md` §2d; gate row `imm.head_bass`.
 - [ ] **5.5a** An animal or bird the piece needs is a `calls` preset, never a script: `presets.py scaffold calls <name>
       --project <dir>`, fill its elements from the researched recording (pitch contour, lengths, pulse rate), then
       play it from an environment layer with `"primitive": "animal_call", "call": "<name>"`.

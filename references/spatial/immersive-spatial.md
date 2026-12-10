@@ -134,6 +134,27 @@ Measured in `tests/test_immersive_v2.py`: a source at 25 cm and 90 deg gains ove
 from the `dvf` model; an approach at 17 m/s raises a 1 kHz tone by the physical 5 %; a full orbit of a tone passes
 the click check; the all-round decoder holds plane-wave power within 4 dB peak to peak on 7.1, 7.1.2 and 7.1.4.
 
+## 2c2. The headphone route: its bass, its master and its head set
+
+A binaural deliverable is a mix, not a different piece, so four decisions that the loudspeaker path already owns are
+declared for it too. All four are preset keys; none is a constant in the engine.
+
+| Key | Default | What it does |
+|---|---|---|
+| `immersive.bass_head.enabled` / `crossover_hz` / `gain_db` | `true`, `120`, `0` | Below the crossover both ears carry one band (`0.5 (L + R)`, LR4 in and out of the split) and it carries its own gain. A head has no acoustic shadow at 60 Hz - measured through this engine a point source at 60 deg is 0.97 coherent at 40 Hz and 0.84 at 100 Hz - so sharing the band changes no cue and stops a headphone master from holding a direction the head cannot hear. US10503461B2 states the same crossover as binaural metadata. `spatial_engine/bass_head.py`; the `imm.head_bass` row measures the delivered pair |
+| `immersive.hrtf.symmetrise` | `false` | Averages each measured direction with its mirror, which make a centre exactly centred. The bundled FABIAN dummy head is 1.6 dB asymmetric at 0 deg and a decoder that reproduces the set reproduces that (a centred source rendered 1.1 dB off-axis before this). Off keeps every older render bit-identical; a new piece turns it on. Rebuild cost: the decoder cache tag includes the switch |
+| `immersive.hrtf.fallback` | `analytic` | What the whole piece does when the measured head data is missing. `analytic` warns once and renders every part with `spatial.py`; `refuse` stops the render and names `python -m spatial_hrtf.data`. The route was decided per track before, so one master could hold two different ears |
+| `immersive.rotation.enabled` / `yaw_deg` / `pitch_deg` / `roll_deg` | `false`, `0`, `0`, `0` | An AmbiX deliverable is rotated at render time by Wigner-D (order N, real SH). Measured convention: yaw +30 moves a source at 30 deg to 60 deg, and `inverse=True` recovers it to 1e-6 (negating the three angles does not: the Euler order does not commute). `spatial_engine/rotate.py`, `python -m spatial_engine.rotate --self-test` |
+
+The master stage follows from the same idea: `binaural_mix` runs `master.binaural`, which is the stereo chain with the
+mid/side width stage removed (width on an ear pair moves the image instead of widening it; the reason is printed) and
+the shared `theatrical` block applied before it, so the headphone master and the loudspeaker master of one piece are the
+same programme. The stage is still a linked brickwall limiter over the pair. The set a render used is
+`spatial_hrtf.binaural.dataset_name()` and is reported; `python scripts/headsets.py list|measure <name>` is how two
+sets are compared on numbers (centre balance in dB, ITD/ILD at 60 deg, diffuse tilt 8 kHz against 200-1000 Hz) before
+one is trusted. A listener's own set lives in `<project>/presets/hrtf/` (`setup_project.py` scaffolds it with a
+README) and is chosen by `immersive.hrtf.dataset`.
+
 ## 2d. Deliverables that carry the scene, not a speaker feed
 
 | Target | File | What it is |

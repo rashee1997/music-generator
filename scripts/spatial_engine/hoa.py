@@ -874,4 +874,9 @@ class HoaBus:
         out, stereo, _ = self.field()
         if self.decode == 'binaural':
             out += stereo                              # the tracks that bypass the field, and the shared reverb return
+            # The bottom octave belongs to no direction: a head has no shadow at 60 Hz, so what the order-5
+            # decoder does down there is only its own error. Share the band between the ears (immutable when it
+            # already is, which is what the per-stem route measures: 0.97 coherence at 40 Hz).
+            from . import bass_head
+            out = bass_head.apply(out, self.sr, (self.imm or {}).get('bass_head'))
         return out.astype(np.float32, copy=False)

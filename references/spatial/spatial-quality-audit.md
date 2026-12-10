@@ -179,7 +179,28 @@ both name exactly one route for the whole piece.
 - Gate coverage: 24 spatial/mix rows already police level, fold, LFE polarity and coherence,
   height arcs, surround ratio and decode uniformity.
 
-## 4. Order to do it in
+## 3b. Status after the 2026-12-10 pass
+
+| Finding | State | Where it now lives |
+|---|---|---|
+| F1 headphone bass management | **shipped** | `spatial_engine/bass_head.py`, `immersive.bass_head`, applied in `binaural_mix` and `HoaBus.result`, measured by `imm.head_bass` |
+| F2 binaural master | **shipped** | `spatial_engine/master.binaural`: width stage skipped with a reason, `theatrical` applied, linked limiter and loudness kept; `master_chain(..., width=False)` |
+| F3 head-set selection | **shipped (tooling)** | `scripts/headsets.py list|measure`, `<project>/presets/hrtf/` scaffolded with a README, set named in the delivery report. What is still missing is automatic anthropometric matching: the tool measures, a person chooses |
+| F4 symmetrise | **shipped (off by default)** | `spatial_hrtf.binaural.symmetrise`, `immersive.hrtf.symmetrise`. Measured: centre 1.56 dB -> 0.00 dB, 180 deg -2.23 dB -> 0.00 dB, 60 deg ILD 15.6 -> 16.0 dB |
+| F5 decoder options | **not shipped** | BiMagLS is defined for bilateral (1st-order) rendering; at order 5 with this measurement set a polarity-flipped variant could not be shown to improve on MagLS, and a knob that might degrade is worse than no knob. The `magls` decoder stays the only one, and section 1 is the number to beat before adding another |
+| F6 diffuse decode | **not shipped** | the vendored SAD/MAD/EPAD decoders need a diffuseness signal the engine does not produce (PARSA analysis), and the point-direction late field already passes `imm.iacc_early`. Recorded here so the next pass starts from the reason, not from the idea |
+| F7 rotation | **shipped** | `spatial_engine/rotate.py` (measured convention, exact inverse, self-test), `immersive.rotation`, applied to the AmbiX deliverable |
+| F8 IAMF | **partial** | `IAMF_VALIDATOR` hook: a libiamf-based decoder, when the user supplies it, now checks the stream and the report says what ran. Object-based elements (the v2 addition) are not written yet |
+| F9 one route per piece | **shipped** | `mix_engine/placement._binaural_route`, `immersive.hrtf.fallback` (`analytic` warns once, `refuse` stops) |
+
+Every one of the shipped items is a preset key plus a measurement, and every default that could change an existing
+render is off (symmetrise, rotation) except `bass_head`, which is on because it removes a direction the head cannot
+hear and leaves the band's level and spectrum unchanged below 120 Hz.
+
+## 4. Order it was done in
+
+The order below is the one the pass followed (§3b says where each finding landed); it is kept because the
+reasoning still holds for the two that were not shipped.
 
 1. F2 (binaural master path) and F9 (one route per piece) - both are corrections, not features, and
    both stop an inconsistency that a client would hear as "the headphone version is different".

@@ -86,7 +86,14 @@ the stopband: a high-pass there would strip the band the channel exists to carry
 
 `imm_cues`, `imm_elevation`, `imm_height_rules`, `imm_externalization`, `imm_foldown` FAIL; `imm_frontback`, `imm_band`, `imm_envelopment`, `imm_width` WARN.
 Probes run through the measured-head route the mixer forces, with the numbers from `tests/test_hrtf.py`. What each row means, the height rules and the
-limits: `references/spatial/immersive-spatial.md`. A failing row is fixed in the score or presets (raise a pad, give the space a ceiling reflection, lower a bass), never by loosening the row. The rows of the ambisonic engine (`imm_kinematics`, `imm_low_fold`, `mix.band_fold`, `imm_iacc_early`, `imm_clarity`) are in `immersive-spatial.md`, section 3.
+limits: `references/spatial/immersive-spatial.md`. A failing row is fixed in the score or presets (raise a pad, give the space a ceiling reflection, lower a bass), never by loosening the row. The rows of the ambisonic engine (`imm_kinematics`, `imm_low_fold`, `mix.band_fold`, `imm_iacc_early`, `imm_clarity`) are in
+`immersive-spatial.md`, section 3.
+
+**`imm.head_bass`** (WARN; a binaural file only). Reads the delivered pair below `immersive.bass_head.crossover_hz` and
+reports the correlation between the ears and the band's share of the programme. A head has no shadow at 60 Hz, so a
+real source is already coherent down there (0.97 at 40 Hz through this engine); a correlation below `min_rho` (0.9)
+means a head filter, a decoder or a width stage put a direction in the bottom octave. `bass_head.enabled: false` also
+warns, because the decision was made and it removes the band's owner.
 
 ## 5d. Z-axis separation and equal-loudness harshness
 

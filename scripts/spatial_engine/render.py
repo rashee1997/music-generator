@@ -398,20 +398,36 @@ def _immersive(score, ctx=None):
         mix_context.make_current(previous)
 
 
-def binaural_mix(score, stems, sr=44100, ctx=None):
+def binaural_mix(score, stems, sr=44100, ctx=None, target=None):
     """The headphone deliverable: the same mix with the head-related route switched on for the whole piece.
 
-    The route itself is the mixer's existing immersive placement (measured head data when spatial_hrtf is available,
-    spatial.py when it is not).
+    Three stages the loudspeaker path already had and this one did not:
+
+      * `bass_head.apply` - the bottom octave is carried by both ears as one band, out of the head filter
+        (a head has no shadow at 60 Hz; a renderer that keeps a crossover there cannot smear the bass). The
+        block is `immersive.bass_head`, and a target preset may override it (`bass_head` on the outputs preset).
+      * `master.binaural` - the stereo chain without its mid/side width, with the shared `theatrical` block in
+        front of it, so the two masters of a piece are the same programme.
+      * one head set for the whole piece: `spatial_hrtf.binaural.dataset_name()` is recorded in the report.
     """
     import mixer
-    from . import master
+    from . import bass_head, master
     with _immersive(score, ctx) as bctx:
         mix = mixer.mix_stems(score, stems, sr, bctx)
         mix = mixer.trim_tail(mix, sr)
-        master_cfg = dict(score.get('master') or {})
-        out = mixer.master_chain(mix, master_cfg, sr, bctx)
-        out = mixer.fades(out, sr, fout=master.resolved(score)['fade_out'])
+        imm = bctx.mix.get('immersive') or {}
+        # the target preset holds the format's default and the piece's own block wins over it
+        mix = bass_head.apply(mix, sr, (target or {}).get('bass_head'), imm.get('bass_head'))
+        out = master.binaural(mix, score, target, sr, bctx.mix, bctx)
+    # one head set, named: the report is what a later reader has instead of the render's ears
+    from spatial_hrtf import binaural as _hrtf
+    from mix_engine import placement as _place
+    route = _place._binaural_route('hrtf', imm)
+    head_set = _hrtf.dataset_name() if route == 'hrtf' else None
+    master.REPORT.update(route=route, head_set=head_set)
+    print('  [spatial] binaural: '
+          + (f'head set {head_set}' if head_set else 'no measured head data: every part through spatial.py')
+          + f'; bass shared below {bass_head.config((target or {}).get("bass_head"), imm.get("bass_head"))["crossover_hz"]:g} Hz')
     return out
 
 
@@ -445,6 +461,12 @@ def hoa_mix(score, stems, target, sr=44100, ctx=None):
         # a 49-channel file for a target that promises 36. The field's order is `ambisonic_order`.
         bus = hoa.HoaBus(sr, int(target.get('ambisonic_order') or imm.get('order', 5)), 'ambix', imm, bctx.space, score)
         field = mixer.trim_tail(mixer.mix_stems(score, stems, sr, bctx, bus=bus), sr)
+        from . import rotate
+        rot = rotate.cfg(imm.get('rotation'), (target or {}).get('rotation'))
+        if rot.get('enabled'):
+            field = rotate.rotate(field, float(rot['yaw_deg']), float(rot['pitch_deg']), float(rot['roll_deg']))
+            print(f"  [spatial] ambix: field rotated yaw {float(rot['yaw_deg']):g} pitch {float(rot['pitch_deg']):g} "
+                  f"roll {float(rot['roll_deg']):g} deg (immersive.rotation); a player can rotate it further")
         return _level(field, np.repeat(field[:, :1], 2, axis=1), score, target, sr)   # W is the plain pressure
 
 
@@ -507,6 +529,35 @@ def iamf_encoder():
             or shutil.which('encoder_main'))
 
 
+def iamf_validator():
+    """A decoder this run may check the encoded IAMF file with, from `IAMF_VALIDATOR`, or None.
+
+    The engine writes the ADM BW64 file and calls AOMedia iamf-tools; neither of them can tell you whether the
+    resulting .iamf stream decodes. libiamf is the AOMedia reference decoder and there is no single binary name
+    for it across builds, so the command is the user's: set IAMF_VALIDATOR to something that takes the .iamf path
+    as its only argument and exits non-zero on a bad stream (an `iamf_decode` build, or a two-line wrapper
+    around libiamf). Without it the report says the container was checked structurally and nothing decoded it -
+    which is what it always said, only now there is a way to change it.
+    """
+    import os
+    return (os.environ.get('IAMF_VALIDATOR') or '').strip() or None
+
+
+def _iamf_validate(path, exe=None):
+    """(ok, note) from running the validator over `path`. No validator is not a failure: it is recorded as absent."""
+    exe = exe or iamf_validator()
+    if not exe:
+        return None, 'no decoder ran: set IAMF_VALIDATOR to a libiamf-based decoder to check the stream'
+    import shlex
+    import subprocess
+    try:
+        proc = subprocess.run(shlex.split(exe) + [str(path)], capture_output=True, text=True, timeout=600)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, f'the validator could not be run ({exc})'
+    tail = (proc.stderr or proc.stdout or '').strip()[-400:]
+    return proc.returncode == 0, (f'{exe} exited {proc.returncode}' + (f': {tail}' if tail else ''))
+
+
 def _iamf_encode(adm_path, out_path, work):
     """Encode one ADM BW64 file to IAMF with the external encoder. Missing tool is an error naming the fix."""
     import glob
@@ -545,7 +596,7 @@ def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, leng
         audio = master.master(spatial_mix(score, stems, target_name, sr, ctx), score, target, sr,
                               mix=(ctx.mix if ctx is not None else None))
     elif renderer == 'binaural':
-        audio = binaural_mix(score, stems, sr, ctx)
+        audio = binaural_mix(score, stems, sr, ctx, target)
     elif renderer == 'mono':
         audio = mono_mix(score, stems, target, sr, ctx)
     elif renderer == 'hoa':
@@ -618,13 +669,15 @@ def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, leng
         adm.write(adm_path, audio, rate, bus.xml(len(audio), rate, measured), bus.chna())
         out_path = _iamf_encode(adm_path, path, work)
         report = bus.report(len(audio), rate)
+        ok, note = _iamf_validate(out_path)
+        report.update({'iamf_validated': ok, 'iamf_validation': note})
         report.update({'format': 'IAMF', 'file': str(out_path), 'encoder': iamf_encoder(),
                        'integrated_lufs': measured['integrated_lufs'],
                        'max_true_peak_dbtp': measured['max_true_peak_dbtp'],
                        'conform_ms': (None if length_s is None
                                       else float((len(audio) / float(rate) - float(length_s)) * 1000.0)),
-                       'validation': 'encoded by AOMedia iamf-tools from this engine\'s ADM BW64; the container was '
-                                     'checked structurally here, not decoded by libiamf'})
+                       'validation': ('encoded by AOMedia iamf-tools from this engine\'s ADM BW64; the container was '
+                                      'checked structurally here' + (f'; {note}' if ok is not None else f'; {note}'))})
         with open(str(out_path) + '.iamf_report.json', 'w', encoding='utf-8') as fh:
             json.dump(report, fh, indent=2)
         shutil.rmtree(work, ignore_errors=True)

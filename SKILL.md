@@ -205,7 +205,7 @@ A score names what it wants built; the engine builds only that, never every form
 | Target | Channels | Layout | Ceiling |
 |---|---|---|---|
 | `stereo` | 2 | direct L/R | -1.5 dBTP |
-| `binaural` | 2 | headphone render (measured HRIRs, spatial.py when absent) | -1.5 dBTP |
+| `binaural` | 2 | headphone render (one head set for the whole piece, bass managed below 120 Hz, theatrical block applied, no mid/side width) | -1.5 dBTP |
 | `immersive_7_1` | 8 | ITU-R BS.2051 System H | -3.0 dBTP |
 | `immersive_7_1_4` | 12 | ITU-R BS.2051 System J | -3.0 dBTP |
 | `immersive_7_1_2` | 10 | ITU-R BS.2051 System I | -3.0 dBTP |
@@ -304,6 +304,13 @@ Next: <one suggested change>.
 - A GM SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
 - Headphone spatialization only for presets with `spatial.binaural: true`.
+- A headphone deliverable is the same programme as the loudspeaker one: `immersive.bass_head` keeps the bottom octave
+  out of the head filter (LR4 at 120 Hz, both ears keep one band, `imm.head_bass` measures the coherence), the master
+  chain runs without its mid/side width and with the shared `theatrical` block, and one route (`hrtf` or `analytic`)
+  serves every part - `immersive.hrtf.fallback` chooses what happens when the measured head data is missing, and no
+  piece mixes both. The set is chosen with `python scripts/headsets.py measure <name>` (centre balance, ITD/ILD at
+  60 deg, diffuse tilt) and reported; `immersive.hrtf.symmetrise` removes a dummy head's 1.6 dB centre offset.
+  `references/spatial/spatial-quality-audit.md` holds the measurements behind each of those defaults.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
 - Each part is mixed for the sample it is: `sf2_dry` (family laws, `dynamic_tilt`, full room send - unchanged) or `recorded_wet` (a recorded hall/chamber library: send and stereo-room taps x `1 - input_dryness`, a 300 Hz-6 kHz reflection band, the baked tail gated, the synthetic one-layer laws skipped, stereo kept as a pair). Detection is per track (`scripts/part_profile.py`), the numbers are the `recorded_wet` section of `references/data/mix_defaults.json`, and the render logs `[mix] project mode sf2|vsco|hybrid`. Override a part with `library_profile` / `input_dryness` only on evidence.
 - Corrective timbre is resolved in one place: `scripts/treatment.py` gives a part **one** brightness law, **one** saturator and **one** attack shaper. A family law replaces the stem-wide stand-in instead of stacking under it, a recorded library gets none, percussion keeps its front, and the stem is level-matched afterwards. Each stage used to be level-compensated on its own, so two laws could run on one part and no gate row could see it; the render prints `[treatment] <part>: ...` naming what each part got.

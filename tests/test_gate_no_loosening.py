@@ -63,7 +63,9 @@ class NoThresholdWasLoosened(unittest.TestCase):
 
 def update():
     os.makedirs(os.path.dirname(SNAP), exist_ok=True)
-    with open(SNAP, 'w', encoding='utf-8') as fh:
+    # newline='' keeps the snapshot's line endings LF on every OS: the file is compared byte for byte in
+    # review, and a regenerated copy that is CRLF on Windows reads as a 600-line change with one row in it.
+    with open(SNAP, 'w', encoding='utf-8', newline='') as fh:
         json.dump(current(), fh, indent=2, sort_keys=True)
         fh.write('\n')
     print('wrote', SNAP)

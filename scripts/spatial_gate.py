@@ -478,6 +478,42 @@ def lfe_rows(score, audio, sr, target, out):
                  f'Measured on noise through the head set, independent of the programme')
 
 
+def head_bass_row(score, audio, sr, target, out):
+    """imm.head_bass: a headphone master carries its bottom octave in both ears, at its own level.
+
+    A binaural file has no low-frequency channel and no crossover to check, so the only thing that can be
+    measured on the delivered pair is whether the band below `immersive.bass_head.crossover_hz` is one band in
+    both ears. A head has no acoustic shadow there, so a source is already coherent down there (measured
+    through this engine: 0.97 at 40 Hz); a renderer that lets the head filter or the decoder put a direction in
+    the bottom octave shows up here as a correlation below 1. The row is advisory (WARN): it reports the band
+    and the level share, and the programme is not rejected for a phase of a few degrees.
+    """
+    import gate_profiles
+    import mix_schema
+    import mixer
+    import render_targets
+    from spatial_engine import bass_head
+    gate = gate_profiles.resolve(score)
+    if not gate.on('imm.head_bass'):
+        return
+    imm = mix_schema.section(mixer._mix(), 'immersive')
+    cfg = bass_head.config((render_targets.get(target) or {}).get('bass_head'), (imm or {}).get('bass_head'))
+    m = bass_head.measure(audio, sr, cfg)
+    if m.get('coherence') is None:
+        _row(out, 'INFO', 'imm.head_bass', f'{target}: the file is too short to measure a band below '
+                                            f'{cfg["crossover_hz"]:g} Hz')
+        return
+    limit = float(gate.param('imm.head_bass', 'min_rho'))
+    bad = m['coherence'] < limit
+    off = cfg['enabled'] is False
+    _row(out, 'WARN' if (bad or off) else 'PASS', 'imm.head_bass',
+         f'{target}: below {cfg["crossover_hz"]:g} Hz the two ears correlate {m["coherence"]:+.3f} (want '
+         f'{limit:.2f} or more) and the band is {m["share_db"]:+.1f} dB of the programme'
+         + ('; bass_head is switched off: the head filter carries the bottom octave' if off else '')
+         + ('; the low band is not shared between the ears: check the head set, the decoder or a '
+            'width stage after the render' if bad else ''))
+
+
 def finite_row(audio, out, name='the delivered file'):
     """render.finite: a NaN or an infinity in any channel. Players differ on what they do with one (silence, a full
     scale burst), so no file that holds one is delivered."""
@@ -543,6 +579,8 @@ def output_rows(score, wav_path, out):
             level, note = correlation_verdict(corr, limit)
             _row(out, level, 'stereo.correlation',
                  f'{name}: inter-channel correlation {corr:+.2f} (floor {limit:+.2f}: below it the centre is cancelling)' + note)
+            if str(tgt.get('renderer') or '') == 'binaural':
+                head_bass_row(score, sig.audio, sig.sr, name, out)
             continue
         lay_name = tgt.get('layout')
         if not lay_name:

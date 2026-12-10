@@ -151,6 +151,7 @@ ENUMS = {
     ('immersive', 'engine'): ('per_stem', 'hoa_bus'),
     ('immersive', 'stereo_decode'): ('binaural', 'speakers'),
     ('immersive', 'decoder'): ('allrad', 'allrad2'),
+    ('immersive', 'hrtf.fallback'): ('analytic', 'refuse'),
     ('dynamics', 'engine'): ('pedalboard', 'dsp'),
     ('dynamics', 'detector'): ('peak', 'rms'),
     ('sidechain', 'mode'): ('legacy', 'explicit', 'off'),
@@ -263,6 +264,8 @@ def validate(mix):
         if ft is not None and (not isinstance(ft, (int, float)) or isinstance(ft, bool)
                                or not 200.0 <= float(ft) <= 12000.0):
             problems.append(f'mix.immersive.hrtf.f_trans_hz: {ft} is outside 200..12000 Hz')
+    if isinstance(imm, dict):
+        problems += immersive_block_problems(imm)
     if isinstance(imm, dict) and isinstance(imm.get('nfc'), dict):
         for key in imm['nfc']:
             if key not in DEFAULTS['immersive']['nfc']:
@@ -339,6 +342,45 @@ def validate(mix):
             problems.append(f'mix.mastering.profiles.{prof}.lufs: {p["lufs"]} is outside -40..0')
         if 'true_peak' in p and not (-12.0 <= float(p['true_peak']) <= 0.0):
             problems.append(f'mix.mastering.profiles.{prof}.true_peak: {p["true_peak"]} is outside -12..0')
+    return problems
+
+
+def immersive_block_problems(imm):
+    """The immersive sub-blocks a project can add: the headphone bass crossover, the head set switches and the
+    rotation. Kept out of `validate()`'s body because each block's keys are owned by the module that reads them."""
+    problems = []
+    try:
+        from spatial_engine import bass_head
+        problems += bass_head.problems(imm.get('bass_head'))
+    except Exception as exc:                     # an unreadable engine must not turn into a silent pass
+        problems.append(f'mix.immersive.bass_head: could not be checked ({exc})')
+    hf = imm.get('hrtf')
+    if isinstance(hf, dict):
+        sym = hf.get('symmetrise')
+        if sym is not None and not isinstance(sym, bool):
+            problems.append(f'mix.immersive.hrtf.symmetrise: expected true or false, got {type(sym).__name__}')
+        fb = hf.get('fallback')
+        if fb is not None and fb not in ENUMS[('immersive', 'hrtf.fallback')]:
+            problems.append('mix.immersive.hrtf.fallback: "' + str(fb) + '" is not one of '
+                            + ', '.join(ENUMS[('immersive', 'hrtf.fallback')]))
+    rot = imm.get('rotation')
+    if rot is not None:
+        if not isinstance(rot, dict):
+            problems.append('mix.immersive.rotation: expected an object {enabled, yaw_deg, pitch_deg, roll_deg}')
+        else:
+            known = (DEFAULTS['immersive'].get('rotation') or {})
+            for key in rot:
+                if key not in known:
+                    problems.append(f'mix.immersive.rotation.{key}: unknown key (the engine would ignore it); '
+                                    f'known: {", ".join(sorted(known))}')
+            if 'enabled' in rot and not isinstance(rot['enabled'], bool):
+                problems.append('mix.immersive.rotation.enabled: expected true or false')
+            for key, (lo, hi) in (('yaw_deg', (-180.0, 180.0)), ('pitch_deg', (-90.0, 90.0)),
+                                  ('roll_deg', (-90.0, 90.0))):
+                v = rot.get(key)
+                if v is not None and (not isinstance(v, (int, float)) or isinstance(v, bool)
+                                      or not lo <= float(v) <= hi):
+                    problems.append(f'mix.immersive.rotation.{key}: {v} is outside {lo:g}..{hi:g} degrees')
     return problems
 
 

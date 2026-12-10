@@ -139,6 +139,44 @@ def programme_lufs(audio, layout_name, sr, target):
 REPORT = {}          # the last multichannel master: target, method, loudness reached, limiter depth (for the gate)
 
 
+def binaural(audio, score, target=None, sr=44100, mix=None, ctx=None):
+    """The headphone master: the stereo chain, without its width, with the theatrical block in front of it.
+
+    A binaural pair is two ears, not a stereo stage, so two parts of the stereo master do not belong on it:
+
+      * `mastering.width` is a mid/side matrix on the ear signals. It cannot widen a headphone image (the
+        image is the head), it only moves it and re-scales the interaural differences. The stage is skipped
+        and the reason is printed once, so a piece that asked for width is told.
+      * the shared `theatrical` block (the low-mid dip, the air lift, the detail duck) is what makes a
+        theatrical cue sound like one. It was applied to the loudspeaker master only, so the two masters of a
+        piece were not the same programme. It runs here, before the chain, on the two ear channels.
+
+    The tone, glue, limiter and loudness stay exactly the stereo ones (`mixer.master_chain`): a linked brickwall
+    limiter over a pair is right for a pair, and the loudness a headphone listener gets is the loudness the
+    programme was measured at.
+    """
+    import mixer
+    mcfg = dict((score or {}).get('master') or {})
+    active = mix if mix is not None else (mixer._mix() or {})
+    try:
+        asked_width = mixer._master_cfg(dict(mcfg), active).get('width')
+    except Exception:
+        asked_width = None
+    if asked_width:
+        print(f'  [master] binaural: mastering.width {asked_width} is ignored on a headphone pair: mid/side width '
+              'moves a two-ear image instead of widening it. Set it in a stereo profile only.')
+    y = mixer.trim_tail(np.asarray(audio, dtype=np.float32), sr)
+    th = (active.get('theatrical') or {})
+    theatrical = bool(th.get('enabled'))
+    if theatrical:
+        y = mixer.theatrical_multichannel(y, sr, th)
+    out = mixer.master_chain(y, mcfg, sr, ctx, width=False)
+    out = mixer.fades(out, sr, fout=resolved(score)['fade_out'])
+    REPORT.clear()
+    REPORT.update(layout='binaural', method='binaural_pair', theatrical=theatrical, width_ignored=bool(asked_width))
+    return out
+
+
 def master(audio, score, target, sr=44100, mix=None):
     """Trim, level, limit and fade a multichannel programme for delivery. Returns float32 (N, channels).
 

@@ -1720,6 +1720,18 @@
     }
    }
   },
+  "imm.head_bass": {
+   "meaning": "a headphone master carries the band below the bass crossover in both ears",
+   "why": "A binaural file has no low-frequency channel to check, so this reads the delivered pair: below immersive.bass_head.crossover_hz the two ears should carry one band, because a head has no acoustic shadow at 60 Hz. Measured through this engine (2026-12-10) a point source at 60 deg is already 0.97 coherent at 40 Hz and 0.93 at 60 Hz, so a correlation below the floor means the head filter, the decoder or a width stage put a direction in the bottom octave. Advisory: spatial_engine/bass_head.py shares the band again, and a phase of a few degrees is not a fault.",
+   "params": {
+    "min_rho": {
+     "default": 0.9,
+     "low": 0.0,
+     "high": 1.0,
+     "source": "starting value: 0.9 leaves room for the order-5 decoder, which measures 0.93 at 60 Hz against 0.97 at 40 Hz through this engine"
+    }
+   }
+  },
   "imm.iacc_early": {
    "meaning": "room probe, first 80 ms: interaural correlation over the 500-2000 Hz octaves",
    "why": "Immersive 2.0 (quality_gate.immersive2_rows, fold_rows). Starting values, not calibrated on a corpus yet.",

@@ -24,6 +24,11 @@ If any box is "no", do not deliver: fix it, or state plainly which step was skip
 - [ ] The piece's mix preset passes `presets.py validate` (no unknown mix key, no out-of-range value), and every strategy I turned on (`adaptive`, `dsp`, a spectral profile, `sidechain.mode`, a mastering profile) is named in STATUS.md with the measurement that justified it.
 - [ ] If the mix was diagnosed (`mixer.py --diagnose`, `mix_and_master(..., diagnose=True)`), every WARN is listed with its cause, no WARN was "fixed" by changing a threshold, and I said the diagnostics measure but cannot hear.
 - [ ] If the piece is immersive: its mix preset has the `immersive` block, the space has reflections from 3+ directions, the `imm_*` rows ran, and I said height with a dummy head is weak and not listened to.
+- [ ] If a binaural deliverable was asked for: one route served the whole piece (`hrtf` or `analytic`, chosen by
+      `hrtf.fallback` - no half-and-half), the head set is named (mine from `presets/hrtf/`, or the bundled one) and was
+      measured with `scripts/headsets.py measure` rather than assumed, `hrtf.symmetrise` is on for a new piece,
+      `bass_head` is on with a reason if it is not, `imm.head_bass` ran on the file, and the report says the two masters
+      of the piece are the same programme (theatrical block in, mid/side width out).
 - [ ] If the piece was scored to a video file: the four `video.*` rows are in `reports/ci_report.json`, the mux report says `video_identical: true`, `cut_source` is quoted when it is a fallback, and I said the program was not auditioned.
 - [ ] The project's `emotion_arc.json` (in its `presets/gate/chem/` folder) quotes the user's brief, cites research notes that exist, and gives each plan section one or two vocabulary emotion words with a `why`; no valence or arousal is typed, and a changed threshold has its own `why`. Every `section_emotion` FLAG from `arc_report.py --emotion` is reported with what was done; I did not edit the arc or a threshold to clear it.
 - [ ] `pipeline.py` ended with 0 FAIL; any WARN is listed with its cause.

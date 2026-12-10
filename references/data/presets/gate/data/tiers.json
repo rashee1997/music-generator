@@ -200,6 +200,7 @@
         "expr.ic_profile",
         "expr.surprise_grounded",
         "expr.tension_ic",
+        "imm.head_bass",
         "lfe.modal_spread",
         "lfe.sum_coherence",
         "masking.excess",

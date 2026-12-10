@@ -102,13 +102,33 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     perf_dir = presets_dir / 'performance'   # what a bank or a model does beyond one note per key (bank_performance.py)
     sfx_dir = presets_dir / 'sfx'            # one-hit effect presets (optional: the shipped defaults work without it)
     fx_dir = presets_dir / 'fx'              # project-authored fx chain presets (mandatory: CHECKLIST.md 4.9g; shipped chains are starting points only)
+    hrtf_dir = presets_dir / 'hrtf'          # this listener's measured head set for a binaural deliverable (scripts/headsets.py)
     video_dir = presets_dir / 'video'        # scoring to picture: probe, direction map, mix, master, mux (scripts/video_score.py)
     gate_dir = presets_dir / 'gate'          # this piece's gate profile (gate_profiles.py new <name> --project <dir>)
     ref_dir = proj_dir / 'reference'         # measured real-sound metrics (reference/<slug>.json), URLs and licences
     slug = ''.join(c if c.isalnum() else '_' for c in title.lower()).strip('_') or 'piece'
 
-    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, fx_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
+    for d in (direction_dir, inst_dir, vocal_dir, spaces_dir, mix_dir, perf_dir, sfx_dir, fx_dir, hrtf_dir, video_dir, gate_dir, ref_dir, scores_dir, midi_dir, stems_dir, reports_dir, scripts_dir, out_dir) + ((env_dir,) if ambience else ()):
         d.mkdir(parents=True, exist_ok=True)
+
+    # A listener's own measured head is the largest single step towards externalisation, and the engine already
+    # loads one (`immersive.hrtf.dataset`). The folder exists so the file has a home the resolver looks in; the
+    # README says which formats it takes and how to compare two sets with numbers instead of adjectives.
+    hrtf_readme = hrtf_dir / 'README.md'
+    if not hrtf_readme.exists():
+        hrtf_readme.write_text(
+            '# This listener\'s measured head set (optional, recommended for a binaural deliverable)\n'
+            '\n'
+            'Put a SOFA or MAT file here (hrir_l / hrir_r / azi / zen for .mat) and name it in the mix preset:\n'
+            '\n'
+            '    "immersive": {"hrtf": {"dataset": "<the file name without extension>"}}\n'
+            '\n'
+            'A bare name resolves to presets/hrtf/<name>.sofa or .mat in any project; a path is used as given.\n'
+            'Measure a set before trusting it: `python scripts/headsets.py measure <name>` reports its centre\n'
+            'balance, the ITD/ILD at 60 deg and its diffuse tilt, and `python scripts/headsets.py list` shows what\n'
+            'is on this machine. The set a render used is recorded in the delivery report.\n'
+            'Without a set of your own the bundled FABIAN set is used (a dummy head: its centre sits 1.6 dB\n'
+            'off-axis, which is why `immersive.hrtf.symmetrise` exists).\n', encoding='utf-8')
 
     # The fx plan is mandatory (CHECKLIST.md 4.9g, AGENTS.md section 1). The presets/fx/ folder holds the project-authored
     # chains the plan names; a shipped chain in references/data/presets/fx/ is a starting point to copy, rename, retime and
@@ -808,7 +828,9 @@ def main():
     run([venv_python(venv), '-c', smoke_code], cwd=SKILL)
 
     # measured head data for "binaural": "hrtf" (about 150 MB once, kept in scripts/spatial_hrtf/data). Not fatal: without it the mixer uses spatial.py.
-    print('\n[+] head data for binaural rendering (scripts/spatial_hrtf, FABIAN set, CC BY 4.0)', flush=True)
+    print('\n[+] head data for binaural rendering (scripts/spatial_hrtf, FABIAN set, CC BY 4.0); '
+          'a listener\'s own set goes in <project>/presets/hrtf/ and is chosen with immersive.hrtf.dataset '
+          '(compare sets with: python scripts/headsets.py measure <name>)', flush=True)
     r = subprocess.run([str(venv_python(venv)), '-m', 'spatial_hrtf.data'], cwd=SKILL / 'scripts')
     if r.returncode != 0:
         print('  head data not downloaded (offline?). Run later:  python -m spatial_hrtf.data   (from scripts/). Until then "hrtf" falls back to spatial.py.')

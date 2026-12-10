@@ -65,6 +65,12 @@ differs from it in the last bits of float32, so the gate certifies the render th
   one-bar send, dropout, polarity or pan fault is what the row is for.
 - A binaural master summed to one channel is notched by the delay between the ears. That is the head, not a fault, and
   it is why `mono` is its own target.
+- A binaural master is a full master, not a monitor: `immersive.bass_head` shares the band below 120 Hz between the
+  ears (a head has no shadow there; `imm.head_bass` measures the delivered pair), the `theatrical` block is applied
+  before the chain, and `mastering.width` is refused on the pair with a printed reason. The set that rendered it is
+  named in the report and can be measured and compared with `python scripts/headsets.py measure <name>`; a listener's
+  own set goes in `<project>/presets/hrtf/` (`setup_project.py` writes the README). What none of that does is prove
+  the ear it was not measured on: a dummy head is one geometry, and the row reports the bands, not the experience.
 - The GPU kernels run only on a machine that has one. A piece certified on the CPU says nothing about the GPU render
   of it until that render is gated too.
 

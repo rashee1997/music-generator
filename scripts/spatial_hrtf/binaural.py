@@ -102,6 +102,47 @@ def _load_hrirs(sr=SR):
     return type(h)(left, right, h.azi, h.zen, sr)
 
 
+def _mirror_index(azi, zen):
+    """For each measured direction, the index of the direction at the mirrored azimuth (-azi, same zenith)."""
+    azi = np.asarray(azi, float)
+    zen = np.asarray(zen, float)
+    out = np.empty(len(azi), dtype=int)
+    rounded = np.round(zen, 6)
+    for z in np.unique(rounded):
+        ring = np.flatnonzero(rounded == z)
+        ring = ring[np.argsort(azi[ring] % (2.0 * np.pi))]
+        ring_az = azi[ring] % (2.0 * np.pi)
+        target = (-azi[ring]) % (2.0 * np.pi)
+        j = np.searchsorted(ring_az, target)
+        j0 = np.clip(j - 1, 0, len(ring) - 1)
+        j1 = np.clip(j, 0, len(ring) - 1)
+        pick = np.where(np.abs(ring_az[j0] - target) <= np.abs(ring_az[j1] - target), j0, j1)
+        out[ring] = ring[pick]
+    return out
+
+
+def symmetrise(hrirs):
+    """The measured set with each direction averaged against its mirror: a centre then renders centred.
+
+    A measurement is of one head, and no head is symmetric: the bundled FABIAN set puts its left ear 1.6 dB
+    louder than its right at 0 deg, and a decoder that reproduces the set faithfully reproduces that too, so a
+    centred source comes out of a headphone master 1.1 dB to the left. For a mix bus that is a fault - it moves
+    the whole image - and the standard preprocessing fix is to symmetrise the pair:
+
+        H_L(d) = (H_L(d) + H_R(mirror(d))) / 2        H_R(d) = (H_R(d) + H_L(mirror(d))) / 2
+
+    A midline direction mirrors onto itself, so there the pair is averaged with each other, which is exactly
+    the case that carries the centre. Everything else keeps its own ITD/ILD, now deriving from the mean of the
+    two ears rather than from an accident of one dummy head.
+    """
+    azi = np.asarray(hrirs.azi, float)
+    zen = np.asarray(hrirs.zen, float)
+    left = np.asarray(hrirs.left, float)
+    right = np.asarray(hrirs.right, float)
+    m = _mirror_index(azi, zen)
+    return type(hrirs)(0.5 * (left + right[m]), 0.5 * (right + left[m]), hrirs.azi, hrirs.zen, hrirs.fs)
+
+
 def magls(order=ORDER, f_trans_hz=None, diffuse_eq=None):
     """(2, (order+1)^2, 256) filters from harmonic signals to the left / right ear. Built once per head set (about 4 s),
     then kept on disk.
@@ -113,20 +154,23 @@ def magls(order=ORDER, f_trans_hz=None, diffuse_eq=None):
     cfg = _hrtf_cfg()
     ft = float(f_trans_hz if f_trans_hz is not None else f_trans(order))
     deq = bool(cfg.get('diffuse_eq', True)) if diffuse_eq is None else bool(diffuse_eq)
+    sym = bool(cfg.get('symmetrise', False))
     src = _dataset['path'] or os.path.join(data.HRIR_DIR, f'HRIRs_default_{SR}.mat')
     try:
         st = os.stat(src)
         key = (src, st.st_mtime_ns, st.st_size)      # a file replaced in place is a different set, in memory too
     except OSError:
         key = (src, None, None)
-    key = (order, ft, deq) + key
+    key = (order, ft, deq, sym) + key
     if key not in _cache:
-        tag = _magls_tag(src, order, ft, deq)
+        tag = _magls_tag(src, order, ft, deq, sym)
         path = os.path.join(os.path.dirname(data.HRIR_DIR), f'magls_o{order}_{SR}_{tag}.npy')
         if tag and os.path.exists(path):
             _cache[key] = np.load(path)
         else:
             hrirs = _load_hrirs(SR)
+            if sym:
+                hrirs = symmetrise(hrirs)
             dec = decoder.magls_bin(hrirs, order, f_trans=ft)
             if deq:
                 dec, _ = diffuse_field_eq(dec, hrirs, SR)
@@ -136,7 +180,7 @@ def magls(order=ORDER, f_trans_hz=None, diffuse_eq=None):
     return _cache[key]
 
 
-def _magls_tag(src, order, f_trans_hz=None, diffuse_eq=False):
+def _magls_tag(src, order, f_trans_hz=None, diffuse_eq=False, symmetrise_set=False):
     """Disk-cache tag of a MagLS set: SHA-256 of the head file's bytes, of the decoder source that builds the set,
     and MAGLS_VERSION, so replacing the file in place or changing the decoder never reuses stale filters. '' when the
     file cannot be read (nothing is then cached on disk)."""
@@ -149,7 +193,8 @@ def _magls_tag(src, order, f_trans_hz=None, diffuse_eq=False):
             h.update(b'|')
     except OSError:
         return ''
-    h.update(f'v{MAGLS_VERSION}|o{order}|sr{SR}|f{f_trans_hz}|d{int(bool(diffuse_eq))}'.encode('ascii'))
+    h.update(f'v{MAGLS_VERSION}|o{order}|sr{SR}|f{f_trans_hz}|d{int(bool(diffuse_eq))}'
+             f'|s{int(bool(symmetrise_set))}'.encode('ascii'))
     return h.hexdigest()[:16]
 
 

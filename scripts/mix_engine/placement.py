@@ -40,6 +40,36 @@ def _imm():
     return c if c.get('enabled') else None
 
 
+_ROUTE_CACHE = {}
+
+
+def _binaural_route(want, imm):
+    """'hrtf' or 'analytic' for the whole piece - never per track.
+
+    The route used to be decided inside every track: with the head data missing, a piece silently rendered the
+    parts that looked for it with `spatial.py` and the rest with the measured set, so one master could hold two
+    different ears. The decision is made once here: measured head data means the measured route, and without it
+    the piece takes `immersive.hrtf.fallback` - `analytic` (warn once, every part on spatial.py) or `refuse`
+    (stop and name the fetch command). A track may still ask for `"binaural": "analytic"` explicitly; that is a
+    choice the author wrote, not a fallback.
+    """
+    from spatial_hrtf import binaural as _hrtf
+    if str(want).lower() == 'analytic':
+        return 'analytic'
+    hf = (imm or {}).get('hrtf') or {}
+    fallback = str(hf.get('fallback') or 'analytic')
+    key = (bool(_hrtf.available()), fallback, str(hf.get('dataset') or ''))
+    route = _ROUTE_CACHE.get(key)
+    if route is None:
+        route = 'hrtf' if key[0] else ('refuse' if fallback == 'refuse' else 'analytic')
+        if route == 'analytic':
+            print('  [spatial] the measured head data is missing: this piece renders every part with spatial.py. '
+                  'Run `python -m spatial_hrtf.data` from scripts/ for the measured set, or set '
+                  'immersive.hrtf.fallback to "refuse" so the render stops instead.')
+        _ROUTE_CACHE[key] = route
+    return route
+
+
 def _use_head_set(imm):
     """The head set is a preset value: a listener's own set when the piece names one, the bundled one otherwise."""
     from spatial_hrtf import binaural as _hrtf
@@ -192,7 +222,7 @@ def _place(name, x, spec, mx, sr):
     route = sp.get('binaural')
     kind = sp.get('kind')
     if imm and sp.get('binaural') is not False:
-        binaural, route = True, 'hrtf'
+        binaural = True                     # the route itself is resolved once per piece, just below
     elif kind == 'bed' and not traj:
         binaural = False
     elif kind == 'spot' and 'binaural' not in sp and _space().get('binaural', {}).get('spot'):
@@ -208,12 +238,14 @@ def _place(name, x, spec, mx, sr):
     if traj and (traj.get('keyframes') or traj.get('mode')):
         raise ValueError(f'track "{name}": trajectory keyframes and modes need the ambisonic bus; set '
                          f'"immersive": {{"enabled": true, "engine": "hoa_bus"}} in the mix preset')
-    elif binaural and route == 'hrtf':
+    elif binaural:
         from spatial_hrtf import binaural as _hrtf
-        hrtf_ok = _hrtf.available()
-        if not hrtf_ok:
-            print('  [spatial] "binaural": "hrtf" asked for but the head data is missing: run '
-                  '`python -m spatial_hrtf.data` from scripts/. Using spatial.py.')
+        route = _binaural_route(route if route not in (None, True) else 'hrtf', imm)
+        if route == 'refuse':
+            raise ValueError('binaural: the measured head data is missing and immersive.hrtf.fallback is "refuse". '
+                             'Run `python -m spatial_hrtf.data` from scripts/ (about 150 MB once), or set the '
+                             'fallback to "analytic" to render every part with spatial.py instead.')
+        hrtf_ok = route == 'hrtf'
     if hrtf_ok:
         _use_head_set(imm)
         # the near field belongs to the space, not to the mix: below one metre the ears hear different distances

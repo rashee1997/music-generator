@@ -12,6 +12,8 @@
   "gate": {"stereo_correlation_min": 0.15},
   "sources": [
     "ITU-R BS.775-3: a two-channel deliverable carries the same -1.5 dBTP policy as stereo",
-    "Head-related filtering: spatial_hrtf places each track with the measured FABIAN head data when it is present, and spatial.py when it is not (references/spatial/immersive-spatial.md)"
+    "Head-related filtering: one route for the whole piece - the measured FABIAN head data when it is installed, spatial.py when it is not and `immersive.hrtf.fallback` allows it (references/spatial/immersive-spatial.md). `scripts/headsets.py` lists and measures the sets on the machine",
+    "Bass management: below `bass_head.crossover_hz` the two ears carry one band (LR4, Linkwitz 1976), because a head has no acoustic shadow at 60 Hz and a headphone render has no low-frequency channel to give the band its own level. The crossover and the gain are data, measured by the `imm.head_bass` gate row",
+    "Mastering: the stereo chain without its mid/side width (width on an ear pair moves the image instead of widening it) and with the shared `theatrical` block applied, so this master and the loudspeaker master of one piece are the same programme"
   ]
 }

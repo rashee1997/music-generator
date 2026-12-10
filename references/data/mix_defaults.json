@@ -12,7 +12,12 @@
   "diagnostics": "starting values: thresholds of mix_diagnostics.py, advisory",
   "mastering": "starting values, except: highpass_hz 24 and order 1 are the long-standing master high-pass (a higher one removes the sub, knowledgebase/sound-design/low-end-and-virtual-bass.md); the theatrical tone and rest_dip are starting values chosen for a chase cue; the loudness profiles are references/data/master_targets.json",
   "theatrical": "starting values, off by default (references/mixing/theatrical-realism.md)",
+  "hollywood_seating": "off unless a preset asks (a section shares one seating instead of per-part pans). Starting values, not a measurement: the seat azimuths and distances follow the Decca-tree stage layout the block's own `note` describes; they are read only when a score or an instrument preset selects the seating.",
   "immersive": "starting values for the ambisonic bus (references/spatial/immersive-spatial.md)",
+  "immersive.bass_head": "on by default (2026-12-10): 120 Hz is above the sub band and below the first octave a head shadows; measured through this engine at 60 deg a point source is already 0.97 coherent at 40 Hz and 0.84 at 100 Hz, so sharing the band between the ears changes neither level nor timbre, and it stops a headphone master from carrying a direction the head cannot hear. `gain_db` 0 adds nothing: a headphone render has no room gain. US10503461B2 states the same crossover as binaural metadata.",
+  "immersive.hrtf.symmetrise": "off by default (2026-12-10): the bundled FABIAN set is a dummy head whose ears differ by 1.6 dB at 0 deg, so a centred source renders 1.1 dB off-axis. Symmetrising averages each direction with its mirrored one (and each midline direction with its own ear pair), which makes a centre exactly centred. Off keeps every render made before it bit-identical; a new piece should turn it on (scripts/headsets.py --measure reports the balance of a set).",
+  "immersive.hrtf.fallback": "analytic (2026-12-10): which route the whole piece takes when the measured head data is absent. `analytic` warns once and renders every part with spatial.py; `refuse` stops the render and names `python -m spatial_hrtf.data`. Either way one piece never mixes both routes, which the per-track fallback used to do silently.",
+  "immersive.rotation": "off by default (2026-12-10): a head-tracking or 360-video render rotates the field at playback; a delivered file is rotated here when the preset says so. Wigner-D rotation of the ambisonic coefficients (spatial_engine/rotate.py), applied to an AmbiX deliverable only - a binaural or loudspeaker file has already been decoded.",
   "stereo_room": "off by default (2026-12-04: the room preset is the one room of a piece; a second synthesised stereo room on top of it was two rooms). starting values (2026-12-02): the two-channel route's shared room. level_db -18 re the dry source is a starting value, not a measurement; itd_max_ms 0.24 and a 1 kHz crossover keep a mono sum within the fold.mono band limit (tests/test_acoustic_realism.py measures it); the 0.66 ms of a real head (Kuhn 1977) is not used on a speaker route, where it would comb in mono.",
   "sympathetic_resonance": "off unless a preset asks (2026-12-04: `auto` used to add a tuned resonator bed at -34 dB to every piece whose mix preset did not mention the block; it is not an instrument, it was not declared in the score, and a pitch-class-tuned bank at Q 300 can ring inharmonically). The block is kept for a cue that wants the effect and names it. Not a measurement of any instrument.",
   "render": "starting values: worker counts and cache settings",
@@ -664,7 +669,20 @@
   "hrtf": {
    "dataset": "",
    "f_trans_hz": 1500.0,
-   "diffuse_eq": true
+   "diffuse_eq": true,
+   "symmetrise": false,
+   "fallback": "analytic"
+  },
+  "bass_head": {
+   "enabled": true,
+   "crossover_hz": 120.0,
+   "gain_db": 0.0
+  },
+  "rotation": {
+   "enabled": false,
+   "yaw_deg": 0.0,
+   "pitch_deg": 0.0,
+   "roll_deg": 0.0
   },
   "pair": {
    "width_deg_bed": 40.0,

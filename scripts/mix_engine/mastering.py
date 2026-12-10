@@ -122,8 +122,13 @@ def virtual_bass(x, sr=SR, source_hz=(30.0, 90.0), harmonics_hz=(80.0, 240.0), d
     return out if two else out[:, 0]
 
 
-def master_chain(x, m, sr=SR, ctx=None):
-    """Glue + tone + limiter + loudness. m: {"lufs":-14,"true_peak":-1.5,"tone":"neutral","glue":true}."""
+def master_chain(x, m, sr=SR, ctx=None, width=True):
+    """Glue + tone + limiter + loudness. m: {"lufs":-14,"true_peak":-1.5,"tone":"neutral","glue":true}.
+
+    `width=False` leaves out the mid/side width stage: a headphone deliverable passes its pair through this
+    chain, and width on an ear pair is an M/S matrix on the head's own two channels - it does not widen a
+    stage, it moves the image. spatial_engine/master.binaural asks for that.
+    """
     if ctx is not None and ctx is not mix_context.current():
         _install(ctx.mix, ctx.space)
     sections = (m or {}).get('_sections')
@@ -155,7 +160,7 @@ def master_chain(x, m, sr=SR, ctx=None):
     if cfg.get('glue', True) and glue:
         chain.append(pb.Compressor(threshold_db=float(glue['threshold_db']), ratio=float(glue['ratio']),
                                    attack_ms=float(glue['attack_ms']), release_ms=float(glue['release_ms'])))
-    if cfg.get('width'):
+    if cfg.get('width') and width:
         x = width_ms(x, cfg['width'])
     x = _run(pb.Pedalboard(chain), x, sr)
     if mm.get('fx'):                                      # the master's own effects chain (parallel compression, saturation, width ...)
