@@ -19,11 +19,11 @@ Routes
   GET  /api/projects                       [{id, name, path, source, title, tracks, has_stems, has_telemetry}]
   POST /api/open                           {path}: open a project folder, or add a folder of projects as a scan root
   POST /api/project/<p>/forget             drop a project from the recent list (nothing on disk is touched)
-  GET  /api/project/<p>                    the session the page edits (session.session)
+  GET  /api/project/<p>[?score=<file>]     the session the page edits (session.session); scores[] lists the choices
   GET  /api/project/<p>/stem/<track>.wav   a stage-4 stem (pre mix bus: no staging, EQ, fx, placement or room)
   GET  /api/project/<p>/telemetry          stems/telemetry.json (404 until computed)
   POST /api/project/<p>/telemetry          (re)compute it (scripts/stem_telemetry.py)
-  POST /api/project/<p>/save               write the edits into the project's presets (edits.save; dry_run: plan only)
+  POST /api/project/<p>/save               write the edits into the project's presets (edits.save; dry_run: plan only; score)
   POST /api/project/<p>/render             start pipeline.py on the project's score; returns the job
   GET  /api/jobs/<id>                      {state, returncode, log}
   GET  /api/fx-library                     the effect library and the shipped chain presets
@@ -37,7 +37,7 @@ import re
 import sys
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -131,7 +131,8 @@ class Handler(BaseHTTPRequestHandler):
             if parts[1:] == ['fx-library']:
                 return self._send(200, session._fx_library())
             if len(parts) == 3 and parts[1] == 'project':
-                return self._send(200, session.session(parts[2]))
+                q = parse_qs(urlparse(self.path).query)
+                return self._send(200, session.session(parts[2], (q.get('score') or [None])[0]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'telemetry':
                 return self._file(os.path.join(projects.project_dir(parts[2]), 'stems', 'telemetry.json'))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'stem':

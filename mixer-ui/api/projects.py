@@ -145,3 +145,45 @@ def forget(pid):
         OPENED.remove(d)
     return dict(ok=True)
 
+
+
+def scores(pdir):
+    """[{file, title, tracks, notes}] for every score of a project (unreadable or track-less files are skipped)."""
+    out = []
+    sd = os.path.join(pdir, 'scores')
+    for f in sorted(os.listdir(sd)) if os.path.isdir(sd) else []:
+        if not f.endswith('.json'):
+            continue
+        data = _load_json(os.path.join(sd, f), None)
+        tracks = [t for t in (data or {}).get('tracks') or [] if isinstance(t, dict)] if isinstance(data, dict) else []
+        if not tracks:
+            continue
+        out.append(dict(file=f, title=data.get('title') or f, tracks=len(tracks),
+                        notes=sum(len(t.get('notes') or []) for t in tracks)))
+    return out
+
+
+def pick_score(pdir, name=None):
+    """(path, [scores]) of the score to open. `name` (a file in scores/) wins; else the score whose tracks match the
+    rendered stems (daw_session's own rule); else the score with the most notes. File times are not used: a fresh
+    clone gives every file the same time, and a scaffold placeholder must not win over the real piece."""
+    lst = scores(pdir)
+    files = {s['file'] for s in lst}
+    if name:
+        if name not in files:
+            raise KeyError(f'no score {name!r} in {pdir}/scores')
+        return os.path.join(pdir, 'scores', name), lst
+    stems = os.path.join(pdir, 'stems')
+    names = [os.path.splitext(f)[0] for f in os.listdir(stems) if f.endswith('.wav')] if os.path.isdir(stems) else []
+    if names:
+        try:
+            import daw_session
+            _data, path = daw_session.newest_score(pdir, stem_names=names)
+            if path:
+                return path, lst
+        except Exception:
+            pass
+    if not lst:
+        return None, lst
+    best = max(lst, key=lambda s: (s['notes'], s['tracks']))
+    return os.path.join(pdir, 'scores', best['file']), lst

@@ -15,7 +15,7 @@ import shutil
 import time
 
 from common import ENGINE_LOCK, _load_json, _show, _write_json
-from projects import project_dir
+from projects import pick_score, project_dir
 from session import _find_preset, _mix_preset_path
 
 
@@ -59,11 +59,11 @@ def save(pid, payload):
         return files[path]
 
     with ENGINE_LOCK:
-        import daw_session
         import presets
         presets.reset_projects()
         presets.add_project(pdir)
-        score, score_path = daw_session.newest_score(pdir)
+        score_path, _lst = pick_score(pdir, payload.get('score'))
+        score = _load_json(score_path, {}) if score_path else {}
         score = score or {}
         by_name = {str(t.get('name') or t.get('instrument')): t for t in score.get('tracks') or [] if isinstance(t, dict)}
         mix_path = _mix_preset_path(pdir, score)

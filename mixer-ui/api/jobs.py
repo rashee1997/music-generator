@@ -7,7 +7,7 @@ import time
 import uuid
 
 from common import ENGINE_LOCK, ROOT, SCRIPTS, _show
-from projects import project_dir
+from projects import pick_score, project_dir
 
 JOBS = {}
 
@@ -38,8 +38,7 @@ def _run_job(job_id, cmd, cwd, after=None):
 def start_render(pid, payload):
     pdir = project_dir(pid)
     name = os.path.basename(pdir)
-    import daw_session
-    _score, score_path = daw_session.newest_score(pdir)
+    score_path, _lst = pick_score(pdir, payload.get('score'))
     if not score_path:
         raise KeyError(f'{name}: no score to render')
     cmd = [sys.executable, os.path.join(SCRIPTS, 'pipeline.py'), score_path, '--project', pdir]

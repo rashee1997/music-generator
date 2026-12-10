@@ -4,7 +4,7 @@ file each comes from, the space, the mix preset's sections the browser mirrors, 
 import os
 
 from common import DISTANCE_LAW_DEFAULTS, ENGINE_LOCK, ROOT, _load_json, _show
-from projects import project_dir
+from projects import pick_score, project_dir
 
 
 def _seconds(tm, beat):
@@ -126,13 +126,57 @@ def _resolved_chain(chain, warnings, label):
         return [c for c in (chain if isinstance(chain, list) else []) if isinstance(c, dict)]
 
 
-def session(pid):
+def _grid(sess, tm, end_beat):
+    """The bar/beat grid and the marks a DAW session carries, in seconds: the same meter plan, tempo points and markers
+    daw_session.build() hands to daw_export (so the page's ruler and the .dawproject agree).
+
+    bars:   [{n, t, num, den}] one per bar (1-based), from the meter plan;
+    beats:  [t] every denominator beat that is not a downbeat (score beats are quarter notes: step = 4 / den);
+    meters: [{t, num, den}] where the bar changes;  tempos: [{t, bpm}] the score's tempo points;
+    markers:[{t, name}] daw_session.markers_for (sections at their start_bar, hits_at).
+    Times come from the engine's TempoMap, so rubato and tempo points move the grid exactly as the render does."""
+    sec = lambda b: round(float(tm.sec(float(b))), 4)
+    plan = sess.get('meter_plan') or [dict(at_beat=0.0, num=4, den=4, beats_per_bar=4.0)]
+    bars, beats, meters = [], [], []
+    n = 1
+    for i, seg in enumerate(plan):
+        a = float(seg['at_beat'])
+        z = float(plan[i + 1]['at_beat']) if i + 1 < len(plan) else end_beat + float(seg['beats_per_bar'])
+        num, den, bpb = int(seg['num']), int(seg['den']), float(seg['beats_per_bar'])
+        meters.append(dict(t=sec(a), num=num, den=den))
+        step = 4.0 / den
+        b = a
+        while b < z - 1e-9 and b <= end_beat + bpb:
+            bars.append(dict(n=n, t=sec(b), num=num, den=den))
+            k = 1
+            while k * step < bpb - 1e-9:
+                beats.append(sec(b + k * step))
+                k += 1
+            b += bpb
+            n += 1
+    tempos = []
+    for pt in sess.get('tempo_points') or []:
+        try:
+            tempos.append(dict(t=sec(pt[0]), bpm=float(pt[1])))
+        except Exception:
+            continue
+    markers = []
+    for m in sess.get('markers') or []:
+        try:
+            markers.append(dict(t=sec(m['beat']), name=str(m.get('name', ''))))
+        except Exception:
+            continue
+    return dict(bars=bars, beats=beats, meters=meters, tempos=tempos, markers=markers)
+
+
+def session(pid, score=None):
     """Everything the page needs for one project, in seconds, with each value's source."""
     pdir = project_dir(pid)
     name = os.path.basename(pdir)
     with ENGINE_LOCK:
         import daw_session
-        sess = daw_session.build(pdir)
+        score_file, score_list = pick_score(pdir, score)
+        sess = daw_session.build(pdir, score=score_file)
         score = sess.get('score') or {}
         warnings = list(sess.get('warnings') or [])
         tm = _tempo_map(score)
@@ -246,9 +290,11 @@ def session(pid):
             id=pid, name=name, path=pdir, title=sess.get('title'), bpm=score.get('bpm'), ts=sess.get('ts'), key=score.get('key'),
             mode=score.get('mode'), duration_s=round(end_s, 3), sample_rate=sess.get('sample_rate'),
             score_path=_show(sess.get('score_path'), pdir),
+            score_file=os.path.basename(score_file) if score_file else None, scores=score_list,
             focus=score.get('focus'), piece_type=score.get('piece_type'), intent=score.get('intent'),
             output_targets=score.get('output_targets'),
             sections=sections, hits=hits, dynamics=dyn,
+            grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             master=dict(score.get('master') or {}),
             space=dict(name=(sess.get('space') or {}).get('name'), rt60=room.get('rt60'),
                        pre_delay_ms=room.get('pre_delay_ms'), hf_decay=room.get('hf_decay'),

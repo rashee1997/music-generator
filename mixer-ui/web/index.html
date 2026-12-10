@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixer — music-generator</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<!-- Three.js is the only third-party code; without it the stage falls back to a flat top view. -->
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+<header id="bar">
+  <div class="brand"><b id="title">Mixer</b><span id="meta" class="sub"></span></div>
+  <select id="project" title="Projects from the scan folders, opened folders and recent ones"></select>
+  <form id="openform" title="Open a project folder (or a folder of projects) anywhere on this computer">
+    <input id="openpath" placeholder="Open folder… e.g. ~/work/my_cue" spellcheck="false">
+    <button>Open</button>
+  </form>
+  <select id="score" hidden title="Which score of this project to mix (the one whose parts match the stems is chosen first)"></select>
+  <button id="forget" title="Remove this project from the recent list (nothing is deleted)">⨯</button>
+  <span class="sep"></span>
+  <button id="stop" title="Back to the start (Home)">■</button>
+  <button id="play" class="primary" title="Play / pause (Space)">▶</button>
+  <span id="time" class="mono">0:00.0</span>
+  <div class="meterbox" title="Master level"><div id="meter"></div></div>
+  <span id="mode" class="pill"></span>
+  <select id="route" title="How the preview places parts">
+    <option value="speakers">Speakers</option>
+    <option value="headphones">Headphones (3D)</option>
+  </select>
+  <span class="sep"></span>
+  <button id="undo" title="Undo (Ctrl+Z)">↶</button>
+  <button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+  <button id="ab" title="Compare: your changes (A) against the saved mix (B) — key B">A/B</button>
+  <button id="master" title="Master settings (Esc)">Master</button>
+  <button id="telemetry" hidden title="Measure the stems so the warning lights use real audio">Measure stems</button>
+  <button id="export" title="Download your edits as JSON">⇩</button>
+  <button id="save" class="primary" disabled title="Write your edits into the project's presets (Ctrl+S)">Save</button>
+  <button id="render" title="Render with the engine">Render</button>
+  <span id="warn" class="warn"></span>
+</header>
+
+<main>
+  <section id="stagewrap">
+    <div class="panelhead">Stage <span id="stagekind" class="sub"></span><span class="sub grow right">drag to move · Shift+drag for height · right-drag to turn</span></div>
+    <div id="stage"></div>
+  </section>
+  <section id="issues">
+    <div class="panelhead">Is it a mess?</div>
+    <div class="lights">
+      <div class="light" data-k="clash" title="Two parts fight over the same sound at the same time"><i></i>Fighting <b>0</b></div>
+      <div class="light" data-k="crowd" title="Two parts stand in the same spot and blur"><i></i>Crowded <b>0</b></div>
+      <div class="light" data-k="bleed" title="An echo is still ringing when the next part hits"><i></i>Echo bleed <b>0</b></div>
+      <div class="light" data-k="clutter" title="Too many parts at once"><i></i>Too busy <b>0</b></div>
+    </div>
+    <div id="issue-list"></div>
+  </section>
+  <aside id="strip"><div class="note">Choose a project to start.</div></aside>
+  <section id="timelinewrap">
+    <div id="timeline"></div>
+  </section>
+</main>
+
+<div id="logbox" hidden>
+  <div class="panelhead">Render <span id="jobstate" class="pill"></span><span class="grow"></span><button id="logclose">×</button></div>
+  <pre id="log"></pre>
+</div>
+<div id="busy" hidden></div>
+<div id="toasts"></div>
+<dialog id="modal"></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
