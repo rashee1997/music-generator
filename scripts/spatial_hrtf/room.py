@@ -266,19 +266,16 @@ def taps(geom, azimuth_deg=0.0, elevation_deg=0.0, distance_m=2.0, sr=SR):
 
 
 def late_ir(cfg, sr=SR):
-    """The late field's impulse response: one decorrelated noise tail, exponentially decaying per octave band, with the
-    high bands dying `hf_decay` times faster (air and surface absorption both act that way). Seeded, so a render is
-    repeatable.
-
-    cfg: rt60_s, hf_decay, bands_hz, seed, rise_s (the tail builds for one mean free path instead of starting at full
-    level, which is what a room does).
+    """The late field's impulse response: a decorrelated noise tail per octave band, plus (opt-in, cfg['modal'])
+    a modal resynthesis (R7) below the Schroeder frequency for a shoebox geometry. Seeded, so a render is repeatable.
     """
-    per_band = cfg.get('rt60_bands_s')               # one RT60 per band (late_cfg writes it for rt60_s "auto")
-    rt60 = max(0.05, float(max(per_band) if per_band else cfg.get('rt60_s', 1.6)))
-    hf = float(np.clip(cfg.get('hf_decay', 0.55), 0.05, 1.5))
-    bands = cfg.get('bands_hz') or list(BANDS_HZ)
+    _cfg = cfg if isinstance(cfg, dict) else {}
+    per_band = _cfg.get('rt60_bands_s')
+    rt60 = max(0.05, float(max(per_band) if per_band else _cfg.get('rt60_s', 1.6)))
+    hf = float(np.clip(_cfg.get('hf_decay', 0.55), 0.05, 1.5))
+    bands = _cfg.get('bands_hz') or list(BANDS_HZ)
     n = int(min(12.0, rt60 * 1.6) * sr)
-    rng = np.random.default_rng(int(cfg.get('seed', 7)))
+    rng = np.random.default_rng(int(_cfg.get('seed', 7)))
     noise = rng.standard_normal(n)
     t = np.arange(n) / sr
 
@@ -292,14 +289,41 @@ def late_ir(cfg, sr=SR):
         lo, hi = max(20.0, edges[b]), min(sr * 0.45, edges[b + 1])
         if hi - lo < 20.0:
             continue
-        decay = float(per_band[b]) if per_band else rt60 * (hf ** min(3, b / 2.0))          # lows ring longest
+        decay = float(per_band[b]) if per_band else rt60 * (hf ** min(3, b / 2.0))
         env = np.exp(-6.9078 * t / max(0.05, decay))
         ir += band(noise, lo, hi) * env
-    rise = max(0.0, float(cfg.get('rise_s', 0.0)))
+
+    geom = _cfg.get('geometry')
+    modal = bool(_cfg.get('modal', False))
+    if modal and geom:
+        gbands, gt60 = eyring_rt60(geom)
+        gbands = [float(b) for b in gbands]
+        gt60 = np.asarray(gt60, float)
+        t_mid = float(np.mean([v for b, v in zip(gbands, gt60) if 400.0 <= b <= 1250.0] or gt60))
+        f_s = schroeder_hz(geom, t_mid)
+        try:
+            sos_hp = signal.butter(2, float(f_s), 'high', fs=sr, output='sos')
+            ir = signal.sosfilt(sos_hp, ir)
+        except Exception:
+            pass
+        mir = modal_ir(geom, sr=sr, cfg=_cfg)
+        if len(mir) > 0:
+            if len(mir) < n:
+                mir = np.pad(mir, (0, n - len(mir)))
+            elif len(mir) > n:
+                mir = mir[:n]
+            try:
+                sos_lp = signal.butter(2, float(f_s), 'low', fs=sr, output='sos')
+                mir = signal.sosfilt(sos_lp, mir)
+            except Exception:
+                pass
+            ir = ir + np.asarray(mir, float)
+
+    rise = max(0.0, float(_cfg.get('rise_s', 0.0)))
     if rise > 0:
         ir *= np.clip(t / rise, 0.0, 1.0) ** 0.5
     ir /= np.sqrt(np.mean(ir ** 2)) + 1e-12
-    gap = int(max(0.0, float(cfg.get('pre_delay_ms') or 0.0)) / 1000.0 * sr)
+    gap = int(max(0.0, float(_cfg.get('pre_delay_ms') or 0.0)) / 1000.0 * sr)
     if gap:
         ir = np.concatenate([np.zeros(gap), ir])
     return ir.astype(np.float32)
@@ -343,6 +367,102 @@ def schroeder_hz(geom, rt60_s):
     """The frequency above which a room's field is diffuse: 2000 sqrt(T/V). Below it the room is a set of modes."""
     vol, _ = volume_surface(geom)
     return 2000.0 * float(np.sqrt(max(0.01, float(rt60_s)) / max(1.0, vol)))
+
+
+def modal_frequencies(geom, f_limit=None, c=None, max_modes=400):
+    """Eigenfrequencies of a shoebox with rigid walls (Allen & Berkley style, modal region):
+
+        f = c/2 * sqrt((nx/W)^2 + (ny/D)^2 + (nz/H)^2)
+
+    Returns a list of (nx, ny, nz, f_hz) for modes below `f_limit` (default: the room's Schroeder frequency).
+    nx, ny, nz are non-negative integers, not all zero. R7: these are the frequencies the noise tail is wrong about
+    below Schroeder in a small room.
+    """
+    if not geom:
+        return []
+    c = c if c is not None else _c()
+    w, d, h = (float(geom.get(k, v)) for k, v in (('width_m', 10.0), ('depth_m', 12.0), ('height_m', 5.0)))
+    bands, t60 = eyring_rt60(geom)
+    t60 = np.asarray(t60, float)
+    t_mid = float(np.mean([v for b, v in zip(bands, t60) if 400.0 <= b <= 1250.0] or t60))
+    if f_limit is None:
+        f_limit = schroeder_hz(geom, t_mid)
+    f_limit = float(f_limit)
+    def max_n(dim):
+        return max(1, int(np.ceil(f_limit * 2.0 * dim / max(c, 1e-6))) + 1)
+    nx_max, ny_max, nz_max = max_n(w), max_n(d), max_n(h)
+    modes = []
+    for nx in range(0, nx_max + 1):
+        for ny in range(0, ny_max + 1):
+            for nz in range(0, nz_max + 1):
+                if nx == 0 and ny == 0 and nz == 0:
+                    continue
+                f = (c / 2.0) * float(np.sqrt((nx / w) ** 2 + (ny / d) ** 2 + (nz / h) ** 2))
+                if f <= 0.0 or f >= f_limit:
+                    continue
+                modes.append((nx, ny, nz, f))
+    modes.sort(key=lambda m: m[3])
+    return modes[:max_modes]
+
+
+def modal_ir(geom, sr=SR, cfg=None):
+    """R7: a mode-sum impulse response for the band below the Schroeder frequency.
+
+    Replaces the noise tail below Schroeder, where a small room's field is a set of modes, not a diffuse field.
+    Each mode is damped by the room's Eyring decay (interpolated to the mode's frequency) and shaped by the
+    rigid-wall (Neumann) mode pressure at the listener position, so a listener on a node does not excite that mode.
+
+    Returns a float32 IR of the same length as `late_ir`'s tail (min(12, rt60*1.6) s). Returns an empty array when
+    the room has no geometry or no modes. Opt-in: `late_ir` only uses it when cfg['modal'] is truthy.
+    """
+    cfg = cfg or {}
+    if not geom:
+        return np.zeros(0, dtype=np.float32)
+    c = _c()
+    w, d, h = (float(geom.get(k, v)) for k, v in (('width_m', 10.0), ('depth_m', 12.0), ('height_m', 5.0)))
+    lis = geom.get('listener') or {}
+    lx = float(lis.get('x', w / 2.0))
+    ly = float(lis.get('y', 0.3 * d))
+    lz = float(lis.get('z', 1.5))
+    bands, t60 = eyring_rt60(geom)
+    bands = [float(b) for b in bands]
+    t60 = np.asarray(t60, float)
+    t_mid = float(np.mean([v for b, v in zip(bands, t60) if 400.0 <= b <= 1250.0] or t60))
+    f_s = schroeder_hz(geom, t_mid)
+    modes = modal_frequencies(geom, f_limit=f_s, c=c)
+    if not modes:
+        return np.zeros(0, dtype=np.float32)
+
+    def mode_rt60(f):
+        if f <= bands[0]:
+            return float(t60[0])
+        if f >= bands[-1]:
+            return float(t60[-1])
+        return float(np.interp(f, bands, t60))
+
+    rt60 = max(0.05, t_mid)
+    n = int(min(12.0, rt60 * 1.6) * sr)
+    t = np.arange(n) / float(sr)
+    ir = np.zeros(n, dtype=np.float64)
+    for (nx, ny, nz, f) in modes:
+        shape = (np.cos(nx * np.pi * lx / w) *
+                 np.cos(ny * np.pi * ly / d) *
+                 np.cos(nz * np.pi * lz / h))
+        amp_shape = abs(float(shape))
+        if amp_shape < 1e-3:
+            continue
+        T_mode = max(0.05, mode_rt60(f))
+        env = np.exp(-6.9078 * t / T_mode)
+        amp = amp_shape / max(f, 1.0)
+        ir += amp * np.sin(2.0 * np.pi * f * t) * env
+    if not np.any(ir):
+        return np.zeros(n, dtype=np.float32)
+    mix_ms = mixing_time_ms(geom)
+    rise = max(0.0, mix_ms / 1000.0)
+    if rise > 0:
+        ir *= np.clip(t / rise, 0.0, 1.0) ** 0.5
+    ir /= np.sqrt(np.mean(ir ** 2)) + 1e-12
+    return ir.astype(np.float32)
 
 
 def critical_distance(geom, rt60_s):

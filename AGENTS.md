@@ -103,8 +103,10 @@ So the music comes first and the compliance work follows it (`references/workflo
    one part per instrument with its real pitches and articulations. `notes_plan.py check` must pass before
    `notes_plan.py build` writes the score.
 5. **Real sources where they exist.** A space that has a measured impulse response declares it (`room.ir`, with source and
-   licence); a modelled solo part can be a `spectral/1` instrument analysed from recordings (`scripts/spectral_model.py`);
-   every other part plays its General MIDI program or its own model.
+   licence); `references/data/ir_catalog.json` catalogues 134 free space IRs (Conner's IR Library, MIT) with measured T30
+   and per-octave decay (`references/spatial/measured-rooms.md` §1c); a modelled solo part can be a `spectral/1`
+   instrument analysed from recordings (`scripts/spectral_model.py`); every other part plays its General MIDI program or
+   its own model.
 
 Then the checklist, in order. The research, the sheet and the gate are where the brief is tested, not where it is made.
 

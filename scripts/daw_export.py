@@ -314,9 +314,13 @@ def main(argv=None):
     ap.add_argument('--score', default=None)
     ap.add_argument('--embed', action='store_true',
                     help='copy the audio into the file (portable, large); default points at the project audio')
+    ap.add_argument('--web', action='store_true',
+                    help='target a web DAW (e.g. OpenDAW): implies --embed, because web DAWs reject external audio files')
     ap.add_argument('--notes', action='store_true', help='also write the written notes as muted notes tracks')
     ap.add_argument('--check', action='store_true', help='describe what would be written and stop')
     a = ap.parse_args(argv)
+    if a.web:
+        a.embed = True
     if a.check:
         print(daw_session.describe(daw_session.build(a.project, a.score)))
         return 0
@@ -325,6 +329,9 @@ def main(argv=None):
     print(f"  {report['tracks']} track(s), {report['clips']} clip(s), {report['sends']} send(s), "
           f"{report['markers']} marker(s), {report['bpm']:g} bpm {'/'.join(map(str, report['time_signature']))}")
     print(f"  schema valid: {report['validated']}  reload: {report['reloaded']} ({report['reload_tracks']} tracks)")
+    if not report['embedded']:
+        print('  note: audio is referenced externally. Web DAWs such as OpenDAW reject external audio files '
+              '("File cannot be external") and will show an empty timeline; re-run with --embed (or --web) for those.')
     for problem in report['problems']:
         print(f'  [FAIL] {problem}')
     for item in report['dropped']:

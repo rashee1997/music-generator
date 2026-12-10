@@ -58,6 +58,15 @@ the same room instead of two.
 other number here — a 1400-seat hall is mostly people, and without them the same box decays ten seconds instead of two.
 Eyring adds each entry's area to both the absorption and the surface it is spread over.
 
+## 1c. Choosing a room IR from the catalog
+
+`references/data/ir_catalog.json` catalogues every space IR in Conner's IR Library
+(`F:\IR-Library`, MIT, 134 entries across `Rooms/`, `Enclosed Spaces/` and `Outdoors/`), each with its measured
+`t30_broadband_s` and `t30_by_octave_s` (125 Hz → 8 kHz), sample rate, channels, duration, onset and peak.
+Pick by target decay and HF shape, then copy that one WAV into `<project>/presets/spaces/ir/` and declare it in
+`room.ir` with its `source` and `licence`. Entries with a tiny `t30_broadband_s` (< 0.1 s) or very short `duration_s`
+are device/speaker IRs, not rooms — filter them out.
+
 ## 2. From an array recording to a stereo IR
 
 Room databases are often recorded with an open array of omni capsules. `scripts/helpers/ir_convert.py` decodes one to a

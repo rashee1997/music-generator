@@ -75,6 +75,23 @@ Nothing here refuses a project for being incomplete:
 | no master in `out/` | no reference track; the rest is unchanged |
 | no score, no stems | still a valid file, with a warning naming the reason |
 
+## Web DAWs (OpenDAW and friends)
+
+Some DAWs run in the browser and cannot reach files on disk. OpenDAW's importer asserts `external !== true`
+("File cannot be external"), so a default (external) export imports with an empty timeline and no clip timestamps
+there, even though the same file loads fine in Bitwig, Studio One or Cubase. For those targets use `--embed`
+(or `--web`, which implies it):
+
+```bash
+python scripts/daw_export.py <project> --web
+```
+
+Two further OpenDAW-specific limits are on the DAW's side and cannot be fixed in the exporter: its generic
+`Equalizer` device is recognised (`BuiltinDevices.equalizer`) but how many bands and which types it accepts is
+OpenDAW's mapping, so an EQ with bands OpenDAW does not expect may come in empty; and OpenDAW does not appear to
+import markers, so section/hit markers will not show up as a marker track there (they are still in the file and
+load in desktop DAWs).
+
 ## Verification
 
 `scripts/daw_export.py` validates `project.xml` and `metadata.xml` against the DAWproject XSD **from this repository**

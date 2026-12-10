@@ -1,0 +1,2559 @@
+{
+  "_what": "Measured acoustic metrics for every space IR in Conner's IR Library (itsmusician/IR-Library, MIT). Computed with mix_engine.measured_ir.t30 (ISO 3382-1 Schroeder integral, noise floor removed). Use as a reference when choosing a room.ir for a project: pick by t30_broadband_s and the per-octave decay.",
+  "source": "https://github.com/itsmusician/IR-Library",
+  "licence": "MIT",
+  "space_folders": [
+    "Rooms",
+    "Enclosed Spaces",
+    "Outdoors"
+  ],
+  "count": 134,
+  "entries": [
+    {
+      "file": "Enclosed Spaces/Automobiles/2002 Sedan/2002 Sedan Speakers Front.wav",
+      "category": "Enclosed Spaces",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.028,
+      "onset_s": 0.0,
+      "peak": 0.498253,
+      "t30_broadband_s": 0.052,
+      "t30_by_octave_s": {
+        "125": 0.028,
+        "250": 0.038,
+        "500": 0.044,
+        "1000": 0.046,
+        "2000": 0.049,
+        "4000": 0.05,
+        "8000": 0.046
+      }
+    },
+    {
+      "file": "Enclosed Spaces/Automobiles/2002 Sedan/2002 Sedan Speakers Rear.wav",
+      "category": "Enclosed Spaces",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.029,
+      "onset_s": 0.0,
+      "peak": 0.355509,
+      "t30_broadband_s": 0.049,
+      "t30_by_octave_s": {
+        "125": 0.068,
+        "250": 0.045,
+        "500": 0.055,
+        "1000": 0.049,
+        "2000": 0.05,
+        "4000": 0.047,
+        "8000": 0.047
+      }
+    },
+    {
+      "file": "Enclosed Spaces/Miscellaneous/Storm Drain Bang Snap.wav",
+      "category": "Enclosed Spaces",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.984,
+      "onset_s": 0.0036,
+      "peak": 0.999969,
+      "t30_broadband_s": 0.199,
+      "t30_by_octave_s": {
+        "125": 0.43,
+        "250": 0.408,
+        "500": 0.362,
+        "1000": 0.254,
+        "2000": 0.281,
+        "4000": 0.193,
+        "8000": 0.149
+      }
+    },
+    {
+      "file": "Enclosed Spaces/Old Home Appliances/Old Home Dryer.wav",
+      "category": "Enclosed Spaces",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.0365,
+      "peak": 0.479749,
+      "t30_broadband_s": 0.131,
+      "t30_by_octave_s": {
+        "125": 0.198,
+        "250": 0.149,
+        "500": 0.149,
+        "1000": 0.151,
+        "2000": 0.124,
+        "4000": 0.124,
+        "8000": 0.121
+      }
+    },
+    {
+      "file": "Enclosed Spaces/Old Home Appliances/Old Home Oven.wav",
+      "category": "Enclosed Spaces",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.086,
+      "onset_s": 0.0365,
+      "peak": 0.999701,
+      "t30_broadband_s": 0.103,
+      "t30_by_octave_s": {
+        "125": 0.128,
+        "250": 0.119,
+        "500": 0.094,
+        "1000": 0.112,
+        "2000": 0.101,
+        "4000": 0.102,
+        "8000": 0.094
+      }
+    },
+    {
+      "file": "Enclosed Spaces/Old Home Appliances/Old Home Washing Machine.wav",
+      "category": "Enclosed Spaces",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.0367,
+      "peak": 0.72533,
+      "t30_broadband_s": 0.234,
+      "t30_by_octave_s": {
+        "125": 0.287,
+        "250": 0.157,
+        "500": 0.107,
+        "1000": 0.089,
+        "2000": 0.126,
+        "4000": 0.129,
+        "8000": 0.145
+      }
+    },
+    {
+      "file": "Enclosed Spaces/Watercraft/Catamaran Hull.wav",
+      "category": "Enclosed Spaces",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 1.351,
+      "onset_s": 0.0,
+      "peak": 0.114039,
+      "t30_broadband_s": 0.41,
+      "t30_by_octave_s": {
+        "125": 0.289,
+        "250": 0.23,
+        "500": 0.344,
+        "1000": 0.375,
+        "2000": 0.457,
+        "4000": 0.441,
+        "8000": 0.369
+      }
+    },
+    {
+      "file": "Outdoors/Commercial/Gas Stations/Gas Station 1 Car Wash.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.116,
+      "onset_s": 0.0,
+      "peak": 0.737333,
+      "t30_broadband_s": 0.572,
+      "t30_by_octave_s": {
+        "125": 1.099,
+        "250": 1.171,
+        "500": 0.812,
+        "1000": 0.633,
+        "2000": 0.575,
+        "4000": 0.551,
+        "8000": 0.517
+      }
+    },
+    {
+      "file": "Outdoors/Commercial/Gas Stations/Gas Station 1 Overhang.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.305,
+      "onset_s": 0.0018,
+      "peak": 0.731918,
+      "t30_broadband_s": 0.467,
+      "t30_by_octave_s": {
+        "125": 0.503,
+        "250": 0.817,
+        "500": 0.701,
+        "1000": 0.61,
+        "2000": 0.486,
+        "4000": 0.49,
+        "8000": 0.428
+      }
+    },
+    {
+      "file": "Outdoors/Commercial/Loading Docks/Angled Loading Dock.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.436,
+      "onset_s": 0.0042,
+      "peak": 0.750164,
+      "t30_broadband_s": 0.492,
+      "t30_by_octave_s": {
+        "125": 1.764,
+        "250": 1.88,
+        "500": 1.196,
+        "1000": 0.539,
+        "2000": 0.481,
+        "4000": 0.451,
+        "8000": 0.434
+      }
+    },
+    {
+      "file": "Outdoors/Commercial/Loading Docks/Eerie Loading Dock.wav",
+      "category": "Outdoors",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.0,
+      "onset_s": 0.0223,
+      "peak": 0.773023,
+      "t30_broadband_s": 0.559,
+      "t30_by_octave_s": {
+        "125": 0.38,
+        "250": 1.05,
+        "500": 1.224,
+        "1000": 0.964,
+        "2000": 0.575,
+        "4000": 0.502,
+        "8000": 0.406
+      }
+    },
+    {
+      "file": "Outdoors/Commercial/Loading Docks/Flat Loading Dock.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.862,
+      "onset_s": 0.0004,
+      "peak": 0.621389,
+      "t30_broadband_s": 0.976,
+      "t30_by_octave_s": {
+        "125": 1.59,
+        "250": 1.404,
+        "500": 1.08,
+        "1000": 0.732,
+        "2000": 0.687,
+        "4000": 0.799,
+        "8000": 0.475
+      }
+    },
+    {
+      "file": "Outdoors/Commercial/Theme Parks/Theme Park Employee Garage.wav",
+      "category": "Outdoors",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.131,
+      "onset_s": 0.031,
+      "peak": 0.474509,
+      "t30_broadband_s": 1.735,
+      "t30_by_octave_s": {
+        "125": 1.242,
+        "250": 1.357,
+        "500": 1.484,
+        "1000": 1.648,
+        "2000": 1.87,
+        "4000": 1.701,
+        "8000": 1.045
+      }
+    },
+    {
+      "file": "Outdoors/Historical/Ostia Antica Theatre/Ostia Antica Theatre.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.0,
+      "onset_s": 0.0003,
+      "peak": 0.976113,
+      "t30_broadband_s": 0.758,
+      "t30_by_octave_s": {
+        "125": 1.082,
+        "250": 0.618,
+        "500": 0.464,
+        "1000": 0.763,
+        "2000": 0.989,
+        "4000": 0.712,
+        "8000": 0.54
+      }
+    },
+    {
+      "file": "Outdoors/Public/Bower Ponds/Bower Ponds Amphitheatre Stage.wav",
+      "category": "Outdoors",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.962,
+      "onset_s": 0.0099,
+      "peak": 0.831589,
+      "t30_broadband_s": 0.566,
+      "t30_by_octave_s": {
+        "125": 0.415,
+        "250": 0.357,
+        "500": 0.334,
+        "1000": 0.533,
+        "2000": 0.66,
+        "4000": 0.61,
+        "8000": 0.482
+      }
+    },
+    {
+      "file": "Outdoors/Public/Colleges & Universities/University Garage 1 Ramp Above.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.331,
+      "onset_s": 0.0105,
+      "peak": 0.702356,
+      "t30_broadband_s": 1.52,
+      "t30_by_octave_s": {
+        "125": 3.614,
+        "250": 4.037,
+        "500": 1.492,
+        "1000": 1.546,
+        "2000": 1.908,
+        "4000": 1.675,
+        "8000": 1.291
+      }
+    },
+    {
+      "file": "Outdoors/Public/Colleges & Universities/University Garage 1 Stairwell.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 5.82,
+      "onset_s": 0.0157,
+      "peak": 0.723699,
+      "t30_broadband_s": 2.399,
+      "t30_by_octave_s": {
+        "125": 9.316,
+        "250": 8.156,
+        "500": 3.521,
+        "1000": 3.059,
+        "2000": 2.552,
+        "4000": 2.174,
+        "8000": 1.532
+      }
+    },
+    {
+      "file": "Outdoors/Public/Colleges & Universities/University Garage 2 Stairwell.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.79,
+      "onset_s": 0.0053,
+      "peak": 0.875924,
+      "t30_broadband_s": 2.005,
+      "t30_by_octave_s": {
+        "125": 6.418,
+        "250": 4.444,
+        "500": 3.81,
+        "1000": 3.038,
+        "2000": 2.415,
+        "4000": 1.845,
+        "8000": 1.27
+      }
+    },
+    {
+      "file": "Outdoors/Public/Colleges & Universities/University Garage 3 Outdoor Stair Close.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.228,
+      "onset_s": 0.011,
+      "peak": 0.895066,
+      "t30_broadband_s": 0.989,
+      "t30_by_octave_s": {
+        "125": 2.869,
+        "250": 3.035,
+        "500": 2.16,
+        "1000": 1.082,
+        "2000": 0.854,
+        "4000": 0.793,
+        "8000": 0.71
+      }
+    },
+    {
+      "file": "Outdoors/Public/Colleges & Universities/University Garage 3 Outdoor Stair Far.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.434,
+      "onset_s": 0.0042,
+      "peak": 0.643425,
+      "t30_broadband_s": 1.192,
+      "t30_by_octave_s": {
+        "125": 1.622,
+        "250": 2.021,
+        "500": 2.038,
+        "1000": 1.226,
+        "2000": 0.969,
+        "4000": 0.925,
+        "8000": 0.817
+      }
+    },
+    {
+      "file": "Outdoors/Public/Colleges & Universities/University Garage 3 Ramp Above.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 7.898,
+      "onset_s": 0.0055,
+      "peak": 0.457507,
+      "t30_broadband_s": 6.999,
+      "t30_by_octave_s": {
+        "125": 7.309,
+        "250": 6.726,
+        "500": 7.079,
+        "1000": 7.252,
+        "2000": 4.149,
+        "4000": 3.045,
+        "8000": 2.446
+      }
+    },
+    {
+      "file": "Outdoors/Public/Colleges & Universities/University Garage 3 Ramp Bottom.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.805,
+      "onset_s": 0.0133,
+      "peak": 0.656948,
+      "t30_broadband_s": 2.026,
+      "t30_by_octave_s": {
+        "125": 4.856,
+        "250": 5.035,
+        "500": 4.953,
+        "1000": 3.4,
+        "2000": 2.469,
+        "4000": 2.06,
+        "8000": 1.422
+      }
+    },
+    {
+      "file": "Outdoors/Public/Colleges & Universities/University Garage 3 Ramp Middle.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 4.92,
+      "onset_s": 0.0032,
+      "peak": 0.492811,
+      "t30_broadband_s": 3.951,
+      "t30_by_octave_s": {
+        "125": 6.98,
+        "250": 8.245,
+        "500": 7.597,
+        "1000": 7.071,
+        "2000": 4.427,
+        "4000": 2.876,
+        "8000": 2.079
+      }
+    },
+    {
+      "file": "Outdoors/Public/Forests/Small Forest Clearing 1 Balloon.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.862,
+      "onset_s": 0.0,
+      "peak": 1.0,
+      "t30_broadband_s": 0.062,
+      "t30_by_octave_s": {
+        "125": 0.306,
+        "250": 0.076,
+        "500": 0.068,
+        "1000": 0.056,
+        "2000": 0.046,
+        "4000": 0.055,
+        "8000": 0.057
+      }
+    },
+    {
+      "file": "Outdoors/Public/Forests/Small Forest Clearing 2 Bang Snap.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.57,
+      "onset_s": 0.0004,
+      "peak": 0.63906,
+      "t30_broadband_s": 0.587,
+      "t30_by_octave_s": {
+        "125": 0.269,
+        "250": 0.514,
+        "500": 0.575,
+        "1000": 0.644,
+        "2000": 0.711,
+        "4000": 0.668,
+        "8000": 0.548
+      }
+    },
+    {
+      "file": "Outdoors/Public/Parks/Florida SR40 Bridge Underpass.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 4.104,
+      "onset_s": 0.034,
+      "peak": 1.0,
+      "t30_broadband_s": 1.095,
+      "t30_by_octave_s": {
+        "125": 1.717,
+        "250": 1.495,
+        "500": 1.327,
+        "1000": 1.299,
+        "2000": 1.217,
+        "4000": 1.144,
+        "8000": 0.915
+      }
+    },
+    {
+      "file": "Outdoors/Public/Parks/Medium Gazebo Bang Snap.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.725,
+      "onset_s": 0.0026,
+      "peak": 0.628895,
+      "t30_broadband_s": 0.606,
+      "t30_by_octave_s": {
+        "125": 0.811,
+        "250": 0.724,
+        "500": 0.572,
+        "1000": 0.612,
+        "2000": 0.635,
+        "4000": 0.658,
+        "8000": 0.563
+      }
+    },
+    {
+      "file": "Outdoors/Public/Parks/Rockefeller Gardens Field Stage.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.388,
+      "onset_s": 0.0466,
+      "peak": 1.0,
+      "t30_broadband_s": 0.36,
+      "t30_by_octave_s": {
+        "125": 0.822,
+        "250": 0.024,
+        "500": 0.291,
+        "1000": 0.648,
+        "2000": 0.447,
+        "4000": 0.346,
+        "8000": 0.295
+      }
+    },
+    {
+      "file": "Outdoors/Public/Playgrounds/Playground Slide 1.wav",
+      "category": "Outdoors",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 1.505,
+      "onset_s": 0.0011,
+      "peak": 0.871781,
+      "t30_broadband_s": 0.425,
+      "t30_by_octave_s": {
+        "125": 0.527,
+        "250": 0.334,
+        "500": 0.346,
+        "1000": 0.489,
+        "2000": 0.479,
+        "4000": 0.354,
+        "8000": 0.268
+      }
+    },
+    {
+      "file": "Outdoors/Public/Streets/PCC 3rd Street Corridor XY Balloon Heavy Denoise (Tail Only).wav",
+      "category": "Outdoors",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 2.204,
+      "onset_s": 0.017,
+      "peak": 0.988501,
+      "t30_broadband_s": 1.1,
+      "t30_by_octave_s": {
+        "125": 0.847,
+        "250": 1.069,
+        "500": 1.291,
+        "1000": 1.496,
+        "2000": 0.939,
+        "4000": 0.683,
+        "8000": 0.496
+      }
+    },
+    {
+      "file": "Outdoors/Public/Streets/PCC 3rd Street Corridor XY Balloon Heavy Denoise.wav",
+      "category": "Outdoors",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 2.204,
+      "onset_s": 0.0004,
+      "peak": 0.988502,
+      "t30_broadband_s": 0.445,
+      "t30_by_octave_s": {
+        "125": 0.486,
+        "250": 0.77,
+        "500": 0.955,
+        "1000": 0.877,
+        "2000": 0.441,
+        "4000": 0.432,
+        "8000": 0.234
+      }
+    },
+    {
+      "file": "Outdoors/Public/Streets/PCC North 300 Level North Terrace Combined Balloon.wav",
+      "category": "Outdoors",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 5.26,
+      "onset_s": 0.0008,
+      "peak": 0.9885,
+      "t30_broadband_s": 1.939,
+      "t30_by_octave_s": {
+        "125": 2.623,
+        "250": 1.983,
+        "500": 1.604,
+        "1000": 2.451,
+        "2000": 1.942,
+        "4000": 1.532,
+        "8000": 0.712
+      }
+    },
+    {
+      "file": "Outdoors/Public/Streets/PCC North 300 Level North Terrace Shotgun Mic Balloon.wav",
+      "category": "Outdoors",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 5.26,
+      "onset_s": 0.0008,
+      "peak": 0.9885,
+      "t30_broadband_s": 2.002,
+      "t30_by_octave_s": {
+        "125": 2.747,
+        "250": 2.085,
+        "500": 1.684,
+        "1000": 2.54,
+        "2000": 1.999,
+        "4000": 1.504,
+        "8000": 0.694
+      }
+    },
+    {
+      "file": "Outdoors/Public/Streets/PCC North 300 Level North Terrace XY Balloon.wav",
+      "category": "Outdoors",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 3.547,
+      "onset_s": 0.0019,
+      "peak": 0.9885,
+      "t30_broadband_s": 1.477,
+      "t30_by_octave_s": {
+        "125": 1.948,
+        "250": 1.684,
+        "500": 1.471,
+        "1000": 1.987,
+        "2000": 1.551,
+        "4000": 1.211,
+        "8000": 0.73
+      }
+    },
+    {
+      "file": "Outdoors/Public/Streets/Suburb Street Distant Bang Snap.wav",
+      "category": "Outdoors",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 1.015,
+      "onset_s": 0.0,
+      "peak": 0.999969,
+      "t30_broadband_s": 0.747,
+      "t30_by_octave_s": {
+        "125": 1.221,
+        "250": 1.232,
+        "500": 1.26,
+        "1000": 1.248,
+        "2000": 0.998,
+        "4000": 0.798,
+        "8000": 0.653
+      }
+    },
+    {
+      "file": "Outdoors/Residential/Apartments/Rome Apartment Alley/Rome Apartment Alley.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.875,
+      "onset_s": 0.0,
+      "peak": 0.535382,
+      "t30_broadband_s": 1.261,
+      "t30_by_octave_s": {
+        "125": 2.083,
+        "250": 1.499,
+        "500": 1.541,
+        "1000": 1.577,
+        "2000": 1.482,
+        "4000": 1.045,
+        "8000": 0.648
+      }
+    },
+    {
+      "file": "Outdoors/Residential/Apartments/Suburban Apartments/Suburban Apartment 1 Avenue Slap.wav",
+      "category": "Outdoors",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.74,
+      "onset_s": 0.007,
+      "peak": 0.970573,
+      "t30_broadband_s": 0.307,
+      "t30_by_octave_s": {
+        "125": 0.162,
+        "250": 0.234,
+        "500": 0.254,
+        "1000": 0.3,
+        "2000": 0.464,
+        "4000": 0.361,
+        "8000": 0.291
+      }
+    },
+    {
+      "file": "Outdoors/Residential/Old Home/Old Home Backyard Click Weird.wav",
+      "category": "Outdoors",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.557,
+      "onset_s": 0.0236,
+      "peak": 1.0,
+      "t30_broadband_s": 0.174,
+      "t30_by_octave_s": {
+        "125": 0.257,
+        "250": 0.305,
+        "500": 0.245,
+        "1000": 0.21,
+        "2000": 0.219,
+        "4000": 0.201,
+        "8000": 0.162
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Hotels/Ballrooms/Orlando Ballroom PA Mono (Tail Only).wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 4.92,
+      "onset_s": 0.2359,
+      "peak": 1.0,
+      "t30_broadband_s": 1.831,
+      "t30_by_octave_s": {
+        "125": 2.186,
+        "250": 2.089,
+        "500": 2.065,
+        "1000": 1.967,
+        "2000": 1.911,
+        "4000": 1.749,
+        "8000": 1.132
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Hotels/Ballrooms/Orlando Ballroom PA Mono.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 4.92,
+      "onset_s": 0.1495,
+      "peak": 1.0,
+      "t30_broadband_s": 0.954,
+      "t30_by_octave_s": {
+        "125": 1.761,
+        "250": 1.544,
+        "500": 1.549,
+        "1000": 1.303,
+        "2000": 1.371,
+        "4000": 1.036,
+        "8000": 0.604
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Hotels/Ballrooms/Palm Ballroom.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 8.783,
+      "onset_s": 0.0002,
+      "peak": 1.0,
+      "t30_broadband_s": 3.907,
+      "t30_by_octave_s": {
+        "125": 2.589,
+        "250": 2.681,
+        "500": 3.853,
+        "1000": 4.959,
+        "2000": 4.538,
+        "4000": 3.196,
+        "8000": 1.885
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Hotels/Ballrooms/Royal Ballroom.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 4.527,
+      "onset_s": 0.0065,
+      "peak": 0.862199,
+      "t30_broadband_s": 1.823,
+      "t30_by_octave_s": {
+        "125": 1.243,
+        "250": 1.587,
+        "500": 1.846,
+        "1000": 2.495,
+        "2000": 2.24,
+        "4000": 1.802,
+        "8000": 0.872
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Hotels/Bathrooms/Lux Hotel Bathroom.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.552,
+      "onset_s": 0.0004,
+      "peak": 0.219403,
+      "t30_broadband_s": 0.494,
+      "t30_by_octave_s": {
+        "125": 0.639,
+        "250": 1.021,
+        "500": 0.78,
+        "1000": 0.62,
+        "2000": 0.528,
+        "4000": 0.495,
+        "8000": 0.391
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Hotels/Bathrooms/Reflective Half Bathroom.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.341,
+      "onset_s": 0.0,
+      "peak": 0.80984,
+      "t30_broadband_s": 0.32,
+      "t30_by_octave_s": {
+        "125": 0.258,
+        "250": 0.401,
+        "500": 0.395,
+        "1000": 0.376,
+        "2000": 0.329,
+        "4000": 0.296,
+        "8000": 0.285
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Hotels/Guest Rooms/Hotel Room 1 XY (Balloon).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 1.116,
+      "onset_s": 0.0007,
+      "peak": 1.0,
+      "t30_broadband_s": 0.462,
+      "t30_by_octave_s": {
+        "125": 0.473,
+        "250": 0.428,
+        "500": 0.465,
+        "1000": 0.5,
+        "2000": 0.506,
+        "4000": 0.46,
+        "8000": 0.392
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Parking Garages/Firenze Parking Garage.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.616,
+      "onset_s": 0.0027,
+      "peak": 0.459452,
+      "t30_broadband_s": 2.231,
+      "t30_by_octave_s": {
+        "125": 1.843,
+        "250": 2.182,
+        "500": 2.316,
+        "1000": 2.308,
+        "2000": 2.201,
+        "4000": 1.943,
+        "8000": 1.55
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Shops/Ancient Wand Shop/Ancient Wand Shop.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.184,
+      "onset_s": 0.0001,
+      "peak": 0.139119,
+      "t30_broadband_s": 0.317,
+      "t30_by_octave_s": {
+        "125": 0.39,
+        "250": 0.363,
+        "500": 0.286,
+        "1000": 0.319,
+        "2000": 0.329,
+        "4000": 0.343,
+        "8000": 0.316
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Shops/Craft Coffee Shop/Craft Coffee Shop Afar.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 1.245,
+      "onset_s": 0.0,
+      "peak": 0.459593,
+      "t30_broadband_s": 0.58,
+      "t30_by_octave_s": {
+        "125": 0.341,
+        "250": 0.43,
+        "500": 0.447,
+        "1000": 0.464,
+        "2000": 0.504,
+        "4000": 0.606,
+        "8000": 0.575
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Shops/Gold Coffee Shop/Gold Coffee Shop Bathroom (Closed).wav",
+      "category": "Rooms",
+      "sample_rate": 192000,
+      "channels": 2,
+      "duration_s": 1.614,
+      "onset_s": 0.0011,
+      "peak": 0.999475,
+      "t30_broadband_s": 0.568,
+      "t30_by_octave_s": {
+        "125": 0.57,
+        "250": 0.584,
+        "500": 0.615,
+        "1000": 0.626,
+        "2000": 0.56,
+        "4000": 0.505,
+        "8000": 0.432
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Shops/Gold Coffee Shop/Gold Coffee Shop Bathroom (Open).wav",
+      "category": "Rooms",
+      "sample_rate": 192000,
+      "channels": 2,
+      "duration_s": 1.598,
+      "onset_s": 0.002,
+      "peak": 0.92045,
+      "t30_broadband_s": 0.501,
+      "t30_by_octave_s": {
+        "125": 0.395,
+        "250": 0.522,
+        "500": 0.58,
+        "1000": 0.579,
+        "2000": 0.523,
+        "4000": 0.483,
+        "8000": 0.378
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Shops/Gold Coffee Shop/Gold Coffee Shop Lobby Corner.wav",
+      "category": "Rooms",
+      "sample_rate": 192000,
+      "channels": 2,
+      "duration_s": 2.407,
+      "onset_s": 0.001,
+      "peak": 0.977021,
+      "t30_broadband_s": 0.847,
+      "t30_by_octave_s": {
+        "125": 0.992,
+        "250": 0.966,
+        "500": 0.955,
+        "1000": 0.867,
+        "2000": 0.882,
+        "4000": 0.813,
+        "8000": 0.653
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Shops/Gold Coffee Shop/Gold Coffee Shop Quiet Room Diffuse.wav",
+      "category": "Rooms",
+      "sample_rate": 192000,
+      "channels": 2,
+      "duration_s": 1.113,
+      "onset_s": 0.0014,
+      "peak": 0.969189,
+      "t30_broadband_s": 0.585,
+      "t30_by_octave_s": {
+        "125": 0.527,
+        "250": 0.586,
+        "500": 0.584,
+        "1000": 0.596,
+        "2000": 0.619,
+        "4000": 0.596,
+        "8000": 0.524
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Shops/Tall Coffee Shop/Tall Coffee Shop Distant.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.5,
+      "onset_s": 0.0007,
+      "peak": 0.15847,
+      "t30_broadband_s": 1.44,
+      "t30_by_octave_s": {
+        "125": 0.931,
+        "250": 1.123,
+        "500": 1.305,
+        "1000": 1.544,
+        "2000": 1.483,
+        "4000": 1.342,
+        "8000": 1.095
+      }
+    },
+    {
+      "file": "Rooms/Commercial/Shops/Tall Coffee Shop/Tall Coffee Shop Lobby.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 1.499,
+      "onset_s": 0.0001,
+      "peak": 0.600523,
+      "t30_broadband_s": 0.916,
+      "t30_by_octave_s": {
+        "125": 1.464,
+        "250": 1.498,
+        "500": 1.301,
+        "1000": 1.058,
+        "2000": 0.976,
+        "4000": 0.942,
+        "8000": 0.79
+      }
+    },
+    {
+      "file": "Rooms/Historical/Landmarks/The Pantheon (Rome)/The Pantheon Optimal.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 9.032,
+      "onset_s": 0.0005,
+      "peak": 0.993526,
+      "t30_broadband_s": 3.884,
+      "t30_by_octave_s": {
+        "125": 4.166,
+        "250": 4.925,
+        "500": 5.098,
+        "1000": 3.623,
+        "2000": 2.804,
+        "4000": 2.408,
+        "8000": 1.383
+      }
+    },
+    {
+      "file": "Rooms/Historical/Landmarks/The Pantheon (Rome)/The Pantheon Raw.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.921,
+      "onset_s": 0.0004,
+      "peak": 0.576129,
+      "t30_broadband_s": 3.221,
+      "t30_by_octave_s": {
+        "125": 4.632,
+        "250": 5.402,
+        "500": 5.66,
+        "1000": 3.665,
+        "2000": 2.432,
+        "4000": 2.129,
+        "8000": 2.035
+      }
+    },
+    {
+      "file": "Rooms/Historical/Religious/Drumheller's Little Church/Drumheller's Little Church.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 1.045,
+      "onset_s": 0.0,
+      "peak": 0.584413,
+      "t30_broadband_s": 0.405,
+      "t30_by_octave_s": {
+        "125": 0.384,
+        "250": 0.326,
+        "500": 0.393,
+        "1000": 0.432,
+        "2000": 0.417,
+        "4000": 0.4,
+        "8000": 0.319
+      }
+    },
+    {
+      "file": "Rooms/Historical/Religious/Sunnybrook Farm Willowdale Church/Sunnybrook Farm Willowdale Church.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.167,
+      "onset_s": 0.0,
+      "peak": 0.972792,
+      "t30_broadband_s": 1.135,
+      "t30_by_octave_s": {
+        "125": 1.236,
+        "250": 1.235,
+        "500": 1.251,
+        "1000": 1.111,
+        "2000": 1.141,
+        "4000": 1.177,
+        "8000": 0.896
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 1 Entry Far.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.445,
+      "onset_s": 0.0,
+      "peak": 1.0,
+      "t30_broadband_s": 0.44,
+      "t30_by_octave_s": {
+        "125": 0.791,
+        "250": 0.699,
+        "500": 0.719,
+        "1000": 0.443,
+        "2000": 0.338,
+        "4000": 0.297,
+        "8000": 0.248
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 1 Entry Near.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.42,
+      "onset_s": 0.0001,
+      "peak": 1.0,
+      "t30_broadband_s": 0.443,
+      "t30_by_octave_s": {
+        "125": 0.531,
+        "250": 0.616,
+        "500": 0.532,
+        "1000": 0.408,
+        "2000": 0.307,
+        "4000": 0.257,
+        "8000": 0.225
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 1 Rear Back Center.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.257,
+      "onset_s": 0.0002,
+      "peak": 1.0,
+      "t30_broadband_s": 0.442,
+      "t30_by_octave_s": {
+        "125": 0.702,
+        "250": 0.647,
+        "500": 0.539,
+        "1000": 0.442,
+        "2000": 0.359,
+        "4000": 0.296,
+        "8000": 0.252
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 1 Rear Back.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.051,
+      "onset_s": 0.0003,
+      "peak": 1.0,
+      "t30_broadband_s": 0.396,
+      "t30_by_octave_s": {
+        "125": 0.678,
+        "250": 0.668,
+        "500": 0.606,
+        "1000": 0.401,
+        "2000": 0.302,
+        "4000": 0.226,
+        "8000": 0.187
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 1 Rear Center.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.2,
+      "onset_s": 0.0004,
+      "peak": 1.0,
+      "t30_broadband_s": 0.644,
+      "t30_by_octave_s": {
+        "125": 0.521,
+        "250": 0.754,
+        "500": 0.608,
+        "1000": 0.446,
+        "2000": 0.357,
+        "4000": 0.316,
+        "8000": 0.263
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 1 Rear Front Center.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.92,
+      "onset_s": 0.0013,
+      "peak": 1.0,
+      "t30_broadband_s": 0.567,
+      "t30_by_octave_s": {
+        "125": 0.887,
+        "250": 0.854,
+        "500": 0.618,
+        "1000": 0.481,
+        "2000": 0.382,
+        "4000": 0.307,
+        "8000": 0.275
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 1 Rear Front.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.524,
+      "onset_s": 0.0026,
+      "peak": 1.0,
+      "t30_broadband_s": 0.49,
+      "t30_by_octave_s": {
+        "125": 0.441,
+        "250": 0.655,
+        "500": 0.617,
+        "1000": 0.472,
+        "2000": 0.371,
+        "4000": 0.321,
+        "8000": 0.275
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 2 Entry Far.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.788,
+      "onset_s": 0.0,
+      "peak": 1.0,
+      "t30_broadband_s": 1.08,
+      "t30_by_octave_s": {
+        "125": 1.665,
+        "250": 1.458,
+        "500": 1.38,
+        "1000": 1.097,
+        "2000": 0.854,
+        "4000": 0.751,
+        "8000": 0.617
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 2 Entry Near.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.0002,
+      "peak": 1.0,
+      "t30_broadband_s": 1.061,
+      "t30_by_octave_s": {
+        "125": 1.604,
+        "250": 1.557,
+        "500": 1.398,
+        "1000": 0.993,
+        "2000": 0.81,
+        "4000": 0.722,
+        "8000": 0.611
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 2 Stair Bottom.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.547,
+      "onset_s": 0.0009,
+      "peak": 1.0,
+      "t30_broadband_s": 0.952,
+      "t30_by_octave_s": {
+        "125": 1.229,
+        "250": 1.498,
+        "500": 1.268,
+        "1000": 1.031,
+        "2000": 0.87,
+        "4000": 0.752,
+        "8000": 0.627
+      }
+    },
+    {
+      "file": "Rooms/Historical/Shelters/Menorcan Spanish Civil War Bunkers/Bunker 2 Stair Top.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.318,
+      "onset_s": 0.0004,
+      "peak": 1.0,
+      "t30_broadband_s": 0.998,
+      "t30_by_octave_s": {
+        "125": 1.458,
+        "250": 1.326,
+        "500": 1.367,
+        "1000": 1.053,
+        "2000": 0.898,
+        "4000": 0.787,
+        "8000": 0.644
+      }
+    },
+    {
+      "file": "Rooms/Public/Arenas/Giant Center/Giant Center Temporary Flown PA Matted Rink Seats (High Gain).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 5.225,
+      "onset_s": 0.0088,
+      "peak": 1.0,
+      "t30_broadband_s": 2.445,
+      "t30_by_octave_s": {
+        "125": 4.178,
+        "250": 3.17,
+        "500": 2.627,
+        "1000": 2.236,
+        "2000": 1.954,
+        "4000": 1.108,
+        "8000": 0.365
+      }
+    },
+    {
+      "file": "Rooms/Public/Arenas/Giant Center/Giant Center Temporary Flown PA Matted Rink Seats (Low Gain).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 5.373,
+      "onset_s": 0.0029,
+      "peak": 1.0,
+      "t30_broadband_s": 2.247,
+      "t30_by_octave_s": {
+        "125": 3.904,
+        "250": 3.226,
+        "500": 2.833,
+        "1000": 2.171,
+        "2000": 1.863,
+        "4000": 1.109,
+        "8000": 0.372
+      }
+    },
+    {
+      "file": "Rooms/Public/Arenas/Giant Center/Giant Center Temporary Flown PA Upper Bleachers (High Gain).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 6.226,
+      "onset_s": 0.0088,
+      "peak": 1.0,
+      "t30_broadband_s": 3.198,
+      "t30_by_octave_s": {
+        "125": 3.736,
+        "250": 2.878,
+        "500": 2.202,
+        "1000": 2.43,
+        "2000": 2.349,
+        "4000": 1.625,
+        "8000": 1.118
+      }
+    },
+    {
+      "file": "Rooms/Public/Arenas/Giant Center/Giant Center Temporary Flown PA Upper Bleachers (Low Gain).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 4.652,
+      "onset_s": 0.0091,
+      "peak": 1.0,
+      "t30_broadband_s": 3.381,
+      "t30_by_octave_s": {
+        "125": 3.969,
+        "250": 3.04,
+        "500": 2.454,
+        "1000": 2.575,
+        "2000": 2.43,
+        "4000": 1.7,
+        "8000": 1.134
+      }
+    },
+    {
+      "file": "Rooms/Public/Colleges & Universities/Missouri State University/MSU Arena Court Seating (Heavy Denoise).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 3.704,
+      "onset_s": 0.0091,
+      "peak": 1.0,
+      "t30_broadband_s": 2.685,
+      "t30_by_octave_s": {
+        "125": 1.862,
+        "250": 2.294,
+        "500": 3.397,
+        "1000": 2.5,
+        "2000": 2.207,
+        "4000": 1.828,
+        "8000": 0.881
+      }
+    },
+    {
+      "file": "Rooms/Public/Colleges & Universities/Missouri State University/MSU Arena Lower Bleachers Rear (Heavy Denoise).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 2.903,
+      "onset_s": 0.0038,
+      "peak": 1.0,
+      "t30_broadband_s": 2.039,
+      "t30_by_octave_s": {
+        "125": 1.289,
+        "250": 1.453,
+        "500": 1.904,
+        "1000": 1.519,
+        "2000": 1.732,
+        "4000": 1.76,
+        "8000": 1.255
+      }
+    },
+    {
+      "file": "Rooms/Public/Colleges & Universities/Missouri State University/MSU Arena Upper Bleachers Rear (Heavy Denoise).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 3.59,
+      "onset_s": 0.0116,
+      "peak": 1.0,
+      "t30_broadband_s": 1.718,
+      "t30_by_octave_s": {
+        "125": 2.015,
+        "250": 2.167,
+        "500": 2.18,
+        "1000": 1.733,
+        "2000": 1.651,
+        "4000": 1.622,
+        "8000": 1.037
+      }
+    },
+    {
+      "file": "Rooms/Public/Colleges & Universities/Missouri State University/MSU Arena Upper Bleachers Side (Heavy Denoise).wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 4.729,
+      "onset_s": 0.008,
+      "peak": 1.0,
+      "t30_broadband_s": 2.646,
+      "t30_by_octave_s": {
+        "125": 2.162,
+        "250": 2.58,
+        "500": 2.519,
+        "1000": 2.138,
+        "2000": 2.107,
+        "4000": 2.021,
+        "8000": 1.774
+      }
+    },
+    {
+      "file": "Rooms/Public/Colleges & Universities/University of Central Florida/Engineering II Atrium Stereo Clap.wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 4.546,
+      "onset_s": 0.0002,
+      "peak": 1.0,
+      "t30_broadband_s": 1.439,
+      "t30_by_octave_s": {
+        "125": 1.343,
+        "250": 1.755,
+        "500": 1.207,
+        "1000": 2.061,
+        "2000": 1.938,
+        "4000": 1.101,
+        "8000": 0.724
+      }
+    },
+    {
+      "file": "Rooms/Public/Colleges & Universities/University of Central Florida/MSB Brick Stairwell Downstairs.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 6.702,
+      "onset_s": 0.0002,
+      "peak": 0.695011,
+      "t30_broadband_s": 2.827,
+      "t30_by_octave_s": {
+        "125": 2.554,
+        "250": 2.791,
+        "500": 4.115,
+        "1000": 3.977,
+        "2000": 2.632,
+        "4000": 1.816,
+        "8000": 1.083
+      }
+    },
+    {
+      "file": "Rooms/Public/Colleges & Universities/University of Central Florida/MSB Brick Stairwell Upstairs.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 5.598,
+      "onset_s": 0.0003,
+      "peak": 0.924761,
+      "t30_broadband_s": 2.869,
+      "t30_by_octave_s": {
+        "125": 5.679,
+        "250": 3.011,
+        "500": 3.476,
+        "1000": 3.514,
+        "2000": 2.855,
+        "4000": 2.187,
+        "8000": 1.431
+      }
+    },
+    {
+      "file": "Rooms/Public/Colleges & Universities/University of Central Florida/Old Audio Engineering Club Room.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.054,
+      "onset_s": 0.0069,
+      "peak": 0.357011,
+      "t30_broadband_s": 0.679,
+      "t30_by_octave_s": {
+        "125": 0.737,
+        "250": 0.701,
+        "500": 0.603,
+        "1000": 0.591,
+        "2000": 0.637,
+        "4000": 0.635,
+        "8000": 0.482
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Fort Worth Convention Center/FWCC Arena Balloon (Tail Only).wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.608,
+      "onset_s": 0.0052,
+      "peak": 1.0,
+      "t30_broadband_s": 2.328,
+      "t30_by_octave_s": {
+        "125": 1.626,
+        "250": 1.534,
+        "500": 1.75,
+        "1000": 1.544,
+        "2000": 1.657,
+        "4000": 1.473,
+        "8000": 1.132
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Fort Worth Convention Center/FWCC Arena Balloon.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.608,
+      "onset_s": 0.0052,
+      "peak": 1.0,
+      "t30_broadband_s": 2.272,
+      "t30_by_octave_s": {
+        "125": 1.62,
+        "250": 1.562,
+        "500": 1.739,
+        "1000": 1.582,
+        "2000": 1.652,
+        "4000": 1.475,
+        "8000": 1.122
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Orange County Convention Center/OCCC Freight Elevator.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.134,
+      "onset_s": 0.0019,
+      "peak": 1.0,
+      "t30_broadband_s": 3.16,
+      "t30_by_octave_s": {
+        "125": 3.203,
+        "250": 3.388,
+        "500": 2.222,
+        "1000": 1.066,
+        "2000": 0.94,
+        "4000": 0.813,
+        "8000": 0.636
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Orange County Convention Center/OCCC Theater Storage Barrier.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.736,
+      "onset_s": 0.0,
+      "peak": 0.987099,
+      "t30_broadband_s": 1.743,
+      "t30_by_octave_s": {
+        "125": 5.36,
+        "250": 3.891,
+        "500": 3.464,
+        "1000": 1.993,
+        "2000": 1.487,
+        "4000": 1.322,
+        "8000": 1.004
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Phoenix Convention Center/PCC North 300 Level Exhibit Hall Combined Balloon Far.wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 11.586,
+      "onset_s": 0.017,
+      "peak": 1.0,
+      "t30_broadband_s": 7.813,
+      "t30_by_octave_s": {
+        "125": 5.904,
+        "250": 6.363,
+        "500": 7.655,
+        "1000": 8.064,
+        "2000": 7.731,
+        "4000": 5.881,
+        "8000": 5.365
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Phoenix Convention Center/PCC North 300 Level Exhibit Hall Shotgun Mic Balloon Far.wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 10.902,
+      "onset_s": 0.0171,
+      "peak": 1.0,
+      "t30_broadband_s": 6.747,
+      "t30_by_octave_s": {
+        "125": 5.809,
+        "250": 5.819,
+        "500": 6.686,
+        "1000": 7.599,
+        "2000": 7.589,
+        "4000": 5.954,
+        "8000": 5.627
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Phoenix Convention Center/PCC North 300 Level Exhibit Hall XY Balloon Far.wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 11.586,
+      "onset_s": 0.0174,
+      "peak": 1.0,
+      "t30_broadband_s": 7.88,
+      "t30_by_octave_s": {
+        "125": 6.016,
+        "250": 6.473,
+        "500": 7.914,
+        "1000": 8.415,
+        "2000": 7.54,
+        "4000": 5.857,
+        "8000": 5.254
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Phoenix Convention Center/PCC North 300 Level Prefunction Hall Combined Balloon Far.wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 6.535,
+      "onset_s": 0.017,
+      "peak": 0.9885,
+      "t30_broadband_s": 3.107,
+      "t30_by_octave_s": {
+        "125": 2.538,
+        "250": 1.988,
+        "500": 1.782,
+        "1000": 2.574,
+        "2000": 3.184,
+        "4000": 3.19,
+        "8000": 3.178
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Phoenix Convention Center/PCC North 300 Level Prefunction Hall Shotgun Mic Balloon Far.wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 6.535,
+      "onset_s": 0.017,
+      "peak": 0.9885,
+      "t30_broadband_s": 3.064,
+      "t30_by_octave_s": {
+        "125": 2.634,
+        "250": 1.993,
+        "500": 1.633,
+        "1000": 2.447,
+        "2000": 3.196,
+        "4000": 3.2,
+        "8000": 3.193
+      }
+    },
+    {
+      "file": "Rooms/Public/Convention Centers/Phoenix Convention Center/PCC North 300 Level Prefunction Hall XY Balloon Far.wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 6.456,
+      "onset_s": 0.0163,
+      "peak": 0.9885,
+      "t30_broadband_s": 3.082,
+      "t30_by_octave_s": {
+        "125": 2.494,
+        "250": 2.065,
+        "500": 2.058,
+        "1000": 2.966,
+        "2000": 3.126,
+        "4000": 3.123,
+        "8000": 3.128
+      }
+    },
+    {
+      "file": "Rooms/Public/Miscellaneous Public/Weston's Backrooms Hall Mono Snap.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 4.386,
+      "onset_s": 0.002,
+      "peak": 0.987631,
+      "t30_broadband_s": 2.395,
+      "t30_by_octave_s": {
+        "125": 0.058,
+        "250": 0.902,
+        "500": 2.467,
+        "1000": 3.179,
+        "2000": 2.984,
+        "4000": 2.191,
+        "8000": 0.903
+      }
+    },
+    {
+      "file": "Rooms/Residential/13th Century Venetian Home/13th Century Venetian Home.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.652,
+      "onset_s": 0.0005,
+      "peak": 0.549919,
+      "t30_broadband_s": 0.63,
+      "t30_by_octave_s": {
+        "125": 0.572,
+        "250": 0.55,
+        "500": 0.657,
+        "1000": 0.661,
+        "2000": 0.654,
+        "4000": 0.641,
+        "8000": 0.548
+      }
+    },
+    {
+      "file": "Rooms/Residential/Arroyo House/Arroyo House Living Room Close A.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.001,
+      "onset_s": 0.0647,
+      "peak": 0.987709,
+      "t30_broadband_s": 0.591,
+      "t30_by_octave_s": {
+        "125": 0.554,
+        "250": 0.559,
+        "500": 0.624,
+        "1000": 0.691,
+        "2000": 0.69,
+        "4000": 0.673,
+        "8000": 0.575
+      }
+    },
+    {
+      "file": "Rooms/Residential/Arroyo House/Arroyo House Living Room Close B.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.718,
+      "onset_s": 0.0638,
+      "peak": 0.789453,
+      "t30_broadband_s": 0.593,
+      "t30_by_octave_s": {
+        "125": 0.492,
+        "250": 0.574,
+        "500": 0.621,
+        "1000": 0.644,
+        "2000": 0.694,
+        "4000": 0.667,
+        "8000": 0.568
+      }
+    },
+    {
+      "file": "Rooms/Residential/Arroyo House/Arroyo House Living Room Far A.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.399,
+      "onset_s": 0.0761,
+      "peak": 0.995824,
+      "t30_broadband_s": 0.669,
+      "t30_by_octave_s": {
+        "125": 0.691,
+        "250": 0.625,
+        "500": 0.701,
+        "1000": 0.755,
+        "2000": 0.749,
+        "4000": 0.705,
+        "8000": 0.621
+      }
+    },
+    {
+      "file": "Rooms/Residential/Arroyo House/Arroyo House Living Room Mid A.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.399,
+      "onset_s": 0.0709,
+      "peak": 0.830075,
+      "t30_broadband_s": 0.628,
+      "t30_by_octave_s": {
+        "125": 0.664,
+        "250": 0.558,
+        "500": 0.584,
+        "1000": 0.712,
+        "2000": 0.713,
+        "4000": 0.689,
+        "8000": 0.598
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Bedroom Stereo 1.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 1.61,
+      "onset_s": 0.0002,
+      "peak": 1.0,
+      "t30_broadband_s": 1.029,
+      "t30_by_octave_s": {
+        "125": 0.959,
+        "250": 0.936,
+        "500": 1.058,
+        "1000": 1.179,
+        "2000": 1.153,
+        "4000": 0.976,
+        "8000": 0.836
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Bedroom Stereo 2.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.0,
+      "onset_s": 0.001,
+      "peak": 1.0,
+      "t30_broadband_s": 0.996,
+      "t30_by_octave_s": {
+        "125": 1.105,
+        "250": 1.067,
+        "500": 1.128,
+        "1000": 1.115,
+        "2000": 1.068,
+        "4000": 0.921,
+        "8000": 0.801
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Foyer Stairwell.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.793,
+      "onset_s": 0.0997,
+      "peak": 0.988553,
+      "t30_broadband_s": 0.597,
+      "t30_by_octave_s": {
+        "125": 0.436,
+        "250": 0.676,
+        "500": 0.745,
+        "1000": 0.812,
+        "2000": 0.783,
+        "4000": 0.648,
+        "8000": 0.522
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Garage Bang Snap Far.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.913,
+      "onset_s": 0.0,
+      "peak": 0.336458,
+      "t30_broadband_s": 0.626,
+      "t30_by_octave_s": {
+        "125": 0.53,
+        "250": 0.443,
+        "500": 0.487,
+        "1000": 0.619,
+        "2000": 0.702,
+        "4000": 0.677,
+        "8000": 0.593
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Garage Bang Snap Near.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.729,
+      "onset_s": 0.0002,
+      "peak": 0.352345,
+      "t30_broadband_s": 0.608,
+      "t30_by_octave_s": {
+        "125": 0.253,
+        "250": 0.362,
+        "500": 0.493,
+        "1000": 0.611,
+        "2000": 0.659,
+        "4000": 0.637,
+        "8000": 0.592
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Living Room Doorway.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.0464,
+      "peak": 0.372011,
+      "t30_broadband_s": 0.766,
+      "t30_by_octave_s": {
+        "125": 0.42,
+        "250": 0.657,
+        "500": 0.875,
+        "1000": 0.941,
+        "2000": 0.851,
+        "4000": 0.802,
+        "8000": 0.662
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Living Room Front.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.0416,
+      "peak": 0.580458,
+      "t30_broadband_s": 0.57,
+      "t30_by_octave_s": {
+        "125": 0.322,
+        "250": 0.433,
+        "500": 0.552,
+        "1000": 0.627,
+        "2000": 0.584,
+        "4000": 0.58,
+        "8000": 0.556
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Living Room Left.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.0401,
+      "peak": 0.802706,
+      "t30_broadband_s": 0.583,
+      "t30_by_octave_s": {
+        "125": 0.249,
+        "250": 0.436,
+        "500": 0.555,
+        "1000": 0.63,
+        "2000": 0.671,
+        "4000": 0.62,
+        "8000": 0.53
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Living Room Rear.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.0465,
+      "peak": 0.553803,
+      "t30_broadband_s": 0.729,
+      "t30_by_octave_s": {
+        "125": 0.364,
+        "250": 0.591,
+        "500": 0.71,
+        "1000": 0.858,
+        "2000": 0.819,
+        "4000": 0.773,
+        "8000": 0.662
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Living Room Right.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.041,
+      "peak": 0.36498,
+      "t30_broadband_s": 0.596,
+      "t30_by_octave_s": {
+        "125": 0.34,
+        "250": 0.462,
+        "500": 0.514,
+        "1000": 0.688,
+        "2000": 0.696,
+        "4000": 0.656,
+        "8000": 0.537
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Master Bathroom.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.992,
+      "onset_s": 0.0087,
+      "peak": 0.970987,
+      "t30_broadband_s": 0.498,
+      "t30_by_octave_s": {
+        "125": 0.591,
+        "250": 0.325,
+        "500": 0.469,
+        "1000": 0.497,
+        "2000": 0.548,
+        "4000": 0.505,
+        "8000": 0.456
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Master Bedroom Light Treatment.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.11,
+      "onset_s": 0.0086,
+      "peak": 0.968346,
+      "t30_broadband_s": 0.311,
+      "t30_by_octave_s": {
+        "125": 0.377,
+        "250": 0.304,
+        "500": 0.323,
+        "1000": 0.344,
+        "2000": 0.347,
+        "4000": 0.331,
+        "8000": 0.293
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Master Bedroom.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 0.946,
+      "onset_s": 0.0726,
+      "peak": 0.997148,
+      "t30_broadband_s": 0.36,
+      "t30_by_octave_s": {
+        "125": 0.263,
+        "250": 0.368,
+        "500": 0.417,
+        "1000": 0.393,
+        "2000": 0.394,
+        "4000": 0.392,
+        "8000": 0.359
+      }
+    },
+    {
+      "file": "Rooms/Residential/College House/College House Office.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.478,
+      "onset_s": 0.0001,
+      "peak": 0.338233,
+      "t30_broadband_s": 0.822,
+      "t30_by_octave_s": {
+        "125": 0.945,
+        "250": 0.99,
+        "500": 0.759,
+        "1000": 0.78,
+        "2000": 0.915,
+        "4000": 0.836,
+        "8000": 0.734
+      }
+    },
+    {
+      "file": "Rooms/Residential/Colonial House/Colonial Bedroom (Light Treatment).wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.5,
+      "onset_s": 0.0315,
+      "peak": 0.655221,
+      "t30_broadband_s": 0.292,
+      "t30_by_octave_s": {
+        "125": 0.338,
+        "250": 0.343,
+        "500": 0.384,
+        "1000": 0.384,
+        "2000": 0.348,
+        "4000": 0.355,
+        "8000": 0.299
+      }
+    },
+    {
+      "file": "Rooms/Residential/Colonial House/Colonial Bedroom (Mid Treatment).wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.5,
+      "onset_s": 0.0344,
+      "peak": 0.851869,
+      "t30_broadband_s": 0.189,
+      "t30_by_octave_s": {
+        "125": 0.276,
+        "250": 0.225,
+        "500": 0.286,
+        "1000": 0.256,
+        "2000": 0.219,
+        "4000": 0.246,
+        "8000": 0.201
+      }
+    },
+    {
+      "file": "Rooms/Residential/Colonial House/Colonial Bedroom (No Treatment).wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.5,
+      "onset_s": 0.0315,
+      "peak": 0.657215,
+      "t30_broadband_s": 0.346,
+      "t30_by_octave_s": {
+        "125": 0.325,
+        "250": 0.359,
+        "500": 0.441,
+        "1000": 0.48,
+        "2000": 0.46,
+        "4000": 0.437,
+        "8000": 0.354
+      }
+    },
+    {
+      "file": "Rooms/Residential/Miscellaneous Residential/Paul's Place Mono Clap.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 1.532,
+      "onset_s": 0.0,
+      "peak": 1.0,
+      "t30_broadband_s": 1.044,
+      "t30_by_octave_s": {
+        "125": 1.966,
+        "250": 1.648,
+        "500": 1.061,
+        "1000": 1.036,
+        "2000": 1.009,
+        "4000": 0.993,
+        "8000": 0.901
+      }
+    },
+    {
+      "file": "Rooms/Residential/Miscellaneous Residential/Tile Dormitory Clap.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.712,
+      "onset_s": 0.0032,
+      "peak": 1.0,
+      "t30_broadband_s": 1.373,
+      "t30_by_octave_s": {
+        "125": 1.523,
+        "250": 1.599,
+        "500": 1.459,
+        "1000": 1.467,
+        "2000": 1.594,
+        "4000": 1.393,
+        "8000": 0.996
+      }
+    },
+    {
+      "file": "Rooms/Residential/Miscellaneous Residential/Unknown House 1 Lobby.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.93,
+      "onset_s": 0.0015,
+      "peak": 1.0,
+      "t30_broadband_s": 0.344,
+      "t30_by_octave_s": {
+        "125": 0.265,
+        "250": 0.311,
+        "500": 0.257,
+        "1000": 0.355,
+        "2000": 0.398,
+        "4000": 0.339,
+        "8000": 0.284
+      }
+    },
+    {
+      "file": "Rooms/Residential/Old Home/Old Home AC Intake Vent.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.0348,
+      "peak": 0.999701,
+      "t30_broadband_s": 0.155,
+      "t30_by_octave_s": {
+        "125": 0.165,
+        "250": 0.195,
+        "500": 0.418,
+        "1000": 0.276,
+        "2000": 0.146,
+        "4000": 0.1,
+        "8000": 0.105
+      }
+    },
+    {
+      "file": "Rooms/Residential/Old Home/Old Home Fireplace.wav",
+      "category": "Rooms",
+      "sample_rate": 96000,
+      "channels": 2,
+      "duration_s": 0.897,
+      "onset_s": 0.0,
+      "peak": 0.531401,
+      "t30_broadband_s": 0.141,
+      "t30_by_octave_s": {
+        "125": 0.207,
+        "250": 0.145,
+        "500": 0.106,
+        "1000": 0.103,
+        "2000": 0.097,
+        "4000": 0.108,
+        "8000": 0.077
+      }
+    },
+    {
+      "file": "Rooms/Residential/Old Home/Old Home Guest Bath Towel Closet.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.273,
+      "onset_s": 0.0354,
+      "peak": 0.999304,
+      "t30_broadband_s": 0.109,
+      "t30_by_octave_s": {
+        "125": 0.177,
+        "250": 0.132,
+        "500": 0.068,
+        "1000": 0.051,
+        "2000": 0.071,
+        "4000": 0.086,
+        "8000": 0.085
+      }
+    },
+    {
+      "file": "Rooms/Residential/Old Home/Old Home Guest Bath Tub Resonator.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.478,
+      "onset_s": 0.0359,
+      "peak": 1.0,
+      "t30_broadband_s": 0.308,
+      "t30_by_octave_s": {
+        "125": 0.395,
+        "250": 0.278,
+        "500": 0.308,
+        "1000": 0.337,
+        "2000": 0.266,
+        "4000": 0.239,
+        "8000": 0.221
+      }
+    },
+    {
+      "file": "Rooms/Residential/Old Home/Old Home Guest Bath.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.671,
+      "onset_s": 0.0386,
+      "peak": 0.999791,
+      "t30_broadband_s": 0.274,
+      "t30_by_octave_s": {
+        "125": 0.254,
+        "250": 0.431,
+        "500": 0.344,
+        "1000": 0.308,
+        "2000": 0.282,
+        "4000": 0.286,
+        "8000": 0.262
+      }
+    },
+    {
+      "file": "Rooms/Residential/Old Home/Old Home Hallway Far.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.819,
+      "onset_s": 0.049,
+      "peak": 0.999413,
+      "t30_broadband_s": 0.502,
+      "t30_by_octave_s": {
+        "125": 0.512,
+        "250": 0.549,
+        "500": 0.602,
+        "1000": 0.573,
+        "2000": 0.487,
+        "4000": 0.469,
+        "8000": 0.41
+      }
+    },
+    {
+      "file": "Rooms/Residential/Old Home/Old Home Hallway Near.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.778,
+      "onset_s": 0.0363,
+      "peak": 0.999667,
+      "t30_broadband_s": 0.439,
+      "t30_by_octave_s": {
+        "125": 0.432,
+        "250": 0.53,
+        "500": 0.59,
+        "1000": 0.532,
+        "2000": 0.401,
+        "4000": 0.405,
+        "8000": 0.331
+      }
+    },
+    {
+      "file": "Rooms/Residential/Old Home/Old Home Living Room.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.684,
+      "onset_s": 0.0371,
+      "peak": 0.999077,
+      "t30_broadband_s": 0.255,
+      "t30_by_octave_s": {
+        "125": 0.329,
+        "250": 0.467,
+        "500": 0.381,
+        "1000": 0.319,
+        "2000": 0.33,
+        "4000": 0.306,
+        "8000": 0.213
+      }
+    },
+    {
+      "file": "Rooms/Residential/Ranch House/Ranch House Bathroom 1 A.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.8,
+      "onset_s": 0.033,
+      "peak": 1.0,
+      "t30_broadband_s": 0.412,
+      "t30_by_octave_s": {
+        "125": 0.332,
+        "250": 0.45,
+        "500": 0.467,
+        "1000": 0.413,
+        "2000": 0.414,
+        "4000": 0.401,
+        "8000": 0.374
+      }
+    },
+    {
+      "file": "Rooms/Residential/Ranch House/Ranch House Bathroom 1 B.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 4.499,
+      "onset_s": 0.0333,
+      "peak": 0.995987,
+      "t30_broadband_s": 0.369,
+      "t30_by_octave_s": {
+        "125": 0.3,
+        "250": 0.339,
+        "500": 0.408,
+        "1000": 0.481,
+        "2000": 0.434,
+        "4000": 0.376,
+        "8000": 0.369
+      }
+    },
+    {
+      "file": "Rooms/Residential/Ranch House/Ranch House Bedroom A.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 3.0,
+      "onset_s": 0.064,
+      "peak": 0.941043,
+      "t30_broadband_s": 0.526,
+      "t30_by_octave_s": {
+        "125": 0.386,
+        "250": 0.432,
+        "500": 0.518,
+        "1000": 0.653,
+        "2000": 0.689,
+        "4000": 0.643,
+        "8000": 0.502
+      }
+    },
+    {
+      "file": "Rooms/Residential/Ranch House/Ranch House Hall 1 A Closed.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 2.163,
+      "onset_s": 0.0521,
+      "peak": 1.0,
+      "t30_broadband_s": 0.739,
+      "t30_by_octave_s": {
+        "125": 0.446,
+        "250": 0.617,
+        "500": 0.952,
+        "1000": 0.849,
+        "2000": 0.765,
+        "4000": 0.675,
+        "8000": 0.591
+      }
+    },
+    {
+      "file": "Rooms/Residential/Ranch House/Ranch House Hall 1 A Open.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.952,
+      "onset_s": 0.0521,
+      "peak": 0.987303,
+      "t30_broadband_s": 0.55,
+      "t30_by_octave_s": {
+        "125": 0.435,
+        "250": 0.532,
+        "500": 0.694,
+        "1000": 0.648,
+        "2000": 0.578,
+        "4000": 0.529,
+        "8000": 0.48
+      }
+    },
+    {
+      "file": "Rooms/Residential/Ranch House/Ranch House Hall 1 B Closed.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 1.029,
+      "onset_s": 0.0507,
+      "peak": 1.0,
+      "t30_broadband_s": 0.846,
+      "t30_by_octave_s": {
+        "125": 1.756,
+        "250": 0.642,
+        "500": 0.918,
+        "1000": 0.927,
+        "2000": 0.792,
+        "4000": 0.669,
+        "8000": 0.614
+      }
+    },
+    {
+      "file": "Rooms/Residential/Ranch House/Ranch House Hall 1 B Open.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 0.955,
+      "onset_s": 0.0506,
+      "peak": 0.971056,
+      "t30_broadband_s": 0.611,
+      "t30_by_octave_s": {
+        "125": 0.531,
+        "250": 0.526,
+        "500": 0.665,
+        "1000": 0.603,
+        "2000": 0.615,
+        "4000": 0.539,
+        "8000": 0.499
+      }
+    },
+    {
+      "file": "Rooms/Residential/Ranch House/Ranch House Open Living Room.wav",
+      "category": "Rooms",
+      "sample_rate": 48000,
+      "channels": 2,
+      "duration_s": 4.751,
+      "onset_s": 0.0449,
+      "peak": 0.995344,
+      "t30_broadband_s": 0.624,
+      "t30_by_octave_s": {
+        "125": 0.387,
+        "250": 0.669,
+        "500": 0.653,
+        "1000": 0.62,
+        "2000": 0.664,
+        "4000": 0.618,
+        "8000": 0.539
+      }
+    },
+    {
+      "file": "Rooms/Residential/Villa 10/Villa 10 Hall Distant.wav",
+      "category": "Rooms",
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration_s": 2.562,
+      "onset_s": 0.0028,
+      "peak": 0.149458,
+      "t30_broadband_s": 1.039,
+      "t30_by_octave_s": {
+        "125": 1.038,
+        "250": 0.932,
+        "500": 1.071,
+        "1000": 1.069,
+        "2000": 1.049,
+        "4000": 1.01,
+        "8000": 0.889
+      }
+    }
+  ]
+}
