@@ -27,6 +27,7 @@ Routes
   POST /api/project/<p>/render             start pipeline.py on the project's score; returns the job
   GET  /api/jobs/<id>                      {state, returncode, log}
   GET  /api/fx-library                     the effect library and the shipped chain presets
+  GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
 import argparse
@@ -44,6 +45,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402  (puts scripts/ on sys.path)
 import edits  # noqa: E402
 import jobs  # noqa: E402
+import layouts  # noqa: E402
 import projects  # noqa: E402
 import session  # noqa: E402
 
@@ -126,12 +128,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get(self, parts):
         if parts[:1] == ['api']:
+            q = parse_qs(urlparse(self.path).query)
             if parts[1:] == ['projects']:
                 return self._send(200, projects.list_projects())
             if parts[1:] == ['fx-library']:
                 return self._send(200, session._fx_library())
+            if parts[1:] == ['layouts']:
+                return self._send(200, layouts.list_layouts((q.get('project') or [None])[0]))
             if len(parts) == 3 and parts[1] == 'project':
-                q = parse_qs(urlparse(self.path).query)
                 return self._send(200, session.session(parts[2], (q.get('score') or [None])[0]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'telemetry':
                 return self._file(os.path.join(projects.project_dir(parts[2]), 'stems', 'telemetry.json'))

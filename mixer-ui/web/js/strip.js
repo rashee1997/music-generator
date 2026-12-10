@@ -24,7 +24,7 @@ export function h(tag, attrs = {}, ...kids) {
 const BADGE = { live: ['live', 'Heard as the render will do it'], approx: ['≈', 'Close, not identical: render to hear the real thing'],
   offline: ['render', 'Not playable in the browser: passes dry here, the render applies it'] };
 
-function slider(label, value, min, max, step, unit, onInput, onCommit, hint) {
+export function slider(label, value, min, max, step, unit, onInput, onCommit, hint) {
   const num = h('input', { type: 'number', value: fmtNum(value), min, max, step, class: 'num' });
   const rng = h('input', { type: 'range', value, min, max, step });
   const set = (v, commit) => { v = Math.max(min, Math.min(max, +v)); rng.value = v; num.value = fmtNum(v); onInput(v); if (commit) onCommit && onCommit(); };

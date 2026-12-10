@@ -122,3 +122,34 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .keyhead { display: flex; align-items: center; gap: 4px; font-size: 12px; margin-bottom: 2px; }
 .keyhead .grow { flex: 1; }
 .keyrow .sub { font-size: 11px; color: #8f99b5; margin-bottom: 4px; }
+
+/* speaker layouts as tabs over the stage */
+.tabs { display: flex; gap: 2px; padding: 4px 6px 0; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+.tabs button { border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; background: var(--panel2); color: var(--sub); padding: 3px 10px; white-space: nowrap; font-size: 12px; }
+.tabs button.on { background: var(--bg, #0e1220); color: var(--text, #e8ecf7); border-color: var(--accent); }
+.tabs button .n { margin-left: 5px; padding: 0 5px; border-radius: 8px; background: #ff6b6b; color: #111; font-weight: 700; font-size: 11px; }
+.tabs button .fault { margin-left: 4px; color: #ffb84d; }
+.light.lit[data-k=rig] i { background: #ff8a5b; box-shadow: 0 0 8px #ff8a5b; }
+.k-rig { border-left-color: #ff8a5b; }
+.issue .sub { color: var(--sub); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+
+/* the one-click fix inside a card, and the Before/After bar while a fix is previewed */
+.issue .fixrow { display: flex; gap: 6px; align-items: center; margin-top: 5px; flex-wrap: wrap; }
+.issue .fixrow button { font-size: 12px; padding: 2px 8px; }
+.issue .fixrow .what { color: var(--sub); font-size: 12px; flex: 1 1 100%; }
+#fixbar { margin: 0 8px 6px; padding: 8px; border-radius: 8px; border: 1px solid var(--accent); background: #18203a; }
+#fixbar .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+#fixbar .ab button.on { background: var(--accent); color: #0b0f1c; }
+#fixbar .warn { color: #ffb84d; font-size: 12px; margin-top: 4px; }
+
+/* stem isolation */
+#isofocus { margin: 0 8px 6px; padding: 4px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--accent); font-size: 12px; display: flex; gap: 6px; align-items: center; }
+#isofocus button { margin-left: auto; padding: 0 6px; }
+.tl-name.iso { background: #1d2337; }
+.tl-name.dim { opacity: .45; }
+
+/* speaker setup in the master panel */
+.spk { display: grid; grid-template-columns: 44px repeat(3, 1fr) 54px 22px 22px; gap: 4px; align-items: center; font-size: 12px; margin: 2px 0; }
+.spk input[type=number] { width: 100%; }
+.spk.head { color: var(--sub); }
+.spk button.on { background: #ff6b6b; color: #111; }

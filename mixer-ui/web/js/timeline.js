@@ -68,6 +68,7 @@ export function createTimeline(wrap, cb) {
       class: `tl-name ${t.name === selected ? 'sel' : ''} ${t._mute ? 'muted' : ''}`, style: `height:${rowH}px`,
       title: `${t.name}\n${t.instrument} · ${t.role || '?'}${t.stem ? '' : ' · no stem'}`,
       onclick: () => cb.onSelect && cb.onSelect(t),
+      onmouseenter: () => hover(t), onmouseleave: () => hover(null),
     },
     h('span', { class: 'tl-dot', style: `background:${colorOf(t)}` }),
     h('span', { class: 'tl-nm' }, t.name),
@@ -269,19 +270,31 @@ export function createTimeline(wrap, cb) {
   }
   function scrollBy(dt) { const span = view.t1 - view.t0; view.t0 = Math.max(0, view.t0 + dt); view.t1 = view.t0 + span; draw(); }
 
+  // hovering a part (its name or its lane) tells the page, which isolates it on the stage and in the issue list
+  let hovered = null;
+  function hover(t) { if (t !== hovered) { hovered = t; cb.onHover && cb.onHover(t); } }
+
+  // the ruler and the room strip scrub: the playhead follows the pointer, so a room change is crossed at the speed of
+  // the hand and the stage box and the room crossfade follow it. Shift+drag there pans; everywhere else a drag pans.
   function attach(c, rowOf) {
     c.addEventListener('pointerdown', (ev) => {
       const r = c.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
       const st = { x: ev.clientX, t0: view.t0, t1: view.t1, moved: false };
+      const scrub = c === top && !ev.shiftKey && ev.button === 0;
+      if (scrub) { cb.onSeek && cb.onSeek(Math.max(0, T(x)), { scrub: true }); }
+      let lastX = x;
       const move = (e) => {
+        lastX = e.clientX - r.left;
         const dx = e.clientX - st.x;
         if (Math.abs(dx) > 4) st.moved = true;
         if (!st.moved) return;
+        if (scrub) { cb.onSeek && cb.onSeek(Math.max(0, Math.min(S ? S.duration_s : 1e9, T(e.clientX - r.left))), { scrub: true }); return; }
         const dt = dx / W() * (st.t1 - st.t0);
         view.t0 = Math.max(0, st.t0 - dt); view.t1 = view.t0 + (st.t1 - st.t0); draw();
       };
       const up = () => {
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+        if (scrub) { cb.onSeek && cb.onSeek(Math.max(0, Math.min(S ? S.duration_s : 1e9, T(st.moved ? lastX : x))), { scrub: false }); return; }
         if (st.moved) return;
         cb.onSeek && cb.onSeek(Math.max(0, T(x)));
         if (rowOf) { const t = rowOf(y); if (t) cb.onSelect && cb.onSelect(t); }
@@ -299,6 +312,9 @@ export function createTimeline(wrap, cb) {
   }
   attach(top, null); attach(bot, null);
   attach(lanes, (y) => (S ? S.tracks[Math.floor(y / rowH)] : null));
+  lanes.addEventListener('pointermove', (ev) => { if (S && !ev.buttons) hover(S.tracks[Math.floor((ev.clientY - lanes.getBoundingClientRect().top) / rowH)] || null); });
+  lanes.addEventListener('pointerleave', () => hover(null));
+  top.style.cursor = 'ew-resize';
 
   new ResizeObserver(() => draw()).observe(root);
 

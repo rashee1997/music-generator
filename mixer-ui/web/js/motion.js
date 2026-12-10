@@ -127,3 +127,20 @@ export function sampled(fn, duration, hop) {
   for (let t = 0; t <= duration + 1e-9; t += hop) out.push(fn(t));
   return out;
 }
+
+// The room as it is heard at t: every scene's box and decay weighted by sceneWeights (what the audio crossfade does),
+// so a fade between a 5 m tunnel and a 40 m straight is drawn as a box that widens with the sound.
+export function blendScene(scenes, t) {
+  if (!scenes || !scenes.length) return null;
+  const w = sceneWeights(scenes, t), withGeo = scenes.map((s, i) => [s, w[i] || 0]).filter(([s, x]) => s.geometry && x > 0);
+  const top = scenes[w.indexOf(Math.max(...w))];
+  if (!withGeo.length) return top;
+  const tot = withGeo.reduce((a, [, x]) => a + x, 0) || 1, mix = (f) => withGeo.reduce((a, [s, x]) => a + f(s) * x, 0) / tot;
+  const fading = withGeo.length > 1;
+  return Object.assign({}, top, {
+    label: fading ? withGeo.map(([s]) => s.label).join(' → ') : top.label,
+    rt60: mix((s) => s.rt60 || 0),
+    geometry: { width_m: mix((s) => s.geometry.width_m), depth_m: mix((s) => s.geometry.depth_m), height_m: mix((s) => s.geometry.height_m),
+      listener: { x: mix((s) => s.geometry.listener.x), y: mix((s) => s.geometry.listener.y), z: mix((s) => s.geometry.listener.z) } },
+  });
+}

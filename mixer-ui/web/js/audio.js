@@ -19,6 +19,8 @@
 
 import { buildEffect, dbToGain, makeIR } from './fx.js';
 import { sceneWeights } from './motion.js';
+import { mains, vbap } from './layouts.js';
+import { buildRig, lr4 } from './rig.js';
 
 const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [{ name: 'cutoff', defaultValue: 22050, minValue: 10, maxValue: 96000, automationRate: 'k-rate' }]; }
@@ -167,7 +169,11 @@ export class AudioEngine {
     const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = ret.lowpass_hz || 7500;
     const rls = ctx.createBiquadFilter(); rls.type = 'lowshelf'; rls.frequency.value = 250; rls.gain.value = ret.low_gain_db ?? -3;
     const roomIn = ctx.createGain();
-    rhp.connect(rlp); rlp.connect(rls); rls.connect(input);
+    rhp.connect(rlp); rlp.connect(rls);
+    // on a speaker layout the parts and the room return go to the virtual loudspeakers (rig.js), which feed the master
+    if (this.rig) this.rig.dispose();
+    this.rig = this.rigSpec ? buildRig(ctx, this.rigSpec.L, this.rigSpec.I, input, this.rigSpec.c) : null;
+    rls.connect(this.rig ? this.rig.reverbIn : input);
     // one room, or one per scene (hoa.HoaBus._states): each scene's decay is the engine's late_cfg (Eyring for "auto"),
     // its level relative to the first room's late level, its weight over time hoa.scene_weights
     const scenes = this.scenes();
@@ -194,7 +200,8 @@ export class AudioEngine {
     const m = this.master, sc = this.scenes();
     if (!m) return;
     const w = sc.length > 1 ? sceneWeights(sc, t) : [1];
-    m.rooms.forEach((r, i) => { r.w.gain.cancelScheduledValues(0); r.w.gain.value = (w[i] || 0) * r.lvl; });
+    const now = this.ctx.currentTime;            // a short glide, so scrubbing across a scene change is a crossfade, not a click
+    m.rooms.forEach((r, i) => { r.w.gain.cancelScheduledValues(0); r.w.gain.setTargetAtTime((w[i] || 0) * r.lvl, now, 0.015); });
   }
 
   scheduleRooms(from, when) {
@@ -206,8 +213,17 @@ export class AudioEngine {
       const w = sceneWeights(sc, from + j / CURVE_HZ);
       m.rooms.forEach((r, i) => { curves[i][j] = (w[i] || 0) * r.lvl; });
     }
-    m.rooms.forEach((r, i) => { r.w.gain.cancelScheduledValues(0); r.w.gain.setValueCurveAtTime(curves[i], when, (n - 1) / CURVE_HZ); });
+    const now = this.ctx.currentTime;          // glide to the curve's start, so a seek while playing crossfades the rooms
+    m.rooms.forEach((r, i) => {
+      r.w.gain.cancelScheduledValues(0); r.w.gain.setTargetAtTime(curves[i][0], now, 0.015);
+      r.w.gain.setValueCurveAtTime(curves[i], Math.max(when, now + 0.02), (n - 1) / CURVE_HZ);
+    });
   }
+
+  // spec: {L (layout), I (the room as installed), c (speed of sound)} or null for the stereo/headphone mix
+  setRig(spec) { this.rigSpec = spec; this.rebuildAll(); }
+
+  speakerDb(name) { return this.rig ? this.rig.level(name) : -100; }
 
   setMasterChain(chain) { this.masterChain = chain; this.rebuildAll(); }
 
@@ -273,8 +289,23 @@ export class AudioEngine {
       to(ctx.createIIRFilter([1 - a], [1, -a]));
     }
     const dg = ctx.createGain(); dg.gain.value = directGain(d, law); to(dg);
-    let panner = null, gl = null, gr = null;
-    if (this.route === 'headphones') {
+    let panner = null, gl = null, gr = null, spk = null;
+    if (this.rig) {
+      // LayoutBus.add: one mono feed; the LFE roles split at the crossover; the mains by VBAP over the layout's speakers
+      const mono = ctx.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; mono.channelInterpretation = 'speakers';
+      to(mono);
+      let feed = mono;
+      if (this.rig.roles.has(t.role) && this.rig.crossover) {
+        const hp = lr4(ctx, 'high', this.rig.crossover); mono.connect(hp.input); feed = hp.output;
+        mono.connect(this.rig.lfeIn);
+      }
+      spk = {};
+      const g0 = vbap(az, el, mains(this.rig.L));
+      for (const s of mains(this.rig.L)) {
+        if (!path && !g0[s.name]) continue;
+        const g = ctx.createGain(); g.gain.value = g0[s.name] || 0; feed.connect(g); g.connect(this.rig.inputs[s.name]); spk[s.name] = g;
+      }
+    } else if (this.route === 'headphones') {
       panner = ctx.createPanner();
       panner.panningModel = 'HRTF'; panner.distanceModel = 'linear'; panner.rolloffFactor = 0;   // distance: the engine's law
       const [x, y, z] = dirXYZ(az, el);
@@ -289,11 +320,11 @@ export class AudioEngine {
       node.connect(split); split.connect(gl, 0); split.connect(gr, 1); gl.connect(merge, 0, 0); gr.connect(merge, 0, 1);
       node = merge;
     }
-    node.connect(this.master.input);
+    if (!this.rig) node.connect(this.master.input);
     const send = ctx.createGain(); send.gain.value = sendLevel(Object.assign({}, v, { spatial: path ? here : sp }), mix);
     mute.connect(send); send.connect(this.master.roomIn);
     const chain = { input, out: node, send, meter, mute, level, effects, buf: new Float32Array(1024),
-      motion: path ? { path, air, dg, panner, gl, gr, v } : null };
+      motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null };
     this.chains.set(t.name, chain);
     if (this.playing) {
       effects.forEach((e) => e.schedule(this.position(), ctx.currentTime));
@@ -307,8 +338,10 @@ export class AudioEngine {
     const m = c.motion, ctx = this.ctx, mix = this.session.mix || {}, law = mix.distance_law || {};
     const end = (this.session.duration_s || 0) + 2, n = Math.max(2, Math.ceil((end - from) * CURVE_HZ)), dur = (n - 1) / CURVE_HZ;
     const air = new Float32Array(n), dg = new Float32Array(n), snd = new Float32Array(n), a1 = new Float32Array(n), a2 = new Float32Array(n), a3 = new Float32Array(n);
+    const sc = m.spk ? Object.fromEntries(Object.keys(m.spk).map((k) => [k, new Float32Array(n)])) : null;
     for (let j = 0; j < n; j++) {
       const p = m.path(from + j / CURVE_HZ), d = Math.max(0.5, p.distance);
+      if (sc) { const g = vbap(p.azimuth, p.elevation, mains(this.rig.L)); for (const k of Object.keys(sc)) sc[k][j] = g[k] || 0; }
       air[j] = airCutoff(d, law, ctx.sampleRate) || (this.worklet ? ctx.sampleRate / 2 : ctx.sampleRate * 0.45);
       dg[j] = directGain(d, law);
       snd[j] = sendLevel(Object.assign({}, m.v, { spatial: p }), mix);
@@ -320,7 +353,8 @@ export class AudioEngine {
     const curve = (param, arr) => { param.cancelScheduledValues(0); param.setValueCurveAtTime(arr, when, dur); };
     if (m.air) curve(m.air instanceof AudioWorkletNode ? m.air.parameters.get('cutoff') : m.air.frequency, air);
     curve(m.dg.gain, dg); curve(c.send.gain, snd);
-    if (m.panner) { curve(m.panner.positionX, a1); curve(m.panner.positionY, a2); curve(m.panner.positionZ, a3); } else { curve(m.gl.gain, a1); curve(m.gr.gain, a2); }
+    if (sc) for (const k of Object.keys(sc)) curve(m.spk[k].gain, sc[k]);
+    else if (m.panner) { curve(m.panner.positionX, a1); curve(m.panner.positionY, a2); curve(m.panner.positionZ, a3); } else { curve(m.gl.gain, a1); curve(m.gr.gain, a2); }
   }
 
   // Stop the curves and leave every moving part where it is at `t`.
@@ -332,7 +366,7 @@ export class AudioEngine {
       if (m.air) set(m.air instanceof AudioWorkletNode ? m.air.parameters.get('cutoff') : m.air.frequency,
         airCutoff(d, law, this.ctx.sampleRate) || (this.worklet ? this.ctx.sampleRate / 2 : this.ctx.sampleRate * 0.45));
       set(m.dg.gain, directGain(d, law)); set(c.send.gain, sendLevel(Object.assign({}, m.v, { spatial: p }), mix));
-      if (m.panner) { const [x, y, z] = dirXYZ(p.azimuth, p.elevation); set(m.panner.positionX, x); set(m.panner.positionY, y); set(m.panner.positionZ, z); } else {
+      if (m.spk) { const g = vbap(p.azimuth, p.elevation, mains(this.rig.L)); for (const k of Object.keys(m.spk)) set(m.spk[k].gain, g[k] || 0); } else if (m.panner) { const [x, y, z] = dirXYZ(p.azimuth, p.elevation); set(m.panner.positionX, x); set(m.panner.positionY, y); set(m.panner.positionZ, z); } else {
         const th = (Math.max(-1, Math.min(1, Math.sin(p.azimuth * Math.PI / 180))) + 1) * Math.PI / 4;
         set(m.gl.gain, Math.cos(th) * Math.SQRT2); set(m.gr.gain, Math.sin(th) * Math.SQRT2);
       }

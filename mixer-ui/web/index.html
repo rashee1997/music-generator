@@ -44,6 +44,7 @@
 <main>
   <section id="stagewrap">
     <div class="panelhead">Stage <span id="stagekind" class="sub"></span><span class="sub grow right">drag to move · Shift+drag for height · right-drag to turn</span></div>
+    <div id="rigtabs" class="tabs" title="Hear and check the mix on a loudspeaker layout from the engine's layout presets"></div>
     <div id="stage"></div>
   </section>
   <section id="issues">
@@ -53,7 +54,10 @@
       <div class="light" data-k="crowd" title="Two parts stand in the same spot and blur"><i></i>Crowded <b>0</b></div>
       <div class="light" data-k="bleed" title="An echo is still ringing when the next part hits"><i></i>Echo bleed <b>0</b></div>
       <div class="light" data-k="clutter" title="Too many parts at once"><i></i>Too busy <b>0</b></div>
+      <div class="light" data-k="rig" hidden title="What goes wrong on the chosen loudspeaker layout, and in the room as installed"><i></i>Speakers <b>0</b></div>
     </div>
+    <div id="isofocus" hidden></div>
+    <div id="fixbar" hidden></div>
     <div id="issue-list"></div>
   </section>
   <aside id="strip"><div class="note">Choose a project to start.</div></aside>

@@ -61,35 +61,73 @@ function threeStage(THREE, el, cb) {
   scene.add(room);
   const box = new THREE.Group(); scene.add(box);
   const paths = new THREE.Group(); scene.add(paths);
-  let roomKey = null;
+
   const crowdLines = new THREE.Group(); scene.add(crowdLines);
   const items = new Map();
   let selected = null, drag = null;
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 
+  // one unit box, scaled and moved every frame: while the playhead crosses a scene change the box morphs with the
+  // same weights the audio crossfades with (motion.sceneWeights), so what is seen is what is heard
+  const boxEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+    new THREE.LineBasicMaterial({ color: 0xb4bcff, transparent: true, opacity: 0.85 }));
+  const boxFloor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0x6f7cff, transparent: true, opacity: 0.08, side: THREE.DoubleSide }));
+  let boxLabel = null, boxText = '';
+  box.add(boxEdges, boxFloor);
   function setRoom(sc) {
-    const g = sc && sc.geometry, k = g ? JSON.stringify([g, sc.label]) : null;
-    if (k === roomKey) return;
-    roomKey = k; box.clear(); room.visible = !g;
+    const g = sc && sc.geometry;
+    box.visible = !!g; room.visible = !g;
     if (!g) return;
     const L = g.listener, x0 = -L.x, x1 = g.width_m - L.x, y0 = -L.z, y1 = g.height_m - L.z, z0 = L.y, z1 = -(g.depth_m - L.y);
-    const geo = new THREE.BoxGeometry(x1 - x0, y1 - y0, Math.abs(z1 - z0));
-    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xb4bcff, transparent: true, opacity: 0.85 }));
-    edges.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, Math.abs(z1 - z0)).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0x6f7cff, transparent: true, opacity: 0.08, side: THREE.DoubleSide }));
-    floor.position.set((x0 + x1) / 2, y0 + 0.01, (z0 + z1) / 2);
-    const lab = label(THREE, `${sc.label} · ${g.width_m}×${g.depth_m}×${g.height_m} m · ${sc.rt60 ?? '?'} s`, '#aab3ff');
-    lab.scale.multiplyScalar(2.2); lab.position.set(0, Math.min(y1, 4) + 0.6, Math.max(z1, -9));
-    box.add(edges, floor, lab);
+    boxEdges.scale.set(x1 - x0, y1 - y0, Math.abs(z1 - z0)); boxEdges.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    boxFloor.scale.set(x1 - x0, 1, Math.abs(z1 - z0)); boxFloor.position.set((x0 + x1) / 2, y0 + 0.01, (z0 + z1) / 2);
+    const text = `${sc.label} · ${g.width_m.toFixed(0)}×${g.depth_m.toFixed(0)}×${g.height_m.toFixed(1)} m · ${(sc.rt60 ?? 0).toFixed(1)} s`;
+    if (text !== boxText) {
+      if (boxLabel) { box.remove(boxLabel); if (boxLabel.material.map) boxLabel.material.map.dispose(); boxLabel.material.dispose(); }
+      boxLabel = label(THREE, text, '#aab3ff'); boxLabel.scale.multiplyScalar(2.2); box.add(boxLabel); boxText = text;
+    }
+    boxLabel.position.set(0, Math.min(y1, 4) + 0.6, Math.max(z1, -9));
   }
+
+  // the virtual loudspeakers of a layout, where they stand in the room as installed
+  const rig = new THREE.Group(); scene.add(rig);
+  let rigItems = new Map();
+  const GROUP_COLOR = { front: 0x7aa2ff, surround: 0x3ee0a1, height: 0xffb84d, lfe: 0xff6b6b };
+  function setSpeakers(list, listener) {
+    rig.clear(); rigItems = new Map();
+    head.position.set(listener ? listener.x : 0, 0.1 + (listener ? listener.z : 0), listener ? -listener.y : 0);
+    for (const sp of list || []) {
+      const col = sp.mute ? 0x555c70 : GROUP_COLOR[sp.group] || 0xc9d1e6;
+      const size = sp.lfe ? 0.45 : 0.3;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(size, size * 1.3, size),
+        new THREE.MeshStandardMaterial({ color: col, emissive: sp.invert ? 0xff2222 : col, emissiveIntensity: sp.invert ? 0.8 : 0.2, transparent: true, opacity: sp.mute ? 0.4 : 0.95 }));
+      const [x, y, z] = sp.lfe ? [0.9, -0.9, -Math.max(1, sp.r * 0.8)] : [sp.pos[0], sp.pos[2], -sp.pos[1]];
+      m.position.set(x, y, z); m.lookAt(head.position);
+      const lab = label(THREE, `${sp.name}${sp.mute ? ' ✕' : ''}${sp.invert ? ' (−)' : ''}`, sp.mute ? '#ff6b6b' : '#e8ecf7');
+      lab.scale.multiplyScalar(0.55); lab.position.set(x, y + 0.45, z);
+      const ray = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), head.position.clone()]),
+        new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.15 }));
+      rig.add(m, lab, ray); rigItems.set(sp.name, m);
+    }
+  }
+  function speakerMeters(levelOf) {
+    for (const [n, m] of rigItems) {
+      const s = 0.8 + Math.max(0, Math.min(1.2, (levelOf(n) + 60) / 40));
+      m.scale.setScalar(m.scale.x * 0.6 + s * 0.4);
+    }
+  }
+
+  // focus: every part not in `names` fades back, so one part's paths and collisions stand out
+  let focus = null;
+  function setFocus(names) { focus = names && names.size ? names : null; }
 
   function setPaths(list) {
     paths.clear();
     for (const p of list || []) {
       const pts = p.points.map(([az, el, d]) => new THREE.Vector3(...toXYZ(az, el, d)));
       paths.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: p.selected ? 0.9 : 0.35 })));
+        new THREE.LineBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: p.dim ? 0.06 : p.selected ? 0.9 : 0.35 })));
       for (const k of p.keys) {
         const m = new THREE.Mesh(new THREE.OctahedronGeometry(p.selected ? 0.14 : 0.09), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color) }));
         m.position.set(...toXYZ(k.azimuth, k.elevation, k.distance)); paths.add(m);
@@ -122,7 +160,9 @@ function threeStage(THREE, el, cb) {
       const [x, y, z] = toXYZ(s.azimuth ?? 0, s.elevation ?? 0, s.distance ?? 1.5);
       it.ball.position.set(x, y, z); it.shadow.position.set(x, 0.01, z); it.lab.position.set(x, y + 0.5, z);
       it.stem.geometry.setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, y, z)]);
-      it.ball.material.opacity = it.t._mute ? 0.25 : 1; it.ball.material.transparent = !!it.t._mute;
+      const dim = focus && !focus.has(it.t.name);
+      it.ball.material.opacity = it.t._mute ? 0.25 : dim ? 0.12 : 1; it.ball.material.transparent = !!it.t._mute || !!dim;
+      it.lab.material.opacity = dim ? 0.2 : 1; it.stem.material.opacity = dim ? 0.08 : 0.5; it.shadow.material.opacity = dim ? 0.05 : 0.25;
       it.ball.material.emissiveIntensity = it.t.name === selected ? 0.9 : 0.15;
     }
   }
@@ -192,7 +232,8 @@ function threeStage(THREE, el, cb) {
   }
   new ResizeObserver(resize).observe(el); resize(); place();
   (function loop() { renderer.render(scene, cam); requestAnimationFrame(loop); })();
-  return { kind: '3d', setData, update, setCrowd, meters, setRoom, setPaths, setSelected: (n) => { selected = n; }, resize };
+  return { kind: '3d', setData, update, setCrowd, meters, setRoom, setPaths, setSpeakers, speakerMeters, setFocus,
+    setSelected: (n) => { selected = n; }, resize };
 }
 
 function label(THREE, text, color) {
@@ -208,7 +249,7 @@ function label(THREE, text, color) {
 function flatStage(el, cb) {
   const c = document.createElement('canvas'); el.appendChild(c);
   const g = c.getContext('2d');
-  let tracks = [], valuesOf = null, colorOf = null, selected = null, crowd = [], levels = new Map(), drag = null, paths = [], roomSc = null;
+  let tracks = [], valuesOf = null, colorOf = null, selected = null, crowd = [], levels = new Map(), drag = null, paths = [], roomSc = null, spk = [], focus = null;
   const scale = () => Math.min(c.width, c.height) / 2 / 9;
   const xy = (s) => { const [x, , z] = toXYZ(s.azimuth ?? 0, 0, (s.distance ?? 1.5) * Math.cos((s.elevation ?? 0) * R)); return [c.width / 2 + x * scale(), c.height / 2 + z * scale()]; };
   function draw() {
@@ -224,6 +265,12 @@ function flatStage(el, cb) {
       const L = G.listener, k = scale();
       g.strokeStyle = '#8f9bff'; g.strokeRect(c.width / 2 - L.x * k, c.height / 2 - (G.depth_m - L.y) * k, G.width_m * k, G.depth_m * k);
       g.fillStyle = '#aab3ff'; g.fillText(`${roomSc.label} · ${G.width_m}×${G.depth_m} m`, c.width / 2 - L.x * k + 4, Math.max(14 * dpr, c.height / 2 - (G.depth_m - L.y) * k + 14 * dpr));
+    }
+    for (const sp of spk) {
+      if (sp.lfe) continue;
+      const k = scale(), x = c.width / 2 + sp.pos[0] * k, y = c.height / 2 - sp.pos[1] * k;
+      g.fillStyle = sp.mute ? '#555c70' : sp.invert ? '#ff6b6b' : '#7aa2ff'; g.fillRect(x - 5 * dpr, y - 5 * dpr, 10 * dpr, 10 * dpr);
+      g.fillStyle = '#e8ecf7'; g.fillText(sp.name, x + 7 * dpr, y + 4 * dpr);
     }
     for (const p of paths) {
       g.strokeStyle = p.color; g.globalAlpha = p.selected ? 0.9 : 0.35; g.beginPath();
@@ -241,7 +288,7 @@ function flatStage(el, cb) {
     for (const t of tracks) {
       const s = valuesOf(t) || {}, [x, y] = xy(s);
       const lv = levels.get(t.name) ?? -60, rad = (6 + Math.max(0, (lv + 60) / 4) + (s.elevation ?? 0) / 10) * dpr;
-      g.globalAlpha = t._mute ? 0.3 : 1; g.fillStyle = colorOf(t); g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+      g.globalAlpha = t._mute ? 0.3 : focus && !focus.has(t.name) ? 0.15 : 1; g.fillStyle = colorOf(t); g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
       if (t.name === selected) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; }
       g.fillStyle = '#e8ecf7'; g.fillText(t.name + ((s.elevation ?? 0) ? ` ↑${s.elevation}°` : ''), x + rad + 2, y + 4);
       g.globalAlpha = 1;
@@ -272,6 +319,7 @@ function flatStage(el, cb) {
     setData: (tr, v, col) => { tracks = tr; valuesOf = v; colorOf = col; },
     update: (v) => { if (v) valuesOf = v; }, setCrowd: (p) => { crowd = p; }, setSelected: (n) => { selected = n; },
     setRoom: (sc) => { roomSc = sc; }, setPaths: (p) => { paths = p || []; },
+    setSpeakers: (l) => { spk = l || []; }, speakerMeters: () => {}, setFocus: (n) => { focus = n && n.size ? n : null; },
     meters: (lv) => { for (const t of tracks) levels.set(t.name, lv(t.name)); }, resize,
   };
 }

@@ -20,6 +20,7 @@ export const api = {
   open: (path) => call('POST', '/api/open', { path }),
   forget: (id) => call('POST', `/api/project/${id}/forget`, {}),
   session: (id, score) => call('GET', `/api/project/${id}${score ? `?score=${encodeURIComponent(score)}` : ''}`),
+  layouts: (id) => call('GET', `/api/layouts${id ? `?project=${id}` : ''}`),
   fxLibrary: () => call('GET', '/api/fx-library'),
   telemetry: (id) => call('GET', `/api/project/${id}/telemetry`),
   computeTelemetry: (id) => call('POST', `/api/project/${id}/telemetry`, {}),

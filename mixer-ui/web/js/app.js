@@ -5,9 +5,11 @@
 import { api } from './api.js';
 import { AudioEngine } from './audio.js';
 import { detect, frames } from './mess.js';
-import { editedKeys, editedScenes, pathOf, sceneAt } from './motion.js';
+import { propose } from './fixes.js';
+import { check, defaultInstall, group, installed, isFaulty } from './layouts.js';
+import { blendScene, editedKeys, editedScenes, pathOf, sceneAt } from './motion.js';
 import { createStage } from './stage.js';
-import { h, renderMaster, renderTrack } from './strip.js';
+import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
 
 window.__apiBase = api.base;
@@ -21,9 +23,12 @@ const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'k
 const st = {
   projects: [], pid: null, S: null, lib: null, tel: null,
   edits: {}, sceneEdits: {}, masterChain: null, origMaster: [], selected: null, ab: false,
-  F: null, M: null, past: [], future: [],
+  F: null, M: null, R: null, past: [], future: [],
+  layouts: [], c: 343, rigName: null, install: {},   // speaker tabs: the layout heard, the room as installed per layout
+  fix: null, hover: null,                            // a fix being previewed; the part under the pointer
 };
 const audio = new AudioEngine();
+window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, timeline = null;
 
 // ------------------------------------------------------------------------------------------------ values
@@ -57,11 +62,12 @@ function placeNow(t) {
   const p = pathOfTrack(t);
   return p ? p(audio.position()) : (valuesOf(t).spatial || {});
 }
-let lastRoom = -1, lastPathKey = '';
+let lastRoom = '', lastPathKey = '';
 function refreshMotion(force) {
   if (!st.S || !stage) return;
-  const sc = scenesNow(), i = sc.length > 1 && hoa() ? sceneAt(sc, audio.position()) : -1;
-  if (force || i !== lastRoom) { stage.setRoom(i >= 0 ? sc[i] : (sc[0] && sc[0].geometry && hoa() ? sc[0] : null)); lastRoom = i; }
+  // the room drawn is the room heard: the scenes blended with the weights the convolvers crossfade with, every frame
+  const sc = scenesNow(), pos = audio.position(), roomKey = `${pos}|${force ? Math.random() : ''}`;
+  if (roomKey !== lastRoom) { stage.setRoom(hoa() && sc.length && sc[0].geometry ? blendScene(sc, pos) : null); lastRoom = roomKey; }
   const key = JSON.stringify([st.selected, st.ab, Object.fromEntries(st.S.tracks.filter((t) => t.motion).map((t) => [t.name, valuesOf(t).keys]))]);
   if (force || key !== lastPathKey) {
     lastPathKey = key;
@@ -75,19 +81,25 @@ function refreshMotion(force) {
 }
 function refresh() { pathCache.clear(); refreshMotion(true); scheduleMess(); renderPanel(); updateBar(); timeline && timeline.draw(); }
 
-function snapshot() { return JSON.stringify({ e: st.edits, m: st.masterChain, s: st.sceneEdits }); }
-function remember() { st.past.push(snapshot()); if (st.past.length > 200) st.past.shift(); st.future = []; }
-function restore(s) { const x = JSON.parse(s); st.edits = x.e; st.masterChain = x.m; st.sceneEdits = x.s || {}; audio.masterChain = st.masterChain || st.origMaster; audio.rebuildAll(); refresh(); }
-function undo() { if (!st.past.length) return; st.future.push(snapshot()); restore(st.past.pop()); toast('Undone'); }
-function redo() { if (!st.future.length) return; st.past.push(snapshot()); restore(st.future.pop()); toast('Redone'); }
+function snapshot() { return JSON.stringify({ e: st.edits, m: st.masterChain, s: st.sceneEdits, i: st.install }); }
+function remember() { st.past.push(snapshot()); if (st.past.length > 200) st.past.shift(); st.future = []; endFix(); }
+function restore(s) {
+  const x = JSON.parse(s); st.edits = x.e; st.masterChain = x.m; st.sceneEdits = x.s || {}; st.install = x.i || {};
+  audio.masterChain = st.masterChain || st.origMaster; audio.rigSpec = rigSpec(); audio.rebuildAll(); drawSpeakers(); refresh();
+}
+function undo() { if (!st.past.length) return; endFix(); st.future.push(snapshot()); restore(st.past.pop()); toast('Undone'); }
+function redo() { if (!st.future.length) return; endFix(); st.past.push(snapshot()); restore(st.future.pop()); toast('Redone'); }
 
 let pendingMemo = false;
-function edit(t, patch, opts = {}) {
-  if (!pendingMemo) { remember(); pendingMemo = true; }
+function setEdit(t, patch) {               // the edit itself, with no sound and no history
   const cur = Object.assign({}, st.edits[t.name] || {}, patch);
   const o = original(t);
   for (const k of Object.keys(cur)) if (JSON.stringify(cur[k]) === JSON.stringify(o[k])) delete cur[k];
   if (Object.keys(cur).length) st.edits[t.name] = cur; else delete st.edits[t.name];
+}
+function edit(t, patch, opts = {}) {
+  if (!pendingMemo) { remember(); pendingMemo = true; }
+  setEdit(t, patch);
   if (opts.rebuild) audio.buildTrack(t); else audio.setLevel(t);
   if ('keys' in patch) { refreshMotion(); timeline && timeline.draw(); }
   stage && stage.update(placeNow);
@@ -118,6 +130,79 @@ function editScene(key, patch) {
   refreshMotion(true); timeline.draw(); scheduleMess(); updateBar();
 }
 
+// ------------------------------------------------------------------------------------------------ speaker layouts
+// A tab per loudspeaker layout preset (references/data/presets/layouts + the project's own). On a tab the preview
+// plays the mix the way spatial_engine/render.LayoutBus would feed those speakers (rig.js), in a room as installed
+// (each speaker's own distance, delay, level, polarity; the seat), and layouts.check() lists what goes wrong there.
+// The room is not part of the mix: it is never saved, only heard and checked.
+const rigLayout = () => (st.rigName ? st.layouts.find((l) => l.name === st.rigName) || null : null);
+function rigInstall(L) { if (!st.install[L.name]) st.install[L.name] = defaultInstall(L); return st.install[L.name]; }
+function rigSpec() { const L = rigLayout(); return L ? { L, I: rigInstall(L), c: st.c } : null; }
+function drawSpeakers() {
+  if (!stage) return;
+  const L = rigLayout();
+  if (!L) return stage.setSpeakers([], null);
+  const I = rigInstall(L), inst = installed(L, I, st.c);
+  stage.setSpeakers(L.speakers.map((s) => ({ name: s.name, pos: inst[s.name].pos, group: group(L, s), lfe: s.lfe,
+    mute: I.speakers[s.name].mute, invert: I.speakers[s.name].invert, r: I.radius })), I.listener);
+}
+function selectRig(name) {
+  st.rigName = name || null;
+  localStorage.setItem('mixer.rig', st.rigName || '');
+  audio.setRig(rigSpec()); drawSpeakers(); computeMess(); renderPanel();
+  const L = rigLayout();
+  $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${L ? ` · on ${L.label} (${L.name})` : ''}`;
+}
+function renderTabs() {
+  const box = $('rigtabs'), n = st.R ? st.R.issues.length : 0;
+  box.replaceChildren(h('button', { class: st.rigName ? '' : 'on', title: 'The mix itself, on the route chosen in the bar (speakers or headphones)', onclick: () => selectRig(null) }, 'Mix'),
+    ...st.layouts.filter((L) => !L.decode_only || L.speakers.length).map((L) => h('button', {
+      class: L.name === st.rigName ? 'on' : '', title: `${L.name}${L.character ? `\n${L.character}` : ''}${L.target ? `\nLFE roles from ${L.target}` : ''}${L.problems.length ? `\n⚠ ${L.problems.join('; ')}` : ''}`,
+      onclick: () => selectRig(L.name) }, L.label,
+    st.install[L.name] && isFaulty(st.install[L.name]) ? h('span', { class: 'fault', title: 'This room has faults set' }, '⚠') : '',
+    L.name === st.rigName && n ? h('span', { class: 'n' }, n) : '')));
+}
+let rigTimer = null;
+function editInstall(fn, opts = {}) {
+  if (!pendingMemo) { remember(); pendingMemo = true; }
+  fn(rigInstall(rigLayout()));
+  drawSpeakers();
+  clearTimeout(rigTimer);
+  rigTimer = setTimeout(() => { audio.setRig(rigSpec()); computeMess(); }, 150);
+  if (opts.rerender) renderPanel();
+}
+function rigSection() {
+  const L = rigLayout(), I = rigInstall(L);
+  const mon = h('select', { onchange: (e) => editInstall((x) => { x.monitor = e.target.value; }) },
+    h('option', { value: 'room' }, 'In the room (every speaker, from the seat)'),
+    h('option', { value: 'fold' }, 'Stereo fold-down (the layout\'s downmix)'),
+    h('option', { value: 'mono' }, 'Mono (a phone, one speaker)'),
+    ...L.speakers.map((s) => h('option', { value: `solo:${s.name}` }, `Only ${s.name}`)));
+  mon.value = I.monitor || 'room';
+  const num = (v, min, max, step, set) => h('input', { type: 'number', value: v, min, max, step, onchange: (e) => editInstall((x) => set(x, +e.target.value), { rerender: true }) });
+  const rows = L.speakers.map((s) => {
+    const d = I.speakers[s.name];
+    return h('div', { class: 'spk', title: `${s.name}: ${s.azimuth}° / ${s.elevation}°${s.lfe ? ' (LFE)' : ''}` }, h('b', {}, s.name),
+      num(d.dAz, -60, 60, 1, (x, v) => { x.speakers[s.name].dAz = v; }),
+      num(d.dEl, -30, 30, 1, (x, v) => { x.speakers[s.name].dEl = v; }),
+      num(d.dDist, -2, 3, 0.1, (x, v) => { x.speakers[s.name].dDist = v; }),
+      num(d.trim_db, -24, 6, 0.5, (x, v) => { x.speakers[s.name].trim_db = v; }),
+      h('button', { class: d.mute ? 'on' : '', title: 'Dead speaker', onclick: () => { editInstall((x) => { x.speakers[s.name].mute = !d.mute; }, { rerender: true }); commit(); } }, '✕'),
+      h('button', { class: d.invert ? 'on' : '', title: 'Wired in reverse (+ to −)', onclick: () => { editInstall((x) => { x.speakers[s.name].invert = !d.invert; }, { rerender: true }); commit(); } }, '±'));
+  });
+  return h('details', { open: true }, h('summary', {}, `Speaker setup: ${L.label} (${L.name})`),
+    h('div', { class: 'note' }, L.character || '', L.target ? h('div', {}, `LFE: ${(L.lfe.roles || []).join(', ') || 'none'} below ${L.lfe.lowpass_hz} Hz at ${L.lfe.send_db} dB (${L.target})`) : h('div', {}, 'No output preset gives this layout LFE roles: nothing feeds the LFE.')),
+    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Listen'), mon),
+    slider('Radius', I.radius, 1, 8, 0.1, 'm', (v) => editInstall((x) => { x.radius = v; }), commit, 'distance of every speaker from the centre as installed'),
+    slider('Seat ←→', I.listener.x, -2, 2, 0.05, 'm', (v) => editInstall((x) => { x.listener.x = v; }), commit, 'the listener off the sweet spot: right is +'),
+    slider('Seat front', I.listener.y, -2, 2, 0.05, 'm', (v) => editInstall((x) => { x.listener.y = v; }), commit, 'forward is +'),
+    slider('Seat up', I.listener.z, -1, 1, 0.05, 'm', (v) => editInstall((x) => { x.listener.z = v; }), commit, 'ear height above the speaker plane'),
+    h('div', { class: 'spk head' }, h('span', {}, ''), h('span', {}, 'turned °'), h('span', {}, 'tilted °'), h('span', {}, 'nearer/farther m'), h('span', {}, 'trim dB'), h('span', {}, 'dead'), h('span', {}, 'rev')),
+    ...rows,
+    h('div', { class: 'row' }, h('button', { onclick: () => { editInstall((x) => { Object.assign(x, defaultInstall(L), { monitor: x.monitor }); }, { rerender: true }); commit(); } }, 'Reset the room'),
+      h('span', { class: 'note' }, 'A fault here is the room, not the mix: it is heard and checked, never saved.')));
+}
+
 // ------------------------------------------------------------------------------------------------ mess
 let messTimer = null;
 function scheduleMess() { clearTimeout(messTimer); messTimer = setTimeout(computeMess, 200); }
@@ -127,28 +212,117 @@ function computeMess() {
   const opts = { pathOf: hoa() ? pathOfTrack : null, rtAt: hoa() && sc.length > 1 ? (x) => sc[sceneAt(sc, x)].rt60 || 0 : null };
   st.F = frames(st.S, st.tel, valuesOf, audio.ctx, opts);
   st.M = detect(st.S, st.F, (t) => valuesOf(t), opts);
+  const L = rigLayout();
+  st.R = L ? check(st.S, st.F, valuesOf, L, rigInstall(L), { c: st.c }) : null;
   timeline.setData(st.S, st.F, st.M, valuesOf, colorOf);
   stage.setCrowd(st.M.issues.filter((i) => i.kind === 'crowd').map((i) => i.stems));
   renderIssues();
 }
 
+const KIND_WORD = { clash: 'Fighting', crowd: 'Crowded', bleed: 'Echo bleed', clutter: 'Too busy', rig: 'Speakers' };
+function allIssues() { return [...(st.M ? st.M.issues : []), ...(st.R ? st.R.issues : [])]; }
 function renderIssues() {
   const box = $('issues'), M = st.M;
-  const counts = { clash: 0, crowd: 0, bleed: 0, clutter: 0 };
-  M.issues.forEach((i) => counts[i.kind]++);
+  if (!M) return;
+  const all = allIssues(), counts = { clash: 0, crowd: 0, bleed: 0, clutter: 0, rig: 0 };
+  all.forEach((i) => counts[i.kind]++);
   for (const k of Object.keys(counts)) {
     const el = document.querySelector(`.light[data-k="${k}"]`);
     el.querySelector('b').textContent = counts[k];
     el.classList.toggle('lit', counts[k] > 0);
   }
-  const filter = box.dataset.filter || '';
-  const list = M.issues.filter((i) => !filter || i.kind === filter);
+  document.querySelector('.light[data-k="rig"]').hidden = !st.R;
+  if (!st.R && box.dataset.filter === 'rig') box.dataset.filter = '';
+  renderTabs();
+  const filter = box.dataset.filter || '', focus = focusSet();
+  const list = all.filter((i) => (!filter || i.kind === filter) && (!focus || i.stems.some((n) => focus.has(n))));
+  const fixCtx = { S: st.S, F: st.F, valuesOf, pathOf: pathOfTrack, placeAt: (t, x) => { const p = pathOfTrack(t); return p ? p(x) : (valuesOf(t).spatial || {}); },
+    rig: rigLayout() ? { L: rigLayout(), I: rigInstall(rigLayout()) } : null };
   $('issue-list').replaceChildren(
     M.estimated ? h('div', { class: 'note warn' }, 'Estimated from the notes (no stems yet). Render once and compute telemetry for measured lights.') : '',
-    list.length ? '' : h('div', { class: 'note' }, filter ? 'Nothing of this kind.' : 'No mess found with the current settings.'),
-    ...list.slice(0, 120).map((i) => h('div', { class: `issue k-${i.kind}`, onclick: () => goIssue(i) },
-      h('div', {}, i.text), h('div', { class: 'fix' }, i.fix))));
+    list.length ? '' : h('div', { class: 'note' }, focus ? `No problem involves ${[...focus].join(', ')}${filter ? ' of this kind' : ''}.` : filter ? 'Nothing of this kind.' : 'No mess found with the current settings.'),
+    ...list.slice(0, 120).map((i) => {
+      const fx = st.ab ? null : propose(i, fixCtx);
+      return h('div', { class: `issue k-${i.kind}`, onclick: () => goIssue(i) },
+        i.kind === 'rig' ? h('div', { class: 'sub' }, `${rigLayout().label} · ${i.sub}`) : '',
+        h('div', {}, i.text), h('div', { class: 'fix' }, i.fix),
+        fx ? h('div', { class: 'fixrow' },
+          h('span', { class: 'what', title: fx.why }, `Fix: ${fx.label}${fx.previewOnly ? ' (preview only)' : ''}`),
+          h('button', { title: 'Apply it and play from just before the problem, with a Before / After switch', onclick: (e) => { e.stopPropagation(); applyFix(fx, i, false); } }, 'Preview fix'),
+          h('button', { title: 'Apply it now (undo with Ctrl+Z)', onclick: (e) => { e.stopPropagation(); applyFix(fx, i, true); } }, 'Auto-fix')) : '');
+    }));
 }
+
+// ------------------------------------------------------------------------------------------------ one-click fixes
+// A fix is applied as one undoable step. Previewed, the bar above the list switches between the state before it and
+// after it (the same restore() the undo uses), from just before the problem, until Keep or Revert.
+function applyFix(fx, issue, keep) {
+  endFix();
+  const before = snapshot();
+  remember();
+  for (const p of fx.patches) { const t = st.S.tracks.find((x) => x.name === p.name); if (t) setEdit(t, p.patch); }
+  for (const k of fx.keys) {
+    const t = st.S.tracks.find((x) => x.name === k.name);
+    if (!t) continue;
+    const cur = Object.assign({}, valuesOf(t).keys || {}); cur[k.index] = Object.assign({}, cur[k.index] || {}, k.patch);
+    setEdit(t, { keys: cur });
+  }
+  if (fx.install && rigLayout()) fx.install(rigInstall(rigLayout()));
+  const after = snapshot();
+  restore(after);
+  const at = Math.max(0, (issue.t0 || 0) - 1);
+  if (!keep) {
+    st.fix = { fx, before, after, hearing: 'after', at };
+    audio.seek(at); timeline.setTime(at);
+    if (!audio.playing) togglePlay();
+  } else toast(`Fixed: ${fx.label}`);
+  renderFixBar();
+}
+function hearFix(which) {
+  const f = st.fix;
+  if (!f || f.hearing === which) return;
+  f.hearing = which; restore(which === 'after' ? f.after : f.before); st.fix = f; renderFixBar();
+}
+function endFix() { if (st.fix) { st.fix = null; renderFixBar(); } }
+function keepFix() { const f = st.fix; if (!f) return; if (f.hearing === 'before') restore(f.after); st.fix = null; renderFixBar(); toast(`Kept: ${f.fx.label}`); }
+function revertFix() { const f = st.fix; if (!f) return; st.fix = null; restore(f.before); st.past.pop(); updateBar(); renderFixBar(); toast('Reverted'); }
+function renderFixBar() {
+  const bar = $('fixbar'), f = st.fix;
+  bar.hidden = !f;
+  if (!f) return bar.replaceChildren();
+  bar.replaceChildren(h('div', {}, h('b', {}, 'Previewing: '), f.fx.label), h('div', { class: 'sub' }, f.fx.why),
+    f.fx.previewOnly ? h('div', { class: 'warn' }, f.fx.previewOnly) : '',
+    h('div', { class: 'row' },
+      h('span', { class: 'ab' },
+        h('button', { class: f.hearing === 'before' ? 'on' : '', title: 'Hear it as it was (key [)', onclick: () => hearFix('before') }, 'Before'),
+        h('button', { class: f.hearing === 'after' ? 'on' : '', title: 'Hear it fixed (key ])', onclick: () => hearFix('after') }, 'After')),
+      h('button', { title: 'Play again from just before the problem', onclick: () => { audio.seek(f.at); timeline.setTime(f.at); if (!audio.playing) togglePlay(); } }, '⟲ Replay'),
+      h('span', { class: 'grow' }),
+      h('button', { class: 'primary', onclick: keepFix }, 'Keep'),
+      h('button', { onclick: revertFix }, 'Revert')));
+}
+
+// ------------------------------------------------------------------------------------------------ isolation
+// The part under the pointer in the timeline, or else the soloed parts: the stage dims the rest and the issue list
+// shows only the problems they are in.
+function focusSet() {
+  if (!st.S) return null;
+  if (st.hover) return new Set([st.hover]);
+  const solo = st.S.tracks.filter((t) => t._solo).map((t) => t.name);
+  return solo.length ? new Set(solo) : null;
+}
+function updateFocus() {
+  const f = focusSet(), chip = $('isofocus');
+  stage && stage.setFocus(f);
+  chip.hidden = !f;
+  if (f) {
+    const solo = !st.hover;
+    chip.replaceChildren(h('span', {}, `${solo ? 'Soloed' : 'Showing'}: problems with ${[...f].join(', ')}`),
+      solo ? h('button', { title: 'Clear the solos', onclick: () => { st.S.tracks.forEach((t) => { t._solo = false; }); audio.refreshMutes(); timeline.refreshRows(); renderPanel(); updateFocus(); } }, '×') : '');
+  }
+  if (st.M) renderIssues();
+}
+
 function goIssue(i) {
   const t = st.S.tracks.find((x) => x.name === i.stems[0]);
   if (t) select(t);
@@ -157,7 +331,7 @@ function goIssue(i) {
 
 // ------------------------------------------------------------------------------------------------ panel
 function toggleMute(t) { t._mute = !t._mute; audio.refreshMutes(); scheduleMess(); renderPanel(); timeline.refreshRows(); }
-function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); }
+function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); updateFocus(); }
 function select(t) {
   st.selected = t ? t.name : null;
   stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
@@ -174,6 +348,7 @@ function renderPanel() {
       onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
       onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); } });
+    if (rigLayout()) el.prepend(rigSection());
     return;
   }
   renderTrack(el, {
@@ -209,7 +384,10 @@ async function openProject(pid, score) {
   audio.stop();
   setBusy('Loading project…');
   try {
-    const [S, lib] = await Promise.all([api.session(pid, score), st.lib ? st.lib : api.fxLibrary()]);
+    const [S, lib, lays] = await Promise.all([api.session(pid, score), st.lib ? st.lib : api.fxLibrary(), api.layouts(pid).catch(() => null)]);
+    st.layouts = lays ? lays.layouts : []; st.c = lays ? lays.c : 343; st.install = {}; st.fix = null; renderFixBar();
+    const wantRig = localStorage.getItem('mixer.rig') || null;
+    st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
     st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; pathCache.clear(); st.past = []; st.future = []; st.selected = null; st.ab = false;
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
@@ -219,9 +397,11 @@ async function openProject(pid, score) {
     await audio.load(S, lib, valuesOf);
     if (audio.mode === 'stems') { await audio.loadStems((i, n) => setBusy(`Loading stems ${i}/${n}…`)); }
     stage.setData(S.tracks, placeNow, colorOf, S.space);
+    drawSpeakers(); stage.setFocus(null); st.hover = null;
     refreshMotion(true);
     timeline.fit();
     computeMess(); select(null); updateBar();
+    $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${rigLayout() ? ` · on ${rigLayout().label} (${rigLayout().name})` : ''}`;
     const sc = $('score'), list = S.scores || [];
     sc.replaceChildren(...list.map((x) => h('option', { value: x.file, title: `${x.tracks} parts · ${x.notes} notes` }, `${x.file}${x.title ? ` — ${x.title}` : ''}`)));
     sc.value = S.score_file || ''; sc.hidden = list.length < 2;
@@ -283,6 +463,7 @@ async function openProjectQuiet(keep) {
   audio.buffers = bufs; audio.pos0 = pos;
   if (audio.mode === 'stems' && !bufs.size) await audio.loadStems();
   stage.setData(S.tracks, placeNow, colorOf, S.space);
+  drawSpeakers();
   refreshMotion(true);
   computeMess(); select(S.tracks.find((t) => t.name === keep) || null); updateBar();
 }
@@ -352,11 +533,24 @@ function tick() {
   if (audio.playing) {
     timeline.setTime(t);
     stage.meters((n) => audio.levelDb(n));
+    if (st.rigName) stage.speakerMeters((n) => audio.speakerDb(n));
     const m = audio.masterDb();
     $('meter').style.width = `${Math.max(0, Math.min(100, (m.rms + 50) * 2))}%`;
     $('meter').classList.toggle('hot', m.peak > -1);
   }
   requestAnimationFrame(tick);
+}
+
+// The ruler scrubs: paused, every move places the parts, morphs the stage room and glides the room crossfade (the
+// convolver weights) to that moment; playing, the audio restarts there at most every SCRUB_MS so it stays a scrub.
+const SCRUB_MS = 120;
+let scrubAt = 0;
+function scrubTo(t, o) {
+  timeline.setTime(t);
+  const now = performance.now();
+  if (!o || !o.scrub || !audio.playing || now - scrubAt > SCRUB_MS) { audio.seek(t); scrubAt = now; }
+  refreshMotion();
+  if (o && o.scrub === false && !st.selected) renderPanel();
 }
 
 function togglePlay() {
@@ -384,7 +578,8 @@ async function main() {
   });
   $('stagekind').textContent = stage.kind === '3d' ? '3D' : 'top view (3D library not loaded)';
   timeline = createTimeline($('timeline'), {
-    onSeek: (t) => { audio.seek(t); timeline.setTime(t); },
+    onSeek: (t, o) => scrubTo(t, o),
+    onHover: (t) => { st.hover = t ? t.name : null; updateFocus(); },
     onSelect: (t) => t && select(t),
     onMute: toggleMute,
     onSolo: toggleSolo,
@@ -440,6 +635,8 @@ async function main() {
     else if (e.key === 'm' && t) toggleMute(t);
     else if (e.key === 's' && t) toggleSolo(t);
     else if (e.key === 'b') $('ab').click();
+    else if (e.key === '[' && st.fix) hearFix('before');
+    else if (e.key === ']' && st.fix) hearFix('after');
   });
   window.addEventListener('beforeunload', (e) => { if (changed()) { e.preventDefault(); e.returnValue = ''; } });
   requestAnimationFrame(tick);
