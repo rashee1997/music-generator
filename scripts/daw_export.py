@@ -81,7 +81,7 @@ def build_project(session, mapping=None, embed=True, include_notes=False, base_d
                             Notes, Points, Project, RealParameter, RealPoint, Send, SendType, TimeSignatureParameter,
                             TimeUnit, Transport, Unit, Utility, AutomationTarget, Interpolation)
     mapping = mapping or load_map()
-    facts = dict(eq_dropped=[], notes_tracks=0, clips=0, sends=0, tracks=0)
+    facts = dict(eq_dropped=[], notes_tracks=0, clips=0, sends=0, tracks=0, markers=0)
     project = Project()
     project.application = Application(name=mapping['application']['name'],
                                      version=str(mapping['application']['version']))
@@ -232,10 +232,20 @@ def build_project(session, mapping=None, embed=True, include_notes=False, base_d
         facts['clips'] += 1
 
     project.arrangement = Arrangement(lanes=lanes)
-    if session['markers']:
+    all_markers = list(session['markers'] or [])
+    # add an entry marker per instrument so non-musicians can follow who plays when
+    for tr in session['tracks']:
+        audio = tr.get('audio') or []
+        if not audio:
+            continue
+        first_start = min(float(a.get('start_s', 0.0)) for a in audio)
+        beat = first_start * float(session['bpm']) / 60.0
+        all_markers.append(dict(beat=round(beat, 6), name=f"Enter: {tr['name']}"))
+    if all_markers:
         project.arrangement.markers = Markers(time_unit=TimeUnit.BEATS,
                                               markers=[Marker(time=round(m['beat'], 6), name=m['name'])
-                                                       for m in session['markers']])
+                                                       for m in all_markers])
+    facts['markers'] = len(all_markers)
     if len(session['tempo_points']) > 1:      # a ritardando: set_tempo points at their beats
         project.arrangement.tempo_automation = Points(
             target=AutomationTarget(parameter=tempo_param), unit=Unit.BPM, time_unit=TimeUnit.BEATS,
@@ -369,7 +379,7 @@ def export(project_dir, out=None, embed=False, include_notes=False, target='safe
     with open(sidecar, 'w', encoding='utf-8', newline='') as fh:
         json.dump(sc, fh, indent=2)
     report = dict(file=os.path.abspath(out), bytes=os.path.getsize(out), target=target, embedded=bool(embed),
-                  tracks=facts['tracks'], clips=facts['clips'], markers=len(session['markers']),
+                  tracks=facts['tracks'], clips=facts['clips'], markers=facts['markers'],
                   sends=facts['sends'], notes_tracks=facts['notes_tracks'], notes_implied=notes_implied,
                   bpm=session['bpm'], time_signature=session['ts'], meter_plan=len(session['meter_plan']),
                   tempo_points=len(session['tempo_points']),
