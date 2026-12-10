@@ -46,7 +46,7 @@ def resolve(block, explicit=None):
         return out
     s = presets.exact('mics', name)
     if s is None:
-        raise ValueError(f'unknown mic setup "{name}"; known: {", ".join(sorted(presets.load('mics'))) or "none"}')
+        raise ValueError(f'unknown mic setup "{name}"; known: {", ".join(sorted(presets.load("mics"))) or "none"}')
     base = {k: v for k, v in s.items() if k not in SETUP_DROP}
     base.update({k: v for k, v in (explicit or {}).items() if k != 'setup'})
     base['enabled'] = out.get('enabled', True) if 'enabled' not in (explicit or {}) else explicit['enabled']

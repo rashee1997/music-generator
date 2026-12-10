@@ -733,6 +733,16 @@ def score_blocks(score):
                 pass
         if blk:
             out.append((t.get('name', inst), blk))
+        if inst.lower().startswith('hybrid:'):
+            # a hybrid's sfz layers play a library too: the gate must say when that library is not installed here
+            try:
+                import hybrid
+                layers = (hybrid.preset(inst) or {}).get('layers') or []
+            except Exception:
+                layers = []
+            for ly in layers:
+                if isinstance(ly, dict) and ly.get('source') == 'sfz' and ly.get('library'):
+                    out.append((t.get('name', inst), hybrid.layer_block(ly)))
     return out
 
 

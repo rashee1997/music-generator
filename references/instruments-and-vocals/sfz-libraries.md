@@ -151,6 +151,17 @@ the loud layer sounds, how to make a chamber library read as an orchestra, and h
 read `references/instruments-and-vocals/scoring-with-vsco.md`. The rules below are the engine half
 of the same job.
 
+## An sfz layer inside a hybrid
+
+A hybrid preset (`hybrid:<name>`) can carry an `sfz` layer as easily as an `sf2` one. The layer names
+`library` + `instrument` (the library's `articulations` map picks the patch per note `art`) or a single
+`patch`, and plays through the same dispatch as a plain sfz track: humanized timing, `art` per note,
+velocity layers, the CPU path. Use it when a model needs a recorded body under it, or when a recorded
+line's velocity layers step and a quiet model sustain banded to that register fills the gaps (see
+`references/instruments-and-vocals/scoring-with-vsco.md`, "When to hybridise"). The project gate
+reports a hybrid's sfz library as missing the same way it reports a plain track's, and the stem cache
+key includes every sfz layer's patches, so installing a library re-renders the hybrid stems.
+
 ## A library that already carries its room
 
 Some libraries are recorded in a hall or a chamber and the sample is the room: VSCO 2 Community Edition, most orchestral

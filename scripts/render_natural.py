@@ -1508,36 +1508,54 @@ def _sfz_patch_id(tr):
         import sfz_libs
         import sfz_render
         raw_inst = str(tr.get('instrument', 'piano'))
-        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
+        if raw_inst.lower().startswith('hybrid:'):
+            # a hybrid's sfz layers play libraries too: installing one must invalidate this stem
+            try:
+                p = hybrid.preset(raw_inst)
+            except ValueError:
+                return None
+            blocks = hybrid.sfz_blocks(p)
+            if not blocks:
+                return None
+            return {'layers': [_block_patch_id(b) for b in blocks]}
+        if raw_inst.startswith(('clone:', 'sfx:', 'env:', 'synth:')):
             return None
         inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(_name(raw_inst))
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
         if not blk:
             return None
-        blk = sfz_render.expand_block(blk)
-        expanded = json.loads(json.dumps(blk, sort_keys=True, default=str))
-        if blk.get('articulations'):                       # every patch the part can play is in the key
-            found = []
-            for patch in sorted(set(blk['articulations'].values())):
-                try:
-                    path = sfz_libs.find_patch(blk['library'], patch)
-                except (LookupError, SystemExit):
-                    continue
-                st = os.stat(path)
-                found.append([str(path), st.st_size, int(st.st_mtime)])
-            return {'patches': found or 'unresolved', 'block': expanded}
-        for lib, patch in sfz_libs.block_choices(blk):
-            if not lib or not patch:
-                continue
+        return _block_patch_id(blk)
+    except Exception:
+        return 'unresolved'
+
+
+def _block_patch_id(blk):
+    """The cache identity of one sfz block: the expanded block itself plus every patch file it can play (path,
+    size, mtime). Raises on an unresolvable block; the caller renders that as 'unresolved'."""
+    import sfz_libs
+    import sfz_render
+    blk = sfz_render.expand_block(blk)
+    expanded = json.loads(json.dumps(blk, sort_keys=True, default=str))
+    if blk.get('articulations'):                       # every patch the part can play is in the key
+        found = []
+        for patch in sorted(set(blk['articulations'].values())):
             try:
-                path = sfz_libs.find_patch(lib, patch)
+                path = sfz_libs.find_patch(blk['library'], patch)
             except (LookupError, SystemExit):
                 continue
             st = os.stat(path)
-            return {'patches': [str(path), st.st_size, int(st.st_mtime)], 'block': expanded}
-        return 'unresolved'
-    except Exception:
-        return 'unresolved'
+            found.append([str(path), st.st_size, int(st.st_mtime)])
+        return {'patches': found or 'unresolved', 'block': expanded}
+    for lib, patch in sfz_libs.block_choices(blk):
+        if not lib or not patch:
+            continue
+        try:
+            path = sfz_libs.find_patch(lib, patch)
+        except (LookupError, SystemExit):
+            continue
+        st = os.stat(path)
+        return {'patches': [str(path), st.st_size, int(st.st_mtime)], 'block': expanded}
+    return 'unresolved'
 
 
 def _preset_fingerprint(tr):

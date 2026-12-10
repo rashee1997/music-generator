@@ -29,7 +29,7 @@ Blind start = writing a 4/4 GM pad and calling it a cue. This gate prevents it.
 
 3. **Declare backend before notes:**
    - VSCO/SFZ (`recorded_wet`) vs SF2/GM (`sf2_dry`) vs modelled `synth:` vs hybrid. `part_profile` resolves it; the STATUS table already says which. Never copy gain_db across backends (E21). Measure wet RMS, set gains from measurement.
-   - For VSCO, read `references/instruments-and-vocals/scoring-with-vsco.md` before writing a note: the recorded ranges, the `art` per note, and how velocity reaches the loud layer.
+   - For VSCO, read `references/instruments-and-vocals/scoring-with-vsco.md` before writing a note: the recorded ranges, the `art` per note, and how velocity reaches the loud layer. That file also carries the backend choice table and the anti-clash arrangement rules; a hybrid's `sfz` layer is how a model smooths a recorded library's velocity steps, and `part_profile` resolves a hybrid with an sfz layer as `recorded_wet` automatically.
    - `listen.py` is measurement only (earshot not installed). Never claim "it sounds good". Report what was measured, what was not heard.
 
 4. **Creative obligation (any genre):**
@@ -55,6 +55,7 @@ Blind start = writing a 4/4 GM pad and calling it a cue. This gate prevents it.
 | Room | Full send + stereo_room | Send x (1-dryness), stereo_room skipped above 0.5, HOA reflections x (1-dryness), air from baked distance |
 | Air | One-pole distance if no temp/rh, else ISO9613 (once) | ISO from baked distance outward, min_cut 7000, never re-air the baked tail |
 | Channels | stereo/mono/5.1/7.1/HOA/ADM from one mix — `output_targets` | Same. Wet stems keep pair in HOA even when dual-mono |
+| Hybrid (both at once) | model + sf2, or model + sfz, under one `hybrid:<name>` preset | Every layer plays the same humanized performance; an sfz layer resolves `recorded_wet`, so the stem takes the wet send and the dry layers keep their own laws. Band each layer (`hpf_hz`/`lpf_hz`) to its register; two full-gain layers in one octave is a clash |
 
 ## What "Hollywood level" means here (honest)
 

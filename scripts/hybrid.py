@@ -1,9 +1,11 @@
-"""hybrid.py - an instrument made of layers: modelled voices and SoundFont programs heard as one.
+"""hybrid.py - an instrument made of layers: modelled voices, SoundFont programs and SFZ library patches heard as one.
 
 A SoundFont program is dry, one layer per key, and the same note every time. A modelled instrument has velocity, takes and a placed room but
-no recorded body. A hybrid plays the SAME written part through both and sums them into ONE stem, so the mix, the gate and the score see one
-instrument. It is the way to build an instrument that does not exist: the attack of a physical model on the body of a sampled one, a bowed
-glass over a cello, a struck string with a choir breathing under it.
+no recorded body. A recorded SFZ library (VSCO 2 CE and the like) has velocity layers and a real room but no modelled physics. A hybrid plays
+the SAME written part through two or more of those back-ends and sums them into ONE stem, so the mix, the gate and the score see one instrument.
+It is the way to build an instrument that does not exist: the attack of a physical model on the body of a sampled one, a bowed glass over a
+cello, a struck string with a choir breathing under it - or, just as often, the smooth sustain a model gives a recorded library whose
+velocity layers are blunt (see references/instruments-and-vocals/scoring-with-vsco.md, "when to hybridise").
 
     track:   {"name": "lead", "instrument": "hybrid:glass_cello", "role": "melody", "notes": [...]}
     preset:  references/data/presets/hybrids/glass_cello.json  (or <project>/presets/hybrids/)
@@ -13,11 +15,13 @@ glass over a cello, a struck string with a choir breathing under it.
                 {"name": "body",  "source": "sf2",   "instrument": "cello", "gain_db": -6.0, "hpf_hz": 120, "transpose": 0, "why": "..."}],
      "sources": ["the physics each model layer rests on"]}
 
-A layer is `source: "model"` (`instrument` is an `instrument/2` or `modal/1` preset: `synth:<instrument>`) or `source: "sf2"` (`instrument` is
-a General MIDI name, played by the bank). Per layer: `gain_db`, `transpose` (semitones), `delay_ms` (a sampled body that speaks a little late),
+A layer is `source: "model"` (`instrument` is an `instrument/2` or `modal/1` preset: `synth:<instrument>`), `source: "sf2"` (`instrument` is
+a General MIDI name, played by the bank) or `source: "sfz"` (a recorded library patch: `library` names an `sfzlib` preset and `instrument`
+names one of its instruments - its articulations map supplies the patch per note `art`, so the library picks sustain, staccato and so on - or
+`patch` names one patch directly). Per layer: `gain_db`, `transpose` (semitones), `delay_ms` (a sampled body that speaks a little late),
 `hpf_hz` / `lpf_hz` (the band a layer is allowed), `velocity_scale`, `pitch_range` [low, high] (the notes this layer plays), and a `why`.
-A hybrid must hold at least one model layer and one sf2 layer, or it is not a hybrid; an unknown key or a value out of range is an error.
-Every layer plays the same humanized performance (the same seed), so the layers move together like one player.
+A hybrid must hold at least two layers of DIFFERENT kinds (model, sf2, sfz), or it is not a hybrid; an unknown key or a value out of range
+is an error. Every layer plays the same humanized performance (the same seed), so the layers move together like one player.
 """
 import numpy as np
 
@@ -25,8 +29,8 @@ import presets
 
 KIND = 'hybrids'
 PREFIX = 'hybrid:'
-SOURCES = ('model', 'sf2')
-LAYER_KEYS = {'name', 'source', 'instrument', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'why'}
+SOURCES = ('model', 'sf2', 'sfz')
+LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'why'}
 TOP_KEYS = {'name', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
             'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', '_source'}
 RANGES = {'gain_db': (-40.0, 12.0), 'transpose': (-36, 36), 'delay_ms': (0.0, 250.0), 'hpf_hz': (20.0, 8000.0), 'lpf_hz': (200.0, 20000.0),
@@ -94,7 +98,9 @@ def problems(p):
         if src not in SOURCES:
             out.append(f'{w}.source must be one of {", ".join(SOURCES)}')
         inst = ly.get('instrument')
-        if not isinstance(inst, str) or not inst:
+        if src == 'sfz':
+            out += _sfz_problems(w, ly, inst)
+        elif not isinstance(inst, str) or not inst:
             out.append(f'{w}.instrument must name a preset or a General MIDI instrument')
         elif src == 'model':
             try:
@@ -116,9 +122,52 @@ def problems(p):
             out.append(f'{w}: hpf_hz must be below lpf_hz')
         if not isinstance(ly.get('why'), str) or len(ly.get('why', '').strip()) < 12:
             out.append(f'{w}.why must say what this layer contributes')
-    if kinds != set(SOURCES):
-        out.append('a hybrid needs at least one "model" layer and one "sf2" layer')
+    if len(kinds) < 2:
+        out.append(f'a hybrid needs at least two layers of different kinds (got only {", ".join(sorted(k for k in kinds if k in SOURCES)) or "none"}); '
+                   f'use one kind alone as a track')
     return out
+
+
+def _sfz_problems(w, ly, inst):
+    """What is wrong with an `sfz` hybrid layer: the library, the instrument in it, or the patch reference."""
+    import sfz_libs
+    out = []
+    lib = ly.get('library')
+    if not isinstance(lib, str) or not lib:
+        return [f'{w}: an sfz layer needs a "library" (an sfzlib preset name, e.g. "vsco2_ce")']
+    entry = sfz_libs.registry().get(lib.lower())
+    if not entry:
+        known = ', '.join(sorted(sfz_libs.registry())) or 'none'
+        return [f'{w}: unknown sfz library "{lib}" (known: {known})']
+    if entry.get('type') != 'library':
+        out.append(f'{w}: sfz library "{lib}" has type "{entry.get("type")}", not "library"')
+    if ly.get('patch') is not None and not isinstance(ly['patch'], str):
+        out.append(f'{w}.patch must be a string (a patch path inside the library)')
+    if not ly.get('instrument') and not ly.get('patch'):
+        out.append(f'{w}: an sfz layer needs an "instrument" (one of the library\'s instruments) or a "patch"')
+    if ly.get('instrument'):
+        instruments = entry.get('instruments') or {}
+        if inst not in instruments:
+            out.append(f'{w}: library "{lib}" has no instrument "{inst}" (known: {", ".join(sorted(instruments))})')
+        elif not instruments[inst].get('articulations'):
+            out.append(f'{w}: library "{lib}" instrument "{inst}" names no articulations')
+    return out
+
+
+def sfz_blocks(p):
+    """The sfz blocks of a hybrid preset's sfz layers, for the gate, the cache and the part profile."""
+    return [layer_block(ly) for ly in (p.get('layers') or []) if isinstance(ly, dict) and ly.get('source') == 'sfz']
+
+
+def layer_block(ly):
+    """The sfz block one sfz layer plays through: `{library, instrument}` (the library's articulations map picks the
+    patch per note), or `{library, patch}` for one patch directly."""
+    blk = {'library': ly.get('library')}
+    if ly.get('instrument'):
+        blk['instrument'] = ly['instrument']
+    if ly.get('patch'):
+        blk['patch'] = ly['patch']
+    return blk
 
 
 def layer_track(tr, ly):
@@ -140,7 +189,13 @@ def layer_track(tr, ly):
             v = float(n['v'])
             n['v'] = v * float(ly['velocity_scale']) if v <= 1.0 else int(np.clip(round(v * float(ly['velocity_scale'])), 1, 127))
         notes.append(n)
-    sub = {k: v for k, v in tr.items() if k not in ('notes', 'instrument', 'register', 'velocity_timbre', 'timbre_dynamics', 'transient_variety')}
+    sub = {k: v for k, v in tr.items() if k not in ('notes', 'instrument', 'sfz', 'register', 'velocity_timbre', 'timbre_dynamics', 'transient_variety')}
+    if ly['source'] == 'sfz':
+        # an ordinary sfz track: the layer's block routes it through the SFZ back-end (render_natural._render_track),
+        # and the library's articulations map picks the patch per note `art`, exactly as a plain sfz track does
+        sub.update(notes=notes, instrument=ly.get('instrument') or 'piano', sfz=layer_block(ly),
+                   name=f'{tr.get("name", "hybrid")}.{ly["name"]}')
+        return sub
     sub.update(notes=notes, instrument=('synth:' + ly['instrument']) if ly['source'] == 'model' else ly['instrument'],
                name=f'{tr.get("name", "hybrid")}.{ly["name"]}')
     return sub

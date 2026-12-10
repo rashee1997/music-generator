@@ -34,9 +34,11 @@ is a starting value of its mechanism, not a measurement of one instrument: measu
 
 ## Hybrid and invented instruments (`hybrid:<name>`)
 
-A model has velocity, takes and a placed room but no recorded body; a SoundFont program has a body but is dry and repeats. A **hybrid** plays the same written part
-through both and sums them into ONE stem (`scripts/hybrid.py`, presets in `references/data/presets/hybrids/` or `<project>/presets/hybrids/`), so the mix, the gate and
-the score see one instrument. Use it for an instrument that does not exist: a bowed glass over a cello, a flute that breathes a choir, a handpan with a music-box tick.
+A model has velocity, takes and a placed room but no recorded body; a SoundFont program has a body but is dry and repeats; a recorded SFZ library (VSCO 2 CE and the
+like) has velocity layers and a real room but no modelled physics. A **hybrid** plays the same written part through two or more of those back-ends and sums them into
+ONE stem (`scripts/hybrid.py`, presets in `references/data/presets/hybrids/` or `<project>/presets/hybrids/`), so the mix, the gate and the score see one instrument.
+Use it for an instrument that does not exist: a bowed glass over a cello, a flute that breathes a choir, a handpan with a music-box tick. Use it just as often to
+fix what one back-end lacks: a model's continuous velocity under a recorded library whose layers step, or a recorded attack under a dry body.
 
 ```json
 {"character": "...", "invention": true, "sustain": true, "range": [36, 96],
@@ -45,12 +47,15 @@ the score see one instrument. Use it for an instrument that does not exist: a bo
  "sources": ["the physics each model layer rests on"]}
 ```
 
-A layer is a `model` (any `instrument/2` or `modal/1` preset, played as `synth:<name>`, through the mic array) or an `sf2` (a General MIDI name). Per layer: `gain_db`,
-`transpose`, `delay_ms`, `hpf_hz`, `lpf_hz`, `velocity_scale`, `pitch_range`, and a `why`. A hybrid must have at least one of each source, a `sources` list and a reason per
-layer, or `presets.py validate` and the project gate refuse it. Every layer plays the same humanized performance (the same seed). Seven ship: `glass_cello`, `breath_choir`,
-`steel_music_box`, `ember_santoor`, `bowl_pad`, `glass_celesta`, `rail_marimba`, built on two invented models, `rail_harp` and `glass_santoor`. An invented model is declared an
-invention in its summary and notes; its decay times and stiffness are starting values for the sound, never measurements of an object. A hybrid is a stem, not a recording of a
-real instrument, and the report says which layers played.
+A layer is a `model` (any `instrument/2` or `modal/1` preset, played as `synth:<name>`, through the mic array), an `sf2` (a General MIDI name) or an `sfz`
+(a recorded library: `library` names an `sfzlib` preset and `instrument` one of its instruments, so the library's `articulations` map picks the patch per note `art`, or a
+`patch` names one patch directly). Per layer: `gain_db`, `transpose`, `delay_ms`, `hpf_hz`, `lpf_hz`, `velocity_scale`, `pitch_range`, and a `why`. A hybrid must have at
+least two layers of DIFFERENT kinds, a `sources` list and a reason per layer, or `presets.py validate` and the project gate refuse it; an sfz layer must name a library
+and instrument the registry knows. Every layer plays the same humanized performance (the same seed), so they move like one player. A hybrid carrying an sfz layer resolves
+`recorded_wet` in `part_profile`: the recorded room is part of the stem, and the mixer scales its send the same way it does for a plain VSCO part. Seven ship: `glass_cello`,
+`breath_choir`, `steel_music_box`, `ember_santoor`, `bowl_pad`, `glass_celesta`, `rail_marimba`, built on two invented models, `rail_harp` and `glass_santoor`. An invented
+model is declared an invention in its summary and notes; its decay times and stiffness are starting values for the sound, never measurements of an object. A hybrid is a
+stem, not a recording of a real instrument, and the report says which layers played and which backend each used.
 
 ## Choose the source, in this order
 
@@ -58,6 +63,7 @@ real instrument, and the report says which layers played.
 |---|---|---|
 | An instrument in the world-instruments database | `synth:<id>` (scaffolded), through the mic array | modelled velocity, takes and a placed room; a sampled one is dry and repeats |
 | A sound a bank already has, played normally, that the database does not cover | GM program, or SFZ if the brief says "real samples" | the sampled instrument is more lifelike than a model of a mechanism nobody researched |
+| A recorded line whose velocity layers step, or that needs a smooth sustain / glide over it | `hybrid:` with an `sfz` layer under (or a `model` under) a recorded part | the model fills the gaps the library's layers leave; the library keeps the attack and the room |
 | A specific recording's character | `clone_instrument.py` (sampler or harmonic) | the measured spectrum of that instrument |
 | A sound no bank has, with measured physics published | `synth:<name>`, a shipped or project preset | the mode ratios are the instrument |
 | A sound only the piece imagines | a project preset built from a similar instrument's declared as an invention | a model can be a new instrument; say it is one |

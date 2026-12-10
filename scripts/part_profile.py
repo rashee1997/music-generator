@@ -19,7 +19,8 @@ The rules, in order (the first one that fires wins):
 
   1. an explicit answer: track `library_profile` ("sf2_dry" / "recorded_wet" / "auto") or a numeric `input_dryness`
      (> 0 means wet); the instrument preset may carry the same two keys
-  2. the SFZ back-end: instrument "sfz:<library>/<patch>", or an `sfz` block on the track or the preset
+  2. the SFZ back-end: instrument "sfz:<library>/<patch>", an `sfz` block on the track or the preset, or a hybrid
+     preset with an `sfz` layer (that layer carries its recorded room into the stem)
   3. a library name or path that is a known recorded hall/chamber library (`recorded_wet.library_names`)
   4. bank metadata: `layers` / `min_rr` >= 3, or `recorded_room` true (see `bank_meta()` for the accepted shapes)
 
@@ -95,11 +96,27 @@ def bank_meta(tr=None, inst_cfg=None):
 
 
 def _sfz_block(tr=None, inst_cfg=None):
-    """The `sfz` block this track plays through, or None (mirrors sfz_render.block_of)."""
+    """The `sfz` block this track plays through, or None (mirrors sfz_render.block_of, and reads a hybrid's
+
+    sfz layers: a `hybrid:<name>` track with an sfz layer plays a recording, so the stem takes the recorded_wet
+    profile whatever the mixer does with the dry layers)."""
     raw = str((tr or {}).get('instrument', ''))
     if raw.startswith('sfz:'):
         lib, _, patch = raw[4:].partition('/')
         return dict((tr or {}).get('sfz') or {}, library=lib, patch=patch)
+    if raw.lower().startswith('hybrid:'):
+        layers = ((inst_cfg or {}).get('layers')) or []
+        if not layers:
+            try:
+                import hybrid
+                layers = (hybrid.preset(raw) or {}).get('layers') or []
+            except Exception:
+                layers = []
+        for ly in layers:
+            if isinstance(ly, dict) and ly.get('source') == 'sfz' and ly.get('library'):
+                import hybrid
+                return hybrid.layer_block(ly)
+        return None
     blk = (tr or {}).get('sfz') or (inst_cfg or {}).get('sfz')
     return dict(blk) if blk else None
 
@@ -158,7 +175,7 @@ def resolve(tr=None, inst_cfg=None, cfg=None):
     else:
         if blk:
             mode, source = MODE_WET, 'sfz-backend'
-            reasons.append(f'sfz back-end ({blk.get("library", "?")}/{blk.get("patch", "?")})')
+            reasons.append(f'sfz back-end ({blk.get("library", "?")}/{blk.get("patch") or blk.get("instrument") or "?"})')
         if not mode:
             hints = [h for h in (cfg.get('library_names') or []) if h]
             hit = next((h for h in hints for n in _names(tr, inst_cfg, blk) if h in n.lower()), None)

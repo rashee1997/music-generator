@@ -14,6 +14,48 @@ VSCO 2 Community Edition is a recorded chamber orchestra. The sample already car
 bow, its breath and its microphone. Do not re-room it, re-bow it or re-voice it as if it were a
 single-layer SoundFont. The engine resolves every VSCO part as `recorded_wet` for exactly this reason.
 
+## Choosing the backend
+
+The engine resolves a part from how it is declared; write the choice in the part's `why` and the sheet's backend, not after the render. `part_profile` reads the same declaration, so the log, the gate and the mixer agree.
+
+| The part needs | Backend | Why |
+|---|---|---|
+| a real recorded string, brass or woodwind line with velocity layers, round-robin and per-articulation recordings, inside VSCO's ranges | **VSCO (`recorded_wet`)** | the only sampled path with real layers; the room is in the sample and the engine leaves it alone |
+| a drum kit, a tuned percussion, or an instrument VSCO does not record (no choir, no woodwinds beyond the menu) | **SF2/GM (`sf2_dry`)** | the bank has the part; velocity is gain only, so the family laws and `velocity_timbre` carry the dynamics |
+| a synth, a struck/buzzed tone, or an invented sound | **model (`synth:<id>`)** | velocity, takes and a placed room through the mic array; no recorded body, so say what it is |
+| a smooth, even sustain over a recorded body, or a gliding line over a recorded attack | **hybrid (model + sfz)** | the model is continuous where the library's velocity layers step; see "When to hybridise" |
+| a recorded attack with a dry body, or a bright transient under a wet sustain | **hybrid (sfz + sf2)** | layers are banded (`hpf_hz`/`lpf_hz`) so each keeps its own register; never let both hold the same octave at full gain |
+
+More than one backend in a piece is normal: `project mode` reads `hybrid` from the set of resolved parts and each part keeps its own profile. The one thing that is never right is copying a part across backends and keeping its `gain_db` (E21): the banks are recorded at different levels and the rooms differ. Measure wet RMS and set the trim from measurement.
+
+## When to hybridise
+
+A recorded library is continuous in time but stepped in dynamics: velocity picks a layer, and a note between layers takes the nearest recording. A modelled instrument is the opposite: continuous in velocity, thin in body. A hybrid puts the model's continuity under the library's body.
+
+- **Smoothing a steppy line.** Layer a quiet model sustain under the sfz part, 6-12 dB down, banded to the register the part lives in (`hpf_hz` below its fundamental, `lpf_hz` above its presence). The library keeps the attack and the room; the model fills the gaps between its velocity layers.
+- **A gliding line.** A portamento or theremin-like figure over a recorded texture: the model carries the glide, the library carries the grain.
+- **Invented instruments.** The same shape as always: mark `invention: true` and say which layers played. A `hybrid:` preset takes 2-4 layers of different kinds (`model`, `sf2`, `sfz`); the gate refuses one kind alone, a library it does not know, or an instrument the library does not list.
+
+```json
+{"character": "...", "invention": true, "sustain": true, "range": [36, 96],
+ "layers": [{"name": "glass", "source": "model", "instrument": "glass_harmonica",
+             "gain_db": -4, "pitch_range": [60, 96], "why": "the continuous shimmer the layers step over"},
+            {"name": "body", "source": "sfz", "library": "vsco2_ce", "instrument": "celli",
+             "gain_db": -3, "hpf_hz": 80, "why": "the recorded body, attack and room"}],
+ "sources": ["the physics each model layer rests on"]}
+```
+
+Every layer plays the same humanized performance (one seed), so they move like one player. An sfz layer's notes keep their `art`.
+
+## Arranging so parts do not clash or sound cheap
+
+1. **One owner per register.** Two parts holding the same octave at full level is a clash, not width. Put one at the octave below and let the upper answer a third or a fifth away. Unison doubling is reserved for the climax.
+2. **Separate by velocity, then by pan, then by octave.** A clash that is only level is fixed by level; a clash that is also in the same seat is fixed by moving one part a third or a fifth, not by EQ.
+3. **Write the crescendo as velocities.** A constant velocity is a constant sample: that is the flat, "cheap" sound whatever the backend. Every phrase wants a written arc (8-15 velocity points across its length), and every climax wants the loud layer reached.
+4. **Vary every repeat.** A copied bar is the second giveaway. Develop the figure (sequence, inversion, register shift, articulation change) before you repeat it; list deliberate repeats in `copy_ok`.
+5. **Leave one voice resting.** The lead rests while the pad carries, the pad thins while the lead sings. Continuous everything is mud, and mud reads as cheap.
+6. **Breathe.** Rests between phrases let recorded tails go. Write the gap; do not duck it.
+
 ## Setup (once per project)
 
 ```bash
