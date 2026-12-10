@@ -32,10 +32,19 @@ async function main() {
     const res = await fetch(IR_URL);
     if (!res.ok) throw new Error(`fetch ${IR_URL} -> ${res.status}`);
     const buf = await res.arrayBuffer();
-    const audioData = (typeof WavFile !== "undefined")
-      ? (WavFile as any).decodeFloats(buf)
-      : null;
-    if (!audioData) throw new Error("WavFile.decodeFloats unavailable in this runtime");
+    let audioData: any = null;
+    if (typeof WavFile !== "undefined") {
+      audioData = (WavFile as any).decodeFloats(buf);
+    } else if (typeof AudioContext !== "undefined") {
+      const ctx = new AudioContext();
+      const audioBuffer = await ctx.decodeAudioData(buf.slice(0));
+      audioData = AudioData.create(audioBuffer.sampleRate, audioBuffer.length, audioBuffer.numberOfChannels);
+      for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+        audioData.frames[ch].set(audioBuffer.getChannelData(ch));
+      }
+      await ctx.close();
+    }
+    if (!audioData) throw new Error("no decoder available in this runtime");
     irSample = await openDAW.addSample(audioData, "room_ir");
   }
   if (!irSample) {
