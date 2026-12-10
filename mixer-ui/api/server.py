@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""server.py - the HTTP API of the browser mixer. Routing only; the work is in the modules beside it.
+
+    python mixer-ui/api/server.py                                   # API + the page from mixer-ui/web/ on :8765
+    python mixer-ui/api/server.py --open ~/work/my_cue              # a project anywhere on disk
+    python mixer-ui/api/server.py --projects ~/work --projects /mnt/cues
+    python mixer-ui/api/server.py --api-only                        # serve the page from anywhere else
+
+Layout (the page and the API never import each other; they share only the HTTP contract below):
+  mixer-ui/api/   server.py (routes)  projects.py (where projects are)  session.py (read)  edits.py (write)
+                  jobs.py (render, telemetry)  common.py (paths, engine import path, lock, file helpers)
+  mixer-ui/web/   the static page; it reads the API base from ?api=<url> or web/config.js, default same origin
+
+Standard library only; engine modules (scripts/) are imported lazily, so the API still answers with notes and presets on
+a machine where numpy or pedalboard is missing. Binds to 127.0.0.1. Cross-origin requests are answered only for
+loopback origins (a page served by another local static server); any other origin is refused.
+
+Routes
+  GET  /api/projects                       [{id, name, path, source, title, tracks, has_stems, has_telemetry}]
+  POST /api/open                           {path}: open a project folder, or add a folder of projects as a scan root
+  POST /api/project/<p>/forget             drop a project from the recent list (nothing on disk is touched)
+  GET  /api/project/<p>                    the session the page edits (session.session)
+  GET  /api/project/<p>/stem/<track>.wav   a stage-4 stem (pre mix bus: no staging, EQ, fx, placement or room)
+  GET  /api/project/<p>/telemetry          stems/telemetry.json (404 until computed)
+  POST /api/project/<p>/telemetry          (re)compute it (scripts/stem_telemetry.py)
+  POST /api/project/<p>/save               write the edits into the project's presets (edits.save; dry_run: plan only)
+  POST /api/project/<p>/render             start pipeline.py on the project's score; returns the job
+  GET  /api/jobs/<id>                      {state, returncode, log}
+  GET  /api/fx-library                     the effect library and the shipped chain presets
+  GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
+"""
+import argparse
+import json
+import mimetypes
+import os
+import re
+import sys
+import traceback
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote, urlparse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import common  # noqa: E402  (puts scripts/ on sys.path)
+import edits  # noqa: E402
+import jobs  # noqa: E402
+import projects  # noqa: E402
+import session  # noqa: E402
+
+LOOPBACK = re.compile(r'^https?://(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$')
+WEB = {'dir': common.WEB_DIR}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = 'MixerAPI/1'
+
+    def log_message(self, fmt, *args):
+        if os.environ.get('MIXER_UI_VERBOSE'):
+            super().log_message(fmt, *args)
+
+    def _origin_ok(self):
+        o = self.headers.get('Origin')
+        return (not o) or bool(LOOPBACK.match(o))
+
+    def _send(self, code, body, ctype='application/json; charset=utf-8'):
+        data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body, default=str).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        o = self.headers.get('Origin')
+        if o and LOOPBACK.match(o):
+            self.send_header('Access-Control-Allow-Origin', o)
+            self.send_header('Vary', 'Origin')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _file(self, path):
+        if not os.path.isfile(path):
+            return self._send(404, {'error': 'not found'})
+        ctype = mimetypes.guess_type(path)[0] or 'application/octet-stream'
+        if path.endswith('.js'):
+            ctype = 'text/javascript; charset=utf-8'
+        with open(path, 'rb') as fh:
+            self._send(200, fh.read(), ctype)
+
+    def _body(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        if n > 8 * 1024 * 1024:
+            raise ValueError('request too large')
+        raw = self.rfile.read(n) if n else b'{}'
+        return json.loads(raw.decode('utf-8') or '{}')
+
+    def _guard(self, fn):
+        try:
+            if not self._origin_ok():
+                return self._send(403, {'error': 'cross-origin request refused (loopback origins only)'})
+            return fn()
+        except KeyError as exc:
+            return self._send(404, {'error': exc.args[0] if exc.args else str(exc)})
+        except ValueError as exc:
+            return self._send(400, {'error': str(exc)})
+        except Exception as exc:
+            traceback.print_exc()
+            return self._send(500, {'error': f'{type(exc).__name__}: {exc}'})
+
+    def do_OPTIONS(self):
+        if not self._origin_ok():
+            return self._send(403, {'error': 'cross-origin request refused'})
+        self.send_response(204)
+        o = self.headers.get('Origin')
+        if o:
+            self.send_header('Access-Control-Allow-Origin', o)
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+            self.send_header('Vary', 'Origin')
+        self.end_headers()
+
+    def do_GET(self):
+        parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
+        self._guard(lambda: self._get(parts))
+
+    def do_POST(self):
+        parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
+        self._guard(lambda: self._post(parts, self._body()))
+
+    def _get(self, parts):
+        if parts[:1] == ['api']:
+            if parts[1:] == ['projects']:
+                return self._send(200, projects.list_projects())
+            if parts[1:] == ['fx-library']:
+                return self._send(200, session._fx_library())
+            if len(parts) == 3 and parts[1] == 'project':
+                return self._send(200, session.session(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'telemetry':
+                return self._file(os.path.join(projects.project_dir(parts[2]), 'stems', 'telemetry.json'))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'stem':
+                sd = os.path.join(projects.project_dir(parts[2]), 'stems')
+                if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
+                    return self._send(404, {'error': 'no such stem'})
+                return self._file(os.path.join(sd, parts[4]))
+            if len(parts) == 3 and parts[1] == 'jobs':
+                job = jobs.JOBS.get(parts[2])
+                if not job:
+                    return self._send(404, {'error': 'no such job'})
+                return self._send(200, dict(job, log=job['log'][-400:]))
+            return self._send(404, {'error': 'unknown route'})
+        if not WEB['dir']:
+            return self._send(404, {'error': 'API only: serve mixer-ui/web/ separately'})
+        root = os.path.abspath(WEB['dir'])
+        target = os.path.normpath(os.path.join(root, *(parts or ['index.html'])))
+        if target != root and not target.startswith(root + os.sep):
+            return self._send(403, {'error': 'outside the web folder'})
+        return self._file(target)
+
+    def _post(self, parts, body):
+        if parts == ['api', 'open']:
+            return self._send(200, projects.open_path(body.get('path')))
+        if len(parts) == 4 and parts[:2] == ['api', 'project']:
+            pid, action = parts[2], parts[3]
+            if action == 'forget':
+                return self._send(200, projects.forget(pid))
+            if action == 'save':
+                return self._send(200, edits.save(pid, body))
+            if action == 'render':
+                return self._send(202, dict(jobs.start_render(pid, body), log=[]))
+            if action == 'telemetry':
+                return self._send(200, jobs.compute_telemetry(pid))
+        return self._send(404, {'error': 'unknown route'})
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='HTTP API of the browser mixer. Projects may live anywhere.')
+    ap.add_argument('--host', default='127.0.0.1', help='bind address (default loopback only)')
+    ap.add_argument('--port', type=int, default=8765)
+    ap.add_argument('--projects', action='append', default=None, metavar='DIR',
+                    help="a folder of project folders to list (repeatable; default: this skill's projects/ and the "
+                         'current directory; $MIXER_UI_PROJECTS adds more)')
+    ap.add_argument('--open', action='append', default=[], metavar='PROJECT_DIR',
+                    help='a project folder to open, wherever it is (repeatable); it is remembered as recent')
+    ap.add_argument('--web', default=common.WEB_DIR, help='folder of the page to serve (default mixer-ui/web)')
+    ap.add_argument('--api-only', action='store_true', help='serve the API only; host the page elsewhere')
+    ap.add_argument('--no-state', action='store_true', help='do not read or write the recent-projects state file')
+    a = ap.parse_args(argv)
+    if a.no_state:
+        projects.STATE_PATH = os.devnull
+    WEB['dir'] = None if a.api_only else os.path.abspath(a.web)
+    roots = list(a.projects or [os.path.join(common.ROOT, 'projects'), os.getcwd()])
+    roots += [p for p in (os.environ.get('MIXER_UI_PROJECTS') or '').split(os.pathsep) if p]
+    projects.SCAN_ROOTS[:] = [os.path.abspath(os.path.expanduser(r)) for r in roots]
+    for d in a.open:
+        try:
+            projects.open_path(d)
+        except (KeyError, ValueError) as exc:
+            print(f'[mixer-api] --open {d}: {exc}')
+    srv = ThreadingHTTPServer((a.host, a.port), Handler)
+    print(f'[mixer-api] http://{a.host}:{a.port}/api/projects'
+          + ('' if not WEB['dir'] else f'   page: http://{a.host}:{a.port}/'))
+    print(f'[mixer-api] scanning: {", ".join(projects.SCAN_ROOTS)}; recent/opened kept in {projects.STATE_PATH}')
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
