@@ -257,6 +257,48 @@ def _validate(path):
     return problems
 
 
+def _room_ir(project_dir):
+    """Generate the room's impulse response as a WAV (bytes) for DAW-side convolution.
+
+    Returns (filename, bytes) or None when the project has no space preset or generation fails.
+    The IR is the same one the engine renders with, so loading it into a convolution reverb on the
+    Room bus reproduces the engine's space.
+    """
+    import glob
+    import io
+    import json
+    import os
+
+    spaces_dir = os.path.join(project_dir, 'presets', 'spaces')
+    if not os.path.isdir(spaces_dir):
+        return None
+    files = sorted(glob.glob(os.path.join(spaces_dir, '*.json')))
+    if not files:
+        return None
+    try:
+        with open(files[0], encoding='utf-8') as fh:
+            cfg = json.load(fh)
+        sys_path_added = False
+        import sys
+        scripts_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+            sys_path_added = True
+        try:
+            from mix_engine.dsp_utils import make_ir
+            from scipy.io import wavfile
+        finally:
+            if sys_path_added:
+                sys.path.remove(scripts_dir)
+        ir = make_ir(cfg, sr=44100, seed=3)
+        buf = io.BytesIO()
+        wavfile.write(buf, 44100, ir.astype('float32'))
+        base = os.path.splitext(os.path.basename(files[0]))[0]
+        return f'{base}_ir.wav', buf.getvalue()
+    except Exception:
+        return None
+
+
 def spatial_sidecar(session):
     """What the format cannot carry, written down: the room and every track's 3D placement."""
     return dict(title=session['title'], space=session.get('space') or {},
@@ -282,10 +324,23 @@ def export(project_dir, out=None, embed=False, include_notes=False, target='safe
     os.makedirs(os.path.dirname(os.path.abspath(out)) or '.', exist_ok=True)
     project, facts = build_project(session, mapping, embed=embed, include_notes=include_notes,
                                   base_dir=os.path.dirname(os.path.abspath(out)))
+    embedded = facts['embedded']
+    # generate the room impulse response as a WAV and ship it with the project, so the Room bus can be
+    # given a real convolution reverb in the DAW (DAWproject has no reverb device, so the IR is the deliverable)
+    room_ir = _room_ir(project_dir)
+    room_ir_name = None
+    if room_ir is not None:
+        room_ir_name, room_ir_bytes = room_ir
+        room_ir_path = os.path.join(os.path.dirname(os.path.abspath(out)), room_ir_name)
+        with open(room_ir_path, 'wb') as fh:
+            fh.write(room_ir_bytes)
+        if embed:
+            embedded[room_ir_bytes] = f'audio/{len(embedded) + 1:02d}_{_safe(room_ir_name)}'
     metadata = MetaData(title=session['title'], artist=session['artist'] or None,
                         comment='Exported from the music-generator engine: levels, pan, sends, EQ, markers, '
                                 'tempo and meter. The room and the 3D are in the audio.')
-    DawProject.save(project, metadata, facts.pop('embedded'), out)
+    DawProject.save(project, metadata, embedded, out)
+    facts['embedded'] = embedded
     problems = _validate(out)
     reload_ok, reload_tracks = False, 0
     try:
@@ -294,8 +349,13 @@ def export(project_dir, out=None, embed=False, include_notes=False, target='safe
     except Exception as exc:
         problems.append(f'reload failed: {exc}')
     sidecar = out[:-len('.dawproject')] + '.spatial.json' if out.endswith('.dawproject') else out + '.spatial.json'
+    sc = spatial_sidecar(session)
+    if room_ir_name is not None:
+        sc['room_ir'] = room_ir_name
+        sc['room_ir_note'] = ('Load this IR into a convolution reverb on the Room bus in your DAW; '
+                              'the per-stem sends are already wired to that bus at the engine levels.')
     with open(sidecar, 'w', encoding='utf-8', newline='') as fh:
-        json.dump(spatial_sidecar(session), fh, indent=2)
+        json.dump(sc, fh, indent=2)
     report = dict(file=os.path.abspath(out), bytes=os.path.getsize(out), target=target, embedded=bool(embed),
                   tracks=facts['tracks'], clips=facts['clips'], markers=len(session['markers']),
                   sends=facts['sends'], notes_tracks=facts['notes_tracks'], notes_implied=notes_implied,
@@ -303,6 +363,7 @@ def export(project_dir, out=None, embed=False, include_notes=False, target='safe
                   tempo_points=len(session['tempo_points']),
                   validated=not problems, problems=problems, reloaded=reload_ok, reload_tracks=reload_tracks,
                   spatial_sidecar=os.path.abspath(sidecar),
+                  room_ir=room_ir_name,
                   exact=['track names and colours', 'clip placement from stems.json (start_s)',
                          'channel level in dB and pan', 'room send level', 'section and hit markers',
                          'tempo and meter map', 'master render as a muted reference'],
