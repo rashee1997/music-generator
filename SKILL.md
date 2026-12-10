@@ -285,13 +285,14 @@ exists so the agent can decide values, not so it can be quoted.
 | A default instrument or 4/4 chosen by habit | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), [`references/workflow/music-direction.md`](references/workflow/music-direction.md) section 2.14, [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md) |
 | Theme development, form, counterpoint, harmony, meter | [`references/scoring/thematic-development.md`](references/scoring/thematic-development.md), [`references/scoring/counterpoint.md`](references/scoring/counterpoint.md), [`references/scoring/harmonic-function.md`](references/scoring/harmonic-function.md), [`references/scoring/form-and-hook.md`](references/scoring/form-and-hook.md), [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md), `scripts/features_report.py` |
 | Notation, MIDI, DAW handoff | [`references/workflow/notation-and-midi.md`](references/workflow/notation-and-midi.md), `scripts/notation_export.py` |
+| DAW session export | [`references/workflow/daw-project-export.md`](references/workflow/daw-project-export.md), `scripts/daw_export.py` (map: `references/data/presets/daw/export.json`) |
 | Game/adaptive delivery | [`references/workflow/delivery-adaptive.md`](references/workflow/delivery-adaptive.md), `scripts/adaptive_export.py` |
 | Reference-track matching | [`references/mixing/reference-matching.md`](references/mixing/reference-matching.md), `scripts/reference_match.py` |
 
 ## Output Template
 
 ```
-Done: out/master.wav (Xs, -X.X LUFS, -X.X dBTP), midi/<title>_score.mid + midi/stems/ (N per-part files), stems/ (N) and stems/components/ (N ambience/biome parts), reports/ci_report.json.
+Done: out/master.wav (Xs, -X.X LUFS, -X.X dBTP), midi/<title>_score.mid + midi/stems/ (N per-part files), stems/ (N) and stems/components/ (N ambience/biome parts), out/<project>.dawproject (N tracks, schema valid), reports/ci_report.json.
 What it is: <feel, key, BPM, instruments, presets>.
 Gates: <N pass, 0 fail after K attempts>; listen: <readings>.
 Not checked: taste, real-instrument realism, fit in final video.

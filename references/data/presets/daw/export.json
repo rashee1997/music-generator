@@ -1,0 +1,91 @@
+{
+  "name": "daw_export",
+  "character": "How a project becomes a .dawproject: the map from the engine's own keys to DAWproject elements, and the honest list of what the format cannot hold. Data, not code - a new device or a new DAW quirk is an edit here.",
+  "application": {
+    "name": "music-generator",
+    "version": "1.0"
+  },
+  "eq_band_types": {
+    "hp": "highPass",
+    "highpass": "highPass",
+    "high_pass": "highPass",
+    "lp": "lowPass",
+    "lowpass": "lowPass",
+    "low_pass": "lowPass",
+    "peak": "bell",
+    "bell": "bell",
+    "pk": "bell",
+    "hp_shelf": "highShelf",
+    "highshelf": "highShelf",
+    "high_shelf": "highShelf",
+    "shelf": "highShelf",
+    "lowshelf": "lowShelf",
+    "low_shelf": "lowShelf",
+    "notch": "notch",
+    "bandpass": "bandPass",
+    "band_pass": "bandPass"
+  },
+  "default_q": {
+    "highPass": 0.71,
+    "lowPass": 0.71,
+    "bell": 1.0,
+    "highShelf": 0.71,
+    "lowShelf": 0.71,
+    "notch": 4.0,
+    "bandPass": 1.0
+  },
+  "track_colors": {
+    "melody": "#e0a44a",
+    "counter": "#c8874a",
+    "ostinato": "#b8a04a",
+    "bass": "#3f7fd4",
+    "drum": "#d4574f",
+    "pad": "#7a6fd4",
+    "chord": "#6f9ad4",
+    "drone": "#5f8fa0",
+    "environment": "#4f9a6f",
+    "sfx": "#9a7f4f"
+  },
+  "room_track": {
+    "name": "Room (send)",
+    "comment": "The mix's reverb send destination. DAWproject has no room, IR or distance element: the send level is carried, the room is not - see spatial.json beside the export."
+  },
+  "master_track": {
+    "name": "MASTER (reference render)",
+    "comment": "The certified master, muted: a picture of the render this session came from, not a mix element."
+  },
+  "notes_track_suffix": " (notes)",
+  "no_equivalent": [
+    {
+      "engine": "space preset (room.rt60, reflections, geometry, absorbers, late level)",
+      "reason": "DAWproject has no room, IR or reverb-device definition. The send to the room track is written; the room itself is a comment and spatial.json."
+    },
+    {
+      "engine": "3D placement (spatial block: distance, azimuth, height, binaural bed/spot)",
+      "reason": "The format has no spatial or binaural concept at all. The 3D is already in the audio that was rendered; the settings are documented in spatial.json, not transferable."
+    },
+    {
+      "engine": "stereo width (widen), mono_below",
+      "reason": "No width or bass-mono element exists. Written as a track comment."
+    },
+    {
+      "engine": "saturation, fx chain, ducking, lead carve",
+      "reason": "Only the four generic devices (EQ, compressor, gate, limiter) exist; anything else would be a plugin reference the receiving DAW may not own."
+    },
+    {
+      "engine": "recorded_wet library profile, treatment laws",
+      "reason": "An engine-side decision with no device; already applied to the audio that was rendered."
+    }
+  ],
+  "approximations": [
+    "EQ is written as the generic Equalizer device: band type, frequency, gain and Q survive, the filter shape does not (a Bitwig/Studio One generic EQ is not the engine's biquad).",
+    "A compressor/gate/limiter is written only when the resolved chain names one of those types; its detector and knee do not exist in the format."
+  ],
+  "targets": {
+    "safe": {
+      "why": "The intersection every DAWproject reader handles: tracks, groups, sends, clips, levels, pan, markers, tempo and meter.",
+      "devices": true,
+      "notes": "Generic devices are imported by Bitwig 5.0.9 and mapped by Cubase; Studio One 6.5 announced them as coming. A reader that ignores them still opens the session."
+    }
+  }
+}

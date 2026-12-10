@@ -18,6 +18,12 @@ pyloudnorm==0.2.0
 
 # MIDI Parsing & Transcriptions
 pretty_midi==0.2.11.post0
+
+# DAW session export (.dawproject): scripts/daw_export.py. Not on PyPI and the GitHub build backend has been broken
+# before, so the commit is pinned; the DAWproject XSD the exporter validates against is in the repo
+# (references/data/presets/daw/schema/, MIT, from bitwig/dawproject), not taken from the install.
+dawproject @ git+https://github.com/roex-audio/dawproject-py.git@70e65aeb7b260cfec3871ca89ca8d80022c44496
+lxml==6.2.1
 mido==1.3.3
 
 # Analysis & Visualizations

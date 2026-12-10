@@ -154,6 +154,12 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       meter plan (a 6/8 piece is 6/8), the key, the tempo map, the section and hit markers, CC11 and pitch bends — and
       `midi/stems/<title>_score__<track>.mid` for each part on its own — but not the renderer's vibrato, a bank's round
       robin or the mix; the adaptive manifest is a JSON contract, not a middleware project.
+      **A session** for a DAW: `python scripts/daw_export.py <project>` writes `out/<project>.dawproject` with every
+      part as a named track at its rendered level and pan, its EQ as the generic Equalizer, the room send as a send,
+      the sections as markers, the tempo and meter maps, and the ambience/biome parts as their own tracks
+      (`references/workflow/daw-project-export.md`). Say what the format cannot carry: the room and the 3D are in the
+      audio, not in the file; width, saturation and ducking are comments. Report `validated` and `reloaded` from the
+      run, and that no DAW was opened here.
 ### PHASE 9: DELIVER
 - [ ] **9.1** Verify the delivery record: `python scripts/helpers/version_manager.py list --project <dir>`. A project's files are named after its folder: the certified stereo master is `out/<project>.wav`, every certified render is kept as `out/<project>_vNN.wav` with its change in `out/versions.json`, and every other format is `out/<project>_<format>.wav` (for example `night_pursuit_immersive_7_1.wav`). A project certified before this naming keeps its `master.wav` and `master_vNN.wav`; readers find either. Never delete or overwrite a version file or a record.
 - [ ] **9.2** Metadata: the sidecar next to the master (written at certification from `presets/metadata/metadata.json` + the score + the project overrides) carries the standard tags. If a tag is wrong, fix `<dir>/metadata.json` and re-run `python scripts/helpers/ingest_metadata.py out/<project>.wav --project <dir>`; never edit the sidecar by hand.

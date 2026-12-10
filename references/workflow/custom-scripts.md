@@ -27,8 +27,11 @@ A custom script is optional. It may only generate the score JSON; sound and spac
 │   ├── research_<topic>.md      # Ethnomusicological, acoustic, and DSP research notes (NO CODE)
 │   └── ci_report.json           # Automated CI/CD quality gate scoreboard output
 ├── out/master.wav               # Final rendered master audio file
+├── out/<project>.dawproject     # DAW session: tracks, clips, levels, pan, sends, EQ, markers (scripts/daw_export.py)
+├── out/<project>.daw.export.json # what the session carried, approximated, and could not carry
 ├── midi/<score>.mid             # Exported MIDI score
 ├── stems/<track>.wav            # One stem per track, trimmed to where it sounds; stems/stems.json holds each start
+├── stems/components/<track>__<part>.wav  # an ambience/biome layer as its own editable part
 └── STATUS.md                    # Project milestones, decisions, and progress tracking
 ```
 
