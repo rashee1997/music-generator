@@ -14,6 +14,37 @@ load_when:
 (`presets/instruments/<name>.json`), never in the score. The mixer runs it on the stem after the EQ and dynamics and before
 the low-end hygiene and the level, so the gain staging and the room send see the result.
 
+## Fx is mandatory, creative, and project-specific (not optional)
+
+Deciding fx is not an opt-in extra. Every project writes an `fx_plan` in `STATUS.md` (CHECKLIST step 4.9g, AGENTS.md §1)
+**before the presets**: one line per stem × section — the treatment, its `start_s`/`end_s` from the sheet's sections and
+hits, `mix`, `automate` where a parameter moves — or `dry` with a `why` (a `recorded_wet` library already carrying its
+room, one corrective law already in place, a part whose job is to stay plain). A stem with no line in the plan is a
+stem nobody thought about; that is the failure this rule exists to prevent.
+
+Every treatment the plan calls for is **authored for this project** as `presets/fx/<name>.json` with its own `character`
+sentence, and the instrument preset points at the project file. The shipped chains in `references/data/presets/fx/` are
+**starting points only**: copy one into the project, rename it, retime it from this piece's sections, restate its
+parameters for this piece's register and tension, and record in the `fx_plan` what you changed, what you rejected, and
+one combination the ship list does not contain. Placing a shipped name (`"fx": "build_riser"`) with no project file is
+the generic answer — the same riser on every build — and is not a decision.
+
+Be creative about it: combine effects the ship list never combines (`tape_wobble` + `shimmer` on a held string, a
+`gate_pulse` that only opens in the climax section, a `reverse_swell` into a hit the sheet already declares), automate a
+parameter that must move with the section's energy, and let the notes plan's tension, the harmony plan's pedal, and the
+hits choose the chain. Two stems that share a section should not share an identical chain unless the `fx_plan` says why
+they do. The mix preset's `fx` table and `mastering.fx` are decided in the same plan, under the same authorship rule.
+
+`fx_plan` shape (in `STATUS.md`, one section per stem):
+
+```
+fx_plan
+  <stem> / <section>: <project_chain> @ <start_s>-<end_s>s, mix <m>, automate <param>; why: <the section's job>
+  <stem> / <section>: dry; why: <recorded_wet room already on the sample / one corrective law already covers it / ...>
+  mix.fx: <@role or instrument>: <project_chain>; why: <measured row or written intent>
+  mastering.fx: <project_chain>; why: <...>
+```
+
 ## Why this is not a Pedalboard plugin
 
 Pedalboard cannot host a plugin written in Python: its `Plugin` is an abstract class in C++, and a Python subclass cannot be
@@ -88,7 +119,9 @@ needs a delay swing of `cents * ln2 / 1200 / (2 pi f)` seconds.
 
 ## Shipped chains
 
-Starting points, each a short chain preset; copy one into the project and set its times to the cue.
+Starting points, each a short chain preset; **copy one into the project as `presets/fx/<name>.json`, rename it, retime it
+to this cue's sections, and restate its parameters** — never place a shipped name directly. The copy is the project file
+the `fx_plan` names; its `character` is rewritten for this piece.
 
 | Chain | For |
 |---|---|
