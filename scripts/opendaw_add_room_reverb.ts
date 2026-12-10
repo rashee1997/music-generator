@@ -28,17 +28,18 @@ async function main() {
   // --- find (or import) the room IR sample -----------------------------------
   let samples = await openDAW.listSamples();
   let irSample = samples.find((s) => s.name.toLowerCase().includes(IR_NAME_HINT));
+  const G: any = globalThis as any;
   if (!irSample && IR_URL) {
-    const res = await fetch(IR_URL);
+    const res = await (G.fetch ?? fetch)(IR_URL);
     if (!res.ok) throw new Error(`fetch ${IR_URL} -> ${res.status}`);
     const buf = await res.arrayBuffer();
     let audioData: any = null;
-    if (typeof WavFile !== "undefined") {
-      audioData = (WavFile as any).decodeFloats(buf);
-    } else if (typeof AudioContext !== "undefined") {
-      const ctx = new AudioContext();
+    if (typeof G.WavFile !== "undefined") {
+      audioData = G.WavFile.decodeFloats(buf);
+    } else if (typeof G.AudioContext !== "undefined") {
+      const ctx = new G.AudioContext();
       const audioBuffer = await ctx.decodeAudioData(buf.slice(0));
-      audioData = AudioData.create(audioBuffer.sampleRate, audioBuffer.length, audioBuffer.numberOfChannels);
+      audioData = G.AudioData.create(audioBuffer.sampleRate, audioBuffer.length, audioBuffer.numberOfChannels);
       for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
         audioData.frames[ch].set(audioBuffer.getChannelData(ch));
       }
@@ -55,18 +56,16 @@ async function main() {
   }
 
   // --- add Convolver to the Room bus -----------------------------------------
-  project.editing.modify(() => {
-    // avoid stacking multiple Convolvers
-    const existing = roomUnit.audioEffects.find((e: any) => e.key === "Convolver");
-    const conv = existing ?? roomUnit.addAudioEffect("Convolver", {
-      wet: -3.0,
-      dry: -60.0,
-      preDelay: 0.0,
-      normalize: true,
-    });
-    conv.impulse = irSample;
-    conv.label = "Room (engine IR)";
+  // avoid stacking multiple Convolvers
+  const existing = roomUnit.audioEffects.find((e: any) => e.key === "Convolver") as any;
+  const conv: any = existing ?? roomUnit.addAudioEffect("Convolver", {
+    wet: -3.0,
+    dry: -60.0,
+    preDelay: 0.0,
+    normalize: true,
   });
+  conv.impulse = irSample;
+  conv.label = "Room (engine IR)";
 
   await openDAW.showInfo("Done",
     `Convolver loaded with "${irSample.name}" on "${ROOM_TRACK_LABEL}". ` +
