@@ -1,0 +1,34 @@
+{
+  "name": "solo_violin_signal",
+  "character": "Solo violin, close and nearly without vibrato: the human beacon, played like a signal rather than a song.",
+  "description": "Solo violin, close and nearly without vibrato: the human beacon, played like a signal rather than a song.",
+  "family": "bowed",
+  "role": "counter",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 5.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 4.0
+  },
+  "spatial": {
+    "azimuth": 10,
+    "elevation": 6,
+    "distance": 1.6,
+    "kind": "spot",
+    "binaural": true
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "solo_violin",
+    "tail_s": 2.6,
+    "articulation_default": "sustain_soft",
+    "trim_db": -6
+  },
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",
+    "one close player for the beacon; a section would sound like a broadcast",
+    "STARTING VALUE: azimuth, distance and level are this piece's design, not a measurement",
+    "reports/research_mars_war_hybrid.md; knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ],
+  "gain_db": -6
+}

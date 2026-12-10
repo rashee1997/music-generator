@@ -1,0 +1,25 @@
+file: D:\Vasima\.agents\skills\music-generator\projects\ares_iron_rain\out\_draft_ares_iron_rain.wav
+duration_s: 99.017
+sample_rate: 44100
+sections:
+  Red Silence: 0.00-15.00 s, dyn 0.20
+  Contact: 15.00-37.50 s, dyn 0.50
+  Iron Rain: 37.50-67.50 s, dyn 0.95
+  Breach: 67.50-78.75 s, dyn 0.25
+  Counterstrike: 78.75-97.50 s, dyn 0.90
+flagged times: 15
+  0.035s stem.tick [PASS] trombone_weight
+  0.139s stem.tick [PASS] tuba_foundation
+  3.773s stem.tick [PASS] theremin_scan
+  7.570s stem.tick [PASS] contrabass_low
+  14.977s stem.tick [PASS] violins_air
+  15.070s stem.tick [PASS] rail_harp_iron
+  15.081s stem.tick [PASS] celli_pulse
+  31.614s clicks [FAIL] master
+  33.523s clicks [FAIL] master
+  39.105s clicks [FAIL] master
+  40.995s clicks [FAIL] master
+  44.715s clicks [FAIL] master
+  50.086s clicks [FAIL] master
+  50.145s clicks [FAIL] master
+  51.171s clicks [FAIL] master

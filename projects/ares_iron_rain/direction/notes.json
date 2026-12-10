@@ -1,0 +1,1733 @@
+{
+ "_what": "The notes of every instrument for Ares: Iron Rain (7/8, 2+2+3, no 4/4), built by notes_plan.py.",
+ "score": {
+  "title": "Ares: Iron Rain",
+  "bpm": 112,
+  "ts": [
+   7,
+   8
+  ],
+  "key": "D",
+  "mode": "phrygian",
+  "space": "ares__iron_rain_room",
+  "mix_preset": "ares__iron_rain_mix",
+  "piece_type": "ares__iron_rain",
+  "focus": "melody",
+  "intent": {
+   "emotions": [
+    "dark_epic",
+    "tense"
+   ],
+   "registers": [
+    "cinematic",
+    "hybrid"
+   ],
+   "scenes": [
+    "battle"
+   ],
+   "tensions": [
+    "cluster",
+    "tritone",
+    "ostinato",
+    "pedal"
+   ],
+   "avoid": [
+    "major_cadence",
+    "four_on_floor"
+   ],
+   "must_hear": [
+    "the beacon before the machines",
+    "the semitone lift at the counterstrike"
+   ]
+  },
+  "dynamics": [
+   [
+    0,
+    0.2
+   ],
+   [
+    15,
+    0.35
+   ],
+   [
+    30,
+    0.55
+   ],
+   [
+    37.5,
+    0.95
+   ],
+   [
+    60,
+    0.9
+   ],
+   [
+    67.5,
+    0.3
+   ],
+   [
+    70,
+    0.15
+   ],
+   [
+    78.75,
+    0.85
+   ],
+   [
+    90,
+    0.95
+   ],
+   [
+    97.5,
+    0.9
+   ]
+  ],
+  "master": {
+   "lufs": -14.0,
+   "true_peak": -1.5,
+   "tone": "theatrical"
+  },
+  "output_targets": [
+   "stereo"
+  ]
+ },
+ "sections": [
+  {
+   "name": "Red Silence",
+   "from_bar": 1,
+   "to_bar": 8,
+   "tension": 0.35,
+   "devices": [
+    "pedal"
+   ],
+   "emotion": "mysterious",
+   "why": "nothing has arrived: a D pedal under a glassy minor second, no pulse, the beacon alone"
+  },
+  {
+   "name": "Contact",
+   "from_bar": 9,
+   "to_bar": 20,
+   "tension": 0.55,
+   "devices": [
+    "ostinato_odd_grouping"
+   ],
+   "emotion": "tense",
+   "why": "the machine tread enters on 2+2+3 under a muted horn; the flat second is present but not yet a cluster"
+  },
+  {
+   "name": "Iron Rain",
+   "from_bar": 21,
+   "to_bar": 36,
+   "tension": 0.95,
+   "devices": [
+    "semitone_cluster",
+    "tritone_pedal",
+    "minor_ninth_stack"
+   ],
+   "emotion": "angry",
+   "why": "the ridge is breached: violins hold a staggered semitone cluster, trombone and tuba hold D against Ab, trumpet stabs D against Eb"
+  },
+  {
+   "name": "Breach",
+   "from_bar": 37,
+   "to_bar": 42,
+   "tension": 0.85,
+   "devices": [
+    "cluster_entry_staggered"
+   ],
+   "emotion": "scary",
+   "why": "one cluster hit on D-Eb-Ab, then the cue is taken away; the solo violin repeats the beacon into the room"
+  },
+  {
+   "name": "Counterstrike",
+   "from_bar": 43,
+   "to_bar": 52,
+   "tension": 0.75,
+   "devices": [
+    "minor_ninth_stack",
+    "ostinato_odd_grouping"
+   ],
+   "emotion": "dark_epic",
+   "why": "everything lifts to Eb phrygian and the flat second becomes the new tonic; Eb against E holds to the last note"
+  }
+ ],
+ "parts": [
+  {
+   "name": "celli_pulse",
+   "role": "ostinato",
+   "instrument": "celli_pulse",
+   "phrases": [
+    {
+     "bar": 1,
+     "notes": "D2:7:44:sustain",
+     "cresc": [
+      40,
+      52
+     ],
+     "why": "the held low pedal of the opening"
+    },
+    {
+     "bar": 5,
+     "notes": "D2:7:48:sustain",
+     "cresc": [
+      48,
+      60
+     ],
+     "why": "the pedal warms as the scan finds something"
+    },
+    {
+     "bar": 9,
+     "notes": "D2:1:72:spiccato Eb2:1:80:spiccato A2:1.5:84:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      0,
+      3,
+      5
+     ],
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "the machine tread: 2+2+3, climbing"
+    },
+    {
+     "bar": 13,
+     "notes": "D2:1:80:spiccato Eb2:1:84:spiccato A2:1.5:88:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      3,
+      5,
+      7
+     ],
+     "vel_step": [
+      4,
+      8,
+      12,
+      14
+     ],
+     "why": "same cell, new pitches"
+    },
+    {
+     "bar": 17,
+     "notes": "D2:1:88:spiccato Eb2:1:92:spiccato A2:1.5:96:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      0,
+      3,
+      5
+     ],
+     "vel_step": [
+      10,
+      12,
+      14,
+      16
+     ],
+     "why": "the build thickens"
+    },
+    {
+     "bar": 21,
+     "notes": "D2:0.5:100:spiccato Eb2:0.5:96:spiccato D2:0.5:102:spiccato A2:0.5:104:spiccato G2:0.5:98:spiccato A2:0.5:106:spiccato D2:0.5:108:spiccato",
+     "repeat": 8,
+     "transpose": [
+      0,
+      0,
+      3,
+      5,
+      0,
+      3,
+      5,
+      6
+     ],
+     "vel_step": [
+      0,
+      2,
+      4,
+      6,
+      4,
+      8,
+      10,
+      12
+     ],
+     "why": "the tread doubles to eighths at the peak"
+    },
+    {
+     "bar": 29,
+     "notes": "D2:0.5:104:spiccato Eb2:0.5:100:spiccato D2:0.5:106:spiccato A2:0.5:108:spiccato G2:0.5:102:spiccato A2:0.5:110:spiccato D2:0.5:112:spiccato",
+     "repeat": 8,
+     "transpose": [
+      5,
+      3,
+      0,
+      3,
+      5,
+      6,
+      7,
+      7
+     ],
+     "vel_step": [
+      10,
+      8,
+      12,
+      14,
+      16,
+      18,
+      20,
+      20
+     ],
+     "why": "the cell climbs and thickens, never a copy"
+    },
+    {
+     "bar": 37,
+     "notes": "D2:0.5:124:spiccato r:3",
+     "why": "the breach hit only"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb2:1:100:spiccato E2:1:104:spiccato Bb2:1.5:108:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      0,
+      3,
+      5
+     ],
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "the tread rebuilt a semitone higher"
+    },
+    {
+     "bar": 47,
+     "notes": "Eb2:1:104:spiccato E2:1:108:spiccato Bb2:1.5:112:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      3,
+      5,
+      7
+     ],
+     "vel_step": [
+      6,
+      8,
+      10,
+      12
+     ],
+     "why": "counterstrike climb"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb2:3.5:118:sustain",
+     "why": "the last low Eb, left ringing"
+    },
+    {
+     "bar": 52,
+     "notes": "Eb2:3.5:112:sustain",
+     "why": "the ring decays rather than resolves"
+    }
+   ],
+   "why": "the machine"
+  },
+  {
+   "name": "contrabass_low",
+   "role": "bass",
+   "instrument": "contrabass_low",
+   "phrases": [
+    {
+     "bar": 1,
+     "notes": "D1:7:40:sustain",
+     "cresc": [
+      36,
+      48
+     ],
+     "why": "the bottom under the opening"
+    },
+    {
+     "bar": 5,
+     "notes": "D1:7:46:sustain",
+     "cresc": [
+      44,
+      56
+     ],
+     "why": "the bottom warms"
+    },
+    {
+     "bar": 9,
+     "notes": "D1:1:68:spiccato Eb1:1:74:spiccato A1:1.5:78:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      0,
+      3,
+      5
+     ],
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "tread an octave below the celli"
+    },
+    {
+     "bar": 13,
+     "notes": "D1:1:76:spiccato Eb1:1:80:spiccato A1:1.5:84:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      3,
+      5,
+      7
+     ],
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "same cell, developed"
+    },
+    {
+     "bar": 17,
+     "notes": "D1:1:84:spiccato Eb1:1:88:spiccato A1:1.5:92:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      0,
+      3,
+      5
+     ],
+     "vel_step": [
+      8,
+      10,
+      12,
+      14
+     ],
+     "why": "build"
+    },
+    {
+     "bar": 21,
+     "notes": "D1:0.5:96:spiccato Eb1:0.5:92:spiccato D1:0.5:98:spiccato A1:0.5:100:spiccato G1:0.5:94:spiccato A1:0.5:102:spiccato D1:0.5:104:spiccato",
+     "repeat": 8,
+     "transpose": [
+      0,
+      0,
+      3,
+      5,
+      0,
+      3,
+      5,
+      6
+     ],
+     "vel_step": [
+      0,
+      2,
+      4,
+      6,
+      4,
+      8,
+      10,
+      12
+     ],
+     "why": "peak tread"
+    },
+    {
+     "bar": 29,
+     "notes": "D1:0.5:100:spiccato Eb1:0.5:96:spiccato D1:0.5:102:spiccato A1:0.5:104:spiccato G1:0.5:98:spiccato A1:0.5:106:spiccato D1:0.5:108:spiccato",
+     "repeat": 8,
+     "transpose": [
+      5,
+      3,
+      0,
+      3,
+      5,
+      6,
+      7,
+      7
+     ],
+     "vel_step": [
+      10,
+      8,
+      12,
+      14,
+      16,
+      18,
+      20,
+      20
+     ],
+     "why": "climb"
+    },
+    {
+     "bar": 37,
+     "notes": "D1:0.5:118:spiccato r:3",
+     "why": "breach"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb1:1:92:spiccato E1:1:96:spiccato Bb1:1.5:100:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      0,
+      3,
+      5
+     ],
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "semitone up"
+    },
+    {
+     "bar": 47,
+     "notes": "Eb1:1:96:spiccato E1:1:100:spiccato Bb1:1.5:104:spiccato",
+     "repeat": 4,
+     "transpose": [
+      0,
+      3,
+      5,
+      7
+     ],
+     "vel_step": [
+      6,
+      8,
+      10,
+      12
+     ],
+     "why": "climb"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb1:7:110:sustain",
+     "why": "the bottom holds to the end"
+    }
+   ],
+   "why": "the sub owner"
+  },
+  {
+   "name": "violins_air",
+   "role": "pad",
+   "instrument": "violins_air",
+   "phrases": [
+    {
+     "bar": 1,
+     "notes": "A5+Bb5:7:36:sustain_soft",
+     "why": "a glassy minor second as the air"
+    },
+    {
+     "bar": 3,
+     "notes": "A5+Bb5:7:40:sustain_soft",
+     "why": "held"
+    },
+    {
+     "bar": 5,
+     "notes": "A5+Bb5:7:46:sustain_soft",
+     "cresc": [
+      42,
+      52
+     ],
+     "why": "the second widens as contact nears"
+    },
+    {
+     "bar": 7,
+     "notes": "A5+Bb5:7:50:sustain_soft",
+     "why": "held"
+    },
+    {
+     "bar": 9,
+     "notes": "A5:0.5:62:spiccato Bb5:0.5:60:spiccato C6:0.5:64:spiccato C#6:0.5:62:spiccato D6:0.5:66:spiccato C#6:0.5:62:spiccato C6:0.5:60:spiccato",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      3,
+      6,
+      9
+     ],
+     "why": "an octatonic flicker over the tread"
+    },
+    {
+     "bar": 13,
+     "notes": "A5:0.5:64:spiccato Bb5:0.5:62:spiccato C6:0.5:66:spiccato C#6:0.5:64:spiccato D6:0.5:68:spiccato C#6:0.5:64:spiccato C6:0.5:62:spiccato",
+     "repeat": 4,
+     "vel_step": [
+      6,
+      9,
+      12,
+      15
+     ],
+     "why": "the same cell, louder"
+    },
+    {
+     "bar": 17,
+     "notes": "A5:3.5:66:sustain",
+     "why": "the flicker stops and the line holds"
+    },
+    {
+     "bar": 19,
+     "notes": "A5+Bb5:3.5:70:sustain",
+     "why": "the second returns"
+    },
+    {
+     "bar": 21,
+     "notes": "A5:0.5:76:spiccato Bb5:0.5:78:spiccato B5:0.5:80:spiccato C6:0.5:82:spiccato",
+     "repeat": 2,
+     "vel_step": [
+      0,
+      4
+     ],
+     "why": "the cluster begins to climb"
+    },
+    {
+     "bar": 23,
+     "notes": "A5+Bb5:7:82:tremolo",
+     "why": "staggered cluster, one voice already held"
+    },
+    {
+     "bar": 25,
+     "notes": "A5+Bb5+B5:7:88:tremolo",
+     "why": "cluster widens"
+    },
+    {
+     "bar": 27,
+     "notes": "A5+Bb5+B5+C6:7:92:tremolo",
+     "why": "four semitones, the ceiling of the cue"
+    },
+    {
+     "bar": 29,
+     "notes": "A5+Bb5+B5+C6:7:94:tremolo",
+     "why": "held at the peak"
+    },
+    {
+     "bar": 31,
+     "notes": "A5+Bb5+B5+C6:7:96:tremolo",
+     "why": "held, slightly louder"
+    },
+    {
+     "bar": 33,
+     "notes": "D6:7:100:sustain",
+     "why": "the top line takes over, a high D over the machine"
+    },
+    {
+     "bar": 35,
+     "notes": "C#6:7:104:sustain",
+     "why": "the semitone above C6 keeps the pressure"
+    },
+    {
+     "bar": 37,
+     "notes": "A5+Bb5:0.5:120:tremolo r:3",
+     "why": "the breach hit releases everything"
+    },
+    {
+     "bar": 39,
+     "notes": "A5+Bb5:7:56:sustain_soft",
+     "why": "the room's quiet second"
+    },
+    {
+     "bar": 43,
+     "notes": "Bb5:7:56:sustain_soft",
+     "why": "the air returns a semitone higher"
+    },
+    {
+     "bar": 45,
+     "notes": "Bb5+B5:7:74:tremolo",
+     "why": "the counterstrike cluster"
+    },
+    {
+     "bar": 47,
+     "notes": "B5+C6:7:82:tremolo",
+     "why": "the cluster climbs"
+    },
+    {
+     "bar": 49,
+     "notes": "D6:7:92:sustain",
+     "why": "the top line at the counterstrike"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb5+E5:7:100:sustain",
+     "why": "a bare minor second over the last Eb"
+    }
+   ],
+   "why": "air and cluster"
+  },
+  {
+   "name": "solo_violin_signal",
+   "role": "counter",
+   "instrument": "solo_violin_signal",
+   "phrases": [
+    {
+     "bar": 3,
+     "notes": "D5:1.5:50:sustain_soft Eb5:0.5:54:sustain_soft A5:1.5:60:sustain_soft",
+     "why": "first beacon: the semitone and the tritone"
+    },
+    {
+     "bar": 4,
+     "notes": "G5:1.5:56:sustain_soft D5:2:48:sustain_soft",
+     "why": "the fall home"
+    },
+    {
+     "bar": 7,
+     "notes": "D5:3.5:44:sustain_soft",
+     "why": "the beacon held as a signal"
+    },
+    {
+     "bar": 37,
+     "notes": "D5:1.5:78:sustain_soft Eb5:0.5:82:sustain_soft A5:1.5:86:sustain_soft",
+     "why": "the beacon again after the breach"
+    },
+    {
+     "bar": 38,
+     "notes": "G5:1.5:80:sustain_soft D5:2:70:sustain_soft",
+     "why": "the fall, quieter"
+    },
+    {
+     "bar": 45,
+     "notes": "D6:1.5:74:sustain_soft C6:0.5:72:sustain_soft G5:1.5:76:sustain_soft",
+     "why": "the beacon inverted high in the counterstrike"
+    },
+    {
+     "bar": 46,
+     "notes": "A5:3.5:80:sustain_soft",
+     "why": "it does not land"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb6:7:64:sustain_soft",
+     "cresc": [
+      60,
+      70
+     ],
+     "why": "the last human note, an octave above the machine's Eb-E so it does not beat against the violins"
+    }
+   ],
+   "why": "the human voice"
+  },
+  {
+   "name": "horn_theme",
+   "role": "melody",
+   "instrument": "horn_theme",
+   "phrases": [
+    {
+     "bar": 17,
+     "notes": "D4:1.5:80:muted Eb4:0.5:84:muted A4:1.5:90:muted G4:1.5:88:muted D4:2:78:muted",
+     "why": "the hook, muted, answered to no one"
+    },
+    {
+     "bar": 19,
+     "notes": "D4:1.5:70:sustain Eb4:0.5:74:sustain A4:1.5:80:sustain G4:1.5:78:sustain D4:2:72:sustain",
+     "why": "the hook, open, still mf"
+    },
+    {
+     "bar": 21,
+     "notes": "D5:1.5:100:sustain Eb5:0.5:104:sustain A4:1.5:112:sustain G4:1.5:108:sustain D5:1.8:116:sustain",
+     "why": "the carrier at ff: the brassy layer appears above v95"
+    },
+    {
+     "bar": 23,
+     "notes": "D5:1.5:112:sustain A4:0.5:108:sustain Bb4:1.5:114:sustain A4:1.5:110:sustain G4:1.8:116:sustain",
+     "why": "the hook developed: the tritone replaced by the flat sixth"
+    },
+    {
+     "bar": 25,
+     "notes": "D5:6.5:118:sustain",
+     "why": "held, the picture cuts"
+    },
+    {
+     "bar": 27,
+     "notes": "F4:1.5:110:sustain G4:0.5:112:sustain A4:1.5:118:sustain Bb4:1.5:116:sustain D5:1.8:120:sustain",
+     "why": "a sequence up"
+    },
+    {
+     "bar": 29,
+     "notes": "D5:1.5:120:sustain Eb5:0.5:118:sustain A4:1.5:122:sustain G4:1.5:120:sustain D5:1.8:124:sustain",
+     "why": "the hook at the top"
+    },
+    {
+     "bar": 31,
+     "notes": "D5:6.5:126:sustain",
+     "why": "the longest loud note, the peak"
+    },
+    {
+     "bar": 33,
+     "notes": "G4:1:118:sustain A4:1:120:sustain Bb4:1.5:124:sustain",
+     "why": "marcato cells as the ridge gives way"
+    },
+    {
+     "bar": 34,
+     "notes": "D5:3.5:126:sustain",
+     "why": "held"
+    },
+    {
+     "bar": 35,
+     "notes": "D5:6.5:127:sustain",
+     "why": "held into the breach"
+    },
+    {
+     "bar": 37,
+     "notes": "D5:0.5:127:sustain r:3",
+     "why": "the hit, then silence"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb4:3:90:sustain F4:1:94:sustain Bb4:3:100:sustain",
+     "why": "the hook augmented, a semitone up"
+    },
+    {
+     "bar": 45,
+     "notes": "Ab4:3:104:sustain Eb4:4:96:sustain",
+     "why": "the answer"
+    },
+    {
+     "bar": 47,
+     "notes": "Eb5:1.5:110:sustain F5:0.5:112:sustain Bb4:1.5:116:sustain Ab4:1.5:114:sustain Eb5:2:118:sustain",
+     "why": "the hook returns augmented and transposed"
+    },
+    {
+     "bar": 49,
+     "notes": "Bb4:6.5:122:sustain",
+     "why": "held over the counterstrike"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb4:7:112:sustain",
+     "why": "the last horn note; the minor second is carried by trombone, tuba and violins"
+    }
+   ],
+   "why": "the carrier"
+  },
+  {
+   "name": "trumpet_signal",
+   "role": "fx",
+   "instrument": "trumpet_signal",
+   "phrases": [
+    {
+     "bar": 11,
+     "notes": "D4:1.5:70:muted Eb4:0.25:74:muted A4:1.5:80:muted G4:1.5:78:muted D4:2:72:muted",
+     "why": "the beacon answered muted"
+    },
+    {
+     "bar": 15,
+     "notes": "D4:0.25:84:marcato r:0.5 Eb4:0.25:88:marcato r:0.5 A4:0.25:92:marcato r:0.5 G4:0.25:86:marcato",
+     "why": "contact becomes an alarm"
+    },
+    {
+     "bar": 19,
+     "notes": "D4:0.25:84:marcato r:0.5 Eb4:0.25:88:marcato r:0.5 A4:0.25:92:marcato r:0.5 G4:0.25:86:marcato",
+     "repeat": 2,
+     "vel_step": [
+      4,
+      8
+     ],
+     "why": "the alarm pushes into the peak"
+    },
+    {
+     "bar": 21,
+     "notes": "D4+Eb5:0.25:110:marcato r:1 D4+Eb5:0.25:104:marcato r:1.5",
+     "repeat": 4,
+     "transpose": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "vel_step": [
+      0,
+      4,
+      6,
+      8
+     ],
+     "why": "minor-ninth stabs over the bass"
+    },
+    {
+     "bar": 25,
+     "notes": "D4+Eb5:0.4:114:marcato",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "the stab holds and grows"
+    },
+    {
+     "bar": 29,
+     "notes": "D4+Eb5:0.25:120:marcato r:0.5 D4+Eb5:0.25:116:marcato r:0.5 D4+Eb5:0.25:122:marcato r:1",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "the alarm at the peak"
+    },
+    {
+     "bar": 33,
+     "notes": "D4+Eb5:0.4:124:marcato",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "held"
+    },
+    {
+     "bar": 37,
+     "notes": "D4+Eb5:0.25:124:marcato r:3",
+     "why": "the breach hit"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb4+E5:0.3:100:marcato r:2.5",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      10
+     ],
+     "why": "minor ninth stab, a semitone up"
+    },
+    {
+     "bar": 47,
+     "notes": "Bb4+B4:0.3:106:marcato r:2.5",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "the stab moves to the new flat second"
+    },
+    {
+     "bar": 51,
+     "notes": "Bb4+B4:0.4:110:staccato",
+     "why": "the last alarm"
+    },
+    {
+     "bar": 52,
+     "notes": "Bb4+B4:0.4:96:staccato",
+     "why": "it dies away unresolved"
+    }
+   ],
+   "why": "the answering signal"
+  },
+  {
+   "name": "trombone_weight",
+   "role": "bass",
+   "instrument": "trombone_weight",
+   "phrases": [
+    {
+     "bar": 1,
+     "notes": "D3:7:92:sustain",
+     "why": "a low presence under the opening"
+    },
+    {
+     "bar": 5,
+     "notes": "D3:7:96:sustain",
+     "why": "held"
+    },
+    {
+     "bar": 9,
+     "notes": "D3:3.5:70:sustain",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      3,
+      6,
+      9
+     ],
+     "why": "the low bed under contact"
+    },
+    {
+     "bar": 13,
+     "notes": "D3:3.5:80:sustain",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "it warms"
+    },
+    {
+     "bar": 17,
+     "notes": "D3+Eb3:3.5:70:sustain",
+     "repeat": 4,
+     "vel_step": [
+      6,
+      8,
+      10,
+      12
+     ],
+     "why": "the flat second enters in the low brass"
+    },
+    {
+     "bar": 21,
+     "notes": "D3+Eb3:3.5:104:sustain",
+     "repeat": 4,
+     "transpose": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "vel_step": [
+      0,
+      4,
+      8,
+      10
+     ],
+     "why": "the low cluster at the peak"
+    },
+    {
+     "bar": 25,
+     "notes": "D3+Ab3:3.5:110:sustain",
+     "repeat": 4,
+     "transpose": [
+      0,
+      0,
+      1,
+      0
+     ],
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "the tritone pedal"
+    },
+    {
+     "bar": 29,
+     "notes": "D3+Ab3:0.5:114:marcato r:1 D3+Ab3:0.5:110:marcato r:1.5",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "tritone stabs"
+    },
+    {
+     "bar": 33,
+     "notes": "D3+Ab3:3.5:120:sustain",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "held into the breach"
+    },
+    {
+     "bar": 37,
+     "notes": "D3+Eb3:0.5:124:marcato r:3",
+     "why": "the breach cluster"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb3+E3:3.5:92:sustain",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      10
+     ],
+     "why": "the flat second is now the home key"
+    },
+    {
+     "bar": 47,
+     "notes": "Eb3+E3:3.5:108:sustain",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "held and louder"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb3+E3:7:112:sustain",
+     "why": "the last cluster"
+    }
+   ],
+   "why": "the weight",
+   "track": {
+    "section": true
+   }
+  },
+  {
+   "name": "tuba_foundation",
+   "role": "bass",
+   "instrument": "tuba_foundation",
+   "phrases": [
+    {
+     "bar": 1,
+     "notes": "D2:6:86:sustain",
+     "why": "the floor"
+    },
+    {
+     "bar": 5,
+     "notes": "D2:6:90:sustain",
+     "why": "the floor"
+    },
+    {
+     "bar": 9,
+     "notes": "D2:3.2:56:sustain",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      3,
+      6,
+      9
+     ],
+     "why": "with the trombone"
+    },
+    {
+     "bar": 13,
+     "notes": "D2:3.2:66:sustain",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "warms"
+    },
+    {
+     "bar": 17,
+     "notes": "D2:3.2:70:sustain",
+     "repeat": 4,
+     "vel_step": [
+      6,
+      8,
+      10,
+      12
+     ],
+     "why": "build"
+    },
+    {
+     "bar": 21,
+     "notes": "D2:0.3:100:staccato D2:0.3:94:staccato A1:0.3:104:staccato",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "staccato weight with the timpani"
+    },
+    {
+     "bar": 25,
+     "notes": "D2:3.2:108:sustain",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "sustained"
+    },
+    {
+     "bar": 29,
+     "notes": "D2:3.2:112:sustain",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "the pedal; the tritone is carried by the trombone"
+    },
+    {
+     "bar": 33,
+     "notes": "D2:3.2:118:sustain",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "held"
+    },
+    {
+     "bar": 37,
+     "notes": "D2:0.5:120:staccato r:3",
+     "why": "the breach"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb2:3.2:88:sustain",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      10
+     ],
+     "why": "a semitone up"
+    },
+    {
+     "bar": 47,
+     "notes": "Eb2:3.2:100:sustain",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "the floor; the minor second is in the trombones"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb2:5.6:104:sustain",
+     "why": "the last floor"
+    }
+   ],
+   "why": "the lowest weight"
+  },
+  {
+   "name": "timpani_hits",
+   "role": "drum",
+   "instrument": "timpani_hits",
+   "phrases": [
+    {
+     "bar": 1,
+     "notes": "D2:7:30:roll",
+     "why": "a distant roll, almost dust"
+    },
+    {
+     "bar": 5,
+     "notes": "D2:7:34:roll",
+     "why": "the roll grows"
+    },
+    {
+     "bar": 9,
+     "notes": "D2:0.5:80:hit r:1.5 A2:0.5:86:hit r:1",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "two drums a tritone apart"
+    },
+    {
+     "bar": 13,
+     "notes": "D2:0.5:88:hit r:1.5 Ab2:0.5:92:hit r:1",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "the tritone takes over"
+    },
+    {
+     "bar": 17,
+     "notes": "D2:0.5:96:hit r:1 Ab2:0.5:100:hit r:1.5",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "the build"
+    },
+    {
+     "bar": 21,
+     "notes": "D2:0.5:112:hit r:1 Ab2:0.5:114:hit r:1.5",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "the ridge break"
+    },
+    {
+     "bar": 25,
+     "notes": "D2:0.5:116:hit r:0.5 Ab2:0.5:118:hit r:0.5 D2:0.5:120:hit r:1",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "the peak pattern"
+    },
+    {
+     "bar": 29,
+     "notes": "D2:0.5:120:hit r:0.5 Ab2:0.5:122:hit r:0.5 D2:0.5:124:hit r:1",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "louder"
+    },
+    {
+     "bar": 33,
+     "notes": "D2:7:104:roll",
+     "why": "the roll under the held brass"
+    },
+    {
+     "bar": 35,
+     "notes": "D2+Ab2:7:112:roll",
+     "why": "both drums roll into the breach"
+    },
+    {
+     "bar": 37,
+     "notes": "D2+Ab2:0.5:124:hit r:3",
+     "why": "the breach hit"
+    },
+    {
+     "bar": 39,
+     "notes": "D2:7:40:roll",
+     "why": "the room only"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb2:0.5:96:hit r:1.5 Bb2:0.5:100:hit r:1",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      10
+     ],
+     "why": "the counterstrike tread"
+    },
+    {
+     "bar": 47,
+     "notes": "Eb2:0.5:110:hit r:0.5 Bb2:0.5:112:hit r:0.5 Eb2:0.5:114:hit r:1",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "the counterstrike peak"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb2:7:110:roll",
+     "why": "the last roll under the unresolved chord"
+    }
+   ],
+   "why": "the hits"
+  },
+  {
+   "name": "percussion_march",
+   "role": "drum",
+   "instrument": "percussion_march",
+   "phrases": [
+    {
+     "bar": 9,
+     "notes": "38:0.5:70:hit 38:0.5:56:hit 38:0.5:66:hit 38:0.5:54:hit 38:0.5:72:hit 38:0.5:58:hit 38:0.5:64:hit",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "a varied snare tread"
+    },
+    {
+     "bar": 13,
+     "notes": "38:0.5:76:hit 38:0.5:60:hit 38:0.5:70:hit 38:0.5:58:hit 38:0.5:78:hit 38:0.5:62:hit 38:0.5:68:hit",
+     "repeat": 4,
+     "vel_step": [
+      6,
+      10,
+      14,
+      18
+     ],
+     "why": "the same cell, louder, accents moved"
+    },
+    {
+     "bar": 17,
+     "notes": "36:0.5:92:hit 38:0.5:76:hit 38:0.5:70:hit 36:0.5:88:hit 38:0.5:78:hit 38:0.5:72:hit 49:0.5:84:hit",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "bass drum and crash join"
+    },
+    {
+     "bar": 21,
+     "notes": "36:0.5:110:hit 38:0.5:90:hit 38:0.5:80:hit 36:0.5:104:hit 38:0.5:92:hit 38:0.5:82:hit 49:0.5:100:hit",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "the army's full tread"
+    },
+    {
+     "bar": 25,
+     "notes": "36:0.5:112:hit 38:0.5:88:hit 49:0.5:96:hit 36:0.5:106:hit 38:0.5:90:hit 49:0.5:98:hit 38:0.5:84:hit",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "more metal"
+    },
+    {
+     "bar": 29,
+     "notes": "38:0.25:90:hit 38:0.25:80:hit 38:0.25:86:hit 38:0.25:76:hit 38:0.25:92:hit 38:0.25:82:hit 38:0.25:84:hit 38:0.25:78:hit 38:0.25:94:hit 38:0.25:84:hit 38:0.25:88:hit 38:0.25:80:hit 38:0.25:96:hit 38:0.25:86:hit",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "a 14-sixteenth snare roll with moving accents"
+    },
+    {
+     "bar": 33,
+     "notes": "36:0.5:116:hit 38:0.5:96:hit 49:0.5:110:hit 36:0.5:108:hit 38:0.5:94:hit 49:0.5:106:hit 38:0.5:98:hit",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "why": "the peak"
+    },
+    {
+     "bar": 37,
+     "notes": "36:0.5:124:hit 49:0.5:118:hit r:2.5",
+     "why": "the breach hit"
+    },
+    {
+     "bar": 43,
+     "notes": "38:0.25:90:hit 38:0.25:80:hit 38:0.25:86:hit 38:0.25:76:hit 38:0.25:92:hit 38:0.25:82:hit 38:0.25:84:hit 38:0.25:78:hit 38:0.25:94:hit 38:0.25:84:hit 38:0.25:88:hit 38:0.25:80:hit 38:0.25:96:hit 38:0.25:86:hit",
+     "repeat": 2,
+     "vel_step": [
+      0,
+      6
+     ],
+     "why": "the counterstrike roll"
+    },
+    {
+     "bar": 45,
+     "notes": "36:0.5:108:hit 38:0.5:88:hit 38:0.5:80:hit 36:0.5:102:hit 38:0.5:90:hit 38:0.5:82:hit 49:0.5:98:hit",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "the rebuilt march"
+    },
+    {
+     "bar": 49,
+     "notes": "36:0.5:114:hit 38:0.5:94:hit 49:0.5:108:hit 36:0.5:106:hit 38:0.5:92:hit 49:0.5:104:hit 38:0.5:96:hit",
+     "repeat": 2,
+     "vel_step": [
+      4,
+      8
+     ],
+     "why": "the last push"
+    },
+    {
+     "bar": 51,
+     "notes": "36:0.5:120:hit r:3",
+     "why": "the final downbeat, then the room"
+    }
+   ],
+   "why": "the constant layer",
+   "unpitched": true
+  },
+  {
+   "name": "rail_harp_iron",
+   "role": "ostinato",
+   "instrument": "synth:rail_harp_iron",
+   "phrases": [
+    {
+     "bar": 9,
+     "notes": "D3:0.5:66:hit r:0.5 Eb3:0.5:72:hit r:0.5 A3:0.5:78:hit r:1",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      12
+     ],
+     "why": "the rail in the celli's cell"
+    },
+    {
+     "bar": 13,
+     "notes": "D3:0.5:74:hit r:0.5 Eb3:0.5:78:hit A3:0.5:82:hit r:0.5 D3:0.5:76:hit A3:0.5:84:hit",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "the same cell, developed"
+    },
+    {
+     "bar": 17,
+     "notes": "D3:0.5:88:hit r:0.5 Eb3:0.5:92:hit A3:0.5:96:hit r:0.5 D3:0.5:90:hit A3:0.5:98:hit",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      10
+     ],
+     "why": "the foundry wakes"
+    },
+    {
+     "bar": 21,
+     "notes": "D3:0.5:100:hit r:0.5 Eb3:0.5:104:hit A3:0.5:108:hit r:0.5 D3:0.5:102:hit A3:0.5:110:hit",
+     "repeat": 8,
+     "transpose": [
+      0,
+      0,
+      3,
+      5,
+      0,
+      3,
+      5,
+      6
+     ],
+     "vel_step": [
+      0,
+      2,
+      4,
+      6,
+      4,
+      8,
+      10,
+      12
+     ],
+     "why": "the railgun at the peak"
+    },
+    {
+     "bar": 29,
+     "notes": "D3:0.5:104:hit r:0.5 Eb3:0.5:108:hit A3:0.5:112:hit r:0.5 D3:0.5:106:hit A3:0.5:114:hit",
+     "repeat": 8,
+     "transpose": [
+      5,
+      3,
+      0,
+      3,
+      5,
+      6,
+      7,
+      7
+     ],
+     "vel_step": [
+      10,
+      8,
+      12,
+      14,
+      16,
+      18,
+      20,
+      20
+     ],
+     "why": "climbing metal"
+    },
+    {
+     "bar": 33,
+     "notes": "D4+Eb3:7:110:hit",
+     "why": "a dissonant ring under the held brass"
+    },
+    {
+     "bar": 35,
+     "notes": "D4+Eb3:7:116:hit",
+     "why": "held"
+    },
+    {
+     "bar": 37,
+     "notes": "D4+Eb3:0.5:120:hit r:3",
+     "why": "the breach"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb3:0.5:90:hit r:0.5 E4:0.5:96:hit Bb4:0.5:100:hit r:1",
+     "repeat": 4,
+     "vel_step": [
+      0,
+      4,
+      8,
+      10
+     ],
+     "why": "the rail rebuilt a semitone up"
+    },
+    {
+     "bar": 47,
+     "notes": "Eb3:0.5:98:hit r:0.5 E4:0.5:104:hit Bb4:0.5:108:hit r:0.5 Eb3:0.5:100:hit Bb4:0.5:110:hit",
+     "repeat": 4,
+     "vel_step": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "why": "the counterstrike railgun"
+    },
+    {
+     "bar": 51,
+     "notes": "Bb3:7:104:hit",
+     "why": "the last unresolved metal"
+    }
+   ],
+   "why": "the invented metal"
+  },
+  {
+   "name": "theremin_scan",
+   "role": "texture",
+   "instrument": "synth:theremin_scan",
+   "phrases": [
+    {
+     "bar": 1,
+     "notes": "A5:7:30",
+     "why": "the scanner above the plain"
+    },
+    {
+     "bar": 3,
+     "notes": "D6:7:34",
+     "why": "it answers above; the semitone stays in the violins"
+    },
+    {
+     "bar": 5,
+     "notes": "A5:6.5:38",
+     "why": "it settles"
+    },
+    {
+     "bar": 7,
+     "notes": "D6:3.5:40",
+     "why": "it finds the battery"
+    },
+    {
+     "bar": 9,
+     "notes": "A5:7:38",
+     "why": "scanning under contact"
+    },
+    {
+     "bar": 13,
+     "notes": "Bb5:7:44",
+     "why": "scanning"
+    },
+    {
+     "bar": 17,
+     "notes": "A5:7:50",
+     "why": "closer"
+    },
+    {
+     "bar": 21,
+     "notes": "D6:3.5:70",
+     "why": "the machine over the peak"
+    },
+    {
+     "bar": 22,
+     "notes": "Eb6:3.5:74",
+     "why": "a semitone above"
+    },
+    {
+     "bar": 25,
+     "notes": "A5:7:60",
+     "why": "held"
+    },
+    {
+     "bar": 29,
+     "notes": "D6:7:64",
+     "why": "held over the climb"
+    },
+    {
+     "bar": 31,
+     "notes": "Eb6:7:76",
+     "why": "the scanner rises"
+    },
+    {
+     "bar": 33,
+     "notes": "D6:7:80",
+     "why": "held at the top"
+    },
+    {
+     "bar": 35,
+     "notes": "Eb6:7:86",
+     "why": "the highest scan"
+    },
+    {
+     "bar": 37,
+     "notes": "D6:0.5:100 r:3",
+     "why": "the breach cuts the scan"
+    },
+    {
+     "bar": 39,
+     "notes": "Bb5:7:36",
+     "why": "it returns very quietly"
+    },
+    {
+     "bar": 43,
+     "notes": "Eb6:7:40",
+     "why": "the scan survives the counterstrike"
+    },
+    {
+     "bar": 47,
+     "notes": "E6:7:48",
+     "why": "now a semitone above the new key"
+    },
+    {
+     "bar": 51,
+     "notes": "Eb6+E6:7:56",
+     "why": "the last machine tone, unresolved"
+    }
+   ],
+   "why": "the scanner"
+  }
+ ]
+}

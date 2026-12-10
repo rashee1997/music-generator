@@ -1,0 +1,127 @@
+{
+  "duration_s": 99.0169387755102,
+  "sections": [
+    {
+      "name": "Red Silence",
+      "start_s": 0.0,
+      "end_s": 15.0,
+      "dyn": 0.2
+    },
+    {
+      "name": "Contact",
+      "start_s": 15.0,
+      "end_s": 37.5,
+      "dyn": 0.5
+    },
+    {
+      "name": "Iron Rain",
+      "start_s": 37.5,
+      "end_s": 67.5,
+      "dyn": 0.95
+    },
+    {
+      "name": "Breach",
+      "start_s": 67.5,
+      "end_s": 78.75,
+      "dyn": 0.25
+    },
+    {
+      "name": "Counterstrike",
+      "start_s": 78.75,
+      "end_s": 97.5,
+      "dyn": 0.9
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "trombone_weight",
+      "PASS"
+    ],
+    [
+      0.1393,
+      "stem.tick",
+      "tuba_foundation",
+      "PASS"
+    ],
+    [
+      3.7732,
+      "stem.tick",
+      "theremin_scan",
+      "PASS"
+    ],
+    [
+      7.5697,
+      "stem.tick",
+      "contrabass_low",
+      "PASS"
+    ],
+    [
+      14.9769,
+      "stem.tick",
+      "violins_air",
+      "PASS"
+    ],
+    [
+      15.0698,
+      "stem.tick",
+      "rail_harp_iron",
+      "PASS"
+    ],
+    [
+      15.0814,
+      "stem.tick",
+      "celli_pulse",
+      "PASS"
+    ],
+    [
+      31.6145,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      33.5235,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      39.1054,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      40.9949,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      44.7151,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      50.0858,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      50.1453,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      51.1713,
+      "clicks",
+      "master",
+      "FAIL"
+    ]
+  ]
+}

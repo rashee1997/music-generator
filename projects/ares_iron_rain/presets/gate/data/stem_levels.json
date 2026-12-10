@@ -1,0 +1,358 @@
+{
+  "rows": [
+    {
+      "stem": "celli_pulse",
+      "table": [
+        {
+          "section": "Red Silence",
+          "start_s": 0.0,
+          "measured_db": -50.86,
+          "expected_db": -46.52,
+          "dyn": 0.2
+        },
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -37.78,
+          "expected_db": -38.56,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -31.16,
+          "expected_db": -32.99,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -33.5,
+          "expected_db": -33.46,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "contrabass_low",
+      "table": [
+        {
+          "section": "Red Silence",
+          "start_s": 0.0,
+          "measured_db": -51.76,
+          "expected_db": -48.71,
+          "dyn": 0.2
+        },
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -38.96,
+          "expected_db": -40.75,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -31.56,
+          "expected_db": -35.18,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -36.71,
+          "expected_db": -35.65,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "horn_theme",
+      "table": [
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -35.4,
+          "expected_db": -26.58,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -20.64,
+          "expected_db": -21.01,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -21.48,
+          "expected_db": -21.48,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "percussion_march",
+      "table": [
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -41.26,
+          "expected_db": -40.04,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -34.93,
+          "expected_db": -34.46,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -34.7,
+          "expected_db": -34.93,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "rail_harp_iron",
+      "table": [
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -17.45,
+          "expected_db": -22.56,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -15.2,
+          "expected_db": -16.98,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -17.7,
+          "expected_db": -17.45,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "solo_violin_signal",
+      "table": [
+        {
+          "section": "Red Silence",
+          "start_s": 0.0,
+          "measured_db": -47.46,
+          "expected_db": -52.81,
+          "dyn": 0.2
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -40.58,
+          "expected_db": -39.74,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "theremin_scan",
+      "table": [
+        {
+          "section": "Red Silence",
+          "start_s": 0.0,
+          "measured_db": -20.09,
+          "expected_db": -28.33,
+          "dyn": 0.2
+        },
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -17.85,
+          "expected_db": -20.38,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -15.14,
+          "expected_db": -14.8,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -17.05,
+          "expected_db": -15.27,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "timpani_hits",
+      "table": [
+        {
+          "section": "Red Silence",
+          "start_s": 0.0,
+          "measured_db": -56.4,
+          "expected_db": -44.24,
+          "dyn": 0.2
+        },
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -34.17,
+          "expected_db": -36.28,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -32.54,
+          "expected_db": -30.71,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -32.55,
+          "expected_db": -31.18,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "trombone_weight",
+      "table": [
+        {
+          "section": "Red Silence",
+          "start_s": 0.0,
+          "measured_db": -41.39,
+          "expected_db": -49.56,
+          "dyn": 0.2
+        },
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -47.52,
+          "expected_db": -41.6,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -34.29,
+          "expected_db": -36.03,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -35.97,
+          "expected_db": -36.5,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "trumpet_signal",
+      "table": [
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -39.52,
+          "expected_db": -34.49,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -26.67,
+          "expected_db": -28.91,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -29.38,
+          "expected_db": -29.38,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "tuba_foundation",
+      "table": [
+        {
+          "section": "Red Silence",
+          "start_s": 0.0,
+          "measured_db": -41.6,
+          "expected_db": -51.98,
+          "dyn": 0.2
+        },
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -44.56,
+          "expected_db": -44.02,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -37.17,
+          "expected_db": -38.45,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -40.6,
+          "expected_db": -38.92,
+          "dyn": 0.9
+        }
+      ]
+    },
+    {
+      "stem": "violins_air",
+      "table": [
+        {
+          "section": "Red Silence",
+          "start_s": 0.0,
+          "measured_db": -58.53,
+          "expected_db": -48.89,
+          "dyn": 0.2
+        },
+        {
+          "section": "Contact",
+          "start_s": 15.0,
+          "measured_db": -39.36,
+          "expected_db": -40.93,
+          "dyn": 0.5
+        },
+        {
+          "section": "Iron Rain",
+          "start_s": 37.5,
+          "measured_db": -31.5,
+          "expected_db": -35.36,
+          "dyn": 0.95
+        },
+        {
+          "section": "Counterstrike",
+          "start_s": 78.75,
+          "measured_db": -36.66,
+          "expected_db": -35.83,
+          "dyn": 0.9
+        }
+      ]
+    }
+  ]
+}

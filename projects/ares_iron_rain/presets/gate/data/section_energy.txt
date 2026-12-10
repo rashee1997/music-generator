@@ -1,0 +1,7 @@
+rho: 0.900
+section,start_s,end_s,promised,level_db
+Red Silence,0.00,15.00,0.200,-30.71
+Contact,15.00,37.50,0.500,-22.24
+Iron Rain,37.50,67.50,0.950,-16.78
+Breach,67.50,78.75,0.250,-41.35
+Counterstrike,78.75,97.50,0.900,-18.50

@@ -1,0 +1,17 @@
+{
+  "name": "ares__iron_rain_mix",
+  "character": "A wide-dynamic hybrid war cue: one dry, close machine tread against a recorded orchestral room; the master keeps the crest for the breach and does not flatten the quiet opening.",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "note": "list only what differs from references/data/mix_defaults.json; mastering.highpass_hz stays the shipped 24 Hz unless a measured row asks for more",
+  "inst_eq": {
+    "percussion_march": [
+      {
+        "type": "peak",
+        "f": 3536,
+        "gain": -3.0,
+        "q": 1.0
+      }
+    ]
+  }
+}

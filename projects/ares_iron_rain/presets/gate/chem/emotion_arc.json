@@ -1,0 +1,52 @@
+{
+  "name": "emotion_arc",
+  "character": "Ares: Iron Rain moves from a cold, unexplained signal through an iron machine advance to a breach and a semitone-lifted counterstrike that never resolves.",
+  "provenance": "written from the user's brief and the research note; words from references/data/presets/intent/emotions.json",
+  "brief": "create new musical project with vsco, concept hi tech mars war in, dont copy old if any, create from scratch. use dynamic, no 4/4",
+  "research": [
+    "reports/research_mars_war_hybrid.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+  ],
+  "sections": [
+    {
+      "section": "Red Silence",
+      "emotions": [
+        "mysterious",
+        "tense"
+      ],
+      "why": "sheet: the threat is off screen, a held D pedal and a glassy minor second; the brief's Mars war has not started, so the emotion is a question held open"
+    },
+    {
+      "section": "Contact",
+      "emotions": [
+        "tense",
+        "determined"
+      ],
+      "why": "sheet: the machine tread starts on 2+2+3 and the muted horn answers; pressure without release, and one idea repeated forward"
+    },
+    {
+      "section": "Iron Rain",
+      "emotions": [
+        "angry",
+        "dark_epic"
+      ],
+      "why": "sheet: full brass, clusters and the D-Ab tritone pedal; the brief's war is the subject, weight pushed at the listener without triumph"
+    },
+    {
+      "section": "Breach",
+      "emotions": [
+        "scary",
+        "tense"
+      ],
+      "why": "sheet: one cluster hit then the music is taken away; something is wrong and the ear waits for a resolution the solo violin does not give"
+    },
+    {
+      "section": "Counterstrike",
+      "emotions": [
+        "dark_epic",
+        "tense"
+      ],
+      "why": "sheet: everything lifts a semitone and ends on an unresolved minor second; power without triumph, pressure that does not release"
+    }
+  ]
+}

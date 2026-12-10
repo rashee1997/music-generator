@@ -1,0 +1,151 @@
+{
+ "name": "rca",
+ "findings": [
+  {
+   "row": "stem.clipping",
+   "stem": "horn_theme",
+   "verdict": "unknown",
+   "cause": "no analyzer for this row yet",
+   "evidence": [
+    "stem \"horn_theme\": 66603 sample(s) at/above 0.999 FS, 5331 flat-top run(s)"
+   ],
+   "where": [
+    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
+   ],
+   "tolerance": "protected: no profile or score can change it, so the audio is the only fix",
+   "do_next": "the stem itself clips before the mix: lower that instrument's velocity or its preset gain, do not fix it in the master",
+   "cost": "render"
+  },
+  {
+   "row": "stem.dropout",
+   "stem": "horn_theme",
+   "verdict": "unknown",
+   "cause": "the analyzer failed",
+   "evidence": [
+    "stem \"horn_theme\": longest hole 135 ms (limit 20-1000 ms), floor -65.4 dBFS; 1 hole(s)",
+    "LibsndfileError: Error opening 'D:\\\\Vasima\\\\.agents\\\\skills\\\\music-generator\\\\projects\\\\ares_iron_rain\\\\out\\\\ares_iron_rain.wav': System error."
+   ],
+   "where": [],
+   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
+   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
+   "cost": "session"
+  },
+  {
+   "row": "stem.clipping",
+   "stem": "percussion_march",
+   "verdict": "unknown",
+   "cause": "no analyzer for this row yet",
+   "evidence": [
+    "stem \"percussion_march\": 4198 sample(s) at/above 0.999 FS, 415 flat-top run(s)"
+   ],
+   "where": [
+    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
+   ],
+   "tolerance": "protected: no profile or score can change it, so the audio is the only fix",
+   "do_next": "the stem itself clips before the mix: lower that instrument's velocity or its preset gain, do not fix it in the master",
+   "cost": "render"
+  },
+  {
+   "row": "stem.dropout",
+   "stem": "theremin_scan",
+   "verdict": "unknown",
+   "cause": "the analyzer failed",
+   "evidence": [
+    "stem \"theremin_scan\": longest hole 270 ms (limit 20-1000 ms), floor -64.7 dBFS; 1 hole(s)",
+    "LibsndfileError: Error opening 'D:\\\\Vasima\\\\.agents\\\\skills\\\\music-generator\\\\projects\\\\ares_iron_rain\\\\out\\\\ares_iron_rain.wav': System error."
+   ],
+   "where": [],
+   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
+   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
+   "cost": "session"
+  },
+  {
+   "row": "stem.clipping",
+   "stem": "trombone_weight",
+   "verdict": "unknown",
+   "cause": "no analyzer for this row yet",
+   "evidence": [
+    "stem \"trombone_weight\": 2 sample(s) at/above 0.999 FS, 0 flat-top run(s)"
+   ],
+   "where": [
+    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
+   ],
+   "tolerance": "protected: no profile or score can change it, so the audio is the only fix",
+   "do_next": "the stem itself clips before the mix: lower that instrument's velocity or its preset gain, do not fix it in the master",
+   "cost": "render"
+  },
+  {
+   "row": "stem.dropout",
+   "stem": "trombone_weight",
+   "verdict": "unknown",
+   "cause": "the analyzer failed",
+   "evidence": [
+    "stem \"trombone_weight\": longest hole 360 ms (limit 20-1000 ms), floor -87.5 dBFS; 4 hole(s)",
+    "LibsndfileError: Error opening 'D:\\\\Vasima\\\\.agents\\\\skills\\\\music-generator\\\\projects\\\\ares_iron_rain\\\\out\\\\ares_iron_rain.wav': System error."
+   ],
+   "where": [],
+   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
+   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
+   "cost": "session"
+  },
+  {
+   "row": "stem.dead",
+   "stem": "trombone_weight",
+   "verdict": "unknown",
+   "cause": "no processed stem to measure",
+   "evidence": [
+    "stem \"trombone_weight\": own median -27.8 dBFS, worst section shortfall 18.4 dB (limit 12 dB), active sections 4; dropped in a section"
+   ],
+   "where": [
+    "re-render"
+   ],
+   "tolerance": "bounded relaxation exists: under_db 12.0 (range 6.0..24.0), floor_db -70.0 (range -80.0..-50.0), dyn_scale 1.0 (range 0.25..1.0), honour_rests True (choices [True])",
+   "do_next": "a stem carries no signal: the track has notes the renderer dropped (an unknown instrument, a mute, a zero velocity) - fix the track, not the mix",
+   "cost": "code"
+  },
+  {
+   "row": "stem.dropout",
+   "stem": "tuba_foundation",
+   "verdict": "unknown",
+   "cause": "the analyzer failed",
+   "evidence": [
+    "stem \"tuba_foundation\": longest hole 100 ms (limit 20-1000 ms), floor -81.4 dBFS; 3 hole(s)",
+    "LibsndfileError: Error opening 'D:\\\\Vasima\\\\.agents\\\\skills\\\\music-generator\\\\projects\\\\ares_iron_rain\\\\out\\\\ares_iron_rain.wav': System error."
+   ],
+   "where": [],
+   "tolerance": "bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0)",
+   "do_next": "a stem goes silent mid-phrase: a note shorter than the phrase, a rest written in the wrong beat, or an instrument release that ends before the next note",
+   "cost": "session"
+  },
+  {
+   "row": "stem.edge",
+   "stem": "tuba_foundation",
+   "verdict": "unknown",
+   "cause": "no processed stem to measure",
+   "evidence": [
+    "stem \"tuba_foundation\": audible span 0.000-97.160 s against score notes 0.000-97.500 s: leading silence 0 ms, trailing silence 340 ms (limit 25 ms)"
+   ],
+   "where": [
+    "re-render"
+   ],
+   "tolerance": "bounded relaxation exists: max_silence_ms 25.0 (range 5.0..100.0)",
+   "do_next": "fix this before anything below it: it is a broken file, a broken delivery or a broken decode, and no musical decision makes it acceptable. A tier-1 row that rows.json marks relax=ask (a bank, the engine or a codec can break it) is the one exception, and only the user can waive it: gate_profiles.py relax --user-approved writes the waiver",
+   "cost": "render"
+  },
+  {
+   "row": "stem.clipping",
+   "stem": "violins_air",
+   "verdict": "unknown",
+   "cause": "no analyzer for this row yet",
+   "evidence": [
+    "stem \"violins_air\": 91 sample(s) at/above 0.999 FS, 17 flat-top run(s)"
+   ],
+   "where": [
+    "measure the row's own inputs before editing; add an analyzer to scripts/rca.py when you learn the cause"
+   ],
+   "tolerance": "protected: no profile or score can change it, so the audio is the only fix",
+   "do_next": "the stem itself clips before the mix: lower that instrument's velocity or its preset gain, do not fix it in the master",
+   "cost": "render"
+  }
+ ]
+}

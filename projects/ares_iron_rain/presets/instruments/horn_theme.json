@@ -1,0 +1,34 @@
+{
+  "name": "horn_theme",
+  "character": "Horn: the carrier. Muted for the first answer, open at the peak, marcato at the breach; its loud layer appears only when written above velocity 95.",
+  "description": "Horn: the carrier. Muted for the first answer, open at the peak, marcato at the breach; its loud layer appears only when written above velocity 95.",
+  "family": "blown_brass",
+  "role": "melody",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 5.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 4.0
+  },
+  "spatial": {
+    "azimuth": 40,
+    "elevation": 20.0,
+    "distance": 2.2,
+    "kind": "spot",
+    "binaural": true
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "horn",
+    "tail_s": 2.6,
+    "articulation_default": "muted",
+    "trim_db": -14
+  },
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",
+    "the horn has the human weight in the middle register and a real brassy layer above v95",
+    "STARTING VALUE: azimuth, distance and level are this piece's design, not a measurement",
+    "reports/research_mars_war_hybrid.md; knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ],
+  "gain_db": -14
+}

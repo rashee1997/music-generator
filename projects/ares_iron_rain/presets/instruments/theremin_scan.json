@@ -1,0 +1,58 @@
+{
+  "kind": "instrument",
+  "name": "theremin_scan",
+  "engine": "instrument/2",
+  "family": "synth",
+  "summary": "Heterodyne oscillator: an almost pure sine with a slow, wide vibrato that the player eases in; the glissando between notes is not modelled.",
+  "range": [
+    36,
+    96
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 0.8
+  },
+  "voices": [
+    {
+      "name": "oscillator",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 2,
+        "noise_mix": 0.0,
+        "attack": 0.06
+      },
+      "resonators": [
+        {
+          "kind": "none"
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.5,
+        "cents": 25,
+        "delay_s": 0.45,
+        "ease_s": 0.6
+      },
+      "velocity": {
+        "brightness": 0.5
+      }
+    }
+  ],
+  "notes": "The theremin's pitch comes from a beat between two radio-frequency oscillators, and the audible result is essentially a sine: two harmonics, no resonator, no noise. What makes it recognisable is the hand's continuous control - a wide vibrato and a glissando between notes. The vibrato is here (5.5 Hz, 25 cents, eased in over 0.6 s); the glissando is not, because a score writes discrete pitches: a slide has to be a pitch curve, which this engine can render but a note cannot ask for. Say that when a part wants one.",
+  "sources": [
+    "Theremin World, 'What's a theremin?': the instrument is an electronic oscillator played without contact, one antenna for pitch and one for volume. http://www.thereminworld.com/Article/14232/what-s-a-theremin-",
+    "Bast Training, 'Vibrato: a guide for singers and singing teachers': a 5-6 Hz vibrato is the classical target - the figure a theremin player imitates.",
+    "STARTING VALUE: elevation and distance place the scanner above and behind the orchestra; not a measurement."
+  ],
+  "character": "Heterodyne scanning tone: an almost pure high sine with a slow wide vibrato, the machine answering the beacon a semitone away.",
+  "spatial": {
+    "azimuth": -15.0,
+    "elevation": 22.0,
+    "distance": 3.4,
+    "kind": "spot",
+    "binaural": true
+  }
+}

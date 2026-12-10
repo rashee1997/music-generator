@@ -1,0 +1,43 @@
+stem,section,measured_db,expected_db,dyn
+celli_pulse,Red Silence,-50.86,-46.52,0.2
+celli_pulse,Contact,-37.78,-38.56,0.5
+celli_pulse,Iron Rain,-31.16,-32.99,0.95
+celli_pulse,Counterstrike,-33.5,-33.46,0.9
+contrabass_low,Red Silence,-51.76,-48.71,0.2
+contrabass_low,Contact,-38.96,-40.75,0.5
+contrabass_low,Iron Rain,-31.56,-35.18,0.95
+contrabass_low,Counterstrike,-36.71,-35.65,0.9
+horn_theme,Contact,-35.4,-26.58,0.5
+horn_theme,Iron Rain,-20.64,-21.01,0.95
+horn_theme,Counterstrike,-21.48,-21.48,0.9
+percussion_march,Contact,-41.26,-40.04,0.5
+percussion_march,Iron Rain,-34.93,-34.46,0.95
+percussion_march,Counterstrike,-34.7,-34.93,0.9
+rail_harp_iron,Contact,-17.45,-22.56,0.5
+rail_harp_iron,Iron Rain,-15.2,-16.98,0.95
+rail_harp_iron,Counterstrike,-17.7,-17.45,0.9
+solo_violin_signal,Red Silence,-47.46,-52.81,0.2
+solo_violin_signal,Counterstrike,-40.58,-39.74,0.9
+theremin_scan,Red Silence,-20.09,-28.33,0.2
+theremin_scan,Contact,-17.85,-20.38,0.5
+theremin_scan,Iron Rain,-15.14,-14.8,0.95
+theremin_scan,Counterstrike,-17.05,-15.27,0.9
+timpani_hits,Red Silence,-56.4,-44.24,0.2
+timpani_hits,Contact,-34.17,-36.28,0.5
+timpani_hits,Iron Rain,-32.54,-30.71,0.95
+timpani_hits,Counterstrike,-32.55,-31.18,0.9
+trombone_weight,Red Silence,-41.39,-49.56,0.2
+trombone_weight,Contact,-47.52,-41.6,0.5
+trombone_weight,Iron Rain,-34.29,-36.03,0.95
+trombone_weight,Counterstrike,-35.97,-36.5,0.9
+trumpet_signal,Contact,-39.52,-34.49,0.5
+trumpet_signal,Iron Rain,-26.67,-28.91,0.95
+trumpet_signal,Counterstrike,-29.38,-29.38,0.9
+tuba_foundation,Red Silence,-41.6,-51.98,0.2
+tuba_foundation,Contact,-44.56,-44.02,0.5
+tuba_foundation,Iron Rain,-37.17,-38.45,0.95
+tuba_foundation,Counterstrike,-40.6,-38.92,0.9
+violins_air,Red Silence,-58.53,-48.89,0.2
+violins_air,Contact,-39.36,-40.93,0.5
+violins_air,Iron Rain,-31.5,-35.36,0.95
+violins_air,Counterstrike,-36.66,-35.83,0.9

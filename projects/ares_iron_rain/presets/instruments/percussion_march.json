@@ -1,0 +1,34 @@
+{
+  "name": "percussion_march",
+  "character": "GM-style orchestral kit: snare, bass drum and crash as a continuous, varied march layer, never a drum loop.",
+  "description": "GM-style orchestral kit: snare, bass drum and crash as a continuous, varied march layer, never a drum loop.",
+  "family": "struck_membrane",
+  "role": "drum",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 5.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 4.0
+  },
+  "spatial": {
+    "azimuth": 70,
+    "elevation": 0,
+    "distance": 3.2,
+    "kind": "spot",
+    "binaural": true
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "orch_perc",
+    "tail_s": 2.6,
+    "articulation_default": "hit",
+    "trim_db": -18
+  },
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",
+    "a constant percussion layer is one of the four carriers of pressure; the kit gives snare and weight in one patch",
+    "STARTING VALUE: azimuth, distance and level are this piece's design, not a measurement",
+    "reports/research_mars_war_hybrid.md; knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ],
+  "gain_db": -18
+}

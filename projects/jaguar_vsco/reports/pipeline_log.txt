@@ -1,0 +1,127 @@
+  [WARN] package: pysfizz is not installed (pinned 0.1.3)
+================================================================================
+  MUSIC-GENERATOR: UNIFIED CI/CD AUDIO PIPELINE
+================================================================================
+
+[CI/CD Stage 1: Composition & Score Ingestion] 
+  Score: 'Black Jaguar (VSCO)' | Key: D | BPM: 134.0 | Tracks: 21
+  [OUTPUTS] stereo, immersive_7_1_4
+
+[CI/CD Stage 1b: Project Gate (scaffold, research, direction, exact presets)] 
+  [WARN] staging jag_violins_trem: azimuth -60.0, distance 3.52 m, binaural
+  [WARN] staging jag_violins_stac: azimuth -30.0, distance 3.52 m, binaural
+  [WARN] staging jag_violins_harm: azimuth -30.0, distance 3.3 m, binaural
+  [WARN] staging jag_violas_stac: azimuth 0.0, distance 3.3 m, binaural
+  [WARN] staging jag_celli_marc: azimuth 30.0, distance 3.3 m, binaural
+  [WARN] staging jag_celli_sus: azimuth 60.0, distance 3.3 m, binaural
+  [WARN] staging jag_celli_legno: azimuth 160.0, distance 3.3 m, binaural
+  [WARN] staging jag_basses_stac: azimuth 90.0, distance 3.3 m, binaural
+  [WARN] staging jag_basses_sus: azimuth 130.0, distance 3.3 m, binaural
+  [WARN] staging jag_horns_marc: azimuth 40.0, distance 3.3 m, binaural
+  [WARN] staging jag_horns_sus: azimuth 75.0, distance 3.3 m, binaural
+  [WARN] staging jag_trombones_marc: azimuth 110.0, distance 3.52 m, binaural
+  [WARN] staging jag_trombones_sus: azimuth -90.0, distance 3.52 m, binaural
+  [WARN] staging jag_flutes_run: azimuth -90.0, distance 3.3 m, binaural
+  [WARN] staging jag_timpani: azimuth -60.0, distance 3.3 m, binaural
+  [WARN] staging jag_bassdrum: azimuth -100.0, distance 3.3 m, binaural
+  [WARN] staging jag_conga: azimuth -120.0, distance 3.3 m, binaural
+  [WARN] staging forest_night: no spatial block (plain pan)
+  [WARN] staging jag_synth_cluster: azimuth 20.0, distance 3.3 m, binaural
+  [WARN] staging jag_synth_drone: azimuth 110.0, distance 3.3 m, binaural
+  [WARN] staging jag_synth_breath: azimuth 60.0, distance 3.52 m, binaural
+  [WARN] SFZ library "vsco2_ce" (CC0 1.0): put "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0" in the project credits
+  [WARN] SFZ tracks play on the CPU path (sfz_py 2.0): sfizz_render is not installed, so the dynamics arc is a level curve, and no pitch bend or sustain pedal is sent
+  [PASS] project is complete
+  Adopted 20 preset definitions from: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\presets
+
+[CI/CD Stage 2: Acoustic & Cognitive Pre-Flight Linter (Acoustic Laws + Cognitive Feel Laws + score against presets)] 
+  [WARN] note_collision      : Track 'jag_violins_trem': pitch 86 is re-attacked on beat 148 while the note from beat 144 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision      : Track 'jag_timpani': pitch 38 is re-attacked on beat 96.016 while the note from beat 96 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision      : Track 'jag_timpani': pitch 39 is re-attacked on beat 125.522 while the note from beat 124 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision      : Track 'jag_bassdrum': pitch 36 is re-attacked on beat 96.0086 while the note from beat 96 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision      : Track 'jag_bassdrum': pitch 36 is re-attacked on beat 124.024 while the note from beat 124 still sounds. Shorten the first note or move the attack.
+  [WARN] melodic_contour_feel: Track 'jag_violins_stac' maintains natural melodic arch and stepwise balance (96% conjunct)
+  [WARN] melodic_contour_feel: Track 'jag_horns_marc' has only 35% stepwise intervals (<= 3.2 semitones; expect >= 45%). Human vocal and lead melodies are predominantly conjunct. Shape phrases as smooth arches.
+  [WARN] melodic_contour_feel: Track 'jag_flutes_run' maintains natural melodic arch and stepwise balance (89% conjunct)
+  [WARN] harmonic_resolution_feel: Track 'jag_violins_stac' has 5 tension note(s) against this piece's resolution rule.
+  [WARN] harmonic_resolution_feel: Track 'jag_horns_marc' adheres to harmonic resolution gravity
+  [WARN] groove_pocket_lock  : Rhythmic groove pocket locked (autocorrelation 0.87 >= 0.3)
+  [WARN] kinematic_effort_feel: Track 'jag_violins_stac' demonstrates natural kinematic effort coupling (pitch-velocity corr 0.25)
+  [WARN] kinematic_effort_feel: Track 'jag_horns_marc' kinematic effort check passed
+  [WARN] kinematic_effort_feel: Track 'jag_flutes_run' demonstrates natural kinematic effort coupling (pitch-velocity corr 1.00)
+  [WARN] spiral_tension_arc  : Harmonic tension arc tracked across 46 bars
+  [WARN] witek_groove_curve  : Bar Syncopation Index 0.07/bar is under the pocket 0.4. Add syncopated pickups before strong beats.
+  [WARN] melodic_information_entropy: Track 'jag_violins_stac' melodic information entropy in optimal human cognition corridor (1.31 bits)
+  [WARN] melodic_information_entropy: Track 'jag_horns_marc' melodic information entropy in optimal human cognition corridor (3.47 bits)
+  [WARN] melodic_information_entropy: Track 'jag_flutes_run' melodic information entropy in optimal human cognition corridor (1.16 bits)
+  [WARN] expr.tension_ic     : Track 'jag_violins_stac': harmonic tension (Chew) and melodic information content per two bars correlate -0.63 over 13 windows
+  [WARN] expr.ic_profile     : Track 'jag_violins_stac': information content mean 1.31 bits, uncertainty mean 1.48 bits; per bar 0.5-2.9 bits over 26 bars; rhythm 0.22 bits
+  [WARN] expr.surprise_grounded: Track 'jag_violins_stac': 7% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [WARN] expr.ic_profile     : Track 'jag_horns_marc': information content mean 3.47 bits, uncertainty mean 2.85 bits; per bar 1.4-5.8 bits over 20 bars; rhythm 1.45 bits
+  [WARN] expr.surprise_grounded: Track 'jag_horns_marc': 28% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [WARN] expr.ic_profile     : Track 'jag_flutes_run': information content mean 1.16 bits, uncertainty mean 1.74 bits; per bar 0.4-3.2 bits over 10 bars; rhythm 0.87 bits
+  [WARN] expr.surprise_grounded: Track 'jag_flutes_run': 5% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [WARN] orch.range          : "jag_violins_trem" (violin): all 41 note(s) inside 55-100
+  [WARN] orch.range          : "jag_violins_stac" (violin): all 262 note(s) inside 55-100
+  [WARN] orch.range          : "jag_violas_stac" (viola): all 100 note(s) inside 48-88
+  [WARN] orch.range          : "jag_celli_marc" (cello): all 340 note(s) inside 36-81
+  [WARN] orch.range          : "jag_celli_sus" (cello): all 106 note(s) inside 36-81
+  [WARN] orch.range          : "jag_celli_legno" (cello): all 62 note(s) inside 36-81
+  [WARN] orch.range          : "jag_basses_stac" (double_bass): all 73 note(s) inside 24-67
+  [WARN] orch.range          : "jag_basses_sus" (double_bass): all 119 note(s) inside 24-67
+  [WARN] orch.range          : "jag_horns_marc" (horn): all 32 note(s) inside 41-77
+  [WARN] orch.range          : "jag_horns_sus" (horn): 1 note(s) down to 38, 3 semitone(s) under the lowest (41). Move them in, give the line to an instrument that has them, or set "extended_range": true on the track if the extreme register is the point
+  [WARN] orch.range          : "jag_trombones_marc" (trombone): all 24 note(s) inside 40-70
+  [WARN] orch.range          : "jag_trombones_sus" (trombone): all 1 note(s) inside 40-70
+  [WARN] orch.range          : "jag_flutes_run" (flute): all 80 note(s) inside 60-96
+  [WARN] orch.voice_leading  : "jag_violins_trem" and "jag_violins_stac": 10 parallel fifth(s) in 23 shared moves (43%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_violins_stac" and "jag_basses_stac": 10 parallel fifth(s) in 24 shared moves (42%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_violins_stac" and "jag_horns_marc": 5 parallel fifth(s) in 19 shared moves (26%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_violins_stac" and "jag_trombones_marc": 7 parallel fifth(s) in 19 shared moves (37%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_celli_marc" and "jag_trombones_marc": 9 parallel fifth(s) in 19 shared moves (47%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_basses_stac" and "jag_trombones_marc": 9 parallel fifth(s) in 19 shared moves (47%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.playable       : "jag_violins_trem" (violin): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_violins_stac" (violin): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_violas_stac" (viola): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_celli_marc" (cello): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_celli_sus" (cello): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_celli_legno" (cello): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_basses_stac" (double_bass): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_basses_sus" (double_bass): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_horns_marc" (horn): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_horns_sus" (horn): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_trombones_marc" (trombone): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_trombones_sus" (trombone): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_flutes_run" (flute): 7 notes sound together, one player has 1. Split the part into two tracks, or write a smaller chord
+  [WARN] orch.playable       : "jag_flutes_run" (flute): a run of 8 notes from 24.5 s faster than 10.0 notes/s. Slow it, or move it to an instrument that can (a harp, a keyboard)
+  [WARN] preflight.tempo     : the tempo map spans 32 % (96-134 BPM): the beat tracker will read a subdivision or another tempo, and tempo.audio fails against any one declared value. Render once, measure it, and record a measured skip with its reason in the score `gate`
+  [WARN] preflight.roughness_partials: 17 frame(s) stand out in the partial-level forecast (overtones, not only written notes); the worst: 36 s: 440 Hz (jag_basses_stac, jag_basses_sus, jag_celli_marc) against 466 Hz (jag_horns_sus, jag_violas_stac), 26 Hz apart; 35 s: 220 Hz (jag_basses_stac, jag_basses_sus, jag_celli_marc) against 233 Hz (jag_horns_sus), 13 Hz apart; 38 s: 294 Hz (jag_basses_sus, jag_celli_marc, jag_celli_sus) against 311 Hz (jag_basses_stac, jag_celli_marc, jag_trombones_marc), 17 Hz apart. Move one of the parts, keep a bass note off the pitch whose harmonic lands there, or measure the instruments with `roughness_forecast.py partials` and re-run; `roughness_forecast.py diagnose` names the pair on a finished master
+  [PASS] All Acoustic & Cognitive Feel Laws satisfied (Voicing, Resonance, Percussion, Flams, Low Mud, Space, Contour, Harmonic Resolution, Groove Pocket, Kinematic Effort).
+
+[CI/CD Stage 3: Humanization & Phrase Respiration] 
+  Applied humanization profile: 'natural' | Tempo-map duration: 92.3s
+
+[CI/CD Stage 4: Multi-Engine Stem Rendering] 
+  [bank] generaluser_gs: forest_night(-), jag_synth_cluster(bowed), jag_synth_drone(synth), jag_synth_breath(bowed)
+  rendering 4 track(s) across 4 parallel worker(s) ...
+  [CACHED] skipped rendering jag_synth_cluster (hash match)
+  [CACHED] skipped rendering jag_synth_drone (hash match)
+  [CACHED] skipped rendering jag_synth_breath (hash match)
+  [CACHED] skipped rendering forest_night (hash match)
+  rendering 17 SFZ track(s) across 2 parallel worker(s) ...
+  [CACHED] skipped rendering jag_violins_trem (hash match)
+  [CACHED] skipped rendering jag_violins_stac (hash match)
+  [CACHED] skipped rendering jag_violas_stac (hash match)
+  [CACHED] skipped rendering jag_violins_harm (hash match)
+  [CACHED] skipped rendering jag_celli_marc (hash match)
+  [CACHED] skipped rendering jag_celli_sus (hash match)
+  [CACHED] skipped rendering jag_celli_legno (hash match)
+  [CACHED] skipped rendering jag_basses_stac (hash match)
+  [CACHED] skipped rendering jag_horns_marc (hash match)
+  [CACHED] skipped rendering jag_basses_sus (hash match)
+  [CACHED] skipped rendering jag_horns_sus (hash match)
+  [CACHED] skipped rendering jag_trombones_marc (hash match)
+  [CACHED] skipped rendering jag_trombones_sus (hash match)
+  [CACHED] skipped rendering jag_flutes_run (hash match)
+  [CACHED] skipped rendering jag_bassdrum (hash match)
+  [CACHED] skipped rendering jag_conga (hash match)

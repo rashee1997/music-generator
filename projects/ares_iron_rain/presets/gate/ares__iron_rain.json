@@ -1,0 +1,68 @@
+{
+  "name": "ares__iron_rain",
+  "character": "A cinematic hybrid war cue in 7/8 with a wide dynamic arc and an unresolved ending; judged as cinematic, with the meter and focus written in the sheet rather than inherited.",
+  "extends": "cinematic",
+  "scene": {
+    "timeline": {
+      "tolerance_s": 0.5,
+      "sheet": "direction/direction_ares_iron_rain.json"
+    },
+    "roles": {
+      "place": {
+        "arousal_max": 0.45,
+        "waive_ceiling": [
+          "feel.contour"
+        ]
+      },
+      "establish": {
+        "bsi_mode": "stillness"
+      },
+      "build": {
+        "huron_resolution_gravity": "RELAX",
+        "strain_slope_min": 0.0,
+        "bsi_mode": "pocket"
+      },
+      "peak": {
+        "arousal_min": 0.6,
+        "surprise_min_z": 1.0,
+        "min_hits": 1,
+        "roughness_min_frac": 0.5,
+        "waive_ceiling": [
+          "roughness",
+          "feel.contour",
+          "feel.resolution"
+        ],
+        "bsi_mode": "rupture",
+        "huron_resolution_gravity": "RELAX"
+      },
+      "release": {
+        "strain_drop_min": 0.15,
+        "arousal_max": 0.5,
+        "huron_resolution_gravity": "ENFORCE"
+      },
+      "button": {
+        "arousal_max": 0.45
+      },
+      "rupture": {
+        "bsi_mode": "rupture",
+        "bsi_min": 1.5,
+        "surprise_min_z": 1.0,
+        "allow_intentional_silence": true,
+        "waive_ceiling": [
+          "roughness",
+          "feel.witek"
+        ]
+      }
+    },
+    "dialogue": {
+      "margin_db_tight": 5.0
+    }
+  },
+  "rows": {
+    "tempo.audio": {
+      "mode": "apply",
+      "reason": "the cue is in 7/8 grouped 2+2+3: the onset autocorrelation locks to the two-bar hypermetre (half the written pulse), measured 55.9 against a written 112.0, so this piece accepts the metrical octave.",
+      "octave_ok": 1.0
+    }
+  }
+}

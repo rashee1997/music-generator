@@ -1,0 +1,50 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.8999999999999998,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.3999999999999998,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 0.90 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "Red Silence",
+      "start_s": 0.0,
+      "end_s": 15.0,
+      "energy": 0.2,
+      "level_db": -30.7067018001578
+    },
+    {
+      "name": "Contact",
+      "start_s": 15.0,
+      "end_s": 37.5,
+      "energy": 0.5,
+      "level_db": -22.242890130627238
+    },
+    {
+      "name": "Iron Rain",
+      "start_s": 37.5,
+      "end_s": 67.5,
+      "energy": 0.95,
+      "level_db": -16.780386092201518
+    },
+    {
+      "name": "Breach",
+      "start_s": 67.5,
+      "end_s": 78.75,
+      "energy": 0.25,
+      "level_db": -41.346886885515936
+    },
+    {
+      "name": "Counterstrike",
+      "start_s": 78.75,
+      "end_s": 97.5,
+      "energy": 0.9,
+      "level_db": -18.495615557519944
+    }
+  ]
+}

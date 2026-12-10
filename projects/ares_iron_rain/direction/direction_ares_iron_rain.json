@@ -1,0 +1,842 @@
+{
+  "title": "Ares: Iron Rain",
+  "project": "Ares: Iron Rain - original cinematic concept cue (hi-tech Mars war)",
+  "version": 1,
+  "medium": "film",
+  "brief": "use this repos instructions create new musical project with vsco , concept hi tech mars war in, dont copy old if any , create from scratch. use dynamic, no 4/4",
+  "audience": "a cinema or streaming audience watching a sci-fi war scene; heard loud under picture and effects",
+  "purpose": "Carry a colony hold-out from first contact to a counterstrike: no atmosphere piece, the pressure must be audible in the first ten seconds and never leave the timeline.",
+  "point_of_view": "the colony's ground crew: the music knows the machines are coming before the characters do, so it presses while the picture is still quiet and never offers a triumphant arrival.",
+  "job": [
+    "State a five-note human beacon that the ear can hold on to.",
+    "Put a machine pulse under it that never resolves to a comfortable march.",
+    "Build to one true peak, take the music away at the breach, then lift the ground under the counterstrike by a semitone.",
+    "End unresolved: the fight continues after the cue."
+  ],
+  "story": "A dust-locked foundry plain wakes to a scanning tone, the rail battery answers, the machine army arrives in iron rain, the line is breached, and the survivors push the same beacon back a semitone higher.",
+  "duration_s": 97.5,
+  "in_point_s": 0.0,
+  "out_point_s": 97.5,
+  "ending": "combination",
+  "feel": [
+    "hostile",
+    "mechanical",
+    "epic"
+  ],
+  "avoid_feel": [
+    "triumphant",
+    "calm",
+    "synthetic"
+  ],
+  "sections": [
+    {
+      "name": "Red Silence",
+      "start_s": 0.0,
+      "end_s": 15.0,
+      "energy": 0.2,
+      "action": "Dust crosses an empty foundry plain; the rail battery is cold.",
+      "music": "Solo violin states the beacon over a held D pedal; a glassy minor second in the violins and a scanning tone above. No pulse.",
+      "role": "place"
+    },
+    {
+      "name": "Contact",
+      "start_s": 15.0,
+      "end_s": 37.5,
+      "energy": 0.5,
+      "action": "The scanning tone doubles; something moves behind the dust.",
+      "music": "Celli and contrabass start the 2+2+3 spiccato tread, rail metal doubles it, muted trumpet takes the hook, timpani and snare fall in; trombone and tuba warm the low end.",
+      "role": "build"
+    },
+    {
+      "name": "Iron Rain",
+      "start_s": 37.5,
+      "end_s": 67.5,
+      "energy": 0.95,
+      "action": "The machine army breaks the ridge line and the rail battery fires.",
+      "music": "Open horn carries the hook at ff, trumpet stabs minor ninths, violins build a semitone cluster in tremolo, trombone and tuba hold the D-Ab tritone pedal over a constant percussion layer.",
+      "role": "peak"
+    },
+    {
+      "name": "Breach",
+      "start_s": 67.5,
+      "end_s": 78.75,
+      "energy": 0.25,
+      "action": "One rail fails; the line goes quiet except for the beacon.",
+      "music": "A single low cluster hit, then everything is cut; solo violin repeats the beacon over the room tail, violins hold a pp minor second, nothing else plays.",
+      "role": "rupture"
+    },
+    {
+      "name": "Counterstrike",
+      "start_s": 78.75,
+      "end_s": 97.5,
+      "energy": 0.9,
+      "action": "The survivors bring the second rail online and fire together.",
+      "music": "Everything lifts a semitone to Eb phrygian: ostinato, brass and percussion rebuilt, the hook augmented and doubled, and a final bare Eb-E minor second left ringing.",
+      "role": "peak"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "Beacon",
+      "first_at_s": 3.75,
+      "shape": "D-Eb-A-G-D: a semitone lift, a tritone leap, a step down and a fall to the tonic, 1.5+0.5+1.5+1.5+2",
+      "returns": "Muted trumpet at 18.75 (minor colour), open horn at 30.0 (ff), solo violin fragment at 67.5 (augmented, quiet), horn at 78.75 (augmented, up a semitone) and a final dyad at 95.0"
+    }
+  ],
+  "instruments": [
+    "celli_pulse",
+    "contrabass_low",
+    "violins_air",
+    "solo_violin_signal",
+    "horn_theme",
+    "trumpet_signal",
+    "trombone_weight",
+    "tuba_foundation",
+    "timpani_hits",
+    "percussion_march",
+    "rail_harp_iron",
+    "theremin_scan"
+  ],
+  "avoid_sounds": [
+    "choir",
+    "synthesised riser",
+    "four-on-the-floor kick"
+  ],
+  "pulse": "steady",
+  "tempo_bpm": [
+    112,
+    112
+  ],
+  "key": "D",
+  "mode": "phrygian",
+  "energy": 0.72,
+  "space": "ares__iron_rain_room",
+  "hits_at": [
+    15.0,
+    37.5,
+    67.5,
+    78.75,
+    95.0
+  ],
+  "hits": [
+    {
+      "t": 15.0,
+      "kind": "motion",
+      "sync": "soft",
+      "sound": "the scanning tone doubles and the ostinato starts",
+      "why": "first contact: the picture has not moved, the music has"
+    },
+    {
+      "t": 37.5,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "low brass and timpani on D-Ab with the full section",
+      "why": "the army crests the ridge: the one true arrival of the cue"
+    },
+    {
+      "t": 67.5,
+      "kind": "cut",
+      "sync": "hard",
+      "sound": "cluster hit on D-Eb-Ab, then nothing but the room",
+      "why": "the rail fails; the music must be taken away so the breach reads as loss",
+      "silence_after_s": 3.0
+    },
+    {
+      "t": 78.75,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "low Eb downbeat with the whole rebuilt band a semitone up",
+      "why": "the counterstrike turns the invasion's semitone into the new home"
+    },
+    {
+      "t": 95.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the final horn dyad Eb-E ringing into the room",
+      "why": "the last note is a question, not a cadence"
+    }
+  ],
+  "mix_intent": {
+    "hero": "horn_theme",
+    "support": [
+      "celli_pulse",
+      "violins_air",
+      "trombone_weight",
+      "percussion_march"
+    ],
+    "sits_under": [
+      "contrabass_low",
+      "tuba_foundation",
+      "timpani_hits"
+    ],
+    "must_hear": [
+      "the beacon by 5 s",
+      "the machine tread by 17 s",
+      "the low brass weight at 38 s",
+      "the silence at 67.5 s"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -14.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "broadcast",
+    "output_targets": [
+      "stereo"
+    ]
+  },
+  "references": [
+    "a sustained low pedal under a repeating 2+2+3 cell, low brass arriving as weight rather than melody, a single hero line that returns larger and a hard cut into the room rather than a fade"
+  ],
+  "spatial_staging": {
+    "celli_pulse": {
+      "azimuth": -25.0,
+      "elevation": 0.0,
+      "distance": 2.4,
+      "space": "ares__iron_rain_room"
+    },
+    "contrabass_low": {
+      "azimuth": 25.0,
+      "elevation": 0.0,
+      "distance": 2.6,
+      "space": "ares__iron_rain_room"
+    },
+    "violins_air": {
+      "azimuth": -55.0,
+      "elevation": 18.0,
+      "distance": 3.0,
+      "space": "ares__iron_rain_room"
+    },
+    "solo_violin_signal": {
+      "azimuth": 10.0,
+      "elevation": 6.0,
+      "distance": 1.6,
+      "space": "ares__iron_rain_room"
+    },
+    "horn_theme": {
+      "azimuth": 40.0,
+      "elevation": 8.0,
+      "distance": 2.2,
+      "space": "ares__iron_rain_room"
+    },
+    "trumpet_signal": {
+      "azimuth": 20.0,
+      "elevation": 24.0,
+      "distance": 2.0,
+      "space": "ares__iron_rain_room"
+    },
+    "trombone_weight": {
+      "azimuth": 60.0,
+      "elevation": 0.0,
+      "distance": 2.8,
+      "space": "ares__iron_rain_room"
+    },
+    "tuba_foundation": {
+      "azimuth": 0.0,
+      "elevation": -6.0,
+      "distance": 3.0,
+      "space": "ares__iron_rain_room"
+    },
+    "timpani_hits": {
+      "azimuth": -70.0,
+      "elevation": 0.0,
+      "distance": 2.6,
+      "space": "ares__iron_rain_room"
+    },
+    "percussion_march": {
+      "azimuth": 70.0,
+      "elevation": 0.0,
+      "distance": 3.2,
+      "space": "ares__iron_rain_room"
+    },
+    "rail_harp_iron": {
+      "azimuth": -30.0,
+      "elevation": 4.0,
+      "distance": 1.5,
+      "space": "ares__iron_rain_room"
+    },
+    "theremin_scan": {
+      "azimuth": -15.0,
+      "elevation": 22.0,
+      "distance": 3.4,
+      "space": "ares__iron_rain_room"
+    }
+  },
+  "immersive": {
+    "enabled": false,
+    "why": "stereo cue; the space is one hostile room and the parts are placed, not travelled",
+    "engine": "hoa_bus",
+    "anchors": [
+      "horn_theme",
+      "celli_pulse"
+    ],
+    "movers": [],
+    "height": {},
+    "room_changes": [],
+    "must_hear": [],
+    "deliverables": [
+      "stereo"
+    ],
+    "notes": "not an immersive piece; the depth comes from distance and the room tail"
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "dark_epic",
+      "tense"
+    ],
+    "registers": [
+      "cinematic",
+      "hybrid"
+    ],
+    "scenes": [
+      "battle"
+    ],
+    "tensions": [
+      "cluster",
+      "tritone",
+      "ostinato",
+      "pedal"
+    ],
+    "avoid": [
+      "major_cadence",
+      "four_on_floor"
+    ],
+    "must_hear": [
+      "the beacon before the machines",
+      "the semitone lift at the counterstrike"
+    ],
+    "words": [
+      "iron",
+      "dust",
+      "cold",
+      "mechanical"
+    ]
+  },
+  "piece_type": "ares__iron_rain",
+  "gate_reason": "a cinematic hybrid cue built on tension devices and a wide dynamic arc; the project's own profile extends cinematic with the piece's meter and expression figures",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "fps": null,
+    "cuts": [],
+    "cut_source": null,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only concept cue: no picture file"
+  },
+  "meter": {
+    "plan": "7/8 as 2+2+3 in every section",
+    "why": "the machine army's tread is uneven: two short groups then a long one, so the pulse limps forward and the human hook, phrased 4+3, never sits on the same grid as the ostinato",
+    "considered": [
+      {
+        "meter": "4/4",
+        "rejected_because": "a straight march would make the army generic and put the hook on the beat it is arguing against; 4/4 is the trailer default this cue is not"
+      },
+      {
+        "meter": "5/4 as 3+2",
+        "rejected_because": "the limp reads as swagger or a dance, not a machine advance, and leaves too little room for the three-eighth rail cell"
+      }
+    ]
+  },
+  "harmony_plan": [
+    {
+      "section": "Red Silence",
+      "root": "D",
+      "pedal": true,
+      "why": "a held D with a minor second above it: nothing has moved yet, the threat is a colour"
+    },
+    {
+      "section": "Contact",
+      "root": "D",
+      "move": "Dm to Bb to Dm: the flat VI opens and closes without cadence",
+      "why": "the army arrives but the ground has not changed"
+    },
+    {
+      "section": "Iron Rain",
+      "root": "D",
+      "move": "Dm with a D-Ab tritone pedal, clusters above; no resolution",
+      "why": "pressure is the subject, so the harmony refuses to land"
+    },
+    {
+      "section": "Breach",
+      "root": "D",
+      "pedal": true,
+      "why": "one hit and the room: the pedal is all that is left"
+    },
+    {
+      "section": "Counterstrike",
+      "key": "Eb",
+      "mode": "phrygian",
+      "move": "everything up a semitone; the flat second of D becomes the new tonic",
+      "why": "the key lift is the argument of the piece, not energy for its own sake"
+    }
+  ],
+  "expression": {
+    "sonic_picture": "A cold plain with one human line in it; by ten seconds the line has been answered a semitone away, and the middle of the cue is a wall of low brass and iron rhythm with the beacon cutting through it.",
+    "performer": "The strings play short and off the string when they pulse and long and airy when they hold; the horn player leans into the tritone leap and backs off the fall; the solo violinist plays the beacon almost without vibrato, as a signal rather than a song.",
+    "producer_moves": "Keep the machine pulse dry-ish and close, let the low brass own the weight, cut everything at the breach so the room is the only sound, and lift the whole bed a semitone without a riser.",
+    "anti_generic": "The generic version is a 4/4 trailer with a braam and taiko; this cue is in 7/8, has a five-note theme that develops and modulates, and ends on a minor second instead of a triumphant major chord.",
+    "cues": [
+      {
+        "section": "Red Silence",
+        "arousal": 0.2,
+        "mode": "D phrygian",
+        "tempo": "112 in 7/8 but no pulse",
+        "dynamics": "pp",
+        "articulation": "sustain_soft",
+        "timbre": "cold, close solo violin and a glassy high second"
+      },
+      {
+        "section": "Contact",
+        "arousal": 0.5,
+        "mode": "D phrygian",
+        "tempo": "112 in 7/8",
+        "dynamics": "mp to mf",
+        "articulation": "spiccato tread, muted brass",
+        "timbre": "wood and iron entering"
+      },
+      {
+        "section": "Iron Rain",
+        "arousal": 0.95,
+        "mode": "D phrygian with tritone pedal",
+        "tempo": "112 in 7/8",
+        "dynamics": "ff",
+        "articulation": "marcato, tremolo, staccato",
+        "timbre": "low brass and massed strings"
+      },
+      {
+        "section": "Breach",
+        "arousal": 0.25,
+        "mode": "D pedal",
+        "tempo": "free after the hit",
+        "dynamics": "pp",
+        "articulation": "sustain_soft",
+        "timbre": "room and one violin"
+      },
+      {
+        "section": "Counterstrike",
+        "arousal": 0.9,
+        "mode": "Eb phrygian",
+        "tempo": "112 in 7/8",
+        "dynamics": "f to ff",
+        "articulation": "marcato and augmented sustain",
+        "timbre": "full band, brighter metal, unresolved top"
+      }
+    ],
+    "theme": {
+      "contour": "up a semitone, leap a tritone, step down, fall home",
+      "interval_character": "minor second and tritone: the two intervals the cue treats as threat",
+      "rhythm_cell": "1.5 + 0.5 + 1.5 + 1.5 + 2",
+      "why_memorable": "five notes with one unmistakable leap; the semitone makes it uneasy and the fall makes it singable",
+      "variation_plan": "statement (solo violin, pp), muted answer (trumpet), open horn at pitch, augmentation at the breach, semitone-up augmentation at the counterstrike, final dyad"
+    }
+  },
+  "idiom": {
+    "tradition": "hybrid orchestral trailer scoring",
+    "why": "the brief asks for a hi-tech war cue with a real chamber orchestra (VSCO) and an invented metal, which is the hybrid-orchestral idiom, not a concert piece",
+    "conventions": [
+      "a pulse that does not stop once contact is made",
+      "low brass and sub weight at the turning points",
+      "percussion as a continuous layer, not isolated accents",
+      "a short theme that returns larger and is transformed",
+      "one shared room, with close detail parts and distant mass"
+    ],
+    "avoid_conventions": [
+      "a braam on every downbeat",
+      "a riser into every cut",
+      "a choir pad standing in for an idea",
+      "a triumphant major cadence",
+      "4/4 as the default march"
+    ],
+    "cues": {
+      "mode": "phrygian for the flat second, with an octatonic cell in the machine material",
+      "tempo": "112 in 7/8, 2+2+3",
+      "articulation": "spiccato and marcato for the machine, sustain_soft for the human line",
+      "density": "thin in Red Silence, building by adding families, full in Iron Rain, empty at Breach",
+      "ornamentation": "none: this idiom is about weight and repetition, not ornament"
+    },
+    "sources": [
+      "cinematic-hybrid-scoring",
+      "reports/research_mars_war_hybrid.md"
+    ]
+  },
+  "instrumentation": {
+    "why": "A VSCO 2 CE chamber orchestra carries the real weight; two invented metals carry the machines so the hi-tech is a colour, not a pad.",
+    "vocabulary": [
+      "spiccato",
+      "marcato",
+      "sustain",
+      "sustain_soft",
+      "tremolo",
+      "staccato",
+      "muted",
+      "roll",
+      "hit"
+    ],
+    "parts": [
+      {
+        "part": "celli_pulse",
+        "preset": "celli_pulse",
+        "family": "bowed",
+        "bank": "vsco2_ce/celli",
+        "role": "ostinato",
+        "articulations": [
+          "spiccato",
+          "sustain"
+        ],
+        "range": [
+          36,
+          77
+        ],
+        "backend": "sfz",
+        "why": "low strings are the machine tread: short, even, and able to double the contrabass an octave down",
+        "rejected": [
+          {
+            "instrument": "violas",
+            "because": "too soft in the low register for a tread"
+          },
+          {
+            "instrument": "piano",
+            "because": "a fixed attack would make the pulse a loop"
+          }
+        ]
+      },
+      {
+        "part": "contrabass_low",
+        "preset": "contrabass_low",
+        "family": "bowed",
+        "bank": "vsco2_ce/contrabass",
+        "role": "bass",
+        "articulations": [
+          "spiccato",
+          "sustain",
+          "tremolo"
+        ],
+        "range": [
+          24,
+          60
+        ],
+        "backend": "sfz",
+        "why": "owns the bottom and doubles the celli an octave down at every peak",
+        "rejected": [
+          {
+            "instrument": "tuba alone",
+            "because": "no bow attack"
+          },
+          {
+            "instrument": "synth sub",
+            "because": "the brief asked for VSCO, not a sub boom"
+          }
+        ]
+      },
+      {
+        "part": "violins_air",
+        "preset": "violins_air",
+        "family": "bowed",
+        "bank": "vsco2_ce/violins",
+        "role": "pad",
+        "articulations": [
+          "sustain_soft",
+          "tremolo",
+          "spiccato"
+        ],
+        "range": [
+          55,
+          86
+        ],
+        "backend": "sfz",
+        "why": "the air and the cluster: divisi tremolo above A5 is the tension ceiling",
+        "rejected": [
+          {
+            "instrument": "choir",
+            "because": "the generic hybrid answer"
+          },
+          {
+            "instrument": "glass synth",
+            "because": "too clean against the recorded room"
+          }
+        ]
+      },
+      {
+        "part": "solo_violin_signal",
+        "preset": "solo_violin_signal",
+        "family": "bowed",
+        "bank": "vsco2_ce/solo_violin",
+        "role": "counter",
+        "articulations": [
+          "sustain_soft"
+        ],
+        "range": [
+          55,
+          96
+        ],
+        "backend": "sfz",
+        "why": "one close human voice for the beacon; a section would sound like a broadcast, a solo sounds like a person",
+        "rejected": [
+          {
+            "instrument": "trumpet solo",
+            "because": "too heroic for the first statement"
+          },
+          {
+            "instrument": "theremin",
+            "because": "the machine should answer, not originate"
+          }
+        ]
+      },
+      {
+        "part": "horn_theme",
+        "preset": "horn_theme",
+        "family": "blown_brass",
+        "bank": "vsco2_ce/horn",
+        "role": "melody",
+        "articulations": [
+          "muted",
+          "sustain",
+          "marcato"
+        ],
+        "range": [
+          33,
+          77
+        ],
+        "backend": "sfz",
+        "why": "the carrier: horn is the human weight in the middle register and its loud layer only appears at ff",
+        "rejected": [
+          {
+            "instrument": "trumpet",
+            "because": "the hero cliché"
+          },
+          {
+            "instrument": "trombone",
+            "because": "too low to carry the leap"
+          }
+        ]
+      },
+      {
+        "part": "trumpet_signal",
+        "preset": "trumpet_signal",
+        "family": "blown_brass",
+        "bank": "vsco2_ce/trumpet",
+        "role": "counter",
+        "articulations": [
+          "muted",
+          "marcato"
+        ],
+        "range": [
+          52,
+          84
+        ],
+        "backend": "sfz",
+        "why": "answers the beacon muted and stabs the minor ninth over the bass at the peak",
+        "rejected": [
+          {
+            "instrument": "piccolo",
+            "because": "too thin to answer"
+          },
+          {
+            "instrument": "horn",
+            "because": "same voice as the carrier"
+          }
+        ]
+      },
+      {
+        "part": "trombone_weight",
+        "preset": "trombone_weight",
+        "family": "blown_brass",
+        "bank": "vsco2_ce/trombone",
+        "role": "bass",
+        "articulations": [
+          "sustain",
+          "marcato"
+        ],
+        "range": [
+          34,
+          70
+        ],
+        "backend": "sfz",
+        "why": "low clusters and the D-Ab tritone pedal: the weight under the peak",
+        "rejected": [
+          {
+            "instrument": "bassoon",
+            "because": "no weight"
+          },
+          {
+            "instrument": "organ",
+            "because": "a keyboard pedal would flatten the attack"
+          }
+        ]
+      },
+      {
+        "part": "tuba_foundation",
+        "preset": "tuba_foundation",
+        "family": "blown_brass",
+        "bank": "vsco2_ce/tuba",
+        "role": "bass",
+        "articulations": [
+          "sustain",
+          "staccato"
+        ],
+        "range": [
+          29,
+          62
+        ],
+        "backend": "sfz",
+        "why": "sub weight with the contrabass and the timpani at the turning points",
+        "rejected": [
+          {
+            "instrument": "contrabass alone",
+            "because": "one section cannot carry both pitch and weight"
+          },
+          {
+            "instrument": "synth sub",
+            "because": "no bow or breath"
+          }
+        ]
+      },
+      {
+        "part": "timpani_hits",
+        "preset": "timpani_hits",
+        "family": "struck_membrane",
+        "bank": "vsco2_ce/timpani",
+        "role": "drum",
+        "articulations": [
+          "hit",
+          "roll"
+        ],
+        "range": [
+          36,
+          60
+        ],
+        "backend": "sfz",
+        "why": "structural hits and rolls, two drums a tritone apart",
+        "rejected": [
+          {
+            "instrument": "taiko",
+            "because": "the generic trailer drum"
+          },
+          {
+            "instrument": "bass drum alone",
+            "because": "no pitch"
+          }
+        ]
+      },
+      {
+        "part": "percussion_march",
+        "preset": "percussion_march",
+        "family": "struck_membrane",
+        "bank": "vsco2_ce/orch_perc",
+        "role": "drum",
+        "articulations": [
+          "hit"
+        ],
+        "range": [
+          32,
+          104
+        ],
+        "backend": "sfz",
+        "why": "the constant layer: snare, bass drum and crash from the GM-style kit, varied every bar",
+        "rejected": [
+          {
+            "instrument": "drum machine",
+            "because": "wrong century"
+          },
+          {
+            "instrument": "lone snare",
+            "because": "no weight"
+          }
+        ]
+      },
+      {
+        "part": "rail_harp_iron",
+        "preset": "rail_harp_iron",
+        "family": "struck_pitched",
+        "bank": "synth:rail_harp_iron",
+        "role": "ostinato",
+        "articulations": [
+          "hit"
+        ],
+        "range": [
+          36,
+          72
+        ],
+        "backend": "synth",
+        "why": "the invented metal: struck steel rails in the same 2+2+3 cell as the celli, the machine doubling itself",
+        "rejected": [
+          {
+            "instrument": "anvil sample",
+            "because": "no pitch"
+          },
+          {
+            "instrument": "metallic pad",
+            "because": "a wash, not a machine"
+          }
+        ]
+      },
+      {
+        "part": "theremin_scan",
+        "preset": "theremin_scan",
+        "family": "synth",
+        "bank": "synth:theremin_scan",
+        "role": "texture",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          36,
+          96
+        ],
+        "backend": "synth",
+        "why": "the scanning tone: a pure high line that answers the beacon a semitone away, the only non-organic voice",
+        "rejected": [
+          {
+            "instrument": "sine oscillator",
+            "because": "no player-like drift"
+          },
+          {
+            "instrument": "glass harmonica",
+            "because": "too beautiful for a scanner"
+          }
+        ]
+      }
+    ]
+  },
+  "acoustics": {
+    "why": "a foundry plain open to the sky: long enough to make a hit a place, short enough that a spiccato tread stays a tread",
+    "space": "ares__iron_rain_room",
+    "room": {
+      "geometry": "open refinery plain with a low ridge behind the battery",
+      "rt60_s": [
+        1.9,
+        2.4
+      ],
+      "materials": "iron, dust, and a distant hard wall"
+    },
+    "sources": [
+      "cinematic-hybrid-scoring (one shared room, close detail and distant mass)",
+      "references/spatial/acoustic-laws.md"
+    ],
+    "measurements": [
+      "no measured impulse response for this invented place: the rt60 range is a starting value chosen for the pulse, not a measurement"
+    ]
+  },
+  "notes": "No 4/4 anywhere: 7/8 as 2+2+3 in every section. The dynamic arc is the deliverable: pp in Red Silence, ff at Iron Rain, near-silence at Breach, ff again at the counterstrike, with the last note unresolved. The room is one space; the machines are dry and close, the orchestra sits back.",
+  "silence_windows": [
+    [
+      67.5,
+      78.75
+    ]
+  ]
+}

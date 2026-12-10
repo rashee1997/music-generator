@@ -1,0 +1,34 @@
+{
+  "name": "trombone_weight",
+  "character": "Trombone: low clusters and the D-Ab tritone pedal, sustained and marcato; the weight under the peak.",
+  "description": "Trombone: low clusters and the D-Ab tritone pedal, sustained and marcato; the weight under the peak.",
+  "family": "blown_brass",
+  "role": "bass",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 5.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 4.0
+  },
+  "spatial": {
+    "azimuth": 60,
+    "elevation": 0,
+    "distance": 2.8,
+    "kind": "spot",
+    "binaural": false
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "trombone",
+    "tail_s": 2.6,
+    "articulation_default": "sustain",
+    "trim_db": -9
+  },
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",
+    "one low-brass part carries the cluster and the tritone without a second trombone section",
+    "STARTING VALUE: azimuth, distance and level are this piece's design, not a measurement",
+    "reports/research_mars_war_hybrid.md; knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ],
+  "gain_db": -9
+}

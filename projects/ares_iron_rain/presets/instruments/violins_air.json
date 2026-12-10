@@ -1,0 +1,34 @@
+{
+  "name": "violins_air",
+  "character": "Violins as air and cluster: pp sustained minor seconds, divisi tremolo clusters above A5, and a high spiccato flicker in the build.",
+  "description": "Violins as air and cluster: pp sustained minor seconds, divisi tremolo clusters above A5, and a high spiccato flicker in the build.",
+  "family": "bowed",
+  "role": "pad",
+  "humanize": {
+    "preset": "natural",
+    "timing_ms": 5.0,
+    "drift_ms": 5.0,
+    "vel_sigma": 4.0
+  },
+  "spatial": {
+    "azimuth": -55,
+    "elevation": 18,
+    "distance": 3.0,
+    "kind": "spot",
+    "binaural": true
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "violins",
+    "tail_s": 2.6,
+    "articulation_default": "sustain_soft",
+    "trim_db": -11
+  },
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",
+    "the section top is D6; the cluster lives where the ear reads it as pressure, not as a chord",
+    "STARTING VALUE: azimuth, distance and level are this piece's design, not a measurement",
+    "reports/research_mars_war_hybrid.md; knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ],
+  "gain_db": -11
+}

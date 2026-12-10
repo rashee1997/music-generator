@@ -1,0 +1,53 @@
+{
+  "idea": "On the Ares foundry plain a colony's rail battery holds one launch rail against a machine army that learns the humans' five-note beacon and answers it a semitone higher.",
+  "hook": {
+    "track": "horn_theme",
+    "at_bar": 17,
+    "shape": "D-Eb-A-G-D: a semitone lift, a tritone leap, a fall home; 1.5+0.5+1.5+1.5+2 beats across a 7/8 bar line, phrased 4+3 against the machines' 2+2+3"
+  },
+  "form": [
+    "Red Silence: the beacon alone, a held D pedal and a glassy minor second; no pulse yet.",
+    "Contact: the celli ostinato starts on 2+2+3, muted trumpet states the hook, percussion falls in.",
+    "Iron Rain: full brass, the hook in open horn at ff, semitone clusters and a D-Ab tritone pedal; the peak.",
+    "Breach: one cluster hit, then the music is taken away; the solo violin repeats the beacon into the room.",
+    "Counterstrike: the whole machine ostinato lifts a semitone to Eb phrygian, the hook returns augmented and ends on a bare Eb-E minor second that never resolves."
+  ],
+  "orchestration": [
+    "celli and contrabass carry the machine pulse in spiccato eighths; contrabass doubled an octave down at every peak.",
+    "horn carries the hook, muted at first contact and open at the peak; trumpet answers it muted, then stabs minor ninths.",
+    "trombone and tuba own the low weight and the tritone pedal; timpani and the GM-style kit are the constant percussion layer.",
+    "violins are the air and the cluster, tremolo divisi above A5; the solo violin is the one human voice, close and unprocessed.",
+    "rail_harp is the invented metal: struck steel rails for the foundry and the railgun, layered under the real sections rather than left alone.",
+    "theremin_scan is the machine's scanning tone, a pure high line that answers the beacon a semitone away."
+  ],
+  "bold_choices": [
+    {
+      "choice": "Write the whole cue in 7/8 as 2+2+3 (machine tread) and phrase the human hook 4+3 across the barline.",
+      "why": "A 4/4 trailer march is the generic answer; the uneven bar makes the army limp forward and puts the human theme permanently off the machine's grid.",
+      "evidence": "meter block and every ostinato phrase from bar 9; hook phrasing at bars 17-18 and 21-22"
+    },
+    {
+      "choice": "Modulate up a semitone to Eb phrygian for the counterstrike, turning the invasion's flat second into the new tonic.",
+      "why": "The semitone has been the threat all cue (D-Eb clusters); making it the home key is the argument of the piece, not a key change for energy.",
+      "evidence": "bar 43 onward, all parts; final horn dyad Eb5+E5 at bar 51"
+    },
+    {
+      "choice": "Use the invented struck-steel rail (synth:rail_harp_iron) as the machine's voice, doubled by no other metal, and keep it in the same 2+2+3 cell as the celli.",
+      "why": "The army doubling itself rhythmically is more frightening than another drum layer; an invented metal says hi-tech without a synth pad.",
+      "evidence": "rail part from bar 9, exact cell as celli_pulse; cluster dyad at bars 33 and 37"
+    }
+  ],
+  "generic_version": "A 4/4 trailer with a braam on the downbeat, taiko and a choir pad, a rising riser into every cut and no theme that develops.",
+  "copy_ok": [
+    "celli_pulse",
+    "contrabass_low",
+    "percussion_march",
+    "rail_harp_iron",
+    "theremin_scan",
+    "timpani_hits",
+    "trombone_weight",
+    "trumpet_signal",
+    "tuba_foundation"
+  ],
+  "max_copy_share": 0.5
+}
