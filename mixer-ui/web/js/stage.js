@@ -30,64 +30,109 @@ export async function createStage(el, cb) {
 }
 
 // ------------------------------------------------------------------------------------------------ 3D
+// Kept readable on purpose: names are HTML labels at one size that step aside instead of piling up (the selected and
+// hovered part always win), only the selected or focused part's path is drawn unless "Paths: all" is on, clash lines
+// show for the part in focus, the room is a faint outline with its name in the corner, and the camera frames the parts
+// (Fit), not the room. Views: 3D, Top (azimuth reads as a clock) and Front (height reads directly).
 function threeStage(THREE, el, cb) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
-  const orbit = { yaw: 0, pitch: 0.75, dist: 13, target: new THREE.Vector3(0, 0, -1) };
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
+  const VIEWS = { '3d': { yaw: 0, pitch: 0.95 }, top: { yaw: 0, pitch: 1.5 }, front: { yaw: 0, pitch: 0.12 } };
+  const orbit = { yaw: 0, pitch: 0.95, dist: 12, target: new THREE.Vector3(0, 0, 0) };
   const place = () => {
     cam.position.set(orbit.target.x + orbit.dist * Math.sin(orbit.yaw) * Math.cos(orbit.pitch),
       orbit.target.y + orbit.dist * Math.sin(orbit.pitch), orbit.target.z + orbit.dist * Math.cos(orbit.yaw) * Math.cos(orbit.pitch));
+    cam.up.set(0, 1, 0); if (orbit.pitch > 1.45) cam.up.set(0, 0, -1);      // top view: the front is up on screen
     cam.lookAt(orbit.target);
   };
-  scene.add(new THREE.HemisphereLight(0xdde6ff, 0x202030, 1.2));
-  const dl = new THREE.DirectionalLight(0xffffff, 0.8); dl.position.set(3, 8, 4); scene.add(dl);
-  for (const r of RINGS) {
-    const g = new THREE.RingGeometry(r - 0.015, r + 0.015, 96); g.rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x55607a, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
-    scene.add(m);
-    const lab = label(THREE, `${r} m`, '#8790a8'); lab.position.set(r + 0.15, 0.02, 0); lab.scale.multiplyScalar(0.6); scene.add(lab);
+  scene.add(new THREE.HemisphereLight(0xdde6ff, 0x202030, 1.3));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(3, 8, 4); scene.add(dl);
+
+  // ---- HTML overlay: labels, the room's name, the view buttons and a key
+  el.classList.add('st3d');
+  const layer = document.createElement('div'); layer.className = 'st-layer'; el.appendChild(layer);
+  const leaders = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); leaders.setAttribute('class', 'st-leaders'); layer.appendChild(leaders);
+  const hud = document.createElement('div'); hud.className = 'st-hud'; el.appendChild(hud);
+  const roomTag = document.createElement('div'); roomTag.className = 'st-room'; roomTag.hidden = true; el.appendChild(roomTag);
+  const legend = document.createElement('div'); legend.className = 'st-legend';
+  legend.innerHTML = '<span><i class="lg-you"></i>you, facing front</span><span><i class="lg-dot"></i>part (size = level now)</span><span><i class="lg-key"></i>movement key</span>' +
+    '<span><i class="lg-clash"></i>clash with the part in focus</span><span><i class="lg-ring"></i>metres from you</span>';
+  el.appendChild(legend);
+  let pathMode = localStorage.getItem('stage.paths') || 'focus', labelMode = localStorage.getItem('stage.labels') || 'auto';
+  const btn = (txt, title, on) => { const b = document.createElement('button'); b.textContent = txt; b.title = title; b.onclick = on; hud.appendChild(b); return b; };
+  const viewBtns = {};
+  for (const [k, txt, title] of [['3d', '3D', 'Tilted view'], ['top', 'Top', 'From above: the front is up, azimuth reads as a clock'], ['front', 'Front', 'From behind the listener: height reads directly']])
+    viewBtns[k] = btn(txt, title, () => setView(k));
+  btn('Fit', 'Frame every part', () => fit());
+  const sep = document.createElement('span'); sep.className = 'st-sep'; hud.appendChild(sep);
+  const pathBtn = btn('', 'Movement paths: only the selected or focused part, or every moving part', () => { pathMode = pathMode === 'all' ? 'focus' : 'all'; localStorage.setItem('stage.paths', pathMode); syncHud(); applyVis(); });
+  const labBtn = btn('', 'Names: step aside when they would overlap, or every name', () => { labelMode = labelMode === 'all' ? 'auto' : 'all'; localStorage.setItem('stage.labels', labelMode); syncHud(); });
+  const keyBtn = btn('?', 'Show or hide the key', () => { legend.hidden = !legend.hidden; localStorage.setItem('stage.legend', legend.hidden ? '0' : '1'); });
+  legend.hidden = localStorage.getItem('stage.legend') === '0';
+  let view = '3d';
+  function syncHud() {
+    for (const [k, b] of Object.entries(viewBtns)) b.classList.toggle('on', k === view);
+    pathBtn.textContent = pathMode === 'all' ? 'Paths: all' : 'Paths: focus'; labBtn.textContent = labelMode === 'all' ? 'Names: all' : 'Names: tidy';
+    keyBtn.classList.toggle('on', !legend.hidden);
   }
-  for (const [txt, az] of [['front', 0], ['right', 90], ['back', 180], ['left', -90]]) {
-    const l = label(THREE, txt, '#aab3cc'); const [x, , z] = toXYZ(az, 0, 9); l.position.set(x, 0.05, z); scene.add(l);
+  function setView(k) { view = k; Object.assign(orbit, VIEWS[k]); syncHud(); place(); }
+
+  const labels = [];                     // {el, obj (Object3D or Vector3), prio(), show(), cls}
+  function addLabel(text, cls, obj, prio, show) {
+    const d = document.createElement('div'); d.className = `st-lab ${cls || ''}`; d.textContent = text; layer.appendChild(d);
+    const L = { el: d, obj, prio: prio || (() => 0), show: show || (() => true) }; labels.push(L); return L;
   }
+  function dropLabels(pred) { for (let i = labels.length - 1; i >= 0; i--) if (pred(labels[i])) { labels[i].el.remove(); labels.splice(i, 1); } }
+
+  // ---- the floor: distance rings (only as far as the parts go) and four direction ticks
+  const floor = new THREE.Group(); scene.add(floor);
+  const RING_SET = [1, 2, 3, 5, 8, 13, 20, 30];
+  function buildFloor(maxR) {
+    floor.clear(); dropLabels((l) => l.floor);
+    const rings = RING_SET.filter((r) => r <= Math.max(2, maxR * 1.15));
+    for (const r of rings) {
+      const g = new THREE.RingGeometry(r - 0.012, r + 0.012, 128); g.rotateX(-Math.PI / 2);
+      floor.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x4a5470, transparent: true, opacity: 0.6, side: THREE.DoubleSide })));
+      const l = addLabel(`${r} m`, 'lab-ring', new THREE.Vector3(...toXYZ(135, 0, r)), () => -5); l.floor = true;
+    }
+    const R0 = rings[rings.length - 1] * 1.08;
+    for (const [txt, az] of [['front', 0], ['right', 90], ['back', 180], ['left', -90]]) {
+      const [x, , z] = toXYZ(az, 0, R0);
+      floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(x, 0, z)]),
+        new THREE.LineBasicMaterial({ color: 0x3a4258, transparent: true, opacity: az === 0 ? 0.9 : 0.45 })));
+      const l = addLabel(txt, az === 0 ? 'lab-dir lab-front' : 'lab-dir', new THREE.Vector3(...toXYZ(az, 0, R0 * 1.06)), () => -4); l.floor = true;
+    }
+  }
+
   // the listener: a head and a nose that points to the front
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 16), new THREE.MeshStandardMaterial({ color: 0xc9d1e6 }));
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), new THREE.MeshStandardMaterial({ color: 0xc9d1e6 }));
   const nose = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0xc9d1e6 }));
-  nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0, -0.27); head.add(nose); head.position.y = 0.1; scene.add(head);
-  const room = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicMaterial({ color: 0x6f7cff, wireframe: true, transparent: true, opacity: 0.025 }));
-  scene.add(room);
+  nose.rotation.x = -Math.PI / 2; nose.position.set(0, 0, -0.25); head.add(nose); head.position.y = 0.1; scene.add(head);
   const box = new THREE.Group(); scene.add(box);
   const paths = new THREE.Group(); scene.add(paths);
-
   const crowdLines = new THREE.Group(); scene.add(crowdLines);
   const items = new Map();
-  let selected = null, drag = null;
+  let selected = null, drag = null, hover = null, maxR = 3;
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 
-  // one unit box, scaled and moved every frame: while the playhead crosses a scene change the box morphs with the
-  // same weights the audio crossfades with (motion.sceneWeights), so what is seen is what is heard
+  // the room heard now, as a faint outline (it morphs with the scene crossfade); its name and size sit in the corner
   const boxEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
-    new THREE.LineBasicMaterial({ color: 0xb4bcff, transparent: true, opacity: 0.85 }));
+    new THREE.LineBasicMaterial({ color: 0x8f9bff, transparent: true, opacity: 0.35 }));
   const boxFloor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x6f7cff, transparent: true, opacity: 0.08, side: THREE.DoubleSide }));
-  let boxLabel = null, boxText = '';
+    new THREE.MeshBasicMaterial({ color: 0x6f7cff, transparent: true, opacity: 0.04, side: THREE.DoubleSide, depthWrite: false }));
   box.add(boxEdges, boxFloor);
   function setRoom(sc) {
     const g = sc && sc.geometry;
-    box.visible = !!g; room.visible = !g;
+    box.visible = !!g; roomTag.hidden = !g;
     if (!g) return;
     const L = g.listener, x0 = -L.x, x1 = g.width_m - L.x, y0 = -L.z, y1 = g.height_m - L.z, z0 = L.y, z1 = -(g.depth_m - L.y);
     boxEdges.scale.set(x1 - x0, y1 - y0, Math.abs(z1 - z0)); boxEdges.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    boxFloor.scale.set(x1 - x0, 1, Math.abs(z1 - z0)); boxFloor.position.set((x0 + x1) / 2, y0 + 0.01, (z0 + z1) / 2);
-    const text = `${sc.label} · ${g.width_m.toFixed(0)}×${g.depth_m.toFixed(0)}×${g.height_m.toFixed(1)} m · ${(sc.rt60 ?? 0).toFixed(1)} s`;
-    if (text !== boxText) {
-      if (boxLabel) { box.remove(boxLabel); if (boxLabel.material.map) boxLabel.material.map.dispose(); boxLabel.material.dispose(); }
-      boxLabel = label(THREE, text, '#aab3ff'); boxLabel.scale.multiplyScalar(2.2); box.add(boxLabel); boxText = text;
-    }
-    boxLabel.position.set(0, Math.min(y1, 4) + 0.6, Math.max(z1, -9));
+    boxFloor.scale.set(x1 - x0, 1, Math.abs(z1 - z0)); boxFloor.position.set((x0 + x1) / 2, y0 + 0.005, (z0 + z1) / 2);
+    const big = Math.max(g.width_m, g.depth_m) > maxR * 4;
+    roomTag.textContent = `Room: ${sc.label} · ${g.width_m.toFixed(0)} × ${g.depth_m.toFixed(0)} × ${g.height_m.toFixed(1)} m · RT60 ${(sc.rt60 ?? 0).toFixed(1)} s${big ? ' · walls beyond the view' : ''}`;
   }
 
   // the virtual loudspeakers of a layout, where they stand in the room as installed
@@ -95,21 +140,20 @@ function threeStage(THREE, el, cb) {
   let rigItems = new Map();
   const GROUP_COLOR = { front: 0x7aa2ff, surround: 0x3ee0a1, height: 0xffb84d, lfe: 0xff6b6b };
   function setSpeakers(list, listener) {
-    rig.clear(); rigItems = new Map();
+    rig.clear(); rigItems = new Map(); dropLabels((l) => l.speaker);
     head.position.set(listener ? listener.x : 0, 0.1 + (listener ? listener.z : 0), listener ? -listener.y : 0);
     for (const sp of list || []) {
       const col = sp.mute ? 0x555c70 : GROUP_COLOR[sp.group] || 0xc9d1e6;
-      const size = sp.lfe ? 0.45 : 0.3;
+      const size = sp.lfe ? 0.36 : 0.24;
       const m = new THREE.Mesh(new THREE.BoxGeometry(size, size * 1.3, size),
-        new THREE.MeshStandardMaterial({ color: col, emissive: sp.invert ? 0xff2222 : col, emissiveIntensity: sp.invert ? 0.8 : 0.2, transparent: true, opacity: sp.mute ? 0.4 : 0.95 }));
+        new THREE.MeshStandardMaterial({ color: col, emissive: sp.invert ? 0xff2222 : col, emissiveIntensity: sp.invert ? 0.8 : 0.15, transparent: true, opacity: sp.mute ? 0.35 : 0.8 }));
       const [x, y, z] = sp.lfe ? [0.9, -0.9, -Math.max(1, sp.r * 0.8)] : [sp.pos[0], sp.pos[2], -sp.pos[1]];
       m.position.set(x, y, z); m.lookAt(head.position);
-      const lab = label(THREE, `${sp.name}${sp.mute ? ' ✕' : ''}${sp.invert ? ' (−)' : ''}`, sp.mute ? '#ff6b6b' : '#e8ecf7');
-      lab.scale.multiplyScalar(0.55); lab.position.set(x, y + 0.45, z);
-      const ray = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), head.position.clone()]),
-        new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.15 }));
-      rig.add(m, lab, ray); rigItems.set(sp.name, m);
+      rig.add(m); rigItems.set(sp.name, m);
+      const l = addLabel(`${sp.name}${sp.mute ? ' ✕' : ''}${sp.invert ? ' (−)' : ''}`, `lab-spk${sp.mute || sp.invert ? ' lab-bad' : ''}`, m, () => (sp.mute || sp.invert ? 2 : -2));
+      l.speaker = true;
     }
+    fit();
   }
   function speakerMeters(levelOf) {
     for (const [n, m] of rigItems) {
@@ -120,69 +164,139 @@ function threeStage(THREE, el, cb) {
 
   // focus: every part not in `names` fades back, so one part's paths and collisions stand out
   let focus = null;
-  function setFocus(names) { focus = names && names.size ? names : null; }
+  const inFocus = (n) => n === selected || n === hover || !!(focus && focus.has(n));
+  function setFocus(names) { focus = names && names.size ? names : null; applyVis(); }
 
+  let pathList = [];
   function setPaths(list) {
-    paths.clear();
+    paths.clear(); pathList = [];
     for (const p of list || []) {
+      const g = new THREE.Group(); g.userData.name = p.name;
       const pts = p.points.map(([az, el, d]) => new THREE.Vector3(...toXYZ(az, el, d)));
-      paths.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: p.dim ? 0.06 : p.selected ? 0.9 : 0.35 })));
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: new THREE.Color(p.color), transparent: true, opacity: 0.8 }));
+      g.add(line);
       for (const k of p.keys) {
-        const m = new THREE.Mesh(new THREE.OctahedronGeometry(p.selected ? 0.14 : 0.09), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color) }));
-        m.position.set(...toXYZ(k.azimuth, k.elevation, k.distance)); paths.add(m);
+        const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ color: new THREE.Color(p.color), transparent: true }));
+        m.position.set(...toXYZ(k.azimuth, k.elevation, k.distance)); g.add(m);
       }
+      paths.add(g); pathList.push({ g, line, name: p.name });
     }
+    applyVis();
+  }
+
+  let crowd = [];
+  function setCrowd(pairs) { crowd = pairs || []; drawCrowd(); }
+  function drawCrowd() {
+    crowdLines.clear();
+    for (const [a, b] of crowd) {
+      if (!inFocus(a) && !inFocus(b)) continue;        // only the clashes of the part being looked at
+      const A = items.get(a), B = items.get(b);
+      if (!A || !B) continue;
+      crowdLines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([A.ball.position.clone(), B.ball.position.clone()]),
+        new THREE.LineDashedMaterial({ color: 0xff5a5a, dashSize: 0.12, gapSize: 0.08 })).computeLineDistances());
+    }
+  }
+
+  function applyVis() {
+    const any = !!(selected || hover || focus);   // nothing in focus: every path faint, without its keys
+    for (const p of pathList) {
+      const on = inFocus(p.name);
+      p.g.visible = pathMode === 'all' || on || !any;
+      p.line.material.opacity = on ? 0.9 : any ? 0.15 : 0.22;
+      for (const c of p.g.children) if (c !== p.line) { c.visible = on || pathMode === 'all'; c.material.opacity = on ? 1 : 0.4; }
+    }
+    drawCrowd();
   }
 
   function setData(tracks, valuesOf, colorOf, space) {
     for (const it of items.values()) scene.remove(it.group);
+    dropLabels((l) => l.part);
     items.clear();
-    room.scale.setScalar(Math.max(2, Math.min(9, (space && space.rt60 ? space.rt60 * 3 : 4))));
     for (const t of tracks) {
       const group = new THREE.Group();
       const color = new THREE.Color(colorOf(t));
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 14), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.15 }));
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.15 }));
       ball.userData.track = t;
       const stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
-        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.5 }));
-      const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.2, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.25 }));
-      const lab = label(THREE, t.name, '#e8ecf7'); lab.scale.multiplyScalar(0.7);
-      group.add(ball, stem, shadow, lab); scene.add(group);
-      items.set(t.name, { t, group, ball, stem, shadow, lab });
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.35 }));
+      const shadow = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.14, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3, side: THREE.DoubleSide }));
+      group.add(ball, stem, shadow); scene.add(group);
+      const it = { t, group, ball, stem, shadow, level: -60 };
+      it.label = addLabel(t.name, 'lab-part', ball, () => (t.name === selected ? 100 : t.name === hover ? 90 : focus && focus.has(t.name) ? 50 : 10 + Math.max(-60, it.level) / 10));
+      it.label.part = true; it.label.el.style.borderColor = `#${color.getHexString()}`;
+      items.set(t.name, it);
     }
     update(valuesOf);
+    fit();
+    void space;
   }
 
   function update(valuesOf) {
     for (const it of items.values()) {
       const s = valuesOf(it.t) || {};
       const [x, y, z] = toXYZ(s.azimuth ?? 0, s.elevation ?? 0, s.distance ?? 1.5);
-      it.ball.position.set(x, y, z); it.shadow.position.set(x, 0.01, z); it.lab.position.set(x, y + 0.5, z);
+      it.ball.position.set(x, y, z); it.shadow.position.set(x, 0.005, z);
       it.stem.geometry.setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, y, z)]);
-      const dim = focus && !focus.has(it.t.name);
-      it.ball.material.opacity = it.t._mute ? 0.25 : dim ? 0.12 : 1; it.ball.material.transparent = !!it.t._mute || !!dim;
-      it.lab.material.opacity = dim ? 0.2 : 1; it.stem.material.opacity = dim ? 0.08 : 0.5; it.shadow.material.opacity = dim ? 0.05 : 0.25;
-      it.ball.material.emissiveIntensity = it.t.name === selected ? 0.9 : 0.15;
+      it.stem.visible = Math.abs(y) > 0.05;
+      const dim = focus && !focus.has(it.t.name) && it.t.name !== selected;
+      it.ball.material.opacity = it.t._mute ? 0.25 : dim ? 0.15 : 1; it.ball.material.transparent = !!it.t._mute || !!dim;
+      it.stem.material.opacity = dim ? 0.06 : 0.35; it.shadow.material.opacity = dim ? 0.05 : 0.3;
+      it.ball.material.emissiveIntensity = it.t.name === selected ? 0.9 : it.t.name === hover ? 0.5 : 0.15;
+      it.label.el.classList.toggle('lab-sel', it.t.name === selected);
+      it.label.el.classList.toggle('lab-mute', !!it.t._mute);
+      it.label.el.classList.toggle('lab-dim', !!dim);
     }
+    if (crowd.length) drawCrowd();
   }
 
-  function setCrowd(pairs) {
-    crowdLines.clear();
-    for (const [a, b] of pairs) {
-      const A = items.get(a), B = items.get(b);
-      if (!A || !B) continue;
-      crowdLines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([A.ball.position.clone(), B.ball.position.clone()]),
-        new THREE.LineDashedMaterial({ color: 0xff5a5a, dashSize: 0.15, gapSize: 0.1 })).computeLineDistances());
-    }
+  // frame the parts (and the loudspeakers), not the room: a 220 m tunnel must not shrink a mix that lives within 6 m
+  function fit() {
+    let r = 2;
+    for (const it of items.values()) r = Math.max(r, Math.hypot(it.ball.position.x, it.ball.position.z), it.ball.position.y);
+    for (const m of rigItems.values()) r = Math.max(r, Math.hypot(m.position.x, m.position.z));
+    maxR = r; buildFloor(r);
+    orbit.dist = Math.max(4, Math.min(60, r * 2.6 + 1.5)); orbit.target.set(0, 0, 0);
+    place();
   }
 
   function meters(levelOf) {
     for (const it of items.values()) {
-      const db = levelOf(it.t.name);
-      const s = 0.6 + Math.max(0, Math.min(1.4, (db + 60) / 40));
+      const db = levelOf(it.t.name); it.level = db;
+      const s = 0.7 + Math.max(0, Math.min(1.3, (db + 60) / 40));
       it.ball.scale.setScalar(it.ball.scale.x * 0.7 + s * 0.3);
     }
+  }
+
+  // ---- labels: project, then place by priority; a label that would overlap a placed one steps up, then hides
+  const v = new THREE.Vector3();
+  function placeLabels() {
+    const W = el.clientWidth, H = el.clientHeight, placed = [], lines = [];
+    const list = labels.map((l) => {
+      const p = l.obj.isObject3D ? l.obj.getWorldPosition(v) : v.copy(l.obj);
+      p.project(cam);
+      return { l, x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H, behind: p.z > 1, pr: l.prio() };
+    }).sort((a, b) => b.pr - a.pr);
+    for (const o of list) if (o.l.part && !o.behind) placed.push({ x0: o.x - 6, x1: o.x + 6, y0: o.y - 6, y1: o.y + 6 });   // the balls themselves
+    for (const o of list) {
+      const e = o.l.el;
+      if (o.behind || !o.l.show() || o.x < -40 || o.x > W + 40 || o.y < -20 || o.y > H + 20) { e.style.display = 'none'; continue; }
+      e.style.display = '';
+      const w = e.offsetWidth || 40, h = e.offsetHeight || 14, isPart = o.l.part;
+      // try above the part, then stepping up, right and left of it; a part's name that had to move keeps a leader line
+      const y0 = o.y + (isPart ? -14 : o.l.speaker ? 14 : 0), tries = isPart ? [[0, 0], [0, -1], [0, -2], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -3], [1, -2], [-1, -2]] : [[0, 0]];
+      let at = null;
+      for (const [dx, dy] of tries) {
+        const cx = o.x + dx * (w / 2 + 14), cy = y0 + dy * (h + 2) + (dx && !dy ? 14 : 0);
+        const r = { x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2 };
+        if (labelMode === 'all' || !placed.some((q) => r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0)) { at = [cx, cy, dx || dy]; placed.push(r); break; }
+      }
+      if (!at && o.pr < 90) { e.style.display = 'none'; continue; }
+      const [cx, cy, moved] = at || [o.x, y0, 0];
+      e.style.transform = `translate(${Math.round(cx - w / 2)}px, ${Math.round(cy - h / 2)}px)`;
+      if (moved && isPart) lines.push(`<line x1="${o.x.toFixed(1)}" y1="${o.y.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy + (cy < o.y ? h / 2 : -h / 2)).toFixed(1)}" stroke="${e.style.borderColor}"/>`);
+    }
+    const html = lines.join('');
+    if (html !== leaders.__h) { leaders.innerHTML = html; leaders.__h = html; }
   }
 
   function pick(ev) {
@@ -190,23 +304,28 @@ function threeStage(THREE, el, cb) {
     mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(mouse, cam);
   }
+  const balls = () => [...items.values()].map((i) => i.ball);
   const dom = renderer.domElement;
   dom.addEventListener('contextmenu', (e) => e.preventDefault());
   dom.addEventListener('pointerdown', (ev) => {
     pick(ev);
-    if (ev.button === 2) { drag = { orbit: true, x: ev.clientX, y: ev.clientY }; dom.setPointerCapture(ev.pointerId); return; }
-    const hit = ray.intersectObjects([...items.values()].map((i) => i.ball))[0];
-    if (!hit) { cb.onSelect && cb.onSelect(null); return; }
+    if (ev.button === 2 || ev.button === 1) { drag = { orbit: true, x: ev.clientX, y: ev.clientY }; dom.setPointerCapture(ev.pointerId); return; }
+    const hit = ray.intersectObjects(balls())[0];
+    if (!hit) { cb.onSelect && cb.onSelect(null); drag = { orbit: true, x: ev.clientX, y: ev.clientY, maybe: true }; dom.setPointerCapture(ev.pointerId); return; }
     const t = hit.object.userData.track;
     cb.onSelect && cb.onSelect(t);
     drag = { t, y: ev.clientY, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -hit.object.position.y), h: hit.object.position.y };
     dom.setPointerCapture(ev.pointerId);
   });
   dom.addEventListener('pointermove', (ev) => {
-    if (!drag) return;
+    if (!drag) {                                    // hover: the part under the pointer shows its name and its clashes
+      pick(ev); const hit = ray.intersectObjects(balls())[0], n = hit ? hit.object.userData.track.name : null;
+      if (n !== hover) { hover = n; dom.style.cursor = n ? 'grab' : 'default'; applyVis(); }
+      return;
+    }
     if (drag.orbit) {
       orbit.yaw -= (ev.clientX - drag.x) * 0.006; orbit.pitch = Math.max(0.05, Math.min(1.5, orbit.pitch + (ev.clientY - drag.y) * 0.006));
-      drag.x = ev.clientX; drag.y = ev.clientY; place(); return;
+      drag.x = ev.clientX; drag.y = ev.clientY; view = null; syncHud(); place(); return;
     }
     const it = items.get(drag.t.name);
     if (ev.shiftKey) {
@@ -219,30 +338,23 @@ function threeStage(THREE, el, cb) {
     const p = new THREE.Vector3();
     if (ray.ray.intersectPlane(drag.plane, p)) {
       const r = Math.hypot(p.x, p.z);
-      if (r > 12) p.multiplyScalar(12 / r);
+      if (r > 30) p.multiplyScalar(30 / r);
       cb.onMove && cb.onMove(drag.t, fromXYZ(p.x, it.ball.position.y, p.z));
     }
   });
   dom.addEventListener('pointerup', () => { if (drag && drag.t) cb.onCommit && cb.onCommit(drag.t); drag = null; });
-  dom.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.max(4, Math.min(40, orbit.dist * (1 + Math.sign(e.deltaY) * 0.1))); place(); }, { passive: false });
+  dom.addEventListener('pointerleave', () => { if (hover) { hover = null; applyVis(); } });
+  dom.addEventListener('dblclick', () => fit());
+  dom.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.max(2.5, Math.min(80, orbit.dist * (1 + Math.sign(e.deltaY) * 0.1))); place(); }, { passive: false });
 
   function resize() {
     const w = el.clientWidth || 300, h = el.clientHeight || 300;
     renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
   }
-  new ResizeObserver(resize).observe(el); resize(); place();
-  (function loop() { renderer.render(scene, cam); requestAnimationFrame(loop); })();
+  new ResizeObserver(resize).observe(el); resize(); buildFloor(3); setView('3d');
+  (function loop() { renderer.render(scene, cam); placeLabels(); requestAnimationFrame(loop); })();
   return { kind: '3d', setData, update, setCrowd, meters, setRoom, setPaths, setSpeakers, speakerMeters, setFocus,
-    setSelected: (n) => { selected = n; }, resize };
-}
-
-function label(THREE, text, color) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-  const g = c.getContext('2d'); g.font = '28px system-ui, sans-serif'; g.fillStyle = color; g.textAlign = 'center';
-  g.fillText(text.length > 18 ? text.slice(0, 17) + '…' : text, 128, 40);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  s.scale.set(2, 0.5, 1);
-  return s;
+    setSelected: (n) => { selected = n; applyVis(); }, resize, fit, setView };
 }
 
 // ------------------------------------------------------------------------------------------------ flat fallback
