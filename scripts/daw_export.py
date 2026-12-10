@@ -74,7 +74,7 @@ def _rel(path, base_dir):
     return os.path.relpath(os.path.abspath(path), os.path.abspath(base_dir)).replace(os.sep, '/')
 
 
-def build_project(session, mapping=None, embed=True, include_notes=False, base_dir=None):
+def build_project(session, mapping=None, embed=True, include_notes=False, base_dir=None, room_ir=None):
     """The `dawproject.Project` for one session. Returns (project, facts) where facts is what the report counts."""
     from dawproject import (Application, Arrangement, Audio, BoolParameter, Channel, Clip, Clips, ContentType,
                             DeviceRole, Equalizer, FileReference, Lanes, Marker, Markers, MetaData, MixerRole, Note,
@@ -109,6 +109,21 @@ def build_project(session, mapping=None, embed=True, include_notes=False, base_d
 
     lanes = Lanes(time_unit=TimeUnit.SECONDS)
     embedded = {}
+    # embed the room impulse response as an audio resource AND reference it from a muted clip on the
+    # (already muted) reference track, so the receiving DAW actually imports the IR sample into its pool
+    # instead of silently dropping an unreferenced file
+    if room_ir is not None and embed:
+        room_ir_name, room_ir_bytes = room_ir
+        room_ir_entry = f"audio/{len(embedded) + 1:02d}_{_safe(room_ir_name)}"
+        embedded[room_ir_bytes] = room_ir_entry
+        ir_clips = Clips(time_unit=TimeUnit.SECONDS)
+        ir_clips.track = reference
+        ir_ref = FileReference(path=room_ir_entry, external=False)
+        ir_clip = Clip(time=0.0, duration=1.0, fade_in_time=0.0, fade_out_time=0.0,
+                       content=Audio(file=ir_ref), name='Room IR (reference, muted)')
+        ir_clips.clips.append(ir_clip)
+        lanes.lanes.append(ir_clips)
+        reference.comment = (reference.comment or '') + ' | carries the room IR sample for import'
     used_names = set()
 
     for tr in session['tracks']:
@@ -322,11 +337,7 @@ def export(project_dir, out=None, embed=False, include_notes=False, target='safe
     include_notes = include_notes or notes_implied
     out = out or os.path.join(project_dir, 'out', os.path.basename(project_dir) + '.dawproject')
     os.makedirs(os.path.dirname(os.path.abspath(out)) or '.', exist_ok=True)
-    project, facts = build_project(session, mapping, embed=embed, include_notes=include_notes,
-                                  base_dir=os.path.dirname(os.path.abspath(out)))
-    embedded = facts['embedded']
-    # generate the room impulse response as a WAV and ship it with the project, so the Room bus can be
-    # given a real convolution reverb in the DAW (DAWproject has no reverb device, so the IR is the deliverable)
+    # generate the room impulse response as a WAV first, so it can be embedded AND referenced (imported)
     room_ir = _room_ir(project_dir)
     room_ir_name = None
     if room_ir is not None:
@@ -334,8 +345,9 @@ def export(project_dir, out=None, embed=False, include_notes=False, target='safe
         room_ir_path = os.path.join(os.path.dirname(os.path.abspath(out)), room_ir_name)
         with open(room_ir_path, 'wb') as fh:
             fh.write(room_ir_bytes)
-        if embed:
-            embedded[room_ir_bytes] = f'audio/{len(embedded) + 1:02d}_{_safe(room_ir_name)}'
+    project, facts = build_project(session, mapping, embed=embed, include_notes=include_notes,
+                                  base_dir=os.path.dirname(os.path.abspath(out)), room_ir=room_ir if embed else None)
+    embedded = facts['embedded']
     metadata = MetaData(title=session['title'], artist=session['artist'] or None,
                         comment='Exported from the music-generator engine: levels, pan, sends, EQ, markers, '
                                 'tempo and meter. The room and the 3D are in the audio.')
