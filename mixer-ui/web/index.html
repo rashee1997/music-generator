@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixer — music-generator</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<!-- Three.js is the only third-party code; without it the stage falls back to a flat top view. -->
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+<header id="bar">
+  <div class="brand" title=""><b id="title">Mixer</b><span id="meta" class="sub"></span></div>
+  <select id="project" title="Projects from the scan folders, opened folders and recent ones"></select>
+  <select id="score" hidden title="Which score of this project to mix (the one whose parts match the stems is chosen first)"></select>
+  <details class="menu" id="filemenu"><summary title="Open a folder, forget a project, export your edits">⋯</summary>
+    <div class="menubody">
+      <form id="openform" title="Open a project folder (or a folder of projects) anywhere on this computer">
+        <input id="openpath" placeholder="Open folder… e.g. ~/work/my_cue" spellcheck="false"><button>Open</button>
+      </form>
+      <button id="addaudio" title="Add a recorded part (WAV, FLAC, OGG, AIFF): or drop the file on the timeline">＋ Add a recorded part…</button>
+      <input id="audiofile" type="file" accept="audio/*,.wav,.flac,.ogg,.aif,.aiff" hidden>
+      <button id="export" title="Download your edits as JSON">⇩ Export edits (JSON)</button>
+      <button id="forget" title="Remove this project from the recent list (nothing is deleted)">⨯ Forget this project</button>
+      <button id="telemetry" hidden title="Measure the stems so the warning lights use real audio">Measure stems</button>
+    </div>
+  </details>
+  <span class="sep"></span>
+  <button id="stop" title="Back to the start (Home)">■</button>
+  <button id="play" class="primary" title="Play / pause (Space)">▶</button>
+  <div id="transport" class="transport">
+    <div class="tcell" title="bar . beat . sixteenth (the bar's own meter)"><b id="tbar" class="mono">1.1.1</b><i>BAR</i></div>
+    <div class="tcell" title="time"><b id="time" class="mono">0:00.0</b><i>TIME</i></div>
+    <div class="tcell edit" id="tbpmcell" title="Tempo: click to change (written to the score on Save; heard after Render)"><b id="tbpm" class="mono">120</b><i>BPM</i></div>
+    <div class="tcell" title="the bar here (the score's meter plan)"><b id="tmeter" class="mono">4/4</b><i>METER</i></div>
+    <div class="tcell edit" id="tkeycell" title="Key and scale: click to change (and transpose the notes, if you choose)"><b id="tkey">C major</b><i>KEY</i></div>
+  </div>
+  <div class="meterbox" title="Master level"><div id="meter"></div></div>
+  <span id="mode" class="pill"></span>
+  <select id="route" title="How the preview places parts">
+    <option value="speakers">Speakers</option>
+    <option value="headphones">Headphones (3D)</option>
+  </select>
+  <span class="sep"></span>
+  <span class="seg" id="workspaces" title="Workspaces">
+    <button data-ws="mix" title="Mix: stage, problems, timeline">Mix</button>
+    <button data-ws="arrange" title="Arrange: the timeline and the note editor">Arrange</button>
+    <button data-ws="mixer" title="Mixer: the timeline and the channel strips">Console</button>
+  </span>
+  <span class="seg" id="panels" title="Show or hide panels">
+    <button data-p="stage" title="3D stage">▣</button>
+    <button data-p="issues" title="Is it a mess?">⚠</button>
+    <button data-p="dock" title="Bottom panel: Editor, Mixer, Spectrum">▤</button>
+    <button data-p="strip" title="Inspector (part / master)">◧</button>
+  </span>
+  <span class="grow"></span>
+  <button id="undo" title="Undo (Ctrl+Z)">↶</button>
+  <button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+  <button id="ab" title="Compare: your changes (A) against the saved mix (B) — key B">A/B</button>
+  <button id="master" title="Master settings (Esc)">Master</button>
+  <button id="save" class="primary" disabled title="Write your edits into the project's presets and score (Ctrl+S)">Save</button>
+  <button id="render" title="Render with the engine">Render</button>
+  <span id="warn" class="warn"></span>
+</header>
+
+<main>
+  <section id="stagewrap">
+    <div class="panelhead">Stage <span id="stagekind" class="sub"></span><span class="sub grow right">drag to move · Shift+drag for height · right-drag to turn</span></div>
+    <div id="rigtabs" class="tabs" title="Hear and check the mix on a loudspeaker layout from the engine's layout presets"></div>
+    <div id="stage"></div>
+  </section>
+  <section id="issues">
+    <div class="panelhead">Is it a mess?</div>
+    <div class="lights">
+      <div class="light" data-k="clash" title="Two parts fight over the same sound at the same time"><i></i>Fighting <b>0</b></div>
+      <div class="light" data-k="crowd" title="Two parts stand in the same spot and blur"><i></i>Crowded <b>0</b></div>
+      <div class="light" data-k="bleed" title="An echo is still ringing when the next part hits"><i></i>Echo bleed <b>0</b></div>
+      <div class="light" data-k="clutter" title="Too many parts at once"><i></i>Too busy <b>0</b></div>
+      <div class="light" data-k="rig" hidden title="What goes wrong on the chosen loudspeaker layout, and in the room as installed"><i></i>Speakers <b>0</b></div>
+    </div>
+    <div id="isofocus" hidden></div>
+    <div id="fixbar" hidden></div>
+    <div id="issue-list"></div>
+  </section>
+  <aside id="strip"><div class="note">Choose a project to start.</div></aside>
+  <section id="timelinewrap">
+    <div id="timeline"></div>
+  </section>
+  <section id="dock">
+    <div class="dock-tabs">
+      <button data-tab="editor" class="on" title="Notes of the selected part (a recorded part: its clips)">Editor <span id="edname" class="sub"></span></button>
+      <button data-tab="mixer" title="Channel strips with live meters">Mixer</button>
+      <button data-tab="spectrum" title="Live spectrum of the master and the selected part">Spectrum</button>
+      <button data-tab="design" title="Design an instrument: a hybrid of layers or a physical model; hear it through the engine and play a part on it">Design</button>
+      <span class="grow"></span>
+      <span id="dockhint" class="sub"></span>
+    </div>
+    <div class="dock-body" data-tab="editor" id="dock-editor"></div>
+    <div class="dock-body" data-tab="mixer" id="dock-mixer" hidden></div>
+    <div class="dock-body" data-tab="spectrum" id="dock-spectrum" hidden></div>
+    <div class="dock-body" data-tab="design" id="dock-design" hidden></div>
+  </section>
+</main>
+
+<div id="logbox" hidden>
+  <div class="panelhead">Render <span id="jobstate" class="pill"></span><span class="grow"></span><button id="logclose">×</button></div>
+  <pre id="log"></pre>
+</div>
+<div id="busy" hidden></div>
+<div id="toasts"></div>
+<dialog id="modal"></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

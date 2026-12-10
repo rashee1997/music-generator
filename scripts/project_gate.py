@@ -101,7 +101,7 @@ def is_builtin(tr):
     if isinstance(raw, int):
         return True
     raw = str(raw)
-    if raw.startswith(('env:', 'clone:', 'sfx:')) or tr.get('role') == 'environment':
+    if raw.startswith(('env:', 'clone:', 'audio:', 'sfx:')) or tr.get('role') == 'environment':
         return True
     k = _norm(raw)
     if world.INSTRUMENTS.get(k, k) != k:       # oud, kora, ney ...: a named stand-in for a GM sound, so it needs its own preset

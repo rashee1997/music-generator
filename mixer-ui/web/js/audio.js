@@ -1,0 +1,587 @@
+// audio.js - live preview. One chain per stem in the engine's order (mix_engine/chains.process_chain, then
+// placement._place), one shared room bus, one master chain. Where the browser cannot match the engine the node is an
+// approximation and the UI says so; the offline render stays the reference.
+//
+//   source (stem WAV, or a note sketch when the project has no stems)
+//   -> stage gain (telemetry stage_gain_db: what chains.gain_stage would apply)
+//   -> role chain EQ + mix inst_eq + preset EQ  (BiquadFilterNode)   -> compressor (DynamicsCompressorNode)
+//   -> fx: preset chain, then mix '*', '@role', named                 (fx.js)
+//   -> level gain_db -> mute/solo
+//   -> distance: one-pole air low-pass  max(min_cut, min(0.45 sr, 22000 / (1 + damp (d - ref))))   (dsp_utils._air_absorb)
+//                direct gain 1 / (1 + falloff (d - 1))                                                (dsp_utils._direct_gain)
+//   -> speakers: balance pan = sin(az), L = cos(th) sqrt2, R = sin(th) sqrt2, th = (pan+1) pi/4      (_pan_inplace legacy)
+//      headphones: PannerNode HRTF on the (az, el) direction (the engine's measured/analytic HRTF differs)
+//   send: reverb x (1 - dryness for recorded_wet) x clip((d/ref)^0.65, 0.7, 2.2)                      (reverb_send_level)
+// A part with a trajectory (spatial.trajectory) moves: its air cutoff, direct gain, pan (or HRTF direction) and send
+// are automated along the path (motion.js), the air filter being an exact one-pole AudioWorklet so its cutoff can move.
+// A space with scenes gets one room per scene, each weighted over time as hoa.scene_weights does; on a mix that does
+// not use the ambisonic bus the engine renders neither, and neither does the preview. Doppler is not previewed.
+
+import { buildEffect, dbToGain, makeIR } from './fx.js';
+import { sceneWeights } from './motion.js';
+import { mains, vbap } from './layouts.js';
+import { buildRig, lr4 } from './rig.js';
+
+const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
+  static get parameterDescriptors() { return [{ name: 'cutoff', defaultValue: 22050, minValue: 10, maxValue: 96000, automationRate: 'k-rate' }]; }
+  constructor() { super(); this.z = [0, 0]; }
+  process(ins, outs, p) {
+    const i = ins[0], o = outs[0];
+    if (!i || !i.length) return true;
+    const fc = p.cutoff[0], off = fc >= sampleRate * 0.449, a = Math.exp(-2 * Math.PI * fc / sampleRate);
+    for (let c = 0; c < o.length; c++) {
+      const x = i[Math.min(c, i.length - 1)], y = o[c];
+      if (off) { y.set(x); this.z[c] = x[x.length - 1]; continue; }
+      let z = this.z[c] || 0;
+      for (let n = 0; n < x.length; n++) { z = (1 - a) * x[n] + a * z; y[n] = z; }
+      this.z[c] = z;
+    }
+    return true;
+  }
+}
+registerProcessor('one-pole', OnePole);`;
+const CURVE_HZ = 50;           // automation points per second along a path
+
+const EQ_TYPE = { peak: 'peaking', bell: 'peaking', notch: 'notch', hp: 'highpass', lp: 'lowpass',
+  lowshelf: 'lowshelf', highshelf: 'highshelf' };
+
+export function bandNode(ctx, b) {
+  const f = ctx.createBiquadFilter();
+  f.type = EQ_TYPE[b.type] || 'peaking';
+  f.frequency.value = Math.min(ctx.sampleRate * 0.45, Math.max(10, b.f || b.freq || 1000));
+  const peakish = f.type === 'peaking' || f.type === 'notch';
+  f.Q.value = b.q != null ? b.q : (peakish ? 1.0 : 0.707);
+  if (f.type === 'lowshelf' || f.type === 'highshelf') f.Q.value = 0.707;   // the shelf's slope is fixed in Web Audio
+  f.gain.value = b.gain || 0;
+  return f;
+}
+
+export function sendLevel(v, mix) {
+  const dry = v.library_profile === 'recorded_wet' ? ((mix.recorded_wet || {}).input_dryness ?? 0.75) : 0;
+  const law = mix.distance_law || {};
+  const ref = law.air_absorption_ref_distance || 1.5;
+  const d = Math.max(0.5, (v.spatial || {}).distance ?? 1.5);
+  const scale = (v.spatial && Object.keys(v.spatial).length) ? Math.min(2.2, Math.max(0.7, Math.pow(d / ref, 0.65))) : 1;
+  return (v.send || 0) * (1 - dry) * scale;
+}
+
+export function airCutoff(d, law, sr) {
+  const ref = law.air_absorption_ref_distance ?? 1.5, damp = law.air_absorption_damping ?? 0.4;
+  const minCut = law.min_air_cutoff_hz ?? 3200;
+  if (d <= ref) return null;
+  return Math.max(minCut, Math.min(sr * 0.45, 22000 / (1 + damp * (d - ref))));
+}
+
+export function directGain(d, law) {
+  const fall = law.direct_falloff_scale ?? 0.18;
+  return d > 1 ? 1 / (1 + fall * (d - 1)) : 1;
+}
+
+const ROLE_VOICE = {
+  bass: 'sine', sub: 'sine', drone: 'sine', pad: 'sawtooth', chord: 'sawtooth', texture: 'sawtooth',
+  melody: 'triangle', lead: 'triangle', vocal: 'triangle', counter: 'triangle', arp: 'square', ostinato: 'square',
+};
+
+function dirXYZ(az, el) {
+  const r = Math.PI / 180, ce = Math.cos(el * r);
+  return [ce * Math.sin(az * r), Math.sin(el * r), -ce * Math.cos(az * r)];
+}
+
+export class AudioEngine {
+  constructor() {
+    this.ctx = null; this.session = null; this.library = null;
+    this.chains = new Map(); this.buffers = new Map(); this.sources = [];
+    this.playing = false; this.pos0 = 0; this.t0 = 0; this.mode = 'stems'; this.route = 'speakers';
+    this.volume = 0.8; this.onEnded = null; this.timer = null; this.noteCursor = new Map();
+    // edited parts: name -> [[start_s, dur_s, pitch, vel]] played as the note sketch (a rendered stem holds the old
+    // notes until the next render); a recorded part (t.audio) always plays as clips: name -> [[start_s, dur_s, offset_s, gain]]
+    this.noteOverride = new Map(); this.clipOverride = new Map();
+  }
+
+  clipsOf(t) {
+    if (this.clipOverride.has(t.name)) return this.clipOverride.get(t.name);
+    return (t.notes || []).map((n) => [n[0], n[1], n[8] || 0, (n[3] || 127) / 127]);
+  }
+
+  notesOf(t) { return this.noteOverride.get(t.name) || t.notes; }
+
+  // the parts played from their notes: every part with no stem to play, and every part whose notes were edited
+  sketched(t) { return !t.audio && (this.mode !== 'stems' || this.noteOverride.has(t.name) || !this.buffers.has(t.name)); }
+
+  setOverrides(notes, clips) {
+    const was = this.playing, pos = this.position();
+    if (was) this.pause();
+    this.noteOverride = notes; this.clipOverride = clips;
+    if (was) this.play(pos);
+  }
+
+  async loadAudioClips() {                     // the recorded parts' files, whatever the mode
+    await Promise.all(this.session.tracks.filter((t) => t.audio && t.audio.url && !this.buffers.has(t.name)).map(async (t) => {
+      try {
+        const res = await fetch((window.__apiBase || '') + t.audio.url);
+        this.buffers.set(t.name, await this.ctx.decodeAudioData(await res.arrayBuffer()));
+      } catch (e) { console.warn('recording', t.name, e); }
+    }));
+  }
+
+  ensure() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    return this.ctx;
+  }
+
+  position() {
+    return this.playing ? this.pos0 + (this.ctx.currentTime - this.t0) : this.pos0;
+  }
+
+  async load(session, library, valuesOf) {
+    this.stop();
+    this.session = session; this.library = library; this.valuesOf = valuesOf;
+    this.buffers.clear(); this.pos0 = 0;
+    const ctx = this.ensure();
+    if (this.worklet == null) {
+      try {
+        await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([ONE_POLE], { type: 'application/javascript' })));
+        this.worklet = true;
+      } catch (e) { console.warn('one-pole worklet unavailable: a moving part uses a biquad low-pass', e); this.worklet = false; }
+    }
+    this.buildMaster();
+    for (const t of session.tracks) this.buildTrack(t);
+    this.mode = session.tracks.some((t) => t.stem) ? 'stems' : 'notes';
+    return ctx;
+  }
+
+  async loadStems(onProgress) {
+    const withStem = this.session.tracks.filter((t) => t.stem && !t.audio);
+    let done = 0;
+    await Promise.all(withStem.map(async (t) => {
+      try {
+        const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
+        const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+        this.buffers.set(t.name, buf);
+      } catch (e) { console.warn('stem', t.name, e); }
+      onProgress && onProgress(++done, withStem.length);
+    }));
+  }
+
+  // ---------------------------------------------------------------- master and room
+  buildMaster() {
+    const ctx = this.ctx, s = this.session, mix = s.mix || {};
+    if (this.master) { try { this.master.input.disconnect(); this.master.out.disconnect(); } catch { /* fresh */ } }
+    const input = ctx.createGain();
+    const ms = mix.mastering || {};
+    let node = input;
+    const chainTo = (n) => { node.connect(n); node = n; };
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = ms.highpass_hz || 24; chainTo(hp);
+    const tone = ((ms.tones || {})[(s.master || {}).tone || 'neutral']) || [];
+    for (const b of tone) chainTo(bandNode(ctx, b));
+    const prof = (ms.profiles || {})[ms.profile || 'default'] || {};
+    if (prof.glue !== false && ms.glue) {
+      const g = ctx.createDynamicsCompressor();
+      g.threshold.value = ms.glue.threshold_db; g.ratio.value = ms.glue.ratio; g.knee.value = 6;
+      g.attack.value = ms.glue.attack_ms / 1000; g.release.value = ms.glue.release_ms / 1000; chainTo(g);
+    }
+    const fxIn = ctx.createGain(); chainTo(fxIn);
+    this.masterFx = [];
+    for (const fx of (this.masterChain || mix.master_fx || [])) {
+      if (fx._bypass) continue;
+      const e = buildEffect(ctx, fx, this.library); node.connect(e.input); node = e.output; this.masterFx.push(e);
+    }
+    const lim = ctx.createDynamicsCompressor();          // a stand-in for the brickwall limiter at the true-peak target
+    lim.threshold.value = (s.master || {}).true_peak ?? -1.0; lim.ratio.value = 20; lim.knee.value = 0;
+    lim.attack.value = 0.001; lim.release.value = 0.12; chainTo(lim);
+    const vol = ctx.createGain(); vol.gain.value = this.volume; chainTo(vol);
+    const an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0.7; chainTo(an);
+    an.connect(ctx.destination);
+    // the shared room: one IR from the space preset, the return filtered as mix `space.return` says
+    const sp = s.space || {}, ret = ((mix.space || {}).return) || {};
+    const rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = ret.highpass_hz || 150;
+    const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = ret.lowpass_hz || 7500;
+    const rls = ctx.createBiquadFilter(); rls.type = 'lowshelf'; rls.frequency.value = 250; rls.gain.value = ret.low_gain_db ?? -3;
+    const roomIn = ctx.createGain();
+    rhp.connect(rlp); rlp.connect(rls);
+    // on a speaker layout the parts and the room return go to the virtual loudspeakers (rig.js), which feed the master
+    if (this.rig) this.rig.dispose();
+    this.rig = this.rigSpec ? buildRig(ctx, this.rigSpec.L, this.rigSpec.I, input, this.rigSpec.c) : null;
+    rls.connect(this.rig ? this.rig.reverbIn : input);
+    // one room, or one per scene (hoa.HoaBus._states): each scene's decay is the engine's late_cfg (Eyring for "auto"),
+    // its level relative to the first room's late level, its weight over time hoa.scene_weights
+    const scenes = this.scenes();
+    const rooms = (scenes.length > 1 ? scenes : [{ rt60: sp.rt60, pre_delay_ms: sp.pre_delay_ms, hf_decay: sp.hf_decay }]).map((sc) => {
+      const conv = ctx.createConvolver();
+      conv.buffer = makeIR(ctx, { decay: Math.min(12, sc.rt60 || sp.rt60 || 1.2), predelayMs: sc.pre_delay_ms ?? sp.pre_delay_ms ?? 10,
+        dampHz: 9000, hfDecay: sc.hf_decay ?? 0.5 });
+      const w = ctx.createGain();
+      const lvl = (sc.level_db != null && scenes[0] && scenes[0].level_db != null) ? dbToGain(sc.level_db - scenes[0].level_db) : 1;
+      roomIn.connect(conv); conv.connect(w); w.connect(rhp);
+      return { w, lvl };
+    });
+    this.master = { input, out: an, analyser: an, vol, roomIn, rooms };
+    this.setRoomWeights(this.pos0);
+  }
+
+  scenes() {
+    const sp = (this.session && this.session.space) || {};
+    if (!sp.route || !sp.route.hoa) return [];
+    return this.scenesOf ? this.scenesOf() : (sp.scenes || []);
+  }
+
+  setRoomWeights(t) {
+    const m = this.master, sc = this.scenes();
+    if (!m) return;
+    const w = sc.length > 1 ? sceneWeights(sc, t) : [1];
+    const now = this.ctx.currentTime;            // a short glide, so scrubbing across a scene change is a crossfade, not a click
+    m.rooms.forEach((r, i) => { r.w.gain.cancelScheduledValues(0); r.w.gain.setTargetAtTime((w[i] || 0) * r.lvl, now, 0.015); });
+  }
+
+  scheduleRooms(from, when) {
+    const m = this.master, sc = this.scenes();
+    if (!m || sc.length < 2) return;
+    const end = (this.session.duration_s || 0) + 2, n = Math.max(2, Math.ceil((end - from) * CURVE_HZ));
+    const curves = m.rooms.map(() => new Float32Array(n));
+    for (let j = 0; j < n; j++) {
+      const w = sceneWeights(sc, from + j / CURVE_HZ);
+      m.rooms.forEach((r, i) => { curves[i][j] = (w[i] || 0) * r.lvl; });
+    }
+    const now = this.ctx.currentTime;          // glide to the curve's start, so a seek while playing crossfades the rooms
+    m.rooms.forEach((r, i) => {
+      r.w.gain.cancelScheduledValues(0); r.w.gain.setTargetAtTime(curves[i][0], now, 0.015);
+      r.w.gain.setValueCurveAtTime(curves[i], Math.max(when, now + 0.02), (n - 1) / CURVE_HZ);
+    });
+  }
+
+  // spec: {L (layout), I (the room as installed), c (speed of sound)} or null for the stereo/headphone mix
+  setRig(spec) { this.rigSpec = spec; this.rebuildAll(); }
+
+  speakerDb(name) { return this.rig ? this.rig.level(name) : -100; }
+
+  setMasterChain(chain) { this.masterChain = chain; this.rebuildAll(); }
+
+  setVolume(v) { this.volume = v; if (this.master) this.master.vol.gain.value = v; }
+
+  setRoute(route) { this.route = route; this.rebuildAll(); }
+
+  rebuildAll() {
+    const pos = this.position(), was = this.playing;
+    if (was) this.pause();
+    this.buildMaster();
+    for (const t of this.session.tracks) this.buildTrack(t);
+    if (was) this.play(pos);
+  }
+
+  // ---------------------------------------------------------------- one stem's chain
+  buildTrack(t) {
+    const ctx = this.ctx, mix = this.session.mix || {};
+    const old = this.chains.get(t.name);
+    if (old) { old.effects.forEach((e) => e.stop()); try { old.input.disconnect(); old.out.disconnect(); old.send.disconnect(); } catch { /* */ } }
+    const v = this.valuesOf(t);
+    const input = ctx.createGain();
+    const stage = ctx.createGain();
+    stage.gain.value = this.mode === 'stems' ? dbToGain(v.stage_gain_db || 0) : 1;
+    input.connect(stage);
+    let node = stage;
+    const to = (n) => { node.connect(n); node = n; };
+    for (const b of [...((t.role_chain || {}).eq || []), ...(v.eq_mix || []), ...(t.eq_preset || [])]) {
+      if (b._bypass) continue;
+      to(bandNode(ctx, b));
+    }
+    const comp = t.comp || (t.role_chain || {}).comp;
+    if (comp) {
+      const c = ctx.createDynamicsCompressor();
+      c.threshold.value = comp.thr ?? -22; c.ratio.value = Math.min(20, comp.ratio ?? 2.5); c.knee.value = 0;
+      c.attack.value = (comp.attack ?? 15) / 1000; c.release.value = (comp.release ?? 150) / 1000; to(c);
+    }
+    const effects = [];
+    const shared = (t.fx_shared || []).flatMap((s) => s.chain);
+    for (const fx of [...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])]) {
+      if (fx._bypass) continue;
+      const e = buildEffect(ctx, fx, this.library);
+      node.connect(e.input); node = e.output; effects.push(e);
+    }
+    const level = ctx.createGain(); level.gain.value = dbToGain(v.gain_db); to(level);
+    const mute = ctx.createGain(); mute.gain.value = this.audible(t) ? 1 : 0; to(mute);
+    const meter = ctx.createAnalyser(); meter.fftSize = 2048; mute.connect(meter);
+    // placement
+    const law = mix.distance_law || {};
+    const sp = v.spatial || {};
+    const path = this.session.space && this.session.space.route && this.session.space.route.hoa && this.pathOf ? this.pathOf(t) : null;
+    const here = path ? path(this.position()) : sp;
+    const d = Math.max(0.5, here.distance ?? 1.5), az = here.azimuth ?? 0, el = here.elevation ?? 0;
+    const cut = airCutoff(d, law, ctx.sampleRate);
+    let air = null;
+    if (path && this.worklet) {
+      air = new AudioWorkletNode(ctx, 'one-pole', { outputChannelCount: [2] });
+      air.parameters.get('cutoff').value = cut || ctx.sampleRate / 2; to(air);
+    } else if (path) {
+      air = ctx.createBiquadFilter(); air.type = 'lowpass'; air.Q.value = 0.5; air.frequency.value = cut || ctx.sampleRate * 0.45; to(air);
+    } else if (cut) {
+      const a = Math.exp(-2 * Math.PI * cut / ctx.sampleRate);      // one-pole low-pass, as the engine's butter(1)
+      to(ctx.createIIRFilter([1 - a], [1, -a]));
+    }
+    const dg = ctx.createGain(); dg.gain.value = directGain(d, law); to(dg);
+    let panner = null, gl = null, gr = null, spk = null;
+    if (this.rig) {
+      // LayoutBus.add: one mono feed; the LFE roles split at the crossover; the mains by VBAP over the layout's speakers
+      const mono = ctx.createGain(); mono.channelCount = 1; mono.channelCountMode = 'explicit'; mono.channelInterpretation = 'speakers';
+      to(mono);
+      let feed = mono;
+      if (this.rig.roles.has(t.role) && this.rig.crossover) {
+        const hp = lr4(ctx, 'high', this.rig.crossover); mono.connect(hp.input); feed = hp.output;
+        mono.connect(this.rig.lfeIn);
+      }
+      spk = {};
+      const g0 = vbap(az, el, mains(this.rig.L));
+      for (const s of mains(this.rig.L)) {
+        if (!path && !g0[s.name]) continue;
+        const g = ctx.createGain(); g.gain.value = g0[s.name] || 0; feed.connect(g); g.connect(this.rig.inputs[s.name]); spk[s.name] = g;
+      }
+    } else if (this.route === 'headphones') {
+      panner = ctx.createPanner();
+      panner.panningModel = 'HRTF'; panner.distanceModel = 'linear'; panner.rolloffFactor = 0;   // distance: the engine's law
+      const [x, y, z] = dirXYZ(az, el);
+      panner.positionX.value = x; panner.positionY.value = y; panner.positionZ.value = z;
+      to(panner);
+    } else {
+      const pan = Math.max(-1, Math.min(1, path ? Math.sin(az * Math.PI / 180) : (sp.pan ?? (Object.keys(sp).length ? Math.sin(az * Math.PI / 180) : (v.pan || 0)))));
+      const th = (pan + 1) * Math.PI / 4;
+      const split = ctx.createChannelSplitter(2), merge = ctx.createChannelMerger(2);
+      gl = ctx.createGain(); gr = ctx.createGain();
+      gl.gain.value = Math.cos(th) * Math.SQRT2; gr.gain.value = Math.sin(th) * Math.SQRT2;
+      node.connect(split); split.connect(gl, 0); split.connect(gr, 1); gl.connect(merge, 0, 0); gr.connect(merge, 0, 1);
+      node = merge;
+    }
+    if (!this.rig) node.connect(this.master.input);
+    const send = ctx.createGain(); send.gain.value = sendLevel(Object.assign({}, v, { spatial: path ? here : sp }), mix);
+    mute.connect(send); send.connect(this.master.roomIn);
+    const chain = { input, out: node, send, meter, mute, level, effects, buf: new Float32Array(1024),
+      motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null };
+    this.chains.set(t.name, chain);
+    if (this.playing) {
+      effects.forEach((e) => e.schedule(this.position(), ctx.currentTime));
+      if (chain.motion) this.scheduleMotion(chain, this.position(), ctx.currentTime);
+    }
+    return chain;
+  }
+
+  // Every placement parameter of a moving part as a value curve from `from` (piece seconds) at `when` (context time).
+  scheduleMotion(c, from, when) {
+    const m = c.motion, ctx = this.ctx, mix = this.session.mix || {}, law = mix.distance_law || {};
+    const end = (this.session.duration_s || 0) + 2, n = Math.max(2, Math.ceil((end - from) * CURVE_HZ)), dur = (n - 1) / CURVE_HZ;
+    const air = new Float32Array(n), dg = new Float32Array(n), snd = new Float32Array(n), a1 = new Float32Array(n), a2 = new Float32Array(n), a3 = new Float32Array(n);
+    const sc = m.spk ? Object.fromEntries(Object.keys(m.spk).map((k) => [k, new Float32Array(n)])) : null;
+    for (let j = 0; j < n; j++) {
+      const p = m.path(from + j / CURVE_HZ), d = Math.max(0.5, p.distance);
+      if (sc) { const g = vbap(p.azimuth, p.elevation, mains(this.rig.L)); for (const k of Object.keys(sc)) sc[k][j] = g[k] || 0; }
+      air[j] = airCutoff(d, law, ctx.sampleRate) || (this.worklet ? ctx.sampleRate / 2 : ctx.sampleRate * 0.45);
+      dg[j] = directGain(d, law);
+      snd[j] = sendLevel(Object.assign({}, m.v, { spatial: p }), mix);
+      if (m.panner) { const [x, y, z] = dirXYZ(p.azimuth, p.elevation); a1[j] = x; a2[j] = y; a3[j] = z; } else {
+        const th = (Math.max(-1, Math.min(1, Math.sin(p.azimuth * Math.PI / 180))) + 1) * Math.PI / 4;
+        a1[j] = Math.cos(th) * Math.SQRT2; a2[j] = Math.sin(th) * Math.SQRT2;
+      }
+    }
+    const curve = (param, arr) => { param.cancelScheduledValues(0); param.setValueCurveAtTime(arr, when, dur); };
+    if (m.air) curve(m.air instanceof AudioWorkletNode ? m.air.parameters.get('cutoff') : m.air.frequency, air);
+    curve(m.dg.gain, dg); curve(c.send.gain, snd);
+    if (sc) for (const k of Object.keys(sc)) curve(m.spk[k].gain, sc[k]);
+    else if (m.panner) { curve(m.panner.positionX, a1); curve(m.panner.positionY, a2); curve(m.panner.positionZ, a3); } else { curve(m.gl.gain, a1); curve(m.gr.gain, a2); }
+  }
+
+  // Stop the curves and leave every moving part where it is at `t`.
+  holdMotion(t) {
+    for (const c of this.chains.values()) {
+      if (!c.motion) continue;
+      const m = c.motion, mix = this.session.mix || {}, law = mix.distance_law || {}, p = m.path(t), d = Math.max(0.5, p.distance);
+      const set = (param, v) => { param.cancelScheduledValues(0); param.value = v; };
+      if (m.air) set(m.air instanceof AudioWorkletNode ? m.air.parameters.get('cutoff') : m.air.frequency,
+        airCutoff(d, law, this.ctx.sampleRate) || (this.worklet ? this.ctx.sampleRate / 2 : this.ctx.sampleRate * 0.45));
+      set(m.dg.gain, directGain(d, law)); set(c.send.gain, sendLevel(Object.assign({}, m.v, { spatial: p }), mix));
+      if (m.spk) { const g = vbap(p.azimuth, p.elevation, mains(this.rig.L)); for (const k of Object.keys(m.spk)) set(m.spk[k].gain, g[k] || 0); } else if (m.panner) { const [x, y, z] = dirXYZ(p.azimuth, p.elevation); set(m.panner.positionX, x); set(m.panner.positionY, y); set(m.panner.positionZ, z); } else {
+        const th = (Math.max(-1, Math.min(1, Math.sin(p.azimuth * Math.PI / 180))) + 1) * Math.PI / 4;
+        set(m.gl.gain, Math.cos(th) * Math.SQRT2); set(m.gr.gain, Math.sin(th) * Math.SQRT2);
+      }
+    }
+    this.setRoomWeights(t);
+  }
+
+  audible(t) {
+    const solo = this.session.tracks.some((x) => x._solo);
+    return !t._mute && (!solo || t._solo);
+  }
+
+  refreshMutes() {
+    for (const t of this.session.tracks) {
+      const c = this.chains.get(t.name);
+      if (c) c.mute.gain.setTargetAtTime(this.audible(t) ? 1 : 0, this.ctx.currentTime, 0.01);
+    }
+  }
+
+  // light updates that do not need a rebuild
+  setLevel(t) {
+    const c = this.chains.get(t.name), v = this.valuesOf(t);
+    if (!c) return;
+    c.level.gain.setTargetAtTime(dbToGain(v.gain_db), this.ctx.currentTime, 0.02);
+    if (c.motion) {                                   // the send follows the path: rebuild its curve with the new level
+      c.motion.v = v;
+      if (this.playing) this.scheduleMotion(c, this.position(), this.ctx.currentTime); else this.holdMotion(this.pos0);
+      return;
+    }
+    c.send.gain.setTargetAtTime(sendLevel(v, this.session.mix || {}), this.ctx.currentTime, 0.02);
+  }
+
+  // {rms, peak} in dBFS of one part after its chain (the meters of the track headers and the mixer)
+  meter(name) {
+    const c = this.chains.get(name);
+    if (!c || !this.playing) return { rms: -100, peak: -100 };
+    c.meter.getFloatTimeDomainData(c.buf);
+    let s = 0, pk = 0;
+    for (let i = 0; i < c.buf.length; i++) { const x = c.buf[i]; s += x * x; if (Math.abs(x) > pk) pk = Math.abs(x); }
+    return { rms: 10 * Math.log10(s / c.buf.length + 1e-12), peak: 20 * Math.log10(pk + 1e-9) };
+  }
+
+  // the spectrum (dB per FFT bin) of the master, or of one part when `name` is given; null when nothing plays
+  spectrum(name) {
+    const a = name ? (this.chains.get(name) || {}).meter : this.master && this.master.analyser;
+    if (!a) return null;
+    if (!a._spec || a._spec.length !== a.frequencyBinCount) a._spec = new Float32Array(a.frequencyBinCount);
+    a.getFloatFrequencyData(a._spec);
+    return { db: a._spec, sr: this.ctx.sampleRate, size: a.fftSize };
+  }
+
+  levelDb(name) {
+    const c = this.chains.get(name);
+    if (!c) return -100;
+    c.meter.getFloatTimeDomainData(c.buf);
+    let s = 0;
+    for (let i = 0; i < c.buf.length; i++) s += c.buf[i] * c.buf[i];
+    return 10 * Math.log10(s / c.buf.length + 1e-12);
+  }
+
+  masterDb() {
+    if (!this.master) return -100;
+    const b = new Float32Array(this.master.analyser.fftSize);
+    this.master.analyser.getFloatTimeDomainData(b);
+    let s = 0, pk = 0;
+    for (const x of b) { s += x * x; pk = Math.max(pk, Math.abs(x)); }
+    return { rms: 10 * Math.log10(s / b.length + 1e-12), peak: 20 * Math.log10(pk + 1e-9) };
+  }
+
+  // ---------------------------------------------------------------- transport
+  play(from = this.pos0) {
+    const ctx = this.ensure();
+    if (ctx.state === 'suspended') ctx.resume();
+    this.stopSources();
+    this.pos0 = Math.max(0, from); this.t0 = ctx.currentTime + 0.05; this.playing = true;
+    for (const c of this.chains.values()) {
+      c.effects.forEach((e) => e.schedule(this.pos0, this.t0));
+      if (c.motion) this.scheduleMotion(c, this.pos0, this.t0);
+    }
+    this.scheduleRooms(this.pos0, this.t0);
+    for (const t of this.session.tracks) {              // recorded parts: each clip from its offset in the file
+      const buf = t.audio && this.buffers.get(t.name), c = this.chains.get(t.name);
+      if (!buf || !c) continue;
+      for (const [s, d, off, g] of this.clipsOf(t)) {
+        if (s + d <= this.pos0) continue;
+        const skip = Math.max(0, this.pos0 - s), o = off + skip, len = d - skip;
+        if (o >= buf.duration || len <= 0) continue;
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const gn = ctx.createGain(); gn.gain.value = g; src.connect(gn); gn.connect(c.input);
+        src.start(this.t0 + Math.max(0, s - this.pos0), o, Math.min(len, buf.duration - o));
+        this.sources.push(src);
+      }
+    }
+    if (this.mode === 'stems') {
+      for (const t of this.session.tracks) {
+        const buf = this.buffers.get(t.name), c = this.chains.get(t.name);
+        if (!buf || !c || t.audio || this.noteOverride.has(t.name)) continue;
+        const start = (t.stem && t.stem.start_s) || 0;
+        const src = ctx.createBufferSource(); src.buffer = buf; src.connect(c.input);
+        if (this.pos0 < start) src.start(this.t0 + (start - this.pos0), 0);
+        else if (this.pos0 - start < buf.duration) src.start(this.t0, this.pos0 - start);
+        else continue;
+        this.sources.push(src);
+      }
+    }
+    this.noteCursor.clear();
+    for (const t of this.session.tracks) {
+      if (!this.sketched(t)) continue;
+      const ns = this.notesOf(t);
+      let i = 0;
+      while (i < ns.length && ns[i][0] + ns[i][1] < this.pos0) i++;
+      this.noteCursor.set(t.name, i);
+    }
+    if (this.noteCursor.size) { this.scheduleNotes(); this.timer = setInterval(() => this.scheduleNotes(), 60); }
+    this.endTimer = setInterval(() => {
+      if (this.position() > (this.session.duration_s || 0) + 2) { this.pause(); this.pos0 = 0; this.onEnded && this.onEnded(); }
+    }, 250);
+  }
+
+  // A sketch of each part from its notes, so a project with no stems can still be balanced and placed.
+  scheduleNotes() {
+    const ctx = this.ctx, horizon = this.position() + 0.3;
+    for (const t of this.session.tracks) {
+      const c = this.chains.get(t.name);
+      if (!c || !this.noteCursor.has(t.name)) continue;
+      const ns = this.notesOf(t);
+      let i = this.noteCursor.get(t.name) || 0;
+      while (i < ns.length && ns[i][0] < horizon) {
+        const [s, d, p, vel] = ns[i];
+        const when = this.t0 + (s - this.pos0);
+        if (when + d > ctx.currentTime) this.voice(t, c.input, Math.max(ctx.currentTime, when), d, p, vel);
+        i++;
+      }
+      this.noteCursor.set(t.name, i);
+    }
+  }
+
+  voice(t, dest, when, dur, pitch, vel) {
+    const ctx = this.ctx, amp = 0.18 * Math.pow((vel || 80) / 127, 1.6);
+    const role = t.role || 'chord';
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(dest);
+    if (role === 'drum' || role === 'percussion' || role === 'environment' || role === 'sfx') {
+      const n = Math.floor(ctx.sampleRate * Math.min(dur, role === 'environment' ? dur : 0.4) + 1);
+      const b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0);
+      for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource(); src.buffer = b;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = role === 'environment' ? 3000 : 220 * Math.pow(2, (pitch - 48) / 24); bp.Q.value = 0.8;
+      src.connect(bp); bp.connect(g);
+      g.gain.setValueAtTime(amp * 1.6, when); g.gain.exponentialRampToValueAtTime(0.0005, when + Math.min(0.4, dur) + 0.01);
+      src.start(when); src.stop(when + n / ctx.sampleRate + 0.02); this.sources.push(src);
+      return;
+    }
+    const o = ctx.createOscillator(); o.type = ROLE_VOICE[role] || 'triangle';
+    o.frequency.value = 440 * Math.pow(2, (pitch - 69) / 12);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200 + 30 * (vel || 80);
+    o.connect(lp); lp.connect(g);
+    const atk = role === 'pad' || role === 'drone' ? 0.25 : 0.01;
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(amp, when + atk);
+    g.gain.setTargetAtTime(0, when + Math.max(atk, dur), 0.08);
+    o.start(when); o.stop(when + dur + 0.6); this.sources.push(o);
+  }
+
+  audition(t, pitch, vel = 100) {               // one note through the part's chain, for the note editor
+    const ctx = this.ensure(), c = this.chains.get(t.name);
+    if (!c || t.audio) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    this.voice(t, c.input, ctx.currentTime + 0.01, 0.35, pitch, vel);
+  }
+
+  stopSources() {
+    clearInterval(this.timer); clearInterval(this.endTimer);
+    for (const s of this.sources) { try { s.stop(); } catch { /* not started */ } }
+    this.sources = [];
+  }
+
+  pause() {
+    if (!this.playing) return;
+    this.pos0 = this.position(); this.playing = false; this.stopSources(); this.holdMotion(this.pos0);
+  }
+
+  stop() { this.pause(); this.pos0 = 0; if (this.ctx && this.master) this.holdMotion(0); }
+
+  seek(t) {
+    const was = this.playing;
+    this.pause(); this.pos0 = Math.max(0, t);
+    if (was) this.play(this.pos0); else if (this.master) this.holdMotion(this.pos0);
+  }
+}

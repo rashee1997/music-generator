@@ -1,0 +1,306 @@
+"""designer.py - build an instrument in the page: a hybrid of layers, or a modelled (instrument/2) instrument.
+
+Nothing here makes a sound. A design is a preset (data); the engine's own modules check it and render it:
+
+    hybrid   <project>/presets/hybrids/<name>.json       checked by hybrid.problems        played as  hybrid:<name>
+    model    <project>/presets/instruments/<name>.json   checked by instrument_synth.validate  played as  synth:<name>
+
+A design starts from something that exists: a shipped or project preset (copied under a new name), or an entry of
+knowledgebase/world_instruments_db.json (its instrument/2 blueprint, as validate_world_instruments.py --scaffold writes
+it). An audition renders a short phrase through render_natural.render_track - the same path a render takes - with the
+unsaved preset placed in a temporary preset root that wins over the project's, so what is heard is what will render.
+
+The project's rules are checked as the project gate checks them (project_gate.track_problems): a one-sentence
+`character`, cited `sources`, a `why` for every hybrid layer, and an invented instrument declared as one
+(`invention: true` on a hybrid; INVENTED in a model's summary and notes, its numbers called starting values).
+A save never overwrites a shipped preset's name and backs up any project file it replaces to .ui_backups/.
+"""
+import io
+import json
+import os
+import re
+import shutil
+import tempfile
+import time
+
+from common import ENGINE_LOCK, ROOT, _load_json, _show, _write_json
+from projects import pick_score, project_dir
+
+NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
+KINDS = {'hybrid': 'hybrids', 'model': 'instruments'}
+PREFIX = {'hybrid': 'hybrid:', 'model': 'synth:'}
+WORLD_DB = os.path.join(ROOT, 'knowledgebase', 'world_instruments_db.json')
+MAX_NOTES, MAX_SECONDS = 48, 12.0
+
+
+def _with_project(pdir, fn, extra_root=None):
+    """Run fn with the engine's presets looking in the project (and a temporary root that wins over it)."""
+    import presets
+    with ENGINE_LOCK:
+        presets.reset_projects()
+        presets.add_project(pdir)
+        if extra_root:
+            presets.add_project(extra_root)
+        try:
+            return fn()
+        finally:
+            presets.reset_projects()
+
+
+def _origin(p, pdir):
+    src = os.path.abspath(str(p.get('_source') or ''))
+    return 'project' if src.startswith(os.path.abspath(pdir) + os.sep) else 'shipped'
+
+
+def _world():
+    doc = _load_json(WORLD_DB, {}) or {}
+    return [e for e in doc.get('instruments') or [] if isinstance(e, dict)]
+
+
+def catalog(pid):
+    """What a design can be made of: models, hybrids, GM programs, SFZ library instruments, world blueprints, and the
+    space a model may declare (the engine's schema, so the page never hardcodes it)."""
+    pdir = project_dir(pid)
+
+    def run():
+        import presets
+        import soundbank
+        from instrument_engine import schema as S
+        import hybrid
+        models = []
+        for name, p in sorted(presets.load('instruments').items()):
+            if isinstance(p, dict) and p.get('engine') == S.ENGINE:
+                models.append(dict(name=name, summary=p.get('summary') or p.get('character') or '', family=p.get('family'),
+                                   range=p.get('range'), origin=_origin(p, pdir), invented='INVENTED' in str(p.get('summary', ''))))
+        hybrids = [dict(name=n, character=p.get('character', ''), invention=bool(p.get('invention')), origin=_origin(p, pdir),
+                        layers=[f'{ly.get("source")}:{ly.get("instrument")}' for ly in p.get('layers') or [] if isinstance(ly, dict)])
+                   for n, p in sorted(presets.load('hybrids').items()) if isinstance(p, dict)]
+        sfz = {}
+        try:
+            for lib, e in sorted(presets.load('sfzlib').items()):
+                if isinstance(e, dict) and e.get('type') == 'library' and e.get('instruments'):
+                    sfz[lib] = sorted(e['instruments'])
+        except Exception:
+            pass
+        world = []
+        for e in _world():
+            bp = e.get('engine_synthesis_blueprint') or {}
+            world.append(dict(id=e.get('id'), name=e.get('name'), region=e.get('region'), feasibility=bp.get('feasibility'),
+                              backend=bp.get('recommended_backend'), usable=bp.get('feasibility') in ('native_instrument_2', 'waveguide_required')))
+        return dict(
+            models=models, hybrids=hybrids, gm=sorted(soundbank.GM), sfz=sfz, world=world,
+            schema=dict(exciters=list(S.EXCITERS_V2), resonators=list(S.RESONATORS_V2), laws=list(S.LAWS), events=list(S.EVENTS_V2),
+                        excite_params={k: sorted(v) for k, v in S.EXCITE_PARAMS.items()},
+                        resonator_params={k: sorted(v) for k, v in S.RESONATOR_PARAMS.items()},
+                        velocity=sorted(S.VELOCITY_KEYS), vibrato=sorted(S.VIBRATO_KEYS), max_voices=S.MAX_VOICES,
+                        hybrid_sources=list(hybrid.SOURCES), hybrid_ranges={k: list(v) for k, v in hybrid.RANGES.items()},
+                        hybrid_max_layers=hybrid.MAX_LAYERS),
+            tracks=_tracks(pdir))
+    return _with_project(pdir, run)
+
+
+def _tracks(pdir):
+    path, _ = pick_score(pdir, None)
+    score = _load_json(path, {}) if path else {}
+    return [dict(name=t.get('name'), instrument=t.get('instrument'), role=t.get('role')) for t in score.get('tracks') or []]
+
+
+def start(pid, body):
+    """A design to edit: {kind: model|hybrid, from: <preset name> | world: <id> | blank: true} -> the preset dict."""
+    pdir = project_dir(pid)
+    kind = body.get('kind')
+    if kind not in KINDS:
+        raise ValueError('kind must be model or hybrid')
+    if body.get('world'):
+        if kind != 'model':
+            raise ValueError('a world instrument starts a model')
+        e = next((x for x in _world() if x.get('id') == body['world']), None)
+        if not e:
+            raise KeyError(f'no world instrument "{body["world"]}"')
+        bp = e.get('engine_synthesis_blueprint') or {}
+        from helpers import validate_world_instruments as vwi
+        p = vwi.as_preset(e)
+        if bp.get('feasibility') not in ('native_instrument_2', 'waveguide_required'):
+            p['summary'] = 'APPROXIMATION (physics the engine lacks): ' + p['summary']
+            p['notes'] = 'APPROXIMATION: this is a stand-in recipe, not a model of the instrument. ' + p.get('notes', '')
+        p.setdefault('character', (e.get('acoustics_and_sound') or {}).get('timbre_summary', ''))
+        return dict(preset=p, note=f'from the world instrument database: {e.get("name")} ({bp.get("feasibility")})')
+    if body.get('blank') and kind == 'hybrid':
+        return dict(preset=dict(name='', character='', invention=True, sustain=True, range=[36, 84], layers=[
+            dict(name='model', source='model', instrument='violin', gain_db=-3.0, why=''),
+            dict(name='body', source='sf2', instrument='cello', gain_db=-6.0, why='')], sources=[]), note='a blank hybrid')
+    name = body.get('from')
+    if not name:
+        raise ValueError('start from a preset (from), a world instrument (world), or a blank hybrid')
+
+    def run():
+        import presets
+        p = presets.exact(KINDS[kind], name)
+        if not isinstance(p, dict):
+            raise KeyError(f'no {kind} preset "{name}"')
+        p = json.loads(json.dumps({k: v for k, v in p.items() if not k.startswith('_')}))
+        p['name'] = name
+        return dict(preset=p, note=f'a copy of {name} ({_origin(presets.exact(KINDS[kind], name), pdir)}); save it under a new name')
+    return _with_project(pdir, run)
+
+
+def _rules(kind, p, pdir):
+    """The project gate's rules for a project preset, beyond the engine's own check."""
+    out = []
+    ch = str(p.get('character') or '').strip()
+    if not ch or ch.startswith('ONE SENTENCE') or 'TODO' in ch or len(ch) < 20:
+        out.append('character: write one sentence on what this instrument is and how it sounds (the project gate requires it)')
+    src = p.get('sources')
+    if not isinstance(src, list) or not [s for s in src if isinstance(s, str) and len(s.strip()) > 8]:
+        out.append('sources: cite what the physics rests on (a paper, a book, a knowledge-base id, a measurement)')
+    if kind == 'hybrid' and p.get('invention') is not True and p.get('invention') is not False:
+        out.append('invention: say whether this instrument exists (a hybrid that does not is declared invention: true)')
+    if kind == 'model' and 'INVENTED' in str(p.get('summary', '')).upper() and 'INVENTED' not in str(p.get('notes', '')).upper():
+        out.append('notes: an invented model says INVENTED in its notes too, and calls its numbers starting values')
+    return out
+
+
+def _clean(kind, p):
+    p = {k: v for k, v in (p or {}).items() if not str(k).startswith('_')}
+    if kind == 'model':
+        p.setdefault('kind', 'instrument')
+        p.setdefault('engine', 'instrument/2')
+    return p
+
+
+def _engine_problems(kind, p):
+    if kind == 'hybrid':
+        import hybrid
+        return hybrid.problems(p)
+    from instrument_engine import schema
+    return schema.problems(p)
+
+
+def check(pid, body):
+    """{kind, preset} -> {problems (the engine's), rules (the project's)}."""
+    pdir = project_dir(pid)
+    kind = body.get('kind')
+    if kind not in KINDS:
+        raise ValueError('kind must be model or hybrid')
+    p = _clean(kind, body.get('preset'))
+    probs = _with_project(pdir, lambda: _engine_problems(kind, p))
+    rules = _rules(kind, p, pdir)
+    name = str(p.get('name') or '')
+    if not NAME.match(name):
+        rules.insert(0, 'name: lowercase letters, digits and _ (2 to 40), starting with a letter')
+    return dict(problems=probs, rules=rules)
+
+
+def audition(pid, body):
+    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?} -> WAV bytes of the engine's render."""
+    import numpy as np
+    import soundfile as sf
+    pdir = project_dir(pid)
+    kind = body.get('kind')
+    if kind not in KINDS:
+        raise ValueError('kind must be model or hybrid')
+    p = _clean(kind, body.get('preset'))
+    name = 'ui_audition_' + re.sub(r'[^a-z0-9_]', '', str(p.get('name') or 'x').lower())[:24]
+    bpm = float(body.get('bpm') or 96)
+    raw = body.get('notes') or [[0, 0.5, 60, 0.7], [0.5, 0.5, 64, 0.7], [1, 0.5, 67, 0.7], [1.5, 0.5, 72, 0.75], [2, 2, 60, 0.8]]
+    if not isinstance(raw, list) or not raw or len(raw) > MAX_NOTES:
+        raise ValueError(f'an audition plays 1 to {MAX_NOTES} notes')
+    notes = []
+    for n in raw:
+        t, d, pitch, v = (float(x) for x in n[:4])
+        if not (0 <= t and 0 < d and 0 <= pitch <= 127 and 0 < v <= 1):
+            raise ValueError(f'bad audition note {n}')
+        notes.append(dict(t=t, d=d, p=int(pitch), v=v))
+    if max(n['t'] + n['d'] for n in notes) * 60.0 / bpm > MAX_SECONDS:
+        raise ValueError(f'an audition is at most {MAX_SECONDS:.0f} s')
+    tmp = tempfile.mkdtemp(prefix='mixer_design_')
+    try:
+        os.makedirs(os.path.join(tmp, 'presets', KINDS[kind]))
+        with open(os.path.join(tmp, 'presets', KINDS[kind], name + '.json'), 'w', encoding='utf-8') as fh:
+            json.dump(dict(p, name=name), fh)
+
+        def run():
+            bad = _engine_problems(kind, dict(p, name=name))
+            if bad:
+                raise ValueError('the engine refuses this design: ' + '; '.join(bad[:4]))
+            import render_natural as rn
+            import soundbank
+            from humanize_engine.timemap import tempo_map_for
+            tm = tempo_map_for({'bpm': bpm, 'ts': [4, 4]})
+            tr = dict(name='audition', instrument=PREFIX[kind] + name, role=body.get('role') or 'melody', notes=notes)
+            return rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5), rn.SR
+        y, sr = _with_project(pdir, run, extra_root=tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    y = np.asarray(y, dtype=np.float32)
+    peak = float(np.max(np.abs(y))) if y.size else 0.0
+    if peak > 0.98:                      # an audition is a listening level, not a mix level
+        y = y * (0.98 / peak)
+    buf = io.BytesIO()
+    sf.write(buf, y, sr, format='WAV', subtype='PCM_16')
+    return buf.getvalue()
+
+
+def save(pid, body):
+    """{kind, preset, overwrite?, assign?: track name, add_track?: {name, role}} -> writes the preset (and the score)."""
+    pdir = project_dir(pid)
+    kind = body.get('kind')
+    if kind not in KINDS:
+        raise ValueError('kind must be model or hybrid')
+    p = _clean(kind, body.get('preset'))
+    name = str(p.get('name') or '')
+    res = check(pid, dict(kind=kind, preset=p))
+    if res['problems'] or res['rules']:
+        return dict(ok=False, problems=res['problems'] + res['rules'])
+    path = os.path.join(pdir, 'presets', KINDS[kind], name + '.json')
+
+    def shipped():                       # the skill's presets alone: is the name taken there?
+        import presets
+        with ENGINE_LOCK:
+            presets.reset_projects()
+            return isinstance(presets.exact(KINDS[kind], name), dict)
+    if shipped():
+        return dict(ok=False, problems=[f'"{name}" is a shipped {kind} preset: save your design under a new name '
+                                        '(a project file of the same name would change every piece that plays it here)'])
+    if os.path.exists(path) and not body.get('overwrite'):
+        return dict(ok=False, exists=True, problems=[f'presets/{KINDS[kind]}/{name}.json exists in this project'])
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    bdir = os.path.join(pdir, '.ui_backups', stamp)
+    written = []
+    score_path = None
+    assign, add = body.get('assign'), body.get('add_track')
+    if assign or add:
+        score_path, _ = pick_score(pdir, body.get('score'))
+        if not score_path:
+            return dict(ok=False, problems=['the project has no score'])
+    for f in [path] + ([score_path] if score_path else []):
+        if os.path.exists(f):
+            dst = os.path.join(bdir, os.path.relpath(f, pdir))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(f, dst)
+    _write_json(path, p)
+    written.append(_show(path, pdir))
+    note = ''
+    if score_path:
+        score = _load_json(score_path, {}) or {}
+        tracks = score.setdefault('tracks', [])
+        inst = PREFIX[kind] + name
+        if assign:
+            t = next((t for t in tracks if t.get('name') == assign), None)
+            if not t:
+                return dict(ok=False, problems=[f'no part "{assign}" in the score'])
+            if str(t.get('instrument', '')).startswith(('audio:', 'sfx:', 'env:')) or t.get('role') in ('drum', 'environment'):
+                return dict(ok=False, problems=[f'"{assign}" is a {t.get("instrument")} part: a pitched instrument cannot replace it'])
+            note = f'{assign}: {t.get("instrument")} -> {inst}'
+            t['instrument'] = inst
+        if add:
+            tn = str(add.get('name') or '')
+            if not NAME.match(tn) or any(t.get('name') == tn for t in tracks):
+                return dict(ok=False, problems=[f'the new part needs a new name (lowercase, digits, _): "{tn}"'])
+            import roles
+            tracks.append(dict(name=tn, instrument=inst, role=roles.canonical(add.get('role') or 'melody'), notes=[]))
+            note = f'new part {tn} on {inst}: write its notes in the Editor before a render'
+        _write_json(score_path, score)
+        written.append(_show(score_path, pdir))
+    return dict(ok=True, written=written, instrument=PREFIX[kind] + name, note=note,
+                backup=_show(bdir, pdir) if os.path.isdir(bdir) else None)

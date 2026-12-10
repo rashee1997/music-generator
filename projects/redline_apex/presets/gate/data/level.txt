@@ -1,5 +1,5 @@
 frames: 2399
-min_db: -80.5
+min_db: -80.7
 max_db: -18.1
 median_db: -26.9
 p05_db: -40.0

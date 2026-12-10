@@ -125,7 +125,7 @@ def suggest(brief, project=None, per_group=4, avoid=()):
 
 def classify(raw):
     raw = str(raw or '')
-    for prefix, kind in (('hybrid:', 'hybrid'), ('synth:', 'model'), ('sfz:', 'sfz'), ('clone:', 'clone'), ('sfx:', 'sfx'), ('env:', 'env')):
+    for prefix, kind in (('hybrid:', 'hybrid'), ('synth:', 'model'), ('sfz:', 'sfz'), ('clone:', 'clone'), ('audio:', 'recorded'), ('sfx:', 'sfx'), ('env:', 'env')):
         if raw.startswith(prefix):
             return kind
     return 'gm'
