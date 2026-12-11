@@ -219,7 +219,9 @@ def check(pid, body):
 
 
 def audition(pid, body):
-    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?} -> WAV bytes of the engine's render.
+    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?, solo?} -> WAV bytes of the engine's render.
+
+    `solo` (hybrid only): a layer index - that layer alone, as the hybrid plays it (hybrid.layer_track + hybrid.treat).
 
     `room`: none (dry, as the stem leaves stage 4), "project" (the score's space) or a room / space name: the render is
     convolved with the engine's own impulse response of that space (mix_engine.dsp_utils.make_ir, the IR the mix bus
@@ -259,7 +261,21 @@ def audition(pid, body):
             from humanize_engine.timemap import tempo_map_for
             tm = tempo_map_for({'bpm': bpm, 'ts': [4, 4]})
             tr = dict(name='audition', instrument=PREFIX[kind] + name, role=body.get('role') or 'melody', notes=notes)
-            y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+            solo = body.get('solo')
+            if kind == 'hybrid' and solo is not None:
+                # one layer alone, exactly as the hybrid plays it (its notes, transpose, range, filters, gain, delay)
+                import hybrid
+                layers = p.get('layers') or []
+                if not isinstance(solo, int) or not 0 <= solo < len(layers):
+                    raise ValueError(f'solo must be a layer index 0..{len(layers) - 1}')
+                ly = layers[solo]
+                sub = hybrid.layer_track(tr, ly)
+                if not sub['notes']:
+                    raise ValueError(f'layer "{ly.get("name")}" plays none of these notes (its pitch_range)')
+                y = rn.render_track(sub, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+                y = hybrid.treat(y, ly, rn.SR)
+            else:
+                y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
             room = body.get('room')
             if room:
                 y = _in_room(y, rn.SR, room, pdir, float(body.get('send') if body.get('send') is not None else 0.25))

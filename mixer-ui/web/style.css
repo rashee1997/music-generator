@@ -566,3 +566,39 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 .vd-aud { height: 150px; }
 .vd-blk { display: flex; flex-direction: column; gap: 2px; flex: 1; margin: 3px 0; } .vd-blk > span.fk-l { width: auto; }
 .vd-layer { background: rgba(255, 111, 168, .03); }
+
+/* instrument designer: tools, map, takes, folding */
+.ds-tools { display: flex; gap: 6px; align-items: center; position: sticky; top: -8px; z-index: 2; background: var(--bg, #0f1220); padding: 6px 0; margin-top: -8px; border-bottom: 1px solid var(--line, #262c40); margin-bottom: 6px; }
+.ds-tools .grow { flex: 1; } .ds-tools button:disabled { opacity: .4; }
+.ds-search { width: 100%; box-sizing: border-box; }
+.ds-card.fold-able > .ds-ct .ds-fold { transition: transform .15s; }
+.ds-card.folded > .ds-ct .ds-fold { transform: rotate(-90deg); } .ds-card.folded > .ds-body { display: none; }
+.ds-card.flash { box-shadow: 0 0 0 2px #8f9bff; transition: box-shadow .2s; }
+.ds-map { border: 1px solid #2f3757; border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: linear-gradient(180deg, rgba(143, 155, 255, .06), rgba(143, 155, 255, .01)); }
+.ds-map:empty { display: none; }
+.ds-mhead { font-size: 12px; margin-bottom: 6px; } .ds-mhead b { color: #e8ecf7; }
+.ds-mrow { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px; gap: 10px; align-items: center; margin: 4px 0; cursor: pointer; }
+.ds-mrow:hover .ds-mtrack { background: rgba(255, 255, 255, .06); }
+.ds-mname { font-size: 12px; color: #e8ecf7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.ds-mname.src-model { color: #8f9bff; } .ds-mname.src-sf2 { color: #3ee0a1; } .ds-mname.src-sfz { color: #ffcf7a; }
+.ds-mtrack { position: relative; height: 22px; background: rgba(255, 255, 255, .03); border-radius: 4px; }
+.ds-rangebar { position: absolute; top: 0; bottom: 0; border-left: 1px dashed #59628a; border-right: 1px dashed #59628a; background: rgba(143, 155, 255, .05); }
+.ds-mbar { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; font-size: 10px; line-height: 16px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0f1220; font-weight: 600; }
+.ds-mbar.src-model { background: #8f9bff; } .ds-mbar.src-sf2 { background: #3ee0a1; } .ds-mbar.src-sfz { background: #ffcf7a; }
+.ds-mnone { position: absolute; inset: 0; font-size: 10px; color: #ff8a8a; line-height: 22px; padding-left: 6px; }
+.ds-mlvl { position: relative; font: 10px ui-monospace, monospace; color: #c9cfe6; height: 14px; line-height: 14px; padding-left: 4px; background: rgba(255, 255, 255, .04); border-radius: 3px; overflow: hidden; }
+.ds-mlvl i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(62, 224, 161, .25); z-index: 0; } .ds-mlvl { z-index: 0; }
+.ds-axis { position: relative; height: 14px; font-size: 9px; color: var(--sub, #8a93ad); } .ds-axis span { position: absolute; transform: translateX(-50%); }
+.ds-flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 5px 0; }
+.ds-flow .ds-mname { width: 100px; flex: none; }
+.ds-box { border: 1px solid #3b4466; border-radius: 6px; padding: 3px 8px; display: flex; flex-direction: column; cursor: pointer; background: #161a2c; min-width: 70px; }
+.ds-box:hover { border-color: #8f9bff; } .ds-box b { font-size: 12px; color: #e8ecf7; } .ds-box small { font: 10px ui-monospace, monospace; color: var(--sub, #8a93ad); }
+.ds-box.ex { border-left: 3px solid #ff9f6b; } .ds-box.res { border-left: 3px solid #8f9bff; } .ds-box.mod { border-left: 3px solid #d58fff; } .ds-box.gain { border-left: 3px solid #3ee0a1; cursor: default; }
+.ds-arrow { color: #59628a; } .ds-sum { font-size: 11px; color: #3ee0a1; margin-top: 4px; padding-left: 106px; }
+.ds-takes { display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
+.ds-take { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 4px; }
+.ds-take.cur { background: rgba(143, 155, 255, .12); } .ds-take.ref { box-shadow: inset 2px 0 0 #ffcf7a; }
+.ds-take .ds-tl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-x.on { background: #ffcf7a; color: #0f1220; }
+.ds-delta { font-style: normal; color: #ffcf7a; } .ds-vs { color: #ffcf7a; flex-basis: 100%; }
+.ds-kb .k { position: relative; } .ds-kb .k i { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 8px; color: #6b74a0; }
+.ds-kb .k.b i { color: #8f9bff; }
