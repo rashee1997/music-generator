@@ -11,8 +11,6 @@ load_when:
 
 This document codifies the production architecture for realistic acoustic and spatial music scoring in this skill (modeled on the reference production in `amazon_3d_spatial`).
 
----
-
 ## 1. The Core Law: Modularity over Monolithic Scripts
 
 ### The Anti-Pattern (Instruction Failure):
@@ -44,8 +42,6 @@ Every piece must be directed, authored, and executed in clean, modular layers:
 └── STATUS.md                         # Milestone tracking and decisions
 ```
 
----
-
 ## 2. Directory & File Schemas
 
 ### Stage 1: Direction Sheet (`direction/direction_<title>.json`)
@@ -73,8 +69,6 @@ Defines the creative brief, musical targets, temporal landmarks, and 3D soundsta
   "hits_at": [15.0, 30.0, 45.0, 55.0]
 }
 ```
-
----
 
 ### Stage 2: Modular JSON Presets (`presets/`)
 
@@ -187,8 +181,6 @@ Presets define sound generation, EQ filters, humanization feel, and physical 3D 
 }
 ```
 
----
-
 ### Stage 3: Declarative Master Score (`scores/<title>_score.json`)
 
 The score holds the composition, notes, sections, and dynamics. Tracks declare their preset by name (`"instrument": "<preset_name>"`). All EQ, 3D spatial staging, gains, and reverb settings are automatically inherited from the preset.
@@ -243,8 +235,6 @@ The score holds the composition, notes, sections, and dynamics. Tracks declare t
 }
 ```
 
----
-
 ## 3. Physical 3D Spatial Audio & Realism Laws
 
 What `scripts/mixer.py` applies per stem (read from the preset's `spatial` block): `azimuth` -> constant-power pan; `distance` -> air low-pass, direct-level falloff and a reverb-send scale; `width` / `widen` -> mid/side width; one shared room for all stems. **By default `elevation` and `space` are stored but NOT applied**, and no inter-aural delays are used (mono and phone playback stay phase-safe). **Exception: a mix preset with `"immersive": {"enabled": true, ...}`** puts every placed track on the measured-head route with height from `height_by_role`, stereo stems as left/right pairs and directional early reflections; its rules and gate rows are in `references/spatial/immersive-spatial.md`. Set `"binaural": true` in a preset's `spatial` block to route that stem through `scripts/spatial.py` instead: Brown-Duda head shadow, Kuhn ITD, pinna/elevation cues, 1/r level, ISO 9613-1 air loss and the early reflections of `space` (`outdoor_open`, `forest_canopy`, `desert_vast`, `bazaar_alley`, `hall`). It folds the stem to mono first, is meant for headphones and point sources (not wide beds), and the mono check in Stage 6 still judges the result. `"binaural": "hrtf"` uses measured head data instead (`scripts/spatial_hrtf`, vendored from spaudiopy, FABIAN set, order-5 MagLS): about 11-12 dB and 0.5 ms between the ears at 60 degrees, plus real height and front/back colour. It needs the one-time data download (`python -m spatial_hrtf.data`, run by `setup_project.py`) and falls back to `spatial.py` with a printed note when the data is missing. It ignores `space` (the shared reverb is the room) and still applies 1/r level and ISO air loss. A moving source (a bird crossing the canopy) takes `"trajectory": {"start_azimuth", "end_azimuth", "start_distance", "end_distance", "start_elevation", "end_elevation", "doppler"}` in its `spatial` block; it always uses the binaural route (`spatial.render_trajectory`). Stage 6 `spatial_staging` warns when tracks are staged off-centre or at a height but the master is nearly mono (L/R correlation above 0.95) and no track uses `binaural` or `trajectory`: the default path is amplitude pan only. Presets must also agree with the direction sheet's `spatial_staging` (azimuth within 10 degrees, distance within 0.75 m). The five principles below are what is modelled:
@@ -275,8 +265,6 @@ What `scripts/mixer.py` applies per stem (read from the preset's `spatial` block
    - All instruments, vocals, and procedural soundscapes must route through the **SAME** convolution room space (`forest_canopy`, `large_hall`, `cathedral`).
    - Placing one dry stock MIDI instrument in a wet acoustic soundscape destroys the auditory illusion.
 
----
-
 ## 4. Execution Workflow
 
 To render and certify any piece, run the master CI/CD pipeline pointing directly to the score JSON:
@@ -294,8 +282,6 @@ The pipeline automatically:
 4. Mixes with the distance air filter, width, and the distance-scaled reverb send ($DRR$).
 5. Masters with `pb.BrickwallLimiter` (-16.0 LUFS, -1.5 dBTP).
 6. Audits with the 7 Stage CI Quality Gate.
-
----
 
 ## 5. Spatial & expressive scoring (HOA + HRTF) — lessons
 
