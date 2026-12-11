@@ -1,5 +1,5 @@
 // treeform.js - a form for any JSON block of a preset (a biome generator, a distance law, a medium, controls): every
-// key editable in place, typed by its value, nested blocks folded, keys and list items added and removed. The engine's
+// key editable in place, typed by its value (a documented enum is a select), nested blocks folded, keys and list items added and removed. The engine's
 // documented numbers (path -> {doc, unit, low, high}) are shown as tooltips and an out-of-range number is marked; the
 // engine's own check still decides. Edits mutate the object and call onChange().
 import { h } from './strip.js';
@@ -62,6 +62,9 @@ export function treeForm(obj, opts = {}) {
       const mark = () => inp.classList.toggle('bad', d.low != null && (+inp.value < d.low || +inp.value > d.high));
       mark();
       inp.addEventListener('input', () => { if (inp.value !== '' && isFinite(+inp.value)) { set(+inp.value); mark(); } });
+    } else if (typeof v === 'string' && Array.isArray(d.options)) {
+      inp = h('select', {}, ...[...new Set([...d.options, v])].map((x) => h('option', { value: x }, x)));
+      inp.value = v; inp.addEventListener('change', () => set(inp.value));
     } else if (isStrs(v)) {
       inp = h('textarea', { rows: Math.min(5, v.length + 1) }, v.join('\n'));
       inp.addEventListener('input', () => set(inp.value.split('\n').map((x) => x.trim()).filter(Boolean)));

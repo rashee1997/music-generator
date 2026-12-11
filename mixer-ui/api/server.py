@@ -60,6 +60,11 @@ Routes
   GET  /api/project/<p>/export/midi?kind=written|performed   the score as a MIDI file (performed: the humanize engine)
   GET  /api/project/<p>/export/stems.zip   every stem in one zip
   GET  /api/project/<p>/export/file?path=  one file under out/, midi/, stems/ or reports/
+  GET  /api/project/<p>/spatial            deliverables (score output_targets) and the mix preset's immersive block (projectdocs.py)
+  POST /api/project/<p>/spatial            {targets?: [names] | null, immersive?: {...}}: checked, then written
+  GET  /api/project/<p>/docs               the direction documents, performance presets and metadata of the project
+  GET  /api/project/<p>/doc?kind=&file=    one document and its engine check
+  POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -83,6 +88,7 @@ import fxpanel  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
+import projectdocs  # noqa: E402
 import transfer  # noqa: E402
 import projects  # noqa: E402
 import rooms  # noqa: E402
@@ -260,6 +266,13 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
                     return self._send(404, {'error': 'no such stem'})
                 return self._file(os.path.join(sd, parts[4]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('spatial', 'docs', 'doc'):
+                pid = parts[2]
+                if parts[3] == 'spatial':
+                    return self._send(200, projectdocs.spatial(pid))
+                if parts[3] == 'docs':
+                    return self._send(200, projectdocs.docs(pid))
+                return self._send(200, projectdocs.doc_get(pid, (q.get('kind') or [''])[0], (q.get('file') or [None])[0]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'export':
                 pid, what = parts[2], parts[4]
                 if what == 'files':
@@ -329,6 +342,9 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'projects', 'new']:
             res = transfer.new_project(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] in ('spatial', 'doc'):
+            res = (projectdocs.spatial_save if parts[3] == 'spatial' else projectdocs.doc_save)(parts[2], body)
+            return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['midi', 'apply']:
             res = transfer.midi_apply(parts[2], body)
             return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))

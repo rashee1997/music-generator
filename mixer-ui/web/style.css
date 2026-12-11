@@ -634,3 +634,18 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 .tx-chk { font-size: 12px; } .tx-h { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--sub); margin-top: 6px; }
 .tx-dl { text-align: left; }
 #modal:has(.tx-form) { max-width: 96vw; } .tx-form { min-width: min(980px, 90vw); } .tx-table td.tx-x { white-space: normal; min-width: 210px; }
+
+/* Project view (projectview.js): delivery & space, performance, direction documents */
+.pv .rd-left .lm-head { margin-top: 8px; }
+.pv-missing { opacity: .75; cursor: default; } .pv-missing .ds-x { margin-top: 3px; }
+.pv-head { display: flex; align-items: baseline; gap: 6px; }
+.pv-tgts { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 12px; }
+.pv-tgt { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; align-items: baseline; font-size: 12px; }
+.pv-tgt .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pv-tgt.off { opacity: .45; }
+.pv-own { color: var(--accent); margin-left: 4px; font-size: 10px; }
+.pv-checks { margin: 6px 0; padding-left: 18px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.pv-checks li.bad { color: var(--bad); } .pv-checks li.warn { color: var(--warn); }
+.pv-rawbox { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 300px; }
+.pv-raw { flex: 1; min-height: 300px; font: 12px/1.45 ui-monospace, monospace; background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.pv-raw.bad { border-color: var(--bad); }
+.note.ok { color: #6fd3a0; }
