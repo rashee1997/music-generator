@@ -4,8 +4,9 @@
     python scripts/humanize_report.py <score.json> [--json]
 
 Reports, per part and for the ensemble: the tempo-adjusted timing deviation (sDelta in beats), the
-lag-1 timing correlation, the velocity/duration correlation, unique velocity levels, the DNVR and DNODR
-expressive-performance ratios, an estimated swing ratio, and the vertical asynchrony between parts.
+lag-1 timing correlation, the velocity/duration correlation, unique velocity levels, how far apart the notes of a
+chord land (velocity and onset), GigaMIDI's NOMML / DNVR / DNODR expressive-performance detectors (Lee et al. 2025,
+scripts/expressive_metrics.py), an estimated swing ratio, and the vertical asynchrony between parts.
 
 Advisory only: it reports, it never edits a score, a preset or a mix.
 """
@@ -17,8 +18,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import cli_util                # noqa: E402
 import humanize as hz          # noqa: E402
 import presets                 # noqa: E402
+import soundbank               # noqa: E402
 
 
 def _articulation(track):
@@ -42,7 +45,19 @@ def events_of(score, tm):
         if role in ('environment', 'fx') or inst.startswith(('env:', 'sfx:')):
             continue
         name = tr.get('name', f'track{i}')
-        notes = [dict(n, p=int(round(float(n['p'])))) for n in tr.get('notes', []) if 'p' in n]
+        notes = []
+        for n in tr.get('notes', []):
+            if 'p' not in n:
+                continue
+            try:                                    # a note name ("D3") or a drum key ("snare", "dum") as the renderer reads it
+                p = cli_util.midi_int(n['p'])
+            except ValueError:
+                p = soundbank.DRUM_KEYS.get(n['p']) if isinstance(n['p'], str) else None
+            if p is None:
+                print(f'[WARN] {name}: pitch {n["p"]!r} is neither a MIDI number, a note name nor a drum key; skipped',
+                      file=sys.stderr)
+                continue
+            notes.append(dict(n, p=int(p)))
         try:
             ev = hz.humanize_track(notes, tm, tr.get('humanize', cfg), role=role or 'chord', seed=score.get('seed', 1),
                                    ts=tuple(ts), swing=swing, articulation=_articulation(tr), instrument=inst,
@@ -67,16 +82,21 @@ def main(argv=None):
         print(json.dumps(metrics, indent=2, sort_keys=True))
         return 0
     print(f'humanize report: {args.score}')
-    print(f'  {"part":24s} {"notes":>5s} {"sdt(beat)":>9s} {"lag1":>6s} {"vel/dur":>7s} {"DNVR":>6s} {"DNODR":>6s} {"BUR":>5s}')
+    print(f'  {"part":24s} {"notes":>5s} {"sdt(beat)":>9s} {"lag1":>6s} {"vel/dur":>7s} {"chV":>6s} {"chT":>6s} {"BUR":>5s}'
+          f' {"NOMML":>5s} {"DNVR%":>6s} {"DNODR%":>6s}')
     for name, m in metrics['parts'].items():
+        g = m.get('gigamidi') or {}
+
         def f(v):
             return '-' if v is None else (f'{v:.3f}' if isinstance(v, float) else str(v))
         print(f'  {name[:24]:24s} {m.get("notes", 0):5d} {f(m.get("timing_beat_sd")):>9s} {f(m.get("timing_lag1")):>6s} '
-              f'{f(m.get("vel_dur_r")):>7s} {f(m.get("dnvr")):>6s} {f(m.get("dnodr")):>6s} {f(m.get("swing_bur")):>5s}')
+              f'{f(m.get("vel_dur_r")):>7s} {f(m.get("chord_vel_spread")):>6s} {f(m.get("chord_onset_spread")):>6s} '
+              f'{f(m.get("swing_bur")):>5s} {f(g.get("nomml")):>5s} {f(g.get("dnvr")):>6s} {f(g.get("dnodr")):>6s}')
     ens = metrics['ensemble']
     print(f'  ensemble: {ens["parts"]} part(s), asynchrony SD {ens["asynchrony_sd_ms"]} ms, '
           f'mean |spread| {ens["asynchrony_mean_abs_ms"]} ms')
-    print('  sdt = tempo-adjusted timing deviation; advisory only, not a gate row.')
+    print('  sdt = tempo-adjusted timing deviation; chV / chT = velocity / onset spread inside a chord;')
+    print('  NOMML / DNVR / DNODR = GigaMIDI detectors (12 / 40.965 / 4.175 and above read as played); advisory, not a gate row.')
     return 0
 
 

@@ -27,6 +27,7 @@ import { createWorkspace } from './workspace.js';
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
 import { addRecording as addRecordingTo } from './recording.js';
+import { exportMenu, importMidi, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
@@ -422,7 +423,7 @@ function renderPanel() {
       onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
       onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
-      onDawExport: async () => { setBusy('Exporting DAWproject…'); try { const r = await api.dawExport(st.pid, { score: st.S.score_file }); toast(`DAWproject written: ${r.file}. Download it, drop into OpenDAW, run opendaw_add_room_reverb.ts on the Room bus.`); } catch (e) { toast(e.message, true); } setBusy(null); },
+      onDawExport: () => dawExport(),
       onVersions: async () => { try { const r = await api.versions(st.pid); toast(r.output || 'No versions yet', false); } catch (e) { toast(e.message, true); } } });
     if (rigLayout()) el.prepend(rigSection());
     return;
@@ -694,10 +695,27 @@ function showDock(tab) {
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
-const addRecording = (file, atSec) => addRecordingTo(file, atSec, {
+async function dawExport() {
+  setBusy('Exporting DAWproject…');
+  try { const r = await api.dawExport(st.pid, { score: st.S.score_file }); toast(`DAWproject written: ${r.file}. Download it from Export, drop into OpenDAW, run opendaw_add_room_reverb.ts on the Room bus.`); } catch (e) { toast(e.message, true); }
+  setBusy(null);
+}
+function exportEdits() {
+  const blob = new Blob([JSON.stringify(payload(true), null, 2)], { type: 'application/json' });
+  h('a', { href: URL.createObjectURL(blob), download: `${(st.S || {}).name || 'mix'}_edits.json` }).click();
+}
+// in and out of the project (transfer.js): what it needs from the page
+const txCb = {
+  pid: () => st.pid, dirty: () => changed(), beat: () => clock.beat(audio.position()),
+  reload: (keep) => openProjectQuiet(keep),
+  opened: async (id) => { await loadProjects(id); if (id) await openProject(id); },
+  exportEdits: () => exportEdits(), dawExport: () => dawExport(),
+};
+const isMidi = (f) => /\.midi?$/i.test(f.name || '') || f.type === 'audio/midi';
+const addRecording = (file, atSec) => (isMidi(file) ? importMidi(file, { ...txCb, beat: () => clock.beat(atSec ?? audio.position()) }) : addRecordingTo(file, atSec, {
   session: () => st.S, pid: () => st.pid, clock: () => clock, openProjectQuiet,
   openEditor: (name) => openEditor(st.S.tracks.find((t) => t.name === name)),
-});
+}));
 
 // ------------------------------------------------------------------------------------------------ chrome
 function updateBar() {
@@ -916,10 +934,10 @@ async function main() {
   $('telemetry').addEventListener('click', telemetry);
   $('master').addEventListener('click', () => select(null));
   $('logclose').addEventListener('click', () => { $('logbox').hidden = true; });
-  $('export').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(payload(true), null, 2)], { type: 'application/json' });
-    h('a', { href: URL.createObjectURL(blob), download: `${(st.S || {}).name || 'mix'}_edits.json` }).click();
-  });
+  $('export').addEventListener('click', () => { $('filemenu').open = false; if (st.pid) exportMenu(txCb); });
+  $('newproject').addEventListener('click', () => { $('filemenu').open = false; newProject(txCb); });
+  $('importmidi').addEventListener('click', () => $('midifile').click());
+  $('midifile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; $('filemenu').open = false; if (f && st.pid) importMidi(f, txCb); });
   document.querySelectorAll('.light').forEach((el) => el.addEventListener('click', () => {
     const box = $('issues'); box.dataset.filter = box.dataset.filter === el.dataset.k ? '' : el.dataset.k;
     document.querySelectorAll('.light').forEach((x) => x.classList.toggle('sel', x.dataset.k === box.dataset.filter));

@@ -50,6 +50,8 @@ def event_stats(events, tm, cfg=None):
     v = np.array([e['v'] for e in events])
     out = dict(notes=len(events), timing_ms_mean=round(float(dev.mean()), 1), timing_ms_std=round(float(dev.std()), 1),
                vel_mean=round(float(v.mean()), 1), vel_std=round(float(v.std()), 1), vel_levels=int(len(set(v.tolist()))))
+    g = gigamidi(events, tm)                    # flat numbers, so every reader of the render report can print them
+    out.update(gigamidi_nomml=g['nomml'], gigamidi_dnvr=g['dnvr'], gigamidi_dnodr=g['dnodr'])
     if cfg is not None and events[0].get('role') in FIG + ('counter',):
         c = _resolved(cfg)
         used = {k: float(c.get(k, 0.0)) for k in ('ic_agogic_ms', 'ic_vel', 'h_breath_ms')}
@@ -67,6 +69,19 @@ def humanize_report(events):
                 vel_unique=int(len(set(v.tolist()))))
 
 
+def gigamidi(events, tm):
+    """GigaMIDI's detectors (Lee et al. 2025; scripts/expressive_metrics.py) on a line as a MIDI file of this performance
+    would hold it: seconds to ticks at the written tempo, so rubato and drift count as off-grid, as in a recording."""
+    import expressive_metrics as em
+    if not events:
+        return None
+    tpq, beat_s = em.DEFAULT_TPQ, _beat_seconds(tm)
+    t0 = float(np.atleast_1d(tm.sec([0.0]))[0])
+    ticks = [round((float(e['t']) - t0) / beat_s * tpq) for e in events]
+    g = em.measure(ticks, [em._vel127(e['v']) for e in events], tpq)
+    return {k: g[k] for k in ('nomml', 'dnvr', 'dnodr', 'expressive')}
+
+
 # ------------------------------------------------------------------------------------------------
 # The humanize report: the numbers a reviewer reads before claiming a performance is more human.
 # ------------------------------------------------------------------------------------------------
@@ -82,8 +97,10 @@ def grid_metrics(events, tm):
     """How far a line sits from the grid, and how its loudness and length move with its timing.
 
     `timing_beat_sd` is the tempo-adjusted deviation (sDelta, in beats) used to compare performances at
-    different tempi; `dnvr`/`dnodr` are the velocity and onset-deviation ratios GigaMIDI uses to separate
-    expressive from mechanical MIDI; `swing_bur` is the mean beat-upbeat ratio of the shortest pairs.
+    different tempi; `chord_vel_spread` / `chord_onset_spread` are how far apart the velocities and onsets of notes
+    written together land (a machine plays a chord as one); `gigamidi` holds the three detectors of Lee et al. 2025
+    (NOMML, DNVR, DNODR; scripts/expressive_metrics.py) on the line written to ticks at the written tempo;
+    `swing_bur` is the mean beat-upbeat ratio of the shortest pairs.
     """
     if not events:
         return {'notes': 0}
@@ -102,14 +119,15 @@ def grid_metrics(events, tm):
         out['timing_lag1'] = round(float(np.corrcoef(dev[:-1], dev[1:])[0, 1]), 3)
     if len(v) > 3 and float(v.std()) > 1e-9 and float(d.std()) > 1e-9:
         out['vel_dur_r'] = round(float(np.corrcoef(v, d)[0, 1]), 3)
-    # DNVR: how different the velocities of simultaneous notes are (a machine writes one level)
+    # chord velocity spread: how different the velocities of simultaneous notes are (a machine writes one level).
+    # (Named dnvr before: it is not GigaMIDI's DNVR, which `gigamidi` below now measures.)
     groups = {}
     for e in ev:
         groups.setdefault(round(float(e['beat']) * 4), []).append(e)
     ratios = [float(np.ptp([x['v'] for x in g])) / max(1.0, float(np.mean([x['v'] for x in g])))
               for g in groups.values() if len(g) > 1]
-    out['dnvr'] = round(float(np.mean(ratios)), 4) if ratios else None
-    # DNODR: the onset spread of those same groups, relative to the line's own median interval
+    out['chord_vel_spread'] = round(float(np.mean(ratios)), 4) if ratios else None
+    # chord onset spread: the onset spread of those same groups, relative to the line's own median interval
     gaps = np.diff(np.unique(np.round([e['t'] for e in ev], 6)))
     ioi = float(np.median(gaps)) if len(gaps) else 0.0
     spreads = []
@@ -117,7 +135,8 @@ def grid_metrics(events, tm):
         if len(g) < 2 or ioi <= 1e-9:
             continue
         spreads.append(float(np.ptp([x['t'] for x in g])) / ioi)
-    out['dnodr'] = round(float(np.mean(spreads)), 4) if spreads else None
+    out['chord_onset_spread'] = round(float(np.mean(spreads)), 4) if spreads else None
+    out['gigamidi'] = gigamidi(ev, tm)
     # swing: pairs whose onsets are a half-beat apart; BUR = long side / short side
     times = np.unique(np.round(t, 6))
     burs = []

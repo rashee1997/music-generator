@@ -33,7 +33,8 @@ Routes
   POST /api/project/<p>/design/start       {kind: model|hybrid, from | world | blank}: a preset to edit
   POST /api/project/<p>/design/check       {kind, preset}: the engine's problems and the project's rules
   GET  /api/project/<p>/design/rooms       the spaces an audition can be heard in
-  POST /api/project/<p>/design/audition    {kind, preset, notes?, room?, send?}: a WAV of the engine's render of a short phrase
+  POST /api/project/<p>/design/audition    {kind, preset, notes?, room?, send?, solo?}: a WAV of the engine's render of a short phrase
+                                              (header X-Expressive: GigaMIDI's NOMML/DNVR/DNODR of the take, scripts/expressive_metrics.py)
   POST /api/project/<p>/design/save        {kind, preset, overwrite?, assign? | add_track?}: presets/(hybrids|instruments)/<name>.json
   GET  /api/project/<p>/fx/chains          chain presets: shipped (copy only) and the project's own (fxpanel.py)
   POST /api/project/<p>/fx/check           {chain}: the engine's problems
@@ -52,6 +53,13 @@ Routes
   POST /api/project/<p>/ambience/check     {preset}: the engine's problems and the project's rules
   POST /api/project/<p>/ambience/render    {preset, duration_s?, seed?}: {id, parts}; then GET .../ambience/part/<id>/<i>.wav
   POST /api/project/<p>/ambience/save      {preset, overwrite?, assign? | add_track?}: presets/environments/<name>.json
+  POST /api/projects/new                   {name, title}: scaffold a project (setup_project.py) and open it (transfer.py)
+  POST /api/project/<p>/midi/inspect?filename=   a MIDI file (raw body): its tracks, tempo, bar and GigaMIDI detectors
+  POST /api/project/<p>/midi/apply         {file, tracks:[{index, name, instrument, role, replace?}], offset_beats?, set_tempo?}
+  GET  /api/project/<p>/export/files       renders on disk (out/, midi/) and the stem count
+  GET  /api/project/<p>/export/midi?kind=written|performed   the score as a MIDI file (performed: the humanize engine)
+  GET  /api/project/<p>/export/stems.zip   every stem in one zip
+  GET  /api/project/<p>/export/file?path=  one file under out/, midi/, stems/ or reports/
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -75,6 +83,7 @@ import fxpanel  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
+import transfer  # noqa: E402
 import projects  # noqa: E402
 import rooms  # noqa: E402
 import session  # noqa: E402
@@ -94,10 +103,12 @@ class Handler(BaseHTTPRequestHandler):
         o = self.headers.get('Origin')
         return (not o) or bool(LOOPBACK.match(o))
 
-    def _send(self, code, body, ctype='application/json; charset=utf-8'):
+    def _send(self, code, body, ctype='application/json; charset=utf-8', headers=None):
         data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body, default=str).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type', ctype)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         o = self.headers.get('Origin')
@@ -184,6 +195,8 @@ class Handler(BaseHTTPRequestHandler):
         parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'upload':
             return self._guard(lambda: self._upload(parts[2]))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['midi', 'inspect']:
+            return self._guard(lambda: self._midi_in(parts[2]))
         self._guard(lambda: self._post(parts, self._body()))
 
     def _upload(self, pid):
@@ -195,6 +208,18 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         res = uploads.add_recording(pid, data, q)
         return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
+
+    def _midi_in(self, pid):
+        """A MIDI file as the raw request body (transfer.midi_inspect); its file name in ?filename=."""
+        n = int(self.headers.get('Content-Length') or 0)
+        if n > transfer.MAX_MIDI:
+            raise ValueError('the MIDI file is too large')
+        data = self.rfile.read(n) if n else b''
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        return self._send(200, transfer.midi_inspect(pid, data, q.get('filename', '')))
+
+    def _download(self, data, filename, ctype):
+        return self._send(200, data, ctype, {'Content-Disposition': f'attachment; filename="{filename}"'})
 
     def _get(self, parts):
         if parts[:1] == ['api']:
@@ -235,6 +260,19 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
                     return self._send(404, {'error': 'no such stem'})
                 return self._file(os.path.join(sd, parts[4]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'export':
+                pid, what = parts[2], parts[4]
+                if what == 'files':
+                    return self._send(200, transfer.files(pid))
+                if what == 'stems.zip':
+                    return self._download(*transfer.stems_zip(pid), 'application/zip')
+                if what == 'midi':
+                    return self._download(*transfer.midi_export(pid, (q.get('kind') or ['written'])[0],
+                                                                (q.get('score') or [None])[0]), 'audio/midi')
+                if what == 'file':
+                    data, name = transfer.download(pid, (q.get('path') or [''])[0])
+                    ctype = 'audio/wav' if name.endswith('.wav') else 'audio/midi' if name.endswith(('.mid', '.midi')) else 'application/octet-stream'
+                    return self._download(data, name, ctype)
             if len(parts) == 3 and parts[1] == 'jobs':
                 job = jobs.JOBS.get(parts[2])
                 if not job:
@@ -257,7 +295,8 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'check':
                 return self._send(200, designer.check(pid, body))
             if act == 'audition':
-                return self._send(200, designer.audition(pid, body), 'audio/wav')
+                wav, meta = designer.audition(pid, body, want_meta=True)
+                return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})
             if act == 'save':
                 res = designer.save(pid, body)
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
@@ -287,6 +326,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if parts == ['api', 'open']:
             return self._send(200, projects.open_path(body.get('path')))
+        if parts == ['api', 'projects', 'new']:
+            res = transfer.new_project(body)
+            return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['midi', 'apply']:
+            res = transfer.midi_apply(parts[2], body)
+            return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if len(parts) == 4 and parts[:2] == ['api', 'project']:
             pid, action = parts[2], parts[3]
             if action == 'forget':

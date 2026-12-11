@@ -1,0 +1,20 @@
+{
+  "_provenance": {
+    "source": "Lee, K. J. M., Ens, J., Adkins, S., Sarmento, P., Barthet, M., Pasquier, P. (2025). The GigaMIDI Dataset with Features for Expressive Music Performance Detection. Transactions of the International Society for Music Information Retrieval 8(1), 1-19. doi:10.5334/tismir.203",
+    "method": "Heuristics of the paper's section 4, written for this project from the paper's description (scripts/expressive_metrics.py). The NOMML level assignment (duple periods tpq/2^i -> 2i, triplet periods 2tpq/(3*2^i) -> 2i+1, i = 0..5, 12 = on no grid; median truncated) was checked against the authors' published loops_nomml/nomml.py. Nothing of the dataset (CC BY-NC 4.0) or of the repository's code is copied here.",
+    "thresholds": "Table 3 of the paper: per-heuristic threshold chosen by logistic regression with leave-one-out cross-validation on 361 non-expressive (ASAP-derived) + 361 expressive hand-labelled tracks, maximising P4. Classification accuracy from Table 6. These numbers were read from an extracted summary of Tables 3 and 6, not from a verbatim copy: check them against the paper before quoting them anywhere a decision rests on them.",
+    "open_points": [
+      "DNVR: 52 distinct velocities / 127 = 40.94 %, consistent with the 40.965 % threshold.",
+      "DNODR: the paper's 42 distinct onset deviations and its 4.175 % threshold are not consistent with a denominator of 480 (8.75 %); the paper's files vary in TPQN. This project counts distinct positions inside the beat (tick mod tpq) over tpq; at 480 tpq the 4.175 % line is about 20 distinct positions. Treat the DNODR verdict as approximate until the paper's exact deviation definition is read.",
+      "The paper describes the finest level as a 128th note in one place; the authors' code stops at the 32nd (levels 0-11). The code is followed."
+    ],
+    "fetched": "2026-12-11"
+  },
+  "thresholds": {
+    "nomml": {"level": 12, "p4": 0.9952, "accuracy": 1.0, "note": "median onset off every duple and triplet grid down to the 32nd"},
+    "dnvr": {"percent": 40.965, "distinct_velocities": 52, "p4": 0.7727, "accuracy": 0.834},
+    "dnodr": {"percent": 4.175, "distinct_onsets": 42, "p4": 0.9529, "accuracy": 0.982}
+  },
+  "few_notes": 16,
+  "_few_notes": "Not from the paper: below this many onsets the report says a ratio says little. It changes no verdict."
+}

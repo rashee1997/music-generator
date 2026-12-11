@@ -14,7 +14,7 @@
 // snap (Alt copies), a recorded clip's edges trim it, an empty drag selects the notes in a time range, Del removes,
 // double-click opens the part in the Editor. With Pan (the hand) a drag scrolls in time. Ctrl/Alt + wheel = zoom,
 // Shift + wheel = scroll in time, plain wheel over the lanes = scroll the parts. An audio file dropped on a lane or the
-// empty space below becomes a recorded part starting where it was dropped.
+// empty space below becomes a recorded part starting where it was dropped; a MIDI file opens the import (transfer.js).
 
 import { snapBeat } from './beats.js';
 import { HOP } from './mess.js';

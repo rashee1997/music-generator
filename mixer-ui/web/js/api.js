@@ -33,6 +33,15 @@ export const api = {
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),
   render: (id, opts) => call('POST', `/api/project/${id}/render`, opts || {}),
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
+  newProject: (body) => call('POST', '/api/projects/new', body),
+  exportFiles: (id) => call('GET', `/api/project/${id}/export/files`),
+  midiApply: (id, body) => call('POST', `/api/project/${id}/midi/apply`, body),
+  async midiInspect(id, file) {                    // a MIDI file as the raw body (transfer.py)
+    const res = await fetch(base + `/api/project/${id}/midi/inspect?filename=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': 'audio/midi' }, body: file });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || res.statusText);
+    return j;
+  },
   versions: (id) => call('GET', `/api/project/${id}/versions`),
   saveSidecar: (id, kind, data) => call('POST', `/api/project/${id}/sidecar`, { kind, data }),
   job: (jobId) => call('GET', `/api/jobs/${jobId}`),
@@ -73,7 +82,9 @@ export const api = {
     async audition(id, body) {                     // a WAV of the engine's render
       const res = await fetch(base + `/api/project/${id}/design/audition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }
-      return res.arrayBuffer();
+      const ab = await res.arrayBuffer();
+      try { ab.expressive = JSON.parse(res.headers.get('X-Expressive') || 'null'); } catch { ab.expressive = null; }   // GigaMIDI detectors of this take
+      return ab;
     },
   },
 };

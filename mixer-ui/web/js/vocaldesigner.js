@@ -14,6 +14,7 @@ import { h } from './strip.js';
 import { card, check, num, sel, text } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { stats as audStats, drawAudition } from './analysis.js';
+import { expressiveView } from './expressive.js';
 import { choose } from './ui.js';
 
 const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -184,12 +185,12 @@ export function createVocalDesigner(cb) {
     try {
       const key = JSON.stringify([P, ns, bpm]), t0 = performance.now();
       let buf = cache.get(key);
-      if (!buf) { const ctx = await cb.ctx(); buf = await ctx.decodeAudioData(await api.design.audition(cb.pid(), { kind: 'vocal', preset: P, notes: ns, bpm, role: P.role || 'melody' })); cache.set(key, buf); }
+      if (!buf) { const ctx = await cb.ctx(), wav = await api.design.audition(cb.pid(), { kind: 'vocal', preset: P, notes: ns, bpm, role: P.role || 'melody' }), meta = wav.expressive; buf = await ctx.decodeAudioData(wav); buf.expressive = meta; cache.set(key, buf); }
       const ctx = await cb.ctx(), s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
       s.onended = () => { if (playing === s) playing = null; };
       lastBuf = buf; drawAudition(aud, buf, '#ff6fa8');
       const a = audStats(buf), f = (v, d = 1) => (v == null ? '—' : v.toFixed(d));
-      readout.replaceChildren(...[['peak', `${f(a.peakDb)} dB`], ['rms', `${f(a.rmsDb)} dB`], ['attack', `${f(a.attackMs, 0)} ms`], ['brightness', `${f(a.centroidHz, 0)} Hz`], ['decay', a.decayS == null ? 'past the end' : `${f(a.decayS, 2)} s`]].map(([k, v]) => h('span', {}, `${k} `, h('b', {}, v))));
+      readout.replaceChildren(...[['peak', `${f(a.peakDb)} dB`], ['rms', `${f(a.rmsDb)} dB`], ['attack', `${f(a.attackMs, 0)} ms`], ['brightness', `${f(a.centroidHz, 0)} Hz`], ['decay', a.decayS == null ? 'past the end' : `${f(a.decayS, 2)} s`]].map(([k, v]) => h('span', {}, `${k} `, h('b', {}, v))), expressiveView(buf.expressive));
       info.textContent = `${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`;
     } catch (e) { info.textContent = ''; cb.toast(e.message, true); }
     busy = false;

@@ -46,9 +46,12 @@
       <form id="openform" title="Open a project folder (or a folder of projects) anywhere on this computer">
         <input id="openpath" placeholder="Open folder… e.g. ~/work/my_cue" spellcheck="false"><button>Open</button>
       </form>
+      <button id="newproject" title="Scaffold a new project next to the others and open it">＋ New project…</button>
       <button id="addaudio" title="Add a recorded part (WAV, FLAC, OGG, AIFF): or drop the file on the timeline">＋ Add a recorded part…</button>
       <input id="audiofile" type="file" accept="audio/*,.wav,.flac,.ogg,.aif,.aiff" hidden>
-      <button id="export" title="Download your edits as JSON">⇩ Export edits (JSON)</button>
+      <button id="importmidi" title="Bring the tracks of a MIDI file in as parts (or replace a part's notes): or drop the .mid on the timeline">＋ Import MIDI…</button>
+      <input id="midifile" type="file" accept=".mid,.midi,audio/midi" hidden>
+      <button id="export" title="MIDI as written or as performed, the stems, the mixes, the edits, a DAWproject">⇩ Export…</button>
       <button id="forget" title="Remove this project from the recent list (nothing is deleted)">⨯ Forget this project</button>
       <button id="telemetry" hidden title="Measure the stems so the warning lights use real audio">Measure stems</button>
     </div>
