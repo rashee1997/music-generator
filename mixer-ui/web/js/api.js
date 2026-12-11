@@ -48,6 +48,17 @@ export const api = {
       return ab;
     },
   },
+  sfx: {
+    catalog: (id) => call('GET', `/api/project/${id}/sfx/catalog`),
+    place: (id, body) => call('POST', `/api/project/${id}/sfx/place`, body),
+    async render(id, body, signal) {               // one hit as a WAV; ab.meta is the hit check and its levels (sfxdesign.py)
+      const res = await fetch(base + `/api/project/${id}/sfx/render`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+      if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }
+      const ab = await res.arrayBuffer();
+      try { ab.meta = JSON.parse(res.headers.get('X-Sfx') || 'null'); } catch { ab.meta = null; }
+      return ab;
+    },
+  },
   spatial: (id) => call('GET', `/api/project/${id}/spatial`),
   spatialSave: (id, body) => call('POST', `/api/project/${id}/spatial`, body),
   docs: (id) => call('GET', `/api/project/${id}/docs`),

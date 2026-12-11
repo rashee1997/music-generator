@@ -21,7 +21,7 @@ What it reads, and what it does when it is missing:
     presets/mix/*.json     the piece's mix: role levels, per-instrument EQ, send by role
     presets/spaces/*.json  the room (name, rt60) - for a comment and the spatial sidecar, never a device
     stems/*.wav + stems.json          audio clips at their real start_s/length_s
-    stems/components/*.wav + components.json   one part per ambience or biome layer
+    stems/components/*.wav + components.json   one part per ambience or biome layer, one clip per effects hit
     out/<project>.wav      the certified master, as a muted reference clip
     metadata.json          title and artist
 
@@ -123,7 +123,7 @@ def read_stems(project_dir):
 
 
 def read_components(project_dir):
-    """The ambience and biome parts (`stems/components/`): one track each, at their own start time."""
+    """The component parts (`stems/components/`) at their own start time: ambience and biome layers, and effects hits."""
     comp_dir = os.path.join(project_dir, 'stems', 'components')
     if not os.path.isdir(comp_dir):
         return []
@@ -136,7 +136,8 @@ def read_components(project_dir):
         out.append(dict(stem=stem, name=str(rec.get('part') or stem), track=str(rec.get('track') or ''),
                         path=path, start_s=float(rec.get('start_s') or 0.0),
                         duration_s=float(rec.get('length_s') or duration), rate=rate, channels=channels,
-                        spatial=dict(rec.get('spatial') or {}), kind=str(rec.get('kind') or '')))
+                        spatial=dict(rec.get('spatial') or {}), kind=str(rec.get('kind') or ''),
+                        sfx=str(rec.get('sfx') or '')))
     return out
 
 
@@ -311,7 +312,7 @@ def build(project_dir, score=None):
                   fx=list(spec.get('fx') or []),
                   library_profile=spec.get('library_profile'),
                   spatial=dict(spatial or spec.get('spatial') or {}),
-                  audio=[], notes=list(notes or []), comment=comment, role_source='score' if spec else 'default')
+                  audio=[audio_ref] if audio_ref else [], notes=list(notes or []), comment=comment, role_source='score' if spec else 'default')
         tracks.append(tr)
         by_name[key] = tr
         return tr
@@ -329,6 +330,12 @@ def build(project_dir, score=None):
                                                            duration_s=stem['duration_s'], rate=stem['rate'],
                                                            channels=stem['channels'], kind='stem'))
     for comp in comps:
+        if comp['kind'] == 'sfx_hit':            # an effects part's hits: one track of clips, as a DAW holds one-shots
+            add_track(f"{comp['track'] or 'sfx'} - hits", 'fx', f"sfx:{comp['sfx']}" if comp['sfx'] else 'sfx',
+                      audio_ref=dict(path=comp['path'], start_s=comp['start_s'], duration_s=comp['duration_s'],
+                                     rate=comp['rate'], channels=comp['channels'], kind='component'),
+                      spatial=comp['spatial'], comment=f"each hit of {comp['track'] or 'an effects part'} as a clip")
+            continue
         label = f"{comp['track'] or 'ambience'} - {comp['name']}"
         add_track(label, 'environment', f"env:{comp['name']}",
                   audio_ref=dict(path=comp['path'], start_s=comp['start_s'], duration_s=comp['duration_s'],

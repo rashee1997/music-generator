@@ -15,6 +15,8 @@ import { createStudio } from './studio.js';
 import { createProjectView } from './projectview.js';
 import { createPresetsView } from './presetsview.js';
 import { createVocalDesigner } from './vocaldesigner.js';
+import { createSfxDesigner } from './sfxdesigner.js';
+import { installScrollHints } from './scrollhint.js';
 import { createFxPanel } from './fxpanel.js';
 import { detect, frames } from './mess.js';
 import { propose } from './fixes.js';
@@ -714,6 +716,42 @@ const txCb = {
   exportEdits: () => exportEdits(), dawExport: () => dawExport(),
 };
 const isMidi = (f) => /\.midi?$/i.test(f.name || '') || f.type === 'audio/midi';
+// ------------------------------------------------------------------------------------------------ sound effects
+// A hit placed on the SFX lane: into a part that already plays that effect (a note edit, like any other), or as a new
+// effects part written into the score by the server (sfxdesign.place) and loaded at once.
+async function placeSfx(sfx, sec, lenS, into) {
+  const b = clock.beat(Math.max(0, sec)), d = Math.max(0.05, clock.beat(sec + (lenS || 1)) - b);
+  const t = into && st.S.tracks.find((x) => x.name === into);
+  if (t) { setNotes(t, [...notesBeats(t), { t: b, d, p: 60, v: 100, idx: null }], `a ${sfx} hit at ${clock.label(b)}`); select(t); return; }
+  try {
+    const r = await api.sfx.place(st.pid, { sfx, at_beats: +b.toFixed(4), d_beats: +d.toFixed(4), score: st.S.score_file });
+    await openProjectQuiet(r.part);
+    toast(`${r.part}: a new effects part with one ${sfx} hit. ${r.note}`);
+  } catch (e) { toast(e.message, true); }
+}
+async function sfxAddDialog(sec) {
+  if (!st.S) return;
+  let cat;
+  try { cat = await api.sfx.catalog(st.pid); } catch (e) { toast(e.message, true); return; }
+  const parts = st.S.tracks.filter((t) => /^sfx:/.test(t.instrument || ''));
+  const sel = h('select', {}, ...cat.items.map((it) => h('option', { value: it.name }, `${it.name} · ${it.way || ''}${it.origin === 'project' ? ' ●' : ''}`)));
+  const cur = parts.find((t) => t.name === st.selected); if (cur) sel.value = cur.instrument.slice(4);
+  const len = h('input', { type: 'number', min: 0.05, max: 20, step: 0.05, value: 1 });
+  const into = h('select', {});
+  const fill = () => {
+    const same = parts.filter((t) => t.instrument === `sfx:${sel.value}`);
+    into.replaceChildren(h('option', { value: '' }, 'a new effects part'), ...same.map((t) => h('option', { value: t.name }, `the part ${t.name}`)));
+    if (same.some((t) => t.name === st.selected)) into.value = st.selected;
+    const it = cat.items.find((x) => x.name === sel.value); if (it && it.seconds) len.value = it.seconds;
+  };
+  sel.addEventListener('change', fill); fill();
+  const body = h('div', { class: 'col' },
+    h('p', {}, `At ${clock.label(clock.beat(sec))} (${sec.toFixed(2)} s). Each hit renders as its own component stem.`),
+    h('label', {}, 'Effect ', sel), h('label', {}, 'Length s ', len), h('label', {}, 'Into ', into));
+  const r = await choose('Place a sound effect', body, [{ label: 'Cancel', value: null }, { label: 'Design a new one…', value: 'design' }, { label: 'Place', value: 'place', primary: true }]);
+  if (r === 'design') { studio.open('sfx', { way: 'scene' }); return; }
+  if (r === 'place') await placeSfx(sel.value, sec, Number(len.value) || 1, into.value || null);
+}
 const addRecording = (file, atSec) => (isMidi(file) ? importMidi(file, { ...txCb, beat: () => clock.beat(atSec ?? audio.position()) }) : addRecordingTo(file, atSec, {
   session: () => st.S, pid: () => st.pid, clock: () => clock, openProjectQuiet,
   openEditor: (name) => openEditor(st.S.tracks.find((t) => t.name === name)),
@@ -806,6 +844,18 @@ async function main() {
     onSolo: toggleSolo,
     scenes: scenesNow,
     onRoomEdit: (sc) => studio && st.S.space && st.S.space.name && studio.open('room', { from: st.S.space.name, scene: sc.index, label: sc.label }),
+    // the SFX lane: a hit opens its effect in the SFX designer; a double-click on empty lane places one
+    onSfxOpen: (t) => studio && studio.open('sfx', { from: t.instrument.slice(4) }),
+    onSfxAdd: (sec) => sfxAddDialog(sec),
+    // the FX lane: a span opens the part's fx; dragging the project's own span retimes it
+    onOpenFx: (t) => { select(t); showDock('fx'); },
+    onFxRetime: (t, j, a, b) => {
+      const chain = JSON.parse(JSON.stringify(valuesOf(t).fx_mix || []));
+      if (!chain[j]) return;
+      chain[j].start_s = a; chain[j].end_s = b;
+      edit(t, { fx_mix: chain }, { rebuild: true }); commit(); timeline.draw();
+      $('dockhint').textContent = `${t.name}: ${chain[j].type || chain[j].name || 'fx'} now ${a}–${b} s`;
+    },
   });
   audio.pathOf = pathOfTrack; audio.scenesOf = scenesNow;
   const selT = () => st.S && st.S.tracks.find((x) => x.name === st.selected);
@@ -865,6 +915,10 @@ async function main() {
   const vocalDesigner = createVocalDesigner(Object.assign({}, stCb, {
     onSaved: async (r, body) => { if (body.assign || body.add_track) await openProjectQuiet(body.assign || body.add_track.name); },
   }));
+  const sfxDesigner = createSfxDesigner(Object.assign({}, stCb, {
+    onSaved: async (n) => { if (st.S && st.S.tracks.some((t) => t.instrument === `sfx:${n}`)) await openProjectQuiet(st.selected); },
+    placeAt: (n, len) => { studio.close && studio.close(); placeSfx(n, audio.position(), len); },
+  }));
   const projectView = createProjectView(Object.assign({}, stCb, {
     onSaved: async (kind) => { if (kind === '__spatial__' || kind === 'performance') await openProjectQuiet(st.selected); },
   }));
@@ -872,15 +926,17 @@ async function main() {
     openDesigner: (id, name) => studio.open(id, { from: name }),
     onSaved: async () => { await openProjectQuiet(st.selected); },
   }));
-  studio = createStudio({ presets: presetsView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, project: projectView }, {
+  studio = createStudio({ presets: presetsView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, sfx: sfxDesigner, project: projectView }, {
     onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
     onClose: () => { layout(); },
   });
+  installScrollHints();
   const selVocal = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && t.preset && t.preset.kind === 'vocals' ? t.instrument : null; };
   const selPreset = () => {                 // the selected part's own preset, when it has one
     const t = st.S && st.S.tracks.find((x) => x.name === st.selected), k = t && t.preset && t.preset.kind, p = k && t.preset.path;
     return p ? { kind: k, name: p.split('/').pop().replace(/\.json$/, '') } : null;
   };
+  const selSfx = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && /^sfx:/.test(t.instrument || '') ? t.instrument.slice(4) : null; };
   const selEnv = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && /^env:/.test(t.instrument || '') ? t.instrument.slice(4) : null; };
   const dm = $('designmenu'), dmb = dm.querySelector('.menubody');
   dm.addEventListener('toggle', () => {
@@ -894,6 +950,7 @@ async function main() {
       item('Ambience', env ? `the selected part: ${env}` : 'an environment or a biome', () => studio.open('ambience', env ? { from: env } : null)),
       item('Instrument', 'a hybrid or a physical model', () => studio.open('instrument')),
       item('Vocal', selVocal() ? `the selected part: ${selVocal()}` : 'a voice or a choir', () => studio.open('vocal', selVocal() ? { from: selVocal() } : null)),
+      item('SFX', selSfx() ? `the selected part: ${selSfx()}` : 'a one-hit effect: a scene, a model, a recipe', () => studio.open('sfx', selSfx() ? { from: selSfx() } : null)),
       h('div', { class: 'lm-head' }, 'The project'),
       item('Delivery & space', 'deliverables, binaural / ambisonic / speakers', () => studio.open('project', { kind: '__spatial__' })),
       item('Direction & performance', 'sheet, brief, notes plan, emotion arc, performance', () => studio.open('project', { kind: 'direction_sheet', file: 'direction/direction_sheet.json', label: 'Direction sheet' })));

@@ -607,9 +607,6 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
    and on a narrow screen the columns stack and the whole view scrolls */
 #studio .rd-left, #studio .rd-mid, #studio .ad-mid, #studio .rd-right, #studio .ds-col, .st-head {
   scrollbar-width: thin; scrollbar-color: #3a4262 transparent; overscroll-behavior: contain; }
-#studio ::-webkit-scrollbar { width: 9px; height: 9px; }
-#studio ::-webkit-scrollbar-thumb { background: #3a4262; border-radius: 5px; } #studio ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
-#studio ::-webkit-scrollbar-track { background: transparent; }
 #studio .rd-left > *, #studio .rd-mid > *, #studio .ad-mid > *, #studio .ds-col > * { flex-shrink: 0; }
 #studio .ds-left > .ds-from { flex-shrink: 1; }
 .st-head { overflow-x: auto; overflow-y: hidden; } .st-head > * { flex-shrink: 0; } .st-head .st-what { flex-shrink: 1; }
@@ -674,3 +671,37 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 .pz-wave { width: 100%; height: 70px; border-radius: 6px; display: block; margin: 4px 0; }
 .pz-chart { width: 100%; max-width: 640px; height: 170px; }
 .note.bad { color: var(--bad); } .note.warn { color: var(--warn); }
+/* the SFX designer (sfxdesigner.js) */
+.sx-new { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 6px; }
+.sx-way { display: inline-flex; gap: 2px; }
+.sx-w { font-size: 11px; padding: 2px 8px; border-radius: 10px; color: var(--dim, #8a93b8); border: 1px solid var(--line); }
+.sx-w.on { color: #121729; background: #ffb86b; border-color: #ffb86b; }
+.sx-level { display: flex; flex-wrap: wrap; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 12px; }
+.sx-num { width: 72px; }
+.sx-box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; display: flex; flex-direction: column; gap: 5px; }
+.sx-box > button.ds-x { align-self: flex-start; }
+.sx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+.sx-row > b { min-width: 70px; }
+.sx-card { border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.sx-more { font-size: 11px; }
+.sx-more[open] { flex-basis: 100%; }
+.sx-strip { width: 100%; max-width: 560px; border-radius: 4px; }
+.sx-all { margin-top: 8px; }
+.sx-all > summary { cursor: pointer; color: var(--dim, #8a93b8); }
+.sx-takes { display: flex; gap: 4px; margin: 4px 0; }
+.sx-meters { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--dim, #8a93b8); margin: 4px 0; }
+
+/* Scrolling you can see. A panel that holds more than it shows has a scrollbar that is always drawn (macOS overlay
+   scrollbars hide until a scroll, so a cut-off panel looked like UI spilling past the window), and its bottom edge
+   fades while there is more below (scrollhint.js sets .sh-below). Chromium and Safari draw the ::-webkit-scrollbar bars
+   only when scrollbar-width / scrollbar-color are left at auto; Firefox keeps the thin standard bars set above. */
+@supports selector(::-webkit-scrollbar) { * { scrollbar-width: auto !important; scrollbar-color: auto !important; } }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, .035); }
+::-webkit-scrollbar-thumb { background: #4d5785; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; min-height: 28px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+.sh-below {
+  -webkit-mask: linear-gradient(#000, #000) right / 14px 100% no-repeat, linear-gradient(to bottom, #000 calc(100% - 40px), rgba(0, 0, 0, .15));
+          mask: linear-gradient(#000, #000) right / 14px 100% no-repeat, linear-gradient(to bottom, #000 calc(100% - 40px), rgba(0, 0, 0, .15));
+}

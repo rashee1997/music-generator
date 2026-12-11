@@ -1,0 +1,320 @@
+// sfxdesigner.js - the SFX view of the studio: one-hit effects designed and heard through the engine.
+//   left    the sfx presets (● the project's own, ○ shipped; the parts that play each) and New: a scene, a model, a
+//           spec or a generator
+//   middle  the hit: its name, how it is made (a physical scene of objects and interactions, a sound model's voices,
+//           a spec of layers, or a built-in generator), its length and level, then the whole preset as a form
+//   right   takes (the score plays hit i with seed + i, so four takes are four hits in a row), Live, the waveform and
+//           the spectrum of the take, the hit check (sfx.acceptable: length, silence, crest, clicks), the engine's
+//           check of the preset, and Place at the playhead (a new effects part, its own stem and a component per hit)
+// Saving writes presets/sfx/<name>.json through presetlib (a shipped preset is never written).
+import { api } from './api.js';
+import { h } from './strip.js';
+import { choose, toast } from './ui.js';
+import { treeForm } from './treeform.js';
+
+const WAYS = [['scene', 'Scene', 'objects of real materials and what happens to them (phys_core)'],
+  ['model', 'Model', 'excitations into resonators, voice by voice (sound_model)'],
+  ['spec', 'Spec', 'layers of noise, glides, tones and clicks'],
+  ['generator', 'Generator', 'one of the built-in recipes']];
+const LEVEL = [['seconds', 'Length s', 0.05, 20, 0.05], ['gain_db', 'Gain dB', -40, 12, 0.5], ['hp', 'High-pass Hz', 0, 2000, 10],
+  ['lp', 'Low-pass Hz', 0, 20000, 100], ['fade_out_s', 'Fade out s', 0, 5, 0.01], ['pan', 'Pan', -1, 1, 0.05]];
+
+export function createSfxDesigner(cb) {
+  const el = h('div', { class: 'rd pz sx' });
+  const left = h('div', { class: 'rd-left' }), mid = h('div', { class: 'rd-mid' }), right = h('div', { class: 'rd-right' });
+  el.append(left, mid, right);
+  let cat = null, pid = null, cur = null, P = null, saved = null, name = '', fresh = false, problems = [];
+  let live = true, take = 1, buf = null, meta = null, busy = false, err = '', playing = null, abort = null, tLive = null, tCheck = null, seq = 0;
+
+  const view = {
+    el, label: 'SFX', noun: 'Effect', hint: 'One-hit effects: a physical scene, a model, a spec or a recipe, heard as the score plays it',
+    title: () => (P ? name || 'new effect' : ''),
+    dirty: () => P != null && !fresh && (JSON.stringify(P) !== saved || name !== cur),
+    isNew: () => fresh,
+    status: () => ({ problems: problems.length }),
+    async show(arg) {
+      await ensure();
+      if (arg && arg.from && arg.from !== cur) await pick(arg.from);
+      else if (arg && arg.way) startNew(arg.way);
+      draw();
+    },
+    hide() { stop(); },
+    revert() { if (saved != null) { P = JSON.parse(saved); name = cur; changed(true); } },
+    reset() { cat = null; pid = null; cur = null; P = null; saved = null; problems = []; buf = null; meta = null; },
+    save,
+    onKey(e) { if (e.code === 'Space') { e.preventDefault(); playing ? stop() : play(); } },
+  };
+
+  async function ensure() {
+    if (cat && pid === cb.pid()) return;
+    pid = cb.pid(); cat = await api.sfx.catalog(pid);
+  }
+  const wayOf = (p) => ['scene', 'model', 'spec', 'generator'].find((k) => p && p[k] != null) || null;
+
+  async function leave() {
+    if (!view.dirty()) return true;
+    const r = await choose('Unsaved changes', h('p', {}, `Effect "${name}" has changes that are not saved.`), [
+      { label: 'Stay', value: 'stay' }, { label: 'Discard changes', value: 'discard', danger: true }, { label: 'Save', value: 'save', primary: true }]);
+    if (r === 'save') return save();
+    return r === 'discard';
+  }
+  async function pick(n) {
+    if (!(await leave())) return;
+    stop(); buf = null; meta = null; err = '';
+    try {
+      const r = await api.presets.open(pid, 'sfx', n);
+      P = r.preset; saved = JSON.stringify(P); cur = n; name = n; fresh = false; problems = r.problems || [];
+    } catch (e) { toast(e.message, true); }
+    draw(); cb.update();
+    if (live) hear();
+  }
+  async function startNew(way) {
+    if (!(await leave())) return;
+    stop(); buf = null; meta = null; err = '';
+    P = JSON.parse(JSON.stringify(cat.starters[way])); saved = null; cur = null; fresh = true; problems = [];
+    let n = `my_${way}`, i = 2; while (cat.items.some((x) => x.name === n)) n = `my_${way}_${i++}`;
+    name = n; draw(); cb.update(); if (live) hear();
+  }
+
+  async function save() {
+    if (!P || !name) return false;
+    try {
+      const r = await api.presets.save(pid, { kind: 'sfx', name, preset: P, from: cur || name });
+      problems = r.problems || []; toast(`Saved ${r.file}${r.backup ? ` (old file in ${r.backup})` : ''}`);
+      cat = await api.sfx.catalog(pid);
+      cur = name; fresh = false; saved = JSON.stringify(P); draw(); cb.update();
+      if (cb.onSaved) cb.onSaved(name);
+      return true;
+    } catch (e) { toast(e.message, true); return false; }
+  }
+
+  function changed(redraw) {
+    if (fresh) fresh = false;                     // a starter that is edited is a design with changes
+    cb.update(); drawLeft();
+    if (redraw) drawMid();
+    clearTimeout(tCheck); tCheck = setTimeout(recheck, 350);
+    if (live) { clearTimeout(tLive); tLive = setTimeout(hear, 600); }
+  }
+  async function recheck() {
+    if (!P) return;
+    const my = ++seq;
+    try { const r = await api.presets.check(pid, { kind: 'sfx', name: name || 'x', preset: P }); if (my === seq) { problems = r.problems; drawRight(); cb.update(); } } catch { /* said on save */ }
+  }
+
+  // ---------------------------------------------------------------------------------------------- sound
+  async function hear() {
+    if (!P) return;
+    if (abort) abort.abort();
+    abort = new AbortController();
+    busy = true; err = ''; drawRight();
+    try {
+      const wav = await api.sfx.render(pid, { preset: P, name, seed: take }, abort.signal);
+      meta = wav.meta; buf = await cb.ctx().decodeAudioData(wav);
+      busy = false; drawRight(); play();
+    } catch (e) { if (e.name !== 'AbortError') { busy = false; err = e.message; drawRight(); } }
+  }
+  function play() {
+    if (!buf) { hear(); return; }
+    stop(); cb.stopMain();
+    const ctx = cb.ctx(), s = ctx.createBufferSource();
+    s.buffer = buf; s.connect(ctx.destination); s.start();
+    s.onended = () => { if (playing === s) { playing = null; drawPlay(); } };
+    playing = s; drawPlay();
+  }
+  function stop() { if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } drawPlay(); }
+
+  // ---------------------------------------------------------------------------------------------- drawing
+  function draw() { drawLeft(); drawMid(); drawRight(); }
+
+  function drawLeft() {
+    if (!cat) { left.replaceChildren(); return; }
+    const news = h('div', { class: 'sx-new' }, h('span', { class: 'pz-gl' }, 'New'),
+      ...WAYS.map(([w, l, t]) => h('button', { class: 'pz-k', title: t, onclick: () => startNew(w) }, l)));
+    const rows = cat.items.map((it) => {
+      const on = cur === it.name, parts = cat.used[it.name] || [];
+      return h('button', { class: `rd-item${on ? ' on' : ''}`, title: it.summary || '', onclick: () => pick(it.name) },
+        h('b', {}, h('span', { class: `pz-o ${it.origin}` }, it.origin === 'project' ? '●' : '○'), ' ', it.name,
+          on && view.dirty() ? h('span', { class: 'rd-star' }, ' ●') : '', h('span', { class: 'sub' }, `  ${it.way || ''}`)),
+        parts.length ? h('span', { class: 'sub' }, `played by ${parts.join(', ')}`) : it.summary ? h('span', { class: 'sub' }, it.summary) : '');
+    });
+    left.replaceChildren(news, h('div', { class: 'pz-list' }, ...rows));
+    const on = left.querySelector('.rd-item.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
+
+  const opts = (xs, v) => xs.map((x) => h('option', { value: x, selected: x === v || undefined }, x));
+  function sel(xs, v, on, title) {
+    const s = h('select', { title: title || '' }, ...opts(xs.includes(v) || v == null ? xs : [v, ...xs], v));
+    s.addEventListener('change', () => on(s.value));
+    return s;
+  }
+  function num(v, lo, hi, step, on, title) {
+    const i = h('input', { type: 'number', value: v ?? '', min: lo, max: hi, step, title: title || '', class: 'sx-num' });
+    i.addEventListener('keydown', (e) => e.stopPropagation());
+    i.addEventListener('change', () => on(i.value === '' ? null : Number(i.value)));
+    return i;
+  }
+
+  function drawMid() {
+    if (!P) {
+      mid.replaceChildren(h('div', { class: 'note' }, 'Choose an effect on the left, or start a new one: a scene of real materials, a model, a spec of layers, or a built-in recipe.'));
+      return;
+    }
+    const nm = h('input', { class: 'pz-name', value: name, spellcheck: 'false', title: 'Save under this name (a new name makes a new preset)' });
+    nm.addEventListener('input', () => { name = nm.value.trim(); cb.update(); });
+    nm.addEventListener('keydown', (e) => e.stopPropagation());
+    const way = wayOf(P);
+    const head = h('div', { class: 'pz-head' }, h('span', { class: 'pz-kind' }, 'sfx'), nm,
+      h('span', { class: 'sx-way' }, ...WAYS.map(([w, l, t]) => h('span', { class: `sx-w${w === way ? ' on' : ''}`, title: t }, l))));
+    const level = h('div', { class: 'sx-level' }, ...LEVEL.map(([k, l, lo, hi, st]) => h('label', {}, l, ' ',
+      num(P[k], lo, hi, st, (v) => { if (v == null) delete P[k]; else P[k] = v; changed(false); }))));
+    mid.replaceChildren(head, level, wayEditor(way),
+      h('details', { class: 'sx-all' }, h('summary', {}, 'The whole preset'), treeForm(P, { onChange: () => changed(false), openDepth: 1 })));
+  }
+
+  function wayEditor(way) {
+    if (way === 'generator') {
+      return h('div', { class: 'sx-box' }, h('div', { class: 'rd-vt' }, 'Recipe'),
+        sel(cat.generators, P.generator, (v) => { P.generator = v; changed(false); }, 'a built-in recipe of sfx.py'),
+        h('div', { class: 'note' }, 'A recipe takes no parameters: its colour comes from Length, the filters and the fx chain. For a sound of its own, start a Scene or a Model.'));
+    }
+    if (way === 'scene') return sceneEditor(P.scene);
+    if (way === 'spec') return layersEditor(P.spec, 'layers', cat.spec_layers);
+    if (way === 'model') return layersEditor(P.model, 'voices', null);
+    return h('div', { class: 'note' }, 'This preset names no way of making its sound (scene, model, spec or generator): add one in the whole preset below.');
+  }
+
+  // a scene: objects (material + shape) and a timeline of interactions on them
+  function sceneEditor(S) {
+    S.objects = S.objects || {}; S.timeline = S.timeline || [];
+    const names = Object.keys(S.objects);
+    const objRows = names.map((on) => {
+      const o = S.objects[on]; o.geometry = o.geometry || {};
+      return h('div', { class: 'sx-row' }, h('b', {}, on),
+        h('label', {}, 'material ', sel(cat.materials, o.material, (v) => { o.material = v; changed(false); })),
+        h('label', {}, 'shape ', sel(cat.shapes, o.geometry.shape, (v) => { o.geometry.shape = v; changed(false); })),
+        h('label', {}, 'modes ', num(o.modes, 1, 64, 1, (v) => { if (v == null) delete o.modes; else o.modes = v; changed(false); })),
+        h('button', { class: 'ds-x', title: 'Remove this object', onclick: () => { delete S.objects[on]; S.timeline = S.timeline.filter((e) => e.target !== on); changed(true); } }, '✕'));
+    });
+    const addObj = h('button', { class: 'ds-x', onclick: () => {
+      let n = 'object', i = 2; while (S.objects[n]) n = `object${i++}`;
+      S.objects[n] = { material: cat.materials[0], geometry: { shape: 'plate', width_m: 0.3, thickness_m: 0.01 } }; changed(true);
+    } }, '＋ object');
+    const evRows = S.timeline.map((e, i) => h('div', { class: 'sx-row' },
+      h('label', {}, 'at ', num(e.at, 0, 60, 0.01, (v) => { e.at = v || 0; changed(false); }), ' s'),
+      sel(cat.interactions, e.interaction, (v) => { e.interaction = v; changed(false); }),
+      h('label', {}, 'on ', sel(names, e.target, (v) => { e.target = v; changed(false); })),
+      h('details', { class: 'sx-more' }, h('summary', {}, 'more'), treeForm(e, { onChange: () => changed(false), skip: new Set(['at', 'interaction', 'target']), openDepth: 0 })),
+      h('button', { class: 'ds-x', title: 'Remove this event', onclick: () => { S.timeline.splice(i, 1); changed(true); } }, '✕')));
+    const addEv = h('button', { class: 'ds-x', disabled: !names.length || undefined, onclick: () => {
+      const last = S.timeline[S.timeline.length - 1];
+      S.timeline.push({ at: last ? Math.round((Number(last.at || 0) + 0.1) * 100) / 100 : 0.05, interaction: 'impact', target: names[0], velocity_m_s: 1.5 }); changed(true);
+    } }, '＋ event');
+    const tl = timelineStrip(S);
+    return h('div', { class: 'sx-box' }, h('div', { class: 'rd-vt' }, 'Objects ', h('span', { class: 'sub' }, '(materials from phys_core; geometry and the rest under "The whole preset")')),
+      ...objRows, addObj, h('div', { class: 'rd-vt' }, 'What happens'), tl, ...evRows, addEv);
+  }
+
+  // the scene's events on a strip, one row per object
+  function timelineStrip(S) {
+    const names = Object.keys(S.objects), W = 560, RH = 16, H = Math.max(1, names.length) * RH + 14;
+    const len = Number(S.seconds || P.seconds || 2), c = h('canvas', { class: 'sx-strip', width: W, height: H });
+    const g = c.getContext('2d');
+    g.fillStyle = '#121729'; g.fillRect(0, 0, W, H); g.font = '10px sans-serif';
+    names.forEach((n, j) => { g.fillStyle = '#5b6488'; g.fillText(n, 4, j * RH + 12); });
+    for (const e of S.timeline) {
+      const j = names.indexOf(e.target), x = 80 + (W - 90) * Math.min(1, Number(e.at || 0) / len);
+      const dur = Number(e.duration_s || e.seconds || 0), w = Math.max(3, (W - 90) * dur / len);
+      g.fillStyle = `hsl(${(cat.interactions.indexOf(e.interaction) * 37) % 360} 70% 62%)`;
+      g.fillRect(x, Math.max(0, j) * RH + 3, w, RH - 6);
+    }
+    g.fillStyle = '#8a93b8'; g.fillText(`${len} s`, W - 30, H - 2);
+    return c;
+  }
+
+  // a spec's layers or a model's voices: one card each (kind select where it has one), the rest as a form
+  function layersEditor(S, key, kinds) {
+    S[key] = S[key] || [];
+    const rows = S[key].map((L, i) => h('div', { class: 'sx-card' },
+      h('div', { class: 'sx-row' }, h('b', {}, L.name || `${key.slice(0, -1)} ${i + 1}`),
+        kinds ? sel(kinds, L.kind, (v) => { L.kind = v; changed(false); }) : '',
+        h('label', {}, 'gain ', num(L.gain, 0, 4, 0.05, (v) => { if (v == null) delete L.gain; else L.gain = v; changed(false); })),
+        h('button', { class: 'ds-x', title: 'Duplicate', onclick: () => { S[key].splice(i + 1, 0, JSON.parse(JSON.stringify(L))); changed(true); } }, '⧉'),
+        h('button', { class: 'ds-x', title: 'Remove', onclick: () => { S[key].splice(i, 1); changed(true); } }, '✕')),
+      treeForm(L, { onChange: () => changed(false), skip: new Set(['kind', 'gain', 'name']), openDepth: 1 })));
+    const add = h('button', { class: 'ds-x', onclick: () => {
+      S[key].push(kinds ? { kind: kinds[0], gain: 0.5, env: { attack: 0.005, decay: 0.2 } } : JSON.parse(JSON.stringify(cat.starters.model.model.voices[0]))); changed(true);
+    } }, `＋ ${key.slice(0, -1)}`);
+    return h('div', { class: 'sx-box' }, h('div', { class: 'rd-vt' }, key === 'layers' ? 'Layers' : 'Voices'), ...rows, add);
+  }
+
+  const playBtn = h('button', { class: 'primary', onclick: () => (playing ? stop() : play()) }, '▶ Play');
+  function drawPlay() { playBtn.textContent = playing ? '■ Stop' : busy ? '… rendering' : '▶ Play'; }
+
+  function drawRight() {
+    if (!P) { right.replaceChildren(); return; }
+    const lv = h('input', { type: 'checkbox', checked: live });
+    lv.addEventListener('change', () => { live = lv.checked; if (live) hear(); });
+    const takes = h('span', { class: 'sx-takes', title: 'The score plays hit i with seed + i: these are four hits in a row' },
+      ...[1, 2, 3, 4].map((s) => h('button', { class: `pz-k${s === take ? ' on' : ''}`, onclick: () => { take = s; drawRight(); hear(); } }, `take ${s}`)));
+    const m = meta;
+    const kids = [h('div', { class: 'panelhead' }, 'Hear it'),
+      h('div', { class: 'pz-ctl' }, playBtn, h('label', { title: 'Every change renders through the engine and plays' }, lv, ' Live'),
+        h('button', { class: 'ds-x', onclick: hear, title: 'Render again' }, '↻')),
+      takes, wave(), spectrum(), err ? h('div', { class: 'note bad' }, err) : '',
+      m ? h('div', { class: 'sx-meters' },
+        h('span', {}, `${m.length_s} s`), h('span', {}, `peak ${m.peak_db} dBFS`), h('span', {}, `RMS ${m.rms_db} dBFS`),
+        h('span', { title: 'peak / RMS' }, `crest ${m.crest}`), h('span', { title: 'spectral centroid' }, `centre ${m.centroid_hz} Hz`)) : '',
+      m ? h('div', { class: `note ${m.ok ? 'ok' : 'bad'}` }, m.ok ? '✓ The hit check passes (length, silence, crest, clicks).' : `✕ Hit check: ${m.why}`) : '',
+      h('div', { class: 'panelhead' }, 'Engine check'),
+      problems.length ? h('ul', { class: 'pv-checks' }, ...problems.map((p) => h('li', { class: 'bad' }, p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''))))
+        : h('div', { class: 'note ok' }, '✓ presets.py validate finds nothing wrong with it.'),
+      h('div', { class: 'panelhead' }, 'Use it'),
+      h('button', { class: 'primary', disabled: !cb.placeAt || undefined, title: 'A new effects part with one hit of this effect at the playhead (save first)', onclick: place }, '＋ Place at the playhead'),
+      h('div', { class: 'note' }, 'An effects part renders as its own stem, and every hit of it as a component (stems/components/<part>__hitNN.wav). Hits are moved on the timeline\'s SFX lane.')];
+    right.replaceChildren(...kids);
+    drawPlay();
+  }
+
+  async function place() {
+    if (fresh || view.dirty() || !cur) { if (!(await save())) return; }
+    if (cb.placeAt) cb.placeAt(cur, P.seconds || 2);
+  }
+
+  function wave() {
+    const W = 300, H = 70, c = h('canvas', { class: 'pz-wave', width: W, height: H }), g = c.getContext('2d');
+    g.fillStyle = '#121729'; g.fillRect(0, 0, W, H);
+    if (!buf) { g.fillStyle = '#5b6488'; g.font = '11px sans-serif'; g.fillText(busy ? 'rendering…' : 'not rendered yet', 10, H / 2 + 4); return c; }
+    const d = buf.getChannelData(0), step = Math.max(1, Math.floor(d.length / W)), env = new Float32Array(W);
+    for (let x = 0; x < W; x++) { let mx = 0; for (let i = x * step; i < Math.min(d.length, (x + 1) * step); i++) mx = Math.max(mx, Math.abs(d[i])); env[x] = mx; }
+    const peak = Math.max(1e-6, ...env);
+    g.fillStyle = busy ? '#3d4670' : '#ffb86b';
+    env.forEach((mx, x) => { const y = Math.max(1, mx / peak * (H - 8)); g.fillRect(x, (H - y) / 2, 1, y); });
+    return c;
+  }
+
+  // the take's magnitude spectrum on a log frequency axis (one DFT of the loudest 4096 samples)
+  function spectrum() {
+    const W = 300, H = 70, c = h('canvas', { class: 'pz-wave', width: W, height: H }), g = c.getContext('2d');
+    g.fillStyle = '#121729'; g.fillRect(0, 0, W, H);
+    if (!buf) return c;
+    const d = buf.getChannelData(0), N = 4096, sr = buf.sampleRate;
+    let at = 0, mx = 0; for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > mx) { mx = Math.abs(d[i]); at = i; }
+    const s0 = Math.max(0, Math.min(d.length - N, at - N / 4)), x = new Float32Array(N);
+    for (let i = 0; i < N; i++) x[i] = (d[s0 + i] || 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+    const lo = Math.log(30), hi = Math.log(sr / 2), db = new Float32Array(W);
+    for (let px = 0; px < W; px++) {           // one bin per pixel, read straight from a DFT at that frequency
+      const f = Math.exp(lo + (hi - lo) * px / (W - 1)), w = 2 * Math.PI * f / sr;
+      let re = 0, im = 0; for (let i = 0; i < N; i += 2) { re += x[i] * Math.cos(w * i); im -= x[i] * Math.sin(w * i); }
+      db[px] = 20 * Math.log10(Math.hypot(re, im) + 1e-9);
+    }
+    const top = Math.max(...db);
+    g.strokeStyle = '#7aa2ff'; g.beginPath();
+    db.forEach((v, px) => { const y = Math.min(H - 12, (top - v) / 60 * (H - 12)); px ? g.lineTo(px, y + 2) : g.moveTo(px, y + 2); });
+    g.stroke();
+    g.fillStyle = '#8a93b8'; g.font = '10px sans-serif';
+    [100, 1000, 10000].forEach((f) => { const px = (Math.log(f) - lo) / (hi - lo) * (W - 1); g.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, px - 6, H - 2); });
+    return c;
+  }
+
+  return view;
+}

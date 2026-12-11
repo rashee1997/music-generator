@@ -300,8 +300,9 @@ class MusicPipeline:
                 print(f"  Exported {len(stems)} stems to: {stems_dir}/ ({'full length' if stems_full else f'active parts only, {kept:.0f} s of {whole:.0f} s'}; stems.json has each start)")
                 if comp:
                     tracks = len({m['track'] for m in comp.values()})
-                    print(f"  Exported {len(comp)} ambience/biome part(s) of {tracks} track(s) to: {stems_dir}/components/ "
-                          f"(components.json has each part's track and place); the mix still uses the summed bed")
+                    hits = sum(1 for m in comp.values() if m.get('kind') == 'sfx_hit')
+                    print(f"  Exported {len(comp) - hits} ambience/biome part(s) and {hits} sfx hit(s) of {tracks} track(s) to: "
+                          f"{stems_dir}/components/ (components.json has each part's track and place); the mix still uses the summed tracks")
         return stems, tm
 
     # -----------------------------------------------------------------------------------------

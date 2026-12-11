@@ -1,0 +1,152 @@
+"""sfxdesign.py - the SFX designer's engine side: what a one-hit effect can be made of, one hit rendered through the
+engine with the checks a hit must pass, and a hit placed in the score.
+
+    catalog(pid)                  the sfx presets (project / shipped, and which way each is made), the vocabulary of each
+                                  way (scene: materials, shapes, interactions, action keys, propagation keys; model and
+                                  spec: their layer kinds; generator: the built-in recipes) and a starting preset per way
+    render(pid, body)             (wav, meta): one hit of the preset at a seed, as the score's i-th hit plays it (seed+i);
+                                  meta: the hit check (sfx.acceptable), peak, RMS, crest, spectral centroid, length
+    place(pid, body)              {sfx, at_beats, d_beats?, v?, name?}: a new effects part in the score with that hit
+
+Everything is the engine's: the sound comes from sfx_engine/oneshot.py on the preset staged where the project would
+hold it (presetlib._staged), the vocabulary from phys_core and sfx.py, the check from sfx.acceptable. Check and save
+go through presetlib (presets.preset_problems, presets/sfx/<name>.json).
+"""
+import os
+import re
+import shutil
+
+from common import ENGINE_LOCK, _load_json, _show, _write_json, backup
+from projects import pick_score, project_dir
+
+MAX_S = 20.0
+NAME = re.compile(r'^[a-z][a-z0-9_]{0,39}$')
+
+# a starting preset per way of making a hit; every number is a starting value to tune by ear and from the research
+STARTERS = {
+    'scene': {'seconds': 1.5, 'character': '', 'scene': {
+        'seconds': 1.5, 'calibration': {'normalize': 'energy', 'level_db': 0},
+        'objects': {'body': {'material': 'oak', 'geometry': {'shape': 'plate', 'width_m': 0.4, 'thickness_m': 0.02}, 'modes': 8}},
+        'timeline': [{'at': 0.05, 'interaction': 'impact', 'target': 'body', 'velocity_m_s': 2.0}]}},
+    'model': {'seconds': 1.5, 'character': '', 'model': {'seconds': 1.5, 'voices': [
+        {'name': 'body', 'excite': {'kind': 'impact', 'tau': 0.004},
+         'resonator': {'kind': 'modal', 'law': 'membrane', 'f1': 180, 'n': 6, 't60': 0.3}}]}},
+    'spec': {'seconds': 1.5, 'character': '', 'spec': {'seconds': 1.5, 'layers': [
+        {'kind': 'noise', 'band': [800, 4000], 'env': {'attack': 0.05, 'decay': 0.3}, 'gain': 0.6}]}},
+    'generator': {'seconds': 2.0, 'character': '', 'generator': 'whoosh', 'params': {}},
+}
+
+
+def way_of(p):
+    """Which way a preset makes its sound: the newest one present wins, as oneshot.make reads it."""
+    for k in ('scene', 'model', 'spec', 'generator'):
+        if p.get(k) is not None:
+            return k
+    return None
+
+
+def catalog(pid):
+    import presetlib
+    import presets
+    import sfx
+    import phys_core.geometry as geo
+    import phys_core.materials as mat
+    import phys_core.render as prender
+    import phys_core.scene as scene
+    pdir = project_dir(pid)
+
+    def run():
+        items = []
+        for name, p in sorted(presets.load('sfx').items()):
+            if isinstance(p, dict):
+                items.append(dict(name=name, origin=presetlib._origin(p, pdir), way=way_of(p), seconds=p.get('seconds'),
+                                  summary=presetlib._summary(p)))
+        mats = sorted(set(mat.PRESETS) | set((presets.load('materials') or {}).keys()))
+        return items, mats
+    items, mats = presetlib._with(pdir, run)
+    used = {}
+    path, _ = pick_score(pdir, None)
+    for t in ((_load_json(path, {}) or {}).get('tracks') or []) if path else []:
+        inst = str(t.get('instrument') or '')
+        if inst.startswith('sfx:'):
+            used.setdefault(inst[4:], []).append(t.get('name'))
+    return dict(items=items, used=used, starters=STARTERS, generators=list(sfx.GENERATORS),
+                interactions=list(prender.INTERACTIONS), materials=mats, shapes=list(geo.SHAPES),
+                families=list(mat.FAMILIES), action_keys=list(scene.ACTION_KEYS), propagation_keys=list(scene.PROPAGATION_KEYS),
+                spec_layers=['noise', 'glide', 'tone', 'click'], preset_keys=sorted(sfx.PRESET_KEYS))
+
+
+def render(pid, body):
+    """{preset, name?, seed?, seconds?} -> (wav bytes, meta)."""
+    import numpy as np
+    import presetlib
+    pdir = project_dir(pid)
+    p = body.get('preset')
+    if not isinstance(p, dict):
+        raise ValueError('a preset is a JSON object')
+    seconds = float(body.get('seconds') or p.get('seconds') or 2.0)
+    if not 0.05 <= seconds <= MAX_S:
+        raise ValueError(f'a hit is 0.05 to {MAX_S:.0f} s')
+    seed = int(body.get('seed') or 1)
+    name = 'ui_sfx_' + re.sub(r'[^a-z0-9_]', '', str(body.get('name') or 'x').lower())[:24]
+    tmp = presetlib._staged('sfx', name, p)
+    try:
+        def run():
+            import sfx
+            x, source, note = sfx.make(name, seconds, sfx.SR, seed)
+            return np.asarray(x, np.float64), sfx.SR, source, note
+        x, sr, source, note = presetlib._with(pdir, run, tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    import sfx
+    try:
+        ok, why = sfx.acceptable(x, sr, seconds)
+    except Exception as exc:                         # the check itself failing is reported, not hidden
+        ok, why = False, f'the check could not run ({type(exc).__name__}: {exc})'
+    mono = x if x.ndim == 1 else x.mean(axis=1)
+    peak = float(np.max(np.abs(mono))) if mono.size else 0.0
+    rms = float(np.sqrt(np.mean(mono ** 2))) if mono.size else 0.0
+    spec = np.abs(np.fft.rfft(mono[: 1 << 16])) if mono.size else np.zeros(1)
+    freqs = np.fft.rfftfreq(min(len(mono), 1 << 16), 1.0 / sr) if mono.size else np.zeros(1)
+    centroid = float((spec * freqs).sum() / max(1e-12, spec.sum()))
+    meta = dict(ok=bool(ok), why=str(why or ''), source=source, note=re.sub(r'\S*mixer_preset_\w+\S*', '(unsaved)', str(note or '')), seed=seed,
+                length_s=round(len(mono) / sr, 3), peak_db=round(float(20 * np.log10(max(peak, 1e-9))), 1),
+                rms_db=round(float(20 * np.log10(max(rms, 1e-9))), 1), crest=round(peak / max(rms, 1e-12), 1),
+                centroid_hz=round(centroid))
+    return presetlib._wav(x, sr), meta
+
+
+def place(pid, body):
+    """A new effects part playing one hit of `sfx` at `at_beats` (the score is backed up first)."""
+    import presets
+    import presetlib
+    pdir = project_dir(pid)
+    name_sfx = str(body.get('sfx') or '')
+    if not presetlib._with(pdir, lambda: presets.find_sfx(name_sfx)):
+        raise ValueError(f'no sfx preset "{name_sfx}" (save the design first)')
+    at, d = float(body.get('at_beats') or 0.0), float(body.get('d_beats') or 2.0)
+    if at < 0 or not 0 < d <= 256:
+        raise ValueError('a hit starts at 0 or later and lasts more than 0 beats')
+    v = float(body.get('v') if body.get('v') is not None else 0.8)
+    if not 0 < v <= 127:
+        raise ValueError('v is a gain 0..1 or a MIDI velocity up to 127')
+    with ENGINE_LOCK:
+        path, _ = pick_score(pdir, body.get('score'))
+        if not path:
+            raise ValueError('the project has no score')
+        score = _load_json(path, {}) or {}
+        tracks = score.setdefault('tracks', [])
+        names = {str(t.get('name')) for t in tracks if isinstance(t, dict)}
+        tn = str(body.get('name') or f'sfx_{name_sfx}')
+        if not NAME.match(tn):
+            raise ValueError('a part name of lower-case letters, digits and _')
+        base, i = tn, 2
+        while tn in names:
+            tn = f'{base}_{i}'
+            i += 1
+        tracks.append(dict(name=tn, instrument=f'sfx:{name_sfx}', role='fx',
+                           notes=[dict(t=round(at, 4), d=round(d, 4), p=60, v=v)]))
+        saved = backup(pdir, [path])
+        _write_json(path, score)
+    return dict(ok=True, part=tn, written=[_show(path, pdir)], backup=saved,
+                note='A new effects part: Render to hear the hit in the mix (it is its own stem, and each hit a component).')

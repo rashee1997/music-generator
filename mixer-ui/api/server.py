@@ -65,6 +65,9 @@ Routes
   GET  /api/project/<p>/docs               the direction documents, performance presets and metadata of the project
   GET  /api/project/<p>/doc?kind=&file=    one document and its engine check
   POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
+  GET  /api/project/<p>/sfx/catalog        the sfx presets and what a hit can be made of (sfxdesign.py)
+  POST /api/project/<p>/sfx/render         {preset, seed?, seconds?}: one hit as a WAV (header X-Sfx: the hit check, levels)
+  POST /api/project/<p>/sfx/place          {sfx, at_beats, d_beats?, v?, name?}: a new effects part with that hit
   GET  /api/project/<p>/presets            every preset kind, its presets and where each comes from (presetlib.py)
   GET  /api/project/<p>/preset?kind=&name= one preset merged, its origin and its check
   POST /api/project/<p>/preset/check       {kind, name, preset}: presets.preset_problems as the project would merge it
@@ -94,6 +97,7 @@ import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
 import presetlib  # noqa: E402
+import sfxdesign  # noqa: E402
 import projectdocs  # noqa: E402
 import transfer  # noqa: E402
 import projects  # noqa: E402
@@ -272,6 +276,8 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
                     return self._send(404, {'error': 'no such stem'})
                 return self._file(os.path.join(sd, parts[4]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sfx', 'catalog']:
+                return self._send(200, sfxdesign.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('presets', 'preset'):
                 if parts[3] == 'presets':
                     return self._send(200, presetlib.catalog(parts[2]))
@@ -352,6 +358,13 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'projects', 'new']:
             res = transfer.new_project(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'sfx':
+            pid, act = parts[2], parts[4]
+            if act == 'render':
+                wav, meta = sfxdesign.render(pid, body)
+                return self._send(200, wav, 'audio/wav', {'X-Sfx': json.dumps(meta, separators=(',', ':'))})
+            if act == 'place':
+                return self._send(200, sfxdesign.place(pid, body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'preset':
             pid, act = parts[2], parts[4]
             if act == 'check':

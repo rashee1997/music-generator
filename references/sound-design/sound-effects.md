@@ -110,6 +110,26 @@ materials on one object are two different sounds (a glass knock rings and is bri
 and a grain size turns gravel into sand. Details: `references/spatial/physical-scene.md`. Formulas and their read-status:
 `knowledgebase/sound-design/sfx-formulas.md` sections 8-11.
 
+## 2e. Every hit is a stem, and every hit is designed in the mixer
+
+An `sfx:` track renders as its own stem, and each of its hits as a component: `stems/components/<track>__hitNN.wav`,
+listed in `components.json` with `kind: sfx_hit`, the note index, the effect, the note's label and the hit's onset in
+the piece (`start_s`, the placement plus the trimmed lead-in). The hit is rendered with seed + i exactly as the summed
+stem plays it, so a component is the same bytes the mix heard, not a re-render. This is the ambience rule (section 6)
+applied to effects: nothing exists only inside the mix. A DAW export puts all hits of a part on one track as clips.
+
+The mixer UI holds the rest of the loop:
+
+- **SFX designer** (Design → SFX, or double-click a hit on the timeline's SFX lane): a scene of objects (material,
+  shape, modes) and a timeline of interactions on them, a model's voices, a spec's layers, or a built-in recipe;
+  length, gain and filters; four takes (seed 1–4, the first four hits as the score plays them); the waveform, the
+  spectrum and the hit check (`sfx.acceptable`: length, silence, crest, clicks); the engine's check of the preset.
+  Save writes `presets/sfx/<name>.json`; a shipped preset is never written (`mixer-ui/api/sfxdesign.py`).
+- **SFX lane**: every hit of every effects part above the tracks; drag to move it, Delete to remove it, double-click
+  an empty spot (or `＋ SFX`) to place a hit into a part that plays that effect or into a new effects part.
+- **FX lane**: every effect with a `start_s`/`end_s`, the preset's dashed and the mix preset's solid; drag or trim the
+  mix preset's spans to retime them from the sheet's sections (the fx plan, step 4.9g).
+
 ## 3. Pure Procedural DSP & Acoustic Validity
 
 All effects are generated deterministically via procedural synthesis and physical DSP (noise shaping, resonant bandpass filters, envelope modulation, and Pedalboard DSP). No black-box neural or AI generation models are used.

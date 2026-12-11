@@ -1006,6 +1006,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         import sfx
         name = raw_inst.split(':', 1)[1]
         out = np.zeros((int(tm.sec(tm.total_beats) * SR) + SR, 2), np.float32)
+        hits = []                                          # each hit is also a stem of its own (env_parts: stems/components/)
         for i, n in enumerate(tr.get('notes', [])):
             t0, t1 = tm.sec(n['t']), tm.sec(n['t'] + n.get('d', 1.0))
             x, _, _ = sfx.make(name, max(0.1, t1 - t0), SR, seed + i, **n.get('kw', {}))
@@ -1014,6 +1015,11 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             i0 = int(t0 * SR)
             seg = x[:max(0, len(out) - i0)]
             out[i0:i0 + len(seg)] += seg[:, None]
+            hits.append(dict(name=f'hit{i + 1:02d}', audio=seg, offset_s=i0 / float(SR), placed=False, kind='sfx_hit',
+                             note_index=i, sfx=name, label=str(n.get('label') or '')))
+        if hits:
+            import env_parts
+            env_parts.register(tr.get('name', name), hits, sr=SR, env=f'sfx:{name}')
         _record(tr.get('name', name), sfx=name, hits=len(tr.get('notes', [])))
         return out
     sfz_tried = False
@@ -1935,7 +1941,7 @@ def build_stems(score, sfpath=None, seed=None, verbose=True):
     from biome import spatial as _biome_spatial
     _biome_spatial.clear()
     import env_parts
-    env_parts.clear()                                  # an earlier score's ambience parts must not be exported with this one
+    env_parts.clear()                                  # an earlier score's ambience parts and sfx hits must not be exported with this one
     # The caller registers the project (pipeline.py in project mode, run_gate from the score path). This function
     # must not guess one from the working directory: run from the skill folder it would adopt the skill's own
     # presets as a project and demand a per-piece mix preset from a scratch test cue.
