@@ -295,7 +295,7 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .st-lab.lab-part.lab-dim { opacity: 0.35; }
 
 /* Design tab (designer.js) */
-.ds { display: grid; grid-template-columns: 230px minmax(0, 1fr) 290px; gap: 0; min-height: 0; height: 100%; }
+.ds { display: grid; grid-template-columns: 230px minmax(0, 1fr) 290px; grid-template-rows: minmax(0, 1fr); gap: 0; min-height: 0; height: 100%; }
 .ds-col { overflow: auto; padding: 8px 10px; min-height: 0; }
 .ds-left { border-right: 1px solid var(--line, #262c40); display: flex; flex-direction: column; gap: 6px; }
 .ds-right { border-left: 1px solid var(--line, #262c40); display: flex; flex-direction: column; gap: 6px; }
@@ -470,7 +470,7 @@ body.studio-open > header#bar, body.studio-open > main { visibility: hidden; }
 .st-state { font-size: 12px; white-space: nowrap; color: var(--sub); }
 .st-state.dirty { color: var(--warn); } .st-state.clean { color: #3ee0a1; } .st-state.fresh { color: #aab3ff; }
 .st-body { min-height: 0; position: relative; }
-.st-view { position: absolute; inset: 0; }
+.st-view { position: absolute; inset: 0; overflow: auto; }   /* a fallback: the columns scroll on their own, the view scrolls if they cannot */
 button.danger { border-color: var(--bad); color: #ffb0b0; } button.danger:hover { background: #4a1d24; }
 #modal { z-index: 60; }
 
@@ -504,7 +504,7 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 .tf-spark { width: 80px; height: 22px; background: #0e1220; border-radius: 4px; flex: none; }
 
 /* the Room designer */
-.rd, .ad { display: grid; grid-template-columns: 230px minmax(0, 1fr) 360px; height: 100%; min-height: 0; }
+.rd, .ad { display: grid; grid-template-columns: 230px minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
 .rd-left, .rd-right { overflow: auto; padding: 10px; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
 .rd-left { border-right: 1px solid var(--line); } .rd-right { border-left: 1px solid var(--line); display: block; }
 .rd-left > button.primary, .rd-left > button { width: 100%; }
@@ -602,3 +602,23 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 .ds-delta { font-style: normal; color: #ffcf7a; } .ds-vs { color: #ffcf7a; flex-basis: 100%; }
 .ds-kb .k { position: relative; } .ds-kb .k i { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 8px; color: #6b74a0; }
 .ds-kb .k.b i { color: #8f9bff; }
+
+/* studio scrolling: every column scrolls on its own with a visible bar, children never get squeezed to fit,
+   and on a narrow screen the columns stack and the whole view scrolls */
+#studio .rd-left, #studio .rd-mid, #studio .ad-mid, #studio .rd-right, #studio .ds-col, .st-head {
+  scrollbar-width: thin; scrollbar-color: #3a4262 transparent; overscroll-behavior: contain; }
+#studio ::-webkit-scrollbar { width: 9px; height: 9px; }
+#studio ::-webkit-scrollbar-thumb { background: #3a4262; border-radius: 5px; } #studio ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+#studio ::-webkit-scrollbar-track { background: transparent; }
+#studio .rd-left > *, #studio .rd-mid > *, #studio .ad-mid > *, #studio .ds-col > * { flex-shrink: 0; }
+#studio .ds-left > .ds-from { flex-shrink: 1; }
+.st-head { overflow-x: auto; overflow-y: hidden; } .st-head > * { flex-shrink: 0; } .st-head .st-what { flex-shrink: 1; }
+@media (max-width: 1100px) { .ds { grid-template-columns: 190px minmax(0, 1fr) 260px; } }
+@media (max-width: 920px) {
+  .st-view { overflow-y: auto; overflow-x: hidden; }
+  .rd, .ad, .ds { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: min-content; height: auto; min-height: 100%; }
+  #studio .rd-left, #studio .rd-mid, #studio .ad-mid, #studio .rd-right, #studio .ds-col { overflow: visible; border: 0; border-top: 1px solid var(--line); }
+  #studio .rd-left { max-height: 45vh; overflow-y: auto; }
+  #studio .ds-left .ds-from { min-height: 160px; max-height: 40vh; flex: none; }
+  .ds-mrow { grid-template-columns: 70px minmax(0, 1fr) 70px; } .ds-flow .ds-mname { width: auto; flex-basis: 100%; } .ds-sum { padding-left: 0; }
+}
