@@ -87,13 +87,41 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _file(self, path):
+        # A file (a stem, a recording, the page's own code) is revalidated, never re-sent unchanged: the ETag is its
+        # size and modification time, so reopening a project does not download hundreds of MB of stems again, and a
+        # re-render (new mtime) is fetched fresh.
         if not os.path.isfile(path):
             return self._send(404, {'error': 'not found'})
+        st = os.stat(path)
+        etag = f'"{st.st_size:x}-{st.st_mtime_ns:x}"'
         ctype = mimetypes.guess_type(path)[0] or 'application/octet-stream'
         if path.endswith('.js'):
             ctype = 'text/javascript; charset=utf-8'
+        if etag in [t.strip() for t in (self.headers.get('If-None-Match') or '').split(',')]:
+            self.send_response(304)
+            self.send_header('ETag', etag)
+            self.send_header('Cache-Control', 'no-cache')
+            self._cors()
+            return self.end_headers()
+        self.send_response(200)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(st.st_size))
+        self.send_header('ETag', etag)
+        self.send_header('Cache-Control', 'no-cache')
+        self._cors()
+        self.end_headers()
         with open(path, 'rb') as fh:
-            self._send(200, fh.read(), ctype)
+            while True:
+                chunk = fh.read(1 << 20)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+
+    def _cors(self):
+        o = self.headers.get('Origin')
+        if o and LOOPBACK.match(o):
+            self.send_header('Access-Control-Allow-Origin', o)
+            self.send_header('Vary', 'Origin')
 
     def _body(self):
         n = int(self.headers.get('Content-Length') or 0)
