@@ -442,3 +442,15 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .mic-one { display: flex; flex-direction: column; gap: 3px; max-width: 420px; }
 @media (max-width: 1150px) { .fxp { grid-template-columns: 150px minmax(0, 1fr) 240px; } .fxp-col { padding: 6px; } }
 @media (max-width: 920px) { .fxp { grid-template-columns: 1fr; overflow: auto; grid-auto-rows: min-content; } .fxp-col { overflow: visible; } .fxp-left, .fxp-right { border: 0; border-top: 1px solid var(--line); } .fxp-parts { flex-direction: row; flex-wrap: wrap; } .fxp-part { flex: 0 0 auto; } }
+
+/* ---------------------------------------------------------------- note editor: velocity menu (velocity.js) */
+.pr-velmenu { position: relative; }
+.pr-velmenu > summary { list-style: none; cursor: pointer; padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; }
+.pr-velmenu > summary::-webkit-details-marker { display: none; }
+.pr-velmenu[open] > summary { border-color: var(--accent); }
+.pr-velbody { position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; box-shadow: 0 8px 24px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 4px; min-width: 360px; max-height: 60vh; overflow: auto; }
+.pr-velscope { font-size: 11px; color: #c9cfe6; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.pr-velrow { display: grid; grid-template-columns: 64px 1fr auto; gap: 6px; align-items: center; font-size: 11px; }
+.pr-velrow .ps { display: flex; gap: 8px; flex-wrap: nowrap; } .pr-velrow label { display: inline-flex; gap: 3px; align-items: center; color: var(--sub); }
+.pr-velrow > button { padding: 1px 8px; }
+.pr-velrow input.num { width: 52px; }
