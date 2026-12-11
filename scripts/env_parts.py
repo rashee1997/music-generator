@@ -4,7 +4,7 @@
 # it under the terms of the GNU Affero General Public License as published
 # by the Free Software Foundation, either version 3 of the License, or
 # (at your option) any later version.
-"""env_parts.py - the sounds an ambience or a biome is made of, kept as stems of their own.
+"""env_parts.py - the sounds an ambience, a biome or an effects track is made of, kept as stems of their own.
 
 An environment track used to be one stereo bed: its wind, its birds and its stream existed only as samples added
 together at render time, and a biome's emitters existed only inside the mixer, rendered a second time to be placed
@@ -23,6 +23,11 @@ wav there as a track, and a component is not a track.
 
 `placed` says whether the audio already carries its pan and width (a layer, a scene, a biome source: yes, they are
 rendered in place). `spatial` is where it sits, recorded from the engine, for a later re-stage.
+
+An effects track (`sfx:<preset>`) registers each hit the same way (`kind: "sfx_hit"`): `stems/components/<track>__hit01.wav`
+is the first hit alone, dry and unplaced (`placed: false` - the mixer places the track), with `start_s` where it lands
+in the piece, `note_index` the score note that triggered it and `sfx` the preset that made it. A hit's audio is held
+from its own start (`offset_s`), not padded to the whole piece.
 """
 import json
 import os
@@ -81,9 +86,14 @@ def write_components(stems_dir, full=False, sr=44100):
             x = np.asarray(part['audio'], dtype=np.float32)
             if x.ndim == 1:
                 x = np.stack([x, x], axis=1)
-            total = len(x)
+            psr = int(rec.get('sr') or sr)
+            off = float(part.get('offset_s') or 0.0)          # a hit is held from where it lands, not from 0
+            total = len(x) + int(round(off * psr))
             stem = part_name(track, part['name'])
-            seg, start = (x, 0.0) if full else _trim(x, int(rec.get('sr') or sr))
+            if full and off:                                  # a full-length export starts every file at 0
+                x, off = np.concatenate([np.zeros((total - len(x), x.shape[1]), np.float32), x]), 0.0
+            seg, start = (x, 0.0) if full else _trim(x, psr)
+            start += off
             import soundfile as sf
             sf.write(os.path.join(out_dir, stem + '.wav'), np.asarray(seg, np.float32),
                      int(rec.get('sr') or sr), subtype='FLOAT')
@@ -93,7 +103,8 @@ def write_components(stems_dir, full=False, sr=44100):
                                   timeline_s=round(total / float(rec.get('sr') or sr), 4),
                                   placed=bool(part.get('placed', True)),
                                   kind=str(part.get('kind') or ''),
-                                  spatial=dict(part.get('spatial') or {}))
+                                  spatial=dict(part.get('spatial') or {}),
+                                  **{k: part[k] for k in ('note_index', 'sfx', 'label') if part.get(k) not in (None, '')})
     with open(os.path.join(stems_dir, 'components.json'), 'w', encoding='utf-8') as fh:
         json.dump(manifest, fh, indent=2)
     return manifest

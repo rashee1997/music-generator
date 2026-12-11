@@ -59,6 +59,8 @@ opinion about them.
   one bug this avoids by construction.
 - **Ambience and biome parts** (`stems/components/` + `components.json`) become one track each, named
   `<bed> - <part>`, so a layer can be edited without re-rendering the piece.
+- **Effects hits** (`kind` `sfx_hit` in `components.json`) go on one track per effects part, `<part> - hits`, one clip
+  per hit at its own onset: a hit can be moved, muted or replaced on its own, the way a DAW holds one-shots.
 - **The master** rides on its own track, `MASTER (reference render)`, muted: a picture of the certified render.
 - **The score** is picked by which one plays the stems this project has (a folder can hold several scores, and the
   newest is not always the rendered one); every choice is listed in the report's `sources`.

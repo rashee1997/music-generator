@@ -3,6 +3,8 @@
 //   ┌ gutter ─────────┬ ruler: bar numbers + beats, time, markers, meter and tempo changes ──────────┐  pinned
 //   │                 │ Structure: the score's sections (shade = energy), hits, the dynamics curve   │
 //   │                 │ Room (when the space has scenes): which room is heard, its fade, its decay   │
+//   │                 │ SFX: every hit of every effects part (sfx:<preset>) as a labelled block       │
+//   │                 │ FX: every timed effect treatment of every part, as a span                    │
 //   ├ part names ─────┼ one lane per part: where it plays, its notes, each effect's time span        ┤  scrolls
 //   │ (M / S, colour) │ ... (the names and the lanes scroll together)                                │  vertically
 //   ├─────────────────┼ Loudness: every part's share of the level, coloured by role                  ┤  pinned
@@ -15,6 +17,10 @@
 // double-click opens the part in the Editor. With Pan (the hand) a drag scrolls in time. Ctrl/Alt + wheel = zoom,
 // Shift + wheel = scroll in time, plain wheel over the lanes = scroll the parts. An audio file dropped on a lane or the
 // empty space below becomes a recorded part starting where it was dropped; a MIDI file opens the import (transfer.js).
+// SFX lane: drag a hit to move it (the part's notes, the same edit as a lane), Del removes it, double-click a hit opens
+// its effect in the SFX designer, double-click empty space places a hit there. FX lane: drag a span to move it, its
+// edges to retime it (the part's own mix chain; an effect that comes from a preset is drawn dashed and is changed in
+// the FX tab), double-click opens the part's rack. Both lanes can be hidden from the tool bar.
 
 import { snapBeat } from './beats.js';
 import { HOP } from './mess.js';
@@ -28,14 +34,15 @@ const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'],
 // Head rows (px from the top of the head drawing): bars+beats 0-16, time 18-28 (the sticky ruler, RULER_H), then
 // meter/tempo 32-41, markers/hits 44-53, structure 58-88 and the room strip when the space has scenes. Below the lanes
 // the optional foot: loudness, then one thin row per mess kind - both off until the user adds them.
-const RULER_H = 30, STRUCT_Y = 58, STRUCT_H = 30, ROOM_Y = 94, ROOM_H = 18;
+const RULER_H = 30, STRUCT_Y = 58, STRUCT_H = 30, ROOM_Y = 94, ROOM_H = 18, SFX_H = 22, FX_ROW = 13, FX_MAX_ROWS = 5;
 const LOUD_H = 44, MESS_H = 11, MESS_GAP = 13;
 const PREFS_KEY = 'mixer.timeline';
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createTimeline(wrap, cb) {
   let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 90;
-  const prefs = Object.assign({ loud: false, mess: false }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+  const prefs = Object.assign({ loud: false, mess: false, sfx: true, fx: true }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+  let SFX_Y = 0, FX_Y = 0, FX_H = 0, fxDrag = null;                      // where the SFX and FX lanes sit in the head (0 = hidden)
   let botH = 0;
   const markStore = createMarkerStore(), loopReg = createLoopRegion();
   const loop = () => loopReg.loop, loopOnVal = () => loopReg.on;
@@ -56,7 +63,9 @@ export function createTimeline(wrap, cb) {
   const togBtn = (key, label, tip) => {
     const show = () => { b.classList.toggle('on', prefs[key]); b.textContent = `${prefs[key] ? '✓' : '+'} ${label}`; };
     const b = h('button', { class: 'tl-tog', title: tip, onclick: () => {
-      prefs[key] = !prefs[key]; show(); localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); buildFoot(); draw();
+      prefs[key] = !prefs[key]; show(); localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      if (key === 'sfx' || key === 'fx') { headLayout(); draw(); return; }
+      buildFoot(); draw();
       if (prefs[key]) requestAnimationFrame(() => { mid.scrollTop = mid.scrollHeight; });
     } });
     show();
@@ -64,6 +73,8 @@ export function createTimeline(wrap, cb) {
   };
   const loudBtn = togBtn('loud', 'Loudness', 'Show or remove a row under the lanes: every part\'s share of the level over time');
   const messBtn = togBtn('mess', 'Mess', 'Show or remove rows under the lanes: where parts fight, crowd, ring into each other or get too busy');
+  const sfxBtn = togBtn('sfx', 'SFX', 'Show or hide the SFX lane: every hit of every effects part');
+  const fxBtn = togBtn('fx', 'FX', 'Show or hide the FX lane: every timed effect treatment of every part');
   const tools = h('div', { class: 'tl-tools' },
     h('span', { class: 'tl-grp' },
       h('button', { class: 'tl-mode on', title: 'Edit: select, move and copy phrases and clips (drag), trim clips', onclick: () => setMode('edit') }, '↖'),
@@ -81,14 +92,16 @@ export function createTimeline(wrap, cb) {
       h('option', { value: 'off' }, 'Follow: off'), h('option', { value: 'page', selected: true }, 'Follow: page'), h('option', { value: 'cont' }, 'Follow: centre')),
     loopBtn,
     h('button', { title: 'Add a marker at the playhead (or double-click the ruler)', onclick: () => addMark(now) }, '⚑ Marker'),
+    h('button', { title: 'Place a sound effect at the playhead (or double-click the SFX lane)', onclick: () => cb.onSfxAdd && cb.onSfxAdd(now) }, '＋ SFX'),
     h('span', { class: 'grow' }),
-    loudBtn, messBtn);
+    sfxBtn, fxBtn, loudBtn, messBtn);
   const gl = (txt, y) => h('div', { class: 'tl-gutlabel', style: `top:${y}px` }, txt);
   const roomLab = gl('Room', ROOM_Y - RULER_H + 3);
+  const sfxLab = gl('SFX', 0), fxLab = gl('FX', 0);
   // one scrolling surface: the ruler sticks to the top, everything else (structure, room, lanes, loudness, mess) scrolls
   const rulerRow = h('div', { class: 'tl-ruler' }, h('div', { class: 'tl-gut abs' }, gl('Bar · time', 9)), ruler, phRuler);
   const head = h('div', { class: 'tl-head', style: `height:${TOP_H - RULER_H}px` },
-    h('div', { class: 'tl-gut abs' }, gl('Meter · tempo', 1), gl('Markers', 14), gl('Structure', STRUCT_Y - RULER_H + 8), roomLab), top);
+    h('div', { class: 'tl-gut abs' }, gl('Meter · tempo', 1), gl('Markers', 14), gl('Structure', STRUCT_Y - RULER_H + 8), roomLab, sfxLab, fxLab), top);
   const rows = h('div', { class: 'tl-rows' }, names, lanes);
   const footGut = h('div', { class: 'tl-gut abs' });
   const foot = h('div', { class: 'tl-foot' }, footGut, bot);
@@ -187,6 +200,7 @@ export function createTimeline(wrap, cb) {
   }
 
   function drawTop() {
+    headLayout();                           // an edit can add an effect row or a hit: the head follows
     const w = W(), g = size(off, w, TOP_H);
     g.fillStyle = '#0f1320'; g.fillRect(0, 0, w, TOP_H);
     if (S) drawHead(g, w);
@@ -261,8 +275,129 @@ export function createTimeline(wrap, cb) {
         g.fillText(`${i === 0 ? 'Room: ' : ''}${x.label} · ${x.rt60 ?? '?'} s${x.geometry ? ` · ${x.geometry.width_m}×${x.geometry.depth_m} m` : ''}`, a + Math.max(4, f + 3), ROOM_Y + 12, Math.max(0, b - a - f - 6));
       });
     }
+    if (SFX_Y) drawSfxLane(g, w);
+    if (FX_Y) drawFxLane(g, w);
     // playhead is an overlay div now (no 60fps canvas redraw)
   }
+
+  // ------------------------------------------------------------------ the SFX and FX lanes
+  const isSfx = (t) => /^sfx:/.test(t.instrument || '');
+  const sfxTracks = () => (S ? S.tracks.filter(isSfx) : []);
+  function sfxHits() {                      // [{t, i, s0, s1, label}] in time order
+    const out = [];
+    for (const t of sfxTracks()) notesSec(t).forEach((n, i) => out.push({ t, i, s0: n[0], s1: n[0] + Math.max(0.05, n[1]), label: t.instrument.slice(4) }));
+    return out.sort((a, b) => a.s0 - b.s0);
+  }
+  function fxSpans() {                      // [{t, j, fx, own, row}]: timed effects, stacked so none overlaps
+    const out = [];
+    if (!S) return out;
+    for (const t of S.tracks) {
+      const v = valuesOf ? valuesOf(t) : {};
+      (t.fx_preset || []).forEach((fx, j) => { if (fx.start_s != null || fx.end_s != null) out.push({ t, j, fx, own: false }); });
+      (v.fx_mix || []).forEach((fx, j) => { if (fx.start_s != null || fx.end_s != null) out.push({ t, j, fx, own: true }); });
+    }
+    const ends = [];
+    out.sort((a, b) => (a.fx.start_s || 0) - (b.fx.start_s || 0)).forEach((x) => {
+      const a = x.fx.start_s || 0, b = x.fx.end_s ?? S.duration_s;
+      let r = ends.findIndex((e) => e <= a); if (r < 0) { r = ends.length; ends.push(0); }
+      ends[r] = b; x.row = Math.min(r, FX_MAX_ROWS - 1); x.a = a; x.b = b;
+    });
+    return out;
+  }
+  function headLayout() {                   // where the lanes sit; the head grows to hold them
+    if (!S) return;
+    const rooms = scenes().length >= 1 && !!(S.space && S.space.name);
+    let y = rooms ? ROOM_Y + ROOM_H + 4 : STRUCT_Y + STRUCT_H + 4;
+    SFX_Y = prefs.sfx ? y : 0; if (prefs.sfx) y += SFX_H + 4;
+    const rowsN = Math.max(1, ...fxSpans().map((x) => x.row + 1));
+    FX_H = rowsN * FX_ROW + 4; FX_Y = prefs.fx ? y : 0; if (prefs.fx) y += FX_H + 4;
+    roomLab.hidden = !rooms; sfxLab.hidden = !prefs.sfx; fxLab.hidden = !prefs.fx;
+    sfxLab.style.top = `${SFX_Y - RULER_H + 5}px`; fxLab.style.top = `${FX_Y - RULER_H + 2}px`;
+    const want = y - 2;
+    if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H - RULER_H}px`; }
+  }
+  function drawSfxLane(g, w) {
+    g.fillStyle = '#121729'; g.fillRect(0, SFX_Y, w, SFX_H);
+    const hits = sfxHits();
+    if (!hits.length) { g.fillStyle = '#5b6488'; g.font = '10px system-ui'; g.fillText('No sound effects: double-click here or ＋ SFX to place one', X(view.t0) + 6, SFX_Y + 14); return; }
+    for (const x of hits) {
+      if (x.s1 < view.t0 || x.s0 > view.t1) continue;
+      const a = X(x.s0), b = Math.max(a + 6, X(x.s1)), on = esel && esel.name === x.t.name && esel.idx.has(x.i);
+      g.globalAlpha = x.t._mute ? 0.35 : 1;
+      g.fillStyle = colorOf(x.t); g.fillRect(a, SFX_Y + 2, b - a, SFX_H - 4);
+      g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(a, SFX_Y + 2, 2, SFX_H - 4);
+      if (on) { g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.strokeRect(a + 0.5, SFX_Y + 2.5, b - a - 1, SFX_H - 5); g.lineWidth = 1; }
+      g.fillStyle = '#0d1019'; g.font = 'bold 10px system-ui'; g.fillText(x.label, a + 5, SFX_Y + 15, Math.max(0, b - a - 7));
+      g.globalAlpha = 1;
+    }
+  }
+  function drawFxLane(g, w) {
+    g.fillStyle = '#121729'; g.fillRect(0, FX_Y, w, FX_H);
+    const spans = fxSpans();
+    if (!spans.length) { g.fillStyle = '#5b6488'; g.font = '10px system-ui'; g.fillText('No timed effects: give an effect a start and an end in the FX tab and it shows here', X(view.t0) + 6, FX_Y + 11); return; }
+    for (const x of spans) {
+      let a = x.a, b = x.b;
+      if (fxDrag && fxDrag.x === x) { a = fxDrag.a; b = fxDrag.b; }
+      if (b < view.t0 || a > view.t1) continue;
+      const xa = X(a), xb = Math.max(xa + 4, X(b)), y = FX_Y + 2 + x.row * FX_ROW, col = colorOf(x.t);
+      g.globalAlpha = x.fx._bypass || x.t._mute ? 0.3 : 0.85;
+      g.fillStyle = col; g.fillRect(xa, y, xb - xa, FX_ROW - 2);
+      if (!x.own) { g.strokeStyle = '#0d1019'; g.setLineDash([3, 2]); g.strokeRect(xa + 0.5, y + 0.5, xb - xa - 1, FX_ROW - 3); g.setLineDash([]); }
+      g.globalAlpha = 1; g.fillStyle = '#0d1019'; g.font = '9px system-ui';
+      g.fillText(`${x.t.name} · ${x.fx.type || x.fx.chain || 'fx'}`, xa + 4, y + 9, Math.max(0, xb - xa - 6));
+    }
+  }
+  // what is under a point of the head: {lane: 'sfx', hit} | {lane: 'fx', span, edge} | null
+  function headAt(ev) {
+    const r = top.getBoundingClientRect(), y = ev.clientY - r.top + RULER_H, x = ev.clientX - r.left;
+    if (SFX_Y && y >= SFX_Y && y <= SFX_Y + SFX_H) {
+      const hit = sfxHits().reverse().find((h0) => x >= X(h0.s0) - 2 && x <= Math.max(X(h0.s0) + 6, X(h0.s1)) + 2);
+      return { lane: 'sfx', hit, x, t: T(x) };
+    }
+    if (FX_Y && y >= FX_Y && y <= FX_Y + FX_H) {
+      const row = Math.floor((y - FX_Y - 2) / FX_ROW), span = fxSpans().find((s0) => s0.row === row && x >= X(s0.a) - 3 && x <= X(s0.b) + 3);
+      const edge = span && span.own ? (x - X(span.a) < 6 ? 'start' : X(span.b) - x < 6 ? 'end' : null) : null;
+      return { lane: 'fx', span, edge, x, t: T(x) };
+    }
+    return null;
+  }
+  top.addEventListener('pointerdown', (ev) => {
+    const at = headAt(ev);
+    if (!at || ev.button !== 0) return;
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    if (at.lane === 'sfx') {
+      if (!at.hit) { cb.onSeek && cb.onSeek(Math.max(0, at.t)); return; }
+      const t = at.hit.t; cb.onSelect && cb.onSelect(t);
+      esel = { name: t.name, idx: new Set([at.hit.i]) };
+      edrag = { kind: 'move', t, x0: at.x, s0: at.t, copy: ev.altKey, hit: { r: { s0: at.hit.s0, s1: at.hit.s1, idx: [at.hit.i] } } };
+      const r0 = top.getBoundingClientRect();
+      const mv = (e) => { editMove({ clientX: e.clientX - r0.left + lanes.getBoundingClientRect().left }); drawTop(); };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); editUp(); drawTop(); lanes.focus({ preventScroll: true }); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+      drawTop(); drawLanes();
+      return;
+    }
+    if (!at.span) { cb.onSeek && cb.onSeek(Math.max(0, at.t)); return; }
+    const sp = at.span; cb.onSelect && cb.onSelect(sp.t);
+    if (!sp.own) return;                    // a preset's effect is retimed in the FX tab
+    fxDrag = { x: sp, a: sp.a, b: sp.b, edge: at.edge, t0: at.t };
+    const r0 = top.getBoundingClientRect();
+    const mv = (e) => {
+      const d = snapS(sp.a + (T(e.clientX - r0.left) - fxDrag.t0)) - sp.a;
+      const tt = snapS(T(e.clientX - r0.left));
+      if (fxDrag.edge === 'start') fxDrag.a = Math.max(0, Math.min(tt, sp.b - 0.05));
+      else if (fxDrag.edge === 'end') fxDrag.b = Math.max(tt, sp.a + 0.05);
+      else { fxDrag.a = Math.max(0, sp.a + d); fxDrag.b = fxDrag.a + (sp.b - sp.a); }
+      fxDrag.moved = true; drawTop();
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+      const d = fxDrag; fxDrag = null;
+      if (d && d.moved && cb.onFxRetime) cb.onFxRetime(sp.t, sp.j, +d.a.toFixed(3), +d.b.toFixed(3));
+      drawTop();
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }, true);
 
   function drawLanes() {
     if (!S) return;
@@ -517,7 +652,7 @@ export function createTimeline(wrap, cb) {
     markStore.add(Math.max(0, t), name); draw();
   }
   function draw(fromScroll) { drawTop(); drawLanes(); drawBot(); drawMini(); if (!fromScroll) syncH(); updatePlayhead(); }
-  function layout() { refreshRows(); draw(); }
+  function layout() { headLayout(); refreshRows(); draw(); }
 
   // ------------------------------------------------------------------ interaction
   function zoomAt(at, z) {
@@ -590,11 +725,27 @@ export function createTimeline(wrap, cb) {
     return hit;
   };
   for (const c of [ruler, top]) c.addEventListener('dblclick', (ev) => {
+    const at = c === top ? headAt(ev) : null;
+    if (at && at.lane === 'sfx') { if (at.hit) cb.onSfxOpen && cb.onSfxOpen(at.hit.t); else cb.onSfxAdd && cb.onSfxAdd(Math.max(0, snapS(at.t))); return; }
+    if (at && at.lane === 'fx') { if (at.span) cb.onOpenFx && cb.onOpenFx(at.span.t); return; }
     const room = roomAt(c, ev);
     if (room && cb.onRoomEdit) { cb.onRoomEdit(room); return; }
     const r = c.getBoundingClientRect(); addMark(T(ev.clientX - r.left));
   });
-  top.addEventListener('pointermove', (ev) => { top.title = roomAt(top, ev) ? 'Double-click to edit this room in the Room designer' : ''; });
+  top.addEventListener('pointermove', (ev) => {
+    const at = headAt(ev);
+    if (at && at.lane === 'sfx') {
+      top.title = at.hit ? `${at.hit.t.name}: ${at.hit.label} at ${at.hit.s0.toFixed(2)} s\ndrag to move · Del removes · double-click opens the effect` : 'Double-click to place a sound effect here';
+      top.style.cursor = at.hit ? 'grab' : 'copy'; return;
+    }
+    if (at && at.lane === 'fx') {
+      const sp = at.span;
+      top.title = sp ? `${sp.t.name} · ${sp.fx.type || sp.fx.chain || 'fx'}: ${sp.a.toFixed(2)}–${sp.b.toFixed(2)} s${sp.own ? '\ndrag to move, its edges to retime · double-click opens the FX rack' : '\nfrom the part\'s preset: retime it in the FX tab (double-click)'}` : '';
+      top.style.cursor = at.edge ? 'col-resize' : sp && sp.own ? 'grab' : 'default'; return;
+    }
+    top.style.cursor = 'ew-resize';
+    top.title = roomAt(top, ev) ? 'Double-click to edit this room in the Room designer' : '';
+  });
   attach(ruler, null); attach(top, null); attach(bot, null);
   attach(lanes, (y) => (S ? S.tracks[Math.floor(y / rowH)] : null));
   lanes.addEventListener('pointermove', (ev) => { if (S && !ev.buttons) hover(S.tracks[Math.floor((ev.clientY - lanes.getBoundingClientRect().top) / rowH)] || null); });
@@ -623,9 +774,7 @@ export function createTimeline(wrap, cb) {
     setData(session, frames, mess, v, col) {
       const fresh = S !== session;
       S = session; F = frames; M = mess; valuesOf = v; colorOf = col;
-      const rooms = scenes().length >= 1 && !!(S.space && S.space.name), want = rooms ? ROOM_Y + ROOM_H + 2 : STRUCT_Y + STRUCT_H + 2;
-      roomLab.hidden = !rooms;
-      if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H - RULER_H}px`; }
+      headLayout();
       if (fresh) refreshRows();
       draw();
     },

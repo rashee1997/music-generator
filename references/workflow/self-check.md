@@ -34,7 +34,7 @@ If any box is "no", do not deliver: fix it, or state plainly which step was skip
 - [ ] `pipeline.py` ended with 0 FAIL; any WARN is listed with its cause.
 - [ ] The score carries its own variation: no part plays one bar for the whole piece (`pattern` clean, `pattern.track_flags_max`), every part's velocity moves with its section (`pattern.velocity_flat`), and the quietest and loudest sections differ in level or density (`shape.contrast`). A part that loops by design is named in the type's profile with its reason.
 - [ ] The room is one room: if the space has a `geometry`, its Eyring decay matches `room.rt60` (and I said which measurement I used), `mix.room_rt60` PASSes or its WARN has a cause, and a measured IR's `t30` was compared with the declared `rt60`. If the space has no geometry, I said why (a plate, an open field, a canopy is not a box).
-- [ ] Every ambience/biome track's parts are in `stems/components/` with `components.json` (track, place, start), and I did not leave a layer that exists only inside the mix.
+- [ ] Every ambience/biome track's parts, and every effects (`sfx:`) track's hits, are in `stems/components/` with `components.json` (track, place, start), and I did not leave a layer or a hit that exists only inside the mix.
 - [ ] I measured balance (per-track levels), not only the gate.
 - [ ] I ran `listen.py`, or I said the ears did not run.
 - [ ] A new or changed ambience/effect is a `scene` (or a `model`) in its preset, not a new Python generator; its materials, interactions and calibration are in the preset and `physical.py check` reports no problem. A byte change to an existing sound is intended and explained, or `physical.py verify` still says identical.

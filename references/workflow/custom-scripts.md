@@ -31,7 +31,8 @@ A custom script is optional. It may only generate the score JSON; sound and spac
 ├── out/<project>.daw.export.json # what the session carried, approximated, and could not carry
 ├── midi/<score>.mid             # Exported MIDI score
 ├── stems/<track>.wav            # One stem per track, trimmed to where it sounds; stems/stems.json holds each start
-├── stems/components/<track>__<part>.wav  # an ambience/biome layer as its own editable part
+├── stems/components/<track>__<part>.wav  # an ambience/biome layer, or one sfx hit (<track>__hitNN), as its own editable part
+├── sounds/sfx/<effect>/<file>.wav       # recorded effects brought in (a library or a recording), played by presets/sfx/<effect>.json "recorded"; never written by a render
 └── STATUS.md                    # Project milestones, decisions, and progress tracking
 ```
 

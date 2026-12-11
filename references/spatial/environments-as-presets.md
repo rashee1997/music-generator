@@ -50,7 +50,7 @@ after the render:
 
 ```
 stems/<track>.wav                        the bed, which is what the mixer uses
-stems/components/<track>__<part>.wav     each layer, scene or biome source on its own
+stems/components/<track>__<part>.wav     each layer, scene or biome source on its own (and each hit of an sfx: track, <track>__hitNN.wav)
 stems/components.json                    each part's track, place, start and length
 ```
 

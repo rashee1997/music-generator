@@ -65,6 +65,11 @@ Routes
   GET  /api/project/<p>/docs               the direction documents, performance presets and metadata of the project
   GET  /api/project/<p>/doc?kind=&file=    one document and its engine check
   POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
+  GET  /api/project/<p>/sfx/catalog        the sfx presets and what a hit can be made of (sfxdesign.py)
+  POST /api/project/<p>/sfx/render         {preset, seed?, seconds?}: one hit as a WAV (header X-Sfx: the hit check, levels)
+  POST /api/project/<p>/sfx/place          {sfx, at_beats, d_beats?, v?, name?}: a new effects part with that hit
+  POST /api/project/<p>/sfx/upload?effect=&filename=&source=&licence=   a WAV for a recorded effect (raw body), kept at
+                                           sounds/sfx/<effect>/ (sfxdesign.upload)
   GET  /api/project/<p>/presets            every preset kind, its presets and where each comes from (presetlib.py)
   GET  /api/project/<p>/preset?kind=&name= one preset merged, its origin and its check
   POST /api/project/<p>/preset/check       {kind, name, preset}: presets.preset_problems as the project would merge it
@@ -94,6 +99,7 @@ import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
 import presetlib  # noqa: E402
+import sfxdesign  # noqa: E402
 import projectdocs  # noqa: E402
 import transfer  # noqa: E402
 import projects  # noqa: E402
@@ -209,6 +215,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._upload(parts[2]))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['midi', 'inspect']:
             return self._guard(lambda: self._midi_in(parts[2]))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sfx', 'upload']:
+            return self._guard(lambda: self._sfx_upload(parts[2]))
         self._guard(lambda: self._post(parts, self._body()))
 
     def _upload(self, pid):
@@ -220,6 +228,15 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         res = uploads.add_recording(pid, data, q)
         return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
+
+    def _sfx_upload(self, pid):
+        """A sound for a recorded effect as the raw body; the effect, file name, source and licence in the query."""
+        n = int(self.headers.get('Content-Length') or 0)
+        if n > sfxdesign.MAX_UPLOAD:
+            raise ValueError('the file is too large')
+        data = self.rfile.read(n) if n else b''
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        return self._send(200, sfxdesign.upload(pid, data, q))
 
     def _midi_in(self, pid):
         """A MIDI file as the raw request body (transfer.midi_inspect); its file name in ?filename=."""
@@ -272,6 +289,8 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
                     return self._send(404, {'error': 'no such stem'})
                 return self._file(os.path.join(sd, parts[4]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sfx', 'catalog']:
+                return self._send(200, sfxdesign.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('presets', 'preset'):
                 if parts[3] == 'presets':
                     return self._send(200, presetlib.catalog(parts[2]))
@@ -352,6 +371,13 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'projects', 'new']:
             res = transfer.new_project(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'sfx':
+            pid, act = parts[2], parts[4]
+            if act == 'render':
+                wav, meta = sfxdesign.render(pid, body)
+                return self._send(200, wav, 'audio/wav', {'X-Sfx': json.dumps(meta, separators=(',', ':'))})
+            if act == 'place':
+                return self._send(200, sfxdesign.place(pid, body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'preset':
             pid, act = parts[2], parts[4]
             if act == 'check':
