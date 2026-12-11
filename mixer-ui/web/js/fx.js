@@ -9,7 +9,7 @@ export const SUPPORT = {
   exciter: 'approx', air: 'approx', parallel_comp: 'approx', band_width: 'approx', tape_wobble: 'approx',
   resonator_bank: 'approx',
   // no faithful browser equivalent: passed dry in preview
-  transient: 'offline', gate: 'offline', de_esser: 'offline', upward_comp: 'offline', shimmer: 'offline',
+  transient: 'approx', gate: 'approx', de_esser: 'approx', upward_comp: 'offline', shimmer: 'offline',
   freeze: 'offline', grain_cloud: 'offline', tape_stop: 'offline', pitch_glide: 'offline', doppler: 'offline',
   stutter: 'offline', reverse_swell: 'offline', freq_shift: 'offline', pedalboard: 'offline', external: 'offline',
   custom: 'offline',
@@ -42,7 +42,12 @@ export function makeIR(ctx, { decay = 1.8, predelayMs = 0, dampHz = 9000, hfDeca
 function lfo(ctx, rate, depth, type = 'sine') {
   const o = ctx.createOscillator(); o.type = type; o.frequency.value = rate;
   const g = ctx.createGain(); g.gain.value = depth;
-  o.connect(g); o.start();
+  o.connect(g);
+  let started = false;
+  const start = () => { if (started) return; started = true; try { o.start(); } catch { /* already */ } };
+  if (ctx.state === 'running') start();
+  else if (ctx.addEventListener) ctx.addEventListener('statechange', function onSt() { if (ctx.state === 'running') { start(); ctx.removeEventListener('statechange', onSt); } });
+  else start();
   return { osc: o, out: g, stop: () => { try { o.stop(); } catch { /* already */ } } };
 }
 
@@ -119,6 +124,32 @@ const BUILD = {
     const l = lfo(ctx, p.rate_hz, (1 - floor) / 2, 'square'); l.out.connect(g.gain);
     inp.connect(g); g.connect(out);
     return [l.stop];
+  },
+  transient(ctx, p, inp, out) {
+    const c = ctx.createDynamicsCompressor();
+    c.threshold.value = p.threshold_db ?? -30; c.ratio.value = Math.min(20, p.ratio ?? 2);
+    c.attack.value = (p.attack_ms ?? 3) / 1000; c.release.value = (p.release_ms ?? 120) / 1000; c.knee.value = 0;
+    inp.connect(c); c.connect(out);
+  },
+  gate(ctx, p, inp, out) {
+    // browser expander stand-in: low threshold dynamics as a soft gate (approx; render is truth)
+    const c = ctx.createDynamicsCompressor();
+    c.threshold.value = p.threshold_db ?? -48; c.ratio.value = Math.max(1, 1 / Math.max(0.1, (p.expansion ?? 0.4))); c.knee.value = 12;
+    c.attack.value = (p.attack_ms ?? 5) / 1000; c.release.value = (p.release_ms ?? 100) / 1000;
+    const g = ctx.createGain(); g.gain.value = p.range_db != null ? Math.pow(10, p.range_db / 20) : 0.4;
+    inp.connect(c); c.connect(g); g.connect(out);
+  },
+  de_esser(ctx, p, inp, out) {
+    const f = Math.max(1000, p.freq_hz ?? 6500);
+    const split = ctx.createBiquadFilter(); split.type = 'lowpass'; split.frequency.value = f;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = f;
+    const dry = ctx.createGain(); dry.gain.value = 1;
+    const c = ctx.createDynamicsCompressor();
+    c.threshold.value = p.threshold_db ?? -30; c.ratio.value = Math.min(10, p.ratio ?? 3); c.knee.value = 6;
+    const hg = ctx.createGain(); hg.gain.value = 1;
+    inp.connect(dry); dry.connect(out);
+    inp.connect(split); split.connect(out);
+    inp.connect(hp); hp.connect(c); c.connect(hg); hg.connect(out);
   },
   autopan(ctx, p, inp, out) {
     const pan = ctx.createStereoPanner(); pan.pan.value = 0;

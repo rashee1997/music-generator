@@ -20,13 +20,18 @@ import { snapBeat } from './beats.js';
 import { HOP } from './mess.js';
 import { h } from './strip.js';
 import { editedKeys } from './motion.js';
+import { createMarkerStore } from './markers.js';
+import { createLoopRegion } from './loop_region.js';
+import { drawMinimap as drawMinimapMod } from './minimap.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
 const BOT_H = 132, ROOM_Y = 100, ROOM_H = 18;
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createTimeline(wrap, cb) {
-  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, follow = true, TOP_H = 92;
+  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, punch = { a: null, b: null }, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 92;
+  const markStore = createMarkerStore(), loopReg = createLoopRegion();
+  const loop = () => loopReg.loop, loopOnVal = () => loopReg.on;
   let mode = 'edit', tsnap = 'beat', esel = null, edrag = null;          // esel: {name, idx: Set} of the working notes
   const meters = new Map();                                               // part -> {cv, m}
   const scenes = () => (cb.scenes ? cb.scenes() : ((S && S.space && S.space.scenes) || []));
@@ -34,6 +39,9 @@ export function createTimeline(wrap, cb) {
 
   // ------------------------------------------------------------------ DOM
   const top = h('canvas', { class: 'tl-c' }), lanes = h('canvas', { class: 'tl-c' }), bot = h('canvas', { class: 'tl-c' });
+  const phTop = h('div', { class: 'tl-playhead' }), phLanes = h('div', { class: 'tl-playhead' }), phBot = h('div', { class: 'tl-playhead' });
+  const loopDiv = h('div', { class: 'tl-loop' });
+  const mini = h('canvas', { class: 'tl-minimap' });
   const names = h('div', { class: 'tl-names' });
   const zoomBtns = h('div', { class: 'tl-tools' },
     h('button', { title: 'Zoom out (Ctrl+wheel)', onclick: () => zoomAt(null, 1.5) }, '−'),
@@ -45,23 +53,50 @@ export function createTimeline(wrap, cb) {
     h('button', { class: 'tl-mode', title: 'Pan: a drag scrolls in time', onclick: () => setMode('pan') }, '✋'),
     h('select', { class: 'tl-snap', title: 'Snap when moving in the timeline', onchange: (e) => { tsnap = e.target.value; } },
       h('option', { value: 'bar' }, 'Bar'), h('option', { value: 'beat', selected: true }, 'Beat'), h('option', { value: 'off' }, 'Off')),
-    h('label', { class: 'tl-follow', title: 'Keep the playhead in view' },
-      h('input', { type: 'checkbox', checked: true, onchange: (e) => { follow = e.target.checked; } }), 'follow'));
+    h('select', { class: 'tl-snap', title: 'Follow playhead: off, page, or centred. Manual scroll pauses follow for 5 s.', onchange: (e) => { followMode = e.target.value; follow = followMode !== 'off'; } },
+      h('option', { value: 'off' }, 'follow: off'),
+      h('option', { value: 'page', selected: true }, 'follow: page'),
+      h('option', { value: 'cont' }, 'follow: centred')) ,
+    h('button', { class: 'tl-mode', title: 'Loop: Alt+drag on the ruler sets it; click toggles', onclick: (e) => { const on = loopReg.toggle(); e.currentTarget.classList.toggle('on', on); draw(); } }, 'loop'),
+    h('button', { title: 'Clear loop', onclick: () => { loopReg.clear(); draw(); } }, 'loop ✕'),
+    h('button', { title: 'Add a marker at the playhead (double-click the ruler works too)', onclick: () => addMark(now) }, '⚑ marker'),
+    h('button', { title: 'Punch in at the playhead (I)', onclick: () => { punch.a = now; draw(); } }, 'in'),
+    h('button', { title: 'Punch out at the playhead (O)', onclick: () => { punch.b = now; draw(); } }, 'out'),
+    h('button', { title: 'Clear punch range', onclick: () => { punch = { a: null, b: null }; draw(); } }, 'punch ✕'),
+    h('button', { title: 'Cycle clip colour of the selected track', onclick: () => { const t = selected; if (!t) return; const cols = ['#6f7cff', '#ff8a5b', '#4dd2ff', '#ffd24d', '#ff6b9d', '#7dff6b']; t.clipColor = cols[(cols.indexOf(t.clipColor) + 1) % cols.length]; layout(); } }, '🎨'));
   const headGut = h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Bars · time'),
     h('div', { class: 'tl-gutlabel', style: 'margin-top:4px' }, 'Markers · meter · tempo'),
     h('div', { class: 'tl-gutlabel', style: 'margin-top:14px' }, 'Structure'), zoomBtns);
   const footGut = h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Loudness'),
     ...KIND.map(([, n, col]) => h('div', { class: 'tl-messlabel', style: `color:${col}` }, n)));
-  const mid = h('div', { class: 'tl-mid' }, h('div', { class: 'tl-rows' }, names, lanes));
-  const head = h('div', { class: 'tl-head', style: `height:${TOP_H}px` }, headGut, top);
+  const mid = h('div', { class: 'tl-mid' }, h('div', { class: 'tl-rows' }, names, lanes, phLanes));
+  const head = h('div', { class: 'tl-head', style: `height:${TOP_H}px;position:relative` }, headGut, top, loopDiv, phTop);
+  const foot = h('div', { class: 'tl-foot', style: `height:${BOT_H}px;position:relative` }, footGut, bot, phBot);
+  const hRange = h('input', { type: 'range', class: 'tl-hrange', min: '0', max: '1000', value: '0', title: 'Scroll in time (drag) — vertical scroll is the wheel/trackpad over the lanes; side bar scrolls with the lanes' });
+  const hScroll = h('div', { class: 'tl-hscroll' },
+    h('button', { class: 'tl-hbtn', title: 'Scroll back in time', onclick: () => scrollBy(-(view.t1 - view.t0) / 3) }, '◀'),
+    hRange,
+    h('button', { class: 'tl-hbtn', title: 'Scroll forward in time', onclick: () => scrollBy((view.t1 - view.t0) / 3) }, '▶'),
+    h('span', { class: 'tl-hlab' }, 'time ↔ · lanes ↕ (wheel/trackpad)'));
+  hRange.addEventListener('input', () => {
+    followPauseUntil = Date.now() + 5000;
+    const D = Math.max(1, S ? S.duration_s : 60), span = view.t1 - view.t0;
+    const maxT0 = Math.max(0, D - span);
+    view.t0 = (+hRange.value / 1000) * maxT0; view.t1 = view.t0 + span; draw();
+  });
   const root = h('div', { class: 'tl' },
+    mini,
     head,
     mid,
-    h('div', { class: 'tl-foot', style: `height:${BOT_H}px` }, footGut, bot));
+    hScroll,
+    foot);
   wrap.replaceChildren(root);
 
   const dpr = () => window.devicePixelRatio || 1;
-  const W = () => Math.max(50, top.parentElement.clientWidth - 190);
+  // gutter width follows the responsive CSS (190px desktop -> 110px tablet); measure it so lanes never
+  // collapse to 50px on small screens or overlap the gutter on large ones.
+  const gutW = () => { const g = root.querySelector('.tl-gut'); return Math.max(80, g ? g.offsetWidth : 140); };
+  const W = () => Math.max(50, (top.parentElement.clientWidth || 600) - gutW());
   const X = (t) => (t - view.t0) / (view.t1 - view.t0) * W();
   const T = (x) => view.t0 + x / W() * (view.t1 - view.t0);
   const size = (c, w, hgt) => {
@@ -89,6 +124,9 @@ export function createTimeline(wrap, cb) {
     rowH >= 24 ? h('span', { class: 'tl-role' }, t.role || '') : '',
     h('button', { class: `tl-ms ${t._mute ? 'on' : ''}`, title: 'Mute (preview)', onclick: (e) => { e.stopPropagation(); cb.onMute && cb.onMute(t); } }, 'M'),
     h('button', { class: `tl-ms ${t._solo ? 'on solo' : ''}`, title: 'Solo (preview)', onclick: (e) => { e.stopPropagation(); cb.onSolo && cb.onSolo(t); } }, 'S'),
+    rowH >= 24 ? h('button', { class: `tl-ms ${t._freeze ? 'on' : ''}`, title: 'Freeze (preview state — render order)', onclick: (e) => { e.stopPropagation(); t._freeze = !t._freeze; refreshRows(); drawLanes(); } }, '❄') : '',
+    rowH >= 24 ? h('button', { class: `tl-ms ${t._lock ? 'on' : ''}`, title: 'Lock (blocks edits)', onclick: (e) => { e.stopPropagation(); t._lock = !t._lock; refreshRows(); } }, '🔒') : '',
+    rowH >= 24 ? h('button', { class: `tl-ms ${t._hide ? 'on' : ''}`, title: 'Hide track', onclick: (e) => { e.stopPropagation(); t._hide = !t._hide; refreshRows(); draw(); } }, '👁') : '',
     cv);
     }));
   }
@@ -121,6 +159,11 @@ export function createTimeline(wrap, cb) {
       else if (px > 6) { g.fillStyle = '#4a5370'; g.fillRect(x, 8, 1, 8); }
     }
     if (px > 30) { g.fillStyle = '#3a4258'; for (const t of grid.beats) if (t >= view.t0 && t <= view.t1) g.fillRect(X(t), 12, 1, 4); }
+    if (punch.a != null && punch.b != null) {
+      const a = X(Math.min(punch.a, punch.b)), b = X(Math.max(punch.a, punch.b));
+      g.fillStyle = 'rgba(255, 210, 77, 0.16)'; g.fillRect(a, 0, Math.max(1, b - a), TOP_H);
+      g.fillStyle = '#ffd24d'; g.fillRect(a, 0, 1, TOP_H); if (b - a > 3) g.fillRect(b, 0, 1, TOP_H);
+    }
     // time row
     g.fillStyle = '#7d88a6'; g.font = '10px system-ui';
     const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => X(s) - X(0) >= 46) || 300;
@@ -150,6 +193,11 @@ export function createTimeline(wrap, cb) {
       g.fill();
       if (x - lastX > 70) { g.font = '10px system-ui'; g.fillText(m.name.length > 24 ? m.name.slice(0, 23) + '…' : m.name, x + (m.hit ? 6 : 10), 53); lastX = x; }
     }
+    // user markers + score markers (flags row)
+    const um = [...(grid.markers || []).map((m) => ({ t: m.t, name: m.name, col: '#9aa6ff' })), ...markStore.all().map((m) => ({ t: m.t, name: m.name, col: '#ffd166' }))];
+    for (const m of um) { if (m.t < view.t0 || m.t > view.t1) continue; const x = X(m.t); g.fillStyle = m.col; g.fillRect(x, 44, 1, 10); }
+    // loop region
+    const L = loop(); if (L) { const a = X(L.a), b = X(L.b); g.fillStyle = loopOnVal() ? 'rgba(111,124,255,0.18)' : 'rgba(111,124,255,0.08)'; g.fillRect(a, 0, Math.max(1, b - a), TOP_H); }
     // structure
     const y0 = 58, yh = 30;
     for (const s of S.sections || []) {
@@ -174,7 +222,7 @@ export function createTimeline(wrap, cb) {
         g.fillText(`${i === 0 ? 'Room: ' : ''}${x.label} · ${x.rt60 ?? '?'} s${x.geometry ? ` · ${x.geometry.width_m}×${x.geometry.depth_m} m` : ''}`, a + Math.max(4, f + 3), ROOM_Y + 12, Math.max(0, b - a - f - 6));
       });
     }
-    playhead(g, TOP_H);
+    // playhead is an overlay div now (no 60fps canvas redraw)
   }
 
   function drawLanes() {
@@ -244,7 +292,7 @@ export function createTimeline(wrap, cb) {
       g.fillStyle = 'rgba(111,124,255,0.18)'; g.fillRect(a, y0, b - a, rowH); g.strokeStyle = '#6f7cff'; g.strokeRect(a + 0.5, y0 + 0.5, b - a, rowH - 1);
     }
     if (dropAt) { g.fillStyle = 'rgba(62,224,161,0.25)'; g.fillRect(X(dropAt.s), 0, 3, H); }
-    playhead(g, H);
+    // playhead overlay div
   }
 
   // ------------------------------------------------------------------ notes as the page edits them
@@ -404,15 +452,33 @@ export function createTimeline(wrap, cb) {
       }
       g.globalAlpha = 1;
     });
-    playhead(g, BOT_H);
+    // playhead overlay div
   }
 
-  function playhead(g, height) {
-    const x = X(now);
-    if (x >= 0 && x <= W()) { g.fillStyle = '#ffffff'; g.fillRect(x, 0, 1.5, height); }
+  // Per-tick: only move overlay divs (no canvas realloc). Full draw() only on scroll/zoom/data/resize.
+  function syncHScroll() {
+    const D = Math.max(1, S ? S.duration_s : 60), span = view.t1 - view.t0;
+    const maxT0 = Math.max(0, D - span);
+    const v = maxT0 ? Math.round((view.t0 / maxT0) * 1000) : 0;
+    if (document.activeElement !== hRange && hRange.value !== String(v)) hRange.value = String(v);
   }
-
-  function draw() { drawTop(); drawLanes(); drawBot(); }
+  function updatePlayhead() {
+    const x = X(now), gut = gutW(), on = x >= 0 && x <= W();
+    for (const ph of [phTop, phLanes, phBot]) { ph.style.display = on ? 'block' : 'none'; ph.style.left = `${gut + x}px`; }
+    phLanes.style.top = `${mid.scrollTop}px`;
+    const gut2 = gutW();
+    const L2 = loop(); if (L2) { loopDiv.style.display = 'block'; loopDiv.style.left = `${gut2 + X(L2.a)}px`; loopDiv.style.width = `${Math.max(1, X(L2.b) - X(L2.a))}px`; }
+    else loopDiv.style.display = 'none';
+    drawMinimapMod(mini, S, view, now, L2, markStore.all());
+    syncHScroll();
+    const L3 = loop(); if (loopOnVal() && L3 && now >= L3.b - 0.02 && cb.onSeek) { cb.onSeek(L3.a, { scrub: true }); return; }
+  }
+  function addMark(t) {
+    const name = prompt('Marker name:', `mark ${markStore.length + 1}`);
+    if (!name) return;
+    markStore.add(Math.max(0, t), name); draw();
+  }
+  function draw() { drawTop(); drawLanes(); drawBot(); updatePlayhead(); }
   function layout() { refreshRows(); draw(); }
 
   // ------------------------------------------------------------------ interaction
@@ -422,7 +488,7 @@ export function createTimeline(wrap, cb) {
     const ns = Math.max(1, Math.min((S ? S.duration_s : 60) + 20, span * z));
     view.t0 = Math.max(0, at - (at - view.t0) * ns / span); view.t1 = view.t0 + ns; draw();
   }
-  function scrollBy(dt) { const span = view.t1 - view.t0; view.t0 = Math.max(0, view.t0 + dt); view.t1 = view.t0 + span; draw(); }
+  function scrollBy(dt) { followPauseUntil = Date.now() + 5000; const span = view.t1 - view.t0; view.t0 = Math.max(0, view.t0 + dt); view.t1 = view.t0 + span; draw(); }
 
   // hovering a part (its name or its lane) tells the page, which isolates it on the stage and in the issue list
   let hovered = null;
@@ -472,13 +538,37 @@ export function createTimeline(wrap, cb) {
       }                                     // a plain vertical wheel over the lanes scrolls the parts (native)
     }, { passive: false });
   }
+  mini.addEventListener('pointerdown', (ev) => {
+    const r = mini.getBoundingClientRect(), D = Math.max(1, S ? S.duration_s : 60), span = view.t1 - view.t0;
+    const t = (ev.clientX - r.left) / (r.width || 1) * D;
+    if (ev.shiftKey) { view.t0 = Math.max(0, t - span / 2); view.t1 = view.t0 + span; }
+    else { view.t0 = Math.max(0, Math.min(D - span, Math.max(0, t - span / 2))); view.t1 = view.t0 + span; }
+    draw();
+  });
+  // double-click ruler adds a marker at that time
+  top.addEventListener('dblclick', (ev) => { const r = top.getBoundingClientRect(); addMark(T(ev.clientX - r.left)); });
   attach(top, null); attach(bot, null);
   attach(lanes, (y) => (S ? S.tracks[Math.floor(y / rowH)] : null));
   lanes.addEventListener('pointermove', (ev) => { if (S && !ev.buttons) hover(S.tracks[Math.floor((ev.clientY - lanes.getBoundingClientRect().top) / rowH)] || null); });
   lanes.addEventListener('pointerleave', () => hover(null));
+  mid.addEventListener('scroll', () => { followPauseUntil = Date.now() + 5000; updatePlayhead(); }, { passive: true });
+  top.addEventListener('pointerdown', (ev) => {
+    if (!ev.altKey) return;
+    ev.stopImmediatePropagation();
+    const r = top.getBoundingClientRect(), a = T(ev.clientX - r.left);
+    loopReg.set(a, a); loopReg.setOn(true);
+    const mv = (e) => { loopReg.set(a, T(e.clientX - r.left)); draw(); };
+    const up = (e) => { loopReg.set(a, T(e.clientX - r.left)); draw(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  }, true);
   top.style.cursor = 'ew-resize';
 
-  new ResizeObserver(() => draw()).observe(root);
+  let lastW = 0, lastH = 0;
+  new ResizeObserver(() => {
+    const w = root.clientWidth, hgt = root.clientHeight;
+    if (Math.abs(w - lastW) < 2 && Math.abs(hgt - lastH) < 2) return;
+    lastW = w; lastH = hgt; draw();
+  }).observe(root);
 
   function fit() { if (S) { view.t0 = 0; view.t1 = Math.max(4, S.duration_s + 1); draw(); } }
 
@@ -495,9 +585,14 @@ export function createTimeline(wrap, cb) {
     focus(t0, t1) { const pad = Math.max(1, (t1 - t0) * 0.3); view.t0 = Math.max(0, t0 - pad); view.t1 = t1 + pad; draw(); },
     setTime(t) {
       now = t;
-      if (follow && (t > view.t1 || t < view.t0)) { const s = view.t1 - view.t0; view.t0 = Math.max(0, t - s * 0.1); view.t1 = view.t0 + s; }
-      draw();
+      const paused = Date.now() < followPauseUntil;
+      if (follow && !paused) {
+        if (followMode === 'cont') { const s = view.t1 - view.t0; view.t0 = Math.max(0, t - s * 0.5); view.t1 = view.t0 + s; draw(); }
+        else if (followMode === 'page' && (t > view.t1 || t < view.t0)) { const s = view.t1 - view.t0; view.t0 = Math.max(0, t - s * 0.1); view.t1 = view.t0 + s; draw(); }
+      }
+      updatePlayhead();
     },
+    setLoop(l) { if (l) loopReg.set(l.a, l.b); else loopReg.clear(); draw(); },
     setSelected(n) {
       selected = n; refreshRows(); drawLanes();
       const i = S ? S.tracks.findIndex((t) => t.name === n) : -1;

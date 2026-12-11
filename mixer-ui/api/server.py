@@ -160,6 +160,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, session.session(parts[2], (q.get('score') or [None])[0]))
             if parts[3:] == ['design', 'catalog'] and parts[1] == 'project':
                 return self._send(200, designer.catalog(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'versions':
+                return self._send(200, jobs.list_versions(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'telemetry':
                 return self._file(os.path.join(projects.project_dir(parts[2]), 'stems', 'telemetry.json'))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'custom':
@@ -210,6 +212,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(202, dict(jobs.start_render(pid, body), log=[]))
             if action == 'telemetry':
                 return self._send(200, jobs.compute_telemetry(pid))
+            if action == 'dawproject':
+                return self._send(200, jobs.export_dawproject(pid, body))
+            if action == 'sidecar':
+                return self._send(200, jobs.save_sidecar(pid, body.get('kind', ''), body.get('data', {})))
+            if action == 'versions':
+                return self._send(200, jobs.list_versions(pid))
         return self._send(404, {'error': 'unknown route'})
 
 

@@ -29,6 +29,7 @@ The README links here rather than repeating these:
 
 | Path | What it covers |
 |---|---|
+| [MIXER-UI.md](MIXER-UI.md) | The browser mixer: how to start it, load projects, edit the mix, design instruments, save and render. | When using `mixer-ui/api/server.py` or the web page. |
 | [../SKILL.md](../SKILL.md) | What the skill does and the eight-step workflow. |
 | [../AGENTS.md](../AGENTS.md) | The rule book: read table, research requirements, preset rules, gate profile choice, self-check. |
 | [../references/](../references/) | The reference set — brief reading, music direction, mixing and mastering, quality gate, vocals, spatial audio, SFZ libraries, video scoring, troubleshooting. |

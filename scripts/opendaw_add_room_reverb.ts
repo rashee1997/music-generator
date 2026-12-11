@@ -58,11 +58,12 @@ async function main() {
   // --- add Convolver to the Room bus -----------------------------------------
   // avoid stacking multiple Convolvers
   const existing = roomUnit.audioEffects.find((e: any) => e.key === "Convolver") as any;
-  const conv: any = existing ?? roomUnit.addAudioEffect("Convolver", {
+      const conv: any = existing ?? roomUnit.addAudioEffect("Convolver", {
     wet: -3.0,
     dry: -60.0,
-    preDelay: 0.0,
+    preDelay: 0.02,
     normalize: true,
+    reverse: false,
   });
   conv.impulse = irSample;
   conv.label = "Room (engine IR)";

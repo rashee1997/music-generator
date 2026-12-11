@@ -67,3 +67,36 @@ def compute_telemetry(pid):
         out, path = stem_telemetry.build(pdir)
     return dict(path=_show(path, pdir), stems=len(out['stems']))
 
+
+
+def export_dawproject(pid, payload):
+    pdir = project_dir(pid)
+    name = os.path.basename(pdir)
+    score_path, _lst = pick_score(pdir, payload.get('score')) if isinstance(payload, dict) else pick_score(pdir, None)
+    # daw_export takes the project dir (positional) and --score
+    cmd = [sys.executable, os.path.join(SCRIPTS, 'daw_export.py'), pdir, '--web']
+    if score_path:
+        cmd += ['--score', score_path]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=ROOT)
+    if r.returncode != 0:
+        raise ValueError('daw_export failed: ' + (r.stderr or r.stdout)[-800:])
+    out = os.path.join(pdir, 'out', name + '.dawproject')
+    return dict(file=_show(out, pdir), ok=True, log=(r.stdout or '')[-500:])
+
+
+def list_versions(pid):
+    pdir = project_dir(pid)
+    r = subprocess.run([sys.executable, os.path.join(SCRIPTS, 'helpers', 'version_manager.py'),
+                        'list', '--project', pdir], capture_output=True, text=True, timeout=30, cwd=ROOT)
+    return dict(project=os.path.basename(pdir), output=(r.stdout or r.stderr or '').strip(), ok=r.returncode == 0)
+
+
+def save_sidecar(pid, kind, data):
+    import json
+    pdir = project_dir(pid)
+    if kind not in ('automation', 'clip_fades'):
+        raise ValueError('unknown sidecar')
+    path = os.path.join(pdir, kind + '.json')
+    with open(path, 'w', encoding='utf-8') as fh:
+        json.dump(data, fh, indent=2, ensure_ascii=False)
+    return dict(file=_show(path, pdir), ok=True, kind=kind)

@@ -16,6 +16,8 @@ import { blendScene, editedKeys, editedScenes, pathOf, sceneAt } from './motion.
 import { createStage } from './stage.js';
 import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
+import { createMetronome } from './metronome.js';
+import { createAutomation } from './automation.js';
 
 window.__apiBase = api.base;
 const $ = (id) => document.getElementById(id);
@@ -296,7 +298,7 @@ function renderIssues() {
   const fixCtx = { S: st.S, F: st.F, valuesOf, pathOf: pathOfTrack, placeAt: (t, x) => { const p = pathOfTrack(t); return p ? p(x) : (valuesOf(t).spatial || {}); },
     rig: rigLayout() ? { L: rigLayout(), I: rigInstall(rigLayout()) } : null };
   $('issue-list').replaceChildren(
-    M.estimated ? h('div', { class: 'note warn' }, 'Estimated from the notes (no stems yet). Render once and compute telemetry for measured lights.') : '',
+    M.estimated ? h('div', { class: 'note warn' }, 'Estimated from the notes (no stems yet). Render once and compute telemetry for measured lights.') : h('div', { class: 'note' }, 'Measured from the rendered stems (telemetry) + your mix diagnostics thresholds.'),
     list.length ? '' : h('div', { class: 'note' }, focus ? `No problem involves ${[...focus].join(', ')}${filter ? ' of this kind' : ''}.` : filter ? 'Nothing of this kind.' : 'No mess found with the current settings.'),
     ...list.slice(0, 120).map((i) => {
       const fx = st.ab ? null : propose(i, fixCtx);
@@ -407,7 +409,10 @@ function renderPanel() {
       scenes: sc, current: sc.length > 1 ? sceneAt(sc, audio.position()) : 0, onScene: editScene, onCommit: commit,
       onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
-      onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); } });
+      automation,
+      onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
+      onDawExport: async () => { setBusy('Exporting DAWproject…'); try { const r = await api.dawExport(st.pid, { score: st.S.score_file }); toast(`DAWproject written: ${r.file}. Download it, drop into OpenDAW, run opendaw_add_room_reverb.ts on the Room bus.`); } catch (e) { toast(e.message, true); } setBusy(null); },
+      onVersions: async () => { try { const r = await api.versions(st.pid); toast(r.output || 'No versions yet', false); } catch (e) { toast(e.message, true); } } });
     if (rigLayout()) el.prepend(rigSection());
     return;
   }
@@ -603,6 +608,9 @@ function renderTransport() {
   tickTransport(true);
 }
 let lastBar = '';
+const metro = createMetronome(audio);
+const automation = createAutomation(); // per-track vol/pan envelopes (module: automation.js)
+let countInBars = 0; // count-in bars before playback (module: metronome.js)
 function tickTransport(force) {
   if (!st.S) return;
   const x = audio.position(), b = clock.beat(x), lab = clock.label(b);
@@ -656,16 +664,21 @@ async function editScoreKey() {
 // Workspaces set which panels show; the toggles change one. The grid is built here from what is visible.
 const WS = { mix: { stage: 1, issues: 1, strip: 1, dock: 0 }, arrange: { stage: 0, issues: 0, strip: 1, dock: 1, tab: 'editor' },
   mixer: { stage: 1, issues: 0, strip: 0, dock: 1, tab: 'mixer' } };
-let view = Object.assign({ ws: 'mix' }, WS.mix, JSON.parse(localStorage.getItem('mixer.view') || '{}'));
+let view = Object.assign({ ws: 'mix', stripW: 320, issuesW: 250, dockH: 240 }, WS.mix, JSON.parse(localStorage.getItem('mixer.view') || '{}'));
 function layout() {
   const m = document.querySelector('main'), top = [view.stage && 'stage', view.issues && 'issues'].filter(Boolean);
   $('stagewrap').hidden = !view.stage; $('issues').hidden = !view.issues; $('strip').hidden = !view.strip; $('dock').hidden = !view.dock;
-  const left = top.length === 2 ? ['minmax(300px, 1fr)', '290px'] : ['1fr'], cols = [...left, ...(view.strip ? ['380px'] : [])];
+  // Fluid: never larger than the viewport share; small screens get slimmer side panels.
+  const vw = window.innerWidth || 1400;
+  const issW = Math.max(180, Math.min(320, view.issuesW || 250, Math.round(vw * 0.22)));
+  const shpW = Math.max(220, Math.min(420, view.stripW || 320, Math.round(vw * 0.30)));
+  const left = top.length === 2 ? ['minmax(0, 1fr)', `minmax(0, ${issW}px)`] : ['minmax(0, 1fr)'], cols = [...left, ...(view.strip ? [`minmax(0, ${shpW}px)`] : [])];
   const span = (a) => [...left.map(() => a), ...(view.strip ? ['strip'] : [])].join(' ');
   const areas = [], rows = [];
+  const dh = view.dockH || 260;
   if (top.length) { areas.push([...(top.length === 2 ? top : [top[0]]), ...(view.strip ? ['strip'] : [])].join(' ')); rows.push(view.dock ? 'minmax(160px, 1fr)' : 'minmax(200px, 1fr)'); }
-  areas.push(span('time')); rows.push(top.length ? (view.dock ? 'minmax(180px, 34%)' : 'minmax(220px, 42%)') : (view.dock ? 'minmax(200px, 1fr)' : '1fr'));
-  if (view.dock) { areas.push(span('dock')); rows.push(top.length ? 'minmax(200px, 34%)' : 'minmax(240px, 48%)'); }
+  areas.push(span('time')); rows.push(top.length ? (view.dock ? `minmax(180px, ${Math.round(dh*0.9)}px)` : 'minmax(220px, 42%)') : (view.dock ? `minmax(200px, ${dh}px)` : '1fr'));
+  if (view.dock) { areas.push(span('dock')); rows.push(top.length ? `${dh}px` : `minmax(240px, 48%)`); }
   m.style.gridTemplateColumns = cols.join(' '); m.style.gridTemplateRows = rows.join(' ');
   m.style.gridTemplateAreas = areas.map((a) => `"${a}"`).join(' ');
   document.querySelectorAll('#workspaces button').forEach((b) => b.classList.toggle('on', b.dataset.ws === view.ws));
@@ -673,6 +686,62 @@ function layout() {
   localStorage.setItem('mixer.view', JSON.stringify(view));
   requestAnimationFrame(() => { timeline && timeline.draw(); editor && editor.draw(); });
 }
+
+// collapsible panels: click a panel header to fold its body
+function toggleCollapse(sec) {
+  if (!sec) return;
+  sec.classList.toggle('collapsed');
+  localStorage.setItem('mixer.collapsed', JSON.stringify([...document.querySelectorAll('section.collapsed, aside.collapsed')].map((x) => x.id)));
+}
+document.addEventListener('click', (e) => {
+  const h = e.target && e.target.closest && e.target.closest('.panelhead');
+  if (!h) return;
+  const sec = h.parentElement;
+  if (sec && (sec.id === 'issues' || sec.id === 'strip' || sec.id === 'dock' || sec.id === 'stagewrap')) toggleCollapse(sec);
+});
+// restore collapsed state
+try {
+  const c = JSON.parse(localStorage.getItem('mixer.collapsed') || '[]');
+  c.forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add('collapsed'); });
+} catch { /* */ }
+
+// resizable panels: drag the left edge of the strip and the top edge of the dock
+(function setupResizers() {
+  const strip = document.getElementById('strip');
+  if (strip) {
+    const h = document.createElement('div'); h.className = 'splitter splitter-v'; h.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:5px;z-index:5;cursor:col-resize;';
+    strip.style.position = 'relative'; strip.prepend(h);
+    let sx = 0, sw = 0;
+    h.addEventListener('mousedown', (e) => { sx = e.clientX; sw = strip.offsetWidth; h.classList.add('dragging');
+      const onMove = (ev) => { view.stripW = Math.max(200, Math.min(700, sw - (ev.clientX - sx))); layout(); };
+      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+    });
+  }
+  const issuesEl = document.getElementById('issues');
+  if (issuesEl && !issuesEl.querySelector('.splitter')) {
+    const h = document.createElement('div'); h.className = 'splitter splitter-v'; h.style.cssText = 'position:absolute;right:0;top:0;bottom:0;width:6px;z-index:5;cursor:col-resize;';
+    issuesEl.style.position = 'relative'; issuesEl.appendChild(h);
+    let sx = 0, sw = 0;
+    h.addEventListener('mousedown', (e) => { sx = e.clientX; sw = issuesEl.offsetWidth; h.classList.add('dragging');
+      const onMove = (ev) => { view.issuesW = Math.max(180, Math.min(420, sw - (ev.clientX - sx))); layout(); };
+      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+    });
+  }
+  const dock = document.getElementById('dock');
+  if (dock) {
+    const h = document.createElement('div'); h.className = 'splitter splitter-h'; h.style.cssText = 'position:absolute;left:0;right:0;top:0;height:5px;z-index:5;cursor:row-resize;';
+    dock.style.position = 'relative'; dock.prepend(h);
+    let sy = 0, sh = 0;
+    h.addEventListener('mousedown', (e) => { sy = e.clientY; sh = dock.offsetHeight; h.classList.add('dragging');
+      const onMove = (ev) => { view.dockH = Math.max(120, Math.min(600, sh - (ev.clientY - sy))); layout(); };
+      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+    });
+  }
+})();
+
 function showDock(tab) {
   if (!view.dock) { view.dock = 1; layout(); }
   view.tab = tab;
@@ -755,6 +824,7 @@ function tick() {
     if (view.dock && view.tab === 'spectrum') spectrum.update();
   }
   if (audio.playing) {
+    if (st.S && (metro.on || countInBars > 0)) metro.tick(clock.beat(t));
     timeline.setTime(t);
     stage.meters((n) => audio.levelDb(n));
     if (st.rigName) stage.speakerMeters((n) => audio.speakerDb(n));
@@ -777,9 +847,9 @@ function scrubTo(t, o) {
   if (o && o.scrub === false && !st.selected) renderPanel();
 }
 
-function togglePlay() {
+async function togglePlay() {
   if (!st.S) return;
-  if (audio.playing) audio.pause(); else audio.play(audio.position());
+  if (audio.playing) audio.pause(); else await audio.play(audio.position());
   $('play').textContent = audio.playing ? '❚❚' : '▶';
 }
 
@@ -858,6 +928,16 @@ async function main() {
   $('audiofile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; $('filemenu').open = false; if (f) addRecording(f, audio.position()); });
   document.addEventListener('click', (e) => { if (!$('filemenu').contains(e.target)) $('filemenu').open = false; });
   void selT;
+  // metronome toggle (header, injected once)
+  if (!$('metro')) {
+    const b = h('button', { id: 'metro', title: 'Metronome click (module: metronome.js) — Shift+click cycles count-in 0/1/2 bars', onclick: (e) => { if (e.shiftKey) { countInBars = (countInBars + 1) % 3; metro.setCountIn(countInBars); e.currentTarget.classList.toggle('on', countInBars > 0 || metro.on); e.currentTarget.title = `Count-in ${countInBars} bars`; } else e.currentTarget.classList.toggle('on', metro.toggle()); } }, '⏱');
+    $('master').after(b);
+  }
+  // audible click driver (called from tick)
+  // First-gesture audio unlock (Chrome autoplay policy): resume the context so play + fx LFOs start cleanly.
+  const unlockAudio = () => { audio.unlock(); window.removeEventListener('pointerdown', unlockAudio); window.removeEventListener('keydown', unlockAudio); };
+  window.addEventListener('pointerdown', unlockAudio);
+  window.addEventListener('keydown', unlockAudio);
   $('score').addEventListener('change', (e) => openProject(st.pid, e.target.value));
   audio.onEnded = () => { $('play').textContent = '▶'; };
   $('project').addEventListener('change', (e) => openProject(e.target.value));

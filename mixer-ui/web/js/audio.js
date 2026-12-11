@@ -129,6 +129,13 @@ export class AudioEngine {
     return this.ctx;
   }
 
+  // Browsers keep the context suspended until a user gesture. Call on the first pointer/key event so
+  // play, audition and the fx LFOs can start without the "AudioContext was not allowed to start" flood.
+  unlock() {
+    const c = this.ctx;
+    if (c && c.state === 'suspended') c.resume().catch(() => {});
+  }
+
   position() {
     return this.playing ? this.pos0 + (this.ctx.currentTime - this.t0) : this.pos0;
   }
@@ -466,9 +473,9 @@ export class AudioEngine {
   }
 
   // ---------------------------------------------------------------- transport
-  play(from = this.pos0) {
+  async play(from = this.pos0) {
     const ctx = this.ensure();
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { console.warn('resume', e); } }
     this.stopSources();
     this.pos0 = Math.max(0, from); this.t0 = ctx.currentTime + 0.05; this.playing = true;
     for (const c of this.chains.values()) {

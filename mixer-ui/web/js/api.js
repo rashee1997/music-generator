@@ -26,6 +26,9 @@ export const api = {
   computeTelemetry: (id) => call('POST', `/api/project/${id}/telemetry`, {}),
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),
   render: (id, opts) => call('POST', `/api/project/${id}/render`, opts || {}),
+  dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
+  versions: (id) => call('GET', `/api/project/${id}/versions`),
+  saveSidecar: (id, kind, data) => call('POST', `/api/project/${id}/sidecar`, { kind, data }),
   job: (jobId) => call('GET', `/api/jobs/${jobId}`),
   design: {
     catalog: (id) => call('GET', `/api/project/${id}/design/catalog`),

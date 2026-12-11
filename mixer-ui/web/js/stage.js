@@ -348,10 +348,13 @@ function threeStage(THREE, el, cb) {
   dom.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.max(2.5, Math.min(80, orbit.dist * (1 + Math.sign(e.deltaY) * 0.1))); place(); }, { passive: false });
 
   function resize() {
-    const w = el.clientWidth || 300, h = el.clientHeight || 300;
-    renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+    const w = Math.max(50, el.clientWidth || 300), h = Math.max(50, el.clientHeight || 300);
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    if (dom.style) { dom.style.width = '100%'; dom.style.height = '100%'; dom.style.display = 'block'; }
   }
-  new ResizeObserver(resize).observe(el); resize(); buildFloor(3); setView('3d');
+  let rT = null;
+  const onResize = () => { clearTimeout(rT); rT = setTimeout(resize, 30); };
+  new ResizeObserver(onResize).observe(el); onResize(); buildFloor(3); setView('3d');
   (function loop() { renderer.render(scene, cam); placeLabels(); requestAnimationFrame(loop); })();
   return { kind: '3d', setData, update, setCrowd, meters, setRoom, setPaths, setSpeakers, speakerMeters, setFocus,
     setSelected: (n) => { selected = n; applyVis(); }, resize, fit, setView };
