@@ -25,11 +25,18 @@ import { createLoopRegion } from './loop_region.js';
 import { drawMinimap as drawMinimapMod } from './minimap.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
-const BOT_H = 96, ROOM_Y = 72, ROOM_H = 18;
+// Head rows (px from the top of the head drawing): bars+beats 0-16, time 18-28 (the sticky ruler, RULER_H), then
+// meter/tempo 32-41, markers/hits 44-53, structure 58-88 and the room strip when the space has scenes. Below the lanes
+// the optional foot: loudness, then one thin row per mess kind - both off until the user adds them.
+const RULER_H = 30, STRUCT_Y = 58, STRUCT_H = 30, ROOM_Y = 94, ROOM_H = 18;
+const LOUD_H = 44, MESS_H = 11, MESS_GAP = 13;
+const PREFS_KEY = 'mixer.timeline';
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createTimeline(wrap, cb) {
-  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, punch = { a: null, b: null }, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 76;
+  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 90;
+  const prefs = Object.assign({ loud: false, mess: false }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+  let botH = 0;
   const markStore = createMarkerStore(), loopReg = createLoopRegion();
   const loop = () => loopReg.loop, loopOnVal = () => loopReg.on;
   let mode = 'edit', tsnap = 'beat', esel = null, edrag = null;          // esel: {name, idx: Set} of the working notes
@@ -38,59 +45,98 @@ export function createTimeline(wrap, cb) {
   const view = { t0: 0, t1: 60 };
 
   // ------------------------------------------------------------------ DOM
-  const top = h('canvas', { class: 'tl-c' }), lanes = h('canvas', { class: 'tl-c' }), bot = h('canvas', { class: 'tl-c' });
-  const phTop = h('div', { class: 'tl-playhead' }), phLanes = h('div', { class: 'tl-playhead' }), phBot = h('div', { class: 'tl-playhead' });
+  const ruler = h('canvas', { class: 'tl-c' }), top = h('canvas', { class: 'tl-c' }), lanes = h('canvas', { class: 'tl-c' }), bot = h('canvas', { class: 'tl-c' });
+  const off = document.createElement('canvas');                          // the head is drawn once here, then split
+  const phRuler = h('div', { class: 'tl-playhead' }), phAll = h('div', { class: 'tl-playhead' });
+  const phMini = h('div', { class: 'tl-playhead mini' });
   const loopDiv = h('div', { class: 'tl-loop' });
-  const mini = h('canvas', { class: 'tl-minimap' });
+  const mini = h('canvas', { class: 'tl-minimap', title: 'Overview: drag the frame to scroll, click to jump' });
   const names = h('div', { class: 'tl-names' });
-  const zoomBtns = h('div', { class: 'tl-tools' },
-    h('button', { title: 'Zoom out (Ctrl+wheel)', onclick: () => zoomAt(null, 1.5) }, '−'),
-    h('button', { title: 'Fit the piece', onclick: () => fit() }, 'Fit'),
-    h('button', { title: 'Zoom in (Ctrl+wheel)', onclick: () => zoomAt(null, 1 / 1.5) }, '+'),
-    h('button', { title: 'Taller lanes', onclick: () => { rowH = Math.min(80, rowH + 6); layout(); } }, '↕+'),
-    h('button', { title: 'Shorter lanes', onclick: () => { rowH = Math.max(18, rowH - 6); layout(); } }, '↕−'),
-    h('button', { class: 'tl-mode on', title: 'Edit: select, move and copy phrases and clips (drag), trim clips', onclick: () => setMode('edit') }, '↖'),
-    h('button', { class: 'tl-mode', title: 'Pan: a drag scrolls in time', onclick: () => setMode('pan') }, '✋'),
+  const loopBtn = h('button', { class: 'tl-tog', title: 'Loop on/off (Alt+drag on the ruler sets the range)', onclick: () => { const on = loopReg.toggle(); loopBtn.classList.toggle('on', on); draw(); } }, '⟳ Loop');
+  const togBtn = (key, label, tip) => {
+    const show = () => { b.classList.toggle('on', prefs[key]); b.textContent = `${prefs[key] ? '✓' : '+'} ${label}`; };
+    const b = h('button', { class: 'tl-tog', title: tip, onclick: () => {
+      prefs[key] = !prefs[key]; show(); localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); buildFoot(); draw();
+      if (prefs[key]) requestAnimationFrame(() => { mid.scrollTop = mid.scrollHeight; });
+    } });
+    show();
+    return b;
+  };
+  const loudBtn = togBtn('loud', 'Loudness', 'Show or remove a row under the lanes: every part\'s share of the level over time');
+  const messBtn = togBtn('mess', 'Mess', 'Show or remove rows under the lanes: where parts fight, crowd, ring into each other or get too busy');
+  const tools = h('div', { class: 'tl-tools' },
+    h('span', { class: 'tl-grp' },
+      h('button', { class: 'tl-mode on', title: 'Edit: select, move and copy phrases and clips (drag), trim clips', onclick: () => setMode('edit') }, '↖'),
+      h('button', { class: 'tl-mode', title: 'Pan: a drag scrolls in time', onclick: () => setMode('pan') }, '✋')),
     h('select', { class: 'tl-snap', title: 'Snap when moving in the timeline', onchange: (e) => { tsnap = e.target.value; } },
-      h('option', { value: 'bar' }, 'Bar'), h('option', { value: 'beat', selected: true }, 'Beat'), h('option', { value: 'off' }, 'Off')),
-    h('select', { class: 'tl-snap', title: 'Follow playhead: off, page, or centred. Manual scroll pauses follow for 5 s.', onchange: (e) => { followMode = e.target.value; follow = followMode !== 'off'; } },
-      h('option', { value: 'off' }, 'follow: off'),
-      h('option', { value: 'page', selected: true }, 'follow: page'),
-      h('option', { value: 'cont' }, 'follow: centred')) ,
-    h('button', { class: 'tl-mode', title: 'Loop: Alt+drag on the ruler sets it; click toggles', onclick: (e) => { const on = loopReg.toggle(); e.currentTarget.classList.toggle('on', on); draw(); } }, 'loop'),
-    h('button', { title: 'Clear loop', onclick: () => { loopReg.clear(); draw(); } }, 'loop ✕'),
-    h('button', { title: 'Add a marker at the playhead (double-click the ruler works too)', onclick: () => addMark(now) }, '⚑ marker'),
-    h('button', { title: 'Punch in at the playhead (I)', onclick: () => { punch.a = now; draw(); } }, 'in'),
-    h('button', { title: 'Punch out at the playhead (O)', onclick: () => { punch.b = now; draw(); } }, 'out'),
-    h('button', { title: 'Clear punch range', onclick: () => { punch = { a: null, b: null }; draw(); } }, 'punch ✕'),
-    h('button', { title: 'Cycle clip colour of the selected track', onclick: () => { const t = selected; if (!t) return; const cols = ['#6f7cff', '#ff8a5b', '#4dd2ff', '#ffd24d', '#ff6b9d', '#7dff6b']; t.clipColor = cols[(cols.indexOf(t.clipColor) + 1) % cols.length]; layout(); } }, '🎨'));
-  const headGut = h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Bars · time'),
-    h('div', { class: 'tl-gutlabel', style: 'margin-top:4px' }, 'Markers · meter · tempo'),
-    h('div', { class: 'tl-gutlabel', style: 'margin-top:14px' }, 'Structure'), zoomBtns);
-  const footGut = h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Loudness'),
-    ...KIND.map(([, n, col]) => h('div', { class: 'tl-messlabel', style: `color:${col}` }, n)));
-  const mid = h('div', { class: 'tl-mid' }, h('div', { class: 'tl-rows' }, names, lanes, phLanes));
-  const head = h('div', { class: 'tl-head', style: `height:${TOP_H}px;position:relative` }, headGut, top, loopDiv, phTop);
-  const foot = h('div', { class: 'tl-foot', style: `height:${BOT_H}px;position:relative` }, footGut, bot, phBot);
-  const root = h('div', { class: 'tl' },
-    mini,
-    head,
-    mid,
-    foot);
+      h('option', { value: 'bar' }, 'Snap: bar'), h('option', { value: 'beat', selected: true }, 'Snap: beat'), h('option', { value: 'off' }, 'Snap: off')),
+    h('span', { class: 'tl-grp' },
+      h('button', { title: 'Zoom out (Ctrl+wheel)', onclick: () => zoomAt(null, 1.5) }, '−'),
+      h('button', { title: 'Show the whole piece', onclick: () => fit() }, 'Fit'),
+      h('button', { title: 'Zoom in (Ctrl+wheel)', onclick: () => zoomAt(null, 1 / 1.5) }, '+')),
+    h('span', { class: 'tl-grp' },
+      h('button', { title: 'Shorter lanes', onclick: () => { rowH = Math.max(18, rowH - 6); layout(); } }, '↕−'),
+      h('button', { title: 'Taller lanes', onclick: () => { rowH = Math.min(80, rowH + 6); layout(); } }, '↕+')),
+    h('select', { class: 'tl-snap', title: 'Follow the playhead while playing (scrolling by hand pauses it for 5 s)', onchange: (e) => { followMode = e.target.value; follow = followMode !== 'off'; } },
+      h('option', { value: 'off' }, 'Follow: off'), h('option', { value: 'page', selected: true }, 'Follow: page'), h('option', { value: 'cont' }, 'Follow: centre')),
+    loopBtn,
+    h('button', { title: 'Add a marker at the playhead (or double-click the ruler)', onclick: () => addMark(now) }, '⚑ Marker'),
+    h('span', { class: 'grow' }),
+    loudBtn, messBtn);
+  const gl = (txt, y) => h('div', { class: 'tl-gutlabel', style: `top:${y}px` }, txt);
+  const roomLab = gl('Room', ROOM_Y - RULER_H + 3);
+  // one scrolling surface: the ruler sticks to the top, everything else (structure, room, lanes, loudness, mess) scrolls
+  const rulerRow = h('div', { class: 'tl-ruler' }, h('div', { class: 'tl-gut abs' }, gl('Bar · time', 9)), ruler, phRuler);
+  const head = h('div', { class: 'tl-head', style: `height:${TOP_H - RULER_H}px` },
+    h('div', { class: 'tl-gut abs' }, gl('Meter · tempo', 1), gl('Markers', 14), gl('Structure', STRUCT_Y - RULER_H + 8), roomLab), top);
+  const rows = h('div', { class: 'tl-rows' }, names, lanes);
+  const footGut = h('div', { class: 'tl-gut abs' });
+  const foot = h('div', { class: 'tl-foot' }, footGut, bot);
+  const content = h('div', { class: 'tl-content' }, rulerRow, head, rows, foot, loopDiv, phAll);
+  const mid = h('div', { class: 'tl-mid' }, content);
+  const miniRow = h('div', { class: 'tl-band' }, h('div', { class: 'tl-gut' }, h('div', { class: 'tl-gutlabel' }, 'Overview')), h('div', { class: 'tl-mm' }, mini, phMini));
+  const hsIn = h('div', { class: 'tl-hsin' }), hs = h('div', { class: 'tl-hs', title: 'Scroll in time (or Shift+wheel)' }, hsIn);
+  const hsRow = h('div', { class: 'tl-band tl-hsrow' }, h('div', { class: 'tl-gut' }), hs);
+  const root = h('div', { class: 'tl' }, tools, miniRow, mid, hsRow);
   wrap.replaceChildren(root);
+  function buildFoot() {
+    const lab = [];
+    let y = 0;
+    if (prefs.loud) { lab.push(h('div', { class: 'tl-gutlabel', style: 'top:4px' }, 'Loudness')); y = LOUD_H + 4; }
+    if (prefs.mess) KIND.forEach(([, n, col], i) => lab.push(h('div', { class: 'tl-messlabel', style: `color:${col};top:${y + i * MESS_GAP - 1}px` }, n)));
+    botH = (prefs.loud ? LOUD_H + 4 : 0) + (prefs.mess ? KIND.length * MESS_GAP + 4 : 0);
+    footGut.replaceChildren(...lab); foot.style.height = `${botH}px`; foot.hidden = !botH;
+  }
+  buildFoot();
+  // plain wheel scrolls the surface natively; Ctrl zooms; Shift, a sideways swipe, the overview, or a surface that
+  // already fits scroll in time
   root.addEventListener('wheel', (ev) => {
-    const r = lanes.getBoundingClientRect();
+    if (ev.target.closest && ev.target.closest('.tl-tools')) return;
+    const r = lanes.getBoundingClientRect(), vOver = mid.scrollHeight - mid.clientHeight > 1;
+    const sideways = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) / 2;
     if (ev.ctrlKey || ev.metaKey) {
       ev.preventDefault(); zoomAt(T(ev.clientX - r.left), ev.deltaY > 0 ? 1.15 : 1 / 1.15);
-    } else if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) / 2) {
-      ev.preventDefault(); scrollBy((ev.deltaX + ev.deltaY * (ev.shiftKey ? 1 : 0)) / 600 * (view.t1 - view.t0));
-    } else {
-      ev.preventDefault();
-      followPauseUntil = Date.now() + 5000;
-      const maxTop = Math.max(0, mid.scrollHeight - mid.clientHeight);
-      mid.scrollTop = Math.max(0, Math.min(maxTop, mid.scrollTop + ev.deltaY));
-    }
+    } else if (ev.shiftKey || sideways || !vOver || !mid.contains(ev.target)) {
+      ev.preventDefault(); scrollBy((sideways ? ev.deltaX : ev.deltaY) / 600 * (view.t1 - view.t0));
+    } else followPauseUntil = Date.now() + 5000;
   }, { passive: false });
+  const span0 = () => Math.max(4, (S ? S.duration_s : 60) + 1);          // the length "Fit" shows; the scroll range
+  hs.addEventListener('scroll', () => {
+    if (!S) return;
+    const D = span0(), span = view.t1 - view.t0, inner = hsIn.offsetWidth || 1;
+    const t0 = Math.max(0, Math.min(Math.max(0, D - span), hs.scrollLeft / inner * D));
+    if (Math.abs(t0 - view.t0) < span * 0.002) return;                   // our own sync, not the user
+    followPauseUntil = Date.now() + 5000; view.t0 = t0; view.t1 = t0 + span; draw(true);
+  }, { passive: true });
+  function syncH() {
+    if (!S) return;
+    const D = span0(), span = view.t1 - view.t0, w = hs.clientWidth || W(), inner = Math.max(w, Math.round(w * D / span));
+    if (Math.abs(hsIn.offsetWidth - inner) > 1) hsIn.style.width = `${inner}px`;
+    const want = view.t0 / D * inner;
+    if (Math.abs(hs.scrollLeft - want) > 1) hs.scrollLeft = want;
+    hsRow.classList.toggle('off', inner <= w + 1);
+  }
+
 
   const dpr = () => window.devicePixelRatio || 1;
   // gutter width follows the responsive CSS (190px desktop -> 110px tablet); measure it so lanes never
@@ -121,12 +167,8 @@ export function createTimeline(wrap, cb) {
     },
     h('span', { class: 'tl-dot', style: `background:${colorOf(t)}` }),
     h('span', { class: 'tl-nm' }, t.audio ? `🎙 ${t.name}` : t.name, edited ? h('span', { class: 'tl-edited', title: 'notes edited (sketch until render)' }, ' ✎') : ''),
-    rowH >= 24 ? h('span', { class: 'tl-role' }, t.role || '') : '',
     h('button', { class: `tl-ms ${t._mute ? 'on' : ''}`, title: 'Mute (preview)', onclick: (e) => { e.stopPropagation(); cb.onMute && cb.onMute(t); } }, 'M'),
     h('button', { class: `tl-ms ${t._solo ? 'on solo' : ''}`, title: 'Solo (preview)', onclick: (e) => { e.stopPropagation(); cb.onSolo && cb.onSolo(t); } }, 'S'),
-    rowH >= 24 ? h('button', { class: `tl-ms ${t._freeze ? 'on' : ''}`, title: 'Freeze (preview state — render order)', onclick: (e) => { e.stopPropagation(); t._freeze = !t._freeze; refreshRows(); drawLanes(); } }, '❄') : '',
-    rowH >= 24 ? h('button', { class: `tl-ms ${t._lock ? 'on' : ''}`, title: 'Lock (blocks edits)', onclick: (e) => { e.stopPropagation(); t._lock = !t._lock; refreshRows(); } }, '🔒') : '',
-    rowH >= 24 ? h('button', { class: `tl-ms ${t._hide ? 'on' : ''}`, title: 'Hide track', onclick: (e) => { e.stopPropagation(); t._hide = !t._hide; refreshRows(); draw(); } }, '👁') : '',
     cv);
     }));
   }
@@ -145,9 +187,13 @@ export function createTimeline(wrap, cb) {
   }
 
   function drawTop() {
-    const w = W(), g = size(top, w, TOP_H);
+    const w = W(), g = size(off, w, TOP_H);
     g.fillStyle = '#0f1320'; g.fillRect(0, 0, w, TOP_H);
-    if (!S) return;
+    if (S) drawHead(g, w);
+    const k = dpr(), split = (c, y, hh) => { const gc = size(c, w, hh); gc.drawImage(off, 0, Math.round(y * k), off.width, Math.round(hh * k), 0, 0, w, hh); };
+    split(ruler, 0, RULER_H); split(top, RULER_H, TOP_H - RULER_H);
+  }
+  function drawHead(g, w) {
     const grid = S.grid || { bars: [], beats: [], markers: [], tempos: [], meters: [] };
     const px = pxPerBar(), every = barEvery(px, 34);
     // bar numbers and beat ticks
@@ -159,11 +205,6 @@ export function createTimeline(wrap, cb) {
       else if (px > 6) { g.fillStyle = '#4a5370'; g.fillRect(x, 8, 1, 8); }
     }
     if (px > 30) { g.fillStyle = '#3a4258'; for (const t of grid.beats) if (t >= view.t0 && t <= view.t1) g.fillRect(X(t), 12, 1, 4); }
-    if (punch.a != null && punch.b != null) {
-      const a = X(Math.min(punch.a, punch.b)), b = X(Math.max(punch.a, punch.b));
-      g.fillStyle = 'rgba(255, 210, 77, 0.16)'; g.fillRect(a, 0, Math.max(1, b - a), TOP_H);
-      g.fillStyle = '#ffd24d'; g.fillRect(a, 0, 1, TOP_H); if (b - a > 3) g.fillRect(b, 0, 1, TOP_H);
-    }
     // time row
     g.fillStyle = '#7d88a6'; g.font = '10px system-ui';
     const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => X(s) - X(0) >= 46) || 300;
@@ -179,8 +220,9 @@ export function createTimeline(wrap, cb) {
       if (i > 0 && tempos[i - 1].bpm === tp.bpm) return;              // a point that only anchors a ramp
       g.fillStyle = '#ffd166'; g.font = '10px system-ui'; g.fillText(`♩=${Math.round(tp.bpm)}`, X(tp.t) + 26, 41);
     });
-    // section markers (flags) and hits (diamonds)
+    // section markers (flags), the user's markers and hits (diamonds)
     const marks = [...(grid.markers || []).map((m) => ({ t: m.t, name: m.name, col: '#9aa6ff' })),
+      ...markStore.all().map((m) => ({ t: m.t, name: m.name, col: '#ffd166' })),
       ...(S.hits || []).map((x) => ({ t: x.t, name: x.label || x.kind || 'hit', col: x.sync === 'hard' ? '#ff6b6b' : '#ffd166', hit: true }))]
       .sort((a, b) => a.t - b.t);
     let lastX = -1e9;
@@ -193,13 +235,10 @@ export function createTimeline(wrap, cb) {
       g.fill();
       if (x - lastX > 70) { g.font = '10px system-ui'; g.fillText(m.name.length > 24 ? m.name.slice(0, 23) + '…' : m.name, x + (m.hit ? 6 : 10), 53); lastX = x; }
     }
-    // user markers + score markers (flags row)
-    const um = [...(grid.markers || []).map((m) => ({ t: m.t, name: m.name, col: '#9aa6ff' })), ...markStore.all().map((m) => ({ t: m.t, name: m.name, col: '#ffd166' }))];
-    for (const m of um) { if (m.t < view.t0 || m.t > view.t1) continue; const x = X(m.t); g.fillStyle = m.col; g.fillRect(x, 44, 1, 10); }
     // loop region
     const L = loop(); if (L) { const a = X(L.a), b = X(L.b); g.fillStyle = loopOnVal() ? 'rgba(111,124,255,0.18)' : 'rgba(111,124,255,0.08)'; g.fillRect(a, 0, Math.max(1, b - a), TOP_H); }
     // structure
-    const y0 = 58, yh = 30;
+    const y0 = STRUCT_Y, yh = STRUCT_H;
     for (const s of S.sections || []) {
       const x0 = X(s.start_s), x1 = X(s.end_s ?? S.duration_s), e = s.energy ?? 0.5;
       g.fillStyle = `rgba(111,124,255,${0.12 + 0.5 * e})`; g.fillRect(x0, y0, Math.max(1, x1 - x0 - 1), yh);
@@ -422,11 +461,12 @@ export function createTimeline(wrap, cb) {
   });
 
   function drawBot() {
-    const w = W(), g = size(bot, w, BOT_H);
-    g.fillStyle = '#0f1320'; g.fillRect(0, 0, w, BOT_H);
+    if (!botH) return;
+    const w = W(), g = size(bot, w, botH);
+    g.fillStyle = '#0f1320'; g.fillRect(0, 0, w, botH);
     if (!S) return;
-    gridLines(g, BOT_H, false);
-    const LH = 60, lb = LH - 2;
+    gridLines(g, botH, false);
+    const LH = LOUD_H, lb = LH - 2;
     if (F) {                                // the column is the total level; each part's colour is its share of the power
       const f0 = Math.max(0, Math.floor(view.t0 / HOP)), f1 = Math.min(F.n, Math.ceil(view.t1 / HOP));
       const live = S.tracks.filter((t) => !t._mute && F.stems.get(t.name));
@@ -447,46 +487,46 @@ export function createTimeline(wrap, cb) {
       g.globalAlpha = 1;
     }
     KIND.forEach(([key, , col], i) => {
-      const y0 = LH + 4 + i * 17, hm = M && M.heat[key];
-      g.fillStyle = '#151a29'; g.fillRect(0, y0, w, 14);
+      const y0 = LH + 4 + i * MESS_GAP, hm = M && M.heat[key];
+      g.fillStyle = '#151a29'; g.fillRect(0, y0, w, MESS_H);
       if (!hm) return;
       for (let f = Math.max(0, Math.floor(view.t0 / HOP)); f < Math.min(hm.length, Math.ceil(view.t1 / HOP)); f++) {
         if (hm[f] <= 0) continue;
         g.globalAlpha = 0.25 + 0.75 * hm[f]; g.fillStyle = col;
-        g.fillRect(X(f * HOP), y0, Math.max(1, X((f + 1) * HOP) - X(f * HOP) + 0.5), 14);
+        g.fillRect(X(f * HOP), y0, Math.max(1, X((f + 1) * HOP) - X(f * HOP) + 0.5), MESS_H);
       }
       g.globalAlpha = 1;
     });
     // playhead overlay div
   }
 
-  // Per-tick: only move overlay divs (no canvas realloc). Full draw() only on scroll/zoom/data/resize.
+  // Per-tick: only move overlay divs (no canvas work). Full draw() only on scroll/zoom/data/resize.
   function updatePlayhead() {
-    const x = X(now), gut = gutW(), on = x >= 0 && x <= W();
-    for (const ph of [phTop, phLanes, phBot]) { ph.style.display = on ? 'block' : 'none'; ph.style.left = `${gut + x}px`; }
-    phLanes.style.top = `${mid.scrollTop}px`;
-    const gut2 = gutW();
-    const L2 = loop(); if (L2) { loopDiv.style.display = 'block'; loopDiv.style.left = `${gut2 + X(L2.a)}px`; loopDiv.style.width = `${Math.max(1, X(L2.b) - X(L2.a))}px`; }
+    const x = X(now), gut = gutW(), on = x >= 0 && x <= W(), px = `${Math.round((gut + x) * 2) / 2}px`;
+    for (const ph of [phRuler, phAll]) { ph.style.display = on ? 'block' : 'none'; ph.style.left = px; }
+    phMini.style.left = `${now / span0() * (mini.clientWidth || 1)}px`;
+    const L = loop();
+    if (L) { loopDiv.style.display = 'block'; loopDiv.style.left = `${gut + X(L.a)}px`; loopDiv.style.width = `${Math.max(1, X(L.b) - X(L.a))}px`; }
     else loopDiv.style.display = 'none';
-    drawMinimapMod(mini, S, view, now, L2, markStore.all());
-    const L3 = loop(); if (loopOnVal() && L3 && now >= L3.b - 0.02 && cb.onSeek) { cb.onSeek(L3.a, { scrub: true }); return; }
+    if (loopOnVal() && L && L.b > L.a && now >= L.b - 0.02 && cb.onSeek) cb.onSeek(L.a, { scrub: true });
   }
+  function drawMini() { drawMinimapMod(mini, S, view, span0(), loop(), [...((S && S.grid && S.grid.markers) || []), ...markStore.all()]); }
   function addMark(t) {
     const name = prompt('Marker name:', `mark ${markStore.length + 1}`);
     if (!name) return;
     markStore.add(Math.max(0, t), name); draw();
   }
-  function draw() { drawTop(); drawLanes(); drawBot(); updatePlayhead(); }
+  function draw(fromScroll) { drawTop(); drawLanes(); drawBot(); drawMini(); if (!fromScroll) syncH(); updatePlayhead(); }
   function layout() { refreshRows(); draw(); }
 
   // ------------------------------------------------------------------ interaction
   function zoomAt(at, z) {
     const span = view.t1 - view.t0;
     at = at == null ? (view.t0 + view.t1) / 2 : at;
-    const ns = Math.max(1, Math.min((S ? S.duration_s : 60) + 20, span * z));
-    view.t0 = Math.max(0, at - (at - view.t0) * ns / span); view.t1 = view.t0 + ns; draw();
+    const ns = Math.max(1, Math.min(span0(), span * z));
+    view.t0 = Math.max(0, Math.min(span0() - ns, at - (at - view.t0) * ns / span)); view.t1 = view.t0 + ns; draw();
   }
-  function scrollBy(dt) { followPauseUntil = Date.now() + 5000; const span = view.t1 - view.t0; const maxT0 = Math.max(0, (S ? S.duration_s : 60) - span); view.t0 = Math.min(maxT0, Math.max(0, view.t0 + dt)); view.t1 = view.t0 + span; draw(); }
+  function scrollBy(dt) { followPauseUntil = Date.now() + 5000; const span = view.t1 - view.t0; const maxT0 = Math.max(0, span0() - span); view.t0 = Math.min(maxT0, Math.max(0, view.t0 + dt)); view.t1 = view.t0 + span; draw(); }
 
   // hovering a part (its name or its lane) tells the page, which isolates it on the stage and in the issue list
   let hovered = null;
@@ -506,7 +546,7 @@ export function createTimeline(wrap, cb) {
       }
       const r = c.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
       const st = { x: ev.clientX, t0: view.t0, t1: view.t1, moved: false };
-      const scrub = c === top && !ev.shiftKey && ev.button === 0;
+      const scrub = (c === ruler || c === top) && !ev.shiftKey && ev.button === 0;
       if (scrub) { cb.onSeek && cb.onSeek(Math.max(0, T(x)), { scrub: true }); }
       let lastX = x;
       const move = (e) => {
@@ -515,8 +555,8 @@ export function createTimeline(wrap, cb) {
         if (Math.abs(dx) > 4) st.moved = true;
         if (!st.moved) return;
         if (scrub) { cb.onSeek && cb.onSeek(Math.max(0, Math.min(S ? S.duration_s : 1e9, T(e.clientX - r.left))), { scrub: true }); return; }
-        const dt = dx / W() * (st.t1 - st.t0);
-        view.t0 = Math.max(0, st.t0 - dt); view.t1 = view.t0 + (st.t1 - st.t0); draw();
+        const dt = dx / W() * (st.t1 - st.t0), sp = st.t1 - st.t0;
+        view.t0 = Math.max(0, Math.min(Math.max(0, span0() - sp), st.t0 - dt)); view.t1 = view.t0 + sp; draw();
       };
       const up = () => {
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
@@ -529,30 +569,33 @@ export function createTimeline(wrap, cb) {
     });
     // wheel is handled once on the root (below) so the side bar and gutters scroll too
   }
+  // the overview: a press inside the frame drags it, a press outside centres the frame there and keeps dragging
   mini.addEventListener('pointerdown', (ev) => {
-    const r = mini.getBoundingClientRect(), D = Math.max(1, S ? S.duration_s : 60), span = view.t1 - view.t0;
-    const t = (ev.clientX - r.left) / (r.width || 1) * D;
-    if (ev.shiftKey) { view.t0 = Math.max(0, t - span / 2); view.t1 = view.t0 + span; }
-    else { view.t0 = Math.max(0, Math.min(D - span, Math.max(0, t - span / 2))); view.t1 = view.t0 + span; }
-    draw();
+    if (!S) return;
+    ev.preventDefault();
+    const r = mini.getBoundingClientRect(), D = span0(), span = view.t1 - view.t0, tAt = (x) => (x - r.left) / (r.width || 1) * D;
+    const t = tAt(ev.clientX), inside = t >= view.t0 && t <= view.t1, grab = inside ? t - view.t0 : span / 2;
+    const go = (x) => { followPauseUntil = Date.now() + 5000; view.t0 = Math.max(0, Math.min(Math.max(0, D - span), tAt(x) - grab)); view.t1 = view.t0 + span; draw(); };
+    go(ev.clientX);
+    const mv = (e) => go(e.clientX), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
   // double-click ruler adds a marker at that time
-  top.addEventListener('dblclick', (ev) => { const r = top.getBoundingClientRect(); addMark(T(ev.clientX - r.left)); });
-  attach(top, null); attach(bot, null);
+  for (const c of [ruler, top]) c.addEventListener('dblclick', (ev) => { const r = c.getBoundingClientRect(); addMark(T(ev.clientX - r.left)); });
+  attach(ruler, null); attach(top, null); attach(bot, null);
   attach(lanes, (y) => (S ? S.tracks[Math.floor(y / rowH)] : null));
   lanes.addEventListener('pointermove', (ev) => { if (S && !ev.buttons) hover(S.tracks[Math.floor((ev.clientY - lanes.getBoundingClientRect().top) / rowH)] || null); });
   lanes.addEventListener('pointerleave', () => hover(null));
-  mid.addEventListener('scroll', () => { followPauseUntil = Date.now() + 5000; updatePlayhead(); }, { passive: true });
-  top.addEventListener('pointerdown', (ev) => {
+  ruler.addEventListener('pointerdown', (ev) => {
     if (!ev.altKey) return;
     ev.stopImmediatePropagation();
-    const r = top.getBoundingClientRect(), a = T(ev.clientX - r.left);
+    const r = ruler.getBoundingClientRect(), a = T(ev.clientX - r.left);
     loopReg.set(a, a); loopReg.setOn(true);
     const mv = (e) => { loopReg.set(a, T(e.clientX - r.left)); draw(); };
     const up = (e) => { loopReg.set(a, T(e.clientX - r.left)); draw(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   }, true);
-  top.style.cursor = 'ew-resize';
+  ruler.style.cursor = 'ew-resize'; top.style.cursor = 'ew-resize';
 
   let lastW = 0, lastH = 0;
   new ResizeObserver(() => {
@@ -561,14 +604,15 @@ export function createTimeline(wrap, cb) {
     lastW = w; lastH = hgt; draw();
   }).observe(root);
 
-  function fit() { if (S) { view.t0 = 0; view.t1 = Math.max(4, S.duration_s + 1); draw(); } }
+  function fit() { if (S) { view.t0 = 0; view.t1 = span0(); draw(); } }
 
   return {
     setData(session, frames, mess, v, col) {
       const fresh = S !== session;
       S = session; F = frames; M = mess; valuesOf = v; colorOf = col;
-      const want = scenes().length > 1 ? ROOM_Y + ROOM_H + 2 : 92;
-      if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H}px`; }
+      const rooms = scenes().length > 1, want = rooms ? ROOM_Y + ROOM_H + 2 : STRUCT_Y + STRUCT_H + 2;
+      roomLab.hidden = !rooms;
+      if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H - RULER_H}px`; }
       if (fresh) refreshRows();
       draw();
     },
@@ -578,8 +622,9 @@ export function createTimeline(wrap, cb) {
       now = t;
       const paused = Date.now() < followPauseUntil;
       if (follow && !paused) {
-        if (followMode === 'cont') { const s = view.t1 - view.t0; view.t0 = Math.max(0, t - s * 0.5); view.t1 = view.t0 + s; draw(); }
-        else if (followMode === 'page' && (t > view.t1 || t < view.t0)) { const s = view.t1 - view.t0; view.t0 = Math.max(0, t - s * 0.1); view.t1 = view.t0 + s; draw(); }
+        const s = view.t1 - view.t0, maxT0 = Math.max(0, span0() - s);
+        if (followMode === 'cont') { const t0 = Math.min(maxT0, Math.max(0, t - s * 0.5)); if (Math.abs(t0 - view.t0) > s / 400) { view.t0 = t0; view.t1 = t0 + s; draw(); } }
+        else if (followMode === 'page' && (t > view.t1 || t < view.t0)) { view.t0 = Math.min(maxT0, Math.max(0, t - s * 0.1)); view.t1 = view.t0 + s; draw(); }
       }
       updatePlayhead();
     },
@@ -588,8 +633,8 @@ export function createTimeline(wrap, cb) {
       selected = n; refreshRows(); drawLanes();
       const i = S ? S.tracks.findIndex((t) => t.name === n) : -1;
       if (i >= 0) {                         // bring the selected lane into view
-        const y = i * rowH;
-        if (y < mid.scrollTop || y + rowH > mid.scrollTop + mid.clientHeight) mid.scrollTop = Math.max(0, y - mid.clientHeight / 3);
+        const y = rows.offsetTop + i * rowH;
+        if (y < mid.scrollTop + RULER_H || y + rowH > mid.scrollTop + mid.clientHeight) mid.scrollTop = Math.max(0, y - mid.clientHeight / 3);
       }
     },
     refreshRows: () => { refreshRows(); drawLanes(); },
