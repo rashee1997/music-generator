@@ -79,7 +79,20 @@ export const api = {
     return j;
   },
   versions: (id) => call('GET', `/api/project/${id}/versions`),
+  tagVersion: (id, body) => call('POST', `/api/project/${id}/versions/tag`, body),
+  rollbackVersion: (id, body) => call('POST', `/api/project/${id}/versions/rollback`, body),
+  versionAudioUrl: (id, file) => `${base}/api/project/${id}/versions/audio?file=${encodeURIComponent(file)}`,
   saveSidecar: (id, kind, data) => call('POST', `/api/project/${id}/sidecar`, { kind, data }),
+  compose: {
+    suggest: (id, brief) => call('GET', `/api/project/${id}/compose/suggest${brief ? `?brief=${encodeURIComponent(brief)}` : ''}`),
+    saveSuggestions: (id, body) => call('POST', `/api/project/${id}/compose/save-suggestions`, body),
+    idioms: (id) => call('GET', `/api/project/${id}/compose/idioms`),
+    generate: (id, body) => call('POST', `/api/project/${id}/compose/generate`, body),
+    audition: (id, body) => wav(`/api/project/${id}/compose/audition`, body),
+    insert: (id, body) => call('POST', `/api/project/${id}/compose/insert`, body),
+    notesPlanGet: (id) => call('GET', `/api/project/${id}/compose/notes-plan`),
+    notesPlanAction: (id, body) => call('POST', `/api/project/${id}/compose/notes-plan`, body),
+  },
   job: (jobId) => call('GET', `/api/jobs/${jobId}`),
   fx: {
     chains: (id) => call('GET', `/api/project/${id}/fx/chains`),

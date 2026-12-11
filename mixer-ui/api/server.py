@@ -95,6 +95,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import common  # noqa: E402  (puts scripts/ on sys.path)
 import ambience  # noqa: E402
+import compose_tools  # noqa: E402
 import designer  # noqa: E402
 import edits  # noqa: E402
 import fxpanel  # noqa: E402
@@ -294,6 +295,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, designer.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'versions':
                 return self._send(200, jobs.list_versions(parts[2]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['versions', 'audio']:
+                return self._file(jobs.version_audio_path(parts[2], (q.get('file') or [''])[0]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'compose':
+                pid, act = parts[2], parts[4]
+                if act == 'suggest':
+                    return self._send(200, compose_tools.suggest(pid, (q.get('brief') or [''])[0]))
+                if act == 'idioms':
+                    return self._send(200, compose_tools.idioms_catalog())
+                if act == 'notes-plan':
+                    return self._send(200, compose_tools.notes_plan_get(pid))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'telemetry':
                 return self._file(os.path.join(projects.project_dir(parts[2]), 'stems', 'telemetry.json'))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'custom':
@@ -426,6 +437,25 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, jobs.save_sidecar(pid, body.get('kind', ''), body.get('data', {})))
             if action == 'versions':
                 return self._send(200, jobs.list_versions(pid))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'versions':
+            pid, act = parts[2], parts[4]
+            if act == 'tag':
+                return self._send(200, jobs.tag_version(pid, body))
+            if act == 'rollback':
+                return self._send(200, jobs.rollback_version(pid, body))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'compose':
+            pid, act = parts[2], parts[4]
+            if act == 'save-suggestions':
+                return self._send(200, compose_tools.save_suggestions(pid, body))
+            if act == 'generate':
+                return self._send(200, compose_tools.generate(pid, body))
+            if act == 'audition':
+                return self._send(200, compose_tools.audition(pid, body), 'audio/wav')
+            if act == 'insert':
+                return self._send(200, compose_tools.insert_notes(pid, body))
+            if act == 'notes-plan':
+                res = compose_tools.notes_plan_action(pid, body)
+                return self._send(200 if res.get('ok', True) or body.get('action') == 'check' else 400, res)
         return self._send(404, {'error': 'unknown route'})
 
 

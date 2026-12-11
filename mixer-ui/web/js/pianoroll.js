@@ -19,9 +19,25 @@ import { OPS, line as velLine, stats as velStats } from './velocity.js';
 const KEY_W = 54, RULER_H = 20, VEL_H = 64, EDGE = 6;
 
 export function createPianoRoll(el, cb) {
-  let t = null, notes = [], sel = new Set(), tool = 'select', snap = 0.25, clip = false;
+  let t = null, notes = [], sel = new Set(), tool = 'select', snap = 0.25, clip = false, laneMode = 'vel';
   const view = { b0: 0, b1: 16, top: 84, rowH: 12 };
   let drag = null, clipboard = [], hoverPitch = null;
+  const artSel = h('select', {
+    title: 'Set articulation (art) on selected notes (for SFZ keyswitches / multi-patch)',
+    onchange: (e) => {
+      const a = e.target.value || null;
+      if (!sel.size) return;
+      const next = notes.map((n, i) => (sel.has(i) ? Object.assign(copy(n), { art: a }) : copy(n)));
+      commit(next, a ? `art: ${a}` : 'clear art', new Set(sel));
+    },
+  }, h('option', { value: '' }, 'Art: default'));
+  const laneSel = h('select', {
+    title: 'Bottom lane: Velocity, CC11 Expression, or Pitch Bend / Glide (cents)',
+    onchange: (e) => { laneMode = e.target.value; draw(); },
+  },
+  h('option', { value: 'vel' }, 'Lane: Velocity'),
+  h('option', { value: 'cc11' }, 'Lane: CC11 Expr'),
+  h('option', { value: 'bend' }, 'Lane: Bend/Glide'));
 
   const cv = h('canvas', { class: 'pr-c', tabindex: 0 });
   const info = h('div', { class: 'pr-info' });
@@ -41,6 +57,8 @@ export function createPianoRoll(el, cb) {
     h('button', { title: 'Duplicate after the selection (Ctrl+D)', onclick: () => duplicate() }, 'Duplicate'),
     h('button', { title: 'Delete the selected notes (Del)', onclick: () => remove() }, 'Delete'),
     velMenu(),
+    artSel,
+    laneSel,
     h('span', { class: 'grow' }),
     h('button', { title: 'Show every note', onclick: () => fit() }, 'Fit'),
     h('button', { title: 'Zoom out (Ctrl+wheel)', onclick: () => zoom(1.5) }, '−'),
@@ -65,7 +83,7 @@ export function createPianoRoll(el, cb) {
   function setTool(k) { tool = k; bar.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === k)); cv.style.cursor = k === 'draw' ? 'crosshair' : k === 'erase' ? 'not-allowed' : 'default'; }
 
   // ------------------------------------------------------------------ edits (all through cb.setNotes)
-  const copy = (n) => Object.assign({}, n);
+  const copy = (n) => Object.assign({}, n, n.kw ? { kw: Object.assign({}, n.kw) } : {});
   function commit(next, label, keepSel) {
     next = next.map((n) => Object.assign(n, { t: Math.max(0, +n.t.toFixed(4)), d: Math.max(0.01, +n.d.toFixed(4)) }));
     const order = next.map((n, i) => [n, i]).sort((a, b) => a[0].t - b[0].t || a[0].p - b[0].p);
@@ -175,7 +193,7 @@ export function createPianoRoll(el, cb) {
       return;
     }
     if (y > RULER_H + gridH()) {
-      if (ev.shiftKey && notes.length) { const v = velY(y); drag = { kind: 'vline', b0: Bx(x), v0: v, b1: Bx(x), v1: v, orig: notes.map((n) => n.v) }; return; }
+      if (ev.shiftKey && notes.length && laneMode === 'vel') { const v = velY(y); drag = { kind: 'vline', b0: Bx(x), v0: v, b1: Bx(x), v1: v, orig: notes.map((n) => n.v) }; return; }
       drag = { kind: 'vel' }; velAt(x, y); return;
     }
     const b = Bx(x), hN = hit(x, y);
@@ -279,13 +297,22 @@ export function createPianoRoll(el, cb) {
     }
   });
 
-  const velY = (y) => Math.max(1, Math.min(127, Math.round((RULER_H + gridH() + VEL_H - 4 - y) / (VEL_H - 8) * 127)));
+  const laneVal = (n) => (laneMode === 'vel' ? n.v : laneMode === 'cc11' ? ((n.kw && n.kw.cc11) ?? 100) : ((n.kw && n.kw.bend_cents) ?? 0));
+  const laneNorm = (val) => (laneMode === 'bend' ? (val + 200) / 400 : val / 127);
+  const velY = (y) => {
+    const f = Math.max(0, Math.min(1, (RULER_H + gridH() + VEL_H - 4 - y) / (VEL_H - 8)));
+    return laneMode === 'bend' ? Math.round(-200 + f * 400) : Math.max(1, Math.min(127, Math.round(f * 127)));
+  };
   function velAt(x, y) {
     const v = velY(y);
     const b = Bx(x), tol = (view.b1 - view.b0) * 6 / (W() - KEY_W);
     let any = false;
     notes.forEach((n, i) => {
-      if (Math.abs(n.t - b) <= tol && (!sel.size || sel.has(i))) { n.v = v; any = true; }
+      if (Math.abs(n.t - b) <= tol && (!sel.size || sel.has(i))) {
+        if (laneMode === 'vel') n.v = v;
+        else { n.kw = Object.assign({}, n.kw || {}); n.kw[laneMode === 'cc11' ? 'cc11' : 'bend_cents'] = v; }
+        any = true;
+      }
     });
     if (any) { drag.changed = true; draw(); }
   }
@@ -404,7 +431,13 @@ export function createPianoRoll(el, cb) {
       g.globalAlpha = 1; g.strokeStyle = on ? '#6f7cff' : 'rgba(0,0,0,0.45)'; g.lineWidth = on ? 2 : 1;
       g.strokeRect(Math.max(KEY_W, x0) + 0.5, y0 + 1.5, Math.max(2, x1 - Math.max(KEY_W, x0) - 2), ht - 3);
       if (clip) { g.fillStyle = '#e8ecf7'; g.font = '11px system-ui'; g.fillText(`${t.name}${n.off ? ` +${n.off.toFixed(2)} s` : ''}`, Math.max(KEY_W, x0) + 4, y0 + 12); }
-      else if (x1 - x0 > 26 && ht >= 10) { g.fillStyle = on ? '#1a1f30' : 'rgba(10,12,20,0.8)'; g.font = `${Math.min(10, ht - 2)}px system-ui`; g.fillText(pitchName(n.p), x0 + 3, y0 + ht / 2); }
+      else {
+        if (n.art) { g.fillStyle = '#ffd166'; g.fillRect(Math.max(KEY_W, x0), y0 + 1, Math.max(2, x1 - Math.max(KEY_W, x0) - 1), 2); }
+        if (x1 - x0 > 26 && ht >= 10) {
+          g.fillStyle = on ? '#1a1f30' : 'rgba(10,12,20,0.8)'; g.font = `${Math.min(10, ht - 2)}px system-ui`;
+          g.fillText(n.art ? `${pitchName(n.p)}·${n.art.slice(0, 4)}` : pitchName(n.p), x0 + 3, y0 + ht / 2);
+        }
+      }
     });
     // the rubber band
     if (drag && drag.kind === 'box') {
@@ -412,15 +445,15 @@ export function createPianoRoll(el, cb) {
       const x = Math.min(drag.x0, drag.x1), y = Math.min(drag.y0, drag.y1);
       g.fillRect(x, y, Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0)); g.strokeRect(x + 0.5, y + 0.5, Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0));
     }
-    // velocity (or clip gain)
+    // velocity / CC11 / bend (or clip gain)
     const vy = RULER_H + gh;
     g.fillStyle = '#10142a'; g.fillRect(0, vy, w, VEL_H); g.fillStyle = '#262c40'; g.fillRect(0, vy, w, 1);
-    g.fillStyle = '#8790a8'; g.font = '10px system-ui'; g.fillText(clip ? 'Gain' : 'Velocity', 6, vy + 14);
-    g.fillStyle = '#59617d'; g.fillText('⇧ line', 6, vy + 28);
+    g.fillStyle = '#8790a8'; g.font = '10px system-ui'; g.fillText(clip ? 'Gain' : laneMode === 'cc11' ? 'CC11' : laneMode === 'bend' ? 'Bend ct' : 'Velocity', 6, vy + 14);
+    g.fillStyle = '#59617d'; g.fillText(laneMode === 'vel' ? '⇧ line' : 'drag', 6, vy + 28);
     notes.forEach((n, i) => {
       const x = X(n.t); if (x < KEY_W || x > w) return;
-      const hv = (VEL_H - 8) * n.v / 127;
-      g.fillStyle = sel.has(i) ? '#ffffff' : col; g.fillRect(x, vy + VEL_H - 4 - hv, 3, hv);
+      const hv = (VEL_H - 8) * Math.max(0, Math.min(1, laneNorm(laneVal(n))));
+      g.fillStyle = sel.has(i) ? '#ffffff' : (laneMode === 'vel' ? col : '#3ee0a1'); g.fillRect(x, vy + VEL_H - 4 - hv, 3, hv);
       g.beginPath(); g.arc(x + 1.5, vy + VEL_H - 4 - hv, 2.5, 0, 7); g.fill();
     });
     g.fillStyle = 'rgba(255,255,255,0.05)';
@@ -477,6 +510,10 @@ export function createPianoRoll(el, cb) {
     setTrack(track, list, opts = {}) {
       const same = t && track && t.name === track.name;
       t = track; clip = !!(track && track.audio); notes = (list || []).map(copy);
+      const arts = (track && track.articulations) || ['normal', 'legato', 'staccato', 'spiccato', 'pizz', 'tremolo', 'tenuto', 'marcato'];
+      artSel.replaceChildren(h('option', { value: '' }, 'Art: default'), ...arts.map((a) => h('option', { value: a }, `Art: ${a}`)));
+      artSel.hidden = clip;
+      laneSel.hidden = clip;
       if (!same) { sel = new Set(); if (opts.at != null) { view.b0 = Math.max(0, opts.at - 2); view.b1 = view.b0 + spanKeep; draw(); } else requestAnimationFrame(fit); }
       else draw();
     },

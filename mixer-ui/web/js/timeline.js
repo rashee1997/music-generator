@@ -47,6 +47,7 @@ export function createTimeline(wrap, cb) {
   const markStore = createMarkerStore(), loopReg = createLoopRegion();
   const loop = () => loopReg.loop, loopOnVal = () => loopReg.on;
   let mode = 'edit', tsnap = 'beat', esel = null, edrag = null;          // esel: {name, idx: Set} of the working notes
+  let autoOn = false, autoParam = 'gain_db';
   const meters = new Map();                                               // part -> {cv, m}
   const scenes = () => (cb.scenes ? cb.scenes() : ((S && S.space && S.space.scenes) || []));
   const view = { t0: 0, t1: 60 };
@@ -75,6 +76,10 @@ export function createTimeline(wrap, cb) {
   const messBtn = togBtn('mess', 'Mess', 'Show or remove rows under the lanes: where parts fight, crowd, ring into each other or get too busy');
   const sfxBtn = togBtn('sfx', 'SFX', 'Show or hide the SFX lane: every hit of every effects part');
   const fxBtn = togBtn('fx', 'FX', 'Show or hide the FX lane: every timed effect treatment of every part');
+  const autoBtn = h('button', { class: 'tl-tog', title: 'Show/edit per-track automation curves (gain, send, pan)', onclick: () => { autoOn = !autoOn; autoBtn.classList.toggle('on', autoOn); autoSel.hidden = !autoOn; drawLanes(); } }, '∿ Auto');
+  const autoSel = h('select', { class: 'tl-snap', hidden: true, title: 'Automation parameter', onchange: (e) => { autoParam = e.target.value; drawLanes(); } },
+    h('option', { value: 'gain_db' }, 'Auto: Gain (dB)'), h('option', { value: 'send' }, 'Auto: Send'), h('option', { value: 'pan' }, 'Auto: Pan'));
+  const curvesBtn = h('button', { title: 'Edit tempo_points (rubato/accel) and dynamics curve', onclick: () => cb.onOpenCurves && cb.onOpenCurves() }, '〰 Curves');
   const tools = h('div', { class: 'tl-tools' },
     h('span', { class: 'tl-grp' },
       h('button', { class: 'tl-mode on', title: 'Edit: select, move and copy phrases and clips (drag), trim clips', onclick: () => setMode('edit') }, '↖'),
@@ -93,6 +98,7 @@ export function createTimeline(wrap, cb) {
     loopBtn,
     h('button', { title: 'Add a marker at the playhead (or double-click the ruler)', onclick: () => addMark(now) }, '⚑ Marker'),
     h('button', { title: 'Place a sound effect at the playhead (or double-click the SFX lane)', onclick: () => cb.onSfxAdd && cb.onSfxAdd(now) }, '＋ SFX'),
+    autoBtn, autoSel, curvesBtn,
     h('span', { class: 'grow' }),
     sfxBtn, fxBtn, loudBtn, messBtn);
   const gl = (txt, y) => h('div', { class: 'tl-gutlabel', style: `top:${y}px` }, txt);
@@ -460,6 +466,20 @@ export function createTimeline(wrap, cb) {
           if (rowH >= 26) { g.fillStyle = '#cfd6ea'; g.font = '9px system-ui'; g.fillText(`${Math.round(k.azimuth)}° ${k.distance.toFixed(1)}m`, x + r + 2, ym - 3); }
         }
       }
+      if (autoOn && cb.automationOf) {
+        const pts = cb.automationOf(t, autoParam) || [];
+        const [lo, hi] = autoParam === 'gain_db' ? [-24, 12] : autoParam === 'pan' ? [-180, 180] : [0, 1];
+        const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
+        g.strokeStyle = '#3ee0a1'; g.lineWidth = 1.6;
+        if (pts.length) {
+          g.beginPath();
+          pts.forEach(([pt, pv], idx) => { const px = X(pt), py = ay(pv); idx ? g.lineTo(px, py) : g.moveTo(px, py); });
+          g.stroke();
+          g.fillStyle = '#3ee0a1';
+          for (const [pt, pv] of pts) { g.beginPath(); g.arc(X(pt), ay(pv), 3.5, 0, 7); g.fill(); }
+        }
+        g.lineWidth = 1;
+      }
     });
     if (edrag && edrag.kind === 'range') {
       const y0 = edrag.row * rowH, a = Math.min(edrag.x0, edrag.x1), b = Math.max(edrag.x0, edrag.x1);
@@ -486,11 +506,28 @@ export function createTimeline(wrap, cb) {
   }
   function drawClip(g, t, r, y0, hh) {
     const buf = cb.bufferOf && cb.bufferOf(t), n = notesSec(t)[r.idx[0]];
-    g.fillStyle = '#e8ecf7'; g.font = '10px system-ui'; g.fillText(t.name, X(r.s0) + 4, y0 + 11);
+    const a = X(r.s0), b = X(r.s1);
+    const fd = (cb.clipFadeOf && cb.clipFadeOf(t, r.idx[0])) || {};
+    const fi = Math.max(0, Math.min((r.s1 - r.s0) * 0.48, fd.fade_in_s || 0));
+    const fo = Math.max(0, Math.min((r.s1 - r.s0) * 0.48, fd.fade_out_s || 0));
+    if (fi > 0) {
+      const fx = X(r.s0 + fi);
+      g.fillStyle = 'rgba(111,124,255,0.22)';
+      g.beginPath(); g.moveTo(a, y0 + 1); g.lineTo(fx, y0 + 1); g.lineTo(a, y0 + hh); g.closePath(); g.fill();
+    }
+    if (fo > 0) {
+      const fx = X(r.s1 - fo);
+      g.fillStyle = 'rgba(111,124,255,0.22)';
+      g.beginPath(); g.moveTo(b, y0 + 1); g.lineTo(fx, y0 + 1); g.lineTo(b, y0 + hh); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#6f7cff';
+    g.fillRect(X(r.s0 + fi) - 3, y0 + 2, 6, 6);
+    g.fillRect(X(r.s1 - fo) - 3, y0 + 2, 6, 6);
+    g.fillStyle = '#e8ecf7'; g.font = '10px system-ui'; g.fillText(t.name, a + 4, y0 + 11);
     if (!buf || !n) return;
     const d0 = buf.getChannelData(0), sr = buf.sampleRate, mid = y0 + hh / 2 + 4, amp = hh / 2 - 6, off = n[4] || 0;
     g.fillStyle = 'rgba(220,228,255,0.6)';
-    const xa = Math.max(0, X(r.s0)), xb = Math.min(W(), X(r.s1));
+    const xa = Math.max(0, a), xb = Math.min(W(), b);
     for (let x = Math.floor(xa); x < xb; x++) {
       const i0 = Math.floor((T(x) - r.s0 + off) * sr), i1 = Math.floor((T(x + 1) - r.s0 + off) * sr);
       let pk = 0; for (let j = Math.max(0, i0); j < Math.min(d0.length, i1); j += Math.max(1, (i1 - i0) >> 5)) pk = Math.max(pk, Math.abs(d0[j]));
@@ -517,7 +554,37 @@ export function createTimeline(wrap, cb) {
     const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, row = Math.floor(y / rowH), t = S && S.tracks[row];
     if (!t) return false;
     cb.onSelect && cb.onSelect(t);
+    if (autoOn && cb.automationOf) {
+      const [lo, hi] = autoParam === 'gain_db' ? [-24, 12] : autoParam === 'pan' ? [-180, 180] : [0, 1];
+      const pts = (cb.automationOf(t, autoParam) || []).map((p) => p.slice());
+      const y0 = row * rowH, hh = rowH - 2;
+      const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
+      const valAt = (yy) => +(lo + (1 - Math.max(0, Math.min(1, (yy - (y0 + 3)) / Math.max(1, hh - 6)))) * (hi - lo)).toFixed(2);
+      const hitIdx = pts.findIndex(([pt, pv]) => Math.hypot(X(pt) - x, ay(pv) - y) < 8);
+      if (ev.button === 2 && hitIdx >= 0) {
+        pts.splice(hitIdx, 1);
+        cb.onAutomationChange && cb.onAutomationChange(t.name, autoParam, pts);
+        drawLanes();
+        return true;
+      }
+      let idx = hitIdx;
+      if (idx < 0) {
+        pts.push([+Math.max(0, T(x)).toFixed(3), valAt(y)]);
+        pts.sort((a, b) => a[0] - b[0]);
+        idx = pts.findIndex((p) => p[0] === +Math.max(0, T(x)).toFixed(3));
+      }
+      edrag = { kind: 'auto', t, row, pts, idx, valAt };
+      cb.onAutomationChange && cb.onAutomationChange(t.name, autoParam, pts, true);
+      drawLanes();
+      return true;
+    }
     const hit = laneHit(t, x);
+    if (hit && t.audio && (y - row * rowH) <= 12 && cb.clipFadeOf) {
+      const fd = cb.clipFadeOf(t, hit.r.idx[0]) || {};
+      const fiX = X(hit.r.s0 + (fd.fade_in_s || 0)), foX = X(hit.r.s1 - (fd.fade_out_s || 0));
+      if (Math.abs(x - fiX) < 8) { edrag = { kind: 'fade_in', t, hit }; return true; }
+      if (Math.abs(x - foX) < 8) { edrag = { kind: 'fade_out', t, hit }; return true; }
+    }
     if (hit) {
       const inSel = esel && esel.name === t.name && hit.r.idx.some((i) => esel.idx.has(i));
       if (!inSel) esel = { name: t.name, idx: new Set(hit.r.idx) };
@@ -533,7 +600,21 @@ export function createTimeline(wrap, cb) {
   }
   function editMove(ev) {
     if (!edrag) return;
-    const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left;
+    const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    if (edrag.kind === 'auto') {
+      edrag.pts[edrag.idx] = [+Math.max(0, T(x)).toFixed(3), edrag.valAt(y)];
+      edrag.pts.sort((a, b) => a[0] - b[0]);
+      cb.onAutomationChange && cb.onAutomationChange(edrag.t.name, autoParam, edrag.pts, true);
+      drawLanes();
+      return;
+    }
+    if (edrag.kind === 'fade_in' || edrag.kind === 'fade_out') {
+      const hr = edrag.hit.r, maxF = Math.max(0, (hr.s1 - hr.s0) * 0.48);
+      const val = edrag.kind === 'fade_in' ? Math.max(0, Math.min(maxF, T(x) - hr.s0)) : Math.max(0, Math.min(maxF, hr.s1 - T(x)));
+      cb.onClipFadeChange && cb.onClipFadeChange(edrag.t.name, hr.idx[0], edrag.kind === 'fade_in' ? { fade_in_s: +val.toFixed(3) } : { fade_out_s: +val.toFixed(3) }, true);
+      drawLanes();
+      return;
+    }
     if (edrag.kind === 'range') { edrag.x1 = x; drawLanes(); return; }
     edrag.x1 = x; edrag.moved = Math.abs(x - edrag.x0) > 3;
     if (!edrag.moved) return;
@@ -544,6 +625,14 @@ export function createTimeline(wrap, cb) {
   function editUp() {
     const d = edrag; edrag = null;
     if (!d) return;
+    if (d.kind === 'auto') {
+      cb.onAutomationChange && cb.onAutomationChange(d.t.name, autoParam, d.pts, false);
+      drawLanes(); return;
+    }
+    if (d.kind === 'fade_in' || d.kind === 'fade_out') {
+      cb.onClipFadeChange && cb.onClipFadeChange(d.t.name, d.hit.r.idx[0], {}, false);
+      drawLanes(); return;
+    }
     if (d.kind === 'range') {
       const a = T(Math.min(d.x0, d.x1)), b = T(Math.max(d.x0, d.x1));
       if (Math.abs(d.x1 - d.x0) > 3) {
@@ -556,6 +645,7 @@ export function createTimeline(wrap, cb) {
     else cb.onLanePreview && cb.onLanePreview(null);
     drawLanes();
   }
+  lanes.addEventListener('contextmenu', (e) => { if (autoOn) e.preventDefault(); });
   lanes.addEventListener('dblclick', (ev) => {
     const r = lanes.getBoundingClientRect(), t = S && S.tracks[Math.floor((ev.clientY - r.top) / rowH)];
     if (t) cb.onOpenEditor && cb.onOpenEditor(t, T(ev.clientX - r.left));

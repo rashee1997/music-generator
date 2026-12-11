@@ -713,3 +713,10 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 .sx-file .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .sx-drop { border: 1.5px dashed var(--line); border-radius: 8px; padding: 14px; text-align: center; color: var(--sub); }
 .sx-drop.on { border-color: #ffb86b; background: rgba(255, 184, 107, .08); color: var(--text); }
+.eng-row { align-items: center; }
+.eng-row input.num, .eng-row select { padding: 1px 4px; font-size: 11px; }
+.pr-bar select { font-size: 11px; padding: 2px 6px; }
+@media (max-width: 720px) {
+  .tl-tools { flex-wrap: wrap; }
+  .pr-bar { flex-wrap: wrap; }
+}

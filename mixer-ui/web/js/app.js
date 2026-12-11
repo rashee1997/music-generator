@@ -14,6 +14,8 @@ import { createAmbienceDesigner } from './ambdesigner.js';
 import { createStudio } from './studio.js';
 import { createProjectView } from './projectview.js';
 import { createPresetsView } from './presetsview.js';
+import { createComposeView } from './composeview.js';
+import { openVersionManager } from './wiring/exporter.js';
 import { createVocalDesigner } from './vocaldesigner.js';
 import { createSfxDesigner } from './sfxdesigner.js';
 import { installScrollHints } from './scrollhint.js';
@@ -37,11 +39,12 @@ const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', count
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
 const colorOf = (t) => ROLE_COLOR[t.role] || '#c9d1e6';
-const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys'];
+const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg'];
 
 const st = {
   projects: [], pid: null, S: null, lib: null, tel: null,
-  edits: {}, sceneEdits: {}, masterChain: null, origMaster: [], selected: null, ab: false,
+  edits: {}, sceneEdits: {}, mixEdits: {}, masterChain: null, origMaster: [], selected: null, ab: false,
+  sidecars: { automation: {}, clip_fades: {} },
   F: null, M: null, R: null, past: [], future: [],
   layouts: [], c: 343, rigName: null, install: {},   // speaker tabs: the layout heard, the room as installed per layout
   fix: null, hover: null,                            // a fix being previewed; the part under the pointer
@@ -63,14 +66,14 @@ function valuesOf(t) {
   const o = original(t);
   return st.ab ? o : Object.assign(o, st.edits[t.name] || {});
 }
-const changed = () => Object.keys(st.edits).length + Object.keys(st.sceneEdits).length + (st.masterChain ? 1 : 0)
+const changed = () => Object.keys(st.edits).length + Object.keys(st.sceneEdits).length + Object.keys(st.mixEdits).length + (st.masterChain ? 1 : 0)
   + Object.keys(st.noteEdits).length + Object.keys(st.scoreMeta).length + st.removeTracks.length;
 
 // ------------------------------------------------------------------------------------------------ the notes
 // A part's notes as the page edits them: [{t, d (beats), p, v (0..127), idx (in the score; null = new), off (a clip's
-// offset in its file, s)}]. An edited part plays as the note sketch (its stem still holds the old notes) until a render.
-const origNotes = (t) => t.notes.map((n) => ({ t: n[5], d: n[6], p: n[2], v: n[3], idx: n[7], off: n[8] || 0 }));
-const sameNotes = (a, b) => a.length === b.length && a.every((n, i) => n.t === b[i].t && n.d === b[i].d && n.p === b[i].p && n.v === b[i].v && n.idx === b[i].idx && (n.off || 0) === (b[i].off || 0));
+// offset in its file, s), art, kw}]. An edited part plays as the note sketch (its stem still holds the old notes) until a render.
+const origNotes = (t) => t.notes.map((n) => ({ t: n[5], d: n[6], p: n[2], v: n[3], art: n[4] || null, idx: n[7], off: n[8] || 0, kw: n[9] || null }));
+const sameNotes = (a, b) => a.length === b.length && a.every((n, i) => n.t === b[i].t && n.d === b[i].d && n.p === b[i].p && n.v === b[i].v && (n.art || null) === (b[i].art || null) && JSON.stringify(n.kw || null) === JSON.stringify(b[i].kw || null) && n.idx === b[i].idx && (n.off || 0) === (b[i].off || 0));
 function notesBeats(t) { return (!st.ab && st.noteEdits[t.name]) || origNotes(t); }
 const isEdited = (t) => !st.ab && !!st.noteEdits[t.name];
 function toSec(arr) { return arr.map((n) => { const s0 = clock.sec(n.t); return [s0, clock.sec(n.t + n.d) - s0, n.p, n.v, n.off || 0]; }); }
@@ -423,12 +426,18 @@ function renderPanel() {
   if (!t) {
     const sc = scenesNow();
     renderMaster(el, { session: st.S, library: st.lib, masterChain: st.masterChain || st.origMaster, volume: audio.volume,
+      mixEdits: st.mixEdits,
+      onMixSetting: (grp, key, val) => {
+        remember();
+        st.mixEdits[grp] = Object.assign({}, st.mixEdits[grp] || {}, { [key]: val });
+        commit(); updateBar();
+      },
       scenes: sc, current: sc.length > 1 ? sceneAt(sc, audio.position()) : 0, onScene: editScene, onCommit: commit,
       onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
       onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
       onDawExport: () => dawExport(),
-      onVersions: async () => { try { const r = await api.versions(st.pid); toast(r.output || 'No versions yet', false); } catch (e) { toast(e.message, true); } } });
+      onVersions: () => openVersionManager(st.pid) });
     if (rigLayout()) el.prepend(rigSection());
     return;
   }
@@ -480,7 +489,7 @@ async function openProject(pid, score) {
     st.layouts = lays ? lays.layouts : []; st.c = lays ? lays.c : 343; st.install = {}; st.fix = null; renderFixBar();
     const wantRig = localStorage.getItem('mixer.rig') || null;
     st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
-    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; pathCache.clear(); st.past = []; st.future = []; st.selected = null; st.ab = false;
+    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.sidecars = { automation: S.automation || {}, clip_fades: S.clip_fades || {} }; pathCache.clear(); st.past = []; st.future = []; st.selected = null; st.ab = false;
     st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S);
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
@@ -527,11 +536,12 @@ function payload(dry) {
   }
   const p = { dry_run: dry, tracks, score: st.S.score_file };
   if (Object.keys(st.sceneEdits).length) p.scenes = st.sceneEdits;
+  if (Object.keys(st.mixEdits).length) p.mix_settings = st.mixEdits;
   if (st.masterChain) p.master_fx = clean(st.masterChain);
   const notes = {};
   for (const [name, arr] of Object.entries(st.noteEdits)) {
     const t = st.S.tracks.find((x) => x.name === name);
-    notes[name] = arr.map((n) => [+n.t.toFixed(4), +n.d.toFixed(4), n.p, n.v, n.idx ?? null, t && t.audio ? +(n.off || 0).toFixed(4) : null]);
+    notes[name] = arr.map((n) => [+n.t.toFixed(4), +n.d.toFixed(4), n.p, n.v, n.idx ?? null, t && t.audio ? +(n.off || 0).toFixed(4) : null, n.art || null, n.kw || null]);
   }
   if (Object.keys(notes).length) p.notes = notes;
   if (Object.keys(st.scoreMeta).length) p.score_meta = st.scoreMeta;
@@ -555,7 +565,7 @@ async function save() {
     if (!res.ok) return toast(res.problems.join('; '), true);
     toast(`Saved ${res.written.length} file(s)`);
     const keep = st.selected;
-    st.edits = {}; st.sceneEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = [];
+    st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = [];
     await openProjectQuiet(keep);
     if (res.written.some((f) => f.startsWith('scores/'))) toast('The score changed: Render to hear the new notes, tempo or key in the real instruments');
   } catch (e) { toast(e.message, true); }
@@ -564,7 +574,7 @@ async function save() {
 async function openProjectQuiet(keep) {
   const pos = audio.position();
   const S = await api.session(st.pid, st.S && st.S.score_file);
-  st.S = S; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.origMaster; clock = createClock(S);
+  st.S = S; st.sidecars = { automation: S.automation || {}, clip_fades: S.clip_fades || {} }; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.origMaster; clock = createClock(S);
   for (const n of Object.keys(st.noteEdits)) if (!S.tracks.some((t) => t.name === n)) delete st.noteEdits[n];
   if (S.telemetry_available) { try { st.tel = await api.telemetry(st.pid); } catch { /* */ } }
   const bufs = audio.buffers;
@@ -752,6 +762,40 @@ async function sfxAddDialog(sec) {
   if (r === 'design') { studio.open('sfx', { way: 'scene' }); return; }
   if (r === 'place') await placeSfx(sel.value, sec, Number(len.value) || 1, into.value || null);
 }
+async function openCurvesModal() {
+  if (!st.S) return;
+  const tp = (st.scoreMeta.tempo_points || st.S.tempo_points || []).map((p) => p.slice());
+  const dyn = (st.scoreMeta.dynamics || st.S.dynamics_beats || []).map((p) => p.slice());
+  const box = h('div', { class: 'tx-form' });
+  const renderRows = () => {
+    const mkTable = (title, pts, unit, minV, maxV, stepV, defV) => {
+      const rows = pts.map((pt, i) => h('tr', {},
+        h('td', {}, h('input', { type: 'number', class: 'num', min: 0, step: 0.5, value: pt[0], onchange: (e) => { pt[0] = Math.max(0, +e.target.value || 0); } })),
+        h('td', {}, h('input', { type: 'number', class: 'num', min: minV, max: maxV, step: stepV, value: pt[1], onchange: (e) => { pt[1] = Math.max(minV, Math.min(maxV, +e.target.value || defV)); } })),
+        h('td', {}, h('button', { onclick: () => { pts.splice(i, 1); renderRows(); } }, '✕')),
+      ));
+      return h('div', { class: 'sx-box' },
+        h('div', { class: 'sx-row' }, h('b', {}, title), h('span', { class: 'grow' }),
+          h('button', { onclick: () => { pts.push([pts.length ? pts[pts.length - 1][0] + 4 : 0, defV]); renderRows(); } }, '+ Point')),
+        pts.length
+          ? h('table', { class: 'tx-table' }, h('tr', {}, h('th', {}, 'Beat'), h('th', {}, unit), h('th', {})), ...rows)
+          : h('div', { class: 'sub' }, 'No points (uses constant score value).'));
+    };
+    box.replaceChildren(
+      h('p', { class: 'sub' }, 'Written to the score on Save; heard after Render.'),
+      mkTable('Tempo points (rubato / accelerando)', tp, 'BPM', 20, 400, 1, st.S.bpm || 110),
+      mkTable('Dynamics curve (0..1)', dyn, 'Level', 0, 1, 0.05, 0.7),
+    );
+  };
+  renderRows();
+  const ok = await modal('Tempo & Dynamics Curves', box, 'Apply');
+  if (!ok) return;
+  remember(); commit();
+  st.scoreMeta.tempo_points = tp.sort((a, b) => a[0] - b[0]);
+  st.scoreMeta.dynamics = dyn.sort((a, b) => a[0] - b[0]);
+  updateBar();
+  toast('Tempo & dynamics curves staged (click Save to write to score)');
+}
 const addRecording = (file, atSec) => (isMidi(file) ? importMidi(file, { ...txCb, beat: () => clock.beat(atSec ?? audio.position()) }) : addRecordingTo(file, atSec, {
   session: () => st.S, pid: () => st.pid, clock: () => clock, openProjectQuiet,
   openEditor: (name) => openEditor(st.S.tracks.find((t) => t.name === name)),
@@ -847,6 +891,18 @@ async function main() {
     // the SFX lane: a hit opens its effect in the SFX designer; a double-click on empty lane places one
     onSfxOpen: (t) => studio && studio.open('sfx', { from: t.instrument.slice(4) }),
     onSfxAdd: (sec) => sfxAddDialog(sec),
+    automationOf: (t, param) => ((st.sidecars.automation[t.name] || {})[param]) || [],
+    onAutomationChange: (tname, param, pts, preview) => {
+      st.sidecars.automation[tname] = Object.assign({}, st.sidecars.automation[tname] || {}, { [param]: pts });
+      if (!preview && st.pid) api.saveSidecar(st.pid, 'automation', st.sidecars.automation).catch((e) => toast(e.message, true));
+    },
+    clipFadeOf: (t, clipIdx) => ((st.sidecars.clip_fades[t.name] || {})[String(clipIdx)]) || {},
+    onClipFadeChange: (tname, clipIdx, patch, preview) => {
+      const tk = st.sidecars.clip_fades[tname] || (st.sidecars.clip_fades[tname] = {});
+      tk[String(clipIdx)] = Object.assign({}, tk[String(clipIdx)] || {}, patch);
+      if (!preview && st.pid) api.saveSidecar(st.pid, 'clip_fades', st.sidecars.clip_fades).catch((e) => toast(e.message, true));
+    },
+    onOpenCurves: () => openCurvesModal(),
     // the FX lane: a span opens the part's fx; dragging the project's own span retimes it
     onOpenFx: (t) => { select(t); showDock('fx'); },
     onFxRetime: (t, j, a, b) => {
@@ -926,7 +982,11 @@ async function main() {
     openDesigner: (id, name) => studio.open(id, { from: name }),
     onSaved: async () => { await openProjectQuiet(st.selected); },
   }));
-  studio = createStudio({ presets: presetsView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, sfx: sfxDesigner, project: projectView }, {
+  const composeView = createComposeView(Object.assign({}, stCb, {
+    session: () => st.S,
+    onSaved: async () => { await openProjectQuiet(st.selected); },
+  }));
+  studio = createStudio({ presets: presetsView, compose: composeView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, sfx: sfxDesigner, project: projectView }, {
     onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
     onClose: () => { layout(); },
   });
@@ -952,6 +1012,7 @@ async function main() {
       item('Vocal', selVocal() ? `the selected part: ${selVocal()}` : 'a voice or a choir', () => studio.open('vocal', selVocal() ? { from: selVocal() } : null)),
       item('SFX', selSfx() ? `the selected part: ${selSfx()}` : 'a one-hit effect: a scene, a model, a recipe', () => studio.open('sfx', selSfx() ? { from: selSfx() } : null)),
       h('div', { class: 'lm-head' }, 'The project'),
+      item('Compose & arrange', 'palette & meter, motif/idiom generator, notes plan', () => studio.open('compose')),
       item('Delivery & space', 'deliverables, binaural / ambisonic / speakers', () => studio.open('project', { kind: '__spatial__' })),
       item('Direction & performance', 'sheet, brief, notes plan, emotion arc, performance', () => studio.open('project', { kind: 'direction_sheet', file: 'direction/direction_sheet.json', label: 'Direction sheet' })));
   });

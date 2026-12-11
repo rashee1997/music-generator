@@ -67,7 +67,8 @@ export function renderTrack(el, o) {
     slider('Height', sp.elevation ?? 0, -30, 90, 1, '°', setSp('elevation'), o.onCommit, 'spatial.elevation'),
     slider('Distance', sp.distance ?? 1.5, 0.5, 12, 0.1, 'm', setSp('distance'), o.onCommit, 'spatial.distance: further is quieter, darker and wetter (the engine\'s distance law)')));
 
-  if (t.motion) el.append(movementSection(o));
+  el.append(movementSection(o));
+  el.append(humanizeSection(o));
   el.append(toneSection(o));
   el.append(fxSection('Effects', o, {
     readOnly: [
@@ -84,20 +85,56 @@ export function renderTrack(el, o) {
   }
 }
 
-// ------------------------------------------------------------------------------------------------ movement (keyframes)
+// ------------------------------------------------------------------------------------------------ movement (keyframes, sway, line, static)
 function movementSection(o) {
   const { track: t, values: v } = o, m = t.motion;
-  const keys = editedKeys(m, v.keys);
+  const traj = Object.assign({}, t.trajectory || {}, v.trajectory || {});
+  const mode = traj.mode || (m && m.mode) || 'static';
+  const keys = m ? editedKeys(m, v.keys) : [];
   const route = (o.session.space || {}).route || {};
-  const box = h('details', { open: true }, h('summary', {}, `Movement · ${keys.length ? `${keys.length} keys` : m.mode}`),
+  const setTraj = (patch) => {
+    const next = Object.assign({ mode }, traj, patch);
+    o.onChange({ trajectory: next }, { rebuild: true });
+  };
+  const modeSel = h('select', {
+    onchange: (e) => setTraj({ mode: e.target.value }),
+  }, ...['static', 'line', 'sway', 'keyframes'].map((x) => h('option', { value: x, selected: mode === x }, x)));
+
+  const box = h('details', { open: !!m || !!v.trajectory },
+    h('summary', {}, `Movement · ${keys.length ? `${keys.length} keys` : mode}`),
+    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Mode'), modeSel),
     h('div', { class: 'note' },
       route.hoa ? '' : h('b', {}, 'This mix does not use the ambisonic bus, so the render keeps this part still. '),
-      m.mode === 'keyframes'
-        ? `The part travels between these places on a smooth curve that passes through each one (the engine's PCHIP path). Fastest move ${m.max_deg_per_s ?? '?'}°/s.`
-        : `A ${m.mode} path, drawn from the preset; edit it in the preset file.`,
-      m.anchored ? ' It is held within a few degrees of its rest place (a low part has no direction cue that survives motion).' : '',
-      m.doppler ? ` Doppler ${m.doppler} (the render only).` : '',
-      ' Drag the part on the stage to move the key nearest the playhead.'));
+      mode === 'keyframes'
+        ? `PCHIP path through keyframes.${m ? ` Fastest move ${m.max_deg_per_s ?? '?'}°/s.` : ''}`
+        : mode === 'sway'
+          ? 'Periodic sway around the rest place (saved to spatial.trajectory on Save).'
+          : mode === 'line'
+            ? 'Linear move from start to end over the whole stem.'
+            : 'Static placement at the rest place.'));
+
+  if (mode === 'sway') {
+    const syncSel = h('select', { onchange: (e) => setTraj({ sync: e.target.value }) },
+      ...['bars', 'hz'].map((x) => h('option', { value: x, selected: (traj.sync || 'bars') === x }, x)));
+    box.append(
+      h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Rate unit'), syncSel),
+      slider('Rate', traj.rate ?? 0.25, 0.02, 8, 0.02, traj.sync === 'hz' ? 'Hz' : '/bar', (x) => setTraj({ rate: x }), o.onCommit),
+      slider('Azimuth ±', traj.depth_az ?? 25, 0, 180, 1, '°', (x) => setTraj({ depth_az: x }), o.onCommit),
+      slider('Elevation ±', traj.depth_el ?? 0, 0, 45, 1, '°', (x) => setTraj({ depth_el: x }), o.onCommit),
+      slider('Distance ±', traj.depth_dist ?? 0, 0, 5, 0.1, 'm', (x) => setTraj({ depth_dist: x }), o.onCommit),
+    );
+  } else if (mode === 'line') {
+    const sp = v.spatial || {};
+    box.append(
+      slider('Start Az', traj.start_azimuth ?? sp.azimuth ?? 0, -180, 180, 1, '°', (x) => setTraj({ start_azimuth: x }), o.onCommit),
+      slider('End Az', traj.end_azimuth ?? sp.azimuth ?? 0, -180, 180, 1, '°', (x) => setTraj({ end_azimuth: x }), o.onCommit),
+      slider('Start El', traj.start_elevation ?? sp.elevation ?? 0, -30, 90, 1, '°', (x) => setTraj({ start_elevation: x }), o.onCommit),
+      slider('End El', traj.end_elevation ?? sp.elevation ?? 0, -30, 90, 1, '°', (x) => setTraj({ end_elevation: x }), o.onCommit),
+      slider('Start Dist', traj.start_distance ?? sp.distance ?? 1.5, 0.5, 12, 0.1, 'm', (x) => setTraj({ start_distance: x }), o.onCommit),
+      slider('End Dist', traj.end_distance ?? sp.distance ?? 1.5, 0.5, 12, 0.1, 'm', (x) => setTraj({ end_distance: x }), o.onCommit),
+    );
+  }
+
   for (const k of keys) {
     const at = k.anchor.section ? `${k.anchor.section}${k.anchor.bar ? ` bar ${k.anchor.bar}` : ''}` : k.anchor.bar ? `bar ${k.anchor.bar}` : `${k.t}s`;
     const set = (ax) => (x) => o.onKey(k.index, { [ax]: x });
@@ -108,6 +145,54 @@ function movementSection(o) {
       slider('Left ↔ Right', k.azimuth, -180, 180, 1, '°', set('azimuth'), o.onCommit, `keyframes[${k.index}].azimuth`),
       slider('Height', k.elevation, -30, 90, 1, '°', set('elevation'), o.onCommit, `keyframes[${k.index}].elevation`),
       slider('Distance', k.distance, 0.5, 12, 0.1, 'm', set('distance'), o.onCommit, `keyframes[${k.index}].distance`)));
+  }
+  return box;
+}
+
+// ------------------------------------------------------------------------------------------------ humanize & ensemble
+function humanizeSection(o) {
+  const { track: t, values: v, session } = o;
+  const opts = (session && session.humanize_options) || { presets: ['tight', 'natural', 'loose', 'rubato', 'punchy', 'bouncy'], pockets: [] };
+  const hc = Object.assign({}, t.humanize_cfg || {}, v.humanize_cfg || {});
+  const setHC = (patch) => {
+    const next = Object.assign({}, hc, patch);
+    o.onChange({ humanize_cfg: next }, { light: true });
+    if (o.onCommit) o.onCommit();
+  };
+
+  const presetSel = h('select', { onchange: (e) => setHC({ humanize: e.target.value || null }) },
+    h('option', { value: '' }, '(score default)'),
+    ...(opts.presets || []).map((p) => h('option', { value: p, selected: hc.humanize === p }, p)));
+  const pocketSel = h('select', { onchange: (e) => setHC({ pocket: e.target.value || null }) },
+    h('option', { value: '' }, '(none)'),
+    ...(opts.pockets || []).map((p) => h('option', { value: p, selected: hc.pocket === p }, p)));
+  const coupChk = h('input', { type: 'checkbox', checked: !!hc.coupling, onchange: (e) => setHC({ coupling: e.target.checked }) });
+
+  const ens = (typeof hc.ensemble === 'object' && hc.ensemble) ? hc.ensemble : null;
+  const ensChk = h('input', {
+    type: 'checkbox',
+    checked: !!ens,
+    onchange: (e) => setHC({ ensemble: e.target.checked ? { players: 4, spread_cents: 8, spread_ms: 12, vel_spread: 8 } : null }),
+  });
+
+  const box = h('details', {},
+    h('summary', {}, `Humanize & Ensemble${hc.humanize ? ` · ${hc.humanize}` : ''}`),
+    h('div', { class: 'note' }, 'Saved to the score track on Save; heard after Render.'),
+    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Preset'), presetSel),
+    slider('Swing', hc.swing ?? 0.5, 0.5, 0.75, 0.01, '', (x) => setHC({ swing: x }), o.onCommit, 'track.swing (0.5 = straight, 0.67 = triplet)'),
+    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Pocket'), pocketSel),
+    h('label', { class: 'row' }, coupChk, ' Ensemble phase coupling'),
+    h('label', { class: 'row' }, ensChk, ' Section ensemble (multi-player)'),
+  );
+
+  if (ens) {
+    const setEns = (patch) => setHC({ ensemble: Object.assign({}, ens, patch) });
+    box.append(
+      slider('Players', ens.players ?? 4, 2, 24, 1, '', (x) => setEns({ players: Math.round(x) }), o.onCommit),
+      slider('Detune', ens.spread_cents ?? 8, 0, 40, 0.5, 'ct', (x) => setEns({ spread_cents: x }), o.onCommit),
+      slider('Timing', ens.spread_ms ?? 12, 0, 50, 1, 'ms', (x) => setEns({ spread_ms: x }), o.onCommit),
+      slider('Velocity', ens.vel_spread ?? 8, 0, 30, 1, '', (x) => setEns({ vel_spread: x }), o.onCommit),
+    );
   }
   return box;
 }

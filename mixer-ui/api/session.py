@@ -1,6 +1,7 @@
 """session.py - one project as the page edits it: the score in seconds, every track's resolved mix values with the
 file each comes from, the space, the mix preset's sections the browser mirrors, and the fx library.
 """
+import copy
 import os
 
 from common import DISTANCE_LAW_DEFAULTS, ENGINE_LOCK, ROOT, _load_json, _show
@@ -255,7 +256,7 @@ def session(pid, score=None):
                                                           if (preset or {}).get(k) is not None}, mix_resolved)
             except Exception:
                 role_chain = ((defaults.get('role_chains') or {}).get(tr.get('role')) or {})
-            # [start_s, dur_s, pitch, velocity 0..127, art, t (beats), d (beats), index in the score, clip offset_s]
+            # [start_s, dur_s, pitch, velocity 0..127, art, t (beats), d (beats), index in the score, clip offset_s, kw]
             # a score writes v as a gain 0..1 or as a MIDI velocity (sfx/audio read it the same way): shown as 0..127
             notes = []
             for i, n in enumerate(tr.get('notes') or []):
@@ -264,10 +265,15 @@ def session(pid, score=None):
                     s1 = tm.sec(float(n['t']) + float(n.get('d', 0.0)))
                     s0, s1 = float(s0), float(s1)
                     v = float(n.get('v', 80))
-                    notes.append([round(s0, 4), round(max(0.01, s1 - s0), 4), int(n.get('p', 60)),
-                                  int(round(v * 127)) if v <= 1.0 else int(round(v)), n.get('art'),
-                                  round(float(n['t']), 4), round(float(n.get('d', 0.0)), 4), i,
-                                  float((n.get('kw') or {}).get('offset_s', 0.0))])
+                    kw = dict(n.get('kw') or {}) if isinstance(n.get('kw'), dict) else {}
+                    expr = {k: kw[k] for k in ('cc11', 'bend_cents', 'gl') if k in kw}
+                    row = [round(s0, 4), round(max(0.01, s1 - s0), 4), int(n.get('p', 60)),
+                           int(round(v * 127)) if v <= 1.0 else int(round(v)), n.get('art'),
+                           round(float(n['t']), 4), round(float(n.get('d', 0.0)), 4), i,
+                           float(kw.get('offset_s', 0.0))]
+                    if expr:
+                        row.append(expr)
+                    notes.append(row)
                 except Exception:
                     continue
             audio = None
@@ -298,6 +304,15 @@ def session(pid, score=None):
                     shared_fx.append(dict(key=key, chain=_resolved_chain(fx_table[key], warnings, f'mix.fx.{key}')))
             pre = preset or {}
             specs_for_motion.append(dict(tr, name=tname))
+            raw_tr = next((x for x in (score.get('tracks') or []) if isinstance(x, dict) and str(x.get('name') or x.get('instrument')) == tname), {})
+            sfz_blk = pre.get('sfz') if isinstance(pre.get('sfz'), dict) else (raw_tr.get('sfz') if isinstance(raw_tr.get('sfz'), dict) else {})
+            arts = sorted(set(
+                list((sfz_blk.get('articulations') or {}).keys())
+                + list((sfz_blk.get('keyswitches') or {}).keys())
+                + ['normal', 'legato', 'staccato', 'spiccato', 'pizz', 'tremolo', 'tenuto', 'marcato']
+            ))
+            hum_cfg = {k: raw_tr[k] for k in ('humanize', 'swing', 'pocket', 'ensemble', 'coupling') if k in raw_tr}
+            traj_raw = ((pre.get('spatial') or {}).get('trajectory') or raw_tr.get('trajectory'))
             tracks.append(dict(
                 name=tname, instrument=inst, inst_key=inst_key, role=tr.get('role'), role_source=tr.get('role_source'),
                 preset=dict(kind=kind, path=_show(src, pdir), owned=owned,
@@ -305,6 +320,9 @@ def session(pid, score=None):
                             family=pre.get('family'), character=pre.get('character') or pre.get('description')),
                 gain_db=tr.get('gain_db', 0.0), send=tr.get('send', 0.0), widen=tr.get('width', 0.0),
                 spatial=dict(tr.get('spatial') or {}), library_profile=tr.get('library_profile'),
+                trajectory=copy.deepcopy(traj_raw) if isinstance(traj_raw, dict) else None,
+                humanize_cfg=hum_cfg,
+                articulations=arts,
                 eq_preset=[dict(b) for b in (pre.get('eq') or []) if isinstance(b, dict)],
                 eq_mix=[dict(b) for b in (inst_eq.get(inst_key) or inst_eq.get(inst) or [])],
                 role_chain=dict(eq=role_chain.get('eq') or [], comp=role_chain.get('comp')),
@@ -316,9 +334,17 @@ def session(pid, score=None):
                 duck_by=pre.get('duck_by'), duck_db=pre.get('duck_db'),
                 notes=notes, stem=stem, audio=audio))
         dyn = []
+        dyn_beats = []
         for pt in score.get('dynamics') or []:
             try:
                 dyn.append([round(float(tm.sec(float(pt[0]))), 3), float(pt[1])])
+                dyn_beats.append([round(float(pt[0]), 4), float(pt[1])])
+            except Exception:
+                continue
+        tempo_points = []
+        for pt in score.get('tempo_points') or []:
+            try:
+                tempo_points.append([round(float(pt[0]), 4), float(pt[1])])
             except Exception:
                 continue
         end_s = max([n[0] + n[1] for t in tracks for n in t['notes']] or [0.0])
@@ -343,6 +369,26 @@ def session(pid, score=None):
             except Exception as exc:
                 warnings.append(f'{t["name"]}: path unavailable ({exc})')
                 t['motion'] = None
+        try:
+            import humanize_engine.config as hcfg
+            import humanize_engine.pocket as hpocket
+            hum_opts = dict(
+                presets=sorted(hcfg.PRESETS.keys()),
+                pockets=sorted(hpocket.presets()) if callable(getattr(hpocket, 'presets', None)) else [],
+            )
+        except Exception:
+            hum_opts = dict(presets=['tight', 'natural', 'loose', 'rubato', 'punchy', 'bouncy'], pockets=[])
+        mix_schema_meta = {}
+        try:
+            import mix_schema as ms
+            mix_schema_meta = dict(
+                ranges={f'{s}.{k}': [lo, hi] for (s, k), (_t, lo, hi) in ms.RANGES.items()},
+                enums={f'{s}.{k}': list(opts) for (s, k), opts in ms.ENUMS.items()},
+            )
+        except Exception:
+            pass
+        automation = _load_json(os.path.join(pdir, 'automation.json'), {}) or {}
+        clip_fades = _load_json(os.path.join(pdir, 'clip_fades.json'), {}) or {}
         out = dict(
             id=pid, name=name, path=pdir, title=sess.get('title'), bpm=score.get('bpm'), ts=sess.get('ts'), key=score.get('key'),
             mode=score.get('mode'), duration_s=round(end_s, 3), sample_rate=sess.get('sample_rate'),
@@ -350,7 +396,8 @@ def session(pid, score=None):
             score_file=os.path.basename(score_file) if score_file else None, scores=score_list,
             focus=score.get('focus'), piece_type=score.get('piece_type'), intent=score.get('intent'),
             output_targets=score.get('output_targets'),
-            sections=sections, hits=hits, dynamics=dyn,
+            sections=sections, hits=hits, dynamics=dyn, dynamics_beats=dyn_beats, tempo_points=tempo_points,
+            automation=automation, clip_fades=clip_fades, humanize_options=hum_opts,
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),
             master=dict(score.get('master') or {}),
@@ -374,7 +421,8 @@ def session(pid, score=None):
                      distance_law=distance_law,
                      recorded_wet={k: (mix_resolved.get('recorded_wet') or {}).get(k)
                                    for k in ('input_dryness', 'max_boost_db')},
-                     master_fx=_resolved_chain(((mix_raw or {}).get('mastering') or {}).get('fx'), warnings, 'mix.mastering.fx')),
+                     master_fx=_resolved_chain(((mix_raw or {}).get('mastering') or {}).get('fx'), warnings, 'mix.mastering.fx'),
+                     schema=mix_schema_meta),
             tracks=tracks,
             telemetry_available=os.path.exists(os.path.join(pdir, 'stems', 'telemetry.json')),
             warnings=warnings)

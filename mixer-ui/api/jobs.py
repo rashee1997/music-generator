@@ -86,9 +86,72 @@ def export_dawproject(pid, payload):
 
 def list_versions(pid):
     pdir = project_dir(pid)
+    out_dir = os.path.join(pdir, 'out')
+    with ENGINE_LOCK:
+        from helpers import version_manager
+        idx = version_manager.load(out_dir)
     r = subprocess.run([sys.executable, os.path.join(SCRIPTS, 'helpers', 'version_manager.py'),
                         'list', '--project', pdir], capture_output=True, text=True, timeout=30, cwd=ROOT)
-    return dict(project=os.path.basename(pdir), output=(r.stdout or r.stderr or '').strip(), ok=r.returncode == 0)
+    return dict(
+        project=os.path.basename(pdir),
+        versions=idx.get('versions') or [],
+        latest=idx.get('latest', 0),
+        output=(r.stdout or r.stderr or '').strip(),
+        ok=r.returncode == 0,
+    )
+
+
+def tag_version(pid, payload):
+    pdir = project_dir(pid)
+    out_dir = os.path.join(pdir, 'out')
+    ver = int(payload.get('version') or 0)
+    if ver <= 0:
+        raise ValueError('version must be > 0')
+    fields = {}
+    if 'tag' in payload:
+        fields['tag'] = str(payload['tag'] or '').strip()
+    if 'note' in payload:
+        fields['note'] = str(payload['note'] or '').strip()
+    with ENGINE_LOCK:
+        from helpers import version_manager
+        entry = version_manager.update_entry(out_dir, ver, **fields)
+    if not entry:
+        raise KeyError(f'version {ver} not found')
+    return dict(ok=True, entry=entry)
+
+
+def rollback_version(pid, payload):
+    import shutil
+    from common import backup
+    pdir = project_dir(pid)
+    out_dir = os.path.join(pdir, 'out')
+    ver = int(payload.get('version') or 0)
+    if ver <= 0:
+        raise ValueError('version must be > 0')
+    with ENGINE_LOCK:
+        from helpers import version_manager
+        data = version_manager.load(out_dir)
+        entry = next((v for v in data.get('versions', []) if v.get('version') == ver), None)
+        if not entry:
+            raise KeyError(f'version {ver} not found')
+        src = os.path.join(out_dir, entry['file'])
+        dst = os.path.join(out_dir, entry.get('master') or f'{os.path.basename(pdir)}.wav')
+        if not os.path.isfile(src):
+            raise KeyError(f'version file missing: {entry["file"]}')
+        bdir = backup(pdir, [dst] if os.path.exists(dst) else [])
+        shutil.copy2(src, dst)
+        data['active_version'] = ver
+        version_manager.save(out_dir, data)
+    return dict(ok=True, version=ver, master=_show(dst, pdir), backup=bdir)
+
+
+def version_audio_path(pid, filename):
+    pdir = project_dir(pid)
+    out_dir = os.path.abspath(os.path.join(pdir, 'out'))
+    target = os.path.abspath(os.path.join(out_dir, os.path.basename(filename or '')))
+    if not target.startswith(out_dir + os.sep) or not os.path.isfile(target):
+        raise KeyError('version audio not found')
+    return target
 
 
 def save_sidecar(pid, kind, data):

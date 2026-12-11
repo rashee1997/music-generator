@@ -173,6 +173,11 @@ def save(pid, payload):
                     from spatial_engine import trajectory
                     trajectory.path(traj, 0.0, 0.0, 1.5, 6400, 640, score)       # raises on a bad path
                     preset_keys.setdefault('spatial', {})['trajectory'] = traj
+                if 'trajectory' in ed and isinstance(ed['trajectory'], dict):
+                    traj = dict(ed['trajectory'])
+                    from spatial_engine import trajectory
+                    trajectory.path(traj, 0.0, 0.0, 1.5, 6400, 640, score)
+                    preset_keys.setdefault('spatial', {})['trajectory'] = traj
             except (TypeError, ValueError, KeyError) as exc:
                 problems.append(f'{tname}: {exc}')
                 continue
@@ -286,9 +291,26 @@ def save(pid, payload):
                                         old=ms.get('fx'), new=chain))
                     ms['fx'] = chain
                     m['mastering'] = ms
+        if 'mix_settings' in payload and isinstance(payload['mix_settings'], dict):
+            if not mix_path:
+                problems.append('mix_settings: the project has no mix preset of its own')
+            else:
+                m = doc(mix_path, {})
+                for sec, vals in payload['mix_settings'].items():
+                    if not isinstance(vals, dict):
+                        continue
+                    target_sec = 'spatial' if sec == 'distance_law' else sec
+                    cur_sec = dict(m.get(target_sec) or {})
+                    for k, v in vals.items():
+                        if cur_sec.get(k) != v:
+                            changes.append(dict(file=_show(mix_path, pdir), key=f'{target_sec}.{k}', track=None,
+                                                old=cur_sec.get(k), new=v))
+                            cur_sec[k] = v
+                    m[target_sec] = cur_sec
         # the score itself: a part's notes (in beats, as a score holds them), the tempo, the key (with or without moving
         # the pitched notes), and a recorded part taken out again. A change here is composition: it is heard after a render.
-        if score_path and (payload.get('notes') or payload.get('score_meta') or payload.get('remove_tracks')):
+        has_hum_edits = any('humanize_cfg' in (ed or {}) for ed in (payload.get('tracks') or {}).values())
+        if score_path and (payload.get('notes') or payload.get('score_meta') or payload.get('remove_tracks') or has_hum_edits):
             sd = doc(score_path, {})
             sshow = _show(score_path, pdir)
             tby = {str(t.get('name') or t.get('instrument')): t for t in sd.get('tracks') or [] if isinstance(t, dict)}
@@ -323,6 +345,23 @@ def save(pid, payload):
                                 base['kw'] = kw
                             else:
                                 base.pop('kw', None)
+                        if len(n) > 6:
+                            if n[6]:
+                                base['art'] = str(n[6])
+                            else:
+                                base.pop('art', None)
+                        if len(n) > 7 and isinstance(n[7], dict):
+                            kw = dict(base.get('kw') or {})
+                            for ek in ('cc11', 'bend_cents', 'gl'):
+                                if ek in n[7]:
+                                    if n[7][ek] is None:
+                                        kw.pop(ek, None)
+                                    else:
+                                        kw[ek] = round(float(n[7][ek]), 3)
+                            if kw:
+                                base['kw'] = kw
+                            else:
+                                base.pop('kw', None)
                         new.append(base)
                 except (TypeError, ValueError, IndexError) as exc:
                     problems.append(f'{tname}.notes: {exc}')
@@ -344,6 +383,55 @@ def save(pid, payload):
                         sd['bpm'] = int(b) if b == int(b) else round(b, 3)
                 except (TypeError, ValueError) as exc:
                     problems.append(f'bpm: {exc}')
+            if 'tempo_points' in meta:
+                try:
+                    pts = sorted([[round(float(p[0]), 4), round(float(p[1]), 3)] for p in (meta['tempo_points'] or [])], key=lambda x: x[0])
+                    for b, bpm in pts:
+                        if b < 0 or not 20 <= bpm <= 400:
+                            raise ValueError(f'tempo_point {[b, bpm]} out of range')
+                    if pts != sd.get('tempo_points'):
+                        changes.append(dict(file=sshow, key='tempo_points', track=None, old=sd.get('tempo_points'), new=pts))
+                        if pts:
+                            sd['tempo_points'] = pts
+                        else:
+                            sd.pop('tempo_points', None)
+                except (TypeError, ValueError, IndexError) as exc:
+                    problems.append(f'tempo_points: {exc}')
+            if 'dynamics' in meta:
+                try:
+                    pts = sorted([[round(float(p[0]), 4), round(float(p[1]), 3)] for p in (meta['dynamics'] or [])], key=lambda x: x[0])
+                    for b, lvl in pts:
+                        if b < 0 or not 0.0 <= lvl <= 1.0:
+                            raise ValueError(f'dynamics point {[b, lvl]} out of range (0..1)')
+                    if pts != sd.get('dynamics'):
+                        changes.append(dict(file=sshow, key='dynamics', track=None, old=sd.get('dynamics'), new=pts))
+                        if pts:
+                            sd['dynamics'] = pts
+                        else:
+                            sd.pop('dynamics', None)
+                except (TypeError, ValueError, IndexError) as exc:
+                    problems.append(f'dynamics: {exc}')
+            for tname, ed in (payload.get('tracks') or {}).items():
+                if not isinstance(ed, dict) or 'humanize_cfg' not in ed:
+                    continue
+                tr = tby.get(tname)
+                if tr is None:
+                    continue
+                hc = ed['humanize_cfg'] or {}
+                for hk in ('humanize', 'swing', 'pocket', 'ensemble', 'coupling'):
+                    if hk in hc:
+                        val = hc[hk]
+                        if hk == 'ensemble' and isinstance(val, dict) and int(val.get('players', 2)) < 2:
+                            problems.append(f'{tname}.ensemble: players must be >= 2')
+                            continue
+                        old_v = tr.get(hk)
+                        if val in (None, '', False) and hk != 'coupling':
+                            if hk in tr:
+                                tr.pop(hk, None)
+                                changes.append(dict(file=sshow, key=f'tracks[{tname}].{hk}', track=tname, old=old_v, new=None))
+                        elif old_v != val:
+                            tr[hk] = val
+                            changes.append(dict(file=sshow, key=f'tracks[{tname}].{hk}', track=tname, old=old_v, new=val))
             if 'key' in meta or 'mode' in meta or meta.get('transpose'):
                 try:
                     import theory
