@@ -51,12 +51,32 @@ _CACHE = {}
 
 
 def load(path, sr):
-    """(frames, 2) float32 at `sr`."""
+    """(frames, 2) float32 at `sr`. Supports WAV/FLAC/OGG/AIFF via soundfile and MP3/M4A/AAC/etc. via ffmpeg/librosa."""
     key = (os.path.abspath(path), os.path.getmtime(path), sr)
     if key in _CACHE:
         return _CACHE[key]
     import soundfile as sf
-    x, fs = sf.read(path, dtype='float32', always_2d=True)
+    try:
+        x, fs = sf.read(path, dtype='float32', always_2d=True)
+    except Exception:
+        import shutil
+        import subprocess
+        import tempfile
+        ff = shutil.which('ffmpeg')
+        if ff:
+            with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tf:
+                tmp_wav = tf.name
+            try:
+                subprocess.run([ff, '-y', '-i', path, '-ar', str(int(sr)), '-ac', '2', '-f', 'wav', tmp_wav],
+                               check=True, capture_output=True)
+                x, fs = sf.read(tmp_wav, dtype='float32', always_2d=True)
+            finally:
+                if os.path.exists(tmp_wav):
+                    os.remove(tmp_wav)
+        else:
+            import librosa
+            y, fs = librosa.load(path, sr=int(sr), mono=False)
+            x = y.T.astype(np.float32) if y.ndim == 2 else np.repeat(y[:, None], 2, axis=1).astype(np.float32)
     if len(x) / fs > LIMIT_S:
         raise ValueError(f'{path}: {len(x) / fs:.0f} s is longer than {LIMIT_S:.0f} s')
     x = x[:, :2] if x.shape[1] >= 2 else np.repeat(x, 2, axis=1)

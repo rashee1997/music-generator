@@ -42,7 +42,8 @@ import library_catalog as cat  # noqa: E402
 
 ALLOWED_HOSTS = ('github.com', 'raw.githubusercontent.com', 'codeload.github.com', 'objects.githubusercontent.com',
                  'freepats.zenvoid.org', 'versilian-studios.com', 'theremin.music.uiowa.edu',
-                 'philharmonia.co.uk', 'keypleezer.com', 'archive.org', 'pianobook.co.uk')
+                 'philharmonia.co.uk', 'keypleezer.com', 'archive.org', 'pianobook.co.uk',
+                 'huggingface.co', 'osuosl.org', 'gitlab.com')
 
 
 class FetchError(RuntimeError):
@@ -220,7 +221,12 @@ def fetch_url(entry, dest):
 
 
 def _lib_dest(project, entry):
-    """<project>/libs/sfz/<id>: the folder sfz_libs.library_dir() resolves, so the renderer finds it unchanged."""
+    """Route by format: midi -> midi/libraries/<id>, sound/ir -> sounds/libraries/<id>, sfz -> libs/sfz/<id>."""
+    fmt = str(entry.get('format') or 'sfz').lower()
+    if fmt == 'midi':
+        return os.path.join(project, 'midi', 'libraries', entry['id'])
+    if fmt in ('sound', 'ir'):
+        return os.path.join(project, 'sounds', 'libraries', entry['id'])
     return os.path.join(project, 'libs', 'sfz', entry['id'])
 
 

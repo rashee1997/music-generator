@@ -1258,6 +1258,12 @@ def main():
         ap.print_help()
         sys.exit(1)
 
+    if a.input and str(a.input).lower().endswith(('.mid', '.midi')) and os.path.isfile(a.input):
+        import adopt_media
+        pdir = a.project or os.path.dirname(os.path.abspath(a.input))
+        a.input, _sc = adopt_media.adopt_midi(a.input, pdir)
+        print(f'  [adopt] MIDI converted to score: {a.input}')
+
     pipe = MusicPipeline(verbose=True)
     rep = pipe.execute(a.input, out_wav=a.out, out_midi=a.midi, stems_dir=a.stems,
                        strict=a.strict, json_report=a.report, bpm=a.bpm, key=a.key,

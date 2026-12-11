@@ -164,6 +164,44 @@
       },
       "gm_order": false,
       "notes": "Lineage of the original bank is questionable; audit before trusting. Put the file in assets/soundfonts/ yourself."
+    },
+    "freepats_upright_kw": {
+      "file": "UprightPianoKW.sf2",
+      "label": "FreePats Upright Piano KW",
+      "type": "keys",
+      "size_mb": 27,
+      "size_status": "approximate, from upstream documentation",
+      "urls": [],
+      "sha256": null,
+      "sha256_status": "not taken: put file in assets/soundfonts/ or download from freepats.zenvoid.org",
+      "pin": false,
+      "license": {
+        "name": "CC0 1.0",
+        "holder": "FreePats / Kinwei",
+        "url": "https://freepats.zenvoid.org/Piano/upright-piano.html",
+        "attribution": "FreePats Upright Piano KW, CC0 1.0."
+      },
+      "gm_order": false,
+      "notes": "Warm CC0 upright piano SoundFont."
+    },
+    "spanish_classical_guitar": {
+      "file": "SpanishClassicalGuitar.sf2",
+      "label": "FreePats Spanish Classical Guitar",
+      "type": "guitar",
+      "size_mb": 18,
+      "size_status": "approximate, from upstream documentation",
+      "urls": [],
+      "sha256": null,
+      "sha256_status": "not taken: put file in assets/soundfonts/ or download from freepats.zenvoid.org",
+      "pin": false,
+      "license": {
+        "name": "CC0 1.0",
+        "holder": "FreePats",
+        "url": "https://freepats.zenvoid.org/Guitar-and-other-plucked-strings/spanish-classical-guitar.html",
+        "attribution": "FreePats Spanish Classical Guitar, CC0 1.0."
+      },
+      "gm_order": false,
+      "notes": "CC0 nylon-string classical guitar SoundFont."
     }
   }
 }

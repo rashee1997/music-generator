@@ -65,8 +65,21 @@ def add_recording(pid, data, q):
     try:
         x, fs = sf.read(io.BytesIO(data), dtype='float32', always_2d=True)
     except Exception as exc:
-        problems.append(f'the file is not audio the engine can read (WAV, FLAC, OGG, AIFF): {exc}')
-        x, fs = None, 0
+        import tempfile
+        ext = os.path.splitext(q.get('filename') or '')[1] or '.bin'
+        with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tf:
+            tf.write(data)
+            tmp_in = tf.name
+        try:
+            import audio_clip
+            fs = 44100
+            x = audio_clip.load(tmp_in, fs)
+        except Exception as exc2:
+            problems.append(f'the file is not audio the engine can read: {exc} / {exc2}')
+            x, fs = None, 0
+        finally:
+            if os.path.exists(tmp_in):
+                os.remove(tmp_in)
     if problems:
         return dict(ok=False, problems=problems)
     with ENGINE_LOCK:
