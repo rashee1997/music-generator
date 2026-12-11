@@ -12,6 +12,7 @@ import { createDesigner } from './designer.js';
 import { createRoomDesigner } from './roomdesigner.js';
 import { createAmbienceDesigner } from './ambdesigner.js';
 import { createStudio } from './studio.js';
+import { createProjectView } from './projectview.js';
 import { createVocalDesigner } from './vocaldesigner.js';
 import { createFxPanel } from './fxpanel.js';
 import { detect, frames } from './mess.js';
@@ -863,7 +864,10 @@ async function main() {
   const vocalDesigner = createVocalDesigner(Object.assign({}, stCb, {
     onSaved: async (r, body) => { if (body.assign || body.add_track) await openProjectQuiet(body.assign || body.add_track.name); },
   }));
-  studio = createStudio({ room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner }, {
+  const projectView = createProjectView(Object.assign({}, stCb, {
+    onSaved: async (kind) => { if (kind === '__spatial__' || kind === 'performance') await openProjectQuiet(st.selected); },
+  }));
+  studio = createStudio({ room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, project: projectView }, {
     onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
     onClose: () => { layout(); },
   });
@@ -879,7 +883,10 @@ async function main() {
       item('Room', sp ? `this score's space: ${sp}` : 'a space and its physics', () => studio.open('room', sp ? { from: sp } : null)),
       item('Ambience', env ? `the selected part: ${env}` : 'an environment or a biome', () => studio.open('ambience', env ? { from: env } : null)),
       item('Instrument', 'a hybrid or a physical model', () => studio.open('instrument')),
-      item('Vocal', selVocal() ? `the selected part: ${selVocal()}` : 'a voice or a choir', () => studio.open('vocal', selVocal() ? { from: selVocal() } : null)));
+      item('Vocal', selVocal() ? `the selected part: ${selVocal()}` : 'a voice or a choir', () => studio.open('vocal', selVocal() ? { from: selVocal() } : null)),
+      h('div', { class: 'lm-head' }, 'The project'),
+      item('Delivery & space', 'deliverables, binaural / ambisonic / speakers', () => studio.open('project', { kind: '__spatial__' })),
+      item('Direction & performance', 'sheet, brief, notes plan, emotion arc, performance', () => studio.open('project', { kind: 'direction_sheet', file: 'direction/direction_sheet.json', label: 'Direction sheet' })));
   });
   fxPanel = createFxPanel($('dock-fx'), {
     pid: () => st.pid, session: () => st.S, library: () => st.lib, selected: () => st.selected, colorOf, toast,

@@ -35,6 +35,11 @@ export const api = {
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
   newProject: (body) => call('POST', '/api/projects/new', body),
   exportFiles: (id) => call('GET', `/api/project/${id}/export/files`),
+  spatial: (id) => call('GET', `/api/project/${id}/spatial`),
+  spatialSave: (id, body) => call('POST', `/api/project/${id}/spatial`, body),
+  docs: (id) => call('GET', `/api/project/${id}/docs`),
+  doc: (id, kind, file) => call('GET', `/api/project/${id}/doc?kind=${encodeURIComponent(kind)}${file ? `&file=${encodeURIComponent(file)}` : ''}`),
+  docSave: (id, body) => call('POST', `/api/project/${id}/doc`, body),
   midiApply: (id, body) => call('POST', `/api/project/${id}/midi/apply`, body),
   async midiInspect(id, file) {                    // a MIDI file as the raw body (transfer.py)
     const res = await fetch(base + `/api/project/${id}/midi/inspect?filename=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': 'audio/midi' }, body: file });

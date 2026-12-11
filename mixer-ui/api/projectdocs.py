@@ -1,0 +1,290 @@
+"""projectdocs.py - the project-wide settings the timeline does not show: what the render delivers and how it is placed
+(the score's `output_targets`, the mix preset's `immersive` block), the performance declaration
+(presets/performance/*.json) and the direction documents (the direction sheet, the composer brief, the notes plan, the
+emotion arc, metadata.json).
+
+Nothing here decides a value. Every number is the engine's: the immersive defaults, ranges and enums come from
+mix_schema (references/data/mix_defaults.json), the targets from render_targets, and each document is checked after it
+is written by the same function the pipeline calls (mix_schema.validate, project_gate.immersive_problems,
+bank_performance.validate, composer_brief.problems, notes_plan.problems, emotion_trace.load_arc,
+project_gate.direction_problems). A document is written even when its check reports problems - it is a draft until the
+pipeline runs - and the page shows them; every write backs the old file up first (.ui_backups/<stamp>/).
+"""
+import copy
+import glob
+import json
+import os
+
+from common import ENGINE_LOCK, ROOT, _load_json, _show, _write_json, backup
+from projects import pick_score, project_dir
+
+TEMPLATES = os.path.join(ROOT, 'templates')
+
+# kind -> where it lives in the project, whether several files are allowed, the template a missing file starts from
+DOCS = {
+    'direction_sheet': dict(label='Direction sheet', path='direction/direction_sheet.json',
+                            template=os.path.join(TEMPLATES, 'direction_sheet.json'),
+                            hint='the direction, the staging, the hits and the gate reason (CHECKLIST.md step 4)'),
+    'composer_brief': dict(label='Composer brief', path='direction/composer_brief.json',
+                           hint='the idea, the hook, the form and the bold choices (references/workflow/compose-first.md)'),
+    'notes': dict(label='Notes plan', path='direction/notes.json',
+                  hint='sections with their tension and device, every part as pitches (notes_plan.py)'),
+    'emotion_arc': dict(label='Emotion arc', path='presets/gate/chem/emotion_arc.json',
+                        template=os.path.join(TEMPLATES, 'emotion_arc.json'),
+                        hint='the brief quoted, the research, the emotion words of each section (step 4.10)'),
+    'performance': dict(label='Performance', path='presets/performance/*.json', many=True,
+                        hint='round robin, key-off, legato and microphone sets the engines deliver'),
+    'metadata': dict(label='Metadata', path='metadata.json', hint='title, composer, licence and tags of the deliverables'),
+}
+
+
+# ------------------------------------------------------------------------------------------------ spatial & delivery
+def _mix_path(pdir):
+    import session
+    score_path, _ = pick_score(pdir, None)
+    score = (_load_json(score_path, {}) or {}) if score_path else {}
+    return score_path, score, session._mix_preset_path(pdir, score)
+
+
+def _own(block, defaults, had):
+    """What the project's preset writes: the whole block as the page shows it, or nothing when the project had no block
+    and the page left every default as it is. Whole, because spatial_engine/render.py lays the preset's block over the
+    defaults one level deep (half an hrtf block would lose its other half) and project_gate.immersive_problems asks the
+    project's own block for height_by_role and max_elevation."""
+    return {} if not had and block == defaults else copy.deepcopy(block)
+
+
+def _merge(base, over):
+    out = copy.deepcopy(base)
+    for k, v in (over or {}).items():
+        out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else copy.deepcopy(v)
+    return out
+
+
+def _immersive_docs():
+    """path -> {doc, low, high, options} for the tree form, from mix_schema and the defaults' provenance notes."""
+    import mix_schema as ms
+    raw = _load_json(ms.MIX_DEFAULTS_PATH, {}) or {}
+    prov = raw.get('_provenance') or {}
+    out = {}
+    for (sec, key), (_t, lo, hi) in ms.RANGES.items():
+        if sec == 'immersive':
+            out[key] = dict(low=lo, high=hi)
+    for (sec, key), opts in ms.ENUMS.items():
+        if sec == 'immersive':
+            out.setdefault(key, {})['options'] = list(opts)
+    for k, v in prov.items():
+        if k.startswith('immersive.'):
+            out.setdefault(k[len('immersive.'):], {})['doc'] = v
+    return out, prov.get('immersive', '')
+
+
+def spatial(pid):
+    import mix_schema as ms
+    import render_targets as rt
+    pdir = project_dir(pid)
+    with ENGINE_LOCK:
+        _sp, score, mix_path = _mix_path(pdir)
+        own = ((_load_json(mix_path, {}) or {}).get('immersive') or {}) if mix_path else {}
+        res = rt.resolve(score)
+        targets = []
+        for n in rt.names():
+            g = rt.get(n) or {}
+            targets.append(dict(name=n, buildable=rt.buildable(n), channels=rt.channels(n),
+                                summary=str(g.get('summary') or g.get('character') or '').split('. ')[0],
+                                reason=g.get('unavailable_reason')))
+        docs, about = _immersive_docs()
+        try:
+            import headsets
+            heads = sorted(headsets.sets())
+        except Exception:
+            heads = []
+    return dict(requested=res['requested'], selected=res['selected'], problems=res['problems'],
+                default_targets=rt.default(), targets=targets,
+                immersive=_merge(ms.DEFAULTS['immersive'], own), defaults=ms.DEFAULTS['immersive'], own=own,
+                docs=docs, about=about, headsets=heads, mix_preset=_show(mix_path, pdir))
+
+
+def spatial_save(pid, body):
+    """body: {targets: [names] | null (the default list), immersive: the whole block as the page shows it}."""
+    import mix_schema as ms
+    import presets
+    import project_gate
+    import render_targets as rt
+    from pathlib import Path
+    pdir = project_dir(pid)
+    with ENGINE_LOCK:
+        score_path, score, mix_path = _mix_path(pdir)
+        if not score_path:
+            raise ValueError('the project has no score')
+        new_score = copy.deepcopy(score)
+        if 'targets' in body:
+            t = body.get('targets')
+            if t is None:
+                new_score.pop(rt.SCORE_KEY, None)
+                new_score.pop(rt.LEGACY_SCORE_KEY, None)
+            else:
+                new_score[rt.SCORE_KEY] = [str(x) for x in t]
+                new_score.pop(rt.LEGACY_SCORE_KEY, None)
+        problems = list(rt.resolve(new_score)['problems'])
+        mix = None
+        if 'immersive' in body:
+            if not mix_path:
+                raise ValueError('the project has no mix preset of its own (presets/mix/*.json named by the score)')
+            mix = _load_json(mix_path, {}) or {}
+            imm = body.get('immersive')
+            if not isinstance(imm, dict):
+                raise ValueError('immersive must be an object')
+            own = _own(imm, ms.DEFAULTS['immersive'], set(mix.get('immersive') or {}))
+            if own:
+                mix['immersive'] = own
+            else:
+                mix.pop('immersive', None)
+            problems += [f'mix: {p}' for p in ms.validate(mix)]
+        if problems:                                           # the render would refuse it: nothing is written
+            return dict(ok=False, problems=problems)
+        paths = [score_path] + ([mix_path] if mix is not None else [])
+        saved = backup(pdir, paths)
+        if new_score != score:
+            _write_json(score_path, new_score)
+        if mix is not None:
+            _write_json(mix_path, mix)
+        presets.reset_projects()
+        presets.add_project(pdir)
+        try:
+            problems += project_gate.immersive_problems(new_score, Path(pdir))
+        except Exception as exc:
+            problems.append(f'immersive check could not run ({type(exc).__name__}: {exc})')
+    return dict(ok=True, problems=problems, backup=saved,
+                written=[_show(p, pdir) for p in paths])
+
+
+# ------------------------------------------------------------------------------------------------ documents
+def _files(pdir, kind):
+    spec = DOCS[kind]
+    if spec.get('many'):
+        return sorted(os.path.relpath(p, pdir) for p in glob.glob(os.path.join(pdir, spec['path'])))
+    return [spec['path']] if os.path.exists(os.path.join(pdir, spec['path'])) else []
+
+
+def docs(pid):
+    pdir = project_dir(pid)
+    return dict(kinds=[dict(kind=k, label=v['label'], hint=v['hint'], files=_files(pdir, k), many=bool(v.get('many')),
+                            path=v['path'], can_create=bool(v.get('template')) or k in ('performance', 'metadata', 'notes', 'composer_brief'))
+                       for k, v in DOCS.items()])
+
+
+def _resolve(pdir, kind, rel):
+    if kind not in DOCS:
+        raise KeyError(f'no document kind {kind!r}')
+    allowed = _files(pdir, kind)
+    if not rel:
+        rel = allowed[0] if allowed else DOCS[kind]['path']
+    if rel not in allowed and rel != DOCS[kind]['path']:
+        raise KeyError(f'{rel} is not a {DOCS[kind]["label"]} file of this project')
+    if '*' in rel:
+        raise KeyError(f'name the {DOCS[kind]["label"]} file')
+    return rel, os.path.join(pdir, rel)
+
+
+def check(pdir, kind, data):
+    """[{level, text}] for a document, by the engine's own check of its kind."""
+    out = []
+    add = lambda level, text: out.append(dict(level=level, text=str(text)))     # noqa: E731
+    try:
+        if kind == 'performance':
+            import bank_performance
+            for p in bank_performance.validate(data):
+                add('FAIL', p)
+        elif kind == 'composer_brief':
+            import composer_brief
+            for p in composer_brief.problems(data):
+                add('FAIL', f'composer_brief.{p}')
+        elif kind == 'notes':
+            import notes_plan
+            base = notes_plan.base_score(data, pdir)
+            for level, msg in notes_plan.problems(data, base=base):
+                add(level, msg)
+        elif kind == 'emotion_arc':
+            import emotion_trace
+            emotion_trace.load_arc(pdir)
+        elif kind == 'direction_sheet':
+            import project_gate
+            from pathlib import Path
+            for p in project_gate.direction_problems(Path(pdir)):
+                add('FAIL', p)
+    except Exception as exc:                                   # a check that raises is the problem it names
+        add('FAIL', f'{type(exc).__name__}: {exc}' if not str(exc).startswith(kind) else exc)
+    return out
+
+
+def doc_get(pid, kind, rel=None):
+    pdir = project_dir(pid)
+    rel, path = _resolve(pdir, kind, rel)
+    if not os.path.exists(path):
+        return dict(kind=kind, file=rel, exists=False, data=None, problems=[])
+    with open(path, encoding='utf-8') as fh:
+        text = fh.read()
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        return dict(kind=kind, file=rel, exists=True, data=None, text=text, problems=[dict(level='FAIL', text=f'not valid JSON: {exc}')])
+    with ENGINE_LOCK:
+        probs = check(pdir, kind, data)
+    return dict(kind=kind, file=rel, exists=True, data=data, problems=probs)
+
+
+def _starter(pdir, kind, name):
+    spec = DOCS[kind]
+    if spec.get('template') and os.path.exists(spec['template']):
+        return _load_json(spec['template'], {}) or {}
+    if kind == 'performance':
+        import bank_performance
+        import presets
+        presets.reset_projects()
+        presets.add_project(pdir)
+        d = bank_performance.doc()
+        d['name'] = name
+        return d
+    if kind == 'metadata':
+        return dict(title=os.path.basename(pdir).replace('_', ' ').title())
+    if kind == 'composer_brief':
+        return dict(idea='', hook=dict(track='', at_bar=1, shape=''), form='', orchestration='', bold_choices=[],
+                    generic_version='', copy_ok=[])
+    if kind == 'notes':
+        return dict(sections=[], parts=[])
+    raise ValueError(f'no starting point for a {spec["label"]}')
+
+
+def doc_save(pid, body):
+    """body: {kind, file?, data, create?: name}. Writes the document (backing the old one up) and returns its check."""
+    pdir = project_dir(pid)
+    kind = body.get('kind')
+    if kind not in DOCS:
+        raise KeyError(f'no document kind {kind!r}')
+    with ENGINE_LOCK:
+        if body.get('create'):
+            name = str(body['create']).strip().lower().replace(' ', '_')
+            if DOCS[kind].get('many'):
+                import re
+                if not re.match(r'^[a-z][a-z0-9_]{0,39}$', name):
+                    raise ValueError('a file name of letters, digits and _')
+                rel = DOCS[kind]['path'].replace('*', name)
+            else:
+                rel = DOCS[kind]['path']
+            path = os.path.join(pdir, rel)
+            if os.path.exists(path):
+                raise ValueError(f'{rel} exists already')
+            data = _starter(pdir, kind, name)
+        else:
+            rel, path = _resolve(pdir, kind, body.get('file'))
+            data = body.get('data')
+            if not isinstance(data, dict):
+                raise ValueError('a document is a JSON object')
+        saved = backup(pdir, [path])
+        _write_json(path, data)
+        import presets
+        presets.reset_projects()
+        presets.add_project(pdir)
+        probs = check(pdir, kind, data)
+    return dict(ok=True, kind=kind, file=rel, data=data, problems=probs, backup=saved)
