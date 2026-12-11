@@ -118,9 +118,26 @@ the piece (`start_s`, the placement plus the trimmed lead-in). The hit is render
 stem plays it, so a component is the same bytes the mix heard, not a re-render. This is the ambience rule (section 6)
 applied to effects: nothing exists only inside the mix. A DAW export puts all hits of a part on one track as clips.
 
+**A recorded effect** is the fifth way a preset makes its sound, and the first one `make()` reads: WAV files someone
+recorded or a third-party library sold, kept in the project at `sounds/sfx/<effect>/` (inputs, never written by a
+render), declared in `presets/sfx/<effect>.json` as
+
+    "recorded": {"files": ["sounds/sfx/door_hits/hit_01.wav", "sounds/sfx/door_hits/hit_02.wav"],
+                 "source": "the library and pack, or who recorded it", "licence": "the terms it may be used under",
+                 "url": "where the licence can be read (optional)", "keep_level": false}
+
+The source and the licence are required (`sfx.recorded_problems`), as for a recorded part (`audio_clip.py`): read the
+licence before a file comes into a project, and keep the pack's own terms on redistribution in mind when the stems or a
+DAW export leave it. Several files are takes, played round robin hit by hit (hit i plays file (seed + i − 1) mod n), the
+variation a library's numbered takes are made for. A take is summed to mono like every one-hit effect (the part's
+spatial places it), peak-normalised unless `keep_level`, cut with a 10 ms fade when its note is shorter and padded with
+silence when it is longer. A file that already carries a room is a recorded part: give it a low `reverb` send rather
+than a second room. It renders as a stem and every hit as a component, like any effect.
+
 The mixer UI holds the rest of the loop:
 
-- **SFX designer** (Design → SFX, or double-click a hit on the timeline's SFX lane): a scene of objects (material,
+- **SFX designer** (Design → SFX, or double-click a hit on the timeline's SFX lane): recorded files dropped in from a
+  library with their source and licence (uploaded to `sounds/sfx/<effect>/`, each a take, reorderable), a scene of objects (material,
   shape, modes) and a timeline of interactions on them, a model's voices, a spec's layers, or a built-in recipe;
   length, gain and filters; four takes (seed 1–4, the first four hits as the score plays them); the waveform, the
   spectrum and the hit check (`sfx.acceptable`: length, silence, crest, clicks); the engine's check of the preset.

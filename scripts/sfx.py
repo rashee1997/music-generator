@@ -413,7 +413,85 @@ AMBIENCE = ('rain', 'wind', 'ocean', 'fire', 'crickets', 'birdsong', 'electric_h
 MIX_KEYS = {'role', 'gain_db', 'pan', 'spatial', 'reverb', 'width', 'eq', 'comp', 'hp', 'lp', 'chain', 'saturation', 'mono_below',
             'duck_by', 'duck_db', 'widen', 'fade_in_s', 'fade_out_s', 'target_lufs', 'fx'}      # where it sits in the mix; the mixer reads them from the preset
 PRESET_KEYS = {'name', 'kind', 'character', 'description', 'note', 'generator', 'params', 'spec', 'model', 'scene',
-               'seconds', 'sources'} | MIX_KEYS
+               'recorded', 'seconds', 'sources'} | MIX_KEYS
+
+# A recorded effect: files the user brought (their own recording or a third-party library), kept in the project at
+# sounds/sfx/<effect>/. Several files are takes: hit i (seed s) plays file (s - 1) mod n, the round robin a library's
+# variations are made for. A file is summed to mono like every one-hit effect (its place is the part's spatial), read at
+# its own level and peak-normalised unless `keep_level`, cut with a 10 ms fade when the note is shorter than it, and
+# padded with silence when the note is longer.
+RECORDED_KEYS = {'files', 'source', 'licence', 'url', 'note', 'keep_level'}
+RECORDED_MAX_S = 60.0
+
+
+def recorded_paths(cfg):
+    """The absolute paths of a recorded preset's files: an absolute path as it is; a relative one from the project that
+    holds the preset (<project>/presets/sfx/<name>.json), else from a project the session registered (the newest first)."""
+    import presets
+    src = cfg.get('_source') or ''
+    roots = []
+    if src:
+        roots.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(src)))))
+    roots += [os.path.dirname(r) for r in reversed(presets.PROJECT_ROOTS)]
+    out = []
+    for f in (cfg.get('recorded') or {}).get('files') or []:
+        f = str(f)
+        if os.path.isabs(f):
+            out.append(f)
+            continue
+        found = next((os.path.join(r, f) for r in roots if os.path.isfile(os.path.join(r, f))), None)
+        out.append(found or os.path.join(roots[0] if roots else os.getcwd(), f))
+    return out
+
+
+def recorded_problems(cfg):
+    r = cfg.get('recorded')
+    if not isinstance(r, dict):
+        return ['recorded is {"files": [...], "source": ..., "licence": ...}']
+    out = [f'recorded: unknown key "{k}" (known: {", ".join(sorted(RECORDED_KEYS))})' for k in r if k not in RECORDED_KEYS]
+    files = r.get('files')
+    if not isinstance(files, list) or not files or not all(isinstance(f, str) and f.strip() for f in files):
+        out.append('recorded: "files" lists at least one WAV (sounds/sfx/<effect>/<file>.wav)')
+        files = []
+    if not str(r.get('source') or '').strip() or not str(r.get('licence') or '').strip():
+        out.append('recorded: a recorded file states its "source" (who made it, or the library) and its "licence"')
+    if files:
+        import soundfile as sf
+        for f, path in zip(files, recorded_paths(cfg)):
+            if not os.path.isfile(path):
+                out.append(f'recorded: {f} does not exist')
+                continue
+            try:
+                info = sf.info(path)
+            except Exception as exc:
+                out.append(f'recorded: {f} is not a readable audio file ({exc})')
+                continue
+            if info.frames / info.samplerate > RECORDED_MAX_S:
+                out.append(f'recorded: {f} is {info.frames / info.samplerate:.0f} s; a one-hit effect is at most {RECORDED_MAX_S:.0f} s')
+    return out
+
+
+def recorded_take(cfg, seconds, sr, seed):
+    """(mono array, path) for hit `seed`: the file (seed - 1) mod n, at `sr`, `seconds` long (cut with a 10 ms fade, or
+    padded with silence)."""
+    import soundfile as sf
+    paths = recorded_paths(cfg)
+    path = paths[(int(seed) - 1) % len(paths)]
+    x, fs = sf.read(path, dtype='float64', always_2d=True)
+    x = x.mean(axis=1)
+    if fs != sr:
+        from math import gcd
+        from scipy.signal import resample_poly
+        g = gcd(int(fs), int(sr))
+        x = resample_poly(x, sr // g, int(fs) // g)
+    n = int(round(float(seconds) * sr))
+    if 0 < n < len(x):
+        x = x[:n].copy()
+        f = min(n, int(0.010 * sr))
+        x[n - f:] *= np.linspace(1.0, 0.0, f)
+    elif len(x) < n:                     # a file shorter than its note ends in silence: a hit is as long as it is asked
+        x = np.concatenate([x, np.zeros(n - len(x))])
+    return x, path
 
 
 def _generator_params(gen):
@@ -426,8 +504,11 @@ def preset_problems(cfg):
     """Problems in a one-hit effect preset (empty = good). An unknown key is an error, never ignored."""
     out = [f'unknown key "{k}" (known: {", ".join(sorted(PRESET_KEYS))})' for k in cfg if k not in PRESET_KEYS and not k.startswith('_')]
     gen, spec = cfg.get('generator'), cfg.get('spec')
-    if gen is None and spec is None and cfg.get('model') is None and cfg.get('scene') is None:
-        out.append('needs "scene" (the physical scene: materials, objects, interactions; physical.py laws), '
+    if cfg.get('recorded') is not None:
+        out += recorded_problems(cfg)
+    elif gen is None and spec is None and cfg.get('model') is None and cfg.get('scene') is None:
+        out.append('needs "recorded" (WAV files you bring, with their source and licence), '
+                   '"scene" (the physical scene: materials, objects, interactions; physical.py laws), '
                    '"model" (voices: excitation, resonator, events; sound_model.py laws), "generator" (a built-in '
                    'recipe, sfx.py list) or "spec" (a legacy layer spec)')
     if cfg.get('scene') is not None:

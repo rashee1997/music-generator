@@ -51,6 +51,13 @@ export const api = {
   sfx: {
     catalog: (id) => call('GET', `/api/project/${id}/sfx/catalog`),
     place: (id, body) => call('POST', `/api/project/${id}/sfx/place`, body),
+    async upload(id, file, q) {                    // a sound for a recorded effect, as the raw body (sfxdesign.upload)
+      const qs = new URLSearchParams({ ...q, filename: file.name }).toString();
+      const res = await fetch(base + `/api/project/${id}/sfx/upload?${qs}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || res.statusText);
+      return j;
+    },
     async render(id, body, signal) {               // one hit as a WAV; ab.meta is the hit check and its levels (sfxdesign.py)
       const res = await fetch(base + `/api/project/${id}/sfx/render`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
       if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }

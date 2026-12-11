@@ -16,8 +16,10 @@
 #!/usr/bin/env python3
 """oneshot.py - a one-hit effect becomes samples.
 
-A preset may say what the sound is in three ways, and the newest wins:
+A preset may say what the sound is in these ways, and the first present wins:
 
+    "recorded"   WAV files the user brought (a recording or a third-party library, with its source and licence);
+                 several files are takes, played round robin hit by hit
     "scene"      a physical scene (phys_core/scene.py): materials, objects, interactions, propagation
     "model"      a voice stack (sound_model.py): the shape that existed before the scene schema
     "generator"  one of the 28 built-in recipes in sfx.py: a compatibility adapter, kept so old scores render
@@ -62,6 +64,10 @@ def make(name, seconds=2.0, sr=SR, seed=1, normalize=True, **kw):
     elif name not in sfx.GENERATORS:
         raise KeyError(f'unknown sound effect: {name}. Known: {", ".join(sfx.GENERATORS)}')
 
+    if cfg is not None and isinstance(cfg.get('recorded'), dict):
+        x, path = sfx.recorded_take(cfg, seconds, sr, seed)
+        keep = bool(cfg['recorded'].get('keep_level'))
+        return (x if keep or not normalize else _norm(x)), 'recorded', f'recorded {os.path.basename(path)} from {cfg.get("_source")}'
     if cfg is not None and isinstance(cfg.get('scene'), dict):
         sc = dict(cfg['scene'], seconds=float(seconds))
         x, report = scene_mod.render_scene(sc, sr, seed)

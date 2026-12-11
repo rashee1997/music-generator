@@ -1,8 +1,11 @@
 // sfxdesigner.js - the SFX view of the studio: one-hit effects designed and heard through the engine.
 //   left    the sfx presets (● the project's own, ○ shipped; the parts that play each) and New: a scene, a model, a
 //           spec or a generator
-//   middle  the hit: its name, how it is made (a physical scene of objects and interactions, a sound model's voices,
-//           a spec of layers, or a built-in generator), its length and level, then the whole preset as a form
+//   middle  the hit: its name, how it is made (WAV files brought in from a library or a recording, a physical scene of
+//           objects and interactions, a sound model's voices, a spec of layers, or a built-in generator), its length and
+//           level, then the whole preset as a form. A recorded effect keeps its files in the project at
+//           sounds/sfx/<effect>/ (uploaded with their source and licence, which the engine requires) and plays them as
+//           takes, round robin, hit by hit.
 //   right   takes (the score plays hit i with seed + i, so four takes are four hits in a row), Live, the waveform and
 //           the spectrum of the take, the hit check (sfx.acceptable: length, silence, crest, clicks), the engine's
 //           check of the preset, and Place at the playhead (a new effects part, its own stem and a component per hit)
@@ -12,7 +15,8 @@ import { h } from './strip.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 
-const WAYS = [['scene', 'Scene', 'objects of real materials and what happens to them (phys_core)'],
+const WAYS = [['recorded', 'Recorded', 'WAV files from a sound library or your own recording: each file is a take'],
+  ['scene', 'Scene', 'objects of real materials and what happens to them (phys_core)'],
   ['model', 'Model', 'excitations into resonators, voice by voice (sound_model)'],
   ['spec', 'Spec', 'layers of noise, glides, tones and clicks'],
   ['generator', 'Generator', 'one of the built-in recipes']];
@@ -49,7 +53,10 @@ export function createSfxDesigner(cb) {
     if (cat && pid === cb.pid()) return;
     pid = cb.pid(); cat = await api.sfx.catalog(pid);
   }
-  const wayOf = (p) => ['scene', 'model', 'spec', 'generator'].find((k) => p && p[k] != null) || null;
+  const wayOf = (p) => ['recorded', 'scene', 'model', 'spec', 'generator'].find((k) => p && p[k] != null) || null;
+  const recFiles = () => (P && P.recorded && Array.isArray(P.recorded.files) ? P.recorded.files : null);
+  const audible = () => !recFiles() || recFiles().length > 0;      // a recorded effect with no file yet has nothing to play
+  const nTakes = () => (recFiles() ? Math.min(12, Math.max(1, recFiles().length)) : 4);
 
   async function leave() {
     if (!view.dirty()) return true;
@@ -104,6 +111,8 @@ export function createSfxDesigner(cb) {
   // ---------------------------------------------------------------------------------------------- sound
   async function hear() {
     if (!P) return;
+    if (!audible()) { buf = null; meta = null; err = ''; drawRight(); return; }
+    if (take > nTakes()) take = 1;
     if (abort) abort.abort();
     abort = new AbortController();
     busy = true; err = ''; drawRight();
@@ -177,10 +186,74 @@ export function createSfxDesigner(cb) {
         sel(cat.generators, P.generator, (v) => { P.generator = v; changed(false); }, 'a built-in recipe of sfx.py'),
         h('div', { class: 'note' }, 'A recipe takes no parameters: its colour comes from Length, the filters and the fx chain. For a sound of its own, start a Scene or a Model.'));
     }
+    if (way === 'recorded') return recordedEditor(P.recorded);
     if (way === 'scene') return sceneEditor(P.scene);
     if (way === 'spec') return layersEditor(P.spec, 'layers', cat.spec_layers);
     if (way === 'model') return layersEditor(P.model, 'voices', null);
     return h('div', { class: 'note' }, 'This preset names no way of making its sound (scene, model, spec or generator): add one in the whole preset below.');
+  }
+
+  // a recorded effect: where the files come from, then the files (each one a take) and a drop zone to bring more in
+  function recordedEditor(R) {
+    R.files = Array.isArray(R.files) ? R.files : [];
+    const field = (k, ph, title) => {
+      const i = h('input', { value: R[k] || '', placeholder: ph, title, spellcheck: 'false', class: 'sx-wide' });
+      i.addEventListener('keydown', (e) => e.stopPropagation());
+      i.addEventListener('input', () => { if (i.value) R[k] = i.value; else delete R[k]; cb.update(); });
+      i.addEventListener('change', () => changed(false));      // no redraw: the next field keeps its focus
+      return i;
+    };
+    const keep = h('input', { type: 'checkbox', checked: !!R.keep_level });
+    keep.addEventListener('change', () => { if (keep.checked) R.keep_level = true; else delete R.keep_level; changed(false); });
+    const rows = R.files.map((f, i) => h('div', { class: `sx-row sx-file${take === i + 1 ? ' on' : ''}` },
+      h('button', { class: 'ds-x', title: 'Hear this take', onclick: () => { take = i + 1; drawRight(); drawMid(); hear(); } }, '▶'),
+      h('b', {}, `take ${i + 1}`), h('span', { class: 'sub', title: f }, f.split('/').pop()),
+      h('span', { class: 'grow' }),
+      h('button', { class: 'ds-x', title: 'Earlier take', disabled: !i || undefined, onclick: () => { R.files.splice(i - 1, 0, R.files.splice(i, 1)[0]); changed(true); } }, '↑'),
+      h('button', { class: 'ds-x', title: 'Take this file out of the effect (the file stays in the project)', onclick: () => { R.files.splice(i, 1); if (take > R.files.length) take = 1; changed(true); } }, '✕')));
+    const pick = h('input', { type: 'file', accept: '.wav,.wave,.flac,.aif,.aiff,.ogg,audio/*', multiple: true, hidden: true });
+    pick.addEventListener('change', () => { addFiles([...pick.files]); pick.value = ''; });
+    const drop = h('div', { class: 'sx-drop', title: 'Drop WAV files here, or click to choose' },
+      h('b', {}, 'Drop WAV files here'), h('span', { class: 'sub' }, ` or `), h('button', { class: 'ds-x', onclick: () => pick.click() }, 'choose files…'),
+      h('div', { class: 'sub' }, `Kept in the project at ${cat.sounds_dir}/${name || '<effect>'}/ · WAV, FLAC, AIFF or OGG · up to ${cat.max_upload_mb} MB, 60 s each`), pick);
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('on'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('on'));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('on'); addFiles([...e.dataTransfer.files]); });
+    const others = Object.entries(cat.sounds || {}).flatMap(([, fs]) => fs).filter((f) => !R.files.includes(f));
+    const reuse = others.length ? h('select', { title: 'A file already in the project' },
+      h('option', { value: '' }, `＋ a file already in ${cat.sounds_dir}/…`), ...others.map((f) => h('option', { value: f }, f.slice(cat.sounds_dir.length + 1)))) : '';
+    if (reuse) reuse.addEventListener('change', () => { if (reuse.value) { R.files.push(reuse.value); changed(true); } });
+    return h('div', { class: 'sx-box' },
+      h('div', { class: 'rd-vt' }, 'Where the sound comes from ', h('span', { class: 'sub' }, '(required: the engine refuses a recorded file without them)')),
+      h('label', { class: 'sx-row' }, h('span', { class: 'sx-lab' }, 'Source'), field('source', 'the library and pack, or who recorded it', 'e.g. "Sonniss GDC 2024 bundle - Boom Library, Cinematic Hits"')),
+      h('label', { class: 'sx-row' }, h('span', { class: 'sx-lab' }, 'Licence'), field('licence', 'the terms it may be used under', 'e.g. "royalty-free, commercial use, no redistribution of the raw files"')),
+      h('label', { class: 'sx-row' }, h('span', { class: 'sx-lab' }, 'Link'), field('url', 'where the licence can be read (optional)', 'a URL to the pack or its licence')),
+      h('label', { class: 'sx-row', title: 'Off: every take is normalised to the same peak, as the engine does for every effect. On: the files keep their own levels (a library mastered consistently)' },
+        keep, ' Keep the files\' own levels'),
+      h('div', { class: 'rd-vt' }, 'Takes ', h('span', { class: 'sub' }, '(hit by hit, the score plays them in turn; each is summed to mono and placed by the part)')),
+      ...rows, R.files.length ? '' : h('div', { class: 'note' }, 'No file yet: bring one in below.'), drop, reuse);
+  }
+
+  async function addFiles(files) {
+    const R = P && P.recorded;
+    if (!R || !files.length) return;
+    if (!name || !/^[a-z][a-z0-9_]{0,39}$/.test(name)) { toast('Name the effect first (lowercase letters, digits and _): its files are kept under that name', true); return; }
+    if (!String(R.source || '').trim() || !String(R.licence || '').trim()) { toast('Fill in Source and Licence first: a third-party sound is only brought in with its terms', true); return; }
+    let added = 0, longest = 0;
+    for (const f of files) {
+      try {
+        const r = await api.sfx.upload(pid, f, { effect: name, source: R.source, licence: R.licence });
+        R.files.push(r.file); added++; longest = Math.max(longest, r.seconds);
+        toast(`${f.name} → ${r.file} (${r.seconds} s, ${r.rate} Hz, ${r.channels === 1 ? 'mono' : `${r.channels} ch`}, peak ${r.peak_db} dBFS)`);
+      } catch (e) { toast(`${f.name}: ${e.message}`, true); }
+    }
+    if (added) {
+      take = R.files.length - added + 1;
+      if (R.files.length === added || Number(P.seconds || 0) < longest) P.seconds = Math.ceil(longest * 100) / 100;   // the first files (or a longer one) set the length
+      try { cat = await api.sfx.catalog(pid); } catch { /* the list refreshes on the next open */ }
+      changed(true);
+      toast(`${added} file${added > 1 ? 's' : ''} in the project. Save to keep ${added > 1 ? 'them' : 'it'} in the effect.`);
+    }
   }
 
   // a scene: objects (material + shape) and a timeline of interactions on them
@@ -254,13 +327,13 @@ export function createSfxDesigner(cb) {
     if (!P) { right.replaceChildren(); return; }
     const lv = h('input', { type: 'checkbox', checked: live });
     lv.addEventListener('change', () => { live = lv.checked; if (live) hear(); });
-    const takes = h('span', { class: 'sx-takes', title: 'The score plays hit i with seed + i: these are four hits in a row' },
-      ...[1, 2, 3, 4].map((s) => h('button', { class: `pz-k${s === take ? ' on' : ''}`, onclick: () => { take = s; drawRight(); hear(); } }, `take ${s}`)));
+    const takes = h('span', { class: 'sx-takes', title: recFiles() ? 'Each file is a take: the score plays them in turn, hit by hit' : 'The score plays hit i with seed + i: these are four hits in a row' },
+      ...Array.from({ length: nTakes() }, (_, i) => i + 1).map((s) => h('button', { class: `pz-k${s === take ? ' on' : ''}`, onclick: () => { take = s; drawRight(); hear(); } }, `take ${s}`)));
     const m = meta;
     const kids = [h('div', { class: 'panelhead' }, 'Hear it'),
       h('div', { class: 'pz-ctl' }, playBtn, h('label', { title: 'Every change renders through the engine and plays' }, lv, ' Live'),
         h('button', { class: 'ds-x', onclick: hear, title: 'Render again' }, '↻')),
-      takes, wave(), spectrum(), err ? h('div', { class: 'note bad' }, err) : '',
+      takes, audible() ? '' : h('div', { class: 'note' }, 'Bring in a WAV file to hear it.'), wave(), spectrum(), err ? h('div', { class: 'note bad' }, err) : '',
       m ? h('div', { class: 'sx-meters' },
         h('span', {}, `${m.length_s} s`), h('span', {}, `peak ${m.peak_db} dBFS`), h('span', {}, `RMS ${m.rms_db} dBFS`),
         h('span', { title: 'peak / RMS' }, `crest ${m.crest}`), h('span', { title: 'spectral centroid' }, `centre ${m.centroid_hz} Hz`)) : '',

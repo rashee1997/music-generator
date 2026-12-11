@@ -705,3 +705,11 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
   -webkit-mask: linear-gradient(#000, #000) right / 14px 100% no-repeat, linear-gradient(to bottom, #000 calc(100% - 40px), rgba(0, 0, 0, .15));
           mask: linear-gradient(#000, #000) right / 14px 100% no-repeat, linear-gradient(to bottom, #000 calc(100% - 40px), rgba(0, 0, 0, .15));
 }
+/* a recorded effect: its source, its takes, the drop zone (sfxdesigner.js) */
+.sx-lab { width: 60px; color: var(--sub); flex: none; }
+.sx-wide { flex: 1; min-width: 200px; }
+.sx-file { padding: 2px 4px; border-radius: 6px; }
+.sx-file.on { background: rgba(255, 184, 107, .12); }
+.sx-file .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sx-drop { border: 1.5px dashed var(--line); border-radius: 8px; padding: 14px; text-align: center; color: var(--sub); }
+.sx-drop.on { border-color: #ffb86b; background: rgba(255, 184, 107, .08); color: var(--text); }

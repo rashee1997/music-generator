@@ -224,6 +224,9 @@ def preset_problems(kind, name, p):
         out += [f'instruments/{name}: {w} ({p.get("_source")})' for w in soundfont_problems(p)]
         import audio_clip                     # a recorded part (audio:<preset>): its file, source and licence
         out += [f'instruments/{name}: {w} ({p.get("_source")})' for w in audio_clip.problems(p)]
+    if kind == 'sfx':                         # how it is made (recorded, scene, model, spec, generator) and its keys
+        import sfx
+        out += [f'sfx/{name}: {w} ({p.get("_source")})' for w in sfx.preset_problems(p)]
     if kind == 'mix':                         # unknown key, bad range, malformed EQ band, unknown profile
         import mix_schema
         out += [f'mix/{name}: {w} ({p.get("_source")})' for w in mix_schema.validate(p)]

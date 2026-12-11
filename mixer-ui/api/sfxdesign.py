@@ -7,6 +7,9 @@ engine with the checks a hit must pass, and a hit placed in the score.
     render(pid, body)             (wav, meta): one hit of the preset at a seed, as the score's i-th hit plays it (seed+i);
                                   meta: the hit check (sfx.acceptable), peak, RMS, crest, spectral centroid, length
     place(pid, body)              {sfx, at_beats, d_beats?, v?, name?}: a new effects part in the score with that hit
+    upload(pid, data, q)          a WAV (or FLAC / AIFF / OGG) from a library or a recording, kept in the project at
+                                  sounds/sfx/<effect>/<file>.wav for a "recorded" preset to play; its source and licence
+                                  are required before a byte is written
 
 Everything is the engine's: the sound comes from sfx_engine/oneshot.py on the preset staged where the project would
 hold it (presetlib._staged), the vocabulary from phys_core and sfx.py, the check from sfx.acceptable. Check and save
@@ -21,6 +24,8 @@ from projects import pick_score, project_dir
 
 MAX_S = 20.0
 NAME = re.compile(r'^[a-z][a-z0-9_]{0,39}$')
+MAX_UPLOAD = 200 * 1024 * 1024
+SOUNDS = os.path.join('sounds', 'sfx')          # <project>/sounds/sfx/<effect>/: sounds brought in, never written by a render
 
 # a starting preset per way of making a hit; every number is a starting value to tune by ear and from the research
 STARTERS = {
@@ -34,12 +39,13 @@ STARTERS = {
     'spec': {'seconds': 1.5, 'character': '', 'spec': {'seconds': 1.5, 'layers': [
         {'kind': 'noise', 'band': [800, 4000], 'env': {'attack': 0.05, 'decay': 0.3}, 'gain': 0.6}]}},
     'generator': {'seconds': 2.0, 'character': '', 'generator': 'whoosh', 'params': {}},
+    'recorded': {'seconds': 2.0, 'character': '', 'recorded': {'files': [], 'source': '', 'licence': ''}},
 }
 
 
 def way_of(p):
     """Which way a preset makes its sound: the newest one present wins, as oneshot.make reads it."""
-    for k in ('scene', 'model', 'spec', 'generator'):
+    for k in ('recorded', 'scene', 'model', 'spec', 'generator'):
         if p.get(k) is not None:
             return k
     return None
@@ -73,7 +79,64 @@ def catalog(pid):
     return dict(items=items, used=used, starters=STARTERS, generators=list(sfx.GENERATORS),
                 interactions=list(prender.INTERACTIONS), materials=mats, shapes=list(geo.SHAPES),
                 families=list(mat.FAMILIES), action_keys=list(scene.ACTION_KEYS), propagation_keys=list(scene.PROPAGATION_KEYS),
-                spec_layers=['noise', 'glide', 'tone', 'click'], preset_keys=sorted(sfx.PRESET_KEYS))
+                spec_layers=['noise', 'glide', 'tone', 'click'], preset_keys=sorted(sfx.PRESET_KEYS),
+                sounds=_sounds(pdir), sounds_dir=SOUNDS.replace(os.sep, '/'), max_upload_mb=MAX_UPLOAD // 2 ** 20)
+
+
+def _sounds(pdir):
+    """Every file already in sounds/sfx/ ({effect: [relative path]}), so a take can be reused by another effect."""
+    root, out = os.path.join(pdir, SOUNDS), {}
+    if os.path.isdir(root):
+        for eff in sorted(os.listdir(root)):
+            d = os.path.join(root, eff)
+            if os.path.isdir(d):
+                out[eff] = [f'{SOUNDS}/{eff}/{f}'.replace(os.sep, '/') for f in sorted(os.listdir(d)) if f.lower().endswith('.wav')]
+    return out
+
+
+def upload(pid, data, q):
+    """q: effect, filename, source, licence. Decodes the file (it must be audio), writes it as a WAV at its own rate and
+    channels under sounds/sfx/<effect>/ (a new name when one is taken: nothing is overwritten) and returns
+    {ok, file, seconds, rate, channels, peak_db}. The preset is not changed here: the designer adds the file to the
+    effect's "recorded" block, and Save writes it."""
+    import io
+    import numpy as np
+    import soundfile as sf
+    import sfx
+    pdir = project_dir(pid)
+    effect = str(q.get('effect') or '').strip().lower()
+    source, licence = str(q.get('source') or '').strip(), str(q.get('licence') or '').strip()
+    if not NAME.match(effect):
+        raise ValueError('effect: a lowercase name of letters, digits and _ (the effect the file belongs to)')
+    if not source or not licence:
+        raise ValueError('say where the file comes from (source: the library or who recorded it) and its licence first')
+    if not data:
+        raise ValueError('the file is empty')
+    if len(data) > MAX_UPLOAD:
+        raise ValueError(f'the file is larger than {MAX_UPLOAD // 2 ** 20} MB')
+    try:
+        x, fs = sf.read(io.BytesIO(data), dtype='float32', always_2d=True)
+    except Exception as exc:
+        raise ValueError(f'not an audio file the engine can read (WAV, FLAC, AIFF or OGG): {exc}')
+    if not len(x):
+        raise ValueError('the file holds no samples')
+    if len(x) / fs > sfx.RECORDED_MAX_S:
+        raise ValueError(f'{len(x) / fs:.0f} s is long for a one-hit effect (at most {sfx.RECORDED_MAX_S:.0f} s): '
+                         f'cut the hit you want first, or bring it as an ambience or a recorded part')
+    stem = re.sub(r'[^a-z0-9_]+', '_', os.path.splitext(os.path.basename(str(q.get('filename') or 'take')))[0].lower()).strip('_')[:48] or 'take'
+    with ENGINE_LOCK:
+        d = os.path.join(pdir, SOUNDS, effect)
+        os.makedirs(d, exist_ok=True)
+        name, i = stem, 2
+        while os.path.exists(os.path.join(d, name + '.wav')):
+            name = f'{stem}_{i}'
+            i += 1
+        path = os.path.join(d, name + '.wav')
+        sf.write(path, x, fs, subtype='FLOAT')
+    peak = float(np.max(np.abs(x)))
+    return dict(ok=True, file=f'{SOUNDS}/{effect}/{name}.wav'.replace(os.sep, '/'), seconds=round(len(x) / fs, 3),
+                rate=int(fs), channels=int(x.shape[1]), peak_db=round(float(20 * np.log10(max(peak, 1e-9))), 1),
+                source=source, licence=licence)
 
 
 def render(pid, body):
