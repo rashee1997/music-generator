@@ -47,6 +47,7 @@ export const api = {
   },
   design: {
     catalog: (id) => call('GET', `/api/project/${id}/design/catalog`),
+    rooms: (id) => call('GET', `/api/project/${id}/design/rooms`),
     start: (id, body) => call('POST', `/api/project/${id}/design/start`, body),
     check: (id, body) => call('POST', `/api/project/${id}/design/check`, body),
     save: (id, body) => call('POST', `/api/project/${id}/design/save`, body),

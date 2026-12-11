@@ -454,3 +454,5 @@ button.primary { background: var(--accent); color: #fff; border-color: var(--acc
 .pr-velrow .ps { display: flex; gap: 8px; flex-wrap: nowrap; } .pr-velrow label { display: inline-flex; gap: 3px; align-items: center; color: var(--sub); }
 .pr-velrow > button { padding: 1px 8px; }
 .pr-velrow input.num { width: 52px; }
+.ds-aud { width: 100%; height: 150px; border-radius: 6px; flex: none; margin-top: 4px; }
+.ds-read { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 11px ui-monospace, monospace; color: #c9cfe6; }

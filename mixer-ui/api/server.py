@@ -32,7 +32,8 @@ Routes
   GET  /api/project/<p>/design/catalog     what an instrument design can be made of (designer.py)
   POST /api/project/<p>/design/start       {kind: model|hybrid, from | world | blank}: a preset to edit
   POST /api/project/<p>/design/check       {kind, preset}: the engine's problems and the project's rules
-  POST /api/project/<p>/design/audition    {kind, preset, notes?}: a WAV of the engine's render of a short phrase
+  GET  /api/project/<p>/design/rooms       the spaces an audition can be heard in
+  POST /api/project/<p>/design/audition    {kind, preset, notes?, room?, send?}: a WAV of the engine's render of a short phrase
   POST /api/project/<p>/design/save        {kind, preset, overwrite?, assign? | add_track?}: presets/(hybrids|instruments)/<name>.json
   GET  /api/project/<p>/fx/chains          chain presets: shipped (copy only) and the project's own (fxpanel.py)
   POST /api/project/<p>/fx/check           {chain}: the engine's problems
@@ -198,6 +199,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, fxpanel.chains(parts[2]))
             if parts[3:] == ['fx', 'mics'] and parts[1] == 'project':
                 return self._send(200, fxpanel.mics(parts[2], (q.get('track') or [''])[0]))
+            if parts[3:] == ['design', 'rooms'] and parts[1] == 'project':
+                return self._send(200, designer.rooms(parts[2]))
             if parts[3:] == ['design', 'catalog'] and parts[1] == 'project':
                 return self._send(200, designer.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'versions':

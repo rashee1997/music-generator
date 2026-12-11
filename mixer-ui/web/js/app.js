@@ -910,6 +910,18 @@ async function main() {
   });
   designer = createDesigner($('dock-design'), {
     pid: () => st.pid, toast, selected: () => st.selected, ctx: () => audio.ensure(),
+    // the selected part's notes from the playhead, at most 15 s / 96 notes, as an audition phrase (beats from 0, vel 0..1)
+    partNotes: () => {
+      const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
+      if (!t || t.audio) return null;
+      const b0 = clock.beat(audio.position()), bpm = tempoAt(audio.position());
+      const ns = notesBeats(t).filter((n) => n.t + n.d > b0 + 1e-6).sort((x, y) => x.t - y.t);
+      if (!ns.length) return null;
+      const start = Math.max(b0, ns[0].t);
+      const out = ns.filter((n) => (n.t - start + Math.min(n.d, 8)) * 60 / bpm <= 15).slice(0, 96)
+        .map((n) => [+Math.max(0, n.t - start).toFixed(4), +Math.min(n.d, 8).toFixed(4), n.p, Math.max(0.01, Math.min(1, n.v / 127))]);
+      return out.length ? { notes: out, bpm } : null;
+    },
     onSaved: async (r, body) => {
       if (!body.assign && !body.add_track) return;
       await openProjectQuiet(body.assign || body.add_track.name);
