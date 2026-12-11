@@ -18,7 +18,6 @@ import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
 import { createMetronome } from './metronome.js';
 import { createWorkspace } from './workspace.js';
-import { createAutomation } from './automation.js';
 
 window.__apiBase = api.base;
 const $ = (id) => document.getElementById(id);
@@ -412,7 +411,6 @@ function renderPanel() {
       scenes: sc, current: sc.length > 1 ? sceneAt(sc, audio.position()) : 0, onScene: editScene, onCommit: commit,
       onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
-      automation,
       onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
       onDawExport: async () => { setBusy('Exporting DAWproject…'); try { const r = await api.dawExport(st.pid, { score: st.S.score_file }); toast(`DAWproject written: ${r.file}. Download it, drop into OpenDAW, run opendaw_add_room_reverb.ts on the Room bus.`); } catch (e) { toast(e.message, true); } setBusy(null); },
       onVersions: async () => { try { const r = await api.versions(st.pid); toast(r.output || 'No versions yet', false); } catch (e) { toast(e.message, true); } } });
@@ -613,7 +611,6 @@ function renderTransport() {
 }
 let lastBar = '';
 const metro = createMetronome(audio);
-const automation = createAutomation(); // per-track vol/pan envelopes (module: automation.js)
 let countInBars = 0; // count-in bars before playback (module: metronome.js)
 function tickTransport(force) {
   if (!st.S) return;

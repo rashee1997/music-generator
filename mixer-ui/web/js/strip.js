@@ -5,17 +5,8 @@
 import { bandNode } from './audio.js';
 import { SUPPORT, withDefaults } from './fx.js';
 import { editedKeys } from './motion.js';
-import { sidechainSection } from './wiring/sidechain.js';
-import { masteringSection } from './wiring/mastering.js';
-import { diagnosticsSection } from './wiring/diagnostics.js';
-import { dynamicsSection } from './wiring/dynamics.js';
 import { exportSection } from './wiring/exporter.js';
-import { spectralSection } from './wiring/spectral.js';
-import { spaceSection } from './wiring/space.js';
-import { immersiveSection } from './wiring/immersive.js';
-import { roleChainSection } from './wiring/rolechain.js';
-import { performanceSection } from './wiring/performance.js';
-import { automationSection } from './wiring/automationPanel.js';
+import { engineSection } from './wiring/engine.js';
 
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -164,8 +155,7 @@ export function renderMaster(el, o) {
       slider('Preview volume', o.volume, 0, 1.5, 0.01, '', o.onVolume, null, 'preview only; never saved')));
   if ((o.scenes || []).length > 1) el.append(roomSection(o));
   el.append(fxSection('Master effects', o, { readOnly: [], chain: o.masterChain, setChain: o.onMasterChain, session: s, library: o.library }));
-  // Engine wiring (clean collapsed <details> — not clutter).
-  el.append(sidechainSection(o), dynamicsSection(o), diagnosticsSection(o), masteringSection(o), exportSection(o), spectralSection(o), spaceSection(o), immersiveSection(o), roleChainSection(o), performanceSection(o), automationSection(o));
+  el.append(exportSection(o), engineSection(o));
   el.append(h('div', { class: 'note' }, `High-pass ${ms.highpass_hz ?? 24} Hz · glue ${ms.glue ? `${ms.glue.ratio}:1 at ${ms.glue.threshold_db} dB` : 'off'} · mix preset ${(s.mix || {}).path || '—'}`));
 }
 

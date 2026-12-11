@@ -377,3 +377,8 @@ button:hover:not(:disabled) { border-color: var(--line2); background: #1a2038; }
 /* canvases + grids can never force horizontal overflow */
 main, #timelinewrap, #timeline, .tl, .tl-rows, .mx, .ds { min-width: 0; }
 #timeline canvas, #stage canvas, .pr-c, .sp-c { max-width: 100%; }
+/* engine settings (read-only) in the master inspector */
+.eng-grp { margin: 6px 0 8px; }
+.eng-h { color: var(--sub); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.eng-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 1px 0; border-bottom: 1px dotted #1f2538; }
+.eng-row span { color: var(--sub); flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .eng-row b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
