@@ -65,6 +65,11 @@ Routes
   GET  /api/project/<p>/docs               the direction documents, performance presets and metadata of the project
   GET  /api/project/<p>/doc?kind=&file=    one document and its engine check
   POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
+  GET  /api/project/<p>/presets            every preset kind, its presets and where each comes from (presetlib.py)
+  GET  /api/project/<p>/preset?kind=&name= one preset merged, its origin and its check
+  POST /api/project/<p>/preset/check       {kind, name, preset}: presets.preset_problems as the project would merge it
+  POST /api/project/<p>/preset/save        {kind, name, preset, from?}: presets/<kind>/<name>.json (gate and chem read-only)
+  POST /api/project/<p>/preset/preview     {kind, name, preset, phrase?, room?, send?}: a WAV (header X-Expressive)
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -88,6 +93,7 @@ import fxpanel  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
+import presetlib  # noqa: E402
 import projectdocs  # noqa: E402
 import transfer  # noqa: E402
 import projects  # noqa: E402
@@ -266,6 +272,10 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
                     return self._send(404, {'error': 'no such stem'})
                 return self._file(os.path.join(sd, parts[4]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('presets', 'preset'):
+                if parts[3] == 'presets':
+                    return self._send(200, presetlib.catalog(parts[2]))
+                return self._send(200, presetlib.open_preset(parts[2], (q.get('kind') or [''])[0], (q.get('name') or [''])[0]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('spatial', 'docs', 'doc'):
                 pid = parts[2]
                 if parts[3] == 'spatial':
@@ -342,6 +352,15 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'projects', 'new']:
             res = transfer.new_project(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'preset':
+            pid, act = parts[2], parts[4]
+            if act == 'check':
+                return self._send(200, presetlib.check(pid, body))
+            if act == 'save':
+                return self._send(200, presetlib.save(pid, body))
+            if act == 'preview':
+                wav, meta = presetlib.preview(pid, body)
+                return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] in ('spatial', 'doc'):
             res = (projectdocs.spatial_save if parts[3] == 'spatial' else projectdocs.doc_save)(parts[2], body)
             return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))

@@ -203,47 +203,56 @@ def find_space(name):
     return exact('spaces', name)
 
 
+def preset_problems(kind, name, p):
+    """The problems of one preset of a kind (its merged values, as load() returns them): missing required keys and the
+    kind's own check. validate() runs it on every preset; the mixer's preset editor runs it on the one being edited."""
+    spec = KINDS[kind]
+    out = []
+    for key in spec['required']:
+        if key not in p:
+            out.append(f'{kind}/{name}: missing "{key}" ({p.get("_source")})')
+    if kind == 'vocals':                      # numbers out of range, unknown style / register / expression / vowel
+        from vocal_engine import config as vcfg
+        out += [f'vocals/{name}: {w} ({p.get("_source")})' for w in vcfg.validate(p)]
+    if kind == 'mics':                        # a named mic array: positions, capsules, the room level
+        from instrument_engine import mic_array
+        out += [f'mics/{name}: {w} ({p.get("_source")})' for w in mic_array.problems(p)]
+    if kind == 'hybrids':                     # layers: a model and a SoundFont program, in range, each with a reason
+        import hybrid
+        out += [f'hybrids/{name}: {w} ({p.get("_source")})' for w in hybrid.problems(p)]
+    if kind == 'instruments':                 # which SoundFont plays it, and where in a non-GM bank
+        out += [f'instruments/{name}: {w} ({p.get("_source")})' for w in soundfont_problems(p)]
+        import audio_clip                     # a recorded part (audio:<preset>): its file, source and licence
+        out += [f'instruments/{name}: {w} ({p.get("_source")})' for w in audio_clip.problems(p)]
+    if kind == 'mix':                         # unknown key, bad range, malformed EQ band, unknown profile
+        import mix_schema
+        out += [f'mix/{name}: {w} ({p.get("_source")})' for w in mix_schema.validate(p)]
+    if kind == 'humanize':                    # a groove pocket: unknown limb, bad offset, bad tempo power
+        out += [f'humanize/{name}: {w} ({p.get("_source")})' for w in humanize_problems(p)]
+    if kind == 'performance':                 # round robin / release / legato / mics: unknown key, bad range, unknown role
+        import bank_performance
+        out += [f'performance/{name}: {w} ({p.get("_source")})' for w in bank_performance.problems(p)]
+    if kind == 'fx':                          # the library is self-consistent; a chain names real effects and in-range values
+        import fx_engine
+        if name == 'effects':
+            out += [f'fx/effects: {w}' for w in fx_engine.library_problems()]
+        elif 'chain' in p and p.get('relative'):   # a recipe: fractions of a span, placed in 0..10 s to check it
+            out += [f'fx/{name}: {w} ({p.get("_source")})' for w in fx_engine.problems([{'chain': name, 'start_s': 0.0, 'end_s': 10.0}])]
+            if not p.get('intent') or not p.get('provenance'):
+                out.append(f'fx/{name}: a recipe needs "intent" (a list) and "provenance" ({p.get("_source")})')
+        elif 'chain' in p:
+            out += [f'fx/{name}: {w} ({p.get("_source")})' for w in fx_engine.problems(name)]   # by name: a chain inside a chain is refused
+        else:
+            out.append(f'fx/{name}: a chain preset needs a "chain" list ({p.get("_source")})')
+    return out
+
+
 def validate():
     """Missing required keys, for every preset of every kind. Returns a list of problems (empty = good)."""
     problems = []
     for kind, spec in KINDS.items():
         for name, p in load(kind).items():
-            for key in spec['required']:
-                if key not in p:
-                    problems.append(f'{kind}/{name}: missing "{key}" ({p.get("_source")})')
-            if kind == 'vocals':                      # numbers out of range, unknown style / register / expression / vowel
-                from vocal_engine import config as vcfg
-                problems += [f'vocals/{name}: {w} ({p.get("_source")})' for w in vcfg.validate(p)]
-            if kind == 'mics':                        # a named mic array: positions, capsules, the room level
-                from instrument_engine import mic_array
-                problems += [f'mics/{name}: {w} ({p.get("_source")})' for w in mic_array.problems(p)]
-            if kind == 'hybrids':                     # layers: a model and a SoundFont program, in range, each with a reason
-                import hybrid
-                problems += [f'hybrids/{name}: {w} ({p.get("_source")})' for w in hybrid.problems(p)]
-            if kind == 'instruments':                 # which SoundFont plays it, and where in a non-GM bank
-                problems += [f'instruments/{name}: {w} ({p.get("_source")})' for w in soundfont_problems(p)]
-                import audio_clip                     # a recorded part (audio:<preset>): its file, source and licence
-                problems += [f'instruments/{name}: {w} ({p.get("_source")})' for w in audio_clip.problems(p)]
-            if kind == 'mix':                         # unknown key, bad range, malformed EQ band, unknown profile
-                import mix_schema
-                problems += [f'mix/{name}: {w} ({p.get("_source")})' for w in mix_schema.validate(p)]
-            if kind == 'humanize':                    # a groove pocket: unknown limb, bad offset, bad tempo power
-                problems += [f'humanize/{name}: {w} ({p.get("_source")})' for w in humanize_problems(p)]
-            if kind == 'performance':                 # round robin / release / legato / mics: unknown key, bad range, unknown role
-                import bank_performance
-                problems += [f'performance/{name}: {w} ({p.get("_source")})' for w in bank_performance.problems(p)]
-            if kind == 'fx':                          # the library is self-consistent; a chain names real effects and in-range values
-                import fx_engine
-                if name == 'effects':
-                    problems += [f'fx/effects: {w}' for w in fx_engine.library_problems()]
-                elif 'chain' in p and p.get('relative'):   # a recipe: fractions of a span, placed in 0..10 s to check it
-                    problems += [f'fx/{name}: {w} ({p.get("_source")})' for w in fx_engine.problems([{'chain': name, 'start_s': 0.0, 'end_s': 10.0}])]
-                    if not p.get('intent') or not p.get('provenance'):
-                        problems.append(f'fx/{name}: a recipe needs "intent" (a list) and "provenance" ({p.get("_source")})')
-                elif 'chain' in p:
-                    problems += [f'fx/{name}: {w} ({p.get("_source")})' for w in fx_engine.problems(name)]   # by name: a chain inside a chain is refused
-                else:
-                    problems.append(f'fx/{name}: a chain preset needs a "chain" list ({p.get("_source")})')
+            problems += preset_problems(kind, name, p)
         if kind == 'outputs':                         # a target names a real layout, renderer, ceiling; files are unique
             import render_targets
             problems += [f'outputs: {w}' for w in render_targets.manifest_problems()]
