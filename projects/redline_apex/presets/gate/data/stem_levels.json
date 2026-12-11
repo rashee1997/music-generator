@@ -32,15 +32,15 @@
         {
           "section": "Drift",
           "start_s": 30.0,
-          "measured_db": -27.31,
-          "expected_db": -30.17,
+          "measured_db": -27.18,
+          "expected_db": -30.06,
           "dyn": 0.48
         },
         {
           "section": "Apex",
           "start_s": 40.0,
-          "measured_db": -26.11,
-          "expected_db": -24.24,
+          "measured_db": -26.01,
+          "expected_db": -24.13,
           "dyn": 0.95
         }
       ]

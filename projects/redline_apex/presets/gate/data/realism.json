@@ -7,10 +7,10 @@
       "stems": 10
     },
     "1_timbre_loudness": {
-      "value": 4.88,
-      "hf_shift_db": 1.57,
-      "centroid_quiet_hz": 158.2,
-      "centroid_loud_hz": 277.5,
+      "value": 4.87,
+      "hf_shift_db": 1.58,
+      "centroid_quiet_hz": 158.3,
+      "centroid_loud_hz": 277.3,
       "verdict": "PASS",
       "note": "timbre follows loudness"
     },
@@ -21,14 +21,14 @@
       "note": "1 player(s) across 1 section part(s); each section is one player multiplied"
     },
     "3_transient": {
-      "value": 0.9467,
-      "onsets": 158,
+      "value": 0.9444,
+      "onsets": 157,
       "verdict": "PASS",
       "note": "attacks vary"
     },
     "4_depth": {
-      "value": 0.37,
-      "wet_share": 0.4788,
+      "value": 0.38,
+      "wet_share": 0.4781,
       "verdict": "PASS",
       "note": "detail sits in front of the room"
     },
@@ -41,7 +41,7 @@
       "note": "2 far source(s) have no temperature/humidity air model"
     },
     "7_openness": {
-      "value": 6.11,
+      "value": 6.2,
       "verdict": "PASS",
       "note": "air survives the peak"
     },
@@ -53,17 +53,17 @@
       "note": "metronomic at the bar"
     },
     "5_low_mid": {
-      "value": 4.06,
-      "low_mid_over_sub_db": -0.53,
-      "low_mid_growth_db": 4.91,
-      "sub_growth_db": 3.87,
+      "value": 4.09,
+      "low_mid_over_sub_db": -0.54,
+      "low_mid_growth_db": 4.9,
+      "sub_growth_db": 3.88,
       "verdict": "WARN",
       "note": "low-mids thicken or grow into the peak"
     },
     "9_vibrato": {
-      "value": 0.72,
+      "value": 0.75,
       "parts": {
-        "choir": 0.44,
+        "choir": 0.5,
         "sub": 1.0
       },
       "verdict": "PASS",
@@ -119,7 +119,7 @@
       "note": "the sub the stems carry reaches the master"
     },
     "14_air": {
-      "value": -34.2,
+      "value": -34.1,
       "band_limited": 5,
       "verdict": "PASS",
       "note": "the top octave is present"

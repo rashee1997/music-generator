@@ -1,4 +1,4 @@
-file: /home/user/music-generator/projects/redline_apex/out/_draft_redline_apex.wav
+file: D:\Vasima\.agents\skills\music-generator\projects\redline_apex\out\_draft_redline_apex.wav
 duration_s: 60.000
 sample_rate: 44100
 sections:
@@ -10,4 +10,4 @@ flagged times: 4
   2.519s stem.tick [PASS] pulse
   8.777s stem.tick [PASS] stabs
   22.512s stem.tick [PASS] rails
-  30.023s stem.tick [PASS] choir
+  30.000s stem.tick [PASS] choir

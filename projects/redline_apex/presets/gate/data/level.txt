@@ -1,7 +1,7 @@
 frames: 2399
 min_db: -80.7
-max_db: -18.1
+max_db: -18.2
 median_db: -26.9
-p05_db: -40.0
+p05_db: -40.1
 p95_db: -21.7
 target_lufs: -24 (not the same unit as dBFS)

@@ -2,8 +2,8 @@ stem,section,measured_db,expected_db,dyn
 canon,Launch,-47.83,-38.15,0.78
 canon,Drift,-38.15,-42.36,0.48
 canon,Apex,-22.47,-36.43,0.95
-choir,Drift,-27.31,-30.17,0.48
-choir,Apex,-26.11,-24.24,0.95
+choir,Drift,-27.18,-30.06,0.48
+choir,Apex,-26.01,-24.13,0.95
 drive,Ignition,-17.08,-21.51,0.35
 drive,Launch,-15.73,-14.55,0.78
 drive,Drift,-21.63,-18.77,0.48
