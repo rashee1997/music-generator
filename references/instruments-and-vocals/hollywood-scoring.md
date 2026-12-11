@@ -15,9 +15,20 @@ This engine is **preset-driven**. Never hardcode track names, EQ curves, or stag
 - Seat sections using `references/data/mix_defaults.json` (`hollywood_seating.seats`) rather than arbitrary per-part pans.
 - Keep `recorded_wet` dryness scaling (`input_dryness: 0.75`) active so wet SFZ stems receive less added room and early reflections than dry `synth:`/`sf2` stems.
 
-## 3. Setup & Validation Commands
-- Check environment, `spaudiopy`, and SFZ libraries:
+## 3. Setup, Symlinking (Save Disk Space) & Validation Commands
+- Check environment, `spaudiopy`, `sfizz_render`, and SFZ libraries:
   `python scripts/helpers/setup_hollywood.py --check`
+- **Reuse downloaded SFZ libraries and `sfizz_render` across projects via symlinks:**
+  1. Download once into a shared location `<shared>` (or reuse an existing project that already has `libs/sfz` and `libs/engine`):
+     - `python scripts/sfz_libs.py engine --project <shared>`
+     - `python scripts/sfz_libs.py get vsco2_ce --project <shared>`
+  2. Link `<project>/libs/sfz` and `<project>/libs/engine` into any new project `<dir>`:
+     - **Windows (no admin required with NTFS Junction):**
+       `cmd /c mklink /J "<dir>\libs\sfz" "<shared>\libs\sfz"`
+       `cmd /c mklink /J "<dir>\libs\engine" "<shared>\libs\engine"`
+     - **Linux / macOS:**
+       `ln -s "<shared>/libs/sfz" "<dir>/libs/sfz"`
+       `ln -s "<shared>/libs/engine" "<dir>/libs/engine"`
 - Scaffold `hollywood_stage` and Decca-tree seating into a project:
   `python scripts/helpers/setup_hollywood.py --project projects/<name> --apply-seating`
 - Validate presets and mix schema before rendering:
