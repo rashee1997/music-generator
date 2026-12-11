@@ -35,6 +35,19 @@ export const api = {
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
   newProject: (body) => call('POST', '/api/projects/new', body),
   exportFiles: (id) => call('GET', `/api/project/${id}/export/files`),
+  presets: {
+    catalog: (id) => call('GET', `/api/project/${id}/presets`),
+    open: (id, kind, name) => call('GET', `/api/project/${id}/preset?kind=${encodeURIComponent(kind)}&name=${encodeURIComponent(name)}`),
+    check: (id, body) => call('POST', `/api/project/${id}/preset/check`, body),
+    save: (id, body) => call('POST', `/api/project/${id}/preset/save`, body),
+    async preview(id, body, signal) {              // a WAV of the preset heard through the engine (presetlib.py)
+      const res = await fetch(base + `/api/project/${id}/preset/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+      if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }
+      const ab = await res.arrayBuffer();
+      try { ab.expressive = JSON.parse(res.headers.get('X-Expressive') || 'null'); } catch { ab.expressive = null; }
+      return ab;
+    },
+  },
   spatial: (id) => call('GET', `/api/project/${id}/spatial`),
   spatialSave: (id, body) => call('POST', `/api/project/${id}/spatial`, body),
   docs: (id) => call('GET', `/api/project/${id}/docs`),

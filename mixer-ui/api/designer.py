@@ -27,8 +27,8 @@ from common import ENGINE_LOCK, ROOT, _load_json, _show, _write_json
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
-KINDS = {'hybrid': 'hybrids', 'model': 'instruments', 'vocal': 'vocals'}
-PREFIX = {'hybrid': 'hybrid:', 'model': 'synth:', 'vocal': ''}     # a vocal part names its preset as it is
+KINDS = {'hybrid': 'hybrids', 'model': 'instruments', 'vocal': 'vocals', 'instrument': 'instruments'}   # instrument: a sampled one
+PREFIX = {'hybrid': 'hybrid:', 'model': 'synth:', 'vocal': '', 'instrument': ''}     # a vocal part names its preset as it is
 WORLD_DB = os.path.join(ROOT, 'knowledgebase', 'world_instruments_db.json')
 MAX_NOTES, MAX_SECONDS = 96, 16.0
 ROOM_TAIL_S = 6.0          # an audition's room tail is cut here (a 26 s tunnel would make every audition a minute long)
@@ -127,7 +127,7 @@ def start(pid, body):
     pdir = project_dir(pid)
     kind = body.get('kind')
     if kind not in KINDS:
-        raise ValueError('kind must be model or hybrid')
+        raise ValueError(f'kind must be one of {", ".join(KINDS)}')
     if body.get('world'):
         if kind != 'model':
             raise ValueError('a world instrument starts a model')
@@ -199,6 +199,10 @@ def _engine_problems(kind, p):
     if kind == 'hybrid':
         import hybrid
         return hybrid.problems(p)
+    if kind == 'instrument':                     # a SoundFont / SFZ / GM preset: which bank plays it, a recorded clip's file
+        import audio_clip
+        import presets
+        return presets.soundfont_problems(p) + audio_clip.problems(p)
     from instrument_engine import schema
     return schema.problems(p)
 
@@ -208,7 +212,7 @@ def check(pid, body):
     pdir = project_dir(pid)
     kind = body.get('kind')
     if kind not in KINDS:
-        raise ValueError('kind must be model or hybrid')
+        raise ValueError(f'kind must be one of {", ".join(KINDS)}')
     p = _clean(kind, body.get('preset'))
     probs = _with_project(pdir, lambda: _engine_problems(kind, p))
     rules = _rules(kind, p, pdir)
@@ -232,7 +236,7 @@ def audition(pid, body, want_meta=False):
     pdir = project_dir(pid)
     kind = body.get('kind')
     if kind not in KINDS:
-        raise ValueError('kind must be model or hybrid')
+        raise ValueError(f'kind must be one of {", ".join(KINDS)}')
     p = _clean(kind, body.get('preset'))
     name = 'ui_audition_' + re.sub(r'[^a-z0-9_]', '', str(p.get('name') or 'x').lower())[:24]
     bpm = float(body.get('bpm') or 96)
@@ -354,7 +358,7 @@ def save(pid, body):
     pdir = project_dir(pid)
     kind = body.get('kind')
     if kind not in KINDS:
-        raise ValueError('kind must be model or hybrid')
+        raise ValueError(f'kind must be one of {", ".join(KINDS)}')
     p = _clean(kind, body.get('preset'))
     name = str(p.get('name') or '')
     res = check(pid, dict(kind=kind, preset=p))

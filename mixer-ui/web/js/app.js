@@ -13,6 +13,7 @@ import { createRoomDesigner } from './roomdesigner.js';
 import { createAmbienceDesigner } from './ambdesigner.js';
 import { createStudio } from './studio.js';
 import { createProjectView } from './projectview.js';
+import { createPresetsView } from './presetsview.js';
 import { createVocalDesigner } from './vocaldesigner.js';
 import { createFxPanel } from './fxpanel.js';
 import { detect, frames } from './mess.js';
@@ -867,11 +868,19 @@ async function main() {
   const projectView = createProjectView(Object.assign({}, stCb, {
     onSaved: async (kind) => { if (kind === '__spatial__' || kind === 'performance') await openProjectQuiet(st.selected); },
   }));
-  studio = createStudio({ room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, project: projectView }, {
+  const presetsView = createPresetsView(Object.assign({}, stCb, {
+    openDesigner: (id, name) => studio.open(id, { from: name }),
+    onSaved: async () => { await openProjectQuiet(st.selected); },
+  }));
+  studio = createStudio({ presets: presetsView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, project: projectView }, {
     onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
     onClose: () => { layout(); },
   });
   const selVocal = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && t.preset && t.preset.kind === 'vocals' ? t.instrument : null; };
+  const selPreset = () => {                 // the selected part's own preset, when it has one
+    const t = st.S && st.S.tracks.find((x) => x.name === st.selected), k = t && t.preset && t.preset.kind, p = k && t.preset.path;
+    return p ? { kind: k, name: p.split('/').pop().replace(/\.json$/, '') } : null;
+  };
   const selEnv = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && /^env:/.test(t.instrument || '') ? t.instrument.slice(4) : null; };
   const dm = $('designmenu'), dmb = dm.querySelector('.menubody');
   dm.addEventListener('toggle', () => {
@@ -880,6 +889,7 @@ async function main() {
     const item = (label, sub, fn) => h('button', { class: 'lm-item', onclick: () => { dm.open = false; if (st.S) fn(); else toast('Open a project first', true); } }, h('span', {}, h('b', {}, label), h('span', { class: 'lm-key' }, sub)));
     dmb.replaceChildren(
       h('div', { class: 'lm-head' }, 'Full-screen designers'),
+      item('All presets', 'every kind: edit and hear it change', () => studio.open('presets', selPreset())),
       item('Room', sp ? `this score's space: ${sp}` : 'a space and its physics', () => studio.open('room', sp ? { from: sp } : null)),
       item('Ambience', env ? `the selected part: ${env}` : 'an environment or a biome', () => studio.open('ambience', env ? { from: env } : null)),
       item('Instrument', 'a hybrid or a physical model', () => studio.open('instrument')),
