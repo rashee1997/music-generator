@@ -63,9 +63,9 @@
 
 <main>
   <section id="stagewrap">
-    <div class="panelhead">Stage <span id="stagekind" class="sub"></span><button id="hollywoodseat" class="pill" title="Apply Decca-tree Hollywood seating from mix_defaults.json">Hollywood Seating</button><span class="sub grow right">drag to move · Shift+drag for height · right-drag to turn</span></div>
+    <div class="panelhead"><button id="stageback" class="pill" hidden title="Exit fullscreen (Esc)">← Back</button>Stage <span id="stagekind" class="sub"></span><button id="hollywoodseat" class="pill" title="Apply Decca-tree Hollywood seating from mix_defaults.json">Hollywood Seating</button><button id="stagefs" class="pill" title="Fullscreen 3D Stage (F)">⛶ Fullscreen</button><span class="sub grow right">drag to move · Shift+drag for height · right-drag to turn</span></div>
     <div id="rigtabs" class="tabs" title="Hear and check the mix on a loudspeaker layout from the engine's layout presets"></div>
-    <div id="stage"></div>
+    <div id="stage"><div id="stagecards" class="fs-cards" hidden></div></div>
   </section>
   <section id="issues">
     <div class="panelhead">Is it a mess?</div>

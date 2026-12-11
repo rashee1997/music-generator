@@ -245,7 +245,8 @@ export function createTimeline(wrap, cb) {
       ...markStore.all().map((m) => ({ t: m.t, name: m.name, col: '#ffd166' })),
       ...(S.hits || []).map((x) => ({ t: x.t, name: x.label || x.kind || 'hit', col: x.sync === 'hard' ? '#ff6b6b' : '#ffd166', hit: true }))]
       .sort((a, b) => a.t - b.t);
-    let lastX = -1e9;
+    let lastRight = -1e9;
+    g.font = '10px system-ui';
     for (const m of marks) {
       if (m.t < view.t0 || m.t > view.t1) continue;
       const x = X(m.t);
@@ -253,7 +254,12 @@ export function createTimeline(wrap, cb) {
       if (m.hit) { g.moveTo(x, 44); g.lineTo(x + 4, 48); g.lineTo(x, 52); g.lineTo(x - 4, 48); }
       else { g.moveTo(x, 44); g.lineTo(x + 7, 44); g.lineTo(x + 7, 50); g.lineTo(x, 53); }
       g.fill();
-      if (x - lastX > 70) { g.font = '10px system-ui'; g.fillText(m.name.length > 24 ? m.name.slice(0, 23) + '…' : m.name, x + (m.hit ? 6 : 10), 53); lastX = x; }
+      const tx = x + (m.hit ? 6 : 10);
+      if (tx >= lastRight + 8) {
+        const lbl = m.name.length > 24 ? m.name.slice(0, 23) + '…' : m.name;
+        g.fillText(lbl, tx, 53);
+        lastRight = tx + g.measureText(lbl).width;
+      }
     }
     // loop region
     const L = loop(); if (L) { const a = X(L.a), b = X(L.b); g.fillStyle = loopOnVal() ? 'rgba(111,124,255,0.18)' : 'rgba(111,124,255,0.08)'; g.fillRect(a, 0, Math.max(1, b - a), TOP_H); }

@@ -25,6 +25,7 @@ import { propose } from './fixes.js';
 import { check, defaultInstall, group, installed, isFaulty } from './layouts.js';
 import { blendScene, editedKeys, editedScenes, pathOf, sceneAt } from './motion.js';
 import { createStage } from './stage.js';
+import { createStageFullscreen } from './stagefs.js';
 import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
 import { createMetronome } from './metronome.js';
@@ -54,7 +55,7 @@ const st = {
 let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null, fxPanel = null, studio = null;
 const audio = new AudioEngine();
 window.__mixer = { audio, st };          // for the browser console and the page tests
-let stage = null, timeline = null;
+let stage = null, stagefs = null, timeline = null;
 
 // ------------------------------------------------------------------------------------------------ values
 function original(t) {
@@ -415,6 +416,7 @@ function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel()
 function select(t) {
   st.selected = t ? t.name : null;
   stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
+  if (stagefs) stagefs.sync();
   if (t && editor) { editor.setTrack(t, notesBeats(t)); $('edname').textContent = `· ${t.name}${t.audio ? ' (clips)' : ''}`; }
   if (mixerView && !$('dock-mixer').hidden) mixerView.build();
   if (fxPanel && t && !$('dock-fx').hidden) fxPanel.select(t.name);
@@ -850,6 +852,7 @@ function tick() {
     const m = audio.masterDb();
     $('meter').style.width = `${Math.max(0, Math.min(100, (m.rms + 50) * 2))}%`;
     $('meter').classList.toggle('hot', m.peak > -1);
+    if (stagefs) stagefs.sync();
   }
   requestAnimationFrame(tick);
 }
@@ -870,6 +873,7 @@ async function togglePlay() {
   if (!st.S) return;
   if (audio.playing) audio.pause(); else { if (fxPanel) fxPanel.hide(); await audio.play(audio.position()); }
   $('play').textContent = audio.playing ? '❚❚' : '▶';
+  if (stagefs) stagefs.sync();
 }
 
 async function main() {
@@ -890,6 +894,33 @@ async function main() {
     onCommit: commit,
   });
   $('stagekind').textContent = stage.kind === '3d' ? '3D' : 'top view (3D library not loaded)';
+  stagefs = createStageFullscreen({
+    wrap: $('stagewrap'), stageEl: $('stage'), cardsEl: $('stagecards'),
+    backBtn: $('stageback'), fsBtn: $('stagefs'),
+    getState: () => {
+      const tr = st.S && st.selected && (st.S.tracks || []).find((x) => x.name === st.selected);
+      const v = tr ? valuesOf(tr) : null;
+      const sp = tr ? placeNow(tr) : null;
+      return {
+        S: st.S, selected: st.selected, mess: st.M, playing: audio.playing, time: audio.position(),
+        rigLabel: rigLayout() ? rigLayout().label : '',
+        trackInfo: tr ? {
+          name: tr.name,
+          badge: tr.library_profile === 'recorded_wet' ? ' [wet]' : (tr.library_profile ? ' [dry]' : ''),
+          gain_db: v.gain_db ?? 0, distance_m: sp.distance_m ?? 2,
+        } : null,
+      };
+    },
+    onPlay: togglePlay,
+    onStop: () => $('stop').click(),
+    onSeek: (t) => scrubTo(t, { scrub: true }),
+    onTrackEdit: (patch) => {
+      const tr = st.S && st.selected && (st.S.tracks || []).find((x) => x.name === st.selected);
+      if (!tr) return;
+      if (patch.gain_db !== undefined) edit(tr, { gain_db: patch.gain_db });
+      if (patch.distance_m !== undefined) edit(tr, { spatial: Object.assign({}, valuesOf(tr).spatial, { distance_m: patch.distance_m }) }, { rebuild: true });
+    },
+  });
   timeline = createTimeline($('timeline'), {
     onSeek: (t, o) => scrubTo(t, o),
     clock: () => clock,
@@ -1187,6 +1218,7 @@ async function main() {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (ws.key(e)) return;
     if (e.key === 'Escape' && shell.closeMenus()) return;
+    if (e.key === 'Escape' && stagefs && stagefs.isOpen()) { stagefs.toggle(false); return; }
     const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
@@ -1197,6 +1229,7 @@ async function main() {
     else if (e.key === 'm' && t) toggleMute(t);
     else if (e.key === 's' && t) toggleSolo(t);
     else if (e.key === 'b') $('ab').click();
+    else if (e.key === 'f' && stagefs) stagefs.toggle();
     else if (e.key === '[' && st.fix) hearFix('before');
     else if (e.key === ']' && st.fix) hearFix('after');
   });

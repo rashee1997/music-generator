@@ -69,6 +69,16 @@ input.bad { border-color: var(--bad); }
 main { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(300px, 1fr) 290px 380px;
   grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "stage issues strip" "time time strip"; }
 #stagewrap { grid-area: stage; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+#stagewrap.fs { position: fixed !important; inset: 0; z-index: 45; width: 100vw; height: 100dvh !important; border: 0 !important; background: var(--bg); }
+.fs-cards { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.fs-card { position: absolute; pointer-events: auto; width: 228px; max-width: calc(100% - 16px); background: rgba(16, 20, 34, 0.88); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); font-size: 12px; overflow: hidden; }
+.fs-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; background: rgba(255, 255, 255, .04); border-bottom: 1px solid var(--line); cursor: grab; user-select: none; touch-action: none; font-weight: 600; font-size: 11px; }
+.fs-card-head:active { cursor: grabbing; }
+.fs-card-head button { padding: 0 6px; font-size: 11px; line-height: 16px; }
+.fs-card-body { padding: 7px 8px; display: flex; flex-direction: column; gap: 5px; }
+.fs-card.min .fs-card-body { display: none; }
+.fs-row { display: flex; align-items: center; gap: 6px; }
+.fs-row input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
 #stage { flex: 1; position: relative; min-height: 0; } #stage canvas { display: block; width: 100%; height: 100%; }
 #issues { grid-area: issues; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-right: 1px solid var(--line); }
 #issues > * { flex: none; }
@@ -177,7 +187,7 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 
 /* speaker layouts as tabs over the stage */
 .tabs { display: flex; gap: 2px; padding: 4px 6px 0; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
-.tabs button { border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; background: var(--panel2); color: var(--sub); padding: 3px 10px; white-space: nowrap; font-size: 12px; }
+.tabs button { flex: none; border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; background: var(--panel2); color: var(--sub); padding: 3px 10px; white-space: nowrap; font-size: 12px; }
 .tabs button.on { background: var(--bg, #0e1220); color: var(--text, #e8ecf7); border-color: var(--accent); }
 .tabs button .n { margin-left: 5px; padding: 0 5px; border-radius: 8px; background: #ff6b6b; color: #111; font-weight: 700; font-size: 11px; }
 .tabs button .fault { margin-left: 4px; color: #ffb84d; }
@@ -359,14 +369,18 @@ button:hover:not(:disabled) { border-color: var(--line2); background: #1a2038; }
   .tcell { min-width: 40px; padding: 0 5px; } .tcell b { font-size: 13px; }
   .meterbox { width: 56px; }
 }
-@media (max-width: 920px) {
-  /* tablet and phone: one column; every visible panel takes a share of the height and scrolls inside itself */
+@media (max-width: 1024px) {
+  /* tablet and phone: one column; main scrolls vertically so every visible panel keeps usable height */
   :root { --gut: 110px; }
   #bar { padding: 4px 6px; gap: 5px; }
   .tcell:nth-child(n+3) { display: none; }
-  main { display: flex; flex-direction: column; overflow: hidden; }
-  main > * { flex: 1 1 0; min-height: 0; border-left: 0 !important; border-right: 0 !important; }
-  #timelinewrap { flex-grow: 1.6; }
+  main { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+  main > * { flex: none; min-height: 0; border-left: 0 !important; border-right: 0 !important; border-bottom: 1px solid var(--line); }
+  #stagewrap { height: clamp(280px, 42vh, 380px); }
+  #issues { height: clamp(200px, 30vh, 280px); }
+  #strip { height: clamp(260px, 38vh, 360px); }
+  #timelinewrap { height: clamp(260px, 40vh, 360px); border-top: 0; }
+  #dock { height: clamp(240px, 36vh, 340px); border-top: 0; border-bottom: 0; }
   #stagewrap .panelhead .sub.grow { display: none; }
   .splitter { display: none; }
   .ds { grid-template-columns: 1fr !important; }
