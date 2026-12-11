@@ -400,7 +400,14 @@ def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, poly
     except LookupError as ex:
         raise SfzUnavailable(str(ex))
     if not sfz_libs.find_engine(project):
-        # The built-in renderer first: it ships with the skill and needs no binary or optional package.
+        allow_py = (str(blk.get('engine') or '').lower() == 'sfz_py'
+                    or os.environ.get('SFZ_ALLOW_PYTHON_FALLBACK') == '1')
+        if not allow_py:
+            raise SfzUnavailable(
+                'sfizz_render is the default SFZ engine and is not installed. '
+                'Download/install it with: python scripts/sfz_libs.py engine --project <project> '
+                '(or set "engine": "sfz_py" in the sfz block / SFZ_ALLOW_PYTHON_FALLBACK=1 to use the custom Python renderer).'
+            )
         import sfz_py
         try:
             return sfz_py.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
@@ -412,7 +419,7 @@ def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, poly
                                             polyphony=polyphony)
             except Exception as ex2:
                 raise SfzUnavailable(f'{py_ex}; libsfizz did not play it either ({ex2}). Install the binary: '
-                                     f'sfz_libs.py engine --project <project>')
+                                     f'python scripts/sfz_libs.py engine --project <project>')
     exe, sfz = resolve(blk, project)
     pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S)
     with tempfile.TemporaryDirectory() as td:

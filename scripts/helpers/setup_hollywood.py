@@ -36,7 +36,9 @@ def check_environment(project=None):
     except Exception:
         spa_ok = False
     print(f'[hollywood] spaudiopy (spatial_hrtf) available: {spa_ok}')
-    print(f'[hollywood] SFZ registry: {len(reg)} libraries; installed locally: {installed or "none (run scripts/sfz_libs.py install <name>)"}')
+    sfizz = sfz_libs.find_engine(project or ROOT)
+    print(f'[hollywood] sfizz_render (default SFZ engine): {sfizz or "MISSING — install via: python scripts/sfz_libs.py engine --project <dir>"}')
+    print(f'[hollywood] SFZ registry: {len(reg)} libraries; installed locally: {installed or "none (run scripts/sfz_libs.py get <name> --project <dir>)"}')
     print(f'[hollywood] mix_defaults stereo_stage: {mix_schema.DEFAULTS.get("stereo_stage")}')
     return dict(spaudiopy=spa_ok, sfz_installed=installed, sfz_total=len(reg))
 
