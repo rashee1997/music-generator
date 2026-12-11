@@ -5,17 +5,8 @@
 import { bandNode } from './audio.js';
 import { SUPPORT, withDefaults } from './fx.js';
 import { editedKeys } from './motion.js';
-import { sidechainSection } from './wiring/sidechain.js';
-import { masteringSection } from './wiring/mastering.js';
-import { diagnosticsSection } from './wiring/diagnostics.js';
-import { dynamicsSection } from './wiring/dynamics.js';
 import { exportSection } from './wiring/exporter.js';
-import { spectralSection } from './wiring/spectral.js';
-import { spaceSection } from './wiring/space.js';
-import { immersiveSection } from './wiring/immersive.js';
-import { roleChainSection } from './wiring/rolechain.js';
-import { performanceSection } from './wiring/performance.js';
-import { automationSection } from './wiring/automationPanel.js';
+import { engineSection } from './wiring/engine.js';
 
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -32,7 +23,7 @@ export function h(tag, attrs = {}, ...kids) {
   return e;
 }
 
-const BADGE = { live: ['live', 'Heard as the render will do it'], approx: ['≈', 'Close, not identical: render to hear the real thing'],
+export const BADGE = { live: ['live', 'Heard as the render will do it'], approx: ['≈', 'Close, not identical: render to hear the real thing'],
   offline: ['render', 'Not playable in the browser: passes dry here, the render applies it'] };
 
 export function slider(label, value, min, max, step, unit, onInput, onCommit, hint) {
@@ -164,8 +155,7 @@ export function renderMaster(el, o) {
       slider('Preview volume', o.volume, 0, 1.5, 0.01, '', o.onVolume, null, 'preview only; never saved')));
   if ((o.scenes || []).length > 1) el.append(roomSection(o));
   el.append(fxSection('Master effects', o, { readOnly: [], chain: o.masterChain, setChain: o.onMasterChain, session: s, library: o.library }));
-  // Engine wiring (clean collapsed <details> — not clutter).
-  el.append(sidechainSection(o), dynamicsSection(o), diagnosticsSection(o), masteringSection(o), exportSection(o), spectralSection(o), spaceSection(o), immersiveSection(o), roleChainSection(o), performanceSection(o), automationSection(o));
+  el.append(exportSection(o), engineSection(o));
   el.append(h('div', { class: 'note' }, `High-pass ${ms.highpass_hz ?? 24} Hz · glue ${ms.glue ? `${ms.glue.ratio}:1 at ${ms.glue.threshold_db} dB` : 'off'} · mix preset ${(s.mix || {}).path || '—'}`));
 }
 
@@ -308,7 +298,7 @@ function summary(fx, meta) {
     + (fx.start_s != null || fx.end_s != null ? ` · ${fx.start_s ?? 0}–${fx.end_s ?? 'end'} s` : '');
 }
 
-function paramCtl(k, m, val, set) {
+export function paramCtl(k, m, val, set) {
   const title = `${k}: ${m.text || ''}`;
   if (m.choices) return h('label', { class: 'ctl', title }, h('span', { class: 'lbl' }, k.replace(/_/g, ' ')),
     h('select', { onchange: (e) => set(e.target.value) }, ...m.choices.map((c) => h('option', { value: c, selected: c === val }, c))));
@@ -329,7 +319,7 @@ function paramCtl(k, m, val, set) {
 
 // a library chain step -> one of our chain entries, timed to the section under the playhead (`relative` chains use
 // 'from'/'to' as fractions of their span)
-function chainStep(step, session, now) {
+export function chainStep(step, session, now) {
   const s = (session.sections || []).find((x) => now >= x.start_s && (x.end_s == null || now < x.end_s)) || { start_s: 0, end_s: session.duration_s };
   const span = (s.end_s ?? session.duration_s) - s.start_s;
   const out = Object.assign({}, step);

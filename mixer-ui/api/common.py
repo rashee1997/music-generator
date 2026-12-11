@@ -54,3 +54,19 @@ def _show(path, pdir=None):
     return a
 
 
+
+
+def backup(pdir, paths):
+    """Copy every existing file of `paths` to <project>/.ui_backups/<stamp>/ (relative paths kept) before a save
+    replaces it. Returns the backup folder as the page shows it, or None when nothing existed."""
+    import shutil
+    import time
+    bdir = os.path.join(pdir, '.ui_backups', time.strftime('%Y%m%d-%H%M%S'))
+    done = False
+    for f in paths:
+        if f and os.path.exists(f):
+            dst = os.path.join(bdir, os.path.relpath(f, pdir))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(f, dst)
+            done = True
+    return _show(bdir, pdir) if done else None
