@@ -25,11 +25,11 @@ import { createLoopRegion } from './loop_region.js';
 import { drawMinimap as drawMinimapMod } from './minimap.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
-const BOT_H = 132, ROOM_Y = 100, ROOM_H = 18;
+const BOT_H = 96, ROOM_Y = 72, ROOM_H = 18;
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createTimeline(wrap, cb) {
-  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, punch = { a: null, b: null }, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 92;
+  let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, punch = { a: null, b: null }, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 76;
   const markStore = createMarkerStore(), loopReg = createLoopRegion();
   const loop = () => loopReg.loop, loopOnVal = () => loopReg.on;
   let mode = 'edit', tsnap = 'beat', esel = null, edrag = null;          // esel: {name, idx: Set} of the working notes
@@ -78,6 +78,19 @@ export function createTimeline(wrap, cb) {
     mid,
     foot);
   wrap.replaceChildren(root);
+  root.addEventListener('wheel', (ev) => {
+    const r = lanes.getBoundingClientRect();
+    if (ev.ctrlKey || ev.metaKey) {
+      ev.preventDefault(); zoomAt(T(ev.clientX - r.left), ev.deltaY > 0 ? 1.15 : 1 / 1.15);
+    } else if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) / 2) {
+      ev.preventDefault(); scrollBy((ev.deltaX + ev.deltaY * (ev.shiftKey ? 1 : 0)) / 600 * (view.t1 - view.t0));
+    } else {
+      ev.preventDefault();
+      followPauseUntil = Date.now() + 5000;
+      const maxTop = Math.max(0, mid.scrollHeight - mid.clientHeight);
+      mid.scrollTop = Math.max(0, Math.min(maxTop, mid.scrollTop + ev.deltaY));
+    }
+  }, { passive: false });
 
   const dpr = () => window.devicePixelRatio || 1;
   // gutter width follows the responsive CSS (190px desktop -> 110px tablet); measure it so lanes never
@@ -514,19 +527,7 @@ export function createTimeline(wrap, cb) {
       };
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
     });
-    c.addEventListener('wheel', (ev) => {
-      const r = c.getBoundingClientRect();
-      if (ev.ctrlKey || ev.metaKey) {
-        ev.preventDefault(); zoomAt(T(ev.clientX - r.left), ev.deltaY > 0 ? 1.15 : 1 / 1.15);
-      } else if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) / 2) {
-        ev.preventDefault(); scrollBy((ev.deltaX + ev.deltaY * (ev.shiftKey ? 1 : 0)) / 600 * (view.t1 - view.t0));
-      } else {
-        ev.preventDefault();
-        followPauseUntil = Date.now() + 5000;
-        const maxTop = Math.max(0, mid.scrollHeight - mid.clientHeight);
-        mid.scrollTop = Math.max(0, Math.min(maxTop, mid.scrollTop + ev.deltaY));
-      }
-    }, { passive: false });
+    // wheel is handled once on the root (below) so the side bar and gutters scroll too
   }
   mini.addEventListener('pointerdown', (ev) => {
     const r = mini.getBoundingClientRect(), D = Math.max(1, S ? S.duration_s : 60), span = view.t1 - view.t0;

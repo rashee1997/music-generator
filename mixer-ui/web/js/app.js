@@ -677,7 +677,7 @@ function layout() {
   const areas = [], rows = [];
   const dh = view.dockH || 260;
   if (top.length) { areas.push([...(top.length === 2 ? top : [top[0]]), ...(view.strip ? ['strip'] : [])].join(' ')); rows.push(view.dock ? 'minmax(160px, 1fr)' : 'minmax(200px, 1fr)'); }
-  areas.push(span('time')); rows.push(top.length ? (view.dock ? `minmax(180px, ${Math.round(dh*0.9)}px)` : 'minmax(220px, 42%)') : (view.dock ? `minmax(200px, ${dh}px)` : '1fr'));
+  areas.push(span('time')); rows.push(top.length ? (view.dock ? `minmax(180px, ${Math.round(dh*0.9)}px)` : 'minmax(260px, 52%)') : (view.dock ? `minmax(200px, ${dh}px)` : '1fr'));
   if (view.dock) { areas.push(span('dock')); rows.push(top.length ? `${dh}px` : `minmax(240px, 48%)`); }
   m.style.gridTemplateColumns = cols.join(' '); m.style.gridTemplateRows = rows.join(' ');
   m.style.gridTemplateAreas = areas.map((a) => `"${a}"`).join(' ');
