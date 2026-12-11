@@ -118,6 +118,69 @@
       }
     },
     {
+      "name": "owl_calls",
+      "primitive": "fm_chirp_cluster",
+      "kind": "spot",
+      "event_rate": 0.08,
+      "f0_low": 300.0,
+      "f0_high": 600.0,
+      "gain_db": -39.0,
+      "spatial": {
+        "azimuth": -30.0,
+        "distance": 18.0,
+        "elevation": 45.0
+      }
+    },
+    {
+      "name": "frog_chorus_2",
+      "primitive": "syllable_bouts",
+      "kind": "spot",
+      "bouts_per_min": 6.0,
+      "syl_per_bout": [
+        2,
+        4
+      ],
+      "f_start_hz": 2200.0,
+      "f_end_hz": 1600.0,
+      "gain_db": -35.0,
+      "spatial": {
+        "azimuth": 60.0,
+        "distance": 16.0,
+        "elevation": 0.0
+      }
+    },
+    {
+      "name": "bamboo_rat",
+      "primitive": "impulse_cluster",
+      "kind": "spot",
+      "event_rate": 0.05,
+      "freq_low": 400.0,
+      "freq_high": 900.0,
+      "decay_ms": 60.0,
+      "gain_db": -40.0,
+      "spatial": {
+        "azimuth": 20.0,
+        "distance": 12.0,
+        "elevation": 0.0
+      }
+    },
+    {
+      "name": "distant_breeze",
+      "primitive": "noise_bed",
+      "kind": "bed",
+      "color": "pink",
+      "low_hz": 200.0,
+      "high_hz": 1200.0,
+      "mod_rate_hz": 0.02,
+      "mod_depth": 0.15,
+      "gain_db": -34.0,
+      "spatial": {
+        "azimuth": 0.0,
+        "distance": 20.0,
+        "elevation": 10.0
+      }
+    },
+    {
       "name": "far_bird",
       "primitive": "fm_chirp_cluster",
       "kind": "spot",

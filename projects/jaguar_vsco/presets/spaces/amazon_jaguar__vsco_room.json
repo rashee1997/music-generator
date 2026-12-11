@@ -1,30 +1,29 @@
 {
-  "character": "deep Amazon forest at night: trunks and foliage give short dull reflections, a low leafy canopy overhead, a short damp tail that loses its highs quickly, so everything feels close and enclosed",
+  "character": "deep Amazon forest canopy at night: trunks and foliage give short dull reflections, a low leafy ceiling overhead, a short damp tail that loses its highs quickly, so everything feels close and enclosed. The chase escapes the canopy into an open clearing, up a narrow cliff the panther cannot climb, and hides in a small stone cave.",
   "room": {
-    "rt60": 1.4,
-    "pre_delay_ms": 18.0,
+    "rt60": 1.0,
+    "pre_delay_ms": 16.0,
     "hf_decay": 0.3,
-    "early_level": 0.24
+    "early_level": 0.3
   },
   "reflections": {
     "ground_delay_ms": 8.0,
-    "ground_gain": 0.3,
-    "ground_cutoff_hz": 3000,
-    "lateral_delay_ms": 40.0,
-    "lateral_gain": 0.22,
-    "lateral_cutoff_hz": 2200,
-    "reverb_decay_s": 1.4,
-    "ceiling_delay_ms": 22.0,
-    "ceiling_gain": 0.25,
-    "rear_delay_ms": 60.0,
-    "rear_gain": 0.15
+    "ground_gain": 0.32,
+    "ground_cutoff_hz": 2800,
+    "lateral_delay_ms": 36.0,
+    "lateral_gain": 0.24,
+    "lateral_cutoff_hz": 2000,
+    "ceiling_delay_ms": 18.0,
+    "ceiling_gain": 0.3,
+    "rear_delay_ms": 50.0,
+    "rear_gain": 0.16
   },
   "distance": {
     "ref_m": 3.0,
-    "falloff": 0.2,
-    "air_damping": 0.45,
-    "min_cutoff_hz": 2200,
-    "reverb_exponent": 0.8,
+    "falloff": 0.22,
+    "air_damping": 0.5,
+    "min_cutoff_hz": 2000,
+    "reverb_exponent": 0.75,
     "pre_delay_law": {
       "base_ms": 14.0,
       "per_m": 2.5,
@@ -39,5 +38,133 @@
     "bed": false,
     "spot": true
   },
+  "scenes": [
+    {
+      "anchor": {
+        "section": "chase"
+      },
+      "transition_s": 4.0,
+      "space_overrides": {
+        "room": {
+          "rt60": 1.8,
+          "pre_delay_ms": 20.0,
+          "hf_decay": 0.5,
+          "early_level": 0.32
+        },
+        "reflections": {
+          "ground_delay_ms": 8.5,
+          "ground_gain": 0.4,
+          "ground_cutoff_hz": 3200,
+          "lateral_delay_ms": 26.0,
+          "lateral_gain": 0.12,
+          "lateral_cutoff_hz": 2400,
+          "ceiling_delay_ms": 45.0,
+          "ceiling_gain": 0.05,
+          "rear_delay_ms": 35.0,
+          "rear_gain": 0.08
+        },
+        "distance": {
+          "ref_m": 1.5,
+          "falloff": 0.18,
+          "air_damping": 0.4,
+          "min_cutoff_hz": 3200,
+          "reverb_exponent": 0.65,
+          "pre_delay_law": {
+            "base_ms": 32.0,
+            "per_m": 3.5,
+            "max_ms": 30.0
+          }
+        },
+        "air": {
+          "temp_c": 28.0,
+          "rh": 70.0
+        }
+      }
+    },
+    {
+      "anchor": {
+        "section": "climax"
+      },
+      "transition_s": 4.0,
+      "space_overrides": {
+        "room": {
+          "rt60": 1.1,
+          "pre_delay_ms": 14.0,
+          "hf_decay": 0.35,
+          "early_level": 0.35
+        },
+        "reflections": {
+          "ground_delay_ms": 6.0,
+          "ground_gain": 0.45,
+          "ground_cutoff_hz": 2800,
+          "lateral_delay_ms": 18.0,
+          "lateral_gain": 0.35,
+          "lateral_cutoff_hz": 2200,
+          "ceiling_delay_ms": 12.0,
+          "ceiling_gain": 0.3,
+          "rear_delay_ms": 22.0,
+          "rear_gain": 0.25
+        },
+        "distance": {
+          "ref_m": 2.0,
+          "falloff": 0.22,
+          "air_damping": 0.5,
+          "min_cutoff_hz": 2400,
+          "reverb_exponent": 0.7,
+          "pre_delay_law": {
+            "base_ms": 20.0,
+            "per_m": 2.0,
+            "max_ms": 35.0
+          }
+        },
+        "air": {
+          "temp_c": 24.0,
+          "rh": 70.0
+        }
+      }
+    },
+    {
+      "anchor": {
+        "section": "close"
+      },
+      "transition_s": 2.0,
+      "space_overrides": {
+        "room": {
+          "rt60": 2.0,
+          "pre_delay_ms": 24.0,
+          "hf_decay": 0.45,
+          "early_level": 0.4
+        },
+        "reflections": {
+          "ground_delay_ms": 5.0,
+          "ground_gain": 0.3,
+          "ground_cutoff_hz": 2000,
+          "lateral_delay_ms": 14.0,
+          "lateral_gain": 0.32,
+          "lateral_cutoff_hz": 1800,
+          "ceiling_delay_ms": 10.0,
+          "ceiling_gain": 0.35,
+          "rear_delay_ms": 18.0,
+          "rear_gain": 0.3
+        },
+        "distance": {
+          "ref_m": 2.5,
+          "falloff": 0.18,
+          "air_damping": 0.45,
+          "min_cutoff_hz": 2000,
+          "reverb_exponent": 0.6,
+          "pre_delay_law": {
+            "base_ms": 28.0,
+            "per_m": 2.5,
+            "max_ms": 40.0
+          }
+        },
+        "air": {
+          "temp_c": 18.0,
+          "rh": 85.0
+        }
+      }
+    }
+  ],
   "name": "amazon_jaguar__vsco_room"
 }

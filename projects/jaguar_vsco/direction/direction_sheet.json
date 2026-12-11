@@ -271,12 +271,12 @@
     "why": "dense Amazon forest at night: short dull reflections, low leafy ceiling, short damp tail; everything close and enclosed",
     "space": "amazon_jaguar__vsco_room",
     "room": {
-      "geometry": "forest clearing, trunks and foliage around",
+      "geometry": "deep forest canopy (base), then open clearing, narrow cliff, stone cave",
       "rt60_s": [
-        1.4,
-        1.4
+        1.0,
+        2.0
       ],
-      "materials": "damp foliage: highs die fast"
+      "materials": "damp foliage canopy -> open air -> reflective stone cliff -> resonant cave"
     },
     "sources": [
       "reports/research_amazon_jaguar_chase.md"
@@ -418,9 +418,19 @@
     },
     "room_changes": [
       {
-        "at_section": "climax",
-        "why": "the clearing opens at the biggest moment: the tail lifts a little",
+        "at_section": "chase",
+        "why": "the chase breaks out of the canopy into the open clearing: the room opens up",
         "transition_s": 4.0
+      },
+      {
+        "at_section": "climax",
+        "why": "the hero escapes up a narrow cliff the panther cannot climb: tight, reflective stone",
+        "transition_s": 4.0
+      },
+      {
+        "at_section": "close",
+        "why": "the hero hides in a small stone cave: resonant, enclosed, safe",
+        "transition_s": 2.0
       }
     ],
     "must_hear": [
