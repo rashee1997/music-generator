@@ -41,6 +41,17 @@ const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
 }
 registerProcessor('one-pole', OnePole);`;
 const CURVE_HZ = 50;           // automation points per second along a path
+const SKETCH_DB = -12;         // the RMS of one sketch voice at velocity 100, dBFS
+// a stem's loudness where it plays: the 90th percentile of its 50 ms RMS frames (silence and fades do not pull it down)
+function activeDb(buf) {
+  const x = buf.getChannelData(0), y = buf.numberOfChannels > 1 ? buf.getChannelData(1) : x, n = Math.round(buf.sampleRate * 0.05), fr = [];
+  for (let i = 0; i + n <= x.length; i += n) {
+    let s = 0; for (let j = i; j < i + n; j += 4) s += (x[j] * x[j] + y[j] * y[j]) / 2;
+    const db = 10 * Math.log10(s / (n / 4) + 1e-12); if (db > -70) fr.push(db);
+  }
+  if (!fr.length) return null;
+  fr.sort((a, b) => a - b); return fr[Math.floor(fr.length * 0.9)];
+}
 
 const EQ_TYPE = { peak: 'peaking', bell: 'peaking', notch: 'notch', hp: 'highpass', lp: 'lowpass',
   lowshelf: 'lowshelf', highshelf: 'highshelf' };
@@ -90,7 +101,7 @@ function dirXYZ(az, el) {
 export class AudioEngine {
   constructor() {
     this.ctx = null; this.session = null; this.library = null;
-    this.chains = new Map(); this.buffers = new Map(); this.sources = [];
+    this.chains = new Map(); this.buffers = new Map(); this.stemDb = new Map(); this.sources = [];
     this.playing = false; this.pos0 = 0; this.t0 = 0; this.mode = 'stems'; this.route = 'speakers';
     this.volume = 0.8; this.onEnded = null; this.timer = null; this.noteCursor = new Map();
     // edited parts: name -> [[start_s, dur_s, pitch, vel]] played as the note sketch (a rendered stem holds the old
@@ -143,7 +154,7 @@ export class AudioEngine {
   async load(session, library, valuesOf) {
     this.stop();
     this.session = session; this.library = library; this.valuesOf = valuesOf;
-    this.buffers.clear(); this.pos0 = 0;
+    this.buffers.clear(); this.stemDb.clear(); this.pos0 = 0;
     const ctx = this.ensure();
     if (this.worklet == null) {
       try {
@@ -165,6 +176,7 @@ export class AudioEngine {
         const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
         const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
         this.buffers.set(t.name, buf);
+        this.stemDb.set(t.name, activeDb(buf));
       } catch (e) { console.warn('stem', t.name, e); }
       onProgress && onProgress(++done, withStem.length);
     }));
@@ -199,31 +211,43 @@ export class AudioEngine {
     const vol = ctx.createGain(); vol.gain.value = this.volume; chainTo(vol);
     const an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0.7; chainTo(an);
     an.connect(ctx.destination);
-    // the shared room: one IR from the space preset, the return filtered as mix `space.return` says
-    const sp = s.space || {}, ret = ((mix.space || {}).return) || {};
+    // on a speaker layout the parts and the room return go to the virtual loudspeakers (rig.js), which feed the master
+    if (this.rig) this.rig.dispose();
+    this.rig = this.rigSpec ? buildRig(ctx, this.rigSpec.L, this.rigSpec.I, input, this.rigSpec.c) : null;
+    const room = this.roomGraph();
+    try { room.out.disconnect(); } catch { /* new */ }
+    room.out.connect(this.rig ? this.rig.reverbIn : input);
+    this.master = { input, out: an, analyser: an, vol, roomIn: room.roomIn, rooms: room.rooms };
+    this.setRoomWeights(this.pos0);
+  }
+
+  // The shared room: one IR from the space preset (or one per scene), the return filtered as mix `space.return` says.
+  // Its convolvers are kept while the room is the same, so changing the speaker layout, the route or the master chain
+  // does not rebuild seconds-long impulse responses (that made the preview fall silent for over half a second).
+  roomGraph() {
+    const ctx = this.ctx, s = this.session, mix = s.mix || {}, sp = s.space || {}, ret = ((mix.space || {}).return) || {};
+    // one room, or one per scene (hoa.HoaBus._states): each scene's decay is the engine's late_cfg (Eyring for "auto"),
+    // its level relative to the first room's late level, its weight over time hoa.scene_weights
+    const scenes = this.scenes();
+    const specs = (scenes.length > 1 ? scenes : [{ rt60: sp.rt60, pre_delay_ms: sp.pre_delay_ms, hf_decay: sp.hf_decay }]).map((sc) => ({
+      decay: Math.min(12, sc.rt60 || sp.rt60 || 1.2), predelayMs: sc.pre_delay_ms ?? sp.pre_delay_ms ?? 10, dampHz: 9000, hfDecay: sc.hf_decay ?? 0.5,
+      lvl: (sc.level_db != null && scenes[0] && scenes[0].level_db != null) ? dbToGain(sc.level_db - scenes[0].level_db) : 1 }));
+    const key = JSON.stringify([specs, ret.highpass_hz, ret.lowpass_hz, ret.low_gain_db]);
+    if (this._room && this._room.key === key && this._room.ctx === ctx) return this._room;
+    if (this._room) { try { this._room.roomIn.disconnect(); this._room.out.disconnect(); } catch { /* */ } }
     const rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = ret.highpass_hz || 150;
     const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = ret.lowpass_hz || 7500;
     const rls = ctx.createBiquadFilter(); rls.type = 'lowshelf'; rls.frequency.value = 250; rls.gain.value = ret.low_gain_db ?? -3;
     const roomIn = ctx.createGain();
     rhp.connect(rlp); rlp.connect(rls);
-    // on a speaker layout the parts and the room return go to the virtual loudspeakers (rig.js), which feed the master
-    if (this.rig) this.rig.dispose();
-    this.rig = this.rigSpec ? buildRig(ctx, this.rigSpec.L, this.rigSpec.I, input, this.rigSpec.c) : null;
-    rls.connect(this.rig ? this.rig.reverbIn : input);
-    // one room, or one per scene (hoa.HoaBus._states): each scene's decay is the engine's late_cfg (Eyring for "auto"),
-    // its level relative to the first room's late level, its weight over time hoa.scene_weights
-    const scenes = this.scenes();
-    const rooms = (scenes.length > 1 ? scenes : [{ rt60: sp.rt60, pre_delay_ms: sp.pre_delay_ms, hf_decay: sp.hf_decay }]).map((sc) => {
-      const conv = ctx.createConvolver();
-      conv.buffer = makeIR(ctx, { decay: Math.min(12, sc.rt60 || sp.rt60 || 1.2), predelayMs: sc.pre_delay_ms ?? sp.pre_delay_ms ?? 10,
-        dampHz: 9000, hfDecay: sc.hf_decay ?? 0.5 });
+    const rooms = specs.map(({ lvl, ...ir }) => {
+      const conv = ctx.createConvolver(); conv.buffer = makeIR(ctx, ir);
       const w = ctx.createGain();
-      const lvl = (sc.level_db != null && scenes[0] && scenes[0].level_db != null) ? dbToGain(sc.level_db - scenes[0].level_db) : 1;
       roomIn.connect(conv); conv.connect(w); w.connect(rhp);
       return { w, lvl };
     });
-    this.master = { input, out: an, analyser: an, vol, roomIn, rooms };
-    this.setRoomWeights(this.pos0);
+    this._room = { key, ctx, roomIn, rooms, out: rls };
+    return this._room;
   }
 
   scenes() {
@@ -551,7 +575,11 @@ export class AudioEngine {
   }
 
   voice(t, dest, when, dur, pitch, vel) {
-    const ctx = this.ctx, amp = 0.18 * Math.pow((vel || 80) / 127, 1.6);
+    // one voice at velocity 100 peaks near -8 dBFS (about -12 dB RMS), where a rendered stem usually sits before its
+    // fader; a part that has a stem (an edited part) is matched to that stem's own loudness, so editing notes does not
+    // make it jump louder or vanish
+    const sd = this.stemDb.get(t.name), trim = sd == null ? 1 : dbToGain(Math.max(-30, Math.min(6, sd - SKETCH_DB)));
+    const ctx = this.ctx, amp = 0.5 * ((vel || 80) / 127) * trim;
     const role = t.role || 'chord';
     const g = ctx.createGain(); g.gain.value = 0; g.connect(dest);
     if (role === 'drum' || role === 'percussion' || role === 'environment' || role === 'sfx') {

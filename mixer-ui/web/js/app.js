@@ -208,7 +208,9 @@ function drawSpeakers() {
 function selectRig(name) {
   st.rigName = name || null;
   localStorage.setItem('mixer.rig', st.rigName || '');
-  requestAnimationFrame(() => audio.setRig(rigSpec())); drawSpeakers(); computeMess(); renderPanel();
+  // sound first: the graph switches now, the speaker drawing and the mess check follow once it plays
+  audio.setRig(rigSpec()); drawSpeakers(); renderPanel();
+  setTimeout(computeMess, 30);
   const L = rigLayout();
   $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${L ? ` · on ${L.label} (${L.name})` : ''}`;
 }
