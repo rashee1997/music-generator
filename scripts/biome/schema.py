@@ -65,11 +65,15 @@ NUMBERS = {
     'excitation.sigma': (0.3, 0.0, 3.0, '-', 'log-standard deviation of the event strength'),
     'excitation.burst_shape': (0.5, 0.05, 50.0, '-', 'gamma shape of the burst rate: small = very bursty'),
     'excitation.q': (30.0, 1.0, 1000.0, '-', 'quality factor of the continuous resonators'),
+    'recorded.level_db_spl': (None, 0.0, 140.0, 'dB SPL', 'level of the recording at 1 m from the source (stated by the '
+                              'recordist, measured, or a starting value)'),
+    'recorded.crossfade_s': (1.5, 0.05, 10.0, 's', 'equal-power crossfade between segments (starting value)'),
 }
 KEYS = {
     'turbulence': COMMON + ('obstacles', 'flow', 'k_dipole', 'strouhal', 'broadband', 'tone_jitter'),
     'particulate_impacts': COMMON + ('population', 'surface', 'bubbles'),
     'modal_field': COMMON + ('modes', 'excitation'),
+    'recorded': COMMON + ('files', 'source', 'licence', 'url', 'level_db_spl', 'segment_s', 'crossfade_s'),
 }
 SUB = {
     'obstacles': ('d_m', 'frontal_area_m2', 'oscillators', 'shape'),
@@ -165,6 +169,21 @@ def generator_problems(cfg, controls=None, where='generator'):
         out.append(f'{where}.stationary: true or false (a bed that must hold its level and never loop; env.loop_stationarity measures it)')
     if 'gain_db' in cfg and not _num(cfg['gain_db']):
         out.append(f'{where}.gain_db: a number (a trim in dB on top of the physical level)')
+    if kind == 'recorded':
+        if 'level_db_spl' not in cfg:
+            out.append(f'{where}.level_db_spl: the level at 1 m (dB SPL) the recording stands for (required)')
+        else:
+            _check('recorded.level_db_spl', cfg['level_db_spl'], out, f'{where}.level_db_spl')
+        if 'crossfade_s' in cfg:
+            _check('recorded.crossfade_s', cfg['crossfade_s'], out, f'{where}.crossfade_s')
+        seg = cfg.get('segment_s')
+        if seg is not None and not (isinstance(seg, list) and len(seg) == 2 and all(_num(v) and v > 0 for v in seg)):
+            out.append(f'{where}.segment_s: [shortest, longest] seconds')
+        if not isinstance(cfg.get('files'), list) or not cfg.get('files'):
+            out.append(f'{where}.files: at least one recording (sounds/ambience/<biome>/<file>.wav)')
+        for key in ('source', 'licence'):
+            if not str(cfg.get(key) or '').strip():
+                out.append(f'{where}.{key}: required for a recording (where it comes from, and the licence it is used under)')
     if kind == 'turbulence':
         ob = _sub(cfg, 'obstacles', where, out)
         if ob:
@@ -259,7 +278,7 @@ def generator_problems(cfg, controls=None, where='generator'):
             for k in ('radius_ratio', 'energy_share', 't60_s'):
                 if k in bb:
                     _check(f'bubbles.{k}', bb[k], out, f'{where}.bubbles.{k}')
-    else:
+    elif kind == 'modal_field':
         md = _sub(cfg, 'modes', where, out)
         if md:
             how = [k for k in ('list', 'law', 'material') if k in md]
@@ -358,6 +377,11 @@ def problems(preset):
     names = set()
     for g in gens:
         out += generator_problems(g, controls)
+        if isinstance(g, dict) and g.get('kind') == 'recorded' and isinstance(g.get('files'), list):
+            import texture
+            out += [p for p in texture.provenance_problems(f'generator "{g.get("name")}"', g['files'], g.get('source') or '-',
+                                                            g.get('licence') or '-', texture.resolve(g['files'], preset.get('_source')))
+                    if 'not found' in p or 'decode' in p or 'limit' in p]
         n = g.get('name') if isinstance(g, dict) else None
         if n in names:
             out.append(f'generator "{n}": the name is used twice (it seeds the generator)')

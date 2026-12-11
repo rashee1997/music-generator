@@ -52,7 +52,23 @@ def _norm(x, peak=PEAK):
 
 
 def make(name, seconds=2.0, sr=SR, seed=1, normalize=True, **kw):
-    """(mono array, 'scene'|'model'|'preset'|'code', note). Same seed, same sound."""
+    """(mono array, 'scene'|'model'|'preset'|'code'|'recorded', note). Same seed, same sound.
+
+    A preset's `space` (texture.space: a feedback-delay-network wash, optionally a shimmer) is part of the sound and is
+    baked into the hit, inside its length; `reverb` stays the mix's send to the project room."""
+    x, how, note = _make(name, seconds, sr, seed, normalize, **kw)
+    import presets
+    cfg = presets.find_sfx(name)
+    if cfg is not None and cfg.get('space'):
+        import texture
+        keep = bool((cfg.get('recorded') or {}).get('keep_level'))
+        x = np.asarray(texture.space(np.asarray(x, np.float64), sr, cfg['space']), dtype=float)
+        x = x if keep or not normalize else _norm(x)
+        note += ' + space'
+    return x, how, note
+
+
+def _make(name, seconds=2.0, sr=SR, seed=1, normalize=True, **kw):
     kw.pop('backend', None)
     import presets
     import sfx

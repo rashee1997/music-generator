@@ -413,14 +413,14 @@ AMBIENCE = ('rain', 'wind', 'ocean', 'fire', 'crickets', 'birdsong', 'electric_h
 MIX_KEYS = {'role', 'gain_db', 'pan', 'spatial', 'reverb', 'width', 'eq', 'comp', 'hp', 'lp', 'chain', 'saturation', 'mono_below',
             'duck_by', 'duck_db', 'widen', 'fade_in_s', 'fade_out_s', 'target_lufs', 'fx'}      # where it sits in the mix; the mixer reads them from the preset
 PRESET_KEYS = {'name', 'kind', 'character', 'description', 'note', 'generator', 'params', 'spec', 'model', 'scene',
-               'recorded', 'seconds', 'sources'} | MIX_KEYS
+               'recorded', 'seconds', 'sources', 'space'} | MIX_KEYS
 
 # A recorded effect: files the user brought (their own recording or a third-party library), kept in the project at
 # sounds/sfx/<effect>/. Several files are takes: hit i (seed s) plays file (s - 1) mod n, the round robin a library's
 # variations are made for. A file is summed to mono like every one-hit effect (its place is the part's spatial), read at
 # its own level and peak-normalised unless `keep_level`, cut with a 10 ms fade when the note is shorter than it, and
 # padded with silence when the note is longer.
-RECORDED_KEYS = {'files', 'source', 'licence', 'url', 'note', 'keep_level'}
+RECORDED_KEYS = {'files', 'source', 'licence', 'url', 'note', 'keep_level', 'loop'}
 RECORDED_MAX_S = 60.0
 
 
@@ -473,7 +473,8 @@ def recorded_problems(cfg):
 
 def recorded_take(cfg, seconds, sr, seed):
     """(mono array, path) for hit `seed`: the file (seed - 1) mod n, at `sr`, `seconds` long (cut with a 10 ms fade, or
-    padded with silence)."""
+    padded with silence). With `loop: true` a hit longer than its file is filled from random segments of every file
+    joined by equal-power crossfades (texture.TextureStream): a recorded hum, rumble or crowd that holds as long as asked."""
     import soundfile as sf
     paths = recorded_paths(cfg)
     path = paths[(int(seed) - 1) % len(paths)]
@@ -489,6 +490,14 @@ def recorded_take(cfg, seconds, sr, seed):
         x = x[:n].copy()
         f = min(n, int(0.010 * sr))
         x[n - f:] *= np.linspace(1.0, 0.0, f)
+    elif len(x) < n and (cfg.get('recorded') or {}).get('loop'):
+        import texture
+        rng = np.random.default_rng(int(seed))
+        srcs = [texture.load(p, sr) for p in paths]
+        seg = max(0.5, min(len(s) for s in srcs) / sr * 0.6)
+        tail = texture.TextureStream(srcs, sr, rng, segment_s=(seg * 0.6, seg), crossfade_s=min(1.0, seg / 3)).take(n)
+        x = tail.mean(axis=1).astype(np.float64)
+        x *= np.sqrt(np.mean(np.square(sf.read(path, dtype='float64', always_2d=True)[0]))) / max(1e-12, np.sqrt(np.mean(x ** 2)))
     elif len(x) < n:                     # a file shorter than its note ends in silence: a hit is as long as it is asked
         x = np.concatenate([x, np.zeros(n - len(x))])
     return x, path
@@ -511,6 +520,11 @@ def preset_problems(cfg):
                    '"scene" (the physical scene: materials, objects, interactions; physical.py laws), '
                    '"model" (voices: excitation, resonator, events; sound_model.py laws), "generator" (a built-in '
                    'recipe, sfx.py list) or "spec" (a legacy layer spec)')
+    if cfg.get('space') is not None:
+        import texture
+        out += texture.space_problems(cfg['space'])
+    if cfg.get('recorded') is not None and not isinstance(cfg['recorded'].get('loop', False), bool):
+        out.append('recorded.loop: true or false')
     if cfg.get('scene') is not None:
         import phys_core.scene as _scene
         out += [f'scene: {p}' for p in _scene.problems(cfg['scene'])]

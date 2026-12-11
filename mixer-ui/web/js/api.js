@@ -103,6 +103,18 @@ export const api = {
     check: (id, body) => call('POST', `/api/project/${id}/ambience/check`, body),
     render: (id, body) => call('POST', `/api/project/${id}/ambience/render`, body),
     save: (id, body) => call('POST', `/api/project/${id}/ambience/save`, body),
+    async upload(id, file, q) {                    // a recording for an ambience or a biome, as the raw body (ambience.upload)
+      const qs = new URLSearchParams({ ...q, filename: file.name }).toString();
+      const res = await fetch(base + `/api/project/${id}/ambience/upload?${qs}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || res.statusText);
+      return j;
+    },
+    async sound(id, file) {                        // a recording of the project, as bytes to decode
+      const res = await fetch(base + `/api/project/${id}/ambience/sound?${new URLSearchParams({ file })}`);
+      if (!res.ok) throw new Error(`${file}: ${res.statusText}`);
+      return res.arrayBuffer();
+    },
     async part(id, rid, i) {
       const res = await fetch(base + `/api/project/${id}/ambience/part/${rid}/${i}.wav`);
       if (!res.ok) throw new Error(`part ${i}: ${res.statusText}`);

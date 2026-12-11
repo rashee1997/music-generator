@@ -9,6 +9,10 @@
 //   inspector  the selected part: its primitive and every parameter the primitive reads (defaults shown), its place,
 //              and any other key in a form; a biome source's numbers carry the engine's own range and unit
 //   the place  character, sources, blending (or the biome's world, medium, controls, fauna, ecology)
+//   recordings a recorded_bed / recorded_events / granular_texture layer or a biome `recorded` source plays files kept in
+//              the project at sounds/ambience/<environment>/: dropped here with their source and licence (ambience.upload)
+//   space      a layer's own space, or one for the whole bed (blending.space): an FDN reverb with an optional shimmer
+//              (texture.space), the long, climbing tail an ethereal place needs
 // The engine checks every change (environment.preset_problems); a save writes presets/environments/<name>.json.
 import { api } from './api.js';
 import { h } from './strip.js';
@@ -183,7 +187,8 @@ export function createAmbienceDesigner(cb) {
     s.addEventListener('change', () => {
       const k = s.value; s.value = ''; if (!k) return;
       const list = items(), taken = new Set(list.map(nameOf)); let nm = k, i = 2; while (taken.has(nm)) nm = `${k}_${i++}`;
-      if (isBiome()) list.push({ name: nm, kind: k, salience: 'bed', gain_db: -20, spatial: { distance: 6 } });
+      if (isBiome()) list.push(k === 'recorded' ? { name: nm, kind: k, salience: 'bed', files: [], source: '', licence: '', level_db_spl: 50, spatial: { azimuth: 0, distance: 6 } }
+        : { name: nm, kind: k, salience: 'bed', gain_db: -20, spatial: { distance: 6 } });
       else { const ev = cat.primitives[k].event; list.push(Object.assign({ name: nm, primitive: k, kind: ev ? 'spot' : 'bed', gain_db: -24 }, ev ? { spatial: { azimuth: 0, elevation: 0, distance: 8 } } : {})); }
       sel_ = list.length - 1; changed({ redraw: true });
     });
@@ -363,33 +368,121 @@ export function createAmbienceDesigner(cb) {
     if (P.scene_layers) return card(`Scene: ${n}`, [treeForm(it, { onChange: ch, openDepth: 1 })]);
     if (isBiome()) {
       const doc = (p) => cat.biome.numbers[p] || null;
-      const skip = new Set(['name', 'kind', 'salience', 'gain_db', 'spatial', 'stationary']);
+      const rec = it.kind === 'recorded';
+      const skip = new Set(['name', 'kind', 'salience', 'gain_db', 'spatial', 'stationary', ...(rec ? ['files', 'source', 'licence', 'url'] : [])]);
       return card(`Source: ${n}`, [
         text('Name', () => it.name, (v) => { it.name = v.trim(); ch(); }),
         sel('Kind', () => it.kind, (v) => { it.kind = v; chR(); }, cat.biome.generator_kinds, { title: 'The physics: turbulence (wind past obstacles), particulate impacts (rain, hail, grains), a modal field (singing dunes, ice)' }),
         sel('Salience', () => it.salience || 'bed', (v) => { it.salience = v; ch(); }, cat.biome.salience),
         num('Level', () => it.gain_db ?? 0, (v) => { it.gain_db = v; changed({ live: true }); drawParts(); }, { min: -70, max: 6, step: 0.5, unit: 'dB', slider: true }),
         check('stationary', () => it.stationary !== false, (v) => { it.stationary = v; ch(); }),
+        rec ? recordingsBox(it, 'Each file is cut into random segments, crossfaded, summed to mono and played at level_db_spl (dB SPL at 1 m), then placed by the biome like any source.') : '',
         h('div', { class: 'ds-h' }, 'Place'), ...placeFields(it),
-        h('div', { class: 'ds-h' }, 'Physics'),
+        h('div', { class: 'ds-h' }, rec ? 'Level and segments' : 'Physics'),
         treeForm(it, { onChange: ch, skip, doc, openDepth: 1 }),
         h('div', { class: 'note' }, `Keys a ${it.kind} reads: ${(cat.biome.keys[it.kind] || []).join(', ')}. Hover a number for its unit, range and what it does.`)], { badge: it.kind });
     }
     const c = canon(it), prim = cat.primitives[c] || { params: {}, doc: '' };
+    const rec = (cat.recorded || []).includes(c), stereo = (cat.stereo || []).includes(c);
+    const FILE_KEYS = ['files', 'source', 'licence', 'url'];
     const params = Object.keys(prim.params);
-    const skip = new Set(['name', 'primitive', 'type', 'kind', 'gain_db', 'spatial', 'pan', ...params]);
-    const pf = params.map((k) => paramField(it, k, prim.params[k]));
+    const skip = new Set(['name', 'primitive', 'type', 'kind', 'gain_db', 'spatial', 'pan', 'space', 'width', ...params]);
+    const pf = params.filter((k) => !(rec && FILE_KEYS.includes(k))).map((k) => paramField(it, k, prim.params[k]));
     return card(`Layer: ${n}`, [
       text('Name', () => it.name, (v) => { it.name = v.trim(); ch(); }),
       sel('Primitive', () => (cat.primitives[it.primitive] ? it.primitive : c), (v) => { it.primitive = v; delete it.type; chR(); }, Object.keys(cat.primitives), { title: prim.doc }),
       h('div', { class: 'note' }, prim.doc),
+      rec ? recordingsBox(it, c === 'granular_texture' ? 'Optional: without a file the cloud is made of band noise (band_hz). With files, grains are read from all of them.'
+        : c === 'recorded_events' ? 'Each file is one event: scattered in time, level, varispeed, side and distance.' : 'The files become one endless bed: random segments, crossfaded, never the same twice in a row. Their stereo is kept.') : '',
       sel('Kind', () => it.kind || '', (v) => { if (v) it.kind = v; else delete it.kind; ch(); }, [['', `(default: ${prim.event ? 'spot' : 'bed'})`], ...cat.kinds.map((k) => [k, k])], { title: 'bed: steady, wide, nothing recognisable in it. spot: an event with a place of its own' }),
       num('Level', () => it.gain_db ?? 0, (v) => { it.gain_db = v; changed({ live: true }); drawParts(); }, { min: -70, max: 6, step: 0.5, unit: 'dB', slider: true }),
       h('div', { class: 'ds-h' }, 'Place'), ...placeFields(it),
+      stereo ? num('Width', () => it.width, (v) => { if (v === undefined) delete it.width; else it.width = v; ch(); }, { min: 0, max: 2, step: 0.05, optional: true, placeholder: '1 (as made)', title: '0 mono · 1 the layer\'s own stereo · 2 wider' }) : '',
       h('div', { class: 'ds-h' }, `${c} parameters`, h('span', { class: 'sub' }, ' (empty = the default)')), ...pf,
+      spaceBox(it, 'Space of this layer', 'A recording already holds its room: give it a space only when the place needs more than the recording has.'),
       h('div', { class: 'ds-h' }, 'Other layer keys'),
       treeForm(it, { onChange: ch, skip, openDepth: 0 }),
       h('div', { class: 'note' }, `Also read: ${cat.layer_keys.filter((k) => !skip.has(k) && !(k in it)).join(', ')}. gain_curve: [[seconds, dB], …].`)], { badge: c });
+  }
+
+  // a space (texture.space): off, or an FDN with its decay, size and mix, and a shimmer that climbs as it fades
+  const SPACE = [['mix', 'Mix', '', 0, 1, 0.01, '0 dry · 1 all wash'], ['rt60_s', 'Decay (T60)', 's', 0.1, 60, 0.1, 'time to fall 60 dB'],
+    ['hf_ratio', 'Top decay', '×', 0.05, 1, 0.05, 'the high end decays in this share of the T60 (air and soft walls make it short)'],
+    ['predelay_ms', 'Pre-delay', 'ms', 0, 500, 1, ''], ['size', 'Size', '×', 0.25, 4, 0.05, 'scales the delay lines (1 = a room, 3 = a hall)'],
+    ['diffusion', 'Diffusion', '', 0, 0.85, 0.05, ''], ['low_cut_hz', 'Low cut', 'Hz', 0, 2000, 10, 'keeps the wash off the bass'],
+    ['shimmer_semitones', 'Shimmer', 'st', -24, 24, 1, '12 = the classic octave halo; 0 = off'], ['shimmer_feedback', 'Shimmer feedback', '', 0, 0.9, 0.05, '0.5 and up: the halo blooms'],
+    ['shimmer_passes', 'Shimmer passes', '', 0, 4, 1, 'how many times the tail climbs']];
+  function spaceBox(obj, title, hint, attach) {
+    const on = !!obj.space, sp = obj.space || {};
+    const set = (k, v) => { if (v === undefined) delete sp[k]; else sp[k] = v; obj.space = sp; if (attach) attach(); ch(); };
+    const kids = [check(`${title}${on ? '' : ' (off)'}`, () => on, (v) => { if (v) obj.space = { rt60_s: 4, mix: 0.35 }; else delete obj.space; if (attach) attach(); chR(); }),
+      h('div', { class: 'note' }, hint)];
+    if (on) {
+      kids.push(...SPACE.map(([k, l, u, lo, hi, st, t]) => num(l, () => sp[k], (v) => set(k, v), { min: lo, max: hi, step: st, unit: u, optional: true, placeholder: 'default', title: t })),
+        h('div', { class: 'row' }, h('button', { class: 'ds-x', title: 'An octave shimmer in a long hall: the ethereal starting point', onclick: () => { Object.assign(sp, { rt60_s: 7, size: 1.6, predelay_ms: 40, mix: 0.5, shimmer_semitones: 12, shimmer_feedback: 0.5, shimmer_passes: 2, low_cut_hz: 150 }); obj.space = sp; if (attach) attach(); chR(); } }, '✦ ethereal shimmer'),
+          h('button', { class: 'ds-x', onclick: () => { Object.assign(sp, { rt60_s: 1.2, size: 0.8, predelay_ms: 10, mix: 0.25, shimmer_semitones: 0, shimmer_feedback: 0 }); obj.space = sp; if (attach) attach(); chR(); } }, 'room')));
+    }
+    return h('div', { class: 'sx-box ad-space' }, ...kids);
+  }
+
+  // the recordings a layer or a source plays: where they come from (required), the files, a drop zone
+  let filePlaying = null;
+  async function hearFile(f) {
+    try {
+      if (filePlaying) { try { filePlaying.stop(); } catch { /* already ended */ } filePlaying = null; }
+      const ctx = await cb.ctx(), buf = await ctx.decodeAudioData(await api.ambience.sound(cb.pid(), f));
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); filePlaying = s;
+      s.onended = () => { if (filePlaying === s) filePlaying = null; };
+    } catch (e) { cb.toast(e.message, true); }
+  }
+  function recordingsBox(it, hint) {
+    it.files = Array.isArray(it.files) ? it.files : [];
+    const field = (k, ph) => {
+      const i = h('input', { value: it[k] || '', placeholder: ph, spellcheck: 'false', class: 'sx-wide' });
+      i.addEventListener('keydown', (e) => e.stopPropagation());
+      i.addEventListener('input', () => { if (i.value) it[k] = i.value; else delete it[k]; cb.update(); });
+      i.addEventListener('change', () => changed());          // no redraw: the next field keeps its focus
+      return i;
+    };
+    const rows = it.files.map((f, i) => h('div', { class: 'sx-row sx-file' },
+      h('button', { class: 'ds-x', title: 'Hear this file as it is', onclick: () => hearFile(f) }, '▶'),
+      h('span', { class: 'sub', title: f }, f.split('/').pop()), h('span', { class: 'grow' }),
+      h('button', { class: 'ds-x', title: 'Take this file out (it stays in the project)', onclick: () => { it.files.splice(i, 1); chR(); } }, '✕')));
+    const pick = h('input', { type: 'file', accept: '.wav,.wave,.flac,.aif,.aiff,.ogg,audio/*', multiple: true, hidden: true });
+    pick.addEventListener('change', () => { addRecordings(it, [...pick.files]); pick.value = ''; });
+    const drop = h('div', { class: 'sx-drop', title: 'Drop recordings here, or click to choose' },
+      h('b', {}, 'Drop recordings here'), h('span', { class: 'sub' }, ' or '), h('button', { class: 'ds-x', onclick: () => pick.click() }, 'choose files…'),
+      h('div', { class: 'sub' }, `Kept at ${cat.sounds_dir}/${P.name || '<name>'}/ · WAV, FLAC, AIFF or OGG · up to ${cat.max_upload_mb} MB, ${Math.round(cat.max_file_s / 60)} min each`), pick);
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('on'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('on'));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('on'); addRecordings(it, [...e.dataTransfer.files]); });
+    const others = Object.values(cat.sounds || {}).flat().filter((f) => !it.files.includes(f));
+    const reuse = others.length ? h('select', { title: 'A recording already in the project' }, h('option', { value: '' }, `＋ a recording already in ${cat.sounds_dir}/…`),
+      ...others.map((f) => h('option', { value: f }, f.slice(cat.sounds_dir.length + 1)))) : '';
+    if (reuse) reuse.addEventListener('change', () => { if (reuse.value) { it.files.push(reuse.value); chR(); } });
+    return h('div', { class: 'sx-box' },
+      h('div', { class: 'rd-vt' }, 'Recordings'), h('div', { class: 'sub' }, 'Source and licence are required: the engine refuses a recording without them.'),
+      h('label', { class: 'sx-row' }, h('span', { class: 'sx-lab' }, 'Source'), field('source', 'who recorded it, or the library and its page')),
+      h('label', { class: 'sx-row' }, h('span', { class: 'sx-lab' }, 'Licence'), field('licence', 'the terms it may be used under (e.g. CC0, CC BY 4.0, own)')),
+      h('label', { class: 'sx-row' }, h('span', { class: 'sx-lab' }, 'Link'), field('url', 'where the licence can be read (optional)')),
+      h('div', { class: 'note' }, hint), ...rows, it.files.length ? '' : h('div', { class: 'note' }, 'No recording yet: bring one in below.'), drop, reuse);
+  }
+  async function addRecordings(it, files) {
+    if (!files.length) return;
+    if (!P.name || !/^[a-z][a-z0-9_]{1,39}$/.test(P.name)) { cb.toast('Name the ambience first (The place → Name): its recordings are kept under that name', true); return; }
+    if (!String(it.source || '').trim() || !String(it.licence || '').trim()) { cb.toast('Fill in Source and Licence first: a recording is only brought in with its terms', true); return; }
+    let added = 0;
+    for (const f of files) {
+      try {
+        const r = await api.ambience.upload(cb.pid(), f, { environment: P.name, source: it.source, licence: it.licence });
+        it.files.push(r.file); added++;
+        cb.toast(`${f.name} → ${r.file} (${r.seconds} s, ${r.rate} Hz, ${r.channels === 1 ? 'mono' : `${r.channels} ch`}, peak ${r.peak_db} dBFS)`);
+      } catch (e) { cb.toast(`${f.name}: ${e.message}`, true); }
+    }
+    if (added) {
+      try { const pid = cat.pid; cat = await api.ambience.catalog(cb.pid()); cat.pid = pid; } catch { /* refreshed on the next open */ }
+      chR();
+    }
   }
 
   function paramField(it, k, dflt) {
@@ -424,7 +517,8 @@ export function createAmbienceDesigner(cb) {
       const own = () => { if (!P.blending) P.blending = bl; if (!Object.keys(bl).length) delete P.blending; };
       const lab = { high_pass_hz: ['High-pass', 'Hz', 20, 400], vocal_pocket_notch_hz: ['Vocal pocket at', 'Hz', 500, 5000], vocal_pocket_notch_db: ['Vocal pocket depth', 'dB', -12, 0], target_lufs: ['Target loudness', 'LUFS', -60, -10], overall_gain_db: ['Overall gain', 'dB', -48, 12] };
       kids.push(h('div', { class: 'ds-h' }, 'Blending (the whole bed)'),
-        ...cat.blending_keys.map((k) => { const [l, u, lo, hi] = lab[k] || [k, '', -100, 100]; return num(l, () => bl[k], (v) => { if (v === undefined) delete bl[k]; else bl[k] = v; own(); ch(); }, { min: lo, max: hi, unit: u, optional: true, placeholder: '—', step: 'any' }); }));
+        ...cat.blending_keys.filter((k) => k !== 'space').map((k) => { const [l, u, lo, hi] = lab[k] || [k, '', -100, 100]; return num(l, () => bl[k], (v) => { if (v === undefined) delete bl[k]; else bl[k] = v; own(); ch(); }, { min: lo, max: hi, unit: u, optional: true, placeholder: '—', step: 'any' }); }));
+      kids.push(spaceBox(bl, 'Space of the whole place', 'One space every layer sits in (each part gets it too, so the stems still sum to the bed).', own));
       const atm = P.atmosphere || {};
       kids.push(h('div', { class: 'ds-h' }, 'Atmosphere', h('span', { class: 'sub' }, ' (temp_c, rh: what the calls and the air read)')),
         treeForm(atm, { onChange: () => { if (Object.keys(atm).length) P.atmosphere = atm; else delete P.atmosphere; ch(); } }));

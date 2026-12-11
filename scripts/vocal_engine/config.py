@@ -308,4 +308,8 @@ def check(cfg):
 def validate(config):
     """Problems in a preset's vocal config (for presets.validate / project_gate). [] = good."""
     _, w = resolve(config)
+    sp = ((config or {}).get('dsp') or {}).get('space') if isinstance(config, dict) else None
+    if sp is not None:
+        import texture
+        w = list(w) + texture.space_problems(sp, 'dsp.space')
     return w

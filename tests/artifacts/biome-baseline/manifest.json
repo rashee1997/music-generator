@@ -81,6 +81,15 @@
         2
       ]
     },
+    "env:ethereal_veil": {
+      "centroid_hz": 1629.8,
+      "rms_db": -69.84,
+      "sha256": "50a71189accfad488aabbf22ca87a9fa7488c50b86a54b749130f9ad825e9be3",
+      "shape": [
+        264600,
+        2
+      ]
+    },
     "env:savanna_dusk": {
       "centroid_hz": 1239.5,
       "rms_db": -65.619,

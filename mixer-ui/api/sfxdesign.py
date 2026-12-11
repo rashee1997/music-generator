@@ -85,13 +85,7 @@ def catalog(pid):
 
 def _sounds(pdir):
     """Every file already in sounds/sfx/ ({effect: [relative path]}), so a take can be reused by another effect."""
-    root, out = os.path.join(pdir, SOUNDS), {}
-    if os.path.isdir(root):
-        for eff in sorted(os.listdir(root)):
-            d = os.path.join(root, eff)
-            if os.path.isdir(d):
-                out[eff] = [f'{SOUNDS}/{eff}/{f}'.replace(os.sep, '/') for f in sorted(os.listdir(d)) if f.lower().endswith('.wav')]
-    return out
+    return listing(pdir, SOUNDS)
 
 
 def upload(pid, data, q):
@@ -99,33 +93,39 @@ def upload(pid, data, q):
     channels under sounds/sfx/<effect>/ (a new name when one is taken: nothing is overwritten) and returns
     {ok, file, seconds, rate, channels, peak_db}. The preset is not changed here: the designer adds the file to the
     effect's "recorded" block, and Save writes it."""
+    import sfx
+    return store(project_dir(pid), SOUNDS, q.get('effect'), 'effect', data, q, MAX_UPLOAD, sfx.RECORDED_MAX_S,
+                 'long for a one-hit effect: cut the hit you want first, or bring it as an ambience or a recorded part')
+
+
+def store(pdir, sounds, owner, what, data, q, max_bytes, max_s, too_long):
+    """A sound brought into the project: decoded (it must be audio), written as a float WAV at its own rate and channels
+    to <pdir>/<sounds>/<owner>/<name>.wav under a name never taken before, with its source and licence required first.
+    Shared by the SFX and Ambience designers."""
     import io
     import numpy as np
     import soundfile as sf
-    import sfx
-    pdir = project_dir(pid)
-    effect = str(q.get('effect') or '').strip().lower()
+    owner = str(owner or '').strip().lower()
     source, licence = str(q.get('source') or '').strip(), str(q.get('licence') or '').strip()
-    if not NAME.match(effect):
-        raise ValueError('effect: a lowercase name of letters, digits and _ (the effect the file belongs to)')
+    if not NAME.match(owner):
+        raise ValueError(f'{what}: a lowercase name of letters, digits and _ (the {what} the file belongs to)')
     if not source or not licence:
         raise ValueError('say where the file comes from (source: the library or who recorded it) and its licence first')
     if not data:
         raise ValueError('the file is empty')
-    if len(data) > MAX_UPLOAD:
-        raise ValueError(f'the file is larger than {MAX_UPLOAD // 2 ** 20} MB')
+    if len(data) > max_bytes:
+        raise ValueError(f'the file is larger than {max_bytes // 2 ** 20} MB')
     try:
         x, fs = sf.read(io.BytesIO(data), dtype='float32', always_2d=True)
     except Exception as exc:
         raise ValueError(f'not an audio file the engine can read (WAV, FLAC, AIFF or OGG): {exc}')
     if not len(x):
         raise ValueError('the file holds no samples')
-    if len(x) / fs > sfx.RECORDED_MAX_S:
-        raise ValueError(f'{len(x) / fs:.0f} s is long for a one-hit effect (at most {sfx.RECORDED_MAX_S:.0f} s): '
-                         f'cut the hit you want first, or bring it as an ambience or a recorded part')
+    if len(x) / fs > max_s:
+        raise ValueError(f'{len(x) / fs:.0f} s is {too_long} (at most {max_s:.0f} s)')
     stem = re.sub(r'[^a-z0-9_]+', '_', os.path.splitext(os.path.basename(str(q.get('filename') or 'take')))[0].lower()).strip('_')[:48] or 'take'
     with ENGINE_LOCK:
-        d = os.path.join(pdir, SOUNDS, effect)
+        d = os.path.join(pdir, sounds, owner)
         os.makedirs(d, exist_ok=True)
         name, i = stem, 2
         while os.path.exists(os.path.join(d, name + '.wav')):
@@ -134,9 +134,20 @@ def upload(pid, data, q):
         path = os.path.join(d, name + '.wav')
         sf.write(path, x, fs, subtype='FLOAT')
     peak = float(np.max(np.abs(x)))
-    return dict(ok=True, file=f'{SOUNDS}/{effect}/{name}.wav'.replace(os.sep, '/'), seconds=round(len(x) / fs, 3),
+    return dict(ok=True, file=f'{sounds}/{owner}/{name}.wav'.replace(os.sep, '/'), seconds=round(len(x) / fs, 3),
                 rate=int(fs), channels=int(x.shape[1]), peak_db=round(float(20 * np.log10(max(peak, 1e-9))), 1),
                 source=source, licence=licence)
+
+
+def listing(pdir, sounds):
+    """Every WAV already under <pdir>/<sounds>/ ({owner: [relative path]}), so a file can be reused."""
+    root, out = os.path.join(pdir, sounds), {}
+    if os.path.isdir(root):
+        for eff in sorted(os.listdir(root)):
+            d = os.path.join(root, eff)
+            if os.path.isdir(d):
+                out[eff] = [f'{sounds}/{eff}/{f}'.replace(os.sep, '/') for f in sorted(os.listdir(d)) if f.lower().endswith('.wav')]
+    return out
 
 
 def render(pid, body):

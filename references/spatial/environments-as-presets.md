@@ -34,6 +34,11 @@ unless you pass `--ambience`.
      scene is a spot, so pair it with a bed. `environment.preset_is_bed` is the one owner of that rule.
    - every layer's `primitive` and keys come from `python scripts/environment.py --primitives`. An unknown name or key is an error.
    - `gain_curve: [[seconds, dB], ...]` changes a layer's level over time; `decorrelate` (0-1) widens a bed.
+   - a real place starts from a recording: `recorded_bed` (an endless bed from random crossfaded segments, stereo kept),
+     `recorded_events` (one-shots scattered in time, level, varispeed, side and distance), with the files at
+     `sounds/ambience/<name>/` and their `source` and `licence`. An ethereal place adds `drone_pad`, `granular_texture` and
+     a `space` (an FDN, optionally a shimmer) on a layer or in `blending`; a biome takes a `recorded` source. All of it,
+     with its research and starting values: `ambience-texture.md`.
 3. **Space preset:** `python scripts/presets.py scaffold spaces <name> --project <dir>` (or `--from hall`). Set `room` (rt60,
    pre-delay, high-frequency decay), `reflections` (ground, side, ceiling, rear), `distance` (falloff, air damping, reverb exponent,
    `pre_delay_law`) and a `character` sentence. Name it in the score: `"space": "<name>"`.

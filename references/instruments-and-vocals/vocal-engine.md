@@ -289,7 +289,7 @@ phrase where the coupling is fully developed. They are never read off the `vibra
   phrase structure only.
 - The phrase's mean level is preserved by construction (±0.35 dB measured), but a contour that is loud early and
   quiet late can still read differently against a bed than the old symmetric arch.
-- Pedalboard (`add_vocal_*`, `apply_vocal_dsp`) is imported on use and needs the skill venv.
+- Pedalboard (`add_vocal_*`, `apply_vocal_dsp`) is imported on use and needs the skill venv. `dsp.space` (off at `mix` 0) is the preset's own FDN hall or shimmer, applied in `render_choir` (`references/spatial/ambience-texture.md`).
 
 ## 12. Compatibility, migration and layers
 
