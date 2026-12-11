@@ -176,8 +176,21 @@ export function createSfxDesigner(cb) {
       h('span', { class: 'sx-way' }, ...WAYS.map(([w, l, t]) => h('span', { class: `sx-w${w === way ? ' on' : ''}`, title: t }, l))));
     const level = h('div', { class: 'sx-level' }, ...LEVEL.map(([k, l, lo, hi, st]) => h('label', {}, l, ' ',
       num(P[k], lo, hi, st, (v) => { if (v == null) delete P[k]; else P[k] = v; changed(false); }))));
-    mid.replaceChildren(head, level, wayEditor(way),
+    mid.replaceChildren(head, level, wayEditor(way), spaceEditor(),
       h('details', { class: 'sx-all' }, h('summary', {}, 'The whole preset'), treeForm(P, { onChange: () => changed(false), openDepth: 1 })));
+  }
+
+  // the effect's own space (texture.space), baked into the hit inside its length; `reverb` stays the mix's send
+  const SPACE = [['mix', 'mix', 0, 1, 0.01], ['rt60_s', 'decay s', 0.1, 60, 0.1], ['hf_ratio', 'top decay', 0.05, 1, 0.05], ['predelay_ms', 'pre-delay ms', 0, 500, 1],
+    ['size', 'size', 0.25, 4, 0.05], ['shimmer_semitones', 'shimmer st', -24, 24, 1], ['shimmer_feedback', 'shimmer fb', 0, 0.9, 0.05], ['low_cut_hz', 'low cut Hz', 0, 2000, 10]];
+  function spaceEditor() {
+    const on = h('input', { type: 'checkbox', checked: !!P.space });
+    on.addEventListener('change', () => { if (on.checked) P.space = { rt60_s: 2.5, mix: 0.3 }; else delete P.space; changed(true); });
+    const sp = P.space;
+    return h('div', { class: 'sx-box' },
+      h('label', { class: 'sx-row', title: 'A feedback-delay-network space (and an optional shimmer) that is part of the sound: a hit in a cave, a whoosh that blooms an octave up. Baked into the hit, within its length; the part\'s reverb send to the project room is separate.' },
+        on, h('b', {}, ' Space of its own'), h('span', { class: 'sub' }, ' (baked into the hit · Length must leave room for the tail)')),
+      sp ? h('div', { class: 'sx-level' }, ...SPACE.map(([k, l, lo, hi, st]) => h('label', {}, l, ' ', num(sp[k], lo, hi, st, (v) => { if (v == null) delete sp[k]; else sp[k] = v; changed(false); })))) : '');
   }
 
   function wayEditor(way) {
@@ -205,6 +218,8 @@ export function createSfxDesigner(cb) {
     };
     const keep = h('input', { type: 'checkbox', checked: !!R.keep_level });
     keep.addEventListener('change', () => { if (keep.checked) R.keep_level = true; else delete R.keep_level; changed(false); });
+    const loop = h('input', { type: 'checkbox', checked: !!R.loop });
+    loop.addEventListener('change', () => { if (loop.checked) R.loop = true; else delete R.loop; changed(false); });
     const rows = R.files.map((f, i) => h('div', { class: `sx-row sx-file${take === i + 1 ? ' on' : ''}` },
       h('button', { class: 'ds-x', title: 'Hear this take', onclick: () => { take = i + 1; drawRight(); drawMid(); hear(); } }, '▶'),
       h('b', {}, `take ${i + 1}`), h('span', { class: 'sub', title: f }, f.split('/').pop()),
@@ -230,6 +245,8 @@ export function createSfxDesigner(cb) {
       h('label', { class: 'sx-row' }, h('span', { class: 'sx-lab' }, 'Link'), field('url', 'where the licence can be read (optional)', 'a URL to the pack or its licence')),
       h('label', { class: 'sx-row', title: 'Off: every take is normalised to the same peak, as the engine does for every effect. On: the files keep their own levels (a library mastered consistently)' },
         keep, ' Keep the files\' own levels'),
+      h('label', { class: 'sx-row', title: 'Off: a hit longer than its file ends in silence. On: it is filled from random segments of every file, joined by equal-power crossfades (a hum, a rumble, a crowd that holds as long as the note)' },
+        loop, ' Fill a long hit seamlessly (loop)'),
       h('div', { class: 'rd-vt' }, 'Takes ', h('span', { class: 'sub' }, '(hit by hit, the score plays them in turn; each is summed to mono and placed by the part)')),
       ...rows, R.files.length ? '' : h('div', { class: 'note' }, 'No file yet: bring one in below.'), drop, reuse);
   }

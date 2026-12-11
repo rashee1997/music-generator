@@ -53,6 +53,9 @@ Routes
   POST /api/project/<p>/ambience/check     {preset}: the engine's problems and the project's rules
   POST /api/project/<p>/ambience/render    {preset, duration_s?, seed?}: {id, parts}; then GET .../ambience/part/<id>/<i>.wav
   POST /api/project/<p>/ambience/save      {preset, overwrite?, assign? | add_track?}: presets/environments/<name>.json
+  POST /api/project/<p>/ambience/upload?environment=&filename=&source=&licence=   a recording (raw body), kept at
+                                           sounds/ambience/<environment>/ (ambience.upload)
+  GET  /api/project/<p>/ambience/sound?file=sounds/...   a recording of the project, to hear it
   POST /api/projects/new                   {name, title}: scaffold a project (setup_project.py) and open it (transfer.py)
   POST /api/project/<p>/midi/inspect?filename=   a MIDI file (raw body): its tracks, tempo, bar and GigaMIDI detectors
   POST /api/project/<p>/midi/apply         {file, tracks:[{index, name, instrument, role, replace?}], offset_beats?, set_tempo?}
@@ -217,6 +220,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._midi_in(parts[2]))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sfx', 'upload']:
             return self._guard(lambda: self._sfx_upload(parts[2]))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['ambience', 'upload']:
+            return self._guard(lambda: self._amb_upload(parts[2]))
         self._guard(lambda: self._post(parts, self._body()))
 
     def _upload(self, pid):
@@ -237,6 +242,15 @@ class Handler(BaseHTTPRequestHandler):
         data = self.rfile.read(n) if n else b''
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, sfxdesign.upload(pid, data, q))
+
+    def _amb_upload(self, pid):
+        """A recording for an ambience or a biome as the raw body; the environment, file name, source and licence in the query."""
+        n = int(self.headers.get('Content-Length') or 0)
+        if n > ambience.MAX_UPLOAD:
+            raise ValueError('the file is too large')
+        data = self.rfile.read(n) if n else b''
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        return self._send(200, ambience.upload(pid, data, q))
 
     def _midi_in(self, pid):
         """A MIDI file as the raw request body (transfer.midi_inspect); its file name in ?filename=."""
@@ -269,6 +283,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, rooms.catalog(parts[2]))
             if parts[3:] == ['ambience', 'catalog'] and parts[1] == 'project':
                 return self._send(200, ambience.catalog(parts[2]))
+            if parts[3:] == ['ambience', 'sound'] and parts[1] == 'project':
+                q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+                return self._send(200, ambience.sound(parts[2], q.get('file')), 'audio/wav')
             if len(parts) == 7 and parts[1] == 'project' and parts[3:5] == ['ambience', 'part']:
                 return self._send(200, ambience.part(parts[2], parts[5], parts[6].removesuffix('.wav')), 'audio/wav')
             if parts[3:] == ['design', 'rooms'] and parts[1] == 'project':

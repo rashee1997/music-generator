@@ -7,6 +7,10 @@ page, checked and rendered by the engine's own environment code.
              writes to stems/components/, so the page can solo, mute and place each part before anything is saved
     save     <project>/presets/environments/<name>.json (a shipped name is refused), backed up to .ui_backups/; the
              preset can replace the environment of a part (`env:<name>`) or start a new environment part
+    upload   a recording (a room tone, a forest at dawn, a field recording from a library) kept at
+             <project>/sounds/ambience/<environment>/, with its source and licence; a recorded_bed / recorded_events /
+             granular_texture layer or a biome `recorded` source plays it (texture.py)
+    sound    one of those files, to hear it in the page
 
 The catalog hands the page the primitives with their parameters and defaults, the layer keys, the call presets and
 the biome generator kinds with their documented numbers, so the editor never keeps a second list.
@@ -26,6 +30,8 @@ from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
 MAX_S = 30.0
+SOUNDS = os.path.join('sounds', 'ambience')      # <project>/sounds/ambience/<environment>/: recordings brought in
+MAX_UPLOAD = 512 * 2 ** 20                       # ten minutes of 24-bit 96 kHz stereo is about 350 MB
 RENDERS = collections.OrderedDict()           # render id -> {pid, sr, parts: [(name, bytes)]}
 _RLOCK = threading.Lock()
 KEEP = 4
@@ -60,6 +66,8 @@ def catalog(pid):
     def run():
         import environment as E
         import presets
+        import sfxdesign
+        import texture
         from biome import schema as BS
         envs = []
         for name, p in sorted(presets.load('environments').items()):
@@ -84,8 +92,31 @@ def catalog(pid):
                        sub={k: list(v) for k, v in BS.SUB.items()}, salience=list(BS.SALIENCE),
                        numbers={k: dict(default=v[0], low=v[1], high=v[2], unit=v[3], doc=v[4]) for k, v in BS.NUMBERS.items()},
                        top_keys=list(BS.TOP_KEYS)),
-            tracks=tracks, duration_s=score.get('duration_s'))
+            tracks=tracks, duration_s=score.get('duration_s'),
+            recorded=list(E.RECORDED), stereo=list(E.STEREO), space_keys=sorted(texture.SPACE_KEYS),
+            sounds=sfxdesign.listing(pdir, SOUNDS), sounds_dir=SOUNDS.replace(os.sep, '/'),
+            max_upload_mb=MAX_UPLOAD // 2 ** 20, max_file_s=texture.MAX_FILE_S)
     return _with_project(pdir, run)
+
+
+def upload(pid, data, q):
+    """q: environment, filename, source, licence -> {ok, file, seconds, rate, channels, peak_db}. The file is decoded and
+    kept as a float WAV at its own rate and channels; the preset is not changed (the designer adds it to a layer)."""
+    import sfxdesign
+    import texture
+    return sfxdesign.store(project_dir(pid), SOUNDS, q.get('environment'), 'environment', data, q, MAX_UPLOAD,
+                           texture.MAX_FILE_S, 'long for one recording: cut it into takes')
+
+
+def sound(pid, rel):
+    """The bytes of a recording under <project>/sounds/ (never a path outside it)."""
+    pdir = os.path.abspath(project_dir(pid))
+    root = os.path.join(pdir, 'sounds')
+    path = os.path.abspath(os.path.join(pdir, str(rel or '')))
+    if not path.startswith(root + os.sep) or not os.path.isfile(path):
+        raise KeyError(f'no recording "{rel}" in this project\'s sounds/')
+    with open(path, 'rb') as f:
+        return f.read()
 
 
 def start(pid, body):

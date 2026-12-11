@@ -33,6 +33,7 @@ A custom script is optional. It may only generate the score JSON; sound and spac
 ├── stems/<track>.wav            # One stem per track, trimmed to where it sounds; stems/stems.json holds each start
 ├── stems/components/<track>__<part>.wav  # an ambience/biome layer, or one sfx hit (<track>__hitNN), as its own editable part
 ├── sounds/sfx/<effect>/<file>.wav       # recorded effects brought in (a library or a recording), played by presets/sfx/<effect>.json "recorded"; never written by a render
+├── sounds/ambience/<env>/<file>.wav     # recorded ambience brought in, played by recorded_bed / recorded_events / granular_texture layers or a biome "recorded" source
 └── STATUS.md                    # Project milestones, decisions, and progress tracking
 ```
 

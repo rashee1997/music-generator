@@ -50,7 +50,7 @@ from phys_core import excite
 
 SR = 44100
 NORMALIZED = ('rain_physical', 'cricket_chorus', 'bird_chorus', 'model_layer', 'noise_bed',
-              'stridulation_bed')   # layers on these start at RMS 0.1 (-20 dBFS), so gain_db is comparable
+              'stridulation_bed', 'recorded_bed', 'granular_texture', 'drone_pad')   # layers on these start at RMS 0.1 (-20 dBFS), so gain_db is comparable
 BED_REF_RMS = 0.25          # the amplitude a noise/stridulation bed is normalized to before gain_db
 
 
@@ -597,6 +597,55 @@ def synth_model_layer(sec, sr=SR, rng=None, voices=None, free=None):
 
 
 from env_engine.calls import synth_animal_call   # noqa: E402  any animal's call as data (env_engine/calls.py)
+import texture  # noqa: E402  recordings, granular clouds, drones and the FDN space (texture.py, shared with sfx and vocals)
+
+
+def _recordings(files, sr):
+    if not files:
+        raise ValueError('a recorded layer needs "files" (sounds/ambience/<environment>/<file>.wav)')
+    return [texture.load(p, sr) for p in files]
+
+
+def synth_recorded_bed(sec, sr=SR, rng=None, files=None, source='', licence='', url='', segment_s=(4.0, 9.0), crossfade_s=1.5):
+    """A recorded ambience as an endless stereo bed: random segments of the files joined with equal-power crossfades, no
+    segment twice in a row, so a short take never loops audibly (texture.TextureStream). Keeps the recording's stereo;
+    source and licence are required. segment_s and crossfade_s are starting values."""
+    return texture.shuffle_bed(_recordings(files, sr), sec, sr, rng, segment_s=segment_s, crossfade_s=crossfade_s)
+
+
+def synth_recorded_events(sec, sr=SR, rng=None, files=None, source='', licence='', url='', rate_per_min=6.0,
+                          level_range_db=(-6.0, 0.0), varispeed_cents=(-100.0, 100.0), pan=(-0.9, 0.9), distance_m=(5.0, 40.0),
+                          min_gap_s=0.5, temp_c=None, rh=None):
+    """Recorded one-shots (a call, a branch, a distant bell) scattered at Poisson times, each with its own level, varispeed,
+    side and distance (1/r and ISO 9613-1 air). Starting values: 6 a minute, +-1 semitone, 5-40 m."""
+    return texture.scatter(_recordings(files, sr), sec, sr, rng, rate_per_min=rate_per_min, level_range_db=level_range_db,
+                           varispeed_cents=varispeed_cents, pan=pan, distance_m=distance_m, min_gap_s=min_gap_s,
+                           temp_c=temp_c, rh=rh)
+
+
+def synth_granular_texture(sec, sr=SR, rng=None, files=None, source='', licence='', url='', band_hz=(400.0, 6000.0),
+                           grain_ms=(40.0, 120.0), density_hz=30.0, pitch_semitones=(0.0,), jitter_cents=8.0, scan=0.25,
+                           position_jitter_s=0.4, spread=0.8, reverse=0.0):
+    """An asynchronous granular cloud of a recording (files) or, without one, of band noise (band_hz): a shimmering air,
+    a frozen choir, a halo. Grains 10-100 ms are the documented range (Roads; Truax); the rest are starting values."""
+    rng = rng if rng is not None else np.random.default_rng(0)
+    if files:
+        src = np.concatenate([r.mean(axis=1) for r in _recordings(files, sr)])
+    else:
+        src = texture.band_noise(max(float(sec), 8.0), sr, rng, tuple(band_hz))
+    return texture.granulate(src, sec, sr, rng, grain_ms=tuple(grain_ms) if isinstance(grain_ms, list) else grain_ms,
+                             density_hz=density_hz, pitch_semitones=pitch_semitones, jitter_cents=jitter_cents, scan=scan,
+                             position_jitter_s=position_jitter_s, spread=spread, reverse=reverse)
+
+
+def synth_drone_pad(sec, sr=SR, rng=None, root_hz=110.0, ratios=(1.0, 1.5, 2.0, 3.0), voices=3, detune_cents=7.0, harmonics=6,
+                    tilt_db_oct=-9.0, breathe_hz=(0.03, 0.12), breathe_depth=0.6, drift_cents=4.0, spread=0.7):
+    """Sustained, breathing partials (ratios of root_hz, each sung by detuned voices with their own slow swell and
+    drift): the held layer of an ethereal bed. Every default is a starting value."""
+    return texture.drone(sec, sr, rng, root_hz=root_hz, ratios=ratios, voices=voices, detune_cents=detune_cents,
+                         harmonics=harmonics, tilt_db_oct=tilt_db_oct, breathe_hz=tuple(breathe_hz),
+                         breathe_depth=breathe_depth, drift_cents=drift_cents, spread=spread)
+
 
 PRIMITIVES = {
     'animal_call': synth_animal_call,
@@ -605,7 +654,11 @@ PRIMITIVES = {
     'formant_babble': synth_formant_babble, 'doppler_sweep': synth_doppler_sweep, 'rain_physical': synth_rain,
     'cricket_chorus': synth_cricket_chorus, 'bird_chorus': synth_bird_chorus, 'voice_bouts': synth_voice_bouts,
     'syllable_bouts': synth_syllable_bouts, 'model_layer': synth_model_layer,
+    'recorded_bed': synth_recorded_bed, 'recorded_events': synth_recorded_events,
+    'granular_texture': synth_granular_texture, 'drone_pad': synth_drone_pad,
 }
+RECORDED = ('recorded_bed', 'recorded_events', 'granular_texture')   # primitives that read files (source and licence required)
+STEREO = ('recorded_bed', 'recorded_events', 'granular_texture', 'drone_pad')   # primitives that return (n, 2)
 ALIASES = {   # older names that still work
     'canopy_birds': 'fm_chirp_cluster', 'tropical_birds': 'fm_chirp_cluster', 'birds': 'fm_chirp_cluster',
     'birdsong': 'fm_chirp_cluster', 'rain_drops': 'impulse_cluster', 'rain': 'impulse_cluster', 'water_drip': 'impulse_cluster',
@@ -617,11 +670,11 @@ ALIASES = {   # older names that still work
 }
 # keys the renderer itself reads from a layer (the rest must be the primitive's own parameters)
 LAYER_KEYS = {'name', 'primitive', 'type', 'kind', 'gain_db', 'gain_curve', 'spatial', 'decorrelate', 'decorrelate_radius',
-              'trajectory', 'pan', 'normalize', 'diffuse', 'atmosphere', 'physical', 'species'}
-BLENDING_KEYS = {'high_pass_hz', 'vocal_pocket_notch_hz', 'vocal_pocket_notch_db', 'target_lufs', 'overall_gain_db'}
+              'trajectory', 'pan', 'normalize', 'diffuse', 'atmosphere', 'physical', 'species', 'space', 'width'}
+BLENDING_KEYS = {'high_pass_hz', 'vocal_pocket_notch_hz', 'vocal_pocket_notch_db', 'target_lufs', 'overall_gain_db', 'space'}
 KINDS = ('bed', 'spot')         # bed: steady, wide, nothing recognisable in it. spot: an event with a place of its own
 EVENT_PRIMITIVES = {'animal_call', 'fm_chirp_cluster', 'impulse_cluster', 'cricket_chorus', 'bird_chorus', 'voice_bouts', 'syllable_bouts',
-                    'doppler_sweep'}
+                    'doppler_sweep', 'recorded_events'}
 EVENT_RADIUS = 0.86             # allpass radius for decorrelating spots / event primitives: short ring, so syllables stay clean
 BED_RADIUS = 0.985
 
@@ -640,8 +693,9 @@ def resolve_primitive(lyr):
     return prim if prim in PRIMITIVES else ALIASES.get(prim)
 
 
-def layer_problems(lyr):
-    """Plain-language problems of one layer: unknown primitive, keys no primitive reads, bad kind or gain_curve."""
+def layer_problems(lyr, source=None):
+    """Plain-language problems of one layer: unknown primitive, keys no primitive reads, bad kind or gain_curve, a
+    recording without its source, licence or file (`source` is the preset's file, to find files relative to it)."""
     prim = lyr.get('primitive') or lyr.get('type') or 'noise_bed'
     label = f'layer "{lyr.get("name", prim)}"'
     canon = resolve_primitive(lyr)
@@ -659,6 +713,14 @@ def layer_problems(lyr):
     if canon == 'model_layer':
         import sound_model
         out += [f'{label}: {p}' for p in sound_model.problems(dict(seconds=1.0, voices=lyr.get('voices') or sound_model.DEFAULT_VOICES))]
+    if canon in RECORDED and (canon != 'granular_texture' or lyr.get('files')):
+        files = lyr.get('files')
+        out += texture.provenance_problems(label, files, lyr.get('source'), lyr.get('licence'),
+                                           texture.resolve(files if isinstance(files, list) else [], source))
+    if lyr.get('space') is not None:
+        out += texture.space_problems(lyr['space'], f'{label}.space')
+    if lyr.get('width') is not None and not (isinstance(lyr['width'], (int, float)) and 0.0 <= lyr['width'] <= 2.0):
+        out.append(f'{label}.width: a number from 0 (mono) to 2 (wider than recorded); 1 keeps the stereo as it is')
     if 'kind' in lyr and lyr['kind'] not in KINDS:
         out.append(f'{label}: kind "{lyr["kind"]}" must be one of {KINDS}')
     gc = lyr.get('gain_curve')
@@ -706,10 +768,12 @@ def preset_problems(cfg):
         return out
     out = []
     for lyr in cfg.get('layers', []):
-        out += layer_problems(lyr)
+        out += layer_problems(lyr, cfg.get('_source'))
     bad = sorted(k for k in cfg.get('blending', {}) if k not in BLENDING_KEYS)
     if bad:
         out.append(f'blending key(s) {bad} are never read. Valid: {", ".join(sorted(BLENDING_KEYS))}')
+    if (cfg.get('blending') or {}).get('space') is not None:
+        out += texture.space_problems(cfg['blending']['space'], 'blending.space')
     return out
 
 
@@ -883,7 +947,7 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
     rng = np.random.default_rng(0) if rng is None else rng
     n = int(duration_s * sr) if n is None else int(n)
     prim = lyr.get('primitive') or lyr.get('type', 'noise_bed')
-    _complain(layer_problems(lyr))         # project mode stops here; legacy mode prints and carries on
+    _complain(layer_problems(lyr, cfg.get('_source')))   # project mode stops here; legacy mode prints and carries on
     canon = resolve_primitive(lyr) or 'noise_bed'
     fn = PRIMITIVES[canon]
     gain_db = float(lyr.get('gain_db', -18.0))
@@ -895,7 +959,15 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
         kw = calls.resolve(kw['call'], kw)
     if canon in ('cricket_chorus', 'animal_call') and 'temp_c' not in kw:   # cold-blooded callers follow the air
         kw['temp_c'] = float((lyr.get('atmosphere') or cfg.get('atmosphere') or {}).get('temp_c', 20.0))
+    if canon == 'recorded_events':                      # each event's own distance goes through the preset's air
+        atm0 = lyr.get('atmosphere') or cfg.get('atmosphere') or {}
+        kw.setdefault('temp_c', _opt(atm0.get('temp_c')))
+        kw.setdefault('rh', _opt(atm0.get('rh')))
+    if canon in RECORDED and kw.get('files'):
+        kw['files'] = texture.resolve(kw['files'], cfg.get('_source'))
     mono = fn(duration_s, sr, rng, **kw)
+    if np.ndim(mono) == 2:                 # a recording, a cloud or a drone: already stereo
+        return _stereo_layer(mono, lyr, cfg, canon, sr, n, gain_lin)
     if len(mono) != n:                     # a primitive's own rounding can land 1 sample off duration_s*sr
         mono = np.pad(mono, (0, n - len(mono))) if len(mono) < n else mono[:n]
 
@@ -954,8 +1026,42 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
     else:
         pan_val = float(lyr.get('pan', 0.0))
         stereo_layer = _pan_stereo(mono, pan_val)
-        
+    if lyr.get('space'):
+        stereo_layer = texture.space(stereo_layer, sr, lyr['space'])
     return stereo_layer
+
+
+def _stereo_layer(x, lyr, cfg, canon, sr, n, gain_lin):
+    """A layer whose primitive is stereo (a recording, a granular cloud, a drone): its own stereo is kept; level,
+    gain_curve, distance air, width (mid/side: 0 mono, 1 as recorded) and a balance toward `pan` / spatial.azimuth.
+    A recording already holds its room, so it gets no space unless the layer asks for one."""
+    x = np.asarray(x, np.float32)
+    x = np.pad(x, ((0, max(0, n - len(x))), (0, 0)))[:n]
+    nrm = lyr.get('normalize')
+    do_norm = canon in NORMALIZED if nrm is None else (nrm.strip().lower() not in ('none', 'off', 'raw')
+                                                       if isinstance(nrm, str) else bool(nrm))
+    if do_norm:
+        x = x / max(1e-9, float(np.sqrt(np.mean(x.astype(np.float64) ** 2)))) * 0.1
+    x = x * gain_lin
+    gc = lyr.get('gain_curve')
+    if gc:
+        x *= (10.0 ** (np.interp(np.arange(n) / sr, [p[0] for p in gc], [p[1] for p in gc]) / 20.0)).astype(np.float32)[:, None]
+    sp = lyr.get('spatial', {}) or {}
+    dist = max(0.5, float(sp.get('distance', 1.0)))
+    atm = lyr.get('atmosphere') or cfg.get('atmosphere')
+    if dist > 1.0 and canon != 'recorded_events':      # events carry their own distances
+        x = airabs.apply(x, dist - 1.0, temp_c=_opt((atm or {}).get('temp_c')), rh=_opt((atm or {}).get('rh')), sr=sr)
+    w = float(lyr.get('width', 1.0))
+    if w != 1.0:
+        mid, side = 0.5 * (x[:, 0] + x[:, 1]), 0.5 * (x[:, 0] - x[:, 1]) * w
+        x = np.stack([mid + side, mid - side], axis=1)
+    p = np.sin(np.radians(float(sp['azimuth']))) if 'azimuth' in sp else float(lyr.get('pan', 0.0))
+    if p:                                  # balance: the far side falls, the near side stays (equal power at the centre)
+        a = (np.clip(p, -1.0, 1.0) + 1.0) * np.pi / 4.0
+        x = x * (np.array([np.cos(a), np.sin(a)], np.float32) * np.sqrt(2.0)).clip(0.0, 1.0)
+    if lyr.get('space'):
+        x = texture.space(x, sr, lyr['space'])
+    return x.astype(np.float32)
 
 
 def _layer_parts(cfg, duration_s=30.0, sr=SR, seed=42, n=None):
@@ -999,6 +1105,9 @@ def _blend(cfg, x, sr=SR):
         g_notch = 10.0 ** (notch_db / 20.0)
         x[:, 0] = (1.0 - g_notch) * signal.lfilter(b, a, x[:, 0]) + g_notch * x[:, 0]
         x[:, 1] = (1.0 - g_notch) * signal.lfilter(b, a, x[:, 1]) + g_notch * x[:, 1]
+
+    if blend.get('space'):                 # one shared space for the whole place: linear, so each part gets it too
+        x = texture.space(x, sr, blend['space']).astype(np.float64)
 
     # Target loudness or gain scaling from preset
     target_lufs = blend.get('target_lufs')

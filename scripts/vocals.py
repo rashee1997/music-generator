@@ -88,6 +88,12 @@ def render_choir(events, sr=44100, voices=5, spread_cents=9.0, pan_width=0.45, v
     else:
         res = _ensemble.render(events, sr, cfg, seed=seed, hum=bool(cfg.get('hum')), stems=True)
         out, info = res
+    sp = (cfg.get('dsp') or {}).get('space')
+    if sp and float(sp.get('mix', 0.3)) > 0:              # the preset's own space: a hall, a cathedral, a shimmer halo
+        import texture
+        pad = int(min(float(sp.get('rt60_s', 3.0)), 10.0) * sr)   # room for the tail to fall 60 dB after the last note
+        out = texture.space(np.pad(out, ((0, pad), (0, 0))), sr, sp)
+        info['report']['space'] = {k: sp[k] for k in sorted(sp)}
     info['report']['warnings'] = warn
     return (out, info) if return_stems else out
 

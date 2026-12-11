@@ -1,0 +1,82 @@
+{
+  "name": "ethereal_veil",
+  "description": "An ethereal, unplaceable space: a breathing drone, a halo of granular air an octave and a fifth above, a far wind floor, all in one long shimmering wash (example: copy into your project's presets/environments/ and tune it; every number is a starting value, not auditioned). Add a recorded_bed layer with your own recording (sounds/ambience/<name>/) to ground it in a real place.",
+  "character": "A held breath in a cathedral that is not there: soft partials that swell and drift, glittering air above them, and a tail that climbs an octave as it fades.",
+  "atmosphere": {
+    "temp_c": 12,
+    "rh": 70
+  },
+  "layers": [
+    {
+      "name": "drone",
+      "primitive": "drone_pad",
+      "kind": "bed",
+      "gain_db": -26.0,
+      "root_hz": 98.0,
+      "ratios": [
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        4.5
+      ],
+      "voices": 3,
+      "detune_cents": 9.0,
+      "tilt_db_oct": -10.0,
+      "breathe_hz": [
+        0.025,
+        0.08
+      ],
+      "breathe_depth": 0.7
+    },
+    {
+      "name": "halo",
+      "primitive": "granular_texture",
+      "kind": "bed",
+      "gain_db": -34.0,
+      "band_hz": [
+        1800.0,
+        9000.0
+      ],
+      "grain_ms": [
+        60.0,
+        140.0
+      ],
+      "density_hz": 24.0,
+      "pitch_semitones": [
+        0,
+        7,
+        12
+      ],
+      "scan": 0.05,
+      "spread": 0.95
+    },
+    {
+      "name": "wind_floor",
+      "primitive": "noise_bed",
+      "kind": "bed",
+      "gain_db": -36.0,
+      "low_hz": 120.0,
+      "high_hz": 1400.0,
+      "decorrelate": 0.9,
+      "spatial": {
+        "distance": 30
+      }
+    }
+  ],
+  "blending": {
+    "high_pass_hz": 40,
+    "space": {
+      "rt60_s": 7.0,
+      "hf_ratio": 0.6,
+      "predelay_ms": 40,
+      "size": 1.6,
+      "mix": 0.55,
+      "shimmer_semitones": 12,
+      "shimmer_feedback": 0.5,
+      "shimmer_passes": 2,
+      "low_cut_hz": 150
+    },
+    "overall_gain_db": -22.0
+  }
+}

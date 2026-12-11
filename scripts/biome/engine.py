@@ -141,6 +141,9 @@ class Biome:
             place = g.get('spatial') or {}
             coupled = int((((preset.get('spatial_coupling') or {}).get('field')) or {}).get('emitters', 12))
             n = int(place.get('emitters', coupled if hoa else 2)) if place.get('field') else 1
+            if g.get('kind') == 'recorded':               # files relative to the project that holds the preset
+                import texture
+                g = dict(g, _paths=texture.resolve(g.get('files') or [], preset.get('_source')))
             gens = [generators.build(g if n == 1 else dict(g, name=f'{g["name"]}/e{i}'), self._ctx(g)) for i in range(n)]
             self._add(gens, place, g, g.get('medium'))
         for f in preset.get('fauna') or []:

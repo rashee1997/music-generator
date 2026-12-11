@@ -809,7 +809,7 @@
     },
     "dsp": {
       "type": "object",
-      "description": "pedalboard polish: highpass_hz, presence, air, compressor, saturation_db, chorus, harmonies, intensity",
+      "description": "pedalboard polish: highpass_hz, presence, air, compressor, saturation_db, chorus, harmonies, intensity; space: the preset's own feedback-delay-network space and shimmer (texture.space: rt60_s, hf_ratio, mix, predelay_ms, size, diffusion, shimmer_semitones, shimmer_feedback, shimmer_passes, low_cut_hz)",
       "properties": {
         "highpass_hz": {
           "type": "number"

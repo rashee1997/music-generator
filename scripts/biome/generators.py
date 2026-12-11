@@ -477,7 +477,28 @@ class ModalField(Generator):
         return self._train(self.bank, pos, np.zeros(n_ev, int), scale)
 
 
-KINDS = {'turbulence': Turbulence, 'particulate_impacts': Particulate, 'modal_field': ModalField}
+class Recorded(Generator):
+    """A recording as a source of the world: random segments of the files with equal-power crossfades (texture.py), summed
+    to mono, brought to unit RMS and scaled to `level_db_spl` at 1 m (re 20 uPa). The biome then places it like any other
+    source (1/r, the medium's air, its azimuth). The level is the recordist's stated or measured SPL, or a starting value;
+    a recording's own room and stereo are not kept here (use a layers preset's recorded_bed to keep them)."""
+    kind = 'recorded'
+
+    def __init__(self, cfg, ctx):
+        super().__init__(cfg, ctx)
+        import texture
+        paths = cfg.get('_paths') or texture.resolve(cfg.get('files') or [])
+        srcs = [texture.load(p, self.sr) for p in paths]
+        rms = math.sqrt(sum(float(np.sum(np.square(s, dtype=np.float64))) for s in srcs) / max(1, sum(s.size for s in srcs)))
+        self.scale = 20e-6 * 10.0 ** (float(cfg['level_db_spl']) / 20.0) / max(rms, 1e-12)
+        seg = cfg.get('segment_s', [4.0, 9.0])
+        self.stream = texture.TextureStream(srcs, self.sr, self.rng, segment_s=seg, crossfade_s=float(cfg.get('crossfade_s', 1.5)))
+
+    def _block(self):
+        return self.stream.take(self.B).astype(np.float64).mean(axis=1) * self.scale
+
+
+KINDS = {'turbulence': Turbulence, 'particulate_impacts': Particulate, 'modal_field': ModalField, 'recorded': Recorded}
 
 
 def build(cfg, ctx):

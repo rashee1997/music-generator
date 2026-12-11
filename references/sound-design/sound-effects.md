@@ -131,7 +131,9 @@ licence before a file comes into a project, and keep the pack's own terms on red
 DAW export leave it. Several files are takes, played round robin hit by hit (hit i plays file (seed + i − 1) mod n), the
 variation a library's numbered takes are made for. A take is summed to mono like every one-hit effect (the part's
 spatial places it), peak-normalised unless `keep_level`, cut with a 10 ms fade when its note is shorter and padded with
-silence when it is longer. A file that already carries a room is a recorded part: give it a low `reverb` send rather
+silence when it is longer, or with `"loop": true` filled from random segments of every file with equal-power
+crossfades (a hum or a rumble that holds). Any preset may carry a `space` (an FDN, optionally a shimmer:
+`references/spatial/ambience-texture.md`) baked into the hit within its length; `reverb` stays the mix's send. A file that already carries a room is a recorded part: give it a low `reverb` send rather
 than a second room. It renders as a stem and every hit as a component, like any effect.
 
 The mixer UI holds the rest of the loop:
