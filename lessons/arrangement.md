@@ -91,4 +91,13 @@ lessons:
   fix: 'Keep the arrangement as the source of the theme and form; write only the tension parts in direction/notes.json with "into": "scores/<base>.json"; build arrange.py -> (harmony_fit as the original did) -> notes_plan.py build. Bars follow the score''s meter_plan. In the declared tense windows harmony_fit, the roughness ceiling and harmonic_resolution_feel keep the clash.'
   avoid: Rewriting a whole arranged score into notes.json, or a cluster in every section to raise a number.
   evidence: 'projects/antigravity_vsco: Singularity 14% -> 100%, Debris 0% -> 83%, Weightless and Drift 0% before and after.'
+- id: A12
+  title: octave and unison doublings at one distance thicken into a mass, not a depth
+  keywords: [doubling, unison, octave, layering, weight, fusing, mass, section size]
+  symptom: a climax is loud and wide but the parts cannot be told apart, and adding another doubled section only makes it blunter
+  cause: 'weight is bought with copies: 76% of the celli+bass simultaneous slots are the octave, violins and violas share the same pitches on 54 slots, and 9-14 parts sound at once at neighbouring azimuths and identical radius, so they fuse'
+  check: 'per section: count simultaneous parts, and how many pairs are unison/octave; a doubled pair whose azimuths differ by under ~15 deg and whose distance is equal cannot be heard as two players'
+  fix: keep the doubling only where it must be heard as one bigger section; instead of a third copy, move the copy back in radius, thin it rhythmically, or give it a different articulation so the ear separates it by depth and envelope
+  avoid: answering 'it sounds small' with one more unison layer at the same seat
+  evidence: jaguar_vsco 2026-12-11
 ---

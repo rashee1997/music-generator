@@ -51,5 +51,32 @@ fetched for ares either, so this piece uses no woodwind/key patches.
 - `composer_brief.py check --score`: PASS (hook on jag_celli_marc bar 9, beat 32; pedal/bed tracks in `copy_ok`).
 - `presets.py validate`: all presets have their required keys.
 - `preflight_lint.py`: 0 FAIL. WARNs inherited from the SF2 score (note collisions, parallel fifths, orch.range on horns_sus, tempo-map span) — see render log.
-- `pipeline.py --max-attempts 5`: pending.
+- `pipeline.py --max-attempts 5`: ran 2026-12-11; stems 0 FAIL, mix written (82.5 s, -16.3 LUFS, -1.50 dBTP), master v01 certified.
+  The run was stopped by the user during stage 5b, so the 7.1.4 deliverable was never written.
 - `listen.py`: measurements only. Nothing was heard; no ear claim.
+
+## Spatial review: why this cue is a wall of sound, not a room (2026-12-11)
+
+The critique is right: strong epic scale and immersion, only moderate pinpoint localization. Measured, not guessed:
+
+- **One depth plane.** `spatial.distance` is 3.30 m on 15 parts and 3.52 m on 5 (spread 0.22 m). Every stem therefore
+  gets the same air damping (`space.distance.air_damping 0.45`, `min_cutoff 2200`), the same pre-delay law
+  (`base_ms 14` + 2.5 ms/m) and the same wet/dry. Distance is the strongest localization cue in the engine and it is constant.
+- **Vertical is three shelves.** Elevations are only 0 / 18 / 34 deg (13 / 5 / 3 parts), and `immersive.height_by_role`
+  adds 0-38 more by role. SP02 already warns that 20-35 deg reads as ear-level in dense passages.
+- **Azimuth without separation.** 20 parts on a 280 deg arc but with five duplicated azimuths (-90, -60, -30, 60, 110);
+  `widen_by_role` adds 0.2-0.4 width to pad/chord/counter, and VSCO is `recorded_wet` so each part keeps a recorded
+  stereo pair. A 1-2 m wide stereo source cannot be pointed at, however it is panned.
+- **One room over everything.** 14 stems send 0.08-0.20 into the single 1.4 s forest room, so the diffuse field is uniform
+  and it outweighs the small direct-field differences.
+- **The bed is inverted.** `forest_night` has no `spatial` block (plain pan) and `binaural.bed: false`, so the tree/insect
+  bed is a near, wide, plain-panned element - and it is the stem carrying the sub. The farthest thing in the scene is mixed
+  as the nearest.
+- **Weight is bought with copies.** 50 of 66 celli+bass simultaneous slots are the octave; violins and violas share the
+  same pitches on 54 slots; 9-14 parts sound at once at neighbouring azimuths and identical radius, so they fuse.
+- **The deliverable itself:** `immersive.engine hoa_bus`, order 5, decoded to `stereo_bs775`. Low-order Ambisonics in
+  stereo is diffuse by construction: it buys scale and immersion, and it inherently blunts pinpoint localization.
+  That trade is a design decision, not a bug - if pinpoint matters, the stereo master must not be the HOA decode.
+
+Lessons added: `SP06` (one distance = one depth plane) and `A12` (octave/unison doublings at one distance fuse into a mass).
+`lessons.py check`: 95 lessons, 0 problems. Not yet applied to the score.
