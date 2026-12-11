@@ -493,6 +493,7 @@ async function loadProjects(selectId) {
         `${p.title}${p.title !== p.name ? ` (${p.name})` : ''}${p.has_stems ? '' : ' · notes only'}${p.in_skill ? '' : ' · external'}`))) : null;
     }));
   if (selectId) sel.value = selectId;
+  requestAnimationFrame(fitBar);
 }
 
 async function openProject(pid, score) {
@@ -532,7 +533,6 @@ async function openProject(pid, score) {
     $('title').textContent = S.title || S.name;
     $('meta').textContent = [S.key && `${S.key} ${S.mode || ''}`, S.bpm && `${S.bpm} bpm`, S.duration_s && fmt(S.duration_s),
       `${S.tracks.length} parts`, S.path].filter(Boolean).join(' · ');
-    requestAnimationFrame(fitBar);
     const w = S.warnings || [];
     $('warn').textContent = w.length ? `⚠ ${w.length}` : ''; $('warn').title = w.join('\n');
     const hasStems = S.tracks.some((t) => t.stem);
@@ -540,6 +540,7 @@ async function openProject(pid, score) {
     renderTransport(); mixerView && mixerView.build();
     $('mode').textContent = audio.mode === 'stems' ? 'Stems' : 'Sketch (notes)';
     $('mode').title = audio.mode === 'stems' ? 'Playing the rendered stems through the preview chain' : 'No stems yet: a simple sketch of each part from its notes. Render to hear the real instruments.';
+    requestAnimationFrame(fitBar);
   } catch (e) { toast(e.message, true); console.error(e); }
   setBusy(null);
 }

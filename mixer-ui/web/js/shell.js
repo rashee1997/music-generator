@@ -30,12 +30,13 @@ export function createShell(ws, onLayout) {
 
   // The bar never scrolls: when it does not fit, the least needed controls move, in this order, into the ⋯ menu (the
   // same elements, so their handlers and state go with them) and come back when there is room again.
-  const OVERFLOW = ['meterbox', 'mode', 'metro', 'ab', 'route', 'redo', 'undo', 'master', 'score', 'brand', 'stop', 'project', 'render'];
+  const OVERFLOW = ['meterbox', 'mode', 'metro', 'ab', 'route', 'redo', 'undo', 'banksbtn', 'gatebtn', 'master', 'score', 'brand', 'stop', 'project', 'render', 'designmenu', 'layoutmenu'];
   const ovfHome = new Map();
   function fitBar() {
     const bar = $('bar'), box = $('ovf');
     if (!bar || !box) return;
     const el = (k) => (k === 'meterbox' ? bar.querySelector('.meterbox') || box.querySelector('.meterbox') : k === 'brand' ? document.querySelector('.brand') : $(k));
+    for (const s of bar.querySelectorAll('.sep')) s.hidden = false;
     for (const k of [...OVERFLOW].reverse()) {                      // everything home first, in reverse order
       const e = el(k), home = ovfHome.get(k);
       if (e && home && e.parentNode === box) home.parentNode.insertBefore(e, home);
@@ -46,6 +47,14 @@ export function createShell(ws, onLayout) {
       if (!ovfHome.has(k)) { const mark = document.createComment(k); e.parentNode.insertBefore(mark, e); ovfHome.set(k, mark); }
       box.appendChild(e);
     }
+    // hide any separator that has no visible control before it in its group
+    let sawCtl = false;
+    for (const c of bar.children) {
+      if (c.hidden || c.classList.contains('grow')) continue;
+      if (c.classList.contains('sep')) { c.hidden = !sawCtl; sawCtl = false; }
+      else sawCtl = true;
+    }
+    bar.scrollLeft = 0;
     // in the menu they keep the bar's left-to-right order
     const moved = [...box.children].sort((a, b) => {
       const ka = OVERFLOW.find((k) => el(k) === a), kb = OVERFLOW.find((k) => el(k) === b);
@@ -79,7 +88,7 @@ export function createShell(ws, onLayout) {
   document.addEventListener('click', (e) => { for (const d of menus()) if (d.open && !d.contains(e.target)) d.open = false; });
   for (const d of menus()) d.addEventListener('toggle', () => {
     if (!d.open) return;
-    for (const o of menus()) if (o !== d) o.open = false;
+    for (const o of menus()) if (o !== d && !o.contains(d)) o.open = false;
     const b = d.querySelector('.menubody'), s = d.querySelector('summary').getBoundingClientRect();
     b.style.top = `${s.bottom + 4}px`; b.style.left = '0px'; b.style.maxHeight = `${window.innerHeight - s.bottom - 12}px`;
     const w = b.offsetWidth; b.style.left = `${Math.max(6, Math.min(s.left, window.innerWidth - w - 6))}px`;
