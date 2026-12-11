@@ -208,7 +208,7 @@ function drawSpeakers() {
 function selectRig(name) {
   st.rigName = name || null;
   localStorage.setItem('mixer.rig', st.rigName || '');
-  audio.setRig(rigSpec()); drawSpeakers(); computeMess(); renderPanel();
+  requestAnimationFrame(() => audio.setRig(rigSpec())); drawSpeakers(); computeMess(); renderPanel();
   const L = rigLayout();
   $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${L ? ` · on ${L.label} (${L.name})` : ''}`;
 }
@@ -817,7 +817,11 @@ function modal(title, body, okText) {
 function tick() {
   const t = audio.position();
   $('time').textContent = fmt(t);
-  if (st.S && (audio.playing || t !== tick.last)) { tick.last = t; refreshMotion(); tickTransport(); if (editor && view.dock && view.tab === 'editor') editor.draw(); }
+  if (st.S && (audio.playing || t !== tick.last)) {
+    tick.last = t;
+    if (performance.now() - (tick.motionAt || 0) > 66) { tick.motionAt = performance.now(); refreshMotion(); }
+    tickTransport(); if (editor && view.dock && view.tab === 'editor') editor.draw();
+  }
   if (st.S) {
     timeline.meters((n) => audio.meter(n), stepMeter, drawMeter);
     if (view.dock && view.tab === 'mixer') mixerView.update();

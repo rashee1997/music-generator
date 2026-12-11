@@ -267,11 +267,15 @@ export class AudioEngine {
 
   setRoute(route) { this.route = route; this.rebuildAll(); }
 
+  rebuilding = false;
   rebuildAll() {
+    if (this.rebuilding) return;
     const pos = this.position(), was = this.playing;
     if (was) this.pause();
+    this.rebuilding = true;
     this.buildMaster();
     for (const t of this.session.tracks) this.buildTrack(t);
+    this.rebuilding = false;
     if (was) this.play(pos);
   }
 
@@ -474,7 +478,8 @@ export class AudioEngine {
 
   // ---------------------------------------------------------------- transport
   async play(from = this.pos0) {
-    // never "start before rendering": if stems are still decoding, wait for them first
+    // never "start before rendering": wait out a graph rebuild and stem decode first
+    for (let i = 0; i < 200 && this.rebuilding; i++) await new Promise((r) => setTimeout(r, 10));
     if (this.mode === 'stems' && this.session) {
       const missing = this.session.tracks.some((t) => t.stem && !t.audio && !this.buffers.has(t.name));
       if (missing) { try { await this.loadStems(); } catch (e) { console.warn('stems', e); } }
