@@ -1,5 +1,5 @@
 {
- "stamp": "20261211T113136",
+ "stamp": "20261211T154417",
  "project": "jaguar_vsco",
  "level": "WARN",
  "sources": {
@@ -19,11 +19,16 @@
   ],
   "stems": "21 processed stems from .cache/mix",
   "master": "out\\_draft_jaguar_vsco.wav",
-  "verdict": "2026-12-11T07:31:15Z"
+  "verdict": "2026-12-11T12:15:25Z"
  },
  "binding": [],
  "advisory": [
   {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
    "row": "stem.dropout",
    "value": 0.0,
    "unit": ""
@@ -44,6 +49,56 @@
    "unit": ""
   },
   {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
    "row": "stem.dropout",
    "value": 0.0,
    "unit": ""
@@ -62,6 +117,26 @@
    "row": "stem.tick",
    "value": 0.0,
    "unit": ""
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
   },
   {
    "row": "stem.dc",
@@ -79,109 +154,14 @@
    "unit": ""
   },
   {
-   "row": "stem.dc",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.edge",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
    "row": "stem.tick",
    "value": 0.0,
-   "unit": ""
+   "unit": "rho"
   },
   {
-   "row": "stem.dropout",
+   "row": "stem.flatness",
    "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.cut",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.edge",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.tick",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.dc",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.edge",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.tick",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.dropout",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.cut",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.edge",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.tick",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.dropout",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.cut",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.edge",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.tick",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.dc",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.edge",
-   "value": 0.0,
-   "unit": ""
-  },
-  {
-   "row": "stem.tick",
-   "value": 0.0,
-   "unit": ""
+   "unit": "flatness"
   },
   {
    "row": "stem.dc",
@@ -219,6 +199,36 @@
    "unit": ""
   },
   {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
    "row": "stem.dc",
    "value": 0.0,
    "unit": ""
@@ -232,12 +242,262 @@
    "row": "stem.tick",
    "value": 0.0,
    "unit": ""
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": "rho"
+  },
+  {
+   "row": "stem.flatness",
+   "value": 0.0,
+   "unit": "flatness"
   }
  ],
  "domains": {
   "run": [],
   "skipped": {
-   "stems": 42
+   "stems": 94
   }
  },
  "model": {

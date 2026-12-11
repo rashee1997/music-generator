@@ -16,14 +16,14 @@
     "environment": -16.5
   },
   "widen_by_role": {
-    "pad": 0.12,
-    "chord": 0.1,
-    "counter": 0.04,
-    "arp": 0.2,
+    "pad": 0.01,
+    "chord": 0.01,
+    "counter": 0.005,
+    "arp": 0.03,
     "melody": 0.0,
     "bass": 0.0,
     "drum": 0.0,
-    "lift": 0.1,
+    "lift": 0.01,
     "fx": 0.0
   },
   "inst_eq": {
@@ -461,8 +461,8 @@
     },
     "stereo_layout": "stereo_bs775",
     "pair": {
-      "width_deg_bed": 55.0,
-      "width_deg_stereo": 5.0
+      "width_deg_bed": 30.0,
+      "width_deg_stereo": 3.0
     },
     "hrtf": {
       "dataset": "",
@@ -506,9 +506,9 @@
         "feedback": 0.32,
         "hp_hz": 500.0,
         "lp_hz": 6500.0,
-        "spread": 0.4,
+        "spread": 0.1,
         "duck_db": 0.0,
-        "wet_db": -8.0,
+        "wet_db": -14.0,
         "start_s": 22.0,
         "end_s": 68.0,
         "edge_ms": 300.0,
@@ -516,7 +516,7 @@
       },
       {
         "type": "stereo_width",
-        "width": 1.25,
+        "width": 1.02,
         "start_s": 43.0,
         "end_s": 68.0,
         "edge_ms": 400.0,
@@ -556,7 +556,7 @@
       },
       {
         "type": "stereo_width",
-        "width": 1.12,
+        "width": 1.0,
         "mix": 1.0
       }
     ],
@@ -566,7 +566,7 @@
         "time_s": 0.333,
         "feedback": 0.28,
         "damp_hz": 5000.0,
-        "wet_db": -9.0,
+        "wet_db": -14.0,
         "mix": 0.22
       }
     ],
@@ -703,6 +703,8 @@
     ]
   },
   "mastering": {
+    "mid_gain": 1.0,
+    "side_gain": 0.75,
     "fx": [
       {
         "type": "saturator",
@@ -726,7 +728,7 @@
       },
       {
         "type": "stereo_width",
-        "width": 1.08,
+        "width": 1.0,
         "mix": 1.0
       }
     ]

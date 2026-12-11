@@ -1,25 +1,25 @@
 {
  "meta": {
   "stage": "rows",
-  "rows": 187,
+  "rows": 186,
   "metrics": [
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "forest_night",
     "level": "PASS",
-    "value": 1.608902064543251e-07,
+    "value": 1.6089037188105162e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009998391097935458,
+    "margin": -0.000999839109628119,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"forest_night\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -7.887271295184459e-08,
-     -7.653208315183437e-08
+     -7.887263871733945e-08,
+     -7.653199220410425e-08
     ],
-    "drift": 1.608902064543251e-07
+    "drift": 1.6089037188105162e-07
    },
    {
     "row": "stem.clipping",
@@ -86,43 +86,33 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "forest_night",
-    "level": "PASS",
-    "value": 0.1430325272083492,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": -0.2069674727916508,
-    "worst_times_s": [
-     0.0348
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"forest_night\": onset autocorrelation 0.14 at a 244 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 591 strong onset(s) of 591, 101 on the grid, IOI CV 0.534; peak rise 1.39 dB at those onsets over 591 onset(s) (min 3); tempogram peak ratio 0.72, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 243.8095238095238,
-    "events": 591,
-    "cv": 0.5344532732748177,
-    "grid_matched": 101,
-    "tempogram_ratio": 0.7238020033859972,
-    "plp_ratio": 0.9988497321437667,
-    "rise_db": 1.39,
-    "rise_onsets": 591
+    "detail": "stem \"forest_night\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_bassdrum",
     "level": "PASS",
-    "value": 9.577546813227138e-07,
+    "value": 9.577547250175632e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009990422453186774,
+    "margin": -0.0009990422452749825,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_bassdrum\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     4.016978005710133e-11,
-     5.0541705908120755e-11
+     4.016531498639756e-11,
+     5.054251140224944e-11
     ],
-    "drift": 9.577546813227138e-07
+    "drift": 9.577547250175632e-07
    },
    {
     "row": "stem.clipping",
@@ -262,18 +252,18 @@
     "stage": "stem",
     "stem": "jag_basses_stac",
     "level": "PASS",
-    "value": 2.839687394915783e-07,
+    "value": 2.839686990324e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009997160312605084,
+    "margin": -0.0009997160313009676,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_basses_stac\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     2.7663184202733406e-14,
-     1.129715597416731e-13
+     1.7066190748318928e-14,
+     1.1742988796645716e-13
     ],
-    "drift": 2.839687394915783e-07
+    "drift": 2.839686990324e-07
    },
    {
     "row": "stem.clipping",
@@ -358,25 +348,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_basses_stac",
-    "level": "PASS",
-    "value": 0.6551529571896056,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": 0.30515295718960567,
-    "worst_times_s": [
-     11.192
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_basses_stac\": onset autocorrelation 0.66 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 66 strong onset(s) of 792, 19 on the grid, IOI CV 0.415; peak rise 11.41 dB at those onsets over 65 onset(s) (min 3); tempogram peak ratio 0.97, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 893.968253968254,
-    "events": 66,
-    "cv": 0.4154162179236934,
-    "grid_matched": 19,
-    "tempogram_ratio": 0.9665901703551526,
-    "plp_ratio": 0.9999999999989199,
-    "rise_db": 11.406,
-    "rise_onsets": 65
+    "detail": "stem \"jag_basses_stac\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -420,33 +400,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_basses_stac",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_basses_stac\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_basses_stac\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_basses_sus",
     "level": "PASS",
-    "value": 9.780291127088904e-08,
+    "value": 9.780291026786019e-08,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009999021970887292,
+    "margin": -0.0009999021970897321,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_basses_sus\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     1.824386418841108e-09,
-     6.04151662636529e-10
+     1.8243869151224628e-09,
+     6.041491919973384e-10
     ],
-    "drift": 9.780291127088904e-08
+    "drift": 9.780291026786019e-08
    },
    {
     "row": "stem.clipping",
@@ -533,25 +513,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_basses_sus",
-    "level": "PASS",
-    "value": 0.32967619426338335,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": -0.02032380573661663,
-    "worst_times_s": [
-     0.0348
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_basses_sus\": onset autocorrelation 0.33 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 99 strong onset(s) of 821, 40 on the grid, IOI CV 1.183; peak rise 3.57 dB at those onsets over 99 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 92.87981859410431,
-    "events": 99,
-    "cv": 1.183285097152682,
-    "grid_matched": 40,
-    "tempogram_ratio": 0.7674261081664642,
-    "plp_ratio": 0.9999999999987669,
-    "rise_db": 3.57,
-    "rise_onsets": 99
+    "detail": "stem \"jag_basses_sus\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -616,33 +586,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_basses_sus",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_basses_sus\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_basses_sus\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_celli_legno",
     "level": "PASS",
-    "value": 4.64626893652521e-08,
+    "value": 4.6462695656449365e-08,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009999535373106348,
+    "margin": -0.0009999535373043436,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_celli_legno\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     8.453006997287353e-14,
-     -6.932231426169354e-14
+     8.426684694206753e-14,
+     -6.928030556638649e-14
     ],
-    "drift": 4.64626893652521e-08
+    "drift": 4.6462695656449365e-08
    },
    {
     "row": "stem.clipping",
@@ -734,25 +704,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_celli_legno",
-    "level": "PASS",
-    "value": 0.4088889543791047,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": 0.05888895437910474,
-    "worst_times_s": [
-     14.4428
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_celli_legno\": onset autocorrelation 0.41 at a 569 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 40 strong onset(s) of 102, 8 on the grid, IOI CV 4.330; peak rise 4.05 dB at those onsets over 38 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 568.8888888888889,
-    "events": 40,
-    "cv": 4.329607282393694,
-    "grid_matched": 8,
-    "tempogram_ratio": 0.9999999999977823,
-    "plp_ratio": 0.9999999999986837,
-    "rise_db": 4.048,
-    "rise_onsets": 38
+    "detail": "stem \"jag_celli_legno\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -789,33 +749,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_celli_legno",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_celli_legno\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_celli_legno\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_celli_marc",
     "level": "PASS",
-    "value": 6.542042423746943e-07,
+    "value": 6.542040344064497e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009993457957576254,
+    "margin": -0.0009993457959655936,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_celli_marc\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     5.414764816388532e-13,
-     4.49266545675754e-13
+     5.332674661616217e-13,
+     4.476722363649898e-13
     ],
-    "drift": 6.542042423746943e-07
+    "drift": 6.542040344064497e-07
    },
    {
     "row": "stem.clipping",
@@ -903,25 +863,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_celli_marc",
-    "level": "PASS",
-    "value": 0.5984794427498804,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": 0.24847944274988043,
-    "worst_times_s": [
-     14.2919
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_celli_marc\": onset autocorrelation 0.60 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 123 strong onset(s) of 385, 15 on the grid, IOI CV 0.894; peak rise 3.02 dB at those onsets over 122 onset(s) (min 3); tempogram peak ratio 0.95, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 893.968253968254,
-    "events": 123,
-    "cv": 0.8943942837571326,
-    "grid_matched": 15,
-    "tempogram_ratio": 0.9464008297736748,
-    "plp_ratio": 0.9999999999988912,
-    "rise_db": 3.021,
-    "rise_onsets": 122
+    "detail": "stem \"jag_celli_marc\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -965,33 +915,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_celli_marc",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_celli_marc\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_celli_marc\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_celli_sus",
     "level": "PASS",
-    "value": 9.377400663086844e-08,
+    "value": 9.377414097273272e-08,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009999062259933693,
+    "margin": -0.0009999062258590273,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_celli_sus\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     2.598969202172751e-13,
-     4.228507020592228e-15
+     2.634869172538866e-13,
+     8.15863328462591e-15
     ],
-    "drift": 9.377400663086844e-08
+    "drift": 9.377414097273272e-08
    },
    {
     "row": "stem.clipping",
@@ -1078,25 +1028,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_celli_sus",
-    "level": "PASS",
-    "value": 0.3364337756224284,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": -0.0135662243775716,
-    "worst_times_s": [
-     5.3986
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_celli_sus\": onset autocorrelation 0.34 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 4 strong onset(s) of 617, 2 on the grid, IOI CV 1.112; peak rise 11.74 dB at those onsets over 4 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 92.87981859410431,
-    "events": 4,
-    "cv": 1.1120819338893333,
-    "grid_matched": 2,
-    "tempogram_ratio": 0.7784813098661668,
-    "plp_ratio": 0.9968982674421258,
-    "rise_db": 11.741,
-    "rise_onsets": 4
+    "detail": "stem \"jag_celli_sus\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -1154,33 +1094,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_celli_sus",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_celli_sus\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_celli_sus\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_conga",
     "level": "PASS",
-    "value": 4.315113680804772e-07,
+    "value": 4.3151132856740707e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009995684886319196,
+    "margin": -0.0009995684886714327,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_conga\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -1.6842081406243168e-13,
-     6.96670523826247e-14
+     -1.694708836533534e-13,
+     7.130383098631408e-14
     ],
-    "drift": 4.315113680804772e-07
+    "drift": 4.3151132856740707e-07
    },
    {
     "row": "stem.clipping",
@@ -1306,18 +1246,18 @@
     "stage": "stem",
     "stem": "jag_flutes_run",
     "level": "PASS",
-    "value": 1.6872205098373582e-07,
+    "value": 1.687220723863557e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009998312779490163,
+    "margin": -0.0009998312779276137,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_flutes_run\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     4.529011761159731e-12,
-     -3.772228312125227e-13
+     4.528358135649867e-12,
+     -3.7418217727241183e-13
     ],
-    "drift": 1.6872205098373582e-07
+    "drift": 1.687220723863557e-07
    },
    {
     "row": "stem.clipping",
@@ -1447,33 +1387,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_flutes_run",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_flutes_run\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_flutes_run\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_horns_marc",
     "level": "PASS",
-    "value": 2.911116263365782e-06,
+    "value": 2.9111164811457205e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009970888837366341,
+    "margin": -0.0009970888835188544,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_horns_marc\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     8.48466499540842e-12,
-     1.148223451513236e-11
+     8.476989745965192e-12,
+     1.1490055035235133e-11
     ],
-    "drift": 2.911116263365782e-06
+    "drift": 2.9111164811457205e-06
    },
    {
     "row": "stem.clipping",
@@ -1603,33 +1543,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_horns_marc",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_horns_marc\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_horns_marc\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_horns_sus",
     "level": "PASS",
-    "value": 1.6511449788824982e-07,
+    "value": 1.6511426820856018e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009998348855021117,
+    "margin": -0.0009998348857317915,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_horns_sus\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     2.3391636841524616e-13,
-     -5.089365489059541e-13
+     2.2414966960049603e-13,
+     -5.237032599534331e-13
     ],
-    "drift": 1.6511449788824982e-07
+    "drift": 1.6511426820856018e-07
    },
    {
     "row": "stem.clipping",
@@ -1716,25 +1656,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_horns_sus",
-    "level": "PASS",
-    "value": 0.5761667283975432,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": 0.22616672839754326,
-    "worst_times_s": [
-     17.891
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_horns_sus\": onset autocorrelation 0.58 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 83 strong onset(s) of 723, 18 on the grid, IOI CV 2.109; peak rise 1.53 dB at those onsets over 82 onset(s) (min 3); tempogram peak ratio 0.97, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 893.968253968254,
-    "events": 83,
-    "cv": 2.1088139521964178,
-    "grid_matched": 18,
-    "tempogram_ratio": 0.9674187856395288,
-    "plp_ratio": 0.9999999999989216,
-    "rise_db": 1.528,
-    "rise_onsets": 82
+    "detail": "stem \"jag_horns_sus\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -1785,15 +1715,15 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_horns_sus",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_horns_sus\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_horns_sus\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
@@ -1943,18 +1873,18 @@
     "stage": "stem",
     "stem": "jag_synth_cluster",
     "level": "PASS",
-    "value": 4.133758938814108e-07,
+    "value": 4.133793565623413e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009995866241061186,
+    "margin": -0.0009995866206434377,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_synth_cluster\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     4.310498884107887e-12,
-     3.2340378803419746e-12
+     5.678739210942847e-12,
+     4.4077203412498265e-12
     ],
-    "drift": 4.133758938814108e-07
+    "drift": 4.133793565623413e-07
    },
    {
     "row": "stem.clipping",
@@ -2046,25 +1976,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_synth_cluster",
-    "level": "PASS",
-    "value": 0.5667496962685219,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": 0.21674969626852192,
-    "worst_times_s": [
-     0.9404
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_synth_cluster\": onset autocorrelation 0.57 at a 128 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 468, 2 on the grid, IOI CV 0.397; peak rise 89.46 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 0.92, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 127.70975056689343,
-    "events": 5,
-    "cv": 0.3965368157086064,
-    "grid_matched": 2,
-    "tempogram_ratio": 0.9206463578535865,
-    "plp_ratio": 0.9999999999989243,
-    "rise_db": 89.459,
-    "rise_onsets": 5
+    "detail": "stem \"jag_synth_cluster\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -2122,15 +2042,15 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_synth_cluster",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_synth_cluster\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_synth_cluster\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
@@ -2280,18 +2200,18 @@
     "stage": "stem",
     "stem": "jag_timpani",
     "level": "PASS",
-    "value": 2.0631502514312931e-07,
+    "value": 2.0631486595384165e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000999793684974857,
+    "margin": -0.0009997936851340462,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_timpani\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -5.810380155820553e-12,
-     -4.852486664087252e-11
+     -5.798811681747566e-12,
+     -4.8519201706643545e-11
     ],
-    "drift": 2.0631502514312931e-07
+    "drift": 2.0631486595384165e-07
    },
    {
     "row": "stem.clipping",
@@ -2431,18 +2351,18 @@
     "stage": "stem",
     "stem": "jag_trombones_marc",
     "level": "PASS",
-    "value": 7.928859289384551e-08,
+    "value": 7.928859060922416e-08,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009999207114071062,
+    "margin": -0.0009999207114093909,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_trombones_marc\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -1.0325122892278819e-12,
-     -4.001689414101186e-12
+     -1.0350517138351718e-12,
+     -4.000723338899328e-12
     ],
-    "drift": 7.928859289384551e-08
+    "drift": 7.928859060922416e-08
    },
    {
     "row": "stem.clipping",
@@ -2534,25 +2454,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_trombones_marc",
-    "level": "PASS",
-    "value": 0.3147268772476183,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": -0.0352731227523817,
-    "worst_times_s": [
-     28.6186
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_trombones_marc\": onset autocorrelation 0.31 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 17 strong onset(s) of 378, 9 on the grid, IOI CV 1.280; peak rise 64.66 dB at those onsets over 4 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 92.87981859410431,
-    "events": 17,
-    "cv": 1.2802060739341667,
-    "grid_matched": 9,
-    "tempogram_ratio": 0.9999064429327534,
-    "plp_ratio": 0.999999999998705,
-    "rise_db": 64.657,
-    "rise_onsets": 4
+    "detail": "stem \"jag_trombones_marc\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -2589,33 +2499,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_trombones_marc",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_trombones_marc\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_trombones_marc\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_trombones_sus",
     "level": "PASS",
-    "value": 1.1692681317679192e-08,
+    "value": 1.1692664626779972e-08,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009999883073186823,
+    "margin": -0.0009999883073353733,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_trombones_sus\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     3.335288301437153e-14,
-     7.569363840007113e-14
+     3.316427514794568e-14,
+     7.692553695357332e-14
     ],
-    "drift": 1.1692681317679192e-08
+    "drift": 1.1692664626779972e-08
    },
    {
     "row": "stem.clipping",
@@ -2703,25 +2613,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_trombones_sus",
-    "level": "PASS",
-    "value": 0.2744352111072036,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": -0.07556478889279639,
-    "worst_times_s": [
-     68.0461
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_trombones_sus\": onset autocorrelation 0.27 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 2 strong onset(s) of 52, 1 on the grid, IOI CV 1.000; peak rise 0.00 dB at those onsets over 0 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 92.87981859410431,
-    "events": 2,
-    "cv": 1.0,
-    "grid_matched": 1,
-    "tempogram_ratio": 0.999999999998047,
-    "plp_ratio": 0.999999999997873,
-    "rise_db": 0.0,
-    "rise_onsets": 0
+    "detail": "stem \"jag_trombones_sus\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -2751,33 +2651,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_trombones_sus",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_trombones_sus\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_trombones_sus\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_violas_stac",
     "level": "PASS",
-    "value": 2.0512195912769671e-07,
+    "value": 2.0512196299220349e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009997948780408722,
+    "margin": -0.0009997948780370077,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_violas_stac\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     1.3191814032003917e-12,
-     2.5927541542806716e-12
+     1.3208405807535955e-12,
+     2.5899179352155032e-12
     ],
-    "drift": 2.0512195912769671e-07
+    "drift": 2.0512196299220349e-07
    },
    {
     "row": "stem.clipping",
@@ -2869,25 +2769,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_violas_stac",
-    "level": "PASS",
-    "value": 0.6080798017582364,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": 0.2580798017582364,
-    "worst_times_s": [
-     21.6526
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_violas_stac\": onset autocorrelation 0.61 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 106 strong onset(s) of 471, 15 on the grid, IOI CV 0.371; peak rise 17.62 dB at those onsets over 103 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 893.968253968254,
-    "events": 106,
-    "cv": 0.37148308675892217,
-    "grid_matched": 15,
-    "tempogram_ratio": 0.9974891790179897,
-    "plp_ratio": 0.999999999998913,
-    "rise_db": 17.618,
-    "rise_onsets": 103
+    "detail": "stem \"jag_violas_stac\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -2931,15 +2821,15 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_violas_stac",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_violas_stac\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_violas_stac\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
@@ -3096,18 +2986,18 @@
     "stage": "stem",
     "stem": "jag_violins_stac",
     "level": "PASS",
-    "value": 4.5809153320825967e-07,
+    "value": 4.580913637134312e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.0009995419084667919,
+    "margin": -0.0009995419086362865,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_violins_stac\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     7.223057310079692e-13,
-     2.981072228493914e-12
+     7.201338488654911e-13,
+     2.97927309930089e-12
     ],
-    "drift": 4.5809153320825967e-07
+    "drift": 4.580913637134312e-07
    },
    {
     "row": "stem.clipping",
@@ -3237,33 +3127,33 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_violins_stac",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_violins_stac\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_violins_stac\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dc",
     "stage": "stem",
     "stem": "jag_violins_trem",
     "level": "PASS",
-    "value": 1.0171314201397887e-07,
+    "value": 1.0171312897337647e-07,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000999898286857986,
+    "margin": -0.0009998982868710266,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "stem \"jag_violins_trem\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
     "channel_means": [
-     -3.476935013756024e-12,
-     -5.954731781516117e-13
+     -3.4849806489341434e-12,
+     -5.980620272278821e-13
     ],
-    "drift": 1.0171314201397887e-07
+    "drift": 1.0171312897337647e-07
    },
    {
     "row": "stem.clipping",
@@ -3350,25 +3240,15 @@
     "row": "stem.tick",
     "stage": "stem",
     "stem": "jag_violins_trem",
-    "level": "PASS",
-    "value": 0.2738929102912468,
+    "level": "INFO",
+    "value": 0.0,
     "unit": "rho",
     "threshold": 0.35,
-    "margin": -0.07610708970875318,
-    "worst_times_s": [
-     0.9404
-    ],
+    "margin": -0.35,
+    "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_violins_trem\": onset autocorrelation 0.27 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 619 strong onset(s) of 962, 159 on the grid, IOI CV 0.871; peak rise 1.70 dB at those onsets over 618 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00",
-    "periodic": false,
-    "period_ms": 150.92970521541952,
-    "events": 619,
-    "cv": 0.8712851608916704,
-    "grid_matched": 159,
-    "tempogram_ratio": 0.7741760497095049,
-    "plp_ratio": 0.9999999999987481,
-    "rise_db": 1.698,
-    "rise_onsets": 618
+    "detail": "stem \"jag_violins_trem\": librosa missing: tick row not measured",
+    "skipped": true
    },
    {
     "row": "stem.dead",
@@ -3426,15 +3306,15 @@
     "row": "stem.flatness",
     "stage": "stem",
     "stem": "jag_violins_trem",
-    "level": "PASS",
+    "level": "INFO",
     "value": 0.0,
     "unit": "flatness",
     "threshold": 0.1,
     "margin": -0.1,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "stem \"jag_violins_trem\": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms",
-    "windows": 0
+    "detail": "stem \"jag_violins_trem\": librosa missing: flatness row not measured",
+    "skipped": true
    },
    {
     "row": "clicks",
@@ -3447,33 +3327,33 @@
     "margin": 0.0,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 6 event(s) rejected as a dense burst, 8 as a steep attack; max cluster span 1.429 ms"
+    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 12 event(s) rejected as a dense burst, 12 as a steep attack; max cluster span 1.429 ms"
    },
    {
     "row": "loudness",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -16.040566502482314,
+    "value": -17.11355823849331,
     "unit": "LUFS",
     "threshold": -16.0,
-    "margin": -2.4594334975176864,
+    "margin": -1.3864417615066884,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "-16.0 LUFS vs target -16.0 (tolerance 2.5 LU)"
+    "detail": "-17.1 LUFS vs target -16.0 (tolerance 2.5 LU)"
    },
    {
     "row": "true peak",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -1.4979709627162228,
+    "value": -2.7126935940616144,
     "unit": "dBTP",
     "threshold": -1.5,
-    "margin": 0.0020290372837772352,
+    "margin": -1.2126935940616144,
     "worst_times_s": [],
     "calibrated": true,
-    "detail": "-1.50 dBTP vs ceiling -1.5"
+    "detail": "-2.71 dBTP vs ceiling -1.5"
    },
    {
     "row": "dropout",
@@ -3486,7 +3366,7 @@
     "margin": -20.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "longest hole 0 ms (limit 20-1000 ms), floor -69.1 dBFS; 0 hole(s)"
+    "detail": "longest hole 0 ms (limit 20-1000 ms), floor -68.7 dBFS; 0 hole(s)"
    },
    {
     "row": "cut.hard",
@@ -3506,13 +3386,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 84.25796490327025,
+    "value": 84.24235775159778,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -72.25796490327025,
+    "margin": -72.24235775159778,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "end level -128.4 dBFS (limit -45), decay over final 300 ms 84.3 dB (limit 12); natural release"
+    "detail": "end level -128.0 dBFS (limit -45), decay over final 300 ms 84.2 dB (limit 12); natural release"
    },
    {
     "row": "clipping",
@@ -3532,26 +3412,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 2.6642453475249293e-06,
+    "value": 2.5020733330274e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000997335754652475,
+    "margin": -0.0009974979266669727,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
-   },
-   {
-    "row": "tempo.audio",
-    "stage": "mix",
-    "stem": null,
-    "level": "PASS",
-    "value": 67.00476391537475,
-    "unit": "BPM",
-    "threshold": 2.68,
-    "margin": 64.32476391537475,
-    "worst_times_s": [],
-    "calibrated": false,
-    "detail": "the measured tempo is 0.5x the written one (metrical octave, accepted by this piece's gate profile); measured 67.0 BPM vs 134.0 (tolerance 2.7) from the onset-envelope autocorrelation (peak 3.0x the median); beat tracker said 132.5; four-quarter drift 0.6 BPM reported, not decisive"
    },
    {
     "row": "section.energy",
@@ -3571,42 +3438,42 @@
       "start_s": 0.0,
       "end_s": 11.0,
       "energy": 0.45,
-      "level_db": -28.560188242462573
+      "level_db": -28.128790593082396
      },
      {
       "name": "build",
       "start_s": 11.0,
       "end_s": 22.0,
       "energy": 0.62,
-      "level_db": -26.733813067594436
+      "level_db": -26.30246247483508
      },
      {
       "name": "chase",
       "start_s": 22.0,
       "end_s": 43.0,
       "energy": 0.8,
-      "level_db": -23.16558046594153
+      "level_db": -22.7448090862821
      },
      {
       "name": "climax",
       "start_s": 43.0,
       "end_s": 68.0,
       "energy": 1.0,
-      "level_db": -21.174132677565936
+      "level_db": -20.811379173613513
      },
      {
       "name": "close",
       "start_s": 68.0,
       "end_s": 73.0,
       "energy": 0.45,
-      "level_db": -25.68860020036367
+      "level_db": -25.25573584805742
      },
      {
       "name": "outro",
       "start_s": 73.0,
       "end_s": 81.0,
       "energy": 0.22,
-      "level_db": -40.908714005574325
+      "level_db": -40.47738612092217
      }
     ]
    }

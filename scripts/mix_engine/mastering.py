@@ -136,6 +136,7 @@ def master_chain(x, m, sr=SR, ctx=None, width=True):
     m = {k: v for k, v in (m or {}).items() if k not in ('_sections', '_rests')}
     cfg = _master_cfg(m, _mix())
     sl = cfg['_cfg'].get('section_levels')
+    print(f'  [master] section_levels={bool(sl)} tone={cfg.get("tone")} glue={cfg.get("glue")} width={cfg.get("width")}', flush=True)
     if sl and sections:
         g = section_gain(len(x), sr, sections, float(sl['range_db']), float(sl.get('ramp_s', 1.5)))
         if g is not None:
