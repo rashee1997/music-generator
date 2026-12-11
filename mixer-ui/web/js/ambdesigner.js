@@ -1,0 +1,484 @@
+// ambdesigner.js - the Ambience designer (a full-screen studio view): an environment preset - a `layers` ambience or a
+// `biome/1` world - edited as parts on a map around the listener, each part rendered by the engine (ambience.py:
+// environment.render_environment_parts, the same parts stage 4 writes to stems/components/) and played here with
+// solo, mute and live level, so a part can be tuned against the others before anything is written.
+//
+//   map        where each part sits: azimuth around the listener, distance on a log scale (1 m to 100 m); drag a part
+//              to move it. A bed with no place is a ring; a biome `field` source a band.
+//   parts      one row per layer / biome source: mute, solo, level (heard at once), its rendered level and waveform
+//   inspector  the selected part: its primitive and every parameter the primitive reads (defaults shown), its place,
+//              and any other key in a form; a biome source's numbers carry the engine's own range and unit
+//   the place  character, sources, blending (or the biome's world, medium, controls, fauna, ecology)
+// The engine checks every change (environment.preset_problems); a save writes presets/environments/<name>.json.
+import { api } from './api.js';
+import { h } from './strip.js';
+import { card, check, db, num, sel, text, undb } from './formkit.js';
+import { treeForm } from './treeform.js';
+import { choose } from './ui.js';
+
+const COLORS = ['#ff8a5b', '#7aa2ff', '#3ee0a1', '#ffd23f', '#ff6fa8', '#b49cff', '#5bd1ff', '#f5e663', '#8f7aff', '#6fcf97', '#ffb36b', '#9aa7c7'];
+const RINGS = [1, 3, 10, 30, 100];
+const RMAX = 120;
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
+export function createAmbienceDesigner(cb) {
+  const el = h('div', { class: 'ad' });
+  const left = h('div', { class: 'rd-left' }), mid = h('div', { class: 'ad-mid' }), right = h('div', { class: 'rd-right' });
+  el.append(left, mid, right);
+  let isNew = false, cat = null, P = null, saved = null, openedAs = null, note = '', chk = null, sel_ = 0, chkTimer = null, rTimer = null;
+  let R = null, rendering = false, stale = false, autoRender = true, dur = 12, seed = 42, loop = true;
+  let bufs = new Map(), renderedGain = new Map(), mutes = new Set(), solo = null, nodes = null, t0 = 0, monitorDb = null, autoMon = true;
+  let then = 'none', assignTo = '', newPart = { name: '', start: 0, length: 32 };
+
+  const view = {
+    el, label: 'Ambience', noun: 'Ambience', hint: 'Design an environment or a biome: its parts placed around the listener, rendered by the engine, heard part by part',
+    title: () => (P ? P.name || 'new ambience' : ''),
+    dirty: () => !!P && JSON.stringify(P) !== saved,
+    isNew: () => !!P && isNew,
+    status: () => ({ problems: chk ? chk.problems.length + chk.rules.length : 0, warnings: chk ? chk.hints.length : 0 }),
+    async show(arg) { await ensure(); if (arg && arg.from && arg.from !== openedAs) await begin({ from: arg.from }, true); drawAll(); },
+    hide() { stopAudio(); },
+    revert() { if (saved) { P = JSON.parse(saved); sel_ = Math.min(sel_, items().length - 1); changed({ redraw: true }); } },
+    reset() { cat = null; P = null; saved = null; chk = null; R = null; openedAs = null; stopAudio(); bufs = new Map(); },
+    save,
+    onKey(e) { if (e.code === 'Space') { e.preventDefault(); nodes ? stopAudio() : play(); } },
+  };
+
+  async function ensure() {
+    if (cat && cat.pid === cb.pid()) return;
+    cat = await api.ambience.catalog(cb.pid()); cat.pid = cb.pid();
+  }
+  const isBiome = () => !!(P && P.schema);
+  const items = () => (!P ? [] : P.schema ? (P.generators || (P.generators = [])) : P.scene_layers ? P.scene_layers : (P.layers || (P.layers = [])));
+  const nameOf = (it, i) => String(it.name || it.primitive || it.type || `part_${i + 1}`);
+  const colorOf = (i) => COLORS[i % COLORS.length];
+  const partIdx = (name) => (R ? R.parts.findIndex((p) => p.name === name) : -1);
+  const canon = (it) => { const p = it.primitive || it.type || 'noise_bed'; return cat.primitives[p] ? p : cat.aliases[p] || p; };
+
+  // ------------------------------------------------------------------ open
+  async function begin(body, quiet) {
+    if (!quiet && !(await cb.guard('Open another ambience anyway?'))) return;
+    const r = await api.ambience.start(cb.pid(), body);
+    stopAudio(); P = r.preset; note = r.note || ''; R = null; bufs = new Map(); mutes = new Set(); solo = null; sel_ = 0; chk = null;
+    const e = cat.environments.find((x) => x.name === body.from);
+    if (e && e.origin === 'shipped') {
+      const taken = new Set(cat.environments.map((x) => x.name)); let nm = `${P.name}_mine`, i = 2;
+      while (taken.has(nm)) nm = `${P.name}_mine${i++}`;
+      P.name = nm; openedAs = body.from; isNew = true;
+    } else { openedAs = body.from || null; isNew = !!body.blank; }
+    saved = JSON.stringify(P);
+    const t = cat.tracks.find((x) => x.instrument === `env:${body.from}`);
+    then = t ? 'assign' : 'none'; assignTo = t ? t.name : (cat.tracks[0] || {}).name || '';
+    drawAll(); recheck(); if (autoRender) scheduleRender(10);
+  }
+
+  // what a change needs: {live} a level heard at once, {redraw} the whole view, else the map and the rows
+  function changed(o = {}) {
+    if (o.redraw) drawAll(); else { drawMap(); drawParts(); }
+    cb.update();
+    clearTimeout(chkTimer); chkTimer = setTimeout(recheck, 250);
+    if (o.live) { applyGains(); return; }
+    stale = !!R; drawTransport();
+    if (autoRender) scheduleRender(900);
+  }
+  async function recheck() {
+    if (!P) return;
+    try { chk = await api.ambience.check(cb.pid(), { preset: P }); } catch (e) { chk = { problems: [e.message], rules: [], hints: [] }; }
+    drawStatus(); cb.update();
+  }
+  function scheduleRender(ms) { clearTimeout(rTimer); rTimer = setTimeout(() => { if (!chk || !chk.problems.length) render(); }, ms); }
+
+  async function render() {
+    if (!P || rendering) return;
+    rendering = true; drawTransport();
+    const wasPlaying = !!nodes;
+    try {
+      const r = await api.ambience.render(cb.pid(), { preset: P, duration_s: dur, seed, start_s: cb.now() });
+      const ctx = await cb.ctx(), nb = new Map();
+      await Promise.all(r.parts.map(async (p, i) => { nb.set(p.name, await ctx.decodeAudioData(await api.ambience.part(cb.pid(), r.id, i))); }));
+      stopAudio(); R = r; bufs = nb; stale = false;
+      renderedGain = new Map(items().map((it, i) => [nameOf(it, i), +(it.gain_db ?? 0)]));
+      if (autoMon) monitorDb = Math.max(-12, Math.min(48, -6 - (r.bed.peak_db ?? -60)));
+      if (wasPlaying) play();
+    } catch (e) { cb.toast(e.message, true); }
+    rendering = false; drawTransport(); drawMap(); drawParts();
+  }
+
+  // ------------------------------------------------------------------ sound: every part through its own gain
+  function stopAudio() { if (nodes) { for (const n of nodes.src) { try { n.stop(); } catch { /* */ } } nodes = null; } drawTransport(); }
+  async function play() {
+    if (!R || !bufs.size) { await render(); if (!R) return; }
+    stopAudio(); cb.stopMain();
+    const ctx = await cb.ctx(), mon = ctx.createGain(), src = [], gains = new Map();
+    mon.connect(ctx.destination);
+    const at = ctx.currentTime + 0.05;
+    for (const [name, b] of bufs) {
+      const s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = b; s.loop = loop; s.connect(g); g.connect(mon); s.start(at); src.push(s); gains.set(name, g);
+    }
+    src[0].onended = () => { if (nodes && nodes.src === src && !loop) stopAudio(); };
+    nodes = { src, gains, mon }; t0 = at; applyGains(); drawTransport(); tickHead();
+  }
+  function applyGains() {
+    if (!nodes) return;
+    nodes.mon.gain.value = undb(monitorDb ?? 0);
+    items().forEach((it, i) => {
+      const n = nameOf(it, i), g = nodes.gains.get(n);
+      if (!g) return;
+      const on = solo ? solo === n : !mutes.has(n);
+      g.gain.setTargetAtTime(on ? undb((+(it.gain_db ?? 0)) - (renderedGain.get(n) ?? 0)) : 0, 0, 0.02);
+    });
+  }
+  function tickHead() {
+    if (!nodes) return;
+    const ctx = nodes.mon.context, p = Math.max(0, ctx.currentTime - t0), d = R ? R.duration_s : 1;
+    headPos.style.left = `${((loop ? p % d : Math.min(p, d)) / d) * 100}%`;
+    requestAnimationFrame(tickHead);
+  }
+
+  // ------------------------------------------------------------------ left
+  function drawLeft() {
+    if (!cat) { left.replaceChildren(h('div', { class: 'sub' }, 'Loading…')); return; }
+    const item = (e) => h('button', { class: `rd-item${openedAs === e.name ? ' on' : ''}`, title: e.character, onclick: () => begin({ from: e.name }) },
+      h('b', {}, e.name, cat.tracks.some((t) => t.instrument === `env:${e.name}`) ? h('span', { class: 'rd-star', title: 'A part of this score plays it' }, ' ★') : ''),
+      h('span', { class: 'sub' }, `${e.form === 'biome' ? 'biome' : e.form === 'scene' ? 'scene' : 'layers'} · ${e.parts} part${e.parts > 1 ? 's' : ''}`));
+    const mine = cat.environments.filter((x) => x.origin === 'project'), shipped = cat.environments.filter((x) => x.origin !== 'project');
+    left.replaceChildren(
+      h('button', { class: 'primary', onclick: () => begin({ blank: 'layers' }) }, '＋ New ambience (layers)'),
+      h('button', { onclick: () => begin({ blank: 'biome' }), title: 'A biome/1 world: medium, materials, physical generators, controls over time' }, '＋ New biome (physical world)'),
+      h('div', { class: 'ds-h' }, "This project's ambiences"), ...(mine.length ? mine.map(item) : [h('div', { class: 'sub' }, 'None yet.')]),
+      h('div', { class: 'ds-h' }, 'Shipped (opened as a copy)'), ...shipped.map(item),
+      h('div', { class: 'note' }, 'Ambience is added only when the brief asks for it (AGENTS.md). Saved to presets/environments/<name>.json; a part plays it as env:<name>.'));
+  }
+
+  // ------------------------------------------------------------------ middle
+  const mapCv = h('canvas', { class: 'ad-map' });
+  const partsBox = h('div', { class: 'ad-parts' });
+  const transport = h('div', { class: 'ad-transport' });
+  const overview = h('div', { class: 'ad-over' }), headPos = h('div', { class: 'ad-head' });
+  const statusBox = h('div', { class: 'rd-status' });
+  function drawAll() { drawLeft(); drawMid(); drawRight(); }
+
+  function drawMid() {
+    if (!P) {
+      mid.replaceChildren(h('div', { class: 'ds-empty' }, h('b', {}, 'Design an ambience'),
+        h('p', {}, 'Start from an environment on the left, or a blank one: a layers ambience (beds and spots made of the engine\'s primitives) or a biome (a physical world: rain on leaves, wind through obstacles, animals with their own ecology).'),
+        h('p', {}, 'Place every part on the map, set its level while it plays, and tune its parameters. The engine renders each part the way stage 4 does.'),
+        h('p', { class: 'sub' }, 'Nothing is written until you Save.')));
+      return;
+    }
+    mid.replaceChildren(note ? h('div', { class: 'ds-note' }, note) : '', statusBox, transport, h('div', { class: 'ad-overwrap' }, overview, headPos),
+      h('div', { class: 'ad-split' },
+        h('div', { class: 'ad-mapw' }, h('div', { class: 'rd-vt' }, 'Around the listener', h('span', { class: 'sub' }, ' drag a part · rings at 1, 3, 10, 30, 100 m')), mapCv),
+        h('div', { class: 'ad-partsw' }, h('div', { class: 'rd-vt' }, isBiome() ? 'Sources' : P.scene_layers ? 'Scenes' : 'Layers', h('span', { class: 'grow' }), addPartBtn()), partsBox)));
+    bindMap();
+    drawTransport(); drawStatus(); requestAnimationFrame(() => { drawMap(); drawParts(); });
+  }
+
+  function addPartBtn() {
+    if (P.scene_layers) return '';
+    const s = h('select', { title: isBiome() ? 'Add a source of this kind' : 'Add a layer made of this primitive' },
+      h('option', { value: '' }, '＋ add…'),
+      ...(isBiome() ? cat.biome.generator_kinds : Object.keys(cat.primitives)).map((k) => h('option', { value: k }, k)));
+    s.addEventListener('change', () => {
+      const k = s.value; s.value = ''; if (!k) return;
+      const list = items(), taken = new Set(list.map(nameOf)); let nm = k, i = 2; while (taken.has(nm)) nm = `${k}_${i++}`;
+      if (isBiome()) list.push({ name: nm, kind: k, salience: 'bed', gain_db: -20, spatial: { distance: 6 } });
+      else { const ev = cat.primitives[k].event; list.push(Object.assign({ name: nm, primitive: k, kind: ev ? 'spot' : 'bed', gain_db: -24 }, ev ? { spatial: { azimuth: 0, elevation: 0, distance: 8 } } : {})); }
+      sel_ = list.length - 1; changed({ redraw: true });
+    });
+    return s;
+  }
+
+  function drawStatus() {
+    if (!statusBox.isConnected && !P) return;
+    if (!chk) { statusBox.replaceChildren(h('span', { class: 'sub' }, 'checking…')); return; }
+    statusBox.replaceChildren(...chk.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p)), ...chk.rules.map((p) => h('div', { class: 'ds-r' }, '✗ ', p)),
+      ...chk.hints.map((p) => h('div', { class: 'ds-r' }, '⚠ ', p)),
+      !chk.problems.length && !chk.rules.length ? h('div', { class: 'ds-ok' }, `✓ The engine accepts it${chk.is_bed ? ' · it keeps sounding (a bed)' : ' · it is a spot (nothing keeps sounding)'}`) : '');
+  }
+
+  function drawTransport() {
+    if (!P) return;
+    const durSel = h('select', { title: 'How long a preview the engine renders' }, ...[6, 12, 20, 30].map((d) => h('option', { value: d }, `${d} s`)));
+    durSel.value = dur; durSel.addEventListener('change', () => { dur = +durSel.value; scheduleRender(10); });
+    const seedIn = h('input', { type: 'number', value: seed, class: 'fk-num', title: 'The seed: the same seed renders the same events' });
+    seedIn.addEventListener('change', () => { seed = Math.round(+seedIn.value) || 1; scheduleRender(10); });
+    seedIn.addEventListener('keydown', (e) => e.stopPropagation());
+    const monIn = h('input', { type: 'range', min: -12, max: 48, step: 1, value: monitorDb ?? 0, title: 'Listening gain: how loud the preview is played (never saved). Auto brings the bed\'s peak to -6 dBFS' });
+    const monLbl = h('span', { class: 'sub mono' }, `${monitorDb == null ? '—' : (monitorDb >= 0 ? '+' : '') + monitorDb.toFixed(0)} dB${autoMon ? ' auto' : ''}`);
+    monIn.addEventListener('input', () => { autoMon = false; monitorDb = +monIn.value; monLbl.textContent = `${monitorDb >= 0 ? '+' : ''}${monitorDb} dB`; applyGains(); });
+    transport.replaceChildren(
+      h('button', { class: 'primary', disabled: !R && rendering || undefined, onclick: () => (nodes ? stopAudio() : play()) }, nodes ? '■ Stop' : '▶ Play'),
+      h('button', { disabled: rendering || undefined, onclick: render, title: 'Render every part with the engine' }, rendering ? 'Rendering…' : stale ? '⟳ Render (changed)' : '⟳ Render'),
+      check('auto', () => autoRender, (v) => { autoRender = v; if (v && stale) scheduleRender(10); }, { title: 'Render again shortly after each change (levels are heard at once either way)' }),
+      check('loop', () => loop, (v) => { loop = v; if (nodes) play(); }),
+      durSel, h('span', { class: 'sub' }, 'seed'), seedIn, h('button', { class: 'ds-x', title: 'Another seed: the same parts, other events', onclick: () => { seed = 1 + Math.floor(Math.random() * 9999); seedIn.value = seed; scheduleRender(10); } }, '🎲'),
+      h('span', { class: 'grow' }), h('span', { class: 'sub' }, 'listening'), monIn, monLbl,
+      R ? h('span', { class: 'sub mono', title: 'The bed as rendered (all parts summed), before the listening gain' }, `bed ${R.bed.rms_db} dB rms / ${R.bed.peak_db} dB peak`) : '');
+    drawOverview();
+  }
+
+  function drawOverview() {
+    if (!R || !bufs.size) { overview.replaceChildren(h('div', { class: 'sub ad-ovnote' }, rendering ? 'rendering…' : 'Render to hear it')); return; }
+    const c = h('canvas', { class: 'ad-ovc' }); overview.replaceChildren(c);
+    requestAnimationFrame(() => {
+      const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = r.width * dpr; c.height = r.height * dpr;
+      const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = r.width, H = r.height, n = Math.floor(W);
+      items().forEach((it, i) => {
+        const b = bufs.get(nameOf(it, i)); if (!b) return;
+        const d = b.getChannelData(0), step = Math.max(1, Math.floor(d.length / n)), k = undb((+(it.gain_db ?? 0)) - (renderedGain.get(nameOf(it, i)) ?? 0)) * undb(monitorDb ?? 0);
+        g.fillStyle = colorOf(i) + '99';
+        for (let x = 0; x < n; x++) { let m = 0; for (let j = x * step; j < (x + 1) * step && j < d.length; j += 4) m = Math.max(m, Math.abs(d[j])); const y = Math.min(1, m * k) * H / 2; g.fillRect(x, H / 2 - y, 1, 2 * y); }
+      });
+    });
+  }
+
+  // ---- the map
+  const rad = (d, Rpx) => Rpx * Math.log10(1 + Math.max(0, d)) / Math.log10(1 + RMAX);
+  const unrad = (r, Rpx) => Math.pow(10, (r / Rpx) * Math.log10(1 + RMAX)) - 1;
+  let mapT = null;
+  function placeOf(it, i) {
+    const sp = it.spatial || {}, rp = R && R.parts[partIdx(nameOf(it, i))], rs = (rp && rp.spatial) || {};
+    const az = sp.azimuth ?? rs.azimuth, d = sp.distance ?? rs.distance_m;
+    if (az == null && d == null) return { bed: true, pan: it.pan };
+    return { az: az ?? 0, d: d ?? 6, el: sp.elevation ?? 0, field: !!sp.field };
+  }
+  function drawMap() {
+    if (!P || !mapCv.isConnected) return;
+    const r = mapCv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    mapCv.width = r.width * dpr; mapCv.height = r.height * dpr;
+    const g = mapCv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cx = r.width / 2, cy = r.height / 2, Rpx = Math.min(cx, cy) - 18;
+    if (Rpx < 10) return;
+    mapT = { cx, cy, Rpx };
+    g.clearRect(0, 0, r.width, r.height);
+    g.strokeStyle = '#262c40'; g.fillStyle = '#5c6580'; g.font = '10px system-ui';
+    for (const d of RINGS) { const rr = rad(d, Rpx); g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); g.fillText(`${d} m`, cx + 3, cy - rr - 2); }
+    g.beginPath(); g.moveTo(cx, cy - Rpx); g.lineTo(cx, cy + Rpx); g.moveTo(cx - Rpx, cy); g.lineTo(cx + Rpx, cy); g.stroke();
+    g.fillText('front', cx - 12, cy - Rpx - 5); g.fillText('L', cx - Rpx - 10, cy + 3); g.fillText('R', cx + Rpx + 4, cy + 3);
+    items().forEach((it, i) => {
+      const pl = placeOf(it, i), col = colorOf(i), on = i === sel_, n = nameOf(it, i), heard = solo ? solo === n : !mutes.has(n);
+      g.globalAlpha = heard ? 1 : 0.3;
+      if (pl.bed) {                                                  // a bed with no place: all around, wide
+        g.strokeStyle = col; g.lineWidth = on ? 6 : 3; g.setLineDash([2, 5]);
+        const rr = rad(3 + i * 0.7, Rpx); g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); g.setLineDash([]);
+        if (pl.pan != null) { const a = pl.pan * Math.PI / 2; dotAt(g, cx + Math.sin(a) * rr, cy - Math.cos(a) * rr, 5, col, false); }
+        g.fillStyle = col; g.fillText(`${n} (bed)`, cx + rr * 0.72 + 4, cy - rr * 0.72);
+      } else {
+        const a = pl.az * Math.PI / 180, rr = rad(pl.d, Rpx), x = cx + Math.sin(a) * rr, y = cy - Math.cos(a) * rr;
+        if (pl.field) { g.strokeStyle = col + '55'; g.lineWidth = 14; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); }
+        dotAt(g, x, y, on ? 9 : 7, col, on);
+        g.fillStyle = '#e8ecf7'; g.fillText(`${n}${pl.el ? ` ↑${pl.el}°` : ''}`, x + 10, y + 3);
+      }
+      g.globalAlpha = 1;
+    });
+    g.fillStyle = '#e8ecf7'; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill();
+  }
+  const dotAt = (g, x, y, r, c, ring) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = ring ? '#fff' : '#0b0d16'; g.lineWidth = 2; g.stroke(); };
+  function bindMap() {
+    mapCv.onpointerdown = (e) => {
+      if (!mapT) return;
+      const r = mapCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      let hit = -1, best = 14;
+      items().forEach((it, i) => {
+        const pl = placeOf(it, i); if (pl.bed) return;
+        const a = pl.az * Math.PI / 180, rr = rad(pl.d, mapT.Rpx), px = mapT.cx + Math.sin(a) * rr, py = mapT.cy - Math.cos(a) * rr;
+        const dd = Math.hypot(px - x, py - y); if (dd < best) { best = dd; hit = i; }
+      });
+      if (hit < 0) return;
+      sel_ = hit; drawRight(); drawParts();
+      e.preventDefault(); mapCv.setPointerCapture(e.pointerId);
+      const it = items()[hit];
+      const move = (ev) => {
+        const dx = ev.clientX - r.left - mapT.cx, dy = mapT.cy - (ev.clientY - r.top);
+        const sp = it.spatial || (it.spatial = {});
+        sp.azimuth = Math.round(Math.atan2(dx, dy) * 180 / Math.PI);
+        sp.distance = Math.max(0.5, Math.round(unrad(Math.min(mapT.Rpx, Math.hypot(dx, dy)), mapT.Rpx) * 10) / 10);
+        drawMap();
+      };
+      const up = () => { mapCv.removeEventListener('pointermove', move); mapCv.removeEventListener('pointerup', up); changed(); drawRight(); };
+      mapCv.addEventListener('pointermove', move); mapCv.addEventListener('pointerup', up);
+    };
+  }
+
+  // ---- the parts
+  function drawParts() {
+    if (!P || !partsBox.isConnected) return;
+    const list = items();
+    partsBox.replaceChildren(...list.map((it, i) => {
+      const n = nameOf(it, i), rp = R && R.parts[partIdx(n)], b = bufs.get(n);
+      const g = h('input', { type: 'range', min: -70, max: 6, step: 0.5, value: it.gain_db ?? 0, title: 'Level of this part (gain_db): heard at once' });
+      const gl = h('span', { class: 'mono ad-gl' }, `${(+(it.gain_db ?? 0)).toFixed(1)} dB`);
+      g.addEventListener('input', () => { it.gain_db = +g.value; gl.textContent = `${(+g.value).toFixed(1)} dB`; changed({ live: true }); drawOverview(); if (sel_ === i) syncRight(); });
+      const wave = h('canvas', { class: 'ad-wave' });
+      if (b) requestAnimationFrame(() => drawWave(wave, b, colorOf(i)));
+      const kindTxt = isBiome() ? `${it.kind || '?'} · ${it.salience || 'bed'}` : P.scene_layers ? 'scene' : `${canon(it)} · ${it.kind || (cat.primitives[canon(it)] && cat.primitives[canon(it)].event ? 'spot' : 'bed')}`;
+      return h('div', { class: `ad-row${i === sel_ ? ' on' : ''}`, onclick: (e) => { if (e.target.closest('button,input')) return; sel_ = i; drawParts(); drawMap(); drawRight(); } },
+        h('i', { class: 'ad-sw', style: `background:${colorOf(i)}` }),
+        h('div', { class: 'ad-nm' }, h('b', {}, n), h('span', { class: 'sub' }, kindTxt)),
+        h('button', { class: `ad-ms${mutes.has(n) ? ' on' : ''}`, title: 'Mute', onclick: () => { mutes.has(n) ? mutes.delete(n) : mutes.add(n); applyGains(); drawParts(); drawMap(); } }, 'M'),
+        h('button', { class: `ad-ms${solo === n ? ' on solo' : ''}`, title: 'Solo', onclick: () => { solo = solo === n ? null : n; applyGains(); drawParts(); drawMap(); } }, 'S'),
+        g, gl, wave,
+        h('span', { class: 'sub mono ad-lv', title: 'As rendered: rms / peak (before the listening gain)' }, rp ? `${rp.rms_db} / ${rp.peak_db}` : stale ? 'changed' : '—'),
+        P.scene_layers ? '' : h('span', { class: 'ad-tools' },
+          h('button', { class: 'ds-x', title: 'Move up', disabled: !i || undefined, onclick: () => { list.splice(i - 1, 0, list.splice(i, 1)[0]); sel_ = i - 1; changed({ redraw: true }); } }, '↑'),
+          h('button', { class: 'ds-x', title: 'Duplicate', onclick: () => { const c = clone(it); c.name = `${n}_copy`; list.splice(i + 1, 0, c); sel_ = i + 1; changed({ redraw: true }); } }, '⧉'),
+          h('button', { class: 'ds-x', title: 'Remove this part', onclick: async () => { const ok = await choose('Remove part', `Remove "${n}" from this ambience?`, [{ label: 'Cancel', value: false }, { label: 'Remove', value: true, danger: true }]); if (ok) { list.splice(i, 1); sel_ = Math.max(0, Math.min(sel_, list.length - 1)); changed({ redraw: true }); } } }, '×')));
+    }), list.length ? '' : h('div', { class: 'sub' }, 'No parts yet: add one above.'));
+  }
+  function drawWave(c, b, col) {
+    const r = c.getBoundingClientRect(); if (!r.width) return;
+    c.width = r.width; c.height = r.height;
+    const g = c.getContext('2d'), d = b.getChannelData(0), n = Math.floor(r.width), step = Math.max(1, Math.floor(d.length / n));
+    let pk = 1e-9; for (let j = 0; j < d.length; j += 8) pk = Math.max(pk, Math.abs(d[j]));
+    g.fillStyle = col;
+    for (let x = 0; x < n; x++) { let m = 0; for (let j = x * step; j < (x + 1) * step && j < d.length; j += 4) m = Math.max(m, Math.abs(d[j])); const y = (m / pk) * r.height / 2; g.fillRect(x, r.height / 2 - y, 1, Math.max(1, 2 * y)); }
+  }
+
+  // ------------------------------------------------------------------ right: the selected part and the place
+  function syncRight() { clearTimeout(syncRight.t); syncRight.t = setTimeout(drawRight, 150); }
+  function drawRight() {
+    if (!P) { right.replaceChildren(); return; }
+    const it = items()[sel_];
+    right.replaceChildren(...[it ? partCard(it) : '', placeCard(), ...worldCards(), saveCard(), card('Raw JSON', [rawJson()], { closed: true })].filter(Boolean));
+  }
+  const ch = () => changed(), chR = () => changed({ redraw: true });
+
+  function placeFields(it) {
+    const sp = it.spatial;
+    if (!sp) return [h('div', { class: 'note' }, it.pan != null ? `A bed panned ${it.pan}.` : 'All around (a bed with no place).'),
+      isBiome() ? '' : num('Pan', () => it.pan, (v) => { it.pan = v; ch(); }, { min: -1, max: 1, step: 0.05, optional: true, placeholder: 'centre' }),
+      h('button', { class: 'ds-x', onclick: () => { it.spatial = { azimuth: 0, elevation: 0, distance: 6 }; chR(); } }, 'Give it a place')];
+    return [num('Azimuth', () => sp.azimuth, (v) => { sp.azimuth = v; ch(); }, { min: -180, max: 180, step: 1, unit: '°', slider: true, optional: true, placeholder: 'from the engine' }),
+      num('Elevation', () => sp.elevation, (v) => { sp.elevation = v; ch(); }, { min: -60, max: 90, step: 1, unit: '°', optional: true }),
+      num('Distance', () => sp.distance, (v) => { sp.distance = v; ch(); }, { min: 0.3, max: 500, step: 0.1, unit: 'm', optional: true }),
+      isBiome() ? check('field (spread all around at that distance)', () => !!sp.field, (v) => { sp.field = v; ch(); }) : '',
+      h('button', { class: 'ds-x', onclick: () => { delete it.spatial; chR(); } }, 'Remove its place')];
+  }
+
+  function partCard(it) {
+    const i = sel_, n = nameOf(it, i);
+    if (P.scene_layers) return card(`Scene: ${n}`, [treeForm(it, { onChange: ch, openDepth: 1 })]);
+    if (isBiome()) {
+      const doc = (p) => cat.biome.numbers[p] || null;
+      const skip = new Set(['name', 'kind', 'salience', 'gain_db', 'spatial', 'stationary']);
+      return card(`Source: ${n}`, [
+        text('Name', () => it.name, (v) => { it.name = v.trim(); ch(); }),
+        sel('Kind', () => it.kind, (v) => { it.kind = v; chR(); }, cat.biome.generator_kinds, { title: 'The physics: turbulence (wind past obstacles), particulate impacts (rain, hail, grains), a modal field (singing dunes, ice)' }),
+        sel('Salience', () => it.salience || 'bed', (v) => { it.salience = v; ch(); }, cat.biome.salience),
+        num('Level', () => it.gain_db ?? 0, (v) => { it.gain_db = v; changed({ live: true }); drawParts(); }, { min: -70, max: 6, step: 0.5, unit: 'dB', slider: true }),
+        check('stationary', () => it.stationary !== false, (v) => { it.stationary = v; ch(); }),
+        h('div', { class: 'ds-h' }, 'Place'), ...placeFields(it),
+        h('div', { class: 'ds-h' }, 'Physics'),
+        treeForm(it, { onChange: ch, skip, doc, openDepth: 1 }),
+        h('div', { class: 'note' }, `Keys a ${it.kind} reads: ${(cat.biome.keys[it.kind] || []).join(', ')}. Hover a number for its unit, range and what it does.`)], { badge: it.kind });
+    }
+    const c = canon(it), prim = cat.primitives[c] || { params: {}, doc: '' };
+    const params = Object.keys(prim.params);
+    const skip = new Set(['name', 'primitive', 'type', 'kind', 'gain_db', 'spatial', 'pan', ...params]);
+    const pf = params.map((k) => paramField(it, k, prim.params[k]));
+    return card(`Layer: ${n}`, [
+      text('Name', () => it.name, (v) => { it.name = v.trim(); ch(); }),
+      sel('Primitive', () => (cat.primitives[it.primitive] ? it.primitive : c), (v) => { it.primitive = v; delete it.type; chR(); }, Object.keys(cat.primitives), { title: prim.doc }),
+      h('div', { class: 'note' }, prim.doc),
+      sel('Kind', () => it.kind || '', (v) => { if (v) it.kind = v; else delete it.kind; ch(); }, [['', `(default: ${prim.event ? 'spot' : 'bed'})`], ...cat.kinds.map((k) => [k, k])], { title: 'bed: steady, wide, nothing recognisable in it. spot: an event with a place of its own' }),
+      num('Level', () => it.gain_db ?? 0, (v) => { it.gain_db = v; changed({ live: true }); drawParts(); }, { min: -70, max: 6, step: 0.5, unit: 'dB', slider: true }),
+      h('div', { class: 'ds-h' }, 'Place'), ...placeFields(it),
+      h('div', { class: 'ds-h' }, `${c} parameters`, h('span', { class: 'sub' }, ' (empty = the default)')), ...pf,
+      h('div', { class: 'ds-h' }, 'Other layer keys'),
+      treeForm(it, { onChange: ch, skip, openDepth: 0 }),
+      h('div', { class: 'note' }, `Also read: ${cat.layer_keys.filter((k) => !skip.has(k) && !(k in it)).join(', ')}. gain_curve: [[seconds, dB], …].`)], { badge: c });
+  }
+
+  function paramField(it, k, dflt) {
+    const has = k in it, reset = has ? h('button', { class: 'ds-x', title: 'Back to the default', onclick: () => { delete it[k]; chR(); } }, '×') : '';
+    if (k === 'call') {
+      return h('div', { class: 'ad-pf' }, sel(k, () => it[k] || '', (v) => { if (v) it[k] = v; else delete it[k]; chR(); }, [['', '(elements below)'], ...cat.calls.map((x) => [x, x])], { title: 'A call preset (presets/calls/): one animal\'s call as data' }), reset);
+    }
+    if (typeof dflt === 'number') return h('div', { class: 'ad-pf' }, num(k, () => it[k], (v) => { if (v === undefined) delete it[k]; else it[k] = v; ch(); }, { optional: true, placeholder: String(dflt), step: 'any' }), reset);
+    if (typeof dflt === 'boolean') return h('div', { class: 'ad-pf' }, check(`${k} (default ${dflt})`, () => (has ? it[k] : dflt), (v) => { it[k] = v; ch(); }), reset);
+    const show = (v) => (v == null ? '' : Array.isArray(v) && v.every((x) => typeof x === 'number') ? v.join(', ') : typeof v === 'object' ? JSON.stringify(v) : String(v));
+    const inp = h('input', { value: has ? show(it[k]) : '', placeholder: dflt == null ? '(none)' : show(dflt) });
+    inp.addEventListener('keydown', (e) => e.stopPropagation());
+    inp.addEventListener('change', () => {
+      const s = inp.value.trim();
+      if (!s) { delete it[k]; ch(); return; }
+      try {
+        it[k] = /^[[{]/.test(s) ? JSON.parse(s) : /^-?[\d.]+(\s*,\s*-?[\d.]+)+$/.test(s) ? s.split(',').map(Number) : isFinite(+s) ? +s : s;
+        inp.classList.remove('bad'); ch();
+      } catch { inp.classList.add('bad'); }
+    });
+    return h('div', { class: 'ad-pf' }, h('label', { class: 'fk' }, h('span', { class: 'fk-l' }, k), h('span', { class: 'fk-c' }, inp)), reset);
+  }
+
+  function placeCard() {
+    const kids = [
+      text('Name', () => P.name, (v) => { P.name = v.trim(); cb.update(); clearTimeout(chkTimer); chkTimer = setTimeout(recheck, 300); }, { placeholder: 'lowercase_name', title: 'presets/environments/<name>.json; a part plays it as env:<name>' }),
+      text('Character', () => P.character, (v) => { P.character = v; cb.update(); clearTimeout(chkTimer); chkTimer = setTimeout(recheck, 400); }, { rows: 3, placeholder: 'One sentence: the place and why these parts' }),
+      !isBiome() ? text('Description', () => P.description, (v) => { P.description = v; cb.update(); }, { rows: 2 }) : '',
+      text('Sources', () => P.sources, (v) => { P.sources = v; cb.update(); }, { rows: 3, lines: true, placeholder: 'One per line: the recording, paper or research note the numbers rest on' })];
+    if (!isBiome() && !P.scene_layers) {
+      const bl = P.blending || {};                      // attached to the preset only when something is set
+      const own = () => { if (!P.blending) P.blending = bl; if (!Object.keys(bl).length) delete P.blending; };
+      const lab = { high_pass_hz: ['High-pass', 'Hz', 20, 400], vocal_pocket_notch_hz: ['Vocal pocket at', 'Hz', 500, 5000], vocal_pocket_notch_db: ['Vocal pocket depth', 'dB', -12, 0], target_lufs: ['Target loudness', 'LUFS', -60, -10], overall_gain_db: ['Overall gain', 'dB', -48, 12] };
+      kids.push(h('div', { class: 'ds-h' }, 'Blending (the whole bed)'),
+        ...cat.blending_keys.map((k) => { const [l, u, lo, hi] = lab[k] || [k, '', -100, 100]; return num(l, () => bl[k], (v) => { if (v === undefined) delete bl[k]; else bl[k] = v; own(); ch(); }, { min: lo, max: hi, unit: u, optional: true, placeholder: '—', step: 'any' }); }));
+      const atm = P.atmosphere || {};
+      kids.push(h('div', { class: 'ds-h' }, 'Atmosphere', h('span', { class: 'sub' }, ' (temp_c, rh: what the calls and the air read)')),
+        treeForm(atm, { onChange: () => { if (Object.keys(atm).length) P.atmosphere = atm; else delete P.atmosphere; ch(); } }));
+    }
+    return card('The place', kids);
+  }
+  function worldCards() {
+    if (!isBiome()) return [];
+    const keys = ['world', 'medium', 'media', 'interfaces', 'materials', 'controls', 'fauna', 'ecology', 'spatial_coupling', 'reference'];
+    return keys.filter((k) => k in P).map((k) => card(k === 'controls' ? 'Controls (slow curves a number can follow)' : k[0].toUpperCase() + k.slice(1).replace('_', ' '),
+      [treeForm(P[k], { onChange: ch, openDepth: 1, path: k })], { closed: k !== 'controls' }))
+      .concat([h('div', { class: 'row' }, ...keys.filter((k) => !(k in P) && k !== (('media' in P) ? 'medium' : 'media')).map((k) => h('button', { class: 'ds-x', onclick: () => { P[k] = k === 'fauna' ? [] : {}; chR(); } }, `+ ${k}`)))]);
+  }
+
+  function saveCard() {
+    const opts = [['none', 'Only save the preset'], ...(cat.tracks.length ? [['assign', 'Play it on a part of the score']] : []), ['add', 'Add a new environment part']];
+    const kids = [sel('Then', () => then, (v) => { then = v; drawRight(); }, opts)];
+    if (then === 'assign') kids.push(sel('Part', () => assignTo, (v) => { assignTo = v; }, cat.tracks.map((t) => [t.name, `${t.name} (${t.instrument})`])));
+    if (then === 'add') kids.push(text('Part name', () => newPart.name, (v) => { newPart.name = v.trim(); }, { placeholder: 'e.g. rain_bed' }),
+      num('From beat', () => newPart.start, (v) => { newPart.start = v; }, { min: 0, step: 1 }), num('Length', () => newPart.length, (v) => { newPart.length = v; }, { min: 1, step: 1, unit: 'beats' }));
+    kids.push(h('div', { class: 'note' }, `presets/environments/${P.name || '<name>'}.json in this project; any file it replaces is backed up to .ui_backups/.`));
+    return card('Save', kids);
+  }
+
+  function rawJson() {
+    const ta = h('textarea', { class: 'mono rd-raw', rows: 18, spellcheck: 'false' }, JSON.stringify(P, null, 2));
+    ta.addEventListener('keydown', (e) => e.stopPropagation());
+    return h('div', {}, ta, h('div', { class: 'row' }, h('button', { onclick: () => { try { P = JSON.parse(ta.value); sel_ = 0; chR(); } catch (e) { ta.classList.add('bad'); cb.toast(`Not JSON: ${e.message}`, true); } } }, 'Apply'),
+      h('button', { onclick: () => { ta.value = JSON.stringify(P, null, 2); ta.classList.remove('bad'); } }, 'Refresh')));
+  }
+
+  // ------------------------------------------------------------------ save
+  async function save(overwrite) {
+    if (!P) return false;
+    const own = openedAs && openedAs === P.name && cat.environments.some((e) => e.name === P.name && e.origin === 'project');
+    const body = { preset: P, overwrite: overwrite || own };
+    if (then === 'assign' && assignTo) body.assign = assignTo;
+    if (then === 'add') body.add_track = { name: newPart.name, start_beats: newPart.start, length_beats: newPart.length };
+    try {
+      const r = await api.ambience.save(cb.pid(), body);
+      saved = JSON.stringify(P); openedAs = P.name; isNew = false;
+      cb.toast(`Saved ${r.written.join(', ')}${r.note ? ` — ${r.note}` : ''}`);
+      cat = null; await ensure(); drawLeft(); drawRight(); cb.update();
+      await cb.onSaved({ environment: P.name, score: !!(body.assign || body.add_track) });
+      return true;
+    } catch (e) {
+      if (/exists in this project/.test(e.message)) {
+        const ok = await choose('Replace the ambience?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]);
+        return ok ? save(true) : false;
+      }
+      cb.toast(e.message, true); return false;
+    }
+  }
+
+  window.addEventListener('resize', () => { if (!el.hidden && P) { drawMap(); drawParts(); drawOverview(); } });
+  return view;
+}

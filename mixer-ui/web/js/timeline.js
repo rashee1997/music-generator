@@ -250,7 +250,7 @@ export function createTimeline(wrap, cb) {
       g.stroke();
     }
     const sc = scenes();
-    if (sc.length > 1) {                      // which room is heard: a block per scene, its fade as a ramp
+    if (sc.length >= 1 && S.space && S.space.name) {   // which room is heard: a block per scene, its fade as a ramp (double-click: edit it)
       const hoa = S.space.route && S.space.route.hoa, rtMax = Math.max(...sc.map((x) => x.rt60 || 0), 0.5);
       sc.forEach((x, i) => {
         const a = X(x.start_s), b = X(i + 1 < sc.length ? sc[i + 1].start_s : S.duration_s), f = X(x.start_s + (x.fade_s || 0)) - a;
@@ -581,7 +581,20 @@ export function createTimeline(wrap, cb) {
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
   // double-click ruler adds a marker at that time
-  for (const c of [ruler, top]) c.addEventListener('dblclick', (ev) => { const r = c.getBoundingClientRect(); addMark(T(ev.clientX - r.left)); });
+  // ... except on the room strip, where a double-click opens that room in the Room designer
+  const roomAt = (c, ev) => {
+    if (c !== top || !S || !S.space || !S.space.name) return null;
+    const r = c.getBoundingClientRect(), y = ev.clientY - r.top + RULER_H, t = T(ev.clientX - r.left), sc = scenes();
+    if (y < ROOM_Y || y > ROOM_Y + ROOM_H || !sc.length) return null;
+    let hit = sc[0]; for (const x of sc) if (x.start_s <= t) hit = x;
+    return hit;
+  };
+  for (const c of [ruler, top]) c.addEventListener('dblclick', (ev) => {
+    const room = roomAt(c, ev);
+    if (room && cb.onRoomEdit) { cb.onRoomEdit(room); return; }
+    const r = c.getBoundingClientRect(); addMark(T(ev.clientX - r.left));
+  });
+  top.addEventListener('pointermove', (ev) => { top.title = roomAt(top, ev) ? 'Double-click to edit this room in the Room designer' : ''; });
   attach(ruler, null); attach(top, null); attach(bot, null);
   attach(lanes, (y) => (S ? S.tracks[Math.floor(y / rowH)] : null));
   lanes.addEventListener('pointermove', (ev) => { if (S && !ev.buttons) hover(S.tracks[Math.floor((ev.clientY - lanes.getBoundingClientRect().top) / rowH)] || null); });
@@ -610,7 +623,7 @@ export function createTimeline(wrap, cb) {
     setData(session, frames, mess, v, col) {
       const fresh = S !== session;
       S = session; F = frames; M = mess; valuesOf = v; colorOf = col;
-      const rooms = scenes().length > 1, want = rooms ? ROOM_Y + ROOM_H + 2 : STRUCT_Y + STRUCT_H + 2;
+      const rooms = scenes().length >= 1 && !!(S.space && S.space.name), want = rooms ? ROOM_Y + ROOM_H + 2 : STRUCT_Y + STRUCT_H + 2;
       roomLab.hidden = !rooms;
       if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H - RULER_H}px`; }
       if (fresh) refreshRows();

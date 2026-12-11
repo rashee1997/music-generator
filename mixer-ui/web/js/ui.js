@@ -20,3 +20,17 @@ export function modal(title, body, okText) {
     d.showModal();
   });
 }
+
+// A dialog with its own buttons: [{label, value, primary?, danger?}]. Resolves to the chosen value (Esc: null).
+export function choose(title, body, buttons) {
+  return new Promise((res) => {
+    const d = $('modal');
+    const done = (v) => { d.removeEventListener('cancel', onCancel); d.close(); res(v); };
+    const onCancel = (e) => { e.preventDefault(); done(null); };
+    d.addEventListener('cancel', onCancel);
+    d.replaceChildren(h('h3', {}, title), typeof body === 'string' ? h('p', {}, body) : body, h('div', { class: 'row end' },
+      ...buttons.map((b) => h('button', { class: b.primary ? 'primary' : b.danger ? 'danger' : '', onclick: () => done(b.value) }, b.label))));
+    d.showModal();
+    const first = d.querySelector('button.primary'); if (first) first.focus();
+  });
+}

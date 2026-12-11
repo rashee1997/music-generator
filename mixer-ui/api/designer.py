@@ -27,8 +27,8 @@ from common import ENGINE_LOCK, ROOT, _load_json, _show, _write_json
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
-KINDS = {'hybrid': 'hybrids', 'model': 'instruments'}
-PREFIX = {'hybrid': 'hybrid:', 'model': 'synth:'}
+KINDS = {'hybrid': 'hybrids', 'model': 'instruments', 'vocal': 'vocals'}
+PREFIX = {'hybrid': 'hybrid:', 'model': 'synth:', 'vocal': ''}     # a vocal part names its preset as it is
 WORLD_DB = os.path.join(ROOT, 'knowledgebase', 'world_instruments_db.json')
 MAX_NOTES, MAX_SECONDS = 96, 16.0
 ROOM_TAIL_S = 6.0          # an audition's room tail is cut here (a 26 s tunnel would make every audition a minute long)
@@ -89,6 +89,7 @@ def catalog(pid):
             world.append(dict(id=e.get('id'), name=e.get('name'), region=e.get('region'), feasibility=bp.get('feasibility'),
                               backend=bp.get('recommended_backend'), usable=bp.get('feasibility') in ('native_instrument_2', 'waveguide_required')))
         return dict(
+            vocal=_vocal_catalog(pdir),
             models=models, hybrids=hybrids, gm=sorted(soundbank.GM), sfz=sfz, world=world,
             schema=dict(exciters=list(S.EXCITERS_V2), resonators=list(S.RESONATORS_V2), laws=list(S.LAWS), events=list(S.EVENTS_V2),
                         excite_params={k: sorted(v) for k, v in S.EXCITE_PARAMS.items()},
@@ -98,6 +99,21 @@ def catalog(pid):
                         hybrid_max_layers=hybrid.MAX_LAYERS),
             tracks=_tracks(pdir))
     return _with_project(pdir, run)
+
+
+def _vocal_catalog(pdir):
+    """The vocal engine's own tables, so the Vocal designer keeps no second list: the presets to start from, the
+    defaults of every section (scripts/vocal_engine/data), the ranges a number is clamped to, the vowels with their
+    formants, the registers, the styles and the expressions."""
+    import presets
+    from vocal_engine import config as vcfg, data, expression
+    d = data.defaults()
+    vocals = [dict(name=n, character=p.get('character') or p.get('description') or '', origin=_origin(p, pdir), role=p.get('role'),
+                   category=p.get('category'), voices=((p.get('ensemble') or {}).get('voices')))
+              for n, p in sorted(presets.load('vocals').items()) if isinstance(p, dict)]
+    return dict(presets=vocals, sections=list(vcfg.SECTIONS), defaults={k: v for k, v in d.items() if k != 'ranges'},
+                ranges=d.get('ranges') or {}, vowels=d['tract']['vowels'], registers=sorted(d['source']['registers']),
+                styles=sorted(data.styles()), expressions=expression.names())
 
 
 def _tracks(pdir):
@@ -126,6 +142,11 @@ def start(pid, body):
             p['notes'] = 'APPROXIMATION: this is a stand-in recipe, not a model of the instrument. ' + p.get('notes', '')
         p.setdefault('character', (e.get('acoustics_and_sound') or {}).get('timbre_summary', ''))
         return dict(preset=p, note=f'from the world instrument database: {e.get("name")} ({bp.get("feasibility")})')
+    if body.get('blank') and kind == 'vocal':
+        return dict(preset=dict(name='', character='', role='melody', category='solo', vowel='a', register_range=['A3', 'E5'],
+                                expression='intimate', source=dict(register='modal', breathiness=0.12),
+                                vibrato=dict(depth_cents=22.0, rate_hz=5.4, delay_s=0.35), ensemble=dict(voices=1), sources=[]),
+                    note='a blank solo voice: one singer, modal register, a late vibrato')
     if body.get('blank') and kind == 'hybrid':
         return dict(preset=dict(name='', character='', invention=True, sustain=True, range=[36, 84], layers=[
             dict(name='model', source='model', instrument='violin', gain_db=-3.0, why=''),
@@ -150,10 +171,10 @@ def _rules(kind, p, pdir):
     out = []
     ch = str(p.get('character') or '').strip()
     if not ch or ch.startswith('ONE SENTENCE') or 'TODO' in ch or len(ch) < 20:
-        out.append('character: write one sentence on what this instrument is and how it sounds (the project gate requires it)')
+        out.append(f'character: write one sentence on what this {"voice" if kind == "vocal" else "instrument"} is and how it sounds (the project gate requires it)')
     src = p.get('sources')
     if not isinstance(src, list) or not [s for s in src if isinstance(s, str) and len(s.strip()) > 8]:
-        out.append('sources: cite what the physics rests on (a paper, a book, a knowledge-base id, a measurement)')
+        out.append('sources: cite what it rests on (a paper, a book, a knowledge-base id, a research note, a measurement)')
     if kind == 'hybrid' and p.get('invention') is not True and p.get('invention') is not False:
         out.append('invention: say whether this instrument exists (a hybrid that does not is declared invention: true)')
     if kind == 'model' and 'INVENTED' in str(p.get('summary', '')).upper() and 'INVENTED' not in str(p.get('notes', '')).upper():
@@ -163,6 +184,8 @@ def _rules(kind, p, pdir):
 
 def _clean(kind, p):
     p = {k: v for k, v in (p or {}).items() if not str(k).startswith('_')}
+    if kind == 'vocal':
+        p['kind'] = 'vocals'
     if kind == 'model':
         p.setdefault('kind', 'instrument')
         p.setdefault('engine', 'instrument/2')
@@ -170,6 +193,9 @@ def _clean(kind, p):
 
 
 def _engine_problems(kind, p):
+    if kind == 'vocal':
+        from vocal_engine import config as vcfg
+        return vcfg.validate(p)
     if kind == 'hybrid':
         import hybrid
         return hybrid.problems(p)
@@ -193,7 +219,9 @@ def check(pid, body):
 
 
 def audition(pid, body):
-    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?} -> WAV bytes of the engine's render.
+    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?, solo?} -> WAV bytes of the engine's render.
+
+    `solo` (hybrid only): a layer index - that layer alone, as the hybrid plays it (hybrid.layer_track + hybrid.treat).
 
     `room`: none (dry, as the stem leaves stage 4), "project" (the score's space) or a room / space name: the render is
     convolved with the engine's own impulse response of that space (mix_engine.dsp_utils.make_ir, the IR the mix bus
@@ -233,7 +261,21 @@ def audition(pid, body):
             from humanize_engine.timemap import tempo_map_for
             tm = tempo_map_for({'bpm': bpm, 'ts': [4, 4]})
             tr = dict(name='audition', instrument=PREFIX[kind] + name, role=body.get('role') or 'melody', notes=notes)
-            y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+            solo = body.get('solo')
+            if kind == 'hybrid' and solo is not None:
+                # one layer alone, exactly as the hybrid plays it (its notes, transpose, range, filters, gain, delay)
+                import hybrid
+                layers = p.get('layers') or []
+                if not isinstance(solo, int) or not 0 <= solo < len(layers):
+                    raise ValueError(f'solo must be a layer index 0..{len(layers) - 1}')
+                ly = layers[solo]
+                sub = hybrid.layer_track(tr, ly)
+                if not sub['notes']:
+                    raise ValueError(f'layer "{ly.get("name")}" plays none of these notes (its pitch_range)')
+                y = rn.render_track(sub, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+                y = hybrid.treat(y, ly, rn.SR)
+            else:
+                y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
             room = body.get('room')
             if room:
                 y = _in_room(y, rn.SR, room, pdir, float(body.get('send') if body.get('send') is not None else 0.25))

@@ -45,6 +45,25 @@ export const api = {
     preview: (id, body) => wav(`/api/project/${id}/fx/preview`, body),          // the engine's render of a stem segment
     micPreview: (id, body) => wav(`/api/project/${id}/fx/mics-preview`, body),
   },
+  room: {
+    catalog: (id) => call('GET', `/api/project/${id}/room/catalog`),
+    start: (id, body) => call('POST', `/api/project/${id}/room/start`, body),
+    analyze: (id, body) => call('POST', `/api/project/${id}/room/analyze`, body),
+    save: (id, body) => call('POST', `/api/project/${id}/room/save`, body),
+    audition: (id, body) => wav(`/api/project/${id}/room/audition`, body),
+  },
+  ambience: {
+    catalog: (id) => call('GET', `/api/project/${id}/ambience/catalog`),
+    start: (id, body) => call('POST', `/api/project/${id}/ambience/start`, body),
+    check: (id, body) => call('POST', `/api/project/${id}/ambience/check`, body),
+    render: (id, body) => call('POST', `/api/project/${id}/ambience/render`, body),
+    save: (id, body) => call('POST', `/api/project/${id}/ambience/save`, body),
+    async part(id, rid, i) {
+      const res = await fetch(base + `/api/project/${id}/ambience/part/${rid}/${i}.wav`);
+      if (!res.ok) throw new Error(`part ${i}: ${res.statusText}`);
+      return res.arrayBuffer();
+    },
+  },
   design: {
     catalog: (id) => call('GET', `/api/project/${id}/design/catalog`),
     rooms: (id) => call('GET', `/api/project/${id}/design/rooms`),
