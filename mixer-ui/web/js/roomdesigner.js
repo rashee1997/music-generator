@@ -96,10 +96,33 @@ export function createRoomDesigner(cb) {
       h('b', {}, s.name, s.name === cat.score_space ? h('span', { class: 'rd-star', title: 'The space this score uses' }, ' ★') : ''),
       h('span', { class: 'sub' }, [s.rt60 != null && `${s.rt60} s`, s.geometry ? 'box' : s.ir ? 'measured IR' : 'taps only', s.scenes && `${s.scenes} scenes`].filter(Boolean).join(' · ')));
     const mine = cat.spaces.filter((s) => s.origin === 'project'), shipped = cat.spaces.filter((s) => s.origin !== 'project');
+    const irList = cat.ir_catalog || [];
+    const irSearch = h('input', { placeholder: 'Filter 134 measured IRs…', style: 'width:100%;margin:4px 0;' });
+    const irBox = h('div', {});
+    const renderIrs = () => {
+      const q = irSearch.value.trim().toLowerCase();
+      const hits = (q ? irList.filter((x) => x.file.toLowerCase().includes(q) || (x.category || '').toLowerCase().includes(q)) : irList).slice(0, 40);
+      irBox.replaceChildren(...hits.map((ir) => h('button', {
+        class: `rd-item${P && P.room && P.room.ir && P.room.ir.file === ir.file ? ' on' : ''}`,
+        title: `${ir.file} (${ir.category}, T30 ${ir.t30}s)`,
+        onclick: () => {
+          if (!P) return;
+          P.room = Object.assign({}, P.room || {}, { ir: { file: ir.file, source: "Conner's IR Library (MIT)" }, ...(ir.t30 ? { rt60: ir.t30 } : {}) });
+          if (P.reflections) delete P.reflections.geometry;
+          drawAll(); schedule();
+        },
+      }, h('b', {}, ir.file.split('/').pop().replace(/\.wav$/i, '')),
+      h('span', { class: 'sub' }, `${ir.category || ''} · T30 ${ir.t30 ?? '?'} s · ${ir.channels || 2}ch`))));
+    };
+    irSearch.oninput = renderIrs;
+    renderIrs();
     left.replaceChildren(
       h('button', { class: 'primary', onclick: () => begin({ blank: true }) }, '＋ New room (a shoebox)'),
       h('div', { class: 'ds-h' }, "This project's rooms"), ...(mine.length ? mine.map(item) : [h('div', { class: 'sub' }, 'None yet: start from a shipped one.')]),
       h('div', { class: 'ds-h' }, 'Shipped (opened as a copy)'), ...shipped.map(item),
+      h('details', { style: 'margin-top:8px;' },
+        h('summary', { class: 'ds-h', style: 'cursor:pointer;' }, `Measured IRs (${irList.length})`),
+        irSearch, irBox),
       h('div', { class: 'note' }, 'Saved to presets/spaces/<name>.json in this project. A shipped room is never changed: it is copied under a new name.'));
   }
 

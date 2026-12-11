@@ -113,6 +113,7 @@ export const api = {
     analyze: (id, body) => call('POST', `/api/project/${id}/room/analyze`, body),
     save: (id, body) => call('POST', `/api/project/${id}/room/save`, body),
     audition: (id, body) => wav(`/api/project/${id}/room/audition`, body),
+    stagePreview: (id, body) => wav(`/api/project/${id}/room/stage-preview`, body),
   },
   ambience: {
     catalog: (id) => call('GET', `/api/project/${id}/ambience/catalog`),

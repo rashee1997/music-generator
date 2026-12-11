@@ -15,6 +15,8 @@ function summaryValue(v) {
   return String(v);
 }
 
+const EDITABLE_SUBDICTS = new Set(['return', 'send_by_role', 'ref_by_role']);
+
 export function engineSection(o) {
   const mix = (o.session && o.session.mix) || {};
   const schema = mix.schema || {};
@@ -22,6 +24,35 @@ export function engineSection(o) {
   const enums = schema.enums || {};
   const edits = o.mixEdits || {};
   const canEdit = !!mix.path && typeof o.onMixSetting === 'function';
+
+  const makeCtrl = (k, kk, v, schemaKey, onSet) => {
+    const rng = ranges[schemaKey];
+    const enm = enums[schemaKey];
+    if (typeof v === 'boolean') {
+      return h('input', { type: 'checkbox', checked: v, onchange: (e) => onSet(e.target.checked) });
+    }
+    if (enm && enm.length) {
+      return h('select', { onchange: (e) => onSet(e.target.value) },
+        ...enm.map((opt) => h('option', { value: opt, selected: String(v) === String(opt) }, opt)));
+    }
+    if (typeof v === 'number') {
+      const step = Math.abs(v) < 2 && v !== 0 ? 0.05 : 0.5;
+      return h('input', {
+        type: 'number',
+        class: 'num',
+        value: Math.round(v * 1000) / 1000,
+        step,
+        ...(rng ? { min: rng[0], max: rng[1] } : {}),
+        onchange: (e) => {
+          let num = Number(e.target.value);
+          if (Number.isNaN(num)) return;
+          if (rng) num = Math.max(rng[0], Math.min(rng[1], num));
+          onSet(num);
+        },
+      });
+    }
+    return h('input', { type: 'text', value: String(v), style: 'width:110px;', onchange: (e) => onSet(e.target.value) });
+  };
 
   const groups = GROUPS.map(([k, name]) => {
     const baseSec = mix[k] || {};
@@ -32,46 +63,29 @@ export function engineSection(o) {
       const v = kk in editSec ? editSec[kk] : baseSec[kk];
       if (v == null || v === '' || kk === 'fx' || kk === 'tones' || kk === 'profiles') continue;
       const schemaKey = `${k === 'distance_law' ? 'spatial' : k}.${kk}`;
-      const rng = ranges[schemaKey];
-      const enm = enums[schemaKey];
+
+      if (canEdit && EDITABLE_SUBDICTS.has(kk) && typeof v === 'object' && !Array.isArray(v)) {
+        const subMerged = Object.assign({}, baseSec[kk] || {}, editSec[kk] || {});
+        for (const [sk, sv] of Object.entries(subMerged)) {
+          if (sv == null || typeof sv === 'object') continue;
+          const subSchemaKey = `${k}.${kk}.${sk}`;
+          rows.push(h('div', { class: 'eng-row' },
+            h('span', { title: subSchemaKey }, `${label(kk)}.${label(sk)}`),
+            makeCtrl(k, sk, sv, subSchemaKey, (nv) => {
+              const nextSub = Object.assign({}, subMerged, { [sk]: nv });
+              o.onMixSetting(k, kk, nextSub);
+            })));
+        }
+        continue;
+      }
 
       let ctrl;
       if (!canEdit || (typeof v === 'object' && v !== null)) {
         const txt = summaryValue(v);
         if (!txt) continue;
         ctrl = h('b', { class: 'mono', title: txt }, txt);
-      } else if (typeof v === 'boolean') {
-        ctrl = h('input', {
-          type: 'checkbox',
-          checked: v,
-          onchange: (e) => o.onMixSetting(k, kk, e.target.checked),
-        });
-      } else if (enm && enm.length) {
-        ctrl = h('select', {
-          onchange: (e) => o.onMixSetting(k, kk, e.target.value),
-        }, ...enm.map((opt) => h('option', { value: opt, selected: String(v) === String(opt) }, opt)));
-      } else if (typeof v === 'number') {
-        const step = Math.abs(v) < 2 && v !== 0 ? 0.05 : 0.5;
-        ctrl = h('input', {
-          type: 'number',
-          class: 'num',
-          value: Math.round(v * 1000) / 1000,
-          step,
-          ...(rng ? { min: rng[0], max: rng[1] } : {}),
-          onchange: (e) => {
-            let num = Number(e.target.value);
-            if (Number.isNaN(num)) return;
-            if (rng) num = Math.max(rng[0], Math.min(rng[1], num));
-            o.onMixSetting(k, kk, num);
-          },
-        });
       } else {
-        ctrl = h('input', {
-          type: 'text',
-          value: String(v),
-          style: 'width:110px;',
-          onchange: (e) => o.onMixSetting(k, kk, e.target.value),
-        });
+        ctrl = makeCtrl(k, kk, v, schemaKey, (nv) => o.onMixSetting(k, kk, nv));
       }
       rows.push(h('div', { class: 'eng-row' }, h('span', { title: schemaKey }, label(kk)), ctrl));
     }

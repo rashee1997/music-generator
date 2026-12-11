@@ -65,7 +65,75 @@ def catalog(pid):
                                   scattering=t.get('scattering') or {}, character=t.get('character', ''), origin=_origin(t, pdir))
         path, _ = pick_score(pdir)
         score = _load_json(path, {}) if path else {}
-        return dict(spaces=spaces, materials=sets, score_space=score.get('space'), score=_show(path, pdir) if path else None)
+        ir_cat = _load_json(os.path.join(ROOT, 'references', 'data', 'ir_catalog.json'), {}) or {}
+        irs = [dict(file=e.get('file'), category=e.get('category'), t30=e.get('t30_broadband_s'),
+                    duration_s=e.get('duration_s'), channels=e.get('channels'))
+               for e in (ir_cat.get('entries') or []) if isinstance(e, dict) and e.get('file')]
+        return dict(spaces=spaces, materials=sets, ir_catalog=irs, score_space=score.get('space'), score=_show(path, pdir) if path else None)
+    return _with_project(pdir, run)
+
+
+def stage_preview(pid, body):
+    """Render up to 6 s of the project's stems through spaudiopy StereoStageBus + shared reverb_bus."""
+    pdir = project_dir(pid)
+    start_s = max(0.0, float((body or {}).get('start_s') or 0.0))
+    dur_s = min(6.0, max(1.0, float((body or {}).get('dur_s') or 4.0)))
+
+    def run():
+        import mix_context
+        import mix_schema
+        import numpy as np
+        import presets
+        import soundfile as sf
+        from mix_engine import dsp_utils, placement
+        from mix_engine.stereo_stage import StereoStageBus
+
+        path, _ = pick_score(pdir, (body or {}).get('score'))
+        score = _load_json(path, {}) if path else {}
+        ctx = mix_context.for_score(score)
+        mx = mix_schema.with_defaults(ctx.mix or {})
+        if isinstance((body or {}).get('stereo_stage'), dict):
+            mx['stereo_stage'] = dict(mx.get('stereo_stage') or {}, **body['stereo_stage'])
+        mx['stereo_stage']['enabled'] = True
+
+        sr = 44100
+        i0, i1 = int(start_s * sr), int((start_s + dur_s) * sr)
+        stems_dir = os.path.join(pdir, 'stems')
+        bus = StereoStageBus(mx, ctx.space or {}, sr)
+        send_acc = np.zeros((i1 - i0, 2), dtype=np.float32)
+        count = 0
+        for tr in score.get('tracks') or []:
+            if not isinstance(tr, dict):
+                continue
+            tname = str(tr.get('name') or tr.get('instrument'))
+            wf = os.path.join(stems_dir, f'{tname}.wav')
+            if not os.path.isfile(wf):
+                continue
+            x, fs = sf.read(wf, dtype='float32', always_2d=True)
+            seg = x[i0:i1]
+            if len(seg) < (i1 - i0):
+                seg = np.pad(seg, ((0, (i1 - i0) - len(seg)), (0, 0)))
+            if seg.shape[1] == 1:
+                seg = np.repeat(seg, 2, axis=1)
+            sp = placement.default_spec(tr)
+            bus.add(tname, seg[:, :2], sp)
+            lv = dsp_utils.reverb_send_level(sp, mx, ctx.space)
+            if lv > 0:
+                send_acc += seg[:, :2] * np.float32(lv)
+            count += 1
+        if not count:
+            raise ValueError('no rendered stems in stems/ yet (run Render first)')
+        if np.abs(send_acc).max() > 1e-6:
+            rv = dsp_utils.reverb_bus(send_acc, ctx.space or 'hall', sr=sr)
+            bus.add_reverb(rv[:i1 - i0])
+        out = bus.result()[:i1 - i0]
+        pk = float(np.abs(out).max())
+        if pk > 0.95:
+            out = out * np.float32(0.95 / pk)
+        buf = io.BytesIO()
+        sf.write(buf, out, sr, format='WAV', subtype='PCM_16')
+        return buf.getvalue()
+
     return _with_project(pdir, run)
 
 

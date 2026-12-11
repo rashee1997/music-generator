@@ -302,14 +302,21 @@ def save(pid, payload):
                     target_sec = 'spatial' if sec == 'distance_law' else sec
                     cur_sec = dict(m.get(target_sec) or {})
                     for k, v in vals.items():
-                        if cur_sec.get(k) != v:
+                        if isinstance(v, dict) and isinstance(cur_sec.get(k), dict):
+                            merged = dict(cur_sec[k], **v)
+                            if cur_sec.get(k) != merged:
+                                changes.append(dict(file=_show(mix_path, pdir), key=f'{target_sec}.{k}', track=None,
+                                                    old=cur_sec.get(k), new=merged))
+                                cur_sec[k] = merged
+                        elif cur_sec.get(k) != v:
                             changes.append(dict(file=_show(mix_path, pdir), key=f'{target_sec}.{k}', track=None,
                                                 old=cur_sec.get(k), new=v))
                             cur_sec[k] = v
                     m[target_sec] = cur_sec
         # the score itself: a part's notes (in beats, as a score holds them), the tempo, the key (with or without moving
         # the pitched notes), and a recorded part taken out again. A change here is composition: it is heard after a render.
-        has_hum_edits = any('humanize_cfg' in (ed or {}) for ed in (payload.get('tracks') or {}).values())
+        has_hum_edits = any(('humanize_cfg' in (ed or {}) or 'library_profile' in (ed or {}) or 'input_dryness' in (ed or {}))
+                            for ed in (payload.get('tracks') or {}).values())
         if score_path and (payload.get('notes') or payload.get('score_meta') or payload.get('remove_tracks') or has_hum_edits):
             sd = doc(score_path, {})
             sshow = _show(score_path, pdir)
@@ -412,10 +419,39 @@ def save(pid, payload):
                 except (TypeError, ValueError, IndexError) as exc:
                     problems.append(f'dynamics: {exc}')
             for tname, ed in (payload.get('tracks') or {}).items():
-                if not isinstance(ed, dict) or 'humanize_cfg' not in ed:
+                if not isinstance(ed, dict):
                     continue
                 tr = tby.get(tname)
                 if tr is None:
+                    continue
+                if 'library_profile' in ed:
+                    lp = ed['library_profile']
+                    if lp not in (None, '', 'auto', 'sf2_dry', 'recorded_wet'):
+                        problems.append(f'{tname}.library_profile: invalid {lp!r}')
+                    else:
+                        old_lp = tr.get('library_profile')
+                        if lp in (None, '', 'auto'):
+                            if 'library_profile' in tr:
+                                tr.pop('library_profile', None)
+                                changes.append(dict(file=sshow, key=f'tracks[{tname}].library_profile', track=tname, old=old_lp, new=None))
+                        elif old_lp != lp:
+                            tr['library_profile'] = lp
+                            changes.append(dict(file=sshow, key=f'tracks[{tname}].library_profile', track=tname, old=old_lp, new=lp))
+                if 'input_dryness' in ed:
+                    dv = ed['input_dryness']
+                    if dv is None:
+                        if 'input_dryness' in tr:
+                            old_d = tr.pop('input_dryness')
+                            changes.append(dict(file=sshow, key=f'tracks[{tname}].input_dryness', track=tname, old=old_d, new=None))
+                    else:
+                        dv = round(float(dv), 3)
+                        if not 0.0 <= dv <= 1.0:
+                            problems.append(f'{tname}.input_dryness: {dv} outside 0..1')
+                        elif tr.get('input_dryness') != dv:
+                            old_d = tr.get('input_dryness')
+                            tr['input_dryness'] = dv
+                            changes.append(dict(file=sshow, key=f'tracks[{tname}].input_dryness', track=tname, old=old_d, new=dv))
+                if 'humanize_cfg' not in ed:
                     continue
                 hc = ed['humanize_cfg'] or {}
                 for hk in ('humanize', 'swing', 'pocket', 'ensemble', 'coupling'):

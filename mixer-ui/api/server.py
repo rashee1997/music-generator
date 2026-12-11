@@ -385,6 +385,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, getattr(mod, act)(pid, body))
             if act == 'audition' and mod is rooms:
                 return self._send(200, rooms.audition(pid, body), 'audio/wav')
+            if act == 'stage-preview' and mod is rooms:
+                return self._send(200, rooms.stage_preview(pid, body), 'audio/wav')
             if act == 'render' and mod is ambience:
                 return self._send(200, ambience.render(pid, body))
             if act == 'save':

@@ -65,7 +65,12 @@ export function renderTrack(el, o) {
     slider('Spread', v.widen ?? 0, 0, 1, 0.01, '', (x) => o.onChange({ widen: x }, { light: true }), o.onCommit, 'widen: stereo spread of the part (render only; the preview keeps its width)'),
     slider('Left ↔ Right', sp.azimuth ?? 0, -180, 180, 1, '°', setSp('azimuth'), o.onCommit, 'spatial.azimuth: 0 front, +90 right, -90 left'),
     slider('Height', sp.elevation ?? 0, -30, 90, 1, '°', setSp('elevation'), o.onCommit, 'spatial.elevation'),
-    slider('Distance', sp.distance ?? 1.5, 0.5, 12, 0.1, 'm', setSp('distance'), o.onCommit, 'spatial.distance: further is quieter, darker and wetter (the engine\'s distance law)')));
+    slider('Distance', sp.distance ?? 1.5, 0.5, 12, 0.1, 'm', setSp('distance'), o.onCommit, 'spatial.distance: further is quieter, darker and wetter (the engine\'s distance law)'),
+    h('label', { class: 'ctl', title: 'Override sf2_dry (100% room send) vs recorded_wet (scaled by 1 - input_dryness)' },
+      h('span', { class: 'lbl' }, 'Room profile'),
+      h('select', { onchange: (e) => { const val = e.target.value; o.onChange({ library_profile: val, ...(val === 'sf2_dry' ? { input_dryness: 0 } : val === 'recorded_wet' ? { input_dryness: 0.75 } : {}) }, { light: true }); o.onCommit && o.onCommit(); } },
+        ...[['auto', `auto (${t.library_profile || 'sf2_dry'})`], ['sf2_dry', 'sf2_dry (dry sample, 100% room)'], ['recorded_wet', 'recorded_wet (carries own room)']].map(([val, lbl]) => h('option', { value: val, selected: (v.library_profile || 'auto') === val }, lbl)))),
+    slider('Input dryness', v.input_dryness ?? 0, 0, 1, 0.05, '', (x) => o.onChange({ input_dryness: x }, { light: true }), o.onCommit, '0 = dry sample (full room send), 0.75 = recorded wet (25% room send)')));
 
   el.append(movementSection(o));
   el.append(humanizeSection(o));
@@ -237,7 +242,9 @@ export function renderMaster(el, o) {
     h('div', { class: 'note' }, (s.mix || {}).character || '', h('br'),
       h('i', {}, `Room: ${(s.space || {}).name || '—'} (${(s.space || {}).rt60 ?? '?'} s on the stereo route${((s.space || {}).scenes || []).length > 1 ? '; it changes over time, below' : ''}). The preview limits at the peak target; it does not normalise to the LUFS target as the render does.`)),
     h('details', { open: true }, h('summary', {}, 'Listening'),
-      slider('Preview volume', o.volume, 0, 1.5, 0.01, '', o.onVolume, null, 'preview only; never saved')));
+      slider('Preview volume', o.volume, 0, 1.5, 0.01, '', o.onVolume, null, 'preview only; never saved'),
+      o.onStagePreview ? h('div', { class: 'row' },
+        h('button', { title: 'Audition 4 s of stems through spaudiopy StereoStageBus virtual mics + shared room', onclick: o.onStagePreview }, '▶ Stage Preview (spaudiopy)')) : ''));
   if ((o.scenes || []).length > 1) el.append(roomSection(o));
   el.append(fxSection('Master effects', o, { readOnly: [], chain: o.masterChain, setChain: o.onMasterChain, session: s, library: o.library }));
   el.append(exportSection(o), engineSection(o));

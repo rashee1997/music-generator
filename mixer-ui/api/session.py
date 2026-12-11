@@ -320,6 +320,8 @@ def session(pid, score=None):
                             family=pre.get('family'), character=pre.get('character') or pre.get('description')),
                 gain_db=tr.get('gain_db', 0.0), send=tr.get('send', 0.0), widen=tr.get('width', 0.0),
                 spatial=dict(tr.get('spatial') or {}), library_profile=tr.get('library_profile'),
+                library_profile_override=raw_tr.get('library_profile'),
+                input_dryness=float(tr.get('input_dryness', 0.0) or 0.0),
                 trajectory=copy.deepcopy(traj_raw) if isinstance(traj_raw, dict) else None,
                 humanize_cfg=hum_cfg,
                 articulations=arts,

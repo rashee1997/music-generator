@@ -39,7 +39,7 @@ const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', count
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
 const colorOf = (t) => ROLE_COLOR[t.role] || '#c9d1e6';
-const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg'];
+const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg', 'library_profile', 'input_dryness'];
 
 const st = {
   projects: [], pid: null, S: null, lib: null, tel: null,
@@ -60,7 +60,8 @@ let stage = null, timeline = null;
 function original(t) {
   const stel = st.tel && st.tel.stems && st.tel.stems[t.name];
   return { gain_db: t.gain_db ?? 0, send: t.send ?? 0, widen: t.widen ?? 0, spatial: t.spatial || {}, eq_mix: t.eq_mix || [],
-    fx_mix: t.fx_mix || [], keys: {}, pan: t.pan, library_profile: t.library_profile, stage_gain_db: stel ? stel.stage_gain_db : 0 };
+    fx_mix: t.fx_mix || [], keys: {}, pan: t.pan, library_profile: t.library_profile_override || 'auto',
+    input_dryness: t.input_dryness ?? 0, stage_gain_db: stel ? stel.stage_gain_db : 0 };
 }
 function valuesOf(t) {
   const o = original(t);
@@ -435,6 +436,23 @@ function renderPanel() {
       scenes: sc, current: sc.length > 1 ? sceneAt(sc, audio.position()) : 0, onScene: editScene, onCommit: commit,
       onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
+      onStagePreview: async () => {
+        try {
+          const ab = await api.room.stagePreview(st.pid, {
+            start_s: audio.position(),
+            stereo_stage: st.mixEdits.stereo_stage || undefined,
+            score: st.S.score_file,
+          });
+          const ctx = audio.ensure();
+          if (ctx.state === 'suspended') await ctx.resume();
+          const buf = await ctx.decodeAudioData(ab.slice(0));
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start();
+          toast('Playing 4 s spaudiopy StereoStageBus preview');
+        } catch (e) { toast(e.message, true); }
+      },
       onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
       onDawExport: () => dawExport(),
       onVersions: () => openVersionManager(st.pid) });
