@@ -222,7 +222,8 @@ function threeStage(THREE, el, cb) {
       const shadow = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.14, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3, side: THREE.DoubleSide }));
       group.add(ball, stem, shadow); scene.add(group);
       const it = { t, group, ball, stem, shadow, level: -60 };
-      it.label = addLabel(t.name, 'lab-part', ball, () => (t.name === selected ? 100 : t.name === hover ? 90 : focus && focus.has(t.name) ? 50 : 10 + Math.max(-60, it.level) / 10));
+      const prof = t.library_profile === 'recorded_wet' ? ' [wet]' : t.library_profile === 'sf2_dry' ? ' [dry]' : '';
+      it.label = addLabel(`${t.name}${prof}`, 'lab-part', ball, () => (t.name === selected ? 100 : t.name === hover ? 90 : focus && focus.has(t.name) ? 50 : 10 + Math.max(-60, it.level) / 10));
       it.label.part = true; it.label.el.style.borderColor = `#${color.getHexString()}`;
       items.set(t.name, it);
     }

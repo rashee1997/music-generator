@@ -1,7 +1,7 @@
 """gatepanel.py - Quality Gate, RCA, SFZ library status, and Hollywood Seating helpers for mixer-ui."""
 import os
 
-from common import ENGINE_LOCK, ROOT, _load_json
+from common import ENGINE_LOCK, ROOT, _load_json, _show, _write_json, backup
 from projects import pick_score, project_dir
 
 
@@ -73,3 +73,66 @@ def hollywood_seating(pid):
                     assigned[tname] = dict(seat)
                     break
         return dict(seats=assigned, count=len(assigned))
+
+
+def soundbanks(pid):
+    pdir = project_dir(pid)
+    with ENGINE_LOCK:
+        import presets
+        import sfz_libs
+        presets.reset_projects()
+        presets.add_project(pdir)
+        try:
+            reg = sfz_libs.registry()
+            root = sfz_libs.libs_root(pdir)
+            libs = []
+            for name, e in sorted(reg.items()):
+                if e.get('type') != 'library':
+                    continue
+                ent = sfz_libs.entry_dir(root, name, e) if e.get('entry') else None
+                insts = sorted((e.get('instruments') or {}).keys())
+                libs.append(dict(
+                    name=name,
+                    installed=bool(ent and os.path.isdir(ent)),
+                    licence=e.get('licence') or '',
+                    instruments=insts,
+                    summary=(e.get('summary') or e.get('character') or '')[:120],
+                ))
+            hybrids = []
+            for hname, hdoc in sorted((presets.load('hybrids') or {}).items()):
+                if isinstance(hdoc, dict):
+                    hybrids.append(dict(
+                        name=hname,
+                        character=(hdoc.get('character') or '')[:120],
+                        layers=[f"{ly.get('source')}:{ly.get('instrument') or ly.get('library')}" for ly in (hdoc.get('layers') or []) if isinstance(ly, dict)],
+                    ))
+            score_path, _ = pick_score(pdir, None)
+            score = (_load_json(score_path, {}) or {}) if score_path else {}
+            tracks = [dict(name=str(t.get('name') or t.get('instrument')), instrument=str(t.get('instrument') or ''), role=t.get('role') or '')
+                      for t in (score.get('tracks') or []) if isinstance(t, dict)]
+            return dict(sfzlibs=libs, hybrids=hybrids, tracks=tracks)
+        finally:
+            presets.reset_projects()
+
+
+def assign_instrument(pid, body):
+    pdir = project_dir(pid)
+    tname = str(body.get('track') or '').strip()
+    inst = str(body.get('instrument') or '').strip()
+    if not tname or not inst:
+        raise ValueError('track and instrument are required')
+    score_path, _ = pick_score(pdir, body.get('score'))
+    if not score_path:
+        raise ValueError('project has no score')
+    score = _load_json(score_path, {}) or {}
+    tr = next((t for t in (score.get('tracks') or []) if isinstance(t, dict) and str(t.get('name') or t.get('instrument')) == tname), None)
+    if tr is None:
+        raise KeyError(f'track {tname!r} not found')
+    bdir = backup(pdir, [score_path])
+    tr['instrument'] = inst
+    if isinstance(body.get('sfz'), dict):
+        tr['sfz'] = body['sfz']
+    else:
+        tr.pop('sfz', None)
+    _write_json(score_path, score)
+    return dict(ok=True, track=tname, instrument=inst, file=_show(score_path, pdir), backup=bdir)

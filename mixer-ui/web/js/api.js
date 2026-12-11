@@ -81,6 +81,8 @@ export const api = {
   versions: (id) => call('GET', `/api/project/${id}/versions`),
   gate: (id) => call('GET', `/api/project/${id}/gate`),
   hollywoodSeating: (id) => call('GET', `/api/project/${id}/hollywood-seating`),
+  soundbanks: (id) => call('GET', `/api/project/${id}/soundbanks`),
+  assignInstrument: (id, body) => call('POST', `/api/project/${id}/soundbanks/assign`, body),
   tagVersion: (id, body) => call('POST', `/api/project/${id}/versions/tag`, body),
   rollbackVersion: (id, body) => call('POST', `/api/project/${id}/versions/rollback`, body),
   versionAudioUrl: (id, file) => `${base}/api/project/${id}/versions/audio?file=${encodeURIComponent(file)}`,

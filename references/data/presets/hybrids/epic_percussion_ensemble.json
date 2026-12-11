@@ -1,0 +1,31 @@
+{
+  "name": "epic_percussion_ensemble",
+  "character": "Layered cinematic percussion: VSCO 2 CE orchestral percussion provides crisp hall transients, while a physical timpani modal layer adds low-end membrane weight on heavy hits.",
+  "invention": false,
+  "sustain": false,
+  "range": [24, 84],
+  "polarity_align": true,
+  "layers": [
+    {
+      "name": "orch_perc",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "orch_perc",
+      "gain_db": -1.0,
+      "why": "recorded orchestral percussion hits with hall air and transient snap"
+    },
+    {
+      "name": "sub_membrane",
+      "source": "model",
+      "instrument": "timpani",
+      "gain_db": -5.0,
+      "lpf_hz": 260.0,
+      "vel_xfade": [65, 127],
+      "why": "physical modal drumhead resonance adding controlled sub weight on forte impacts"
+    }
+  ],
+  "sources": [
+    "VSCO 2 CE (CC0) orchestral percussion.",
+    "Shipped timpani physical modal model (Bessel membrane modes)."
+  ]
+}

@@ -1108,6 +1108,51 @@ async function main() {
       toast(`Seated ${r.count} track(s) on Hollywood Decca-tree template (click Save to persist)`);
     } catch (e) { toast(e.message, true); }
   });
+  $('banksbtn').addEventListener('click', async () => {
+    if (!st.pid || !st.S) return toast('Open a project first', true);
+    try {
+      const data = await api.soundbanks(st.pid);
+      const tracks = data.tracks || [];
+      const trSel = h('select', {}, ...tracks.map((t) => h('option', { value: t.name, selected: t.name === st.selected }, `${t.name} (${t.instrument})`)));
+      const assign = async (inst, sfzBlk) => {
+        const tn = trSel.value;
+        if (!tn) return;
+        await api.assignInstrument(st.pid, { track: tn, instrument: inst, ...(sfzBlk ? { sfz: sfzBlk } : {}) });
+        toast(`Assigned ${inst} to ${tn}`);
+        await openProjectQuiet(tn);
+      };
+      const body = h('div', { class: 'tx-form' },
+        h('div', { class: 'sx-row' }, h('b', {}, 'Target track'), trSel, h('span', { class: 'sub' }, 'Writes to score (backed up)')),
+        h('div', { class: 'tx-h' }, `Hybrids (${(data.hybrids || []).length})`),
+        h('table', { class: 'tx-table' },
+          h('tr', {}, ...['Preset', 'Layers', 'Character', ''].map((x) => h('th', {}, x))),
+          ...(data.hybrids || []).map((hb) => h('tr', {},
+            h('td', { class: 'mono' }, `hybrid:${hb.name}`),
+            h('td', { class: 'sub' }, hb.layers.join(' + ')),
+            h('td', { class: 'sub' }, hb.character),
+            h('td', {}, h('button', { class: 'primary', onclick: () => assign(`hybrid:${hb.name}`) }, 'Assign')),
+          ))),
+        h('div', { class: 'tx-h' }, `SFZ Libraries (${(data.sfzlibs || []).length})`),
+        h('table', { class: 'tx-table' },
+          h('tr', {}, ...['Library', 'Status', 'Licence', 'Instruments', ''].map((x) => h('th', {}, x))),
+          ...(data.sfzlibs || []).map((lb) => {
+            const instSel = lb.instruments.length
+              ? h('select', {}, ...lb.instruments.map((i) => h('option', { value: i }, i)))
+              : h('span', { class: 'sub' }, 'patch-level');
+            return h('tr', {},
+              h('td', { class: 'mono' }, lb.name),
+              h('td', { style: `color:${lb.installed ? '#3ee0a1' : 'var(--sub)'}` }, lb.installed ? 'installed' : 'not installed'),
+              h('td', { class: 'sub' }, lb.licence || '—'),
+              h('td', {}, instSel),
+              h('td', {}, lb.instruments.length
+                ? h('button', { onclick: () => assign(instSel.value, { library: lb.name, instrument: instSel.value }) }, 'Assign')
+                : ''),
+            );
+          })),
+      );
+      await choose('Soundbanks, SFZ Libraries & Hybrids', body, [{ label: 'Close', value: null }]);
+    } catch (e) { toast(e.message, true); }
+  });
   $('logclose').addEventListener('click', () => { $('logbox').hidden = true; });
   $('export').addEventListener('click', () => { $('filemenu').open = false; if (st.pid) exportMenu(txCb); });
   $('newproject').addEventListener('click', () => { $('filemenu').open = false; newProject(txCb); });

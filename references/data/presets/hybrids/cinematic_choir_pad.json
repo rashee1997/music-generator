@@ -1,0 +1,31 @@
+{
+  "name": "cinematic_choir_pad",
+  "character": "Layered cinematic choir pad: General MIDI choir_aahs provides warm vocal body, while a physical glass_harmonica model adds ethereal upper-harmonic shimmer.",
+  "invention": true,
+  "sustain": true,
+  "range": [48, 88],
+  "layers": [
+    {
+      "name": "choir_body",
+      "source": "sf2",
+      "instrument": "choir_aahs",
+      "gain_db": -3.0,
+      "lpf_hz": 4500.0,
+      "why": "warm sustained vocal pad foundation"
+    },
+    {
+      "name": "glass_shimmer",
+      "source": "model",
+      "instrument": "glass_harmonica",
+      "gain_db": -9.5,
+      "hpf_hz": 800.0,
+      "env_mode": "sustain",
+      "sustain_delay_ms": 140.0,
+      "why": "physical friction-excited glass shimmer blooming into the sustain"
+    }
+  ],
+  "sources": [
+    "GeneralUser-GS SoundFont choir_aahs program.",
+    "Shipped glass_harmonica physical model."
+  ]
+}

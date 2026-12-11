@@ -1313,28 +1313,39 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
 
     if per_note:
         strike = strike_response.resolve(tr, inst_cfg, role, expr_kind, tr.get('name', inst))
-        pool = [c for c in range(16) if c != 9]
-        free_at = {c: -1.0 for c in pool}
-        busy_until = {c: -1.0 for c in pool}
-        open_p = {}                              # the pitch each channel is currently sounding
+        vox_list = [vox]
+        pool = [(0, c) for c in range(16) if c != 9]
+        free_at = {sc: -1.0 for sc in pool}
+        busy_until = {sc: -1.0 for sc in pool}
+        open_p = {}                              # the pitch each (voice, channel) is currently sounding
+        sent_bank_v = {}
         for j, e in enumerate(ev):
-            ch = min(pool, key=lambda c: (free_at[c] > e['t'] - 0.5, free_at[c]))
-            if busy_until[ch] > e['t']:
+            sc = min(pool, key=lambda k: (free_at[k] > e['t'] - 0.5, free_at[k]))
+            if busy_until[sc] > e['t'] and len(vox_list) < 4:
+                nv_idx = len(vox_list)
+                nv = Voice(sfpath, SR, _oversample())
+                vox_list.append(nv)
+                new_chs = [(nv_idx, c) for c in range(16) if c != 9]
+                pool.extend(new_chs)
+                for nsc in new_chs:
+                    free_at[nsc] = -1.0
+                    busy_until[nsc] = -1.0
+                sc = new_chs[0]
+            v_idx, ch = sc
+            tvox = vox_list[v_idx]
+            if busy_until[sc] > e['t']:
                 _count('collisions')
-                # every channel is still sounding: end the note on this one just before the new attack. The stolen
-                # note's own scheduled note-off would otherwise land later and silence the note that replaced it,
-                # and the bend below would be applied while two notes sound on the same channel.
-                if open_p.get(ch):
-                    vox.add(max(0.0, e['t'] - 0.002), 'off', ch, open_p[ch])
-                    open_p[ch] = None
-            if ch not in vox.prog:
-                vox.program(ch, bank, preset)
+                if open_p.get(sc):
+                    tvox.add(max(0.0, e['t'] - 0.002), 'off', ch, open_p[sc])
+                    open_p[sc] = None
+            if ch not in tvox.prog:
+                tvox.program(ch, bank, preset)
                 for num, val in ((101, 0), (100, 0), (6, BEND_SEMIS), (38, 0)):      # RPN 0: pitch-bend range
-                    vox.add(0.0, 'cc', ch, num, val)
+                    tvox.add(0.0, 'cc', ch, num, val)
             use_bank = rr.pick(e['p'], e['t']) if rr else bank
-            if sent_bank.get(ch, bank) != use_bank:      # a variant is a bank select, ordered before the note-on
-                vox.add(max(0.0, e['t'] - 0.002), 'prog', ch, use_bank, preset)
-                sent_bank[ch] = use_bank
+            if sent_bank_v.get(sc, bank) != use_bank:      # a variant is a bank select, ordered before the note-on
+                tvox.add(max(0.0, e['t'] - 0.002), 'prog', ch, use_bank, preset)
+                sent_bank_v[sc] = use_bank
             joint = joints.get(j)
             t_on = e['t']
             if joint:
@@ -1348,8 +1359,8 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 vox.add(e['t'], 'on', lc, key, e['v'])
                 vox.add(e['t'] + leg['hold_ms'] / 1000.0, 'off', lc, key)
             dur = max(0.02, float(offs[j] - t_on))
-            busy_until[ch] = offs[j]
-            free_at[ch] = offs[j] + 0.8
+            busy_until[sc] = offs[j]
+            free_at[sc] = offs[j] + 0.8
             n_steps = max(2, int(dur / step) + 1)
             ts_ = t_on + np.arange(n_steps) * step
             g = _expr_curve(expr_kind, n_steps, dur, rng)
@@ -1391,16 +1402,16 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             droop_amp = strike_response.droop_amplitude(strike, e['v']) if strike['droop'] else 0.0
             droop_tau = float(strike['droop']['tau_s']) if strike['droop'] else 1.0
             last_cc, last_b = lvl2cc(lv[0]), bend_value(micro + glide + droop_amp)
-            vox.add(t0, 'cc', ch, 11, last_cc)
-            vox.add(t0, 'bend', ch, last_b)
+            tvox.add(t0, 'cc', ch, 11, last_cc)
+            tvox.add(t0, 'bend', ch, last_b)
             cc74_on = strike['cc74'] is not None
             if cc74_on:
                 cc74_0 = strike_response.cc74_start(strike, e['v'])
                 k_peak = int(np.argmax(lv))
                 last_74 = cc74_0
-                vox.add(t0, 'cc', ch, int(strike['cc74']['cc']), last_74)
-            vox.add(t_on, 'on', ch, e['p'], e['v'])
-            open_p[ch] = e['p']
+                tvox.add(t0, 'cc', ch, int(strike['cc74']['cc']), last_74)
+            tvox.add(t_on, 'on', ch, e['p'], e['v'])
+            open_p[sc] = e['p']
             for k in range(1, n_steps):
                 t = ts_[k]
                 if t >= offs[j]:
@@ -1408,12 +1419,12 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 cc = lvl2cc(lv[k] * (1.0 + shimmer * np.sin(2 * np.pi * 0.7 * (t - e['t']) + phase * 1.3))
                             if shimmer else lv[k])
                 if cc != last_cc:                 # only changes are sent: a fine step costs nothing on a steady note
-                    vox.add(t, 'cc', ch, 11, cc)
+                    tvox.add(t, 'cc', ch, 11, cc)
                     last_cc = cc
                 if cc74_on:
                     c74 = cc74_0 if k <= k_peak else strike_response.cc74_value(strike, cc74_0, lv[k], lv[k_peak])
                     if c74 != last_74:
-                        vox.add(t, 'cc', ch, int(strike['cc74']['cc']), c74)
+                        tvox.add(t, 'cc', ch, int(strike['cc74']['cc']), c74)
                         last_74 = c74
                 age = t - e['t']
                 droop = droop_amp * float(np.exp(-(t - t_on) / droop_tau)) if droop_amp else 0.0
@@ -1427,14 +1438,14 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                              + jitter_cents * np.sin(2 * np.pi * 0.9 * age + phase * 1.7))
                     b = bend_value(cents)
                     if b != last_b:
-                        vox.add(t, 'bend', ch, b)
+                        tvox.add(t, 'bend', ch, b)
                         last_b = b
                 elif (glide and age < gs + step) or droop >= 0.05:
                     b = bend_value(micro + slide + droop)
                     if b != last_b:
-                        vox.add(t, 'bend', ch, b)
+                        tvox.add(t, 'bend', ch, b)
                         last_b = b
-            vox.add(offs[j], 'off', ch, e['p'])
+            tvox.add(offs[j], 'off', ch, e['p'])
             if rel and rel.get('channels') and (offs[j] - e['t']) >= rel['min_note_s']:
                 # the key-off sample: its own corridor, so it can never cut the note it follows
                 rc = rel['channels'][rel_turn[0] % len(rel['channels'])]
@@ -1444,10 +1455,18 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 vox.add(max(0.0, t_rel - 0.002), 'prog', rc, rel['bank'], preset + rel['program_offset'])
                 vox.add(t_rel, 'on', rc, e['p'], rv)
                 vox.add(t_rel + rel['hold_ms'] / 1000.0, 'off', rc, e['p'])
-            if open_p.get(ch) == e['p']:
-                open_p[ch] = None
+            if open_p.get(sc) == e['p']:
+                open_p[sc] = None
         wet = _is_wet_track(tr, inst_cfg)
-        stem = vox.render(tail=3.0) if wet else mechanics.add(vox.render(tail=3.0), tr, ev, sr=SR, seed=seed)
+        parts_v = [vv.render(tail=3.0) for vv in vox_list]
+        if len(parts_v) == 1:
+            raw_stem = parts_v[0]
+        else:
+            n_max = max(len(pv) for pv in parts_v)
+            raw_stem = np.zeros((n_max, 2), dtype=np.float32)
+            for pv in parts_v:
+                raw_stem[:len(pv)] += pv
+        stem = raw_stem if wet else mechanics.add(raw_stem, tr, ev, sr=SR, seed=seed)
         fade_ms, skip_sounding = _onset_ramp(inst_cfg, tr)
         if fade_ms > 0:   # the preset's own 2-3 ms ramp, for sampled patches that start on a step
             stem = dsp.soften_onsets(stem, sr=SR, times=[e['t'] for e in ev], ms=fade_ms,

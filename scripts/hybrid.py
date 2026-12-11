@@ -30,9 +30,9 @@ import presets
 KIND = 'hybrids'
 PREFIX = 'hybrid:'
 SOURCES = ('model', 'sf2', 'sfz')
-LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'why'}
+LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'polarity_align', 'why'}
 TOP_KEYS = {'name', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
-            'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', '_source'}
+            'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', 'polarity_align', '_source'}
 RANGES = {'gain_db': (-40.0, 12.0), 'transpose': (-36, 36), 'delay_ms': (0.0, 250.0), 'hpf_hz': (20.0, 8000.0), 'lpf_hz': (200.0, 20000.0),
           'velocity_scale': (0.1, 2.0), 'attack_ms': (1.0, 2000.0), 'sustain_delay_ms': (0.0, 1000.0)}
 ENV_MODES = ('full', 'attack', 'sustain')
@@ -256,10 +256,26 @@ def treat(y, ly, sr):
     return y
 
 
-def mix(parts):
-    """Sum stems of different lengths."""
+def mix(parts, polarity_align=True):
+    """Sum stems of different lengths, optionally flipping polarity on layers that cancel low-mids."""
+    if not parts:
+        return np.zeros((0, 2), np.float32)
     n = max(len(p) for p in parts)
     out = np.zeros((n, 2), np.float32)
-    for p in parts:
-        out[:len(p)] += p
+    out[:len(parts[0])] += parts[0]
+    if len(parts) == 1:
+        return out
+    from scipy import signal
+    sos = signal.butter(2, 400.0 / 22050.0, 'low', output='sos') if polarity_align else None
+    for p in parts[1:]:
+        m = len(p)
+        if m == 0:
+            continue
+        add = p
+        if polarity_align and sos is not None and m > 64:
+            ref_lp = signal.sosfilt(sos, out[:m].mean(axis=1))
+            cur_lp = signal.sosfilt(sos, p.mean(axis=1))
+            if float(np.dot(ref_lp, cur_lp)) < 0.0:
+                add = -p
+        out[:m] += add
     return out

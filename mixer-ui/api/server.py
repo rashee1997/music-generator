@@ -300,6 +300,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, gatepanel.gate_report(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'hollywood-seating':
                 return self._send(200, gatepanel.hollywood_seating(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'soundbanks':
+                return self._send(200, gatepanel.soundbanks(parts[2]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['versions', 'audio']:
                 return self._file(jobs.version_audio_path(parts[2], (q.get('file') or [''])[0]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'compose':
@@ -448,6 +450,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, jobs.tag_version(pid, body))
             if act == 'rollback':
                 return self._send(200, jobs.rollback_version(pid, body))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['soundbanks', 'assign']:
+            return self._send(200, gatepanel.assign_instrument(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'compose':
             pid, act = parts[2], parts[4]
             if act == 'save-suggestions':
