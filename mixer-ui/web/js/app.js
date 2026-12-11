@@ -21,7 +21,9 @@ import { createMetronome } from './metronome.js';
 import { createWorkspace } from './workspace.js';
 
 window.__apiBase = api.base;
-const $ = (id) => document.getElementById(id);
+import { createShell } from './shell.js';
+import { addRecording as addRecordingTo } from './recording.js';
+import { $, fmt, modal, setBusy, short, toast } from './ui.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
@@ -667,75 +669,12 @@ async function editScoreKey() {
 }
 
 // ------------------------------------------------------------------------------------------------ panels
-// The Layout menu (workspace.js) says which panels show and their sizes as fractions of the window; the grid is built
-// here from that, so whatever the screen, every panel fits inside the viewport and scrolls inside itself.
+// The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
+// owns the splitters and the bar's menus.
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => { layout(); if (fresh && v.dock) showDock(v.tab || 'editor'); });
 const view = ws.view;
-const clampF = (x, lo, hi) => Math.max(lo, Math.min(hi, Number(x) || 0));
-function layout() {
-  const m = document.querySelector('main'), top = [view.stage && 'stage', view.issues && 'issues'].filter(Boolean);
-  $('stagewrap').hidden = !view.stage; $('issues').hidden = !view.issues; $('strip').hidden = !view.strip; $('dock').hidden = !view.dock;
-  const vw = window.innerWidth || 1400;
-  const issW = Math.round(Math.max(200, Math.min(view.issuesW || 260, vw * 0.26)));
-  const shpW = Math.round(Math.max(240, Math.min(view.stripW || 320, vw * 0.32)));
-  const left = top.length === 2 ? ['minmax(0, 1fr)', `${issW}px`] : ['minmax(0, 1fr)'], cols = [...left, ...(view.strip ? [`${shpW}px`] : [])];
-  const span = (a) => [...left.map(() => a), ...(view.strip ? ['strip'] : [])].join(' ');
-  const topF = top.length ? clampF(view.topF, 0.2, 0.7) : 0, dockF = view.dock ? clampF(view.dockF, 0.2, 0.65) : 0;
-  const timeF = Math.max(0.25, 1 - topF - dockF), areas = [], rows = [];
-  if (top.length) { areas.push([...top, ...(view.strip ? ['strip'] : [])].join(' ')); rows.push(`minmax(0, ${topF}fr)`); }
-  areas.push(span('time')); rows.push(`minmax(0, ${timeF}fr)`);
-  if (view.dock) { areas.push(span('dock')); rows.push(`minmax(0, ${dockF}fr)`); }
-  m.style.gridTemplateColumns = cols.join(' '); m.style.gridTemplateRows = rows.join(' ');
-  m.style.gridTemplateAreas = areas.map((a) => `"${a}"`).join(' ');
-  hsplit.hidden = !top.length;
-  requestAnimationFrame(() => { timeline && timeline.draw(); editor && editor.draw(); fitBar(); });
-}
-
-// The bar never scrolls: when it does not fit, the least needed controls move, in this order, into the ⋯ menu (the
-// same elements, so their handlers and state go with them) and come back when there is room again.
-const OVERFLOW = ['meterbox', 'mode', 'metro', 'ab', 'route', 'redo', 'undo', 'master', 'score', 'brand', 'stop', 'project', 'render'];
-const ovfHome = new Map();
-function fitBar() {
-  const bar = $('bar'), box = $('ovf');
-  if (!bar || !box) return;
-  const el = (k) => (k === 'meterbox' ? bar.querySelector('.meterbox') || box.querySelector('.meterbox') : k === 'brand' ? document.querySelector('.brand') : $(k));
-  for (const k of [...OVERFLOW].reverse()) {                      // everything home first, in reverse order
-    const e = el(k), home = ovfHome.get(k);
-    if (e && home && e.parentNode === box) home.parentNode.insertBefore(e, home);
-  }
-  for (const k of OVERFLOW) {
-    if (bar.scrollWidth <= bar.clientWidth + 1) break;
-    const e = el(k); if (!e || e.hidden) continue;
-    if (!ovfHome.has(k)) { const mark = document.createComment(k); e.parentNode.insertBefore(mark, e); ovfHome.set(k, mark); }
-    box.appendChild(e);
-  }
-  // in the menu they keep the bar's left-to-right order
-  const moved = [...box.children].sort((a, b) => {
-    const ka = OVERFLOW.find((k) => el(k) === a), kb = OVERFLOW.find((k) => el(k) === b);
-    return ovfHome.get(ka).compareDocumentPosition(ovfHome.get(kb)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-  });
-  box.replaceChildren(...moved);
-  box.hidden = !moved.some((e) => !e.classList.contains('meterbox'));
-}
-
-// splitters: the inspector's and the problems panel's left edges, the timeline's top edge (against the stage row) and
-// the bottom panel's top edge. A drag changes the current layout (shown with * in the Layout menu).
-function splitter(host, cls, css, onDrag) {
-  const el = h('div', { class: `splitter ${cls}`, style: `position:absolute;z-index:9;touch-action:none;${css}` });
-  host.style.position = 'relative'; host.prepend(el);
-  el.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); el.classList.add('dragging'); el.setPointerCapture(e.pointerId);
-    const mv = (ev) => onDrag(ev), up = () => { el.classList.remove('dragging'); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); };
-    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
-  });
-  return el;
-}
-const mainBox = () => document.querySelector('main').getBoundingClientRect();
-splitter($('strip'), 'splitter-v', 'left:0;top:0;bottom:0;width:6px;height:auto', (ev) => ws.change({ stripW: Math.round(mainBox().right - ev.clientX) }));
-splitter($('issues'), 'splitter-v', 'left:0;top:0;bottom:0;width:6px;height:auto', (ev) => ws.change({ issuesW: Math.round($('issues').getBoundingClientRect().right - ev.clientX) }));
-const hsplit = splitter($('timelinewrap'), 'splitter-h', 'left:0;right:0;top:0;height:6px;width:auto', (ev) => { const b = mainBox(); ws.change({ topF: (ev.clientY - b.top) / b.height }); });
-splitter($('dock'), 'splitter-h', 'left:0;right:0;top:0;height:6px;width:auto', (ev) => { const b = mainBox(); ws.change({ dockF: (b.bottom - ev.clientY) / b.height }); });
-window.addEventListener('resize', () => layout());
+const shell = createShell(ws, () => { timeline && timeline.draw(); editor && editor.draw(); });
+const layout = () => shell.layout(), fitBar = () => shell.fitBar();
 
 function showDock(tab) {
   if (!view.dock) ws.change({ dock: 1 });
@@ -749,64 +688,18 @@ function showDock(tab) {
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
-// A file dropped on the timeline (or chosen in the ⋯ menu) is uploaded to stems/custom/, gets an instrument preset
-// with its source and licence, and a track in the score that starts where it was dropped (uploads.py).
-const ROLES = ['vocal', 'melody', 'lead', 'counter', 'chord', 'pad', 'bass', 'drum', 'percussion', 'texture', 'drone', 'fx'];
-async function addRecording(file, atSec) {
-  if (!st.S) return toast('Open a project first', true);
-  if (!/\.(wav|flac|ogg|oga|aif|aiff)$/i.test(file.name) && !(file.type || '').startsWith('audio/')) return toast(`${file.name} is not an audio file`, true);
-  const base = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^[^a-z]+/, '').slice(0, 40) || 'recording';
-  let name = base, i = 2; while (st.S.tracks.some((t) => t.name === name)) name = `${base}_${i++}`;
-  const nm = h('input', { value: name }), role = h('select', {}, ...ROLES.map((r) => h('option', { value: r }, r)));
-  role.value = /vox|vocal|voice|sing/.test(base) ? 'vocal' : /bass/.test(base) ? 'bass' : /drum|kick|snare|perc/.test(base) ? 'drum' : 'melody';
-  const sb = clock.beat(atSec || 0), start = h('input', { type: 'number', value: +sb.toFixed(3), step: 0.25, min: 0 });
-  const src = h('input', { placeholder: 'e.g. my own recording, 2026' }), lic = h('input', { placeholder: 'e.g. mine, all rights reserved · CC-BY 4.0' });
-  const body = h('div', {},
-    h('div', { class: 'note' }, `${file.name} · ${(file.size / 1048576).toFixed(1)} MB. It is copied to stems/custom/, gets its own preset (presets/instruments/<name>.json) and a part in the score. Its effects and place are then saved like any part's.`),
-    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Name'), nm), h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Role'), role),
-    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, `Start (beats) ${clock.label(sb)}`), start),
-    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Source'), src), h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Licence'), lic),
-    h('div', { class: 'note' }, 'The engine plays a recorded file only with its source and licence stated.'));
-  if (!await modal('Add a recorded part', body, 'Add')) return;
-  setBusy(`Uploading ${file.name}…`);
-  try {
-    const q = new URLSearchParams({ name: nm.value, role: role.value, start: start.value, source: src.value, licence: lic.value, filename: file.name, score: st.S.score_file || '' });
-    const res = await fetch(api.url(`/api/project/${st.pid}/upload?${q}`), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || res.statusText);
-    toast(`Added ${data.track}: ${data.seconds} s (${data.beats} beats). Written: ${data.written.join(', ')}`);
-    await openProjectQuiet(data.track);
-    openEditor(st.S.tracks.find((t) => t.name === data.track));
-  } catch (e) { toast(e.message, true); }
-  setBusy(null);
-}
+const addRecording = (file, atSec) => addRecordingTo(file, atSec, {
+  session: () => st.S, pid: () => st.pid, clock: () => clock, openProjectQuiet,
+  openEditor: (name) => openEditor(st.S.tracks.find((t) => t.name === name)),
+});
 
 // ------------------------------------------------------------------------------------------------ chrome
-const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
-const short = (v) => { const s = v == null ? '—' : JSON.stringify(v); return s.length > 80 ? s.slice(0, 77) + '…' : s; };
-
 function updateBar() {
   const n = changed();
   $('save').textContent = n ? `Save (${n})` : 'Save';
   $('save').disabled = !n;
   $('undo').disabled = !st.past.length; $('redo').disabled = !st.future.length;
   $('ab').classList.toggle('on', st.ab);
-}
-
-function toast(msg, bad) {
-  const t = h('div', { class: `toast ${bad ? 'bad' : ''}` }, msg);
-  $('toasts').append(t); setTimeout(() => t.remove(), bad ? 7000 : 3000);
-}
-function setBusy(msg) { $('busy').hidden = !msg; $('busy').textContent = msg || ''; }
-
-function modal(title, body, okText) {
-  return new Promise((res) => {
-    const d = $('modal');
-    d.replaceChildren(h('h3', {}, title), body, h('div', { class: 'row end' },
-      h('button', { onclick: () => { d.close(); res(false); } }, 'Cancel'),
-      okText ? h('button', { class: 'primary', onclick: () => { d.close(); res(true); } }, okText) : ''));
-    d.showModal();
-  });
 }
 
 function tick() {
@@ -941,16 +834,6 @@ async function main() {
   $('tkeycell').addEventListener('click', editScoreKey);
   $('addaudio').addEventListener('click', () => $('audiofile').click());
   $('audiofile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; $('filemenu').open = false; if (f) addRecording(f, audio.position()); });
-  // menus: one open at a time, closed by a click outside or Esc, and kept inside the window
-  const menus = () => [...document.querySelectorAll('#bar details.menu')];
-  document.addEventListener('click', (e) => { for (const d of menus()) if (d.open && !d.contains(e.target)) d.open = false; });
-  for (const d of menus()) d.addEventListener('toggle', () => {
-    if (!d.open) return;
-    for (const o of menus()) if (o !== d) o.open = false;
-    const b = d.querySelector('.menubody'), s = d.querySelector('summary').getBoundingClientRect();
-    b.style.top = `${s.bottom + 4}px`; b.style.left = '0px'; b.style.maxHeight = `${window.innerHeight - s.bottom - 12}px`;
-    const w = b.offsetWidth; b.style.left = `${Math.max(6, Math.min(s.left, window.innerWidth - w - 6))}px`;
-  });
   void selT;
   // metronome toggle (header, injected once)
   if (!$('metro')) {
@@ -1002,7 +885,7 @@ async function main() {
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (ws.key(e)) return;
-    if (e.key === 'Escape' && menus().some((d) => d.open)) { menus().forEach((d) => { d.open = false; }); return; }
+    if (e.key === 'Escape' && shell.closeMenus()) return;
     const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
