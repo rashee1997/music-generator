@@ -474,6 +474,11 @@ export class AudioEngine {
 
   // ---------------------------------------------------------------- transport
   async play(from = this.pos0) {
+    // never "start before rendering": if stems are still decoding, wait for them first
+    if (this.mode === 'stems' && this.session) {
+      const missing = this.session.tracks.some((t) => t.stem && !t.audio && !this.buffers.has(t.name));
+      if (missing) { try { await this.loadStems(); } catch (e) { console.warn('stems', e); } }
+    }
     const ctx = this.ensure();
     if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { console.warn('resume', e); } }
     this.stopSources();

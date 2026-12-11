@@ -18,24 +18,34 @@ export const SUPPORT = {
 export const dbToGain = (db) => Math.pow(10, (db || 0) / 20);
 
 // An exponentially decaying stereo noise tail: rt60 seconds to -60 dB, with the top end decaying faster.
+// Cached + precomputed once per context: same seed noise, exponential decay as a post-multiply pass,
+// so rebuilding the graph (tab switch, A/B, route) reuses the tail instead of regenerating it.
+const _irCache = new Map();
 export function makeIR(ctx, { decay = 1.8, predelayMs = 0, dampHz = 9000, hfDecay = 0.5 } = {}) {
   const sr = ctx.sampleRate;
+  const key = ctx.sampleRate + '|' + decay + '|' + predelayMs + '|' + dampHz + '|' + hfDecay;
+  let buf = _irCache.get(key);
+  if (buf) return buf;
   const len = Math.max(1, Math.floor(sr * (decay * 1.15 + predelayMs / 1000 + 0.05)));
-  const buf = ctx.createBuffer(2, len, sr);
+  buf = ctx.createBuffer(2, len, sr);
   const pre = Math.floor(sr * predelayMs / 1000);
-  const k = Math.log(1000) / Math.max(0.05, decay);            // amplitude e^(-k t) reaches -60 dB at t = decay
-  const a = Math.exp(-2 * Math.PI * Math.min(dampHz, sr * 0.45) / sr);  // one-pole low-pass that closes over time
+  const k = Math.log(1000) / Math.max(0.05, decay);
+  const a = Math.exp(-2 * Math.PI * Math.min(dampHz, sr * 0.45) / sr);
+  const noise = new Float32Array(len);
+  for (let i = pre; i < len; i++) noise[i] = Math.random() * 2 - 1;
+  const closeStep = 1 + 4 * hfDecay;
   for (let c = 0; c < 2; c++) {
     const d = buf.getChannelData(c);
     let lp = 0;
     for (let i = pre; i < len; i++) {
       const t = (i - pre) / sr;
-      const n = Math.random() * 2 - 1;
-      const close = Math.min(0.995, a + (1 - a) * (1 - Math.exp(-t * (1 + 4 * hfDecay))));
-      lp = (1 - close) * n + close * lp;
+      const close = Math.min(0.995, a + (1 - a) * (1 - Math.exp(-t * closeStep)));
+      lp = (1 - close) * noise[i] + close * lp;
       d[i] = lp * Math.exp(-k * t);
     }
   }
+  if (_irCache.size > 24) _irCache.clear();
+  _irCache.set(key, buf);
   return buf;
 }
 
