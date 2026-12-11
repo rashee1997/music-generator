@@ -30,7 +30,8 @@ NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
 KINDS = {'hybrid': 'hybrids', 'model': 'instruments'}
 PREFIX = {'hybrid': 'hybrid:', 'model': 'synth:'}
 WORLD_DB = os.path.join(ROOT, 'knowledgebase', 'world_instruments_db.json')
-MAX_NOTES, MAX_SECONDS = 48, 12.0
+MAX_NOTES, MAX_SECONDS = 96, 16.0
+ROOM_TAIL_S = 6.0          # an audition's room tail is cut here (a 26 s tunnel would make every audition a minute long)
 
 
 def _with_project(pdir, fn, extra_root=None):
@@ -192,7 +193,11 @@ def check(pid, body):
 
 
 def audition(pid, body):
-    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?} -> WAV bytes of the engine's render."""
+    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?} -> WAV bytes of the engine's render.
+
+    `room`: none (dry, as the stem leaves stage 4), "project" (the score's space) or a room / space name: the render is
+    convolved with the engine's own impulse response of that space (mix_engine.dsp_utils.make_ir, the IR the mix bus
+    uses) at `send` (0..1, default 0.25). The mix's per-role send, staging and placement are not applied here."""
     import numpy as np
     import soundfile as sf
     pdir = project_dir(pid)
@@ -228,7 +233,11 @@ def audition(pid, body):
             from humanize_engine.timemap import tempo_map_for
             tm = tempo_map_for({'bpm': bpm, 'ts': [4, 4]})
             tr = dict(name='audition', instrument=PREFIX[kind] + name, role=body.get('role') or 'melody', notes=notes)
-            return rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5), rn.SR
+            y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+            room = body.get('room')
+            if room:
+                y = _in_room(y, rn.SR, room, pdir, float(body.get('send') if body.get('send') is not None else 0.25))
+            return y, rn.SR
         y, sr = _with_project(pdir, run, extra_root=tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -239,6 +248,39 @@ def audition(pid, body):
     buf = io.BytesIO()
     sf.write(buf, y, sr, format='WAV', subtype='PCM_16')
     return buf.getvalue()
+
+
+def _in_room(y, sr, room, pdir, send):
+    """`y` heard in a space: dry + send x (y convolved with the engine's IR of that space), the tail cut at ROOM_TAIL_S."""
+    import numpy as np
+    from scipy.signal import fftconvolve
+    from mix_engine import dsp_utils
+    if room == 'project':
+        path, _ = pick_score(pdir)
+        room = (_load_json(path, {}) or {}).get('space') or 'hall'
+    if not 0.0 <= send <= 1.0:
+        raise ValueError('send is 0..1')
+    ir = np.asarray(dsp_utils.make_ir(room, sr), dtype=np.float32)
+    n_ir = min(len(ir), int(ROOM_TAIL_S * sr))
+    ir = ir[:n_ir].copy()
+    fade = min(n_ir, int(0.5 * sr))
+    ir[n_ir - fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)[:, None]
+    y = np.asarray(y, dtype=np.float32)
+    if y.ndim == 1:
+        y = np.stack([y, y], axis=1)
+    wet = np.stack([fftconvolve(y[:, c], ir[:, min(c, ir.shape[1] - 1)]) for c in range(2)], axis=1).astype(np.float32)
+    out = np.zeros_like(wet)
+    out[:len(y)] = y
+    return out + np.float32(send) * wet
+
+
+def rooms(pid):
+    """The spaces an audition can be heard in: the project's score space first, then the engine's named rooms."""
+    from mix_engine import dsp_utils
+    pdir = project_dir(pid)
+    path, _ = pick_score(pdir)
+    own = (_load_json(path, {}) or {}).get('space')
+    return dict(project=own, rooms=sorted(dsp_utils.ROOMS))
 
 
 def save(pid, body):

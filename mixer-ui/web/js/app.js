@@ -9,6 +9,7 @@ import { createMixerView, drawMeter, stepMeter } from './mixerview.js';
 import { createPianoRoll } from './pianoroll.js';
 import { createSpectrum } from './spectrum.js';
 import { createDesigner } from './designer.js';
+import { createFxPanel } from './fxpanel.js';
 import { detect, frames } from './mess.js';
 import { propose } from './fixes.js';
 import { check, defaultInstall, group, installed, isFaulty } from './layouts.js';
@@ -17,10 +18,12 @@ import { createStage } from './stage.js';
 import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
 import { createMetronome } from './metronome.js';
-import { createAutomation } from './automation.js';
+import { createWorkspace } from './workspace.js';
 
 window.__apiBase = api.base;
-const $ = (id) => document.getElementById(id);
+import { createShell } from './shell.js';
+import { addRecording as addRecordingTo } from './recording.js';
+import { $, fmt, modal, setBusy, short, toast } from './ui.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
@@ -36,7 +39,7 @@ const st = {
   noteEdits: {}, scoreMeta: {}, removeTracks: [],    // the score: edited notes (beats) per part, bpm/key, recorded parts taken out
   lanePreview: null,                                 // {name, arr} while a region is dragged in the timeline
 };
-let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null;
+let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null, fxPanel = null;
 const audio = new AudioEngine();
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, timeline = null;
@@ -208,7 +211,9 @@ function drawSpeakers() {
 function selectRig(name) {
   st.rigName = name || null;
   localStorage.setItem('mixer.rig', st.rigName || '');
-  requestAnimationFrame(() => audio.setRig(rigSpec())); drawSpeakers(); computeMess(); renderPanel();
+  // sound first: the graph switches now, the speaker drawing and the mess check follow once it plays
+  audio.setRig(rigSpec()); drawSpeakers(); renderPanel();
+  setTimeout(computeMess, 30);
   const L = rigLayout();
   $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${L ? ` · on ${L.label} (${L.name})` : ''}`;
 }
@@ -349,8 +354,8 @@ function renderFixBar() {
   const bar = $('fixbar'), f = st.fix;
   bar.hidden = !f;
   if (!f) return bar.replaceChildren();
-  bar.replaceChildren(h('div', {}, h('b', {}, 'Previewing: '), f.fx.label), h('div', { class: 'sub' }, f.fx.why),
-    f.fx.previewOnly ? h('div', { class: 'warn' }, f.fx.previewOnly) : '',
+  // the buttons first, so they stay in view however little room the panel has
+  bar.replaceChildren(
     h('div', { class: 'row' },
       h('span', { class: 'ab' },
         h('button', { class: f.hearing === 'before' ? 'on' : '', title: 'Hear it as it was (key [)', onclick: () => hearFix('before') }, 'Before'),
@@ -358,7 +363,9 @@ function renderFixBar() {
       h('button', { title: 'Play again from just before the problem', onclick: () => { audio.seek(f.at); timeline.setTime(f.at); if (!audio.playing) togglePlay(); } }, '⟲ Replay'),
       h('span', { class: 'grow' }),
       h('button', { class: 'primary', onclick: keepFix }, 'Keep'),
-      h('button', { onclick: revertFix }, 'Revert')));
+      h('button', { onclick: revertFix }, 'Revert')),
+    h('div', {}, h('b', {}, 'Previewing: '), f.fx.label), h('div', { class: 'sub', title: f.fx.why }, f.fx.why),
+    f.fx.previewOnly ? h('div', { class: 'warn' }, f.fx.previewOnly) : '');
 }
 
 // ------------------------------------------------------------------------------------------------ isolation
@@ -397,10 +404,11 @@ function select(t) {
   stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
   if (t && editor) { editor.setTrack(t, notesBeats(t)); $('edname').textContent = `· ${t.name}${t.audio ? ' (clips)' : ''}`; }
   if (mixerView && !$('dock-mixer').hidden) mixerView.build();
+  if (fxPanel && t && !$('dock-fx').hidden) fxPanel.select(t.name);
   renderPanel();
 }
 function renderPanel() {
-  const el = $('strip');
+  const el = $('stripbody');
   const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
   if (!st.S) return;
   if (!t) {
@@ -409,7 +417,6 @@ function renderPanel() {
       scenes: sc, current: sc.length > 1 ? sceneAt(sc, audio.position()) : 0, onScene: editScene, onCommit: commit,
       onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
-      automation,
       onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
       onDawExport: async () => { setBusy('Exporting DAWproject…'); try { const r = await api.dawExport(st.pid, { score: st.S.score_file }); toast(`DAWproject written: ${r.file}. Download it, drop into OpenDAW, run opendaw_add_room_reverb.ts on the Room bus.`); } catch (e) { toast(e.message, true); } setBusy(null); },
       onVersions: async () => { try { const r = await api.versions(st.pid); toast(r.output || 'No versions yet', false); } catch (e) { toast(e.message, true); } } });
@@ -474,6 +481,7 @@ async function openProject(pid, score) {
     await audio.loadAudioClips(); pushOverrides();
     if (editor) { editor.setTrack(null, []); $('edname').textContent = ''; }
     if (designer) designer.reset();
+    if (fxPanel) fxPanel.reset();
     stage.setData(S.tracks, placeNow, colorOf, S.space);
     drawSpeakers(); stage.setFocus(null); st.hover = null;
     refreshMotion(true);
@@ -486,6 +494,7 @@ async function openProject(pid, score) {
     $('title').textContent = S.title || S.name;
     $('meta').textContent = [S.key && `${S.key} ${S.mode || ''}`, S.bpm && `${S.bpm} bpm`, S.duration_s && fmt(S.duration_s),
       `${S.tracks.length} parts`, S.path].filter(Boolean).join(' · ');
+    requestAnimationFrame(fitBar);
     const w = S.warnings || [];
     $('warn').textContent = w.length ? `⚠ ${w.length}` : ''; $('warn').title = w.join('\n');
     const hasStems = S.tracks.some((t) => t.stem);
@@ -609,7 +618,6 @@ function renderTransport() {
 }
 let lastBar = '';
 const metro = createMetronome(audio);
-const automation = createAutomation(); // per-track vol/pan envelopes (module: automation.js)
 let countInBars = 0; // count-in bars before playback (module: metronome.js)
 function tickTransport(force) {
   if (!st.S) return;
@@ -661,157 +669,37 @@ async function editScoreKey() {
 }
 
 // ------------------------------------------------------------------------------------------------ panels
-// Workspaces set which panels show; the toggles change one. The grid is built here from what is visible.
-const WS = { mix: { stage: 1, issues: 1, strip: 1, dock: 0 }, arrange: { stage: 0, issues: 0, strip: 1, dock: 1, tab: 'editor' },
-  mixer: { stage: 1, issues: 0, strip: 0, dock: 1, tab: 'mixer' } };
-let view = Object.assign({ ws: 'mix', stripW: 320, issuesW: 250, dockH: 240 }, WS.mix, JSON.parse(localStorage.getItem('mixer.view') || '{}'));
-function layout() {
-  const m = document.querySelector('main'), top = [view.stage && 'stage', view.issues && 'issues'].filter(Boolean);
-  $('stagewrap').hidden = !view.stage; $('issues').hidden = !view.issues; $('strip').hidden = !view.strip; $('dock').hidden = !view.dock;
-  // Fluid: never larger than the viewport share; small screens get slimmer side panels.
-  const vw = window.innerWidth || 1400;
-  const issW = Math.max(180, Math.min(320, view.issuesW || 250, Math.round(vw * 0.22)));
-  const shpW = Math.max(220, Math.min(420, view.stripW || 320, Math.round(vw * 0.30)));
-  const left = top.length === 2 ? ['minmax(0, 1fr)', `minmax(0, ${issW}px)`] : ['minmax(0, 1fr)'], cols = [...left, ...(view.strip ? [`minmax(0, ${shpW}px)`] : [])];
-  const span = (a) => [...left.map(() => a), ...(view.strip ? ['strip'] : [])].join(' ');
-  const areas = [], rows = [];
-  const dh = view.dockH || 260;
-  if (top.length) { areas.push([...(top.length === 2 ? top : [top[0]]), ...(view.strip ? ['strip'] : [])].join(' ')); rows.push(view.dock ? 'minmax(160px, 1fr)' : 'minmax(200px, 1fr)'); }
-  areas.push(span('time')); rows.push(top.length ? (view.dock ? `minmax(180px, ${Math.round(dh*0.9)}px)` : 'minmax(260px, 52%)') : (view.dock ? `minmax(200px, ${dh}px)` : '1fr'));
-  if (view.dock) { areas.push(span('dock')); rows.push(top.length ? `${dh}px` : `minmax(240px, 48%)`); }
-  m.style.gridTemplateColumns = cols.join(' '); m.style.gridTemplateRows = rows.join(' ');
-  m.style.gridTemplateAreas = areas.map((a) => `"${a}"`).join(' ');
-  document.querySelectorAll('#workspaces button').forEach((b) => b.classList.toggle('on', b.dataset.ws === view.ws));
-  document.querySelectorAll('#panels button').forEach((b) => b.classList.toggle('on', !!view[b.dataset.p]));
-  localStorage.setItem('mixer.view', JSON.stringify(view));
-  requestAnimationFrame(() => { timeline && timeline.draw(); editor && editor.draw(); });
-}
-
-// collapsible panels: click a panel header to fold its body
-function toggleCollapse(sec) {
-  if (!sec) return;
-  sec.classList.toggle('collapsed');
-  localStorage.setItem('mixer.collapsed', JSON.stringify([...document.querySelectorAll('section.collapsed, aside.collapsed')].map((x) => x.id)));
-}
-document.addEventListener('click', (e) => {
-  const h = e.target && e.target.closest && e.target.closest('.panelhead');
-  if (!h) return;
-  const sec = h.parentElement;
-  if (sec && (sec.id === 'issues' || sec.id === 'strip' || sec.id === 'dock' || sec.id === 'stagewrap')) toggleCollapse(sec);
-});
-// restore collapsed state
-try {
-  const c = JSON.parse(localStorage.getItem('mixer.collapsed') || '[]');
-  c.forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add('collapsed'); });
-} catch { /* */ }
-
-// resizable panels: drag the left edge of the strip and the top edge of the dock
-(function setupResizers() {
-  const strip = document.getElementById('strip');
-  if (strip) {
-    const h = document.createElement('div'); h.className = 'splitter splitter-v'; h.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:5px;z-index:5;cursor:col-resize;';
-    strip.style.position = 'relative'; strip.prepend(h);
-    let sx = 0, sw = 0;
-    h.addEventListener('mousedown', (e) => { sx = e.clientX; sw = strip.offsetWidth; h.classList.add('dragging');
-      const onMove = (ev) => { view.stripW = Math.max(200, Math.min(700, sw - (ev.clientX - sx))); layout(); };
-      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
-      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
-    });
-  }
-  const issuesEl = document.getElementById('issues');
-  if (issuesEl && !issuesEl.querySelector('.splitter')) {
-    const h = document.createElement('div'); h.className = 'splitter splitter-v'; h.style.cssText = 'position:absolute;right:0;top:0;bottom:0;width:6px;z-index:5;cursor:col-resize;';
-    issuesEl.style.position = 'relative'; issuesEl.appendChild(h);
-    let sx = 0, sw = 0;
-    h.addEventListener('mousedown', (e) => { sx = e.clientX; sw = issuesEl.offsetWidth; h.classList.add('dragging');
-      const onMove = (ev) => { view.issuesW = Math.max(180, Math.min(420, sw - (ev.clientX - sx))); layout(); };
-      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
-      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
-    });
-  }
-  const dock = document.getElementById('dock');
-  if (dock) {
-    const h = document.createElement('div'); h.className = 'splitter splitter-h'; h.style.cssText = 'position:absolute;left:0;right:0;top:0;height:5px;z-index:5;cursor:row-resize;';
-    dock.style.position = 'relative'; dock.prepend(h);
-    let sy = 0, sh = 0;
-    h.addEventListener('mousedown', (e) => { sy = e.clientY; sh = dock.offsetHeight; h.classList.add('dragging');
-      const onMove = (ev) => { view.dockH = Math.max(120, Math.min(600, sh - (ev.clientY - sy))); layout(); };
-      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
-      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
-    });
-  }
-})();
+// The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
+// owns the splitters and the bar's menus.
+const ws = createWorkspace($('layoutmenu'), (v, fresh) => { layout(); if (fresh && v.dock) showDock(v.tab || 'editor'); });
+const view = ws.view;
+const shell = createShell(ws, () => { timeline && timeline.draw(); editor && editor.draw(); });
+const layout = () => shell.layout(), fitBar = () => shell.fitBar();
 
 function showDock(tab) {
-  if (!view.dock) { view.dock = 1; layout(); }
-  view.tab = tab;
+  if (!view.dock) ws.change({ dock: 1 });
+  ws.setTab(tab);
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   document.querySelectorAll('.dock-body').forEach((d) => { d.hidden = d.dataset.tab !== tab; });
   if (tab === 'mixer' && mixerView) mixerView.build();
   if (tab === 'editor' && editor) requestAnimationFrame(() => editor.draw());
   if (tab === 'design' && designer && st.S) designer.show();
-  localStorage.setItem('mixer.view', JSON.stringify(view));
+  if (fxPanel) { if (tab === 'fx' && st.S) fxPanel.show(); else fxPanel.hide(); }
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
-// A file dropped on the timeline (or chosen in the ⋯ menu) is uploaded to stems/custom/, gets an instrument preset
-// with its source and licence, and a track in the score that starts where it was dropped (uploads.py).
-const ROLES = ['vocal', 'melody', 'lead', 'counter', 'chord', 'pad', 'bass', 'drum', 'percussion', 'texture', 'drone', 'fx'];
-async function addRecording(file, atSec) {
-  if (!st.S) return toast('Open a project first', true);
-  if (!/\.(wav|flac|ogg|oga|aif|aiff)$/i.test(file.name) && !(file.type || '').startsWith('audio/')) return toast(`${file.name} is not an audio file`, true);
-  const base = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^[^a-z]+/, '').slice(0, 40) || 'recording';
-  let name = base, i = 2; while (st.S.tracks.some((t) => t.name === name)) name = `${base}_${i++}`;
-  const nm = h('input', { value: name }), role = h('select', {}, ...ROLES.map((r) => h('option', { value: r }, r)));
-  role.value = /vox|vocal|voice|sing/.test(base) ? 'vocal' : /bass/.test(base) ? 'bass' : /drum|kick|snare|perc/.test(base) ? 'drum' : 'melody';
-  const sb = clock.beat(atSec || 0), start = h('input', { type: 'number', value: +sb.toFixed(3), step: 0.25, min: 0 });
-  const src = h('input', { placeholder: 'e.g. my own recording, 2026' }), lic = h('input', { placeholder: 'e.g. mine, all rights reserved · CC-BY 4.0' });
-  const body = h('div', {},
-    h('div', { class: 'note' }, `${file.name} · ${(file.size / 1048576).toFixed(1)} MB. It is copied to stems/custom/, gets its own preset (presets/instruments/<name>.json) and a part in the score. Its effects and place are then saved like any part's.`),
-    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Name'), nm), h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Role'), role),
-    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, `Start (beats) ${clock.label(sb)}`), start),
-    h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Source'), src), h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Licence'), lic),
-    h('div', { class: 'note' }, 'The engine plays a recorded file only with its source and licence stated.'));
-  if (!await modal('Add a recorded part', body, 'Add')) return;
-  setBusy(`Uploading ${file.name}…`);
-  try {
-    const q = new URLSearchParams({ name: nm.value, role: role.value, start: start.value, source: src.value, licence: lic.value, filename: file.name, score: st.S.score_file || '' });
-    const res = await fetch(api.url(`/api/project/${st.pid}/upload?${q}`), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || res.statusText);
-    toast(`Added ${data.track}: ${data.seconds} s (${data.beats} beats). Written: ${data.written.join(', ')}`);
-    await openProjectQuiet(data.track);
-    openEditor(st.S.tracks.find((t) => t.name === data.track));
-  } catch (e) { toast(e.message, true); }
-  setBusy(null);
-}
+const addRecording = (file, atSec) => addRecordingTo(file, atSec, {
+  session: () => st.S, pid: () => st.pid, clock: () => clock, openProjectQuiet,
+  openEditor: (name) => openEditor(st.S.tracks.find((t) => t.name === name)),
+});
 
 // ------------------------------------------------------------------------------------------------ chrome
-const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
-const short = (v) => { const s = v == null ? '—' : JSON.stringify(v); return s.length > 80 ? s.slice(0, 77) + '…' : s; };
-
 function updateBar() {
   const n = changed();
   $('save').textContent = n ? `Save (${n})` : 'Save';
   $('save').disabled = !n;
   $('undo').disabled = !st.past.length; $('redo').disabled = !st.future.length;
   $('ab').classList.toggle('on', st.ab);
-}
-
-function toast(msg, bad) {
-  const t = h('div', { class: `toast ${bad ? 'bad' : ''}` }, msg);
-  $('toasts').append(t); setTimeout(() => t.remove(), bad ? 7000 : 3000);
-}
-function setBusy(msg) { $('busy').hidden = !msg; $('busy').textContent = msg || ''; }
-
-function modal(title, body, okText) {
-  return new Promise((res) => {
-    const d = $('modal');
-    d.replaceChildren(h('h3', {}, title), body, h('div', { class: 'row end' },
-      h('button', { onclick: () => { d.close(); res(false); } }, 'Cancel'),
-      okText ? h('button', { class: 'primary', onclick: () => { d.close(); res(true); } }, okText) : ''));
-    d.showModal();
-  });
 }
 
 function tick() {
@@ -853,7 +741,7 @@ function scrubTo(t, o) {
 
 async function togglePlay() {
   if (!st.S) return;
-  if (audio.playing) audio.pause(); else await audio.play(audio.position());
+  if (audio.playing) audio.pause(); else { if (fxPanel) fxPanel.hide(); await audio.play(audio.position()); }
   $('play').textContent = audio.playing ? '❚❚' : '▶';
 }
 
@@ -915,22 +803,37 @@ async function main() {
   });
   designer = createDesigner($('dock-design'), {
     pid: () => st.pid, toast, selected: () => st.selected, ctx: () => audio.ensure(),
+    // the selected part's notes from the playhead, at most 15 s / 96 notes, as an audition phrase (beats from 0, vel 0..1)
+    partNotes: () => {
+      const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
+      if (!t || t.audio) return null;
+      const b0 = clock.beat(audio.position()), bpm = tempoAt(audio.position());
+      const ns = notesBeats(t).filter((n) => n.t + n.d > b0 + 1e-6).sort((x, y) => x.t - y.t);
+      if (!ns.length) return null;
+      const start = Math.max(b0, ns[0].t);
+      const out = ns.filter((n) => (n.t - start + Math.min(n.d, 8)) * 60 / bpm <= 15).slice(0, 96)
+        .map((n) => [+Math.max(0, n.t - start).toFixed(4), +Math.min(n.d, 8).toFixed(4), n.p, Math.max(0.01, Math.min(1, n.v / 127))]);
+      return out.length ? { notes: out, bpm } : null;
+    },
     onSaved: async (r, body) => {
       if (!body.assign && !body.add_track) return;
       await openProjectQuiet(body.assign || body.add_track.name);
     },
   });
-  document.querySelectorAll('#workspaces button').forEach((b) => b.addEventListener('click', () => {
-    const w = WS[b.dataset.ws]; view = Object.assign({}, view, w, { ws: b.dataset.ws }); layout(); if (w.tab) showDock(w.tab);
-  }));
-  document.querySelectorAll('#panels button').forEach((b) => b.addEventListener('click', () => { view[b.dataset.p] = view[b.dataset.p] ? 0 : 1; view.ws = null; layout(); }));
+  fxPanel = createFxPanel($('dock-fx'), {
+    pid: () => st.pid, session: () => st.S, library: () => st.lib, selected: () => st.selected, colorOf, toast,
+    select: (t) => select(t), ctx: () => audio.ensure(), stemBuffer: (n) => audio.buffers.get(n),
+    now: () => audio.position(), loop: () => timeline.getLoop(),
+    stopMain: () => { if (audio.playing) { audio.pause(); $('play').textContent = '▶'; } },
+    applyToPart: (t, chain) => { edit(t, { fx_mix: chain }, { rebuild: true }); commit(); renderPanel(); toast(`${t.name}: the rack is on the part in the mix (Save writes it)`); },
+    onSaved: (name) => openProjectQuiet(name),
+  });
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => showDock(b.dataset.tab)));
   layout(); showDock(view.tab || 'editor');
   $('tbpmcell').addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') editBpm(); });
   $('tkeycell').addEventListener('click', editScoreKey);
   $('addaudio').addEventListener('click', () => $('audiofile').click());
   $('audiofile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; $('filemenu').open = false; if (f) addRecording(f, audio.position()); });
-  document.addEventListener('click', (e) => { if (!$('filemenu').contains(e.target)) $('filemenu').open = false; });
   void selT;
   // metronome toggle (header, injected once)
   if (!$('metro')) {
@@ -981,6 +884,8 @@ async function main() {
   }));
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (ws.key(e)) return;
+    if (e.key === 'Escape' && shell.closeMenus()) return;
     const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }

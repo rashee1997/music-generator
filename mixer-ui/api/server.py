@@ -32,8 +32,16 @@ Routes
   GET  /api/project/<p>/design/catalog     what an instrument design can be made of (designer.py)
   POST /api/project/<p>/design/start       {kind: model|hybrid, from | world | blank}: a preset to edit
   POST /api/project/<p>/design/check       {kind, preset}: the engine's problems and the project's rules
-  POST /api/project/<p>/design/audition    {kind, preset, notes?}: a WAV of the engine's render of a short phrase
+  GET  /api/project/<p>/design/rooms       the spaces an audition can be heard in
+  POST /api/project/<p>/design/audition    {kind, preset, notes?, room?, send?}: a WAV of the engine's render of a short phrase
   POST /api/project/<p>/design/save        {kind, preset, overwrite?, assign? | add_track?}: presets/(hybrids|instruments)/<name>.json
+  GET  /api/project/<p>/fx/chains          chain presets: shipped (copy only) and the project's own (fxpanel.py)
+  POST /api/project/<p>/fx/check           {chain}: the engine's problems
+  POST /api/project/<p>/fx/preview         {track, chain, start_s, end_s}: WAV of the stem segment through the chain
+  POST /api/project/<p>/fx/save            {name, character, chain, assign?}: presets/fx/<name>.json (+ mix fx[<inst>])
+  GET  /api/project/<p>/fx/mics?track=     the track's SIMULATED microphone array (modelled instruments only)
+  POST /api/project/<p>/fx/mics-preview    {track, mic_array, start_s, end_s}: WAV of the model through those mics
+  POST /api/project/<p>/fx/mics-save       {track, mic_array}: the model preset's performance.mic_array
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -52,6 +60,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402  (puts scripts/ on sys.path)
 import designer  # noqa: E402
 import edits  # noqa: E402
+import fxpanel  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
@@ -87,13 +96,41 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _file(self, path):
+        # A file (a stem, a recording, the page's own code) is revalidated, never re-sent unchanged: the ETag is its
+        # size and modification time, so reopening a project does not download hundreds of MB of stems again, and a
+        # re-render (new mtime) is fetched fresh.
         if not os.path.isfile(path):
             return self._send(404, {'error': 'not found'})
+        st = os.stat(path)
+        etag = f'"{st.st_size:x}-{st.st_mtime_ns:x}"'
         ctype = mimetypes.guess_type(path)[0] or 'application/octet-stream'
         if path.endswith('.js'):
             ctype = 'text/javascript; charset=utf-8'
+        if etag in [t.strip() for t in (self.headers.get('If-None-Match') or '').split(',')]:
+            self.send_response(304)
+            self.send_header('ETag', etag)
+            self.send_header('Cache-Control', 'no-cache')
+            self._cors()
+            return self.end_headers()
+        self.send_response(200)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(st.st_size))
+        self.send_header('ETag', etag)
+        self.send_header('Cache-Control', 'no-cache')
+        self._cors()
+        self.end_headers()
         with open(path, 'rb') as fh:
-            self._send(200, fh.read(), ctype)
+            while True:
+                chunk = fh.read(1 << 20)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+
+    def _cors(self):
+        o = self.headers.get('Origin')
+        if o and LOOPBACK.match(o):
+            self.send_header('Access-Control-Allow-Origin', o)
+            self.send_header('Vary', 'Origin')
 
     def _body(self):
         n = int(self.headers.get('Content-Length') or 0)
@@ -158,6 +195,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, layouts.list_layouts((q.get('project') or [None])[0]))
             if len(parts) == 3 and parts[1] == 'project':
                 return self._send(200, session.session(parts[2], (q.get('score') or [None])[0]))
+            if parts[3:] == ['fx', 'chains'] and parts[1] == 'project':
+                return self._send(200, fxpanel.chains(parts[2]))
+            if parts[3:] == ['fx', 'mics'] and parts[1] == 'project':
+                return self._send(200, fxpanel.mics(parts[2], (q.get('track') or [''])[0]))
+            if parts[3:] == ['design', 'rooms'] and parts[1] == 'project':
+                return self._send(200, designer.rooms(parts[2]))
             if parts[3:] == ['design', 'catalog'] and parts[1] == 'project':
                 return self._send(200, designer.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'versions':
@@ -199,6 +242,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, designer.audition(pid, body), 'audio/wav')
             if act == 'save':
                 res = designer.save(pid, body)
+                return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'fx':
+            pid, act = parts[2], parts[4]
+            if act == 'check':
+                return self._send(200, fxpanel.check(pid, body))
+            if act == 'preview':
+                return self._send(200, fxpanel.preview(pid, body), 'audio/wav')
+            if act == 'mics-preview':
+                return self._send(200, fxpanel.mic_preview(pid, body), 'audio/wav')
+            if act in ('save', 'mics-save'):
+                res = (fxpanel.save_chain if act == 'save' else fxpanel.save_mics)(pid, body)
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if parts == ['api', 'open']:
             return self._send(200, projects.open_path(body.get('path')))

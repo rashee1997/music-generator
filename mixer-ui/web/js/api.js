@@ -13,6 +13,12 @@ async function call(method, path, body) {
   return data;
 }
 
+async function wav(path, body) {
+  const res = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }
+  return res.arrayBuffer();
+}
+
 export const api = {
   base,
   url: (path) => base + path,
@@ -30,8 +36,18 @@ export const api = {
   versions: (id) => call('GET', `/api/project/${id}/versions`),
   saveSidecar: (id, kind, data) => call('POST', `/api/project/${id}/sidecar`, { kind, data }),
   job: (jobId) => call('GET', `/api/jobs/${jobId}`),
+  fx: {
+    chains: (id) => call('GET', `/api/project/${id}/fx/chains`),
+    check: (id, body) => call('POST', `/api/project/${id}/fx/check`, body),
+    save: (id, body) => call('POST', `/api/project/${id}/fx/save`, body),
+    mics: (id, track) => call('GET', `/api/project/${id}/fx/mics?track=${encodeURIComponent(track)}`),
+    micSave: (id, body) => call('POST', `/api/project/${id}/fx/mics-save`, body),
+    preview: (id, body) => wav(`/api/project/${id}/fx/preview`, body),          // the engine's render of a stem segment
+    micPreview: (id, body) => wav(`/api/project/${id}/fx/mics-preview`, body),
+  },
   design: {
     catalog: (id) => call('GET', `/api/project/${id}/design/catalog`),
+    rooms: (id) => call('GET', `/api/project/${id}/design/rooms`),
     start: (id, body) => call('POST', `/api/project/${id}/design/start`, body),
     check: (id, body) => call('POST', `/api/project/${id}/design/check`, body),
     save: (id, body) => call('POST', `/api/project/${id}/design/save`, body),

@@ -8,6 +8,7 @@
 import { api } from './api.js';
 import { h } from './strip.js';
 import { pitchName } from './beats.js';
+import { stats as audStats, drawAudition } from './analysis.js';
 
 const HY_NUMS = [['gain_db', 'dB'], ['transpose', 'st'], ['delay_ms', 'ms'], ['hpf_hz', 'HPF Hz'], ['lpf_hz', 'LPF Hz'], ['velocity_scale', 'vel ×']];
 const ROLES = ['melody', 'lead', 'counter', 'chord', 'pad', 'bass', 'arp', 'texture', 'drone'];
@@ -241,12 +242,45 @@ export function createDesigner(el, cb) {
   }
 
   const phrase = h('select', {}, ...[['arp', 'Arpeggio from the pitch'], ['one', 'One long note'], ['short', 'Short repeated notes, soft → loud'],
-    ['sweep', 'Across the range'], ['chord', 'Held chord']].map(([v, t]) => h('option', { value: v }, t)));
+    ['sweep', 'Across the range'], ['chord', 'Held chord'], ['part', 'The selected part, from the playhead']].map(([v, t]) => h('option', { value: v }, t)));
+  // where it is heard: dry (as it leaves the instrument) or in a space, through the engine's own impulse response
+  const roomSel = h('select', { title: 'Dry: the instrument alone. A room: the render convolved with the engine\'s impulse response of that space (the IR the mix bus uses); the mix\'s staging and placement are not applied' },
+    h('option', { value: '' }, 'Dry'));
+  let roomsLoaded = null;
+  async function loadRooms() {
+    if (roomsLoaded === cb.pid()) return;
+    try {
+      const r = await api.design.rooms(cb.pid()); roomsLoaded = cb.pid();
+      roomSel.replaceChildren(h('option', { value: '' }, 'Dry'),
+        r.project ? h('option', { value: 'project' }, `This project's room (${r.project.replace(/_/g, ' ')})`) : '',
+        h('optgroup', { label: 'Engine rooms' }, ...r.rooms.filter((x) => x !== 'dry').map((x) => h('option', { value: x }, x.replace(/_/g, ' ')))));
+      if (r.project) roomSel.value = 'project';
+    } catch { /* dry only */ }
+  }
+  const send = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: 0.25, title: 'How much of the room (0..1)' });
+  const sendLbl = h('span', { class: 'sub' }, '0.25');
+  send.addEventListener('input', () => { sendLbl.textContent = (+send.value).toFixed(2); });
+  const view = h('canvas', { class: 'ds-aud', title: 'The last audition: waveform, and its spectrogram (log frequency, 40 Hz-20 kHz)' });
+  const readout = h('div', { class: 'ds-read' });
+  let lastBuf = null;
+  function showAudition(buf) {
+    lastBuf = buf;
+    drawAudition(view, buf, '#8f9bff');
+    const a = audStats(buf), f = (v, d = 1) => (v == null ? '—' : v.toFixed(d));
+    readout.replaceChildren(
+      h('span', { title: 'Sample peak of the render' }, `peak ${f(a.peakDb)} dB`),
+      h('span', { title: 'Mean level over the whole render' }, `rms ${f(a.rmsDb)} dB`),
+      h('span', { title: 'First onset, 10 % to 90 % of its peak' }, `attack ${f(a.attackMs, 0)} ms`),
+      h('span', { title: 'Spectral centre of mass: higher is brighter' }, `bright ${a.centroidHz >= 1000 ? `${f(a.centroidHz / 1000, 2)} kHz` : `${f(a.centroidHz, 0)} Hz`}`),
+      h('span', { title: 'From the loudest point to 40 dB below it' }, a.decayS == null ? 'rings past the end' : `decay ${f(a.decayS, 2)} s`));
+  }
+  new ResizeObserver(() => { if (lastBuf && view.isConnected) drawAudition(view, lastBuf, '#8f9bff'); }).observe(view);
   const pitch = h('input', { type: 'number', value: 60, min: 0, max: 127, class: 'ds-num' });
   pitch.addEventListener('keydown', (e) => e.stopPropagation());
   const info = h('span', { class: 'sub' });
   function notesFor(kindOf, p) {
     const r = P.range || [36, 84];
+    if (kindOf === 'part') return cb.partNotes ? cb.partNotes() : null;
     if (kindOf === 'one') return [[0, 3, p, 0.75]];
     if (kindOf === 'short') return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i * 0.5, 0.4, p, 0.25 + i * 0.1]);
     if (kindOf === 'sweep') return [0, 1, 2, 3, 4].map((i) => [i, 0.9, Math.round(r[0] + (r[1] - r[0]) * i / 4), 0.7]);
@@ -255,19 +289,25 @@ export function createDesigner(el, cb) {
   }
   async function hear(notes, label) {
     if (!P || busy) return;
-    const key = JSON.stringify([P, notes]);
+    let bpm;
+    if (notes && !Array.isArray(notes)) { bpm = notes.bpm; notes = notes.notes; }
+    if (!notes || !notes.length) { cb.toast('Select a part that plays notes after the playhead', true); return; }
+    await loadRooms();
+    const room = roomSel.value || null, sendV = +send.value;
+    const key = JSON.stringify([P, notes, bpm, room, room ? sendV : 0]);
     busy = true; info.textContent = 'rendering through the engine…';
     try {
       let buf = cache.get(key);
       const t0 = performance.now();
       if (!buf) {
-        const wav = await api.design.audition(cb.pid(), { kind, preset: P, notes });
+        const wav = await api.design.audition(cb.pid(), { kind, preset: P, notes, bpm, room, send: sendV });
         buf = await cb.ctx().decodeAudioData(wav); cache.set(key, buf);
       }
       if (playing) try { playing.stop(); } catch { /* ended */ }
       const ctx = cb.ctx(); if (ctx.state === 'suspended') await ctx.resume();
       const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
-      info.textContent = `${label} · ${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`;
+      showAudition(buf);
+      info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`;
     } catch (e) { info.textContent = ''; cb.toast(e.message, true); }
     busy = false;
   }
@@ -319,14 +359,15 @@ export function createDesigner(el, cb) {
       h('div', { class: 'ds-h' }, 'Hear it (the engine renders it)'), h('div', { class: 'ds-row' }, phrase, h('span', { class: 'lbl' }, 'from'), pitch),
       h('div', { class: 'ds-row' }, h('button', { class: 'primary', onclick: () => hear(notesFor(phrase.value, +pitch.value), phrase.selectedOptions[0].textContent) }, '▶ Hear'),
         h('button', { onclick: () => { if (playing) try { playing.stop(); } catch { /* */ } } }, '■'), info),
-      kbWrap,
+      h('div', { class: 'ds-row' }, h('span', { class: 'lbl' }, 'heard'), roomSel, send, sendLbl),
+      kbWrap, view, readout,
       h('div', { class: 'ds-h' }, 'Save'), then, thenBox, saveBtn,
       h('div', { class: 'note' }, kind === 'hybrid' ? 'Written to presets/hybrids/<name>.json, played as hybrid:<name>.' : 'Written to presets/instruments/<name>.json, played as synth:<name>.'));
     drawStatus();
   }
 
   return {
-    async show() { try { await ensure(); } catch (e) { cb.toast(e.message, true); } },
+    async show() { try { await ensure(); loadRooms(); } catch (e) { cb.toast(e.message, true); } },
     reset() { cat = null; P = null; cache.clear(); if (!el.hidden) this.show(); },
   };
 }

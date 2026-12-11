@@ -215,7 +215,7 @@ function threeStage(THREE, el, cb) {
     for (const t of tracks) {
       const group = new THREE.Group();
       const color = new THREE.Color(colorOf(t));
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.15 }));
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.15, transparent: true }));
       ball.userData.track = t;
       const stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
         new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.35 }));
@@ -239,7 +239,7 @@ function threeStage(THREE, el, cb) {
       it.stem.geometry.setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, y, z)]);
       it.stem.visible = Math.abs(y) > 0.05;
       const dim = focus && !focus.has(it.t.name) && it.t.name !== selected;
-      it.ball.material.opacity = it.t._mute ? 0.25 : dim ? 0.15 : 1; it.ball.material.transparent = !!it.t._mute || !!dim;
+      it.ball.material.opacity = it.t._mute ? 0.25 : dim ? 0.15 : 1;   // the material is always transparent: flipping it per frame recompiled the shader
       it.stem.material.opacity = dim ? 0.06 : 0.35; it.shadow.material.opacity = dim ? 0.05 : 0.3;
       it.ball.material.emissiveIntensity = it.t.name === selected ? 0.9 : it.t.name === hover ? 0.5 : 0.15;
       it.label.el.classList.toggle('lab-sel', it.t.name === selected);
@@ -269,6 +269,7 @@ function threeStage(THREE, el, cb) {
 
   // ---- labels: project, then place by priority; a label that would overlap a placed one steps up, then hides
   const v = new THREE.Vector3();
+  let lastSig = '';
   function placeLabels() {
     const W = el.clientWidth, H = el.clientHeight, placed = [], lines = [];
     const list = labels.map((l) => {
@@ -276,12 +277,17 @@ function threeStage(THREE, el, cb) {
       p.project(cam);
       return { l, x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H, behind: p.z > 1, pr: l.prio() };
     }).sort((a, b) => b.pr - a.pr);
+    // nothing moved (to the pixel) and nothing changed: the labels stay where they are, no layout work this frame
+    const sig = `${W}x${H}|${labelMode}|` + list.map((o) => `${Math.round(o.x)},${Math.round(o.y)},${o.behind ? 1 : 0},${Math.round(o.pr)},${o.l.show() ? 1 : 0},${o.l.el.textContent},${o.l.el.className}`).join(';');
+    if (sig === lastSig) return;
+    lastSig = sig;
     for (const o of list) if (o.l.part && !o.behind) placed.push({ x0: o.x - 6, x1: o.x + 6, y0: o.y - 6, y1: o.y + 6 });   // the balls themselves
     for (const o of list) {
       const e = o.l.el;
       if (o.behind || !o.l.show() || o.x < -40 || o.x > W + 40 || o.y < -20 || o.y > H + 20) { e.style.display = 'none'; continue; }
       e.style.display = '';
-      const w = e.offsetWidth || 40, h = e.offsetHeight || 14, isPart = o.l.part;
+      if (e.__txt !== e.textContent + e.className || !e.__w) { e.__txt = e.textContent + e.className; e.__w = e.offsetWidth; e.__h = e.offsetHeight; }   // measured once per text
+      const w = e.__w || 40, h = e.__h || 14, isPart = o.l.part;
       // try above the part, then stepping up, right and left of it; a part's name that had to move keeps a leader line
       const y0 = o.y + (isPart ? -14 : o.l.speaker ? 14 : 0), tries = isPart ? [[0, 0], [0, -1], [0, -2], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -3], [1, -2], [-1, -2]] : [[0, 0]];
       let at = null;
@@ -355,7 +361,8 @@ function threeStage(THREE, el, cb) {
   let rT = null;
   const onResize = () => { clearTimeout(rT); rT = setTimeout(resize, 30); };
   new ResizeObserver(onResize).observe(el); onResize(); buildFloor(3); setView('3d');
-  (function loop() { renderer.render(scene, cam); placeLabels(); requestAnimationFrame(loop); })();
+  // drawn only while the stage is on screen (a layout without it costs nothing)
+  (function loop() { if (el.offsetParent !== null && el.clientWidth) { renderer.render(scene, cam); placeLabels(); } requestAnimationFrame(loop); })();
   return { kind: '3d', setData, update, setCrowd, meters, setRoom, setPaths, setSpeakers, speakerMeters, setFocus,
     setSelected: (n) => { selected = n; applyVis(); }, resize, fit, setView };
 }
