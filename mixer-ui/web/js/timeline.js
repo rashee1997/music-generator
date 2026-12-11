@@ -628,6 +628,7 @@ export function createTimeline(wrap, cb) {
       }
       updatePlayhead();
     },
+    getLoop() { const L = loop(); return L && L.b > L.a ? { a: Math.min(L.a, L.b), b: Math.max(L.a, L.b) } : null; },
     setLoop(l) { if (l) loopReg.set(l.a, l.b); else loopReg.clear(); draw(); },
     setSelected(n) {
       selected = n; refreshRows(); drawLanes();

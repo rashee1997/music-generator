@@ -9,6 +9,7 @@ import { createMixerView, drawMeter, stepMeter } from './mixerview.js';
 import { createPianoRoll } from './pianoroll.js';
 import { createSpectrum } from './spectrum.js';
 import { createDesigner } from './designer.js';
+import { createFxPanel } from './fxpanel.js';
 import { detect, frames } from './mess.js';
 import { propose } from './fixes.js';
 import { check, defaultInstall, group, installed, isFaulty } from './layouts.js';
@@ -36,7 +37,7 @@ const st = {
   noteEdits: {}, scoreMeta: {}, removeTracks: [],    // the score: edited notes (beats) per part, bpm/key, recorded parts taken out
   lanePreview: null,                                 // {name, arr} while a region is dragged in the timeline
 };
-let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null;
+let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null, fxPanel = null;
 const audio = new AudioEngine();
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, timeline = null;
@@ -401,6 +402,7 @@ function select(t) {
   stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
   if (t && editor) { editor.setTrack(t, notesBeats(t)); $('edname').textContent = `· ${t.name}${t.audio ? ' (clips)' : ''}`; }
   if (mixerView && !$('dock-mixer').hidden) mixerView.build();
+  if (fxPanel && t && !$('dock-fx').hidden) fxPanel.select(t.name);
   renderPanel();
 }
 function renderPanel() {
@@ -477,6 +479,7 @@ async function openProject(pid, score) {
     await audio.loadAudioClips(); pushOverrides();
     if (editor) { editor.setTrack(null, []); $('edname').textContent = ''; }
     if (designer) designer.reset();
+    if (fxPanel) fxPanel.reset();
     stage.setData(S.tracks, placeNow, colorOf, S.space);
     drawSpeakers(); stage.setFocus(null); st.hover = null;
     refreshMotion(true);
@@ -742,6 +745,7 @@ function showDock(tab) {
   if (tab === 'mixer' && mixerView) mixerView.build();
   if (tab === 'editor' && editor) requestAnimationFrame(() => editor.draw());
   if (tab === 'design' && designer && st.S) designer.show();
+  if (fxPanel) { if (tab === 'fx' && st.S) fxPanel.show(); else fxPanel.hide(); }
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
@@ -844,7 +848,7 @@ function scrubTo(t, o) {
 
 async function togglePlay() {
   if (!st.S) return;
-  if (audio.playing) audio.pause(); else await audio.play(audio.position());
+  if (audio.playing) audio.pause(); else { if (fxPanel) fxPanel.hide(); await audio.play(audio.position()); }
   $('play').textContent = audio.playing ? '❚❚' : '▶';
 }
 
@@ -910,6 +914,14 @@ async function main() {
       if (!body.assign && !body.add_track) return;
       await openProjectQuiet(body.assign || body.add_track.name);
     },
+  });
+  fxPanel = createFxPanel($('dock-fx'), {
+    pid: () => st.pid, session: () => st.S, library: () => st.lib, selected: () => st.selected, colorOf, toast,
+    select: (t) => select(t), ctx: () => audio.ensure(), stemBuffer: (n) => audio.buffers.get(n),
+    now: () => audio.position(), loop: () => timeline.getLoop(),
+    stopMain: () => { if (audio.playing) { audio.pause(); $('play').textContent = '▶'; } },
+    applyToPart: (t, chain) => { edit(t, { fx_mix: chain }, { rebuild: true }); commit(); renderPanel(); toast(`${t.name}: the rack is on the part in the mix (Save writes it)`); },
+    onSaved: (name) => openProjectQuiet(name),
   });
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => showDock(b.dataset.tab)));
   layout(); showDock(view.tab || 'editor');

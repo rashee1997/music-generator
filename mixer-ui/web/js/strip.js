@@ -23,7 +23,7 @@ export function h(tag, attrs = {}, ...kids) {
   return e;
 }
 
-const BADGE = { live: ['live', 'Heard as the render will do it'], approx: ['≈', 'Close, not identical: render to hear the real thing'],
+export const BADGE = { live: ['live', 'Heard as the render will do it'], approx: ['≈', 'Close, not identical: render to hear the real thing'],
   offline: ['render', 'Not playable in the browser: passes dry here, the render applies it'] };
 
 export function slider(label, value, min, max, step, unit, onInput, onCommit, hint) {
@@ -298,7 +298,7 @@ function summary(fx, meta) {
     + (fx.start_s != null || fx.end_s != null ? ` · ${fx.start_s ?? 0}–${fx.end_s ?? 'end'} s` : '');
 }
 
-function paramCtl(k, m, val, set) {
+export function paramCtl(k, m, val, set) {
   const title = `${k}: ${m.text || ''}`;
   if (m.choices) return h('label', { class: 'ctl', title }, h('span', { class: 'lbl' }, k.replace(/_/g, ' ')),
     h('select', { onchange: (e) => set(e.target.value) }, ...m.choices.map((c) => h('option', { value: c, selected: c === val }, c))));
@@ -319,7 +319,7 @@ function paramCtl(k, m, val, set) {
 
 // a library chain step -> one of our chain entries, timed to the section under the playhead (`relative` chains use
 // 'from'/'to' as fractions of their span)
-function chainStep(step, session, now) {
+export function chainStep(step, session, now) {
   const s = (session.sections || []).find((x) => now >= x.start_s && (x.end_s == null || now < x.end_s)) || { start_s: 0, end_s: session.duration_s };
   const span = (s.end_s ?? session.duration_s) - s.start_s;
   const out = Object.assign({}, step);
