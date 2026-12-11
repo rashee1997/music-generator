@@ -570,6 +570,26 @@ export class AudioEngine {
     const ctx = this.ensure(), c = this.chains.get(t.name);
     if (!c || t.audio) return;
     if (ctx.state === 'suspended') ctx.resume();
+    // Real sound first: a rendered stem sliced at this note's onset (the engine's instrument,
+    // not the sketch oscillator). Fall back to the sketch only before any render.
+    const buf = !this.noteOverride.has(t.name) && this.buffers.get(t.name);
+    const tr = this.session && this.session.tracks.find((x) => x.name === t.name);
+    let sec = null, dur = 0.35;
+    if (buf && tr && tr.notes) {
+      let best = null;
+      for (const n of tr.notes) {
+        if (n.p === pitch && (best == null || n.t < best.t)) best = n;
+      }
+      if (best != null) { sec = this.clock ? this.clock.sec(best.t) : 0; dur = Math.max(0.2, (best.d || 1) * (this.clock && this.clock.sec ? (this.clock.sec(best.t + best.d) - this.clock.sec(best.t)) / (best.d || 1) : 0.5)); }
+    }
+    if (buf && sec != null && sec < buf.duration) {
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const g = ctx.createGain(); g.gain.value = Math.max(0.05, (vel || 100) / 127);
+      src.connect(g); g.connect(c.input);
+      src.start(ctx.currentTime + 0.01, sec, Math.min(buf.duration - sec, Math.max(dur, 0.35)));
+      this.sources.push(src);
+      return;
+    }
     this.voice(t, c.input, ctx.currentTime + 0.01, 0.35, pitch, vel);
   }
 

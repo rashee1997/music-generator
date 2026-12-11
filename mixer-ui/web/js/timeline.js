@@ -72,23 +72,10 @@ export function createTimeline(wrap, cb) {
   const mid = h('div', { class: 'tl-mid' }, h('div', { class: 'tl-rows' }, names, lanes, phLanes));
   const head = h('div', { class: 'tl-head', style: `height:${TOP_H}px;position:relative` }, headGut, top, loopDiv, phTop);
   const foot = h('div', { class: 'tl-foot', style: `height:${BOT_H}px;position:relative` }, footGut, bot, phBot);
-  const hRange = h('input', { type: 'range', class: 'tl-hrange', min: '0', max: '1000', value: '0', title: 'Scroll in time (drag) — vertical scroll is the wheel/trackpad over the lanes; side bar scrolls with the lanes' });
-  const hScroll = h('div', { class: 'tl-hscroll' },
-    h('button', { class: 'tl-hbtn', title: 'Scroll back in time', onclick: () => scrollBy(-(view.t1 - view.t0) / 3) }, '◀'),
-    hRange,
-    h('button', { class: 'tl-hbtn', title: 'Scroll forward in time', onclick: () => scrollBy((view.t1 - view.t0) / 3) }, '▶'),
-    h('span', { class: 'tl-hlab' }, 'time ↔ · lanes ↕ (wheel/trackpad)'));
-  hRange.addEventListener('input', () => {
-    followPauseUntil = Date.now() + 5000;
-    const D = Math.max(1, S ? S.duration_s : 60), span = view.t1 - view.t0;
-    const maxT0 = Math.max(0, D - span);
-    view.t0 = (+hRange.value / 1000) * maxT0; view.t1 = view.t0 + span; draw();
-  });
   const root = h('div', { class: 'tl' },
     mini,
     head,
     mid,
-    hScroll,
     foot);
   wrap.replaceChildren(root);
 
@@ -388,6 +375,11 @@ export function createTimeline(wrap, cb) {
   });
   lanes.tabIndex = 0;
   lanes.addEventListener('keydown', (e) => {
+    const maxTop = Math.max(0, mid.scrollHeight - mid.clientHeight);
+    if (e.key === 'Home') { e.preventDefault(); mid.scrollTop = 0; return; }
+    if (e.key === 'End') { e.preventDefault(); mid.scrollTop = maxTop; return; }
+    if (e.key === 'PageDown') { e.preventDefault(); mid.scrollTop = Math.min(maxTop, mid.scrollTop + mid.clientHeight * 0.8); return; }
+    if (e.key === 'PageUp') { e.preventDefault(); mid.scrollTop = Math.max(0, mid.scrollTop - mid.clientHeight * 0.8); return; }
     if (!esel) return;
     const t = S.tracks.find((x) => x.name === esel.name);
     if (!t) return;
@@ -456,12 +448,6 @@ export function createTimeline(wrap, cb) {
   }
 
   // Per-tick: only move overlay divs (no canvas realloc). Full draw() only on scroll/zoom/data/resize.
-  function syncHScroll() {
-    const D = Math.max(1, S ? S.duration_s : 60), span = view.t1 - view.t0;
-    const maxT0 = Math.max(0, D - span);
-    const v = maxT0 ? Math.round((view.t0 / maxT0) * 1000) : 0;
-    if (document.activeElement !== hRange && hRange.value !== String(v)) hRange.value = String(v);
-  }
   function updatePlayhead() {
     const x = X(now), gut = gutW(), on = x >= 0 && x <= W();
     for (const ph of [phTop, phLanes, phBot]) { ph.style.display = on ? 'block' : 'none'; ph.style.left = `${gut + x}px`; }
@@ -470,7 +456,6 @@ export function createTimeline(wrap, cb) {
     const L2 = loop(); if (L2) { loopDiv.style.display = 'block'; loopDiv.style.left = `${gut2 + X(L2.a)}px`; loopDiv.style.width = `${Math.max(1, X(L2.b) - X(L2.a))}px`; }
     else loopDiv.style.display = 'none';
     drawMinimapMod(mini, S, view, now, L2, markStore.all());
-    syncHScroll();
     const L3 = loop(); if (loopOnVal() && L3 && now >= L3.b - 0.02 && cb.onSeek) { cb.onSeek(L3.a, { scrub: true }); return; }
   }
   function addMark(t) {
@@ -488,7 +473,7 @@ export function createTimeline(wrap, cb) {
     const ns = Math.max(1, Math.min((S ? S.duration_s : 60) + 20, span * z));
     view.t0 = Math.max(0, at - (at - view.t0) * ns / span); view.t1 = view.t0 + ns; draw();
   }
-  function scrollBy(dt) { followPauseUntil = Date.now() + 5000; const span = view.t1 - view.t0; view.t0 = Math.max(0, view.t0 + dt); view.t1 = view.t0 + span; draw(); }
+  function scrollBy(dt) { followPauseUntil = Date.now() + 5000; const span = view.t1 - view.t0; const maxT0 = Math.max(0, (S ? S.duration_s : 60) - span); view.t0 = Math.min(maxT0, Math.max(0, view.t0 + dt)); view.t1 = view.t0 + span; draw(); }
 
   // hovering a part (its name or its lane) tells the page, which isolates it on the stage and in the issue list
   let hovered = null;
@@ -531,11 +516,16 @@ export function createTimeline(wrap, cb) {
     });
     c.addEventListener('wheel', (ev) => {
       const r = c.getBoundingClientRect();
-      if (ev.ctrlKey || ev.altKey || ev.metaKey || (!rowOf && !ev.shiftKey && Math.abs(ev.deltaY) > Math.abs(ev.deltaX))) {
+      if (ev.ctrlKey || ev.metaKey) {
         ev.preventDefault(); zoomAt(T(ev.clientX - r.left), ev.deltaY > 0 ? 1.15 : 1 / 1.15);
-      } else if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {
-        ev.preventDefault(); scrollBy((ev.deltaX || ev.deltaY) / 600 * (view.t1 - view.t0));
-      }                                     // a plain vertical wheel over the lanes scrolls the parts (native)
+      } else if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) / 2) {
+        ev.preventDefault(); scrollBy((ev.deltaX + ev.deltaY * (ev.shiftKey ? 1 : 0)) / 600 * (view.t1 - view.t0));
+      } else {
+        ev.preventDefault();
+        followPauseUntil = Date.now() + 5000;
+        const maxTop = Math.max(0, mid.scrollHeight - mid.clientHeight);
+        mid.scrollTop = Math.max(0, Math.min(maxTop, mid.scrollTop + ev.deltaY));
+      }
     }, { passive: false });
   }
   mini.addEventListener('pointerdown', (ev) => {
