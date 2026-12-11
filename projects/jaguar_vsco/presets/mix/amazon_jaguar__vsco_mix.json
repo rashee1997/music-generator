@@ -484,5 +484,251 @@
       "pad": 0.22,
       "environment": 0.22
     }
+  },
+  "fx": {
+    "@melody": [
+      {
+        "type": "saturator",
+        "mode": "tape",
+        "drive_db": 3.0,
+        "bias": 0.1,
+        "ceiling_db": -1.0,
+        "tone_hz": 4000.0,
+        "match_level": "yes",
+        "start_s": 22.0,
+        "end_s": 68.0,
+        "edge_ms": 300.0,
+        "mix": 0.35
+      },
+      {
+        "type": "ping_delay",
+        "time_ms": 375.0,
+        "feedback": 0.32,
+        "hp_hz": 500.0,
+        "lp_hz": 6500.0,
+        "spread": 0.4,
+        "duck_db": 0.0,
+        "wet_db": -8.0,
+        "start_s": 22.0,
+        "end_s": 68.0,
+        "edge_ms": 300.0,
+        "mix": 0.28
+      },
+      {
+        "type": "stereo_width",
+        "width": 1.25,
+        "start_s": 43.0,
+        "end_s": 68.0,
+        "edge_ms": 400.0,
+        "mix": 1.0
+      }
+    ],
+    "@pad": [
+      {
+        "type": "shimmer",
+        "room_size": 0.75,
+        "damping": 0.4,
+        "shift_semitones": 12.0,
+        "feedback": 0.45,
+        "iterations": 3.0,
+        "wet_db": -12.0,
+        "start_s": 43.0,
+        "end_s": 73.0,
+        "edge_ms": 500.0,
+        "mix": 0.3
+      },
+      {
+        "type": "air",
+        "corner_hz": 4000.0,
+        "drive": 1.5,
+        "amount_db": -6.0,
+        "mix": 0.2
+      }
+    ],
+    "@chord": [
+      {
+        "type": "tape_wobble",
+        "wow_hz": 0.35,
+        "wow_cents": 6.0,
+        "flutter_hz": 4.5,
+        "flutter_cents": 3.0,
+        "mix": 0.25
+      },
+      {
+        "type": "stereo_width",
+        "width": 1.12,
+        "mix": 1.0
+      }
+    ],
+    "@counter": [
+      {
+        "type": "delay",
+        "time_s": 0.333,
+        "feedback": 0.28,
+        "damp_hz": 5000.0,
+        "wet_db": -9.0,
+        "mix": 0.22
+      }
+    ],
+    "@bass": [
+      {
+        "type": "saturator",
+        "mode": "tube",
+        "drive_db": 2.0,
+        "bias": 0.05,
+        "ceiling_db": -2.0,
+        "tone_hz": 3000.0,
+        "match_level": "yes",
+        "start_s": 22.0,
+        "end_s": 68.0,
+        "edge_ms": 200.0,
+        "mix": 0.25
+      },
+      {
+        "type": "compressor",
+        "threshold_db": -22.0,
+        "ratio": 3.0,
+        "attack_ms": 8.0,
+        "release_ms": 120.0,
+        "makeup_db": 2.0,
+        "start_s": 22.0,
+        "end_s": 68.0,
+        "edge_ms": 200.0,
+        "mix": 1.0
+      }
+    ],
+    "@drum": [
+      {
+        "type": "transient",
+        "attack_db": 3.0,
+        "sustain_db": -2.5,
+        "mix": 0.6
+      },
+      {
+        "type": "compressor",
+        "threshold_db": -20.0,
+        "ratio": 4.0,
+        "attack_ms": 4.0,
+        "release_ms": 80.0,
+        "makeup_db": 1.5,
+        "mix": 1.0
+      }
+    ],
+    "jag_synth_breath": [
+      {
+        "type": "filter_sweep",
+        "kind": "lowpass",
+        "f_start_hz": 250.0,
+        "f_end_hz": 9000.0,
+        "q": 1.4,
+        "curve": "exp",
+        "after": "hold",
+        "mix": 0.7,
+        "start_s": 0.0,
+        "end_s": 43.0
+      },
+      {
+        "type": "tremolo",
+        "rate_hz": 0.5,
+        "depth": 0.35,
+        "pan_depth": 0.2,
+        "automate": {
+          "rate_hz": {
+            "from": 0.5,
+            "to": 8.0,
+            "curve": "exp"
+          },
+          "depth": [
+            [
+              0,
+              0.1
+            ],
+            [
+              1,
+              0.6
+            ]
+          ]
+        },
+        "steps": 16,
+        "mix": 0.5
+      },
+      {
+        "type": "doppler",
+        "mix": 0.4,
+        "speed_m_s": 6.0,
+        "closest_m": 3.0,
+        "pass_s": 22.0
+      }
+    ],
+    "jag_synth_drone": [
+      {
+        "type": "phaser",
+        "rate_hz": 0.15,
+        "stages": 6.0,
+        "mix": 0.35
+      },
+      {
+        "type": "shimmer",
+        "room_size": 0.85,
+        "damping": 0.5,
+        "shift_semitones": 7.0,
+        "feedback": 0.3,
+        "iterations": 2.0,
+        "wet_db": -14.0,
+        "mix": 0.25
+      }
+    ],
+    "jag_synth_cluster": [
+      {
+        "type": "air",
+        "corner_hz": 3000.0,
+        "drive": 1.5,
+        "amount_db": -6.0,
+        "mix": 0.3
+      },
+      {
+        "type": "tilt_eq",
+        "tilt_db": -2.0,
+        "pivot_hz": 2000.0,
+        "mix": 0.5
+      }
+    ],
+    "forest_night": [
+      {
+        "type": "phaser",
+        "rate_hz": 0.08,
+        "stages": 4.0,
+        "mix": 0.2
+      }
+    ]
+  },
+  "mastering": {
+    "fx": [
+      {
+        "type": "saturator",
+        "mode": "tape",
+        "drive_db": 1.5,
+        "bias": 0.05,
+        "ceiling_db": -1.0,
+        "tone_hz": 5000.0,
+        "match_level": "yes",
+        "mix": 0.2
+      },
+      {
+        "type": "upward_comp",
+        "threshold_db": -30.0,
+        "ratio": 2.0,
+        "attack_ms": 10.0,
+        "release_ms": 200.0,
+        "max_gain_db": 3.0,
+        "floor_db": -40.0,
+        "mix": 0.4
+      },
+      {
+        "type": "stereo_width",
+        "width": 1.08,
+        "mix": 1.0
+      }
+    ]
   }
 }

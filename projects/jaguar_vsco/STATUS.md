@@ -95,3 +95,29 @@ Staging, mix, treatment, trajectories applied (see commit). Render: 2015.2 s, st
 ** fx_plan (step 4.9g):** not yet written in STATUS.md; the per-stem/per-section fx decisions are recorded only inside the presets and `inst_eq` of the mix preset. To be filled before certification.
 
 **Not heard:** listen.py measurements only; no ear claim. 10-channel deliverable target: `immersive_5_1_4` (output_targets in mix preset); the last written multichannel file is `out/_draft_jaguar_vsco_immersive_7_1_4.wav` from the earlier pass.
+
+## fx_plan (step 4.9g) — creative fx, project-specific
+
+Every stem and section carries a written treatment; dry stems are named with a why.
+
+- @melody (horns marc + violins stac): tape saturator + slapback ping-delay on the chase/climax (22-68 s), stereo width on the climax. Why: brass hero needs grit and space to read as cinematic lead.
+- @pad (violins trem + synth cluster): shimmer on the climax (43-73 s) + air across. Why: lift the tension pad into the upper register at the peak.
+- @chord (violas, celli legno, horns sus, trombones): tape wobble + 1.12 width across. Why: glue the chord bed and add analogue movement.
+- @counter (flute-run as violin): dotted 1/8 delay across. Why: separate the run line from the strings.
+- @bass (celli + contrabass): tube saturator + compressor on the chase. Why: punch and weight for the pulse.
+- @drum (timpani, bass drum, conga): transient shaper (+3 attack, -2.5 sustain) + compressor across. Why: snap and control.
+- jag_synth_breath: filter-sweep riser 0-43 s + tremolo (rate 0.5->8 Hz) + doppler. Why: the moving overhead colour.
+- jag_synth_drone: phaser + shimmer. Why: slow evolving tension.
+- jag_synth_cluster: air + tilt_eq (darken). Why: keep the cluster from clashing with the trem pad.
+- forest_night: slow phaser on the insect wall. Why: movement in the bed.
+- mastering: tape saturator + upward comp + 1.08 width. Why: glue and lift.
+
+Dry by design: jag_violins_harm (fx role, already a shimmer-treated solo line — second room would muddy), jag_celli_marc (bass, corrective law only).
+
+## Creative pass (2026-12-11, render_v3.log)
+
+Creative fx applied per the fx_plan above (tape saturation, slapback delay, shimmer, tape wobble, dotted delay, tube comp, transient shaper, filter-sweep riser, phaser) + mastering glue; back azimuths pulled 10 deg inward. Render: 1388.9 s, stems 0 FAIL 0 WARN, 238 PASS 45 WARN 2 FAIL.
+
+**Result vs previous pass:** clicks FAIL resolved (1 -> 0). But the added stereo width/delay pushed decorrelation the wrong way: stereo.correlation +0.12 -> +0.05 (floor 0.15), imm_foldown +3.2 -> +3.5 (limit 3). The creative widths (1.25/1.12) and delays are the cause. Trade-off: more cinematic colour vs mono compatibility.
+
+**Not yet decided:** tighten the widths/delays to recover correlation (costs some of the new colour) or accept the 2 FAILs. Gate says stop retrying; reported here.

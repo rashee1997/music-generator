@@ -11,7 +11,7 @@
     "vel_sigma": 7.0
   },
   "spatial": {
-    "azimuth": -122.0,
+    "azimuth": -112.0,
     "distance": 6.2,
     "elevation": 0.0,
     "half_width_deg": 3.0,

@@ -3440,26 +3440,24 @@
     "row": "clicks",
     "stage": "mix",
     "stem": null,
-    "level": "FAIL",
-    "value": 1.0,
+    "level": "PASS",
+    "value": 0.0,
     "unit": "events",
     "threshold": 0.0,
-    "margin": 1.0,
-    "worst_times_s": [
-     52.0138
-    ],
+    "margin": 0.0,
+    "worst_times_s": [],
     "calibrated": true,
-    "detail": "1 clustered impulse event(s) (MAD), 1 LPC frame(s); 230 event(s) rejected as a dense burst, 82 as a steep attack; max cluster span 1.497 ms"
+    "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 6 event(s) rejected as a dense burst, 8 as a steep attack; max cluster span 1.429 ms"
    },
    {
     "row": "loudness",
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -16.015494348082715,
+    "value": -16.040566502482314,
     "unit": "LUFS",
     "threshold": -16.0,
-    "margin": -2.484505651917285,
+    "margin": -2.4594334975176864,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-16.0 LUFS vs target -16.0 (tolerance 2.5 LU)"
@@ -3469,10 +3467,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": -1.497570498296551,
+    "value": -1.4979709627162228,
     "unit": "dBTP",
     "threshold": -1.5,
-    "margin": 0.002429501703449022,
+    "margin": 0.0020290372837772352,
     "worst_times_s": [],
     "calibrated": true,
     "detail": "-1.50 dBTP vs ceiling -1.5"
@@ -3488,7 +3486,7 @@
     "margin": -20.0,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "longest hole 0 ms (limit 20-1000 ms), floor -69.5 dBFS; 0 hole(s)"
+    "detail": "longest hole 0 ms (limit 20-1000 ms), floor -69.1 dBFS; 0 hole(s)"
    },
    {
     "row": "cut.hard",
@@ -3508,13 +3506,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 84.40352314185931,
+    "value": 84.25796490327025,
     "unit": "dB",
     "threshold": 12.0,
-    "margin": -72.40352314185931,
+    "margin": -72.25796490327025,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "end level -128.1 dBFS (limit -45), decay over final 300 ms 84.4 dB (limit 12); natural release"
+    "detail": "end level -128.4 dBFS (limit -45), decay over final 300 ms 84.3 dB (limit 12); natural release"
    },
    {
     "row": "clipping",
@@ -3534,10 +3532,10 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 1.7415631975750178e-06,
+    "value": 2.6642453475249293e-06,
     "unit": "FS",
     "threshold": 0.001,
-    "margin": -0.000998258436802425,
+    "margin": -0.000997335754652475,
     "worst_times_s": [],
     "calibrated": false,
     "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -3547,13 +3545,13 @@
     "stage": "mix",
     "stem": null,
     "level": "PASS",
-    "value": 66.99468227238923,
+    "value": 67.00476391537475,
     "unit": "BPM",
     "threshold": 2.68,
-    "margin": 64.31468227238922,
+    "margin": 64.32476391537475,
     "worst_times_s": [],
     "calibrated": false,
-    "detail": "the measured tempo is 0.5x the written one (metrical octave, accepted by this piece's gate profile); measured 67.0 BPM vs 134.0 (tolerance 2.7) from the onset-envelope autocorrelation (peak 3.1x the median); beat tracker said 132.5; four-quarter drift 0.6 BPM reported, not decisive"
+    "detail": "the measured tempo is 0.5x the written one (metrical octave, accepted by this piece's gate profile); measured 67.0 BPM vs 134.0 (tolerance 2.7) from the onset-envelope autocorrelation (peak 3.0x the median); beat tracker said 132.5; four-quarter drift 0.6 BPM reported, not decisive"
    },
    {
     "row": "section.energy",
@@ -3573,42 +3571,42 @@
       "start_s": 0.0,
       "end_s": 11.0,
       "energy": 0.45,
-      "level_db": -28.937704869374674
+      "level_db": -28.560188242462573
      },
      {
       "name": "build",
       "start_s": 11.0,
       "end_s": 22.0,
       "energy": 0.62,
-      "level_db": -27.721437948045466
+      "level_db": -26.733813067594436
      },
      {
       "name": "chase",
       "start_s": 22.0,
       "end_s": 43.0,
       "energy": 0.8,
-      "level_db": -23.404170800662293
+      "level_db": -23.16558046594153
      },
      {
       "name": "climax",
       "start_s": 43.0,
       "end_s": 68.0,
       "energy": 1.0,
-      "level_db": -21.081814544419142
+      "level_db": -21.174132677565936
      },
      {
       "name": "close",
       "start_s": 68.0,
       "end_s": 73.0,
       "energy": 0.45,
-      "level_db": -25.930739558232357
+      "level_db": -25.68860020036367
      },
      {
       "name": "outro",
       "start_s": 73.0,
       "end_s": 81.0,
       "energy": 0.22,
-      "level_db": -40.94713128322554
+      "level_db": -40.908714005574325
      }
     ]
    }

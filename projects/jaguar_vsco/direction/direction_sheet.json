@@ -338,12 +338,12 @@
       "elevation": 8.0
     },
     "jag_trombones_marc": {
-      "azimuth": 134.0,
+      "azimuth": 124.0,
       "distance": 7.4,
       "elevation": 6.0
     },
     "jag_trombones_sus": {
-      "azimuth": 158.0,
+      "azimuth": 148.0,
       "distance": 7.6,
       "elevation": 6.0
     },
@@ -358,7 +358,7 @@
       "elevation": 0.0
     },
     "jag_conga": {
-      "azimuth": -122.0,
+      "azimuth": -112.0,
       "distance": 6.2,
       "elevation": 0.0
     },
