@@ -1,0 +1,514 @@
+// roomdesigner.js - the Room designer (a full-screen studio view): a space preset as a box you can see and drag, its
+// physics worked out by the engine after every change (rooms.py), and heard through the engine's own impulse response.
+//
+//   plan / section   the shoebox to scale, each surface coloured by its material; drag the listener, the source and the
+//                    walls (the right wall sets the width, the front wall the depth, the ceiling the height). The image
+//                    sources the binaural route places are drawn as rays from the listener (darker = quieter).
+//   decay            Eyring per octave band over box + materials + absorbers, the declared room.rt60, and T20 measured
+//                    back from the IR the mix bus builds of this preset; the energy decay curve; the early echogram
+//   modes            the room's eigenfrequencies below the Schroeder frequency (where the noise tail is not the room)
+//   absorption       sabins per surface and band: what makes the room as dead or as live as it is
+// Every number is the engine's; the page only draws them. A save writes presets/spaces/<name>.json in the project.
+import { api } from './api.js';
+import { h } from './strip.js';
+import { card, check, num, sel, text } from './formkit.js';
+import { treeForm } from './treeform.js';
+import { choose } from './ui.js';
+
+const MAT_COLOR = { wood: '#b0793f', plaster: '#cfd3dc', concrete: '#8d8d8d', glass: '#7fd3ff', carpet: '#b04a6b', curtain: '#8a4fbf',
+  audience: '#e0a84b', foliage: '#4caf50', metal: '#9fb3c8', water: '#3d7bd9', earth: '#7a5a3a', snow: '#f0f6ff', open: 'transparent' };
+const matColor = (m) => MAT_COLOR[String(m || '').toLowerCase()] || '#c9a0ff';
+const MODE_COLOR = { axial: '#ff8a5b', tangential: '#7aa2ff', oblique: '#8f9bb3' };
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const f1 = (x, n = 1) => (x == null ? '—' : (+x).toFixed(n));
+
+export function createRoomDesigner(cb) {
+  const el = h('div', { class: 'rd' });
+  const left = h('div', { class: 'rd-left' }), mid = h('div', { class: 'rd-mid' }), right = h('div', { class: 'rd-right' });
+  el.append(left, mid, right);
+  let focusScene = null, isNew = false, cat = null, P = null, saved = null, openedAs = null, A = null, note = '', busy = false, timer = null, seq = 0;
+  const src = { azimuth: 25, elevation: 0, distance: 4 };
+  let useInScore = false, playing = null, sig = 'clap', send = 0.5, stemTrack = '', drag = null;
+
+  const geom = () => (P && P.reflections && P.reflections.geometry) || null;
+  const view = {
+    el, label: 'Room', noun: 'Room', hint: 'Design a space: its box, materials and decay, worked out and heard through the engine',
+    title: () => (P ? P.name || 'new room' : ''),
+    dirty: () => !!P && JSON.stringify(P) !== saved,
+    isNew: () => !!P && isNew,
+    status: () => ({ problems: A ? A.problems.length : 0, warnings: A ? A.warnings.length : 0 }),
+    async show(arg) {
+      await ensure();
+      if (arg && arg.from && (!P || (arg.from !== openedAs && arg.from !== P.name))) await begin({ from: arg.from }, true);
+      focusScene = arg && arg.scene != null ? arg.scene : null;
+      if (arg && arg.label) note = arg.scene != null ? `From the timeline: scene "${arg.label}". Its overrides of this room are in the Scenes card; the box below is the room it starts from.` : `From the timeline: ${arg.label}, the room before any scene.`;
+      drawAll();
+    },
+    hide() { stop(); },
+    revert() { if (saved) { P = JSON.parse(saved); changed(true); } },
+    reset() { cat = null; P = null; saved = null; A = null; openedAs = null; },
+    save,
+    onKey(e) { if (e.code === 'Space') { e.preventDefault(); playing ? stop() : hear(); } },
+  };
+
+  async function ensure() {
+    if (cat && cat.pid === cb.pid()) return;
+    cat = await api.room.catalog(cb.pid()); cat.pid = cb.pid();
+    if (!P && cat.score_space && cat.spaces.some((s) => s.name === cat.score_space)) await begin({ from: cat.score_space }, true);
+  }
+
+  // ------------------------------------------------------------------ open a room
+  async function begin(body, quiet) {
+    if (!quiet && !(await cb.guard('Open another room anyway?'))) return;
+    const r = await api.room.start(cb.pid(), body);
+    P = r.preset; note = r.note || '';
+    const s = cat.spaces.find((x) => x.name === body.from);
+    if (s && s.origin === 'shipped') {                          // a shipped room is copied under a name of its own
+      const taken = new Set(cat.spaces.map((x) => x.name)); let nm = `${P.name}_room`, i = 2;
+      while (taken.has(nm)) nm = `${P.name}_room${i++}`;
+      P.name = nm; openedAs = body.from; isNew = true;
+    } else { openedAs = body.from || null; isNew = !!body.blank; }
+    saved = JSON.stringify(P);
+    useInScore = !!(s && s.name === cat.score_space);
+    A = null; drawAll(); analyze();
+  }
+
+  function changed(redraw) {
+    if (redraw) drawAll(); else { drawPlan(); drawSection(); }
+    cb.update(); clearTimeout(timer); timer = setTimeout(analyze, 220);
+  }
+
+  async function analyze() {
+    if (!P) return;
+    const my = ++seq; busy = true; drawSummary();
+    try {
+      const r = await api.room.analyze(cb.pid(), { preset: P, source: src });
+      if (my !== seq) return;
+      A = r;
+    } catch (e) { if (my === seq) A = { problems: [e.message], warnings: [] }; }
+    busy = false; drawSummary(); drawCharts(); drawPlan(); drawSection(); drawStatus(); cb.update();
+  }
+
+  // ------------------------------------------------------------------ left: what to start from
+  function drawLeft() {
+    if (!cat) { left.replaceChildren(h('div', { class: 'sub' }, 'Loading…')); return; }
+    const item = (s) => h('button', { class: `rd-item${P && (openedAs === s.name) ? ' on' : ''}`, title: s.character, onclick: () => begin({ from: s.name }) },
+      h('b', {}, s.name, s.name === cat.score_space ? h('span', { class: 'rd-star', title: 'The space this score uses' }, ' ★') : ''),
+      h('span', { class: 'sub' }, [s.rt60 != null && `${s.rt60} s`, s.geometry ? 'box' : s.ir ? 'measured IR' : 'taps only', s.scenes && `${s.scenes} scenes`].filter(Boolean).join(' · ')));
+    const mine = cat.spaces.filter((s) => s.origin === 'project'), shipped = cat.spaces.filter((s) => s.origin !== 'project');
+    left.replaceChildren(
+      h('button', { class: 'primary', onclick: () => begin({ blank: true }) }, '＋ New room (a shoebox)'),
+      h('div', { class: 'ds-h' }, "This project's rooms"), ...(mine.length ? mine.map(item) : [h('div', { class: 'sub' }, 'None yet: start from a shipped one.')]),
+      h('div', { class: 'ds-h' }, 'Shipped (opened as a copy)'), ...shipped.map(item),
+      h('div', { class: 'note' }, 'Saved to presets/spaces/<name>.json in this project. A shipped room is never changed: it is copied under a new name.'));
+  }
+
+  // ------------------------------------------------------------------ middle: the room drawn, its numbers, the audition
+  const summary = h('div', { class: 'rd-sum' });
+  const plan = h('canvas', { class: 'rd-plan' }), section = h('canvas', { class: 'rd-sec' });
+  const cRt = h('canvas', { class: 'rd-chart' }), cEdc = h('canvas', { class: 'rd-chart' }), cEcho = h('canvas', { class: 'rd-chart' }), cModes = h('canvas', { class: 'rd-chart' });
+  const absBox = h('div', { class: 'rd-abs' }), tapsBox = h('div', { class: 'rd-taps' });
+  const statusBox = h('div', { class: 'rd-status' });
+  const hearInfo = h('span', { class: 'sub' });
+
+  function drawAll() { drawLeft(); drawMid(); drawRight(); }
+
+  function drawMid() {
+    if (!P) {
+      mid.replaceChildren(h('div', { class: 'ds-empty' }, h('b', {}, 'Design a room'),
+        h('p', {}, 'Start from one of the rooms on the left or a blank shoebox. Drag its walls, the listener and a source; choose what the floor, ceiling and walls are made of; add an audience or a carpet. The engine works out the decay per band, the modes and the early reflections after every change, and you hear it through the same impulse response the mix uses.'),
+        h('p', { class: 'sub' }, 'Nothing is written until you Save.')));
+      return;
+    }
+    const sigSel = h('select', { title: 'What the room is heard with' },
+      h('option', { value: 'clap' }, 'A hand clap'), h('option', { value: 'ir' }, 'The impulse response alone'),
+      ...(cb.tracks() || []).map((t) => h('option', { value: `stem:${t.name}` }, `${t.name} (its stem, from the playhead)`)));
+    sigSel.value = sig === 'stem' ? `stem:${stemTrack}` : sig;
+    sigSel.addEventListener('change', () => { const v = sigSel.value; if (v.startsWith('stem:')) { sig = 'stem'; stemTrack = v.slice(5); } else sig = v; });
+    const sendIn = h('input', { type: 'range', min: 0, max: 1.5, step: 0.05, value: send, title: 'How much of the room' });
+    const sendLbl = h('span', { class: 'sub mono' }, `room ${send.toFixed(2)}`);
+    sendIn.addEventListener('input', () => { send = +sendIn.value; sendLbl.textContent = `room ${send.toFixed(2)}`; });
+    const hearBar = h('div', { class: 'rd-hear' }, h('b', {}, 'Hear'), sigSel, sendIn, sendLbl,
+      h('button', { class: 'primary', title: 'Render through this room (Space)', onclick: () => hear() }, '▶ This room'),
+      h('button', { title: 'The same sound through the room as it was opened or last saved', disabled: !saved || undefined, onclick: () => hear(true) }, '▶ Saved (B)'),
+      h('button', { onclick: stop }, '■'), hearInfo);
+    const legend = h('div', { class: 'rd-legend' }, ...Object.entries(MAT_COLOR).filter(([k]) => k !== 'open').map(([k, c]) => h('span', {}, h('i', { style: `background:${c}` }), k)));
+    mid.replaceChildren(
+      note ? h('div', { class: 'ds-note' }, note) : '', summary, statusBox,
+      h('div', { class: 'rd-views' },
+        h('div', { class: 'rd-vw' }, h('div', { class: 'rd-vt' }, 'Plan (from above)', h('span', { class: 'sub' }, ' drag the listener ◉, the source ●, the right and front walls')), plan),
+        h('div', { class: 'rd-vw' }, h('div', { class: 'rd-vt' }, 'Section (from the side)', h('span', { class: 'sub' }, ' drag heights and the ceiling')), section)),
+      legend, hearBar,
+      h('div', { class: 'rd-charts' },
+        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Decay per band', h('span', { class: 'sub' }, ' Eyring (bars) · declared (line) · measured from the IR (dots)')), cRt),
+        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Energy decay of the IR', h('span', { class: 'sub' }, ' dashed: the declared rt60')), cEdc),
+        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Early response (200 ms)', h('span', { class: 'sub' }, ' IR envelope · image sources below')), cEcho),
+        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Room modes', h('span', { class: 'sub' }, ' below the Schroeder frequency')), cModes)),
+      h('div', { class: 'rd-tables' }, h('div', {}, h('div', { class: 'rd-vt' }, 'Absorption (sabins, m²)'), absBox), h('div', {}, h('div', { class: 'rd-vt' }, 'Early reflections at this source'), tapsBox)));
+    bindDrag(plan, 'plan'); bindDrag(section, 'section');
+    requestAnimationFrame(() => { drawSummary(); drawStatus(); drawPlan(); drawSection(); drawCharts(); });
+  }
+
+  function drawSummary() {
+    if (!P) return;
+    const g = A && A.geometry, ir = A && A.ir, chip = (k, v, t, cls) => h('span', { class: `rd-chip ${cls || ''}`, title: t }, h('i', {}, k), h('b', {}, v));
+    const decl = (P.room || {}).rt60, ag = g && g.agreement;
+    summary.replaceChildren(
+      busy ? h('span', { class: 'rd-chip busy' }, 'working out…') : '',
+      chip('declared rt60', `${f1(decl, 2)} s`, 'room.rt60: the decay the stereo bus\'s tail is built from'),
+      g ? chip('Eyring (500–1k)', `${f1(g.eyring_mid, 2)} s`, 'Eyring over the box, the materials, the absorbers and the air', ag && Math.abs(ag - 1) > 0.3 ? 'bad' : ag && Math.abs(ag - 1) > 0.15 ? 'warn' : 'ok') : chip('geometry', 'none', 'No box: four fixed taps and a noise tail'),
+      ir ? chip('T20 of the IR', `${f1(ir.t20, 2)} s`, 'Measured back from the impulse response the mix bus builds of this preset') : '',
+      g ? chip('volume', `${f1(g.volume_m3, 0)} m³`, '') : '', g ? chip('surface', `${f1(g.surface_m2, 0)} m²`, 'walls + absorbers') : '',
+      g ? chip('Schroeder', `${f1(g.schroeder_hz, 0)} Hz`, 'Below it the room is a set of modes, above it a diffuse field') : '',
+      g ? chip('critical distance', `${f1(g.critical_m, 2)} m`, 'Where direct and reverberant sound are equal: a part further away is heard through the room') : '',
+      g ? chip('mixing time', `${f1(g.mixing_ms, 0)} ms`, 'When the reflections have become a diffuse field (Lindau et al. 2012): where an "auto" tail starts') : '',
+      g ? chip('scattered', `${Math.round(g.scattered_share * 100)} %`, 'Share of the early energy that leaves diffuse (ISO 17497-1) and feeds the late field') : '');
+  }
+
+  function drawStatus() {
+    if (!A) { statusBox.replaceChildren(); return; }
+    statusBox.replaceChildren(
+      ...A.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p)),
+      ...A.warnings.map((w) => h('div', { class: 'ds-r' }, '⚠ ', w, /declares .* but Eyring/.test(w) && (A.geometry || {}).eyring_mid
+        ? h('button', { class: 'ds-x', title: 'Write the Eyring decay into room.rt60', onclick: () => { P.room.rt60 = +A.geometry.eyring_mid.toFixed(2); changed(true); } }, 'Use the Eyring value') : '')),
+      !A.problems.length && !A.warnings.length ? h('div', { class: 'ds-ok' }, '✓ One room: the declared decay agrees with its own box') : '');
+  }
+
+  // ---- the box to scale
+  function fit(cv, wM, hM, pad) {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(10, r.width * dpr); cv.height = Math.max(10, r.height * dpr);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const s = Math.min((r.width - 2 * pad) / wM, (r.height - 2 * pad) / hM);
+    const ox = (r.width - wM * s) / 2, oy = (r.height - hM * s) / 2;
+    return { g, s, ox, oy, W: r.width, H: r.height };
+  }
+  const srcPos = (G) => {
+    const lis = G.listener || {}, lx = lis.x ?? G.width_m / 2, ly = lis.y ?? 0.3 * G.depth_m, lz = lis.z ?? 1.5;
+    const az = src.azimuth * Math.PI / 180, el = src.elevation * Math.PI / 180, d = Math.max(0.2, src.distance);
+    const cl = (v, hi) => Math.max(0.05, Math.min(hi - 0.05, v));
+    return { lx, ly, lz, sx: cl(lx + d * Math.cos(el) * Math.sin(az), G.width_m), sy: cl(ly + d * Math.cos(el) * Math.cos(az), G.depth_m), sz: cl(lz + d * Math.sin(el), G.height_m) };
+  };
+
+  let planT = null, secT = null;
+  function drawPlan() {
+    const G = geom();
+    if (!G || !plan.isConnected) { if (plan.isConnected) noBox(plan); return; }
+    const W = G.width_m, D = G.depth_m, t = fit(plan, W * 1.6, D * 1.6, 14), { g, s } = t;
+    const X = (x) => t.ox + (x + 0.3 * W) * s, Y = (y) => t.oy + (D * 1.3 - y) * s;
+    planT = { X, Y, s, W, D };
+    g.clearRect(0, 0, t.W, t.H);
+    const m = G.materials || {}, p = srcPos(G);
+    // first-order images, faint, outside the walls (the mirror sources the early reflections come from)
+    g.fillStyle = 'rgba(255,138,91,.25)';
+    for (const [ix, iy] of [[-p.sx, p.sy], [2 * W - p.sx, p.sy], [p.sx, -p.sy], [p.sx, 2 * D - p.sy]]) { g.beginPath(); g.arc(X(ix), Y(iy), 3, 0, 7); g.fill(); }
+    g.fillStyle = hexA(matColor(m.floor || 'wood'), 0.18); g.fillRect(X(0), Y(D), W * s, D * s);
+    const wall = matColor(m.walls || 'plaster');
+    g.lineWidth = 5; g.strokeStyle = wall; if (String(m.walls) === 'open') g.setLineDash([4, 4]);
+    g.strokeRect(X(0), Y(D), W * s, D * s); g.setLineDash([]);
+    // absorbers as a patch on the floor (area to scale, placed at the far side)
+    let ay = D;
+    for (const a of G.absorbers || []) {
+      const area = Math.max(0, +a.area_m2 || 0), dd = Math.min(D * 0.9, area / W);
+      g.fillStyle = hexA(matColor(a.surface), 0.45); g.fillRect(X(0) + 3, Y(ay), W * s - 6, dd * s); ay -= dd;
+      g.fillStyle = '#fff'; g.font = '10px system-ui'; g.fillText(`${a.surface} ${area} m²`, X(0) + 8, Y(ay + dd) + 12);
+    }
+    // the image-source taps as rays from the listener: angle = their direction, darker = quieter
+    for (const tp of (A && A.geometry && A.geometry.taps) || []) {
+      const a = tp.azimuth * Math.PI / 180, len = Math.min(tp.distance_m, Math.max(W, D)) * s * 0.5;
+      g.strokeStyle = `rgba(122,162,255,${Math.max(0.12, Math.min(0.9, 1 + tp.level_db / 30))})`; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(X(p.lx), Y(p.ly)); g.lineTo(X(p.lx) + Math.sin(a) * len, Y(p.ly) - Math.cos(a) * len); g.stroke();
+    }
+    // the critical distance around the listener
+    if (A && A.geometry) { g.strokeStyle = 'rgba(62,224,161,.5)'; g.setLineDash([3, 4]); g.lineWidth = 1; g.beginPath(); g.arc(X(p.lx), Y(p.ly), A.geometry.critical_m * s, 0, 7); g.stroke(); g.setLineDash([]); }
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(X(p.lx), Y(p.ly)); g.lineTo(X(p.sx), Y(p.sy)); g.stroke();
+    dot(g, X(p.sx), Y(p.sy), 7, '#ff8a5b'); head(g, X(p.lx), Y(p.ly));
+    g.fillStyle = '#8790a8'; g.font = '11px system-ui';
+    g.fillText(`front (az 0°) · ${f1(W)} × ${f1(D)} m`, X(0), Y(D) - 8);
+    g.fillText(`walls: ${m.walls || 'plaster'} · floor: ${m.floor || 'wood'}`, X(0), Y(0) + 16);
+    handle(g, X(W), Y(D / 2)); handle(g, X(W / 2), Y(D));
+  }
+  function drawSection() {
+    const G = geom();
+    if (!G || !section.isConnected) { if (section.isConnected) noBox(section); return; }
+    const D = G.depth_m, Hh = G.height_m, t = fit(section, D * 1.15, Hh * 1.5, 14), { g, s } = t;
+    const X = (y) => t.ox + (y + 0.075 * D) * s, Y = (z) => t.oy + (Hh * 1.25 - z) * s;
+    secT = { X, Y, s, D, H: Hh };
+    g.clearRect(0, 0, t.W, t.H);
+    const m = G.materials || {}, p = srcPos(G);
+    g.lineWidth = 6;
+    g.strokeStyle = matColor(m.floor || 'wood'); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(D), Y(0)); g.stroke();
+    g.strokeStyle = matColor(m.ceiling || 'plaster'); if (String(m.ceiling) === 'open') g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(X(0), Y(Hh)); g.lineTo(X(D), Y(Hh)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = matColor(m.walls || 'plaster'); g.lineWidth = 3;
+    g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(0), Y(Hh)); g.moveTo(X(D), Y(0)); g.lineTo(X(D), Y(Hh)); g.stroke();
+    for (const tp of (A && A.geometry && A.geometry.taps) || []) {
+      if (Math.abs(Math.abs(tp.azimuth) - 90) < 30) continue;          // side reflections do not show from the side
+      const a = tp.elevation * Math.PI / 180, fw = Math.abs(tp.azimuth) < 90 ? 1 : -1, len = Math.min(tp.distance_m, D) * s * 0.4;
+      g.strokeStyle = `rgba(122,162,255,${Math.max(0.12, Math.min(0.9, 1 + tp.level_db / 30))})`; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(X(p.ly), Y(p.lz)); g.lineTo(X(p.ly) + fw * Math.cos(a) * len, Y(p.lz) - Math.sin(a) * len); g.stroke();
+    }
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(p.ly), Y(p.lz)); g.lineTo(X(p.sy), Y(p.sz)); g.stroke();
+    dot(g, X(p.sy), Y(p.sz), 7, '#ff8a5b'); head(g, X(p.ly), Y(p.lz));
+    g.fillStyle = '#8790a8'; g.font = '11px system-ui';
+    g.fillText(`height ${f1(Hh)} m · ceiling: ${m.ceiling || 'plaster'} · ear at ${f1(p.lz, 2)} m`, X(0), Y(Hh) - 9);
+    handle(g, X(D / 2), Y(Hh));
+  }
+  function noBox(cv) {
+    const t = fit(cv, 1, 1, 0), g = t.g; g.clearRect(0, 0, t.W, t.H);
+    g.fillStyle = '#8790a8'; g.font = '12px system-ui'; g.textAlign = 'center';
+    g.fillText((P.room || {}).ir ? 'A measured room: its IR is the room (no box to draw)' : 'No geometry: give the room a box (right panel)', t.W / 2, t.H / 2); g.textAlign = 'start';
+  }
+  const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#0b0d16'; g.lineWidth = 2; g.stroke(); };
+  const head = (g, x, y) => { dot(g, x, y, 8, '#e8ecf7'); g.fillStyle = '#0b0d16'; g.beginPath(); g.moveTo(x - 4, y - 5); g.lineTo(x + 4, y - 5); g.lineTo(x, y - 12); g.fill(); };
+  const handle = (g, x, y) => { g.fillStyle = '#6f7cff'; g.fillRect(x - 5, y - 5, 10, 10); };
+  const hexA = (c, a) => (c.startsWith('#') && c.length === 7 ? `rgba(${parseInt(c.slice(1, 3), 16)},${parseInt(c.slice(3, 5), 16)},${parseInt(c.slice(5, 7), 16)},${a})` : 'rgba(0,0,0,0)');
+
+  function bindDrag(cv, which) {
+    cv.addEventListener('pointerdown', (e) => {
+      const G = geom(), T = which === 'plan' ? planT : secT;
+      if (!G || !T) return;
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = srcPos(G);
+      const near = (px, py, d = 11) => Math.hypot(px - x, py - y) < d;
+      if (which === 'plan') {
+        if (near(T.X(p.lx), T.Y(p.ly))) drag = 'lis';
+        else if (near(T.X(p.sx), T.Y(p.sy))) drag = 'src';
+        else if (near(T.X(T.W), T.Y(T.D / 2), 9)) drag = 'w';
+        else if (near(T.X(T.W / 2), T.Y(T.D), 9)) drag = 'd';
+        else return;
+      } else {
+        if (near(T.X(p.ly), T.Y(p.lz))) drag = 'lisz';
+        else if (near(T.X(p.sy), T.Y(p.sz))) drag = 'srcz';
+        else if (near(T.X(T.D / 2), T.Y(T.H), 9)) drag = 'h';
+        else return;
+      }
+      e.preventDefault(); cv.setPointerCapture(e.pointerId);
+      const T0 = { ...T };                                          // the scale stays put while a wall moves
+      const move = (ev) => {
+        const mx = ev.clientX - r.left, my = ev.clientY - r.top, lis = G.listener || (G.listener = {});
+        const rx = (mx - T0.X(0)) / T0.s, ry = which === 'plan' ? (T0.Y(0) - my) / T0.s : (T0.Y(0) - my) / T0.s;
+        const q = (v) => Math.round(v * 10) / 10;
+        if (drag === 'lis') { lis.x = q(Math.max(0.2, Math.min(G.width_m - 0.2, rx))); lis.y = q(Math.max(0.2, Math.min(G.depth_m - 0.2, ry))); lis.z = lis.z ?? 1.5; }
+        else if (drag === 'src') { const dx = rx - p.lx, dy = ry - p.ly; src.azimuth = Math.round(Math.atan2(dx, dy) * 180 / Math.PI); src.distance = q(Math.max(0.3, Math.hypot(dx, dy) / Math.cos(src.elevation * Math.PI / 180))); }
+        else if (drag === 'w') { G.width_m = q(Math.max(1, rx)); if (lis.x != null) lis.x = Math.min(lis.x, G.width_m - 0.2); }
+        else if (drag === 'd') { G.depth_m = q(Math.max(1, ry)); if (lis.y != null) lis.y = Math.min(lis.y, G.depth_m - 0.2); }
+        else if (drag === 'h') { G.height_m = q(Math.max(1.8, ry)); if (lis.z != null) lis.z = Math.min(lis.z, G.height_m - 0.1); }
+        else if (drag === 'lisz') { lis.y = q(Math.max(0.2, Math.min(G.depth_m - 0.2, rx))); lis.x = lis.x ?? G.width_m / 2; lis.z = q(Math.max(0.2, Math.min(G.height_m - 0.1, ry))); }
+        else if (drag === 'srcz') { const dz = ry - p.lz, dh = Math.hypot(p.sx - p.lx, p.sy - p.ly); src.elevation = Math.round(Math.atan2(dz, Math.max(0.1, dh)) * 180 / Math.PI); src.distance = q(Math.hypot(dz, dh)); }
+        changed(); syncRight();
+      };
+      const up = () => { cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); drag = null; drawAll(); };
+      cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up);
+    });
+  }
+
+  // ---- charts
+  function frame(cv) { const t = fit(cv, 1, 1, 0); t.g.clearRect(0, 0, t.W, t.H); return t; }
+  function axes(g, L, T, R, B, yTicks, fmtY) {
+    g.strokeStyle = '#262c40'; g.fillStyle = '#8790a8'; g.font = '10px system-ui'; g.lineWidth = 1;
+    for (const [v, y] of yTicks) { g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); g.fillText(fmtY(v), 2, y + 3); }
+    g.beginPath(); g.moveTo(L, T); g.lineTo(L, B); g.lineTo(R, B); g.stroke();
+  }
+  function drawCharts() {
+    if (!P || !cRt.isConnected) return;
+    const g0 = A && A.geometry, ir = A && A.ir;
+    { // decay per band
+      const t = frame(cRt), { g } = t, L = 34, R = t.W - 6, T = 8, B = t.H - 18;
+      const bands = (g0 && g0.bands_hz) || [125, 250, 500, 1000, 2000, 4000, 8000];
+      const vals = [...((g0 && g0.eyring) || []), ...((ir && ir.t20_bands.map((b) => b[1]).filter((x) => x != null)) || []), (P.room || {}).rt60 || 0];
+      const ymax = Math.max(0.5, ...vals) * 1.15, Y = (v) => B - (v / ymax) * (B - T), bw = (R - L) / bands.length;
+      const step = ymax > 6 ? 2 : ymax > 2.5 ? 1 : 0.5;
+      axes(g, L, T, R, B, Array.from({ length: Math.floor(ymax / step) + 1 }, (_, i) => [i * step, Y(i * step)]), (v) => `${v}s`);
+      bands.forEach((b, i) => {
+        const x = L + i * bw;
+        if (g0) { g.fillStyle = 'rgba(111,124,255,.75)'; g.fillRect(x + bw * 0.2, Y(g0.eyring[i]), bw * 0.6, B - Y(g0.eyring[i])); }
+        g.fillStyle = '#8790a8'; g.fillText(b >= 1000 ? `${b / 1000}k` : String(b), x + bw / 2 - 8, t.H - 5);
+        const m = ir && ir.t20_bands[i] && ir.t20_bands[i][1];
+        if (m != null) dot(g, x + bw / 2, Y(m), 4, '#3ee0a1');
+      });
+      const d = (P.room || {}).rt60;
+      if (d) { g.strokeStyle = '#ffb84d'; g.lineWidth = 2; g.beginPath(); g.moveTo(L, Y(d)); g.lineTo(R, Y(d)); g.stroke(); }
+    }
+    { // energy decay curve
+      const t = frame(cEdc), { g } = t, L = 34, R = t.W - 6, T = 6, B = t.H - 16;
+      const pts = (ir && ir.edc) || [], tmax = Math.max(0.3, pts.length ? pts[pts.length - 1][0] : 1);
+      const X = (s) => L + s / tmax * (R - L), Y = (d) => T + (-d / 70) * (B - T);
+      axes(g, L, T, R, B, [0, -20, -40, -60].map((d) => [d, Y(d)]), (v) => `${v}`);
+      g.fillStyle = '#8790a8'; g.fillText(`${tmax.toFixed(1)} s`, R - 26, t.H - 3);
+      g.strokeStyle = '#3ee0a1'; g.lineWidth = 2; g.beginPath(); pts.forEach(([s, d], i) => (i ? g.lineTo(X(s), Y(Math.max(-70, d))) : g.moveTo(X(s), Y(d)))); g.stroke();
+      const d = (P.room || {}).rt60;
+      if (d) { g.strokeStyle = '#ffb84d'; g.setLineDash([4, 4]); g.lineWidth = 1.5; const on = ir ? ir.onset_ms / 1000 : 0; g.beginPath(); g.moveTo(X(on), Y(0)); g.lineTo(X(Math.min(tmax, on + d * 70 / 60)), Y(Math.max(-70, -60 * Math.min(tmax - on, d * 70 / 60) / d))); g.stroke(); g.setLineDash([]); }
+    }
+    { // early echogram + image taps
+      const t = frame(cEcho), { g } = t, L = 34, R = t.W - 6, T = 6, mid2 = t.H * 0.62, B = t.H - 14;
+      const env = (ir && ir.early_db) || [], n = Math.max(1, env.length), X = (ms) => L + ms / 200 * (R - L);
+      const pk = Math.max(-120, ...env);
+      axes(g, L, T, R, mid2, [[0, T], [-40, mid2]], (v) => `${v}`);
+      g.fillStyle = 'rgba(62,224,161,.8)';
+      env.forEach((d, i) => { const y = T + Math.min(1, (pk - d) / 40) * (mid2 - T); g.fillRect(X(i), y, Math.max(1, (R - L) / n), mid2 - y); });
+      const on = ir ? ir.onset_ms : 0;
+      for (const tp of (g0 && g0.taps) || []) {
+        const x = X(on + tp.delay_ms), y = mid2 + 4 + Math.min(1, -tp.level_db / 30) * (B - mid2 - 6);
+        g.strokeStyle = '#7aa2ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, B); g.lineTo(x, y); g.stroke();
+      }
+      if (g0) { g.strokeStyle = '#ffb84d'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(g0.mixing_ms), T); g.lineTo(X(g0.mixing_ms), B); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffb84d'; g.fillText('mixing time', X(g0.mixing_ms) + 3, T + 10); }
+      g.fillStyle = '#8790a8'; [0, 50, 100, 150, 200].forEach((ms) => g.fillText(`${ms}`, X(ms) - 6, t.H - 2));
+    }
+    { // modes
+      const t = frame(cModes), { g } = t, L = 10, R = t.W - 6, T = 8, B = t.H - 16;
+      const ms = (g0 && g0.modes) || [], fmax = Math.max(40, Math.min(400, (g0 ? g0.schroeder_hz : 100) * 1.25, ...ms.map((m) => m.f + 5)));
+      const X = (f) => L + f / fmax * (R - L);
+      g.strokeStyle = '#262c40'; g.beginPath(); g.moveTo(L, B); g.lineTo(R, B); g.stroke();
+      for (const m of ms) { g.strokeStyle = MODE_COLOR[m.type]; g.lineWidth = m.type === 'axial' ? 2.5 : 1.5; const hh = m.type === 'axial' ? 1 : m.type === 'tangential' ? 0.7 : 0.45; g.beginPath(); g.moveTo(X(m.f), B); g.lineTo(X(m.f), B - hh * (B - T)); g.stroke(); }
+      if (g0) { g.strokeStyle = '#ffb84d'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(g0.schroeder_hz), T); g.lineTo(X(g0.schroeder_hz), B); g.stroke(); g.setLineDash([]); }
+      g.fillStyle = '#8790a8'; g.font = '10px system-ui';
+      const step = fmax > 200 ? 50 : fmax > 80 ? 20 : 10; for (let f = 0; f <= fmax; f += step) g.fillText(`${f}`, X(f) - 6, t.H - 3);
+      g.fillText(`${ms.filter((m) => m.type === 'axial').length} axial · ${ms.filter((m) => m.type === 'tangential').length} tangential · ${ms.filter((m) => m.type === 'oblique').length} oblique`, L + 4, T + 8);
+    }
+    // absorption table and taps list
+    if (g0) {
+      const bands = g0.bands_hz, tot = bands.map((_, i) => g0.absorption.reduce((s, a) => s + a.sabins[i], 0));
+      absBox.replaceChildren(h('table', { class: 'rd-tbl' },
+        h('tr', {}, h('th', {}, 'surface'), h('th', {}, 'm²'), ...bands.map((b) => h('th', {}, b >= 1000 ? `${b / 1000}k` : b))),
+        ...g0.absorption.map((a) => h('tr', {}, h('td', {}, h('i', { class: 'sw', style: `background:${matColor(a.material)}` }), `${a.surface}: ${a.material}`), h('td', {}, a.area_m2), ...a.sabins.map((v) => h('td', {}, v)))),
+        h('tr', { class: 'tot' }, h('td', {}, 'total'), h('td', {}, f1(g0.surface_m2, 0)), ...tot.map((v) => h('td', {}, f1(v, 0)))),
+        h('tr', {}, h('td', {}, 'mean α'), h('td', {}, ''), ...tot.map((v) => h('td', {}, (v / g0.surface_m2).toFixed(2))))));
+      tapsBox.replaceChildren(h('table', { class: 'rd-tbl' },
+        h('tr', {}, h('th', {}, 'after direct'), h('th', {}, 'from'), h('th', {}, 'level'), h('th', {}, 'scattered'), h('th', {}, 'image')),
+        ...g0.taps.map((tp) => h('tr', {}, h('td', {}, `${tp.delay_ms} ms`), h('td', {}, `${tp.azimuth}° / ${tp.elevation}°`), h('td', {}, `${tp.level_db} dB`), h('td', {}, `${Math.round(tp.scatter * 100)} %`), h('td', { class: 'sub' }, tp.image.join(', '))))),
+        h('div', { class: 'note' }, `Source at ${src.azimuth}°, ${src.elevation}° elevation, ${src.distance} m. Late field: ${g0.late ? `${f1(g0.late.rt60_s, 2)} s from ${f1(g0.late.pre_delay_ms, 0)} ms, ${g0.late.level_db != null ? `${g0.late.level_db} dB` : 'level as set'}${g0.late.auto.length ? ` (auto: ${g0.late.auto.join(', ')})` : ''}` : 'none (the shared return only)'}. Reverb return high-pass ${g0.return_hp_hz} Hz.`));
+    } else { absBox.replaceChildren(h('div', { class: 'sub' }, P && !geom() ? 'No box, no surfaces.' : '…')); tapsBox.replaceChildren(); }
+  }
+
+  // ------------------------------------------------------------------ right: every value of the preset
+  function syncRight() { clearTimeout(syncRight.t); syncRight.t = setTimeout(drawRight, 120); }
+  function drawRight() {
+    if (!P) { right.replaceChildren(); return; }
+    const G = geom(), room = P.room || (P.room = {});
+    // a space with no reflections block gets one only when something is put in it (a box, a late field)
+    const refl = P.reflections || new Proxy({}, { set: (o, k, v) => { P.reflections = o; o[k] = v; return true; } });
+    const ch = () => changed(), chR = () => changed(true);
+    const setMat = cat.materials[(G && G.material_set) || 'room_materials'] || Object.values(cat.materials)[0];
+    const matNames = Object.keys((setMat && setMat.surfaces) || {});
+    const matPick = (surf, dflt) => sel(surf, () => (G.materials || {})[surf] || dflt, (v) => { (G.materials || (G.materials = {}))[surf] = v; chR(); }, matNames,
+      { after: absorbSpark((setMat.surfaces || {})[(G.materials || {})[surf] || dflt]), title: `What the ${surf} is made of (absorption per octave, ${setMat.bands_hz.join(', ')} Hz)` });
+    const late = refl.late;
+    const cards = [
+      card('Identity', [
+        text('Name', () => P.name, (v) => { P.name = v.trim(); cb.update(); }, { placeholder: 'lowercase_name', title: 'presets/spaces/<name>.json; the score names it as its space' }),
+        text('Character', () => P.character, (v) => { P.character = v; cb.update(); clearTimeout(timer); timer = setTimeout(analyze, 400); }, { rows: 3, placeholder: 'One sentence on the place (the project gate requires it)' }),
+        text('Note', () => P.note, (v) => { P.note = v; cb.update(); }, { rows: 2, placeholder: 'Why these numbers, where they come from' })]),
+      G ? card('Box', [
+        num('Width', () => G.width_m, (v) => { G.width_m = v; ch(); }, { min: 1, max: 120, step: 0.1, unit: 'm', slider: true }),
+        num('Depth', () => G.depth_m, (v) => { G.depth_m = v; ch(); }, { min: 1, max: 160, step: 0.1, unit: 'm', slider: true }),
+        num('Height', () => G.height_m, (v) => { G.height_m = v; ch(); }, { min: 1.8, max: 60, step: 0.1, unit: 'm', slider: true }),
+        Object.keys(cat.materials).length > 1 ? sel('Material set', () => G.material_set || 'room_materials', (v) => { G.material_set = v; chR(); }, Object.keys(cat.materials)) : '',
+        matPick('floor', 'wood'), matPick('ceiling', 'plaster'), matPick('walls', 'plaster'),
+        h('button', { class: 'ds-x', title: 'Remove the box: the room falls back to four fixed taps and a noise tail', onclick: () => { delete refl.geometry; chR(); } }, 'Remove the box')], { badge: 'geometry' })
+        : card('Box', [h('div', { class: 'note' }, (P.room || {}).ir ? 'This room is a measured impulse response (room.ir): its decay is the recording.' : 'This space has no geometry: its early sound is four fixed taps and its tail a noise decay from room.rt60.'),
+          h('button', { onclick: () => { refl.geometry = { width_m: 10, depth_m: 12, height_m: 4, listener: { x: 5, y: 4, z: 1.2 }, materials: { floor: 'wood', ceiling: 'plaster', walls: 'plaster' }, material_set: 'room_materials', max_order: 2, max_taps: 10, min_level_db: -32, absorbers: [] }; chR(); } }, 'Give it a box')]),
+      G ? card('Absorbers', [
+        ...(G.absorbers || []).map((a, i) => h('div', { class: 'rd-abrow' },
+          sel('', () => a.surface, (v) => { a.surface = v; chR(); }, matNames),
+          num('', () => a.area_m2, (v) => { a.area_m2 = v; ch(); }, { min: 0, max: 20000, step: 1, unit: 'm²' }),
+          h('button', { class: 'ds-x', title: 'Remove', onclick: () => { G.absorbers.splice(i, 1); chR(); } }, '×'))),
+        h('button', { class: 'ds-x', onclick: () => { (G.absorbers || (G.absorbers = [])).push({ surface: matNames.includes('audience') ? 'audience' : matNames[0], area_m2: Math.round(G.width_m * G.depth_m * 0.5) }); chR(); } }, '+ absorber (an audience, a carpet, a stage)'),
+        h('div', { class: 'note' }, 'Absorbing area that is not a wall. Without it a big plaster box rings for ten seconds; a seated audience is most of a hall\'s absorption.')]) : '',
+      G ? card('Listener and source', [
+        num('Listener x', () => (G.listener || {}).x ?? G.width_m / 2, (v) => { (G.listener || (G.listener = {})).x = v; ch(); }, { min: 0.1, max: G.width_m - 0.1, step: 0.1, unit: 'm' }),
+        num('Listener y', () => (G.listener || {}).y ?? 0.3 * G.depth_m, (v) => { (G.listener || (G.listener = {})).y = v; ch(); }, { min: 0.1, max: G.depth_m - 0.1, step: 0.1, unit: 'm' }),
+        num('Ear height', () => (G.listener || {}).z ?? 1.5, (v) => { (G.listener || (G.listener = {})).z = v; ch(); }, { min: 0.1, max: G.height_m - 0.1, step: 0.05, unit: 'm' }),
+        h('div', { class: 'note' }, 'The source is only where the analysis listens from (a part keeps its own place in the score); it is not saved.'),
+        num('Source azimuth', () => src.azimuth, (v) => { src.azimuth = v; ch(); }, { min: -180, max: 180, step: 1, unit: '°', slider: true }),
+        num('Source elevation', () => src.elevation, (v) => { src.elevation = v; ch(); }, { min: -45, max: 80, step: 1, unit: '°' }),
+        num('Source distance', () => src.distance, (v) => { src.distance = v; ch(); }, { min: 0.3, max: 80, step: 0.1, unit: 'm' })]) : '',
+      card('Declared decay (the stereo bus)', [
+        num('rt60', () => room.rt60, (v) => { room.rt60 = v; ch(); }, { min: 0.05, max: 30, step: 0.01, unit: 's', slider: true, title: 'room.rt60: the decay the shared return is built from' }),
+        A && A.geometry ? h('button', { class: 'ds-x', onclick: () => { room.rt60 = +A.geometry.eyring_mid.toFixed(2); chR(); } }, `= Eyring ${A.geometry.eyring_mid} s`) : '',
+        num('Pre-delay', () => room.pre_delay_ms, (v) => { room.pre_delay_ms = v; ch(); }, { min: 0, max: 200, step: 1, unit: 'ms' }),
+        num('HF decay', () => room.hf_decay, (v) => { room.hf_decay = v; ch(); }, { min: 0.05, max: 1.5, step: 0.01, title: 'How much faster the highs die than the lows (1 = the same)' }),
+        num('Early level', () => room.early_level, (v) => { room.early_level = v; ch(); }, { min: 0, max: 1.5, step: 0.01 }),
+        num('Low band of the return', () => room.reverb_low_db, (v) => { room.reverb_low_db = v; ch(); }, { min: -24, max: 6, step: 0.5, unit: 'dB', optional: true, placeholder: '0' })]),
+      G ? card('Late field (the binaural tail)', late ? [
+        check('enabled', () => late.enabled !== false, (v) => { late.enabled = v; ch(); }),
+        num('rt60', () => late.rt60_s, (v) => { late.rt60_s = v; ch(); }, { auto: true, min: 0.05, max: 30, step: 0.01, unit: 's', autoValue: () => room.rt60 || 1 }),
+        num('Pre-delay', () => late.pre_delay_ms, (v) => { late.pre_delay_ms = v; ch(); }, { auto: true, min: 0, max: 300, step: 1, unit: 'ms', autoValue: () => (A && A.geometry ? Math.round(A.geometry.mixing_ms) : 40) }),
+        num('Level', () => late.level_db, (v) => { late.level_db = v; ch(); }, { auto: true, min: -60, max: 6, step: 0.5, unit: 'dB', autoValue: () => -18 }),
+        num('Offset', () => late.offset_db, (v) => { late.offset_db = v; ch(); }, { min: -24, max: 24, step: 0.5, unit: 'dB', optional: true, placeholder: '0' }),
+        num('HF decay', () => late.hf_decay, (v) => { late.hf_decay = v; ch(); }, { min: 0.05, max: 1.5, step: 0.01, optional: true }),
+        num('Directions', () => late.count, (v) => { late.count = Math.round(v); ch(); }, { min: 2, max: 32, step: 1, optional: true }),
+        num('Spread', () => late.spread_deg, (v) => { late.spread_deg = v; ch(); }, { min: 0, max: 180, step: 1, unit: '°', optional: true }),
+        num('Rise', () => late.rise_s, (v) => { late.rise_s = v; ch(); }, { min: 0, max: 0.5, step: 0.005, unit: 's', optional: true }),
+        check('modal resynthesis below Schroeder', () => !!late.modal, (v) => { if (v) late.modal = true; else delete late.modal; ch(); }, { title: 'The room\'s own modes instead of noise below its Schroeder frequency (opt-in)' }),
+        h('button', { class: 'ds-x', onclick: () => { delete refl.late; chR(); } }, 'Remove the late field')]
+        : [h('div', { class: 'note' }, 'No late field: the binaural route has early reflections only.'),
+          h('button', { onclick: () => { refl.late = { enabled: true, rt60_s: 'auto', hf_decay: room.hf_decay || 0.6, level_db: 'auto', pre_delay_ms: 'auto', count: 8, spread_deg: 75, rise_s: 0.03, seed: 11, bands_hz: [125, 250, 500, 1000, 2000, 4000, 8000], offset_db: 0 }; chR(); } }, 'Add a late field (auto from the box)')], { closed: !late }) : '',
+      G ? card('Early reflections (image sources)', [
+        check('path physics', () => refl.path_physics !== false, (v) => { refl.path_physics = v; ch(); }),
+        num('Order', () => G.max_order ?? 2, (v) => { G.max_order = Math.round(v); ch(); }, { min: 0, max: 4, step: 1, title: 'Bounces followed per image (Allen & Berkley)' }),
+        num('Taps kept', () => G.max_taps ?? 8, (v) => { G.max_taps = Math.round(v); ch(); }, { min: 1, max: 40, step: 1 }),
+        num('Floor', () => G.min_level_db ?? -30, (v) => { G.min_level_db = v; ch(); }, { min: -80, max: 0, step: 1, unit: 'dB', title: 'A reflection quieter than this is dropped' })], { closed: true }) : '',
+      card('Distance law', [treeForm(P.distance || (P.distance = {}), { onChange: ch })], { closed: true }),
+      card('Binaural', [check('bed through the head', () => !!(P.binaural || {}).bed, (v) => { (P.binaural || (P.binaural = {})).bed = v; ch(); }),
+        check('spots through the head', () => !!(P.binaural || {}).spot, (v) => { (P.binaural || (P.binaural = {})).spot = v; ch(); })], { closed: true }),
+      P.scenes && P.scenes.length ? card(`Scenes (${P.scenes.length})`, [h('div', { class: 'note' }, 'The rooms this space changes into by section: each deep-merges its space_overrides over the room before it.'),
+        ...(focusScene != null && P.scenes[focusScene] ? [h('div', { class: 'ds-h' }, `Scene ${focusScene + 1} (opened from the timeline)`), treeForm(P.scenes[focusScene], { onChange: ch, openDepth: 2 })] : []),
+        h('div', { class: 'ds-h' }, 'All scenes'), treeForm(P.scenes, { onChange: ch, openDepth: 0, noAdd: true })], { closed: focusScene == null, badge: focusScene != null ? `scene ${focusScene + 1}` : '' }) : '',
+      card('Raw JSON', [rawJson()], { closed: true }),
+      card('Save', [check('Use as this score\'s space', () => useInScore, (v) => { useInScore = v; }, { title: 'Write the name into the score\'s "space", so the mix and the render use this room' }),
+        h('div', { class: 'note' }, `presets/spaces/${P.name || '<name>'}.json in this project. Any file it replaces is backed up to .ui_backups/.`)]),
+    ];
+    right.replaceChildren(...cards.filter(Boolean));
+  }
+  function absorbSpark(coeffs) {
+    if (!coeffs) return '';
+    const c = h('canvas', { class: 'rd-spark', width: 56, height: 18, title: `absorption ${coeffs.join(', ')}` }), g = c.getContext('2d');
+    coeffs.forEach((v, i) => { g.fillStyle = '#6f7cff'; g.fillRect(i * 8, 18 - v * 18, 6, v * 18); });
+    return c;
+  }
+  function rawJson() {
+    const ta = h('textarea', { class: 'mono rd-raw', rows: 16, spellcheck: 'false' }, JSON.stringify(P, null, 2));
+    ta.addEventListener('keydown', (e) => e.stopPropagation());
+    return h('div', {}, ta, h('div', { class: 'row' }, h('button', { onclick: () => { try { P = JSON.parse(ta.value); changed(true); } catch (e) { ta.classList.add('bad'); cb.toast(`Not JSON: ${e.message}`, true); } } }, 'Apply'),
+      h('button', { onclick: () => { ta.value = JSON.stringify(P, null, 2); ta.classList.remove('bad'); } }, 'Refresh')));
+  }
+
+  // ------------------------------------------------------------------ hear
+  function stop() { if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } }
+  async function hear(savedOne) {
+    if (!P) return;
+    stop(); cb.stopMain();
+    const body = { preset: savedOne ? JSON.parse(saved) : P, signal: sig, send };
+    if (sig === 'stem') Object.assign(body, { track: stemTrack, start_s: cb.now(), length_s: 6 });
+    hearInfo.textContent = 'rendering…';
+    try {
+      const ctx = await cb.ctx(), buf = await ctx.decodeAudioData(await api.room.audition(cb.pid(), body));
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
+      s.onended = () => { if (playing === s) playing = null; };
+      hearInfo.textContent = `${savedOne ? 'the saved room' : 'this room'} · ${buf.duration.toFixed(1)} s`;
+    } catch (e) { hearInfo.textContent = ''; cb.toast(e.message, true); }
+  }
+
+  // ------------------------------------------------------------------ save
+  async function save(overwrite) {
+    if (!P) return false;
+    const ownFile = openedAs && openedAs === P.name && cat.spaces.some((s) => s.name === P.name && s.origin === 'project');
+    try {
+      const r = await api.room.save(cb.pid(), { preset: P, use: useInScore, overwrite: overwrite || ownFile });
+      saved = JSON.stringify(P); openedAs = P.name; isNew = false;
+      cb.toast(`Saved ${r.written.join(', ')}${r.note ? ` — ${r.note}` : ''}${r.warnings && r.warnings.length ? ` (${r.warnings.length} warning${r.warnings.length > 1 ? 's' : ''})` : ''}`);
+      cat = null; await ensure(); drawLeft(); cb.update();
+      await cb.onSaved({ space: P.name, use: useInScore });
+      return true;
+    } catch (e) {
+      if (/exists in this project/.test(e.message)) {
+        const ok = await choose('Replace the room?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]);
+        return ok ? save(true) : false;
+      }
+      cb.toast(e.message, true); return false;
+    }
+  }
+
+  window.addEventListener('resize', () => { if (!el.hidden && P) { drawPlan(); drawSection(); drawCharts(); } });
+  return view;
+}

@@ -9,6 +9,10 @@ import { createMixerView, drawMeter, stepMeter } from './mixerview.js';
 import { createPianoRoll } from './pianoroll.js';
 import { createSpectrum } from './spectrum.js';
 import { createDesigner } from './designer.js';
+import { createRoomDesigner } from './roomdesigner.js';
+import { createAmbienceDesigner } from './ambdesigner.js';
+import { createStudio } from './studio.js';
+import { createVocalDesigner } from './vocaldesigner.js';
 import { createFxPanel } from './fxpanel.js';
 import { detect, frames } from './mess.js';
 import { propose } from './fixes.js';
@@ -23,7 +27,7 @@ import { createWorkspace } from './workspace.js';
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
 import { addRecording as addRecordingTo } from './recording.js';
-import { $, fmt, modal, setBusy, short, toast } from './ui.js';
+import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
@@ -39,7 +43,7 @@ const st = {
   noteEdits: {}, scoreMeta: {}, removeTracks: [],    // the score: edited notes (beats) per part, bpm/key, recorded parts taken out
   lanePreview: null,                                 // {name, arr} while a region is dragged in the timeline
 };
-let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null, fxPanel = null;
+let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null, fxPanel = null, studio = null;
 const audio = new AudioEngine();
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, timeline = null;
@@ -461,7 +465,9 @@ async function loadProjects(selectId) {
 
 async function openProject(pid, score) {
   if (!pid) return;
-  if (changed() && !confirm('Leave this project? Unsaved changes are dropped.')) { $('project').value = st.pid; if (st.S) $('score').value = st.S.score_file; return; }
+  const back = () => { $('project').value = st.pid; if (st.S) $('score').value = st.S.score_file; };
+  if (changed() && !confirm('Leave this project? Unsaved changes are dropped.')) { back(); return; }
+  if (studio && pid !== st.pid && !(await studio.beforeProject())) { back(); return; }
   audio.stop();
   setBusy('Loading project…');
   try {
@@ -480,7 +486,7 @@ async function openProject(pid, score) {
     if (audio.mode === 'stems') { await audio.loadStems((i, n) => setBusy(`Loading stems ${i}/${n}…`)); }
     await audio.loadAudioClips(); pushOverrides();
     if (editor) { editor.setTrack(null, []); $('edname').textContent = ''; }
-    if (designer) designer.reset();
+    if (studio && pid !== st.pid) studio.reset();
     if (fxPanel) fxPanel.reset();
     stage.setData(S.tracks, placeNow, colorOf, S.space);
     drawSpeakers(); stage.setFocus(null); st.hover = null;
@@ -677,13 +683,13 @@ const shell = createShell(ws, () => { timeline && timeline.draw(); editor && edi
 const layout = () => shell.layout(), fitBar = () => shell.fitBar();
 
 function showDock(tab) {
+  if (tab === 'design') tab = 'editor';                 // the Instrument designer is a full-screen view now (studio.js)
   if (!view.dock) ws.change({ dock: 1 });
   ws.setTab(tab);
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   document.querySelectorAll('.dock-body').forEach((d) => { d.hidden = d.dataset.tab !== tab; });
   if (tab === 'mixer' && mixerView) mixerView.build();
   if (tab === 'editor' && editor) requestAnimationFrame(() => editor.draw());
-  if (tab === 'design' && designer && st.S) designer.show();
   if (fxPanel) { if (tab === 'fx' && st.S) fxPanel.show(); else fxPanel.hide(); }
 }
 
@@ -779,6 +785,7 @@ async function main() {
     onMute: toggleMute,
     onSolo: toggleSolo,
     scenes: scenesNow,
+    onRoomEdit: (sc) => studio && st.S.space && st.S.space.name && studio.open('room', { from: st.S.space.name, scene: sc.index, label: sc.label }),
   });
   audio.pathOf = pathOfTrack; audio.scenesOf = scenesNow;
   const selT = () => st.S && st.S.tracks.find((x) => x.name === st.selected);
@@ -801,9 +808,13 @@ async function main() {
     selected: () => st.selected, playing: () => audio.playing, spectrum: (n) => audio.spectrum(n),
     colorOf: (n) => { const t = st.S && st.S.tracks.find((x) => x.name === n); return t ? colorOf(t) : '#fff'; },
   });
-  designer = createDesigner($('dock-design'), {
-    pid: () => st.pid, toast, selected: () => st.selected, ctx: () => audio.ensure(),
-    // the selected part's notes from the playhead, at most 15 s / 96 notes, as an audition phrase (beats from 0, vel 0..1)
+  // the designers: full-screen views over the mixer (studio.js), each with Back, Save and an unsaved-changes guard
+  const stCb = {
+    pid: () => st.pid, toast, ctx: () => audio.ensure(), now: () => audio.position(),
+    update: () => studio && studio.update(), guard: (why) => (studio ? studio.guard(why) : true),
+    confirm: async (title, text) => !!(await choose(title, text, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }])),
+    stopMain: () => { if (audio.playing) { audio.pause(); $('play').textContent = '▶'; } },
+    tracks: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role })) : []),
     partNotes: () => {
       const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
       if (!t || t.audio) return null;
@@ -815,10 +826,42 @@ async function main() {
         .map((n) => [+Math.max(0, n.t - start).toFixed(4), +Math.min(n.d, 8).toFixed(4), n.p, Math.max(0.01, Math.min(1, n.v / 127))]);
       return out.length ? { notes: out, bpm } : null;
     },
+  };
+  designer = createDesigner(h('div'), Object.assign({}, stCb, {
+    selected: () => st.selected,
+    // the selected part's notes from the playhead, at most 15 s / 96 notes, as an audition phrase (beats from 0, vel 0..1)
     onSaved: async (r, body) => {
       if (!body.assign && !body.add_track) return;
       await openProjectQuiet(body.assign || body.add_track.name);
     },
+  }));
+  const roomDesigner = createRoomDesigner(Object.assign({}, stCb, {
+    // the mix hears the saved room at once when the score uses it
+    onSaved: async (r) => { if (r.use || (st.S && st.S.space && st.S.space.name === r.space)) { await openProjectQuiet(st.selected); audio.rebuildAll(); } },
+  }));
+  const ambDesigner = createAmbienceDesigner(Object.assign({}, stCb, {
+    onSaved: async (r) => { if (r.score || (st.S && st.S.tracks.some((t) => t.instrument === `env:${r.environment}`))) await openProjectQuiet(st.selected); },
+  }));
+  const vocalDesigner = createVocalDesigner(Object.assign({}, stCb, {
+    onSaved: async (r, body) => { if (body.assign || body.add_track) await openProjectQuiet(body.assign || body.add_track.name); },
+  }));
+  studio = createStudio({ room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner }, {
+    onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
+    onClose: () => { layout(); },
+  });
+  const selVocal = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && t.preset && t.preset.kind === 'vocals' ? t.instrument : null; };
+  const selEnv = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && /^env:/.test(t.instrument || '') ? t.instrument.slice(4) : null; };
+  const dm = $('designmenu'), dmb = dm.querySelector('.menubody');
+  dm.addEventListener('toggle', () => {
+    if (!dm.open) return;
+    const sp = st.S && st.S.space && st.S.space.name, env = selEnv();
+    const item = (label, sub, fn) => h('button', { class: 'lm-item', onclick: () => { dm.open = false; if (st.S) fn(); else toast('Open a project first', true); } }, h('span', {}, h('b', {}, label), h('span', { class: 'lm-key' }, sub)));
+    dmb.replaceChildren(
+      h('div', { class: 'lm-head' }, 'Full-screen designers'),
+      item('Room', sp ? `this score's space: ${sp}` : 'a space and its physics', () => studio.open('room', sp ? { from: sp } : null)),
+      item('Ambience', env ? `the selected part: ${env}` : 'an environment or a biome', () => studio.open('ambience', env ? { from: env } : null)),
+      item('Instrument', 'a hybrid or a physical model', () => studio.open('instrument')),
+      item('Vocal', selVocal() ? `the selected part: ${selVocal()}` : 'a voice or a choir', () => studio.open('vocal', selVocal() ? { from: selVocal() } : null)));
   });
   fxPanel = createFxPanel($('dock-fx'), {
     pid: () => st.pid, session: () => st.S, library: () => st.lib, selected: () => st.selected, colorOf, toast,
@@ -883,6 +926,7 @@ async function main() {
     if (st.M) renderIssues();
   }));
   window.addEventListener('keydown', (e) => {
+    if (studio && studio.isOpen()) return;                   // the studio has its own keys (studio.js)
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (ws.key(e)) return;
     if (e.key === 'Escape' && shell.closeMenus()) return;
@@ -899,7 +943,7 @@ async function main() {
     else if (e.key === '[' && st.fix) hearFix('before');
     else if (e.key === ']' && st.fix) hearFix('after');
   });
-  window.addEventListener('beforeunload', (e) => { if (changed()) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   requestAnimationFrame(tick);
   try {
     const want = new URLSearchParams(location.search).get('project') || localStorage.getItem('mixer.pid');

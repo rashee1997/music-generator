@@ -1,4 +1,4 @@
-// designer.js - the Design tab: build an instrument from what the engine already has, hear it, save it, play a part on it.
+// designer.js - the Instrument designer (a full-screen studio view, studio.js): build an instrument from what the engine already has, hear it, save it, play a part on it.
 //   Hybrid: two to four layers of different kinds (a modelled voice, a General MIDI program, an SFZ library instrument) heard
 //           as one stem (scripts/hybrid.py). Saved as presets/hybrids/<name>.json, played as hybrid:<name>.
 //   Model:  an instrument/2 preset - voices, each an exciter into a chain of resonators (scripts/instrument_engine/).
@@ -26,7 +26,7 @@ function parseVal(s) {
 }
 
 export function createDesigner(el, cb) {
-  let cat = null, kind = 'hybrid', P = null, note = '', status = { problems: [], rules: [] }, timer = null, playing = null, busy = false;
+  let clean = null, fresh = false, cat = null, kind = 'hybrid', P = null, note = '', status = { problems: [], rules: [] }, timer = null, playing = null, busy = false;
   const cache = new Map();
   el.classList.add('ds');
   const left = h('div', { class: 'ds-col ds-left' }), mid = h('div', { class: 'ds-col ds-mid' }), right = h('div', { class: 'ds-col ds-right' });
@@ -60,6 +60,7 @@ export function createDesigner(el, cb) {
 
   async function begin(v) {
     if (!v) return;
+    if (P && !(await cb.guard('Start another instrument anyway?'))) return;
     const [how, what] = v.split(/:(.*)/s);
     const body = { kind, ...(how === 'blank' ? { blank: true } : how === 'world' ? { world: what } : { from: what }) };
     try {
@@ -70,11 +71,12 @@ export function createDesigner(el, cb) {
       while (taken.has(nm)) nm = `${base}_${i++}`;
       P.name = nm;
       cache.clear(); drawMid(); drawRight(); recheck(true);
+      clean = JSON.stringify(P); fresh = true; cb.update();      // after the first draw: the form fills its defaults
     } catch (e) { cb.toast(e.message, true); }
   }
 
   // ---------------------------------------------------------------- form helpers
-  function changed() { cache.clear(); recheck(); }
+  function changed() { cache.clear(); recheck(); cb.update(); }
   function field(label, obj, key, opts = {}) {
     const v = obj[key];
     let inp;
@@ -239,6 +241,7 @@ export function createDesigner(el, cb) {
     stat.replaceChildren(n ? h('div', { class: 'ds-bad' }, `${n} to fix before saving`) : h('div', { class: 'ds-ok' }, '✓ The engine accepts this design'),
       ...status.problems.map((p) => h('div', { class: 'ds-p' }, p)), ...status.rules.map((p) => h('div', { class: 'ds-r' }, p)));
     saveBtn.disabled = !!n || !P;
+    cb.update();
   }
 
   const phrase = h('select', {}, ...[['arp', 'Arpeggio from the pitch'], ['one', 'One long note'], ['short', 'Short repeated notes, soft → loud'],
@@ -345,10 +348,13 @@ export function createDesigner(el, cb) {
     try {
       const r = await api.design.save(cb.pid(), body);
       cb.toast(`Saved ${r.instrument}: ${r.written.join(', ')}${r.note ? ` — ${r.note}` : ''}`);
+      clean = JSON.stringify(P); fresh = false; cb.update();
       cat = null; await cb.onSaved(r, body); await ensure();
+      return true;
     } catch (e) {
-      if (/exists in this project/.test(e.message) && confirm(`${e.message}. Replace it? (the old file is backed up to .ui_backups/)`)) return doSave(true);
+      if (/exists in this project/.test(e.message) && await cb.confirm('Replace the instrument?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`)) return doSave(true);
       cb.toast(e.message, true);
+      return false;
     }
   }
 
@@ -367,7 +373,15 @@ export function createDesigner(el, cb) {
   }
 
   return {
+    el, label: 'Instrument', noun: 'Instrument', hint: 'Design an instrument: a hybrid of layers or a physical model; hear it through the engine and play a part on it',
+    title: () => (P ? P.name || 'new instrument' : ''),
+    dirty: () => !!P && clean != null && JSON.stringify(P) !== clean,
+    isNew: () => !!P && fresh,
+    status: () => ({ problems: P ? status.problems.length + status.rules.length : 0 }),
+    save: () => doSave(false),
+    revert() { if (clean) { P = JSON.parse(clean); cache.clear(); drawMid(); drawRight(); recheck(true); } },
+    hide() { if (playing) try { playing.stop(); } catch { /* */ } },
     async show() { try { await ensure(); loadRooms(); } catch (e) { cb.toast(e.message, true); } },
-    reset() { cat = null; P = null; cache.clear(); if (!el.hidden) this.show(); },
+    reset() { cat = null; P = null; clean = null; fresh = false; cache.clear(); if (!el.hidden) this.show(); },
   };
 }
