@@ -1,0 +1,121 @@
+{
+  "duration_s": 82.4742403628118,
+  "sections": [
+    {
+      "name": "stare",
+      "start_s": 0.0,
+      "end_s": 11.0,
+      "dyn": 0.45
+    },
+    {
+      "name": "build",
+      "start_s": 11.0,
+      "end_s": 22.0,
+      "dyn": 0.62
+    },
+    {
+      "name": "chase",
+      "start_s": 22.0,
+      "end_s": 43.0,
+      "dyn": 0.8
+    },
+    {
+      "name": "climax",
+      "start_s": 43.0,
+      "end_s": 68.0,
+      "dyn": 1.0
+    },
+    {
+      "name": "close",
+      "start_s": 68.0,
+      "end_s": 73.0,
+      "dyn": 0.45
+    },
+    {
+      "name": "outro",
+      "start_s": 73.0,
+      "end_s": 81.0,
+      "dyn": 0.22
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "forest_night",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "jag_basses_sus",
+      "PASS"
+    ],
+    [
+      0.9404,
+      "stem.tick",
+      "jag_synth_cluster",
+      "PASS"
+    ],
+    [
+      0.9404,
+      "stem.tick",
+      "jag_violins_trem",
+      "PASS"
+    ],
+    [
+      5.3986,
+      "stem.tick",
+      "jag_celli_sus",
+      "PASS"
+    ],
+    [
+      11.192,
+      "stem.tick",
+      "jag_basses_stac",
+      "PASS"
+    ],
+    [
+      14.2919,
+      "stem.tick",
+      "jag_celli_marc",
+      "PASS"
+    ],
+    [
+      14.4428,
+      "stem.tick",
+      "jag_celli_legno",
+      "PASS"
+    ],
+    [
+      17.891,
+      "stem.tick",
+      "jag_horns_sus",
+      "PASS"
+    ],
+    [
+      21.6526,
+      "stem.tick",
+      "jag_violas_stac",
+      "PASS"
+    ],
+    [
+      28.6186,
+      "stem.tick",
+      "jag_trombones_marc",
+      "PASS"
+    ],
+    [
+      52.0138,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      68.0461,
+      "stem.tick",
+      "jag_trombones_sus",
+      "PASS"
+    ]
+  ]
+}

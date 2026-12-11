@@ -1,0 +1,24 @@
+file: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\out\_draft_jaguar_vsco.wav
+duration_s: 82.474
+sample_rate: 44100
+sections:
+  stare: 0.00-11.00 s, dyn 0.45
+  build: 11.00-22.00 s, dyn 0.62
+  chase: 22.00-43.00 s, dyn 0.80
+  climax: 43.00-68.00 s, dyn 1.00
+  close: 68.00-73.00 s, dyn 0.45
+  outro: 73.00-81.00 s, dyn 0.22
+flagged times: 13
+  0.035s stem.tick [PASS] forest_night
+  0.035s stem.tick [PASS] jag_basses_sus
+  0.940s stem.tick [PASS] jag_synth_cluster
+  0.940s stem.tick [PASS] jag_violins_trem
+  5.399s stem.tick [PASS] jag_celli_sus
+  11.192s stem.tick [PASS] jag_basses_stac
+  14.292s stem.tick [PASS] jag_celli_marc
+  14.443s stem.tick [PASS] jag_celli_legno
+  17.891s stem.tick [PASS] jag_horns_sus
+  21.653s stem.tick [PASS] jag_violas_stac
+  28.619s stem.tick [PASS] jag_trombones_marc
+  52.014s clicks [FAIL] master
+  68.046s stem.tick [PASS] jag_trombones_sus

@@ -1,0 +1,540 @@
+{
+ "stamp": "20261211T103112",
+ "project": "jaguar_vsco",
+ "level": "FAIL",
+ "sources": {
+  "score": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\jaguar_vsco\\scores\\main_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "realism.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "21 processed stems from .cache/mix",
+  "master": "out\\_draft_jaguar_vsco.wav",
+  "verdict": "2026-12-11T06:17:24Z"
+ },
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -1.0,
+   "detail": "1 clustered impulse event(s) (MAD), 1 LPC frame(s); 230 event(s) rejected as a dense burst, 82 as a steep attack; max cluster span 1.497 ms"
+  }
+ ],
+ "advisory": [
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dropout",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.cut",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.dc",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.edge",
+   "value": 0.0,
+   "unit": ""
+  },
+  {
+   "row": "stem.tick",
+   "value": 0.0,
+   "unit": ""
+  }
+ ],
+ "domains": {
+  "run": [
+   "master",
+   "stems"
+  ],
+  "skipped": {}
+ },
+ "model": {
+  "first_order": true,
+  "rows": 26,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.jag_violins_trem",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "jag_violins_trem",
+    "current": -2.5,
+    "lo": -14.5,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_trem high shelf at 5500 Hz: inst_eq[\"jag_violins_trem\"]"
+   },
+   {
+    "id": "gain.jag_violins_trem",
+    "domain": "stems",
+    "kind": "gain",
+    "stem": "jag_violins_trem",
+    "current": -6.0,
+    "lo": -12.0,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_trem instrument trim"
+   },
+   {
+    "id": "inst_eq.jag_violins_trem.0",
+    "domain": "stems",
+    "kind": "eq",
+    "stem": "jag_violins_trem",
+    "current": 0.0,
+    "lo": -12.0,
+    "hi": 12.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_trem hp 80 Hz q1"
+   },
+   {
+    "id": "inst_eq.jag_violins_trem.1",
+    "domain": "stems",
+    "kind": "eq",
+    "stem": "jag_violins_trem",
+    "current": -4.5,
+    "lo": -16.5,
+    "hi": 7.5,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_trem peak 2600 Hz q1.2"
+   },
+   {
+    "id": "inst_eq.jag_violins_trem.2",
+    "domain": "stems",
+    "kind": "eq",
+    "stem": "jag_violins_trem",
+    "current": -2.5,
+    "lo": -14.5,
+    "hi": 9.5,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_trem peak 3800 Hz q1"
+   },
+   {
+    "id": "inst_eq.jag_violins_trem.3",
+    "domain": "stems",
+    "kind": "eq",
+    "stem": "jag_violins_trem",
+    "current": -2.5,
+    "lo": -14.5,
+    "hi": 9.5,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_trem highshelf 6000 Hz q0.7"
+   },
+   {
+    "id": "note.jag_violins_trem.d",
+    "domain": "stems",
+    "kind": "note_len",
+    "stem": "jag_violins_trem",
+    "current": 4.2195,
+    "lo": 4.1595,
+    "hi": 4.2795,
+    "step": 0.010416666666666666,
+    "unit": "beats",
+    "text": "jag_violins_trem written note length (mean 4.2195 beats)"
+   }
+  ]
+ },
+ "plan": {
+  "status": "replay (unproven)",
+  "worst_safety": -0.7222222222222222,
+  "deltas": {
+   "hf.jag_violins_trem": 2.5
+  },
+  "clearing": {
+   "hf.jag_violins_trem": -9.0
+  },
+  "predicted": {
+   "clicks::-": [
+    -1.0,
+    -0.7222222222222222
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.02,
+    0.02
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09982584368024251,
+    0.09982584368024251
+   ],
+   "stem.dc::jag_violins_trem": [
+    0.0999898286857986,
+    0.0999898286857986
+   ],
+   "stem.clipping::jag_violins_trem": [
+    0.0,
+    0.0
+   ],
+   "stem.clicks::jag_violins_trem": [
+    0.0,
+    0.0
+   ],
+   "stem.dropout::jag_violins_trem": [
+    1.0,
+    1.0
+   ],
+   "stem.cut::jag_violins_trem": [
+    2.0,
+    2.0
+   ],
+   "stem.edge::jag_violins_trem": [
+    1.0,
+    1.0
+   ],
+   "stem.tick::jag_violins_trem": [
+    0.3805354485437659,
+    0.3805354485437659
+   ],
+   "stem.dead::jag_violins_trem": [
+    2.0,
+    2.0
+   ],
+   "stem.flatness::jag_violins_trem": [
+    2.0,
+    2.0
+   ]
+  },
+  "conflicts": [
+   {
+    "lever": "hf.jag_violins_trem",
+    "text": "jag_violins_trem high shelf at 5500 Hz: inst_eq[\"jag_violins_trem\"]",
+    "unit": "dB",
+    "feasible": [
+     9.0,
+     2.5
+    ],
+    "bounds": [
+     -12.0,
+     2.5
+    ],
+    "rows": [
+     {
+      "row": "clicks",
+      "needs": 9.0,
+      "safety": -1.0
+     }
+    ],
+    "why": "jag_violins_trem high shelf at 5500 Hz: inst_eq[\"jag_violins_trem\"] cannot satisfy clicks at once: the moves that pass one row fail the other, and the bounds leave no value between"
+   }
+  ],
+  "closed": [],
+  "burned": [],
+  "notes": [
+   "no admissible combination clears clicks; the best set leaves it at safety -0.72. The rows that limit it have no lever here - fix those first, or change the piece rather than the knob",
+   "best candidate clears the modelled row with 0 dB of margin but the model's own error is 47.3 dB: this is a direction, not a proof, and the next render is the test (it will be recorded against this prediction)"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 47.3,
+    "moves": {
+     "hf.jag_violins_trem": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0,
+    "proved": false
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 0.0,
+    "unverified": false,
+    "resolution_db": 47.3,
+    "moves": {
+     "hf.jag_violins_trem": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   }
+  ]
+ },
+ "forensics": [
+  {
+   "t": 52.014,
+   "step": 0.02822,
+   "threshold": 0.02,
+   "over_threshold_db": 2.99,
+   "z": 15.9,
+   "kind": "single source",
+   "trusted": false,
+   "fit_ratio": -0.01,
+   "owners": [
+    {
+     "stem": "jag_violins_trem",
+     "share": 0.71,
+     "signed": 0.00032
+    }
+   ],
+   "raw_step_fs": 0.062,
+   "notes": [
+    {
+     "track": "jag_violins_trem",
+     "pitch": 74,
+     "velocity": 50,
+     "onset_s": 52.0,
+     "after_onset_ms": 14.0,
+     "written_len": 4.0
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "clicks: sham replay (no change) reproduces the gate's 1 event(s) exactly (decomposition R^2 0.025); counterfactuals below are priced on a model that passes its own test",
+  "clicks: model resolution 47.3 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.03); gains forest_night 1.56, jag_bassdrum 0.16, jag_basses_stac 0.25, jag_basses_sus -0.60, jag_celli_legno 0.13, jag_celli_marc 0.13, jag_celli_sus 0.21, jag_conga 0.08, jag_flutes_run 0.20, jag_horns_marc -0.52, jag_horns_sus -0.58, jag_synth_cluster -0.07, jag_timpani -0.07, jag_trombones_marc 0.15, jag_trombones_sus -0.32, jag_violins_stac 0.11, jag_violins_trem 0.23",
+  "event 52.014s [single source] jag_violins_trem 71%; step 0.0282 vs threshold 0.0200 (+3.0 dB over); nearest onset jag_violins_trem p74 v50 +14 ms  (fit unreliable)",
+  "jag_violins_trem: the tightest gap in the score is 448 ms at beat spacing 0.448 s (134 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "jag_violins_trem: the tightest gap in the score is 448 ms at beat spacing 0.448 s (134 bpm sixteenths); the note lengths and the ramp share this number, so they cannot be moved independently",
+  "risk closure: the levers that move this row belong to jag_violins_trem, so every row of those stems was loaded as a constraint before the plan was solved"
+ ]
+}

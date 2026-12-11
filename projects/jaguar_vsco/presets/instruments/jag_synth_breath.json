@@ -150,42 +150,59 @@
     "Evenant, Film Scoring: Introduction To Action Cues (2024): high rhythmic activity, minor-second/tritone/cluster dissonance for tension. https://www.evenant.com/articles/film-scoring-introduction-to-action-cues"
   ],
   "spatial": {
-    "azimuth": 60.0,
-    "distance": 3.52,
-    "elevation": 34.0,
+    "azimuth": 46.0,
+    "distance": 13.0,
+    "elevation": 68.0,
     "trajectory": {
-      "mode": "keyframes",
       "keyframes": [
+        {
+          "section": "stare",
+          "bar": 1,
+          "azimuth": -85.0,
+          "elevation": 56.0,
+          "distance": 15.0
+        },
+        {
+          "section": "build",
+          "bar": 1,
+          "azimuth": -55.0,
+          "elevation": 62.0,
+          "distance": 10.0
+        },
         {
           "section": "chase",
           "bar": 1,
-          "azimuth": 70.0,
-          "elevation": 24.0,
-          "distance": 7.0
+          "azimuth": -12.0,
+          "elevation": 68.0,
+          "distance": 6.5
         },
         {
           "section": "climax",
           "bar": 1,
-          "azimuth": 10.0,
+          "azimuth": 48.0,
+          "elevation": 70.0,
+          "distance": 3.4
+        },
+        {
+          "t_s": 70.0,
+          "azimuth": 96.0,
           "elevation": 48.0,
-          "distance": 5.5
+          "distance": 12.0
         },
         {
-          "section": "close",
-          "bar": 1,
-          "azimuth": -35.0,
-          "elevation": 18.0,
-          "distance": 6.8
-        },
-        {
-          "section": "outro",
-          "bar": 1,
-          "azimuth": -60.0,
-          "elevation": 8.0,
-          "distance": 7.5
+          "t_s": 81.0,
+          "azimuth": 132.0,
+          "elevation": 34.0,
+          "distance": 18.0
         }
-      ]
-    }
+      ],
+      "doppler": true,
+      "doppler_strength": 5.0,
+      "spatial_role": "mover"
+    },
+    "half_width_deg": 16.0,
+    "temp_c": 28.0,
+    "rh": 90.0
   },
   "character": "Custom modelled breath texture: a bowed string pushed toward bow-hair noise (25% noise mix, strong bow-noise voice) for the jungle closing in overhead. Physically modelled (instrument/2), not a SoundFont sample.",
   "family": "bowed"

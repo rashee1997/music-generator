@@ -1,0 +1,169 @@
+{
+  "master": "jaguar_vsco.wav",
+  "report": {
+    "source": {
+      "sr": 44100,
+      "seconds": 82.47,
+      "stems": 21
+    },
+    "1_timbre_loudness": {
+      "value": -2.67,
+      "hf_shift_db": -9.55,
+      "centroid_quiet_hz": 657.4,
+      "centroid_loud_hz": 483.6,
+      "verdict": "WARN",
+      "note": "loud and quiet differ mainly in volume"
+    },
+    "2_ensemble": {
+      "value": 15,
+      "tracks": 15,
+      "verdict": "WARN",
+      "note": "15 player(s) across 15 section part(s); each section is one player multiplied"
+    },
+    "3_transient": {
+      "value": 0.9679,
+      "onsets": 115,
+      "verdict": "PASS",
+      "note": "attacks vary"
+    },
+    "4_depth": {
+      "value": -0.5,
+      "wet_share": 0.529,
+      "verdict": "PASS",
+      "note": "detail sits in front of the room"
+    },
+    "6_distance": {
+      "value": 29,
+      "far": 8,
+      "missing_model": 8,
+      "predicted_4k_loss_db": 0.56,
+      "verdict": "WARN",
+      "note": "8 far source(s) have no temperature/humidity air model"
+    },
+    "7_openness": {
+      "value": 4.25,
+      "verdict": "PASS",
+      "note": "air survives the peak"
+    },
+    "8_phrasing": {
+      "value": 4.41,
+      "peak_pct": 25.66,
+      "elastic": false,
+      "verdict": "PASS",
+      "note": "bar-scale breathing"
+    },
+    "5_low_mid": {
+      "value": -3.34,
+      "low_mid_over_sub_db": -0.9,
+      "low_mid_growth_db": 5.16,
+      "sub_growth_db": 7.25,
+      "verdict": "PASS",
+      "note": "lean low-mids, sub carries the weight"
+    },
+    "9_vibrato": {
+      "value": 0.81,
+      "parts": {
+        "jag_synth_cluster": 1.0,
+        "jag_trombones_marc": 0.26,
+        "jag_violins_trem": 0.81
+      },
+      "verdict": "WARN",
+      "note": "1 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): jag_trombones_marc"
+    },
+    "10_repetition": {
+      "value": 0.04,
+      "parts": {
+        "forest_night": 0.0,
+        "jag_bassdrum": 0.0,
+        "jag_basses_stac": 0.0,
+        "jag_basses_sus": 0.0,
+        "jag_celli_legno": 0.0,
+        "jag_celli_marc": 0.0,
+        "jag_celli_sus": 0.0,
+        "jag_conga": 0.04,
+        "jag_flutes_run": 0.0,
+        "jag_horns_marc": 0.0,
+        "jag_horns_sus": 0.0,
+        "jag_synth_breath": 0.0,
+        "jag_timpani": 0.0,
+        "jag_trombones_marc": 0.0,
+        "jag_trombones_sus": 0.0,
+        "jag_violas_stac": 0.0,
+        "jag_violins_harm": 0.0,
+        "jag_violins_stac": 0.0,
+        "jag_violins_trem": 0.0
+      },
+      "verdict": "PASS",
+      "note": "repeated attacks differ"
+    },
+    "11_velocity_response": {
+      "value": 0.21,
+      "parts": {
+        "jag_basses_stac": 0.09,
+        "jag_celli_legno": 0.07,
+        "jag_celli_marc": 0.37,
+        "jag_horns_marc": 0.29,
+        "jag_horns_sus": 0.62,
+        "jag_trombones_marc": 0.54,
+        "jag_violins_stac": 0.13,
+        "jag_violins_trem": 0.05
+      },
+      "centroid_spread_octaves": {
+        "jag_basses_stac": 0.576,
+        "jag_celli_legno": 0.285,
+        "jag_celli_marc": 0.468,
+        "jag_horns_marc": 0.221,
+        "jag_horns_sus": 0.139,
+        "jag_trombones_marc": 0.284,
+        "jag_violins_stac": 0.297,
+        "jag_violins_trem": 0.227
+      },
+      "verdict": "WARN",
+      "note": "5 part(s) get louder but not brighter with velocity (a one-sample layer): jag_basses_stac, jag_celli_legno, jag_horns_marc, jag_violins_stac, jag_violins_trem"
+    },
+    "12_coherence": {
+      "value": 0.57,
+      "mid": 0.31,
+      "verdict": "PASS",
+      "note": "the top of the mix is decorrelated between the channels"
+    },
+    "13_sub_weight": {
+      "value": -21.9,
+      "loss_db": 11.9,
+      "carriers": 1,
+      "verdict": "WARN",
+      "note": "1 stem(s) carry the sub (forest_night) but the master keeps 11.9 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)"
+    },
+    "14_air": {
+      "value": -36.3,
+      "band_limited": 6,
+      "verdict": "PASS",
+      "note": "the top octave is present"
+    },
+    "15_dynamic_scale": {
+      "value": 13.5,
+      "basis": "section means",
+      "verdict": "PASS",
+      "note": "a wide gap between the quiet and the loud passages"
+    },
+    "16_impact_attack": {
+      "value": 20.2,
+      "parts": 3,
+      "soft_attack": 0,
+      "verdict": "PASS",
+      "note": "struck onsets rise fast or carry a click"
+    },
+    "17_foreground": {
+      "value": null,
+      "verdict": "N/A",
+      "note": "the score declares no `foreground` voices"
+    },
+    "18_harmonic_motion": {
+      "value": 0,
+      "sections": 6,
+      "moving_bass_sections": 6,
+      "verdict": "PASS",
+      "note": "0 pitch-class change(s) between sections; 6 section(s) move the bass"
+    }
+  }
+}

@@ -6,7 +6,7 @@
     "warns": 0,
     "rows": 184,
     "profile": "amazon_jaguar__vsco",
-    "total_ms": 6105.438000056893,
+    "total_ms": 4599.479199852794,
     "timings": {
       "forest_night": 0.0,
       "jag_bassdrum": 0.0,
@@ -22,7 +22,7 @@
       "jag_synth_breath": 0.0,
       "jag_synth_cluster": 0.0,
       "jag_synth_drone": 0.0,
-      "jag_timpani": 1139.2132001928985,
+      "jag_timpani": 0.0,
       "jag_trombones_marc": 0.0,
       "jag_trombones_sus": 0.0,
       "jag_violas_stac": 0.0,
@@ -3281,18 +3281,18 @@
         "stage": "stem",
         "stem": "jag_violins_trem",
         "level": "PASS",
-        "value": 3.2067427323764977e-07,
+        "value": 1.0171314201397887e-07,
         "unit": "FS",
         "threshold": 0.001,
-        "margin": -0.0009996793257267625,
+        "margin": -0.000999898286857986,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"jag_violins_trem\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+        "detail": "stem \"jag_violins_trem\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
         "channel_means": [
-          2.9326361394236798e-09,
-          3.1461343396306085e-09
+          -3.476935013756024e-12,
+          -5.954731781516117e-13
         ],
-        "drift": 3.2067427323764977e-07
+        "drift": 1.0171314201397887e-07
       },
       {
         "row": "stem.clipping",
@@ -3319,11 +3319,11 @@
         "margin": 0.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"jag_violins_trem\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 553 event(s) rejected as a dense burst, 76 as a steep attack; max cluster span 1.497 ms",
+        "detail": "stem \"jag_violins_trem\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 140 event(s) rejected as a dense burst, 37 as a steep attack; max cluster span 1.497 ms",
         "mad_count": 0,
         "lpc_count": 0,
-        "rejected": 553,
-        "attacks_ignored": 76,
+        "rejected": 140,
+        "attacks_ignored": 37,
         "max_cluster_span_ms": 1.4965986394557824
       },
       {
@@ -3337,7 +3337,7 @@
         "margin": -20.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"jag_violins_trem\": longest hole 0 ms (limit 20-1000 ms), floor -80.9 dBFS; 0 hole(s)",
+        "detail": "stem \"jag_violins_trem\": longest hole 0 ms (limit 20-1000 ms), floor -82.1 dBFS; 0 hole(s)",
         "holes": []
       },
       {
@@ -3353,10 +3353,9 @@
         "calibrated": false,
         "detail": "stem \"jag_violins_trem\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
         "drops": [
-          12.6,
-          31.0,
-          74.1,
-          52.1
+          20.5,
+          76.6,
+          63.0
         ],
         "exempted": []
       },
@@ -3371,9 +3370,9 @@
         "margin": -25.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"jag_violins_trem\": audible span 0.885-72.040 s against score notes 0.898-71.771 s: leading silence -13 ms, trailing silence -269 ms (limit 25 ms)",
-        "head_ms": -13.3,
-        "tail_ms": -269.1,
+        "detail": "stem \"jag_violins_trem\": audible span 0.895-72.215 s against score notes 0.898-71.771 s: leading silence -3 ms, trailing silence -444 ms (limit 25 ms)",
+        "head_ms": -3.3,
+        "tail_ms": -444.1,
         "fail": false
       },
       {
@@ -3381,24 +3380,24 @@
         "stage": "stem",
         "stem": "jag_violins_trem",
         "level": "PASS",
-        "value": 0.2929999761018359,
+        "value": 0.2738929102912468,
         "unit": "rho",
         "threshold": 0.35,
-        "margin": -0.057000023898164054,
+        "margin": -0.07610708970875318,
         "worst_times_s": [
-          0.9288
+          0.9404
         ],
         "calibrated": false,
-        "detail": "stem \"jag_violins_trem\": onset autocorrelation 0.29 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 620 strong onset(s) of 946, 161 on the grid, IOI CV 0.684; peak rise 1.61 dB at those onsets over 619 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00",
+        "detail": "stem \"jag_violins_trem\": onset autocorrelation 0.27 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 619 strong onset(s) of 962, 159 on the grid, IOI CV 0.871; peak rise 1.70 dB at those onsets over 618 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00",
         "periodic": false,
         "period_ms": 150.92970521541952,
-        "events": 620,
-        "cv": 0.6841579273745064,
-        "grid_matched": 161,
-        "tempogram_ratio": 0.7795891199142736,
-        "plp_ratio": 0.9999999999987027,
-        "rise_db": 1.611,
-        "rise_onsets": 619
+        "events": 619,
+        "cv": 0.8712851608916704,
+        "grid_matched": 159,
+        "tempogram_ratio": 0.7741760497095049,
+        "plp_ratio": 0.9999999999987481,
+        "rise_db": 1.698,
+        "rise_onsets": 618
       },
       {
         "row": "stem.dead",
@@ -3411,42 +3410,42 @@
         "margin": -12.0,
         "worst_times_s": [],
         "calibrated": false,
-        "detail": "stem \"jag_violins_trem\": own median -31.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
+        "detail": "stem \"jag_violins_trem\": own median -32.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve",
         "fail": false,
         "table": [
           {
             "section": "stare",
             "start_s": 0.0,
-            "measured_db": -27.47,
-            "expected_db": -34.15,
+            "measured_db": -27.68,
+            "expected_db": -35.42,
             "dyn": 0.45
           },
           {
             "section": "build",
             "start_s": 11.0,
-            "measured_db": -31.59,
-            "expected_db": -31.37,
+            "measured_db": -33.04,
+            "expected_db": -32.63,
             "dyn": 0.62
           },
           {
             "section": "chase",
             "start_s": 22.0,
-            "measured_db": -31.37,
-            "expected_db": -29.15,
+            "measured_db": -32.63,
+            "expected_db": -30.42,
             "dyn": 0.8
           },
           {
             "section": "climax",
             "start_s": 43.0,
-            "measured_db": -27.17,
-            "expected_db": -27.21,
+            "measured_db": -27.47,
+            "expected_db": -28.48,
             "dyn": 1.0
           },
           {
             "section": "close",
             "start_s": 68.0,
-            "measured_db": -31.46,
-            "expected_db": -34.15,
+            "measured_db": -34.65,
+            "expected_db": -35.42,
             "dyn": 0.45
           }
         ],
@@ -3506,8 +3505,8 @@
       }
     ],
     "duration_s": 84.00791383219955,
-    "cached_stems": 20,
-    "measured_stems": 1
+    "cached_stems": 21,
+    "measured_stems": 0
   },
   "rows": [
     {
@@ -4353,7 +4352,7 @@
     {
       "level": "PASS",
       "row": "stem.dc",
-      "detail": "stem \"jag_violins_trem\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"jag_violins_trem\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -4363,12 +4362,12 @@
     {
       "level": "PASS",
       "row": "stem.clicks",
-      "detail": "stem \"jag_violins_trem\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 553 event(s) rejected as a dense burst, 76 as a steep attack; max cluster span 1.497 ms"
+      "detail": "stem \"jag_violins_trem\": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 140 event(s) rejected as a dense burst, 37 as a steep attack; max cluster span 1.497 ms"
     },
     {
       "level": "PASS",
       "row": "stem.dropout",
-      "detail": "stem \"jag_violins_trem\": longest hole 0 ms (limit 20-1000 ms), floor -80.9 dBFS; 0 hole(s)"
+      "detail": "stem \"jag_violins_trem\": longest hole 0 ms (limit 20-1000 ms), floor -82.1 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -4378,17 +4377,17 @@
     {
       "level": "PASS",
       "row": "stem.edge",
-      "detail": "stem \"jag_violins_trem\": audible span 0.885-72.040 s against score notes 0.898-71.771 s: leading silence -13 ms, trailing silence -269 ms (limit 25 ms)"
+      "detail": "stem \"jag_violins_trem\": audible span 0.895-72.215 s against score notes 0.898-71.771 s: leading silence -3 ms, trailing silence -444 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "row": "stem.tick",
-      "detail": "stem \"jag_violins_trem\": onset autocorrelation 0.29 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 620 strong onset(s) of 946, 161 on the grid, IOI CV 0.684; peak rise 1.61 dB at those onsets over 619 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00"
+      "detail": "stem \"jag_violins_trem\": onset autocorrelation 0.27 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 619 strong onset(s) of 962, 159 on the grid, IOI CV 0.871; peak rise 1.70 dB at those onsets over 618 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00"
     },
     {
       "level": "PASS",
       "row": "stem.dead",
-      "detail": "stem \"jag_violins_trem\": own median -31.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
+      "detail": "stem \"jag_violins_trem\": own median -32.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve"
     },
     {
       "level": "PASS",

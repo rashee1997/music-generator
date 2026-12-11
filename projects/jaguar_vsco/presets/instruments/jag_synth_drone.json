@@ -44,9 +44,12 @@
     "Evenant, Film Scoring: Introduction To Action Cues (2024): high rhythmic activity, minor-second/tritone/cluster dissonance for tension. https://www.evenant.com/articles/film-scoring-introduction-to-action-cues"
   ],
   "spatial": {
-    "azimuth": 110.0,
-    "distance": 3.3,
-    "elevation": 34.0
+    "azimuth": -16.0,
+    "distance": 12.0,
+    "elevation": 46.0,
+    "half_width_deg": 14.0,
+    "temp_c": 28.0,
+    "rh": 90.0
   },
   "character": "Custom modelled heterodyne drone for the predator's breath under the chase: an almost pure sine with a slow, wide, late vibrato. Physically modelled (instrument/2), not a SoundFont sample.",
   "family": "synth"

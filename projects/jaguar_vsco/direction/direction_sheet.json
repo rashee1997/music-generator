@@ -113,7 +113,7 @@
   "avoid_sounds": [
     "animal voice",
     "sound effects",
-    "synth pad clich\u00e9",
+    "synth pad cliché",
     "major cadence"
   ],
   "pulse": "steady",
@@ -174,7 +174,7 @@
     "avoid_conventions": [
       "heroic major cadences",
       "four-on-the-floor",
-      "trailer riser clich\u00e9",
+      "trailer riser cliché",
       "animal-voice or SFX storytelling (the brief forbids it)"
     ],
     "cues": {
@@ -288,104 +288,104 @@
   "predicted_gate_conflicts": [],
   "spatial_staging": {
     "jag_violins_trem": {
-      "azimuth": -60.0,
-      "distance": 3.52,
-      "elevation": 18.0
+      "azimuth": -62.0,
+      "distance": 4.8,
+      "elevation": 4.0
     },
     "jag_violins_stac": {
-      "azimuth": -30.0,
-      "distance": 3.52,
-      "elevation": 18.0
+      "azimuth": -28.0,
+      "distance": 2.8,
+      "elevation": 2.0
     },
     "jag_violins_harm": {
-      "azimuth": -30.0,
-      "distance": 3.3,
-      "elevation": 34.0
+      "azimuth": -74.0,
+      "distance": 9.5,
+      "elevation": 52.0
     },
     "jag_violas_stac": {
-      "azimuth": 0.0,
-      "distance": 3.3,
-      "elevation": 18.0
+      "azimuth": -8.0,
+      "distance": 4.2,
+      "elevation": 2.0
     },
     "jag_celli_marc": {
-      "azimuth": 30.0,
-      "distance": 3.3,
+      "azimuth": 26.0,
+      "distance": 3.4,
       "elevation": 0.0
     },
     "jag_celli_sus": {
-      "azimuth": 60.0,
-      "distance": 3.3,
+      "azimuth": 42.0,
+      "distance": 4.6,
       "elevation": 0.0
     },
     "jag_basses_stac": {
-      "azimuth": 90.0,
-      "distance": 3.3,
+      "azimuth": 74.0,
+      "distance": 5.2,
       "elevation": 0.0
     },
     "jag_basses_sus": {
-      "azimuth": 130.0,
-      "distance": 3.3,
+      "azimuth": 88.0,
+      "distance": 6.8,
       "elevation": 0.0
     },
     "jag_horns_marc": {
-      "azimuth": 40.0,
-      "distance": 3.3,
-      "elevation": 18.0
+      "azimuth": 58.0,
+      "distance": 5.0,
+      "elevation": 10.0
     },
     "jag_horns_sus": {
-      "azimuth": 75.0,
-      "distance": 3.3,
-      "elevation": 18.0
+      "azimuth": 112.0,
+      "distance": 6.6,
+      "elevation": 8.0
     },
     "jag_trombones_marc": {
-      "azimuth": 110.0,
-      "distance": 3.52,
-      "elevation": 18.0
+      "azimuth": 134.0,
+      "distance": 7.4,
+      "elevation": 6.0
     },
     "jag_trombones_sus": {
-      "azimuth": -90.0,
-      "distance": 3.52,
-      "elevation": 18.0
+      "azimuth": 158.0,
+      "distance": 7.6,
+      "elevation": 6.0
     },
     "jag_timpani": {
-      "azimuth": -60.0,
-      "distance": 3.3,
+      "azimuth": -46.0,
+      "distance": 6.8,
       "elevation": 0.0
     },
     "jag_bassdrum": {
-      "azimuth": -100.0,
-      "distance": 3.3,
+      "azimuth": -96.0,
+      "distance": 8.2,
       "elevation": 0.0
     },
     "jag_conga": {
-      "azimuth": -120.0,
-      "distance": 3.3,
+      "azimuth": -122.0,
+      "distance": 6.2,
       "elevation": 0.0
     },
     "jag_flutes_run": {
-      "azimuth": -90.0,
-      "distance": 3.3,
-      "elevation": 34.0
+      "azimuth": -48.0,
+      "distance": 3.0,
+      "elevation": 6.0
     },
     "jag_celli_legno": {
-      "azimuth": 160.0,
-      "distance": 3.3,
+      "azimuth": 96.0,
+      "distance": 5.0,
       "elevation": 0.0
     },
     "jag_synth_drone": {
-      "distance": 3.3,
-      "azimuth": 110.0,
-      "elevation": 34.0
+      "azimuth": -16.0,
+      "distance": 12.0,
+      "elevation": 46.0
     },
     "jag_synth_cluster": {
-      "distance": 3.3,
-      "azimuth": 20.0,
-      "elevation": 34.0
+      "azimuth": 16.0,
+      "distance": 10.5,
+      "elevation": 58.0
     },
     "jag_synth_breath": {
-      "distance": 3.52,
-      "azimuth": 60.0,
-      "elevation": 34.0
+      "azimuth": 46.0,
+      "distance": 13.0,
+      "elevation": 68.0
     }
   },
   "immersive": {

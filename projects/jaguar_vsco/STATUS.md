@@ -80,3 +80,18 @@ The critique is right: strong epic scale and immersion, only moderate pinpoint l
 
 Lessons added: `SP06` (one distance = one depth plane) and `A12` (octave/unison doublings at one distance fuse into a mass).
 `lessons.py check`: 95 lessons, 0 problems. Not yet applied to the score.
+
+## v2 render (2026-12-11, render_v2.log)
+
+Staging, mix, treatment, trajectories applied (see commit). Render: 2015.2 s, stems 0 FAIL 0 WARN (21/21, cached), master -16.0 LUFS / -1.5 dBTP, 237 PASS 46 WARN 3 FAIL. Uncertified: `out/_draft_jaguar_vsco.wav`; `out/jaguar_vsco.wav` untouched (gate did not certify).
+
+**3 FAILs (reported, not relaxed):**
+- `clicks`: 1 click event (high-pass MAD 1, LPC 1) — likely a stem onset.
+- `stereo.correlation`: +0.12 (floor +0.15) — centre cancellation.
+- `imm_foldown`: mono fold-down +3.2 LU vs stereo (limit 3) — phone-speaker thinning.
+
+**Bed fix (this pass):** the ambience bed was inaudible after staging because the env preset's layers already carry 6-20 m distances, then a track-level `spatial.distance 16 m` was applied again: 1/(1+falloff*(d-1)) = -18.6 dB vs -1.9 dB at 1.5 m, plus a 7.6 kHz low-pass over the 3.3-6.2 kHz insect wall. Moved the bed to 2.0 m and `level_by_role.environment` -12 -> -16.5 so the net gain returns to the v1 -20 dB (LP 14.7 kHz). Lesson `SP07` added. `presets.py validate` clean.
+
+** fx_plan (step 4.9g):** not yet written in STATUS.md; the per-stem/per-section fx decisions are recorded only inside the presets and `inst_eq` of the mix preset. To be filled before certification.
+
+**Not heard:** listen.py measurements only; no ear claim. 10-channel deliverable target: `immersive_5_1_4` (output_targets in mix preset); the last written multichannel file is `out/_draft_jaguar_vsco_immersive_7_1_4.wav` from the earlier pass.

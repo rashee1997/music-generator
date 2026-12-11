@@ -1,4 +1,4 @@
-stem gate: 0 FAIL, 0 WARN, 184 rows, profile amazon_jaguar__vsco, 6105 ms
+stem gate: 0 FAIL, 0 WARN, 184 rows, profile amazon_jaguar__vsco, 4599 ms
 [PASS] stem.dc: stem "forest_night": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "forest_night": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "forest_night": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
@@ -167,14 +167,14 @@ stem gate: 0 FAIL, 0 WARN, 184 rows, profile amazon_jaguar__vsco, 6105 ms
 [PASS] stem.edge: stem "jag_violins_stac": audible span 21.395-68.500 s against score notes 21.409-67.969 s: leading silence -14 ms, trailing silence -531 ms (limit 25 ms)
 [PASS] stem.dead: stem "jag_violins_stac": own median -29.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "jag_violins_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "jag_violins_trem": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_violins_trem": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_violins_trem": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
-[PASS] stem.clicks: stem "jag_violins_trem": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 553 event(s) rejected as a dense burst, 76 as a steep attack; max cluster span 1.497 ms
-[PASS] stem.dropout: stem "jag_violins_trem": longest hole 0 ms (limit 20-1000 ms), floor -80.9 dBFS; 0 hole(s)
+[PASS] stem.clicks: stem "jag_violins_trem": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 140 event(s) rejected as a dense burst, 37 as a steep attack; max cluster span 1.497 ms
+[PASS] stem.dropout: stem "jag_violins_trem": longest hole 0 ms (limit 20-1000 ms), floor -82.1 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_violins_trem": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_violins_trem": audible span 0.885-72.040 s against score notes 0.898-71.771 s: leading silence -13 ms, trailing silence -269 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_violins_trem": onset autocorrelation 0.29 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 620 strong onset(s) of 946, 161 on the grid, IOI CV 0.684; peak rise 1.61 dB at those onsets over 619 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_violins_trem": own median -31.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "jag_violins_trem": audible span 0.895-72.215 s against score notes 0.898-71.771 s: leading silence -3 ms, trailing silence -444 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_violins_trem": onset autocorrelation 0.27 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 619 strong onset(s) of 962, 159 on the grid, IOI CV 0.871; peak rise 1.70 dB at those onsets over 618 onset(s) (min 3); tempogram peak ratio 0.77, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_violins_trem": own median -32.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "jag_violins_trem": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [INFO] piece_type: amazon_jaguar__vsco (declared)
 [INFO] focus: judged around a held pressure: a drone, an ostinato or a thin line over it

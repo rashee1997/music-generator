@@ -1,0 +1,57 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "PASS",
+  "value": 0.898645105261295,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.39864510526129504,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "Spearman rho 0.90 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)",
+  "table": [
+    {
+      "name": "stare",
+      "start_s": 0.0,
+      "end_s": 11.0,
+      "energy": 0.45,
+      "level_db": -28.937704869374674
+    },
+    {
+      "name": "build",
+      "start_s": 11.0,
+      "end_s": 22.0,
+      "energy": 0.62,
+      "level_db": -27.721437948045466
+    },
+    {
+      "name": "chase",
+      "start_s": 22.0,
+      "end_s": 43.0,
+      "energy": 0.8,
+      "level_db": -23.404170800662293
+    },
+    {
+      "name": "climax",
+      "start_s": 43.0,
+      "end_s": 68.0,
+      "energy": 1.0,
+      "level_db": -21.081814544419142
+    },
+    {
+      "name": "close",
+      "start_s": 68.0,
+      "end_s": 73.0,
+      "energy": 0.45,
+      "level_db": -25.930739558232357
+    },
+    {
+      "name": "outro",
+      "start_s": 73.0,
+      "end_s": 81.0,
+      "energy": 0.22,
+      "level_db": -40.94713128322554
+    }
+  ]
+}

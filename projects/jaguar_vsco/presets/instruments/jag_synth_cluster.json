@@ -150,9 +150,9 @@
     "Evenant, Film Scoring: Introduction To Action Cues (2024): high rhythmic activity, minor-second/tritone/cluster dissonance for tension. https://www.evenant.com/articles/film-scoring-introduction-to-action-cues"
   ],
   "spatial": {
-    "azimuth": 20.0,
-    "distance": 3.3,
-    "elevation": 34.0,
+    "azimuth": 16.0,
+    "distance": 10.5,
+    "elevation": 58.0,
     "trajectory": {
       "mode": "keyframes",
       "keyframes": [
@@ -185,7 +185,10 @@
           "distance": 5.6
         }
       ]
-    }
+    },
+    "half_width_deg": 16.0,
+    "temp_c": 28.0,
+    "rh": 90.0
   },
   "character": "Custom modelled bowed-string cluster for high tension: a dense Helmholtz sawtooth (34 harmonics, 8% bow noise, wide fast vibrato) through a violin body. Physically modelled (instrument/2), not a SoundFont sample; it reproduces the bowed-string family, no player, no recorded room.",
   "family": "bowed"

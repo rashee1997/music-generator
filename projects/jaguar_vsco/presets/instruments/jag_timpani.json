@@ -11,9 +11,12 @@
     "vel_sigma": 7.0
   },
   "spatial": {
-    "azimuth": -60.0,
-    "distance": 3.3,
-    "elevation": 0.0
+    "azimuth": -46.0,
+    "distance": 6.8,
+    "elevation": 0.0,
+    "half_width_deg": 4.0,
+    "temp_c": 28.0,
+    "rh": 90.0
   },
   "sfz": {
     "library": "vsco2_ce",
@@ -24,7 +27,7 @@
     "tail_s": 2.5
   },
   "gain_db": -2.0,
-  "reverb": 0.16,
+  "reverb": 0.44,
   "sources": [
     "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",
     "Libs symlinked from projects/ares_iron_rain (F:/music-generator-libs/ares_iron_rain/libs); no samples downloaded.",
