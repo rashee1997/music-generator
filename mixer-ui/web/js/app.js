@@ -17,6 +17,7 @@ import { createStage } from './stage.js';
 import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
 import { createMetronome } from './metronome.js';
+import { createWorkspace } from './workspace.js';
 import { createAutomation } from './automation.js';
 
 window.__apiBase = api.base;
@@ -400,7 +401,7 @@ function select(t) {
   renderPanel();
 }
 function renderPanel() {
-  const el = $('strip');
+  const el = $('stripbody');
   const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
   if (!st.S) return;
   if (!t) {
@@ -486,6 +487,7 @@ async function openProject(pid, score) {
     $('title').textContent = S.title || S.name;
     $('meta').textContent = [S.key && `${S.key} ${S.mode || ''}`, S.bpm && `${S.bpm} bpm`, S.duration_s && fmt(S.duration_s),
       `${S.tracks.length} parts`, S.path].filter(Boolean).join(' · ');
+    requestAnimationFrame(fitBar);
     const w = S.warnings || [];
     $('warn').textContent = w.length ? `⚠ ${w.length}` : ''; $('warn').title = w.join('\n');
     const hasStems = S.tracks.some((t) => t.stem);
@@ -661,96 +663,84 @@ async function editScoreKey() {
 }
 
 // ------------------------------------------------------------------------------------------------ panels
-// Workspaces set which panels show; the toggles change one. The grid is built here from what is visible.
-const WS = { mix: { stage: 1, issues: 1, strip: 1, dock: 0 }, arrange: { stage: 0, issues: 0, strip: 1, dock: 1, tab: 'editor' },
-  mixer: { stage: 1, issues: 0, strip: 0, dock: 1, tab: 'mixer' } };
-let view = Object.assign({ ws: 'mix', stripW: 320, issuesW: 250, dockH: 240 }, WS.mix, JSON.parse(localStorage.getItem('mixer.view') || '{}'));
+// The Layout menu (workspace.js) says which panels show and their sizes as fractions of the window; the grid is built
+// here from that, so whatever the screen, every panel fits inside the viewport and scrolls inside itself.
+const ws = createWorkspace($('layoutmenu'), (v, fresh) => { layout(); if (fresh && v.dock) showDock(v.tab || 'editor'); });
+const view = ws.view;
+const clampF = (x, lo, hi) => Math.max(lo, Math.min(hi, Number(x) || 0));
 function layout() {
   const m = document.querySelector('main'), top = [view.stage && 'stage', view.issues && 'issues'].filter(Boolean);
   $('stagewrap').hidden = !view.stage; $('issues').hidden = !view.issues; $('strip').hidden = !view.strip; $('dock').hidden = !view.dock;
-  // Fluid: never larger than the viewport share; small screens get slimmer side panels.
   const vw = window.innerWidth || 1400;
-  const issW = Math.max(180, Math.min(320, view.issuesW || 250, Math.round(vw * 0.22)));
-  const shpW = Math.max(220, Math.min(420, view.stripW || 320, Math.round(vw * 0.30)));
-  const left = top.length === 2 ? ['minmax(0, 1fr)', `minmax(0, ${issW}px)`] : ['minmax(0, 1fr)'], cols = [...left, ...(view.strip ? [`minmax(0, ${shpW}px)`] : [])];
+  const issW = Math.round(Math.max(200, Math.min(view.issuesW || 260, vw * 0.26)));
+  const shpW = Math.round(Math.max(240, Math.min(view.stripW || 320, vw * 0.32)));
+  const left = top.length === 2 ? ['minmax(0, 1fr)', `${issW}px`] : ['minmax(0, 1fr)'], cols = [...left, ...(view.strip ? [`${shpW}px`] : [])];
   const span = (a) => [...left.map(() => a), ...(view.strip ? ['strip'] : [])].join(' ');
-  const areas = [], rows = [];
-  const dh = view.dockH || 260;
-  if (top.length) { areas.push([...(top.length === 2 ? top : [top[0]]), ...(view.strip ? ['strip'] : [])].join(' ')); rows.push(view.dock ? 'minmax(160px, 1fr)' : 'minmax(200px, 1fr)'); }
-  areas.push(span('time')); rows.push(top.length ? (view.dock ? `minmax(180px, ${Math.round(dh*0.9)}px)` : 'minmax(260px, 52%)') : (view.dock ? `minmax(200px, ${dh}px)` : '1fr'));
-  if (view.dock) { areas.push(span('dock')); rows.push(top.length ? `${dh}px` : `minmax(240px, 48%)`); }
+  const topF = top.length ? clampF(view.topF, 0.2, 0.7) : 0, dockF = view.dock ? clampF(view.dockF, 0.2, 0.65) : 0;
+  const timeF = Math.max(0.25, 1 - topF - dockF), areas = [], rows = [];
+  if (top.length) { areas.push([...top, ...(view.strip ? ['strip'] : [])].join(' ')); rows.push(`minmax(0, ${topF}fr)`); }
+  areas.push(span('time')); rows.push(`minmax(0, ${timeF}fr)`);
+  if (view.dock) { areas.push(span('dock')); rows.push(`minmax(0, ${dockF}fr)`); }
   m.style.gridTemplateColumns = cols.join(' '); m.style.gridTemplateRows = rows.join(' ');
   m.style.gridTemplateAreas = areas.map((a) => `"${a}"`).join(' ');
-  document.querySelectorAll('#workspaces button').forEach((b) => b.classList.toggle('on', b.dataset.ws === view.ws));
-  document.querySelectorAll('#panels button').forEach((b) => b.classList.toggle('on', !!view[b.dataset.p]));
-  localStorage.setItem('mixer.view', JSON.stringify(view));
-  requestAnimationFrame(() => { timeline && timeline.draw(); editor && editor.draw(); });
+  hsplit.hidden = !top.length;
+  requestAnimationFrame(() => { timeline && timeline.draw(); editor && editor.draw(); fitBar(); });
 }
 
-// collapsible panels: click a panel header to fold its body
-function toggleCollapse(sec) {
-  if (!sec) return;
-  sec.classList.toggle('collapsed');
-  localStorage.setItem('mixer.collapsed', JSON.stringify([...document.querySelectorAll('section.collapsed, aside.collapsed')].map((x) => x.id)));
+// The bar never scrolls: when it does not fit, the least needed controls move, in this order, into the ⋯ menu (the
+// same elements, so their handlers and state go with them) and come back when there is room again.
+const OVERFLOW = ['meterbox', 'mode', 'metro', 'ab', 'route', 'redo', 'undo', 'master', 'score', 'brand', 'stop', 'project', 'render'];
+const ovfHome = new Map();
+function fitBar() {
+  const bar = $('bar'), box = $('ovf');
+  if (!bar || !box) return;
+  const el = (k) => (k === 'meterbox' ? bar.querySelector('.meterbox') || box.querySelector('.meterbox') : k === 'brand' ? document.querySelector('.brand') : $(k));
+  for (const k of [...OVERFLOW].reverse()) {                      // everything home first, in reverse order
+    const e = el(k), home = ovfHome.get(k);
+    if (e && home && e.parentNode === box) home.parentNode.insertBefore(e, home);
+  }
+  for (const k of OVERFLOW) {
+    if (bar.scrollWidth <= bar.clientWidth + 1) break;
+    const e = el(k); if (!e || e.hidden) continue;
+    if (!ovfHome.has(k)) { const mark = document.createComment(k); e.parentNode.insertBefore(mark, e); ovfHome.set(k, mark); }
+    box.appendChild(e);
+  }
+  // in the menu they keep the bar's left-to-right order
+  const moved = [...box.children].sort((a, b) => {
+    const ka = OVERFLOW.find((k) => el(k) === a), kb = OVERFLOW.find((k) => el(k) === b);
+    return ovfHome.get(ka).compareDocumentPosition(ovfHome.get(kb)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+  });
+  box.replaceChildren(...moved);
+  box.hidden = !moved.some((e) => !e.classList.contains('meterbox'));
 }
-document.addEventListener('click', (e) => {
-  const h = e.target && e.target.closest && e.target.closest('.panelhead');
-  if (!h) return;
-  const sec = h.parentElement;
-  if (sec && (sec.id === 'issues' || sec.id === 'strip' || sec.id === 'dock' || sec.id === 'stagewrap')) toggleCollapse(sec);
-});
-// restore collapsed state
-try {
-  const c = JSON.parse(localStorage.getItem('mixer.collapsed') || '[]');
-  c.forEach((id) => { const el = document.getElementById(id); if (el) el.classList.add('collapsed'); });
-} catch { /* */ }
 
-// resizable panels: drag the left edge of the strip and the top edge of the dock
-(function setupResizers() {
-  const strip = document.getElementById('strip');
-  if (strip) {
-    const h = document.createElement('div'); h.className = 'splitter splitter-v'; h.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:5px;z-index:5;cursor:col-resize;';
-    strip.style.position = 'relative'; strip.prepend(h);
-    let sx = 0, sw = 0;
-    h.addEventListener('mousedown', (e) => { sx = e.clientX; sw = strip.offsetWidth; h.classList.add('dragging');
-      const onMove = (ev) => { view.stripW = Math.max(200, Math.min(700, sw - (ev.clientX - sx))); layout(); };
-      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
-      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
-    });
-  }
-  const issuesEl = document.getElementById('issues');
-  if (issuesEl && !issuesEl.querySelector('.splitter')) {
-    const h = document.createElement('div'); h.className = 'splitter splitter-v'; h.style.cssText = 'position:absolute;right:0;top:0;bottom:0;width:6px;z-index:5;cursor:col-resize;';
-    issuesEl.style.position = 'relative'; issuesEl.appendChild(h);
-    let sx = 0, sw = 0;
-    h.addEventListener('mousedown', (e) => { sx = e.clientX; sw = issuesEl.offsetWidth; h.classList.add('dragging');
-      const onMove = (ev) => { view.issuesW = Math.max(180, Math.min(420, sw - (ev.clientX - sx))); layout(); };
-      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
-      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
-    });
-  }
-  const dock = document.getElementById('dock');
-  if (dock) {
-    const h = document.createElement('div'); h.className = 'splitter splitter-h'; h.style.cssText = 'position:absolute;left:0;right:0;top:0;height:5px;z-index:5;cursor:row-resize;';
-    dock.style.position = 'relative'; dock.prepend(h);
-    let sy = 0, sh = 0;
-    h.addEventListener('mousedown', (e) => { sy = e.clientY; sh = dock.offsetHeight; h.classList.add('dragging');
-      const onMove = (ev) => { view.dockH = Math.max(120, Math.min(600, sh - (ev.clientY - sy))); layout(); };
-      const onUp = () => { h.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
-      document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
-    });
-  }
-})();
+// splitters: the inspector's and the problems panel's left edges, the timeline's top edge (against the stage row) and
+// the bottom panel's top edge. A drag changes the current layout (shown with * in the Layout menu).
+function splitter(host, cls, css, onDrag) {
+  const el = h('div', { class: `splitter ${cls}`, style: `position:absolute;z-index:9;touch-action:none;${css}` });
+  host.style.position = 'relative'; host.prepend(el);
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); el.classList.add('dragging'); el.setPointerCapture(e.pointerId);
+    const mv = (ev) => onDrag(ev), up = () => { el.classList.remove('dragging'); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+  });
+  return el;
+}
+const mainBox = () => document.querySelector('main').getBoundingClientRect();
+splitter($('strip'), 'splitter-v', 'left:0;top:0;bottom:0;width:6px;height:auto', (ev) => ws.change({ stripW: Math.round(mainBox().right - ev.clientX) }));
+splitter($('issues'), 'splitter-v', 'left:0;top:0;bottom:0;width:6px;height:auto', (ev) => ws.change({ issuesW: Math.round($('issues').getBoundingClientRect().right - ev.clientX) }));
+const hsplit = splitter($('timelinewrap'), 'splitter-h', 'left:0;right:0;top:0;height:6px;width:auto', (ev) => { const b = mainBox(); ws.change({ topF: (ev.clientY - b.top) / b.height }); });
+splitter($('dock'), 'splitter-h', 'left:0;right:0;top:0;height:6px;width:auto', (ev) => { const b = mainBox(); ws.change({ dockF: (b.bottom - ev.clientY) / b.height }); });
+window.addEventListener('resize', () => layout());
 
 function showDock(tab) {
-  if (!view.dock) { view.dock = 1; layout(); }
-  view.tab = tab;
+  if (!view.dock) ws.change({ dock: 1 });
+  ws.setTab(tab);
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   document.querySelectorAll('.dock-body').forEach((d) => { d.hidden = d.dataset.tab !== tab; });
   if (tab === 'mixer' && mixerView) mixerView.build();
   if (tab === 'editor' && editor) requestAnimationFrame(() => editor.draw());
   if (tab === 'design' && designer && st.S) designer.show();
-  localStorage.setItem('mixer.view', JSON.stringify(view));
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
@@ -920,17 +910,22 @@ async function main() {
       await openProjectQuiet(body.assign || body.add_track.name);
     },
   });
-  document.querySelectorAll('#workspaces button').forEach((b) => b.addEventListener('click', () => {
-    const w = WS[b.dataset.ws]; view = Object.assign({}, view, w, { ws: b.dataset.ws }); layout(); if (w.tab) showDock(w.tab);
-  }));
-  document.querySelectorAll('#panels button').forEach((b) => b.addEventListener('click', () => { view[b.dataset.p] = view[b.dataset.p] ? 0 : 1; view.ws = null; layout(); }));
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => showDock(b.dataset.tab)));
   layout(); showDock(view.tab || 'editor');
   $('tbpmcell').addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') editBpm(); });
   $('tkeycell').addEventListener('click', editScoreKey);
   $('addaudio').addEventListener('click', () => $('audiofile').click());
   $('audiofile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; $('filemenu').open = false; if (f) addRecording(f, audio.position()); });
-  document.addEventListener('click', (e) => { if (!$('filemenu').contains(e.target)) $('filemenu').open = false; });
+  // menus: one open at a time, closed by a click outside or Esc, and kept inside the window
+  const menus = () => [...document.querySelectorAll('#bar details.menu')];
+  document.addEventListener('click', (e) => { for (const d of menus()) if (d.open && !d.contains(e.target)) d.open = false; });
+  for (const d of menus()) d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    for (const o of menus()) if (o !== d) o.open = false;
+    const b = d.querySelector('.menubody'), s = d.querySelector('summary').getBoundingClientRect();
+    b.style.top = `${s.bottom + 4}px`; b.style.left = '0px'; b.style.maxHeight = `${window.innerHeight - s.bottom - 12}px`;
+    const w = b.offsetWidth; b.style.left = `${Math.max(6, Math.min(s.left, window.innerWidth - w - 6))}px`;
+  });
   void selT;
   // metronome toggle (header, injected once)
   if (!$('metro')) {
@@ -981,6 +976,8 @@ async function main() {
   }));
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (ws.key(e)) return;
+    if (e.key === 'Escape' && menus().some((d) => d.open)) { menus().forEach((d) => { d.open = false; }); return; }
     const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }

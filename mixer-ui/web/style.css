@@ -7,22 +7,8 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overscroll-behavior: none; }
 
-/* collapsible panels */
-.panelhead { cursor: pointer; user-select: none; }
-section.collapsed .panelhead::after, aside.collapsed .panelhead::after { content: '  ▸'; color: var(--sub); }
-#issues.collapsed .lights, #issues.collapsed #issue-list, #issues.collapsed #fixbar, #issues.collapsed #isofocus { display: none !important; }
-#strip.collapsed > *:not(.panelhead) { display: none !important; }
-#dock.collapsed .dock-tabs, #dock.collapsed .dock-body { display: none !important; }
-#stagewrap.collapsed #stage, #stagewrap.collapsed #rigtabs { display: none !important; }
-
-/* responsive: stack on small screens */
-@media (max-width: 900px) {
-  #bar { flex-wrap: wrap; }
-  main { grid-template-columns: 1fr !important; grid-template-rows: auto !important; }
-  #stagewrap, #issues, #strip, #timelinewrap, #dock { grid-column: 1; }
-  .ctl { grid-template-columns: 80px 1fr 52px 24px; }
-  .ds { grid-template-columns: 1fr; }
-}
+.panelhead { user-select: none; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+.panelhead .sub { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
 /* resize handles */
 .splitter { background: var(--line); flex: none; }
@@ -46,7 +32,28 @@ input.bad { border-color: var(--bad); }
 .pill { padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); font-size: 12px; color: var(--sub); }
 .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; } .row.end { justify-content: flex-end; }
 
-#bar { display: flex; align-items: center; gap: 6px; padding: 5px 10px; flex: none; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-height: 50px; }
+/* the bar never scrolls or wraps: fitBar() (app.js) moves what does not fit into the ⋯ menu */
+#bar { display: flex; align-items: center; gap: 6px; padding: 5px 10px; flex: none; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: nowrap; overflow: hidden; min-height: 50px; }
+#bar > .grow { min-width: 4px; }
+.ovf { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 8px; margin-bottom: 2px; border-bottom: 1px solid var(--line); max-width: min(420px, 92vw); }
+.ovf .brand { flex-basis: 100%; }
+.ovf .meterbox { display: none; }
+.ovf #undo::after { content: ' Undo'; } .ovf #redo::after { content: ' Redo'; } .ovf #metro::after { content: ' Click'; } .ovf #stop::after { content: ' Stop'; }
+.ovf #project, .ovf #score { max-width: none; flex: 1 1 100%; }
+/* the Layout menu */
+.menubody { overflow-y: auto; }
+.menubody.lm { min-width: 250px; gap: 1px; padding: 6px; }
+.lm-head { color: var(--sub); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; padding: 6px 8px 3px; }
+.lm-row { display: flex; align-items: center; gap: 2px; }
+.lm-item { flex: 1; display: flex; align-items: center; gap: 6px; text-align: left; border: 0; background: transparent; padding: 5px 8px; border-radius: 6px; }
+.lm-item:hover:not(:disabled) { background: #1e2540; }
+.lm-item > span:last-child { flex: 1; display: flex; justify-content: space-between; gap: 12px; }
+.lm-check { width: 12px; color: var(--accent); flex: none; }
+.lm-key { color: var(--sub); font-size: 11px; }
+.lm-del { border: 0; background: transparent; color: var(--sub); padding: 2px 6px; } .lm-del:hover { color: var(--bad); }
+.lm-sep { height: 1px; background: var(--line); margin: 4px 2px; }
+.lm-panel { display: flex; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; border-radius: 6px; } .lm-panel:hover { background: #1e2540; }
+.lm-panel.dis { opacity: .55; cursor: default; }
 #bar > * { flex: none; }
 #bar .brand { display: flex; flex-direction: column; min-width: 90px; max-width: 170px; line-height: 1.2; }
 #bar .brand .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -65,7 +72,8 @@ main { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(300p
 #stage { flex: 1; position: relative; min-height: 0; } #stage canvas { display: block; width: 100%; height: 100%; }
 #issues { grid-area: issues; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 #issue-list { overflow: auto; padding: 0 8px 8px; }
-#strip { grid-area: strip; overflow: auto; padding: 8px 12px; background: var(--panel); border-left: 1px solid var(--line); }
+#strip { grid-area: strip; overflow: hidden; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-left: 1px solid var(--line); }
+#stripbody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px 12px; scrollbar-width: thin; }
 #timelinewrap { grid-area: time; border-top: 1px solid var(--line); min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 #timeline { width: 100%; height: 100%; } #timeline canvas { display: block; }
 .panelhead { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-weight: 600; border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -268,8 +276,11 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .st-hud button { padding: 1px 8px; font-size: 11px; background: rgba(20, 24, 38, 0.9); }
 .st-hud button.on { background: #2a3150; border-color: #8f9bff; color: #fff; }
 .st-sep { width: 8px; }
-.st-room { position: absolute; left: 10px; top: 8px; font-size: 11px; color: #aab3ff; background: rgba(14, 17, 28, 0.8); padding: 2px 8px; border-radius: 6px; z-index: 2; max-width: 55%; }
-.st-legend { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 10px; color: #8a93ad; background: rgba(14, 17, 28, 0.75); padding: 3px 8px; border-radius: 6px; z-index: 2; }
+.st-room { position: absolute; right: 8px; bottom: 8px; font-size: 11px; color: #aab3ff; background: rgba(14, 17, 28, 0.8); padding: 2px 8px; border-radius: 6px; z-index: 2; max-width: 44%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stage { container-type: size; }
+@container (max-width: 760px) { .st-legend { display: none; } .st-room { max-width: calc(100% - 16px); } }
+@container (max-height: 200px) { .st-room { display: none; } .st-hud .st-opt { display: none; } }
+.st-legend { position: absolute; left: 10px; bottom: 8px; max-width: 54%; display: flex; gap: 12px; flex-wrap: wrap; font-size: 10px; color: #8a93ad; background: rgba(14, 17, 28, 0.75); padding: 3px 8px; border-radius: 6px; z-index: 2; }
 .st-legend i { display: inline-block; vertical-align: middle; margin-right: 4px; }
 .lg-you { width: 8px; height: 8px; border-radius: 50%; background: #c9d1e6; }
 .lg-dot { width: 8px; height: 8px; border-radius: 50%; background: #7aa2ff; }
@@ -318,8 +329,7 @@ body { font-size: 12.5px; }
 button, select, input { border-radius: var(--radius); padding: 4px 9px; border-color: var(--line); background: var(--panel2); font-size: 12px; }
 button:hover:not(:disabled) { border-color: var(--line2); background: #1a2038; }
 .panelhead { padding: 5px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--sub); font-weight: 700; min-height: 28px; }
-.panelhead::before { content: '▾'; margin-right: 2px; color: var(--sub); font-size: 10px; }
-section.collapsed .panelhead::before, aside.collapsed .panelhead::before { content: '▸'; }
+
 #bar { min-height: var(--header-h); padding: 4px 10px; gap: 8px; }
 #bar .brand b { font-size: 14px; letter-spacing: .01em; }
 .transport { padding: 2px 6px; }
@@ -328,7 +338,6 @@ section.collapsed .panelhead::before, aside.collapsed .panelhead::before { conte
 #stagewrap, #issues, #timelinewrap, #dock, #strip { background: var(--panel); }
 #issues { padding: 0; }
 .issue { padding: 7px 10px; border-radius: 6px; }
-#strip { padding: 10px 12px; }
 .fx { border-radius: var(--radius); }
 /* visible resize handles on every split */
 .splitter { width: 6px; height: 6px; background: transparent; }
@@ -338,32 +347,30 @@ section.collapsed .panelhead::before, aside.collapsed .panelhead::before { conte
 /* loop region tint on ruler */
 .tl-loop { position: absolute; top: 0; bottom: 0; background: rgba(111,124,255,.14); border-left: 1px solid var(--accent); border-right: 1px solid var(--accent); pointer-events: none; z-index: 3; }
 
-/* ---------- breakpoints: any PC + tablet ---------- */
+/* ---------- breakpoints: the bar is fitted by app.js fitBar(); these only make things smaller ---------- */
+@media (max-width: 1600px) { #bar .brand .sub { display: none; } }
 @media (max-width: 1400px) { :root { --gut: 150px; } #project { max-width: 150px; } #score { max-width: 130px; } }
 @media (max-width: 1150px) {
-  :root { --gut: 128px; }
-  #bar .brand .sub { display: none; }
-  #project { max-width: 120px; } #score { max-width: 110px; }
-  .tcell { min-width: 44px; padding: 0 5px; } .tcell b { font-size: 13px; }
+  :root { --gut: 130px; }
+  #project { max-width: 130px; } #score { max-width: 110px; }
+  .tcell { min-width: 40px; padding: 0 5px; } .tcell b { font-size: 13px; }
   .meterbox { width: 56px; }
-  #route { display: none; }
 }
 @media (max-width: 920px) {
-  /* tablet: single column that still fits the viewport - flex proportions, every panel scrolls inside */
-  :root { --gut: 104px; }
-  body { overflow: hidden; }
-  #bar { flex-wrap: wrap; overflow-x: auto; overflow-y: hidden; flex: none; }
-  main { display: flex; flex-direction: column; overflow: hidden; flex: 1; min-height: 0; }
-  #stagewrap { flex: 1 1 0; min-height: 0; }
-  #issues { flex: 0 1 auto; max-height: 32vh; min-height: 0; overflow: hidden; }
-  #timelinewrap { flex: 1.4 1 0; min-height: 0; }
-  #dock { flex: 0 1 auto; max-height: 38vh; min-height: 0; }
-  #strip { flex: 0 1 auto; max-height: 42vh; min-height: 0; overflow: auto; }
-  .ds { min-height: 0; }
+  /* tablet and phone: one column; every visible panel takes a share of the height and scrolls inside itself */
+  :root { --gut: 110px; }
+  #bar { padding: 4px 6px; gap: 5px; }
+  .tcell:nth-child(n+3) { display: none; }
+  main { display: flex; flex-direction: column; overflow: hidden; }
+  main > * { flex: 1 1 0; min-height: 0; border-left: 0 !important; border-right: 0 !important; }
+  #timelinewrap { flex-grow: 1.6; }
+  #stagewrap .panelhead .sub.grow { display: none; }
+  .splitter { display: none; }
   .ds { grid-template-columns: 1fr !important; }
   .mx-strip { width: 68px; }
   #logbox { width: calc(100vw - 24px); }
 }
+@media (max-width: 520px) { #project { max-width: 110px; } .tcell { min-width: 34px; padding: 0 3px; } }
 /* canvases + grids can never force horizontal overflow */
 main, #timelinewrap, #timeline, .tl, .tl-rows, .mx, .ds { min-width: 0; }
 #timeline canvas, #stage canvas, .pr-c, .sp-c { max-width: 100%; }

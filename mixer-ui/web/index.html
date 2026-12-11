@@ -15,18 +15,6 @@
   <div class="brand" title=""><b id="title">Mixer</b><span id="meta" class="sub"></span></div>
   <select id="project" title="Projects from the scan folders, opened folders and recent ones"></select>
   <select id="score" hidden title="Which score of this project to mix (the one whose parts match the stems is chosen first)"></select>
-  <details class="menu" id="filemenu"><summary title="Open a folder, forget a project, export your edits">⋯</summary>
-    <div class="menubody">
-      <form id="openform" title="Open a project folder (or a folder of projects) anywhere on this computer">
-        <input id="openpath" placeholder="Open folder… e.g. ~/work/my_cue" spellcheck="false"><button>Open</button>
-      </form>
-      <button id="addaudio" title="Add a recorded part (WAV, FLAC, OGG, AIFF): or drop the file on the timeline">＋ Add a recorded part…</button>
-      <input id="audiofile" type="file" accept="audio/*,.wav,.flac,.ogg,.aif,.aiff" hidden>
-      <button id="export" title="Download your edits as JSON">⇩ Export edits (JSON)</button>
-      <button id="forget" title="Remove this project from the recent list (nothing is deleted)">⨯ Forget this project</button>
-      <button id="telemetry" hidden title="Measure the stems so the warning lights use real audio">Measure stems</button>
-    </div>
-  </details>
   <span class="sep"></span>
   <button id="stop" title="Back to the start (Home)">■</button>
   <button id="play" class="primary" title="Play / pause (Space)">▶</button>
@@ -44,17 +32,7 @@
     <option value="headphones">Headphones (3D)</option>
   </select>
   <span class="sep"></span>
-  <span class="seg" id="workspaces" title="Workspaces">
-    <button data-ws="mix" title="Mix: stage, problems, timeline">Mix</button>
-    <button data-ws="arrange" title="Arrange: the timeline and the note editor">Arrange</button>
-    <button data-ws="mixer" title="Mixer: the timeline and the channel strips">Console</button>
-  </span>
-  <span class="seg" id="panels" title="Show or hide panels">
-    <button data-p="stage" title="3D stage">▣</button>
-    <button data-p="issues" title="Is it a mess?">⚠</button>
-    <button data-p="dock" title="Bottom panel: Editor, Mixer, Spectrum">▤</button>
-    <button data-p="strip" title="Inspector (part / master)">◧</button>
-  </span>
+  <details class="menu" id="layoutmenu"><summary>Mix ▾</summary><div class="menubody lm"></div></details>
   <span class="grow"></span>
   <button id="undo" title="Undo (Ctrl+Z)">↶</button>
   <button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
@@ -62,6 +40,18 @@
   <button id="master" title="Master settings (Esc)">Master</button>
   <button id="save" class="primary" disabled title="Write your edits into the project's presets and score (Ctrl+S)">Save</button>
   <button id="render" title="Render with the engine">Render</button>
+  <details class="menu" id="filemenu"><summary title="More: open a folder, add a recorded part, export, and whatever does not fit in this bar">⋯</summary>
+    <div class="menubody"><div id="ovf" class="ovf" hidden></div>
+      <form id="openform" title="Open a project folder (or a folder of projects) anywhere on this computer">
+        <input id="openpath" placeholder="Open folder… e.g. ~/work/my_cue" spellcheck="false"><button>Open</button>
+      </form>
+      <button id="addaudio" title="Add a recorded part (WAV, FLAC, OGG, AIFF): or drop the file on the timeline">＋ Add a recorded part…</button>
+      <input id="audiofile" type="file" accept="audio/*,.wav,.flac,.ogg,.aif,.aiff" hidden>
+      <button id="export" title="Download your edits as JSON">⇩ Export edits (JSON)</button>
+      <button id="forget" title="Remove this project from the recent list (nothing is deleted)">⨯ Forget this project</button>
+      <button id="telemetry" hidden title="Measure the stems so the warning lights use real audio">Measure stems</button>
+    </div>
+  </details>
   <span id="warn" class="warn"></span>
 </header>
 
@@ -84,7 +74,7 @@
     <div id="fixbar" hidden></div>
     <div id="issue-list"></div>
   </section>
-  <aside id="strip"><div class="note">Choose a project to start.</div></aside>
+  <aside id="strip"><div id="stripbody"><div class="note">Choose a project to start.</div></div></aside>
   <section id="timelinewrap">
     <div id="timeline"></div>
   </section>
