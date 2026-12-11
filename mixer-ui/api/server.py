@@ -33,7 +33,8 @@ Routes
   POST /api/project/<p>/design/start       {kind: model|hybrid, from | world | blank}: a preset to edit
   POST /api/project/<p>/design/check       {kind, preset}: the engine's problems and the project's rules
   GET  /api/project/<p>/design/rooms       the spaces an audition can be heard in
-  POST /api/project/<p>/design/audition    {kind, preset, notes?, room?, send?}: a WAV of the engine's render of a short phrase
+  POST /api/project/<p>/design/audition    {kind, preset, notes?, room?, send?, solo?}: a WAV of the engine's render of a short phrase
+                                              (header X-Expressive: GigaMIDI's NOMML/DNVR/DNODR of the take, scripts/expressive_metrics.py)
   POST /api/project/<p>/design/save        {kind, preset, overwrite?, assign? | add_track?}: presets/(hybrids|instruments)/<name>.json
   GET  /api/project/<p>/fx/chains          chain presets: shipped (copy only) and the project's own (fxpanel.py)
   POST /api/project/<p>/fx/check           {chain}: the engine's problems
@@ -94,10 +95,12 @@ class Handler(BaseHTTPRequestHandler):
         o = self.headers.get('Origin')
         return (not o) or bool(LOOPBACK.match(o))
 
-    def _send(self, code, body, ctype='application/json; charset=utf-8'):
+    def _send(self, code, body, ctype='application/json; charset=utf-8', headers=None):
         data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body, default=str).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type', ctype)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         o = self.headers.get('Origin')
@@ -257,7 +260,8 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'check':
                 return self._send(200, designer.check(pid, body))
             if act == 'audition':
-                return self._send(200, designer.audition(pid, body), 'audio/wav')
+                wav, meta = designer.audition(pid, body, want_meta=True)
+                return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})
             if act == 'save':
                 res = designer.save(pid, body)
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))

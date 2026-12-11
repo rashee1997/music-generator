@@ -218,9 +218,10 @@ def check(pid, body):
     return dict(problems=probs, rules=rules)
 
 
-def audition(pid, body):
+def audition(pid, body, want_meta=False):
     """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?, solo?} -> WAV bytes of the engine's render.
 
+    With want_meta: (wav, meta), meta = _expressive (GigaMIDI's detectors on the performed notes and on the dry audio).
     `solo` (hybrid only): a layer index - that layer alone, as the hybrid plays it (hybrid.layer_track + hybrid.treat).
 
     `room`: none (dry, as the stem leaves stage 4), "project" (the score's space) or a room / space name: the render is
@@ -261,6 +262,9 @@ def audition(pid, body):
             from humanize_engine.timemap import tempo_map_for
             tm = tempo_map_for({'bpm': bpm, 'ts': [4, 4]})
             tr = dict(name='audition', instrument=PREFIX[kind] + name, role=body.get('role') or 'melody', notes=notes)
+            with rn._STATS_LOCK:                 # this audition's own report: the humanizer's numbers for its notes
+                for k in [k for k in rn.REPORT if k.startswith('audition')]:
+                    del rn.REPORT[k]
             solo = body.get('solo')
             if kind == 'hybrid' and solo is not None:
                 # one layer alone, exactly as the hybrid plays it (its notes, transpose, range, filters, gain, delay)
@@ -276,11 +280,12 @@ def audition(pid, body):
                 y = hybrid.treat(y, ly, rn.SR)
             else:
                 y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+            meta = _expressive(y, rn.SR, bpm, {k: dict(v) for k, v in rn.REPORT.items() if k.startswith('audition')})
             room = body.get('room')
             if room:
                 y = _in_room(y, rn.SR, room, pdir, float(body.get('send') if body.get('send') is not None else 0.25))
-            return y, rn.SR
-        y, sr = _with_project(pdir, run, extra_root=tmp)
+            return y, rn.SR, meta
+        y, sr, meta = _with_project(pdir, run, extra_root=tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     y = np.asarray(y, dtype=np.float32)
@@ -289,7 +294,26 @@ def audition(pid, body):
         y = y * (0.98 / peak)
     buf = io.BytesIO()
     sf.write(buf, y, sr, format='WAV', subtype='PCM_16')
-    return buf.getvalue()
+    return (buf.getvalue(), meta) if want_meta else buf.getvalue()
+
+
+def _expressive(y, sr, bpm, report):
+    """GigaMIDI's detectors (scripts/expressive_metrics.py) for one audition: `performed` - the notes as the humanize
+    engine played them (the render's own report, one entry per hybrid layer); `audio` - the onsets found in the dry
+    render, which carry the instrument's attack as well as the performance. Advisory numbers, never a verdict on taste."""
+    import expressive_metrics as em
+    out = {'performed': {}, 'audio': None, 'thresholds': {k: v.get('level', v.get('percent'))
+                                                        for k, v in em.thresholds()['thresholds'].items()}}
+    for k, v in report.items():
+        if v.get('gigamidi_nomml') is not None:
+            out['performed'][k.split('.', 1)[1] if '.' in k else 'part'] = {
+                'nomml': v['gigamidi_nomml'], 'dnvr': v['gigamidi_dnvr'], 'dnodr': v['gigamidi_dnodr'], 'notes': v.get('notes')}
+    try:
+        a = em.measure_audio(y, sr, bpm)
+        out['audio'] = {k: a[k] for k in ('nomml', 'dnodr', 'notes', 'onset_resolution_ms')}
+    except Exception as exc:                     # an audition plays even when its onsets cannot be read
+        out['audio_error'] = f'{type(exc).__name__}: {exc}'
+    return out
 
 
 def _in_room(y, sr, room, pdir, send):

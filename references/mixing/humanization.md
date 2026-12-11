@@ -209,6 +209,43 @@ A measured caveat worth knowing: the *motor* term is negative at lag 1 (about -0
 lag-1 is whatever the slow wander and the 1/f short band make it - with a large `drift_ms` it can be positive. That is
 realistic for tempo drift; it means "neighbouring notes are anti-correlated" describes the motor term, not the sum.
 
+## 3b-ii. GigaMIDI's detectors: does it read as played?
+
+`python scripts/expressive_metrics.py midi|score|audio <path>` measures the three expressive-performance detectors of
+Lee et al., "The GigaMIDI Dataset with Features for Expressive Music Performance Detection", TISMIR 8(1), 2025,
+doi:10.5334/tismir.203 (method, thresholds and their provenance: `references/data/expressive_detection.json`):
+
+| Metric | What it counts | Played when |
+|---|---|---|
+| NOMML | the median metric level of the onsets: 0 = on the beat ... 11 = 32nd triplet, 12 = on no grid | = 12 (paper: 100 % accuracy) |
+| DNVR | distinct velocities / 127 | >= 40.965 % (83.4 %) |
+| DNODR | distinct onset positions inside the beat / ticks per beat | >= 4.175 % (98.2 %; see the file's open point) |
+
+- `score` measures each part twice: as written, and as the humanize engine performs it, written to ticks at the
+  score's tempo the way a performance MIDI file would hold it. `humanize_report.py` prints the same three columns, and
+  every render records them per track (`gigamidi_nomml`, `gigamidi_dnvr`, `gigamidi_dnodr` in the render report).
+- `audio` finds onsets in a rendered file (stem, instrument-designer take). There is no velocity in audio, and a
+  sustained, swelling or legato sound gives more or fewer onsets than notes; the mixer's designer then shows
+  "not measured" instead of a number.
+- The mixer's Instrument and Vocal designers show the detectors under every take (the server's `X-Expressive` header).
+
+The earlier `dnvr` / `dnodr` keys of `grid_metrics` were not GigaMIDI's: they measured how far apart the velocities
+and onsets of a written chord land. They are now `chord_vel_spread` / `chord_onset_spread`.
+
+**Measured on this repository (2026-12-11, 31 project scores, 367 parts of 16+ notes, 480 tpq):**
+
+| | NOMML = 12 | DNVR median | DNVR >= threshold | DNODR median | DNODR >= threshold |
+|---|---|---|---|---|---|
+| as written | 14 % | 15.0 % | 3 % | 0.4 % | 4 % |
+| as performed | 100 % | 29.1 % | 18 % | 10.0 % | 87 % |
+
+The humanizer's timing reads as played everywhere (the written NOMML 12s are scores that already place notes off the
+grid by hand). DNVR is bounded by the part's length, not by the engine: a 40-note part cannot hold 52 distinct
+velocities. By note count, performed parts reach the DNVR line 0 % of the time under 64 notes, 5 % at 64-127, 58 % at
+128-255 and 73 % at 256 and more (median 57 distinct levels in the longest). The weakest roles on DNODR are drone (50 %),
+texture (57 %) and pad (79 %): long notes with few onsets. Read a short part's DNVR as "too short to tell", never as a
+reason to widen the velocity spread.
+
 ## 3c. Vibrato that wanders (`vibrato.model: "ou"`)
 
 The default vibrato is one sine per note with a random rate, depth and phase. With `"model": "ou"` on a track's or an

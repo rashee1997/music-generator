@@ -12,6 +12,7 @@ import { api } from './api.js';
 import { h } from './strip.js';
 import { pitchName } from './beats.js';
 import { stats as audStats, drawAudition } from './analysis.js';
+import { expressiveView, expressiveShort } from './expressive.js';
 
 const HY_NUMS = [['gain_db', 'dB'], ['transpose', 'st'], ['delay_ms', 'ms'], ['hpf_hz', 'HPF Hz'], ['lpf_hz', 'LPF Hz'], ['velocity_scale', 'vel ×']];
 const ROLES = ['melody', 'lead', 'counter', 'chord', 'pad', 'bass', 'arp', 'texture', 'drone'];
@@ -374,6 +375,7 @@ export function createDesigner(el, cb) {
   const view = h('canvas', { class: 'ds-aud', title: 'The last audition: waveform, and its spectrogram (log frequency, 40 Hz-20 kHz)' });
   const readout = h('div', { class: 'ds-read' });
   let lastBuf = null;
+  const exprOf = new WeakMap();                     // a take -> GigaMIDI's detectors of it (expressive.js)
   function showAudition(buf) {
     lastBuf = buf;
     drawAudition(view, buf, '#8f9bff');
@@ -390,7 +392,8 @@ export function createDesigner(el, cb) {
       h('span', { title: 'Mean level over the whole render' }, `rms ${f(a.rmsDb)} dB`, d('rmsDb', ' dB')),
       h('span', { title: 'First onset, 10 % to 90 % of its peak' }, `attack ${f(a.attackMs, 0)} ms`, d('attackMs', ' ms', 0)),
       h('span', { title: 'Spectral centre of mass: higher is brighter' }, `bright ${a.centroidHz >= 1000 ? `${f(a.centroidHz / 1000, 2)} kHz` : `${f(a.centroidHz, 0)} Hz`}`, d('centroidHz', ' Hz', 0)),
-      h('span', { title: 'From the loudest point to 40 dB below it' }, a.decayS == null ? 'rings past the end' : `decay ${f(a.decayS, 2)} s`, d('decayS', ' s', 2)));
+      h('span', { title: 'From the loudest point to 40 dB below it' }, a.decayS == null ? 'rings past the end' : `decay ${f(a.decayS, 2)} s`, d('decayS', ' s', 2)),
+      expressiveView(exprOf.get(buf)));
     return a;
   }
 
@@ -413,7 +416,7 @@ export function createDesigner(el, cb) {
     takesBox.replaceChildren(...takes.map((t) => h('div', { class: `ds-take${t === refTake ? ' ref' : ''}${lastBuf === t.buf ? ' cur' : ''}` },
       h('button', { class: 'ds-x', title: 'Play this take', onclick: () => { play(t.buf); showAudition(t.buf); drawTakes(); } }, '▶'),
       h('span', { class: 'ds-tl', title: `${t.label}\n${t.at.toLocaleTimeString()}` }, `#${t.id} ${t.label}`),
-      h('span', { class: 'sub' }, `${t.stats.peakDb == null ? '' : t.stats.peakDb.toFixed(1)} dB`),
+      h('span', { class: 'sub', title: 'peak level · what GigaMIDI\'s NOMML calls the performed notes' }, `${t.stats.peakDb == null ? '' : t.stats.peakDb.toFixed(1)} dB${expressiveShort(exprOf.get(t.buf)) ? ` · ${expressiveShort(exprOf.get(t.buf))}` : ''}`),
       h('button', { class: `ds-x${t === refTake ? ' on' : ''}`, title: t === refTake ? 'The reference: other takes show their difference to it. Click to clear' : 'Make this the reference (A) for the readout', onclick: () => { refTake = t === refTake ? null : t; if (lastBuf) showAudition(lastBuf); drawTakes(); } }, 'A'),
       h('button', { class: 'ds-x', title: 'Download this take as a WAV', onclick: () => download(t) }, '⇩'))));
   }
@@ -460,7 +463,8 @@ export function createDesigner(el, cb) {
       const t0 = performance.now();
       if (!buf) {
         const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(opt.solo != null ? { solo: opt.solo } : {}) });
-        buf = await cb.ctx().decodeAudioData(wav); cache.set(key, buf);
+        const meta = wav.expressive;                       // read before decoding: decodeAudioData detaches the buffer
+        buf = await cb.ctx().decodeAudioData(wav); cache.set(key, buf); exprOf.set(buf, meta);
       }
       play(buf);
       showAudition(buf); addTake(buf, label);

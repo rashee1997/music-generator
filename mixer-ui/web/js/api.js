@@ -73,7 +73,9 @@ export const api = {
     async audition(id, body) {                     // a WAV of the engine's render
       const res = await fetch(base + `/api/project/${id}/design/audition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }
-      return res.arrayBuffer();
+      const ab = await res.arrayBuffer();
+      try { ab.expressive = JSON.parse(res.headers.get('X-Expressive') || 'null'); } catch { ab.expressive = null; }   // GigaMIDI detectors of this take
+      return ab;
     },
   },
 };
