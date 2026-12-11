@@ -70,16 +70,17 @@ main { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(300p
   grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "stage issues strip" "time time strip"; }
 #stagewrap { grid-area: stage; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 #stage { flex: 1; position: relative; min-height: 0; } #stage canvas { display: block; width: 100%; height: 100%; }
-#issues { grid-area: issues; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
-#issue-list { overflow: auto; padding: 0 8px 8px; }
+#issues { grid-area: issues; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-right: 1px solid var(--line); }
+#issues > * { flex: none; }
+#issue-list { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 8px 8px; scrollbar-width: thin; }
 #strip { grid-area: strip; overflow: hidden; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-left: 1px solid var(--line); }
 #stripbody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px 12px; scrollbar-width: thin; }
 #timelinewrap { grid-area: time; border-top: 1px solid var(--line); min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 #timeline { width: 100%; height: 100%; } #timeline canvas { display: block; }
 .panelhead { display: flex; gap: 8px; align-items: center; padding: 6px 10px; font-weight: 600; border-bottom: 1px solid var(--line); background: var(--panel); }
 
-.lights { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
-.light { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; }
+.lights { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 4px; padding: 6px 8px; }
+.light { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 7px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; white-space: nowrap; overflow: hidden; font-size: 12px; min-width: 0; }
 .light i { width: 10px; height: 10px; border-radius: 50%; background: #3a4258; }
 .light b { margin-left: auto; }
 .light.sel { border-color: var(--accent); }
@@ -188,8 +189,10 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .issue .fixrow { display: flex; gap: 6px; align-items: center; margin-top: 5px; flex-wrap: wrap; }
 .issue .fixrow button { font-size: 12px; padding: 2px 8px; }
 .issue .fixrow .what { color: var(--sub); font-size: 12px; flex: 1 1 100%; }
-#fixbar { margin: 0 8px 6px; padding: 8px; border-radius: 8px; border: 1px solid var(--accent); background: #18203a; }
-#fixbar .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+#fixbar { margin: 0 8px 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--accent); background: #18203a; max-height: 55%; overflow-y: auto; flex: 0 1 auto !important; min-height: 64px; }
+#fixbar .row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin: 0 0 4px; position: sticky; top: -6px; background: #18203a; padding-top: 2px; }
+#fixbar .row button { padding: 2px 8px; }
+#fixbar .sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #fixbar .ab button.on { background: var(--accent); color: #0b0f1c; }
 #fixbar .warn { color: #ffb84d; font-size: 12px; margin-top: 4px; }
 

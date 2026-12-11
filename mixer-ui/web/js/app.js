@@ -350,8 +350,8 @@ function renderFixBar() {
   const bar = $('fixbar'), f = st.fix;
   bar.hidden = !f;
   if (!f) return bar.replaceChildren();
-  bar.replaceChildren(h('div', {}, h('b', {}, 'Previewing: '), f.fx.label), h('div', { class: 'sub' }, f.fx.why),
-    f.fx.previewOnly ? h('div', { class: 'warn' }, f.fx.previewOnly) : '',
+  // the buttons first, so they stay in view however little room the panel has
+  bar.replaceChildren(
     h('div', { class: 'row' },
       h('span', { class: 'ab' },
         h('button', { class: f.hearing === 'before' ? 'on' : '', title: 'Hear it as it was (key [)', onclick: () => hearFix('before') }, 'Before'),
@@ -359,7 +359,9 @@ function renderFixBar() {
       h('button', { title: 'Play again from just before the problem', onclick: () => { audio.seek(f.at); timeline.setTime(f.at); if (!audio.playing) togglePlay(); } }, '⟲ Replay'),
       h('span', { class: 'grow' }),
       h('button', { class: 'primary', onclick: keepFix }, 'Keep'),
-      h('button', { onclick: revertFix }, 'Revert')));
+      h('button', { onclick: revertFix }, 'Revert')),
+    h('div', {}, h('b', {}, 'Previewing: '), f.fx.label), h('div', { class: 'sub', title: f.fx.why }, f.fx.why),
+    f.fx.previewOnly ? h('div', { class: 'warn' }, f.fx.previewOnly) : '');
 }
 
 // ------------------------------------------------------------------------------------------------ isolation
