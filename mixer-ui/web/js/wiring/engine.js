@@ -1,7 +1,7 @@
 // engine.js - editable mix preset engine settings in the Master inspector (validated by mix_schema on Save).
 import { h } from '../strip.js';
 
-const GROUPS = [['gain_staging', 'Gain staging'], ['space', 'Room depth'], ['sidechain', 'Ducking'], ['mastering', 'Mastering'],
+const GROUPS = [['gain_staging', 'Gain staging'], ['stereo_stage', 'Stereo stage (spaudiopy)'], ['space', 'Room depth'], ['sidechain', 'Ducking'], ['mastering', 'Mastering'],
   ['immersive', 'Immersive'], ['distance_law', 'Distance law'], ['recorded_wet', 'Recorded parts'], ['diagnostics', 'Mess thresholds']];
 const label = (k) => k.replace(/_/g, ' ').replace(/\bdb\b/g, 'dB').replace(/\bhz\b/g, 'Hz').replace(/\bms\b/g, 'ms');
 

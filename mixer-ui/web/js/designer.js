@@ -14,7 +14,7 @@ import { pitchName } from './beats.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView, expressiveShort } from './expressive.js';
 
-const HY_NUMS = [['gain_db', 'dB'], ['transpose', 'st'], ['delay_ms', 'ms'], ['hpf_hz', 'HPF Hz'], ['lpf_hz', 'LPF Hz'], ['velocity_scale', 'vel ×']];
+const HY_NUMS = [['gain_db', 'dB'], ['transpose', 'st'], ['delay_ms', 'ms'], ['hpf_hz', 'HPF Hz'], ['lpf_hz', 'LPF Hz'], ['velocity_scale', 'vel ×'], ['attack_ms', 'att ms'], ['sustain_delay_ms', 'sus ms']];
 const ROLES = ['melody', 'lead', 'counter', 'chord', 'pad', 'bass', 'arp', 'texture', 'drone'];
 
 const fmtVal = (v) => (v == null ? '' : Array.isArray(v) && v.every((x) => typeof x === 'number') ? v.join(', ')
@@ -272,6 +272,9 @@ export function createDesigner(el, cb) {
         small('×', 'Remove this layer', () => { L.splice(i, 1); drawMid(); changed(); })],
       h('div', { class: 'ds-grid' }, inst, ...HY_NUMS.map(([k, lab]) => field(lab, ly, k, { small: true, ph: '—', title: `${k} ${(cat.schema.hybrid_ranges[k] || []).join(' … ')}` })),
         field('Notes it plays', ly, 'pitch_range', { small: true, ph: 'all', title: 'low, high MIDI notes this layer plays (empty = all)' }),
+        field('Vel range', ly, 'vel_range', { small: true, ph: '0, 127', title: 'low, high velocity 0..127' }),
+        field('Vel xfade', ly, 'vel_xfade', { small: true, ph: '—', title: 'low, high velocity fade-in range 0..127' }),
+        field('Env mode', ly, 'env_mode', { small: true, options: ['full', 'attack', 'sustain'] }),
         field('Why this layer', ly, 'why', { type: 'text', wide: true, ph: 'What this layer contributes (the attack, the body, the air…)' })));
     });
     const add = L.length < cat.schema.hybrid_max_layers

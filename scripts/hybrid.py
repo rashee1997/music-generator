@@ -30,11 +30,12 @@ import presets
 KIND = 'hybrids'
 PREFIX = 'hybrid:'
 SOURCES = ('model', 'sf2', 'sfz')
-LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'why'}
+LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'why'}
 TOP_KEYS = {'name', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
             'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', '_source'}
 RANGES = {'gain_db': (-40.0, 12.0), 'transpose': (-36, 36), 'delay_ms': (0.0, 250.0), 'hpf_hz': (20.0, 8000.0), 'lpf_hz': (200.0, 20000.0),
-          'velocity_scale': (0.1, 2.0)}
+          'velocity_scale': (0.1, 2.0), 'attack_ms': (1.0, 2000.0), 'sustain_delay_ms': (0.0, 1000.0)}
+ENV_MODES = ('full', 'attack', 'sustain')
 MAX_LAYERS = 4
 
 
@@ -118,6 +119,12 @@ def problems(p):
         pr = ly.get('pitch_range')
         if pr is not None and not (isinstance(pr, list) and len(pr) == 2 and all(_num(x) for x in pr) and 0 <= pr[0] < pr[1] <= 127):
             out.append(f'{w}.pitch_range must be [low, high] MIDI notes')
+        for vrk in ('vel_range', 'vel_xfade'):
+            vr = ly.get(vrk)
+            if vr is not None and not (isinstance(vr, list) and len(vr) == 2 and all(_num(x) for x in vr) and 0 <= vr[0] <= vr[1] <= 127):
+                out.append(f'{w}.{vrk} must be [low, high] velocities 0..127')
+        if ly.get('env_mode') is not None and ly['env_mode'] not in ENV_MODES:
+            out.append(f'{w}.env_mode must be one of {", ".join(ENV_MODES)}')
         if _num(ly.get('hpf_hz')) and _num(ly.get('lpf_hz')) and ly['hpf_hz'] >= ly['lpf_hz']:
             out.append(f'{w}: hpf_hz must be below lpf_hz')
         if not isinstance(ly.get('why'), str) or len(ly.get('why', '').strip()) < 12:
@@ -184,10 +191,19 @@ def layer_track(tr, ly):
         pr = ly.get('pitch_range')
         if pr and not pr[0] <= p <= pr[1]:
             continue
+        raw_v = float(n.get('v', 80))
+        v127 = raw_v * 127.0 if raw_v <= 1.0 else raw_v
+        vr = ly.get('vel_range')
+        if vr and not vr[0] <= v127 <= vr[1]:
+            continue
         n['p'] = p + int(ly.get('transpose', 0))
-        if 'v' in n and ly.get('velocity_scale') not in (None, 1.0):
-            v = float(n['v'])
-            n['v'] = v * float(ly['velocity_scale']) if v <= 1.0 else int(np.clip(round(v * float(ly['velocity_scale'])), 1, 127))
+        v_scale = float(ly.get('velocity_scale') or 1.0)
+        vx = ly.get('vel_xfade')
+        if vx and vx[1] > vx[0]:
+            t_xf = np.clip((v127 - float(vx[0])) / (float(vx[1]) - float(vx[0])), 0.0, 1.0)
+            v_scale *= float(np.sin(0.5 * np.pi * t_xf))
+        if 'v' in n and v_scale != 1.0:
+            n['v'] = raw_v * v_scale if raw_v <= 1.0 else int(np.clip(round(raw_v * v_scale), 1, 127))
         notes.append(n)
     sub = {k: v for k, v in tr.items() if k not in ('notes', 'instrument', 'sfz', 'register', 'velocity_timbre', 'timbre_dynamics', 'transient_variety')}
     if ly['source'] == 'sfz':
@@ -202,16 +218,42 @@ def layer_track(tr, ly):
 
 
 def treat(y, ly, sr):
-    """A layer's own gain, delay and band limits."""
+    """A layer's own gain, band limits, envelope role (attack/sustain), and sub-sample delay."""
     import dsp
     y = np.asarray(y, dtype=np.float32)
     if ly.get('hpf_hz'):
         y = dsp.slope_filter(y, sr=sr, f=float(ly['hpf_hz']), kind='hp', order=2)
     if ly.get('lpf_hz'):
         y = dsp.slope_filter(y, sr=sr, f=float(ly['lpf_hz']), kind='lp', order=2)
+    env_mode = ly.get('env_mode') or 'full'
+    if env_mode == 'attack' and len(y) > 0:
+        att_n = max(1, int(round(float(ly.get('attack_ms', 120.0)) * sr / 1000.0)))
+        if att_n < len(y):
+            env = np.zeros(len(y), dtype=np.float32)
+            env[:att_n] = np.cos(0.5 * np.pi * np.linspace(0.0, 1.0, att_n, dtype=np.float32))
+            y = y * env[:, None]
+    elif env_mode == 'sustain' and len(y) > 0:
+        del_n = max(1, int(round(float(ly.get('sustain_delay_ms', 60.0)) * sr / 1000.0)))
+        if del_n < len(y):
+            env = np.ones(len(y), dtype=np.float32)
+            env[:del_n] = np.sin(0.5 * np.pi * np.linspace(0.0, 1.0, del_n, dtype=np.float32))
+            y = y * env[:, None]
     y = y * np.float32(10.0 ** (float(ly.get('gain_db', 0.0)) / 20.0))
-    d = int(round(float(ly.get('delay_ms', 0.0)) * sr / 1000.0))
-    return np.pad(y, ((d, 0), (0, 0))) if d > 0 else y
+    delay_ms = float(ly.get('delay_ms', 0.0))
+    if delay_ms > 0.0:
+        d_samp = delay_ms * sr / 1000.0
+        d_int = int(np.floor(d_samp))
+        d_frac = d_samp - d_int
+        y = np.pad(y, ((d_int, 0), (0, 0))) if d_int > 0 else y
+        if d_frac > 1e-4 and len(y) > 4:
+            try:
+                from spatial_hrtf.process import lagrange_delay
+                N_del = max(1, int(np.ceil(d_frac)) + 2)
+                for ch in range(y.shape[1]):
+                    y[:, ch] = np.asarray(lagrange_delay(y[:, ch], N=N_del, delay=d_frac), dtype=np.float32)
+            except Exception:
+                pass
+    return y
 
 
 def mix(parts):

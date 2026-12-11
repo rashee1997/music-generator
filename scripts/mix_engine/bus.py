@@ -105,7 +105,13 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
     send = np.zeros((n, 2), np.float32)
     processed = {}
     own_bus, bus = _hoa_bus(score, bus, sr)
-    STATE['hoa'] = own_bus is not None                  # _place leaves these tracks for the bus to place
+    is_stereo_stage = False
+    if own_bus is None and bus is None and mix_schema.section(mx, 'stereo_stage').get('enabled'):
+        from .stereo_stage import StereoStageBus
+        own_bus = bus = StereoStageBus(mx, _space(), sr)
+        is_stereo_stage = True
+    STATE['hoa'] = own_bus is not None and not is_stereo_stage
+    STATE['stereo_stage'] = is_stereo_stage
     STATE['unplaced'] = bool(getattr(bus, 'unplaced', False)) and own_bus is None   # an immersive bus has its own hand-over
     rcfg = mix_schema.section(mx, 'render')
     import compute
@@ -144,15 +150,31 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         return nm, y, hit
 
     try:
-        if workers > 1 and len(stems) > 1:
+        nstems = len(stems)
+        if workers > 1 and nstems > 1:
             # One stem per thread. The plugins and the filters release the interpreter lock, the context is
             # per-thread (the worker installs the piece's own), and every stem writes only its own entries in
             # STATE, so the result is the same samples as the serial loop, in the same order.
-            from concurrent.futures import ThreadPoolExecutor
-            with ThreadPoolExecutor(max_workers=min(workers, len(stems))) as pool:
-                done = list(pool.map(_work, stems.items()))
+            from concurrent.futures import ThreadPoolExecutor, as_completed
+            done = [None] * nstems
+            items = list(stems.items())
+            with ThreadPoolExecutor(max_workers=min(workers, nstems)) as pool:
+                futs = {pool.submit(_work, it): i for i, it in enumerate(items)}
+                finished = 0
+                for fut in as_completed(futs):
+                    i = futs[fut]
+                    nm, y, hit = fut.result()
+                    done[i] = (nm, y, hit)
+                    finished += 1
+                    tag = 'cache' if hit else 'rendered'
+                    print(f'  [mix] stem {finished}/{nstems}: {nm} ({tag})', flush=True)
         else:
-            done = [_work(item) for item in stems.items()]
+            done = []
+            for i, item in enumerate(stems.items(), 1):
+                nm, y, hit = _work(item)
+                done.append((nm, y, hit))
+                tag = 'cache' if hit else 'rendered'
+                print(f'  [mix] stem {i}/{nstems}: {nm} ({tag})', flush=True)
     finally:
         STATE['hoa'] = False
         STATE['unplaced'] = False
@@ -317,7 +339,10 @@ def mix_and_master(score, stems, out_path, master=True, sr=SR, report=True, ctx=
         raise ValueError('mix_and_master needs at least one stem')
     ctx = _context_for(score, ctx)
     release_stems()                 # a previous piece's stems must not accumulate in one process
+    print(f'  [mix] phase 1/4: mix_stems ({len(stems)} stems)...', flush=True)
     mix = mix_stems(score, stems, sr, ctx)
+    print(f'  [mix] phase 1/4 done: {len(mix)/sr:.1f}s of mix', flush=True)
+    print(f'  [mix] phase 2/4: trim_tail / loop handling...', flush=True)
     loop = score.get('loop_seconds')
     duration = score.get('duration_s') or (score.get('master') or {}).get('duration_s')
     if loop:
@@ -337,6 +362,8 @@ def mix_and_master(score, stems, out_path, master=True, sr=SR, report=True, ctx=
     m['_registers'] = list(((score.get('intent') or {}).get('registers')) or [])      # _master_cfg levels an unprofiled master to its register
     m['_rests'] = score.get('declared_rests')                      # master_chain dips the room under the sheet's declared rests
     m['_sections'] = (score.get('plan') or {}).get('sections')       # master_chain reads it for section_levels and drops it
+    if master:
+        print(f'  [mix] phase 3/4: master_chain (tone, glue, limiter, loudness)...', flush=True)
     out = master_chain(mix, m, sr, ctx) if master else mix
     if not loop:
         out = fades(out, sr, fout=float(_master_cfg(m, _mix()).get('fade_out', 0.6)))
@@ -356,6 +383,7 @@ def mix_and_master(score, stems, out_path, master=True, sr=SR, report=True, ctx=
     if master:             # the ceiling the master chain aimed at, less the write guard, so the written file stays under it
         ceiling_db = (float(_master_cfg(m, _mix()).get('true_peak', -1.5))
                       - float(mix_schema.section(_mix(), 'mastering')['true_peak_write_guard_db']))
+    print(f'  [mix] phase 4/4: finalize_pcm + write ({out_path})...', flush=True)
     out, dtype_subtype = finalize_pcm(out, sr, mm_cfg, ceiling_db=ceiling_db)
     sf.write(out_path, out, sr, subtype=dtype_subtype)
     mm = _mix().get('mastering') or {}

@@ -13,6 +13,7 @@
   "mastering": "starting values, except: highpass_hz 24 and order 1 are the long-standing master high-pass (a higher one removes the sub, knowledgebase/sound-design/low-end-and-virtual-bass.md); the theatrical tone and rest_dip are starting values chosen for a chase cue; the loudness profiles are references/data/master_targets.json",
   "theatrical": "starting values, off by default (references/mixing/theatrical-realism.md)",
   "hollywood_seating": "off unless a preset asks (a section shares one seating instead of per-part pans). Starting values, not a measurement: the seat azimuths and distances follow the Decca-tree stage layout the block's own `note` describes; they are read only when a score or an instrument preset selects the seating.",
+  "stereo_stage": "off by default (2026-12-11): encodes seated stems and image-source early reflections into 1st-order Ambisonics via vendored spaudiopy (spatial_hrtf.sph + spatial_hrtf.room.image_tracks) and decodes to stereo via spatial_hrtf.process.b_to_stereo / virtual mic pair (ortf, blumlein, cardioid, hypercardioid). Scaled by (1 - input_dryness) for recorded_wet SFZ parts.",
   "immersive": "starting values for the ambisonic bus (references/spatial/immersive-spatial.md)",
   "immersive.bass_head": "on by default (2026-12-10): 120 Hz is above the sub band and below the first octave a head shadows; measured through this engine at 60 deg a point source is already 0.97 coherent at 40 Hz and 0.84 at 100 Hz, so sharing the band between the ears changes neither level nor timbre, and it stops a headphone master from carrying a direction the head cannot hear. `gain_db` 0 adds nothing: a headphone render has no room gain. US10503461B2 states the same crossover as binaural metadata.",
   "immersive.hrtf.symmetrise": "off by default (2026-12-10): the bundled FABIAN set is a dummy head whose ears differ by 1.6 dB at 0 deg, so a centred source renders 1.1 dB off-axis. Symmetrising averages each direction with its mirrored one (and each midline direction with its own ear pair), which makes a centre exactly centred. Off keeps every render made before it bit-identical; a new piece should turn it on (scripts/headsets.py --measure reports the balance of a set).",
@@ -600,6 +601,8 @@
    "attack_ms": 40.0,
    "release_ms": 250.0
   },
+  "mid_gain": 1.0,
+  "side_gain": 1.0,
   "converge": {
    "max_iterations": 6,
    "tolerance_lu": 0.3,
@@ -750,6 +753,13 @@
    "percussion": {"azimuth": 0, "distance": 4.0}
   },
   "mic_targets": {"tree": -6, "spot": -12, "room": -18}
+ },
+ "stereo_stage": {
+  "enabled": false,
+  "mic_pair": "ortf",
+  "mic_angle_deg": 110.0,
+  "room_er_scale": 0.45,
+  "pair_width_deg": 24.0
  },
  "sympathetic_resonance": {
   "enabled": false,

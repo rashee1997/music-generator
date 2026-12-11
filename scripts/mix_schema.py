@@ -118,6 +118,9 @@ RANGES = {
     ('lead_carve', 'ratio'): ('num', 1.0, 20.0),
     ('lead_carve', 'threshold_db'): ('db', -60.0, 0.0),
     ('lead_carve', 'attack_ms'): ('num', 0.0, 100.0),
+    ('stereo_stage', 'mic_angle_deg'): ('num', 30.0, 180.0),
+    ('stereo_stage', 'room_er_scale'): ('num', 0.0, 1.0),
+    ('stereo_stage', 'pair_width_deg'): ('num', 0.0, 90.0),
     ('lead_carve', 'release_ms'): ('num', 5.0, 2000.0),
     ('lead_carve', 'mask_floor_db'): ('db', -24.0, 24.0),
     ('lead_carve', 'max_bands'): ('num', 1, 8),
@@ -129,6 +132,8 @@ RANGES = {
     ('mastering', 'crest_floor_db'): ('num', 0.0, 30.0),
     ('mastering', 'true_peak_write_guard_db'): ('num', 0.0, 0.5),
     ('mastering', 'highpass_order'): ('num', 1.0, 6.0),
+    ('mastering', 'mid_gain'): ('num', 0.0, 4.0),
+    ('mastering', 'side_gain'): ('num', 0.0, 4.0),
     ('immersive', 'max_elevation'): ('num', 0.0, 90.0),
     ('immersive', 'min_height_tracks'): ('num', 0.0, 24.0),
     ('immersive', 'order'): ('num', 1.0, 7.0),
@@ -158,6 +163,7 @@ ENUMS = {
     ('lead_carve', 'mode'): ('bands', 'masking'),
     ('mastering', 'standard'): ('ebu_r128', 'atsc_a85', 'aes_td1008', 'spotify'),
     ('automation', 'curve'): ('linear', 'cosine', 'exponential'),
+    ('stereo_stage', 'mic_pair'): ('ortf', 'blumlein', 'cardioid', 'hypercardioid', 'b_to_stereo'),
 }
 COMPUTE_DEVICES = ('auto', 'cpu', 'cuda', 'mps')
 

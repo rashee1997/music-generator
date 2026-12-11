@@ -1,0 +1,45 @@
+{
+  "name": "hollywood_stage",
+  "character": "Wide Decca-tree / ORTF Hollywood scoring stage: encodes seated stems and image-source early reflections into 1st-order Ambisonics via vendored spaudiopy (spatial_hrtf), scales room sends for recorded_wet SFZ parts, and uses adaptive gain staging with masking-driven lead carve.",
+  "gain_staging": {
+    "strategy": "adaptive",
+    "crest_preserve_db": 6.0
+  },
+  "stereo_stage": {
+    "enabled": true,
+    "mic_pair": "ortf",
+    "mic_angle_deg": 110.0,
+    "room_er_scale": 0.45,
+    "pair_width_deg": 24.0
+  },
+  "lead_carve": {
+    "enabled": true,
+    "mode": "masking",
+    "max_bands": 3,
+    "ratio": 2.5,
+    "threshold_db": -22.0
+  },
+  "recorded_wet": {
+    "input_dryness": 0.75,
+    "baked_distance_m": 2.5,
+    "reflection_hpf_hz": 300.0,
+    "reflection_lp_hz": 6000.0
+  },
+  "space": {
+    "send_by_role": {
+      "melody": 0.22,
+      "lead": 0.22,
+      "counter": 0.24,
+      "chord": 0.28,
+      "pad": 0.34,
+      "bass": 0.06,
+      "drum": 0.14,
+      "percussion": 0.18,
+      "default": 0.22
+    }
+  },
+  "mastering": {
+    "profile": "cinematic",
+    "highpass_hz": 24.0
+  }
+}

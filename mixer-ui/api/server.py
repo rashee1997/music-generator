@@ -99,6 +99,7 @@ import compose_tools  # noqa: E402
 import designer  # noqa: E402
 import edits  # noqa: E402
 import fxpanel  # noqa: E402
+import gatepanel  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
@@ -295,6 +296,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, designer.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'versions':
                 return self._send(200, jobs.list_versions(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'gate':
+                return self._send(200, gatepanel.gate_report(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'hollywood-seating':
+                return self._send(200, gatepanel.hollywood_seating(parts[2]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['versions', 'audio']:
                 return self._file(jobs.version_audio_path(parts[2], (q.get('file') or [''])[0]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'compose':

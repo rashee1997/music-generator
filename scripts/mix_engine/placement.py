@@ -231,7 +231,8 @@ def _place(name, x, spec, mx, sr):
     space_arg = refl or sp.get('space') or (_space().get('reflections') if _space_owned_hook(_space()) else None) or 'outdoor_open'
     hrtf_ok = False
     # the ambisonic bus places this track itself (spatial_engine/hoa.py): hand it over unplaced, at its own level
-    on_bus = bool(STATE.get('hoa') and imm and sp.get('binaural') is not False)
+    on_bus = bool((STATE.get('hoa') and imm and sp.get('binaural') is not False)
+                  or (STATE.get('stereo_stage') and sp.get('binaural') is not True))
     if on_bus:                 # no width or widen either: in a 3-D field a stem's width is its pair angle
         x /= np.float32(max(dist, 1.0))
         return np.asarray(x, dtype=np.float32)

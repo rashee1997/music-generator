@@ -224,6 +224,12 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
             inst.notes.append(pretty_midi.Note(velocity=100, pitch=int(ks[art]), start=max(0.0, e['t'] - 0.05), end=e['t'] - 0.01 if e['t'] > 0.06 else 0.01))
             last_art = art
         vel = float(e['v']) * (soft_v if slurred_in[j] else 1.0)
+        kw_note = e.get('kw') if isinstance(e.get('kw'), dict) else {}
+        if kw_note.get('bend_cents'):
+            bc = float(kw_note['bend_cents'])
+            inst.pitch_bends.append(pretty_midi.PitchBend(int(np.clip(round(bc / 200.0 * 8192.0), -8192, 8191)), float(e['t'])))
+        if kw_note.get('cc11') is not None:
+            inst.control_changes.append(pretty_midi.ControlChange(11, int(np.clip(round(float(kw_note['cc11'])), 1, 127)), float(e['t'])))
         if slurred_in[j]:
             pm._slur_onsets.append(float(e['t']))
             if glide_c and glide_s > 0:                    # -20 cents falling to 0 over 40 ms; a bend of +-200 cents is 8192 units
@@ -238,6 +244,7 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
         grid = np.arange(0.0, t_end + 0.01, CC_STEP_S)
         arch = note_arch(ev, ends, nd, grid) if nd is not None and _mono_line(ev, ends) else None
         last = None
+        also_cc1 = bool(blk.get('cc1_crossfade')) and ccn != 1
         for k, t in enumerate(grid):
             level = float(dyn_level(max(0.0, t - lead)))
             if arch is not None:
@@ -245,6 +252,8 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
             v = int(np.clip(round(level * 127.0), 1, 127))
             if v != last:
                 inst.control_changes.append(pretty_midi.ControlChange(ccn, v, float(t)))
+                if also_cc1:
+                    inst.control_changes.append(pretty_midi.ControlChange(1, v, float(t)))
                 last = v
     inst.control_changes.append(pretty_midi.ControlChange(64, 0, t_end + float(blk.get('tail_s', 3.0))))   # sustain-off marker: keeps the render open for the release
     pm.instruments.append(inst)
@@ -328,6 +337,34 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
     pizzicato and tremolo like a real section, on libraries that keep each articulation in its own .sfz (VSCO 2 CE).
     """
     blk = expand_block(blk)
+    div = blk.get('divisi')
+    if isinstance(div, dict) and int(div.get('players', 1)) >= 2:
+        players = min(6, int(div['players']))
+        sp_cents = float(div.get('spread_cents', 6.0))
+        sp_ms = float(div.get('spread_ms', 14.0))
+        sp_vel = float(div.get('vel_spread', 6.0))
+        rng = np.random.default_rng(int(div.get('seed', 17)))
+        base_blk = {k: v for k, v in blk.items() if k != 'divisi'}
+        passes = []
+        for pi in range(players):
+            ev_p = []
+            offs_p = []
+            for idx_e, e in enumerate(ev):
+                dt = float(rng.normal(0.0, sp_ms / 1000.0))
+                t_new = max(0.0, float(e['t']) + dt)
+                dv = float(rng.normal(0.0, sp_vel))
+                dc = float(rng.normal(0.0, sp_cents))
+                kw_p = dict(e.get('kw') or {}) if isinstance(e.get('kw'), dict) else {}
+                kw_p['bend_cents'] = float(kw_p.get('bend_cents', 0.0)) + dc
+                ev_p.append(dict(e, t=t_new, v=float(np.clip(float(e['v']) + dv, 1.0, 127.0)), kw=kw_p))
+                offs_p.append(max(t_new + 0.02, float(offs[idx_e]) + dt))
+            passes.append(render(ev_p, offs_p, tm, base_blk, dyn_level, sr, project, quality, polyphony))
+        n = max((len(p) for p in passes), default=0)
+        y = np.zeros((n, 2), np.float32)
+        gain = np.float32(1.0 / np.sqrt(players))
+        for p in passes:
+            y[:len(p)] += p * gain
+        return y
     arts = blk.get('articulations')
     if arts:
         default = blk.get('articulation_default') or next(iter(arts))

@@ -216,7 +216,43 @@ def apply(stem, inst_cfg, tr, sr, seed=0, events=None):
         y = air_synthesis(y, sr, a.get('hz', 9000.0), a.get('max_lift_db', 1.5), a.get('window_db', 6.0))
     if beh.get('noise'):
         y = noise_layer(y, sr, beh['noise']['kind'], beh['noise']['level_db'], seed)
+    if events and beh.get('micro_variation'):
+        y = micro_variation(y, sr, events, beh['micro_variation'], seed=seed)
     return y
+
+
+def micro_variation(y, sr, events, cfg, seed=0):
+    """Subtle per-note spectral-tilt variation on repeated pitches so 1-layer banks do not machine-gun."""
+    y = np.asarray(y, dtype=np.float32)
+    tilt_db = float((cfg or {}).get('tilt_db', 1.2))
+    if len(y) == 0 or tilt_db <= 0.0 or not events:
+        return y
+    rng = np.random.default_rng((int(seed) ^ 0xA11CE) & 0xFFFFFFFF)
+    ev = sorted((float(e['t']), float(e.get('dur', e.get('d', 0.5))), int(e.get('p', 60)))
+                for e in events if 't' in e)
+    if not ev:
+        return y
+    n = len(y)
+    gain_hi = np.zeros(n, dtype=np.float32)
+    last_p = None
+    repeat_streak = 0
+    for k, (t0, d, p) in enumerate(ev):
+        repeat_streak = repeat_streak + 1 if p == last_p else 0
+        last_p = p
+        if repeat_streak == 0 and not cfg.get('always', False):
+            continue
+        nxt = ev[k + 1][0] if k + 1 < len(ev) else (t0 + d)
+        i0 = int(max(0.0, t0) * sr)
+        i1 = int(min(n / sr, max(t0 + 0.02, nxt)) * sr)
+        if i1 > i0:
+            db = float(rng.uniform(-tilt_db, tilt_db))
+            gain_hi[i0:i1] = float(10.0 ** (db / 20.0)) - 1.0
+    sos = signal.butter(1, 2200.0 / (sr / 2), 'high', output='sos')
+    out = np.array(y, dtype=np.float32, copy=True)
+    for c in range(out.shape[1]):
+        hf = signal.sosfilt(sos, out[:, c]).astype(np.float32)
+        out[:, c] += hf * gain_hi
+    return out
 
 
 def air_synthesis(y, sr, hz=9000.0, max_lift_db=1.5, window_db=6.0):

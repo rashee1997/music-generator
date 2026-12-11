@@ -79,6 +79,8 @@ export const api = {
     return j;
   },
   versions: (id) => call('GET', `/api/project/${id}/versions`),
+  gate: (id) => call('GET', `/api/project/${id}/gate`),
+  hollywoodSeating: (id) => call('GET', `/api/project/${id}/hollywood-seating`),
   tagVersion: (id, body) => call('POST', `/api/project/${id}/versions/tag`, body),
   rollbackVersion: (id, body) => call('POST', `/api/project/${id}/versions/rollback`, body),
   versionAudioUrl: (id, file) => `${base}/api/project/${id}/versions/audio?file=${encodeURIComponent(file)}`,

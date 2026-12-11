@@ -1,0 +1,32 @@
+{
+  "name": "hollywood_brass",
+  "character": "Layered Hollywood brass: VSCO 2 CE French horn provides warm recorded hall body, while a physical trumpet model adds upper-harmonic brass flare at high velocities.",
+  "invention": false,
+  "sustain": true,
+  "range": [41, 84],
+  "layers": [
+    {
+      "name": "horn_body",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "horn",
+      "gain_db": -1.0,
+      "why": "recorded French horn section with natural hall weight"
+    },
+    {
+      "name": "brass_flare",
+      "source": "model",
+      "instrument": "trumpet",
+      "gain_db": -8.0,
+      "hpf_hz": 650.0,
+      "env_mode": "attack",
+      "attack_ms": 140.0,
+      "vel_xfade": [70, 127],
+      "why": "physical lip-reed harmonic flare that cuts through on fortissimo brass hits"
+    }
+  ],
+  "sources": [
+    "VSCO 2 CE (CC0) French horn section.",
+    "Shipped trumpet physical model (lip-reed high-velocity flare)."
+  ]
+}

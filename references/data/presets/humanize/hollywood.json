@@ -1,0 +1,22 @@
+{
+  "name": "hollywood",
+  "character": "Expressive orchestral/cinematic timing and ensemble spread: moderate section asynchrony, phrase-arch breathing, and gentle velocity-duration coupling.",
+  "timing_ms": 11.0,
+  "vel_sigma": 7.0,
+  "dur_sigma": 0.04,
+  "phrase_arch_db": 3.5,
+  "amount_ms": 14.0,
+  "cap_ms": 32.0,
+  "families": {
+    "drums": 0.0,
+    "bass": -0.5,
+    "keys": 0.0,
+    "guitar": 0.15,
+    "pad": 0.35,
+    "strings": 0.5,
+    "winds": 0.35,
+    "brass": 0.25,
+    "vocal": 0.4,
+    "other": 0.2
+  }
+}

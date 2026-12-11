@@ -1068,6 +1068,46 @@ async function main() {
   $('save').addEventListener('click', save); $('render').addEventListener('click', render);
   $('telemetry').addEventListener('click', telemetry);
   $('master').addEventListener('click', () => select(null));
+  $('gatebtn').addEventListener('click', async () => {
+    if (!st.pid) return toast('Open a project first', true);
+    try {
+      const g = await api.gate(st.pid);
+      const sum = g.summary || {};
+      const body = h('div', { class: 'tx-form' },
+        h('p', { class: 'sub' }, g.has_report
+          ? `PASS: ${sum.pass ?? '?'} · WARN: ${sum.warn ?? '?'} · FAIL: ${sum.fail ?? '?'}`
+          : 'No ci_report.json yet (run Render to execute quality_gate.py).'),
+        h('p', { class: 'sub' }, `Installed SFZ libraries: ${(g.sfz_installed || []).join(', ') || 'none'}`),
+        (g.issues || []).length
+          ? h('table', { class: 'tx-table' },
+            h('tr', {}, ...['Row', 'Tier', 'Status', 'Value', 'Limit', 'Detail'].map((x) => h('th', {}, x))),
+            ...g.issues.slice(0, 40).map((r) => h('tr', {},
+              h('td', { class: 'mono' }, r.id),
+              h('td', {}, r.tier ?? '—'),
+              h('td', { style: `color:${r.status === 'FAIL' ? 'var(--bad)' : 'var(--warn)'}` }, r.status),
+              h('td', { class: 'mono' }, r.value ?? '—'),
+              h('td', { class: 'mono' }, r.limit ?? '—'),
+              h('td', {}, r.detail || ''),
+            )))
+          : h('div', { class: 'note ok' }, g.has_report ? 'All gate rows passed.' : ''),
+      );
+      await choose('Quality Gate & SFZ Status', body, [{ label: 'Close', value: null }]);
+    } catch (e) { toast(e.message, true); }
+  });
+  $('hollywoodseat').addEventListener('click', async () => {
+    if (!st.pid || !st.S) return toast('Open a project first', true);
+    try {
+      const r = await api.hollywoodSeating(st.pid);
+      if (!r.count) return toast('No orchestral instrument names matched hollywood_seating.seats', true);
+      remember();
+      for (const [tname, seat] of Object.entries(r.seats)) {
+        const t = st.S.tracks.find((x) => x.name === tname);
+        if (t) edit(t, { spatial: Object.assign({}, valuesOf(t).spatial || {}, seat) }, { rebuild: true });
+      }
+      commit();
+      toast(`Seated ${r.count} track(s) on Hollywood Decca-tree template (click Save to persist)`);
+    } catch (e) { toast(e.message, true); }
+  });
   $('logclose').addEventListener('click', () => { $('logbox').hidden = true; });
   $('export').addEventListener('click', () => { $('filemenu').open = false; if (st.pid) exportMenu(txCb); });
   $('newproject').addEventListener('click', () => { $('filemenu').open = false; newProject(txCb); });

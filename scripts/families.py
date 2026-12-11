@@ -62,7 +62,7 @@ def effective(inst_cfg=None, tr=None):
         out = behaviour(fam)
         out.pop('audit_programs', None)
     for src in (inst_cfg or {}, tr or {}):
-        for k in ('bloom', 'noise', 'flare', 'snap', 'velocity_brightness', 'velocity_attack'):
+        for k in ('bloom', 'noise', 'flare', 'snap', 'velocity_brightness', 'velocity_attack', 'micro_variation'):
             if k in src:
                 v = src[k]
                 out[k] = None if v is None else dict(out.get(k) or {}, **v)

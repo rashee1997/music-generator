@@ -1,0 +1,34 @@
+{
+  "name": "hollywood_strings",
+  "character": "Layered Hollywood string section: VSCO 2 CE violins provide the recorded hall body and articulations, while a physical violin model adds bow-bite transient definition on louder notes.",
+  "invention": false,
+  "sustain": true,
+  "range": [55, 100],
+  "layers": [
+    {
+      "name": "vsco_body",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "violins",
+      "gain_db": -1.0,
+      "env_mode": "sustain",
+      "sustain_delay_ms": 25.0,
+      "why": "recorded chamber violin section with natural hall tail and per-note articulations"
+    },
+    {
+      "name": "bow_bite",
+      "source": "model",
+      "instrument": "violin",
+      "gain_db": -7.5,
+      "hpf_hz": 450.0,
+      "env_mode": "attack",
+      "attack_ms": 95.0,
+      "vel_xfade": [50, 120],
+      "why": "physical bow-string transient layer that sharpens attack on forte passages"
+    }
+  ],
+  "sources": [
+    "VSCO 2 CE (CC0) chamber violins recorded in hall.",
+    "Shipped violin physical model (exciter-resonator bow-friction onset)."
+  ]
+}

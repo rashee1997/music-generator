@@ -415,6 +415,7 @@ def session(pid, score=None):
                      diagnostics=(mix_resolved.get('diagnostics') or {}),
                      mastering={k: v for k, v in (mix_resolved.get('mastering') or {}).items()
                                 if k in ('profile', 'highpass_hz', 'highpass_order', 'tones', 'glue', 'fx', 'profiles')},
+                     stereo_stage=dict(mix_resolved.get('stereo_stage') or {}),
                      immersive={k: (mix_resolved.get('immersive') or {}).get(k)
                                 for k in ('enabled', 'height_by_role', 'max_elevation', 'engine')},
                      sidechain={k: (mix_resolved.get('sidechain') or {}).get(k) for k in ('mode', 'band_hz', 'default_duck_db')},
