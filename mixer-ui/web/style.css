@@ -624,3 +624,13 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 }
 .ds-expr { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 2px 10px; color: #9fe8c8; border-top: 1px dashed #2f3757; padding-top: 3px; margin-top: 2px; }
 .ds-expr .ds-xh { color: var(--sub, #8a93ad); text-transform: uppercase; font-size: 10px; letter-spacing: .05em; }
+
+/* import / export (transfer.js) */
+.tx-form { display: flex; flex-direction: column; gap: 6px; min-width: 420px; max-width: 92vw; max-height: 70vh; overflow: auto; }
+.tx-form label { display: flex; gap: 8px; align-items: center; } .tx-form label > span { width: 90px; color: var(--sub); }
+.tx-table { border-collapse: collapse; font-size: 12px; } .tx-table th { text-align: left; color: var(--sub); font-weight: 400; padding: 2px 6px; }
+.tx-table td { padding: 2px 6px; border-top: 1px solid var(--line); white-space: nowrap; }
+.tx-name { width: 120px; } .tx-inst { width: 140px; } .tx-x { font: 11px ui-monospace, monospace; color: #9fe8c8; }
+.tx-chk { font-size: 12px; } .tx-h { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--sub); margin-top: 6px; }
+.tx-dl { text-align: left; }
+#modal:has(.tx-form) { max-width: 96vw; } .tx-form { min-width: min(980px, 90vw); } .tx-table td.tx-x { white-space: normal; min-width: 210px; }
