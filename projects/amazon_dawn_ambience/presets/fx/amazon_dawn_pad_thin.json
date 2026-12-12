@@ -1,0 +1,27 @@
+{
+  "name": "amazon_dawn_pad_thin",
+  "character": "Buildup thinning for the ethereal pad stem only (Amazon Dawn 0:28-0:56): a wide split-band cut centred on 3.4 kHz that acts only while the pad's upper-mids are loud (max 3 dB), so the pad swell leaves the 2-5 kHz doorway open for birds/crickets instead of crowding it; plus a slight dark tilt about 2.8 kHz. Timed to this piece: pad notes swell at 32-50 s (vel 54/48) inside score sections chorus_rises/full_dawn. Rejected: a static all-piece pad EQ dip (would dull the quiet 2-16 s entries), sidechain ducking from the env stem (no such route in chains.py; the band-limited cut is the available equivalent), and any treatment on the env stem here (its seating is done per-layer in the environment preset).",
+  "provenance": "Authored for this project 2026-12-12 from user instruction: gentle 1.5-3 dB dip around 2-5 kHz on the pad during the 0:30-0:55 buildup. de_esser/tilt_eq defaults and ranges from references/data/presets/fx/effects.json; times from score plan sections and pad note velocities.",
+  "chain": [
+    {
+      "from": 0.0,
+      "to": 1.0,
+      "type": "de_esser",
+      "freq_hz": 3400.0,
+      "q": 0.7,
+      "threshold_db": -28.0,
+      "ratio": 3.0,
+      "release_ms": 120.0,
+      "max_cut_db": 3.0
+    },
+    {
+      "type": "tilt_eq",
+      "tilt_db": -1.2,
+      "pivot_hz": 2800.0
+    }
+  ],
+  "relative": true,
+  "intent": [
+    "dip 2-5kHz on pad stem 0:28-0:56 so pad swell leaves bird band clear"
+  ]
+}

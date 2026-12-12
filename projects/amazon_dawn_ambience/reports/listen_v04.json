@@ -1,0 +1,31 @@
+{
+  "file": "projects/amazon_dawn_ambience/out/amazon_dawn_ambience_v04.wav",
+  "sheet": {},
+  "checks": [
+    {
+      "name": "loudness",
+      "status": "SKIP",
+      "detail": "-16.9 LUFS (no target in the direction sheet)",
+      "target": null
+    },
+    {
+      "name": "true_peak",
+      "status": "PASS",
+      "detail": "-2.5 dBTP, ceiling -1.0",
+      "target": -1.0
+    },
+    {
+      "name": "clipping",
+      "status": "PASS",
+      "detail": "0 samples at full scale",
+      "target": null
+    }
+  ],
+  "notes": {
+    "ears": "Ears off (--no-ears): measurements only; the feel, instrument, pulse, tempo and key checks were not run."
+  },
+  "overall": "SKIP",
+  "lufs": -16.92217241915455,
+  "true_peak": -2.5340792328316457,
+  "dur": 60.69353741496599
+}

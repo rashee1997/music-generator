@@ -1,0 +1,36 @@
+{
+  "name": "amazon_dawn_woody_glue",
+  "character": "Project-authored glue for the v02 woody felt piano ONLY (not shipped verbatim): flat lowpass at 4500 Hz (filter_sweep start=end) so hammer chiff above the bird band is gone; dark soft feedback delay (0.42 s, feedback 0.38, damp 2800 Hz, -16 dB wet) so repeats melt into water/pad; short dark generated tail (decay 1.6 s, predelay 28 ms, damp 3200 Hz, -15 dB wet) seating the piano IN the forest room; tilt -1.5 dB about 3500 Hz. Keyed to woody_felt_piano in mix fx so certified v01 is untouched. Rejected: bright hall defaults (second room over declared forest space), chorus/flanger (electronic wobble vs organic dawn), distortion (grit on single notes).",
+  "provenance": "Authored for this project 2026-12-12 for v02 A/B after v01 certification. Effect param ranges from references/data/presets/fx/effects.json (delay damp_hz, reverb decay_s/predelay/damp). Times: piano notes at 6/18/29/41/52 s in scores/main_score_v02.json; chain runs full piece but only sounds when piano plays.",
+  "chain": [
+    {
+      "type": "filter_sweep",
+      "kind": "lowpass",
+      "f_start_hz": 4500.0,
+      "f_end_hz": 4500.0
+    },
+    {
+      "type": "delay",
+      "time_s": 0.42,
+      "feedback": 0.38,
+      "damp_hz": 2800.0,
+      "wet_db": -16.0
+    },
+    {
+      "type": "reverb",
+      "decay_s": 1.6,
+      "predelay_ms": 28.0,
+      "damp_hz": 3200.0,
+      "wet_db": -15.0
+    },
+    {
+      "type": "tilt_eq",
+      "tilt_db": -1.5,
+      "pivot_hz": 3500.0
+    }
+  ],
+  "relative": true,
+  "intent": [
+    "glue sparse woody piano into dawn ambience: dark delay repeats + dark short tail, highs tilted down so piano never masks birds"
+  ]
+}

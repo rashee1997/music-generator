@@ -1,0 +1,30 @@
+{
+  "name": "amazon_dawn_room_dense",
+  "character": "DENSE room for v02 instruments in chorus_rises (15-35s): longer dark diffuse tail (decay 2.6s, predelay 32ms, damp 3400Hz, -13dB wet) = thick wet canopy around the line, chorus 0.7Hz depth 2.5ms base 18ms wet -14dB for leafy air movement (NOT vibrato wobble on pitch), tilt -1.0dB about 3.2kHz to seat under birds.",
+  "provenance": "Authored for this project 2026-12-12 for v02 large expansion (user: dynamic rooms open/dense/mountain cliffs). Effect ranges from references/data/presets/fx/effects.json. NOT a shipped chain verbatim.",
+  "chain": [
+    {
+      "type": "reverb",
+      "decay_s": 2.6,
+      "predelay_ms": 32.0,
+      "damp_hz": 3400.0,
+      "wet_db": -13.0
+    },
+    {
+      "type": "chorus",
+      "rate_hz": 0.7,
+      "depth_ms": 2.5,
+      "base_ms": 18.0,
+      "wet_db": -14.0
+    },
+    {
+      "type": "tilt_eq",
+      "tilt_db": -1.0,
+      "pivot_hz": 3200.0
+    }
+  ],
+  "relative": true,
+  "intent": [
+    "DENSE room for v02 instruments in chorus_rises (15-35s): longer dark diffuse tail (decay 2.6s, predelay 32ms, damp 3400H"
+  ]
+}

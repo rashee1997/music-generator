@@ -1,0 +1,39 @@
+{
+  "name": "howler_roar",
+  "character": "Distant red howler monkey dawn roar: low harmonic roar with subharmonic growl and breath noise, long bouts, far through trees. Numbers are ESTIMATE from published dawn-chorus timing (roars concentrated 5-7am, peak near 6am) and Guianan red howler bout structure; no recording measured.",
+  "elements": {
+    "roar": {
+      "f0_hz": [[0, 95], [0.25, 130], [0.6, 115], [1, 85]],
+      "ms": [2200, 3400],
+      "harmonics": 8,
+      "rolloff": 1.0,
+      "noise": 0.25,
+      "subharmonic": 0.5,
+      "vibrato_hz": 5.0,
+      "vibrato_cents": 40,
+      "attack": 0.2,
+      "release": 0.45
+    },
+    "bark": {
+      "f0_hz": [[0, 160], [1, 110]],
+      "ms": [220, 380],
+      "harmonics": 7,
+      "rolloff": 1.1,
+      "noise": 0.3,
+      "subharmonic": 0.4,
+      "attack": 0.25,
+      "release": 0.4
+    }
+  },
+  "sequence": [["bark", 2, 4], "roar", ["bark", 1, 3]],
+  "gap_ms": [250, 700],
+  "bouts_per_min": 2.0,
+  "individuals": 2,
+  "individual_spread": 0.05,
+  "tract_cm": 28.0,
+  "sources": [
+    "https://wildambience.com/albums/the-amazon-cuyabeno-dawn — distant howler roars in pre-dawn Cuyabeno recording",
+    "https://www.faunatech.com.au/uploads/backgrounds/Perez-Granados-2020-PAM-of-howler-monkey.pdf — Alouatta caraya roaring concentrated at dawn, peak 6am",
+    "ESTIMATE pitches/durations; not measured from audio"
+  ]
+}

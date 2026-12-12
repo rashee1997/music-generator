@@ -1,0 +1,110 @@
+{
+  "name": "ethereal_choir",
+  "category": "choir_layered",
+  "character": "Ethereal wordless dawn vocals: breathy high oo at quiet entries opening to oh, distant and above the forest, never lyrics. Project override of shipped vocal_choir_cinematic layers retuned for this piece (softer vibrato, no forte tutti). v02.2 organic+loud (user): gain -11->-8.5dB, breathiness up, vibrato depth/delay varied per layer, cohesion lowered for human spread, ensemble voices 10->12.",
+  "sources": [
+    "vocal_choir_cinematic (shipped layered choir, theatrical-realism KB)",
+    "User revision 2026-12-12: ethereal vocals, cinematic full immersive mix",
+    "Played by vocal engine formant synthesis, not samples"
+  ],
+  "vowel": "o",
+  "expression": "cinematic",
+  "gain_db": -8.5,
+  "reverb": 0.55,
+  "spatial": {
+    "azimuth": 0,
+    "elevation": 35,
+    "distance": 9.0,
+    "kind": "spot",
+    "binaural": true
+  },
+  "ensemble": {
+    "voices": 12,
+    "cohesion": 0.32,
+    "layers": [
+      {
+        "name": "air_high",
+        "voices": 4,
+        "select": "highest",
+        "shift": 12,
+        "vowel": "u",
+        "vel": [
+          1,
+          80
+        ],
+        "level_db": -5.0,
+        "pan_width": 0.9,
+        "distance_m": 9.0,
+        "overrides": {
+          "source": {
+            "register": "head",
+            "breathiness": 0.58
+          },
+          "vibrato": {
+            "depth_cents": 9.0,
+            "delay_s": 1.4,
+            "rate_hz": 4.4
+          },
+          "tract": {
+            "formant_scale": 1.12
+          }
+        }
+      },
+      {
+        "name": "women",
+        "voices": 6,
+        "select": "highest",
+        "vowel": "o",
+        "vel": [
+          1,
+          127
+        ],
+        "level_db": 0.0,
+        "pan_width": 0.7,
+        "distance_m": 8.0,
+        "overrides": {
+          "source": {
+            "register": "modal",
+            "breathiness": 0.28
+          },
+          "vibrato": {
+            "depth_cents": 16.0,
+            "delay_s": 0.9,
+            "rate_hz": 5.1
+          }
+        }
+      },
+      {
+        "name": "men_low",
+        "voices": 4,
+        "select": "lowest",
+        "shift": -12,
+        "vowel": "o",
+        "vel": [
+          30,
+          110
+        ],
+        "level_db": -4.0,
+        "pan_width": 0.5,
+        "distance_m": 10.0,
+        "overrides": {
+          "source": {
+            "register": "chest",
+            "breathiness": 0.32
+          },
+          "tract": {
+            "formant_scale": 0.86
+          },
+          "vibrato": {
+            "depth_cents": 12.0,
+            "delay_s": 1.1,
+            "rate_hz": 4.7
+          }
+        }
+      }
+    ]
+  },
+  "dynamics": {
+    "engine": "dsp"
+  }
+}

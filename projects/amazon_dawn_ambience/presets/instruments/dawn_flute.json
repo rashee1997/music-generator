@@ -1,0 +1,184 @@
+{
+  "kind": "instrument",
+  "name": "dawn_flute",
+  "engine": "instrument/2",
+  "family": "blown_reed",
+  "summary": "Project voicing of the shipped flute physics for v02: soft breathy air-jet tone kept LOW in the played register (D4-A4 area, below the pad's top and bird band), breath layer raised so attacks stay whispery, vibrato slower and shallower. Smooth long phrases only - see score. Copies Wolfe/CCRMA sources from shipped preset.",
+  "range": [
+    62,
+    79
+  ],
+  "sustain": true,
+  "articulation": "legato",
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "jet",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 10,
+        "noise_mix": 0.3,
+        "attack": 0.35
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 10,
+          "t60": 0.15,
+          "damp_exp": 0.15,
+          "gain_exp": 0.25
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              2500,
+              900,
+              0.6
+            ],
+            [
+              4200,
+              1600,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 4.6,
+        "cents": 9,
+        "delay_s": 0.55,
+        "ease_s": 0.6
+      },
+      "velocity": {
+        "brightness": 0.22
+      },
+      "control": {
+        "gain_db": [
+          {
+            "kind": "curve",
+            "points": [
+              [
+                0.0,
+                -60.0
+              ],
+              [
+                0.6,
+                -18.0
+              ],
+              [
+                1.2,
+                -4.0
+              ],
+              [
+                1.8,
+                0.0
+              ],
+              [
+                5.6,
+                0.0
+              ],
+              [
+                6.9,
+                -60.0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "breath",
+      "gain_db": -22.0,
+      "excite": {
+        "kind": "noise",
+        "color": "white",
+        "band": [
+          1500,
+          12000
+        ],
+        "attack": 0.25
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            11000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 11.0
+      },
+      "control": {
+        "gain_db": [
+          {
+            "kind": "curve",
+            "points": [
+              [
+                0.0,
+                -60.0
+              ],
+              [
+                0.6,
+                -18.0
+              ],
+              [
+                1.2,
+                -4.0
+              ],
+              [
+                1.8,
+                0.0
+              ],
+              [
+                5.6,
+                0.0
+              ],
+              [
+                6.9,
+                -60.0
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "notes": "A flute has no reed: the air jet itself is the oscillator, crossing the embouchure and striking the labium, and the jet's turbulence is a large share of the sound. noise_mix 0.3 and a separate white breath layer are that physics rather than a decoration; the breath layer is louder when the note is soft (soft_gain_db), which is where a real flute's air is most exposed. An open-open pipe supports all harmonics, so the series is the string law, quiet at the top (gain_exp 0.25 keeps the few strong partials a flute actually has). Vibrato arrives after 300 ms: a flautist does not start a note with it. Project retune: range capped 62-79 (score plays 62-69), vibrato 4.6Hz/9c delay 0.55s, breath -22dB. Static level/EQ live in mix role levels + glue fx, not here (instrument/2 schema).",
+  "sources": [
+    "Wolfe (UNSW), 'Flute acoustics: an introduction': the air jet is disturbed at the embouchure, the wave travels along it and deflects it at the labium; the jet's turbulence is audible in the sound. https://newt.phys.unsw.edu.au/jw/fluteacoustics.html",
+    "de la Cuadra, 'Physics, modeling and simulation in flute-like instruments' (CCRMA): jet deflection, the delay along the jet, and attack transients. https://ccrma.stanford.edu/~pdelac/research/MyPublishedPapers/Thesis.pdf",
+    "Verge et al., 'Sound production in recorderlike instruments. II: a simulation model', JASA: the jet model used here."
+  ],
+  "character": "Ethereal dawn flute: one seamless breath at a time, no tongued attacks in the score (legato notes, gaps are rests with reverb tail). Glue is presets/fx/amazon_dawn_room_open.json (open) and amazon_dawn_room_cliff.json (cliff echo) timed per section, plus the shared forest room send. v02.1 envelope fix (user: abrupt cut-offs do not match ambience): per-voice control curve swells in over ~1.8s and releases over ~1.8s INSIDE the note buffer, so the engine's fixed 30ms sustain gate (instrument_engine/render.py _gate) cuts only near-silence. Exciter attacks slowed (jet 0.35s, breath 0.25s).",
+  "spatial": {
+    "azimuth": 24.0,
+    "elevation": 16.0,
+    "distance": 6.0,
+    "binaural": true,
+    "trajectory": {
+      "start_azimuth": 55.0,
+      "end_azimuth": -35.0,
+      "start_elevation": 28.0,
+      "end_elevation": 10.0,
+      "start_distance": 9.0,
+      "end_distance": 4.5,
+      "doppler": false,
+      "note": "v02 true trajectory (line form: the only form the per_stem stereo/binaural engine delivers without an ambisonic bus; keyframes/mode raise in placement). Azimuth sweep 90deg over ~60s stem = ~1.5deg/s, far under imm.kinematics mover limit 120deg/s. Doppler off: radial speed is tiny and pitch wobble reads electronic on a sustained flute."
+    }
+  }
+}

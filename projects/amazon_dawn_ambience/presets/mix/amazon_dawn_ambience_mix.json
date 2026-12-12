@@ -1,0 +1,228 @@
+{
+  "name": "amazon_dawn_ambience_mix",
+  "character": "Cinematic full-immersive dawn: ambience bed + ethereal wordless choir, one shared forest room, theatrical chain, heights by role (environment canopy, pad choir above), deliverables stereo+binaural+7.1.4+AmbiX+Atmos ADM from same stems. Gentle polish (user 2026-12-12): per-stem dynamic-EQ dips at 3-5k/5-8k, shallow gentle gate denoise stand-in + wide de-esser on master, light 2:1 comp, limiter margin 0.3; no true STFT denoiser exists in engine. v02: woody_felt_piano stem gets amazon_dawn_woody_glue (dark delay+tail, tilt -1.5 @3.5k) keyed by instrument name; v01 has no such track so certified stems unchanged. v02 deliverables stereo+binaural only (immersive_7_1_4/ambix/atmos dropped per user: stereo immersive is enough). v02 EXPANSION: dawn_flute + dawn_strings (synth modelled) long smooth phrases; dynamic rooms by section via timed fx chains keyed synth:dawn_flute/synth:dawn_strings (open 0-15, dense 15-35, cliff-echo 35-50, settle 50-60). Theatrical low_mid attack softened 60->150ms (click margin). v02 guard fix: mastering.true_peak_write_guard_db=0.15 (delivery.true_peak binaural failed at exactly -1.5000 dBTP borderline; write guard now 0.15dB below -1.5 ceiling). v02.2 vocals (user: a little louder + more organic): gain_staging ref_by_role pad -27->-24.5, vocal -21->-19 (shipped defaults in mix_defaults.json; adaptive staging lifts choir ~2.5dB vs bed).",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "note": "list only what differs from references/data/mix_defaults.json; mastering.highpass_hz stays the shipped 24 Hz unless a measured row asks for more",
+  "mastering": {
+    "profile": "default",
+    "standard": null,
+    "highpass_hz": 24.0,
+    "highpass_order": 1,
+    "tones": {
+      "warm": [
+        {
+          "type": "lowshelf",
+          "f": 120,
+          "gain": 0.3,
+          "q": 0.7
+        },
+        {
+          "type": "peak",
+          "f": 2200,
+          "gain": -2.0,
+          "q": 0.8
+        },
+        {
+          "type": "highshelf",
+          "f": 11500,
+          "gain": -4.5,
+          "q": 0.7
+        }
+      ]
+    },
+    "glue": {
+      "threshold_db": -18.0,
+      "ratio": 1.6,
+      "attack_ms": 40.0,
+      "release_ms": 250.0
+    },
+    "fx": [
+      {
+        "chain": "amazon_dawn_soft_polish",
+        "start_s": 0.0,
+        "end_s": 60.0
+      }
+    ],
+    "fallback_limiter": {
+      "margin_db": 0.3,
+      "release_ms": 100.0
+    },
+    "converge": {
+      "max_iterations": 6,
+      "tolerance_lu": 0.3,
+      "step": 0.75,
+      "report_miss_lu": 1.0
+    },
+    "true_peak_write_guard_db": 0.15
+  },
+  "theatrical": {
+    "enabled": true,
+    "low_mid": {
+      "enabled": true,
+      "low_hz": 200,
+      "high_hz": 350,
+      "max_dip_db": 2.0,
+      "range_db": 8.0,
+      "ratio": 2.0,
+      "attack_ms": 150,
+      "release_ms": 350,
+      "knee_db": 6.0
+    },
+    "air": {
+      "enabled": true,
+      "hz": 9000,
+      "max_lift_db": 1.5,
+      "window_db": 6.0
+    },
+    "detail": {
+      "enabled": true,
+      "duck_db": 2.5,
+      "attack_ms": 4,
+      "release_ms": 40,
+      "ref_db": 18
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "height_by_role": {
+      "environment": 40.0,
+      "pad": 30.0,
+      "vocal": 30.0,
+      "texture": 15.0
+    },
+    "max_elevation": 60.0,
+    "min_height_tracks": 1,
+    "hrtf": {
+      "dataset": "",
+      "f_trans_hz": 1500.0,
+      "diffuse_eq": true,
+      "symmetrise": true,
+      "fallback": "analytic"
+    },
+    "bass_head": {
+      "enabled": true,
+      "crossover_hz": 120.0,
+      "gain_db": 0.0
+    },
+    "rotation": {
+      "enabled": true,
+      "yaw_deg": 0.0,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0
+    },
+    "pair": {
+      "width_deg_bed": 40.0,
+      "width_deg_stereo": 12.0
+    },
+    "engine": "per_stem",
+    "order": 5,
+    "stereo_decode": "binaural",
+    "stereo_layout": "stereo_bs775",
+    "decoder": "allrad2"
+  },
+  "dynamics": {
+    "engine": "dsp",
+    "comp": {
+      "thr": -20.0,
+      "ratio": 2.0,
+      "attack": 20.0,
+      "release": 200.0
+    },
+    "dynamic_eq": [
+      {
+        "f": 3873.0,
+        "q": 1.718,
+        "threshold_db": -24.0,
+        "ratio": 3.0,
+        "attack_ms": 8.0,
+        "release_ms": 120.0,
+        "knee_db": 6.0,
+        "gain_db": -0.5
+      },
+      {
+        "f": 6324.6,
+        "q": 1.887,
+        "threshold_db": -26.0,
+        "ratio": 3.0,
+        "attack_ms": 8.0,
+        "release_ms": 120.0,
+        "knee_db": 6.0,
+        "gain_db": -0.5
+      }
+    ]
+  },
+  "fx": {
+    "@pad": [
+      {
+        "chain": "amazon_dawn_pad_thin",
+        "start_s": 28.0,
+        "end_s": 56.0
+      }
+    ],
+    "@environment": [
+      {
+        "type": "tilt_eq",
+        "tilt_db": -2.4,
+        "pivot_hz": 4000.0
+      }
+    ],
+    "woody_felt_piano": [
+      {
+        "chain": "amazon_dawn_woody_glue",
+        "start_s": 0.0,
+        "end_s": 60.0
+      }
+    ],
+    "synth:dawn_flute": [
+      {
+        "chain": "amazon_dawn_room_open",
+        "start_s": 0.0,
+        "end_s": 15.0
+      },
+      {
+        "chain": "amazon_dawn_room_dense",
+        "start_s": 15.0,
+        "end_s": 35.0
+      },
+      {
+        "chain": "amazon_dawn_room_cliff",
+        "start_s": 35.0,
+        "end_s": 50.0
+      },
+      {
+        "chain": "amazon_dawn_room_settle",
+        "start_s": 50.0,
+        "end_s": 60.0
+      }
+    ],
+    "synth:dawn_strings": [
+      {
+        "chain": "amazon_dawn_room_open",
+        "start_s": 0.0,
+        "end_s": 15.0
+      },
+      {
+        "chain": "amazon_dawn_room_dense",
+        "start_s": 15.0,
+        "end_s": 35.0
+      },
+      {
+        "chain": "amazon_dawn_room_cliff",
+        "start_s": 35.0,
+        "end_s": 50.0
+      },
+      {
+        "chain": "amazon_dawn_room_settle",
+        "start_s": 50.0,
+        "end_s": 60.0
+      }
+    ]
+  },
+  "gain_staging": {
+    "ref_by_role": {
+      "pad": -24.5,
+      "vocal": -19.0
+    }
+  }
+}

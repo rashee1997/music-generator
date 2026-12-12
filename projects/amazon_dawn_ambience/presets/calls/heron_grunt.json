@@ -1,0 +1,149 @@
+{
+  "name": "heron_grunt",
+  "character": "Rufescent Tiger-Heron dawn song v4: low ragged roars (sharp attack overshoot 190 Hz drooping to 150 then recovering), accelerating then fading, closing prolonged bellow drooping then rising markedly to 240 Hz. Rough: f0 wander noise, subharmonic period-doubling, 11-15 Hz pulse AM. Bright hollow beak formants 450/1600/2400 Hz.",
+  "elements": {
+    "roar": {
+      "f0_hz": [
+        [
+          0.0,
+          190.0
+        ],
+        [
+          0.18,
+          150.0
+        ],
+        [
+          0.7,
+          160.0
+        ],
+        [
+          1.0,
+          185.0
+        ]
+      ],
+      "ms": [
+        420.0,
+        560.0
+      ],
+      "harmonics": 10,
+      "rolloff": 1.15,
+      "noise": 0.28,
+      "subharmonic": 0.45,
+      "pulse_hz": 14.0,
+      "pulse_duty": 0.62,
+      "vibrato_hz": 17.0,
+      "vibrato_cents": 35.0,
+      "attack": 0.12,
+      "release": 0.38,
+      "level_db": 0.0
+    },
+    "roar_fade": {
+      "f0_hz": [
+        [
+          0.0,
+          200.0
+        ],
+        [
+          0.18,
+          158.0
+        ],
+        [
+          0.7,
+          170.0
+        ],
+        [
+          1.0,
+          192.0
+        ]
+      ],
+      "ms": [
+        380.0,
+        480.0
+      ],
+      "harmonics": 10,
+      "rolloff": 1.2,
+      "noise": 0.32,
+      "subharmonic": 0.45,
+      "pulse_hz": 15.0,
+      "pulse_duty": 0.62,
+      "vibrato_hz": 18.0,
+      "vibrato_cents": 40.0,
+      "attack": 0.12,
+      "release": 0.42,
+      "level_db": -8.0
+    },
+    "bellow": {
+      "f0_hz": [
+        [
+          0.0,
+          175.0
+        ],
+        [
+          0.12,
+          128.0
+        ],
+        [
+          0.5,
+          140.0
+        ],
+        [
+          0.8,
+          175.0
+        ],
+        [
+          1.0,
+          240.0
+        ]
+      ],
+      "ms": [
+        1500.0,
+        1900.0
+      ],
+      "harmonics": 12,
+      "rolloff": 1.1,
+      "noise": 0.22,
+      "subharmonic": 0.35,
+      "pulse_hz": 11.0,
+      "pulse_duty": 0.68,
+      "vibrato_hz": 5.0,
+      "vibrato_cents": 55.0,
+      "attack": 0.18,
+      "release": 0.5,
+      "level_db": -3.0
+    }
+  },
+  "sequence": [
+    [
+      "roar",
+      2,
+      3
+    ],
+    [
+      "roar_fade",
+      2,
+      3
+    ],
+    "bellow"
+  ],
+  "gap_ms": [
+    160.0,
+    380.0
+  ],
+  "bouts_per_min": 1.0,
+  "individuals": 1,
+  "formants_hz": [
+    450.0,
+    1600.0,
+    2400.0
+  ],
+  "formant_q": 3.5,
+  "formant_mix": 0.7,
+  "sources": [
+    "Vorstman guide, Rufescent Tiger-Heron voice: LOW HOLLOW ROARING notes that first accelerate then fade (https://vorstman.com/vogelgids_andw/en/species/rufescent-tiger-heron.html)",
+    "Hilty (2003) via Wikipedia, Tigrisoma lineatum voice: LOW-PITCHED paired hoot; long hoot transcribed ooooooo-ooh RISES MARKEDLY AT THE END; T. lineatum plays ISOLATED ALWAYS-ASCENDING notes (https://en.wikipedia.org/wiki/Rufescent_tiger_heron)",
+    "El Hornero (2015) description of Tigrisoma territorial song: ascending notes ending in a moo-like bellow (https://elhornero.avesargentinas.org.ar/home/article/view/598)",
+    "ESTIMATE: absolute f0 values, durations, pulse rates, level steps - no measured spectrogram values taken; structure cited above.",
+    "User-directed timbre revision 2026-12-12: jitter/subharmonic roughness, brighter 1.5-3 kHz formants (long open beak vs closed snout cavity), sharper glottal closure (low rolloff) + aspiration noise, sharp-attack/droop pitch contour to break flat rhythmic cadence. Engine limits: formants are fixed per call (no within-element sweep); noise is broadband hiss+f0 wander, not bandpass-gated.",
+    "V3 measured dominant 431 Hz (2nd harmonic peak over-boosted by 500 Hz formant + rolloff 0.9); v4 lowers f0 ~25%, rolloff 1.1-1.2, formants 450/1600/2400 Q3.5 mix 0.7 to restore low fundamental dominance while keeping 1.5-3 kHz beak resonance."
+  ]
+}

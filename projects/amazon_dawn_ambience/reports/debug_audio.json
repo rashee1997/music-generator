@@ -1,0 +1,54 @@
+{
+ "stamp": "20261212T200433",
+ "project": "amazon_dawn_ambience",
+ "level": "WARN",
+ "sources": {
+  "score": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\scores\\main_score.json",
+  "gate_data": [
+   "emotion.json",
+   "feedback.json",
+   "level.json",
+   "rows.json",
+   "section_energy.json",
+   "spectrogram.json",
+   "stem_gate.json",
+   "stem_levels.json",
+   "stereo.json",
+   "waveform.json"
+  ],
+  "stems": "2 processed stems from .cache/mix",
+  "master": "out\\_draft_amazon_dawn_ambience.wav",
+  "verdict": "2026-12-12T16:55:42Z"
+ },
+ "binding": [],
+ "advisory": [
+  {
+   "row": "section.energy",
+   "value": 1.0,
+   "unit": "rho"
+  }
+ ],
+ "domains": {
+  "run": [],
+  "skipped": {}
+ },
+ "model": {
+  "first_order": true,
+  "rows": 0,
+  "levers": []
+ },
+ "plan": {
+  "status": "no rows",
+  "worst_safety": null,
+  "deltas": {},
+  "clearing": {},
+  "predicted": {},
+  "conflicts": [],
+  "closed": [],
+  "burned": [],
+  "notes": [],
+  "experiments": []
+ },
+ "forensics": [],
+ "notes": []
+}

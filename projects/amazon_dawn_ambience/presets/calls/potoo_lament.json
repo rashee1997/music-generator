@@ -1,0 +1,17 @@
+{
+  "name": "potoo_lament",
+  "character": "Common potoo haunting song: up to eight plaintive whistled notes progressively dropping in pitch (ESTIMATE contour).",
+  "elements": {
+    "n1": {"f0_hz": [[0, 900], [1, 850]], "ms": [300, 420], "harmonics": 2, "rolloff": 3.0, "attack": 0.25, "release": 0.4},
+    "n2": {"f0_hz": [[0, 800], [1, 740]], "ms": [300, 420], "harmonics": 2, "rolloff": 3.0, "attack": 0.25, "release": 0.4},
+    "n3": {"f0_hz": [[0, 700], [1, 630]], "ms": [320, 460], "harmonics": 2, "rolloff": 3.0, "attack": 0.25, "release": 0.45},
+    "n4": {"f0_hz": [[0, 600], [1, 520]], "ms": [380, 560], "harmonics": 2, "rolloff": 3.0, "attack": 0.25, "release": 0.5}
+  },
+  "sequence": ["n1", "n2", "n3", "n4", "n3", "n2"],
+  "gap_ms": [350, 650],
+  "bouts_per_min": 1.5,
+  "individuals": 1,
+  "sources": [
+    "https://wildambience.com/wildlife-sounds/common-potoo — up to eight whistled notes progressively dropping"
+  ]
+}

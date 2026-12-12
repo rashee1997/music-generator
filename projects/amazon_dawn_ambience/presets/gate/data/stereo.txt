@@ -1,0 +1,5 @@
+windows: 241
+min: -0.141
+median: 0.517
+max: 0.909
+channels: 2

@@ -1,0 +1,32 @@
+{
+  "name": "amazon_dawn_soft_polish",
+  "character": "Gentle polish for Amazon Dawn: a shallow, long-hold downward expander as the gentle spectral-denoi se stand-in the engine provides (no true STFT/Wiener denoiser exists - see fx_plan), plus a wide split-band cut that only acts while 3-8 kHz is loud. Timeline retimed to this piece's sections (first_light 0-15, chorus_rises 15-35, full_dawn 35-50, morning_settles 50-60). Rejected: shipped mix_vocal_air (tilt + tape drive would brighten the bed), high-ratio gating, and a second saturator (one corrective law per part).",
+  "provenance": "Authored for this project 2026-12-12 from user instruction: gentle spectral denoising + dynamic EQ cutting 3-8 kHz harshness + light limiting gets 90% of the way there. Gate/de_esser defaults taken from references/data/presets/fx/effects.json standing values; times from score plan sections.",
+  "chain": [
+    {
+      "type": "gate",
+      "threshold_db": -58.0,
+      "ratio": 2.0,
+      "range_db": 6.0,
+      "attack_ms": 25.0,
+      "hold_ms": 300.0,
+      "release_ms": 600.0,
+      "sidechain_hp_hz": 120.0,
+      "start_s": 0.0,
+      "end_s": 60.0,
+      "edge_ms": 500.0
+    },
+    {
+      "type": "de_esser",
+      "freq_hz": 4900.0,
+      "q": 0.8,
+      "threshold_db": -26.0,
+      "ratio": 3.0,
+      "release_ms": 90.0,
+      "max_cut_db": 4.0,
+      "start_s": 0.0,
+      "end_s": 60.0,
+      "edge_ms": 500.0
+    }
+  ]
+}

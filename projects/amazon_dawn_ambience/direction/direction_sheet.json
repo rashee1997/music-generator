@@ -1,0 +1,210 @@
+{
+  "title": "Amazon Dawn Ambience",
+  "project": "Standalone 60-second ethereal ambience (user-requested music project)",
+  "version": 1,
+  "medium": "installation / listening piece (stereo WAV master)",
+  "brief": "60s ethereal Amazon dawn ambience; REVISED per user: ethereal wordless vocals, river streams running, earth sounds, more native birds/animals, cinematic full immersive, more organic.",
+  "audience": "A listener on headphones or speakers who wants one minute inside an Amazon dawn; assumes no story, only place recognition",
+  "purpose": "Place the listener on a stream bank at first light and let the forest wake around them; nothing musical happens on purpose",
+  "point_of_view": "Standing still at the water's edge, ears open; forbids a narrator, a stepping-forward hero, and any instrument-sized event",
+  "job": [
+    "Establish Amazon dawn in the first 15 seconds (frogs, crickets, owl, streams)",
+    "Let the dawn chorus build underneath the listener's attention, never as a highlight",
+    "Keep wind soft, low-band and intermittent so it reads as passing air, not weather noise",
+    "End settled, not concluded: the place continues past the 60 s cut"
+  ],
+  "story": "Night loosens on a stream bank: frogs fade, songbirds start, the chorus and cicadas rise, the water keeps running, and morning settles in.",
+  "duration_s": 60.0,
+  "in_point_s": 0.0,
+  "out_point_s": 60.0,
+  "ending": "tail_out",
+  "feel": [
+    "calm",
+    "wonder",
+    "hopeful",
+    "dreamy"
+  ],
+  "avoid_feel": [
+    "synthetic",
+    "robotic",
+    "flat",
+    "harsh",
+    "tense"
+  ],
+  "sections": [
+    {
+      "name": "first_light",
+      "start_s": 0.0,
+      "end_s": 15.0,
+      "energy": 0.25,
+      "action": "Still dark at the water; the night layer is loosening",
+      "music": "Frogs, crickets, retiring owl, two streams, first soft wind pass 4-9 s",
+      "role": "place"
+    },
+    {
+      "name": "chorus_rises",
+      "start_s": 15.0,
+      "end_s": 35.0,
+      "energy": 0.5,
+      "action": "First light reaches the canopy; birds start from several places",
+      "music": "Songbirds enter, dawn chorus ramps (dawn_s 38), frogs fall away, wind window 18-27 s",
+      "role": "build"
+    },
+    {
+      "name": "full_dawn",
+      "start_s": 35.0,
+      "end_s": 50.0,
+      "energy": 0.65,
+      "action": "Full dawn in the canopy, cicadas up, water constant",
+      "music": "Full chorus, cicada bed at peak, wind window 40-50 s, streams at both distances",
+      "role": "peak"
+    },
+    {
+      "name": "morning_settles",
+      "start_s": 50.0,
+      "end_s": 60.0,
+      "energy": 0.35,
+      "action": "Nothing concludes; the morning simply continues",
+      "music": "Levels ease down a few dB, drips sparse, no new layer enters",
+      "role": "button"
+    }
+  ],
+  "motifs": [],
+  "instruments": [],
+  "avoid_sounds": [
+    "continuous or high-band wind noise",
+    "forward pop lead or lyrics",
+    "close or loud animal calls",
+    "harsh sibilance"
+  ],
+  "pulse": "none: ambience only, effects_only profile",
+  "tempo_bpm": [
+    60,
+    60
+  ],
+  "key": "D",
+  "mode": "dorian",
+  "energy": 0.45,
+  "space": "amazon_dawn_ambience_room",
+  "hits_at": [],
+  "hits": [],
+  "mix_intent": {
+    "hero": "amazon_dawn",
+    "support": [
+      "ethereal_voices"
+    ],
+    "sits_under": [
+      "amazon_dawn"
+    ],
+    "must_hear": [
+      "river running from 0 s",
+      "first birdsong by 15 s",
+      "ethereal vocals soft, never lyrics",
+      "howler roar distant before 35 s",
+      "frog layer thinning by 35 s",
+      "no wind louder than streams"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -16.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "listening",
+    "output_targets": [
+      "stereo",
+      "binaural",
+      "immersive_7_1_4",
+      "ambix",
+      "atmos_music"
+    ]
+  },
+  "references": [
+    "Terra firme stream-bank dawn chorus (niche partitioning: birds low band, insects high band)",
+    "references/data/presets/environments/amazon_rainforest.json (shipped example, layer vocabulary only; its continuous canopy bed is what this piece deliberately does not copy)"
+  ],
+  "spatial_staging": {
+    "amazon_dawn": {
+      "azimuth": 0.0,
+      "elevation": 10.0,
+      "distance": 8.0,
+      "space": "amazon_dawn_ambience_room"
+    },
+    "ethereal_voices": {
+      "azimuth": 0.0,
+      "elevation": 35.0,
+      "distance": 9.0,
+      "space": "amazon_dawn_ambience_room"
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "why": "Cinematic full immersive per user: stereo certified master plus binaural, 7.1.4, AmbiX order-5, Atmos ADM from same stems; heights by role in mix preset.",
+    "engine": "per_stem",
+    "anchors": [
+      "ethereal_voices above listener"
+    ],
+    "movers": [],
+    "height": {
+      "environment": 40,
+      "pad": 30
+    },
+    "room_changes": [],
+    "must_hear": [
+      "river running throughout",
+      "ethereal oo/oh vocals soft from ~16s",
+      "distant howler roar before chorus peaks",
+      "earth floor felt more than heard"
+    ],
+    "deliverables": [
+      "stereo",
+      "binaural",
+      "immersive_7_1_4",
+      "ambix",
+      "atmos_music"
+    ],
+    "notes": "Layers in presets/environments/amazon_dawn.json; choir in presets/vocals/ethereal_choir.json."
+  },
+  "focus": "environment",
+  "intent": {
+    "emotions": [
+      "calm",
+      "wonder"
+    ],
+    "registers": [
+      "natural"
+    ],
+    "scenes": [
+      "establish"
+    ],
+    "tensions": [],
+    "avoid": [
+      "tense"
+    ]
+  },
+  "piece_type": "amazon_dawn_ambience",
+  "gate_reason": "effects_only clone: an ambience-only piece has no notes, key or melody, so note rows skip and level/layer-balance rows judge it",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "fps": null,
+    "cuts": [],
+    "cut_source": null,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only piece"
+  },
+  "notes": "fx_plan REVISED: amazon_dawn env stem dry (already spatialised per-layer). ethereal_voices: theatrical chain in mix preset + preset reverb 0.55 authored in ethereal_choir.json - one treatment. Rejected: continuous wind chains, drone pad as vocal substitute.\nFX POLISH (user 2026-12-12): amazon_dawn_soft_polish (gate -58/2:1/6dB shallow + de_esser 4900Hz wide max 4dB) on mastering.fx 0-60s; per-stem dynamics.dynamic_eq 3873Hz+6325Hz (-0.5 static, 3:1) + light comp -20/2:1 via mix; choir dynamics engine=dsp. True STFT spectral denoise: NO such effect registered; gate is the documented stand-in, honestly labelled. Light limiting: fallback_limiter margin 0.3/release 100 + light comp; BrickwallLimiter still enforces -1.5 dBTP ceiling."
+}

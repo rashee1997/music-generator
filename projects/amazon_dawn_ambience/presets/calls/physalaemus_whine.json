@@ -1,0 +1,38 @@
+{
+  "name": "physalaemus_whine",
+  "character": "Amazon leaf-litter/stream-bank frog at dawn (Physalaemus ephippifer, Brazilian Amazon): a low whine that rises slightly then falls (\u2248818\u2192840\u2192443 Hz, \u22480.41 s), followed by a short integral run of about 5 dry pulses (chucks) near the end of the drop. Low fundamental, dark harmonics (rolloff 1.1-1.5), no fast AM trill: the pitch sits well below songbird range, which is what stops it reading as birdsong. One male, calling irregularly; a chorus of four is made by the layer's individuals, each pitched a few percent apart.",
+  "elements": {
+    "whine": {
+      "f0_hz": [[0.0, 818.0], [0.2, 840.0], [0.6, 690.0], [1.0, 443.0]],
+      "ms": [400.0, 470.0],
+      "harmonics": 5,
+      "rolloff": 1.1,
+      "noise": 0.02,
+      "attack": 0.25,
+      "release": 0.6,
+      "level_db": 0.0
+    },
+    "chuck": {
+      "f0_hz": [[0.0, 520.0], [1.0, 430.0]],
+      "ms": [28.0, 42.0],
+      "harmonics": 3,
+      "rolloff": 1.5,
+      "attack": 0.25,
+      "release": 0.35,
+      "level_db": -7.0
+    }
+  },
+  "sequence": ["whine", ["chuck", 4, 6]],
+  "gap_ms": [50.0, 90.0],
+  "bouts_per_min": 12.0,
+  "individuals": 4,
+  "individual_spread": 0.05,
+  "temp_ref_c": 24.0,
+  "rate_per_c": 0.0,
+  "sources": [
+    "Kaefer, Erdtmann & Lima (2011), advertisement call of Physalaemus ephippifer from Brazilian Amazonia (Maraca Island Roraima; Monte Alegre Para), via AmphibiaWeb species account: whine-like, ascending then decreasing, followed by a series of about 5 pulses; call lasts 0.41 s, maximum amplitude at 0.1 s then steadily declining; initial frequency averaged 818 Hz, maximum 840 Hz, final 443 Hz. https://amphibiaweb.org/species/3396",
+    "Leptodactylus lithonaetes (Heyer 2005, Venezuela): call 0.62-0.91 s, initial-rise dominant frequency 596-776 Hz, fundamental beginning 462-612 Hz - corroborates the low-leptodactylid band used here. https://repository.si.edu/server/api/core/bitstreams/07e7d52a-d53e-4423-9c0d-d0255bfbfa55/content",
+    "Genus review (Zootaxa 4725, 2020): Physalaemus cuvieri-clade calls are a continuous whine-like emission, fundamental >400 Hz with several S-shaped harmonics - supports the dark harmonic rolloff and the up-then-down contour. https://www.mapress.com/zt/article/view/zootaxa.4725.1.1",
+    "ESTIMATE (not measured): chuck pulse pitch (520->430 Hz), pulse length 28-42 ms, inter-pulse gap 50-90 ms, and the 4-6 pulse count (count from Kaefer et al. ~5). Deliberately NOT modelled: small hylids such as Dendropsophus soaresi (dominant 3.43 kHz, 103 pulses/s,Guimaraes et al. 2025) - real, but at dawn-snippet level they read as bird/insect ticks, which is the confusion being fixed."
+  ]
+}

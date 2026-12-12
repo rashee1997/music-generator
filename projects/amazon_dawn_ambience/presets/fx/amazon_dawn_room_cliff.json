@@ -1,0 +1,37 @@
+{
+  "name": "amazon_dawn_room_cliff",
+  "character": "CLIFF-ECHO room for v02 instruments in full_dawn (35-50s): two dark feedback echoes suggesting rock faces (delay 0.62s fb 0.45 damp 2200Hz wet -11dB; delay 0.95s fb 0.38 damp 1800Hz wet -15dB) over a long dark tail (decay 3.4s, predelay 45ms, damp 2800Hz, -14dB wet), tilt -0.8dB about 3.5kHz. Repeats are dark so they read as distant cliffs, never slapback in the bird band.",
+  "provenance": "Authored for this project 2026-12-12 for v02 large expansion (user: dynamic rooms open/dense/mountain cliffs). Effect ranges from references/data/presets/fx/effects.json. NOT a shipped chain verbatim.",
+  "chain": [
+    {
+      "type": "delay",
+      "time_s": 0.62,
+      "feedback": 0.45,
+      "damp_hz": 2200.0,
+      "wet_db": -11.0
+    },
+    {
+      "type": "delay",
+      "time_s": 0.95,
+      "feedback": 0.38,
+      "damp_hz": 1800.0,
+      "wet_db": -15.0
+    },
+    {
+      "type": "reverb",
+      "decay_s": 3.4,
+      "predelay_ms": 45.0,
+      "damp_hz": 2800.0,
+      "wet_db": -14.0
+    },
+    {
+      "type": "tilt_eq",
+      "tilt_db": -0.8,
+      "pivot_hz": 3500.0
+    }
+  ],
+  "relative": true,
+  "intent": [
+    "CLIFF-ECHO room for v02 instruments in full_dawn (35-50s): two dark feedback echoes suggesting rock faces (delay 0.62s f"
+  ]
+}

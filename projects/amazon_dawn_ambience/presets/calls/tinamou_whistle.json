@@ -1,0 +1,17 @@
+{
+  "name": "tinamou_whistle",
+  "character": "Undulated tinamou dawn whistle: three to four pure far-carrying notes, last rising at the end (whoo-whiu whoo-whoeer). ESTIMATE pitches from published call description; timing dawn/dusk.",
+  "elements": {
+    "note_a": {"f0_hz": [[0, 1150], [1, 1250]], "ms": [260, 380], "harmonics": 2, "rolloff": 2.8, "attack": 0.2, "release": 0.35},
+    "note_b": {"f0_hz": [[0, 1300], [1, 1450]], "ms": [240, 360], "harmonics": 2, "rolloff": 2.8, "attack": 0.2, "release": 0.35},
+    "rise": {"f0_hz": [[0, 1350], [0.7, 1500], [1, 1850]], "ms": [420, 620], "harmonics": 2, "rolloff": 2.8, "attack": 0.15, "release": 0.4}
+  },
+  "sequence": ["note_a", "note_b", "note_a", "rise"],
+  "gap_ms": [180, 320],
+  "bouts_per_min": 3.0,
+  "individuals": 1,
+  "sources": [
+    "https://wildambience.com/wildlife-sounds/undulated-tinamou — three/four notes, final rising, dawn/dusk",
+    "ESTIMATE absolute pitches; shape from description"
+  ]
+}

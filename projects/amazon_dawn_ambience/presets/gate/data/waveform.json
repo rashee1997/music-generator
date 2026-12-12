@@ -1,0 +1,43 @@
+{
+  "duration_s": 60.69353741496599,
+  "sections": [
+    {
+      "name": "first_light",
+      "start_s": 0.0,
+      "end_s": 15.0,
+      "dyn": 0.5
+    },
+    {
+      "name": "chorus_rises",
+      "start_s": 15.0,
+      "end_s": 35.0,
+      "dyn": 0.5
+    },
+    {
+      "name": "full_dawn",
+      "start_s": 35.0,
+      "end_s": 50.0,
+      "dyn": 0.5
+    },
+    {
+      "name": "morning_settles",
+      "start_s": 50.0,
+      "end_s": 60.0,
+      "dyn": 0.5
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "amazon_dawn",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "ethereal_voices",
+      "PASS"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "idea": "A listener stands still on an Amazon stream bank for one minute while night loosens into dawn around them.",
+  "hook": {
+    "track": "amazon_dawn",
+    "at_bar": 1,
+    "shape": "the whole bed starts at once at low level: frogs, crickets, streams and a far owl under still air"
+  },
+  "form": [
+    "first_light: night layers hold, one soft wind pass, streams underneath",
+    "chorus_rises: songbirds enter and the dawn chorus ramps up while frogs thin out",
+    "full_dawn: full chorus and cicadas, both streams running, third wind window",
+    "morning_settles: levels ease a few dB, nothing concludes, the place continues past the cut"
+  ],
+  "orchestration": [
+    "amazon_dawn (env:amazon_dawn) carries everything at low overall level, master -16 LUFS",
+    "stream_close and stream_far run constant underneath at two distances as the floor of the piece",
+    "frogs crickets and owl start present and cross-fade down as songbirds, dawn chorus and cicadas cross-fade up"
+  ],
+  "bold_choices": [
+    {
+      "choice": "Wind exists only in three soft low-band windows with quiet canopy air between them",
+      "why": "The brief forbids always-dynamic single-flow wind and high noise; intermittent passes read as passing air, a bed reads as hiss",
+      "evidence": "canopy_air and leaf_gusts gain_curve windows in presets/environments/amazon_dawn.json"
+    },
+    {
+      "choice": "The dawn is a cross-fade of living layers, not an added swell or drone",
+      "why": "Ethereal and organic comes from frogs thinning as birds and cicadas rise; a tonal bed would be an instrument in disguise",
+      "evidence": "frogs/crickets/owl gain curves fall while songbirds, dawn_chorus dawn_s and cicadas rise in the same preset"
+    },
+    {
+      "choice": "No instruments at all: one env-only track, effects_only gate clone",
+      "why": "The user asked for ambience with no instruments; the engine renders env tracks without any notes so there is no need to disguise ambience as instruments",
+      "evidence": "scores/main_score.json single env:amazon_dawn track, piece_type amazon_dawn_ambience extends effects_only"
+    }
+  ],
+  "generic_version": "A continuous pink-noise wind bed at one level under a few chirps and a pad chord, same loudness start to finish.",
+  "copy_ok": ["amazon_dawn"]
+}

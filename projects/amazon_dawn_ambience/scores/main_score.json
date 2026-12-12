@@ -1,0 +1,164 @@
+{
+  "title": "Amazon Dawn - Ethereal Immersive",
+  "bpm": 60,
+  "ts": [
+    4,
+    4
+  ],
+  "seed": 711,
+  "humanize": "tight",
+  "rubato": 0.0,
+  "wander": 0.0,
+  "ritard": 0.0,
+  "ritard_beats": 1,
+  "key": "D",
+  "mode": "dorian",
+  "space": "amazon_dawn_ambience_room",
+  "mix_preset": "amazon_dawn_ambience_mix",
+  "piece_type": "amazon_dawn_ambience",
+  "intent": {
+    "emotions": [
+      "calm",
+      "wonder"
+    ],
+    "registers": [
+      "natural"
+    ],
+    "scenes": [
+      "establish"
+    ],
+    "tensions": [],
+    "avoid": [
+      "tense"
+    ]
+  },
+  "plan": {
+    "sections": [
+      {
+        "name": "first_light",
+        "start_s": 0.0,
+        "end_s": 15.0
+      },
+      {
+        "name": "chorus_rises",
+        "start_s": 15.0,
+        "end_s": 35.0
+      },
+      {
+        "name": "full_dawn",
+        "start_s": 35.0,
+        "end_s": 50.0
+      },
+      {
+        "name": "morning_settles",
+        "start_s": 50.0,
+        "end_s": 60.0
+      }
+    ]
+  },
+  "master": {
+    "lufs": -16.0,
+    "true_peak": -1.5,
+    "tone": "warm"
+  },
+  "tracks": [
+    {
+      "name": "amazon_dawn",
+      "instrument": "env:amazon_dawn",
+      "role": "environment",
+      "full_length": true,
+      "notes": [
+        {
+          "t": 0.0,
+          "d": 59.0,
+          "p": 60,
+          "v": 80
+        }
+      ]
+    },
+    {
+      "name": "ethereal_voices",
+      "instrument": "ethereal_choir",
+      "role": "pad",
+      "notes": [
+        {
+          "t": 1.5,
+          "d": 14.0,
+          "p": 62,
+          "v": 42
+        },
+        {
+          "t": 1.5,
+          "d": 14.0,
+          "p": 69,
+          "v": 38
+        },
+        {
+          "t": 16.0,
+          "d": 16.0,
+          "p": 64,
+          "v": 48
+        },
+        {
+          "t": 16.0,
+          "d": 16.0,
+          "p": 71,
+          "v": 42
+        },
+        {
+          "t": 32.0,
+          "d": 18.0,
+          "p": 66,
+          "v": 54
+        },
+        {
+          "t": 32.0,
+          "d": 18.0,
+          "p": 74,
+          "v": 48
+        },
+        {
+          "t": 50.0,
+          "d": 9.0,
+          "p": 69,
+          "v": 50
+        },
+        {
+          "t": 50.0,
+          "d": 9.0,
+          "p": 76,
+          "v": 44
+        }
+      ]
+    }
+  ],
+  "dynamics": [
+    [
+      0,
+      0.62
+    ],
+    [
+      15,
+      0.72
+    ],
+    [
+      30,
+      0.86
+    ],
+    [
+      45,
+      0.94
+    ],
+    [
+      60,
+      0.82
+    ]
+  ],
+  "output_targets": [
+    "stereo",
+    "binaural",
+    "immersive_7_1_4",
+    "ambix",
+    "atmos_music"
+  ]
+}

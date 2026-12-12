@@ -1,0 +1,46 @@
+{
+  "name": "emotion_arc",
+  "character": "Sixty seconds on a stream bank as Amazon night loosens into dawn: held, hushed first light, then the bird chorus arriving, a full bright dawn, and a settled non-event morning.",
+  "provenance": "User brief: 60-second ethereal Amazon dawn ambience, no instruments, smooth and organic, no high-noise or single-flow wind, realistic native birds, animals and water streams. Emotion words resolve in references/data/presets/intent/emotions.json; valence/arousal are read from valence_arousal.json by the pipeline, never typed here.",
+  "brief": "make the new music project, create 60 sec ethereal ambience, no instruments. ambience should be smooth organic, dont add high noise winds and winds not always dynamic not single flow, its dawn in amazon, use realistic native birds sound animals and water streams",
+  "research": [
+    "references/spatial/environments-as-presets.md",
+    "references/sound-design/sound-effects.md",
+    "references/data/presets/calls/frog_trill.json",
+    "references/data/presets/calls/songbird_phrase.json",
+    "references/data/presets/calls/owl_hoot.json"
+  ],
+  "sections": [
+    {
+      "section": "first_light",
+      "emotions": [
+        "calm",
+        "mysterious"
+      ],
+      "why": "0-15 s: frogs, crickets and a far owl still hold the clearing, one soft wind pass (4-9 s), streams underneath; nothing is at stake yet"
+    },
+    {
+      "section": "chorus_rises",
+      "emotions": [
+        "hopeful",
+        "wonder"
+      ],
+      "why": "15-35 s: songbirds enter and the dawn chorus ramps up (dawn_s), frogs fall away, second wind window 18-27 s; the place is waking"
+    },
+    {
+      "section": "full_dawn",
+      "emotions": [
+        "wonder"
+      ],
+      "why": "35-50 s: full chorus, cicadas at their peak, both streams present, third soft wind window 40-50 s; vast and unhurried, more space than events"
+    },
+    {
+      "section": "morning_settles",
+      "emotions": [
+        "calm",
+        "dreamy"
+      ],
+      "why": "50-60 s: activity thins without ending, edges soften, wind windows close; the ambience simply continues past the cut"
+    }
+  ]
+}

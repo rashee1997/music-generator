@@ -1,0 +1,30 @@
+{
+  "name": "amazon_dawn_room_settle",
+  "character": "SETTLE room for v02 instruments in morning_settles (50-60s): soft medium tail (decay 1.8s, predelay 26ms, damp 4200Hz, -16dB wet) + one gentle dark echo (0.5s fb 0.32 damp 2400Hz wet -17dB), tilt -0.5dB about 3.5kHz. The rooms have opened and closed; this is the place continuing.",
+  "provenance": "Authored for this project 2026-12-12 for v02 large expansion (user: dynamic rooms open/dense/mountain cliffs). Effect ranges from references/data/presets/fx/effects.json. NOT a shipped chain verbatim.",
+  "chain": [
+    {
+      "type": "reverb",
+      "decay_s": 1.8,
+      "predelay_ms": 26.0,
+      "damp_hz": 4200.0,
+      "wet_db": -16.0
+    },
+    {
+      "type": "delay",
+      "time_s": 0.5,
+      "feedback": 0.32,
+      "damp_hz": 2400.0,
+      "wet_db": -17.0
+    },
+    {
+      "type": "tilt_eq",
+      "tilt_db": -0.5,
+      "pivot_hz": 3500.0
+    }
+  ],
+  "relative": true,
+  "intent": [
+    "SETTLE room for v02 instruments in morning_settles (50-60s): soft medium tail (decay 1.8s, predelay 26ms, damp 4200Hz, -"
+  ]
+}

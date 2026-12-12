@@ -1,0 +1,5 @@
+{
+  "name": "amazon_dawn_ambience",
+  "character": "Ambience only, by the user's explicit brief: no instruments, no notes carry the piece; the forest layers and their balance are the piece, judged by the effects_only rows (level and layer balance apply, note/melody rows skip).",
+  "extends": "effects_only"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "oropendola_liquid",
+  "character": "Russet-backed oropendola liquid melodic phrase (ESTIMATE): descending liquid whistles with bubbling pulse, dawn river edge.",
+  "elements": {
+    "pour": {"f0_hz": [[0, 2400], [0.4, 1900], [1, 1500]], "ms": [280, 420], "harmonics": 3, "rolloff": 2.0, "pulse_hz": 18.0, "pulse_duty": 0.6, "attack": 0.2, "release": 0.4},
+    "gurgle": {"f0_hz": [[0, 1700], [0.5, 2100], [1, 1600]], "ms": [200, 320], "harmonics": 2, "rolloff": 2.2, "pulse_hz": 22.0, "pulse_duty": 0.55, "attack": 0.25, "release": 0.4}
+  },
+  "sequence": ["pour", "gurgle", "pour"],
+  "gap_ms": [120, 260],
+  "bouts_per_min": 5.0,
+  "individuals": 2,
+  "individual_spread": 0.06,
+  "sources": [
+    "https://wildambience.com/albums/the-amazon-cuyabeno-dawn — Russet-backed Oropendolas magical liquid melodic phrases as light brightens"
+  ]
+}

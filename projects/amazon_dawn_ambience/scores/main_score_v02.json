@@ -1,0 +1,283 @@
+{
+  "title": "Amazon Dawn - Ethereal Immersive v02 (woody piano + flute + strings, dynamic rooms)",
+  "bpm": 60,
+  "ts": [
+    4,
+    4
+  ],
+  "seed": 711,
+  "humanize": "tight",
+  "rubato": 0.0,
+  "wander": 0.0,
+  "ritard": 0.0,
+  "ritard_beats": 1,
+  "key": "D",
+  "mode": "dorian",
+  "space": "amazon_dawn_ambience_room",
+  "mix_preset": "amazon_dawn_ambience_mix",
+  "piece_type": "amazon_dawn_ambience",
+  "intent": {
+    "emotions": [
+      "calm",
+      "wonder"
+    ],
+    "registers": [
+      "natural"
+    ],
+    "scenes": [
+      "establish"
+    ],
+    "tensions": [],
+    "avoid": [
+      "tense"
+    ]
+  },
+  "plan": {
+    "sections": [
+      {
+        "name": "first_light",
+        "start_s": 0.0,
+        "end_s": 15.0
+      },
+      {
+        "name": "chorus_rises",
+        "start_s": 15.0,
+        "end_s": 35.0
+      },
+      {
+        "name": "full_dawn",
+        "start_s": 35.0,
+        "end_s": 50.0
+      },
+      {
+        "name": "morning_settles",
+        "start_s": 50.0,
+        "end_s": 60.0
+      }
+    ]
+  },
+  "master": {
+    "lufs": -16.0,
+    "true_peak": -1.5,
+    "tone": "warm",
+    "fade_out": 8.0
+  },
+  "tracks": [
+    {
+      "name": "amazon_dawn",
+      "instrument": "env:amazon_dawn",
+      "role": "environment",
+      "full_length": true,
+      "notes": [
+        {
+          "t": 0.0,
+          "d": 59.0,
+          "p": 60,
+          "v": 80
+        }
+      ]
+    },
+    {
+      "name": "ethereal_voices",
+      "instrument": "ethereal_choir",
+      "role": "pad",
+      "notes": [
+        {
+          "t": 1.5,
+          "d": 14.0,
+          "p": 62,
+          "v": 42
+        },
+        {
+          "t": 1.5,
+          "d": 14.0,
+          "p": 69,
+          "v": 38
+        },
+        {
+          "t": 16.0,
+          "d": 16.0,
+          "p": 64,
+          "v": 48
+        },
+        {
+          "t": 16.0,
+          "d": 16.0,
+          "p": 71,
+          "v": 42
+        },
+        {
+          "t": 32.0,
+          "d": 18.0,
+          "p": 66,
+          "v": 54
+        },
+        {
+          "t": 32.0,
+          "d": 18.0,
+          "p": 74,
+          "v": 48
+        },
+        {
+          "t": 50.0,
+          "d": 9.0,
+          "p": 69,
+          "v": 50
+        },
+        {
+          "t": 50.0,
+          "d": 9.0,
+          "p": 76,
+          "v": 44
+        }
+      ]
+    },
+    {
+      "name": "woody_piano",
+      "instrument": "synth:woody_felt_piano",
+      "role": "melody",
+      "notes": [
+        {
+          "t": 6.0,
+          "d": 3.4,
+          "p": 45,
+          "v": 34
+        },
+        {
+          "t": 18.0,
+          "d": 2.9,
+          "p": 50,
+          "v": 36
+        },
+        {
+          "t": 29.0,
+          "d": 2.9,
+          "p": 54,
+          "v": 38
+        },
+        {
+          "t": 41.0,
+          "d": 2.9,
+          "p": 57,
+          "v": 36
+        },
+        {
+          "t": 52.0,
+          "d": 1.9,
+          "p": 50,
+          "v": 34
+        }
+      ]
+    },
+    {
+      "name": "dawn_flute_trk",
+      "instrument": "synth:dawn_flute",
+      "role": "melody",
+      "notes": [
+        {
+          "t": 3.0,
+          "d": 7.0,
+          "p": 69,
+          "v": 36
+        },
+        {
+          "t": 12.0,
+          "d": 8.0,
+          "p": 66,
+          "v": 38
+        },
+        {
+          "t": 24.0,
+          "d": 9.0,
+          "p": 62,
+          "v": 40
+        },
+        {
+          "t": 36.0,
+          "d": 8.0,
+          "p": 69,
+          "v": 42
+        },
+        {
+          "t": 46.0,
+          "d": 7.0,
+          "p": 66,
+          "v": 38
+        },
+        {
+          "t": 52.0,
+          "d": 6.6,
+          "p": 62,
+          "v": 32
+        }
+      ],
+      "performance": {
+        "legato": {
+          "window_s": 0.3,
+          "articulations": [
+            "legato",
+            "slur"
+          ]
+        }
+      }
+    },
+    {
+      "name": "dawn_strings_trk",
+      "instrument": "synth:dawn_strings",
+      "role": "melody",
+      "notes": [
+        {
+          "t": 17.0,
+          "d": 11.0,
+          "p": 74,
+          "v": 32
+        },
+        {
+          "t": 27.0,
+          "d": 11.0,
+          "p": 81,
+          "v": 36
+        },
+        {
+          "t": 37.0,
+          "d": 11.0,
+          "p": 76,
+          "v": 38
+        },
+        {
+          "t": 47.0,
+          "d": 11.5,
+          "p": 69,
+          "v": 34
+        }
+      ]
+    }
+  ],
+  "dynamics": [
+    [
+      0,
+      0.62
+    ],
+    [
+      15,
+      0.72
+    ],
+    [
+      30,
+      0.86
+    ],
+    [
+      45,
+      0.94
+    ],
+    [
+      60,
+      0.82
+    ]
+  ],
+  "output_targets": [
+    "stereo",
+    "binaural"
+  ],
+  "character": " Ending fix (user: abrupt ending, no fade): master.fade_out=8.0s on score master block - engine applies raised fade over last 8s of delivered file (bus.py fades()). Flute envelope v3 + last note retimed 52+7s so no 30ms gate chop."
+}
