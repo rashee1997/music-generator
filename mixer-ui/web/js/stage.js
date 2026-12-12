@@ -127,7 +127,7 @@ function threeStage(THREE, el, cb, extras = {}) {
   const roomTag = document.createElement('div'); roomTag.className = 'st-room'; roomTag.hidden = true; el.appendChild(roomTag);
   const legend = document.createElement('div'); legend.className = 'st-legend';
   legend.innerHTML = '<span><i class="lg-you"></i>you, facing front</span><span><i class="lg-dot"></i>part (size and glow = level heard now)</span>' +
-    '<span><i class="lg-wave"></i>wave = a note starting</span><span><i class="lg-trail"></i>trail = where it just was</span><span><i class="lg-key"></i>movement key</span>' +
+    '<span><i class="lg-wave"></i>wave = a sudden rise in level (an attack)</span><span><i class="lg-trail"></i>trail = where it just was</span><span><i class="lg-key"></i>movement key</span>' +
     '<span><i class="lg-clash"></i>clash with the part in focus</span><span><i class="lg-ring"></i>metres from you</span>';
   el.appendChild(legend);
   const pref = (k, d) => localStorage.getItem(`stage.${k}`) || d;
@@ -145,7 +145,7 @@ function threeStage(THREE, el, cb, extras = {}) {
   // the look menu: what the stage animates
   const fxBtn = btn('Look ▾', 'What the stage shows while playing', () => { fxMenu.hidden = !fxMenu.hidden; syncMenu.hidden = true; }, 'st-opt');
   const fxMenu = document.createElement('div'); fxMenu.className = 'st-menu'; fxMenu.hidden = true; el.appendChild(fxMenu);
-  const fxItems = [['waves', 'Sound waves', 'A ring leaves a part each time a note starts'], ['trails', 'Motion trails', 'A moving part leaves a fading trail of the last seconds'],
+  const fxItems = [['waves', 'Sound waves', 'A ring leaves a part on each attack (a jump of 5 dB or more in its level)'], ['trails', 'Motion trails', 'A moving part leaves a fading trail of the last seconds'],
     ['rays', 'Direct-sound rays', 'A line from each sounding part to your head, as bright as it is loud'], ['tour', 'Auto orbit', 'The camera circles slowly while playing']];
   for (const [k, txt, title] of fxItems) {
     const lab = document.createElement('label'); lab.title = title;
@@ -497,6 +497,12 @@ function threeStage(THREE, el, cb, extras = {}) {
           if (it.trailN === TRAIL) { P.copyWithin(0, 3); it.trailN--; }
           P[it.trailN * 3] = p.x; P[it.trailN * 3 + 1] = p.y; P[it.trailN * 3 + 2] = p.z; it.trailN++;
         }
+      }
+      if (!live && it.trailN) {                                          // stopped: the trail shrinks away from its tail
+        const drop = Math.min(it.trailN, Math.max(1, Math.round(dt * 90)));
+        it.trailPts.copyWithin(0, drop * 3, it.trailN * 3); it.trailN -= drop;
+        if (!it.trailN) it.trail.geometry.setDrawRange(0, 0);
+        busy = true;
       }
       if (fx.trails && it.trailN) {
         const C = it.trailCol, N = it.trailN;

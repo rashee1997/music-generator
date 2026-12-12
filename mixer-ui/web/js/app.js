@@ -150,16 +150,22 @@ function placeNow(t) {
 // the stage reads the newest entry at or before the heard position.
 const levelHist = [];
 function recordLevels() {
-  const lv = new Map();
+  const p = audio.position();
+  // another project, or a seek back: the stored levels belong to other audio
+  if (levelHist.S !== st.S || (levelHist.length && levelHist[levelHist.length - 1].p > p + 0.05)) { levelHist.length = 0; levelHist.S = st.S; }
+  const lv = new Map(), spk = new Map();
   for (const t of st.S.tracks) lv.set(t.name, audio.levelDb(t.name));
-  levelHist.push({ p: audio.position(), lv });
-  while (levelHist.length > 90) levelHist.shift();
+  if (st.rigName && rigLayout()) for (const s of rigLayout().speakers) spk.set(s.name, audio.speakerDb(s.name));
+  levelHist.push({ p, lv, spk });
+  while (levelHist.length > 300) levelHist.shift();     // ~5 s at 60 fps: longer than any output delay
 }
-function heardLevel(name) {
+function heardEntry() {
   const p = viewPos();
-  for (let i = levelHist.length - 1; i >= 0; i--) if (levelHist[i].p <= p + 1e-4) return levelHist[i].lv.get(name) ?? -100;
-  return levelHist.length ? levelHist[0].lv.get(name) ?? -100 : -100;
+  for (let i = levelHist.length - 1; i >= 0; i--) if (levelHist[i].p <= p + 1e-4) return levelHist[i];
+  return null;                                          // nothing heard yet from what was stored: show silence
 }
+function heardSpeaker(name) { const e = heardEntry(); return e ? e.spk.get(name) ?? audio.speakerDb(name) : -100; }
+function heardLevel(name) { const e = heardEntry(); return e ? e.lv.get(name) ?? -100 : -100; }
 let lastRoom = '', lastPathKey = '';
 function refreshMotion(force) {
   if (!st.S || !stage) return;
@@ -852,7 +858,7 @@ const metro = createMetronome(audio);
 let countInBars = 0; // count-in bars before playback (module: metronome.js)
 function tickTransport(force) {
   if (!st.S) return;
-  const x = audio.position(), b = clock.beat(x), lab = clock.label(b);
+  const x = viewPos(), b = clock.beat(x), lab = clock.label(b);
   if (lab !== lastBar || force) {
     lastBar = lab; $('tbar').textContent = lab;
     const bar = clock.barAt(b); $('tmeter').textContent = `${bar.num}/${bar.den}`;
@@ -1071,14 +1077,15 @@ function tick() {
   }
   if (audio.playing) {
     tick.specPaused = false;
-    if (st.S && (metro.on || countInBars > 0)) metro.tick(clock.beat(t));
+    // the click is made now and then delayed by the output like the music, so it is triggered on the render clock
+    if (st.S && (metro.on || countInBars > 0)) metro.tick(clock.beat(audio.position()));
     timeline.setTime(t);
     if (st.S) recordLevels();
     stage.meters(heardLevel);
     if (stage.tick) stage.tick(t, nowMs);
     if (nowMs - (tick.stageAt || 0) > 32) {
       tick.stageAt = nowMs;
-      if (st.rigName) stage.speakerMeters((n) => audio.speakerDb(n));
+      if (st.rigName) stage.speakerMeters(heardSpeaker);
       const m = audio.masterDb();
       $('meter').style.width = `${Math.max(0, Math.min(100, (m.rms + 50) * 2))}%`;
       $('meter').classList.toggle('hot', m.peak > -1);

@@ -178,6 +178,7 @@ export class AudioEngine {
               if (t) { this._gateChain(t); if (this.playing) this.seek(this.position()); }
             }
           } else if (d.type === 'telemetry') {
+            if (!this.wasm || this.wasm.node !== node) return;     // a replaced engine's late message
             if (d.meters) this.wasmMeters = d.meters;
             // the worklet's playhead at the start of a render quantum, and that quantum's context time: an exact
             // anchor (the message's arrival time would add the main thread's delay to every reading)
@@ -292,7 +293,10 @@ export class AudioEngine {
     const c = this.chains.get(t.name), m = c && c.motion;
     const sent = this.wasmMotion.get(idx);
     if (!m) {
-      if (sent) { this.wasmMotion.delete(idx); this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, clear: true }); }
+      if (sent) {                                    // back to a fixed place: clear the track, then send that place
+        this.wasmMotion.delete(idx); this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, clear: true });
+        this._pushWasmPoses(this.position());
+      }
       return;
     }
     if (sent && sent.m === m && sent.v === m.v) return;
@@ -816,6 +820,7 @@ export class AudioEngine {
     if (c.motion) {                                   // the send follows the path: rebuild its curve with the new level
       c.motion.v = v;
       this._pushWasmMotion(t);
+      if (this.wasm) this._pushWasmPoses(this.position());   // its gain and mute ride on the pose, not the track
       if (this.playing) this.scheduleMotion(c, this.position(), this.ctx.currentTime); else this.holdMotion(this.pos0);
       return;
     }
@@ -1063,7 +1068,9 @@ export class AudioEngine {
 
   pause() {
     if (!this.playing) return;
-    this.pos0 = this.position(); this.playing = false; this.stopSources(); this.holdMotion(this.pos0);
+    // stop where the listener is, not a device buffer ahead of it: the stage and playhead stay put, and Play resumes
+    // from the last moment heard
+    this.pos0 = this.heardPosition(); this.playing = false; this.stopSources(); this.holdMotion(this.pos0);
   }
 
   stop() { this.pause(); this.pos0 = 0; if (this.ctx && this.master) this.holdMotion(0); }
