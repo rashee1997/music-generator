@@ -614,6 +614,9 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 .ds-take { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 4px; }
 .ds-take.cur { background: rgba(143, 155, 255, .12); } .ds-take.ref { box-shadow: inset 2px 0 0 #ffcf7a; }
 .ds-take .ds-tl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-x.on { background: #ffcf7a; color: #0f1220; }
+/* a preview button while its sound plays (■) or renders (…): a click stops it */
+button.playing { background: #173d33; border-color: #3ee0a1; color: #c8ffe9; }
+button.primary.playing { background: #3a2230; border-color: var(--bad); color: #fff; }
 .ds-delta { font-style: normal; color: #ffcf7a; } .ds-vs { color: #ffcf7a; flex-basis: 100%; }
 .ds-kb .k { position: relative; } .ds-kb .k i { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 8px; color: #6b74a0; }
 .ds-kb .k.b i { color: #8f9bff; }
