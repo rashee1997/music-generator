@@ -1,3 +1,11 @@
+---
+title: Hollywood-level scoring with free SFZ, SF2 and hybrids
+summary: The backend order for cinematic and orchestral cues (free SFZ libraries, hybrid presets, SF2 fallback) and how to stage a section from presets rather than code.
+tags: [cinematic, orchestral, sfz, sf2, hybrid, vsco, hollywood, staging]
+load_when:
+  - the brief asks for a cinematic, trailer or orchestral cue
+  - choosing between SFZ libraries, hybrid presets and SF2 for a section
+---
 # Hollywood-Level Scoring with Free SFZ, SF2 & Hybrids
 
 This engine is **preset-driven**. Never hardcode track names, EQ curves, or stage coordinates in Python—declare them in `presets/` and `scores/`.
