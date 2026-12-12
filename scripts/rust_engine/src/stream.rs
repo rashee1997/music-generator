@@ -37,40 +37,41 @@ pub struct BinauralStream {
     hist: Vec<f32>,
     h: Vec<Complex32>,
     freqs: Vec<Complex32>,
-    acc: Vec<Complex32>,
-    col: Vec<f32>,
-    time: Vec<f32>,
     fwd: Arc<dyn RealToComplex<f32>>,
     inv: Arc<dyn ComplexToReal<f32>>,
-    fwd_scratch: Vec<Complex32>,
-    inv_scratch: Vec<Complex32>,
 }
 
 impl BinauralStream {
     /// The `_FieldSink._binaural` block: carried rows + this block, one transform per harmonic,
     /// one accumulator per ear, one inverse transform per ear.
     fn decode_block(&mut self, block: &[f32], n: usize, out: &mut [f32]) {
-        let BinauralStream { k, taps, bins, hist, h, freqs, acc, col, time, fwd, inv, fwd_scratch,
-                             inv_scratch, .. } = self;
-        let (k, taps, bins) = (*k, *taps, *bins);
+        let BinauralStream { k, taps, bins, size, hist, h, freqs, fwd, inv, .. } = self;
+        let (k, taps, bins, size) = (*k, *taps, *bins, *size);
         let carry = taps - 1;
-        // `realfft`'s inverse transform is unnormalised (rustfft scales by N); `np.fft.irfft` divides by
-        // it. The stream must match the Python path, so the 1/N is applied here.
-        let scale = 1.0 / self.size as f32;
-        for ch in 0..k {
-            col.iter_mut().for_each(|v| *v = 0.0);
-            for row in 0..carry {
-                col[row] = hist[row * k + ch];
-            }
-            for row in 0..n {
-                col[carry + row] = block[row * k + ch];
-            }
-            let dst = &mut freqs[ch * bins..(ch + 1) * bins];
-            // a plan error cannot happen: both lengths come from the plan itself
-            fwd.process_with_scratch(col, dst, fwd_scratch)
-                .expect("forward transform of the plan's own size");
-        }
-        for e in 0..2usize {
+        let scale = 1.0 / size as f32;
+        let fwd_scratch_len = fwd.get_scratch_len();
+        freqs
+            .par_chunks_mut(bins)
+            .enumerate()
+            .for_each_init(
+                || (vec![0.0f32; size], vec![Complex32::new(0.0, 0.0); fwd_scratch_len]),
+                |(col, scratch), (ch, dst)| {
+                    col.fill(0.0);
+                    for row in 0..carry {
+                        col[row] = hist[row * k + ch];
+                    }
+                    for row in 0..n {
+                        col[carry + row] = block[row * k + ch];
+                    }
+                    fwd.process_with_scratch(col, dst, scratch)
+                        .expect("forward transform of the plan's own size");
+                },
+            );
+        let inv_scratch_len = inv.get_scratch_len();
+        let decode_ear = |e: usize| -> Vec<f32> {
+            let mut acc = vec![Complex32::new(0.0, 0.0); bins];
+            let mut time = vec![0.0f32; size];
+            let mut scratch = vec![Complex32::new(0.0, 0.0); inv_scratch_len];
             for b in 0..bins {
                 let mut a = Complex32::new(0.0, 0.0);
                 for ch in 0..k {
@@ -78,11 +79,14 @@ impl BinauralStream {
                 }
                 acc[b] = a;
             }
-            inv.process_with_scratch(acc, time, inv_scratch)
+            inv.process_with_scratch(&mut acc, &mut time, &mut scratch)
                 .expect("inverse transform of the plan's own size");
-            for t in 0..n {
-                out[t * 2 + e] = time[carry + t] * scale;
-            }
+            time[carry..carry + n].iter().map(|&v| v * scale).collect()
+        };
+        let (left, right) = rayon::join(|| decode_ear(0), || decode_ear(1));
+        for t in 0..n {
+            out[t * 2] = left[t];
+            out[t * 2 + 1] = right[t];
         }
     }
 }
@@ -111,10 +115,6 @@ impl BinauralStream {
         let mut planner = RealFftPlanner::<f32>::new();
         let fwd = planner.plan_fft_forward(size);
         let inv = planner.plan_fft_inverse(size);
-        let mut fwd_scratch = fwd.make_scratch_vec();
-        let mut inv_scratch = inv.make_scratch_vec();
-        fwd_scratch.clear();
-        inv_scratch.clear();
         Ok(BinauralStream {
             k,
             taps,
@@ -123,13 +123,8 @@ impl BinauralStream {
             hist: vec![0.0f32; (taps - 1) * k],
             h,
             freqs: vec![Complex32::new(0.0, 0.0); k * bins],
-            acc: vec![Complex32::new(0.0, 0.0); bins],
-            col: vec![0.0f32; size],
-            time: vec![0.0f32; size],
             fwd,
             inv,
-            fwd_scratch,
-            inv_scratch,
         })
     }
 
@@ -186,16 +181,17 @@ impl BinauralStream {
             .as_slice()
             .ok_or_else(|| PyValueError::new_err("BinauralStream.push: block is not C-contiguous"))?;
         let mut out = vec![0.0f32; n * 2];
-        self.decode_block(data, n, &mut out);
+        py.allow_threads(|| self.decode_block(data, n, &mut out));
 
-        // carry the last rows of [hist; block] into the next block
+        // carry the last rows of [hist; block] into the next block (zero-alloc)
         let k = self.k;
         let carry = self.taps - 1;
-        let total = carry + n;
-        let mut joined = vec![0.0f32; total * k];
-        joined[..carry * k].copy_from_slice(&self.hist);
-        joined[carry * k..].copy_from_slice(&data[..n * k]);
-        self.hist.copy_from_slice(&joined[(total - carry) * k..]);
+        if n >= carry {
+            self.hist.copy_from_slice(&data[(n - carry) * k..n * k]);
+        } else if n > 0 {
+            self.hist.copy_within(n * k.., 0);
+            self.hist[(carry - n) * k..].copy_from_slice(&data[..n * k]);
+        }
 
         let arr = PyArray2::<f32>::zeros_bound(py, [n, 2], false);
         if n > 0 {
@@ -710,18 +706,11 @@ mod tests {
             }
         }
         let (fwd, inv) = plan(size);
-        let mut fwd_scratch = fwd.make_scratch_vec();
-        let mut inv_scratch = inv.make_scratch_vec();
-        fwd_scratch.clear();
-        inv_scratch.clear();
         BinauralStream {
             k, taps, size, bins, h,
             hist: vec![0.0f32; (taps - 1) * k],
             freqs: vec![Complex32::new(0.0, 0.0); k * bins],
-            acc: vec![Complex32::new(0.0, 0.0); bins],
-            col: vec![0.0f32; size],
-            time: vec![0.0f32; size],
-            fwd, inv, fwd_scratch, inv_scratch,
+            fwd, inv,
         }
     }
 

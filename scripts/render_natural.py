@@ -1695,8 +1695,10 @@ def _track_cache_key(tr, seed, ts, swing, tm, global_dyn, sr, sfpath=None):
     resolved presets and the SoundFont itself. Same score + same project + same code -> same key, any process.
     Stage-5 values (spatial staging, EQ, gain, reverb, pan) are stripped first: re-staging or re-EQing the piece must
     reuse the dry stems, not re-render them."""
+    raw_inst = str(tr.get('instrument', 'piano')).strip().lower()
+    uses_sf2 = not (_is_sfz_track(tr) or raw_inst.startswith(('synth:', 'env:', 'sfx:', 'audio:', 'clone:')))
     sf_id = None
-    if sfpath:
+    if sfpath and uses_sf2:
         try:
             st = os.stat(sfpath)
             sf_id = [os.path.abspath(str(sfpath)), st.st_size, int(st.st_mtime)]
@@ -1728,7 +1730,7 @@ def _render_cached(tr, name, tm, sfpath, global_dyn, cfg, seed, ts, swing):
     meta_path = os.path.splitext(cache_path)[0] + '.report.json'   # the REPORT entry for those bytes (vocal/sfz/env/...)
     if os.path.isfile(cache_path):
         x, file_sr = sf.read(cache_path, dtype='float32', always_2d=True)
-        if file_sr == SR:
+        if file_sr == SR and x.size > 0 and np.all(np.isfinite(x)):
             for _p in (cache_path, meta_path):          # stem_cache.prune deletes oldest-first: a reused stem is the newest
                 try:
                     os.utime(_p, None)
@@ -1990,10 +1992,22 @@ def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
     sfz_jobs = [(i, name, tr) for i, name, tr in marked if _is_sfz_track(tr) and (want is None or name in want)]
     other_jobs = [(i, name, tr) for i, name, tr in marked if not _is_sfz_track(tr) and (want is None or name in want)]
 
+    hp_by_name = {tr.get('name'): float(tr.get('dc_hp_hz') or 0.0) for tr in score.get('tracks', [])}
+    tr_by_name = {tr.get('name'): tr for tr in score.get('tracks', [])}
+    hard_cuts = cut_windows.cuts_of(score)        # the direction sheet's hard cuts, attached by the pipeline; none = no change
+
+    def _finish_one(name, stem):
+        tr = tr_by_name.get(name) or {}
+        out = dsp.trim_digital_lead(dsp.repair_clicks(
+            _dc_block(_align_onset(name, stem, tr, tm, score.get('bpm')),
+                      cutoff_hz=(hp_by_name.get(name) or 5.0), order=(4 if hp_by_name.get(name) else 2))))
+        return _apply_hard_cuts(name, out, tr, tm, hard_cuts)
+
     def _other(job, path=None):
         i, name, tr = job
-        return name, _render_cached(tr, name, tm, path or sfpath, score.get('dynamics'), cfg,
-                                    _track_seed(name, tr, tm, cfg), ts, score.get('swing', 0.5))
+        stem = _render_cached(tr, name, tm, path or sfpath, score.get('dynamics'), cfg,
+                              _track_seed(name, tr, tm, cfg), ts, score.get('swing', 0.5))
+        return name, _finish_one(name, stem)
 
     def _keep(result):
         name, stem = result
@@ -2062,18 +2076,21 @@ def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
         if multi:
             release_synths(path)
     if sfz_jobs:
+        # Free any temporary buffers/synths from other_jobs before launching sfizz_render subprocesses.
+        import resources
+        resources.release_memory()
         # sfizz_render is one independent, CPU-bound subprocess per track with no internal thread flag (confirmed via
         # --help): the only real speedup is running several of these subprocesses at once. Each worker keeps its own
         # tempfile and process, so this is safe; _track_cache_dir() makes a killed/re-run pipeline resume for free.
-        import resources
         workers = resources.sfz_workers(n_jobs=len(sfz_jobs))          # every core while memory allows; MUSICGEN_SFZ_WORKERS overrides
         if verbose:
             print(f'  rendering {len(sfz_jobs)} SFZ track(s) across {workers} parallel worker(s) ...', flush=True)
 
         def _run(job):
             i, name, tr = job
-            return name, _render_cached(tr, name, tm, sfpath, score.get('dynamics'), cfg,
-                                        _track_seed(name, tr, tm, cfg), ts, score.get('swing', 0.5))
+            stem = _render_cached(tr, name, tm, sfpath, score.get('dynamics'), cfg,
+                                  _track_seed(name, tr, tm, cfg), ts, score.get('swing', 0.5))
+            return name, _finish_one(name, stem)
 
         ex = ThreadPoolExecutor(max_workers=workers)
         futs = [ex.submit(_run, job) for job in sfz_jobs]
@@ -2096,31 +2113,6 @@ def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
             raise
         else:
             ex.shutdown(wait=True)
-    # A source whose own sub-sonic sway is above the default 5 Hz (a distant thunder roll is nearly all sub) says so
-    # with `dc_hp_hz` on its track; everything else keeps the shared 5 Hz block.
-    hp_by_name = {tr.get('name'): float(tr.get('dc_hp_hz') or 0.0) for tr in score.get('tracks', [])}
-    tr_by_name = {tr.get('name'): tr for tr in score.get('tracks', [])}
-    hard_cuts = cut_windows.cuts_of(score)        # the direction sheet's hard cuts, attached by the pipeline; none = no change
-
-    def _finish(name):
-        stem = stems.pop(name)                 # dropped as soon as it is processed: the post-pass used to hold a second
-        tr = tr_by_name.get(name) or {}        # full copy of the piece while it rebuilt every stem from the first
-        out = dsp.trim_digital_lead(dsp.repair_clicks(
-            _dc_block(_align_onset(name, stem, tr, tm, score.get('bpm')),
-                      cutoff_hz=(hp_by_name.get(name) or 5.0), order=(4 if hp_by_name.get(name) else 2))))
-        # last, on the final timeline: the lead trim and the onset alignment above move the stem, and a cut is a time
-        return name, _apply_hard_cuts(name, out, tr, tm, hard_cuts)
-
-    names = list(stems)
-    post_workers = _stem_workers(len(names)) if names else 1
-    if post_workers > 1 and len(names) > 1:
-        with ThreadPoolExecutor(max_workers=min(post_workers, len(names))) as ex:
-            for name, out in ex.map(_finish, names):
-                stems[name] = out
-    else:
-        for name in names:
-            n, out = _finish(name)
-            stems[n] = out
     return stems, tm
 
 

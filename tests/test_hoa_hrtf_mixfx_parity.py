@@ -125,6 +125,17 @@ class HoaHrtfMixFxParityTests(unittest.TestCase):
         self.assertEqual(y_eq.shape, x.shape)
         self.assertTrue(np.all(np.isfinite(y_eq)))
 
+    def test_non_sf2_track_cache_key_invariant_to_sfpath(self):
+        import types
+        import render_natural
+        tm = types.SimpleNamespace(secs=np.array([0.0, 0.5, 1.0], dtype=np.float64),
+                                   mood=None, key=None, chord_roots=None,
+                                   asynchrony_sig=None, phase_curves=None)
+        tr_sfz = {'name': 'strings', 'instrument': 'sfz:vsco2_ce:violin', 'notes': []}
+        k1 = render_natural._track_cache_key(tr_sfz, 1, (4, 4), 0.5, tm, None, 44100, sfpath='a.sf2')
+        k2 = render_natural._track_cache_key(tr_sfz, 1, (4, 4), 0.5, tm, None, 44100, sfpath='b.sf2')
+        self.assertEqual(k1, k2)
+
 
 if __name__ == '__main__':
     unittest.main()

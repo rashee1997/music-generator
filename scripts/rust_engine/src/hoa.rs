@@ -13,9 +13,19 @@ use numpy::{
 };
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use rayon::prelude::*;
 
 /// `out[t, k] = s[t] * g[k]` — one fixed-direction source into all harmonics (`hoa.encode`, `g.ndim == 1`).
 pub fn encode_block_into(s: &[f32], g: &[f32], out: &mut [f32], n: usize, k: usize) {
+    if n * k >= 4096 && k > 0 {
+        out.par_chunks_mut(k).enumerate().for_each(|(t, row)| {
+            let st = s[t];
+            for j in 0..k {
+                row[j] = st * g[j];
+            }
+        });
+        return;
+    }
     for t in 0..n {
         let st = s[t];
         let row = &mut out[t * k..(t + 1) * k];
@@ -29,6 +39,21 @@ pub fn encode_block_into(s: &[f32], g: &[f32], out: &mut [f32], n: usize, k: usi
 ///
 /// The inner sum is ascending in `j`, one `+=` at a time, matching the NumPy matmul's order.
 pub fn encode_many_block_into(sig: &[f32], gains: &[f32], out: &mut [f32], n: usize, taps: usize, k: usize) {
+    if n * k >= 4096 && k > 0 {
+        out.par_chunks_mut(k).enumerate().for_each(|(t, row)| {
+            let src = &sig[t * taps..(t + 1) * taps];
+            for j in 0..k {
+                row[j] = 0.0;
+            }
+            for (j, &sv) in src.iter().enumerate() {
+                let g = &gains[j * k..(j + 1) * k];
+                for h in 0..k {
+                    row[h] += sv * g[h];
+                }
+            }
+        });
+        return;
+    }
     for t in 0..n {
         let src = &sig[t * taps..(t + 1) * taps];
         let row = &mut out[t * k..(t + 1) * k];
@@ -56,6 +81,24 @@ pub fn tap_multiply_into(spec: &[Complex32], resp: &[Complex32], prod: &mut [Com
 /// `f` is `(bins, k)`, `h` is `(2, bins, k)`, `y` is `(2, bins)`. The sum over `k` is ascending,
 /// so the result is deterministic and thread-count independent.
 pub fn binaural_block_into(f: &[Complex32], h: &[Complex32], y: &mut [Complex32], bins: usize, k: usize) {
+    if bins * k >= 2048 && bins > 0 {
+        let (y0, y1) = y.split_at_mut(bins);
+        let h0 = &h[..bins * k];
+        let h1 = &h[bins * k..2 * bins * k];
+        let solve = |yo: &mut [Complex32], he: &[Complex32]| {
+            yo.par_iter_mut().enumerate().for_each(|(b, dst)| {
+                let frow = &f[b * k..(b + 1) * k];
+                let hrow = &he[b * k..(b + 1) * k];
+                let mut acc = Complex32::new(0.0, 0.0);
+                for j in 0..k {
+                    acc += frow[j] * hrow[j];
+                }
+                *dst = acc;
+            });
+        };
+        rayon::join(|| solve(y0, h0), || solve(y1, h1));
+        return;
+    }
     for e in 0..2usize {
         let hoff = e * bins * k;
         for b in 0..bins {
@@ -235,6 +278,21 @@ pub fn encode_moving_block<'py>(
         .map_err(|_| PyValueError::new_err("encode_moving_block: output not contiguous"))?;
     let max_i = m - 2;
     let inv_hop = 1.0f64 / (hop as f64);
+    if n * k >= 4096 {
+        out.par_chunks_mut(k).enumerate().for_each(|(t, row)| {
+            let at = ((start + t) as f64) * inv_hop;
+            let idx = (at.floor() as usize).min(max_i);
+            let fr = (at - (idx as f64)).clamp(0.0, 1.0) as f32;
+            let one_m = 1.0f32 - fr;
+            let st = ss[t];
+            let g0 = &gs[idx * k..(idx + 1) * k];
+            let g1 = &gs[(idx + 1) * k..(idx + 2) * k];
+            for j in 0..k {
+                row[j] = st * (g0[j] * one_m + g1[j] * fr);
+            }
+        });
+        return Ok(arr);
+    }
     for t in 0..n {
         let at = ((start + t) as f64) * inv_hop;
         let idx = (at.floor() as usize).min(max_i);

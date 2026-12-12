@@ -6,6 +6,7 @@
 use numpy::{PyArray1, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use rayon::prelude::*;
 
 /// `buf[starts[i] + j] += rows[i, j]` for every frame `i` and tap `j`, in place.
 ///
@@ -48,7 +49,7 @@ pub fn lagrange4_into(x: &[f64], delay: &[f64], out: &mut [f64]) {
         return;
     }
     let last = (n - 3) as f64;
-    for k in 0..n {
+    let eval = |k: usize| -> f64 {
         let mut pos = k as f64 - delay[k];
         if pos < 0.0 {
             pos = 0.0;
@@ -72,7 +73,14 @@ pub fn lagrange4_into(x: &[f64], delay: &[f64], out: &mut [f64]) {
         let w1 = (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0;
         let w2 = -(t + 1.0) * t * (t - 2.0) / 2.0;
         let w3 = (t + 1.0) * t * (t - 1.0) / 6.0;
-        out[k] = w0 * v0 + w1 * v1 + w2 * v2 + w3 * v3;
+        w0 * v0 + w1 * v1 + w2 * v2 + w3 * v3
+    };
+    if n >= 4096 {
+        out.par_iter_mut().enumerate().for_each(|(k, dst)| *dst = eval(k));
+    } else {
+        for k in 0..n {
+            out[k] = eval(k);
+        }
     }
 }
 
@@ -213,16 +221,25 @@ pub fn lagrange4_pos_f64<'py>(
     }
     let max_pos = (n - 1) as f64;
     let max_i0 = n - 3;
-    for k in 0..m {
-        let p = ps[k].clamp(0.0, max_pos);
-        let i0 = (p.floor() as isize).clamp(1, max_i0 as isize) as usize;
-        let t = p - (i0 as f64);
-        let w0 = -t * (t - 1.0) * (t - 2.0) / 6.0;
-        let w1 = (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0;
-        let w2 = -(t + 1.0) * t * (t - 2.0) / 2.0;
-        let w3 = (t + 1.0) * t * (t - 1.0) / 6.0;
-        out[k] = w0 * xs[i0 - 1] + w1 * xs[i0] + w2 * xs[i0 + 1] + w3 * xs[i0 + 2];
-    }
+    py.allow_threads(|| {
+        let eval = |k: usize| -> f64 {
+            let p = ps[k].clamp(0.0, max_pos);
+            let i0 = (p.floor() as isize).clamp(1, max_i0 as isize) as usize;
+            let t = p - (i0 as f64);
+            let w0 = -t * (t - 1.0) * (t - 2.0) / 6.0;
+            let w1 = (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0;
+            let w2 = -(t + 1.0) * t * (t - 2.0) / 2.0;
+            let w3 = (t + 1.0) * t * (t - 1.0) / 6.0;
+            w0 * xs[i0 - 1] + w1 * xs[i0] + w2 * xs[i0 + 1] + w3 * xs[i0 + 2]
+        };
+        if m >= 4096 {
+            out.par_iter_mut().enumerate().for_each(|(k, dst)| *dst = eval(k));
+        } else {
+            for k in 0..m {
+                out[k] = eval(k);
+            }
+        }
+    });
     Ok(PyArray1::from_vec_bound(py, out))
 }
 

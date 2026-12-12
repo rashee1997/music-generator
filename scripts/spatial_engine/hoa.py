@@ -659,6 +659,10 @@ class HoaBus:
         import mix_schema
         w = mix_schema.section(mixer._mix(), 'render').get('mix_workers', 1)
         w = (os.cpu_count() or 1) if w == 'auto' else max(1, int(w))
+        # When Rust rayon kernels are active, each kernel already parallelises across all CPU cores without the GIL;
+        # capping Python workers at 2 avoids 8-16x per-worker RAM duplication and thread-pool oversubscription.
+        if self.decode == 'binaural' and _rust_ops.have('binaural_stream') and _rust_ops.have('encode_moving_block'):
+            w = min(w, 2)
         return int(max(1, min(w, self.workers_that_fit(n))))
 
     def workers_that_fit(self, n, free_bytes=None):

@@ -8,12 +8,46 @@
 use numpy::{PyArray1, PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use rayon::prelude::*;
 
 /// `y = sosfilt(sos, x, axis=0)` for a `(S, 6)` SOS table and an `(N, C)` signal.
 ///
 /// C-contiguous `(N, C)` f64 in, same shape out. Each section runs over the whole signal before
 /// the next (`sosfilt` order), with `zi` carried across samples.
 pub fn sosfilt_axis0(x: &[f64], n: usize, c: usize, sos: &[f64], sections: usize, out: &mut [f64]) {
+    if c >= 2 && n >= 2048 {
+        let cols: Vec<Vec<f64>> = (0..c)
+            .into_par_iter()
+            .map(|ch| {
+                let mut col: Vec<f64> = (0..n).map(|i| x[i * c + ch]).collect();
+                for s in 0..sections {
+                    let b0 = sos[s * 6];
+                    let b1 = sos[s * 6 + 1];
+                    let b2 = sos[s * 6 + 2];
+                    let a0 = sos[s * 6 + 3];
+                    let a1 = sos[s * 6 + 4];
+                    let a2 = sos[s * 6 + 5];
+                    let (b0, b1, b2, a1, a2) = (b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0);
+                    let mut z1 = 0.0f64;
+                    let mut z2 = 0.0f64;
+                    for xi in col.iter_mut() {
+                        let v = *xi;
+                        let yi = b0 * v + z1;
+                        z1 = b1 * v - a1 * yi + z2;
+                        z2 = b2 * v - a2 * yi;
+                        *xi = yi;
+                    }
+                }
+                col
+            })
+            .collect();
+        for (ch, col) in cols.iter().enumerate() {
+            for i in 0..n {
+                out[i * c + ch] = col[i];
+            }
+        }
+        return;
+    }
     out[..n * c].copy_from_slice(&x[..n * c]);
     for s in 0..sections {
         let b0 = sos[s * 6];

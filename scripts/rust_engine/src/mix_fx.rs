@@ -196,6 +196,43 @@ pub fn apply_noise_gate_inplace(
     }
 }
 
+fn apply_biquads_parallel(buf: &mut [f64], n: usize, c: usize, filters: &[Biquad]) {
+    if filters.is_empty() || n == 0 || c == 0 {
+        return;
+    }
+    if c >= 2 && n >= 2048 {
+        let cols: Vec<Vec<f64>> = (0..c)
+            .into_par_iter()
+            .map(|ch| {
+                let mut col: Vec<f64> = (0..n).map(|i| buf[i * c + ch]).collect();
+                for f in filters {
+                    let mut z1 = 0.0f64;
+                    let mut z2 = 0.0f64;
+                    for xi in col.iter_mut() {
+                        let x = *xi;
+                        let y = f.b0 * x + z1;
+                        z1 = f.b1 * x - f.a1 * y + z2;
+                        z2 = f.b2 * x - f.a2 * y;
+                        *xi = y;
+                    }
+                }
+                col
+            })
+            .collect();
+        for (ch, col) in cols.iter().enumerate() {
+            for i in 0..n {
+                buf[i * c + ch] = col[i];
+            }
+        }
+    } else {
+        for f in filters {
+            for ch in 0..c {
+                f.process_channel(buf, n, c, ch);
+            }
+        }
+    }
+}
+
 /// Apply RBJ EQ bands `(kind, f0, gain_db, q)` in `f64` DF2T, returning `(N, C) f32`.
 #[pyfunction]
 pub fn rbj_biquad_chain_f32<'py>(
@@ -217,11 +254,7 @@ pub fn rbj_biquad_chain_f32<'py>(
         .collect();
     let mut buf: Vec<f64> = xs.iter().map(|&v| v as f64).collect();
     py.allow_threads(|| {
-        for f in &filters {
-            for ch in 0..c {
-                f.process_channel(&mut buf, n, c, ch);
-            }
-        }
+        apply_biquads_parallel(&mut buf, n, c, &filters);
     });
     let mut rw = arr.try_readwrite()?;
     let out = rw.as_slice_mut()?;
@@ -254,11 +287,7 @@ pub fn stem_chain_f32<'py>(
         .collect();
     let mut buf: Vec<f64> = xs.iter().map(|&v| v as f64).collect();
     py.allow_threads(|| {
-        for f in &filters {
-            for ch in 0..c {
-                f.process_channel(&mut buf, n, c, ch);
-            }
-        }
+        apply_biquads_parallel(&mut buf, n, c, &filters);
         if let Some((thr, ratio, atk, rel)) = comp {
             apply_compressor_inplace(&mut buf, n, c, thr, ratio, atk, rel, sr);
         }
