@@ -132,15 +132,45 @@ function pathOfTrack(t) {
   return fn;
 }
 function scenesNow() { return editedScenes((st.S && st.S.space && st.S.space.scenes) || [], st.ab ? {} : st.sceneEdits); }
+// What the screen shows follows what is HEARD: while playing, the song position at the moment the speakers play
+// (the render position less the output latency), read once per animation frame so every view agrees.
+let heardAt = -1, heardPos = 0;
+function viewPos() {
+  if (!audio.playing) return audio.position();
+  const now = performance.now();
+  if (now !== heardAt) { heardAt = now; heardPos = audio.heardPosition(now); }
+  return heardPos;
+}
 function placeNow(t) {
   const p = pathOfTrack(t);
-  return p ? p(audio.position()) : (valuesOf(t).spatial || {});
+  return p ? p(viewPos()) : (valuesOf(t).spatial || {});
 }
+// The levels the stage draws, delayed to what is heard: analysers and the engine's meters read the audio as it is
+// rendered, a device buffer before the listener hears it. Each frame stores the levels with the render position and
+// the stage reads the newest entry at or before the heard position.
+const levelHist = [];
+function recordLevels() {
+  const p = audio.position();
+  // another project, or a seek back: the stored levels belong to other audio
+  if (levelHist.S !== st.S || (levelHist.length && levelHist[levelHist.length - 1].p > p + 0.05)) { levelHist.length = 0; levelHist.S = st.S; }
+  const lv = new Map(), spk = new Map();
+  for (const t of st.S.tracks) lv.set(t.name, audio.levelDb(t.name));
+  if (st.rigName && rigLayout()) for (const s of rigLayout().speakers) spk.set(s.name, audio.speakerDb(s.name));
+  levelHist.push({ p, lv, spk });
+  while (levelHist.length > 300) levelHist.shift();     // ~5 s at 60 fps: longer than any output delay
+}
+function heardEntry() {
+  const p = viewPos();
+  for (let i = levelHist.length - 1; i >= 0; i--) if (levelHist[i].p <= p + 1e-4) return levelHist[i];
+  return null;                                          // nothing heard yet from what was stored: show silence
+}
+function heardSpeaker(name) { const e = heardEntry(); return e ? e.spk.get(name) ?? audio.speakerDb(name) : -100; }
+function heardLevel(name) { const e = heardEntry(); return e ? e.lv.get(name) ?? -100 : -100; }
 let lastRoom = '', lastPathKey = '';
 function refreshMotion(force) {
   if (!st.S || !stage) return;
   // the room drawn is the room heard: the scenes blended with the weights the convolvers crossfade with, every frame
-  const sc = scenesNow(), pos = audio.position(), roomKey = `${pos}|${force ? Math.random() : ''}`;
+  const sc = scenesNow(), pos = viewPos(), roomKey = `${pos}|${force ? Math.random() : ''}`;
   if (roomKey !== lastRoom) { stage.setRoom(hoa() && sc.length && sc[0].geometry ? blendScene(sc, pos) : null); lastRoom = roomKey; }
   const key = JSON.stringify([st.selected, st.ab, Object.fromEntries(st.S.tracks.filter((t) => t.motion).map((t) => [t.name, valuesOf(t).keys]))]);
   if (force || key !== lastPathKey) {
@@ -828,7 +858,7 @@ const metro = createMetronome(audio);
 let countInBars = 0; // count-in bars before playback (module: metronome.js)
 function tickTransport(force) {
   if (!st.S) return;
-  const x = audio.position(), b = clock.beat(x), lab = clock.label(b);
+  const x = viewPos(), b = clock.beat(x), lab = clock.label(b);
   if (lab !== lastBar || force) {
     lastBar = lab; $('tbar').textContent = lab;
     const bar = clock.barAt(b); $('tmeter').textContent = `${bar.num}/${bar.den}`;
@@ -1027,11 +1057,13 @@ function updateBar() {
 }
 
 function tick() {
-  const t = audio.position(), nowMs = performance.now();
+  const t = viewPos(), nowMs = performance.now();
   $('time').textContent = fmt(t);
   if (st.S && (audio.playing || t !== tick.last)) {
     tick.last = t;
-    if (nowMs - (tick.motionAt || 0) > 32) { tick.motionAt = nowMs; refreshMotion(); }
+    // the stage moves every frame while playing (positions are read at the heard time, so motion is smooth and
+    // locked to the sound); paused, a scrub is followed at most every 32 ms
+    if (audio.playing || nowMs - (tick.motionAt || 0) > 32) { tick.motionAt = nowMs; refreshMotion(); }
     tickTransport(); if (editor && view.dock && view.tab === 'editor') editor.draw();
   }
   if (audio.playing) tick.activeUntil = nowMs + 1200;
@@ -1045,12 +1077,15 @@ function tick() {
   }
   if (audio.playing) {
     tick.specPaused = false;
-    if (st.S && (metro.on || countInBars > 0)) metro.tick(clock.beat(t));
+    // the click is made now and then delayed by the output like the music, so it is triggered on the render clock
+    if (st.S && (metro.on || countInBars > 0)) metro.tick(clock.beat(audio.position()));
     timeline.setTime(t);
+    if (st.S) recordLevels();
+    stage.meters(heardLevel);
+    if (stage.tick) stage.tick(t, nowMs);
     if (nowMs - (tick.stageAt || 0) > 32) {
       tick.stageAt = nowMs;
-      stage.meters((n) => audio.levelDb(n));
-      if (st.rigName) stage.speakerMeters((n) => audio.speakerDb(n));
+      if (st.rigName) stage.speakerMeters(heardSpeaker);
       const m = audio.masterDb();
       $('meter').style.width = `${Math.max(0, Math.min(100, (m.rms + 50) * 2))}%`;
       $('meter').classList.toggle('hot', m.peak > -1);
@@ -1094,8 +1129,12 @@ async function togglePlay() {
 }
 
 async function main() {
+  audio.avOffsetMs = Number(localStorage.getItem('stage.avOffsetMs')) || 0;
   stage = await createStage($('stage'), {
     onSelect: (t) => select(t),
+    avOffset: () => audio.avOffsetMs,
+    setAvOffset: (ms) => { audio.avOffsetMs = ms; localStorage.setItem('stage.avOffsetMs', String(ms)); },
+    latencyMs: () => audio.latencyMs(),
     onMove: (t, sp) => {
       const keys = pathOfTrack(t) ? editedKeys(t.motion, valuesOf(t).keys) : [];
       if (keys.length) {                    // a moving part: the drag moves the key nearest the playhead, heard at that key
@@ -1119,7 +1158,7 @@ async function main() {
       const v = tr ? valuesOf(tr) : null;
       const sp = tr ? placeNow(tr) : null;
       return {
-        S: st.S, selected: st.selected, mess: st.M, playing: audio.playing, time: audio.position(),
+        S: st.S, selected: st.selected, mess: st.M, playing: audio.playing, time: viewPos(),
         rigLabel: rigLayout() ? rigLayout().label : '',
         trackInfo: tr ? {
           name: tr.name,
