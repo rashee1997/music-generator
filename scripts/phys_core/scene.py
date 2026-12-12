@@ -53,15 +53,15 @@ if _SCRIPTS not in sys.path:
 
 import sound_model
 
-from . import calibrate, geometry, materials, propagate, render
+from . import calibrate, controls, geometry, materials, mechanisms, motion, propagate, render
 
 SR = sound_model.SR
 SCHEMA_VERSION = 2
 
 LIVE = ('seconds', 'voices', 'note', 'free', 'calibration',
-        'materials', 'objects', 'sources', 'timeline', 'propagation', 'spatial')
+        'materials', 'objects', 'sources', 'timeline', 'propagation', 'spatial', 'motion')
 PROPAGATION_KEYS = ('distance_m', 'atmosphere', 'canopy_density', 'ground_gain', 'ground_delay_ms', 'ground_cutoff_hz',
-                    'occluder')
+                    'occluder', 'outdoor')
 OCCLUDER_KEYS = ('material', 'thickness_m', 'edge_offset_m', 'coverage', 'transmission', 'distance_m')
 SPATIAL_KEYS = ('azimuth', 'elevation', 'distance_m')
 SOURCE_KEYS = ('mechanism', 'speed_m_s', 'corner_hz', 'intensity', 'band_low', 'band_high')
@@ -71,6 +71,7 @@ ACTION_KEYS = ('at', 'after', 'offset', 'for', 'duration_s', 'interaction', 'tar
                'strain', 'creep', 'brittle', 'fragments', 'piece_count', 'settle', 'settle_s', 'settle_rate_hz',
                'cadence_spm', 'leaf_count', 'corner_hz', 'intensity', 'crack_pitch', 'modes', 'material', 'geometry',
                'grain_rate_hz', 'contact_hz', 'note')
+ACTION_KEYS = tuple(dict.fromkeys(ACTION_KEYS + mechanisms.KEYS))
 
 
 def model_of(scene):
@@ -81,7 +82,7 @@ def model_of(scene):
 # A mechanism that keeps sounding for as long as the scene lasts, as opposed to one that fires and stops.
 # This is what makes a scene a place (a bed) rather than a moment (a spot); it is read off the timeline,
 # never guessed from a preset name.
-CONTINUOUS = ('repeated_impact', 'flow', 'granular', 'rolling', 'gait', 'foliage')
+CONTINUOUS = ('repeated_impact', 'flow', 'granular', 'rolling', 'gait', 'foliage') + mechanisms.CONTINUOUS
 
 
 def is_continuous(scene):
@@ -113,6 +114,9 @@ def _action_problems(act, where):
     for k in ('at', 'after', 'offset', 'for', 'duration_s', 'gain'):
         if k in act and (isinstance(act[k], bool) or not isinstance(act[k], (int, float))):
             out.append(f'{where}.{k}: needs a number')
+    for k in mechanisms.CONTROLLED + ('speed_m_s',):
+        if k in act and (k != 'speed_m_s' or kind in mechanisms.MECHANISMS):
+            out += controls.problems(act[k], f'{where}.{k}')
     for j, child in enumerate(act.get('then') or []):
         out += _action_problems(child, f'{where}.then[{j}]')
     return out
@@ -209,6 +213,9 @@ def problems(scene):
                     if float(occ.get('thickness_m', 0.02)) <= 0.0 and occ.get('transmission', True):
                         out.append('propagation.occluder.thickness_m: a transmitting barrier needs a thickness')
 
+    if scene.get('motion') is not None:
+        out += motion.problems(scene['motion'])
+
     sp = scene.get('spatial')
     if sp is not None:
         if not isinstance(sp, dict):
@@ -242,6 +249,9 @@ def render_scene(scene, sr=SR, seed=1, seconds=None):
 def render_stereo(scene, sr=SR, seed=1, seconds=None):
     """(N, 2) for a scene: mono render placed by spatial.azimuth."""
     x, report = render_scene(scene, sr, seed, seconds)
+    az = (report.get('motion') or {}).get('azimuth_deg')
+    if az is not None:
+        return motion.pan(x, az), report
     sp = scene.get('spatial') or {}
     return propagate.pan(x, sp.get('azimuth', 0.0), sp.get('elevation', 0.0)), report
 
@@ -262,7 +272,8 @@ def describe():
                                        'sources': 'named flow sources (flow: speed, corner_hz, intensity)',
                                        'timeline': 'interactions and their `then` edges',
                                        'propagation': 'distance_m, atmosphere, canopy_density, ground',
-                                       'spatial': 'azimuth, elevation, distance_m'}[k])
+                                       'spatial': 'azimuth, elevation, distance_m',
+                                       'motion': 'a moving source: path [[t, x, y, z]] or pass_by (Doppler, 1/r, air)'}[k])
     lines.append('')
     lines.append('interactions: ' + ', '.join(render.INTERACTIONS))
     return '\n'.join(lines)

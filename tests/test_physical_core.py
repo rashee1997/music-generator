@@ -77,7 +77,7 @@ class SceneSchema(unittest.TestCase):
 
     def test_unknown_interaction_is_refused_and_lists_the_mechanisms(self):
         s = _branch_scene()
-        s['timeline'][0]['interaction'] = 'rain'
+        s['timeline'][0]['interaction'] = 'rain_sound'    # a sound name; `rain` itself is now a mechanism (drops)
         bad = scene.problems(s)
         self.assertTrue(any('unknown' in p.lower() or 'use one of' in p for p in bad), bad)
         self.assertTrue(any('impact' in p for p in bad), bad)

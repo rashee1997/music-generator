@@ -69,6 +69,10 @@ def catalog(pid):
         import sfxdesign
         import texture
         from biome import schema as BS
+        from phys_core import geometry as G
+        from phys_core import materials as M
+        from phys_core import mechanisms as MECH
+        from phys_core import render as PR
         envs = []
         for name, p in sorted(presets.load('environments').items()):
             if isinstance(p, dict):
@@ -93,6 +97,8 @@ def catalog(pid):
                        numbers={k: dict(default=v[0], low=v[1], high=v[2], unit=v[3], doc=v[4]) for k, v in BS.NUMBERS.items()},
                        top_keys=list(BS.TOP_KEYS)),
             tracks=tracks, duration_s=score.get('duration_s'),
+            scene=dict(mechanisms=MECH.catalog(), interactions=list(PR.INTERACTIONS), shapes=list(G.SHAPES),
+                       materials=sorted(set(M.PRESETS) | set((presets.load('materials') or {}).keys()))),
             recorded=list(E.RECORDED), stereo=list(E.STEREO), space_keys=sorted(texture.SPACE_KEYS),
             sounds=sfxdesign.listing(pdir, SOUNDS), sounds_dir=SOUNDS.replace(os.sep, '/'),
             max_upload_mb=MAX_UPLOAD // 2 ** 20, max_file_s=texture.MAX_FILE_S)
@@ -120,7 +126,7 @@ def sound(pid, rel):
 
 
 def start(pid, body):
-    """{from: <environment>} | {blank: "layers" | "biome"} -> {preset, note}."""
+    """{from: <environment>} | {blank: "layers" | "biome" | "scene"} -> {preset, note}."""
     pdir = project_dir(pid)
     blank = body.get('blank')
     if blank == 'layers':
@@ -130,9 +136,16 @@ def start(pid, body):
                 dict(name='spot', primitive='fm_chirp_cluster', kind='spot', gain_db=-24.0, event_rate=0.4,
                      spatial=dict(azimuth=30, elevation=10, distance=8))],
             blending=dict(overall_gain_db=-22.0, high_pass_hz=90), sources=[]))
+    if blank == 'scene':
+        return dict(note='a blank physical-scene ambience: each scene is a mechanism (rain, bubbles, wind in wires, fire, '
+                         'engine, thunder...) whose parameters can move over time; add scenes and tune them',
+                    preset=dict(name='', character='', description='', scene_layers=[
+                        dict(name='wind', gain_db=0.0, scene=dict(calibration=dict(normalize='rms', level_db=-28.0), timeline=[
+                            dict(interaction='aeolian', diameter_m=0.005, length_m=10.0, count=3,
+                                 speed_m_s={'ou': {'mean': 9.0, 'sigma': 3.0, 'tau_s': 4.0}, 'min': 1.0})]))]))
     src = 'western_ghats_monsoon' if blank == 'biome' else body.get('from')
     if not src:
-        raise ValueError('start from an environment (from) or a blank one (blank: layers | biome)')
+        raise ValueError('start from an environment (from) or a blank one (blank: layers | biome | scene)')
 
     def run():
         import presets

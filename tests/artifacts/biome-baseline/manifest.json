@@ -81,6 +81,24 @@
         2
       ]
     },
+    "env:bubbling_stream": {
+      "centroid_hz": 1039.9,
+      "rms_db": -29.465,
+      "sha256": "f6786b029ec6227b4c426670df18c4f0c8760eac08bf0ffa79af790bbc5987a0",
+      "shape": [
+        264600,
+        2
+      ]
+    },
+    "env:campfire_night": {
+      "centroid_hz": 3696.6,
+      "rms_db": -35.01,
+      "sha256": "a596898408a7914fe5628a86b709888247d8b92a96b5da36113ea3c1c9207e7f",
+      "shape": [
+        264600,
+        2
+      ]
+    },
     "env:ethereal_veil": {
       "centroid_hz": 1629.8,
       "rms_db": -69.84,
@@ -90,10 +108,37 @@
         2
       ]
     },
+    "env:methane_sea_titan": {
+      "centroid_hz": 481.3,
+      "rms_db": -31.01,
+      "sha256": "e3632831e60ee5f8da26af82db2feb9b4e6c9d4bb6ee67a9712cf4f6cefd0cce",
+      "shape": [
+        264600,
+        2
+      ]
+    },
+    "env:rain_tin_roof": {
+      "centroid_hz": 271.3,
+      "rms_db": -26.831,
+      "sha256": "3e4e275100a0988c2558eb92d1500c217b166bc6ce0940dd86bc49912bce8a35",
+      "shape": [
+        264600,
+        2
+      ]
+    },
     "env:savanna_dusk": {
       "centroid_hz": 1239.5,
       "rms_db": -65.619,
       "sha256": "bb0d88be4481606248955c6c9edcf2a0ba4340b231483d5025ee337c0885939c",
+      "shape": [
+        264600,
+        2
+      ]
+    },
+    "env:thunderstorm_distant": {
+      "centroid_hz": 2645.7,
+      "rms_db": -26.338,
+      "sha256": "d9b562baf1e97724bb974b0bd6ef842d449f428355d42b6ca67821ebb05b03b3",
       "shape": [
         264600,
         2
@@ -121,6 +166,15 @@
       "centroid_hz": 1510.9,
       "rms_db": -66.889,
       "sha256": "a850cf2bf4917a2d6339eca9cf0aacf1caf3ca8cdaee46b3108209cbd27733ff",
+      "shape": [
+        264600,
+        2
+      ]
+    },
+    "env:wind_in_wires": {
+      "centroid_hz": 593.5,
+      "rms_db": -31.01,
+      "sha256": "0331d5afe8f82434f8c2a45674fad1dad1f8c4afbeecfa4719a2e487e297a575",
       "shape": [
         264600,
         2

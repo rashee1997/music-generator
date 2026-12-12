@@ -1,0 +1,60 @@
+{
+  "name": "thunderstorm_distant",
+  "description": "Heavy rain on a pond, with thunder rolling in from two to four kilometres.",
+  "character": "A rain bed of small-drop bubbles, wind, and strikes whose rumble length comes from their channels.",
+  "scene_layers": [
+    {
+      "name": "rain",
+      "gain_db": 0.0,
+      "scene": {
+        "timeline": [
+          {
+            "interaction": "rain",
+            "area_m2": 3.0,
+            "rate_mm_h": {
+              "ou": {
+                "mean": 25,
+                "sigma": 8,
+                "tau_s": 10
+              },
+              "min": 3
+            }
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -26
+        }
+      }
+    },
+    {
+      "name": "thunder",
+      "gain_db": -2.0,
+      "spatial": {
+        "azimuth": -30
+      },
+      "scene": {
+        "timeline": [
+          {
+            "interaction": "thunder",
+            "at": 4.0,
+            "distance_m": 2200.0,
+            "cloud_run_m": 6000.0
+          },
+          {
+            "interaction": "thunder",
+            "at": 31.0,
+            "distance_m": 3800.0,
+            "cloud_run_m": 4000.0,
+            "strokes": 2
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -24
+        }
+      }
+    }
+  ],
+  "note": "Rain on water after Nystuen's drop-size regimes (small drops ring 13-25 kHz bubbles); thunder from N-waves along tortuous channels (Ribner & Roy 1982). Strike times are starting values; move them to the picture."
+}

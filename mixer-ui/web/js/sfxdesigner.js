@@ -14,6 +14,7 @@ import { api } from './api.js';
 import { h } from './strip.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
+import { eventsEditor, motionEditor } from './mechform.js';
 
 const WAYS = [['recorded', 'Recorded', 'WAV files from a sound library or your own recording: each file is a take'],
   ['scene', 'Scene', 'objects of real materials and what happens to them (phys_core)'],
@@ -275,10 +276,11 @@ export function createSfxDesigner(cb) {
 
   // a scene: objects (material + shape) and a timeline of interactions on them
   function sceneEditor(S) {
-    S.objects = S.objects || {}; S.timeline = S.timeline || [];
-    const names = Object.keys(S.objects);
+    if (!S.timeline) S.timeline = [];
+    const objs = S.objects || {};
+    const names = Object.keys(objs);
     const objRows = names.map((on) => {
-      const o = S.objects[on]; o.geometry = o.geometry || {};
+      const o = objs[on]; o.geometry = o.geometry || {};
       return h('div', { class: 'sx-row' }, h('b', {}, on),
         h('label', {}, 'material ', sel(cat.materials, o.material, (v) => { o.material = v; changed(false); })),
         h('label', {}, 'shape ', sel(cat.shapes, o.geometry.shape, (v) => { o.geometry.shape = v; changed(false); })),
@@ -286,34 +288,32 @@ export function createSfxDesigner(cb) {
         h('button', { class: 'ds-x', title: 'Remove this object', onclick: () => { delete S.objects[on]; S.timeline = S.timeline.filter((e) => e.target !== on); changed(true); } }, '✕'));
     });
     const addObj = h('button', { class: 'ds-x', onclick: () => {
+      S.objects = S.objects || {};
       let n = 'object', i = 2; while (S.objects[n]) n = `object${i++}`;
       S.objects[n] = { material: cat.materials[0], geometry: { shape: 'plate', width_m: 0.3, thickness_m: 0.01 } }; changed(true);
     } }, '＋ object');
-    const evRows = S.timeline.map((e, i) => h('div', { class: 'sx-row' },
-      h('label', {}, 'at ', num(e.at, 0, 60, 0.01, (v) => { e.at = v || 0; changed(false); }), ' s'),
-      sel(cat.interactions, e.interaction, (v) => { e.interaction = v; changed(false); }),
-      h('label', {}, 'on ', sel(names, e.target, (v) => { e.target = v; changed(false); })),
-      h('details', { class: 'sx-more' }, h('summary', {}, 'more'), treeForm(e, { onChange: () => changed(false), skip: new Set(['at', 'interaction', 'target']), openDepth: 0 })),
-      h('button', { class: 'ds-x', title: 'Remove this event', onclick: () => { S.timeline.splice(i, 1); changed(true); } }, '✕')));
-    const addEv = h('button', { class: 'ds-x', disabled: !names.length || undefined, onclick: () => {
-      const last = S.timeline[S.timeline.length - 1];
-      S.timeline.push({ at: last ? Math.round((Number(last.at || 0) + 0.1) * 100) / 100 : 0.05, interaction: 'impact', target: names[0], velocity_m_s: 1.5 }); changed(true);
-    } }, '＋ event');
+    // events: a contact on an object (impact, friction, fracture...) or a mechanism that needs none (rain, bubbles,
+    // wind on a wire, fire, an engine, a blast, thunder), each parameter constant, a curve or a drift
+    const evs = eventsEditor(S, cat, (structural) => changed(structural), { seconds: P.seconds });
     const tl = timelineStrip(S);
     return h('div', { class: 'sx-box' }, h('div', { class: 'rd-vt' }, 'Objects ', h('span', { class: 'sub' }, '(materials from phys_core; geometry and the rest under "The whole preset")')),
-      ...objRows, addObj, h('div', { class: 'rd-vt' }, 'What happens'), tl, ...evRows, addEv);
+      ...objRows, addObj, h('div', { class: 'rd-vt' }, 'What happens'), tl, evs,
+      h('div', { class: 'rd-vt' }, 'Where it is'), motionEditor(S, (structural) => changed(structural), Number(S.seconds || P.seconds || 4)));
   }
 
   // the scene's events on a strip, one row per object
   function timelineStrip(S) {
-    const names = Object.keys(S.objects), W = 560, RH = 16, H = Math.max(1, names.length) * RH + 14;
+    const names = [...Object.keys(S.objects || {})];
+    if (S.timeline.some((e) => !e.target)) names.push('(air, liquid, fire…)');
+    const W = 560, RH = 16, H = Math.max(1, names.length) * RH + 14;
     const len = Number(S.seconds || P.seconds || 2), c = h('canvas', { class: 'sx-strip', width: W, height: H });
     const g = c.getContext('2d');
     g.fillStyle = '#121729'; g.fillRect(0, 0, W, H); g.font = '10px sans-serif';
     names.forEach((n, j) => { g.fillStyle = '#5b6488'; g.fillText(n, 4, j * RH + 12); });
     for (const e of S.timeline) {
-      const j = names.indexOf(e.target), x = 80 + (W - 90) * Math.min(1, Number(e.at || 0) / len);
-      const dur = Number(e.duration_s || e.seconds || 0), w = Math.max(3, (W - 90) * dur / len);
+      const j = e.target ? names.indexOf(e.target) : names.length - 1, x = 80 + (W - 90) * Math.min(1, Number(e.at || 0) / len);
+      const m = (cat.mechanisms || {})[e.interaction];
+      const dur = Number(e.for || e.duration_s || e.seconds || (m && m.continuous ? len - Number(e.at || 0) : 0)), w = Math.max(3, (W - 90) * dur / len);
       g.fillStyle = `hsl(${(cat.interactions.indexOf(e.interaction) * 37) % 360} 70% 62%)`;
       g.fillRect(x, Math.max(0, j) * RH + 3, w, RH - 6);
     }

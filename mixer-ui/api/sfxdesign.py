@@ -59,6 +59,8 @@ def catalog(pid):
     import phys_core.materials as mat
     import phys_core.render as prender
     import phys_core.scene as scene
+    import phys_core.mechanisms as mech
+    import phys_core.motion as motion
     pdir = project_dir(pid)
 
     def run():
@@ -80,6 +82,7 @@ def catalog(pid):
                 interactions=list(prender.INTERACTIONS), materials=mats, shapes=list(geo.SHAPES),
                 families=list(mat.FAMILIES), action_keys=list(scene.ACTION_KEYS), propagation_keys=list(scene.PROPAGATION_KEYS),
                 spec_layers=['noise', 'glide', 'tone', 'click'], preset_keys=sorted(sfx.PRESET_KEYS),
+                mechanisms=mech.catalog(), motion_keys=list(motion.PASS_KEYS),
                 sounds=_sounds(pdir), sounds_dir=SOUNDS.replace(os.sep, '/'), max_upload_mb=MAX_UPLOAD // 2 ** 20)
 
 

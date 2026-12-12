@@ -94,7 +94,8 @@ describes the physics, not the effect:
 |---|---|
 | `materials` | density, stiffness, loss factor, thickness, toughness, flow resistivity, restitution, roughness, `grain_size_m`, family (brittle/fibrous/granular/membrane/absorbent/metal) |
 | `objects` | one material + one geometry (bar, plate, tube, string, membrane, leaf) + `modes`; `f1_hz` overrides the estimate |
-| `timeline` | interactions (`impact`, `repeated_impact`, `friction`, `stick_slip`, `rolling`, `flow`, `granular`, `creak`, `fracture`, `gait`, `foliage`) with a `then` edge for dependent stages |
+| `timeline` | interactions (`impact`, `repeated_impact`, `friction`, `stick_slip`, `rolling`, `flow`, `granular`, `creak`, `fracture`, `gait`, `foliage`, and the mechanisms of section 2d-bis: `bubbles`, `rain`, `aeolian`, `cavity`, `fire`, `blast`, `thunder`, `engine`) with a `then` edge for dependent stages |
+| `motion` | a moving source: `pass_by` {speed_m_s, closest_m, at_s} or `path` [[t, x, y, z]]: Doppler from the emission time, 1/r, air absorption per distance, stereo that follows it |
 | `calibration` | `normalize` (`energy` default, `none`, `peak`, `rms`) and `level_db` - a declared choice, never silent |
 | `propagation` | one law: 1/r, ISO 9613-1 air, canopy loss, one ground reflection |
 
@@ -109,6 +110,37 @@ There is no name-to-sound table: an unknown interaction, material or key is an e
 materials on one object are two different sounds (a glass knock rings and is bright, an oak one is dull and short),
 and a grain size turns gravel into sand. Details: `references/spatial/physical-scene.md`. Formulas and their read-status:
 `knowledgebase/sound-design/sfx-formulas.md` sections 8-11.
+
+## 2d-bis. Mechanisms: liquids, air, fire, blasts, thunder, engines, and parameters that move
+
+`scripts/phys_core/mechanisms.py` adds interactions that need no struck object (rain and fire may still name one: a
+roof, the fuel). Each is a published law with every constant exposed; the loops run in Rust (`rust_engine/src/procedural.rs`
+through `phys_core/kernels.py`, numpy when the extension is not built).
+
+| Interaction | Law | Main keys |
+|---|---|---|
+| `bubbles` | Minnaert f = sqrt(3 gamma p0 / rho) / (2 pi r), damping 0.13 / r + 0.0072 r^-1.5, pitch rise xi d t (van den Doel, ACM TAP 2005) | `rate_hz`, `radius_mm` {median, sigma}, `liquid_density`, `pressure_pa`, `rise` |
+| `rain` | Marshall-Palmer sizes, 3.778 D^0.67 m/s; on water Nystuen's size regimes (0.8-1.2 mm: loud 13-25 kHz bubbles; >2.2 mm: 2-10 kHz bubbles); on an object a Hertzian contact into its modes | `rate_mm_h`, `area_m2`, `target`, `liquid` |
+| `aeolian` | shedding tone St(Re) u / d, drag tone at 2f, wake; p ~ u^3 (Selfridge et al., AES 141, 2016) | `speed_m_s`, `diameter_m`, `length_m`, `count`, `shape` |
+| `cavity` | Rossiter f_m = (u / L)(m - 0.25) / (M + 1 / 0.57) | `speed_m_s`, `length_m`, `modes` |
+| `fire` | roar flicker at the puffing frequency 1.5 / sqrt(D) (Cetegen & Ahmed 1993), power-law crackles ringing the fuel, hiss (Chadwick & James 2011) | `intensity`, `size_m`, `crackle_hz`, `target` |
+| `blast` | Friedlander pulse, cube-root scaled positive phase, ground reflection, fireball rumble | `charge_kg`, `distance_m`, `height_m` |
+| `thunder` | N-waves along a tortuous ground-to-cloud channel plus its in-cloud run, R0 = sqrt(E_l / (pi p0)), arrival r / c, 1/r, air absorption per distance (Few 1969; Ribner & Roy 1982) | `distance_m`, `cloud_height_m`, `cloud_run_m`, `energy_j_per_m`, `strokes` |
+| `engine` | firing pulses at rpm / 60 x cyl / 2 with jitter and uneven cylinders, quarter-wave exhaust modes, mechanical and intake noise | `rpm`, `load`, `cylinders`, `exhaust_length_m` |
+
+**Anything can move.** The keys above that say control (`rate_hz`, `rate_mm_h`, `speed_m_s`, `intensity`, `crackle_hz`,
+`rpm`, `load`) and `level_db` on *every* interaction accept a constant, `{"curve": [[t, v], ...], "shape": "log"}`, an
+Ornstein-Uhlenbeck drift `{"ou": {"mean", "sigma", "tau_s"}}`, or both, with `min`/`max` (`phys_core/controls.py`). A
+gust is a drift on the wind speed, so the whistle's pitch, its level and its wake all follow it; a rain band is a curve on
+the rate.
+
+**Surreal is the same law with other numbers:** a liquid of another density, another pressure, a giant bubble, a
+cloud run of 40 km. Say INVENTED in the preset when the place does not exist (`environments/methane_sea_titan.json`).
+
+Shipped examples: `sfx/sword_swing_aeolian`, `explosion_blast`, `thunder_strike`, `car_pass_doppler`, `engine_rev`;
+`environments/rain_tin_roof`, `campfire_night`, `bubbling_stream`, `wind_in_wires`, `thunderstorm_distant`,
+`methane_sea_titan`. The SFX and ambience designers expose the mechanisms, the curve/drift controls and the moving
+source (`mixer-ui/web/js/mechform.js`); a new scene ambience starts from "New scene ambience (mechanisms)".
 
 ## 2e. Every hit is a stem, and every hit is designed in the mixer
 

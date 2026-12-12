@@ -1,0 +1,38 @@
+{
+  "name": "methane_sea_titan",
+  "description": "SURREAL: a liquid-methane sea under Titan's thick nitrogen air, burping huge slow bubbles.",
+  "character": "The same bubble physics with another world's numbers: a lighter liquid under 1.5 bar raises a bubble's pitch by about 1.8x, so only the huge slow bubbles chosen here make it a low, heavy burble.",
+  "scene_layers": [
+    {
+      "name": "sea",
+      "gain_db": 0.0,
+      "scene": {
+        "timeline": [
+          {
+            "interaction": "bubbles",
+            "liquid_density": 450.0,
+            "pressure_pa": 146700.0,
+            "rate_hz": {
+              "ou": {
+                "mean": 12,
+                "sigma": 5,
+                "tau_s": 5
+              },
+              "min": 1
+            },
+            "radius_mm": {
+              "median": 9.0,
+              "sigma": 0.6
+            },
+            "rise": 0.2
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -28
+        }
+      }
+    }
+  ],
+  "note": "INVENTED place, real law: Minnaert f = sqrt(3 gamma p0 / rho) / (2 pi r) with Titan surface pressure 146.7 kPa (Huygens, Fulchignoni et al. 2005) and liquid methane density ~450 kg/m3. Bubble sizes and rates are design choices."
+}
