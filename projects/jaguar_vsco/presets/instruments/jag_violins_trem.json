@@ -24,7 +24,10 @@
     "articulation_default": "tremolo",
     "cc": "none",
     "trim_db": -6,
-    "tail_s": 2.5
+    "tail_s": 2.5,
+    "layer_span": "trim",
+    "bend_wander_cents": 1.6,
+    "bend_wander_seed": 20261212
   },
   "gain_db": -6,
   "reverb": 0.22,

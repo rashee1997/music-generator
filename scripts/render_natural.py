@@ -810,6 +810,12 @@ class _RoundRobin:
         return b
 
 
+# A hybrid (model + SFZ, the layering the orchestral presets use) renders each layer as its
+# own track. This switch renders every stem fresh instead of trusting the disk cache, for
+# chasing a cache hit that hides a change.
+_no_cache = bool(os.environ.get('MUSICGEN_NO_TRACK_CACHE'))
+
+
 def _mic_treat(x, layer):
     """One microphone pass: its level, the time it sits later on the timeline, and its own band edges.
 

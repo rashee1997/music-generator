@@ -25,6 +25,9 @@ A track plays through SFZ when its instrument is "sfz:<library>/<patch>", or its
             "controls": {"21": 50},        # constant controllers sent at t=0 (e.g. the library's own vibrato knob)
             "bend_wander_cents": 0.0,      # per-note pitch-bend wander sigma (cents); 0 = off. Mono lines only (MIDI bend is per-channel)
             "bend_wander_seed": 1234,     # seed for the wander draw, so the same score renders the same wander
+            "layer_span": "trim",          # place the part on the patch's velocity layers: "trim" (widen until the extremes clear the nearest seam), "span" (rewrite onto the outer edges), false
+            "layer_span_margin": 2.0,     # how far inside the outer layers a stretched part stays
+            "layer_span_hysteresis": 2.5, # velocities this close to a layer seam are pushed to one side, so adjacent notes cannot flip sample
             "keyswitches": {"pizz": 36},   # articulation name (a note's "art") -> key-switch note, for KS patches
             "legato_overlap_s": 0.04,      # legato patches: each note ends this long after the next starts
             "tail_s": 3.0,                 # room for the release to ring out
@@ -186,11 +189,37 @@ TRACK_HEADROOM_S = 120.0   # a fixed allowance on top of the length-proportional
 RENDER_SLOWDOWN = 6.0      # q=10 measures ~0.3x realtime; 6x is the point where a stuck engine is reported, not waited on
 
 
-def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
+_LAYER_CACHE = {}
+
+
+def patch_layers(patch_path):
+    """[(lovel, hivel), ...] of a patch, cached by path+mtime (None when unreadable)."""
+    if not patch_path:
+        return None
+    try:
+        key = (str(patch_path), os.path.getmtime(patch_path))
+    except OSError:
+        return None
+    if key in _LAYER_CACHE:
+        return _LAYER_CACHE[key]
+    try:
+        import sfz_layers
+        layers, _rr = sfz_layers.parse_layers(patch_path)
+    except Exception:
+        layers = None
+    if len(_LAYER_CACHE) > 256:
+        _LAYER_CACHE.clear()
+    _LAYER_CACHE[key] = layers
+    return layers
+
+
+def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0, patch_path=None):
     """pretty_midi object for the humanized events. ev: dicts with t (s), p, v (1-127), art. offs: note-off times (s).
-    `lead` shifts every note and curve later by that many seconds (the caller trims it from the audio)."""
+    `lead` shifts every note and curve later by that many seconds (the caller trims it from the audio).
+    `patch_path` is the .sfz being played, so a part can be placed on the patch's velocity layers."""
     import pretty_midi
     pm = pretty_midi.PrettyMIDI(initial_tempo=120.0)
+    pm._layer_span = None
     inst = pretty_midi.Instrument(0)
     ev = [dict(e, t=e['t'] + lead) for e in ev]
     offs = [float(o) + lead for o in offs]
@@ -227,10 +256,31 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
                 slurred_in[b_i] = True
                 slur_next[a_i] = b_i
     pm._slur_onsets = []
+
     # Per-note bend wander (mono lines only: pitch bend is a channel, not a voice, so a
     # chord would bend its ringing notes too). Deterministic in ev order.
     _bw_sigma = float(blk.get('bend_wander_cents', 0.0) or 0.0)
     _bw = _bend_wander(len(ev), _bw_sigma, blk.get('bend_wander_seed', 1234)) if _bw_sigma > 0 and _is_mono(ev) else np.zeros(len(ev))
+    # Velocity layers (sfz block or preset): the written and humanized dynamic range is
+    # stretched across the patch's layers and kept clear of their seams, so a two-layer
+    # string patch actually changes timbre instead of playing one layer at every dynamic.
+    base_vel = [float(e['v']) for e in ev]
+    span_info = None
+    _mode = blk.get('layer_span')
+    if _mode:
+        _layers = patch_layers(patch_path or blk.get('patch'))
+        if _layers and len(_layers) > 1:
+            import sfz_layers
+            _mode = str(_mode) if not isinstance(_mode, bool) else str(blk.get('layer_span_mode') or 'trim')
+            if _mode not in ('trim', 'span'):
+                _mode = 'trim'
+            _proj, _k, _pushed = sfz_layers.project_velocities(
+                base_vel, _layers, margin=float(blk.get('layer_span_margin', 2.0)),
+                hysteresis=float(blk.get('layer_span_hysteresis', 2.5)), mode=_mode)
+            base_vel = _proj
+            span_info = dict(mode=_mode, layers=len(_layers), k=round(float(_k), 3),
+                             pushed=int(_pushed), vmin=round(min(_proj), 1), vmax=round(max(_proj), 1))
+            pm._layer_span = span_info
     ends = []                                                            # the off actually sent per note (after legato/trims)
     for j, e in enumerate(ev):
         off = float(offs[j])
@@ -254,7 +304,7 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
         if art in ks and art != last_art:
             inst.notes.append(pretty_midi.Note(velocity=100, pitch=int(ks[art]), start=max(0.0, e['t'] - 0.05), end=e['t'] - 0.01 if e['t'] > 0.06 else 0.01))
             last_art = art
-        vel = float(e['v']) * (soft_v if slurred_in[j] else 1.0)
+        vel = base_vel[j] * (soft_v if slurred_in[j] else 1.0)
         kw_note = e.get('kw') if isinstance(e.get('kw'), dict) else {}
         # Total static bend: the humanizer's intonation ('c' cents, phrase drift + just
         # intonation + high-sharp) reaches sfizz here; sfz_py already read 'c' itself,
@@ -460,7 +510,11 @@ def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, poly
                 raise SfzUnavailable(f'{py_ex}; libsfizz did not play it either ({ex2}). Install the binary: '
                                      f'python scripts/sfz_libs.py engine --project <project>')
     exe, sfz = resolve(blk, project)
-    pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S)
+    pm = midi_for(ev, offs, blk, dyn_level, sfz.name, lead=LEAD_S, patch_path=sfz)
+    _span = getattr(pm, '_layer_span', None)
+    if _span:
+        print(f'  [sfz] layer span {sfz.name}: {_span["mode"]} k={_span["k"]} '
+              f'v={_span["vmin"]}-{_span["vmax"]} seam-pushed={_span["pushed"]}/{len(ev)}', flush=True)
     with tempfile.TemporaryDirectory() as td:
         mid, wav = os.path.join(td, 'in.mid'), os.path.join(td, 'out.wav')
         pm.write(mid)

@@ -24,7 +24,8 @@
     "articulation_default": "staccato",
     "cc": "none",
     "trim_db": -5,
-    "tail_s": 2.5
+    "tail_s": 2.5,
+    "layer_span": "trim"
   },
   "gain_db": -5,
   "reverb": 0.18,

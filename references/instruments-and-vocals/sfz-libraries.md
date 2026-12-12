@@ -89,6 +89,8 @@ or in the score: `"instrument": "sfz:sso/Strings - Notation/1st Violins Legato"`
 | `controls` | constant controllers at start (e.g. `{"21": 50}` is Sonatina's vibrato knob) |
 | `note_dyn` | the per-note dynamics arch on a monophonic line: `{"enabled": true, "hold_decay_db": 1.5, "release_db": 2.5, "release_s": 0.12, "phrase_gap_s": 0.15}`, or `false` to switch it off |
 | `keyswitches` | `{"pizz": 36}`: a note's `art` becomes a key-switch note, for KS patches |
+| `bend_wander_cents`, `bend_wander_seed` | per-note pitch-bend wander (cents, default 0 = off) on a **monophonic** line: the honest stand-in for a player's intonation drift when the patch has one take per note. Seed fixes the draw |
+| `layer_span`, `layer_span_margin`, `layer_span_hysteresis` | place the part on the patch's velocity layers: `"trim"` (default when set: widen the part about its own mean until its extremes clear the nearest seam), `"span"` (rewrite the range onto the outer edges), `false`/absent = leave the velocities as written. See "Velocity layers" below |
 | `legato_overlap_s` | legato patches, scores with no per-note `art`: each note ends this long after the next one starts (default 0.04) |
 | `slur_overlap_s`, `slur_glide_cents`, `slur_glide_s`, `slur_vel_scale`, `slur_fade_s`, `slur_fade_floor`, `slur_fade_off` | slurred legato for notes marked `"art": "legato"` (defaults 0.025, -20, 0.04, 0.88, 0.025, 0.85, false); see "Slurred legato" below |
 | `tail_s` | room for the release (default 3) |
@@ -96,9 +98,14 @@ or in the score: `"instrument": "sfz:sso/Strings - Notation/1st Violins Legato"`
 | `fallback` | `"gm"`: play the SoundFont when the library is missing. Printed, counted in `STATS['sfz_fallback']`, never silent. Default none: a missing library is an error |
 
 Timing and velocity are humanized first (same as the GM path), and the pocket and ensemble-asynchrony fields
-apply on both paths because they only move onsets and levels. The SFZ path cannot apply a per-note cent offset
-or a pitch scoop, so ensemble intonation scatter and `detune_cents` remain GM-path levers. The dynamics curve is sent as controller values; controllers go out
-50 ms before the first note (a controller on the same tick as a note-on arrives too late for that note).
+apply on both paths because they only move onsets and levels. The dynamics curve is sent as controller values;
+controllers go out 50 ms before the first note (a controller on the same tick as a note-on arrives too late for that note).
+
+Per-note intonation reaches the library too: the humanizer's cents (`c`, phrase drift + just intonation +
+high-sharp) become pitch bend, a score's `gl`/`gs` become a short glide, and `bend_wander_cents` adds note-level
+drift on a monophonic line. What is still absent is a *recorded* scoop, delayed vibrato and bow direction: a bend is
+a bend, not a sampled gesture, and the report should say so. Ensemble intonation scatter that must be per-voice
+(groups of players, not notes) still has no path here, because one MIDI channel carries the whole track.
 
 ## Making it sound natural
 
@@ -129,7 +136,15 @@ That leaves six levers, in this order:
 5. **Slurred legato where a player slurs.** Two consecutive `"art": "legato"` notes become one bow stroke (25 ms overlap,
    -20 cents glide, velocity x0.88, 25 ms partial ramp on a monophonic track). Leave staccato, marcato, pizzicato, tremolo,
    spiccato, col legno and harmonics out of it.
-6. **Level and room, measured.** `trim_db` set by measurement (libraries differ by many dB and sit well below the GM bank),
+6. **Velocity layers.** A recorded patch changes timbre by switching sample at its `lovel`/`hivel` seams, and two things
+   break that silently. A part written inside one layer (measure it: `python scripts/sfz_layers.py <score> --project <dir>`)
+   never changes colour, however wide the humanizer's velocity spread is; and a part whose velocities land either side of a
+   seam switches layer note to note, which is the sample zipper a player never makes. `layer_span: "trim"` widens the part
+   about its own mean until its extremes clear the nearest seam - it keeps the conductor's dynamic - and no velocity within
+   `layer_span_hysteresis` of a seam survives, so adjacent notes cannot flip. `"span"` is the blunt version (rewrite the
+   range onto the outer edges) and is a deliberate compositional rewrite, never a default. Neither helps a one-layer patch;
+   that is a bank problem, reported by `realism.air` and the layer report.
+7. **Level and room, measured.** `trim_db` set by measurement (libraries differ by many dB and sit well below the GM bank),
    the project `space` for reverb (the free sets are mostly dry), a unique azimuth/distance per part, and the mix preset's
    `inst_eq` for the 3-5 kHz brightness these libraries share.
 

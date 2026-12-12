@@ -36,7 +36,9 @@
     "articulation_default": "sustain",
     "cc": "none",
     "trim_db": -8,
-    "tail_s": 2.5
+    "tail_s": 2.5,
+    "bend_wander_cents": 1.6,
+    "bend_wander_seed": 20261212
   },
   "gain_db": -8,
   "reverb": 0.3,
