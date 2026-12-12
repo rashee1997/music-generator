@@ -4,12 +4,12 @@
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![Agent Skill](https://img.shields.io/badge/agent%20skill-SKILL.md-black.svg)](SKILL.md)
 
-An AI agent skill and Python audio pipeline that composes, renders, mixes and validates original music from text briefs, scores or video, and delivers one mix as stereo, mono, 5.1, 7.1.4, an ambisonic sound field and object audio.
+An AI agent skill, Python/Rust DSP audio pipeline, and browser studio UI that composes, renders, mixes, and validates original music from text briefs, scores, or video — delivering one mix as stereo, mono, 5.1, 7.1.4, an ambisonic sound field, and object audio.
 
-**Demo:** **Black Jaguar (Cinematic Chase)** — *D minor · 134 BPM*
+**Demo:** **Black Jaguar (VSCO Orchestral Chase, v04)** — *D · 134 BPM · 24-track VSCO 2 CE orchestra (-15.0 LUFS)*
 ▶ **[Listen in Browser](https://rashee1997.github.io/music-generator/docs/listen.html#black-jaguar)** · **[Download MP3 (320 kbps)](https://rashee1997.github.io/music-generator/assets/samples/black-jaguar-cinematic-chase.mp3)**
+▶ **[Amazon Dawn: Ethereal Immersive (v05)](https://rashee1997.github.io/music-generator/docs/listen.html#amazon-dawn)** — *60 BPM · woody piano, dawn flute, strings, ethereal voices & canopy rooms* · **[Download MP3 (320 kbps)](https://rashee1997.github.io/music-generator/assets/samples/amazon-dawn-ambience.mp3)**
 ▶ **[Arabian Nights: The Desert Crossing (Immersive 2.0)](https://rashee1997.github.io/music-generator/docs/listen.html#arabian-nights)** — with the desert air, mixed on the ambisonic bus · **[Download MP3 (320 kbps)](https://rashee1997.github.io/music-generator/assets/samples/arabian-nights-desert.mp3)**
-▶ **[The Unwelcome Crossing (haunted desert cue, object audio)](https://rashee1997.github.io/music-generator/docs/listen.html#haunted-desert)** — 48 kHz game master, with 7.1.2, 7.1 and ADM object renders · **[Download MP3 (320 kbps)](https://rashee1997.github.io/music-generator/assets/samples/haunted-desert-crossing.mp3)**
 
 ## What it does
 
@@ -19,10 +19,10 @@ Composes from a one-page brief (an idea, a hook, three bold choices), writes mot
 
 | Layer | What plays | Where |
 |---|---|---|
-| Strings, brass, woodwinds, harp, timpani, piano, organ | the General MIDI SoundFont, shaped per part by velocity, family and performance presets | `scripts/render_natural.py`, [`soundfont-realism.md`](references/instruments-and-vocals/soundfont-realism.md) |
-| The room | a measured impulse response (Detmold Konzerthaus, stage to seat 163, T30 2.1 s) shared by every part, direct sound and noise floor removed, energy-normalised so send levels keep their meaning | `scripts/mix_engine/measured_ir.py`, [`measured-rooms.md`](references/spatial/measured-rooms.md) |
-| Modelled instruments | spectral modelling from recordings (`spectral/1`: partial and noise envelopes at several dynamics, the body kept under transposition and vibrato), a dense body resonator stage, vibrato whose rate, depth and level wander like a player's | `scripts/spectral_model.py`, `scripts/instrument_engine/` |
-| The composition | a composer brief checked on every render (`preflight.composer_brief`), a phrase language over the development operations, ten orchestral idioms varied on every repeat, and a ranker that keeps the best developments of a motif | `scripts/phrase.py`, `scripts/idioms.py`, `scripts/candidates.py`, [`compose-first.md`](references/workflow/compose-first.md) |
+| Strings, brass, woodwinds, harp, timpani, piano, organ | multisampled SFZ libraries (`vsco2_ce`, `vpo`, `sso` via `sfizz_render`), `hybrid:` layered presets, or the General MIDI SoundFont | `scripts/sfz_render.py`, `scripts/render_natural.py`, `scripts/hybrid.py`, [`hollywood-scoring.md`](references/instruments-and-vocals/hollywood-scoring.md) |
+| The room | a measured impulse response (Detmold Konzerthaus, stage to seat 163, T30 2.1 s), an Eyring box geometry, or a ray-traced physical room (`room_engine/`) shared across stereo and binaural masters | `scripts/mix_engine/measured_ir.py`, `scripts/room_engine/`, [`room-engine.md`](references/spatial/room-engine.md) |
+| Modelled & vocal instruments | physics-based modal/waveguide synthesis (`synth:<id>` + simulated `mic_array`), spectral cloning (`clone:<path>`), and LF glottal + Kelly–Lochbaum vocal tract (`vocal_engine/`) | `scripts/instrument_engine/`, `scripts/vocal_engine/`, `scripts/spectral_model.py` |
+| The composition | a composer brief checked on every render (`preflight.composer_brief`), a phrase language over the development operations, orchestral idioms varied on every repeat, and a ranker that keeps the best developments of a motif | `scripts/phrase.py`, `scripts/idioms.py`, `scripts/candidates.py`, [`compose-first.md`](references/workflow/compose-first.md) |
 
 Everything runs on the CPU, with no trained model.
 
@@ -79,18 +79,23 @@ Running a real 38-track cue through all six formats showed that a head-filtered 
 * **A lessons-learnt system.** `lessons/` holds what went wrong before as YAML front matter, one file per kind of problem (stem rows, master rows, sound effects, mixing, arrangement, engine notes, process). `python scripts/lessons.py find "<symptom>"` and `suggest --log <pipeline log>` return the matching entries (symptom, cause, what to measure first, fix, what to avoid) before any fix; `add`, `update` and `check` keep it small and free of duplicates. Reading it before research and updating it after every fix is mandatory (CHECKLIST.md step 3.0, rule 22).
 * **Two finished pieces to read.** `projects/quiet_frequency_trailer/` is a 120 s action-trailer cue with a gear-by-gear motorcycle, a V8, radio, a story clock shared by score and sound models, and stereo plus 8-channel 7.1 delivery. `projects/indo_afro_sunrise/` is a stereo piece on the instrument families, with lead and group vocals. Both were certified by the gate; neither was auditioned by the author of this note.
 
+* **Rust DSP & WebAssembly engines (`scripts/rust_engine/`).** Hot DSP paths are accelerated in `musicgen_dsp_rs` (PyO3 + Rayon + `realfft` + `rust-numpy` across 14 Rust modules: `hoa`, `stream`, `iir`, `svf`, `ola`, `mix_fx`, `humanize`, `waveguide`, `modal`, `sfz`, `room`, `procedural`, `stats`, `fast`), while `wasm_preview` compiles to `mixer-ui/web/wasm/preview_dsp.wasm` for real-time browser AudioWorklet preview (`mixer-ui/web/js/preview-worklet.js`).
+* **Browser Studio & Mixer UI (`mixer-ui/`).** A full interactive DAW/mixer (`mixer-ui/api/server.py` + 19 API modules and 53 frontend modules in `mixer-ui/web/`) with piano roll, timeline, 3D stage, room/ambience/SFX/vocal/instrument designers, gate panel, FX rack, spectrum analyzer, and node-graph wiring (`docs/MIXER-UI.md`).
+* **Neurochemical affect & 4-stage emotion trace.** `scripts/chem_model/` and `scripts/ear_model/` model ear, brainstem, cortex, and neurochemical dynamics (`chem.*` gate rows) alongside `presets/gate/chem/emotion_arc.json` (`docs/NEUROCHEMICAL-AFFECT-PLAN.md`, `docs/EMOTION-4-STAGE-AUDIT.md`).
+
 ## Installation
 
-Needs **Node.js 22.20+**. Install the skill for your agent, then clone the repository for the DSP engine.
+Needs **Node.js 22.20+** (for `npx skills`) and **Python 3.10+**. Install the skill for your agent, then clone the repository and run `setup_skill.py`:
 
 ```bash
 npx skills add rashee1997/music-generator            # add -g for global; -a claude-code -y for one agent
 git clone https://github.com/rashee1997/music-generator.git && cd music-generator
-python scripts/setup_project.py          # venv, dependencies, SoundFont, smoke test
+python scripts/setup_skill.py            # .venv, Python deps, Rust/WASM engines, sfizz_render + SFZ libs
+python scripts/setup_skill.py --check    # verify environment, Rust/WASM builds, and SFZ libraries
 python scripts/setup_project.py --ears   # optional (~1 GB): lets listen.py evaluate audio
 ```
 
-**ffmpeg** is needed only for video; **PyTorch** is optional.
+See [`docs/installation.md`](docs/installation.md) for details. **ffmpeg** is needed for video and MP3 export; **PyTorch** is optional.
 
 ## Quick start
 
@@ -135,7 +140,7 @@ Citations are as the code and its docs state them; page numbers were not re-chec
 
 ## Repository structure
 
-`SKILL.md`, `AGENTS.md` (agent entry point and rules) · `lessons/` (what went wrong before, searched by `scripts/lessons.py`) · `scripts/` (pipeline, mixing, gates; `spatial_engine/`, `spatial_hrtf/`, `vocal_engine/`, `helpers/`) · `references/` (guides and JSON presets) · `knowledgebase/` (sourced facts) · `templates/` · `video-mixer/` · `docs/` · `tests/` (about 1,200, each gate row with a passing and a failing control). Operating notes for agents: [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md).
+`SKILL.md`, `AGENTS.md`, `CHECKLIST.md` (agent entry point, rules, and workflow) · `lessons/` (what went wrong before, searched by `scripts/lessons.py`) · `scripts/` (381 files: pipeline, mixing, gates, `instrument_engine/`, `vocal_engine/`, `humanize_engine/`, `fx_engine/`, `mix_engine/`, `room_engine/`, `spatial_engine/`, `spatial_hrtf/`, `biome/`, `chem_model/`, `ear_model/`, `extraction/`, `phys_core/`, `rust_engine/`, `helpers/`) · `mixer-ui/` (73 files: Python API + Web/WASM DAW UI) · `video-mixer/` (15 files: video probing, spotting, and reel delivery) · `references/` (guides and JSON presets) · `knowledgebase/` (sourced facts & `world_instruments_db.json`) · `templates/` · `docs/` · `tests/` (230 test files, 3,492 tests). Operating notes for agents: [`references/workflow/troubleshooting-and-limits.md`](references/workflow/troubleshooting-and-limits.md).
 
 ## Credits & Attributions
 
