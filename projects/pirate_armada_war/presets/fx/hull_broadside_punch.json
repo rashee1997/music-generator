@@ -1,0 +1,8 @@
+{
+  "name": "hull_broadside_punch",
+  "character": "Transient snap and warm soft-clip saturation for abyssal_hull_drum during broadsides and boarding clash.",
+  "chain": [
+    {"type": "transient", "attack_db": 4.5, "sustain_db": 1.5, "start_s": 50.0, "end_s": 160.0, "edge_ms": 80.0, "mix": 0.8},
+    {"type": "saturator", "mode": "soft_clip", "drive_db": 6.0, "bias": 0.08, "tone_hz": 3200.0, "match_level": "yes", "start_s": 50.0, "end_s": 160.0, "edge_ms": 80.0, "mix": 0.55}
+  ]
+}

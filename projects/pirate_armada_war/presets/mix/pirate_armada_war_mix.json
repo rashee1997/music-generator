@@ -1,0 +1,40 @@
+{
+  "name": "pirate_armada_war_mix",
+  "character": "Epic 6/8 naval war mix over a 3D ambisonic bus (7.1.4, binaural, stereo) with theatrical low-end weight, intent-driven lead carving for gale_hurdy, and parallel drum compression.",
+  "carve_db": -3.5,
+  "max_boost_db": 10.0,
+  "lead_carve": {
+    "enabled": true,
+    "from_intent": true
+  },
+  "fx": {
+    "@drum": "mix_armada_drums_ny"
+  },
+  "theatrical": {
+    "enabled": true
+  },
+  "mastering": {
+    "crest_floor_db": 8.0,
+    "virtual_bass": {
+      "enabled": true,
+      "source_hz": [32, 90],
+      "harmonics_hz": [80, 220],
+      "drive": 3.5,
+      "gain_db": -7.0
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "engine": "hoa_bus",
+    "hrtf": {
+      "dataset": "fabian",
+      "symmetrise": true,
+      "fallback": "analytic"
+    },
+    "bass_head": {
+      "enabled": true,
+      "crossover_hz": 120.0,
+      "gain_db": 0.0
+    }
+  }
+}

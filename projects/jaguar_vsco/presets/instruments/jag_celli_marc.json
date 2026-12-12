@@ -23,10 +23,10 @@
     "instrument": "celli",
     "articulation_default": "staccato",
     "cc": "none",
-    "trim_db": -5,
+    "trim_db": -1.5,
     "tail_s": 2.5
   },
-  "gain_db": -5,
+  "gain_db": -1.5,
   "reverb": 0.18,
   "sources": [
     "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",

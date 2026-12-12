@@ -121,3 +121,20 @@ Creative fx applied per the fx_plan above (tape saturation, slapback delay, shim
 **Result vs previous pass:** clicks FAIL resolved (1 -> 0). But the added stereo width/delay pushed decorrelation the wrong way: stereo.correlation +0.12 -> +0.05 (floor 0.15), imm_foldown +3.2 -> +3.5 (limit 3). The creative widths (1.25/1.12) and delays are the cause. Trade-off: more cinematic colour vs mono compatibility.
 
 **Not yet decided:** tighten the widths/delays to recover correlation (costs some of the new colour) or accept the 2 FAILs. Gate says stop retrying; reported here.
+
+## v04 update (2026-12-11) - latest workflow + bass/loudness/cue
+- hollywood_stage shipped preset fixed (carve_db -4.0, max_boost_db 12.0 added); presets.py validate clean.
+- metadata.json filled (attcheck / Black Jaguar / 2026); performance.json filled from template stub (round-robin/release/legato for VSCO).
+- Bass fixed: bass HP 35->22 Hz (contrabass fundamental ~32 Hz was cut), lowshelf +2.5 dB at 85 Hz, level_by_role bass -6->-1 (above drums), basses gain -6->-2, distances 5.2/6.8->3.5/4.0 m, basses_stac chase/climax velocity +10, celli_sus rebalanced to dynamics. Sub now carried by basses+drums, not only forest bed (realism.sub_weight 13 dB loss is the measurement).
+- Loudness fixed: master -16->-14 LUFS, tone neutral->theatrical (low shelf), mastering crest_floor 8 + highpass 22 + virtual_bass on, master glue adds bus comp + stronger upward comp (crest 18 dB -> target <12 dB). Previous measured -17.16 LUFS vs -16 target, crest 18.1 dB.
+- Cue arrangement: flutes_run -48/6 -> -68/18 (z_separation 20deg FAIL -> 40deg+16 elev), horns_sus 38->50 (in range), trombones_marc step voice-leading (parallel fifths), flutes_run d capped 0.5 (playable), violins_trem 86 overlap shortened, tempo.audio measured skip recorded in score gate. Mix hero/support: melody -1, bass -1, drums -4, pad -11, env -18; lead_carve masking on, bass dry send.
+- Sheet: meter considered added, palette added (4.9e), instrumentation per-part 21 entries (4.3b), expression cues distinct per section, predicted_gate_conflicts declared (tempo.audio, roughness_partials, z_separation), delivery aligned to score stereo+immersive_5_1_4, loudness -14.
+- fx: presets/fx/ authored (11 files), mix fx table + mastering reference names; mix_schema.fx_problems empty, all chains resolve.
+
+## v05 high-tension arc (2026-12-11) - user critique applied
+- Whistle removed: jag_violins_harm (p93 overhead solo) and jag_synth_breath (p93-96 highs) deleted from the score. No notes above p92 except violins_trem staccato peaks; overhead tension moved to mid register.
+- Invented instruments (declared INVENTED, instrument/2, starting values): jag_invented_gong (low tuned stone gong, replaces sine drone as sub body, 8 harmonics/2% noise) and jag_invented_thorn (mid snarling filament, metallic bow noise 12%, replaces harm+breath, notes transposed -24 into p62-75, plus Eb clash crumbs p73/75). Both authored project-owned; old synth presets kept but unused.
+- Bass boosted theatrical: level_by_role bass +1, lowshelf +4 dB, basses gain 0, celli -1.5/-2.5, theatrical block on, virtual bass drive 6/gain -6, master theatrical.
+- Tension arc A13 applied (new lesson "high tension is an arc, not a level"): celli marc chase split into 16ths with Eb rubs (40 splits), conga syncopated +0.5 off-beat, violas Eb every 3rd, horns Ab tritone in climax, creep LP sweep 250->8000 Hz 0-22 s on @bass, suck-back dynamics (beat 94 -> 0.22 then slam 96), escalation braam reverse swell + riser sweep + distortion/saturation build to beat 124 = 100%, hard cut at beat 152-153 (1.0 -> 0.08) then near-silence before forest returns.
+- Transitions (user-requested SFX, project-authored from shipped starts): sfx:jag_whoosh (beat 46), sfx:jag_riser (beat 90-95), sfx:jag_boom (beat 152 cut). Seconds tuned so tails finish; riser tail WARN remains (recipe ends -10 dB, advisory).
+- Preflight: 0 FAIL, 12 WARN (advisory tension/parallels/roughness as predicted). Render: render_v05.log.

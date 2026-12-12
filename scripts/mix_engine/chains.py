@@ -276,7 +276,8 @@ def _code_tag():
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         _CODE_TAG = stem_cache.code_hash(here, files=('mixer.py', 'dsp.py', 'mix_schema.py', 'mix_context.py',
                                                       'presets.py', 'spatial.py', 'airabs.py', 'spatial_hrtf/room.py',
-                                                      'spatial_hrtf/binaural.py', '../references/data/mix_defaults.json',
+                                                      'spatial_hrtf/binaural.py', 'spatial_hrtf/binaural_jit.py',
+                                                      '../references/data/mix_defaults.json',
                                                       '../references/data/master_targets.json'),
                                          packages=('spatial_engine', 'mix_engine', 'fx_engine'))
     return _CODE_TAG

@@ -799,9 +799,16 @@ class MusicPipeline:
             # Processed stems are kept between attempts and shared between formats: a retry after one note fix
             # re-runs the stems whose bytes changed, and a second deliverable reuses the first one's chain.
             mixer.use_mix_cache(os.path.join(project_dir, '.cache', 'mix'))
-            freed = stem_cache.prune(os.path.join(project_dir, '.cache'))     # a cache keyed on the code and the preset grows with every edit
+            # A cache keyed on the code and the preset grows with every edit, so it is capped. Each subtree gets its own
+            # budget: pruning the whole `.cache` oldest-first let the processed-stem cache (a copy per format, written last)
+            # push out the dry stems that built it, so the next run re-rendered every stem from the score.
+            _cap = stem_cache.cache_cap_bytes()
+            _cache = os.path.join(project_dir, '.cache')
+            freed = 0
+            for _sub, _share in (('mix', 0.40), ('gate', 0.02), ('stems', 0.58)):
+                freed += stem_cache.prune(os.path.join(_cache, _sub), max_bytes=int(_cap * _share))
             if freed:
-                print(f"  [cache] removed {freed / 1e9:.1f} GB of the oldest cache files (cap {stem_cache.cache_cap_bytes() / 1e9:.0f} GB, MUSICGEN_CACHE_GB)")
+                print(f"  [cache] removed {freed / 1e9:.1f} GB of the oldest cache files (cap {_cap / 1e9:.0f} GB, MUSICGEN_CACHE_GB)")
             if presets_dir or not adopt_presets:
                 raise SystemExit("--presets-dir / --no-adopt-presets are for --test or --check-only; "
                                  "a project always uses <project>/presets.")

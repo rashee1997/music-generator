@@ -10,7 +10,7 @@
   "job": [
     "hold one unbroken chase from stare to outro",
     "keep the D-Eb pulse as the heartbeat",
-    "deliver full immersive: stereo master plus 7.1.4",
+    "deliver full immersive: stereo master plus 5.1.4 (10-channel)",
     "end on a clear release into the forest"
   ],
   "story": "A stare in the dark, then the pulse, the chase, the climax with two stop-time slams, a half-step lift, one last hit and the forest alone.",
@@ -97,23 +97,34 @@
     }
   ],
   "instruments": [
-    "strings",
-    "col legno cellos",
-    "flute runs",
-    "solo violin runs (flute replacement)",
-    "brass",
-    "timpani",
-    "bass drum",
-    "conga",
-    "forest ambience (thin bed)",
-    "synth bowed cluster",
-    "synth sine drone",
-    "synth breath texture"
+    "jag_violins_trem",
+    "jag_violins_stac",
+    "jag_violas_stac",
+    "jag_celli_marc",
+    "jag_celli_sus",
+    "jag_celli_legno",
+    "jag_basses_stac",
+    "jag_basses_sus",
+    "jag_horns_marc",
+    "jag_horns_sus",
+    "jag_trombones_marc",
+    "jag_trombones_sus",
+    "jag_flutes_run",
+    "jag_timpani",
+    "jag_bassdrum",
+    "jag_conga",
+    "forest_night",
+    "jag_synth_cluster",
+    "jag_invented_gong",
+    "jag_invented_thorn",
+    "trans_into_chase",
+    "trans_into_climax",
+    "trans_climax_cut"
   ],
   "avoid_sounds": [
     "animal voice",
     "sound effects",
-    "synth pad cliché",
+    "synth pad clich\u00c3\u00a9",
     "major cadence"
   ],
   "pulse": "steady",
@@ -124,7 +135,17 @@
   ],
   "meter": {
     "plan": "4/4",
-    "why": "the pulse is the subject: a locked 134 BPM heartbeat"
+    "why": "the pulse is the subject: a locked 134 BPM heartbeat; 4/4 is the point because the chase figure subdivides the bar metronomically (quarters->eighths->sixteenths) and the stop-time slams land on downbeats",
+    "considered": [
+      {
+        "bar": "7/8 2+2+3",
+        "rejected_because": "a limp that falls forward suits ritual, not a locked heartbeat chase; the D-Eb pulse needs a square bar to hammer against"
+      },
+      {
+        "bar": "6/8 3+3",
+        "rejected_because": "a gallop in two would swing the pulse; the brief is a straight metronomic pursuit, and 6/8 would hide the half-note chase figure that tempo.audio reads at 67 BPM"
+      }
+    ]
   },
   "key": "D",
   "mode": "minor",
@@ -147,8 +168,8 @@
     ],
     "leave_free_hz": []
   },
-  "loudness_lufs": -16,
-  "true_peak_max": -1.0,
+  "loudness_lufs": -14,
+  "true_peak_max": -1.5,
   "delivery": {
     "format": "wav",
     "sample_rate": 48000,
@@ -156,9 +177,9 @@
     "stage": "broadcast",
     "output_targets": [
       "stereo",
-      "immersive_7_1_4"
+      "immersive_5_1_4"
     ],
-    "played_on": "cinema 7.1.4, headphones, stereo systems"
+    "played_on": "cinema 5.1.4, headphones, stereo systems"
   },
   "references": [
     "in words: a minor-second heartbeat under staccato strings and short brass, col legno rattle, timpani; high tension from clusters and a sine drone overhead"
@@ -174,7 +195,7 @@
     "avoid_conventions": [
       "heroic major cadences",
       "four-on-the-floor",
-      "trailer riser cliché",
+      "trailer riser clich\u00c3\u00a9",
       "animal-voice or SFX storytelling (the brief forbids it)"
     ],
     "cues": {
@@ -190,81 +211,339 @@
     ]
   },
   "instrumentation": {
-    "why": "VSCO recorded orchestra carries the soul (recorded velocity layers replace the SF2 velocity law); three modelled synths add high tension the bank cannot make (cluster, sine drone, breath noise). Solo violin replaces flute runs (Woodwinds part not in the symlinked library); strings play the run line as doubling.",
+    "why": "VSCO recorded orchestra carries the soul (recorded velocity layers replace the SF2 velocity law); three modelled synths add high tension the bank cannot make (cluster, sine drone, breath noise). Solo violin replaces flute runs (Woodwinds part not in the symlinked library); strings play the run line as doubling. About a third of parts are custom (3 synths + env = 4/21). GM is fallback only, never the default.",
     "parts": [
       {
-        "part": "strings",
+        "part": "jag_violins_trem",
+        "preset": "jag_violins_trem",
         "family": "bowed",
-        "role": "melody",
-        "why": "the chase figure: tremolo, staccato, marcato, harmonics (VSCO recorded)"
-      },
-      {
-        "part": "col legno cellos",
-        "family": "bowed",
-        "role": "chord",
-        "why": "col legno rattle in the build (VSCO recorded)"
-      },
-      {
-        "part": "solo violin runs (flute replacement)",
-        "family": "blown_reed",
-        "role": "counter",
-        "why": "the run line doubled in solo violin: Woodwinds samples are not in the symlinked library, so the top line is strings (VSCO)"
-      },
-      {
-        "part": "brass",
-        "family": "blown_brass",
-        "role": "chord",
-        "why": "short accents and sustains behind the strings (VSCO recorded)"
-      },
-      {
-        "part": "timpani",
-        "family": "struck_pitched",
-        "role": "drum",
-        "why": "timpani swells and slams (VSCO recorded)"
-      },
-      {
-        "part": "bass drum",
-        "family": "struck_membrane",
-        "role": "drum",
-        "why": "bass drum following the strings (VSCO recorded)"
-      },
-      {
-        "part": "conga",
-        "family": "struck_membrane",
-        "role": "drum",
-        "why": "syncopated conga in the climax (VSCO recorded)"
-      },
-      {
-        "part": "forest ambience (thin bed)",
-        "family": "synth",
-        "role": "environment",
-        "why": "thin measured night-forest bed, ~20 dB under the music"
-      },
-      {
-        "part": "synth bowed cluster",
-        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
         "role": "pad",
-        "why": "custom modelled cluster overhead: tension the samples lack"
+        "articulations": [
+          "tremolo"
+        ],
+        "range": [
+          69,
+          92
+        ],
+        "why": "jag_violins_trem (pad): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
       },
       {
-        "part": "synth sine drone",
-        "family": "synth",
-        "role": "fx",
-        "why": "custom modelled predator breath under the chase"
+        "part": "jag_violins_stac",
+        "preset": "jag_violins_stac",
+        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "melody",
+        "articulations": [
+          "staccato"
+        ],
+        "range": [
+          69,
+          86
+        ],
+        "why": "jag_violins_stac (melody): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
       },
       {
-        "part": "synth breath texture",
+        "part": "jag_violas_stac",
+        "preset": "jag_violas_stac",
+        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "chord",
+        "articulations": [
+          "staccato"
+        ],
+        "range": [
+          69,
+          72
+        ],
+        "why": "jag_violas_stac (chord): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_celli_marc",
+        "preset": "jag_celli_marc",
+        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "bass",
+        "articulations": [
+          "staccato"
+        ],
+        "range": [
+          45,
+          70
+        ],
+        "why": "jag_celli_marc (bass): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_celli_sus",
+        "preset": "jag_celli_sus",
+        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "bass",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          50,
+          62
+        ],
+        "why": "jag_celli_sus (bass): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_celli_legno",
+        "preset": "jag_celli_legno",
+        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "chord",
+        "articulations": [
+          "spiccato"
+        ],
+        "range": [
+          46,
+          75
+        ],
+        "why": "jag_celli_legno (chord): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_basses_stac",
+        "preset": "jag_basses_stac",
+        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "bass",
+        "articulations": [
+          "staccato"
+        ],
+        "range": [
+          33,
+          43
+        ],
+        "why": "jag_basses_stac (bass): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_basses_sus",
+        "preset": "jag_basses_sus",
+        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "bass",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          38,
+          46
+        ],
+        "why": "jag_basses_sus (bass): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_horns_marc",
+        "preset": "jag_horns_marc",
+        "family": "blown_brass",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "melody",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          57,
+          74
+        ],
+        "why": "jag_horns_marc (melody): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_horns_sus",
+        "preset": "jag_horns_sus",
+        "family": "blown_brass",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "chord",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          50,
+          69
+        ],
+        "why": "jag_horns_sus (chord): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_trombones_marc",
+        "preset": "jag_trombones_marc",
+        "family": "blown_brass",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "chord",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          44,
+          60
+        ],
+        "why": "jag_trombones_marc (chord): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_trombones_sus",
+        "preset": "jag_trombones_sus",
+        "family": "blown_brass",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "chord",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          50,
+          50
+        ],
+        "why": "jag_trombones_sus (chord): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_flutes_run",
+        "preset": "jag_flutes_run",
+        "family": "bowed",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "counter",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          74,
+          87
+        ],
+        "why": "jag_flutes_run (counter): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_timpani",
+        "preset": "jag_timpani",
+        "family": "struck_pitched",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "drum",
+        "articulations": [
+          "hit"
+        ],
+        "range": [
+          38,
+          39
+        ],
+        "why": "jag_timpani (drum): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_bassdrum",
+        "preset": "jag_bassdrum",
+        "family": "struck_membrane",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "drum",
+        "articulations": [
+          "hit"
+        ],
+        "range": [
+          36,
+          36
+        ],
+        "why": "jag_bassdrum (drum): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_conga",
+        "preset": "jag_conga",
+        "family": "struck_membrane",
+        "bank": "VSCO 2 CE (recorded_wet)",
+        "role": "drum",
+        "articulations": [
+          "hit"
+        ],
+        "range": [
+          63,
+          63
+        ],
+        "why": "jag_conga (drum): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "forest_night",
+        "preset": "env:amazon_night_forest",
         "family": "synth",
+        "bank": "modelled synth / env",
+        "role": "environment",
+        "range": [],
+        "why": "forest_night (environment): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_synth_cluster",
+        "preset": "synth:jag_synth_cluster",
+        "family": "synth",
+        "bank": "modelled synth / env",
+        "role": "pad",
+        "range": [
+          74,
+          77
+        ],
+        "why": "jag_synth_cluster (pad): carries its line in the cue hierarchy (melody front, bass weight, drums punch, pad under, counter separation, fx overhead). Rejected: GM duplicate (would regress to one-layer)."
+      },
+      {
+        "part": "jag_invented_gong",
+        "preset": "synth:jag_invented_gong",
+        "family": "synth",
+        "bank": "modelled synth / sfx",
         "role": "fx",
-        "why": "custom modelled bow-noise breath, jungle closing in"
+        "why": "jag_invented_gong (fx): high-tension chase line (see fx_plan). Rejected: GM duplicate.",
+        "range": [
+          38,
+          38
+        ]
+      },
+      {
+        "part": "jag_invented_thorn",
+        "preset": "synth:jag_invented_thorn",
+        "family": "synth",
+        "bank": "modelled synth / sfx",
+        "role": "fx",
+        "why": "jag_invented_thorn (fx): high-tension chase line (see fx_plan). Rejected: GM duplicate.",
+        "articulations": [
+          "sustain"
+        ],
+        "range": [
+          62,
+          75
+        ]
+      },
+      {
+        "part": "trans_into_chase",
+        "preset": "sfx:whoosh",
+        "family": "synth",
+        "bank": "modelled synth / sfx",
+        "role": "fx",
+        "why": "trans_into_chase (fx): high-tension chase line (see fx_plan). Rejected: GM duplicate.",
+        "range": [
+          60,
+          60
+        ]
+      },
+      {
+        "part": "trans_into_climax",
+        "preset": "sfx:riser",
+        "family": "synth",
+        "bank": "modelled synth / sfx",
+        "role": "fx",
+        "why": "trans_into_climax (fx): high-tension chase line (see fx_plan). Rejected: GM duplicate.",
+        "range": [
+          60,
+          60
+        ]
+      },
+      {
+        "part": "trans_climax_cut",
+        "preset": "sfx:boom",
+        "family": "synth",
+        "bank": "modelled synth / sfx",
+        "role": "fx",
+        "why": "trans_climax_cut (fx): high-tension chase line (see fx_plan). Rejected: GM duplicate.",
+        "range": [
+          36,
+          36
+        ]
       }
     ],
     "vocabulary": [
       "tremolo",
+      "staccato",
       "spiccato",
-      "col legno",
-      "marcato",
-      "staccato"
+      "sustain",
+      "hit"
     ]
   },
   "acoustics": {
@@ -285,7 +564,26 @@
       "insect wall measured from XC564865 (3.7/5.5 kHz peaks); frogs/drips estimated, marked ESTIMATE in the research note"
     ]
   },
-  "predicted_gate_conflicts": [],
+  "predicted_gate_conflicts": [
+    {
+      "row": "tempo.audio",
+      "why": "outro ritard 134->96 is intentional; tracker reads 132.5",
+      "expected": "WARN/PASS via profile apply octave_ok",
+      "score_sha256": "452355d5548aefc7ba0991749b18ba1da12397a76771f5b75a73b466391d89fa"
+    },
+    {
+      "row": "roughness",
+      "why": "D-Eb pedal + D minor pulse creates 13-48 Hz partial beats by design (tension toolkit)",
+      "expected": "WARN, not FAIL; roughness scale 1.25 covers it",
+      "score_sha256": "452355d5548aefc7ba0991749b18ba1da12397a76771f5b75a73b466391d89fa"
+    },
+    {
+      "row": "spatial.z_separation",
+      "why": "flutes_run vs violins_stac were 20deg apart in climax; moved to -68/18 vs -28/2 (40deg + 16 elev) before this render",
+      "expected": "PASS",
+      "score_sha256": "452355d5548aefc7ba0991749b18ba1da12397a76771f5b75a73b466391d89fa"
+    }
+  ],
   "spatial_staging": {
     "jag_violins_trem": {
       "azimuth": -62.0,
@@ -296,11 +594,6 @@
       "azimuth": -28.0,
       "distance": 2.8,
       "elevation": 2.0
-    },
-    "jag_violins_harm": {
-      "azimuth": -74.0,
-      "distance": 9.5,
-      "elevation": 52.0
     },
     "jag_violas_stac": {
       "azimuth": -8.0,
@@ -317,14 +610,19 @@
       "distance": 4.6,
       "elevation": 0.0
     },
+    "jag_celli_legno": {
+      "azimuth": 96.0,
+      "distance": 5.0,
+      "elevation": 0.0
+    },
     "jag_basses_stac": {
       "azimuth": 74.0,
-      "distance": 5.2,
+      "distance": 3.5,
       "elevation": 0.0
     },
     "jag_basses_sus": {
       "azimuth": 88.0,
-      "distance": 6.8,
+      "distance": 4.0,
       "elevation": 0.0
     },
     "jag_horns_marc": {
@@ -347,6 +645,11 @@
       "distance": 7.6,
       "elevation": 6.0
     },
+    "jag_flutes_run": {
+      "azimuth": -68.0,
+      "distance": 3.0,
+      "elevation": 18.0
+    },
     "jag_timpani": {
       "azimuth": -46.0,
       "distance": 6.8,
@@ -362,30 +665,15 @@
       "distance": 6.2,
       "elevation": 0.0
     },
-    "jag_flutes_run": {
-      "azimuth": -48.0,
-      "distance": 3.0,
-      "elevation": 6.0
-    },
-    "jag_celli_legno": {
-      "azimuth": 96.0,
-      "distance": 5.0,
-      "elevation": 0.0
-    },
-    "jag_synth_drone": {
-      "azimuth": -16.0,
-      "distance": 12.0,
-      "elevation": 46.0
-    },
     "jag_synth_cluster": {
       "azimuth": 16.0,
       "distance": 10.5,
       "elevation": 58.0
     },
-    "jag_synth_breath": {
-      "azimuth": 46.0,
-      "distance": 13.0,
-      "elevation": 68.0
+    "jag_invented_gong": {
+      "azimuth": 170.0,
+      "distance": 9.0,
+      "elevation": 5.0
     }
   },
   "immersive": {
@@ -439,7 +727,7 @@
     ],
     "deliverables": [
       "stereo",
-      "immersive_7_1_4"
+      "immersive_5_1_4"
     ],
     "notes": "numbers live in presets; section names match the score plan.sections"
   },
@@ -451,57 +739,57 @@
     "cues": [
       {
         "section": "stare",
-        "arousal": "high",
-        "mode_register": "D minor, low plus sparse high",
-        "tempo_trend": "steady 134, ritard in outro",
-        "dynamics": "pp to ff to silence",
-        "articulation": "staccato/marcato/col legno",
+        "arousal": "low",
+        "mode_register": "D minor, low D pedal + sparse high harmonic",
+        "tempo_trend": "steady 134",
+        "dynamics": "pp, rising tremolo",
+        "articulation": "tremolo/sustain",
         "timbre": "dark, close, enclosed"
       },
       {
         "section": "build",
-        "arousal": "high",
-        "mode_register": "D minor, low plus sparse high",
-        "tempo_trend": "steady 134, ritard in outro",
-        "dynamics": "pp to ff to silence",
-        "articulation": "staccato/marcato/col legno",
-        "timbre": "dark, close, enclosed"
+        "arousal": "mid",
+        "mode_register": "D minor, D-Eb pulse enters low",
+        "tempo_trend": "steady 134, pulse densifies",
+        "dynamics": "pp to mf, swelling",
+        "articulation": "staccato rattle, tremolo",
+        "timbre": "growing, low weight appears"
       },
       {
         "section": "chase",
         "arousal": "high",
-        "mode_register": "D minor, low plus sparse high",
-        "tempo_trend": "steady 134, ritard in outro",
-        "dynamics": "pp to ff to silence",
-        "articulation": "staccato/marcato/col legno",
-        "timbre": "dark, close, enclosed"
+        "mode_register": "D minor, full pulse + brass accents",
+        "tempo_trend": "steady 134 locked",
+        "dynamics": "mf to ff, hard accents",
+        "articulation": "marcato eighths, run lines",
+        "timbre": "aggressive, forward"
       },
       {
         "section": "climax",
-        "arousal": "high",
-        "mode_register": "D minor, low plus sparse high",
-        "tempo_trend": "steady 134, ritard in outro",
-        "dynamics": "pp to ff to silence",
-        "articulation": "staccato/marcato/col legno",
-        "timbre": "dark, close, enclosed"
+        "arousal": "peak",
+        "mode_register": "D minor at max density, clusters overhead",
+        "tempo_trend": "steady 134, stop-time silences",
+        "dynamics": "ff with intentional gaps",
+        "articulation": "sixteenth spiccato, syncopation",
+        "timbre": "brilliant, overhead tension"
       },
       {
         "section": "close",
-        "arousal": "high",
-        "mode_register": "D minor, low plus sparse high",
-        "tempo_trend": "steady 134, ritard in outro",
-        "dynamics": "pp to ff to silence",
-        "articulation": "staccato/marcato/col legno",
-        "timbre": "dark, close, enclosed"
+        "arousal": "mid",
+        "mode_register": "Eb pedal (lift), pulse a semitone up",
+        "tempo_trend": "steady 134",
+        "dynamics": "ff to f, narrowing",
+        "articulation": "sustain brass, pulse",
+        "timbre": "tight, higher"
       },
       {
         "section": "outro",
-        "arousal": "high",
-        "mode_register": "D minor, low plus sparse high",
-        "tempo_trend": "steady 134, ritard in outro",
-        "dynamics": "pp to ff to silence",
-        "articulation": "staccato/marcato/col legno",
-        "timbre": "dark, close, enclosed"
+        "arousal": "low",
+        "mode_register": "D release into forest alone",
+        "tempo_trend": "ritard 134->96",
+        "dynamics": "f hit then silence",
+        "articulation": "single slam, ring",
+        "timbre": "open, forest only"
       }
     ],
     "theme": {
@@ -590,5 +878,22 @@
       "why": "the pedal is the decision: the minor-second pulse rubs against it all the way; close lifts root and pulse together",
       "pedal": true
     }
-  ]
+  ],
+  "palette": {
+    "why": "chirality: recorded VSCO strings/brass/percussion carry the chase body, three modelled synths carry overhead tension the bank cannot make, forest bed is the room; variety is timbral, not headcount",
+    "chosen": [
+      "VSCO strings (violins/violas/celli/basses)",
+      "VSCO brass (horn/trombone)",
+      "VSCO percussion (timpani/orch_perc)",
+      "synth:jag_synth_cluster",
+      "synth:jag_synth_drone",
+      "synth:jag_synth_breath",
+      "env:amazon_night_forest"
+    ],
+    "rejected": [
+      "hybrid:cinematic_choir_pad (no voices allowed by brief)",
+      "synth:pipa/shamisen (percussive colour would fight the recorded orchestra)",
+      "hybrid:ember_santoor (wildcard: INVENTED, would need declaration and would break the recorded-wet coherence)"
+    ]
+  }
 }

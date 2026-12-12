@@ -1538,13 +1538,17 @@ _RENDER_CODE = ('render_natural.py', 'dsp.py', 'sfz_render.py', 'sfz_py.py', 'en
                 'sound_model.py', 'clone_instrument.py', 'audio_clip.py', 'spatial.py', 'airabs.py', 'mechanics.py', 'world.py',
                 'soundbank.py', 'bank_performance.py', 'presets.py', 'mix_schema.py', 'cli_util.py', 'sfz_libs.py',
                 'family_dsp.py', 'families.py', 'strike_response.py', 'jit_compat.py', 'hybrid.py', 'spectral_model.py',
+                'spatial_hrtf/process.py',      # hybrid.py joins a modelled layer's notes with its lagrange delay
                 'engine_data.py', '../references/data/presets/spectral/spectral.json',
                 '../references/data/presets/strike/strike_response.json', '../references/data/presets/families/families.json', '../references/data/mix_defaults.json',
                 '../references/data/presets/performance/performance.json',
                 '../references/data/vocal-engine-data/defaults.json')   # a family's behaviour is code and data of the stem
-# `spatial_engine` is not here: nothing the stem renderer imports reaches it (checked by search over every module and package listed), and it holds the
-# loudspeaker, object and ambisonic deliverables, so a fix to one of them used to throw away every cached stem of every project
-_RENDER_PACKAGES = ('vocal_engine', 'phys_core', 'env_engine', 'sfx_engine', 'spatial_hrtf',
+# `spatial_engine` and `spatial_hrtf` are not here, for the same reason: nothing the stem renderer imports reaches them. A dry stem is
+# made in the track's own space (`spatial.py`, `airabs.py`), while the head route, the room IR and the speaker/object/ambisonic
+# deliverables are all stage 5. `spatial_hrtf` used to be listed as a whole package, so editing the binaural OLA or the room maths
+# threw away every cached stem of every project and re-rendered all 23 of them to produce byte-identical audio. The one file a stem
+# really does reach (`spatial_hrtf/process.py`, through hybrid.py) is in the file list above.
+_RENDER_PACKAGES = ('vocal_engine', 'phys_core', 'env_engine', 'sfx_engine',
                     'humanize_engine', 'instrument_engine')
 
 

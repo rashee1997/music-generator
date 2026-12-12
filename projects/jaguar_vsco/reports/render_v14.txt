@@ -1,0 +1,850 @@
+  [WARN] package: pysfizz is not installed (pinned 0.1.3)
+================================================================================
+  MUSIC-GENERATOR: UNIFIED CI/CD AUDIO PIPELINE
+================================================================================
+  [cache] removed 0.2 GB of the oldest cache files (cap 6 GB, MUSICGEN_CACHE_GB)
+
+[CI/CD Stage 1: Composition & Score Ingestion] 
+  Score: 'Black Jaguar (VSCO)' | Key: D | BPM: 134.0 | Tracks: 23
+  [OUTPUTS] stereo, immersive_5_1_4
+
+[CI/CD Stage 1b: Project Gate (scaffold, research, direction, exact presets)] 
+  [WARN] staging jag_violins_trem: azimuth -62.0, distance 4.8 m, binaural
+  [WARN] staging jag_violins_stac: azimuth -28.0, distance 2.8 m, binaural
+  [WARN] staging jag_violas_stac: azimuth -8.0, distance 4.2 m, binaural
+  [WARN] staging jag_celli_marc: azimuth 26.0, distance 3.4 m, binaural
+  [WARN] staging jag_celli_sus: azimuth 42.0, distance 4.6 m, binaural
+  [WARN] staging jag_celli_legno: azimuth 96.0, distance 5.0 m, binaural
+  [WARN] staging jag_basses_stac: azimuth 74.0, distance 3.5 m, binaural
+  [WARN] staging jag_basses_sus: azimuth 88.0, distance 4.0 m, binaural
+  [WARN] staging jag_horns_marc: azimuth 58.0, distance 5.0 m, binaural
+  [WARN] staging jag_horns_sus: azimuth 112.0, distance 6.6 m, binaural
+  [WARN] staging jag_trombones_marc: azimuth 124.0, distance 7.4 m, binaural
+  [WARN] staging jag_trombones_sus: azimuth 148.0, distance 7.6 m, binaural
+  [WARN] staging jag_flutes_run: azimuth -68.0, distance 3.0 m, binaural
+  [WARN] staging jag_timpani: azimuth -46.0, distance 6.8 m, binaural
+  [WARN] staging jag_bassdrum: azimuth -96.0, distance 8.2 m, binaural
+  [WARN] staging jag_conga: azimuth -112.0, distance 6.2 m, binaural
+  [WARN] staging forest_night: azimuth 0.0, distance 2.0 m, stereo (bed)
+  [WARN] staging jag_synth_cluster: azimuth 16.0, distance 10.5 m, binaural
+  [WARN] staging jag_invented_gong: azimuth 170.0, distance 9.0 m, binaural
+  [WARN] staging jag_invented_thorn: azimuth -14.0, distance 7.0 m, binaural
+  [WARN] staging trans_into_chase: no spatial block (plain pan)
+  [WARN] staging trans_into_climax: no spatial block (plain pan)
+  [WARN] staging trans_climax_cut: no spatial block (plain pan)
+  [WARN] SFZ library "vsco2_ce" (CC0 1.0): put "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0" in the project credits
+  [PASS] project is complete
+  Adopted 20 preset definitions from: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\presets
+
+[CI/CD Stage 2: Acoustic & Cognitive Pre-Flight Linter (Acoustic Laws + Cognitive Feel Laws + score against presets)] 
+  [WARN] note_collision      : Track 'jag_invented_gong': pitch 38 is re-attacked on beat 22 while the note from beat 0 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision      : Track 'jag_invented_gong': pitch 38 is re-attacked on beat 42 while the note from beat 22 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision      : Track 'jag_invented_gong': pitch 38 is re-attacked on beat 68 while the note from beat 42 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision      : Track 'jag_invented_gong': pitch 38 is re-attacked on beat 78 while the note from beat 68 still sounds. Shorten the first note or move the attack.
+  [WARN] melodic_contour_feel: Track 'jag_violins_stac' maintains natural melodic arch and stepwise balance (96% conjunct)
+  [WARN] melodic_contour_feel: Track 'jag_horns_marc' has only 35% stepwise intervals (<= 3.2 semitones; expect >= 45%). Human vocal and lead melodies are predominantly conjunct. Shape phrases as smooth arches.
+  [WARN] melodic_contour_feel: Track 'jag_flutes_run' maintains natural melodic arch and stepwise balance (89% conjunct)
+  [WARN] harmonic_resolution_feel: Track 'jag_violins_stac' has 5 tension note(s) against this piece's resolution rule.
+  [WARN] harmonic_resolution_feel: Track 'jag_horns_marc' has 2 unresolved harmonic tension note(s) leaping away without stepwise resolution.
+  [WARN] groove_pocket_lock  : Rhythmic groove pocket locked (autocorrelation 0.87 >= 0.3)
+  [WARN] kinematic_effort_feel: Track 'jag_violins_stac' demonstrates natural kinematic effort coupling (pitch-velocity corr 0.25)
+  [WARN] kinematic_effort_feel: Track 'jag_horns_marc' kinematic effort check passed
+  [WARN] kinematic_effort_feel: Track 'jag_flutes_run' demonstrates natural kinematic effort coupling (pitch-velocity corr 1.00)
+  [WARN] spiral_tension_arc  : Harmonic tension arc tracked across 46 bars
+  [WARN] witek_groove_curve  : Bar Syncopation Index 0.07/bar is under the pocket 0.4. Add syncopated pickups before strong beats.
+  [WARN] melodic_information_entropy: Track 'jag_violins_stac' melodic information entropy in optimal human cognition corridor (1.31 bits)
+  [WARN] melodic_information_entropy: Track 'jag_horns_marc' melodic information entropy in optimal human cognition corridor (3.47 bits)
+  [WARN] melodic_information_entropy: Track 'jag_flutes_run' melodic information entropy in optimal human cognition corridor (1.16 bits)
+  [WARN] expr.tension_ic     : Track 'jag_violins_stac': harmonic tension (Chew) and melodic information content per two bars correlate -0.29 over 13 windows
+  [WARN] expr.ic_profile     : Track 'jag_violins_stac': information content mean 1.31 bits, uncertainty mean 1.48 bits; per bar 0.5-2.9 bits over 26 bars; rhythm 0.22 bits
+  [WARN] expr.surprise_grounded: Track 'jag_violins_stac': 7% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [WARN] expr.ic_profile     : Track 'jag_horns_marc': information content mean 3.47 bits, uncertainty mean 2.85 bits; per bar 1.4-5.8 bits over 20 bars; rhythm 1.45 bits
+  [WARN] expr.surprise_grounded: Track 'jag_horns_marc': 28% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [WARN] expr.ic_profile     : Track 'jag_flutes_run': information content mean 1.16 bits, uncertainty mean 1.74 bits; per bar 0.4-3.2 bits over 10 bars; rhythm 0.87 bits
+  [WARN] expr.surprise_grounded: Track 'jag_flutes_run': 5% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [WARN] orch.range          : "jag_violins_trem" (violin): all 41 note(s) inside 55-100
+  [WARN] orch.range          : "jag_violins_stac" (violin): all 262 note(s) inside 55-100
+  [WARN] orch.range          : "jag_violas_stac" (viola): all 100 note(s) inside 48-88
+  [WARN] orch.range          : "jag_celli_marc" (cello): all 380 note(s) inside 36-81
+  [WARN] orch.range          : "jag_celli_sus" (cello): all 106 note(s) inside 36-81
+  [WARN] orch.range          : "jag_celli_legno" (cello): all 62 note(s) inside 36-81
+  [WARN] orch.range          : "jag_basses_stac" (double_bass): all 73 note(s) inside 24-67
+  [WARN] orch.range          : "jag_basses_sus" (double_bass): all 119 note(s) inside 24-67
+  [WARN] orch.range          : "jag_horns_marc" (horn): all 32 note(s) inside 41-77
+  [WARN] orch.range          : "jag_horns_sus" (horn): all 59 note(s) inside 41-77
+  [WARN] orch.range          : "jag_trombones_marc" (trombone): all 24 note(s) inside 40-70
+  [WARN] orch.range          : "jag_trombones_sus" (trombone): all 1 note(s) inside 40-70
+  [WARN] orch.range          : "jag_flutes_run" (flute): all 80 note(s) inside 60-96
+  [WARN] orch.voice_leading  : "jag_violins_trem" and "jag_violins_stac": 10 parallel fifth(s) in 23 shared moves (43%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_violins_stac" and "jag_basses_stac": 10 parallel fifth(s) in 24 shared moves (42%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_violins_stac" and "jag_horns_marc": 5 parallel fifth(s) in 19 shared moves (26%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_celli_marc" and "jag_trombones_marc": 9 parallel fifth(s) in 19 shared moves (47%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading  : "jag_basses_stac" and "jag_trombones_marc": 9 parallel fifth(s) in 19 shared moves (47%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.playable       : "jag_violins_trem" (violin): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_violins_stac" (violin): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_violas_stac" (viola): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_celli_marc" (cello): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_celli_sus" (cello): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_celli_legno" (cello): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_basses_stac" (double_bass): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_basses_sus" (double_bass): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_horns_marc" (horn): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_horns_sus" (horn): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_trombones_marc" (trombone): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_trombones_sus" (trombone): within the voices, speed and breath of a section
+  [WARN] orch.playable       : "jag_flutes_run" (flute): a run of 8 notes from 24.5 s faster than 10.0 notes/s. Slow it, or move it to an instrument that can (a harp, a keyboard)
+  [WARN] preflight.roughness_partials: 10 frame(s) stand out in the partial-level forecast (overtones, not only written notes); the worst: 38 s: 294 Hz (jag_basses_sus, jag_celli_marc, jag_celli_sus) against 311 Hz (jag_basses_stac, jag_celli_marc), 17 Hz apart; 66 s: 440 Hz (jag_celli_sus, jag_horns_sus) against 466 Hz (jag_basses_stac, jag_basses_sus, jag_celli_legno), 26 Hz apart; 58 s: 311 Hz (jag_basses_stac, jag_basses_sus, jag_celli_marc) against 330 Hz (jag_basses_stac, jag_celli_legno, jag_celli_marc), 19 Hz apart. Move one of the parts, keep a bass note off the pitch whose harmonic lands there, or measure the instruments with `roughness_forecast.py partials` and re-run; `roughness_forecast.py diagnose` names the pair on a finished master
+  [WARN] probe.tail          : effect "jag_riser" ends -9 dB under its peak (limit -30): the sound is cut, not finished; lengthen its `seconds`
+  [PASS] All Acoustic & Cognitive Feel Laws satisfied (Voicing, Resonance, Percussion, Flams, Low Mud, Space, Contour, Harmonic Resolution, Groove Pocket, Kinematic Effort).
+
+[CI/CD Stage 3: Humanization & Phrase Respiration] 
+  Applied humanization profile: 'natural' | Tempo-map duration: 92.3s
+
+[CI/CD Stage 4: Multi-Engine Stem Rendering] 
+  [bank] generaluser_gs: forest_night(-), jag_synth_cluster(bowed), jag_invented_gong(synth), jag_invented_thorn(bowed), trans_into_chase(-), trans_into_climax(-), trans_climax_cut(-)
+  rendering 7 track(s) across 5 parallel worker(s) ...
+  rendered  trans_into_chase
+  rendered  trans_into_climax
+  rendered  trans_climax_cut
+  rendered  jag_invented_gong
+  rendered  jag_invented_thorn
+  rendered  forest_night
+  rendered  jag_synth_cluster
+  rendering 16 SFZ track(s) across 1 parallel worker(s) ...
+  [sfz] vsco2_ce/solo_violin SViolinTrem: 41 notes
+  rendered  jag_violins_trem
+  [sfz] vsco2_ce/violins ViolinEnsSpic: 262 notes
+  rendered  jag_violins_stac
+  [sfz] vsco2_ce/violas ViolaEnsSpic: 100 notes
+  rendered  jag_violas_stac
+  [sfz] vsco2_ce/celli CelloEnsSpic: 380 notes
+  rendered  jag_celli_marc
+  [sfz] vsco2_ce/celli CelloEnsSusVib: 106 notes
+  rendered  jag_celli_sus
+  [sfz] vsco2_ce/celli CelloEnsSpic: 62 notes
+  rendered  jag_celli_legno
+  [sfz] vsco2_ce/contrabass ContrabassSpic: 73 notes
+  rendered  jag_basses_stac
+  [sfz] vsco2_ce/contrabass ContrabassSusVB: 119 notes
+  rendered  jag_basses_sus
+  [sfz] vsco2_ce/horn FHornSus: 32 notes
+  rendered  jag_horns_marc
+  [sfz] vsco2_ce/horn FHornSus: 59 notes
+  rendered  jag_horns_sus
+  [sfz] vsco2_ce/trombone TromboneSus: 24 notes
+  rendered  jag_trombones_marc
+  [sfz] vsco2_ce/trombone TromboneSus: 1 notes
+  rendered  jag_trombones_sus
+  [sfz] vsco2_ce/solo_violin SViolinVib: 80 notes
+  rendered  jag_flutes_run
+  [sfz] vsco2_ce/timpani Timpani: 87 notes
+  rendered  jag_timpani
+  [sfz] vsco2_ce/orch_perc GM-StylePerc: 75 notes
+  rendered  jag_bassdrum
+  [sfz] vsco2_ce/orch_perc GM-StylePerc: 157 notes
+  rendered  jag_conga
+  Exported 23 stems to: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\stems/ (active parts only, 1080 s of 1933 s; stems.json has each start)
+  Exported 12 ambience/biome part(s) and 3 sfx hit(s) of 4 track(s) to: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\stems/components/ (components.json has each part's track and place); the mix still uses the summed tracks
+
+[CI/CD Stage 4b: Stem Gate (each stem measured alone, before the mix)] 
+  [PASS] stem.dc                    stem "forest_night": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "forest_night": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "forest_night": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "forest_night": longest hole 0 ms (limit 20-1000 ms), floor -92.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "forest_night": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.tick                  stem "forest_night": onset autocorrelation 0.12 at a 244 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 583 strong onset(s) of 583, 94 on the grid, IOI CV 0.584; peak rise 1.43 dB at those onsets over 583 onset(s) (min 3); tempogram peak ratio 0.72, PLP peak ratio 1.00
+  [PASS] stem.dc                    stem "jag_bassdrum": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_bassdrum": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_bassdrum": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [INFO] stem.dropout               stem "jag_bassdrum": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+  [INFO] stem.cut                   stem "jag_bassdrum": not applied: a percussive stem has no sustained level to cut at a section boundary
+  [INFO] stem.edge                  stem "jag_bassdrum": not applied: a percussive note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_bassdrum": not applied: a percussive stem is allowed a pulse
+  [PASS] stem.dead                  stem "jag_bassdrum": own median -31.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+  [PASS] stem.dc                    stem "jag_basses_stac": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_basses_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_basses_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_basses_stac": longest hole 0 ms (limit 20-1000 ms), floor -99.3 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_basses_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_basses_stac": audible span 11.160-68.190 s against score notes 11.170-67.576 s: leading silence -10 ms, trailing silence -614 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_basses_stac": onset autocorrelation 0.64 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 65 strong onset(s) of 702, 17 on the grid, IOI CV 0.387; peak rise 17.14 dB at those onsets over 65 onset(s) (min 3); tempogram peak ratio 0.97, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_basses_stac": own median -45.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_basses_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_basses_sus": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_basses_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_basses_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_basses_sus": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_basses_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_basses_sus": audible span 0.000-81.790 s against score notes 0.000-81.704 s: leading silence 0 ms, trailing silence -86 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_basses_sus": onset autocorrelation 0.27 at a 882 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 112 strong onset(s) of 788, 11 on the grid, IOI CV 1.157; peak rise 2.02 dB at those onsets over 112 onset(s) (min 3); tempogram peak ratio 0.79, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_basses_sus": own median -53.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+  [PASS] stem.flatness              stem "jag_basses_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_celli_legno": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_celli_legno": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_celli_legno": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_celli_legno": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_celli_legno": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_celli_legno": audible span 14.390-66.830 s against score notes 14.418-66.180 s: leading silence -28 ms, trailing silence -650 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_celli_legno": onset autocorrelation 0.41 at a 557 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 31 strong onset(s) of 107, 8 on the grid, IOI CV 3.770; peak rise 5.29 dB at those onsets over 31 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_celli_legno": own median -62.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+  [PASS] stem.flatness              stem "jag_celli_legno": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_celli_marc": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_celli_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_celli_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_celli_marc": longest hole 0 ms (limit 20-1000 ms), floor -89.4 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_celli_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_celli_marc": audible span 14.270-68.720 s against score notes 14.304-67.997 s: leading silence -34 ms, trailing silence -723 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_celli_marc": onset autocorrelation 0.54 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 117 strong onset(s) of 398, 13 on the grid, IOI CV 0.783; peak rise 3.22 dB at those onsets over 117 onset(s) (min 3); tempogram peak ratio 0.95, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_celli_marc": own median -42.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_celli_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_celli_sus": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_celli_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_celli_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_celli_sus": longest hole 0 ms (limit 20-1000 ms), floor -98.5 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_celli_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_celli_sus": audible span 2.710-73.155 s against score notes 2.695-72.756 s: leading silence 15 ms, trailing silence -399 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_celli_sus": onset autocorrelation 0.29 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 12 strong onset(s) of 526, 7 on the grid, IOI CV 2.406; peak rise 1.49 dB at those onsets over 12 onset(s) (min 3); tempogram peak ratio 0.80, PLP peak ratio 0.99
+  [PASS] stem.dead                  stem "jag_celli_sus": own median -54.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+  [PASS] stem.flatness              stem "jag_celli_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_conga": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_conga": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_conga": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [INFO] stem.dropout               stem "jag_conga": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+  [INFO] stem.cut                   stem "jag_conga": not applied: a percussive stem has no sustained level to cut at a section boundary
+  [INFO] stem.edge                  stem "jag_conga": not applied: a percussive note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_conga": not applied: a percussive stem is allowed a pulse
+  [PASS] stem.dead                  stem "jag_conga": own median -52.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+  [PASS] stem.dc                    stem "jag_flutes_run": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_flutes_run": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_flutes_run": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_flutes_run": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_flutes_run": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_flutes_run": audible span 24.555-68.560 s against score notes 24.547-68.026 s: leading silence 8 ms, trailing silence -534 ms (limit 25 ms)
+  [PASS] stem.dead                  stem "jag_flutes_run": own median -48.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_flutes_run": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_horns_marc": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_horns_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_horns_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_horns_marc": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_horns_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_horns_marc": audible span 21.405-68.205 s against score notes 21.409-67.802 s: leading silence -4 ms, trailing silence -403 ms (limit 25 ms)
+  [PASS] stem.dead                  stem "jag_horns_marc": own median -33.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_horns_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_horns_sus": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_horns_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_horns_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_horns_sus": longest hole 0 ms (limit 20-1000 ms), floor -101.9 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_horns_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_horns_sus": audible span 17.870-73.170 s against score notes 17.856-72.756 s: leading silence 14 ms, trailing silence -414 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_horns_sus": onset autocorrelation 0.52 at a 882 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 41 strong onset(s) of 724, 5 on the grid, IOI CV 1.025; peak rise 4.07 dB at those onsets over 41 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_horns_sus": own median -50.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+  [PASS] stem.flatness              stem "jag_horns_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [INFO] stem.dc                    stem "jag_invented_gong": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "jag_invented_gong": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_invented_gong": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_invented_gong": longest hole 0 ms (limit 20-1000 ms), floor -61.7 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_invented_gong": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "jag_invented_gong": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_invented_gong": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "jag_invented_gong": own median -17.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [INFO] stem.dc                    stem "jag_invented_thorn": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "jag_invented_thorn": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_invented_thorn": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_invented_thorn": longest hole 0 ms (limit 20-1000 ms), floor -200.1 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_invented_thorn": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "jag_invented_thorn": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_invented_thorn": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "jag_invented_thorn": own median -21.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+  [PASS] stem.dc                    stem "jag_synth_cluster": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_synth_cluster": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_synth_cluster": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_synth_cluster": longest hole 0 ms (limit 20-1000 ms), floor -68.8 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_synth_cluster": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_synth_cluster": audible span 0.895-71.865 s against score notes 0.898-71.771 s: leading silence -3 ms, trailing silence -94 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_synth_cluster": onset autocorrelation 0.57 at a 128 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 471, 2 on the grid, IOI CV 0.397; peak rise 89.36 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 0.92, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_synth_cluster": own median -22.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+  [PASS] stem.flatness              stem "jag_synth_cluster": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_timpani": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_timpani": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_timpani": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [INFO] stem.dropout               stem "jag_timpani": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+  [INFO] stem.cut                   stem "jag_timpani": not applied: a percussive stem has no sustained level to cut at a section boundary
+  [INFO] stem.edge                  stem "jag_timpani": not applied: a percussive note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_timpani": not applied: a percussive stem is allowed a pulse
+  [PASS] stem.dead                  stem "jag_timpani": own median -45.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+  [PASS] stem.dc                    stem "jag_trombones_marc": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_trombones_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_trombones_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_trombones_marc": longest hole 0 ms (limit 20-1000 ms), floor -182.5 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_trombones_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_trombones_marc": audible span 28.570-67.565 s against score notes 28.576-67.306 s: leading silence -6 ms, trailing silence -259 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_trombones_marc": onset autocorrelation 0.32 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 32 strong onset(s) of 317, 15 on the grid, IOI CV 0.847; peak rise 61.48 dB at those onsets over 32 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_trombones_marc": own median -53.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+  [PASS] stem.flatness              stem "jag_trombones_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_trombones_sus": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_trombones_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_trombones_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_trombones_sus": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_trombones_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_trombones_sus": audible span 68.010-71.935 s against score notes 68.029-71.771 s: leading silence -19 ms, trailing silence -164 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_trombones_sus": onset autocorrelation 0.30 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 2 strong onset(s) of 42, 1 on the grid, IOI CV 1.000; peak rise 94.78 dB at those onsets over 2 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_trombones_sus": own median -49.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+  [PASS] stem.flatness              stem "jag_trombones_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_violas_stac": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_violas_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_violas_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_violas_stac": longest hole 0 ms (limit 20-1000 ms), floor -119.5 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_violas_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_violas_stac": audible span 21.645-68.345 s against score notes 21.636-67.938 s: leading silence 9 ms, trailing silence -407 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_violas_stac": onset autocorrelation 0.60 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 103 strong onset(s) of 445, 16 on the grid, IOI CV 0.328; peak rise 21.02 dB at those onsets over 103 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_violas_stac": own median -46.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_violas_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_violins_stac": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_violins_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_violins_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_violins_stac": longest hole 0 ms (limit 20-1000 ms), floor -98.8 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_violins_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_violins_stac": audible span 21.395-68.420 s against score notes 21.409-67.969 s: leading silence -14 ms, trailing silence -451 ms (limit 25 ms)
+  [PASS] stem.dead                  stem "jag_violins_stac": own median -41.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_violins_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_violins_trem": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_violins_trem": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_violins_trem": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_violins_trem": longest hole 0 ms (limit 20-1000 ms), floor -94.1 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_violins_trem": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_violins_trem": audible span 0.890-71.940 s against score notes 0.898-71.771 s: leading silence -8 ms, trailing silence -169 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_violins_trem": onset autocorrelation 0.28 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 542 strong onset(s) of 943, 149 on the grid, IOI CV 0.878; peak rise 1.70 dB at those onsets over 542 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_violins_trem": own median -43.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+  [PASS] stem.flatness              stem "jag_violins_trem": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [INFO] stem.dc                    stem "trans_climax_cut": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "trans_climax_cut": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "trans_climax_cut": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "trans_climax_cut": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "trans_climax_cut": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "trans_climax_cut": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "trans_climax_cut": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "trans_climax_cut": own median -7.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+  [INFO] stem.dc                    stem "trans_into_chase": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "trans_into_chase": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "trans_into_chase": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 37 event(s) rejected as a dense burst, 10 as a steep attack; max cluster span 1.270 ms
+  [PASS] stem.dropout               stem "trans_into_chase": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "trans_into_chase": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "trans_into_chase": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "trans_into_chase": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "trans_into_chase": own median -37.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+  [INFO] stem.dc                    stem "trans_into_climax": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "trans_into_climax": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "trans_into_climax": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 55 event(s) rejected as a dense burst, 4 as a steep attack; max cluster span 1.451 ms
+  [PASS] stem.dropout               stem "trans_into_climax": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "trans_into_climax": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "trans_into_climax": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "trans_into_climax": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "trans_into_climax": own median -39.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+  [INFO] piece_type                 amazon_jaguar__vsco (declared)
+  [INFO] focus                      judged around a held pressure: a drone, an ostinato or a thin line over it
+  [INFO] focus                      suspense is often the drone and the ostinato, with no tune at all; a thin high line is an alternative, not a requirement
+  [INFO] gate_relax                 chroma.concordance (reported as harmonic_concordance): max_dissonance=0.4 (clashing beds against the key are part of the colour)
+  [INFO] gate_relax                 pattern.flags_max: max=8 (a sparse cue has fewer varied parts, so more flags are normal before it reads as a loop)
+  [INFO] gate_relax                 pattern.loop_short: max_period_bars=2, max_distinct=2, min_distinct_frac=0.05 (ostinati and drones repeat on purpose; 5 % of the bars differing is the floor, so a one-bar cell under the whole cue is still flagged)
+  [INFO] gate_relax                 roughness (reported as cochlear_roughness): scale=1.25, outro_resolve=True (a chase wants dissonance, but this cue targets roughness under about 0.75 (stricter than a plain tense cue) and must end on a clear release into the forest)
+  [INFO] gate_skip                  SKIP tempo.audio: measured: tempo map spans 96-134 (32%) by design for outro ritard; beat tracker reads 132.5 vs written 134. Outro ritard is intentional (sheet close/outro).
+  stem gate: 0 FAIL, 0 WARN, 201 rows, 2520 ms on 7 worker(s) (23 of 23 stems from cache)
+
+[CI/CD Stage 5: Mixing & Mastering (Pedalboard DSP + BrickwallLimiter)] 
+  [mix] phase 1/4: mix_stems (23 stems)...
+  [mix] project mode hybrid: 16/23 recorded_wet (default x7, sfz-backend x16)
+  [mix] stem 1/23: jag_invented_gong (rendered)
+  [mix] stem 2/23: jag_invented_thorn (rendered)
+  [mix] stem 3/23: trans_climax_cut (rendered)
+  [mix] stem 4/23: trans_into_climax (rendered)
+  [mix] stem 5/23: trans_into_chase (rendered)
+  [mix] stem 6/23: forest_night (rendered)
+  [mix] stem 7/23: jag_celli_legno (rendered)
+  [mix] stem 8/23: jag_violas_stac (rendered)
+  [mix] stem 9/23: jag_violins_stac (rendered)
+  [mix] stem 10/23: jag_celli_sus (rendered)
+  [mix] stem 11/23: jag_celli_marc (rendered)
+  [mix] stem 12/23: jag_basses_stac (rendered)
+  [mix] stem 13/23: jag_horns_marc (rendered)
+  [mix] stem 14/23: jag_horns_sus (rendered)
+  [mix] stem 15/23: jag_basses_sus (rendered)
+  [mix] stem 16/23: jag_trombones_marc (rendered)
+  [mix] stem 17/23: jag_flutes_run (rendered)
+  [mix] stem 18/23: jag_trombones_sus (rendered)
+  [mix] stem 19/23: jag_timpani (rendered)
+  [mix] stem 20/23: jag_bassdrum (rendered)
+  [mix] stem 21/23: jag_conga (rendered)
+  [mix] stem 22/23: jag_synth_cluster (rendered)
+  [mix] stem 23/23: jag_violins_trem (rendered)
+  [mix] phase 1/4 done: 85.4s of mix
+  [mix] phase 2/4: trim_tail / loop handling...
+  [mix] phase 3/4: master_chain (tone, glue, limiter, loudness)...
+  [master] section_levels=True tone=theatrical glue=True width=None
+  [mix] phase 4/4: finalize_pcm + write (D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\out\_draft_jaguar_vsco.wav)...
+wrote D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\out\_draft_jaguar_vsco.wav  82.5s  LUFS -15.0  true-peak -1.50 dBTP  crest 15.5 dB  LRA 14.4 LU  mono -1.0 dB
+  Wrote stereo deliverable: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\out\_draft_jaguar_vsco.wav
+
+[CI/CD Stage 6: Automated CI/CD Quality Gate Suite] 
+
+  --- CI/CD Quality Scoreboard: 251 PASS, 43 WARN, 0 FAIL ---
+  [invariant] 211 row(s): 184 PASS, 0 WARN, 0 FAIL (blocks: render-and-mix)
+  [expressive] 78 row(s): 54 PASS, 21 WARN, 0 FAIL (blocks: certification)
+  [advisory] 41 row(s): 4 PASS, 14 WARN, 0 FAIL (blocks: nothing)
+  [PASS] stem.dc                    stem "forest_night": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "forest_night": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "forest_night": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "forest_night": longest hole 0 ms (limit 20-1000 ms), floor -92.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "forest_night": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.tick                  stem "forest_night": onset autocorrelation 0.12 at a 244 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 583 strong onset(s) of 583, 94 on the grid, IOI CV 0.584; peak rise 1.43 dB at those onsets over 583 onset(s) (min 3); tempogram peak ratio 0.72, PLP peak ratio 1.00
+  [PASS] stem.dc                    stem "jag_bassdrum": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_bassdrum": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_bassdrum": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [INFO] stem.dropout               stem "jag_bassdrum": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+  [INFO] stem.cut                   stem "jag_bassdrum": not applied: a percussive stem has no sustained level to cut at a section boundary
+  [INFO] stem.edge                  stem "jag_bassdrum": not applied: a percussive note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_bassdrum": not applied: a percussive stem is allowed a pulse
+  [PASS] stem.dead                  stem "jag_bassdrum": own median -31.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+  [PASS] stem.dc                    stem "jag_basses_stac": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_basses_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_basses_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_basses_stac": longest hole 0 ms (limit 20-1000 ms), floor -99.3 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_basses_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_basses_stac": audible span 11.160-68.190 s against score notes 11.170-67.576 s: leading silence -10 ms, trailing silence -614 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_basses_stac": onset autocorrelation 0.64 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 65 strong onset(s) of 702, 17 on the grid, IOI CV 0.387; peak rise 17.14 dB at those onsets over 65 onset(s) (min 3); tempogram peak ratio 0.97, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_basses_stac": own median -45.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_basses_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_basses_sus": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_basses_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_basses_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_basses_sus": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_basses_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_basses_sus": audible span 0.000-81.790 s against score notes 0.000-81.704 s: leading silence 0 ms, trailing silence -86 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_basses_sus": onset autocorrelation 0.27 at a 882 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 112 strong onset(s) of 788, 11 on the grid, IOI CV 1.157; peak rise 2.02 dB at those onsets over 112 onset(s) (min 3); tempogram peak ratio 0.79, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_basses_sus": own median -53.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+  [PASS] stem.flatness              stem "jag_basses_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_celli_legno": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_celli_legno": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_celli_legno": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_celli_legno": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_celli_legno": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_celli_legno": audible span 14.390-66.830 s against score notes 14.418-66.180 s: leading silence -28 ms, trailing silence -650 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_celli_legno": onset autocorrelation 0.41 at a 557 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 31 strong onset(s) of 107, 8 on the grid, IOI CV 3.770; peak rise 5.29 dB at those onsets over 31 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_celli_legno": own median -62.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+  [PASS] stem.flatness              stem "jag_celli_legno": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_celli_marc": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_celli_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_celli_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_celli_marc": longest hole 0 ms (limit 20-1000 ms), floor -89.4 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_celli_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_celli_marc": audible span 14.270-68.720 s against score notes 14.304-67.997 s: leading silence -34 ms, trailing silence -723 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_celli_marc": onset autocorrelation 0.54 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 117 strong onset(s) of 398, 13 on the grid, IOI CV 0.783; peak rise 3.22 dB at those onsets over 117 onset(s) (min 3); tempogram peak ratio 0.95, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_celli_marc": own median -42.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_celli_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_celli_sus": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_celli_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_celli_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_celli_sus": longest hole 0 ms (limit 20-1000 ms), floor -98.5 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_celli_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_celli_sus": audible span 2.710-73.155 s against score notes 2.695-72.756 s: leading silence 15 ms, trailing silence -399 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_celli_sus": onset autocorrelation 0.29 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 12 strong onset(s) of 526, 7 on the grid, IOI CV 2.406; peak rise 1.49 dB at those onsets over 12 onset(s) (min 3); tempogram peak ratio 0.80, PLP peak ratio 0.99
+  [PASS] stem.dead                  stem "jag_celli_sus": own median -54.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+  [PASS] stem.flatness              stem "jag_celli_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_conga": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_conga": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_conga": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [INFO] stem.dropout               stem "jag_conga": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+  [INFO] stem.cut                   stem "jag_conga": not applied: a percussive stem has no sustained level to cut at a section boundary
+  [INFO] stem.edge                  stem "jag_conga": not applied: a percussive note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_conga": not applied: a percussive stem is allowed a pulse
+  [PASS] stem.dead                  stem "jag_conga": own median -52.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+  [PASS] stem.dc                    stem "jag_flutes_run": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_flutes_run": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_flutes_run": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_flutes_run": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_flutes_run": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_flutes_run": audible span 24.555-68.560 s against score notes 24.547-68.026 s: leading silence 8 ms, trailing silence -534 ms (limit 25 ms)
+  [PASS] stem.dead                  stem "jag_flutes_run": own median -48.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_flutes_run": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_horns_marc": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_horns_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_horns_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_horns_marc": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_horns_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_horns_marc": audible span 21.405-68.205 s against score notes 21.409-67.802 s: leading silence -4 ms, trailing silence -403 ms (limit 25 ms)
+  [PASS] stem.dead                  stem "jag_horns_marc": own median -33.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_horns_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_horns_sus": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_horns_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_horns_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_horns_sus": longest hole 0 ms (limit 20-1000 ms), floor -101.9 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_horns_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_horns_sus": audible span 17.870-73.170 s against score notes 17.856-72.756 s: leading silence 14 ms, trailing silence -414 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_horns_sus": onset autocorrelation 0.52 at a 882 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 41 strong onset(s) of 724, 5 on the grid, IOI CV 1.025; peak rise 4.07 dB at those onsets over 41 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_horns_sus": own median -50.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+  [PASS] stem.flatness              stem "jag_horns_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [INFO] stem.dc                    stem "jag_invented_gong": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "jag_invented_gong": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_invented_gong": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_invented_gong": longest hole 0 ms (limit 20-1000 ms), floor -61.7 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_invented_gong": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "jag_invented_gong": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_invented_gong": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "jag_invented_gong": own median -17.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [INFO] stem.dc                    stem "jag_invented_thorn": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "jag_invented_thorn": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_invented_thorn": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_invented_thorn": longest hole 0 ms (limit 20-1000 ms), floor -200.1 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_invented_thorn": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "jag_invented_thorn": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_invented_thorn": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "jag_invented_thorn": own median -21.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+  [PASS] stem.dc                    stem "jag_synth_cluster": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_synth_cluster": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_synth_cluster": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_synth_cluster": longest hole 0 ms (limit 20-1000 ms), floor -68.8 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_synth_cluster": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_synth_cluster": audible span 0.895-71.865 s against score notes 0.898-71.771 s: leading silence -3 ms, trailing silence -94 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_synth_cluster": onset autocorrelation 0.57 at a 128 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 471, 2 on the grid, IOI CV 0.397; peak rise 89.36 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 0.92, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_synth_cluster": own median -22.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+  [PASS] stem.flatness              stem "jag_synth_cluster": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_timpani": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_timpani": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_timpani": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [INFO] stem.dropout               stem "jag_timpani": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
+  [INFO] stem.cut                   stem "jag_timpani": not applied: a percussive stem has no sustained level to cut at a section boundary
+  [INFO] stem.edge                  stem "jag_timpani": not applied: a percussive note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "jag_timpani": not applied: a percussive stem is allowed a pulse
+  [PASS] stem.dead                  stem "jag_timpani": own median -45.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+  [PASS] stem.dc                    stem "jag_trombones_marc": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_trombones_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_trombones_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_trombones_marc": longest hole 0 ms (limit 20-1000 ms), floor -182.5 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_trombones_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_trombones_marc": audible span 28.570-67.565 s against score notes 28.576-67.306 s: leading silence -6 ms, trailing silence -259 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_trombones_marc": onset autocorrelation 0.32 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 32 strong onset(s) of 317, 15 on the grid, IOI CV 0.847; peak rise 61.48 dB at those onsets over 32 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_trombones_marc": own median -53.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+  [PASS] stem.flatness              stem "jag_trombones_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_trombones_sus": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_trombones_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_trombones_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_trombones_sus": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_trombones_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_trombones_sus": audible span 68.010-71.935 s against score notes 68.029-71.771 s: leading silence -19 ms, trailing silence -164 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_trombones_sus": onset autocorrelation 0.30 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 2 strong onset(s) of 42, 1 on the grid, IOI CV 1.000; peak rise 94.78 dB at those onsets over 2 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_trombones_sus": own median -49.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+  [PASS] stem.flatness              stem "jag_trombones_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_violas_stac": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_violas_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_violas_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_violas_stac": longest hole 0 ms (limit 20-1000 ms), floor -119.5 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_violas_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_violas_stac": audible span 21.645-68.345 s against score notes 21.636-67.938 s: leading silence 9 ms, trailing silence -407 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_violas_stac": onset autocorrelation 0.60 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 103 strong onset(s) of 445, 16 on the grid, IOI CV 0.328; peak rise 21.02 dB at those onsets over 103 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_violas_stac": own median -46.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_violas_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_violins_stac": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_violins_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_violins_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_violins_stac": longest hole 0 ms (limit 20-1000 ms), floor -98.8 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_violins_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_violins_stac": audible span 21.395-68.420 s against score notes 21.409-67.969 s: leading silence -14 ms, trailing silence -451 ms (limit 25 ms)
+  [PASS] stem.dead                  stem "jag_violins_stac": own median -41.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+  [PASS] stem.flatness              stem "jag_violins_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [PASS] stem.dc                    stem "jag_violins_trem": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+  [PASS] stem.clipping              stem "jag_violins_trem": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "jag_violins_trem": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "jag_violins_trem": longest hole 0 ms (limit 20-1000 ms), floor -94.1 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "jag_violins_trem": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] stem.edge                  stem "jag_violins_trem": audible span 0.890-71.940 s against score notes 0.898-71.771 s: leading silence -8 ms, trailing silence -169 ms (limit 25 ms)
+  [PASS] stem.tick                  stem "jag_violins_trem": onset autocorrelation 0.28 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 542 strong onset(s) of 943, 149 on the grid, IOI CV 0.878; peak rise 1.70 dB at those onsets over 542 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00
+  [PASS] stem.dead                  stem "jag_violins_trem": own median -43.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+  [PASS] stem.flatness              stem "jag_violins_trem": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
+  [INFO] stem.dc                    stem "trans_climax_cut": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "trans_climax_cut": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "trans_climax_cut": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+  [PASS] stem.dropout               stem "trans_climax_cut": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "trans_climax_cut": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "trans_climax_cut": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "trans_climax_cut": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "trans_climax_cut": own median -7.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+  [INFO] stem.dc                    stem "trans_into_chase": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "trans_into_chase": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "trans_into_chase": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 37 event(s) rejected as a dense burst, 10 as a steep attack; max cluster span 1.270 ms
+  [PASS] stem.dropout               stem "trans_into_chase": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "trans_into_chase": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "trans_into_chase": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "trans_into_chase": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "trans_into_chase": own median -37.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+  [INFO] stem.dc                    stem "trans_into_climax": not applied: a one-shot effect stem has no sustained baseline to drift
+  [PASS] stem.clipping              stem "trans_into_climax": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] stem.clicks                stem "trans_into_climax": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 55 event(s) rejected as a dense burst, 4 as a steep attack; max cluster span 1.451 ms
+  [PASS] stem.dropout               stem "trans_into_climax": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
+  [PASS] stem.cut                   stem "trans_into_climax": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [INFO] stem.edge                  stem "trans_into_climax": not applied: a one-shot effect note length is a trigger, not a sound length
+  [INFO] stem.tick                  stem "trans_into_climax": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+  [PASS] stem.dead                  stem "trans_into_climax": own median -39.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+  [INFO] piece_type                 amazon_jaguar__vsco (declared)
+  [INFO] focus                      judged around a held pressure: a drone, an ostinato or a thin line over it
+  [INFO] focus                      suspense is often the drone and the ostinato, with no tune at all; a thin high line is an alternative, not a requirement
+  [INFO] gate_relax                 chroma.concordance (reported as harmonic_concordance): max_dissonance=0.4 (clashing beds against the key are part of the colour)
+  [INFO] gate_relax                 pattern.flags_max: max=8 (a sparse cue has fewer varied parts, so more flags are normal before it reads as a loop)
+  [INFO] gate_relax                 pattern.loop_short: max_period_bars=2, max_distinct=2, min_distinct_frac=0.05 (ostinati and drones repeat on purpose; 5 % of the bars differing is the floor, so a one-bar cell under the whole cue is still flagged)
+  [INFO] gate_relax                 roughness (reported as cochlear_roughness): scale=1.25, outro_resolve=True (a chase wants dissonance, but this cue targets roughness under about 0.75 (stricter than a plain tense cue) and must end on a clear release into the forest)
+  [INFO] gate_skip                  SKIP tempo.audio: measured: tempo map spans 96-134 (32%) by design for outro ritard; beat tracker reads 132.5 vs written 134. Outro ritard is intentional (sheet close/outro).
+  [INFO] piece_type                 amazon_jaguar__vsco (declared)
+  [INFO] focus                      judged around a held pressure: a drone, an ostinato or a thin line over it
+  [INFO] focus                      suspense is often the drone and the ostinato, with no tune at all; a thin high line is an alternative, not a requirement
+  [INFO] gate_relax                 chroma.concordance (reported as harmonic_concordance): max_dissonance=0.4 (clashing beds against the key are part of the colour)
+  [INFO] gate_relax                 pattern.flags_max: max=8 (a sparse cue has fewer varied parts, so more flags are normal before it reads as a loop)
+  [INFO] gate_relax                 pattern.loop_short: max_period_bars=2, max_distinct=2, min_distinct_frac=0.05 (ostinati and drones repeat on purpose; 5 % of the bars differing is the floor, so a one-bar cell under the whole cue is still flagged)
+  [INFO] gate_relax                 roughness (reported as cochlear_roughness): scale=1.25, outro_resolve=True (a chase wants dissonance, but this cue targets roughness under about 0.75 (stricter than a plain tense cue) and must end on a clear release into the forest)
+  [INFO] gate_skip                  SKIP tempo.audio: measured: tempo map spans 96-134 (32%) by design for outro ritard; beat tracker reads 132.5 vs written 134. Outro ritard is intentional (sheet close/outro).
+  [PASS] mix_preset                 "amazon_jaguar__vsco_mix" customises 13 mix value(s): dynamics, fx, immersive, inst_eq, lead_carve, level_by_role
+  [WARN] note_collision             Track 'jag_invented_gong': pitch 38 is re-attacked on beat 22 while the note from beat 0 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision             Track 'jag_invented_gong': pitch 38 is re-attacked on beat 42 while the note from beat 22 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision             Track 'jag_invented_gong': pitch 38 is re-attacked on beat 68 while the note from beat 42 still sounds. Shorten the first note or move the attack.
+  [WARN] note_collision             Track 'jag_invented_gong': pitch 38 is re-attacked on beat 78 while the note from beat 68 still sounds. Shorten the first note or move the attack.
+  [PASS] melodic_contour_feel       Track 'jag_violins_stac' maintains natural melodic arch and stepwise balance (96% conjunct)
+  [WARN] melodic_contour_feel       Track 'jag_horns_marc' has only 35% stepwise intervals (<= 3.2 semitones; expect >= 45%). Human vocal and lead melodies are predominantly conjunct. Shape phrases as smooth arches.
+  [PASS] melodic_contour_feel       Track 'jag_flutes_run' maintains natural melodic arch and stepwise balance (89% conjunct)
+  [WARN] harmonic_resolution_feel   Track 'jag_violins_stac' has 5 tension note(s) against this piece's resolution rule.
+  [WARN] harmonic_resolution_feel   Track 'jag_horns_marc' has 2 unresolved harmonic tension note(s) leaping away without stepwise resolution.
+  [PASS] groove_pocket_lock         Rhythmic groove pocket locked (autocorrelation 0.87 >= 0.3)
+  [PASS] kinematic_effort_feel      Track 'jag_violins_stac' demonstrates natural kinematic effort coupling (pitch-velocity corr 0.25)
+  [PASS] kinematic_effort_feel      Track 'jag_horns_marc' kinematic effort check passed
+  [PASS] kinematic_effort_feel      Track 'jag_flutes_run' demonstrates natural kinematic effort coupling (pitch-velocity corr 1.00)
+  [PASS] spiral_tension_arc         Harmonic tension arc tracked across 46 bars
+  [WARN] witek_groove_curve         Bar Syncopation Index 0.07/bar is under the pocket 0.4. Add syncopated pickups before strong beats.
+  [PASS] melodic_information_entropy Track 'jag_violins_stac' melodic information entropy in optimal human cognition corridor (1.31 bits)
+  [PASS] melodic_information_entropy Track 'jag_horns_marc' melodic information entropy in optimal human cognition corridor (3.47 bits)
+  [PASS] melodic_information_entropy Track 'jag_flutes_run' melodic information entropy in optimal human cognition corridor (1.16 bits)
+  [INFO] expr.tension_ic            Track 'jag_violins_stac': harmonic tension (Chew) and melodic information content per two bars correlate -0.29 over 13 windows
+  [INFO] expr.ic_profile            Track 'jag_violins_stac': information content mean 1.31 bits, uncertainty mean 1.48 bits; per bar 0.5-2.9 bits over 26 bars; rhythm 0.22 bits
+  [PASS] expr.surprise_grounded     Track 'jag_violins_stac': 7% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [INFO] expr.ic_profile            Track 'jag_horns_marc': information content mean 3.47 bits, uncertainty mean 2.85 bits; per bar 1.4-5.8 bits over 20 bars; rhythm 1.45 bits
+  [PASS] expr.surprise_grounded     Track 'jag_horns_marc': 28% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [INFO] expr.ic_profile            Track 'jag_flutes_run': information content mean 1.16 bits, uncertainty mean 1.74 bits; per bar 0.4-3.2 bits over 10 bars; rhythm 0.87 bits
+  [PASS] expr.surprise_grounded     Track 'jag_flutes_run': 5% of notes are surprising (> 4.2 bits) and not followed by a predictable one (<= 2.2 bits); limit 60%
+  [PASS] orch.range                 "jag_violins_trem" (violin): all 41 note(s) inside 55-100
+  [PASS] orch.range                 "jag_violins_stac" (violin): all 262 note(s) inside 55-100
+  [PASS] orch.range                 "jag_violas_stac" (viola): all 100 note(s) inside 48-88
+  [PASS] orch.range                 "jag_celli_marc" (cello): all 380 note(s) inside 36-81
+  [PASS] orch.range                 "jag_celli_sus" (cello): all 106 note(s) inside 36-81
+  [PASS] orch.range                 "jag_celli_legno" (cello): all 62 note(s) inside 36-81
+  [PASS] orch.range                 "jag_basses_stac" (double_bass): all 73 note(s) inside 24-67
+  [PASS] orch.range                 "jag_basses_sus" (double_bass): all 119 note(s) inside 24-67
+  [PASS] orch.range                 "jag_horns_marc" (horn): all 32 note(s) inside 41-77
+  [PASS] orch.range                 "jag_horns_sus" (horn): all 59 note(s) inside 41-77
+  [PASS] orch.range                 "jag_trombones_marc" (trombone): all 24 note(s) inside 40-70
+  [PASS] orch.range                 "jag_trombones_sus" (trombone): all 1 note(s) inside 40-70
+  [PASS] orch.range                 "jag_flutes_run" (flute): all 80 note(s) inside 60-96
+  [WARN] orch.voice_leading         "jag_violins_trem" and "jag_violins_stac": 10 parallel fifth(s) in 23 shared moves (43%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading         "jag_violins_stac" and "jag_basses_stac": 10 parallel fifth(s) in 24 shared moves (42%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading         "jag_violins_stac" and "jag_horns_marc": 5 parallel fifth(s) in 19 shared moves (26%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading         "jag_celli_marc" and "jag_trombones_marc": 9 parallel fifth(s) in 19 shared moves (47%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [WARN] orch.voice_leading         "jag_basses_stac" and "jag_trombones_marc": 9 parallel fifth(s) in 19 shared moves (47%). Move one line by a step, invert the interval, or hold one note while the other moves
+  [PASS] orch.playable              "jag_violins_trem" (violin): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_violins_stac" (violin): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_violas_stac" (viola): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_celli_marc" (cello): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_celli_sus" (cello): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_celli_legno" (cello): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_basses_stac" (double_bass): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_basses_sus" (double_bass): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_horns_marc" (horn): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_horns_sus" (horn): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_trombones_marc" (trombone): within the voices, speed and breath of a section
+  [PASS] orch.playable              "jag_trombones_sus" (trombone): within the voices, speed and breath of a section
+  [WARN] orch.playable              "jag_flutes_run" (flute): a run of 8 notes from 24.5 s faster than 10.0 notes/s. Slow it, or move it to an instrument that can (a harp, a keyboard)
+  [WARN] pattern                    jag_violins_stac: velocity barely moves (sd 8.17 on a mean of 83.32, 10% of it). Accent by phrase, add ghost notes, swell and fade
+  [WARN] pattern                    jag_violas_stac: velocity barely moves (sd 4.76 on a mean of 64.31, 7% of it). Accent by phrase, add ghost notes, swell and fade
+  [WARN] pattern                    jag_celli_sus: the bass uses 2 pitch classes in 41 bars. Add passing notes, octave jumps, a walk into chord changes
+  [WARN] pattern                    jag_celli_legno: velocity barely moves (sd 5.26 on a mean of 52.45, 10% of it). Accent by phrase, add ghost notes, swell and fade
+  [WARN] pattern                    jag_basses_stac: velocity barely moves (sd 9.89 on a mean of 91.32, 11% of it). Accent by phrase, add ghost notes, swell and fade
+  [WARN] pattern                    jag_horns_marc: velocity barely moves (sd 8.61 on a mean of 105.38, 8% of it). Accent by phrase, add ghost notes, swell and fade
+  [WARN] pattern                    jag_flutes_run: only 1 note length(s). Mix long and short notes, add a rest, a held note, a pickup
+  [PASS] pattern.track_flags_max    no part carries more than 1 repetition flags on its own
+  [INFO] shape.contrast             fewer than two plan sections with notes: no contrast to measure
+  [PASS] glides                     no bend clipped (range +-12 semitones)
+  [PASS] channels                   every microtone note had its own channel
+  [WARN] expr.agogic_coupling       Track 'jag_flutes_run': onsets/velocities against melodic surprise: timing rho +0.53; velocity rho -0.15 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight
+  [INFO] expr.agogic_coupling       Track 'jag_horns_marc': onsets/velocities against melodic surprise: timing rho +0.43; velocity rho +0.62 (want at least +0.15)
+  [WARN] expr.agogic_coupling       Track 'jag_violins_stac': onsets/velocities against melodic surprise: timing rho +0.16; velocity rho +0.00 (want at least +0.15); raise ic_agogic_ms / ic_vel, or use a groove preset looser than tight
+  [PASS] spatial_staging            19 of 19 staged track(s) use the binaural route; L/R correlation 0.74
+  [PASS] audio                      true peak -1.5 dBTP
+  [PASS] audio                      loudness -15.0 LUFS vs target -14.0 (-1.0)
+  [PASS] audio                      dynamics move (short-term loudness std 5.5 dB, range 15.0 LU)
+  [INFO] master.micro_dynamics      PLR 13.5 LU, PSR 8.8 LU, LRA 14.1 LU, true peak -1.50 dBTP (4x -1.50, 8x -1.50): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)
+  [PASS] silence                    no silent gap of 1 s or more in the middle of the piece
+  [PASS] clicks                     no click: no single-sample jump above 0.5 FS and no high-pass/LPC impulse event
+  [PASS] natural_aliasing           15-22 kHz holds -50.1 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)
+  [PASS] cochlear_roughness         Cochlear sensory roughness within physiological threshold (mean 0.049, max 0.144 <= 0.088)
+  [PASS] render.finite              _draft_jaguar_vsco.wav: every sample of every channel is a finite number
+  [PASS] delivery.true_peak         stereo: worst channel true peak -1.5 dBTP (ceiling -1.5 dBTP; per channel -1.6, -1.5)
+  [PASS] channel.virtual            stereo: 2 channel(s); no declared layout, so the checks are per channel (no spatial balance); every channel is finite
+  [PASS] channel.bars               stereo: 45 bars checked on 2 channel(s); no isolated channel jump, dropout, balance swing or polarity conflict in any bar
+  [PASS] stereo.correlation         stereo: inter-channel correlation +0.74 (floor +0.15: below it the centre is cancelling)
+  [PASS] dropout                    longest hole 0 ms (limit 20-1000 ms), floor -65.6 dBFS; 0 hole(s)
+  [PASS] cut.hard                   largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+  [PASS] end.abrupt                 end level -127.7 dBFS (limit -45), decay over final 300 ms 85.2 dB (limit 12); natural release
+  [PASS] clipping                   0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+  [PASS] master.dc                  channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)
+  [PASS] section.energy             Spearman rho 0.90 between promised energy and measured section level (FAIL < 0.5, WARN < 0.7)
+  [PASS] imm_cues                   probe at +-60 deg: level difference +12.3/-12.3 dB, time difference -0.68/+0.68 ms
+  [PASS] imm_elevation              high-frequency tilt grows +7.8 dB at +45 deg, +8.1 dB at +60 deg (want over 3 dB at +60)
+  [PASS] imm_frontback              front (30 deg) vs back (150 deg) tilt differs by 4.5 dB (want over 2 dB)
+  [PASS] imm_coloration             front-facing 1/3-octave deviation from the dry signal 1.5 dB rms, worst 2.6 dB (500-5000, limit 3.5); an individual head set usually sits lower than a general one
+  [WARN] imm_route_parity           measured vs analytic route: level difference agrees within 1.8 dB (limit 3), time difference within 0.68 ms (limit 0.2); beyond that one route is wrong for its angles
+  [PASS] imm_height_rules           13 lifted track(s), all within 75 deg, bass/drums level, none left on plain pan
+  [WARN] imm_band                   jag_synth_cluster, jag_invented_thorn, trans_climax_cut sit high but hold under 0.3% of their energy above 4 kHz: pinna cues live up there, so they will not sound high
+  [PASS] imm_externalization        reflections from 4 directions, -23.5 dB re direct (want -30 to -3)
+  [PASS] imm_envelopment            late-tail interaural correlation 0.06 (limit 0.4); IACC alone does not prove envelopment, and the overhead part of the tail is not measured
+  [PASS] imm_width                  L/R correlation 0.74 (limit 0.95)
+  [PASS] imm_foldown                mono fold-down is +0.9 LU vs the stereo master (limit 3): holds up on a phone speaker
+  [PASS] imm_kinematics             2 moving source(s), none faster than its role allows
+  [WARN] imm_iacc_early             room probe at 5 m: early interaural correlation 1.00 (limit 0.97); the first reflections all come from the front, so a source will sound narrow: move a side wall in or make it harder
+  [PASS] imm_clarity                room probe at 5 m: C80 +39.2 dB (floor -5); notes stay clear of the tail (concert halls measure about -5 to +5 dB)
+  [PASS] imm_low_fold               below 250 Hz the mono fold loses 0.0 dB (limit 2.5): the low end holds on one speaker
+  [PASS] mix_room_rt60              space "amazon_jaguar__vsco_room": the room decays in 1.18 s, the preset declares 1.15 s (+2 %, limit 25 %); the delivered room is the declared one
+  [PASS] ambient_glue               shared acoustic space unified on "amazon_jaguar__vsco_room" reverb convolution bus
+  [PASS] ambient_bed                ambient stem "forest_night" glides smoothly with zero dropouts or pumping (max 0.5s delta: 2.2 dB)
+  [PASS] sfx_eval                   track "forest_night": no tonal excess, no cycle, transients vary, centroid 2028 Hz, crest 5.8
+  [PASS] sfx_eval                   track "trans_into_chase": no tonal excess, no cycle, transients vary, centroid 2017 Hz, crest 37.4
+  [PASS] sfx_eval                   track "trans_into_climax": no tonal excess, no cycle, transients vary, centroid 1475 Hz, crest 35.9
+  [WARN] sfx_eval                   track "trans_climax_cut": repeats every 0.036 s (autocorrelation 0.70, limit 0.6)
+  [PASS] intent.vocabulary          emotions=['tense'], registers=['cinematic'], scenes=['chase']
+  [PASS] intent.avoid               3 gesture(s) measured clear: major_cadence, four_on_floor, min_silence_long
+  [PASS] balance                    every accompaniment stem sits within its role allowance of the lead
+  [PASS] spatial.z_separation       closest competing pair "jag_trombones_sus"/"trans_climax_cut": band envelope overlap 1.00 (limit 0.50), 149 deg apart (azimuth 148, elevation 16); every pair that shares the midrange in the climax is separated
+  [WARN] spectral.equal_loudness    "jag_flutes_run" (counter) puts 6.2 dB more ear-weighted level in 2500-5000 Hz than its 500-2500 Hz mids (warn 6, fail 10). Trim about 1.0 dB at 3536 Hz in the mix preset: "inst_eq": {"jag_flutes_run": [{"type": "peak", "f": 3536, "gain": -1.0, "q": 1.0}]}
+  [INFO] harmonic_concordance       ambient track "forest_night" is broadband (0 of 887 frames hold resolved harmonics, so its pitch classes are noise): a semitone clash is not measurable here
+  [INFO] kick_grid                  18% of kick transients within 40 ms of 134 BPM grid (loose / humanized swing)
+  [PASS] erb_binaural_masking       Lead vocal/melody has clear auditory separation across all 8 ERB critical bands (250-4000 Hz)
+  [INFO] masking.excess             the beds sit above the figure in 8000-11000 Hz +33.2 dB, 4000-5600 Hz +29.8 dB, 5600-8000 Hz +29.7 dB (band-level masking proxy; a report, not a threshold)
+  [INFO] ear.fatigue                adaptation index peaks at 0.59 (warn above 0.6 for 5 s at stable loudness)
+  [WARN] ear.mod_roughness          30-150 Hz envelope modulation index stays above 0.6 for 4 frames from 0 s (peak 0.71). Name the clashing partials with `roughness_forecast.py diagnose`, then move the part. Advisory: the hair cell saturates, so loud material is under-read
+  [WARN] ear.masking                "jag_bassdrum" holds at least 50% of the neural activity in its own channels in 2% of its active frames (want 70%); median share 0.31. The figure is buried by the beds: lane EQ, `lead_carve`, a lower bed level or a different register
+  [WARN] ear.pitch_salience         "jag_bassdrum" keeps its pitch (salience >= 0.25, same f0 within 6 %) in 0% of its pitched frames (want 50%). The pitch is lost in the mix: raise the register, remove a co-registered bed, or change the timbre
+  [INFO] ear.iacc                   interaural correlation of the neural patterns, 500-880 Hz: mean 0.46 (window 0.1..0.98)
+  [INFO] chem.model                 7 inferred pools at 0.25 s steps, tiers DA_ant B, DA_con B, NE B, CORT C, OXT C, END C, PSNS C; every constant is a starting value and no chem row can FAIL. A row says the arc contains (or lacks) the elicitors of a reward cycle: anticipation, consummation, load, warmth, drive, recovery. It does not say a listener will feel anything (docs/NEUROCHEMICAL-AFFECT-PLAN.md)
+  [INFO] chem.reward_build          the build earns the strongest measured change at 21.2 s (the sheet declares no hits_at): 14.8 s of lead, rank correlation +0.97, peak 0.68. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension, uncertainty; not measured: proximity
+  [INFO] chem.reward_arrival        a consummation event lands at 22.0 s with peak 0.96. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, surprise, low_end, vocal, fatigue. the sheet declares no hit, so only the peak was judged
+  [INFO] chem.stress_load           tension is carried and released: load averages 0.10, 0.0 s unresolved, 100% of peaks resolve. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, surprise, consonance
+  [WARN] chem.affiliation           warmth averages 0.20 (want 0.45); only 23% of the sounding figure is legato or held (want 50%). Lever: give the lead a singable legato contour, add a voice or a hum, or slow the harmonic rhythm. Tier C (peripheral oxytocin assays disagree: Ooishi 2017 raised it, group singing lowered it); inputs: legato, vocal, consonance, slow_tempo, pulse
+  [WARN] chem.motor_drive           the drive pool averages 0.28 (want 0.4); bar syncopation 0.07 is outside the 0.4-4.8 window (Witek 2014 inverted U); measured pulse clarity 0.07 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo
+  [INFO] chem.recovery              the piece comes down: 78% below its peak, load ends at 0.04, arousal at 0.31. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension
+  [INFO] chem.arc_variety           3 of 7 pools move, 0% of the piece is flat, 0.75 arrivals per minute. Reads the traced pools, not the listener; a second identical arrival releases less because the availability pool is spent (the anti-cliche term in gate/chem/model.json)
+  [INFO] chem.mood_connection       not measured: no mood word in the sheet or the score resolves to an intent emotion. Declare intent.emotions in the direction sheet (or meta.emotion in the score) so the signature can be compared with a mood target
+  [INFO] chem.genre_connection      genre "undeclared" maps to the "default" family, which sets no constraint: the signature is reported by the rows above. Declare meta.genre, or add the genre to gate/chem/genres.json
+  [WARN] modulation_flutter         "jag_synth_cluster" (pad) swings 0.19 of its level at 6-25 Hz (around 17.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels.
+  [WARN] modulation_flutter         "jag_violins_trem" (pad) swings 0.39 of its level at 6-25 Hz (around 34.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels.
+  [WARN] modulation_flutter         "jag_violins_stac" (melody) swings 0.27 of its level at 6-25 Hz (around 64.0s into the stem): rapid flutter, heard as chopped or stepped notes. Check vibrato depth, expression steps, or chord voices beating on separate channels.
+  [INFO] delivery.direction         no project folder, so no direction sheet: the delivery is not judged against one
+  [INFO] mix:empty tracks           forest_night have no notes; a silent track still costs a reverb send
+  [WARN] mix:mono fold              "jag_violins_stac" loses -3.5 dB in a mono fold-down (side/mid +0.9 dB, correlation -0.10); soften the width before delivery
+  [WARN] mix:loudness imbalance     43 dB between stems: "trans_climax_cut" -35.1 dB against "jag_celli_legno" -78.4 dB (median -54.6). That is usually a level, not an EQ, problem
+  [WARN] mix:mud                    energy below 400 Hz is +3.0 dB over 400 Hz-4 kHz; "jag_celli_marc" contributes most. A cut near 250-350 Hz or a higher high-pass is the usual fix
+  [WARN] mix:spectral overlap       "trans_into_chase" and "jag_violins_trem" overlap within 4 dB in sub, low-mid, mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression
+  [WARN] mix:spectral overlap       "trans_into_chase" and "jag_violins_stac" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression
+  [WARN] mix:spectral overlap       "trans_climax_cut" and "jag_celli_legno" overlap within 4 dB in presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression
+  [WARN] mix:low-end congestion     6 stems carry their weight below 120 Hz (trans_climax_cut, jag_invented_gong, jag_basses_stac, jag_basses_sus, jag_timpani, jag_bassdrum): one owner for the sub, the rest high-passed, is clearer and uses less headroom
+  [INFO] mix:reverb buildup         16 stems route to the shared room; if the mix reads as washy, lower the return (mix.reverb_return) before shortening the room
+  [INFO] mix:headroom               the true-peak safety trimmed the master after limiting: the loudness target could not be met at this ceiling
+  [INFO] music21_tonality           modal center analyzed as G minor (correlation 0.52)
+  [INFO] music21_registers          register note: 'int' object has no attribute 'lower'
+  [INFO] music21_contour            contour note: 'int' object has no attribute 'lower'
+  [PASS] music21_harmonic_rhythm    551 vertical harmonic slices analyzed across multi-track arrangement
+  [EMOTION] presets/gate/data/emotion.json written (advisory, no row)
+  [EMOTION] section energy against measured arousal: rank correlation +0.67
+  [EMOTION] ok                  flat_arousal    energy range 0.78, section loudness spread 16.1 LU
+  [EMOTION] not measured        hit_response    no declared hit in the sheet (hits_at / hits)
+  [EMOTION] ok                  habituation     strongest self-correlation +0.12 at 20 s (ceiling 0.50: its own shuffled self reaches 0.46, held between 0.5 and 0.8); largest novelty 0.90 at 21 s
+  [EMOTION] not measured        valence_sign    the sheet names no intent word with valence coordinates, or no section is long enough
+  [EMOTION] FLAG                groove_lock     beat-oscillator lock under 0.2, or under 0.5 of the piece's own median 0.13, in stare (0.12), build (0.11), close (0.14), outro (0.08): the groove loses its pulse there
+  [EMOTION] FLAG                section_emotion arousal follows the asked order at rank correlation +0.40 (want 0.6 or more). Audio-only valence is a weak measure: listen before changing notes
+  [VERSION] master v04: jaguar_vsco_v04.wav (cleared stem.dropout)
+
+[CI/CD Stage 5a: Realism report (advisory, on the certified master)] 
+D:\Vasima\.agents\skills\music-generator\scripts\realism_report.py:408: RuntimeWarning: invalid value encountered in divide
+  shift = np.where(np.abs(denom) > 1e-12, 0.5 * (a - c) / denom, 0.0)
+  [WARN] realism.timbre_loudness: value -6.27: loud and quiet differ mainly in volume (target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones)
+  [WARN] realism.ensemble: value 15: 15 player(s) across 15 section part(s); each section is one player multiplied (target: a section part declares 2+ players; a solo declares none)
+  [PASS] realism.transient: value 0.9739: attacks vary (target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995)
+  [PASS] realism.depth: value -2.09: detail sits in front of the room (target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it)
+  [WARN] realism.low_mid: value 1.2: low-mids thicken or grow into the peak (target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak)
+  [WARN] realism.distance: value 36: 12 far source(s) have no temperature/humidity air model (target: a source beyond 4 m uses the ISO 9613-1 air model or says why not)
+  [WARN] realism.openness: value -2.5: the top closes in at density (target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece)
+  [PASS] realism.phrasing: value 4.41: bar-scale breathing (target: bar-scale tempo deviation 1-8 % over the body, excluding the final ritardando)
+  [WARN] realism.vibrato: value 0.73: 1 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): jag_trombones_marc (target: a sustained part moves 3-9 Hz by 10 cents or more in 30 % of its stable held windows (starting value))
+  [PASS] realism.repetition: value 0.0: repeated attacks differ (target: under 40 % of a part's same-pitch attacks are the same sample twice (spectral similarity 0.995, starting value))
+  [WARN] realism.velocity_response: value 0.21: 6 part(s) get louder but not brighter with velocity (a one-sample layer): jag_basses_stac, jag_celli_legno, jag_horns_marc, jag_horns_sus, jag_violins_stac, jag_violins_trem (target: brightness follows written velocity, correlation 0.30 or more once pitch is removed (starting value; the literature reads 0.62 for loudness))
+  [PASS] realism.coherence: value 0.56: the top of the mix is decorrelated between the channels (target: inter-channel coherence 2-8 kHz at most 0.85 (starting value))
+  [WARN] realism.sub_weight: value -11.6: 2 stem(s) carry the sub (forest_night, trans_climax_cut) but the master keeps 11.5 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace) (target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value)
+  [PASS] realism.air: value -36.8: the top octave is present (target: 8-16 kHz share of the master at least -40 dB; parts with no air in their samples are named (starting value))
+  [PASS] realism.dynamic_scale: value 11.6: a wide gap between the quiet and the loud passages (target: loudest section mean at least 10 dB above the quietest (starting value))
+  [PASS] realism.impact_attack: value 20.5: struck onsets rise fast or carry a click (target: a struck part rises in 30 ms or less or carries a click above -18 dB (starting value))
+  [PASS] realism.foreground: the score declares no `foreground` voices (target: a voice the score declares in `foreground` is within 12 dB of the loudest part while it plays (starting value))
+  [PASS] realism.harmonic_motion: value 0: 0 pitch-class change(s) between sections; 6 section(s) move the bass (target: a section over 20 s moves the bass or declares a `pedal` (starting value))
+  [INFO] realism report written to D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\presets\gate\data\realism.json
+
+[CI/CD Stage 5b: Additional deliverable formats] 
+  [mix] 8 stem worker(s) requested; 5 fit in the 3.9 GB free (168 MB per stem)
+  [mix] stem 1/23: jag_invented_gong (rendered)
+  [mix] stem 2/23: jag_invented_thorn (rendered)
+  [mix] stem 3/23: trans_climax_cut (rendered)
+  [mix] stem 4/23: trans_into_climax (rendered)
+  [mix] stem 5/23: trans_into_chase (rendered)
+  [mix] stem 6/23: forest_night (rendered)
+  [mix] stem 7/23: jag_violas_stac (rendered)
+  [mix] stem 8/23: jag_violins_stac (rendered)
+  [mix] stem 9/23: jag_celli_marc (rendered)
+  [mix] stem 10/23: jag_celli_legno (rendered)
+  [mix] stem 11/23: jag_basses_sus (cache)
+  [mix] stem 12/23: jag_celli_sus (rendered)
+  [mix] stem 13/23: jag_basses_stac (rendered)
+  [mix] stem 14/23: jag_horns_sus (rendered)
+  [mix] stem 15/23: jag_horns_marc (rendered)
+  [mix] stem 16/23: jag_trombones_marc (rendered)
+  [mix] stem 17/23: jag_flutes_run (rendered)
+  [mix] stem 18/23: jag_trombones_sus (rendered)
+  [mix] stem 19/23: jag_timpani (rendered)
+  [mix] stem 20/23: jag_bassdrum (rendered)
+  [mix] stem 21/23: jag_conga (rendered)
+  [mix] stem 22/23: jag_synth_cluster (rendered)
+  [mix] stem 23/23: jag_violins_trem (rendered)
+  [PASS] render.finite: _draft_jaguar_vsco_immersive_5_1_4.wav: every sample of every channel is a finite number
+  [PASS] delivery.true_peak: immersive_5_1_4: worst channel true peak -3.1 dBTP (ceiling -3.0 dBTP; per channel -6.4, -3.1, -3.1, -29.6, -11.5, -5.7, -10.5, -8.1, -17.9, -23.8)
+  [PASS] channel.virtual: immersive_5_1_4: 10 channel(s) mapped to layout "itu_bs2051_system_d" (9 positioned); every channel is finite
+  [WARN] imm.decode_uniformity: immersive_5_1_4: allrad plane-wave power spread 6.82 dB over the sphere (limit 2 dB); a direction will be audibly louder than another
+  [PASS] channel.bars: immersive_5_1_4: 45 bars checked on 10 channel(s); no isolated channel jump, dropout, balance swing or polarity conflict in any bar
+  [WARN] imm.loudness: immersive_5_1_4: -17.3 LKFS on the delivered channels against a -14 LKFS target (ITU-R BS.1770 with this layout's channel weights, low-frequency channel excluded); the limiter stopped at its allowed reduction rather than flatten the programme: lower the target or accept it
+  [PASS] imm.lfe_stopband: immersive_5_1_4: low-frequency channel LFE energy above 120 Hz is -61.7 dB relative to the programme (limit -45.0 dB)
+  [PASS] imm.height_arc: immersive_5_1_4: height channels -6.2 dB against the listener-level beds (ceiling -4.0 dB)
+  [PASS] imm.fold_coherence: immersive_5_1_4: the two-channel fold has correlation +0.37 (floor +0.15)
+  [PASS] fold.timbre: immersive_5_1_4: folded to two channels it stays within 6 dB of the stereo master in every auditory band from 100 to 5000 Hz (worst -5.0 dB at 257-312 Hz)
+  [FAIL] imm.surround_ratio: immersive_5_1_4: surround energy -1.7 dB against the front stage (window -9.0..-2.0 dB)
+  [WARN] immersive_5_1_4 did not pass its own format rows; its file stays at D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\out\_draft_jaguar_vsco_immersive_5_1_4.wav
+
+[CI/CD Stage 7: Certified Release Packaging] 
+  Exported MIDI: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\midi\main_score.mid (19 track(s), meter plan, markers)
+  Exported 22 single-track MIDI file(s) to: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\midi\stems/
+  Wrote CI/CD JSON report: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\reports\ci_report.json
+  [METADATA] D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\out\jaguar_vsco.json
+================================================================================
+  PIPELINE COMPLETE (3951.5s) -> STEREO CERTIFIED, 1 FORMAT(S) FAILED
+  [TIME] stage 1        0.1 s    0.0 %
+  [TIME] stage 1b      15.4 s    0.4 %
+  [TIME] stage 2        8.4 s    0.2 %
+  [TIME] stage 3        0.0 s    0.0 %
+  [TIME] stage 4      234.8 s    5.9 %
+  [TIME] stage 4b       2.6 s    0.1 %
+  [TIME] stage 5     2696.5 s   68.2 %
+  [TIME] stage 6      330.8 s    8.4 %
+  [TIME] stage 5a      46.8 s    1.2 %
+  [TIME] stage 5b     613.4 s   15.5 %
+  [TIME] stage 7        2.2 s    0.1 %
+  [TIME] total       3950.9 s
+  Master: D:\Vasima\.agents\skills\music-generator\projects\jaguar_vsco\out\jaguar_vsco.wav (-15.0 LUFS, -1.5 dBTP)
+  STOP: the stereo master is certified, but 1 requested format(s) failed their own rows and are not delivered: immersive_5_1_4.
+  Fix the failing format rows in the presets or the score, then run again; the certified stereo master stays at out/<project>.wav.
+================================================================================

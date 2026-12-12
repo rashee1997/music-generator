@@ -5,15 +5,15 @@
   "max_boost_db": 9.0,
   "lead_db_margin": 3.0,
   "level_by_role": {
-    "melody": -3,
-    "counter": -4.0,
-    "chord": -8,
-    "pad": -11.5,
-    "bass": -6,
+    "melody": -1,
+    "counter": -2.5,
+    "chord": -6,
+    "pad": -11,
+    "bass": 1,
     "drum": -3,
-    "lift": -8,
-    "fx": -3,
-    "environment": -16.5
+    "lift": -5,
+    "fx": -1,
+    "environment": -18
   },
   "widen_by_role": {
     "pad": 0.01,
@@ -59,14 +59,6 @@
         "q": 1.0
       }
     ],
-    "jag_violins_harm": [
-      {
-        "type": "peak",
-        "f": 3536.0,
-        "gain": -10.0,
-        "q": 0.9
-      }
-    ],
     "jag_violas_stac": [
       {
         "type": "hp",
@@ -88,13 +80,13 @@
     "jag_celli_marc": [
       {
         "type": "hp",
-        "f": 35
+        "f": 22
       },
       {
-        "type": "peak",
-        "f": 100,
-        "gain": 1.5,
-        "q": 0.8
+        "type": "lowshelf",
+        "f": 85,
+        "gain": 4.0,
+        "q": 0.7
       },
       {
         "type": "peak",
@@ -106,13 +98,13 @@
     "jag_celli_sus": [
       {
         "type": "hp",
-        "f": 35
+        "f": 22
       },
       {
-        "type": "peak",
-        "f": 100,
-        "gain": 1.5,
-        "q": 0.8
+        "type": "lowshelf",
+        "f": 85,
+        "gain": 4.0,
+        "q": 0.7
       },
       {
         "type": "peak",
@@ -124,13 +116,13 @@
     "jag_basses_stac": [
       {
         "type": "hp",
-        "f": 35
+        "f": 22
       },
       {
-        "type": "peak",
-        "f": 100,
-        "gain": 1.5,
-        "q": 0.8
+        "type": "lowshelf",
+        "f": 85,
+        "gain": 4.0,
+        "q": 0.7
       },
       {
         "type": "peak",
@@ -142,13 +134,13 @@
     "jag_basses_sus": [
       {
         "type": "hp",
-        "f": 35
+        "f": 22
       },
       {
-        "type": "peak",
-        "f": 100,
-        "gain": 1.5,
-        "q": 0.8
+        "type": "lowshelf",
+        "f": 85,
+        "gain": 4.0,
+        "q": 0.7
       },
       {
         "type": "peak",
@@ -280,13 +272,13 @@
     "jag_celli_legno": [
       {
         "type": "hp",
-        "f": 35
+        "f": 22
       },
       {
-        "type": "peak",
-        "f": 100,
-        "gain": 1.5,
-        "q": 0.8
+        "type": "lowshelf",
+        "f": 85,
+        "gain": 4.0,
+        "q": 0.7
       },
       {
         "type": "peak",
@@ -385,27 +377,27 @@
         "q": 1.0
       }
     ],
-    "synth:jag_synth_drone": [
+    "synth:jag_invented_gong": [
       {
         "type": "hp",
-        "f": 40
+        "f": 24
       },
       {
-        "type": "peak",
-        "f": 220,
-        "gain": -2.0,
-        "q": 1.0
+        "type": "lowshelf",
+        "f": 70,
+        "gain": 3.0,
+        "q": 0.7
       }
     ],
-    "synth:jag_synth_breath": [
+    "synth:jag_invented_thorn": [
       {
         "type": "hp",
-        "f": 800
+        "f": 120
       },
       {
         "type": "peak",
-        "f": 6000,
-        "gain": -3.0,
+        "f": 2600,
+        "gain": -2.0,
         "q": 1.0
       }
     ]
@@ -486,257 +478,93 @@
       "exponent": 0.45
     },
     "send_by_role": {
+      "melody": 0.12,
+      "counter": 0.12,
+      "chord": 0.12,
+      "pad": 0.2,
+      "bass": 0.0,
+      "drum": 0.05,
       "fx": 0.18,
-      "pad": 0.22,
-      "environment": 0.22
+      "environment": 0.15
     }
   },
   "fx": {
-    "@melody": [
-      {
-        "type": "saturator",
-        "mode": "tape",
-        "drive_db": 3.0,
-        "bias": 0.1,
-        "ceiling_db": -1.0,
-        "tone_hz": 4000.0,
-        "match_level": "yes",
-        "start_s": 22.0,
-        "end_s": 68.0,
-        "edge_ms": 300.0,
-        "mix": 0.35
-      },
-      {
-        "type": "ping_delay",
-        "time_ms": 375.0,
-        "feedback": 0.32,
-        "hp_hz": 500.0,
-        "lp_hz": 6500.0,
-        "spread": 0.1,
-        "duck_db": 0.0,
-        "wet_db": -14.0,
-        "start_s": 22.0,
-        "end_s": 68.0,
-        "edge_ms": 300.0,
-        "mix": 0.28
-      },
-      {
-        "type": "stereo_width",
-        "width": 1.02,
-        "start_s": 43.0,
-        "end_s": 68.0,
-        "edge_ms": 400.0,
-        "mix": 1.0
-      }
-    ],
-    "@pad": [
-      {
-        "type": "shimmer",
-        "room_size": 0.75,
-        "damping": 0.4,
-        "shift_semitones": 12.0,
-        "feedback": 0.45,
-        "iterations": 3.0,
-        "wet_db": -12.0,
-        "start_s": 43.0,
-        "end_s": 73.0,
-        "edge_ms": 500.0,
-        "mix": 0.3
-      },
-      {
-        "type": "air",
-        "corner_hz": 4000.0,
-        "drive": 1.5,
-        "amount_db": -6.0,
-        "mix": 0.2
-      }
-    ],
-    "@chord": [
-      {
-        "type": "tape_wobble",
-        "wow_hz": 0.35,
-        "wow_cents": 6.0,
-        "flutter_hz": 4.5,
-        "flutter_cents": 3.0,
-        "mix": 0.25
-      },
-      {
-        "type": "stereo_width",
-        "width": 1.0,
-        "mix": 1.0
-      }
-    ],
-    "@counter": [
-      {
-        "type": "delay",
-        "time_s": 0.333,
-        "feedback": 0.28,
-        "damp_hz": 5000.0,
-        "wet_db": -14.0,
-        "mix": 0.22
-      }
-    ],
-    "@bass": [
-      {
-        "type": "saturator",
-        "mode": "tube",
-        "drive_db": 2.0,
-        "bias": 0.05,
-        "ceiling_db": -2.0,
-        "tone_hz": 3000.0,
-        "match_level": "yes",
-        "start_s": 22.0,
-        "end_s": 68.0,
-        "edge_ms": 200.0,
-        "mix": 0.25
-      },
-      {
-        "type": "compressor",
-        "threshold_db": -22.0,
-        "ratio": 3.0,
-        "attack_ms": 8.0,
-        "release_ms": 120.0,
-        "makeup_db": 2.0,
-        "start_s": 22.0,
-        "end_s": 68.0,
-        "edge_ms": 200.0,
-        "mix": 1.0
-      }
-    ],
-    "@drum": [
-      {
-        "type": "transient",
-        "attack_db": 3.0,
-        "sustain_db": -2.5,
-        "mix": 0.6
-      },
-      {
-        "type": "compressor",
-        "threshold_db": -20.0,
-        "ratio": 4.0,
-        "attack_ms": 4.0,
-        "release_ms": 80.0,
-        "makeup_db": 1.5,
-        "mix": 1.0
-      }
-    ],
-    "jag_synth_breath": [
-      {
-        "type": "filter_sweep",
-        "kind": "lowpass",
-        "f_start_hz": 250.0,
-        "f_end_hz": 9000.0,
-        "q": 1.4,
-        "curve": "exp",
-        "after": "hold",
-        "mix": 0.7,
-        "start_s": 0.0,
-        "end_s": 43.0
-      },
-      {
-        "type": "tremolo",
-        "rate_hz": 0.5,
-        "depth": 0.35,
-        "pan_depth": 0.2,
-        "automate": {
-          "rate_hz": {
-            "from": 0.5,
-            "to": 8.0,
-            "curve": "exp"
-          },
-          "depth": [
-            [
-              0,
-              0.1
-            ],
-            [
-              1,
-              0.6
-            ]
-          ]
-        },
-        "steps": 16,
-        "mix": 0.5
-      },
-      {
-        "type": "doppler",
-        "mix": 0.4,
-        "speed_m_s": 6.0,
-        "closest_m": 3.0,
-        "pass_s": 22.0
-      }
-    ],
-    "jag_synth_drone": [
-      {
-        "type": "phaser",
-        "rate_hz": 0.15,
-        "stages": 6.0,
-        "mix": 0.35
-      },
-      {
-        "type": "shimmer",
-        "room_size": 0.85,
-        "damping": 0.5,
-        "shift_semitones": 7.0,
-        "feedback": 0.3,
-        "iterations": 2.0,
-        "wet_db": -14.0,
-        "mix": 0.25
-      }
-    ],
-    "jag_synth_cluster": [
-      {
-        "type": "air",
-        "corner_hz": 3000.0,
-        "drive": 1.5,
-        "amount_db": -6.0,
-        "mix": 0.3
-      },
-      {
-        "type": "tilt_eq",
-        "tilt_db": -2.0,
-        "pivot_hz": 2000.0,
-        "mix": 0.5
-      }
-    ],
-    "forest_night": [
-      {
-        "type": "phaser",
-        "rate_hz": 0.08,
-        "stages": 4.0,
-        "mix": 0.2
-      }
-    ]
+    "@melody": "jag_fx_melody",
+    "@pad": "jag_fx_pad",
+    "@chord": "jag_fx_chord",
+    "@counter": "jag_fx_counter",
+    "@bass": "jag_fx_bass",
+    "@drum": "jag_fx_drum",
+    "jag_synth_cluster": "jag_synth_cluster",
+    "forest_night": "forest_night",
+    "jag_invented_gong": "jag_invented_gong",
+    "jag_invented_thorn": "jag_invented_thorn"
   },
   "mastering": {
     "mid_gain": 1.0,
     "side_gain": 0.75,
-    "fx": [
-      {
-        "type": "saturator",
-        "mode": "tape",
-        "drive_db": 1.5,
-        "bias": 0.05,
-        "ceiling_db": -1.0,
-        "tone_hz": 5000.0,
-        "match_level": "yes",
-        "mix": 0.2
-      },
-      {
-        "type": "upward_comp",
-        "threshold_db": -30.0,
-        "ratio": 2.0,
-        "attack_ms": 10.0,
-        "release_ms": 200.0,
-        "max_gain_db": 3.0,
-        "floor_db": -40.0,
-        "mix": 0.4
-      },
-      {
-        "type": "stereo_width",
-        "width": 1.0,
-        "mix": 1.0
-      }
-    ]
+    "highpass_hz": 22,
+    "highpass_order": 1,
+    "crest_floor_db": 8,
+    "fx": "jag_master_glue",
+    "virtual_bass": {
+      "enabled": true,
+      "source_hz": [
+        30,
+        90
+      ],
+      "harmonics_hz": [
+        80,
+        240
+      ],
+      "drive": 6.0,
+      "gain_db": -6.0
+    },
+    "section_levels": {
+      "range_db": 4.0,
+      "ramp_s": 1.5
+    }
+  },
+  "lead_carve": {
+    "enabled": true,
+    "mode": "masking",
+    "max_bands": 2,
+    "ratio": 2.0,
+    "threshold_db": -24
+  },
+  "dynamics": {
+    "comp": {
+      "thr": -18,
+      "ratio": 2.0,
+      "attack": 20,
+      "release": 150
+    }
+  },
+  "theatrical": {
+    "enabled": true,
+    "low_mid": {
+      "enabled": true,
+      "low_hz": 180.0,
+      "high_hz": 420.0,
+      "max_dip_db": 2.0,
+      "range_db": 10.0,
+      "ratio": 2.0,
+      "attack_ms": 20.0,
+      "release_ms": 180.0,
+      "knee_db": 6.0
+    },
+    "air": {
+      "enabled": true,
+      "hz": 9000.0,
+      "max_lift_db": 1.5,
+      "window_db": 6.0
+    },
+    "detail": {
+      "enabled": true,
+      "duck_db": 2.5,
+      "attack_ms": 4.0,
+      "release_ms": 40.0,
+      "ref_db": 18.0
+    }
   }
 }

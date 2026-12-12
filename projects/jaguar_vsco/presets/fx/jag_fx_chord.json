@@ -1,0 +1,28 @@
+{
+  "name": "jag_fx_chord",
+  "character": "Tape wobble + width + slight freq-shift (12 Hz) for microtonal creep against the D pedal in chase/climax.",
+  "chain": [
+    {
+      "type": "tape_wobble",
+      "wow_hz": 0.35,
+      "wow_cents": 6.0,
+      "flutter_hz": 4.5,
+      "flutter_cents": 3.0,
+      "mix": 0.25
+    },
+    {
+      "type": "stereo_width",
+      "width": 1.0,
+      "mix": 1.0
+    },
+    {
+      "type": "freq_shift",
+      "shift_hz": 12.0,
+      "spread": 0.5,
+      "start_s": 22.0,
+      "end_s": 68.0,
+      "edge_ms": 400.0,
+      "mix": 0.25
+    }
+  ]
+}

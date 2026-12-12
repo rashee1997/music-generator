@@ -1,0 +1,57 @@
+{
+  "name": "leviathan_horn",
+  "character": "INVENTED naval war-horn hybrid: VSCO2 CE French horn velocity layers, physical trumpet brass-flare model, and SF2 tuba sub-bell weight, sweeping in 3D azimuth as ships circle.",
+  "invention": true,
+  "sustain": true,
+  "family": "blown_brass",
+  "range": [45, 77],
+  "fx": "horn_war_flare",
+  "spatial": {
+    "azimuth": -75.0,
+    "elevation": 4.0,
+    "distance": 4.2,
+    "space": "armada_sea_space",
+    "trajectory": {
+      "mode": "keyframes",
+      "keys": [
+        {"section": "horizon_mist", "azimuth": -75.0, "elevation": 4.0, "distance": 4.2},
+        {"section": "armada_approach", "azimuth": 45.0, "elevation": 6.0, "distance": 3.4},
+        {"section": "first_broadside", "azimuth": -30.0, "elevation": 4.0, "distance": 2.8},
+        {"section": "boarding_clash", "azimuth": 65.0, "elevation": 8.0, "distance": 2.6},
+        {"section": "sovereign_of_the_seas", "azimuth": 10.0, "elevation": 4.0, "distance": 3.8}
+      ]
+    }
+  },
+  "layers": [
+    {
+      "name": "vsco_horn",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "horn",
+      "gain_db": -1.5,
+      "hpf_hz": 90.0,
+      "why": "recorded VSCO2 CE horn with 8 velocity layers (blaring brassy top >=95)"
+    },
+    {
+      "name": "flare_model",
+      "source": "model",
+      "instrument": "trumpet",
+      "gain_db": -7.5,
+      "hpf_hz": 320.0,
+      "vel_xfade": [70, 127],
+      "why": "nonlinear brass-bore flare harmonics on loud war calls"
+    },
+    {
+      "name": "tuba_weight",
+      "source": "sf2",
+      "instrument": "tuba",
+      "gain_db": -5.5,
+      "lpf_hz": 420.0,
+      "why": "low-brass hull resonance under the horn fundamental"
+    }
+  ],
+  "sources": [
+    "Starting values: Campbell nonlinear brass propagation (model trumpet) + VSCO 2 CE (CC0) horn + GM tuba."
+  ],
+  "notes": "INVENTED instrument; range [45, 77] is the intersection of VSCO horn [33, 77] and trumpet model [45, 82]."
+}

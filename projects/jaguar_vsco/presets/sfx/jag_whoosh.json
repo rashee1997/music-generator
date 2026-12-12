@@ -1,0 +1,11 @@
+{
+  "character": "Band-passed noise swept 400 to 3200 Hz under a swell: air passing a fast object into the chase at beat 46.",
+  "generator": "whoosh",
+  "params": {},
+  "seconds": 2.5,
+  "note": "Project transition tuned from the shipped starting point; seconds lengthened so the tail finishes instead of cutting (probe.tail); parameters stay at the built-in recipe as starting values.",
+  "sources": [
+    "Shipped transition recipes (see https://sonniss.com and https://freesound.org); length/level tuned for this cue. No measurement found: ESTIMATE params are starting values."
+  ],
+  "name": "jag_whoosh"
+}

@@ -1,0 +1,20 @@
+[WARN] note_collision: Track 'jag_invented_gong': pitch 38 is re-attacked on beat 22 while the note from beat 0 still sounds. Shorten the first note or move the attack.
+[WARN] note_collision: Track 'jag_invented_gong': pitch 38 is re-attacked on beat 42 while the note from beat 22 still sounds. Shorten the first note or move the attack.
+[WARN] note_collision: Track 'jag_invented_gong': pitch 38 is re-attacked on beat 68 while the note from beat 42 still sounds. Shorten the first note or move the attack.
+[WARN] note_collision: Track 'jag_invented_gong': pitch 38 is re-attacked on beat 78 while the note from beat 68 still sounds. Shorten the first note or move the attack.
+[WARN] melodic_contour_feel: Track 'jag_horns_marc' has only 35% stepwise intervals (<= 3.2 semitones; expect >= 45%). Human vocal and lead melodies are predominantly conjunct. Shape phrases as smooth arches.
+[WARN] harmonic_resolution_feel: Track 'jag_violins_stac' has 5 tension note(s) against this piece's resolution rule.
+[WARN] harmonic_resolution_feel: Track 'jag_horns_marc' has 2 unresolved harmonic tension note(s) leaping away without stepwise resolution.
+[WARN] witek_groove_curve: Bar Syncopation Index 0.07/bar is under the pocket 0.4. Add syncopated pickups before strong beats.
+[INFO] expr.tension_ic: Track 'jag_violins_stac': harmonic tension (Chew) and melodic information content per two bars correlate -0.29 over 13 windows
+[INFO] expr.ic_profile: Track 'jag_violins_stac': information content mean 1.31 bits, uncertainty mean 1.48 bits; per bar 0.5-2.9 bits over 26 bars; rhythm 0.22 bits
+[INFO] expr.ic_profile: Track 'jag_horns_marc': information content mean 3.47 bits, uncertainty mean 2.85 bits; per bar 1.4-5.8 bits over 20 bars; rhythm 1.45 bits
+[INFO] expr.ic_profile: Track 'jag_flutes_run': information content mean 1.16 bits, uncertainty mean 1.74 bits; per bar 0.4-3.2 bits over 10 bars; rhythm 0.87 bits
+[WARN] orch.voice_leading: "jag_violins_trem" and "jag_violins_stac": 10 parallel fifth(s) in 23 shared moves (43%). Move one line by a step, invert the interval, or hold one note while the other moves
+[WARN] orch.voice_leading: "jag_violins_stac" and "jag_basses_stac": 10 parallel fifth(s) in 24 shared moves (42%). Move one line by a step, invert the interval, or hold one note while the other moves
+[WARN] orch.voice_leading: "jag_violins_stac" and "jag_horns_marc": 5 parallel fifth(s) in 19 shared moves (26%). Move one line by a step, invert the interval, or hold one note while the other moves
+[WARN] orch.voice_leading: "jag_celli_marc" and "jag_trombones_marc": 9 parallel fifth(s) in 19 shared moves (47%). Move one line by a step, invert the interval, or hold one note while the other moves
+[WARN] orch.voice_leading: "jag_basses_stac" and "jag_trombones_marc": 9 parallel fifth(s) in 19 shared moves (47%). Move one line by a step, invert the interval, or hold one note while the other moves
+[WARN] orch.playable: "jag_flutes_run" (flute): a run of 8 notes from 24.5 s faster than 10.0 notes/s. Slow it, or move it to an instrument that can (a harp, a keyboard)
+[WARN] preflight.roughness_partials: 10 frame(s) stand out in the partial-level forecast (overtones, not only written notes); the worst: 38 s: 294 Hz (jag_basses_sus, jag_celli_marc, jag_celli_sus) against 311 Hz (jag_basses_stac, jag_celli_marc), 17 Hz apart; 66 s: 440 Hz (jag_celli_sus, jag_horns_sus) against 466 Hz (jag_basses_stac, jag_basses_sus, jag_celli_legno), 26 Hz apart; 58 s: 311 Hz (jag_basses_stac, jag_basses_sus, jag_celli_marc) against 330 Hz (jag_basses_stac, jag_celli_legno, jag_celli_marc), 19 Hz apart. Move one of the parts, keep a bass note off the pitch whose harmonic lands there, or measure the instruments with `roughness_forecast.py partials` and re-run; `roughness_forecast.py diagnose` names the pair on a finished master
+[WARN] probe.tail: effect "jag_riser" ends -9 dB under its peak (limit -30): the sound is cut, not finished; lengthen its `seconds`

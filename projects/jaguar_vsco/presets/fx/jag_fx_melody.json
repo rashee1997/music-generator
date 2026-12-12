@@ -1,0 +1,62 @@
+{
+  "name": "jag_fx_melody",
+  "character": "Tape sat + slapback + width + braam reverse swell and riser sweep climbing through the climax (43-68 s): low brass braams push to 100% by 00:55.",
+  "chain": [
+    {
+      "type": "saturator",
+      "mode": "tape",
+      "drive_db": 3.0,
+      "bias": 0.1,
+      "ceiling_db": -1.0,
+      "tone_hz": 4000.0,
+      "match_level": "yes",
+      "start_s": 22.0,
+      "end_s": 68.0,
+      "edge_ms": 300.0,
+      "mix": 0.35
+    },
+    {
+      "type": "ping_delay",
+      "time_ms": 375.0,
+      "feedback": 0.32,
+      "hp_hz": 500.0,
+      "lp_hz": 6500.0,
+      "spread": 0.1,
+      "duck_db": 0.0,
+      "wet_db": -14.0,
+      "start_s": 22.0,
+      "end_s": 68.0,
+      "edge_ms": 300.0,
+      "mix": 0.28
+    },
+    {
+      "type": "stereo_width",
+      "width": 1.02,
+      "start_s": 43.0,
+      "end_s": 68.0,
+      "edge_ms": 400.0,
+      "mix": 1.0
+    },
+    {
+      "type": "reverse_swell",
+      "decay_s": 2.0,
+      "wet_db": -10.0,
+      "start_s": 43.0,
+      "end_s": 55.0,
+      "edge_ms": 200.0,
+      "mix": 0.35
+    },
+    {
+      "type": "filter_sweep",
+      "kind": "lowpass",
+      "f_start_hz": 400.0,
+      "f_end_hz": 12000.0,
+      "q": 1.2,
+      "curve": "exp",
+      "after": "hold",
+      "mix": 0.5,
+      "start_s": 43.0,
+      "end_s": 68.0
+    }
+  ]
+}

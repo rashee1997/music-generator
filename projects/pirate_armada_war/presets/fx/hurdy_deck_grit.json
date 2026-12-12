@@ -1,0 +1,8 @@
+{
+  "name": "hurdy_deck_grit",
+  "character": "Tape saturation for wooden hurdy-gurdy rosin bite during the battle, plus dotted-eighth horizon echo in the resolution.",
+  "chain": [
+    {"type": "saturator", "mode": "tape", "drive_db": 7.5, "bias": 0.12, "tone_hz": 6500.0, "match_level": "yes", "start_s": 20.0, "end_s": 160.0, "edge_ms": 100.0, "mix": 0.65},
+    {"type": "ping_delay", "time_ms": 208.0, "feedback": 0.28, "hp_hz": 350.0, "lp_hz": 4200.0, "spread": 0.8, "duck_db": 12.0, "wet_db": -14.0, "start_s": 160.0, "end_s": 176.0, "edge_ms": 150.0, "mix": 0.7}
+  ]
+}

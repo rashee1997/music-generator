@@ -1,0 +1,129 @@
+{
+  "kind": "instrument",
+  "name": "jag_invented_thorn",
+  "engine": "instrument/2",
+  "summary": "INVENTED: jag_invented_thorn, a snarling steel-filament bow that does not exist. Mid-register (no whistle register) detuned filament cluster with metallic bow noise (12% noise, 12 harmonics) for icy sul pont / scratchy tension overhead. Physically modelled (instrument/2), starting values.",
+  "range": [
+    55,
+    80
+  ],
+  "sustain": true,
+  "articulation": "legato",
+  "velocity": {
+    "level_exp": 1.15,
+    "brightness": 0.4
+  },
+  "voices": [
+    {
+      "name": "string",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 12,
+        "noise_mix": 0.12,
+        "attack": 0.02,
+        "jitter": 0.01
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 16,
+          "t60": 0.2,
+          "damp_exp": 0.2,
+          "gain_exp": 0.0,
+          "strike_spread": 0.03
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              290,
+              300,
+              1.0
+            ],
+            [
+              900,
+              2500,
+              0.55
+            ],
+            [
+              3000,
+              2200,
+              0.95
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 7.2,
+        "cents": 32,
+        "delay_s": 0.1,
+        "ease_s": 0.2
+      },
+      "velocity": {
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "bow",
+      "gain_db": -24.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          1800,
+          9000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 8.0
+      }
+    }
+  ],
+  "notes": "INVENTED instrument. Starting values; the metallic bow-noise voice stands in for sul ponticello (scratchy, icy) which VSCO has no patch for. No player, no recorded room.",
+  "sources": [
+    "Wedin, 'Bowed strings', sul ponticello bowing near the bridge gives metallic scratchy colour; starting value for the bow-noise mix, not a measurement.",
+    "INVENTED: filament cluster combination declared invented; harmonics 12 / noise 12% are starting values."
+  ],
+  "spatial": {
+    "azimuth": -14.0,
+    "distance": 7.0,
+    "elevation": 40.0,
+    "half_width_deg": 12.0,
+    "temp_c": 28.0,
+    "rh": 90.0,
+    "trajectory": {
+      "mode": "line",
+      "start_azimuth": -30.0,
+      "end_azimuth": 20.0,
+      "start_elevation": 38.0,
+      "end_elevation": 46.0,
+      "start_distance": 8.0,
+      "end_distance": 5.0,
+      "doppler": true,
+      "doppler_strength": 2.0,
+      "spatial_role": "mover"
+    }
+  },
+  "character": "INVENTED snarling filament: icy sul-pont tension overhead in mid register (replaces the high whistle).",
+  "family": "bowed"
+}

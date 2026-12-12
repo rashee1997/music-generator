@@ -64,9 +64,26 @@ def section_gain(n, sr, sections, range_db, ramp_s):
         db[max(0, a):min(n, b)] = g
     k = max(1, int(float(ramp_s) * sr))
     if k > 1:                                         # a moving average of the dB curve is a smooth ramp; twice makes it raised-cosine-like
-        w = np.ones(k) / k
-        db = np.convolve(np.convolve(db, w, mode='same'), w, mode='same')
+        db = _moving_average(db, k)
+        db = _moving_average(db, k)
     return 10.0 ** (db / 20.0)
+
+
+def _moving_average(x, k):
+    """A `k`-sample boxcar average of `x`, zero-padded at the edges: exactly what `np.convolve(x, w, 'same')` returns.
+
+    The direct convolution is O(n*k), and here `k` is the ramp in samples: an 85 s master at 48 kHz with the default
+    1.5 s ramp is 4.1e6 * 7.2e4 = 3e11 multiply-adds, minutes of one core per pass (two passes) for a curve that only
+    needs smoothing. Above a few million ops the same sum goes through an FFT, which is O(n log n) and agrees with the
+    direct result far below a millionth of a dB.
+    """
+    if k < 2 or len(x) < 2:
+        return x
+    w = np.ones(k) / k
+    if len(x) * k <= 4_000_000:                       # a short master or a short ramp: numpy's own result, unchanged
+        return np.convolve(x, w, mode='same')
+    from scipy.signal import fftconvolve
+    return fftconvolve(x, w, mode='same')
 
 
 def rest_gain(n, sr, rests, depth_db=-30.0, attack_ms=15.0, release_ms=120.0):
@@ -115,8 +132,8 @@ def virtual_bass(x, sr=SR, source_hz=(30.0, 90.0), harmonics_hz=(80.0, 240.0), d
         if pk < 1e-7:
             continue
         h = _sg.sosfilt(sos_h, np.tanh(float(drive) * s / pk) + 0.35 * (s / pk) ** 2)
-        e_s = np.sqrt(np.convolve(s * s, np.ones(k) / k, mode='same'))
-        e_h = np.sqrt(np.convolve(h * h, np.ones(k) / k, mode='same'))
+        e_s = np.sqrt(_moving_average(s * s, k))      # the same 40 ms envelope, O(n log n) instead of O(n*k)
+        e_h = np.sqrt(_moving_average(h * h, k))
         g = np.clip(e_s / np.maximum(e_h, 1e-9), 0.0, 50.0) * 10.0 ** (float(gain_db) / 20.0)
         out[:, c] += (h * g).astype(np.float32)
     return out if two else out[:, 0]
@@ -138,9 +155,15 @@ def master_chain(x, m, sr=SR, ctx=None, width=True):
     sl = cfg['_cfg'].get('section_levels')
     print(f'  [master] section_levels={bool(sl)} tone={cfg.get("tone")} glue={cfg.get("glue")} width={cfg.get("width")}', flush=True)
     if sl and sections:
-        g = section_gain(len(x), sr, sections, float(sl['range_db']), float(sl.get('ramp_s', 1.5)))
-        if g is not None:
-            x = x * (g[:, None] if getattr(x, 'ndim', 1) == 2 else g).astype(np.float32)
+        # `range_db` is the whole of the decision (dB between energy 0 and 1); a block without it says nothing about
+        # level, so it is reported and skipped instead of taking the master down with a KeyError.
+        if sl.get('range_db') is None:
+            sys.stderr.write('[master] section_levels has no "range_db": section levelling skipped. '
+                             'Set "range_db" (dB from energy 0 to 1) in the mix preset to level by section.\n')
+        else:
+            g = section_gain(len(x), sr, sections, float(sl['range_db']), float(sl.get('ramp_s', 1.5)))
+            if g is not None:
+                x = x * (g[:, None] if getattr(x, 'ndim', 1) == 2 else g).astype(np.float32)
     target = float(cfg.get('lufs', mix_schema.master_targets()['default']['lufs']))
     ceiling = float(cfg.get('true_peak', -1.5))
     tone = cfg.get('tone', 'neutral')

@@ -1,0 +1,21 @@
+{
+  "name": "jag_fx_drum",
+  "character": "Transient shaper + compressor on the drum role: front on the hits, control on the tail.",
+  "chain": [
+    {
+      "type": "transient",
+      "attack_db": 3.0,
+      "sustain_db": -2.5,
+      "mix": 0.6
+    },
+    {
+      "type": "compressor",
+      "threshold_db": -20.0,
+      "ratio": 4.0,
+      "attack_ms": 4.0,
+      "release_ms": 80.0,
+      "makeup_db": 1.5,
+      "mix": 1.0
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+  [WARN] package: numpy 2.2.5 installed, tested with 2.5.3
+  [WARN] package: scipy 1.15.2 installed, tested with 1.18.1
+  [WARN] package: lxml 6.1.2 installed, tested with 6.2.1
+  [WARN] package: librosa is not installed (pinned 1.0.0)
+  [WARN] package: requests 2.32.3 installed, tested with 2.34.2
+  [WARN] package: pysfizz is not installed (pinned 0.1.3)
+================================================================================
+  MUSIC-GENERATOR: UNIFIED CI/CD AUDIO PIPELINE
+================================================================================
+
+[CI/CD Stage 1: Composition & Score Ingestion] 
+  Score: 'Black Jaguar (VSCO)' | Key: D | BPM: 134.0 | Tracks: 23
+  [OUTPUTS] stereo, immersive_5_1_4
+
+[CI/CD Stage 1b: Project Gate (scaffold, research, direction, exact presets)] 
+  [WARN] staging jag_violins_trem: azimuth -62.0, distance 4.8 m, binaural
+  [WARN] staging jag_violins_stac: azimuth -28.0, distance 2.8 m, binaural
+  [WARN] staging jag_violas_stac: azimuth -8.0, distance 4.2 m, binaural
+  [WARN] staging jag_celli_marc: azimuth 26.0, distance 3.4 m, binaural
+  [WARN] staging jag_celli_sus: azimuth 42.0, distance 4.6 m, binaural
+  [WARN] staging jag_celli_legno: azimuth 96.0, distance 5.0 m, binaural
+  [WARN] staging jag_basses_stac: azimuth 74.0, distance 3.5 m, binaural
+  [WARN] staging jag_basses_sus: azimuth 88.0, distance 4.0 m, binaural
+  [WARN] staging jag_horns_marc: azimuth 58.0, distance 5.0 m, binaural
+  [WARN] staging jag_horns_sus: azimuth 112.0, distance 6.6 m, binaural
+  [WARN] staging jag_trombones_marc: azimuth 124.0, distance 7.4 m, binaural
+  [WARN] staging jag_trombones_sus: azimuth 148.0, distance 7.6 m, binaural
+  [WARN] staging jag_flutes_run: azimuth -68.0, distance 3.0 m, binaural
+  [WARN] staging jag_timpani: azimuth -46.0, distance 6.8 m, binaural
+  [WARN] staging jag_bassdrum: azimuth -96.0, distance 8.2 m, binaural
+  [WARN] staging jag_conga: azimuth -112.0, distance 6.2 m, binaural
+  [WARN] staging forest_night: azimuth 0.0, distance 2.0 m, stereo (bed)
+  [WARN] staging jag_synth_cluster: azimuth 16.0, distance 10.5 m, binaural
+  [WARN] staging jag_invented_gong: azimuth 170.0, distance 9.0 m, binaural
+  [WARN] staging jag_invented_thorn: azimuth -14.0, distance 7.0 m, binaural
+  [WARN] staging trans_into_chase: no spatial block (plain pan)
+  [WARN] staging trans_into_climax: no spatial block (plain pan)
+  [WARN] staging trans_climax_cut: no spatial block (plain pan)
+  [WARN] SFZ library "vsco2_ce" (CC0 1.0): put "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0" in the project credits
+No module named 'sounddevice'
+D:\Vasima\.agents\skills\music-generator\scripts\spatial_hrtf\sig.py:27: UserWarning: Sounddevice not available.
+  warn("Sounddevice not available.")
+  [BLOCKED] sfx/jag_whoosh.json: source "https://sonniss.com" has 1 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+  [BLOCKED] sfx/jag_whoosh.json: source "https://freesound.org" has 0 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+  [BLOCKED] sfx/jag_whoosh.json: source "no_measurement_found:_estimate_shipped_recipe_params_are_starting_values;_length/level_tuned_for_this_cue." has 0 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+  [BLOCKED] sfx/jag_riser.json: source "https://sonniss.com" has 1 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+  [BLOCKED] sfx/jag_riser.json: source "https://freesound.org" has 0 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+  [BLOCKED] sfx/jag_riser.json: source "no_measurement_found:_estimate_shipped_recipe_params_are_starting_values;_length/level_tuned_for_this_cue." has 0 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+  [BLOCKED] sfx/jag_boom.json: source "https://sonniss.com" has 1 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+  [BLOCKED] sfx/jag_boom.json: source "https://freesound.org" has 0 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+  [BLOCKED] sfx/jag_boom.json: source "no_measurement_found:_estimate_shipped_recipe_params_are_starting_values;_length/level_tuned_for_this_cue." has 0 URL(s); give at least two, or write "No measurement found: ESTIMATE <reason>"
+Project gate blocked the render: 9 problem(s) above. Fix them and re-run.

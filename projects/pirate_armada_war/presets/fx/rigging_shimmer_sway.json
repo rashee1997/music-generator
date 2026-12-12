@@ -1,0 +1,8 @@
+{
+  "name": "rigging_shimmer_sway",
+  "character": "Mast-sway pitch wobble combined with an octave shimmer tail for storm_rigging_bell during the maelstrom and boarding clash.",
+  "chain": [
+    {"type": "tape_wobble", "wow_hz": 0.45, "wow_cents": 12.0, "flutter_hz": 6.0, "flutter_cents": 2.0, "start_s": 90.0, "end_s": 155.0, "edge_ms": 120.0, "mix": 0.75},
+    {"type": "shimmer", "room_size": 0.82, "damping": 0.45, "shift_semitones": 12.0, "feedback": 0.25, "iterations": 2, "wet_db": -11.0, "start_s": 90.0, "end_s": 155.0, "edge_ms": 150.0, "mix": 0.6}
+  ]
+}

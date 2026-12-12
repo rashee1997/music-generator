@@ -1,0 +1,14 @@
+{
+  "name": "jag_fx_counter",
+  "character": "Damped delay on the counter role: echoes the flute runs into the space.",
+  "chain": [
+    {
+      "type": "delay",
+      "time_s": 0.333,
+      "feedback": 0.28,
+      "damp_hz": 5000.0,
+      "wet_db": -14.0,
+      "mix": 0.22
+    }
+  ]
+}

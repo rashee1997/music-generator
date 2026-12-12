@@ -1,0 +1,9 @@
+{
+  "name": "sea_swell_motion",
+  "character": "Slow ocean-swell tremolo and automated lowpass filter sweeps for sea_swell_organ, visualizing rising waves without foley.",
+  "chain": [
+    {"type": "tremolo", "rate_hz": 0.18, "depth": 0.35, "pan_depth": 0.25, "start_s": 0.0, "end_s": 180.0, "edge_ms": 200.0, "mix": 0.75},
+    {"type": "filter_sweep", "kind": "lowpass", "f_start_hz": 450.0, "f_end_hz": 2800.0, "start_s": 0.0, "end_s": 20.0, "edge_ms": 150.0, "mix": 0.8},
+    {"type": "filter_sweep", "kind": "lowpass", "f_start_hz": 650.0, "f_end_hz": 4200.0, "start_s": 115.0, "end_s": 155.0, "edge_ms": 150.0, "mix": 0.75}
+  ]
+}

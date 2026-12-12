@@ -1,4 +1,13 @@
 {
+  "artist": "attcheck",
+  "album": "Black Jaguar",
+  "year": 2026,
+  "genre": "Cinematic",
+  "comment": "VSCO recreation of the Black Jaguar chase cue",
+  "publisher": "",
+  "licence": "CC0 VSCO 2 CE samples",
+  "isrc": "",
+  "copyright": "",
   "overrides": {},
   "derive_from_score": {
     "title": true,

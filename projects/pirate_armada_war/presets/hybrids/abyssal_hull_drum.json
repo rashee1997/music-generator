@@ -1,0 +1,48 @@
+{
+  "name": "abyssal_hull_drum",
+  "character": "INVENTED ancient ship-hull drum hybrid: VSCO2 CE orchestral percussion, physical Bessel-membrane timpani, and SF2 taiko body visualizing wooden broadside impacts without foley.",
+  "invention": true,
+  "sustain": false,
+  "family": "struck_membrane",
+  "range": [38, 62],
+  "polarity_align": true,
+  "fx": "hull_broadside_punch",
+  "spatial": {
+    "azimuth": 0.0,
+    "elevation": 0.0,
+    "distance": 2.2,
+    "space": "armada_sea_space"
+  },
+  "layers": [
+    {
+      "name": "orch_snap",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "orch_perc",
+      "gain_db": -2.0,
+      "why": "recorded VSCO2 CE percussion transient and hall air"
+    },
+    {
+      "name": "hull_membrane",
+      "source": "model",
+      "instrument": "timpani",
+      "gain_db": -4.5,
+      "lpf_hz": 240.0,
+      "vel_xfade": [55, 127],
+      "why": "Bessel-membrane modal sub-thump simulating oak hull resonance"
+    },
+    {
+      "name": "taiko_thud",
+      "source": "sf2",
+      "instrument": "taiko",
+      "gain_db": -4.0,
+      "hpf_hz": 50.0,
+      "lpf_hz": 1200.0,
+      "why": "warm wooden-barrel taiko body for broadside impacts"
+    }
+  ],
+  "sources": [
+    "Starting values: Bessel circular membrane modes (model timpani) + VSCO 2 CE (CC0) orch_perc + GM taiko."
+  ],
+  "notes": "INVENTED instrument; range [38, 62] matches the physical timpani model."
+}

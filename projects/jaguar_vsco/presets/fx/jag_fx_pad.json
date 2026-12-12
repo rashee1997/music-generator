@@ -1,0 +1,39 @@
+{
+  "name": "jag_fx_pad",
+  "character": "Shimmer + air + tape saturation building in the climax; width opens as tension peaks.",
+  "chain": [
+    {
+      "type": "shimmer",
+      "room_size": 0.75,
+      "damping": 0.4,
+      "shift_semitones": 12.0,
+      "feedback": 0.45,
+      "iterations": 3.0,
+      "wet_db": -12.0,
+      "start_s": 43.0,
+      "end_s": 73.0,
+      "edge_ms": 500.0,
+      "mix": 0.3
+    },
+    {
+      "type": "air",
+      "corner_hz": 4000.0,
+      "drive": 1.5,
+      "amount_db": -6.0,
+      "mix": 0.2
+    },
+    {
+      "type": "saturator",
+      "mode": "tape",
+      "drive_db": 2.5,
+      "bias": 0.05,
+      "ceiling_db": -1.5,
+      "tone_hz": 3500.0,
+      "match_level": "yes",
+      "start_s": 43.0,
+      "end_s": 68.0,
+      "edge_ms": 400.0,
+      "mix": 0.3
+    }
+  ]
+}

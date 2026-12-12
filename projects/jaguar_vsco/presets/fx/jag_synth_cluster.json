@@ -1,0 +1,19 @@
+{
+  "name": "jag_synth_cluster",
+  "character": "Air exciter + dark tilt on the cluster synth: bite without harshness up top.",
+  "chain": [
+    {
+      "type": "air",
+      "corner_hz": 3000.0,
+      "drive": 1.5,
+      "amount_db": -6.0,
+      "mix": 0.3
+    },
+    {
+      "type": "tilt_eq",
+      "tilt_db": -2.0,
+      "pivot_hz": 2000.0,
+      "mix": 0.5
+    }
+  ]
+}

@@ -12,7 +12,7 @@
   },
   "spatial": {
     "azimuth": 74.0,
-    "distance": 5.2,
+    "distance": 3.5,
     "elevation": 0.0,
     "half_width_deg": 4.0,
     "temp_c": 28.0,
@@ -23,10 +23,10 @@
     "instrument": "contrabass",
     "articulation_default": "staccato",
     "cc": "none",
-    "trim_db": -6,
+    "trim_db": 0,
     "tail_s": 2.5
   },
-  "gain_db": -6,
+  "gain_db": 0,
   "reverb": 0.16,
   "sources": [
     "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges measured from the patch regions. No GM fallback.",

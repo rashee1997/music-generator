@@ -1,0 +1,52 @@
+{
+  "name": "storm_rigging_bell",
+  "character": "INVENTED elevated rigging-bell hybrid: physical Cristal Baschet glass-steel rods, VSCO2 CE tubular bells, and SF2 harpsichord pluck swaying overhead in the storm.",
+  "invention": true,
+  "sustain": false,
+  "family": "struck_pitched",
+  "range": [60, 79],
+  "fx": "rigging_shimmer_sway",
+  "spatial": {
+    "azimuth": 32.0,
+    "elevation": 34.0,
+    "distance": 3.5,
+    "space": "armada_sea_space",
+    "trajectory": {
+      "mode": "sway",
+      "rate_hz": 0.14,
+      "azimuth_span_deg": 28.0,
+      "elevation_span_deg": 8.0
+    }
+  },
+  "layers": [
+    {
+      "name": "glass_rigging",
+      "source": "model",
+      "instrument": "cristal_baschet",
+      "gain_db": -4.0,
+      "hpf_hz": 450.0,
+      "why": "physical glass-rod metallic shimmer for elevated >4 kHz pinna height cues"
+    },
+    {
+      "name": "ship_bell",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "tubular_bells",
+      "gain_db": -2.5,
+      "why": "recorded VSCO2 CE bell clang and inharmonic partials"
+    },
+    {
+      "name": "pluck_steel",
+      "source": "sf2",
+      "instrument": "harpsichord",
+      "gain_db": -7.5,
+      "hpf_hz": 600.0,
+      "vel_xfade": [65, 127],
+      "why": "crisp metallic pluck transient on forte alarms"
+    }
+  ],
+  "sources": [
+    "Starting values: Cristal Baschet coupled glass-metal resonator model + VSCO 2 CE (CC0) tubular_bells + GM harpsichord."
+  ],
+  "notes": "INVENTED instrument; range [60, 79] matches VSCO2 CE tubular_bells."
+}

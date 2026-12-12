@@ -1,0 +1,22 @@
+{
+  "name": "jag_synth_drone",
+  "character": "Phaser + shimmer on the drone synth: slow movement in the overhead field.",
+  "chain": [
+    {
+      "type": "phaser",
+      "rate_hz": 0.15,
+      "stages": 6.0,
+      "mix": 0.35
+    },
+    {
+      "type": "shimmer",
+      "room_size": 0.85,
+      "damping": 0.5,
+      "shift_semitones": 7.0,
+      "feedback": 0.3,
+      "iterations": 2.0,
+      "wet_db": -14.0,
+      "mix": 0.25
+    }
+  ]
+}

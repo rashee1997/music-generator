@@ -1,0 +1,15 @@
+{
+  "name": "celli_ostinato",
+  "character": "VSCO2 CE recorded cello section driving the 6/8 sea-gallop spiccato pulse and maelstrom tremolo pedal.",
+  "family": "bowed",
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "celli"
+  },
+  "spatial": {
+    "azimuth": -26.0,
+    "elevation": 0.0,
+    "distance": 2.4,
+    "space": "armada_sea_space"
+  }
+}

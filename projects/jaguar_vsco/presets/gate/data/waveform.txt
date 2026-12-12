@@ -8,4 +8,16 @@ sections:
   climax: 43.00-68.00 s, dyn 1.00
   close: 68.00-73.00 s, dyn 0.45
   outro: 73.00-81.00 s, dyn 0.22
-flagged times: 0
+flagged times: 12
+  0.035s stem.tick [PASS] forest_night
+  0.035s stem.tick [PASS] jag_basses_sus
+  0.929s stem.tick [PASS] jag_violins_trem
+  0.940s stem.tick [PASS] jag_synth_cluster
+  5.387s stem.tick [PASS] jag_celli_sus
+  11.204s stem.tick [PASS] jag_basses_stac
+  14.303s stem.tick [PASS] jag_celli_marc
+  14.431s stem.tick [PASS] jag_celli_legno
+  17.914s stem.tick [PASS] jag_horns_sus
+  21.676s stem.tick [PASS] jag_violas_stac
+  28.619s stem.tick [PASS] jag_trombones_marc
+  68.046s stem.tick [PASS] jag_trombones_sus

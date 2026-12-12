@@ -1,0 +1,12 @@
+{
+  "name": "forest_night",
+  "character": "Slow phaser on the forest bed: subtle motion in the ambience.",
+  "chain": [
+    {
+      "type": "phaser",
+      "rate_hz": 0.08,
+      "stages": 4.0,
+      "mix": 0.2
+    }
+  ]
+}

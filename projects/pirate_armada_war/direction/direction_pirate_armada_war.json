@@ -1,0 +1,538 @@
+{
+  "title": "Pirate Armada War",
+  "project": "pirate_armada_war",
+  "version": 1,
+  "medium": "film",
+  "brief": "pirates world fighting each other for sea ruling in ancient ships, epic war, fully immersive audio with vsco2 ce, hybrid sfz and sf2, invented custom instruments, dynamic rooms, dynamic musical atmosphere, no sfx/foleys, 3 minutes",
+  "audience": "cinematic action audience on 7.1.4 speaker systems, binaural headphones, and stereo playback",
+  "purpose": "a 180-second epic naval battle cue portraying two ancient pirate armadas emerging from fog, exchanging broadsides, locking in a tense smoke lull, and clashing in a boarding battle for sea supremacy",
+  "point_of_view": "the flagship deck in the middle of the sea battle: the listener hears hulls, horns, and rigging moving around and above them",
+  "job": [
+    "establish the ominous sea-fog atmosphere purely through musical instruments (no foley)",
+    "drive a lurching 6/8 sea-gallop war theme that evolves across four dynamic acoustic rooms",
+    "build genuine harmonic and rhythmic tension before the boarding climax",
+    "deliver a grounded, phase-safe immersive 7.1.4 and binaural master alongside stereo"
+  ],
+  "story": "Out of the sea mist, two pirate fleets close in, shatter the air with wooden-hull broadsides, stall in suffocating smoke, and erupt into a deck-to-deck boarding war until one flagship claims the horizon.",
+  "duration_s": 180.0,
+  "in_point_s": 0.0,
+  "out_point_s": 180.0,
+  "ending": "tail_out",
+  "feel": [
+    "epic",
+    "tense",
+    "determined",
+    "triumphant"
+  ],
+  "avoid_feel": [
+    "calm",
+    "playful",
+    "dreamy",
+    "synthetic"
+  ],
+  "sections": [
+    {
+      "name": "horizon_mist",
+      "start_s": 0.0,
+      "end_s": 20.0,
+      "energy": 0.22,
+      "action": "two ancient pirate armadas emerge slowly from dense sea fog",
+      "music": "sea_swell_organ breathes in D-A fifths; leviathan_horn calls across the water; celli_ostinato enters pp at bar 9",
+      "role": "place"
+    },
+    {
+      "name": "armada_approach",
+      "start_s": 20.0,
+      "end_s": 50.0,
+      "energy": 0.48,
+      "action": "oars and sails lock into battle formation as the fleets close distance",
+      "music": "gale_hurdy states the 6/8 war hook at bar 17; epic_percussion and abyssal_hull_drum enter at bar 25",
+      "role": "establish"
+    },
+    {
+      "name": "first_broadside",
+      "start_s": 50.0,
+      "end_s": 90.0,
+      "energy": 0.74,
+      "action": "cannon ports slam open and broadsides tear across the wooden decks",
+      "music": "room shifts to galleon_hull_deck; vsco_trombones and leviathan_horn trade tritone and minor-ninth broadside stabs while hollywood_strings climb octatonic sequences",
+      "role": "build"
+    },
+    {
+      "name": "eye_of_the_maelstrom",
+      "start_s": 90.0,
+      "end_s": 115.0,
+      "energy": 0.34,
+      "action": "thick smoke blankets the water as grappling hooks latch onto the rival flagship",
+      "music": "room shifts to smoke_below_deck; heavy drums drop out; sea_swell_organ and celli hold a D-G# tritone pedal under storm_rigging_bell chimes and chromatic violas",
+      "role": "transition"
+    },
+    {
+      "name": "boarding_clash",
+      "start_s": 115.0,
+      "end_s": 160.0,
+      "energy": 0.92,
+      "action": "pirates swing across the hulls in an all-out boarding battle for sea supremacy",
+      "music": "room opens to storm_arena_sea; full orchestra and invented hybrids play the inverted and augmented theme ff over 3+3 vs 2+2+2 hemiola war-drums",
+      "role": "peak"
+    },
+    {
+      "name": "sovereign_of_the_seas",
+      "start_s": 160.0,
+      "end_s": 180.0,
+      "energy": 0.35,
+      "action": "the rival flagship sinks and the victorious armada claims the clearing horizon",
+      "music": "modal D Dorian/minor cadence bVII->i, motif liquidates to its D-A fifth on gale_hurdy and leviathan_horn, fading into the sea tail",
+      "role": "resolve"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "armada_hook",
+      "first_at_s": 20.0,
+      "shape": "D4 rising a fifth to A4, stepping to Bb4, leaping down to F#4, resolving G4-A4 in 6/8",
+      "returns": "fragmented in octatonic sequences at 50 s, suspended over tritone at 90 s, inverted and augmented at 115 s, liquidated to D-A fifth at 160 s"
+    }
+  ],
+  "instruments": [
+    "gale_hurdy",
+    "leviathan_horn",
+    "hollywood_strings",
+    "celli_ostinato",
+    "contrabass_anchor",
+    "vsco_trombones",
+    "abyssal_hull_drum",
+    "epic_percussion",
+    "storm_rigging_bell",
+    "sea_swell_organ"
+  ],
+  "avoid_sounds": [
+    "foley",
+    "cannon sfx",
+    "ocean foley",
+    "four-on-the-floor kick",
+    "modern synth lead"
+  ],
+  "pulse": "steady",
+  "tempo_bpm": [
+    144,
+    144
+  ],
+  "meter": {
+    "plan": "6/8",
+    "why": "6/8 (3+3 compound gallop) mimics the heavy pitch and roll of ancient wooden galleons on ocean swells and shifts naturally into 2+2+2 hemiola during the boarding clash",
+    "considered": [
+      {
+        "meter": "4/4",
+        "rejected_because": "defaults to a generic trailer march/stomp rather than a rolling seafaring stride"
+      },
+      {
+        "meter": "7/8",
+        "rejected_because": "2+2+3 asymmetry breaks the steady oar-and-wave momentum needed for a 3-minute naval battle"
+      }
+    ]
+  },
+  "key": "D",
+  "mode": "minor",
+  "energy": 0.72,
+  "space": "armada_sea_space",
+  "hits_at": [
+    20.0,
+    50.0,
+    70.0,
+    115.0,
+    140.0
+  ],
+  "hits": [
+    {
+      "t": 20.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "gale_hurdy enters with the main 6/8 war hook",
+      "why": "marks the fleet locking into formation"
+    },
+    {
+      "t": 50.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "abyssal_hull_drum and vsco_trombones strike the first broadside",
+      "why": "hard musical impact launching the broadside exchange and room shift"
+    },
+    {
+      "t": 70.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "second broadside volley with storm_rigging_bell alarm",
+      "why": "escalates the broadside duel"
+    },
+    {
+      "t": 115.0,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "full orchestra and hemiola drums erupt into the boarding clash",
+      "why": "main climax entry out of the smoke lull"
+    },
+    {
+      "t": 140.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "brass and hull drums peak on the flagship clash",
+      "why": "highest dynamic crest of the piece"
+    }
+  ],
+  "mix_intent": {
+    "hero": "gale_hurdy",
+    "support": [
+      "hollywood_strings",
+      "leviathan_horn",
+      "vsco_trombones"
+    ],
+    "sits_under": [],
+    "must_hear": [
+      "sea_swell_organ and distant leviathan_horn at 0 s",
+      "gale_hurdy war hook at 20 s",
+      "broadside impact and tighter room at 50 s",
+      "hemiola drums and soaring climax at 115 s"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -14.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "cinema",
+    "output_targets": [
+      "stereo",
+      "immersive_7_1_4",
+      "binaural"
+    ],
+    "played_on": "stereo monitors, 7.1.4 surround/height cinema systems, and binaural headphones"
+  },
+  "references": [
+    "swashbuckling orchestral sea battle in 6/8 with bowed hurdy-gurdy drone and heavy low brass",
+    "four distinct acoustic spaces tracking the battle from open fog to ship deck to smoke hull to storm arena"
+  ],
+  "idiom": {
+    "tradition": "cinematic high-seas orchestral hybrid with folk hurdy-gurdy drone and modal brass writing",
+    "why": "combines the physical swagger of maritime compound rhythm with orchestral brass/string weight and modern hybrid percussion",
+    "conventions": [
+      "6/8 compound gallop with accents on beats 1 and 4",
+      "D harmonic minor / Dorian / Aeolian shifts with Andalusian bVII-bVI-V7 motion",
+      "hemiola 2+2+2 against 3+3 in the climax"
+    ],
+    "avoid_conventions": [
+      "four-on-the-floor electronic kick",
+      "foley cannon or ocean sound effects",
+      "flat-velocity sustained sample pads"
+    ],
+    "cues": {
+      "mode": "D minor / harmonic minor / Dorian",
+      "tempo": "144 BPM (quarter-note, 1.25 s per 6/8 bar)",
+      "articulation": "spiccato, staccato, marcato, tremolo, sustain, hit, roll",
+      "density": "sparse 3-part mist -> 6-part approach -> 9-part broadside -> 4-part lull -> 10-part climax -> 3-part resolve",
+      "ornamentation": "grace-note turns on gale_hurdy and octatonic runs on hollywood_strings"
+    },
+    "sources": [
+      "knowledgebase/genre-and-feel/psychoacoustic-genre.md",
+      "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md",
+      "reports/research_pirates_naval_war.md"
+    ]
+  },
+  "instrumentation": {
+    "why": "Combines VSCO2 CE recorded orchestral weight, SF2 folk/percussion colours, physical models, and five invented hybrid instruments so every sea-battle element is musical.",
+    "parts": [
+      {
+        "part": "gale_hurdy",
+        "preset": "hybrid:gale_hurdy",
+        "family": "bowed",
+        "role": "melody",
+        "why": "INVENTED hybrid carrying the pirate sea-chanty war hook with hurdy-gurdy grit, viola body, and physical bow bite",
+        "backend": "hybrid:gale_hurdy (sf2 hurdy_gurdy + sfz vsco2_ce violas + model violin)",
+        "rejected": [
+          {"instrument": "solo_violin", "because": "lacks the gritty mechanical drone-wheel bite of a pirate deck instrument"},
+          {"instrument": "accordion", "because": "sounds too static and festive without bowed string articulation"}
+        ],
+        "articulations": ["sustain", "spiccato", "tremolo"],
+        "range": "D3-A5 (MIDI 50-81)"
+      },
+      {
+        "part": "leviathan_horn",
+        "preset": "hybrid:leviathan_horn",
+        "family": "blown_brass",
+        "role": "counter",
+        "why": "INVENTED hybrid rival flagship war-horn sweeping in 3D azimuth as ships circle",
+        "backend": "hybrid:leviathan_horn (sfz vsco2_ce horn + model trumpet + sf2 tuba)",
+        "rejected": [
+          {"instrument": "tuba alone", "because": "too dark to cut through the broadside midrange"},
+          {"instrument": "synth_brass", "because": "sounds synthetic against VSCO2 CE strings"}
+        ],
+        "articulations": ["sustain", "marcato", "staccato"],
+        "range": "A2-F5 (MIDI 45-77)"
+      },
+      {
+        "part": "hollywood_strings",
+        "preset": "hybrid:hollywood_strings",
+        "family": "bowed",
+        "role": "lead",
+        "why": "VSCO2 CE violins layered with physical bow-bite model for soaring climax lines and octatonic runs",
+        "backend": "hybrid:hollywood_strings (sfz vsco2_ce violins + model violin)",
+        "rejected": [
+          {"instrument": "GM string_ensemble", "because": "one-layer sample lacks velocity expression"},
+          {"instrument": "flute alone", "because": "too delicate to lead a naval boarding climax"}
+        ],
+        "articulations": ["sustain", "spiccato", "tremolo"],
+        "range": "G3-D6 (MIDI 55-86)"
+      },
+      {
+        "part": "celli_ostinato",
+        "preset": "celli_ostinato",
+        "family": "bowed",
+        "role": "ostinato",
+        "why": "VSCO2 CE celli driving the 6/8 sea-gallop pulse and tremolo tension",
+        "backend": "sfz:vsco2_ce:celli",
+        "rejected": [
+          {"instrument": "synth_bass", "because": "too electronic for ancient wooden ships"},
+          {"instrument": "pizzicato alone", "because": "loses sustain momentum in the broadside"}
+        ],
+        "articulations": ["spiccato", "tremolo", "sustain"],
+        "range": "C2-E5 (MIDI 36-76)"
+      },
+      {
+        "part": "contrabass_anchor",
+        "preset": "contrabass_anchor",
+        "family": "bowed",
+        "role": "bass",
+        "why": "VSCO2 CE contrabass anchored at 0 deg elevation doubling the low-string pulse an octave below",
+        "backend": "sfz:vsco2_ce:contrabass",
+        "rejected": [
+          {"instrument": "electric_bass", "because": "anachronistic for ancient ships"},
+          {"instrument": "tuba ostinato", "because": "brass fatigues on continuous 6/8 eighth-note ostinatos"}
+        ],
+        "articulations": ["spiccato", "sustain", "pizz"],
+        "range": "C1-C4 (MIDI 24-60)"
+      },
+      {
+        "part": "vsco_trombones",
+        "preset": "vsco_trombones",
+        "family": "blown_brass",
+        "role": "chord",
+        "why": "VSCO2 CE trombones delivering tritone and minor-ninth broadside stabs and low brass weight",
+        "backend": "sfz:vsco2_ce:trombone",
+        "rejected": [
+          {"instrument": "horn alone", "because": "trombones have the sharp cylindrical-bore bark for broadside stabs"},
+          {"instrument": "piano", "because": "percussive keys break the brass-and-wood ship illusion"}
+        ],
+        "articulations": ["marcato", "staccato", "sustain"],
+        "range": "E2-Bb4 (MIDI 40-70)"
+      },
+      {
+        "part": "abyssal_hull_drum",
+        "preset": "hybrid:abyssal_hull_drum",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "INVENTED hybrid visualizing wooden ship-hull thuds and broadside impacts musically without foley",
+        "backend": "hybrid:abyssal_hull_drum (sfz vsco2_ce orch_perc + model timpani + sf2 taiko)",
+        "rejected": [
+          {"instrument": "foley cannon sfx", "because": "user forbade foley/SFX; everything must be visualized with instruments"},
+          {"instrument": "electronic 808", "because": "wrong era and timbre"}
+        ],
+        "articulations": ["hit"],
+        "range": "C1-C4 (MIDI 24-60)"
+      },
+      {
+        "part": "epic_percussion",
+        "preset": "hybrid:epic_percussion_ensemble",
+        "family": "struck_membrane",
+        "role": "drum",
+        "why": "VSCO2 CE orch_perc + physical timpani membrane for crisp orchestral attacks and hemiola drive",
+        "backend": "hybrid:epic_percussion_ensemble (sfz vsco2_ce orch_perc + model timpani)",
+        "rejected": [
+          {"instrument": "drum kit", "because": "rock kit destroys the ancient naval atmosphere"},
+          {"instrument": "marimba", "because": "too light for battle impacts"}
+        ],
+        "articulations": ["hit"],
+        "range": "C1-C5 (MIDI 24-72)"
+      },
+      {
+        "part": "storm_rigging_bell",
+        "preset": "hybrid:storm_rigging_bell",
+        "family": "struck_pitched",
+        "role": "texture",
+        "why": "INVENTED hybrid elevated overhead (+34 deg) representing swaying rigging and ship's bells musically",
+        "backend": "hybrid:storm_rigging_bell (model cristal_baschet + sfz vsco2_ce tubular_bells + sf2 harpsichord)",
+        "rejected": [
+          {"instrument": "glockenspiel alone", "because": "too bright and toy-like without glass/harpsichord overtones"},
+          {"instrument": "foley bell", "because": "no foley allowed"}
+        ],
+        "articulations": ["hit"],
+        "range": "C4-G5 (MIDI 60-79)"
+      },
+      {
+        "part": "sea_swell_organ",
+        "preset": "hybrid:sea_swell_organ",
+        "family": "blown_reed",
+        "role": "pad",
+        "why": "INVENTED hybrid breathing like ocean wind and fog swells without foley ocean noise",
+        "backend": "hybrid:sea_swell_organ (sfz vsco2_ce organ + model flute + sf2 bowed_pad)",
+        "rejected": [
+          {"instrument": "ocean wave foley", "because": "no foley/SFX allowed"},
+          {"instrument": "warm_pad", "because": "generic synth pad lacks breathy wind-chest character"}
+        ],
+        "articulations": ["sustain_soft", "sustain"],
+        "range": "C3-C6 (MIDI 48-84)"
+      }
+    ],
+    "vocabulary": ["spiccato", "marcato", "tremolo", "sul ponticello", "con sordino"]
+  },
+  "acoustics": {
+    "why": "Four dynamic room scenes shift the acoustic space as the battle moves from open sea fog to wooden deck broadsides, smoke-damped hull interior, and wide storm arena.",
+    "space": "armada_sea_space",
+    "room": {
+      "geometry": "4-scene dynamic box geometry: open_sea_deck (48x54x24 m) -> galleon_hull_deck (18x28x8 m) -> smoke_below_deck (14x22x5.5 m) -> storm_arena_sea (42x46x20 m)",
+      "rt60_s": [0.9, 2.8],
+      "materials": "wood decks, canvas sails, and open-air absorption computed via Eyring (rt60_s: auto)"
+    },
+    "sources": [
+      "references/spatial/acoustic-laws.md",
+      "references/spatial/immersive-spatial.md"
+    ],
+    "measurements": [
+      "Eyring RT60 derived automatically from each scene's box geometry and materials"
+    ]
+  },
+  "predicted_gate_conflicts": [],
+  "spatial_staging": {
+    "gale_hurdy": {"azimuth": -12.0, "elevation": 6.0, "distance": 1.8, "space": "armada_sea_space"},
+    "leviathan_horn": {"azimuth": -75.0, "elevation": 4.0, "distance": 4.2, "space": "armada_sea_space"},
+    "hollywood_strings": {"azimuth": -38.0, "elevation": 16.0, "distance": 2.8, "space": "armada_sea_space"},
+    "celli_ostinato": {"azimuth": -26.0, "elevation": 0.0, "distance": 2.4, "space": "armada_sea_space"},
+    "contrabass_anchor": {"azimuth": 0.0, "elevation": 0.0, "distance": 2.8, "space": "armada_sea_space"},
+    "vsco_trombones": {"azimuth": 42.0, "elevation": 4.0, "distance": 3.2, "space": "armada_sea_space"},
+    "abyssal_hull_drum": {"azimuth": 0.0, "elevation": 0.0, "distance": 2.2, "space": "armada_sea_space"},
+    "epic_percussion": {"azimuth": 14.0, "elevation": 0.0, "distance": 2.5, "space": "armada_sea_space"},
+    "storm_rigging_bell": {"azimuth": 32.0, "elevation": 34.0, "distance": 3.5, "space": "armada_sea_space"},
+    "sea_swell_organ": {"azimuth": -18.0, "elevation": 24.0, "distance": 5.5, "space": "armada_sea_space"}
+  },
+  "immersive": {
+    "why": "Places the listener on the flagship deck with grounded hull drums below, circling war-horns, and elevated rigging/wind layers overhead.",
+    "enabled": true,
+    "engine": "hoa_bus",
+    "anchors": [
+      "contrabass_anchor",
+      "abyssal_hull_drum",
+      "epic_percussion"
+    ],
+    "movers": [
+      {
+        "part": "leviathan_horn",
+        "why": "tracks the rival flagship circling from port bow to starboard during the approach and boarding clash",
+        "path": "starts far left (-75 deg) in horizon_mist, sweeps across front (+45 deg) in armada_approach, circles right (+65 deg) to centre (+10 deg) in boarding_clash"
+      },
+      {
+        "part": "storm_rigging_bell",
+        "why": "sways overhead like ship masts and rigging rolling in heavy ocean swells",
+        "path": "gentle sway overhead (+34 deg elev, +/-28 deg azimuth) across the battle"
+      },
+      {
+        "part": "sea_swell_organ",
+        "why": "surrounds the deck like shifting sea wind and mist",
+        "path": "slow sway at +24 deg elevation, +/-35 deg azimuth"
+      }
+    ],
+    "height": {
+      "hollywood_strings": 16,
+      "storm_rigging_bell": 34,
+      "sea_swell_organ": 24
+    },
+    "room_changes": [
+      {
+        "at_section": "first_broadside",
+        "why": "ships close to point-blank range; space tightens to wooden galleon_hull_deck",
+        "transition_s": 3.0
+      },
+      {
+        "at_section": "eye_of_the_maelstrom",
+        "why": "smoke blankets the hull; space damps into smoke_below_deck",
+        "transition_s": 3.5
+      },
+      {
+        "at_section": "boarding_clash",
+        "why": "grappling hooks lock on the upper deck; space opens into wide storm_arena_sea",
+        "transition_s": 2.5
+      }
+    ],
+    "deliverables": [
+      "stereo",
+      "immersive_7_1_4",
+      "binaural"
+    ]
+  },
+  "expression": {
+    "sonic_picture": "In the first ten seconds, breathy sea_swell_organ fifths and a distant port-bow leviathan_horn call emerge from fog; by the middle, wooden-hull drums and tritone brass stabs erupt in tight deck acoustics; at the end, the motif liquidates to a single D-A fifth over clearing waves.",
+    "performer": "Hurdy-gurdy leans into beat 1 and beat 4 of each 6/8 bar; celli dig spiccato bows into the string; VSCO horns swell from pp (45) to blaring ff (118) on broadside peaks.",
+    "producer_moves": "Four dynamic room scenes, automated fx_engine filter sweeps and stereo_width expansion into the boarding clash, and parallel compression on the percussion bus.",
+    "anti_generic": "The generic version of this cue is a 4/4 GM orchestral pad with static four-bar string loops and foley cannon blasts; what stops it is 6/8 compound sea-gallop with hemiola, five invented hybrid instruments, and four dynamic acoustic rooms.",
+    "cues": [
+      {"section": "horizon_mist", "arousal": "low", "mode_register": "D dorian, low-mid", "tempo_trend": "steady 144 bpm (6/8)", "dynamics": "pp to mp", "articulation": "sustain_soft, spiccato", "timbre": "breathy, distant, dark"},
+      {"section": "armada_approach", "arousal": "medium", "mode_register": "D minor, mid", "tempo_trend": "driving 6/8 gallop", "dynamics": "mp to mf", "articulation": "spiccato, sustain", "timbre": "woody, gritty drone"},
+      {"section": "first_broadside", "arousal": "high", "mode_register": "D harmonic minor / octatonic, mid-high", "tempo_trend": "urgent", "dynamics": "mf to f", "articulation": "marcato, staccato, hit", "timbre": "punchy, brassy, metallic"},
+      {"section": "eye_of_the_maelstrom", "arousal": "low-medium", "mode_register": "D tritone pedal, low + high", "tempo_trend": "suspended", "dynamics": "pp to mp", "articulation": "tremolo, sustain_soft", "timbre": "smoke-damped, eerie"},
+      {"section": "boarding_clash", "arousal": "very high", "mode_register": "D minor full orchestra", "tempo_trend": "hemiola 3+3 vs 2+2+2", "dynamics": "f to ff (vel 105-124)", "articulation": "marcato, spiccato, hit, roll", "timbre": "towering, bright, aggressive"},
+      {"section": "sovereign_of_the_seas", "arousal": "medium to low", "mode_register": "D dorian, mid", "tempo_trend": "settling", "dynamics": "f down to pp", "articulation": "sustain, legato", "timbre": "warm, open, resolving"}
+    ],
+    "theme": {
+      "contour": "rising fifth, semitone tension step, diminished fourth drop, stepwise resolve",
+      "interval_character": "heroic fifths colliding with minor-second/tritone sea peril",
+      "rhythm_cell": "6/8 dotted-quarter + eighth + quarter-eighth gallop",
+      "why_memorable": "the D-A-Bb-F#-G-A contour carries both swashbuckling swagger and harmonic minor bite",
+      "variation_plan": "stated on gale_hurdy, answered on leviathan_horn, fragmented in octatonic sequences, suspended on tritone, inverted and augmented at climax, liquidated to D-A fifth"
+    }
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "epic",
+      "dark_epic",
+      "tense",
+      "hopeful"
+    ],
+    "registers": [
+      "cinematic"
+    ],
+    "scenes": [
+      "battle"
+    ],
+    "tensions": [],
+    "avoid": [
+      "four_on_floor"
+    ]
+  },
+  "piece_type": "pirate_naval_war",
+  "gate_reason": "Custom profile extending cinematic for a 3-minute 6/8 naval battle with hybrid SFZ+SF2+model instruments and 7.1.4/binaural immersive deliverables.",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "in_s": 0.0,
+    "out_s": null,
+    "fps": null,
+    "duration_s": null,
+    "cuts": [],
+    "cut_source": null,
+    "motion_hits": 0,
+    "cut_sync": {"early_ms": 45, "late_ms": 125},
+    "dialogue": {"present": false, "duck_db": -9.0, "snr_min_db": 15.0},
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default"
+  },
+  "harmony_plan": [
+    {"section": "horizon_mist", "root": "D", "key": "D minor", "pedal": true, "why": "ships emerging from fog over a static D-A sea-swell pedal"},
+    {"section": "armada_approach", "root": "D", "key": "D minor", "move": "i -> bVII -> bVI -> V7 (Dm -> C -> Bb -> A7) Andalusian pirate progression", "counter_hook": "leviathan_horn answers gale_hurdy a fifth lower"},
+    {"section": "first_broadside", "root": "D", "key": "D harmonic minor / octatonic", "move": "chromatic mediant shift Dm -> Bbm -> F#m/D with polychord_tritone brass stabs"},
+    {"section": "eye_of_the_maelstrom", "root": "D", "key": "D tritone", "move": "D-G# tritone_pedal with chromatic_crawl violas"},
+    {"section": "boarding_clash", "root": "D", "key": "D minor -> F minor -> D minor", "move": "raises a minor third to Fm at bar 109 for climax lift, returns to Dm at bar 121"},
+    {"section": "sovereign_of_the_seas", "root": "D", "key": "D dorian", "move": "bVII -> IV -> i (C -> G -> Dm) heroic modal resolution to open D-A fifth"}
+  ]
+}

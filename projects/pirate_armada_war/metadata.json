@@ -1,0 +1,16 @@
+{
+  "overrides": {
+    "artist": "Antigravity Music Engine",
+    "album": "Iron & Brine: Pirate Armada War",
+    "copyright": "2026 Antigravity Music Engine",
+    "licence": "CC0-1.0 / Original Composition",
+    "publisher": "Antigravity Studio",
+    "language": "zxx"
+  },
+  "derive_from_score": {
+    "title": true,
+    "genre": true,
+    "comment": true,
+    "year": true
+  }
+}

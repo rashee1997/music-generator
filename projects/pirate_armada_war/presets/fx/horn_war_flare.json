@@ -1,0 +1,8 @@
+{
+  "name": "horn_war_flare",
+  "character": "Upper-harmonic air exciter and gentle bright tilt for leviathan_horn during broadsides and boarding.",
+  "chain": [
+    {"type": "air", "corner_hz": 4800.0, "drive": 2.5, "amount_db": -20.0, "start_s": 50.0, "end_s": 160.0, "edge_ms": 100.0, "mix": 0.7},
+    {"type": "tilt_eq", "tilt_db": 2.0, "pivot_hz": 1200.0, "start_s": 50.0, "end_s": 160.0, "edge_ms": 100.0, "mix": 0.7}
+  ]
+}

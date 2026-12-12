@@ -1,0 +1,11 @@
+{
+  "character": "A rising saw stack 90 to 900 Hz plus brightening noise swelling into the climax slam at beat 96; heard as tension building toward a hit.",
+  "generator": "riser",
+  "params": {},
+  "seconds": 2.0,
+  "note": "Project transition tuned from the shipped starting point; seconds lengthened so the tail finishes instead of cutting (probe.tail); parameters stay at the built-in recipe as starting values.",
+  "sources": [
+    "Shipped transition recipes (see https://sonniss.com and https://freesound.org); length/level tuned for this cue. No measurement found: ESTIMATE params are starting values."
+  ],
+  "name": "jag_riser"
+}

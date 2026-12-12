@@ -1,0 +1,40 @@
+{
+  "name": "jag_master_glue",
+  "character": "Cinematic chase master glue: tape sat for warmth, upward comp lifts quiet sections so integrated loudness reaches target, bus comp controls peaks to keep crest under 12 dB, mono-low width keeps bass centred. Authored for this cue from the shipped tape-glue starting point; retimed numbers are this pieces.",
+  "chain": [
+    {
+      "type": "saturator",
+      "mode": "tape",
+      "drive_db": 1.5,
+      "bias": 0.05,
+      "ceiling_db": -1.0,
+      "tone_hz": 5000.0,
+      "match_level": "yes",
+      "mix": 0.2
+    },
+    {
+      "type": "upward_comp",
+      "threshold_db": -28.0,
+      "ratio": 2.0,
+      "attack_ms": 10.0,
+      "release_ms": 200.0,
+      "max_gain_db": 6.0,
+      "floor_db": -38.0,
+      "mix": 0.7
+    },
+    {
+      "type": "compressor",
+      "threshold_db": -20.0,
+      "ratio": 2.5,
+      "attack_ms": 8.0,
+      "release_ms": 180.0,
+      "makeup_db": 1.5,
+      "mix": 1.0
+    },
+    {
+      "type": "stereo_width",
+      "width": 1.0,
+      "mix": 1.0
+    }
+  ]
+}

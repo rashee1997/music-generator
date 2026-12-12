@@ -1,0 +1,50 @@
+{
+  "name": "jag_synth_breath",
+  "character": "Lowpass sweep + tremolo (rate ramps 0.5->8 Hz) + Doppler on the breath synth: the creature's pass overhead.",
+  "chain": [
+    {
+      "type": "filter_sweep",
+      "kind": "lowpass",
+      "f_start_hz": 250.0,
+      "f_end_hz": 9000.0,
+      "q": 1.4,
+      "curve": "exp",
+      "after": "hold",
+      "mix": 0.7,
+      "start_s": 0.0,
+      "end_s": 43.0
+    },
+    {
+      "type": "tremolo",
+      "rate_hz": 0.5,
+      "depth": 0.35,
+      "pan_depth": 0.2,
+      "automate": {
+        "rate_hz": {
+          "from": 0.5,
+          "to": 8.0,
+          "curve": "exp"
+        },
+        "depth": [
+          [
+            0,
+            0.1
+          ],
+          [
+            1,
+            0.6
+          ]
+        ]
+      },
+      "steps": 16,
+      "mix": 0.5
+    },
+    {
+      "type": "doppler",
+      "mix": 0.4,
+      "speed_m_s": 6.0,
+      "closest_m": 3.0,
+      "pass_s": 22.0
+    }
+  ]
+}

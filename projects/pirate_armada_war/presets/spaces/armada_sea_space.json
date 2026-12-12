@@ -1,0 +1,128 @@
+{
+  "name": "armada_sea_space",
+  "character": "Four-scene dynamic maritime battle space: starts on an open sea deck over water and wood, tightens onto a wooden galleon hull deck during broadsides, damps into smoke-filled below-deck acoustics in the lull, and opens into a wide storm-sea arena for the boarding clash.",
+  "room": {
+    "rt60": 2.4,
+    "pre_delay_ms": 28,
+    "hf_decay": 0.52,
+    "early_level": 0.38
+  },
+  "reflections": {
+    "ground_delay_ms": 7.0,
+    "ground_gain": 0.45,
+    "ground_cutoff_hz": 4200,
+    "lateral_delay_ms": 18.0,
+    "lateral_gain": 0.38,
+    "lateral_cutoff_hz": 3400,
+    "ceiling_delay_ms": 22.0,
+    "ceiling_gain": 0.30,
+    "rear_delay_ms": 28.0,
+    "rear_gain": 0.32,
+    "path_physics": true,
+    "ref_m": 1.5,
+    "geometry": {
+      "width_m": 48.0,
+      "depth_m": 54.0,
+      "height_m": 24.0,
+      "listener": {
+        "x": 24.0,
+        "y": 18.0,
+        "z": 1.6
+      },
+      "materials": {
+        "floor": "water",
+        "ceiling": "open",
+        "walls": "wood"
+      },
+      "material_set": "room_materials",
+      "absorbers": [
+        {
+          "surface": "wood",
+          "area_m2": 320.0
+        }
+      ],
+      "max_order": 2,
+      "max_taps": 10,
+      "min_level_db": -32.0
+    },
+    "late": {
+      "enabled": true,
+      "rt60_s": "auto",
+      "pre_delay_ms": "auto",
+      "hf_decay": 0.52,
+      "level_db": "auto",
+      "offset_db": -2.0,
+      "count": 8,
+      "spread_deg": 80.0,
+      "rise_s": 0.035,
+      "seed": 17,
+      "bands_hz": [125, 250, 500, 1000, 2000, 4000, 8000]
+    }
+  },
+  "scenes": [
+    {
+      "anchor": {"section": "first_broadside"},
+      "transition_s": 3.0,
+      "space_overrides": {
+        "geometry": {
+          "width_m": 18.0,
+          "depth_m": 28.0,
+          "height_m": 8.0,
+          "listener": {"x": 9.0, "y": 10.0, "z": 1.5},
+          "materials": {"floor": "wood", "ceiling": "open", "walls": "wood"},
+          "material_set": "room_materials",
+          "absorbers": [{"surface": "curtain", "area_m2": 90.0}]
+        },
+        "late": {"offset_db": -3.0}
+      }
+    },
+    {
+      "anchor": {"section": "eye_of_the_maelstrom"},
+      "transition_s": 3.5,
+      "space_overrides": {
+        "geometry": {
+          "width_m": 14.0,
+          "depth_m": 22.0,
+          "height_m": 5.5,
+          "listener": {"x": 7.0, "y": 8.0, "z": 1.4},
+          "materials": {"floor": "wood", "ceiling": "wood", "walls": "curtain"},
+          "material_set": "room_materials",
+          "absorbers": [{"surface": "curtain", "area_m2": 160.0}]
+        },
+        "late": {"offset_db": -5.0}
+      }
+    },
+    {
+      "anchor": {"section": "boarding_clash"},
+      "transition_s": 2.5,
+      "space_overrides": {
+        "geometry": {
+          "width_m": 42.0,
+          "depth_m": 46.0,
+          "height_m": 20.0,
+          "listener": {"x": 21.0, "y": 16.0, "z": 1.6},
+          "materials": {"floor": "water", "ceiling": "open", "walls": "wood"},
+          "material_set": "room_materials",
+          "absorbers": [{"surface": "wood", "area_m2": 280.0}]
+        },
+        "late": {"offset_db": -2.5}
+      }
+    }
+  ],
+  "distance": {
+    "ref_m": 1.5,
+    "falloff": 0.18,
+    "air_damping": 0.4,
+    "min_cutoff_hz": 3200,
+    "reverb_exponent": 0.65,
+    "pre_delay_law": {
+      "base_ms": 28.0,
+      "per_m": 3.5,
+      "max_ms": 30.0
+    }
+  },
+  "binaural": {
+    "bed": false,
+    "spot": true
+  }
+}

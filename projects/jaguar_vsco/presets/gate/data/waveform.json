@@ -1,5 +1,5 @@
 {
-  "duration_s": 82.4742403628118,
+  "duration_s": 82.47421768707483,
   "sections": [
     {
       "name": "stare",
@@ -38,5 +38,78 @@
       "dyn": 0.22
     }
   ],
-  "flags": []
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "forest_night",
+      "PASS"
+    ],
+    [
+      0.0348,
+      "stem.tick",
+      "jag_basses_sus",
+      "PASS"
+    ],
+    [
+      0.9288,
+      "stem.tick",
+      "jag_violins_trem",
+      "PASS"
+    ],
+    [
+      0.9404,
+      "stem.tick",
+      "jag_synth_cluster",
+      "PASS"
+    ],
+    [
+      5.387,
+      "stem.tick",
+      "jag_celli_sus",
+      "PASS"
+    ],
+    [
+      11.2036,
+      "stem.tick",
+      "jag_basses_stac",
+      "PASS"
+    ],
+    [
+      14.3035,
+      "stem.tick",
+      "jag_celli_marc",
+      "PASS"
+    ],
+    [
+      14.4312,
+      "stem.tick",
+      "jag_celli_legno",
+      "PASS"
+    ],
+    [
+      17.9142,
+      "stem.tick",
+      "jag_horns_sus",
+      "PASS"
+    ],
+    [
+      21.6758,
+      "stem.tick",
+      "jag_violas_stac",
+      "PASS"
+    ],
+    [
+      28.6186,
+      "stem.tick",
+      "jag_trombones_marc",
+      "PASS"
+    ],
+    [
+      68.0461,
+      "stem.tick",
+      "jag_trombones_sus",
+      "PASS"
+    ]
+  ]
 }

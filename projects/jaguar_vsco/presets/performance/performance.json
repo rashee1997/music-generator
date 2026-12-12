@@ -1,5 +1,49 @@
 {
   "name": "performance",
-  "character": "ONE SENTENCE: what this piece needs of its parts and why (a repeated line that needs round robin, a sustaining part that needs key-off samples, a section with two mics, a modelled strike that needs takes)",
-  "note": "list only what differs from references/data/presets/performance/performance.json; a feature is inert until the engine can deliver it: a bank built with soundbank_build.py, or a model that has takes"
+  "character": "VSCO recorded_wet chase: repeated pulse notes need round-robin variants, sustains need key-off tails, close hits need tight release so stop-time slams read clean, and the solo run lines need legato joins. SFZ path plays one take per articulation (no round-robin in VSCO CE), so the score keeps velocity spread and variety; features are declared for the engine to deliver when the bank holds them.",
+  "note": "Project file deep-merges over references/data/presets/performance/performance.json; every number below is what this cue needs and why.",
+  "round_robin": {
+    "enabled": true,
+    "roles": [
+      "melody",
+      "counter",
+      "chord",
+      "bass",
+      "drum"
+    ],
+    "min_gap_s": 0.0,
+    "avoid_immediate_repeat": true,
+    "takes": 1,
+    "variation": 0.12
+  },
+  "release": {
+    "enabled": true,
+    "roles": [
+      "melody",
+      "counter",
+      "chord",
+      "bass"
+    ],
+    "gain_db": -6.0,
+    "hold_ms": 140.0,
+    "delay_ms": 0.0,
+    "min_note_s": 0.1,
+    "channels": [
+      14,
+      15
+    ]
+  },
+  "legato": {
+    "enabled": true,
+    "roles": [
+      "melody",
+      "counter",
+      "bass"
+    ],
+    "articulations": [
+      "legato",
+      "slur"
+    ],
+    "window_s": 0.04
+  }
 }

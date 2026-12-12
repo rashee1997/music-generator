@@ -1,0 +1,53 @@
+{
+  "name": "jag_fx_bass",
+  "character": "Creep filter (dark to open 0-22 s) + tube saturation and grit distortion building into the climax (22-68 s) + comp: bass gets aggressive by 00:55. Authored for this chase from shipped tape/tube starts.",
+  "chain": [
+    {
+      "type": "filter_sweep",
+      "kind": "lowpass",
+      "f_start_hz": 250.0,
+      "f_end_hz": 8000.0,
+      "q": 1.0,
+      "curve": "exp",
+      "after": "hold",
+      "mix": 0.6,
+      "start_s": 0.0,
+      "end_s": 22.0
+    },
+    {
+      "type": "saturator",
+      "mode": "tube",
+      "drive_db": 5.0,
+      "bias": 0.1,
+      "ceiling_db": -2.0,
+      "tone_hz": 2500.0,
+      "match_level": "yes",
+      "start_s": 22.0,
+      "end_s": 68.0,
+      "edge_ms": 300.0,
+      "mix": 0.45
+    },
+    {
+      "type": "distortion",
+      "drive": 4.0,
+      "tone_hz": 4000.0,
+      "level_db": -3.0,
+      "start_s": 43.0,
+      "end_s": 68.0,
+      "edge_ms": 500.0,
+      "mix": 0.3
+    },
+    {
+      "type": "compressor",
+      "threshold_db": -20.0,
+      "ratio": 3.0,
+      "attack_ms": 8.0,
+      "release_ms": 120.0,
+      "makeup_db": 3.0,
+      "start_s": 22.0,
+      "end_s": 68.0,
+      "edge_ms": 200.0,
+      "mix": 1.0
+    }
+  ]
+}

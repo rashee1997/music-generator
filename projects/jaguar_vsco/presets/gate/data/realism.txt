@@ -1,50 +1,50 @@
-Realism report  82.47 s, 44100 Hz, 21 dry stem(s)
-[WARN] timbre loudness value 1.01  (hf_shift_db=-5.42, centroid_quiet_hz=539.6, centroid_loud_hz=606.1)
+Realism report  82.47 s, 44100 Hz, 23 dry stem(s)
+[WARN] timbre loudness value -6.27  (hf_shift_db=-9.36, centroid_quiet_hz=371.2, centroid_loud_hz=180.4)
          loud and quiet differ mainly in volume
          target: loud passages at least 0.8 dB brighter (centroid) and 0.5 dB more 2-8 kHz energy than quiet ones
 [WARN] ensemble       value 15  (tracks=15)
          15 player(s) across 15 section part(s); each section is one player multiplied
          target: a section part declares 2+ players; a solo declares none
-[PASS] transient      value 0.9612  (onsets=110)
+[PASS] transient      value 0.9739  (onsets=107)
          attacks vary
          target: repeated attacks are not sample-identical: 60 ms spectral similarity <= 0.995
-[PASS] depth          value -0.7  (wet_share=0.5403)
+[PASS] depth          value -2.09  (wet_share=0.6179)
          detail sits in front of the room
          target: direct-to-reverberant ratio -6..+18 dB: detail in front of a hall, not inside it
-[PASS] low mid        value -1.15  (low_mid_over_sub_db=1.6, low_mid_growth_db=4.64, sub_growth_db=5.53)
-         lean low-mids, sub carries the weight
+[WARN] low mid        value 1.2  (low_mid_over_sub_db=-0.34, low_mid_growth_db=5.05, sub_growth_db=10.3)
+         low-mids thicken or grow into the peak
          target: 180-450 Hz stays below the 500-2000 Hz band and does not grow faster than the sub at a peak
-[WARN] distance       value 30  (far=25, missing_model=8, predicted_4k_loss_db=0.56)
-         8 far source(s) have no temperature/humidity air model
+[WARN] distance       value 36  (far=29, missing_model=12, predicted_4k_loss_db=0.56)
+         12 far source(s) have no temperature/humidity air model
          target: a source beyond 4 m uses the ISO 9613-1 air model or says why not
-[PASS] openness       value 4.34
-         air survives the peak
+[WARN] openness       value -2.5
+         the top closes in at density
          target: the 8-16 kHz share does not fall by more than 1 dB at the loudest 10 % of the piece
 [PASS] phrasing       value 4.41  (peak_pct=25.66)
          bar-scale breathing
          target: bar-scale tempo deviation 1-8 % over the body, excluding the final ritardando
-[WARN] vibrato        value 0.81  (parts={'jag_synth_cluster': 1.0, 'jag_trombones_marc': 0.26, 'jag_violins_trem': 0.81})
+[WARN] vibrato        value 0.73  (parts={'jag_synth_cluster': 1.0, 'jag_trombones_marc': 0.05, 'jag_violins_trem': 0.73})
          1 sustained part(s) hold a flat pitch (no 3-9 Hz movement of 10 cents or more): jag_trombones_marc
          target: a sustained part moves 3-9 Hz by 10 cents or more in 30 % of its stable held windows (starting value)
-[PASS] repetition     value 0.04  (parts={'forest_night': 0.0, 'jag_bassdrum': 0.0, 'jag_basses_stac': 0.0, 'jag_basses_sus': 0.0, 'jag_celli_legno': 0.0, 'jag_celli_marc': 0.0, 'jag_celli_sus': 0.0, 'jag_conga': 0.04, 'jag_flutes_run': 0.0, 'jag_horns_marc': 0.0, 'jag_horns_sus': 0.0, 'jag_synth_breath': 0.0, 'jag_timpani': 0.0, 'jag_trombones_marc': 0.0, 'jag_trombones_sus': 0.0, 'jag_violas_stac': 0.0, 'jag_violins_harm': 0.0, 'jag_violins_stac': 0.0, 'jag_violins_trem': 0.0})
+[PASS] repetition     value 0.0  (parts={'forest_night': 0.0, 'jag_bassdrum': 0.0, 'jag_basses_stac': 0.0, 'jag_basses_sus': 0.0, 'jag_celli_legno': 0.0, 'jag_celli_marc': 0.0, 'jag_celli_sus': 0.0, 'jag_conga': 0.0, 'jag_flutes_run': 0.0, 'jag_horns_marc': 0.0, 'jag_horns_sus': 0.0, 'jag_invented_gong': 0.0, 'jag_invented_thorn': 0.0, 'jag_synth_cluster': 0.0, 'jag_timpani': 0.0, 'jag_trombones_marc': 0.0, 'jag_trombones_sus': 0.0, 'jag_violas_stac': 0.0, 'jag_violins_stac': 0.0, 'jag_violins_trem': 0.0, 'trans_climax_cut': 0.0, 'trans_into_chase': 0.0})
          repeated attacks differ
          target: under 40 % of a part's same-pitch attacks are the same sample twice (spectral similarity 0.995, starting value)
-[WARN] velocity response value 0.22  (parts={'jag_basses_stac': 0.09, 'jag_celli_legno': 0.07, 'jag_celli_marc': 0.37, 'jag_horns_marc': 0.29, 'jag_horns_sus': 0.62, 'jag_trombones_marc': 0.54, 'jag_violins_stac': 0.13, 'jag_violins_trem': 0.16}, centroid_spread_octaves={'jag_basses_stac': 0.576, 'jag_celli_legno': 0.285, 'jag_celli_marc': 0.468, 'jag_horns_marc': 0.221, 'jag_horns_sus': 0.139, 'jag_trombones_marc': 0.284, 'jag_violins_stac': 0.297, 'jag_violins_trem': 0.279})
-         5 part(s) get louder but not brighter with velocity (a one-sample layer): jag_basses_stac, jag_celli_legno, jag_horns_marc, jag_violins_stac, jag_violins_trem
+[WARN] velocity response value 0.21  (parts={'jag_basses_stac': 0.1, 'jag_celli_legno': 0.13, 'jag_celli_marc': 0.44, 'jag_horns_marc': 0.25, 'jag_horns_sus': 0.24, 'jag_trombones_marc': 0.8, 'jag_violins_stac': 0.19, 'jag_violins_trem': 0.17}, centroid_spread_octaves={'jag_basses_stac': 0.625, 'jag_celli_legno': 0.276, 'jag_celli_marc': 0.46, 'jag_horns_marc': 0.239, 'jag_horns_sus': 0.152, 'jag_trombones_marc': 0.267, 'jag_violins_stac': 0.282, 'jag_violins_trem': 0.272})
+         6 part(s) get louder but not brighter with velocity (a one-sample layer): jag_basses_stac, jag_celli_legno, jag_horns_marc, jag_horns_sus, jag_violins_stac, jag_violins_trem
          target: brightness follows written velocity, correlation 0.30 or more once pitch is removed (starting value; the literature reads 0.62 for loudness)
-[PASS] coherence      value 0.27  (mid=0.16)
+[PASS] coherence      value 0.56  (mid=0.19)
          the top of the mix is decorrelated between the channels
          target: inter-channel coherence 2-8 kHz at most 0.85 (starting value)
-[WARN] sub weight     value -22.9  (loss_db=13.0, carriers=1)
-         1 stem(s) carry the sub (forest_night) but the master keeps 13.0 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
+[WARN] sub weight     value -11.6  (loss_db=11.5, carriers=2)
+         2 stem(s) carry the sub (forest_night, trans_climax_cut) but the master keeps 11.5 dB less of it than they hold: look at the mix high-pass, ducking and the loudness stage (rca / band trace)
          target: the 20-60 Hz share the stems carry reaches the master (loss at most realism.sub_loss_max_db, constants.json), starting value
-[PASS] air            value -38.4  (band_limited=6)
+[PASS] air            value -36.8  (band_limited=5)
          the top octave is present
          target: 8-16 kHz share of the master at least -40 dB; parts with no air in their samples are named (starting value)
-[PASS] dynamic scale  value 15.6  (basis=section means)
+[PASS] dynamic scale  value 11.6  (basis=section means)
          a wide gap between the quiet and the loud passages
          target: loudest section mean at least 10 dB above the quietest (starting value)
-[PASS] impact attack  value 20.2  (parts=3, soft_attack=0)
+[PASS] impact attack  value 20.5  (parts=3, soft_attack=0)
          struck onsets rise fast or carry a click
          target: a struck part rises in 30 ms or less or carries a click above -18 dB (starting value)
 [N/A ] foreground     not measured

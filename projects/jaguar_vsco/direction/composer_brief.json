@@ -1,8 +1,8 @@
 {
   "idea": "A jaguar stares in the Amazon night and the chase runs until the forest alone is left: recorded VSCO strings hammer a D-Eb minor-second heartbeat under brass and drums, with three modelled synths carrying the breath of the jungle overhead.",
-      "hook": {
-        "track": "jag_celli_marc",
-        "at_bar": 9,
+  "hook": {
+    "track": "jag_celli_marc",
+    "at_bar": 9,
     "shape": "D-Eb repeated: minor-second pulse, quarters into eighths into sixteenths; never resolved until the outro"
   },
   "form": [
@@ -36,13 +36,14 @@
     }
   ],
   "generic_version": "A 4/4 trailer with a braam on the downbeat, taiko and a choir pad, a riser into every cut and a heroic major cadence.",
-      "copy_ok": [
-        "jag_basses_sus",
-        "forest_night",
-        "jag_celli_sus",
-        "jag_horns_sus",
-        "jag_violas_stac",
-        "jag_violins_trem"
-    ],
+  "copy_ok": [
+    "jag_basses_sus",
+    "forest_night",
+    "jag_celli_sus",
+    "jag_horns_sus",
+    "jag_violas_stac",
+    "jag_violins_trem",
+    "jag_flutes_run"
+  ],
   "max_copy_share": 0.5
 }

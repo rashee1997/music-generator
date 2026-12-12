@@ -1,0 +1,15 @@
+{
+  "name": "vsco_trombones",
+  "character": "VSCO2 CE recorded trombone delivering tritone and minor-ninth broadside stabs and low-brass battle weight.",
+  "family": "blown_brass",
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "trombone"
+  },
+  "spatial": {
+    "azimuth": 42.0,
+    "elevation": 4.0,
+    "distance": 3.2,
+    "space": "armada_sea_space"
+  }
+}

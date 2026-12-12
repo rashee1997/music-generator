@@ -1,0 +1,53 @@
+{
+  "name": "sea_swell_organ",
+  "character": "INVENTED ocean-wind hybrid: VSCO2 CE quiet pipe organ, physical flute breath-jet model, and SF2 bowed pad visualizing rolling sea swells and fog musically.",
+  "invention": true,
+  "sustain": true,
+  "family": "blown_reed",
+  "range": [60, 84],
+  "fx": "sea_swell_motion",
+  "spatial": {
+    "azimuth": -18.0,
+    "elevation": 24.0,
+    "distance": 5.5,
+    "space": "armada_sea_space",
+    "trajectory": {
+      "mode": "sway",
+      "rate_hz": 0.10,
+      "azimuth_span_deg": 35.0,
+      "elevation_span_deg": 6.0
+    }
+  },
+  "layers": [
+    {
+      "name": "organ_wind",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "organ",
+      "gain_db": -3.5,
+      "lpf_hz": 2800.0,
+      "why": "recorded VSCO2 CE wind-chest pipe sustain"
+    },
+    {
+      "name": "breath_jet",
+      "source": "model",
+      "instrument": "flute",
+      "gain_db": -6.5,
+      "hpf_hz": 380.0,
+      "lpf_hz": 3600.0,
+      "why": "physical air-jet turbulence simulating sea wind without foley"
+    },
+    {
+      "name": "bowed_mist",
+      "source": "sf2",
+      "instrument": "bowed_pad",
+      "gain_db": -6.0,
+      "hpf_hz": 140.0,
+      "why": "glassy bowed-harmonic bed filling the mist register"
+    }
+  ],
+  "sources": [
+    "Starting values: Woodwind edge-tone air-jet physics (model flute) + VSCO 2 CE (CC0) organ + GM bowed_pad."
+  ],
+  "notes": "INVENTED instrument; range [60, 84] is within VSCO organ [36, 96] and flute model [60, 96]."
+}

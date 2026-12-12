@@ -1,0 +1,56 @@
+{
+  "kind": "instrument",
+  "name": "jag_invented_gong",
+  "engine": "instrument/2",
+  "summary": "INVENTED: jag_invented_gong, a tuned forest-stone gong that does not exist in nature. A low struck membrane (fundamental ~55 Hz) with heavy inharmonic overtones (8 harmonics, 2% friction noise, fast decay) for theatrical sub weight. Physically modelled (instrument/2), starting values, not a SoundFont; physics cited per layer is a starting value, not a measurement.",
+  "range": [
+    24,
+    60
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 0.8,
+    "brightness": 0.4
+  },
+  "voices": [
+    {
+      "name": "oscillator",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 8,
+        "noise_mix": 0.02,
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "none"
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 4.2,
+        "cents": 8,
+        "delay_s": 0.8,
+        "ease_s": 1.2
+      }
+    }
+  ],
+  "notes": "INVENTED instrument. Each layer physics cited in sources as starting values. No player and no recorded room; it replaces the sine drone so the sub is carried by a struck body, not a pure whistle sine. Numbers are starting values to be measured.",
+  "sources": [
+    "Fletcher & Rossing, The Physics of Musical Instruments: struck membranes and tuned gongs radiate inharmonic partials; low fundamentals carry theatrical weight as starting values, not measurements.",
+    "INVENTED: combination is declared invented; voice excite harmonics 8 and noise 2% are starting values to be measured, never a claim of a real instrument."
+  ],
+  "spatial": {
+    "azimuth": 170.0,
+    "distance": 9.0,
+    "elevation": 5.0,
+    "half_width_deg": 10.0,
+    "temp_c": 28.0,
+    "rh": 90.0
+  },
+  "character": "INVENTED low stone gong: theatrical sub body under the chase (replaces the sine drone whistle).",
+  "family": "synth"
+}

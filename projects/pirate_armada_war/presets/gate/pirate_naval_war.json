@@ -1,0 +1,10 @@
+{
+  "name": "pirate_naval_war",
+  "character": "ONE SENTENCE: the type of music and why these rules suit it",
+  "extends": "cinematic",
+  "flags": [],
+  "detect": {
+    "keywords": []
+  },
+  "rows": {}
+}

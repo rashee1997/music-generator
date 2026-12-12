@@ -1,0 +1,48 @@
+{
+  "idea": "Two ancient pirate armadas stalk each other out of sea fog, exchange thunderous wooden-hull broadsides, lock grappling hooks in a suffocating smoke lull, and clash deck-to-deck until one flagship claims the horizon.",
+  "hook": {
+    "track": "gale_hurdy",
+    "at_bar": 17,
+    "shape": "D4 rising a perfect fifth to A4, stepping to Bb4, leaping down a diminished fourth to F#4, and resolving up to G4-A4 in a lurching 6/8 sea-gallop"
+  },
+  "form": [
+    "horizon_mist (bars 1-16): foreshadows the hook's D-A fifth as a distant horn call over ocean swells",
+    "armada_approach (bars 17-40): states the full hook on gale_hurdy at bar 17, answered by leviathan_horn at bar 25",
+    "first_broadside (bars 41-72): fragments the hook into 3-note sequences climbing an octave over tritone broadside stabs",
+    "eye_of_the_maelstrom (bars 73-92): suspends the hook over a D-G# tritone pedal while chromatic violas crawl underneath",
+    "boarding_clash (bars 93-128): inverts and augments the hook at ff across brass and hollywood_strings over 3+3 vs 2+2+2 hemiola drums",
+    "sovereign_of_the_seas (bars 129-144): liquidates the hook to its opening D-A fifth on gale_hurdy and leviathan_horn as the storm clears"
+  ],
+  "orchestration": [
+    "gale_hurdy (invented hybrid sf2+sfz+model): main pirate war motif and sea-chanty drive, mf to ff",
+    "leviathan_horn (invented hybrid sfz+model+sf2): rival flagship war-horn calls and broadside swells, mp to ff",
+    "hollywood_strings (hybrid sfz+model): climbing octatonic sequences and soaring climax theme, mp to ff",
+    "celli_ostinato (VSCO2 CE celli + contrabass): 6/8 sea-gallop pulse and octave doubling, pp to ff",
+    "vsco_trombones (VSCO2 CE trombone): tritone and minor-ninth broadside stabs and low brass weight, mf to ff",
+    "abyssal_hull_drum (invented hybrid sfz+model+sf2): wooden ship-hull thuds and hemiola war-drum impacts, pp to ff",
+    "epic_percussion (hybrid sfz+model): orchestral percussion hits, rolls, and boarding clash drive, mp to ff",
+    "storm_rigging_bell (invented hybrid model+sfz+sf2): elevated metallic rigging chimes and tension alarms, pp to f",
+    "sea_swell_organ (invented hybrid sfz+model+sf2): breathy ocean-swell harmonic bed (no foley), pp to mf"
+  ],
+  "bold_choices": [
+    {
+      "choice": "Visualize all ocean, hull, rigging, and cannon imagery purely through invented hybrid instruments (zero foley SFX)",
+      "why": "Keeps the 3-minute battle cohesive as music rather than sound-effect clutter while honouring the naval setting",
+      "evidence": "sea_swell_organ, abyssal_hull_drum, storm_rigging_bell, leviathan_horn, and gale_hurdy in presets/hybrids/ and scores/pirate_armada_war_score.json"
+    },
+    {
+      "choice": "Four dynamic 3D room scenes shifting from open sea to wooden hull deck to smoke-damped interior and back to storm arena",
+      "why": "Makes the listener physically feel the transition from open-water pursuit to close-quarters broadsides and boarding",
+      "evidence": "scenes in presets/spaces/armada_sea_space.json at bars 1, 41, 73, and 93"
+    },
+    {
+      "choice": "6/8 compound sea-gallop at 144 BPM shifting into 3+3 vs 2+2+2 hemiola polyrhythm at the boarding clash",
+      "why": "Rejects generic 4/4 trailer stomps in favour of a lurching ship-deck stride that intensifies without changing tempo",
+      "evidence": "meter.plan 6/8 and hemiola accents in epic_percussion and abyssal_hull_drum during bars 93-128"
+    }
+  ],
+  "generic_version": "A 4/4 120 BPM General MIDI orchestral pad with static four-bar string loops, constant snare-kick stomps, and foley cannon blasts.",
+  "copy_ok": [
+    "sea_swell_organ"
+  ]
+}

@@ -1,7 +1,7 @@
 {
- "stamp": "20261211T154417",
+ "stamp": "20261211T201055",
  "project": "jaguar_vsco",
- "level": "WARN",
+ "level": "FAIL",
  "sources": {
   "score": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\jaguar_vsco\\scores\\main_score.json",
   "gate_data": [
@@ -18,10 +18,22 @@
    "waveform.json"
   ],
   "stems": "21 processed stems from .cache/mix",
-  "master": "out\\_draft_jaguar_vsco.wav",
-  "verdict": "2026-12-11T12:15:25Z"
+  "master": "out\\jaguar_vsco.wav",
+  "verdict": "2026-12-11T15:56:37Z",
+  "drift": "the presets or score changed after this master was rendered: presets\\environments\\amazon_night_forest.json, presets\\mix\\amazon_jaguar__vsco_mix.json, presets\\spaces\\amazon_jaguar__vsco_room.json, scores\\main_score.json - the autopsy describes the previous mix until you re-render"
  },
- "binding": [],
+ "binding": [
+  {
+   "row": "clicks",
+   "stem": null,
+   "level": "FAIL",
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "events",
+   "safety": -1.0,
+   "detail": "1 clustered impulse event(s) (MAD), 0 LPC frame(s); 52 event(s) rejected as a dense burst, 38 as a steep attack; max cluster span 1.497 ms"
+  }
+ ],
  "advisory": [
   {
    "row": "stem.tick",
@@ -495,28 +507,849 @@
   }
  ],
  "domains": {
-  "run": [],
+  "run": [
+   "master"
+  ],
   "skipped": {
    "stems": 94
   }
  },
  "model": {
   "first_order": true,
-  "rows": 0,
-  "levers": []
+  "rows": 8,
+  "levers": [
+   {
+    "id": "render.oversample",
+    "domain": "master",
+    "kind": "oversample",
+    "stem": null,
+    "current": 1.0,
+    "lo": 1.0,
+    "hi": 8.0,
+    "step": 1.0,
+    "unit": "x",
+    "text": "master oversampling before the limiter"
+   },
+   {
+    "id": "hf.jag_violins_trem",
+    "domain": "master",
+    "kind": "hf_shelf",
+    "stem": "jag_violins_trem",
+    "current": -2.5,
+    "lo": -14.5,
+    "hi": 0.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "jag_violins_trem high shelf at 5500 Hz: inst_eq[\"jag_violins_trem\"]"
+   },
+   {
+    "id": "layer.forest_night.insect_wall_low",
+    "domain": "master",
+    "kind": "layer_gain",
+    "stem": "forest_night",
+    "current": -27.0,
+    "lo": -39.0,
+    "hi": -27.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "insect_wall_low layer gain_db in presets/environments/amazon_night_forest.json"
+   },
+   {
+    "id": "layer.forest_night.insect_wall_high",
+    "domain": "master",
+    "kind": "layer_gain",
+    "stem": "forest_night",
+    "current": -30.0,
+    "lo": -42.0,
+    "hi": -30.0,
+    "step": 0.5,
+    "unit": "dB",
+    "text": "insect_wall_high layer gain_db in presets/environments/amazon_night_forest.json"
+   }
+  ]
  },
  "plan": {
-  "status": "no rows",
+  "status": "nothing to move",
   "worst_safety": null,
   "deltas": {},
   "clearing": {},
-  "predicted": {},
+  "predicted": {
+   "clicks::-": [
+    -1.0,
+    -1.0
+   ],
+   "loudness::-": [
+    0.02,
+    0.02
+   ],
+   "true peak::-": [
+    0.398723566246697,
+    0.398723566246697
+   ],
+   "dropout::-": [
+    1.0,
+    1.0
+   ],
+   "cut.hard::-": [
+    2.0,
+    2.0
+   ],
+   "end.abrupt::-": [
+    0.02,
+    0.02
+   ],
+   "clipping::-": [
+    0.0,
+    0.0
+   ],
+   "master.dc::-": [
+    0.09949416118980854,
+    0.09949416118980854
+   ]
+  },
   "conflicts": [],
   "closed": [],
   "burned": [],
-  "notes": [],
-  "experiments": []
+  "notes": [
+   "the best candidate comes from a model that failed its sham test, so it is not adopted as a plan"
+  ],
+  "experiments": [
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_low": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_low": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -3.0,
+     "hf.jag_violins_trem": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -3.0,
+     "layer.forest_night.insect_wall_low": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -3.0,
+     "layer.forest_night.insect_wall_low": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_low": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -3.0,
+     "hf.jag_violins_trem": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -6.0,
+     "hf.jag_violins_trem": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -3.0,
+     "layer.forest_night.insect_wall_low": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -6.0,
+     "layer.forest_night.insect_wall_low": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -3.0,
+     "layer.forest_night.insect_wall_low": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -6.0,
+     "layer.forest_night.insect_wall_low": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_low": -12.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -3.0,
+     "hf.jag_violins_trem": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -6.0,
+     "hf.jag_violins_trem": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -9.0,
+     "hf.jag_violins_trem": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -3.0,
+     "layer.forest_night.insect_wall_low": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -6.0,
+     "layer.forest_night.insect_wall_low": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -9.0,
+     "layer.forest_night.insect_wall_low": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -3.0,
+     "layer.forest_night.insect_wall_low": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -6.0,
+     "layer.forest_night.insect_wall_low": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -9.0,
+     "layer.forest_night.insect_wall_low": -3.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -6.0,
+     "hf.jag_violins_trem": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -9.0,
+     "hf.jag_violins_trem": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -6.0,
+     "layer.forest_night.insect_wall_low": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -9.0,
+     "layer.forest_night.insect_wall_low": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -6.0,
+     "layer.forest_night.insect_wall_low": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -9.0,
+     "layer.forest_night.insect_wall_low": -6.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -9.0,
+     "hf.jag_violins_trem": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "layer.forest_night.insect_wall_high": -9.0,
+     "layer.forest_night.insect_wall_low": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   },
+   {
+    "row": "clicks",
+    "key": "clicks::-",
+    "kind": "hf_shelf",
+    "value": 0,
+    "baseline": 1,
+    "margin_db": 2.0,
+    "unverified": true,
+    "resolution_db": 51.29,
+    "moves": {
+     "hf.jag_violins_trem": -9.0,
+     "layer.forest_night.insect_wall_low": -9.0
+    },
+    "times": [],
+    "verdict": "clears",
+    "robust": 1.0
+   }
+  ]
  },
- "forensics": [],
- "notes": []
+ "forensics": [
+  {
+   "t": 10.0562,
+   "step": 0.00856,
+   "threshold": 0.02,
+   "over_threshold_db": -7.37,
+   "z": 5.2,
+   "kind": "mixed",
+   "trusted": false,
+   "fit_ratio": -0.06,
+   "owners": [
+    {
+     "stem": "forest_night/insect_wall_high",
+     "share": 0.393,
+     "signed": -0.0002
+    },
+    {
+     "stem": "jag_violins_trem",
+     "share": 0.365,
+     "signed": -0.00019
+    },
+    {
+     "stem": "forest_night/insect_wall_low",
+     "share": 0.202,
+     "signed": -0.0001
+    }
+   ],
+   "raw_step_fs": 0.0236,
+   "notes": [
+    {
+     "track": "forest_night",
+     "pitch": null,
+     "velocity": null,
+     "onset_s": null,
+     "after_onset_ms": 0.0,
+     "written_len": null,
+     "continuous": true,
+     "layers": [
+      {
+       "layer": "canopy_drips",
+       "primitive": "impulse_cluster",
+       "gain_db": -35.0,
+       "impulsive": true,
+       "rate": 2.0
+      },
+      {
+       "layer": "owl_calls",
+       "primitive": "fm_chirp_cluster",
+       "gain_db": -39.0,
+       "impulsive": true,
+       "rate": 0.08
+      },
+      {
+       "layer": "bamboo_rat",
+       "primitive": "impulse_cluster",
+       "gain_db": -40.0,
+       "impulsive": true,
+       "rate": 0.05
+      },
+      {
+       "layer": "far_bird",
+       "primitive": "fm_chirp_cluster",
+       "gain_db": -37.0,
+       "impulsive": true,
+       "rate": 0.12
+      }
+     ]
+    },
+    {
+     "track": "jag_violins_trem",
+     "pitch": 81,
+     "velocity": 68,
+     "onset_s": 10.0,
+     "after_onset_ms": 56.2,
+     "written_len": 4.0
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "clicks: the sham replay does NOT reproduce the gate (model 0 vs gate 1; missing at [10.0581], extra at []): every candidate below is UNVERIFIED and is shown for direction only",
+  "clicks: model resolution 51.3 dB (90th percentile error of its steps against the master's); a candidate counts as proved only when it clears with at least that margin",
+  "decomposition: master ~ sum of gain x stem in the click band (R^2 0.03); gains forest_night 1.44, jag_bassdrum -0.30, jag_basses_stac 0.86, jag_basses_sus 0.51, jag_celli_legno 0.11, jag_celli_marc -0.13, jag_celli_sus 0.11, jag_conga -0.11, jag_flutes_run -0.05, jag_horns_marc 0.43, jag_horns_sus -0.54, jag_synth_drone 0.06, jag_timpani -0.23, jag_trombones_marc -1.06, jag_trombones_sus -4.26, jag_violas_stac 0.53, jag_violins_trem 0.11",
+  "event 10.056s [mixed] forest_night/insect_wall_high 39%, jag_violins_trem 36%, forest_night/insect_wall_low 20%; step 0.0086 vs threshold 0.0200 (-7.4 dB over); nearest onset forest_night pNone vNone +0 ms  (fit unreliable)"
+ ]
 }

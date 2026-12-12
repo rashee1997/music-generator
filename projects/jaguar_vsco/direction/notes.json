@@ -3,7 +3,10 @@
   "score": {
     "title": "Black Jaguar (VSCO)",
     "bpm": 134,
-    "ts": [4, 4],
+    "ts": [
+      4,
+      4
+    ],
     "key": "D",
     "mode": "minor",
     "space": "amazon_jaguar__vsco_room",
@@ -11,40 +14,275 @@
     "piece_type": "amazon_jaguar__vsco",
     "focus": "groove",
     "intent": {
-      "emotions": ["tense"],
-      "registers": ["cinematic"],
-      "scenes": ["pursuit"],
-      "tensions": ["semitone_cluster", "pedal", "tritone_pedal"],
-      "avoid": ["major_cadence"],
-      "must_hear": ["the D-Eb pulse from the build", "the stop-time slams", "the synth cluster overhead at the climax"]
+      "emotions": [
+        "tense"
+      ],
+      "registers": [
+        "cinematic"
+      ],
+      "scenes": [
+        "pursuit"
+      ],
+      "tensions": [
+        "semitone_cluster",
+        "pedal",
+        "tritone_pedal"
+      ],
+      "avoid": [
+        "major_cadence"
+      ],
+      "must_hear": [
+        "the D-Eb pulse from the build",
+        "the stop-time slams",
+        "the synth cluster overhead at the climax"
+      ]
     },
-    "dynamics": [[0, 0.45], [12, 0.8], [23, 1.0], [24, 0.6], [48, 0.75], [96, 0.95], [152, 0.9], [168, 0.3], [178, 0.15]],
-    "master": {"lufs": -16.0, "true_peak": -1.5, "tone": "neutral"},
-    "output_targets": ["stereo", "immersive_7_1_4"]
+    "dynamics": [
+      [
+        0,
+        0.45
+      ],
+      [
+        12,
+        0.8
+      ],
+      [
+        23,
+        1.0
+      ],
+      [
+        24,
+        0.6
+      ],
+      [
+        48,
+        0.75
+      ],
+      [
+        96,
+        0.95
+      ],
+      [
+        152,
+        0.9
+      ],
+      [
+        168,
+        0.3
+      ],
+      [
+        178,
+        0.15
+      ]
+    ],
+    "master": {
+      "lufs": -14.0,
+      "true_peak": -1.5,
+      "tone": "theatrical"
+    },
+    "output_targets": [
+      "stereo",
+      "immersive_5_1_4"
+    ]
   },
   "sections": [
-    {"name": "stare", "from_bar": 1, "to_bar": 6, "tension": 0.35, "devices": ["pedal"], "emotion": "tense", "why": "a D pedal under a rising tremolo; pressure with no release"},
-    {"name": "build", "from_bar": 7, "to_bar": 13, "tension": 0.55, "devices": ["pedal", "chromatic_crawl"], "emotion": "tense", "why": "the D-Eb pulse starts in low strings, quarters into eighths"},
-    {"name": "chase", "from_bar": 14, "to_bar": 24, "tension": 0.85, "devices": ["semitone_cluster", "minor_ninth_stack"], "emotion": "tense", "why": "full pursuit: minor-second pulse, marcato brass, solo-violin runs"},
-    {"name": "climax", "from_bar": 25, "to_bar": 38, "tension": 0.95, "devices": ["semitone_cluster", "tritone_pedal"], "emotion": "tense", "why": "sixteenth spiccato, stop-time slams, synth cluster overhead; silences are inside the pressure"},
-    {"name": "close", "from_bar": 39, "to_bar": 41, "tension": 0.55, "devices": [], "emotion": "tense", "why": "the same pulse lifted a semitone: tension is the transposition of the pulse, not a vertical clash, so no interval device is claimed and the measure judges it as calm"},
-    {"name": "outro", "from_bar": 42, "to_bar": 45, "tension": 0.3, "devices": ["pedal"], "emotion": "tense", "why": "one slam, then the forest alone"}
+    {
+      "name": "stare",
+      "from_bar": 1,
+      "to_bar": 6,
+      "tension": 0.35,
+      "devices": [
+        "pedal"
+      ],
+      "emotion": "tense",
+      "why": "a D pedal under a rising tremolo; pressure with no release"
+    },
+    {
+      "name": "build",
+      "from_bar": 7,
+      "to_bar": 13,
+      "tension": 0.55,
+      "devices": [
+        "pedal",
+        "chromatic_crawl"
+      ],
+      "emotion": "tense",
+      "why": "the D-Eb pulse starts in low strings, quarters into eighths"
+    },
+    {
+      "name": "chase",
+      "from_bar": 14,
+      "to_bar": 24,
+      "tension": 0.85,
+      "devices": [
+        "semitone_cluster",
+        "minor_ninth_stack"
+      ],
+      "emotion": "tense",
+      "why": "full pursuit: minor-second pulse, marcato brass, solo-violin runs"
+    },
+    {
+      "name": "climax",
+      "from_bar": 25,
+      "to_bar": 38,
+      "tension": 0.95,
+      "devices": [
+        "semitone_cluster",
+        "tritone_pedal"
+      ],
+      "emotion": "tense",
+      "why": "sixteenth spiccato, stop-time slams, synth cluster overhead; silences are inside the pressure"
+    },
+    {
+      "name": "close",
+      "from_bar": 39,
+      "to_bar": 41,
+      "tension": 0.55,
+      "devices": [],
+      "emotion": "tense",
+      "why": "the same pulse lifted a semitone: tension is the transposition of the pulse, not a vertical clash, so no interval device is claimed and the measure judges it as calm"
+    },
+    {
+      "name": "outro",
+      "from_bar": 42,
+      "to_bar": 45,
+      "tension": 0.3,
+      "devices": [
+        "pedal"
+      ],
+      "emotion": "tense",
+      "why": "one slam, then the forest alone"
+    }
   ],
   "parts": [
-    {"name": "jag_violins_trem", "role": "pad", "instrument": "jag_violins_trem", "phrases": [
-      {"bar": 1, "notes": "A5:4:30:tremolo", "cresc": [30, 68], "why": "rising tremolo in the stare"},
-      {"bar": 25, "notes": "A5+Bb5:4:74:tremolo D6:4:74:tremolo", "why": "held at the climax as a semitone cluster strand; split into 2 for phrasing in the score"}], "why": "the stare and the climax air"},
-    {"name": "jag_celli_marc", "role": "bass", "instrument": "jag_celli_marc", "phrases": [
-      {"bar": 7, "notes": "D2:1:72:staccato Eb2:1:74:staccato D2:1:72:staccato", "repeat": 4, "vel_step": [0, 4, 8, 12], "why": "the pulse starts, quarters into eighths"},
-      {"bar": 25, "notes": "D2:0.5:100:staccato Eb2:0.5:96:staccato D2+Eb2:0.5:102:staccato A2:0.5:104:staccato", "repeat": 8, "vel_step": [0, 2, 4, 6], "why": "sixteenths at the climax; the D-Eb dyad holds the minor second"}], "why": "the heartbeat"},
-    {"name": "jag_basses_stac", "role": "bass", "instrument": "jag_basses_stac", "phrases": [
-      {"bar": 7, "notes": "D1:1:68:staccato Eb1:1:74:staccato", "repeat": 4, "vel_step": [0, 4, 8, 12], "why": "the pulse an octave below the celli"},
-      {"bar": 39, "notes": "Eb2:2:80:staccato", "why": "the close: the pulse a semitone up"},
-      {"bar": 40, "notes": "Eb2:2:84:staccato", "why": "the close: the same pulse stepped up, still unresolved"},
-      {"bar": 41, "notes": "E2:2:86:staccato", "why": "the close: the pulse at the new pitch, left hanging"}], "why": "the bottom of the pulse"},
-    {"name": "jag_horns_marc", "role": "melody", "instrument": "jag_horns_marc", "phrases": [
-      {"bar": 14, "notes": "D4:0.5:100:staccato A4:0.5:104:staccato D4+Eb4:0.5:100:staccato", "repeat": 4, "vel_step": [0, 4, 8, 12], "why": "marcato accents written loud so the brassy layer sounds; the D-Eb dyad carries the minor second"}], "why": "brass accent voice"},
-    {"name": "jag_timpani", "role": "drum", "instrument": "jag_timpani", "phrases": [
-      {"bar": 25, "notes": "D2:0.5:112:hit Ab2:0.5:114:hit D2+Ab2:0.5:120:hit", "repeat": 4, "vel_step": [0, 2, 4, 6], "why": "two drums a tritone apart into the slams"}], "why": "the hits"}
+    {
+      "name": "jag_violins_trem",
+      "role": "pad",
+      "instrument": "jag_violins_trem",
+      "phrases": [
+        {
+          "bar": 1,
+          "notes": "A5:4:30:tremolo",
+          "cresc": [
+            30,
+            68
+          ],
+          "why": "rising tremolo in the stare"
+        },
+        {
+          "bar": 25,
+          "notes": "A5+Bb5:4:74:tremolo D6:4:74:tremolo",
+          "why": "held at the climax as a semitone cluster strand; split into 2 for phrasing in the score"
+        }
+      ],
+      "why": "the stare and the climax air"
+    },
+    {
+      "name": "jag_celli_marc",
+      "role": "bass",
+      "instrument": "jag_celli_marc",
+      "phrases": [
+        {
+          "bar": 7,
+          "notes": "D2:1:72:staccato Eb2:1:74:staccato D2:1:72:staccato",
+          "repeat": 4,
+          "vel_step": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "why": "the pulse starts, quarters into eighths"
+        },
+        {
+          "bar": 25,
+          "notes": "D2:0.5:100:staccato Eb2:0.5:96:staccato D2+Eb2:0.5:102:staccato A2:0.5:104:staccato",
+          "repeat": 8,
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "sixteenths at the climax; the D-Eb dyad holds the minor second"
+        }
+      ],
+      "why": "the heartbeat"
+    },
+    {
+      "name": "jag_basses_stac",
+      "role": "bass",
+      "instrument": "jag_basses_stac",
+      "phrases": [
+        {
+          "bar": 7,
+          "notes": "D1:1:68:staccato Eb1:1:74:staccato",
+          "repeat": 4,
+          "vel_step": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "why": "the pulse an octave below the celli"
+        },
+        {
+          "bar": 39,
+          "notes": "Eb2:2:80:staccato",
+          "why": "the close: the pulse a semitone up"
+        },
+        {
+          "bar": 40,
+          "notes": "Eb2:2:84:staccato",
+          "why": "the close: the same pulse stepped up, still unresolved"
+        },
+        {
+          "bar": 41,
+          "notes": "E2:2:86:staccato",
+          "why": "the close: the pulse at the new pitch, left hanging"
+        }
+      ],
+      "why": "the bottom of the pulse"
+    },
+    {
+      "name": "jag_horns_marc",
+      "role": "melody",
+      "instrument": "jag_horns_marc",
+      "phrases": [
+        {
+          "bar": 14,
+          "notes": "D4:0.5:100:staccato A4:0.5:104:staccato D4+Eb4:0.5:100:staccato",
+          "repeat": 4,
+          "vel_step": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "why": "marcato accents written loud so the brassy layer sounds; the D-Eb dyad carries the minor second"
+        }
+      ],
+      "why": "brass accent voice"
+    },
+    {
+      "name": "jag_timpani",
+      "role": "drum",
+      "instrument": "jag_timpani",
+      "phrases": [
+        {
+          "bar": 25,
+          "notes": "D2:0.5:112:hit Ab2:0.5:114:hit D2+Ab2:0.5:120:hit",
+          "repeat": 4,
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "two drums a tritone apart into the slams"
+        }
+      ],
+      "why": "the hits"
+    }
   ]
 }

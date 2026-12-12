@@ -29,6 +29,19 @@ import numpy as np
 import compute
 from scipy import signal
 
+try:
+    from .binaural_jit import HAVE_NUMBA as _HAVE_JIT, ola_add as _ola_add_jit, ola_wsum as _ola_wsum_jit
+except Exception:
+    _HAVE_JIT = False
+
+try:
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from jit_compat import njit
+except Exception:
+    def njit(*a, **k):
+        return (lambda f: f) if a and callable(a[0]) and not k else (lambda f: f)
+
 from . import data, decoder, io, room, sph
 
 SR = 44100
@@ -480,8 +493,8 @@ def _stft_place(x, az_t, el_t, order=ORDER, sr=SR, block=1024, hop=256, chunk=12
     pad = block
     xp = np.concatenate([np.zeros(pad), x, np.zeros(pad)])
     w = signal.get_window('hann', block, fftbins=True)
-    out = np.zeros((len(xp) + nfft - block, 2))
-    wsum = np.zeros(len(xp))
+    out = np.zeros((2, len(xp) + nfft - block))          # (ear, sample): each ear is a contiguous run, so the
+    wsum = np.zeros(len(xp))                             # overlap-add can hand it to the compiled kernel as is
     starts = np.arange(0, len(xp) - block + 1, hop)
     pos = np.clip((starts + block / 2.0 - pad) / max(1, n - 1), 0.0, 1.0)
     k = (pos * (n - 1)).astype(int)
@@ -495,13 +508,39 @@ def _stft_place(x, az_t, el_t, order=ORDER, sr=SR, block=1024, hop=256, chunk=12
         for e in (0, 1):
             H = np.fft.rfft(g @ dec[e], nfft, axis=1)                          # (F, nfft/2+1)
             y = np.fft.irfft(X * H, nfft, axis=1)
-            for i0, row in zip(st, y):
-                out[i0:i0 + nfft, e] += row
-        for i0 in st:
-            wsum[i0:i0 + block] += w
-    out = out[:len(xp)]
-    out /= np.maximum(wsum, 1e-9)[:, None]
-    return out[pad:pad + n]
+            _ola_rows(out[e], y, st)
+        _ola_wsum_batch(wsum, w, st, block)
+    wsum = np.maximum(wsum, 1e-9)
+    return (out[:, pad:pad + n] / wsum[None, pad:pad + n]).T
+
+
+def _ola_rows(buf, rows, starts):
+    """Overlap-add whole frames at once: buf[start + j] += rows[i, j].
+
+    Compiled when numba is present (the kernel is a plain nested loop, so the running sum is accumulated in exactly
+    the frame order the Python loop used); otherwise np.add.at on the flattened index grid does the same sum.
+    """
+    if len(starts) == 0:
+        return
+    rows = np.ascontiguousarray(rows, dtype=np.float64)
+    starts = np.ascontiguousarray(starts, dtype=np.int64)
+    if _HAVE_JIT:
+        _ola_add_jit(buf, rows, starts, rows.shape[1])
+        return
+    width = rows.shape[1]
+    idx = (starts[:, None] + np.arange(width, dtype=np.int64)[None, :]).ravel()
+    np.add.at(buf, idx, rows.ravel())
+
+
+def _ola_wsum_batch(wsum, w, starts, block):
+    if len(starts) == 0:
+        return
+    starts = np.ascontiguousarray(starts, dtype=np.int64)
+    if _HAVE_JIT:
+        _ola_wsum_jit(wsum, np.ascontiguousarray(w, dtype=np.float64), starts, block)
+        return
+    idx = (starts[:, None] + np.arange(block, dtype=np.int64)[None, :]).ravel()
+    np.add.at(wsum, idx, np.tile(w, len(starts)))
 
 
 def _air_moving(y, dist_t, temp_c, rh, sr):
@@ -595,13 +634,34 @@ def reflections(audio, azimuth_deg, distance_m, refl, sr=SR, order=ORDER, path_p
         taps = room.taps(geom, az, elevation_deg, dist, sr=sr)
 
     if taps:
+        # One rfft of the source serves every tap: each tap is a frequency-domain multiply plus one irfft, instead
+        # of a full convolution + airabs pass per tap. The delay is the sample offset the tap starts at, not a phase ramp.
+        from scipy.fft import next_fast_len
+        keep = []
         for t in taps:
-            extra = max(0.0, float(t['distance_m']) - float(t.get('direct_m', dist)))   # the room's own (clamped) direct path
+            dly = int(round(float(t['delay_ms']) / 1000.0 * sr))
+            if 0 <= dly < n:
+                keep.append((t, dly))
+        if not keep:
+            return out.astype(np.float32)
+        for t, dly in keep:
+            extra = max(0.0, float(t['distance_m']) - float(t.get('direct_m', dist)))
             level = (ref / (dist + extra)) if path_physics else 1.0
-            y = _place_tap(x * level, t['delay_ms'], t['coeffs'], dec, order,
-                           (t['azimuth'], t['elevation']), sr)
-            if y is None:
-                continue
+            s = np.zeros(n)
+            s[dly:] = x[:n - dly] * level
+            if t.get('coeffs') is not None:
+                s = room.apply_absorption(s, t['coeffs'], sr=sr)
+            g = gains(order, t['azimuth'], t['elevation'])[0]
+            # one rfft of the delayed tap serves both ears (was two separate convolutions per tap)
+            from scipy.fft import next_fast_len
+            taps_h = dec.shape[-1]
+            size = int(next_fast_len(n + taps_h, real=True))
+            S = np.fft.rfft(np.asarray(s, np.float32), size)
+            acc = []
+            for e in (0, 1):
+                H = np.fft.rfft(np.asarray(g @ dec[e], np.float32), size)
+                acc.append(np.fft.irfft(S * H, size)[:n])
+            y = np.stack(acc, axis=1)
             if path_physics and extra > 0:
                 import airabs
                 y = airabs.apply(y, extra, temp_c=temp_c, rh=rh, sr=sr)

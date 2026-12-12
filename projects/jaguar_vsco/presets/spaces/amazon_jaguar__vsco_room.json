@@ -1,9 +1,9 @@
 {
   "character": "deep Amazon forest canopy at night: trunks and foliage give short dull reflections, a low leafy ceiling overhead, a short damp tail that loses its highs quickly, so everything feels close and enclosed. The chase escapes the canopy into an open clearing, up a narrow cliff the panther cannot climb, and hides in a small stone cave.",
   "room": {
-    "rt60": 1.0,
+    "rt60": 1.15,
     "pre_delay_ms": 16.0,
-    "hf_decay": 0.3,
+    "hf_decay": 0.4,
     "early_level": 0.3
   },
   "reflections": {
@@ -130,7 +130,7 @@
       "transition_s": 2.0,
       "space_overrides": {
         "room": {
-          "rt60": 2.0,
+          "rt60": 1.3,
           "pre_delay_ms": 24.0,
           "hf_decay": 0.45,
           "early_level": 0.4

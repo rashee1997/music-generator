@@ -100,4 +100,14 @@ lessons:
   fix: keep the doubling only where it must be heard as one bigger section; instead of a third copy, move the copy back in radius, thin it rhythmically, or give it a different articulation so the ear separates it by depth and envelope
   avoid: answering 'it sounds small' with one more unison layer at the same seat
   evidence: jaguar_vsco 2026-12-11
+- id: A13
+  title: high tension is an arc, not a level
+  keywords: [tension, chase, thriller, arc, pulse, dissonance, suck-back, cut]
+  rows: [tension, dynamics]
+  symptom: a chase holds a steady comfortable groove, resolves cleanly, and plateaus - dramatic, not high-tension
+  cause: steady quarters/eighths, resolving harmony, flat dynamics, no suck-back, no escalation, fade instead of a cut
+  check: 'per-section density and dynamics - tenseness must subdivide, clash, and step 70% to 100% with a gap before the lift'
+  fix: 16th pulse with semitone rubs, off-beat drums, D pedal under Eb/tritone clusters, icy tremolo, creep low-pass, suck-back to a tick, braam/riser escalation, climax stinger then hard silence, saturation with intensity
+  avoid: rock beat, clean resolutions, fading the climax
+  evidence: jaguar_vsco 2026-12-11
 ---

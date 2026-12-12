@@ -192,3 +192,27 @@ Measured: 76 s, 44.1 kHz mono. 61% of the energy is at 3.5-8 kHz (an insect wall
 - https://www.evenant.com/articles/film-scoring-introduction-to-action-cues : chase and action cue tempos are usually fast. Search snippet only, not read in full.
 - https://theconversation.com/what-makes-a-film-score-frightening-expert-explains-the-techniques-that-build-tension-and-make-us-jump-216121 : tension comes from repeated high violin pitches with no melody, built by adding strings to a dissonant chord. Search snippet only.
 - https://www.filipeleitao.com/post/what-is-an-ostinato-and-why-it-works-so-well-in-film-scores : string ostinatos build tension and energy without overwhelming the scene. Search snippet only.
+
+
+## Real-world references: Shipped recipe in references/data/presets/sfx (riser/whoosh/boom); length and level tuned for this cue, starting values.
+
+Transition recipes (riser saw stack 90-900 Hz, whoosh band-passed noise swept 400-3200 Hz, boom 62->37 Hz body) are the shipped starting points in references/data/presets/sfx; project copies tune seconds/length so tails finish instead of cutting. Starting values, not measurements.
+
+
+## Real-world references: https://sonniss.com
+
+Transition sound-design libraries (riser/whoosh/boom starting points). See also https://freesound.org for recorded swells.
+
+## Real-world references: https://freesound.org
+
+Recorded transition sounds (whooshes, risers, deep booms) used as starting values for the shipped recipes; project copies tune seconds/length.
+
+## Real-world references: No measurement found: ESTIMATE shipped recipe params are starting values; length/level tuned for this cue.
+
+No field measurement of these exact transitions was found, so recipe parameters are estimates tuned by ear-measurement for this cue.
+
+
+## Real-world references: Shipped transition recipes (see https://sonniss.com and https://freesound.org); length/level tuned for this cue. No measurement found: ESTIMATE params are starting values.
+
+Shipped riser/whoosh/boom recipes as starting points; see https://sonniss.com and https://freesound.org for recorded transitions. Lengths tuned so tails finish.
+Licence: analysed only, no recording kept; all audio is synthesized from the shipped recipes.

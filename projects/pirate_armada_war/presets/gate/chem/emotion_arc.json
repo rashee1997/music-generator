@@ -1,0 +1,43 @@
+{
+  "name": "emotion_arc",
+  "character": "Six-section emotional arc of Iron & Brine (Pirate Armada War): fog tension, sea-gallop determination, broadside peril, smoke suspense, boarding fury, and victorious horizon.",
+  "provenance": "Derived from the user brief ('pirates world fighting each other for sea ruling in ancient ships, epic war'), reports/research_pirates_naval_war.md, and references/data/presets/intent/valence_arousal.json.",
+  "brief": "pirates world fighting each other for sea ruling in ancient ships, epic war, fully immersive audio, dynamic rooms, full action scene music for 3 minutes",
+  "research": [
+    "reports/research_pirates_naval_war.md",
+    "knowledgebase/genre-and-feel/psychoacoustic-genre.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md"
+  ],
+  "sections": [
+    {
+      "section": "horizon_mist",
+      "emotions": ["mysterious", "tense"],
+      "why": "Brief: ancient ships emerging in sea fog; sheet: pp breathy sea_swell_organ fifths and distant leviathan_horn calls"
+    },
+    {
+      "section": "armada_approach",
+      "emotions": ["determined", "adventure"],
+      "why": "Research §2.3: 6/8 compound sea-gallop at 144 BPM with gale_hurdy war hook and driving celli_ostinato"
+    },
+    {
+      "section": "first_broadside",
+      "emotions": ["tense", "epic"],
+      "why": "Sheet: tighter galleon_hull_deck room, polychord_tritone brass stabs, and broadside hull-drum impacts"
+    },
+    {
+      "section": "eye_of_the_maelstrom",
+      "emotions": ["tense", "dark_epic"],
+      "why": "Sheet: smoke_below_deck lull with drums dropping out, D-G# tritone_pedal, and chromatic_crawl violas"
+    },
+    {
+      "section": "boarding_clash",
+      "emotions": ["epic", "angry"],
+      "why": "Brief: epic war climax; full orchestra and hybrids at ff over 3+3 vs 2+2+2 hemiola war-drums"
+    },
+    {
+      "section": "sovereign_of_the_seas",
+      "emotions": ["epic", "hopeful"],
+      "why": "Sheet: D Dorian bVII->i heroic cadence and motif liquidation into clearing horizon"
+    }
+  ]
+}

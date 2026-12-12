@@ -59,6 +59,29 @@ def _meminfo_gb(key='MemAvailable'):
     return None
 
 
+def _win_free_gb():
+    """Free physical memory on Windows (GlobalMemoryStatusEx): Linux has /proc/meminfo, Windows does not.
+    Without this the free-RAM probe always returned the 8 GB floor and SFZ workers stayed at 2 even on 32 GB machines.
+    Returns None off Windows or on failure."""
+    try:
+        import ctypes
+        class _MS(ctypes.Structure):
+            _fields_ = [('dwLength', ctypes.c_ulong),
+                        ('dwMemoryLoad', ctypes.c_ulong),
+                        ('ullTotalPhys', ctypes.c_ulonglong),
+                        ('ullAvailPhys', ctypes.c_ulonglong),
+                        ('ullTotalPageFile', ctypes.c_ulonglong),
+                        ('ullAvailPageFile', ctypes.c_ulonglong),
+                        ('ullTotalVirtual', ctypes.c_ulonglong),
+                        ('ullAvailVirtual', ctypes.c_ulonglong),
+                        ('ullAvailExtendedVirtual', ctypes.c_ulonglong)]
+        ms = _MS(); ms.dwLength = ctypes.sizeof(_MS)
+        ok = ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(ms))
+        return (ms.ullAvailPhys / 1e9) if ok else None
+    except Exception:
+        return None
+
+
 def _cgroup_limit_gb():
     for path in ('/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory/memory.limit_in_bytes'):
         try:
@@ -74,6 +97,8 @@ def _cgroup_limit_gb():
 def available_gb(meminfo=None, limit=None):
     """Free memory, capped by a container limit when there is one. `meminfo` and `limit` are injectable for tests."""
     free = _meminfo_gb() if meminfo is None else meminfo
+    if free is None:
+        free = _win_free_gb()
     cap = _cgroup_limit_gb() if limit is None else limit
     if free is None:
         free = 8.0

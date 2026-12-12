@@ -1,0 +1,11 @@
+{
+  "character": "A 62 Hz body falling to 37 Hz with a low rumble tail: the massive dissonant stinger body at the beat-152 cut.",
+  "generator": "boom",
+  "params": {},
+  "seconds": 3.0,
+  "note": "Project transition tuned from the shipped starting point; seconds lengthened so the tail finishes instead of cutting (probe.tail); parameters stay at the built-in recipe as starting values.",
+  "sources": [
+    "Shipped transition recipes (see https://sonniss.com and https://freesound.org); length/level tuned for this cue. No measurement found: ESTIMATE params are starting values."
+  ],
+  "name": "jag_boom"
+}
