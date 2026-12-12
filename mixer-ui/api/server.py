@@ -497,6 +497,15 @@ def main(argv=None):
         except (KeyError, ValueError) as exc:
             print(f'[mixer-api] --open {d}: {exc}')
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
+    def _prewarm():
+        with common.ENGINE_LOCK:
+            for mod in ('numpy', 'scipy.signal', 'soundfile', 'presets', 'soundbank', 'daw_session'):
+                try:
+                    __import__(mod)
+                except Exception:
+                    pass
+    import threading
+    threading.Thread(target=_prewarm, daemon=True).start()
     print(f'[mixer-api] http://{a.host}:{a.port}/api/projects'
           + ('' if not WEB['dir'] else f'   page: http://{a.host}:{a.port}/'))
     print(f'[mixer-api] scanning: {", ".join(projects.SCAN_ROOTS)}; recent/opened kept in {projects.STATE_PATH}')

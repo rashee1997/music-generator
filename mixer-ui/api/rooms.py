@@ -30,6 +30,19 @@ NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
 MAX_AUDITION_S = 10.0
 TAIL_S = 8.0
 SURFACES = ('floor', 'ceiling', 'walls')
+_IR_CATALOG_CACHE = None
+
+
+def _ir_catalog():
+    global _IR_CATALOG_CACHE
+    if _IR_CATALOG_CACHE is None:
+        ir_cat = _load_json(os.path.join(ROOT, 'references', 'data', 'ir_catalog.json'), {}) or {}
+        _IR_CATALOG_CACHE = [
+            dict(file=e.get('file'), category=e.get('category'), t30=e.get('t30_broadband_s'),
+                 duration_s=e.get('duration_s'), channels=e.get('channels'))
+            for e in (ir_cat.get('entries') or []) if isinstance(e, dict) and e.get('file')
+        ]
+    return _IR_CATALOG_CACHE
 
 
 def _clean(p):
@@ -65,11 +78,7 @@ def catalog(pid):
                                   scattering=t.get('scattering') or {}, character=t.get('character', ''), origin=_origin(t, pdir))
         path, _ = pick_score(pdir)
         score = _load_json(path, {}) if path else {}
-        ir_cat = _load_json(os.path.join(ROOT, 'references', 'data', 'ir_catalog.json'), {}) or {}
-        irs = [dict(file=e.get('file'), category=e.get('category'), t30=e.get('t30_broadband_s'),
-                    duration_s=e.get('duration_s'), channels=e.get('channels'))
-               for e in (ir_cat.get('entries') or []) if isinstance(e, dict) and e.get('file')]
-        return dict(spaces=spaces, materials=sets, ir_catalog=irs, score_space=score.get('space'), score=_show(path, pdir) if path else None)
+        return dict(spaces=spaces, materials=sets, ir_catalog=_ir_catalog(), score_space=score.get('space'), score=_show(path, pdir) if path else None)
     return _with_project(pdir, run)
 
 

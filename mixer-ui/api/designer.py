@@ -53,9 +53,15 @@ def _origin(p, pdir):
     return 'project' if src.startswith(os.path.abspath(pdir) + os.sep) else 'shipped'
 
 
+_WORLD_CACHE = None
+
+
 def _world():
-    doc = _load_json(WORLD_DB, {}) or {}
-    return [e for e in doc.get('instruments') or [] if isinstance(e, dict)]
+    global _WORLD_CACHE
+    if _WORLD_CACHE is None:
+        doc = _load_json(WORLD_DB, {}) or {}
+        _WORLD_CACHE = [e for e in doc.get('instruments') or [] if isinstance(e, dict)]
+    return _WORLD_CACHE
 
 
 def catalog(pid):
