@@ -96,7 +96,7 @@ fn read_positions(p: &VoicePlan) -> (Vec<f64>, Option<usize>) {
     let start = p.start as f64;
     let stop1 = (p.stop - 1) as f64;
     let (ls, le) = (p.ls as f64, p.le as f64);
-    let span = (p.le - p.ls + 1) as f64;
+    let span = (p.le.saturating_sub(p.ls) + 1) as f64;
     let mut idx: Vec<f64> = Vec::with_capacity(p.n_hold + p.n_rel);
     if p.n_glide > 0 {
         // a per-sample rate ramped from glide_cents off pitch to on pitch, then the constant rate; idx is its running sum
@@ -125,7 +125,7 @@ fn read_positions(p: &VoicePlan) -> (Vec<f64>, Option<usize>) {
     if p.looping {
         for v in idx.iter_mut() {
             if *v > le {
-                *v = ls + (*v - ls) % span;
+                *v = ls + (*v - ls).rem_euclid(span);
             }
         }
     } else {
@@ -142,7 +142,9 @@ fn read_positions(p: &VoicePlan) -> (Vec<f64>, Option<usize>) {
         let last = *idx.last().unwrap();
         if p.looping {
             for k in 1..=p.n_rel {
-                idx.push(ls + ((last - ls) + p.step * (k as f64)) % span);
+                // np.mod is non-negative for a positive divisor: a note released before it reached the loop start
+                // wraps into the loop, as the Python voice does (Rust's `%` would keep the sign)
+                idx.push(ls + ((last - ls) + p.step * (k as f64)).rem_euclid(span));
             }
         } else if p.reverse {
             for k in 1..=p.n_rel {
@@ -235,7 +237,9 @@ pub fn render_voice(src: &[f32], p: &VoicePlan) -> Vec<f32> {
             y[i * 2 + c] = cubic(src, n_src, c, pos[i]) * gi * p.gain;
         }
     }
-    for bq in &p.biquads {
+    // `_filter_fft` leaves a voice shorter than eight frames unfiltered; so does this
+    let biquads: &[[f64; 5]] = if m < 8 { &[] } else { &p.biquads };
+    for bq in biquads {
         let [b0, b1, b2, a1, a2] = *bq;
         let (mut l1, mut l2, mut r1, mut r2) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
         for fr in y.chunks_exact_mut(2) {
@@ -292,8 +296,14 @@ pub fn sfz_voice_f32<'py>(
     if src.shape()[1] != 2 {
         return Err(PyValueError::new_err("sfz_voice_f32: the sample must be stereo [n, 2]"));
     }
-    if n_hold == 0 || stop == 0 || stop <= start || le < ls {
-        return Err(PyValueError::new_err("sfz_voice_f32: empty hold, sample window or loop"));
+    if src.shape()[0] == 0 {
+        return Err(PyValueError::new_err("sfz_voice_f32: the sample is empty"));
+    }
+    if n_hold == 0 || stop == 0 || stop <= start || stop > src.shape()[0] {
+        return Err(PyValueError::new_err("sfz_voice_f32: empty hold or a sample window outside the sample"));
+    }
+    if looping && le < ls {
+        return Err(PyValueError::new_err("sfz_voice_f32: a looping voice needs loop_end >= loop_start"));
     }
     let view = src.as_array();
     let data = view

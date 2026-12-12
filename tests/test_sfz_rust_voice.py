@@ -32,8 +32,20 @@ def _patch(dirpath, opcodes):
 class RustVoice(unittest.TestCase):
     def _both(self, reg, opts, **kw):
         curve = lambda t: np.full(np.shape(t), 0.7)  # noqa: E731
-        a, _ = sfz_py._render_voice(reg, 64, 96, 0.5, 1.4, 44100, curve, opts=dict(opts, python_voice=True), **kw)
-        b, _ = sfz_py._render_voice(reg, 64, 96, 0.5, 1.4, 44100, curve, opts=opts, **kw)
+        calls = []
+        real = sfz_py._render_voice_rs
+
+        def counted(*a, **k):
+            calls.append(1)
+            return real(*a, **k)
+        sfz_py._render_voice_rs = counted
+        try:
+            a, _ = sfz_py._render_voice(reg, 64, 96, 0.5, 1.4, 44100, curve, opts=dict(opts, python_voice=True), **kw)
+            self.assertEqual(calls, [], 'python_voice must keep the numpy voice')
+            b, _ = sfz_py._render_voice(reg, 64, 96, 0.5, 1.4, 44100, curve, opts=opts, **kw)
+            self.assertEqual(calls, [1], 'the default voice must be the Rust one')
+        finally:
+            sfz_py._render_voice_rs = real
         self.assertEqual(a.shape, b.shape)
         self.assertEqual(b.dtype, np.float32)
         return a, b
@@ -47,6 +59,19 @@ class RustVoice(unittest.TestCase):
                 for kw in ({}, {'glide_cents': -20.0, 'glide_s': 0.04}, {'bend_cents': 35.0}):
                     a, b = self._both(reg, dict(sfz_py.PLAY_DEFAULTS), **kw)
                     self.assertTrue(np.array_equal(a, b), f'{ops} {kw}')
+
+    def test_release_before_the_loop_wraps_like_numpy(self):
+        # a short note released before playback reaches loop_start: np.mod wraps the release into the loop
+        with tempfile.TemporaryDirectory() as d:
+            reg = _patch(d, 'loop_mode=loop_continuous loop_start=20000 loop_end=24000 ampeg_release=0.5')
+            curve = lambda t: np.full(np.shape(t), 0.7)  # noqa: E731
+            opts = dict(sfz_py.PLAY_DEFAULTS)
+            a, _ = sfz_py._render_voice(reg, 64, 96, 0.5, 0.55, 44100, curve, opts=dict(opts, python_voice=True))
+            b, _ = sfz_py._render_voice(reg, 64, 96, 0.5, 0.55, 44100, curve, opts=opts)
+            self.assertTrue(np.array_equal(a, b))
+
+    def test_python_voice_is_a_valid_play_option(self):
+        self.assertTrue(sfz_py.play_options({'play': {'python_voice': True}})['python_voice'])
 
     def test_filtered_voice_matches_far_below_audibility(self):
         with tempfile.TemporaryDirectory() as d:

@@ -69,11 +69,29 @@ from pathlib import Path
 import numpy as np
 
 VERSION = '2.0'
-try:                                  # the Rust voice (musicgen_dsp_rs.sfz_voice_f32): same reads, IIR filters, no GIL
+# The Rust voice (musicgen_dsp_rs.sfz_voice_f32): same reads, IIR filters, no GIL. When it is missing the numpy voice
+# plays the same notes about four times slower; that is said once on stderr, never silently (MUSICGEN_SFZ_RUST=0 is a
+# deliberate choice and says nothing).
+_RS_WHY = None
+try:
     import musicgen_dsp_rs as _rs_mod
-    _RS = _rs_mod if hasattr(_rs_mod, 'sfz_voice_f32') and os.environ.get('MUSICGEN_SFZ_RUST', '1') != '0' else None
-except ImportError:
+    _RS = _rs_mod if hasattr(_rs_mod, 'sfz_voice_f32') else None
+    if _RS is None:
+        _RS_WHY = 'musicgen_dsp_rs has no sfz_voice_f32 (an older build): run python scripts/setup_skill.py'
+except ImportError as _ex:
     _RS = None
+    _RS_WHY = f'musicgen_dsp_rs is not installed ({_ex}): run python scripts/setup_skill.py'
+if os.environ.get('MUSICGEN_SFZ_RUST', '1') == '0':
+    _RS, _RS_WHY = None, None
+_RS_WARNED = False
+
+
+def _warn_numpy_voice():
+    global _RS_WARNED
+    if _RS_WHY and not _RS_WARNED:
+        _RS_WARNED = True
+        import sys
+        sys.stderr.write(f'[sfz_py] numpy voice in use, ~4x slower than the Rust voice: {_RS_WHY}\n')
 
 _SAMPLE_CACHE = {}
 _CACHE_MAX = 8                       # loaded samples kept alive; one patch reuses a few
@@ -518,8 +536,11 @@ def _cubic_read(data, pos):
 #                     piano's frame and pedal thumps). Twenty parts that each carry that rumble sum to a broadband 60-300
 #                     Hz band with no pitch in it, which reads as a microphone in the wind. Pitched instruments only: a
 #                     drum's key is a map slot, not a fundamental. Skipped where the cut would fall under 20 Hz.
+#   python_voice    - true renders each voice with numpy instead of the Rust voice (musicgen_dsp_rs.sfz_voice_f32);
+#                     the two agree to the bit without a filter and to ~-130 dB with one. For A/B checks and debugging.
 PLAY_DEFAULTS = dict(min_release_s=0.03, sample_end_fade_s=0.04, same_key='release', same_key_release_s=0.12,
-                     interp='cubic', auto_loop=None, sub_hp=None, pedal=False, vel_curve=None, bend_range_cents=200.0)
+                     interp='cubic', auto_loop=None, sub_hp=None, pedal=False, vel_curve=None, bend_range_cents=200.0,
+                     python_voice=False)
 
 
 def remap_velocity(v, curve):
@@ -752,6 +773,8 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
 
     n_glide = int(round(glide_s * sr)) if (glide_cents and glide_s > 0 and not reg['reverse'] and not one_shot) else 0
     n_glide = min(n_glide, max(0, n_hold - 1))
+    if _RS is None:
+        _warn_numpy_voice()
     if _RS is not None and opts.get('interp', 'cubic') == 'cubic' and not opts.get('python_voice'):
         y = _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
                              glide_cents, sample_s, sr, opts)
