@@ -54,6 +54,7 @@ const st = {
 };
 let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null, fxPanel = null, studio = null;
 const audio = new AudioEngine();
+audio.onNotice = (m) => toast(m, true);
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
 
@@ -551,7 +552,7 @@ function renderPanel() {
           stopStagePreview(); if (audio.playing) { audio.pause(); $('play').textContent = '▶'; }
           const src = ctx.createBufferSource();
           src.buffer = buf;
-          src.connect(ctx.destination);
+          src.connect(ctx.monitor || ctx.destination);
           src.onended = () => { if (stagePreview === src) stagePreview = null; };
           src.start(); stagePreview = src;
           toast('Playing 4 s spaudiopy StereoStageBus preview (Space or Esc stops it)');
@@ -1508,6 +1509,8 @@ async function main() {
   requestAnimationFrame(tick);
   try {
     const startup = await api.startup().catch(() => ({}));
+    // an engine build older than its source still works, slower: say so once, with the command that fixes it
+    for (const m of ((startup.engine || {}).messages || [])) toast(`Engine build: ${m}`, true);
     const want = new URLSearchParams(location.search).get('project') || startup.opened_id || localStorage.getItem('mixer.pid');
     await loadProjects(want);
     if (want && st.projects.some((p) => p.id === want)) openProject(want);

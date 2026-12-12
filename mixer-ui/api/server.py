@@ -17,6 +17,8 @@ loopback origins (a page served by another local static server); any other origi
 
 Routes
   GET  /api/projects                       [{id, name, path, source, title, tracks, has_stems, has_telemetry}]
+  GET  /api/startup                        {opened_id, engine: {ok, messages}}: an out-of-date Rust or WASM build
+                                              (scripts/engine_build_check.py), so the page can say renders run slower
   POST /api/open                           {path}: open a project folder, or add a folder of projects as a scan root
   POST /api/project/<p>/forget             drop a project from the recent list (nothing on disk is touched)
   GET  /api/project/<p>[?score=<file>]     the session the page edits (session.session); scores[] lists the choices
@@ -122,6 +124,22 @@ HOSTS = {'127.0.0.1', 'localhost', '[::1]', '::1'}
 READ_ACTIONS = {'forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
                 'telemetry', 'versions', 'suggest', 'idioms', 'dawproject'}
 
+
+
+_ENGINE_STATUS = None
+
+
+def _engine_status():
+    """Whether the compiled engine matches its source, asked once per server (an import and two file reads)."""
+    global _ENGINE_STATUS
+    if _ENGINE_STATUS is None:
+        try:
+            import engine_build_check
+            st = engine_build_check.status()
+            _ENGINE_STATUS = dict(ok=st['ok'], messages=st['messages'])
+        except Exception as exc:                       # never let a status probe break startup
+            _ENGINE_STATUS = dict(ok=True, messages=[], error=str(exc))
+    return _ENGINE_STATUS
 
 class Handler(BaseHTTPRequestHandler):
     server_version = 'MixerAPI/1'
@@ -316,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts[1:] == ['projects']:
                 return self._send(200, projects.list_projects())
             if parts[1:] == ['startup']:
-                return self._send(200, dict(opened_id=projects.opened_id()))
+                return self._send(200, dict(opened_id=projects.opened_id(), engine=_engine_status()))
             if parts[1:] == ['fx-library']:
                 return self._send(200, session._fx_library())
             if parts[1:] == ['layouts']:

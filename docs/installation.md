@@ -35,8 +35,14 @@ python scripts/setup_skill.py --check
 This verifies:
 - `.venv` Python exists and `numpy`, `scipy`, `soundfile`, `mido` import cleanly.
 - `musicgen_dsp_rs` is installed in `.venv` and reports `musicgen_dsp_rs.version()`.
+- `musicgen_dsp_rs current`: the installed build exports every kernel its source registers. An old build still
+  imports after a `git pull`, and each caller then falls back to numpy (SFZ voices about 4x slower), so rerun
+  `setup_skill.py` when this row fails.
 - `cargo` + `wasm32-unknown-unknown` target are available.
-- `mixer-ui/web/wasm/preview_dsp.wasm` exists and is non-empty.
+- `mixer-ui/web/wasm/preview_dsp.wasm` exists and is non-empty, and is not older than its source
+  (`preview_dsp.wasm current`); an out-of-date build is refused by the mixer, which then previews with Web Audio.
+- The mixer asks the same questions at startup (`scripts/engine_build_check.py`, `GET /api/startup`) and shows a
+  notice when either build is out of date.
 - `sfizz_render` exists in `libs/engine/`.
 - At least one SFZ library exists in `libs/sfz/`.
 

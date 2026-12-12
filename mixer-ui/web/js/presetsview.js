@@ -130,7 +130,7 @@ export function createPresetsView(cb) {
     const ctx = cb.ctx();
     if (ctx.state === 'suspended') await ctx.resume();
     const s = ctx.createBufferSource();
-    s.buffer = lastBuf; s.connect(ctx.destination); s.start();
+    s.buffer = lastBuf; s.connect(ctx.monitor || ctx.destination); s.start();
     s.onended = () => { if (playing === s) { playing = null; drawPlay(); } };
     playing = s; drawPlay();
   }

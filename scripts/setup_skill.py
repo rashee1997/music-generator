@@ -15,6 +15,7 @@ Usage:
   python scripts/setup_skill.py --sfz vsco2_ce,vpo
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -192,6 +193,16 @@ def check_all() -> int:
                               env=env, capture_output=True, text=True)
         record('musicgen_dsp_rs', r_rs.returncode == 0,
                r_rs.stdout.strip() if r_rs.returncode == 0 else 'not installed in .venv')
+        if r_rs.returncode == 0:
+            # an old build imports fine and quietly renders the newer kernels' steps in numpy: compare it with its source
+            probe = ('import json, sys; sys.path.insert(0, sys.argv[1]); import engine_build_check as e; '
+                     'print(json.dumps(e.rust_status()))')
+            r_up = subprocess.run([str(py), '-c', probe, str(SKILL_ROOT / 'scripts')], env=env, capture_output=True, text=True)
+            try:
+                st = json.loads(r_up.stdout.strip().splitlines()[-1])
+                record('musicgen_dsp_rs current', st['ok'], 'every kernel in its source is built' if st['ok'] else st['message'])
+            except (ValueError, IndexError, KeyError):
+                record('musicgen_dsp_rs current', False, (r_up.stderr or r_up.stdout).strip()[-300:] or 'check failed')
     else:
         record('python deps', False, 'no .venv')
         record('musicgen_dsp_rs', False, 'no .venv')
@@ -207,6 +218,11 @@ def check_all() -> int:
 
     record('preview_dsp.wasm', WASM_OUT.is_file() and WASM_OUT.stat().st_size > 0,
            f'{WASM_OUT.stat().st_size} bytes' if WASM_OUT.is_file() else 'missing')
+    if WASM_OUT.is_file():
+        sys.path.insert(0, str(SKILL_ROOT / 'scripts'))
+        import engine_build_check
+        ws = engine_build_check.wasm_status(WASM_OUT)
+        record('preview_dsp.wasm current', ws['ok'], f"ABI {ws['abi_source']}" if ws['ok'] else ws['message'])
 
     exe_name = 'sfizz_render.exe' if os.name == 'nt' else 'sfizz_render'
     hits = sorted(LIBS_ENGINE.rglob(exe_name)) if LIBS_ENGINE.is_dir() else []

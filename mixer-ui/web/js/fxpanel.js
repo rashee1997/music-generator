@@ -280,7 +280,7 @@ export function createFxPanel(el, cb) {
     const ctx = cb.ctx();
     if (ctx.state === 'suspended') await ctx.resume();
     const out = ctx.createGain();
-    out.connect(ctx.destination);
+    out.connect(ctx.monitor || ctx.destination);
     const mk = (buf, on) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = state.loop; g.gain.value = on ? 1 : 0; s.connect(g).connect(out); return { s, g }; };
     const dry = mk(state.dry, state.hearing === 'dry'), wet = mk(state.wet, state.hearing === 'wet');
     const when = ctx.currentTime + 0.02;
