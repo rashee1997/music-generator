@@ -170,10 +170,13 @@ def build(project_dir, hop_s=HOP_S):
     comp_dir = os.path.join(stems_dir, 'components')
     if os.path.isdir(comp_dir):
         comp_manifest = {}
-        cp = os.path.join(comp_dir, 'components.json')
-        if os.path.exists(cp):
-            with open(cp, encoding='utf-8') as fh:
-                comp_manifest = json.load(fh)
+        # env_parts.write_components puts the manifest beside the folder (stems/components.json);
+        # the in-folder path is the legacy fallback
+        for cp in (os.path.join(stems_dir, 'components.json'), os.path.join(comp_dir, 'components.json')):
+            if os.path.exists(cp):
+                with open(cp, encoding='utf-8') as fh:
+                    comp_manifest = json.load(fh)
+                break
         for fn in sorted(os.listdir(comp_dir)):
             if not fn.lower().endswith('.wav'):
                 continue

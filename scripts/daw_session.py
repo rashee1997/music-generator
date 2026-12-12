@@ -21,7 +21,7 @@ What it reads, and what it does when it is missing:
     presets/mix/*.json     the piece's mix: role levels, per-instrument EQ, send by role
     presets/spaces/*.json  the room (name, rt60) - for a comment and the spatial sidecar, never a device
     stems/*.wav + stems.json          audio clips at their real start_s/length_s
-    stems/components/*.wav + components.json   one part per ambience or biome layer, one clip per effects hit
+    stems/components/*.wav + stems/components.json   one part per ambience or biome layer, one clip per effects hit
     out/<project>.wav      the certified master, as a muted reference clip
     metadata.json          title and artist
 
@@ -43,6 +43,15 @@ def _load_json(path):
             return json.load(fh)
     except (OSError, ValueError):
         return None
+
+
+def components_manifest_path(project_dir):
+    """Where components.json lives: beside the wavs' folder (`stems/components.json`, the path
+    env_parts.write_components writes), falling back to the legacy `stems/components/components.json`."""
+    stems_dir = os.path.join(project_dir, 'stems')
+    canonical = os.path.join(stems_dir, 'components.json')
+    legacy = os.path.join(stems_dir, 'components', 'components.json')
+    return canonical if os.path.exists(canonical) else (legacy if os.path.exists(legacy) else canonical)
 
 
 def _tracks(data):
@@ -127,7 +136,7 @@ def read_components(project_dir):
     comp_dir = os.path.join(project_dir, 'stems', 'components')
     if not os.path.isdir(comp_dir):
         return []
-    manifest = _load_json(os.path.join(comp_dir, 'components.json')) or {}
+    manifest = _load_json(components_manifest_path(project_dir)) or {}
     out = []
     for path in sorted(glob.glob(os.path.join(comp_dir, '*.wav'))):
         stem = os.path.splitext(os.path.basename(path))[0]
@@ -333,13 +342,13 @@ def build(project_dir, score=None):
         if comp['kind'] == 'sfx_hit':            # an effects part's hits: one track of clips, as a DAW holds one-shots
             add_track(f"{comp['track'] or 'sfx'} - hits", 'fx', f"sfx:{comp['sfx']}" if comp['sfx'] else 'sfx',
                       audio_ref=dict(path=comp['path'], start_s=comp['start_s'], duration_s=comp['duration_s'],
-                                     rate=comp['rate'], channels=comp['channels'], kind='component'),
+                                     rate=comp['rate'], channels=comp['channels'], kind='component', cname=comp['stem']),
                       spatial=comp['spatial'], comment=f"each hit of {comp['track'] or 'an effects part'} as a clip")
             continue
         label = f"{comp['track'] or 'ambience'} - {comp['name']}"
         add_track(label, 'environment', f"env:{comp['name']}",
                   audio_ref=dict(path=comp['path'], start_s=comp['start_s'], duration_s=comp['duration_s'],
-                                 rate=comp['rate'], channels=comp['channels'], kind='component'),
+                                 rate=comp['rate'], channels=comp['channels'], kind='component', cname=comp['stem']),
                   spatial=comp['spatial'], comment=f"ambi part of {comp['track'] or 'a bed'}"
                                                   + (f" ({comp['kind']})" if comp['kind'] else ''))
     master = read_master(project_dir)

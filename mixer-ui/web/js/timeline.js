@@ -23,6 +23,7 @@
 // the FX tab), double-click opens the part's rack. Both lanes can be hidden from the tool bar.
 
 import { snapBeat } from './beats.js';
+import { stemRgba } from './colors.js';
 import { HOP } from './mess.js';
 import { h } from './strip.js';
 import { editedKeys } from './motion.js';
@@ -467,8 +468,9 @@ export function createTimeline(wrap, cb) {
           const s0 = cm.start_s || 0, s1 = s0 + Math.max(0.2, cm.length_s || 1);
           if (s1 < view.t0 || s0 > view.t1) continue;
           const a = X(s0), b = Math.max(a + 6, X(s1));
-          g.fillStyle = 'rgba(111,124,255,0.12)'; g.fillRect(a, y0 + 2, b - a, hh - 2);
-          g.strokeStyle = 'rgba(143,155,255,0.35)'; g.strokeRect(a + 0.5, y0 + 2.5, b - a - 1, hh - 3);
+          const ckey = cm.stem || `${t.name}__${cm.part}`;   // the component's own generated colour (its stem id)
+          g.fillStyle = stemRgba(ckey, 0.16); g.fillRect(a, y0 + 2, b - a, hh - 2);
+          g.strokeStyle = stemRgba(ckey, 0.55); g.strokeRect(a + 0.5, y0 + 2.5, b - a - 1, hh - 3);
           const spTxt = cm.spatial && cm.spatial.azimuth != null ? ` · ${Math.round(cm.spatial.azimuth)}°` : '';
           g.fillStyle = 'rgba(232,236,247,0.82)'; g.font = '10px system-ui';
           g.fillText(`${cm.part}${spTxt}`, a + 4, y0 + 13, Math.max(0, b - a - 6));

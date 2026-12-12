@@ -59,7 +59,9 @@ export function frames(session, telemetry, valuesOf, ctx, opts = {}) {
     if (path) for (let f = 0; f < n; f++) dist[f] = 20 * Math.log10(directGain(Math.max(0.5, path(f * HOP).distance), law));
     const lvl = new Float32Array(n).fill(-120), band = new Float32Array(n * 8).fill(-120);
     let onsets = [];
-    const tel = telemetry && telemetry.stems && telemetry.stems[t.name];
+    const tel = (telemetry && telemetry.stems && telemetry.stems[t.name])
+      || (telemetry && telemetry.components && t.component && telemetry.components[t.component])
+      || (telemetry && telemetry.components && telemetry.components[t.name]);
     if (tel) {
       const r = Math.max(1, Math.round(HOP / telemetry.hop_s)), sg = tel.stage_gain_db || 0;
       for (let i = 0; i < tel.rms_db.length; i++) {

@@ -20,8 +20,8 @@ import { card, check, db, num, sel, text, undb } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
 import { choose } from './ui.js';
+import { stemColor } from './colors.js';
 
-const COLORS = ['#ff8a5b', '#7aa2ff', '#3ee0a1', '#ffd23f', '#ff6fa8', '#b49cff', '#5bd1ff', '#f5e663', '#8f7aff', '#6fcf97', '#ffb36b', '#9aa7c7'];
 const RINGS = [1, 3, 10, 30, 100];
 const RMAX = 120;
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -66,7 +66,7 @@ export function createAmbienceDesigner(cb) {
     });
   }
   const nameOf = (it, i) => namesList()[i] || String(it.name || it.primitive || it.type || `part_${i + 1}`);
-  const colorOf = (i) => COLORS[i % COLORS.length];
+  const colorOf = (i) => stemColor(`${P && P.name || 'ambience'}__${nameOf(items()[i] || {}, i)}`);   // generated from the part's id: any number of parts, never a list that wraps
   const partIdx = (name) => (R ? R.parts.findIndex((p) => p.name === name) : -1);
   const canon = (it) => { const p = it.primitive || it.type || 'noise_bed'; return cat.primitives[p] ? p : cat.aliases[p] || p; };
 

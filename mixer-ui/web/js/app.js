@@ -3,6 +3,7 @@
 // real thing. Nothing here decides a sound: it previews, measures and forwards.
 
 import { api } from './api.js';
+import { stemColor } from './colors.js';
 import { AudioEngine } from './audio.js';
 import { createClock, pitchName } from './beats.js';
 import { createMixerView, drawMeter, stepMeter } from './mixerview.js';
@@ -39,7 +40,9 @@ import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
-const colorOf = (t) => ROLE_COLOR[t.role] || '#c9d1e6';
+const colorOf = (t) => (t.role === 'environment' || t.component)
+  ? stemColor(t.component || t.name)                                     // ambience: generated per stem, any stem count
+  : (ROLE_COLOR[t.role] || '#c9d1e6');
 const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg', 'library_profile', 'input_dryness'];
 
 const st = {

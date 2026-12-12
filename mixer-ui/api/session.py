@@ -252,7 +252,11 @@ def _session(pid, pdir, score):
         except Exception:
             pass
         stems_meta = _load_json(os.path.join(pdir, 'stems', 'stems.json'), {}) or {}
-        comp_meta = _load_json(os.path.join(pdir, 'stems', 'components', 'components.json'), {}) or {}
+        # env_parts.write_components puts the manifest beside the folder (stems/components.json);
+        # the in-folder path is the legacy fallback
+        _comp_canonical = os.path.join(pdir, 'stems', 'components.json')
+        _comp_legacy = os.path.join(pdir, 'stems', 'components', 'components.json')
+        comp_meta = _load_json(_comp_canonical if os.path.exists(_comp_canonical) else _comp_legacy, {}) or {}
         comp_by_track = {}
         for cname, cm in comp_meta.items():
             if not isinstance(cm, dict) or not cm.get('track'):
@@ -343,6 +347,24 @@ def _session(pid, pdir, score):
             hum_cfg = {k: raw_tr[k] for k in ('humanize', 'swing', 'pocket', 'ensemble', 'coupling') if k in raw_tr}
             traj_raw = ((pre.get('spatial') or {}).get('trajectory') or raw_tr.get('trajectory'))
             track_comps = sorted(comp_by_track.get(tname, []), key=lambda c: (c['start_s'], c['part']))
+            comp_id = None
+            for a in (tr.get('audio') or []):
+                if isinstance(a, dict) and a.get('kind') == 'component' and a.get('cname'):
+                    comp_id = a['cname']
+                    break
+            # daw_session builds one track per manifest component ("<track> - <part>", with the component's own
+            # audio ref carrying its stem as cname). The manifest is keyed by the parent track, so look that
+            # track up in the manifest's own terms: a component lane gets exactly its own component, while the
+            # parent stem track keeps the full list (existing behaviour for projects with no component tracks).
+            # No match (part-string differs or absent from the manifest) invents nothing: the lane keeps its
+            # telemetry identity via comp_id and stays without a component block or a synthesized note.
+            if comp_id and not track_comps and comp_id in comp_meta and isinstance(comp_meta.get(comp_id), dict):
+                cm = comp_meta[comp_id]
+                track_comps = [dict(
+                    stem=comp_id, part=cm.get('part') or comp_id, kind=cm.get('kind') or 'component',
+                    start_s=float(cm.get('start_s', 0.0)), length_s=float(cm.get('length_s') or 0.0),
+                    spatial=cm.get('spatial'), placed=cm.get('placed'),
+                    url=f'/api/project/{pid}/component/{comp_id}.wav')]
             if not notes and (inst.lower().startswith('env:') or tr.get('role') in ('environment', 'ambience')):
                 if track_comps:
                     for ci, cm in enumerate(track_comps):
@@ -374,7 +396,7 @@ def _session(pid, pdir, score):
                 fx_mix=_resolved_chain(named_fx, warnings, f'mix.fx.{inst_key}'),
                 fx_mix_raw=named_fx,
                 duck_by=pre.get('duck_by'), duck_db=pre.get('duck_db'),
-                notes=notes, stem=stem, audio=audio, components=track_comps))
+                notes=notes, stem=stem, audio=audio, components=track_comps, component=comp_id))
         dyn = []
         dyn_beats = []
         for pt in score.get('dynamics') or []:
