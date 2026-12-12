@@ -47,16 +47,35 @@ export function createRoomDesigner(cb) {
     }
     return out;
   };
+  // A scene's room is the room before it with the scene's space_overrides on top, scene after scene, exactly as
+  // hoa.HoaBus._states builds it (its overrides are reflections-level: geometry, late, ...). Scenes are taken in
+  // the order they are listed, which is their order in time in every shipped space.
+  const reflAt = (upto) => {
+    let r = clone((P && P.reflections) || {});
+    for (let i = 0; i <= upto; i++) r = deepMerge(r, ((P.scenes || [])[i] || {}).space_overrides || {});
+    return r;
+  };
   const effectivePreset = () => {
     if (!P || focusScene == null || !P.scenes || !P.scenes[focusScene]) return P;
-    const ov = P.scenes[focusScene].space_overrides || {};
-    const merged = deepMerge(P, ov);
-    // hoa.HoaBus._states merges top-level geometry/late into reflections if placed at top level of space_overrides
-    if (ov.geometry) (merged.reflections || (merged.reflections = {})).geometry = deepMerge((P.reflections || {}).geometry || {}, ov.geometry);
-    if (ov.late) (merged.reflections || (merged.reflections = {})).late = deepMerge((P.reflections || {}).late || {}, ov.late);
+    const merged = clone(P);
+    merged.reflections = reflAt(focusScene);
     return merged;
   };
-  const geom = () => { const ep = effectivePreset(); return (ep && ep.reflections && ep.reflections.geometry) || null; };
+  // the geometry the panels edit: the base room's, or (in a scene the user opened for editing) the scene's own copy
+  const sceneOwn = new Set();
+  const sceneGeom = () => (focusScene != null && sceneOwn.has(focusScene) ? ((P.scenes[focusScene] || {}).space_overrides || {}).geometry || null : null);
+  const geom = () => {
+    if (focusScene != null) return sceneGeom() || ((effectivePreset() || {}).reflections || {}).geometry || null;
+    return (P && P.reflections && P.reflections.geometry) || null;
+  };
+  // give scene i a room of its own to edit: the room it hears now, written whole into its space_overrides.geometry
+  // (idempotent: a full copy merged over the room before it is the same room)
+  const ownScene = (i) => {
+    const sc = P.scenes[i], ov = sc.space_overrides || (sc.space_overrides = {});
+    const before = i > 0 ? reflAt(i - 1).geometry : (P.reflections || {}).geometry;
+    ov.geometry = deepMerge(before || {}, ov.geometry || {});
+    sceneOwn.add(i);
+  };
   const view = {
     el, label: 'Room', noun: 'Room', hint: 'Design a space: its box, materials and decay, worked out and heard through the engine',
     title: () => (P ? P.name || 'new room' : ''),
@@ -72,7 +91,7 @@ export function createRoomDesigner(cb) {
     },
     hide() { stop(); },
     revert() { if (saved) { P = JSON.parse(saved); changed(true); } },
-    reset() { stop(); cat = null; P = null; saved = null; A = null; openedAs = null; focusScene = null; sig = 'clap'; stemTrack = ''; selFace = null; overlay = null; },
+    reset() { sceneOwn.clear(); stop(); cat = null; P = null; saved = null; A = null; openedAs = null; focusScene = null; sig = 'clap'; stemTrack = ''; selFace = null; overlay = null; },
     save,
     onKey(e) { if (e.code === 'Space') { e.preventDefault(); playing ? stop() : hear(); } },
   };
@@ -90,6 +109,7 @@ export function createRoomDesigner(cb) {
   async function begin(body, quiet) {
     if (!quiet && !(await cb.guard('Open another room anyway?'))) return;
     const r = await api.room.start(cb.pid(), body);
+    sceneOwn.clear();
     P = r.preset; note = r.note || '';
     const s = cat.spaces.find((x) => x.name === body.from);
     if (s && s.origin === 'shipped') {                          // a shipped room is copied under a name of its own
@@ -209,8 +229,9 @@ export function createRoomDesigner(cb) {
       }, `${idx + 1}: ${(sc.anchor && sc.anchor.section) || sc.label || `scene ${idx + 1}`}`)),
       h('button', { class: 'ds-x', title: 'Add a dynamic room scene for a section', onclick: () => {
         if (!P.scenes) P.scenes = [];
-        P.scenes.push({ anchor: { section: `scene_${P.scenes.length + 1}` }, transition_s: 2.0, space_overrides: { room: { rt60: (P.room || {}).rt60 || 1.2 } } });
+        P.scenes.push({ anchor: { section: `scene_${P.scenes.length + 1}` }, transition_s: 2.0, space_overrides: {} });
         focusScene = P.scenes.length - 1;
+        ownScene(focusScene);                     // a new scene starts as a copy of the room before it, ready to change
         changed(true);
       } }, '+ Add scene'));
     const phys = isPhys(geom());
@@ -260,7 +281,7 @@ export function createRoomDesigner(cb) {
       ...A.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p)),
       ...A.warnings.map((w) => h('div', { class: 'ds-r' }, '⚠ ', w, /declares .* but Eyring/.test(w) && (A.geometry || {}).eyring_mid
         ? h('button', { class: 'ds-x', title: 'Write the room\'s own decay into room.rt60', onclick: () => { (P.room || (P.room = {})).rt60 = +(PG() ? A.geometry.traced_mid : A.geometry.eyring_mid).toFixed(2); changed(true); } }, PG() ? 'Use the traced value' : 'Use the Eyring value') : '')),
-      PG() && A.geometry.agreement && Math.abs(A.geometry.agreement - 1) > 0.15 && !A.warnings.some((w) => /declares .* but Eyring/.test(w)) ? h('div', { class: 'ds-r' }, `⚠ room.rt60 (${(P.room || {}).rt60} s) is not the traced ${A.geometry.traced_mid} s of this room`,
+      focusScene == null && PG() && A.geometry.agreement && Math.abs(A.geometry.agreement - 1) > 0.15 && !A.warnings.some((w) => /declares .* but Eyring/.test(w)) ? h('div', { class: 'ds-r' }, `⚠ room.rt60 (${(P.room || {}).rt60} s) is not the traced ${A.geometry.traced_mid} s of this room`,
         h('button', { class: 'ds-x', onclick: () => { (P.room || (P.room = {})).rt60 = +A.geometry.traced_mid.toFixed(2); changed(true); } }, 'Use the traced value')) : '',
       !A.problems.length && !A.warnings.length ? h('div', { class: 'ds-ok' }, '✓ One room: the declared decay agrees with its own box') : '');
   }
@@ -358,7 +379,7 @@ export function createRoomDesigner(cb) {
   function bindDrag(cv, which) {
     cv.addEventListener('pointerdown', (e) => {
       const G = geom(), T = which === 'plan' ? planT : secT;
-      if (!G || !T) return;
+      if (!G || !T || (focusScene != null && !sceneOwn.has(focusScene))) return;   // a scene's room is edited once opened
       const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = srcPos(G);
       const near = (px, py, d = 11) => Math.hypot(px - x, py - y) < d;
       if (which === 'plan') {
@@ -536,7 +557,9 @@ export function createRoomDesigner(cb) {
   function syncRight() { clearTimeout(syncRight.t); syncRight.t = setTimeout(drawRight, 120); }
   function drawRight() {
     if (!P) { right.replaceChildren(); return; }
-    const G = geom(), room = P.room || (P.room = {});
+    const inScene = focusScene != null && P.scenes && P.scenes[focusScene];
+    const sceneLocked = inScene && !sceneOwn.has(focusScene) && geom();
+    const G = sceneLocked ? null : geom(), room = P.room || (P.room = {});
     // a space with no reflections block gets one only when something is put in it (a box, a late field)
     const refl = P.reflections || new Proxy({}, { set: (o, k, v) => { P.reflections = o; o[k] = v; return true; } });
     const ch = () => changed(), chR = () => changed(true);
@@ -546,7 +569,17 @@ export function createRoomDesigner(cb) {
       { after: absorbSpark((setMat.surfaces || {})[(G.materials || {})[surf] || dflt]), title: `What the ${surf} is made of (absorption per octave, ${setMat.bands_hz.join(', ')} Hz)` });
     const late = refl.late;
     const phys = isPhys(G);
+    const scName = inScene ? ((P.scenes[focusScene].anchor || {}).section || P.scenes[focusScene].label || `scene ${focusScene + 1}`) : '';
+    const sceneCard = inScene ? card(`Scene ${focusScene + 1}: ${scName}`, sceneLocked ? [
+      h('div', { class: 'note' }, `This room file holds more than one room: the base room, then one per scene. Scene ${focusScene + 1} hears the room before it with its own changes on top (${Object.keys((P.scenes[focusScene].space_overrides || {}).geometry || {}).join(', ') || 'no geometry changes yet'}). The views show that room.`),
+      h('button', { class: 'primary', onclick: () => { ownScene(focusScene); changed(true); } }, `Edit scene ${focusScene + 1}'s room`),
+      h('div', { class: 'note' }, 'Its shape, size, materials, physics and coupled rooms then change for this scene only; the base room stays as it is. The scene crossfades into its room over its transition at the section it is anchored to (on the binaural and ambisonic routes; the stereo bus plays the base room).'),
+    ] : [
+      h('div', { class: 'note' }, `Editing scene ${focusScene + 1}'s own room (space_overrides.geometry). The base room is unchanged; pick "Base room" above to edit it.`),
+      h('button', { class: 'ds-x', title: 'Drop this scene\'s room changes: it hears the room before it again', onclick: () => { delete P.scenes[focusScene].space_overrides.geometry; sceneOwn.delete(focusScene); changed(true); } }, 'Reset to the room before it'),
+    ], { badge: sceneLocked ? 'view' : 'editing' }) : '';
     const cards = [
+      sceneCard,
       card('Identity', [
         text('Name', () => P.name, (v) => { P.name = v.trim(); cb.update(); }, { placeholder: 'lowercase_name', title: 'presets/spaces/<name>.json; the score names it as its space' }),
         text('Character', () => P.character, (v) => { P.character = v; cb.update(); clearTimeout(timer); timer = setTimeout(analyze, 400); }, { rows: 3, placeholder: 'One sentence on the place (the project gate requires it)' }),
@@ -560,7 +593,7 @@ export function createRoomDesigner(cb) {
         matPick('floor', 'wood'), matPick('ceiling', 'plaster'), matPick('walls', 'plaster'),
         h('button', { class: 'primary', title: 'Same box, on the physical engine: built materials, any shape, a ray-traced decay, coupled rooms and surreal physics', onclick: () => { G.engine = 'physical'; chR(); } }, 'Move to the physical engine'),
         h('button', { class: 'ds-x', title: 'Remove the box: the room falls back to four fixed taps and a noise tail', onclick: () => { delete refl.geometry; chR(); } }, 'Remove the box')], { badge: 'geometry' })
-        : card('Box', [h('div', { class: 'note' }, (P.room || {}).ir ? 'This room is a measured impulse response (room.ir): its decay is the recording.' : 'This space has no geometry: its early sound is four fixed taps and its tail a noise decay from room.rt60.'),
+        : sceneLocked ? '' : card('Box', [h('div', { class: 'note' }, (P.room || {}).ir ? 'This room is a measured impulse response (room.ir): its decay is the recording.' : 'This space has no geometry: its early sound is four fixed taps and its tail a noise decay from room.rt60.'),
           h('button', { onclick: () => { refl.geometry = { width_m: 10, depth_m: 12, height_m: 4, listener: { x: 5, y: 4, z: 1.2 }, materials: { floor: 'wood', ceiling: 'plaster', walls: 'plaster' }, material_set: 'room_materials', max_order: 2, max_taps: 10, min_level_db: -32, absorbers: [] }; chR(); } }, 'Give it a box')]),
       G && !phys ? card('Absorbers', [
         ...(G.absorbers || []).map((a, i) => h('div', { class: 'rd-abrow' },
@@ -579,7 +612,7 @@ export function createRoomDesigner(cb) {
         num('Source distance', () => src.distance, (v) => { src.distance = v; ch(); }, { min: 0.3, max: 80, step: 0.1, unit: 'm' })]) : '',
       card('Declared decay (the stereo bus)', [
         num('rt60', () => room.rt60, (v) => { room.rt60 = v; ch(); }, { min: 0.05, max: 30, step: 0.01, unit: 's', slider: true, title: 'room.rt60: the decay the shared return is built from' }),
-        A && A.geometry ? (PG() ? h('button', { class: 'ds-x', onclick: () => { room.rt60 = +A.geometry.traced_mid.toFixed(2); chR(); } }, `= traced ${A.geometry.traced_mid} s`)
+        A && A.geometry && focusScene == null ? (PG() ? h('button', { class: 'ds-x', onclick: () => { room.rt60 = +A.geometry.traced_mid.toFixed(2); chR(); } }, `= traced ${A.geometry.traced_mid} s`)
           : h('button', { class: 'ds-x', onclick: () => { room.rt60 = +A.geometry.eyring_mid.toFixed(2); chR(); } }, `= Eyring ${A.geometry.eyring_mid} s`)) : '',
         num('Pre-delay', () => room.pre_delay_ms, (v) => { room.pre_delay_ms = v; ch(); }, { min: 0, max: 200, step: 1, unit: 'ms' }),
         num('HF decay', () => room.hf_decay, (v) => { room.hf_decay = v; ch(); }, { min: 0.05, max: 1.5, step: 0.01, title: 'How much faster the highs die than the lows (1 = the same)' }),
@@ -609,7 +642,7 @@ export function createRoomDesigner(cb) {
         check('spots through the head', () => !!(P.binaural || {}).spot, (v) => { (P.binaural || (P.binaural = {})).spot = v; ch(); })], { closed: true }),
       card(`Scenes (${(P.scenes || []).length})`, [h('div', { class: 'note' }, 'Dynamic rooms: one space JSON can change per section via space_overrides. Select a scene above to preview and hear its merged acoustics.'),
         ...(focusScene != null && P.scenes && P.scenes[focusScene] ? [h('div', { class: 'ds-h' }, `Scene ${focusScene + 1} (${(P.scenes[focusScene].anchor && P.scenes[focusScene].anchor.section) || 'override'})`,
-          h('button', { class: 'ds-x', style: 'margin-left:8px', onclick: () => { P.scenes.splice(focusScene, 1); focusScene = null; changed(true); } }, '× Remove')),
+          h('button', { class: 'ds-x', style: 'margin-left:8px', onclick: () => { P.scenes.splice(focusScene, 1); focusScene = null; sceneOwn.clear(); changed(true); } }, '× Remove')),
         treeForm(P.scenes[focusScene], { onChange: ch, openDepth: 2 })] : []),
         h('div', { class: 'ds-h' }, 'All scenes'), treeForm(P.scenes || (P.scenes = []), { onChange: ch, openDepth: 0 })], { closed: focusScene == null && !(P.scenes && P.scenes.length), badge: focusScene != null ? `scene ${focusScene + 1}` : '' }),
       card('Raw JSON', [rawJson()], { closed: true }),

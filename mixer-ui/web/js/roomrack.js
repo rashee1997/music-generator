@@ -201,7 +201,9 @@ export function shapeModule(G, S, on) {
     G.shape = v; G.engine = 'physical';
     Object.assign(G, S.shapes[v].keys);
     if (v === 'polyhedron' && !G.vertices) G.vertices = [[0, 0, 0], [10, 0, 0], [5, 9, 0], [0, 0, 6], [10, 0, 6], [5, 9, 6], [5, 3, 10]];
-    delete G.listener;
+    // null, not deleted: a scene's room is merged over the room before it, so a missing key would bring the old
+    // listener back; null puts the listener at the new room's default place (geometry.Room.listener)
+    G.listener = null;
     on.rebuild();
   };
   const dims = Object.keys((S.shapes[shape] || {}).keys || {}).map((k) => kb(G, k, S.dims[k], { def: S.shapes[shape].keys[k], step: k === 'segments' ? 1 : undefined, live: on.live, final: on.final,
@@ -215,7 +217,7 @@ function vertexEditor(G, on) {
   ta.addEventListener('keydown', (e) => e.stopPropagation());
   ta.addEventListener('change', () => {
     const v = ta.value.split('\n').map((l) => l.split(/[ ,]+/).filter(Boolean).map(Number)).filter((p) => p.length === 3 && p.every(Number.isFinite));
-    if (v.length >= 4) { G.vertices = v; delete G.listener; on.rebuild(); } else ta.classList.add('bad');
+    if (v.length >= 4) { G.vertices = v; G.listener = null; on.rebuild(); } else ta.classList.add('bad');
   });
   return h('div', {}, h('div', { class: 'sk-gt' }, 'Points of the hull (x, y, z in m, one per line): the room is the smallest convex shape around them'), ta);
 }
