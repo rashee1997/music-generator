@@ -4,10 +4,53 @@
 # GNU Affero General Public License as published by the Free Software Foundation, either version 3
 # of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-"""Seeded noise: smooth, 1/f^beta fractal, and the one drift curve a whole piece shares."""
+"""Seeded noise: smooth, 1/f^beta fractal, and the one drift curve a whole piece shares.
+
+The FFT shaping and the Gaussian convolution run in Rust when the extension is
+built (``musicgen_dsp_rs``); the white draw stays here (numpy PCG64), so a seeded
+score draws the same numbers either way. ``MUSICGEN_NO_RUST=1`` forces Python.
+"""
+import os
+
 import numpy as np
 
 from .config import PRESETS, TIMING
+
+try:
+    if os.environ.get('MUSICGEN_NO_RUST'):
+        raise ImportError('rust disabled')
+    import musicgen_dsp_rs as _ext
+    _HAVE_RUST = hasattr(_ext, 'fractal_shape_f64')
+except Exception:
+    _ext = None
+    _HAVE_RUST = False
+
+
+def have_rust():
+    """True when the Rust humanize kernels are available."""
+    return bool(_HAVE_RUST)
+
+
+def _rust_fractal(w, beta, fc, highpass):
+    """Rust fractal shaping of one white draw, or None when unavailable."""
+    if not _HAVE_RUST:
+        return None
+    try:
+        return _ext.fractal_shape_f64(np.ascontiguousarray(w, dtype=np.float64), float(beta),
+                                      float(fc or 0.0), bool(highpass))
+    except Exception:
+        return None
+
+
+def _rust_smooth(w, kernel, n, offset):
+    """Rust Gaussian convolution + normalise, or None when unavailable."""
+    if not _HAVE_RUST or not hasattr(_ext, 'smooth_conv_f64'):
+        return None
+    try:
+        return _ext.smooth_conv_f64(np.ascontiguousarray(w, dtype=np.float64),
+                                   np.ascontiguousarray(kernel, dtype=np.float64), int(n), int(offset))
+    except Exception:
+        return None
 
 
 def _smooth_noise(rng, n, corr):
@@ -16,7 +59,11 @@ def _smooth_noise(rng, n, corr):
         return np.zeros(0)
     w = rng.standard_normal(n + int(corr) * 6)
     k = np.exp(-0.5 * (np.arange(-3 * int(corr) - 1, 3 * int(corr) + 2) / max(corr, 1)) ** 2)
-    y = np.convolve(w, k / k.sum(), mode='same')[int(corr) * 3:int(corr) * 3 + n]
+    kn = k / k.sum()
+    _r = _rust_smooth(w, kn, n, int(corr) * 3)
+    if _r is not None:
+        return np.asarray(_r, dtype=float)
+    y = np.convolve(w, kn, mode='same')[int(corr) * 3:int(corr) * 3 + n]
     s = y.std()
     return (y - y.mean()) / (s if s > 1e-9 else 1.0)
 
@@ -36,6 +83,9 @@ def _fractal_noise(rng, n, beta=0.85, fc=None, highpass=False):
     if n < 3:
         return np.zeros(n)
     w = rng.standard_normal(n)
+    _r = _rust_fractal(w, beta, fc, highpass)
+    if _r is not None:
+        return np.asarray(_r, dtype=float)
     spec = np.fft.rfft(w)
     f = np.fft.rfftfreq(n)
     f = np.where(f <= 0.0, 1.0 / n, f)

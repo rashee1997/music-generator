@@ -7,6 +7,7 @@
 use pyo3::prelude::*;
 
 pub mod hoa;
+pub mod humanize;
 pub mod iir;
 pub mod mix_fx;
 pub mod ola;
@@ -59,6 +60,10 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(stats::absolute_peak, m)?)?;
     m.add_function(wrap_pyfunction!(stats::envelope, m)?)?;
     m.add_function(wrap_pyfunction!(stats::telemetry_frames, m)?)?;
+    m.add_function(wrap_pyfunction!(humanize::fractal_shape_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(humanize::smooth_conv_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(humanize::layer_coverage_counts, m)?)?;
+    m.add_function(wrap_pyfunction!(humanize::velocity_spread_f64, m)?)?;
     m.add_function(wrap_pyfunction!(waveguide::kl_waveguide, m)?)?;
     m.add_function(wrap_pyfunction!(waveguide::wg_string_f64, m)?)?;
     m.add_class::<stream::BinauralStream>()?;

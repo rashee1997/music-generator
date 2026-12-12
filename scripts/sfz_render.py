@@ -23,6 +23,8 @@ A track plays through SFZ when its instrument is "sfz:<library>/<patch>", or its
             "cc": "expression",            # which controller carries the dynamics curve: expression (CC11), volume (CC7), modwheel (CC1), none
             "note_dyn": {"hold_decay_db": 1.5, "release_db": 2.5, "release_s": 0.12},   # per-note arch on a monophonic line; false to switch off
             "controls": {"21": 50},        # constant controllers sent at t=0 (e.g. the library's own vibrato knob)
+            "bend_wander_cents": 0.0,      # per-note pitch-bend wander sigma (cents); 0 = off. Mono lines only (MIDI bend is per-channel)
+            "bend_wander_seed": 1234,     # seed for the wander draw, so the same score renders the same wander
             "keyswitches": {"pizz": 36},   # articulation name (a note's "art") -> key-switch note, for KS patches
             "legato_overlap_s": 0.04,      # legato patches: each note ends this long after the next starts
             "tail_s": 3.0,                 # room for the release to ring out
@@ -129,6 +131,31 @@ def note_arch(ev, ends, cfg, times):
     return a
 
 
+BEND_WANDER_KEYS = ('bend_wander_cents', 'bend_wander_seed')
+
+
+def _bend_units(cents):
+    """Cents -> pretty_midi pitch-bend units (+-200 cents = +-8192)."""
+    return int(np.clip(round(float(cents) / 200.0 * 8192.0), -8192, 8191))
+
+
+def _bend_wander(n, sigma_cents, seed):
+    """Deterministic per-note bend wander (cents), unit-variance shaped, clipped at 3 sigma.
+
+    A recorded library's vibrato is baked into every take, so two written notes at the
+    same pitch are byte-identical. This is the honest stand-in the engine can offer
+    without a second take: a small intonation wander per onset (the humanizer's own
+    ``tune_drift_cents`` already does this at phrase level; this adds note level).
+    It is a *detune* wander, not a vibrato LFO -- said, not faked.
+    """
+    n = int(n)
+    if n <= 0 or not sigma_cents:
+        return np.zeros(n)
+    rng = np.random.default_rng(int(seed) if seed is not None else 1234)
+    w = rng.standard_normal(n) * float(sigma_cents)
+    return np.clip(w, -3.0 * float(sigma_cents), 3.0 * float(sigma_cents))
+
+
 class SfzUnavailable(RuntimeError):
     """The library, patch or engine is missing. The message says the command that fixes it."""
 
@@ -200,6 +227,10 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
                 slurred_in[b_i] = True
                 slur_next[a_i] = b_i
     pm._slur_onsets = []
+    # Per-note bend wander (mono lines only: pitch bend is a channel, not a voice, so a
+    # chord would bend its ringing notes too). Deterministic in ev order.
+    _bw_sigma = float(blk.get('bend_wander_cents', 0.0) or 0.0)
+    _bw = _bend_wander(len(ev), _bw_sigma, blk.get('bend_wander_seed', 1234)) if _bw_sigma > 0 and _is_mono(ev) else np.zeros(len(ev))
     ends = []                                                            # the off actually sent per note (after legato/trims)
     for j, e in enumerate(ev):
         off = float(offs[j])
@@ -225,9 +256,17 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0):
             last_art = art
         vel = float(e['v']) * (soft_v if slurred_in[j] else 1.0)
         kw_note = e.get('kw') if isinstance(e.get('kw'), dict) else {}
-        if kw_note.get('bend_cents'):
-            bc = float(kw_note['bend_cents'])
-            inst.pitch_bends.append(pretty_midi.PitchBend(int(np.clip(round(bc / 200.0 * 8192.0), -8192, 8191)), float(e['t'])))
+        # Total static bend: the humanizer's intonation ('c' cents, phrase drift + just
+        # intonation + high-sharp) reaches sfizz here; sfz_py already read 'c' itself,
+        # the binary path dropped it. Plus any explicit kw bend and the note wander.
+        _bc_total = float(e.get('c', 0.0) or 0.0) + float(kw_note.get('bend_cents', 0.0) or 0.0) + float(_bw[j])
+        if _bc_total:
+            inst.pitch_bends.append(pretty_midi.PitchBend(_bend_units(_bc_total), float(e['t'])))
+        _gl = float(e.get('gl', 0.0) or 0.0)
+        if _gl:
+            _gs = float(np.clip(float(e.get('gs', 0.14) or 0.14), 0.02, 0.5))
+            for _k in range(5):
+                inst.pitch_bends.append(pretty_midi.PitchBend(_bend_units(_bc_total - _gl * (1.0 - _k / 4.0)), float(e['t']) + _k * _gs / 4.0))
         if kw_note.get('cc11') is not None:
             inst.control_changes.append(pretty_midi.ControlChange(11, int(np.clip(round(float(kw_note['cc11'])), 1, 127)), float(e['t'])))
         if slurred_in[j]:

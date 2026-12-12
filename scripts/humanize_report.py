@@ -59,7 +59,13 @@ def events_of(score, tm):
                 continue
             notes.append(dict(n, p=int(p)))
         try:
-            ev = hz.humanize_track(notes, tm, tr.get('humanize', cfg), role=role or 'chord', seed=score.get('seed', 1),
+            _inst = str(tr.get('instrument') or '')
+            try:
+                _icfg = presets.find_instrument(_inst) or presets.find_instrument(_inst.lower().strip().replace(' ', '_').replace('-', '_'))
+            except Exception:
+                _icfg = None
+            _hcfg, _hsrc = hz.resolve_track(tr.get('humanize'), (_icfg or {}).get('humanize'), cfg)
+            ev = hz.humanize_track(notes, tm, _hcfg, role=role or 'chord', seed=score.get('seed', 1),
                                    ts=tuple(ts), swing=swing, articulation=_articulation(tr), instrument=inst,
                                    part=name)
         except Exception as ex:                     # a part the score wrote badly must not hide the others

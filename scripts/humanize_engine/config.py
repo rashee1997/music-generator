@@ -149,3 +149,33 @@ def resolve(cfg):
         raise ValueError(f"humanize: unknown key(s) {', '.join(unknown)}; known: {', '.join(sorted(HUMANIZE_KEYS))}")
     c.update({k: v for k, v in cfg.items() if k != 'preset'})
     return c
+
+
+def resolve_track(track_cfg, preset_cfg, score_cfg):
+    """Which humanize config one track actually plays, and where it came from.
+
+    Priority is track > instrument preset > score. Before this helper the renderer only
+    read ``track.get('humanize', score_cfg)``, so every instrument preset that declared
+    its own ``humanize`` block (over a hundred in the example projects) was dead JSON:
+    every track silently played the score default.
+
+    Merge rule (deliberately narrow, so a preset that names its own base keeps it):
+    a track config wins outright. Otherwise a preset config wins, except when it is a
+    bare dict with no ``preset`` key and the score is set -- then the score is its base
+    (a string score becomes ``{'preset': score}`` under the preset keys). A preset
+    that already names ``preset`` (the common ``{'preset': 'natural', ...}`` shape)
+    is used exactly as written.
+
+    Returns ``(cfg, source)`` where source is 'track', 'preset', 'preset+score' or
+    'score'. ``cfg`` is passed unchanged to :func:`resolve` by the caller.
+    """
+    if track_cfg is not None:
+        return track_cfg, 'track'
+    if preset_cfg is not None:
+        if isinstance(preset_cfg, dict) and 'preset' not in preset_cfg and score_cfg is not None:
+            if isinstance(score_cfg, str):
+                return dict({'preset': score_cfg}, **preset_cfg), 'preset+score'
+            if isinstance(score_cfg, dict):
+                return dict(score_cfg, **preset_cfg), 'preset+score'
+        return preset_cfg, 'preset'
+    return score_cfg, 'score'

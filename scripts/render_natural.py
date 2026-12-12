@@ -133,6 +133,32 @@ def _name(inst):
     return str(inst).lower().strip().replace(' ', '_').replace('-', '_')
 
 
+def _inst_cfg_for(tr):
+    """The instrument preset for a track, or None (never raises; a missing preset is the score's problem)."""
+    raw = str((tr or {}).get('instrument', 'piano'))
+    try:
+        return presets.find_instrument(raw) or presets.find_instrument(_name(raw))
+    except Exception:
+        return None
+
+
+def _humanize_cfg_for(tr, inst_cfg, score_cfg):
+    """(cfg, source) for one track: track > instrument preset > score (humanize_engine.config.resolve_track).
+
+    Before this, every call site read ``tr.get('humanize', cfg)`` and an instrument
+    preset's own ``humanize`` block was never consulted.
+    """
+    return hz.resolve_track((tr or {}).get('humanize'), (inst_cfg or {}).get('humanize'), score_cfg)
+
+
+def _humanize_and_record(tr, inst_cfg, notes, tm, cfg, role, seed, ts, swing, **kw):
+    """Humanize one track with its resolved config and record the stats under the same config."""
+    hcfg, hsrc = _humanize_cfg_for(tr, inst_cfg, cfg)
+    ev = hz.humanize_track(notes, tm, hcfg, role=role, seed=seed, ts=tuple(ts), swing=swing, **kw)
+    _record(tr.get('name', kw.get('part', 'track')), **hz.event_stats(ev, tm, hcfg), humanize_source=hsrc)
+    return ev
+
+
 def lvl2cc(level):
     """linear 0..1 loudness (1 = 0 dB) -> CC11 value. TinySoundFont maps expression ~quadratically."""
     level = float(np.clip(level, 0.0, 1.0))
@@ -689,11 +715,12 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
     # The preset's articulation is passed here exactly as the GM path passes it: without it every held note took
     # the role's default gate (0.90 for bass, 0.95 for chord), so an SFZ string note was cut 5-10% short and the
     # piece's last note died 0.5-1.7 s before its written end (stem.edge, stem.dropout on all four string parts).
-    ev = hz.humanize_track(notes, tm, tr.get('humanize', cfg), role=role, seed=seed, ts=tuple(ts), swing=swing,
+    _hcfg, _hsrc = _humanize_cfg_for(tr, inst_cfg, cfg)
+    ev = hz.humanize_track(notes, tm, _hcfg, role=role, seed=seed, ts=tuple(ts), swing=swing,
                            swing_unit=_swing_unit(tr, notes, swing), strum_dir=tr.get('strum', 'alt'),
                            articulation=(tr.get('articulation') or (inst_cfg or {}).get('articulation')),
                            part=name)
-    _record(name, **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
+    _record(name, **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
     track_dyn = tr.get('dynamics')
 
     _g_pts, _t_pts = curve_arrays(global_dyn), curve_arrays(track_dyn)      # built once, not per call
@@ -980,11 +1007,12 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         name = tr.get('name', p['name'])
         role = tr.get('role', 'melody')
         snotes = [dict(n) for n in tr.get('notes', [])]
-        ev = hz.humanize_track(snotes, tm, tr.get('humanize', cfg), role=role,
+        _hcfg, _hsrc = _humanize_cfg_for(tr, p, cfg)
+        ev = hz.humanize_track(snotes, tm, _hcfg, role=role,
                                seed=seed, ts=tuple(ts), swing=swing, swing_unit=_swing_unit(tr, snotes, swing),
                                strum_dir=tr.get('strum', 'alt'), part=name,
                                articulation=(tr.get('articulation') or p.get('articulation')))
-        _record(name, **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
+        _record(name, **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
         # the same declaration the bank path reads, resolved for a model: takes of the strike and joined notes, and
         # what this model cannot do at all (a recorded key-off, microphone positions) said rather than faked
         perf = bank_performance.for_model(tr, p)
@@ -997,10 +1025,11 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         inst_obj = ci.load_instrument(path)
         role = tr.get('role', 'melody')
         cnotes = [dict(n) for n in tr.get('notes', [])]
-        ev = hz.humanize_track(cnotes, tm, tr.get('humanize', cfg), role=role,
+        _hcfg, _hsrc = _humanize_cfg_for(tr, None, cfg)
+        ev = hz.humanize_track(cnotes, tm, _hcfg, role=role,
                                seed=seed, ts=tuple(ts), swing=swing, swing_unit=_swing_unit(tr, cnotes, swing),
                                strum_dir=tr.get('strum', 'alt'), part=tr.get('name', 'clone'))
-        _record(tr.get('name', 'clone'), **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
+        _record(tr.get('name', 'clone'), **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
         return ci.render_events(inst_obj, ev)
     if raw_inst.startswith('audio:'):                      # a recorded file the user brought (audio_clip.py); each note = one clip
         import audio_clip
@@ -1086,11 +1115,12 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
 
     if tr.get('synthesis') == 'formant' or (inst_cfg and inst_cfg.get('synthesis') == 'formant') or vocal_cfg or inst in vocals.INSTRUMENTS:
         vnotes = [dict(n, p=cli_util.midi_int(n['p'], f"track {tr.get('name')}: ")) for n in tr.get('notes', [])]
-        ev = hz.humanize_track(vnotes, tm, tr.get('humanize', cfg),
+        _hcfg, _hsrc = _humanize_cfg_for(tr, inst_cfg, cfg)
+        ev = hz.humanize_track(vnotes, tm, _hcfg,
                                role=tr.get('role', 'melody'), seed=seed, ts=tuple(ts), swing=swing,
                                swing_unit=_swing_unit(tr, vnotes, swing), strum_dir=tr.get('strum', 'alt'),
                                part=tr.get('name', inst))
-        _record(tr.get('name', inst), **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
+        _record(tr.get('name', inst), **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
         merged_vocal = {}
         if vocal_cfg:
             merged_vocal.update(vocal_cfg)
@@ -1150,12 +1180,13 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         notes.append(n)
     notes = _expand_ensemble(tr, notes, tm, role, seed)
     swing_u = _swing_unit(tr, notes, swing)
-    ev = hz.humanize_track(notes, tm, tr.get('humanize', cfg), role=role, seed=seed, ts=tuple(ts), swing=swing, swing_unit=swing_u,
+    _hcfg, _hsrc = _humanize_cfg_for(tr, inst_cfg, cfg)
+    ev = hz.humanize_track(notes, tm, _hcfg, role=role, seed=seed, ts=tuple(ts), swing=swing, swing_unit=swing_u,
                            detune_cents=tr.get('detune_cents', 0.0), strum_dir=tr.get('strum', 'alt'), instrument=inst,
                            articulation=(tr.get('articulation') or (inst_cfg or {}).get('articulation')),
                            bpm=float(np.atleast_1d(getattr(tm, 'base_bpm', 96.0)).ravel()[0]),
                            part=tr.get('name', inst))
-    _record(tr.get('name', inst), **hz.event_stats(ev, tm, tr.get('humanize', cfg)))
+    _record(tr.get('name', inst), **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
     vox = Voice(sfpath, SR, _oversample())
     track_dyn = tr.get('dynamics')
     detune = float(tr.get('detune_cents', 0.0))
@@ -1675,7 +1706,7 @@ def _track_seed(name, tr, tm, cfg):
     tempo map). Editing a note on `timp` must not re-roll `flute`'s humanization, and an index-based seed did exactly
     that: adding or removing any earlier track shifted every later track's seed."""
     sig = json.dumps(dict(name=name, notes=tr.get('notes') or [], role=tr.get('role'),
-                          profile=tr.get('humanize', cfg),
+                          profile=_humanize_cfg_for(tr, _inst_cfg_for(tr), cfg)[0],
                           tempo=[round(float(s), 5) for s in (tm.secs if len(tm.secs) < 4096 else tm.secs[::4])]),
                      sort_keys=True, default=str)
     return int(hashlib.sha256(sig.encode('utf-8')).hexdigest()[:8], 16) % (2 ** 31 - 1)
@@ -1843,7 +1874,7 @@ def _coupling_prepass(score, tm, marked, cfg, seed, ts, swing):
         if not notes:
             continue
         try:
-            events[name] = hz.humanize_track(notes, tm, tr.get('humanize', cfg), role=role,
+            events[name] = hz.humanize_track(notes, tm, _humanize_cfg_for(tr, inst_cfg, cfg)[0], role=role,
                                              seed=_track_seed(name, tr, tm, cfg), ts=tuple(ts), swing=swing,
                                              swing_unit=_swing_unit(tr, notes, swing),
                                              strum_dir=tr.get('strum', 'alt'),
