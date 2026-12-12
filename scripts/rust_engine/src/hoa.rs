@@ -9,7 +9,7 @@
 use num_complex::Complex32;
 use numpy::{
     Complex32 as NpC32, PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyReadonlyArray3,
-    PyUntypedArrayMethods,
+    PyReadwriteArray1, PyUntypedArrayMethods,
 };
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -198,6 +198,35 @@ pub fn binaural_block<'py>(
     Ok(arr)
 }
 
+/// `acc[i] += sig[i] * gain` in place (`LayoutBus._add`, `float64` preserved).
+pub fn layout_add_f64_into(acc: &mut [f64], sig: &[f64], gain: f64) {
+    let n = acc.len().min(sig.len());
+    for i in 0..n {
+        acc[i] += sig[i] * gain;
+    }
+}
+
+#[pyfunction]
+pub fn layout_add_f64<'py>(
+    mut acc: PyReadwriteArray1<'py, f64>,
+    sig: PyReadonlyArray1<'py, f64>,
+    gain: f64,
+) -> PyResult<()> {
+    let sig_arr = sig.as_array();
+    let sig_slice = sig_arr
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("layout_add_f64: signal is not contiguous"))?;
+    let mut acc_arr = acc.as_array_mut();
+    let acc_slice = acc_arr
+        .as_slice_mut()
+        .ok_or_else(|| PyValueError::new_err("layout_add_f64: accumulator is not contiguous"))?;
+    if acc_slice.len() < sig_slice.len() {
+        return Err(PyValueError::new_err("layout_add_f64: accumulator shorter than signal"));
+    }
+    layout_add_f64_into(acc_slice, sig_slice, gain);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,5 +309,13 @@ mod tests {
         let mut y: Vec<Complex32> = vec![];
         binaural_block_into(&[], &[], &mut y, 0, 0);
         assert!(y.is_empty());
+    }
+
+    #[test]
+    fn layout_add_f64_matches_slice_add() {
+        let sig = [1.0f64, -2.0, 0.5, 4.0];
+        let mut acc = [0.25f64, 0.5, -0.5, 1.0];
+        layout_add_f64_into(&mut acc, &sig, 0.5);
+        assert_eq!(acc, [0.75, -0.5, -0.25, 3.0]);
     }
 }

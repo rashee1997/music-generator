@@ -17,9 +17,13 @@
 //! exactly like `_FieldSink.add` zeroing `_hist` when `start != cursor`.
 
 use num_complex::Complex32;
-use numpy::{PyArray2, PyArrayMethods, PyReadonlyArray2, PyReadonlyArray3, PyUntypedArrayMethods};
+use numpy::{
+    Complex32 as NpC32, PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2,
+    PyReadonlyArray3, PyUntypedArrayMethods,
+};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use rayon::prelude::*;
 use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 use std::sync::Arc;
 
@@ -210,6 +214,120 @@ impl BinauralStream {
             self.k, self.taps, self.size
         )
     }
+}
+
+/// Parallel reflection-tap spectral multiply + IRFFT + sample-delay scatter into `(n, T) f32`.
+///
+/// Mirrors `hoa.tap_signals`: each tap `j` multiplies `spec * fir_specs[fir_idx[j]] * inv_dist[j]`
+/// (and `exp(air * air_dist[j])` when `air` is provided and `air_dist[j] > 0`), takes `irfft(size)`,
+/// and places `y[..n - d]` at `out[d..n, j]`.
+#[pyfunction]
+#[pyo3(signature = (spec, fir_specs, fir_idx, inv_dist, air, air_dist, delays, size, n))]
+#[allow(clippy::too_many_arguments)]
+pub fn tap_convolve_chunk<'py>(
+    py: Python<'py>,
+    spec: PyReadonlyArray1<'py, NpC32>,
+    fir_specs: PyReadonlyArray2<'py, NpC32>,
+    fir_idx: PyReadonlyArray1<'py, u32>,
+    inv_dist: PyReadonlyArray1<'py, f32>,
+    air: Option<PyReadonlyArray1<'py, f32>>,
+    air_dist: PyReadonlyArray1<'py, f32>,
+    delays: PyReadonlyArray1<'py, u32>,
+    size: usize,
+    n: usize,
+) -> PyResult<Bound<'py, PyArray2<f32>>> {
+    let bins = size / 2 + 1;
+    let spec_s = spec.as_slice()?;
+    if spec_s.len() != bins {
+        return Err(PyValueError::new_err("tap_convolve_chunk: spec length mismatch"));
+    }
+    let fir_shape = fir_specs.shape();
+    if fir_shape[1] != bins {
+        return Err(PyValueError::new_err("tap_convolve_chunk: fir_specs bins mismatch"));
+    }
+    let fir_s = fir_specs.as_slice()?;
+    let fir_idx_s = fir_idx.as_slice()?;
+    let inv_s = inv_dist.as_slice()?;
+    let air_d_s = air_dist.as_slice()?;
+    let del_s = delays.as_slice()?;
+    let t_count = fir_idx_s.len();
+    if inv_s.len() != t_count || air_d_s.len() != t_count || del_s.len() != t_count {
+        return Err(PyValueError::new_err("tap_convolve_chunk: tap array length mismatch"));
+    }
+    let air_s = match &air {
+        Some(a) => {
+            let s = a.as_slice()?;
+            if s.len() != bins {
+                return Err(PyValueError::new_err("tap_convolve_chunk: air length mismatch"));
+            }
+            Some(s)
+        }
+        None => None,
+    };
+
+    let spec_c: &[Complex32] = unsafe {
+        core::slice::from_raw_parts(spec_s.as_ptr() as *const Complex32, bins)
+    };
+    let fir_c: &[Complex32] = unsafe {
+        core::slice::from_raw_parts(fir_s.as_ptr() as *const Complex32, fir_s.len())
+    };
+
+    let arr = PyArray2::<f32>::zeros_bound(py, [n, t_count], false);
+    if n == 0 || t_count == 0 {
+        return Ok(arr);
+    }
+
+    let mut planner = RealFftPlanner::<f32>::new();
+    let inv_fft = planner.plan_fft_inverse(size);
+    let scale = 1.0f32 / (size as f32);
+    let even = size % 2 == 0;
+
+    let cols: Vec<Vec<f32>> = (0..t_count)
+        .into_par_iter()
+        .map(|j| {
+            let f_row = &fir_c[(fir_idx_s[j] as usize) * bins..((fir_idx_s[j] as usize) + 1) * bins];
+            let g = inv_s[j];
+            let ad = air_d_s[j];
+            let mut prod = vec![Complex32::new(0.0, 0.0); bins];
+            if let (Some(air_arr), true) = (air_s, ad > 0.0) {
+                for b in 0..bins {
+                    let att = g * (air_arr[b] * ad).exp();
+                    prod[b] = spec_c[b] * f_row[b] * att;
+                }
+            } else {
+                for b in 0..bins {
+                    prod[b] = spec_c[b] * (f_row[b] * g);
+                }
+            }
+            prod[0].im = 0.0;
+            if even {
+                prod[bins - 1].im = 0.0;
+            }
+            let mut time = vec![0.0f32; size];
+            let mut scratch = inv_fft.make_scratch_vec();
+            let _ = inv_fft.process_with_scratch(&mut prod, &mut time, &mut scratch);
+            let d = (del_s[j] as usize).min(n);
+            let keep = n - d;
+            let mut col = vec![0.0f32; keep];
+            for i in 0..keep {
+                col[i] = time[i] * scale;
+            }
+            col
+        })
+        .collect();
+
+    let mut rw = arr.try_readwrite()?;
+    let out = rw
+        .as_slice_mut()
+        .map_err(|_| PyValueError::new_err("tap_convolve_chunk: output not contiguous"))?;
+    for j in 0..t_count {
+        let d = (del_s[j] as usize).min(n);
+        let col = &cols[j];
+        for (i, &val) in col.iter().enumerate() {
+            out[(d + i) * t_count + j] = val;
+        }
+    }
+    Ok(arr)
 }
 
 #[cfg(test)]

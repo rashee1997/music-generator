@@ -190,6 +190,62 @@ def binaural_stream(taps, decoder):
         return None
 
 
+def layout_add_f64(acc, sig, gain):
+    """In-place `acc[:len(sig)] += sig * gain` (`float64`). True when Rust did it, False otherwise."""
+    if not HAVE_RUST or not hasattr(_ext, 'layout_add_f64'):
+        return False
+    try:
+        _ext.layout_add_f64(acc, sig, float(gain))
+        return True
+    except Exception:
+        return False
+
+
+def micro_itd_f64(ch, a, tau):
+    """1-pole LP + zero-padded Lagrange4 micro-ITD (`float64`), or None when Rust cannot."""
+    if not HAVE_RUST or not hasattr(_ext, 'micro_itd_f64'):
+        return None
+    try:
+        return _ext.micro_itd_f64(ch, float(a), float(tau))
+    except Exception:
+        return None
+
+
+def tap_convolve_chunk(spec, fir_specs, fir_idx, inv_dist, air, air_dist, delays, size, n):
+    """Parallel reflection-tap spectral multiply + IRFFT + delay scatter into `(n, T) f32`, or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'tap_convolve_chunk'):
+        return None
+    try:
+        return _ext.tap_convolve_chunk(
+            np.ascontiguousarray(spec, dtype=np.complex64),
+            np.ascontiguousarray(fir_specs, dtype=np.complex64),
+            np.ascontiguousarray(fir_idx, dtype=np.uint32),
+            np.ascontiguousarray(inv_dist, dtype=np.float32),
+            (np.ascontiguousarray(air, dtype=np.float32) if air is not None else None),
+            np.ascontiguousarray(air_dist, dtype=np.float32),
+            np.ascontiguousarray(delays, dtype=np.uint32),
+            int(size),
+            int(n),
+        )
+    except Exception:
+        return None
+
+
+def kl_waveguide(x, areas, r_glottis=1.0, r_lip=-1.0):
+    """Kelly-Lochbaum vocal-tract waveguide (`float64`), or None when Rust cannot."""
+    if not HAVE_RUST or not hasattr(_ext, 'kl_waveguide'):
+        return None
+    try:
+        return _ext.kl_waveguide(
+            np.ascontiguousarray(x, dtype=np.float64),
+            np.ascontiguousarray(areas, dtype=np.float64),
+            float(r_glottis),
+            float(r_lip),
+        )
+    except Exception:
+        return None
+
+
 def have(name):
     """True when the extension exports kernel `name` (lets a caller degrade per kernel, not per build)."""
     return bool(HAVE_RUST and hasattr(_ext, name))

@@ -11,6 +11,7 @@ from .core import STATE, _level_by_role, _mix, _seating, _space, _space_owned, _
 from .dsp_utils import (_air_absorb, _direct_gain, _pan_inplace, _proximity, _spatial_cfg, _use_proximity,
                         _width_inplace, pair_half_width, place_of, wet_dryness, widen)
 from .chains import from_table
+from spatial_hrtf import _rust_ops
 
 
 
@@ -365,8 +366,12 @@ def micro_itd(x, pan, itd_max_ms, crossover_hz, sr):
     if tau <= 0.0 or len(x) == 0:
         return x
     j = 0 if pan > 0 else 1
-    ch = np.asarray(x[:, j], dtype=np.float64)
+    ch = np.ascontiguousarray(x[:, j], dtype=np.float64)
     a = float(np.exp(-2.0 * np.pi * float(crossover_hz) / sr))
+    got = _rust_ops.micro_itd_f64(ch, a, tau)
+    if got is not None:
+        x[:, j] = got.astype(x.dtype)
+        return x
     from scipy.signal import lfilter
     lp = lfilter([1.0 - a], [1.0, -a], ch)
     x[:, j] = (ch + fractional_delay(lp, tau) - lp).astype(x.dtype)

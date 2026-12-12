@@ -240,6 +240,35 @@ def tap_signals(raw, taps, sr, temp_c, rh, physics=True, budget=SIGNAL_BUDGET):
     gainspec = None
     for start in range(0, len(keep), group):
         chunk = keep[start:start + group]
+        if _rust_ops.have('tap_convolve_chunk'):
+            uniq_keys, key_to_idx = [], {}
+            fir_idx = np.empty(len(chunk), dtype=np.uint32)
+            inv_dist = np.empty(len(chunk), dtype=np.float32)
+            air_dist = np.zeros(len(chunk), dtype=np.float32)
+            delays_arr = np.empty(len(chunk), dtype=np.uint32)
+            for j, (tap, d) in enumerate(chunk):
+                key = tuple(round(float(c), 9) for c in tap['coeffs'])
+                idx = key_to_idx.get(key)
+                if idx is None:
+                    idx = len(uniq_keys)
+                    key_to_idx[key] = idx
+                    uniq_keys.append(_absorption_response(tap['coeffs'], size, sr))
+                fir_idx[j] = idx
+                delays_arr[j] = d
+                dist = float(tap.get('distance_m', 1.0))
+                if not physics:
+                    inv_dist[j] = 1.0
+                else:
+                    inv_dist[j] = 1.0 / max(dist, 1e-9)
+                    if dist > 1.0:
+                        if air is None:
+                            air = (airabs.alpha_spectrum(size, sr, temp_c, rh) * (-np.log(10.0) / 20.0)).astype(np.float32)
+                        air_dist[j] = dist - 1.0
+            fir_specs = np.stack(uniq_keys, axis=0)
+            got = _rust_ops.tap_convolve_chunk(spec, fir_specs, fir_idx, inv_dist, air, air_dist, delays_arr, size, n)
+            if got is not None:
+                yield got, [t for t, _ in chunk]
+                continue
         out = np.zeros((n, len(chunk)), np.float32)
         for j, (tap, d) in enumerate(chunk):
             key = tuple(round(float(c), 9) for c in tap['coeffs'])

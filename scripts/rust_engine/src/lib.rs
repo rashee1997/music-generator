@@ -11,6 +11,7 @@ pub mod iir;
 pub mod ola;
 pub mod stats;
 pub mod stream;
+pub mod waveguide;
 
 pub const VERSION: &str = "0.1.0";
 
@@ -35,13 +36,17 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(iir::allpass_1, m)?)?;
     m.add_function(wrap_pyfunction!(iir::allpass_cascade, m)?)?;
     m.add_function(wrap_pyfunction!(iir::bass_head_split, m)?)?;
+    m.add_function(wrap_pyfunction!(iir::micro_itd_f64, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::encode_block, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::encode_many_block, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::tap_multiply, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::binaural_block, m)?)?;
+    m.add_function(wrap_pyfunction!(hoa::layout_add_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(stream::tap_convolve_chunk, m)?)?;
     m.add_function(wrap_pyfunction!(stats::window_energy, m)?)?;
     m.add_function(wrap_pyfunction!(stats::absolute_peak, m)?)?;
     m.add_function(wrap_pyfunction!(stats::envelope, m)?)?;
+    m.add_function(wrap_pyfunction!(waveguide::kl_waveguide, m)?)?;
     m.add_class::<stream::BinauralStream>()?;
     Ok(())
 }

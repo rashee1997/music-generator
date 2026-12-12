@@ -168,6 +168,65 @@ fn cols_to_array<'py>(py: Python<'py>, buf: &[f64], n: usize, c: usize) -> PyRes
     Ok(arr)
 }
 
+/// `placement.micro_itd`: `ch + (fractional_delay(lp, tau) - lp)` where `lp[n] = (1 - a)*ch[n] + a*lp[n-1]`,
+/// and `fractional_delay` uses zero-padded 4-point Lagrange at `k - tau`.
+pub fn micro_itd_f64_into(ch: &[f64], a: f64, tau: f64, out: &mut [f64]) {
+    let n = ch.len();
+    if n == 0 || tau <= 0.0 {
+        out[..n].copy_from_slice(ch);
+        return;
+    }
+    let k = tau.floor() as isize;
+    let f = tau - (k as f64);
+    let w = [
+        -f * (f - 1.0) * (f - 2.0) / 6.0,
+        (f + 1.0) * (f - 1.0) * (f - 2.0) / 2.0,
+        -(f + 1.0) * f * (f - 2.0) / 2.0,
+        (f + 1.0) * f * (f - 1.0) / 6.0,
+    ];
+    let mut lp = vec![0.0f64; n];
+    let b0 = 1.0 - a;
+    let mut prev = 0.0f64;
+    for i in 0..n {
+        let y = b0 * ch[i] + a * prev;
+        lp[i] = y;
+        prev = y;
+    }
+    for i in 0..n {
+        let mut del = 0.0f64;
+        for (idx, &wt) in w.iter().enumerate() {
+            let tap = k - 1 + (idx as isize);
+            let src = (i as isize) - tap;
+            if src >= 0 && (src as usize) < n {
+                del += wt * lp[src as usize];
+            }
+        }
+        out[i] = ch[i] + del - lp[i];
+    }
+}
+
+#[pyfunction]
+pub fn micro_itd_f64<'py>(
+    py: Python<'py>,
+    ch: PyReadonlyArray1<'py, f64>,
+    a: f64,
+    tau: f64,
+) -> PyResult<Bound<'py, numpy::PyArray1<f64>>> {
+    let cv = ch.as_array();
+    let cs = cv
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("micro_itd_f64: channel is not contiguous"))?;
+    let arr = numpy::PyArray1::<f64>::zeros_bound(py, [cs.len()], false);
+    if !cs.is_empty() {
+        let mut rw = arr.try_readwrite()?;
+        let out = rw
+            .as_slice_mut()
+            .map_err(|_| PyValueError::new_err("micro_itd_f64: output not contiguous"))?;
+        micro_itd_f64_into(cs, a, tau, out);
+    }
+    Ok(arr)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -272,5 +331,13 @@ mod tests {
         let mut out: Vec<f64> = vec![];
         sosfilt_axis0(&[], 0, 1, &lpf_sos(), 1, &mut out);
         assert!(out.is_empty());
+    }
+
+    #[test]
+    fn micro_itd_zero_delay_is_identity() {
+        let ch = [0.1f64, -0.4, 0.7, 0.2, -0.3];
+        let mut out = vec![0.0f64; ch.len()];
+        micro_itd_f64_into(&ch, 0.8, 0.0, &mut out);
+        assert_eq!(out, ch);
     }
 }

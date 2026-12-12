@@ -26,6 +26,7 @@ from . import config
 from . import decorrelate
 from . import downmix
 from . import pan
+from spatial_hrtf import _rust_ops
 
 
 def specs_from_score(score):
@@ -168,17 +169,23 @@ class LayoutBus:
         handed and returns its reflections and late field on the loudspeakers. The direct sound stays VBAP."""
         self.room = room_bus
 
-    def _add(self, channel, signal):
+    def _add(self, channel, signal, gain=1.0):
         signal = np.asarray(signal, dtype=np.float64)
         if not signal.size:
             return
+        g = float(gain)
         buf = self.acc[channel]
         if buf is None:
-            self.acc[channel] = signal.copy()
+            self.acc[channel] = signal * g if g != 1.0 else signal.copy()
         elif len(buf) >= len(signal):
-            buf[:len(signal)] += signal
+            if g == 1.0:
+                buf[:len(signal)] += signal
+            elif _rust_ops.layout_add_f64(buf, np.ascontiguousarray(signal), g):
+                pass
+            else:
+                buf[:len(signal)] += signal * g
         else:
-            grown = signal.copy()
+            grown = signal * g if g != 1.0 else signal.copy()
             grown[:len(buf)] += buf
             self.acc[channel] = grown
 
@@ -225,7 +232,7 @@ class LayoutBus:
         if path is None:
             for speaker, gain in pan.gains(azimuth, elevation, self.speakers).items():
                 if gain:
-                    self._add(speaker, mains * gain)
+                    self._add(speaker, mains, gain)
             return
         # A moving source: VBAP gains every PAN_STRIDE control points (about 23 ms), linear in between, power kept.
         # shortcut: level follows distance but there is no Doppler shift on loudspeakers; the room bus has it.

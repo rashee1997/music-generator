@@ -71,14 +71,28 @@ def ensure_venv(with_ears=False):
         print(f'[1/5] Using existing virtual environment at {VENV_DIR}', flush=True)
 
     env = build_env()
-    run([py, '-m', 'pip', 'install', '--upgrade', 'pip'], env=env)
+    has_pip = subprocess.run([str(py), '-m', 'pip', '--version'], env=env, capture_output=True).returncode == 0
+    if not has_pip:
+        subprocess.run([str(py), '-m', 'ensurepip', '--upgrade'], env=env, capture_output=True)
+        has_pip = subprocess.run([str(py), '-m', 'pip', '--version'], env=env, capture_output=True).returncode == 0
+
+    def pip_install(*args):
+        if has_pip:
+            run([py, '-m', 'pip', 'install', *args], env=env)
+        elif shutil.which('uv'):
+            run(['uv', 'pip', 'install', '--python', str(py), *args], env=env)
+        else:
+            raise RuntimeError('Neither pip (in .venv) nor uv is available to install packages')
+
+    if has_pip:
+        run([py, '-m', 'pip', 'install', '--upgrade', 'pip'], env=env)
     req = SKILL_ROOT / 'requirements.txt'
     if req.exists():
-        run([py, '-m', 'pip', 'install', '-r', str(req)], env=env)
+        pip_install('-r', str(req))
     if with_ears:
         req_ears = SKILL_ROOT / 'requirements-ears.txt'
         if req_ears.exists():
-            run([py, '-m', 'pip', 'install', '-r', str(req_ears)], env=env)
+            pip_install('-r', str(req_ears))
 
 
 def _find_tool(name, env):
