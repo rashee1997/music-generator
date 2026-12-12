@@ -1,0 +1,18 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "fails": 6,
+   "rows": [
+    "stem.edge",
+    "stem.edge on celli_ostinato",
+    "stem.edge on contrabass_anchor",
+    "stem.edge on vsco_trombones",
+    "stem.tick",
+    "stem.tick on sea_swell_organ"
+   ],
+   "at": "2026-12-12T06:56:00"
+  }
+ ],
+ "_source": "gate_guard.py: one entry per render attempt - the FAIL count, the rows that failed and when. It is the record the stop rule reads (CHECKLIST.md 8.2): five attempts without a lower count stop the loop."
+}

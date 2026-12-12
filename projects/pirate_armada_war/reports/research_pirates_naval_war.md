@@ -143,6 +143,8 @@ Per user direction ("no sfx, you have visualize everything with instruments, no 
 
 ## Web research
 
+- https://versilian-studios.com/vsco-community — VSCO 2 Community Edition (CC0 1.0): chamber orchestra velocity layers, per-articulation SFZ patches, and hall recording characteristics.
+- https://github.com/sgossner/VSCO-2-CE.git — VSCO 2 CE SFZ repository (articulations, sampled ranges, round-robin structure).
 - `knowledgebase/genre-and-feel/psychoacoustic-genre.md` (`psychoacoustic-genre` §2.3 `Adventurous_HighSeas_Swashbuckler`): `6/8` compound gallop at `132–148 BPM`, D Harmonic Minor / Aeolian (`i -> bVII -> bVI -> V7`), heavy accents on beats 1 and 4, spiccato strings and hurdy-gurdy drones.
 - `knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md` (`cinematic-hybrid-scoring` §1, §4): continuous low-string/percussion pulse under load, low brass + sub weight, -14 to -10 LUFS cinematic range, multi-band low-end control.
 - `references/instruments-and-vocals/scoring-with-vsco.md` + `references/data/presets/sfzlib/vsco2_ce.json`: VSCO 2 CE is a `recorded_wet` chamber orchestra (CC0 1.0); brass top layer requires velocity `>= 95`, long notes use `auto_loop`, and `sfizz_render.exe` is used via `--use-eot`.

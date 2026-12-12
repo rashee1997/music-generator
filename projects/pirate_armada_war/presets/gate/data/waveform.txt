@@ -1,0 +1,25 @@
+file: D:\Vasima\.agents\skills\music-generator\projects\pirate_armada_war\out\_draft_pirate_armada_war.wav
+duration_s: 178.718
+sample_rate: 44100
+sections:
+  horizon_mist: 0.00-1.25 s, dyn 0.50
+  armada_approach: 0.00-1.25 s, dyn 0.50
+  first_broadside: 0.00-1.25 s, dyn 0.50
+  eye_of_the_maelstrom: 0.00-1.25 s, dyn 0.50
+  boarding_clash: 0.00-1.25 s, dyn 0.50
+  sovereign_of_the_seas: 0.00-1.25 s, dyn 0.50
+flagged times: 14
+  0.035s stem.tick [PASS] sea_swell_organ
+  10.078s stem.tick [PASS] celli_ostinato
+  15.035s stem.tick [PASS] contrabass_anchor
+  36.281s stem.tick [PASS] storm_rigging_bell
+  40.101s stem.tick [PASS] vsco_trombones
+  52.052s clicks [FAIL] master
+  54.544s clicks [FAIL] master
+  59.568s clicks [FAIL] master
+  59.583s clicks [FAIL] master
+  71.652s clicks [FAIL] master
+  87.644s clicks [FAIL] master
+  116.319s clicks [FAIL] master
+  126.310s clicks [FAIL] master
+  173.240s dropout [FAIL] master

@@ -66,3 +66,29 @@ fx_plan
 - [ ] Phase 7: Score (`scores/pirate_armada_war_score.json`)
 - [ ] Phase 8: Render & gate (`pipeline.py`)
 - [ ] Phase 9: Deliver & reports
+
+## Revision 1 (reviewer round 1, 2026-12-12)
+
+Five asks, landed as phrases in `scripts/build_notes_plan.py` (bars = 1.25 s; 6/8 at 144 bpm = 6 eighth-units per bar).
+`notes_plan.py check` 0 FAIL / 0 WARN; `preflight_lint.py` 9 WARN, none of them new (the old score had 11, including two this
+revision removed: `melodic_contour_feel` on the horn and `witek_groove_curve`).
+
+| Ask | Where | Written as |
+|---|---|---|
+| Glue the cuts | bars 7-9, 72, 91-93 | 2-bar timpani roll crescendo (`epic_percussion`), crash + cannon sub-boom ringing across the 1:30 cut (`epic_percussion`, `abyssal_hull_drum`), snare swell + rising string run + brass crescendo into 1:55 |
+| Act 3 outgrows Act 2 | 41, 93-120, 117 | horns in unison with the melody an octave down (41, 93-108), trombone syncopated punches 101-120, whole-tone lift of every part at 117 (Gm), flute runs 108-124 |
+| Not a grid | 17, 21, 47-71, 61-71 | `cresc` swells on the hurdy phrases (peak +18 v, held note eased), flam pickup at the end of every 4th bar, crash/tom accents moving every two bars |
+| Percussion palette | 25-72, 29-37 | war-drum accents under the snare (`abyssal_hull_drum`, centred), sparse anvil/chain clanks (`storm_rigging_bell`) |
+| Quiet break 1:30-1:49 | 79-87 | tremolo celli + C# crawl, sub pedal, distinct muted horn calls, high sustained violin cluster |
+
+New part: `fife_frenzy` (`presets/instruments/fife_frenzy.json`, `vsco2_ce` flute, range 60-96, seat -26 deg / +12 deg
+/ 3.4 m). It is the ceiling lift, not a third doubling of the existing top line (lesson A15).
+
+Deliberately not done: a creaking-ship/sea foley track. The reviewer offered it as one of three options for the quiet
+break and the other two are written musically (low rumble, distant horn calls); adding an `sfx:` stem would be a new
+preset family round, not a score fix. The snare seat is not panned in the score either: `epic_percussion_ensemble`
+already sits at +14 deg, so the dry snare is off-centre against the centred hull drum by preset rather than by a
+per-note hack.
+
+Lessons written: `A14` (a barline cut is a seam; glue it), `A15` (act 3 needs a new ceiling), `A16` (a player varies the
+last bar) in `lessons/arrangement.md`.

@@ -1,0 +1,57 @@
+{
+  "row": "section.energy",
+  "stage": "mix",
+  "stem": null,
+  "level": "INFO",
+  "value": 1.0,
+  "unit": "rho",
+  "threshold": 0.5,
+  "margin": 0.5,
+  "worst_times_s": [],
+  "calibrated": false,
+  "detail": "section levels or promised energies are constant: not judged",
+  "table": [
+    {
+      "name": "horizon_mist",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "energy": 0.5,
+      "level_db": -36.34661858270025
+    },
+    {
+      "name": "armada_approach",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "energy": 0.5,
+      "level_db": -36.34661858270025
+    },
+    {
+      "name": "first_broadside",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "energy": 0.5,
+      "level_db": -36.34661858270025
+    },
+    {
+      "name": "eye_of_the_maelstrom",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "energy": 0.5,
+      "level_db": -36.34661858270025
+    },
+    {
+      "name": "boarding_clash",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "energy": 0.5,
+      "level_db": -36.34661858270025
+    },
+    {
+      "name": "sovereign_of_the_seas",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "energy": 0.5,
+      "level_db": -36.34661858270025
+    }
+  ]
+}

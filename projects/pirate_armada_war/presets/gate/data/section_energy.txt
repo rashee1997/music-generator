@@ -1,0 +1,8 @@
+rho: 1.000
+section,start_s,end_s,promised,level_db
+horizon_mist,0.00,1.25,0.500,-36.35
+armada_approach,0.00,1.25,0.500,-36.35
+first_broadside,0.00,1.25,0.500,-36.35
+eye_of_the_maelstrom,0.00,1.25,0.500,-36.35
+boarding_clash,0.00,1.25,0.500,-36.35
+sovereign_of_the_seas,0.00,1.25,0.500,-36.35

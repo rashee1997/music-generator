@@ -1,0 +1,127 @@
+{
+  "duration_s": 178.71775510204083,
+  "sections": [
+    {
+      "name": "horizon_mist",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "dyn": 0.5
+    },
+    {
+      "name": "armada_approach",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "dyn": 0.5
+    },
+    {
+      "name": "first_broadside",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "dyn": 0.5
+    },
+    {
+      "name": "eye_of_the_maelstrom",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "dyn": 0.5
+    },
+    {
+      "name": "boarding_clash",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "dyn": 0.5
+    },
+    {
+      "name": "sovereign_of_the_seas",
+      "start_s": 0.0,
+      "end_s": 1.25,
+      "dyn": 0.5
+    }
+  ],
+  "flags": [
+    [
+      0.0348,
+      "stem.tick",
+      "sea_swell_organ",
+      "PASS"
+    ],
+    [
+      10.0775,
+      "stem.tick",
+      "celli_ostinato",
+      "PASS"
+    ],
+    [
+      15.0349,
+      "stem.tick",
+      "contrabass_anchor",
+      "PASS"
+    ],
+    [
+      36.2812,
+      "stem.tick",
+      "storm_rigging_bell",
+      "PASS"
+    ],
+    [
+      40.1009,
+      "stem.tick",
+      "vsco_trombones",
+      "PASS"
+    ],
+    [
+      52.052,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      54.5435,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      59.5681,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      59.5827,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      71.6524,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      87.6437,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      116.3187,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      126.3096,
+      "clicks",
+      "master",
+      "FAIL"
+    ],
+    [
+      173.24,
+      "dropout",
+      "master",
+      "FAIL"
+    ]
+  ]
+}

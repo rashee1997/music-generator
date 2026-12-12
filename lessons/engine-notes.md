@@ -118,4 +118,16 @@ lessons:
   fix: Find the post-step from the diff (beats 32-52 and 78.5-106.5 on horn_theme), replay it, confirm the rebuild equals the delivered score exactly, and write the full build command in STATUS.md.
   avoid: Relaxing the row, or editing the horn by hand to pass it.
   evidence: projects/antigravity_vsco STATUS.md build order; harmony_fit.py --window 32:52 --window 78.5:106.5 reproduces antigravity_theme_after's score byte for byte.
+- id: E24
+  title: trajectory keyframes by section collide at 0.0s on notes_plan scores
+  keywords: [trajectory, keyframes, scenes, section, from_bar, start_bar, typeerror]
+  symptom: 'hoa.py -> trajectory.path raises TypeError: ''<'' not supported between instances of ''dict'' and ''dict'''
+  cause: notes_plan.py build writes plan.sections with from_bar/to_bar, while trajectory.seconds() reads start_bar/start_s, so every section key resolves to 0.0 s
+  fix: Use explicit t_s (or bar) in trajectory.keyframes and space.scenes anchors on notes_plan scores, and use 'keyframes' (not 'keys') and 'sync':'hz','rate' (not 'rate_hz') for sway
+- id: E25
+  title: hybrid timpani model rejects GM kick 36 and VSCO celli bow lead-in hits stem.edge
+  keywords: [timpani, hybrid, range, '36', '38', stem.edge, vsco, celli]
+  symptom: 'instrument_engine raises ValueError: timpani MIDI 36 outside 38..62; VSCO2 CE CelloEns fails stem.edge with 40-45 ms leading silence'
+  cause: GM kick 36 is below the timpani physical model floor (38), and VSCO2 CE recorded cello WAVs have a 40-45 ms bow-onset lead-in above the 25 ms stem.edge limit
+  fix: Use MIDI >= 38 (e.g. 41/38/49) for timpani-layered drum hybrids; for VSCO2 CE cello stem.edge ask the user and run gate_profiles.py relax stem.edge --profile <name> --set max_silence_ms=55 --user-approved
 ---

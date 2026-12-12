@@ -110,4 +110,33 @@ lessons:
   fix: 16th pulse with semitone rubs, off-beat drums, D pedal under Eb/tritone clusters, icy tremolo, creep low-pass, suck-back to a tick, braam/riser escalation, climax stinger then hard silence, saturation with intensity
   avoid: rock beat, clean resolutions, fading the climax
   evidence: jaguar_vsco 2026-12-11
----
+- id: A14
+  title: a section change on the barline is a seam; glue it with a carry-over gesture
+  keywords: [structure, transition, boundary, barline, roll, crash, tail, riser, seam]
+  rows: [preflight.composer_brief, dynamics, witek_groove_curve]
+  symptom: 'every section arrives cleanly on the beat and the cue still feels like blocks stacked end to end: the drums cut and the next section just starts'
+  cause: the form was written section by section, so each boundary is a stop-start. A written score has no room tail and no player pickup across the cut, which is what makes a take sound continuous
+  check: 'per boundary, name the one gesture that spans it (roll, crash, riser, held pedal). A boundary with none is the one heard as a splice'
+  fix: 'write one carrying gesture in the section that ends: a 2-bar timpani roll into the new groove, a crash plus sub-boom with a long body where the drums stop, a snare swell plus rising string run into a climax. Use an existing part of the right family'
+  avoid: a transition preset or fx sweep in the mix to hide a cut the score did not write
+  evidence: 'pirate_armada_war 2026-12-12 (bars 7-9, 72, 91-93): the 1:29 cut carries a crash and a cannon sub-boom across the barline'
+- id: A15
+  title: the last act must outgrow the middle by a new ceiling, not by more of the same
+  keywords: [climax, escalation, act 3, ceiling, register, lift, tiers, brass, woodwind]
+  rows: [melodic_contour_feel, dynamic_range, preflight.composer_brief]
+  symptom: 'the climax feels as big as the section 40 seconds earlier, so a 3-minute cue plateaus and the last minute is loud without being higher'
+  cause: escalation bought with density and velocity in the same register, harmony and doubling. The high line already has the melody, so another copy adds mass, not altitude
+  check: 'compare the two climaxes on register, harmony and timbre, not level: does act 3 add a part above the top, a modulation, or a new family?'
+  fix: 'give act 3 a ceiling: fast ascending flute runs above the strings, 4-6 horns in unison an octave down for chest weight, syncopated trombone punches, and a whole-tone lift at the last phrase. A minor-third lift already in the score is not the last one'
+  avoid: a second copy of the same high line, or raising the master to answer the energy ask
+  evidence: 'pirate_armada_war 2026-12-12: bar 109 was already Fm (+3); a lift at 117, horn unison at 41/93 and a flute ceiling at 108 passed melodic_contour_feel and cut copy rates 10-20%'
+- id: A16
+  title: a rhythm section on the grid sounds programmed; players vary the last bar
+  keywords: [grid, stiff, velocity, flam, ruff, pickup, accent, variation, groove]
+  rows: [witek_groove_curve, dynamics, humanize]
+  symptom: 'the snare is perfectly steady once it locks in, velocity moves in even steps and every 4th bar is the same bar: correct and audibly a loop'
+  cause: 'the phrase is one cell repeated with a velocity offset per repeat (vel_step), which is a ramp, not playing: no pickup, no accent that moves, no shape inside the phrase'
+  check: 'per percussion part: a gesture at the end of every 4th bar, accents that move between bars, and a melody that pushes into its peak and eases the held note'
+  fix: 'a flam or two-note ruff in the last eighth of every fourth bar, crash/tom accents moving every two bars, and crescendo shapes so the peak is 10-20 velocity above the start'
+  avoid: randomising velocity after the fact, or a humanize preset covering for a part with no written shape
+  evidence: 'pirate_armada_war 2026-12-12: flams at bars 47-71 and moving accents at 61-71 took witek_groove_curve from 0.39/bar to passing'

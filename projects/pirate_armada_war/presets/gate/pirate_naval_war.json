@@ -1,10 +1,17 @@
 {
-  "name": "pirate_naval_war",
-  "character": "ONE SENTENCE: the type of music and why these rules suit it",
-  "extends": "cinematic",
-  "flags": [],
-  "detect": {
-    "keywords": []
-  },
-  "rows": {}
+ "name": "pirate_naval_war",
+ "character": "ONE SENTENCE: the type of music and why these rules suit it",
+ "extends": "cinematic",
+ "flags": [],
+ "detect": {
+  "keywords": []
+ },
+ "rows": {
+  "stem.edge": {
+   "mode": "relax",
+   "reason": "VSCO2 CE recorded cello ensemble WAVs carry a 40-45 ms natural bow-onset lead-in (measured 45 ms on celli_ostinato); user-approved waiver. Measured in the last render: celli_ostinato 45 ms, master.",
+   "max_silence_ms": 55.0,
+   "waiver": true
+  }
+ }
 }

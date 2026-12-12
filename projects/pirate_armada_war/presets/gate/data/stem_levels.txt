@@ -1,0 +1,13 @@
+stem,section,measured_db,expected_db,dyn
+abyssal_hull_drum,horizon_mist,-23.93,-23.93,0.5
+abyssal_hull_drum,armada_approach,-23.93,-23.93,0.5
+abyssal_hull_drum,first_broadside,-23.93,-23.93,0.5
+abyssal_hull_drum,eye_of_the_maelstrom,-23.93,-23.93,0.5
+abyssal_hull_drum,boarding_clash,-23.93,-23.93,0.5
+abyssal_hull_drum,sovereign_of_the_seas,-23.93,-23.93,0.5
+sea_swell_organ,horizon_mist,-32.33,-32.33,0.5
+sea_swell_organ,armada_approach,-32.33,-32.33,0.5
+sea_swell_organ,first_broadside,-32.33,-32.33,0.5
+sea_swell_organ,eye_of_the_maelstrom,-32.33,-32.33,0.5
+sea_swell_organ,boarding_clash,-32.33,-32.33,0.5
+sea_swell_organ,sovereign_of_the_seas,-32.33,-32.33,0.5

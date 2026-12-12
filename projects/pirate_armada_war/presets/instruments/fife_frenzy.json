@@ -1,0 +1,22 @@
+{
+  "name": "fife_frenzy",
+  "character": "VSCO 2 CE recorded flute playing fast ascending runs above the brass climax: the ceiling lift a third doubling could not give.",
+  "family": "blown_wood",
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "flute"
+  },
+  "range": [
+    60,
+    96
+  ],
+  "spatial": {
+    "azimuth": -26.0,
+    "elevation": 12.0,
+    "distance": 3.4,
+    "space": "armada_sea_space"
+  },
+  "sources": [
+    "VSCO 2 CE (CC0) flute: sustain, sustain_nv, expressive, staccato (references/instruments-and-vocals/scoring-with-vsco.md, instrument menu)."
+  ]
+}

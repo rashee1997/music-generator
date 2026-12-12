@@ -204,9 +204,7 @@
     "bit_depth": 24,
     "stage": "cinema",
     "output_targets": [
-      "stereo",
-      "immersive_7_1_4",
-      "binaural"
+      "stereo"
     ],
     "played_on": "stereo monitors, 7.1.4 surround/height cinema systems, and binaural headphones"
   },
@@ -464,9 +462,7 @@
       }
     ],
     "deliverables": [
-      "stereo",
-      "immersive_7_1_4",
-      "binaural"
+      "stereo"
     ]
   },
   "expression": {

@@ -16,16 +16,24 @@
   "mastering": {
     "crest_floor_db": 8.0,
     "virtual_bass": {
-      "enabled": true,
-      "source_hz": [32, 90],
-      "harmonics_hz": [80, 220],
-      "drive": 3.5,
-      "gain_db": -7.0
+      "enabled": false
     }
   },
   "immersive": {
     "enabled": true,
     "engine": "hoa_bus",
+    "max_elevation": 60.0,
+    "height_by_role": {
+      "melody": 6.0,
+      "lead": 16.0,
+      "counter": 4.0,
+      "chord": 4.0,
+      "ostinato": 0.0,
+      "bass": 0.0,
+      "drum": 0.0,
+      "texture": 34.0,
+      "pad": 24.0
+    },
     "hrtf": {
       "dataset": "fabian",
       "symmetrise": true,

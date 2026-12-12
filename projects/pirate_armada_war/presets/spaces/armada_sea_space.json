@@ -50,7 +50,7 @@
       "rt60_s": "auto",
       "pre_delay_ms": "auto",
       "hf_decay": 0.52,
-      "level_db": "auto",
+      "level_db": -16.0,
       "offset_db": -2.0,
       "count": 8,
       "spread_deg": 80.0,
@@ -61,7 +61,7 @@
   },
   "scenes": [
     {
-      "anchor": {"section": "first_broadside"},
+      "anchor": {"t_s": 50.0},
       "transition_s": 3.0,
       "space_overrides": {
         "geometry": {
@@ -73,11 +73,11 @@
           "material_set": "room_materials",
           "absorbers": [{"surface": "curtain", "area_m2": 90.0}]
         },
-        "late": {"offset_db": -3.0}
+        "late": {"level_db": -14.0, "offset_db": -3.0}
       }
     },
     {
-      "anchor": {"section": "eye_of_the_maelstrom"},
+      "anchor": {"t_s": 90.0},
       "transition_s": 3.5,
       "space_overrides": {
         "geometry": {
@@ -89,11 +89,11 @@
           "material_set": "room_materials",
           "absorbers": [{"surface": "curtain", "area_m2": 160.0}]
         },
-        "late": {"offset_db": -5.0}
+        "late": {"level_db": -19.0, "offset_db": -5.0}
       }
     },
     {
-      "anchor": {"section": "boarding_clash"},
+      "anchor": {"t_s": 115.0},
       "transition_s": 2.5,
       "space_overrides": {
         "geometry": {
@@ -105,7 +105,7 @@
           "material_set": "room_materials",
           "absorbers": [{"surface": "wood", "area_m2": 280.0}]
         },
-        "late": {"offset_db": -2.5}
+        "late": {"level_db": -15.0, "offset_db": -2.5}
       }
     }
   ],

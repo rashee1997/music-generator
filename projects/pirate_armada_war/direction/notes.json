@@ -14,9 +14,7 @@
     "mix_preset": "pirate_armada_war_mix",
     "space": "armada_sea_space",
     "output_targets": [
-      "stereo",
-      "immersive_7_1_4",
-      "binaural"
+      "stereo"
     ],
     "intent": {
       "emotions": [
@@ -166,27 +164,35 @@
       "phrases": [
         {
           "bar": 17,
-          "notes": "D4:1.5:86:sustain A4:0.5:92:spiccato Bb4:1.0:96:sustain F#4:1.0:88:spiccato G4:0.5:84:spiccato A4:1.5:94:sustain",
-          "why": "Hook statement bar 17-18"
+          "notes": "D4:1.5:80:sustain A4:0.5:88:spiccato Bb4:1.0:98:sustain A4:1.0:92:spiccato G4:0.5:84:spiccato F4:1.5:84:sustain",
+          "cresc": [
+            80,
+            98
+          ],
+          "why": "Hook statement bar 17-18 (D-A-Bb-A-G-F stepwise resolution)"
         },
         {
           "bar": 19,
-          "notes": "D4:1.0:86:spiccato F4:0.5:88:spiccato E4:1.0:84:spiccato D4:0.5:80:spiccato C4:1.5:86:sustain D4:1.5:92:sustain",
+          "notes": "E4:1.0:86:spiccato F4:0.5:88:spiccato G4:1.0:84:spiccato F4:0.5:80:spiccato E4:1.5:86:sustain D4:1.5:92:sustain",
           "why": "Hook cadence bars 19-20"
         },
         {
           "bar": 21,
-          "notes": "D4:1.5:90:sustain A4:0.5:96:spiccato C5:1.0:100:sustain Bb4:1.0:94:spiccato A4:0.5:90:spiccato G4:1.5:92:sustain",
-          "why": "Hook variation lifting to C5"
+          "notes": "D4:1.5:84:sustain A4:0.5:92:spiccato C5:1.0:104:sustain Bb4:1.0:96:spiccato A4:0.5:88:spiccato G4:1.5:86:sustain",
+          "cresc": [
+            84,
+            104
+          ],
+          "why": "Hook variation lifting to C5 with common tone D/A"
         },
         {
           "bar": 23,
-          "notes": "F4:1.0:90:spiccato G4:0.5:94:spiccato A4:1.0:98:spiccato F4:0.5:90:spiccato E4:1.5:88:sustain A4:1.5:96:sustain",
+          "notes": "F4:1.0:90:spiccato G4:0.5:94:spiccato A4:1.0:98:spiccato G4:0.5:90:spiccato F4:1.5:88:sustain E4:1.5:96:sustain",
           "why": "Half cadence into bar 25"
         },
         {
           "bar": 29,
-          "notes": "D4:1.5:92:sustain A4:0.5:98:spiccato Bb4:1.0:102:sustain F#4:1.0:94:spiccato G4:0.5:90:spiccato A4:1.5:98:sustain",
+          "notes": "D4:1.5:92:sustain A4:0.5:98:spiccato Bb4:1.0:102:sustain A4:1.0:94:spiccato G4:0.5:90:spiccato F4:1.5:98:sustain",
           "repeat": 3,
           "transpose": [
             0,
@@ -242,7 +248,7 @@
         },
         {
           "bar": 93,
-          "notes": "A4:1.5:110:sustain D4:0.5:106:spiccato C#4:1.0:112:sustain F4:1.0:108:spiccato E4:0.5:104:spiccato D4:1.5:114:sustain",
+          "notes": "A4:1.5:110:sustain G4:0.5:106:spiccato F4:1.0:112:sustain E4:1.0:108:spiccato D4:0.5:104:spiccato F4:1.5:114:sustain",
           "repeat": 4,
           "transpose": [
             0,
@@ -256,11 +262,11 @@
             6,
             9
           ],
-          "why": "Inverted hook at boarding clash"
+          "why": "Inverted arch at boarding clash"
         },
         {
           "bar": 109,
-          "notes": "C5:1.5:116:sustain F4:0.5:112:spiccato E4:1.0:118:sustain Ab4:1.0:114:spiccato G4:0.5:110:spiccato F4:1.5:120:sustain",
+          "notes": "C5:1.5:116:sustain Bb4:0.5:112:spiccato Ab4:1.0:118:sustain G4:1.0:114:spiccato F4:0.5:110:spiccato Ab4:1.5:120:sustain",
           "repeat": 4,
           "transpose": [
             0,
@@ -290,6 +296,24 @@
           "bar": 137,
           "notes": "D4:1.5:72:sustain A4:1.5:76:sustain D4:3.0:60:sustain",
           "why": "Final fragmented fifth"
+        },
+        {
+          "bar": 117,
+          "notes": "C5:1.5:118:sustain Bb4:0.5:114:spiccato Ab4:1.0:120:sustain G4:1.0:116:spiccato F4:0.5:112:spiccato Ab4:1.5:122:sustain",
+          "repeat": 4,
+          "transpose": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "whole-tone lift to G minor for the last eight bars of the climax"
         }
       ]
     },
@@ -301,12 +325,12 @@
       "phrases": [
         {
           "bar": 3,
-          "notes": "D3:3.0:58:sustain A3:3.0:64:sustain r:3.0 D3:3.0:62:sustain",
-          "why": "Distant fog war-horn call"
+          "notes": "D3:3.0:58:sustain E3:1.5:60:sustain F3:1.5:62:sustain E3:3.0:60:sustain D3:3.0:58:sustain",
+          "why": "Distant fog war-horn arch"
         },
         {
           "bar": 25,
-          "notes": "A2:1.5:88:sustain E3:0.5:92:staccato F3:1.0:96:sustain C#3:1.0:90:staccato D3:0.5:88:staccato E3:1.5:94:sustain",
+          "notes": "A2:1.5:88:sustain B2:0.5:90:staccato C3:1.0:94:sustain D3:1.0:96:sustain C3:0.5:92:staccato B2:1.5:90:sustain",
           "repeat": 2,
           "transpose": [
             0,
@@ -316,11 +340,11 @@
             0,
             6
           ],
-          "why": "Answers gale_hurdy a fifth lower"
+          "why": "Smooth rising/falling horn arch"
         },
         {
           "bar": 41,
-          "notes": "D3:1.0:104:marcato r:0.5 G#3:1.5:112:marcato D3:1.0:106:marcato Eb4:2.0:116:marcato",
+          "notes": "D3:1.5:104:sustain E3:0.5:106:staccato F3:1.0:110:marcato G#3:1.5:114:marcato G3:1.5:110:sustain",
           "repeat": 4,
           "transpose": [
             0,
@@ -334,11 +358,11 @@
             5,
             7
           ],
-          "why": "Broadside tritone and minor-ninth horn blasts (vel >= 95 for VSCO brass flare)"
+          "why": "Broadside rising arch to tritone (vel >= 95)"
         },
         {
           "bar": 57,
-          "notes": "F3:1.5:108:sustain B3:1.5:114:marcato C4:1.5:116:sustain F#3:1.5:110:marcato",
+          "notes": "F3:1.5:108:sustain G3:1.5:112:sustain A3:1.5:116:marcato G3:1.5:110:sustain",
           "repeat": 4,
           "transpose": [
             0,
@@ -352,11 +376,11 @@
             4,
             6
           ],
-          "why": "Second volley horn stabs"
+          "why": "Second volley horn arch"
         },
         {
           "bar": 93,
-          "notes": "A3:3.0:114:sustain D3:3.0:118:marcato Bb3:1.5:112:sustain G#3:1.5:116:marcato D3:3.0:120:sustain",
+          "notes": "D3:1.5:114:sustain E3:1.5:116:sustain F3:1.5:118:marcato G3:1.5:120:sustain F3:3.0:116:sustain E3:3.0:112:sustain",
           "repeat": 2,
           "transpose": [
             0,
@@ -366,11 +390,11 @@
             0,
             4
           ],
-          "why": "Boarding clash counter-theme"
+          "why": "Boarding clash counter-arch"
         },
         {
           "bar": 109,
-          "notes": "C4:3.0:118:sustain F3:3.0:122:marcato Db4:1.5:116:sustain B3:1.5:118:marcato F3:3.0:122:sustain",
+          "notes": "F3:1.5:118:sustain G3:1.5:120:sustain Ab3:1.5:122:marcato Bb3:1.5:124:sustain Ab3:3.0:120:sustain G3:3.0:116:sustain",
           "repeat": 2,
           "transpose": [
             0,
@@ -380,35 +404,45 @@
             0,
             2
           ],
-          "why": "Fm climax horn calls"
+          "why": "Fm climax horn arch"
         },
         {
           "bar": 129,
-          "notes": "D3:3.0:96:sustain A3:3.0:92:sustain G3:3.0:84:sustain D3:6.0:72:sustain",
-          "why": "Victorious settling horn fifth"
+          "notes": "D3:3.0:96:sustain E3:1.5:90:sustain F3:1.5:86:sustain E3:3.0:80:sustain D3:6.0:70:sustain",
+          "why": "Victorious settling horn arch"
         },
         {
           "bar": 141,
           "notes": "D3:3.0:58:sustain A3:3.0:52:sustain",
-          "why": "Final distant horn echo"
-        }
-      ]
-    },
-    {
-      "name": "hollywood_strings",
-      "role": "lead",
-      "instrument": "hybrid:hollywood_strings",
-      "writing": "violins",
-      "phrases": [
+          "why": "Final distant horn fifth"
+        },
         {
-          "bar": 25,
-          "notes": "D4:0.5:76:spiccato F4:0.5:72:spiccato A4:0.5:80:spiccato D5:0.5:84:spiccato A4:0.5:78:spiccato F4:0.5:74:spiccato",
-          "repeat": 8,
+          "bar": 41,
+          "notes": "D3:0.5:104:marcato A3:0.5:108:marcato Bb3:0.5:112:marcato Ab3:0.5:106:marcato G3:0.5:102:marcato F#3:0.5:100:marcato",
+          "repeat": 6,
           "transpose": [
             0,
-            -2,
-            -4,
-            -5,
+            1,
+            3,
+            4,
+            6,
+            7
+          ],
+          "vel_step": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "why": "horns double the hurdy's fragmented call an octave down (broadside chest weight)"
+        },
+        {
+          "bar": 93,
+          "notes": "A3:1.5:112:sustain G3:0.5:108:staccato F3:1.0:114:sustain E3:1.0:110:staccato D3:0.5:106:staccato F3:1.5:116:sustain",
+          "repeat": 4,
+          "transpose": [
             0,
             2,
             3,
@@ -420,7 +454,49 @@
             6,
             9
           ],
-          "why": "Spiccato sea-gallop build"
+          "why": "four horns in unison with the inverted-arch theme at the boarding clash"
+        },
+        {
+          "bar": 81,
+          "notes": "r:1.5 D3:1.5:52:sustain r:1.5 A3:1.5:48:sustain",
+          "repeat": 4,
+          "transpose": [
+            0,
+            2,
+            -2,
+            0
+          ],
+          "why": "distant muted horn calls in the quiet break"
+        }
+      ]
+    },
+    {
+      "name": "hollywood_strings",
+      "role": "lead",
+      "instrument": "hybrid:hollywood_strings",
+      "writing": "violins",
+      "phrases": [
+        {
+          "bar": 25,
+          "notes": "D4:0.5:76:spiccato E4:0.5:72:spiccato F4:0.5:80:spiccato G4:0.5:84:spiccato F4:0.5:78:spiccato E4:0.5:74:spiccato",
+          "repeat": 8,
+          "transpose": [
+            0,
+            -2,
+            0,
+            2,
+            0,
+            2,
+            3,
+            5
+          ],
+          "vel_step": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "why": "Stepwise spiccato sea-gallop build"
         },
         {
           "bar": 41,
@@ -446,7 +522,7 @@
         },
         {
           "bar": 57,
-          "notes": "D5:1.5:108:sustain Eb5:1.5:112:sustain C#5:1.5:106:sustain D5:1.5:114:sustain",
+          "notes": "D5:1.5:108:sustain Eb5:1.5:112:sustain D5:1.5:106:sustain C#5:1.5:114:sustain",
           "repeat": 4,
           "transpose": [
             0,
@@ -477,13 +553,13 @@
         },
         {
           "bar": 93,
-          "notes": "A5:1.5:112:sustain D5:0.5:108:spiccato C#5:1.0:114:sustain F5:1.0:110:spiccato E5:0.5:108:spiccato D5:1.5:118:sustain",
+          "notes": "D5:1.5:112:sustain E5:0.5:108:spiccato F5:1.0:114:sustain G5:1.0:110:spiccato A5:0.5:108:spiccato G5:1.5:118:sustain",
           "repeat": 4,
           "transpose": [
             0,
+            1,
             2,
-            3,
-            5
+            3
           ],
           "vel_step": [
             0,
@@ -491,16 +567,16 @@
             6,
             9
           ],
-          "why": "Climax theme in upper octave"
+          "why": "Ascending climax theme in contrary motion to gale_hurdy"
         },
         {
           "bar": 109,
-          "notes": "C6:1.5:118:sustain F5:0.5:114:spiccato E5:1.0:120:sustain Ab5:1.0:116:spiccato G5:0.5:114:spiccato F5:1.5:122:sustain",
+          "notes": "F5:1.5:118:sustain G5:0.5:114:spiccato Ab5:1.0:120:sustain Bb5:1.0:116:spiccato C6:0.5:114:spiccato Bb5:1.5:122:sustain",
           "repeat": 4,
           "transpose": [
             0,
-            2,
-            -2,
+            1,
+            -1,
             0
           ],
           "vel_step": [
@@ -509,12 +585,64 @@
             4,
             6
           ],
-          "why": "Peak Fm climax"
+          "why": "Peak Fm climax in contrary motion"
         },
         {
           "bar": 129,
           "notes": "D5:3.0:96:sustain C5:3.0:86:sustain Bb4:3.0:78:sustain A4:3.0:68:sustain",
           "why": "Descending resolution"
+        },
+        {
+          "bar": 91,
+          "notes": "D5:0.5:96:spiccato E5:0.5:98:spiccato F5:0.5:100:spiccato G5:0.5:102:spiccato A5:0.5:104:spiccato Bb5:0.5:106:spiccato",
+          "repeat": 2,
+          "vel_step": [
+            0,
+            10
+          ],
+          "why": "rising string run over the last two bars before the reprise"
+        },
+        {
+          "bar": 117,
+          "notes": "F5:1.5:120:sustain G5:0.5:116:spiccato Ab5:1.0:122:sustain Bb5:1.0:118:spiccato C6:0.5:116:spiccato Bb5:1.5:124:sustain",
+          "repeat": 4,
+          "transpose": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "violins carry the whole-tone lift, contrary motion kept"
+        },
+        {
+          "bar": 79,
+          "notes": "E5+F5:6.0:56:sustain",
+          "repeat": 4,
+          "vel_step": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "why": "high sustained cluster carries the lull rather than silence"
+        },
+        {
+          "bar": 83,
+          "notes": "E5+F5:6.0:64:sustain",
+          "repeat": 4,
+          "vel_step": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "why": "the cluster swells as the snare return approaches"
         }
       ]
     },
@@ -526,17 +654,27 @@
       "phrases": [
         {
           "bar": 9,
-          "notes": "D2:0.5:48:spiccato A2:0.5:44:spiccato F2:0.5:46:spiccato D2:0.5:50:spiccato A2:0.5:46:spiccato G2:0.5:48:spiccato",
+          "notes": "D2:1.5:88:sustain D2:0.5:64:spiccato A2:0.5:60:spiccato G2:0.5:62:spiccato",
           "repeat": 8,
+          "transpose": [
+            0,
+            0,
+            2,
+            0,
+            5,
+            3,
+            0,
+            7
+          ],
           "vel_step": [
             0,
+            2,
             4,
+            6,
             8,
+            10,
             12,
-            16,
-            20,
-            24,
-            28
+            14
           ],
           "why": "Fog ostinato entry"
         },
@@ -546,13 +684,13 @@
           "repeat": 24,
           "transpose": [
             0,
+            2,
+            -2,
             0,
-            -2,
-            -2,
-            8,
             8,
             7,
-            7
+            5,
+            3
           ],
           "vel_step": [
             0,
@@ -572,13 +710,13 @@
           "repeat": 32,
           "transpose": [
             0,
-            0,
-            3,
-            3,
             1,
+            3,
+            4,
             1,
+            2,
             5,
-            5
+            6
           ],
           "vel_step": [
             0,
@@ -607,13 +745,13 @@
           "repeat": 16,
           "transpose": [
             0,
-            0,
-            3,
+            2,
             3,
             5,
+            7,
             5,
             3,
-            3
+            1
           ],
           "vel_step": [
             0,
@@ -629,13 +767,13 @@
           "repeat": 16,
           "transpose": [
             0,
-            0,
+            2,
             -3,
-            -3,
+            -1,
             0,
-            0,
+            3,
             -3,
-            -3
+            -2
           ],
           "vel_step": [
             0,
@@ -649,6 +787,52 @@
           "bar": 129,
           "notes": "C3:3.0:88:sustain G2:3.0:80:sustain D2:6.0:72:sustain D2:6.0:58:sustain",
           "why": "Dorian resolution pedal"
+        },
+        {
+          "bar": 117,
+          "notes": "G2:0.5:116:spiccato D3:0.5:110:spiccato Bb2:0.5:114:spiccato Ab2:0.5:118:spiccato D3:0.5:112:spiccato C#3:0.5:120:spiccato",
+          "repeat": 8,
+          "transpose": [
+            0,
+            2,
+            -3,
+            -1,
+            0,
+            3,
+            -3,
+            -2
+          ],
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "ostinato follows the whole-tone lift (Gm)"
+        },
+        {
+          "bar": 79,
+          "notes": "D2:6.0:58:sustain",
+          "repeat": 4,
+          "vel_step": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "why": "low cello rumble under the sustained violins (sustained, not tremolo: a tremolo's bow gaps read as dropouts when it is this quiet)"
+        },
+        {
+          "bar": 83,
+          "notes": "C#2:6.0:64:sustain",
+          "repeat": 4,
+          "vel_step": [
+            0,
+            4,
+            8,
+            12
+          ],
+          "why": "chromatic crawl to C# keeps the lull foreboding before the reprise"
         }
       ]
     },
@@ -662,6 +846,12 @@
           "bar": 13,
           "notes": "D2:1.5:56:sustain A1:1.5:52:sustain",
           "repeat": 4,
+          "transpose": [
+            0,
+            2,
+            0,
+            -2
+          ],
           "vel_step": [
             0,
             4,
@@ -676,13 +866,13 @@
           "repeat": 24,
           "transpose": [
             0,
+            2,
+            -2,
             0,
-            -2,
-            -2,
             -4,
-            -4,
+            -2,
             -5,
-            -5
+            -4
           ],
           "vel_step": [
             0,
@@ -698,13 +888,13 @@
           "repeat": 32,
           "transpose": [
             0,
-            0,
-            3,
-            3,
             1,
+            3,
+            4,
             1,
+            2,
             5,
-            5
+            6
           ],
           "vel_step": [
             0,
@@ -733,13 +923,13 @@
           "repeat": 16,
           "transpose": [
             0,
-            0,
-            3,
+            2,
             3,
             5,
+            7,
             5,
             3,
-            3
+            1
           ],
           "vel_step": [
             0,
@@ -755,13 +945,13 @@
           "repeat": 16,
           "transpose": [
             0,
-            0,
+            2,
             -3,
-            -3,
+            -1,
             0,
-            0,
+            3,
             -3,
-            -3
+            -2
           ],
           "vel_step": [
             0,
@@ -773,8 +963,42 @@
         },
         {
           "bar": 129,
-          "notes": "C2:3.0:88:sustain G1:3.0:80:sustain D2:6.0:66:sustain",
+          "notes": "C2:3.0:88:sustain G1:3.0:80:sustain D2:3.0:78:sustain",
           "why": "Final bass resolution"
+        },
+        {
+          "bar": 117,
+          "notes": "G2:1.0:116:spiccato G2:0.5:110:spiccato D2:1.0:114:spiccato Bb2:0.5:112:spiccato",
+          "repeat": 8,
+          "transpose": [
+            0,
+            2,
+            -3,
+            -1,
+            0,
+            3,
+            -3,
+            -2
+          ],
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "bass drive under the lift"
+        },
+        {
+          "bar": 79,
+          "notes": "D1:6.0:50:sustain",
+          "repeat": 8,
+          "vel_step": [
+            0,
+            2,
+            4,
+            8
+          ],
+          "why": "sub pedal under the lull"
         }
       ]
     },
@@ -786,7 +1010,7 @@
       "phrases": [
         {
           "bar": 33,
-          "notes": "D3+A3:3.0:78:sustain C3+G3:3.0:82:sustain Bb2+F3:3.0:86:sustain A2+E3:3.0:90:sustain",
+          "notes": "D3+A3:3.0:108:marcato C3+G3:3.0:84:sustain Bb2+F3:3.0:86:sustain A2+E3:3.0:90:sustain",
           "repeat": 2,
           "vel_step": [
             0,
@@ -796,17 +1020,17 @@
         },
         {
           "bar": 41,
-          "notes": "D3+G#3:1.0:106:marcato r:0.5 Eb3+E4:1.5:114:marcato",
+          "notes": "D3+G#3:1.0:106:marcato r:0.5 Eb3+C#4:1.5:114:marcato",
           "repeat": 8,
           "transpose": [
             0,
-            3,
             1,
-            5,
-            0,
+            2,
             3,
-            6,
-            0
+            0,
+            1,
+            2,
+            -2
           ],
           "vel_step": [
             0,
@@ -814,7 +1038,7 @@
             4,
             6
           ],
-          "why": "Broadside tritone and minor-ninth stabs"
+          "why": "Broadside tritone and minor-ninth stabs (<= F4=65)"
         },
         {
           "bar": 57,
@@ -836,37 +1060,15 @@
         },
         {
           "bar": 93,
-          "notes": "D3+A3:1.5:114:marcato Eb3+E4:1.5:118:marcato D3+G#3:1.5:116:marcato A2+E3:1.5:112:marcato",
+          "notes": "D3+A3:1.5:114:marcato Eb3+D4:1.5:118:marcato D3+G#3:1.5:116:marcato A2+E3:1.5:112:marcato",
           "repeat": 8,
           "transpose": [
             0,
-            3,
-            5,
-            3,
+            1,
+            -2,
             0,
-            3,
-            5,
-            0
-          ],
-          "vel_step": [
-            0,
-            2,
-            4,
-            6
-          ],
-          "why": "Boarding clash brass power chords"
-        },
-        {
-          "bar": 109,
-          "notes": "F3+C4:1.5:118:marcato Gb3+G4:1.5:122:marcato F3+B3:1.5:120:marcato C3+G3:1.5:116:marcato",
-          "repeat": 8,
-          "transpose": [
-            0,
-            -3,
-            0,
-            -3,
-            0,
-            -3,
+            1,
+            -2,
             0,
             -3
           ],
@@ -876,12 +1078,93 @@
             4,
             6
           ],
-          "why": "Fm climax brass stabs"
+          "why": "Boarding clash brass power chords (<= F4=65)"
+        },
+        {
+          "bar": 109,
+          "notes": "F3+C4:1.5:118:marcato Gb3+F4:1.5:122:marcato F3+B3:1.5:120:marcato C3+G3:1.5:116:marcato",
+          "repeat": 8,
+          "transpose": [
+            0,
+            -3,
+            -2,
+            -5,
+            0,
+            -3,
+            -2,
+            -4
+          ],
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "Fm climax brass stabs (<= F4=65)"
         },
         {
           "bar": 129,
           "notes": "C3+G3:3.0:92:sustain G2+D3:3.0:84:sustain D3+A3:6.0:72:sustain",
           "why": "Dorian cadence"
+        },
+        {
+          "bar": 91,
+          "notes": "D3+A3:3.0 D3+A3:3.0",
+          "cresc": [
+            92,
+            118
+          ],
+          "art": "marcato",
+          "why": "brass crescendo under the snare swell into bar 93"
+        },
+        {
+          "bar": 101,
+          "notes": "A3+D4:0.5:110:marcato r:0.5 G3+C4:0.5:114:marcato r:0.5 A3+D4:0.5:112:marcato r:1.0",
+          "repeat": 10,
+          "every_beats": 6.0,
+          "transpose": [
+            0,
+            1,
+            0,
+            2,
+            -2,
+            0,
+            1,
+            3,
+            0,
+            -1
+          ],
+          "vel_step": [
+            0,
+            2,
+            4,
+            6,
+            2,
+            4,
+            6,
+            8,
+            4,
+            6
+          ],
+          "why": "syncopated trombone punches under the climax melody (bars 101-120)"
+        },
+        {
+          "bar": 117,
+          "notes": "G3+D4:1.5:120:marcato Ab3+Eb4:1.5:124:marcato G3+C#4:1.5:122:marcato D3+A3:1.5:118:marcato",
+          "repeat": 4,
+          "transpose": [
+            0,
+            -3,
+            -2,
+            -5
+          ],
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "brass follows the lift (<= F4=65)"
         }
       ]
     },
@@ -942,6 +1225,37 @@
           "bar": 129,
           "notes": "D2:3.0:92:hit r:3.0 D2:3.0:72:hit",
           "why": "Final hull resonances"
+        },
+        {
+          "bar": 72,
+          "notes": "D2:6.0:120:hit",
+          "why": "cannon sub-boom decaying into the maelstrom (deep centre stays centred)"
+        },
+        {
+          "bar": 27,
+          "notes": "D2:0.5:94:hit A2:0.5:84:hit",
+          "every_beats": 12.0,
+          "repeat": 4,
+          "vel_step": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "why": "deep war-drum accents under the snare (centred, huge)"
+        },
+        {
+          "bar": 59,
+          "notes": "D2:1.0:110:hit A2:0.5:96:hit",
+          "every_beats": 12.0,
+          "repeat": 4,
+          "vel_step": [
+            0,
+            2,
+            4,
+            8
+          ],
+          "why": "taiko-weight accents in the second broadside"
         }
       ]
     },
@@ -953,7 +1267,7 @@
       "phrases": [
         {
           "bar": 25,
-          "notes": "36:1.0:84:hit 38:0.5:72:hit 36:1.0:80:hit 38:0.5:74:hit",
+          "notes": "41:1.0:84:hit 38:0.5:72:hit 41:1.0:80:hit 38:0.5:74:hit",
           "repeat": 16,
           "vel_step": [
             0,
@@ -965,7 +1279,7 @@
         },
         {
           "bar": 41,
-          "notes": "36+49:1.5:116:hit 38:0.5:96:hit 36:0.5:104:hit 38:0.5:98:hit",
+          "notes": "41+49:1.5:116:hit 38:0.5:96:hit 41:0.5:104:hit 38:0.5:98:hit",
           "repeat": 4,
           "vel_step": [
             0,
@@ -977,7 +1291,7 @@
         },
         {
           "bar": 45,
-          "notes": "36:1.0:104:hit 38:0.5:92:hit 36:1.0:100:hit 38:0.5:96:hit",
+          "notes": "41:1.0:104:hit 38:0.5:92:hit 41:1.0:100:hit 38:0.5:96:hit",
           "repeat": 12,
           "vel_step": [
             0,
@@ -989,7 +1303,7 @@
         },
         {
           "bar": 57,
-          "notes": "36+49:1.5:118:hit 38:0.5:100:hit 36:0.5:108:hit 38:0.5:102:hit",
+          "notes": "41+49:1.5:118:hit 38:0.5:100:hit 41:0.5:108:hit 38:0.5:102:hit",
           "repeat": 16,
           "vel_step": [
             0,
@@ -1013,7 +1327,7 @@
         },
         {
           "bar": 93,
-          "notes": "36+49:1.0:122:hit 38:1.0:110:hit 36:1.0:116:hit",
+          "notes": "41+49:1.0:122:hit 38:1.0:110:hit 41:1.0:116:hit",
           "repeat": 36,
           "vel_step": [
             0,
@@ -1025,8 +1339,55 @@
         },
         {
           "bar": 129,
-          "notes": "36+49:3.0:106:hit r:3.0",
+          "notes": "41+49:3.0:106:hit r:3.0",
           "why": "Final crash into resolution"
+        },
+        {
+          "bar": 7,
+          "notes": "41:0.5:48:hit 41:0.5:45:hit 41:0.5:52:hit 41:0.5:51:hit 41:0.5:59:hit 41:0.5:60:hit 41:0.5:70:hit 41:0.5:72:hit 41:0.5:83:hit 41:0.5:86:hit 41:0.5:98:hit 41:0.5:102:hit",
+          "why": "two-bar timpani roll crescendo under the brass: the bar-9 ostinato is pushed in, not cold"
+        },
+        {
+          "bar": 72,
+          "notes": "49:6.0:120:hit 41:6.0:112:hit",
+          "why": "broadside crash ringing across the barline: the drums stop, the room does not"
+        },
+        {
+          "bar": 91,
+          "notes": "38:0.5:60:hit 38:0.5:57:hit 38:0.5:64:hit 38:0.5:65:hit 38:0.5:73:hit 38:0.5:75:hit 38:0.5:86:hit 38:0.5:89:hit 38:0.5:101:hit 38:0.5:105:hit 38:0.5:118:hit 38:0.5:124:hit",
+          "why": "two-bar snare swell into the boarding clash"
+        },
+        {
+          "bar": 47,
+          "beat": 4.5,
+          "notes": "38:0.25 38:0.25",
+          "v": 88,
+          "art": "hit",
+          "every_beats": 24.0,
+          "repeat": 7,
+          "vel_step": [
+            0,
+            2,
+            4,
+            6,
+            2,
+            4,
+            8
+          ],
+          "why": "flam pickup at the end of every fourth bar: the section breathes like players"
+        },
+        {
+          "bar": 61,
+          "notes": "41:0.5:104:hit r:0.5 38:0.5:96:hit 41:0.5:100:hit 49:2.0:98:hit r:1.5",
+          "every_beats": 12.0,
+          "repeat": 4,
+          "vel_step": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "why": "accent pattern shifts every two bars instead of the same bar eight times"
         }
       ]
     },
@@ -1072,13 +1433,17 @@
         },
         {
           "bar": 93,
-          "notes": "D5:1.0:96:hit G5:1.0:100:hit Eb5:1.0:94:hit",
+          "notes": "D5:1.0:96:hit E5:1.0:100:hit Eb5:1.0:94:hit",
           "repeat": 12,
           "transpose": [
             0,
             2,
             3,
-            0
+            -2,
+            0,
+            1,
+            2,
+            -1
           ],
           "vel_step": [
             0,
@@ -1086,7 +1451,21 @@
             6,
             9
           ],
-          "why": "Boarding clash elevated chimes"
+          "why": "Boarding clash elevated chimes (<= 79)"
+        },
+        {
+          "bar": 29,
+          "beat": 3.0,
+          "notes": "D5:0.5:66:hit",
+          "every_beats": 12.0,
+          "repeat": 4,
+          "vel_step": [
+            0,
+            3,
+            6,
+            9
+          ],
+          "why": "sparse anvil/chain clanks, two per four bars, not a pulse"
         }
       ]
     },
@@ -1104,52 +1483,52 @@
             4,
             8,
             12,
+            14,
             16,
             18,
-            20,
-            22
+            20
           ],
           "why": "fog swell D-A fifth"
         },
         {
           "bar": 17,
+          "notes": "D4+A4:6.0:58:sustain_soft",
+          "repeat": 4,
+          "transpose": [
+            0,
+            3,
+            5,
+            7
+          ],
+          "vel_step": [
+            0,
+            3,
+            5,
+            7
+          ],
+          "why": "Andalusian sea-swell support (>= 60)"
+        },
+        {
+          "bar": 25,
           "notes": "D4+A4:6.0:62:sustain_soft",
           "repeat": 4,
           "transpose": [
             0,
-            -2,
-            -4,
-            -5
-          ],
-          "vel_step": [
-            0,
-            4,
-            6,
-            8
-          ],
-          "why": "Andalusian sea-swell support"
-        },
-        {
-          "bar": 25,
-          "notes": "D4+A4:6.0:68:sustain",
-          "repeat": 4,
-          "transpose": [
-            0,
-            -2,
-            -4,
+            3,
+            5,
             2
           ],
           "vel_step": [
             0,
-            4,
-            8,
-            10
+            3,
+            6,
+            8
           ],
-          "why": "approaching fleet swell"
+          "why": "approaching fleet swell (>= 60)"
         },
         {
           "bar": 41,
-          "notes": "D4+G#4:6.0:74:sustain",
+          "notes": "D4+G#4:6.0:64:sustain_soft",
           "repeat": 8,
           "transpose": [
             0,
@@ -1163,9 +1542,9 @@
           ],
           "vel_step": [
             0,
-            4,
-            8,
-            12
+            3,
+            6,
+            9
           ],
           "why": "tritone tension bed during broadsides"
         },
@@ -1184,7 +1563,7 @@
         },
         {
           "bar": 93,
-          "notes": "D4+A4:6.0:84:sustain",
+          "notes": "D4+A4:6.0:66:sustain_soft",
           "repeat": 4,
           "transpose": [
             0,
@@ -1194,15 +1573,15 @@
           ],
           "vel_step": [
             0,
+            3,
             6,
-            10,
-            14
+            9
           ],
           "why": "boarding clash harmonic bed"
         },
         {
           "bar": 109,
-          "notes": "F4+C5:6.0:92:sustain",
+          "notes": "F4+C5:6.0:68:sustain_soft",
           "repeat": 4,
           "transpose": [
             0,
@@ -1212,22 +1591,27 @@
           ],
           "vel_step": [
             0,
-            4,
-            8,
-            12
+            2,
+            5,
+            8
           ],
           "why": "minor-third climax lift to Fm"
         },
         {
           "bar": 125,
-          "notes": "D4+A4:6.0:78:sustain",
+          "notes": "D4+A4:6.0:64:sustain_soft",
           "repeat": 1,
           "why": "return to D"
         },
         {
           "bar": 129,
-          "notes": "C4+G4:6.0:64:sustain_soft D4+A4:6.0:56:sustain_soft D4+A4:12.0:42:sustain_soft",
+          "notes": "C4+G4:6.0:58:sustain_soft D4+A4:6.0:52:sustain_soft D4+A4:12.0:42:sustain_soft",
           "why": "heroic Dorian bVII->i settling swell"
+        },
+        {
+          "bar": 117,
+          "notes": "G4+D5:24.0:66:sustain_soft",
+          "why": "one held pad over the lift, not four re-attacks: G pedals the Gm bars and a single attack gives the OrganQuiet loop no train of onsets to tick on"
         }
       ]
     }
