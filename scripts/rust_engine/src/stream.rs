@@ -414,6 +414,281 @@ pub fn stereo_convolve<'py>(
     Ok(arr)
 }
 
+/// Parallel late-field convolution + HOA encode (`hoa._late`):
+/// takes `send: (n,) f32`, `irs: (T, ir_len) f32`, `gains: (T, K) f32`, `level: f32`,
+/// returns `(n, K) f32` field contribution summed in fixed direction index order.
+#[pyfunction]
+pub fn late_encode_chunk<'py>(
+    py: Python<'py>,
+    send: PyReadonlyArray1<'py, f32>,
+    irs: PyReadonlyArray2<'py, f32>,
+    gains: PyReadonlyArray2<'py, f32>,
+    level: f32,
+) -> PyResult<Bound<'py, PyArray2<f32>>> {
+    let ss = send.as_slice()?;
+    let ir_shape = irs.shape();
+    let g_shape = gains.shape();
+    let (n, t_cnt, ir_len, k) = (ss.len(), ir_shape[0], ir_shape[1], g_shape[1]);
+    if g_shape[0] != t_cnt {
+        return Err(PyValueError::new_err("late_encode_chunk: irs/gains row count mismatch"));
+    }
+    let arr = PyArray2::<f32>::zeros_bound(py, [n, k], false);
+    if n == 0 || t_cnt == 0 || ir_len == 0 || k == 0 {
+        return Ok(arr);
+    }
+    let ir_s = irs.as_slice()?;
+    let g_s = gains.as_slice()?;
+
+    let size = (n + ir_len - 1).next_power_of_two();
+    let bins = size / 2 + 1;
+    let mut planner = RealFftPlanner::<f32>::new();
+    let fwd = planner.plan_fft_forward(size);
+    let inv = planner.plan_fft_inverse(size);
+    let scale = 1.0f32 / (size as f32);
+    let even = size % 2 == 0;
+
+    let mut send_buf = vec![0.0f32; size];
+    send_buf[..n].copy_from_slice(ss);
+    let mut send_spec = vec![Complex32::new(0.0, 0.0); bins];
+    let mut fscratch = fwd.make_scratch_vec();
+    let _ = fwd.process_with_scratch(&mut send_buf, &mut send_spec, &mut fscratch);
+
+    let tails: Vec<Vec<f32>> = py.allow_threads(|| {
+        (0..t_cnt)
+            .into_par_iter()
+            .map(|j| {
+                let ir_row = &ir_s[j * ir_len..(j + 1) * ir_len];
+                let norm_sq: f64 = ir_row.iter().map(|&v| (v as f64) * (v as f64)).sum();
+                let gain_s = if norm_sq > 0.0 {
+                    level / (norm_sq.sqrt() as f32)
+                } else {
+                    0.0
+                };
+                let mut ir_buf = vec![0.0f32; size];
+                ir_buf[..ir_len].copy_from_slice(ir_row);
+                let mut ir_spec = vec![Complex32::new(0.0, 0.0); bins];
+                let mut fs = fwd.make_scratch_vec();
+                let _ = fwd.process_with_scratch(&mut ir_buf, &mut ir_spec, &mut fs);
+                for b in 0..bins {
+                    ir_spec[b] *= send_spec[b];
+                }
+                ir_spec[0].im = 0.0;
+                if even {
+                    ir_spec[bins - 1].im = 0.0;
+                }
+                let mut time = vec![0.0f32; size];
+                let mut isc = inv.make_scratch_vec();
+                let _ = inv.process_with_scratch(&mut ir_spec, &mut time, &mut isc);
+                let mut tail = vec![0.0f32; n];
+                let mul = scale * gain_s;
+                for i in 0..n {
+                    tail[i] = time[i] * mul;
+                }
+                tail
+            })
+            .collect()
+    });
+
+    let mut rw = arr.try_readwrite()?;
+    let out = rw.as_slice_mut()?;
+    for j in 0..t_cnt {
+        let tail = &tails[j];
+        let g = &g_s[j * k..(j + 1) * k];
+        for i in 0..n {
+            let tv = tail[i];
+            let row = &mut out[i * k..(i + 1) * k];
+            for h in 0..k {
+                row[h] += tv * g[h];
+            }
+        }
+    }
+    Ok(arr)
+}
+
+/// Full STFT binaural frame placement (`binaural.py:_stft_place`):
+/// computes `rfft(seg * w)`, `rfft(g[f] @ dec[e])`, `irfft(X * H)`, and OLA-adds into `(2, out_len) f64`.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+pub fn stft_place_f64<'py>(
+    py: Python<'py>,
+    xp: PyReadonlyArray1<'py, f64>,
+    w: PyReadonlyArray1<'py, f64>,
+    starts: PyReadonlyArray1<'py, i64>,
+    g: PyReadonlyArray2<'py, f64>,
+    dec: PyReadonlyArray3<'py, f64>,
+    block: usize,
+    nfft: usize,
+    out_len: usize,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    use num_complex::Complex64;
+    let xps = xp.as_slice()?;
+    let ws = w.as_slice()?;
+    let sts = starts.as_slice()?;
+    let g_shape = g.shape();
+    let d_shape = dec.shape();
+    let (f_cnt, k) = (g_shape[0], g_shape[1]);
+    let taps = d_shape[2];
+    if d_shape[0] != 2 || d_shape[1] != k || sts.len() != f_cnt || ws.len() != block {
+        return Err(PyValueError::new_err("stft_place_f64: shape mismatch"));
+    }
+    let gs = g.as_slice()?;
+    let ds = dec.as_slice()?;
+    let arr = PyArray2::<f64>::zeros_bound(py, [2, out_len], false);
+    if f_cnt == 0 || out_len == 0 {
+        return Ok(arr);
+    }
+
+    let bins = nfft / 2 + 1;
+    let mut planner = RealFftPlanner::<f64>::new();
+    let fwd = planner.plan_fft_forward(nfft);
+    let inv = planner.plan_fft_inverse(nfft);
+    let scale = 1.0f64 / (nfft as f64);
+    let even = nfft % 2 == 0;
+
+    let frames: Vec<(Vec<f64>, Vec<f64>)> = py.allow_threads(|| {
+        (0..f_cnt)
+            .into_par_iter()
+            .map(|fi| {
+                let st = sts[fi] as usize;
+                let mut seg = vec![0.0f64; nfft];
+                for j in 0..block {
+                    if st + j < xps.len() {
+                        seg[j] = xps[st + j] * ws[j];
+                    }
+                }
+                let mut x_spec = vec![Complex64::new(0.0, 0.0); bins];
+                let mut fscratch = fwd.make_scratch_vec();
+                let _ = fwd.process_with_scratch(&mut seg, &mut x_spec, &mut fscratch);
+
+                let g_row = &gs[fi * k..(fi + 1) * k];
+                let mut ears = [Vec::new(), Vec::new()];
+                let mut iscratch = inv.make_scratch_vec();
+                for e in 0..2 {
+                    let mut h_time = vec![0.0f64; nfft];
+                    let d_off = e * k * taps;
+                    for kk in 0..k {
+                        let gk = g_row[kk];
+                        let d_row = &ds[d_off + kk * taps..d_off + (kk + 1) * taps];
+                        for t in 0..taps {
+                            h_time[t] += gk * d_row[t];
+                        }
+                    }
+                    let mut h_spec = vec![Complex64::new(0.0, 0.0); bins];
+                    let _ = fwd.process_with_scratch(&mut h_time, &mut h_spec, &mut fscratch);
+                    for b in 0..bins {
+                        h_spec[b] *= x_spec[b];
+                    }
+                    h_spec[0].im = 0.0;
+                    if even {
+                        h_spec[bins - 1].im = 0.0;
+                    }
+                    let mut y = vec![0.0f64; nfft];
+                    let _ = inv.process_with_scratch(&mut h_spec, &mut y, &mut iscratch);
+                    for v in &mut y {
+                        *v *= scale;
+                    }
+                    ears[e] = y;
+                }
+                (core::mem::take(&mut ears[0]), core::mem::take(&mut ears[1]))
+            })
+            .collect()
+    });
+
+    let mut rw = arr.try_readwrite()?;
+    let out = rw.as_slice_mut()?;
+    for fi in 0..f_cnt {
+        let st = sts[fi] as usize;
+        let (ref yl, ref yr) = frames[fi];
+        let lim = nfft.min(out_len.saturating_sub(st));
+        for j in 0..lim {
+            out[st + j] += yl[j];
+            out[out_len + st + j] += yr[j];
+        }
+    }
+    Ok(arr)
+}
+
+/// Time-varying zero-phase STFT filter (`binaural.py:stft_gain`).
+#[pyfunction]
+pub fn stft_gain_f64<'py>(
+    py: Python<'py>,
+    xp: PyReadonlyArray2<'py, f64>,
+    w: PyReadonlyArray1<'py, f64>,
+    g_frames: PyReadonlyArray3<'py, f64>,
+    hop: usize,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    use num_complex::Complex64;
+    let x_shape = xp.shape();
+    let (n_pad, c) = (x_shape[0], x_shape[1]);
+    let ws = w.as_slice()?;
+    let block = ws.len();
+    let g_shape = g_frames.shape();
+    let (f_cnt, g_c, bins) = (g_shape[0], g_shape[1], g_shape[2]);
+    if bins != block / 2 + 1 || (g_c != 1 && g_c != c) {
+        return Err(PyValueError::new_err("stft_gain_f64: shape mismatch"));
+    }
+    let xps = xp.as_slice()?;
+    let gs = g_frames.as_slice()?;
+    let arr = PyArray2::<f64>::zeros_bound(py, [n_pad, c], false);
+    if f_cnt == 0 || n_pad < block {
+        return Ok(arr);
+    }
+
+    let mut planner = RealFftPlanner::<f64>::new();
+    let fwd = planner.plan_fft_forward(block);
+    let inv = planner.plan_fft_inverse(block);
+    let scale = 1.0f64 / (block as f64);
+    let even = block % 2 == 0;
+
+    let frames: Vec<Vec<f64>> = py.allow_threads(|| {
+        (0..f_cnt)
+            .into_par_iter()
+            .map(|fi| {
+                let i0 = fi * hop;
+                let mut f_out = vec![0.0f64; block * c];
+                let mut fscratch = fwd.make_scratch_vec();
+                let mut iscratch = inv.make_scratch_vec();
+                for ch in 0..c {
+                    let mut seg = vec![0.0f64; block];
+                    for j in 0..block {
+                        seg[j] = xps[(i0 + j) * c + ch] * ws[j];
+                    }
+                    let mut spec = vec![Complex64::new(0.0, 0.0); bins];
+                    let _ = fwd.process_with_scratch(&mut seg, &mut spec, &mut fscratch);
+                    let gch = if g_c == 1 { 0 } else { ch };
+                    let g_row = &gs[(fi * g_c + gch) * bins..(fi * g_c + gch + 1) * bins];
+                    for b in 0..bins {
+                        spec[b] *= g_row[b];
+                    }
+                    spec[0].im = 0.0;
+                    if even {
+                        spec[bins - 1].im = 0.0;
+                    }
+                    let mut y = vec![0.0f64; block];
+                    let _ = inv.process_with_scratch(&mut spec, &mut y, &mut iscratch);
+                    for j in 0..block {
+                        f_out[j * c + ch] = y[j] * scale * ws[j];
+                    }
+                }
+                f_out
+            })
+            .collect()
+    });
+
+    let mut rw = arr.try_readwrite()?;
+    let out = rw.as_slice_mut()?;
+    for fi in 0..f_cnt {
+        let i0 = fi * hop;
+        let fo = &frames[fi];
+        for j in 0..block {
+            for ch in 0..c {
+                out[(i0 + j) * c + ch] += fo[j * c + ch];
+            }
+        }
+    }
+    Ok(arr)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

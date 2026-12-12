@@ -207,6 +207,51 @@ pub fn layout_add_f64_into(acc: &mut [f64], sig: &[f64], gain: f64) {
 }
 
 #[pyfunction]
+pub fn encode_moving_block<'py>(
+    py: Python<'py>,
+    s: PyReadonlyArray1<'py, f32>,
+    g: PyReadonlyArray2<'py, f32>,
+    start: usize,
+    hop: usize,
+) -> PyResult<Bound<'py, PyArray2<f32>>> {
+    let sv = s.as_array();
+    let ss = sv
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("encode_moving_block: signal is not contiguous"))?;
+    let gshape = g.shape();
+    let (m, k) = (gshape[0], gshape[1]);
+    let gv = g.as_array();
+    let gs = gv
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("encode_moving_block: gains is not contiguous"))?;
+    let n = ss.len();
+    let arr = PyArray2::<f32>::zeros_bound(py, [n, k], false);
+    if n == 0 || k == 0 || m < 2 || hop == 0 {
+        return Ok(arr);
+    }
+    let mut rw = arr.try_readwrite()?;
+    let out = rw
+        .as_slice_mut()
+        .map_err(|_| PyValueError::new_err("encode_moving_block: output not contiguous"))?;
+    let max_i = m - 2;
+    let inv_hop = 1.0f64 / (hop as f64);
+    for t in 0..n {
+        let at = ((start + t) as f64) * inv_hop;
+        let idx = (at.floor() as usize).min(max_i);
+        let fr = (at - (idx as f64)).clamp(0.0, 1.0) as f32;
+        let one_m = 1.0f32 - fr;
+        let st = ss[t];
+        let g0 = &gs[idx * k..(idx + 1) * k];
+        let g1 = &gs[(idx + 1) * k..(idx + 2) * k];
+        let row = &mut out[t * k..(t + 1) * k];
+        for j in 0..k {
+            row[j] = st * (g0[j] * one_m + g1[j] * fr);
+        }
+    }
+    Ok(arr)
+}
+
+#[pyfunction]
 pub fn layout_add_f64<'py>(
     mut acc: PyReadwriteArray1<'py, f64>,
     sig: PyReadonlyArray1<'py, f64>,

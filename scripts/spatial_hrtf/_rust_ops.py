@@ -324,6 +324,117 @@ def wg_string_f64(x, f0, sr, comp, stiffness, brightness, loop_gain, droop_cents
         return None
 
 
+def encode_moving_block(s, g, start, hop):
+    """Linearly interpolated moving-source HOA encode `(n, K) f32`, or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'encode_moving_block'):
+        return None
+    try:
+        return _ext.encode_moving_block(
+            np.ascontiguousarray(s, dtype=np.float32),
+            np.ascontiguousarray(g, dtype=np.float32),
+            int(start),
+            int(hop),
+        )
+    except Exception:
+        return None
+
+
+def lagrange4_pos_f64(x, pos):
+    """4-point Lagrange interpolation at explicit positions `pos` (`f64`), or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'lagrange4_pos_f64'):
+        return None
+    try:
+        return _ext.lagrange4_pos_f64(
+            np.ascontiguousarray(x, dtype=np.float64),
+            np.ascontiguousarray(pos, dtype=np.float64),
+        )
+    except Exception:
+        return None
+
+
+def late_encode_chunk(send, irs, gains, level):
+    """Parallel late-field convolution + HOA encode `(n, K) f32`, or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'late_encode_chunk'):
+        return None
+    try:
+        return _ext.late_encode_chunk(
+            np.ascontiguousarray(send, dtype=np.float32),
+            np.ascontiguousarray(irs, dtype=np.float32),
+            np.ascontiguousarray(gains, dtype=np.float32),
+            float(level),
+        )
+    except Exception:
+        return None
+
+
+def stft_place_f64(xp, w, starts, g, dec, block, nfft, out_len):
+    """Full STFT binaural frame placement `(2, out_len) f64`, or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'stft_place_f64'):
+        return None
+    try:
+        return _ext.stft_place_f64(
+            np.ascontiguousarray(xp, dtype=np.float64),
+            np.ascontiguousarray(w, dtype=np.float64),
+            np.ascontiguousarray(starts, dtype=np.int64),
+            np.ascontiguousarray(g, dtype=np.float64),
+            np.ascontiguousarray(dec, dtype=np.float64),
+            int(block),
+            int(nfft),
+            int(out_len),
+        )
+    except Exception:
+        return None
+
+
+def stft_gain_f64(xp, w, g_frames, hop):
+    """Time-varying zero-phase STFT filter `(N_pad, C) f64`, or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'stft_gain_f64'):
+        return None
+    try:
+        return _ext.stft_gain_f64(
+            np.ascontiguousarray(xp, dtype=np.float64),
+            np.ascontiguousarray(w, dtype=np.float64),
+            np.ascontiguousarray(g_frames, dtype=np.float64),
+            int(hop),
+        )
+    except Exception:
+        return None
+
+
+def stem_chain_f32(x, bands, sr, comp=None):
+    """In-house Rust RBJ EQ + optional Compressor `(N, C) f32`, or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'stem_chain_f32'):
+        return None
+    try:
+        return _ext.stem_chain_f32(
+            np.ascontiguousarray(x, dtype=np.float32),
+            list(bands),
+            float(sr),
+            comp,
+        )
+    except Exception:
+        return None
+
+
+def reverb_bus_f32(x, ir, sr, hp_hz, lp_hz, gated=False, gate_thr_db=-32.0, gate_rel_ms=80.0):
+    """In-house Rust fused reverb_bus `(N + M, C) f32`, or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'reverb_bus_f32'):
+        return None
+    try:
+        return _ext.reverb_bus_f32(
+            np.ascontiguousarray(x, dtype=np.float32),
+            np.ascontiguousarray(ir, dtype=np.float32),
+            float(sr),
+            float(hp_hz),
+            float(lp_hz),
+            bool(gated),
+            float(gate_thr_db),
+            float(gate_rel_ms),
+        )
+    except Exception:
+        return None
+
+
 def have(name):
     """True when the extension exports kernel `name` (lets a caller degrade per kernel, not per build)."""
     return bool(HAVE_RUST and hasattr(_ext, name))

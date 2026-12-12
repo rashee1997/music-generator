@@ -185,19 +185,21 @@ def process_chain(name, x, spec, sr=SR, ctx=None):
     # 2/3 EQ + dynamics
     dyn = dynamics_cfg(spec, mx)
     chain = []
+    raw_eq = []
     source = 'none'
     if spec.get('chain') != 'none':
         schain, source = spectral_chain(role, spec, mx)
         chain += _chain_objects(schain)
-        # The mix preset's per-instrument tone moves belong to the stem's chain too. `role_board()` read them and
-        # nothing called it from here, so an `inst_eq` entry that named an instrument never reached the stem: the
-        # row that asks for a 3-5 kHz cut was answered by a preset entry that did nothing.
-        chain += [eq_object(b) for b in from_table(mx.get('inst_eq') or {}, spec.get('inst') or name, [])]
+        raw_eq += list((schain or {}).get('eq') or [])
+        ieq = from_table(mx.get('inst_eq') or {}, spec.get('inst') or name, [])
+        chain += [eq_object(b) for b in ieq]
+        raw_eq += list(ieq)
     for d in spec.get('eq', []) or []:
         if d.get('order') and d.get('type') in ('hp', 'highpass', 'lp', 'lowpass'):
             x = dsp.slope_filter(x, sr, _band(d)['f'], d['type'], d['order'])
         else:
             chain.append(eq_object(d))
+            raw_eq.append(d)
     if 'hp' in spec:
         chain.insert(0, pb.HighpassFilter(spec['hp']))
     if 'lp' in spec:
@@ -205,7 +207,35 @@ def process_chain(name, x, spec, sr=SR, ctx=None):
     comp = dyn.get('comp')
     if comp is False or comp == 0:
         comp = None
-    if isinstance(comp, dict) and str(dyn.get('engine', 'pedalboard')) == 'pedalboard':
+    eng = str(dyn.get('engine', 'pedalboard'))
+    if os.environ.get('MUSICGEN_RUST_MIX') and eng == 'pedalboard':
+        eng = 'rust'
+    if eng == 'rust' and not spec.get('saturation', 0):
+        from spatial_hrtf import _rust_ops
+        if _rust_ops.have('stem_chain_f32'):
+            _KIND = {'peak': 0, 'bell': 0, 'notch': 0, 'hp': 1, 'highpass': 1, 'lp': 2, 'lowpass': 2, 'lowshelf': 3, 'highshelf': 4}
+            rbj_bands = []
+            if 'hp' in spec:
+                rbj_bands.append((1, float(spec['hp']), 0.0, 0.70710678))
+            for b_item in raw_eq:
+                if isinstance(b_item, dict):
+                    bb = _band(b_item)
+                    k = _KIND.get(bb.get('type', 'peak'), 0)
+                    g_db = float(bb.get('gain', -18.0 if bb.get('type') == 'notch' else 0.0))
+                    q_v = float(bb.get('q', 2.0 if bb.get('type') == 'notch' else (0.7 if k in (3, 4) else (0.70710678 if k in (1, 2) else 1.0))))
+                    rbj_bands.append((k, float(bb['f']), g_db, q_v))
+            if 'lp' in spec:
+                rbj_bands.append((2, float(spec['lp']), 0.0, 0.70710678))
+            cp_tuple = None
+            if isinstance(comp, dict):
+                cp = mix_schema.comp_params(comp)
+                cp_tuple = (float(cp['thr']), float(cp['ratio']), float(cp['attack']), float(cp['release']))
+            got = _rust_ops.stem_chain_f32(to_stereo(x), rbj_bands, sr, cp_tuple)
+            if got is not None:
+                x = got
+                chain = []
+                comp = None
+    if isinstance(comp, dict) and str(dyn.get('engine', 'pedalboard')) == 'pedalboard' and eng != 'rust':
         cp = mix_schema.comp_params(comp)
         chain.append(pb.Compressor(threshold_db=cp['thr'], ratio=cp['ratio'],
                                    attack_ms=cp['attack'], release_ms=cp['release']))

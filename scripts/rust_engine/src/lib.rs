@@ -8,6 +8,7 @@ use pyo3::prelude::*;
 
 pub mod hoa;
 pub mod iir;
+pub mod mix_fx;
 pub mod ola;
 pub mod stats;
 pub mod stream;
@@ -32,6 +33,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(ola::ola_add, m)?)?;
     m.add_function(wrap_pyfunction!(ola::ola_wsum, m)?)?;
     m.add_function(wrap_pyfunction!(ola::lagrange4, m)?)?;
+    m.add_function(wrap_pyfunction!(ola::lagrange4_pos_f64, m)?)?;
     m.add_function(wrap_pyfunction!(iir::lr4_sos, m)?)?;
     m.add_function(wrap_pyfunction!(iir::allpass_1, m)?)?;
     m.add_function(wrap_pyfunction!(iir::allpass_cascade, m)?)?;
@@ -40,12 +42,19 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(iir::phaser_allpass_f64, m)?)?;
     m.add_function(wrap_pyfunction!(iir::biquad_sweep_f64, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::encode_block, m)?)?;
+    m.add_function(wrap_pyfunction!(hoa::encode_moving_block, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::encode_many_block, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::tap_multiply, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::binaural_block, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::layout_add_f64, m)?)?;
     m.add_function(wrap_pyfunction!(stream::tap_convolve_chunk, m)?)?;
     m.add_function(wrap_pyfunction!(stream::stereo_convolve, m)?)?;
+    m.add_function(wrap_pyfunction!(stream::late_encode_chunk, m)?)?;
+    m.add_function(wrap_pyfunction!(stream::stft_place_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(stream::stft_gain_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(mix_fx::rbj_biquad_chain_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(mix_fx::stem_chain_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(mix_fx::reverb_bus_f32, m)?)?;
     m.add_function(wrap_pyfunction!(stats::window_energy, m)?)?;
     m.add_function(wrap_pyfunction!(stats::absolute_peak, m)?)?;
     m.add_function(wrap_pyfunction!(stats::envelope, m)?)?;

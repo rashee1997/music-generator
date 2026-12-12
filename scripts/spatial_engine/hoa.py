@@ -86,6 +86,9 @@ def read(x, pos):
     samples (a local 4-tap FIR — streamable, and identical in shape to binaural_jit.lagrange4). Was a block-wise
     CubicSpline solve (Stage 1, MIX_CACHE_VERSION 3). Integer positions are exact, including both edges."""
     x = np.asarray(x, dtype=np.float64)
+    got = _rust_ops.lagrange4_pos_f64(x, pos)
+    if got is not None:
+        return got
     n = len(x)
     pos = np.clip(np.asarray(pos, dtype=np.float64), 0.0, n - 1.0)
     if n < 4:
@@ -134,6 +137,10 @@ def encode(bus, s, g):
         if g.ndim == 1:
             got = _rust_ops.encode_block(np.ascontiguousarray(s[a:b]), np.ascontiguousarray(g))
             _add(bus, a, got if got is not None else s[a:b, None] * g[None, :])
+            continue
+        got = _rust_ops.encode_moving_block(np.ascontiguousarray(s[a:b]), g, a, hop)
+        if got is not None:
+            _add(bus, a, got)
             continue
         at = np.arange(a, b) / hop                            # linear between control points
         i = np.minimum(at.astype(np.int64), len(g) - 2)
@@ -890,6 +897,14 @@ class HoaBus:
         group = _group_size(len(dirs), len(send))
         for start in range(0, len(dirs), group):
             part = list(range(start, min(len(dirs), start + group)))
+            if _rust_ops.have('late_encode_chunk'):
+                irs = np.stack([room.late_ir(dict(cfg, seed=int(cfg.get('seed', 7)) + i), self.sr).astype(np.float32)
+                                for i in part], axis=0)
+                gains = np.stack([H.gains(self.order, dirs[i][0], dirs[i][1])[0] for i in part], axis=0).astype(np.float32)
+                got = _rust_ops.late_encode_chunk(send, irs, gains, level)
+                if got is not None:
+                    _add(bus, 0, got)
+                    continue
             tails = np.zeros((len(send), len(part)), np.float32)
             gains = np.zeros((len(part), self.k), np.float32)
             for j, i in enumerate(part):

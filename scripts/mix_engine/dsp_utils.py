@@ -4,6 +4,7 @@ from __future__ import annotations
 from scipy import signal
 import dsp
 import json
+import os
 import mix_engine.meters as meters
 import mix_schema
 import numpy as np
@@ -334,13 +335,16 @@ def reverb_bus(x, room='hall', sr=SR, hp=None, lp=None, seed=3, gated=False, gat
     hp = hp_f if hp is None else hp
     lp = lp_f if lp is None else lp
     ir = make_ir(room, sr, seed)
-    conv = pb.Pedalboard([pb.Convolution(ir.T.copy(), mix=1.0, sample_rate=sr)])
-    x = np.pad(x, ((0, len(ir)), (0, 0)))               # room for the tail: pedalboard returns exactly len(input)
-    wet = _run(conv, x, sr)
-    chain = [pb.HighpassFilter(hp), pb.LowpassFilter(lp)]
-    if gated:
-        chain.append(pb.NoiseGate(threshold_db=gate_thr, release_ms=gate_release_ms))
-    out = _run(pb.Pedalboard(chain), wet, sr)
+    out = (_rust_ops.reverb_bus_f32(to_stereo(x), ir, sr, hp, lp, gated, gate_thr, gate_release_ms)
+           if os.environ.get('MUSICGEN_RUST_MIX') else None)
+    if out is None:
+        conv = pb.Pedalboard([pb.Convolution(ir.T.copy(), mix=1.0, sample_rate=sr)])
+        x = np.pad(x, ((0, len(ir)), (0, 0)))               # room for the tail: pedalboard returns exactly len(input)
+        wet = _run(conv, x, sr)
+        chain = [pb.HighpassFilter(hp), pb.LowpassFilter(lp)]
+        if gated:
+            chain.append(pb.NoiseGate(threshold_db=gate_thr, release_ms=gate_release_ms))
+        out = _run(pb.Pedalboard(chain), wet, sr)
     if low_db:
         # the low band comes back at its own level instead of being cut: a shelf, so the room keeps a floor under it
         import dsp

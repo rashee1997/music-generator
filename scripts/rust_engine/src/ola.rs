@@ -188,6 +188,44 @@ pub fn lagrange4<'py>(
     Ok(PyArray1::from_vec_bound(py, out))
 }
 
+/// `hoa.read(x, pos)` — 4-point Lagrange interpolation at explicit sample positions `pos`.
+#[pyfunction]
+pub fn lagrange4_pos_f64<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray1<'py, f64>,
+    pos: PyReadonlyArray1<'py, f64>,
+) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    let xv = x.as_array();
+    let xs = xv
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("lagrange4_pos_f64: x not contiguous"))?;
+    let pv = pos.as_array();
+    let ps = pv
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("lagrange4_pos_f64: pos not contiguous"))?;
+    let n = xs.len();
+    let m = ps.len();
+    let mut out = vec![0.0f64; m];
+    if n < 4 {
+        let fill = if n > 0 { xs[0] } else { 0.0 };
+        out.fill(fill);
+        return Ok(PyArray1::from_vec_bound(py, out));
+    }
+    let max_pos = (n - 1) as f64;
+    let max_i0 = n - 3;
+    for k in 0..m {
+        let p = ps[k].clamp(0.0, max_pos);
+        let i0 = (p.floor() as isize).clamp(1, max_i0 as isize) as usize;
+        let t = p - (i0 as f64);
+        let w0 = -t * (t - 1.0) * (t - 2.0) / 6.0;
+        let w1 = (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0;
+        let w2 = -(t + 1.0) * t * (t - 2.0) / 2.0;
+        let w3 = (t + 1.0) * t * (t - 1.0) / 6.0;
+        out[k] = w0 * xs[i0 - 1] + w1 * xs[i0] + w2 * xs[i0 + 1] + w3 * xs[i0 + 2];
+    }
+    Ok(PyArray1::from_vec_bound(py, out))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

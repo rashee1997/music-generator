@@ -376,6 +376,19 @@ def stft_gain(y, gain_at, block=DVF_BLOCK, hop=DVF_BLOCK // 4):
     n = len(y2)
     w = np.sqrt(signal.get_window('hann', block, fftbins=True))
     xp = np.concatenate([np.zeros((block, y2.shape[1])), y2, np.zeros((block, y2.shape[1]))])
+    from . import _rust_ops
+    starts_g = list(range(0, len(xp) - block + 1, hop))
+    if _rust_ops.have('stft_gain_f64') and starts_g:
+        g_list = [np.atleast_2d(gain_at(int(np.clip(i0 + block // 2 - block, 0, max(0, n - 1))))) for i0 in starts_g]
+        g_frames = np.stack(g_list, axis=0)
+        got = _rust_ops.stft_gain_f64(xp, w, g_frames, hop)
+        if got is not None:
+            wsum = np.zeros(len(xp))
+            ww = w * w
+            for i0 in starts_g:
+                wsum[i0:i0 + block] += ww
+            out = (got / np.maximum(wsum, 1e-9)[:, None])[block:block + n]
+            return out[:, 0] if flat else out
     out = np.zeros_like(xp)
     wsum = np.zeros(len(xp))
     for i0 in range(0, len(xp) - block + 1, hop):
@@ -506,6 +519,14 @@ def _stft_place(x, az_t, el_t, order=ORDER, sr=SR, block=1024, hop=256, chunk=12
     pos = np.clip((starts + block / 2.0 - pad) / max(1, n - 1), 0.0, 1.0)
     k = (pos * (n - 1)).astype(int)
     az_t, el_t = np.asarray(az_t, float), np.asarray(el_t, float)
+    from . import _rust_ops
+    if _rust_ops.have('stft_place_f64') and len(starts):
+        g_all = gains(order, az_t[k], el_t[k])
+        got = _rust_ops.stft_place_f64(xp, w, starts, g_all, dec, block, nfft, len(xp) + nfft - block)
+        if got is not None:
+            _ola_wsum_batch(wsum, w, starts, block)
+            wsum = np.maximum(wsum, 1e-9)
+            return (got[:, pad:pad + n] / wsum[None, pad:pad + n]).T
     for c0 in range(0, len(starts), chunk):
         sl = slice(c0, c0 + chunk)
         st, kk = starts[sl], k[sl]
