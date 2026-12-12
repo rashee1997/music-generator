@@ -849,3 +849,21 @@ button.primary.playing { background: #3a2230; border-color: var(--bad); color: #
 .vd-secrow { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; } .vd-secrow .fk-row { min-width: 200px; }
 .vd-map { margin-bottom: 4px; }
 .vd-audrow[hidden] { display: none; }
+
+/* FX rack (fxpanel.js): every effect a module of knobs */
+.fxp-card.sk-module { border-left: 3px solid #3b4466; margin: 0; } .fxp-card.fx-live { border-left-color: #3ee0a1; } .fxp-card.fx-approx { border-left-color: #ffcf7a; } .fxp-card.fx-offline { border-left-color: #c08bff; }
+.fxp-chead { cursor: grab; } .fxp-chead .fxp-fold { border: none; background: none; padding: 0 2px; color: var(--sub); }
+.fxp-card.dragging { opacity: .4; } .fxp-card.dropto { box-shadow: 0 -2px 0 var(--accent); }
+.fxp-chead .fxp-byp.on { color: var(--bad); }
+.fxp-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: 11px; }
+.fxp-body { display: flex; flex-direction: column; gap: 4px; }
+.fxp-knobs { gap: 6px 8px; }
+.fxp-kw { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.fxp-kw .fxp-auto { padding: 0 5px; font-size: 10px; line-height: 14px; opacity: .55; } .fxp-kw .fxp-auto:hover, .fxp-kw .fxp-auto.on { opacity: 1; }
+.fxp-kw.auto { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 6px; padding: 2px 4px; }
+.fxp-kw.mix { border-left: 1px solid var(--line); padding-left: 8px; }
+/* a tree form whose numbers are knobs (presets view, project view) */
+.tf-knobs .tf-knob { display: inline-flex; position: relative; vertical-align: top; margin: 2px 2px 4px; }
+.tf-knobs .tf-knob > .ds-x { position: absolute; top: -4px; right: -2px; padding: 0 3px; font-size: 10px; opacity: 0; } .tf-knobs .tf-knob:hover > .ds-x { opacity: .8; }
+.tf-knobs .tf-sub > summary { margin-top: 2px; }
+.pv-kn { display: inline-flex; vertical-align: top; margin: 4px 4px 2px 0; position: relative; } .pv-kn .pv-own { position: absolute; top: 0; right: 4px; }

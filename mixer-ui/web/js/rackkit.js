@@ -54,14 +54,17 @@ export function specOf(key, def, o = {}) {
   }
   const int = sc.type === 'integer' || (Number.isInteger(def) && Number.isInteger(min) && Number.isInteger(max) && max - min <= 64 && !unit);
   const help = [o.help || sc.description || '', guide ? 'The engine sets no limit here: the knob\'s range is a guide (click the value to type any number).' : ''].filter(Boolean).join('\n');
-  return { min, max, unit, def, label: o.label || labelOf(key), help, step: int ? 1 : undefined, log: unit === 'Hz' && min > 0 && max / min >= 20 };
+  return { min, max, unit, def, label: o.label || labelOf(key), help, step: int ? 1 : undefined, log: unit === 'Hz' && min > 0 && max / min >= 20, free: guide };
 }
 
 // o: { obj, key, spec, path, size, onInput(v), onChange(v), keep (never remove the key) }
 export function paramKnob(o) {
-  const s = o.spec, near = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 + Math.abs(b) * 1e-6;
+  let s = o.spec;
+  const cur0 = o.obj[o.key];
+  if (s.free && typeof cur0 === 'number' && (cur0 < s.min || cur0 > s.max)) s = Object.assign({}, s, { min: Math.min(s.min, cur0), max: Math.max(s.max, cur0 * (cur0 > 0 ? 2 : 1)) });
+  const near = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 + Math.abs(b) * 1e-6;
   const k = knob({ label: s.label, value: o.obj[o.key], def: s.def, min: s.min, max: s.max, unit: s.unit, help: s.help, step: s.step, log: s.log,
-    path: o.path, size: o.size || 36,
+    path: o.path, size: o.size || 36, free: s.free,
     onInput: (v) => { o.obj[o.key] = v; o.onInput && o.onInput(v); },
     onChange: (v) => {
       if (!o.keep && near(v, s.def)) { delete o.obj[o.key]; k.classList.add('unset'); } else o.obj[o.key] = v;

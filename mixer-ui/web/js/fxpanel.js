@@ -11,6 +11,8 @@ import { h, paramCtl, chainStep, BADGE } from './strip.js';
 import { SUPPORT, withDefaults } from './fx.js';
 import { createMicPanel } from './micpanel.js';
 import { choose } from './ui.js';
+import { knob, seg, fmt as skFmt } from './synthkit.js';
+import { specOf, paramKnob, labelOf, unitOf } from './rackkit.js';
 
 const AUTO_MS = 450;          // a change re-renders the preview this long after the last edit
 const MAX_SEG = 30;           // fxpanel.MAX_PREVIEW_S on the API
@@ -134,52 +136,71 @@ export function createFxPanel(el, cb) {
     }
     return Object.entries(g).filter(([, v]) => v.length);
   }
+  // one effect as a module of the rack: its numbers as knobs (the library's ranges and units), its choices as a row, an
+  // automated number as a "from → to" pair, its time range and mix; fold, bypass, drag the header to reorder
+  const folded = new WeakSet();
+  let dragFrom = null;
   function card(fx, i, lib) {
     const meta = lib.effects[fx.type] || { params: {} };
     const full = withDefaults(fx, lib);
     const sup = SUPPORT[fx.type] || 'offline', [btxt, btitle] = BADGE[sup];
     const auto = fx.automate || {};
-    const params = h('div', { class: 'fxp-params' });
+    const knobs = [], picks = [], others = [];
+    const numSpec = (k, m) => specOf(k, m.default ?? m.min, { range: [m.min, m.max], unit: m.unit || unitOf(k), help: m.text || '', label: labelOf(k) });
     for (const [k, m] of Object.entries(meta.params || {})) {
-      const ctl = paramCtl(k, m, full[k], (val) => { if (val === undefined) delete fx[k]; else fx[k] = val; changed(false); });
-      const numeric = m.min != null && m.max != null && !m.choices && m.type !== 'list';
-      if (meta.automatable && numeric) {
-        const a = auto[k];
-        const btn = h('button', { class: `fxp-auto ${a ? 'on' : ''}`, title: a ? 'Stop automating this parameter' : 'Automate: move it from one value to another across the effect\'s range',
-          onclick: () => { fx.automate = Object.assign({}, fx.automate); if (a) delete fx.automate[k]; else fx.automate[k] = { from: full[k] ?? m.default ?? m.min, to: m.max, curve: 'linear' };
-            if (!Object.keys(fx.automate).length) delete fx.automate; changed(); } }, '⤴');
-        const row = h('div', { class: `fxp-prow ${a ? 'auto' : ''}` }, ctl, btn);
-        if (a) {
-          const num = (key) => h('input', { type: 'number', class: 'num', value: a[key], min: m.min, max: m.max, step: (m.max - m.min) / 200,
-            onchange: (e) => { a[key] = Math.min(m.max, Math.max(m.min, +e.target.value)); changed(false); } });
-          row.append(h('div', { class: 'fxp-autorow' }, 'from', num('from'), 'to', num('to'),
-            h('select', { onchange: (e) => { a.curve = e.target.value; changed(false); } }, ...['linear', 'exp'].map((c) => h('option', { value: c, selected: a.curve === c }, c)))));
-        }
-        params.append(row);
-      } else params.append(ctl);
+      const numeric = m.min != null && m.max != null && !m.choices && m.type !== 'list' && m.type !== 'object' && m.type !== 'string';
+      if (!numeric) {
+        if (m.choices) picks.push(h('label', { class: 'rk-pick', title: `${k}: ${m.text || ''}` }, h('span', { class: 'rk-pl' }, labelOf(k)),
+          h('select', { onchange: (e) => { if (e.target.value === String(m.default)) delete fx[k]; else fx[k] = e.target.value; changed(false); } }, ...m.choices.map((c) => h('option', { value: c, selected: c === full[k] }, String(c).replace(/_/g, ' '))))));
+        else others.push(paramCtl(k, m, full[k], (val) => { if (val === undefined) delete fx[k]; else fx[k] = val; changed(false); }));
+        continue;
+      }
+      const sp = numSpec(k, m), a = auto[k];
+      const autoBtn = meta.automatable ? h('button', { class: `fxp-auto ${a ? 'on' : ''}`, title: a ? 'Stop automating this parameter' : 'Automate: move it from one value to another across the effect\'s time range',
+        onclick: () => { fx.automate = Object.assign({}, fx.automate); if (a) delete fx.automate[k]; else fx.automate[k] = { from: full[k] ?? m.default ?? m.min, to: m.max, curve: 'linear' };
+          if (!Object.keys(fx.automate).length) delete fx.automate; changed(); } }, '⤴') : null;
+      if (a) {
+        const end = (key, lab) => knob({ label: `${sp.label} ${lab}`, value: a[key], def: a[key], min: m.min, max: m.max, unit: sp.unit, help: `${sp.help}\nAutomated: the value at the ${key === 'from' ? 'start' : 'end'} of the effect's time range`, size: 34, log: sp.log,
+          onChange: (v) => { a[key] = v; changed(false); } });
+        knobs.push(h('div', { class: 'fxp-kw auto' }, h('div', { class: 'sk-row' }, end('from', '▸'), end('to', '◂')),
+          h('div', { class: 'sk-row' }, seg([['linear', 'lin'], ['exp', 'exp']], a.curve || 'linear', (c) => { a.curve = c; changed(); }, 'How it moves'), autoBtn)));
+      } else {
+        knobs.push(h('div', { class: 'fxp-kw' }, paramKnob({ obj: fx, key: k, spec: Object.assign({}, sp, { def: m.default ?? sp.def }), size: 38, onChange: () => changed(false) }), autoBtn));
+      }
     }
+    const mixM = lib.common.mix;
+    knobs.push(h('div', { class: 'fxp-kw mix' }, paramKnob({ obj: fx, key: 'mix', spec: specOf('mix', mixM.default ?? 1, { range: [mixM.min ?? 0, mixM.max ?? 1], help: mixM.text || 'Dry / wet', label: 'Mix' }), size: 38, onChange: () => changed(false) })));
     const secs = S().sections || [];
-    params.append(h('div', { class: 'fxp-when' }, h('span', { class: 'lbl' }, 'When'),
+    const when = h('div', { class: 'fxp-when' }, h('span', { class: 'lbl' }, 'When'),
       h('input', { type: 'number', class: 'num', step: 0.1, min: 0, value: fx.start_s ?? '', placeholder: '0', title: 'start_s', onchange: (e) => { setNum(fx, 'start_s', e.target.value); changed(false); } }), '→',
       h('input', { type: 'number', class: 'num', step: 0.1, min: 0, value: fx.end_s ?? '', placeholder: 'end', title: 'end_s (empty: to the end)', onchange: (e) => { setNum(fx, 'end_s', e.target.value); changed(false); } }), 's',
       secs.length ? h('select', { title: 'Take the times from a section', onchange: (e) => { const s = secs[+e.target.value]; if (s) { fx.start_s = +s.start_s.toFixed(2); if (s.end_s != null) fx.end_s = +(+s.end_s).toFixed(2); changed(); } } },
-        h('option', { value: '' }, 'section…'), ...secs.map((s, j) => h('option', { value: j }, s.name))) : ''));
-    params.append(paramCtl('mix', lib.common.mix, full.mix, (val) => { if (val === undefined) delete fx.mix; else fx.mix = val; changed(false); }));
-    const n = state.chain.length;
-    return h('div', { class: `fxp-card ${fx._bypass ? 'off' : ''}` },
-      h('div', { class: 'fxp-chead' },
-        h('span', { class: 'idx' }, i + 1),
-        h('b', { title: meta.character || '' }, fx.type.replace(/_/g, ' ')),
-        h('span', { class: `badge ${sup}`, title: `In the main mix: ${btitle}. This tab always plays the engine.` }, btxt),
-        h('div', { class: 'grow' }),
-        h('button', { title: 'Bypass while previewing (a bypassed effect is not saved)', class: fx._bypass ? 'on' : '', onclick: () => { fx._bypass = !fx._bypass; changed(); } }, '⏻'),
-        h('button', { title: 'Move earlier', disabled: i === 0, onclick: () => { [state.chain[i - 1], state.chain[i]] = [state.chain[i], state.chain[i - 1]]; changed(); } }, '↑'),
-        h('button', { title: 'Move later', disabled: i === n - 1, onclick: () => { [state.chain[i + 1], state.chain[i]] = [state.chain[i], state.chain[i + 1]]; changed(); } }, '↓'),
-        h('button', { title: 'Duplicate', onclick: () => { state.chain.splice(i + 1, 0, clone(fx)); changed(); } }, '⧉'),
-        h('button', { title: 'Remove', onclick: () => { state.chain.splice(i, 1); changed(); } }, '×')),
-      h('div', { class: 'fxp-char' }, meta.character || ''),
-      params);
+        h('option', { value: '' }, 'section…'), ...secs.map((s, j) => h('option', { value: j }, s.name))) : '');
+    const n = state.chain.length, fold = folded.has(fx);
+    const head = h('div', { class: 'fxp-chead', draggable: 'true', title: 'Drag to move this effect in the chain' },
+      h('button', { class: 'fxp-fold', title: fold ? 'Show the controls' : 'Fold', onclick: () => { if (fold) folded.delete(fx); else folded.add(fx); drawMid(); } }, fold ? '▸' : '▾'),
+      h('span', { class: 'idx' }, i + 1),
+      h('b', { title: meta.character || '' }, fx.type.replace(/_/g, ' ')),
+      h('span', { class: `badge ${sup}`, title: `In the main mix: ${btitle}. This tab always plays the engine.` }, btxt),
+      fold ? h('span', { class: 'sub fxp-sum' }, Object.keys(meta.params || {}).filter((k) => k in fx).map((k) => `${labelOf(k)} ${typeof fx[k] === 'number' ? fmt2(fx[k], numSpec(k, meta.params[k]).unit) : fx[k]}`).slice(0, 4).join(' · ')) : null,
+      h('div', { class: 'grow' }),
+      h('button', { title: 'Bypass while previewing (a bypassed effect is not saved)', class: `fxp-byp ${fx._bypass ? 'on' : ''}`, onclick: () => { fx._bypass = !fx._bypass; changed(); } }, '⏻'),
+      h('button', { title: 'Move earlier', disabled: i === 0, onclick: () => { [state.chain[i - 1], state.chain[i]] = [state.chain[i], state.chain[i - 1]]; changed(); } }, '↑'),
+      h('button', { title: 'Move later', disabled: i === n - 1, onclick: () => { [state.chain[i + 1], state.chain[i]] = [state.chain[i], state.chain[i + 1]]; changed(); } }, '↓'),
+      h('button', { title: 'Duplicate', onclick: () => { state.chain.splice(i + 1, 0, clone(fx)); changed(); } }, '⧉'),
+      h('button', { title: 'Remove', onclick: () => { state.chain.splice(i, 1); changed(); } }, '×'));
+    const box = h('div', { class: `fxp-card ds-card sk-module fx-${sup} ${fx._bypass ? 'off' : ''}`, 'data-i': i }, head,
+      fold ? null : h('div', { class: 'fxp-char' }, meta.character || ''),
+      fold ? null : h('div', { class: 'fxp-body' }, picks.length ? h('div', { class: 'rk-picks' }, ...picks) : null,
+        h('div', { class: 'sk-knobs fxp-knobs' }, ...knobs), others.length ? h('div', { class: 'fxp-params' }, ...others) : null, when));
+    head.addEventListener('dragstart', (e) => { dragFrom = i; e.dataTransfer.effectAllowed = 'move'; box.classList.add('dragging'); });
+    head.addEventListener('dragend', () => { dragFrom = null; box.classList.remove('dragging'); });
+    box.addEventListener('dragover', (e) => { if (dragFrom == null || dragFrom === i) return; e.preventDefault(); box.classList.add('dropto'); });
+    box.addEventListener('dragleave', () => box.classList.remove('dropto'));
+    box.addEventListener('drop', (e) => { e.preventDefault(); if (dragFrom == null || dragFrom === i) return; const [x] = state.chain.splice(dragFrom, 1); state.chain.splice(i, 0, x); dragFrom = null; changed(); });
+    return box;
   }
+  const fmt2 = (v, u) => skFmt(v, u);
   const setNum = (o, k, v) => { if (v === '' || v == null) delete o[k]; else o[k] = +v; };
 
   // ---------------------------------------------------------------- right: preview + save
