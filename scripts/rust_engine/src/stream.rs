@@ -27,6 +27,40 @@ use rayon::prelude::*;
 use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 use std::sync::Arc;
 
+/// Bins per parallel job of the decode multiply-accumulate: big enough that a job is worth a thread
+/// hop, small enough (8 KB of each ear's accumulator) to stay in L1 while every harmonic streams past.
+const MAC_CHUNK: usize = 1024;
+
+/// `acc_e[b] = sum_ch f[ch][b] * h_e[ch][b]` for both ears, bins in parallel.
+///
+/// `f` is `(k, bins)`, `ht` is `(2, k, bins)` (the decoder transposed once, so every operand of the
+/// inner loop is contiguous). The sum over `ch` is ascending and starts from zero, the same order the
+/// old per-bin loop used, so the result is bit-identical to it; only the memory walk changed.
+fn decode_mac(f: &[Complex32], ht: &[Complex32], acc_l: &mut [Complex32], acc_r: &mut [Complex32], k: usize, bins: usize) {
+    let (hl, hr) = ht.split_at(k * bins);
+    acc_l
+        .par_chunks_mut(MAC_CHUNK)
+        .zip(acc_r.par_chunks_mut(MAC_CHUNK))
+        .enumerate()
+        .for_each(|(c, (al, ar))| {
+            let b0 = c * MAC_CHUNK;
+            let len = al.len();
+            al.fill(Complex32::new(0.0, 0.0));
+            ar.fill(Complex32::new(0.0, 0.0));
+            for ch in 0..k {
+                let off = ch * bins + b0;
+                let fr = &f[off..off + len];
+                let l = &hl[off..off + len];
+                let r = &hr[off..off + len];
+                for i in 0..len {
+                    let x = fr[i];
+                    al[i] += x * l[i];
+                    ar[i] += x * r[i];
+                }
+            }
+        });
+}
+
 /// Overlap-save state for one contribution stream of the field.
 #[pyclass]
 pub struct BinauralStream {
@@ -35,59 +69,91 @@ pub struct BinauralStream {
     size: usize,
     bins: usize,
     hist: Vec<f32>,
-    h: Vec<Complex32>,
+    /// decoder spectra transposed to (ear, harmonic, bin)
+    ht: Vec<Complex32>,
+    /// per-harmonic time buffers (k, size) and spectra (k, bins), reused by every block
+    cols: Vec<f32>,
     freqs: Vec<Complex32>,
+    fwd_scratch: Vec<Complex32>,
+    acc_l: Vec<Complex32>,
+    acc_r: Vec<Complex32>,
+    time_l: Vec<f32>,
+    time_r: Vec<f32>,
+    inv_scratch_l: Vec<Complex32>,
+    inv_scratch_r: Vec<Complex32>,
     fwd: Arc<dyn RealToComplex<f32>>,
     inv: Arc<dyn ComplexToReal<f32>>,
 }
 
 impl BinauralStream {
     /// The `_FieldSink._binaural` block: carried rows + this block, one transform per harmonic,
-    /// one accumulator per ear, one inverse transform per ear.
-    fn decode_block(&mut self, block: &[f32], n: usize, out: &mut [f32]) {
-        let BinauralStream { k, taps, bins, size, hist, h, freqs, fwd, inv, .. } = self;
-        let (k, taps, bins, size) = (*k, *taps, *bins, *size);
+    /// one accumulator per ear, one inverse transform per ear. Adds `gain *` the decoded rows into
+    /// `out` (interleaved, `stride` floats per row, ears in columns 0 and 1).
+    fn decode_block(&mut self, block: &[f32], n: usize, out: &mut [f32], stride: usize) {
+        let (k, taps, bins, size) = (self.k, self.taps, self.bins, self.size);
         let carry = taps - 1;
         let scale = 1.0 / size as f32;
-        let fwd_scratch_len = fwd.get_scratch_len();
-        freqs
-            .par_chunks_mut(bins)
+        let hist = &self.hist;
+        let fwd = &self.fwd;
+        let fsl = fwd.get_scratch_len();
+        self.cols
+            .par_chunks_mut(size)
+            .zip(self.freqs.par_chunks_mut(bins))
+            .zip(self.fwd_scratch.par_chunks_mut(fsl.max(1)))
             .enumerate()
-            .for_each_init(
-                || (vec![0.0f32; size], vec![Complex32::new(0.0, 0.0); fwd_scratch_len]),
-                |(col, scratch), (ch, dst)| {
-                    col.fill(0.0);
-                    for row in 0..carry {
-                        col[row] = hist[row * k + ch];
-                    }
-                    for row in 0..n {
-                        col[carry + row] = block[row * k + ch];
-                    }
-                    fwd.process_with_scratch(col, dst, scratch)
-                        .expect("forward transform of the plan's own size");
-                },
-            );
-        let inv_scratch_len = inv.get_scratch_len();
-        let decode_ear = |e: usize| -> Vec<f32> {
-            let mut acc = vec![Complex32::new(0.0, 0.0); bins];
-            let mut time = vec![0.0f32; size];
-            let mut scratch = vec![Complex32::new(0.0, 0.0); inv_scratch_len];
-            for b in 0..bins {
-                let mut a = Complex32::new(0.0, 0.0);
-                for ch in 0..k {
-                    a += freqs[ch * bins + b] * h[e * bins * k + b * k + ch];
+            .for_each(|(ch, ((col, dst), scratch))| {
+                for row in 0..carry {
+                    col[row] = hist[row * k + ch];
                 }
-                acc[b] = a;
-            }
-            inv.process_with_scratch(&mut acc, &mut time, &mut scratch)
-                .expect("inverse transform of the plan's own size");
-            time[carry..carry + n].iter().map(|&v| v * scale).collect()
-        };
-        let (left, right) = rayon::join(|| decode_ear(0), || decode_ear(1));
+                for row in 0..n {
+                    col[carry + row] = block[row * k + ch];
+                }
+                col[carry + n..].fill(0.0);
+                fwd.process_with_scratch(col, dst, &mut scratch[..fsl])
+                    .expect("forward transform of the plan's own size");
+            });
+        decode_mac(&self.freqs, &self.ht, &mut self.acc_l, &mut self.acc_r, k, bins);
+        let inv = &self.inv;
+        let (acc_l, acc_r) = (&mut self.acc_l, &mut self.acc_r);
+        let (time_l, time_r) = (&mut self.time_l, &mut self.time_r);
+        let (sl, sr) = (&mut self.inv_scratch_l, &mut self.inv_scratch_r);
+        rayon::join(
+            || inv.process_with_scratch(acc_l, time_l, sl).expect("inverse transform"),
+            || inv.process_with_scratch(acc_r, time_r, sr).expect("inverse transform"),
+        );
+        let (tl, tr) = (&self.time_l[carry..carry + n], &self.time_r[carry..carry + n]);
         for t in 0..n {
-            out[t * 2] = left[t];
-            out[t * 2 + 1] = right[t];
+            out[t * stride] += tl[t] * scale;
+            out[t * stride + 1] += tr[t] * scale;
         }
+    }
+
+    fn carry_rows(&mut self, data: &[f32], n: usize) {
+        let k = self.k;
+        let carry = self.taps - 1;
+        if n >= carry {
+            self.hist.copy_from_slice(&data[(n - carry) * k..n * k]);
+        } else if n > 0 {
+            self.hist.copy_within(n * k.., 0);
+            self.hist[(carry - n) * k..].copy_from_slice(&data[..n * k]);
+        }
+    }
+
+    fn check_block(&self, shape: &[usize]) -> PyResult<usize> {
+        if shape[1] != self.k {
+            return Err(PyValueError::new_err(format!(
+                "BinauralStream.push: block has {} harmonics, stream has {}",
+                shape[1], self.k
+            )));
+        }
+        let n = shape[0];
+        if n > self.max_block() {
+            return Err(PyValueError::new_err(format!(
+                "BinauralStream.push: block of {n} rows exceeds the {} this stream can decode",
+                self.max_block()
+            )));
+        }
+        Ok(n)
     }
 }
 
@@ -108,21 +174,38 @@ impl BinauralStream {
         let bins = shape[1];
         let size = 2 * (bins - 1);
         let view = decoder.as_array();
-        let h: Vec<Complex32> = view
+        let h = view
             .as_slice()
-            .ok_or_else(|| PyValueError::new_err("BinauralStream: decoder spectra are not C-contiguous"))?
-            .to_vec();
+            .ok_or_else(|| PyValueError::new_err("BinauralStream: decoder spectra are not C-contiguous"))?;
+        let mut ht = vec![Complex32::new(0.0, 0.0); 2 * k * bins];
+        for e in 0..2 {
+            for b in 0..bins {
+                for ch in 0..k {
+                    ht[e * k * bins + ch * bins + b] = h[e * bins * k + b * k + ch];
+                }
+            }
+        }
         let mut planner = RealFftPlanner::<f32>::new();
         let fwd = planner.plan_fft_forward(size);
         let inv = planner.plan_fft_inverse(size);
+        let fsl = fwd.get_scratch_len().max(1);
+        let isl = inv.get_scratch_len().max(1);
         Ok(BinauralStream {
             k,
             taps,
             size,
             bins,
             hist: vec![0.0f32; (taps - 1) * k],
-            h,
+            ht,
+            cols: vec![0.0f32; k * size],
             freqs: vec![Complex32::new(0.0, 0.0); k * bins],
+            fwd_scratch: vec![Complex32::new(0.0, 0.0); k * fsl],
+            acc_l: vec![Complex32::new(0.0, 0.0); bins],
+            acc_r: vec![Complex32::new(0.0, 0.0); bins],
+            time_l: vec![0.0f32; size],
+            time_r: vec![0.0f32; size],
+            inv_scratch_l: vec![Complex32::new(0.0, 0.0); isl],
+            inv_scratch_r: vec![Complex32::new(0.0, 0.0); isl],
             fwd,
             inv,
         })
@@ -162,46 +245,51 @@ impl BinauralStream {
         py: Python<'py>,
         block: PyReadonlyArray2<'py, f32>,
     ) -> PyResult<Bound<'py, PyArray2<f32>>> {
-        let shape = block.shape().to_vec();
-        if shape[1] != self.k {
-            return Err(PyValueError::new_err(format!(
-                "BinauralStream.push: block has {} harmonics, stream has {}",
-                shape[1], self.k
-            )));
-        }
-        let n = shape[0];
-        if n > self.max_block() {
-            return Err(PyValueError::new_err(format!(
-                "BinauralStream.push: block of {n} rows exceeds the {} this stream can decode",
-                self.max_block()
-            )));
-        }
+        let n = self.check_block(block.shape())?;
         let view = block.as_array();
         let data = view
             .as_slice()
             .ok_or_else(|| PyValueError::new_err("BinauralStream.push: block is not C-contiguous"))?;
-        let mut out = vec![0.0f32; n * 2];
-        py.allow_threads(|| self.decode_block(data, n, &mut out));
-
-        // carry the last rows of [hist; block] into the next block (zero-alloc)
-        let k = self.k;
-        let carry = self.taps - 1;
-        if n >= carry {
-            self.hist.copy_from_slice(&data[(n - carry) * k..n * k]);
-        } else if n > 0 {
-            self.hist.copy_within(n * k.., 0);
-            self.hist[(carry - n) * k..].copy_from_slice(&data[..n * k]);
-        }
-
         let arr = PyArray2::<f32>::zeros_bound(py, [n, 2], false);
         if n > 0 {
             let mut rw = arr.try_readwrite()?;
             let dst = rw
                 .as_slice_mut()
                 .map_err(|_| PyValueError::new_err("BinauralStream.push: output not contiguous"))?;
-            dst[..n * 2].copy_from_slice(&out);
+            py.allow_threads(|| self.decode_block(data, n, dst, 2));
         }
+        self.carry_rows(data, n);
         Ok(arr)
+    }
+
+    /// Decode one block of the field and add it straight into `out[row:row + n, 0:2]` (`out` is the
+    /// sink's `(N, C)` float32 output, C >= 2): no intermediate array and no Python-side `+=` pass.
+    fn push_add<'py>(
+        &mut self,
+        py: Python<'py>,
+        block: PyReadonlyArray2<'py, f32>,
+        mut out: numpy::PyReadwriteArray2<'py, f32>,
+        row: usize,
+    ) -> PyResult<()> {
+        let n = self.check_block(block.shape())?;
+        let oshape = out.shape().to_vec();
+        if oshape[1] < 2 || row + n > oshape[0] {
+            return Err(PyValueError::new_err("BinauralStream.push_add: output too small for the block"));
+        }
+        let view = block.as_array();
+        let data = view
+            .as_slice()
+            .ok_or_else(|| PyValueError::new_err("BinauralStream.push_add: block is not C-contiguous"))?;
+        let stride = oshape[1];
+        let dst = out
+            .as_slice_mut()
+            .map_err(|_| PyValueError::new_err("BinauralStream.push_add: output not contiguous"))?;
+        if n > 0 {
+            let dst = &mut dst[row * stride..(row + n) * stride];
+            py.allow_threads(|| self.decode_block(data, n, dst, stride));
+        }
+        self.carry_rows(data, n);
+        Ok(())
     }
 
     fn __repr__(&self) -> String {
@@ -209,6 +297,229 @@ impl BinauralStream {
             "BinauralStream(k={}, taps={}, size={})",
             self.k, self.taps, self.size
         )
+    }
+}
+
+/// Fixed-direction contributions decoded without a field: `T` signals, each with its own harmonic gains
+/// `g_j (K,)`, reach the ears through `c_{j,e} = sum_k g_jk h_{e,k}` (one 256-tap filter per signal and
+/// ear). The field route computes `sum_k (sum_j s_j g_jk) * h_{e,k}`: the same linear map, regrouped, so
+/// the two agree to float rounding (~1e-7 relative). For a direct sound (T = 1) it is one transform per
+/// block instead of 36; for a group of T < K reflection taps, T instead of 36, and no encode pass at all.
+///
+/// Same overlap-save contract as `BinauralStream`: `reset` (or new gains) starts a contribution from silence.
+#[pyclass]
+pub struct GainedBinauralStream {
+    k: usize,
+    taps: usize,
+    size: usize,
+    bins: usize,
+    /// time-domain decoder (2, k, taps)
+    dec: Vec<f32>,
+    t_count: usize,
+    /// per-signal ear spectra (2, t, bins)
+    hc: Vec<Complex32>,
+    hist: Vec<f32>,
+    cols: Vec<f32>,
+    freqs: Vec<Complex32>,
+    fwd_scratch: Vec<Complex32>,
+    acc_l: Vec<Complex32>,
+    acc_r: Vec<Complex32>,
+    time_l: Vec<f32>,
+    time_r: Vec<f32>,
+    inv_scratch_l: Vec<Complex32>,
+    inv_scratch_r: Vec<Complex32>,
+    fwd: Arc<dyn RealToComplex<f32>>,
+    inv: Arc<dyn ComplexToReal<f32>>,
+}
+
+impl GainedBinauralStream {
+    fn decode_block(&mut self, block: &[f32], n: usize, out: &mut [f32], stride: usize) {
+        let (t_count, taps, bins, size) = (self.t_count, self.taps, self.bins, self.size);
+        let carry = taps - 1;
+        let scale = 1.0 / size as f32;
+        let hist = &self.hist;
+        let fwd = &self.fwd;
+        let fsl = fwd.get_scratch_len().max(1);
+        self.cols[..t_count * size]
+            .par_chunks_mut(size)
+            .zip(self.freqs[..t_count * bins].par_chunks_mut(bins))
+            .zip(self.fwd_scratch[..t_count * fsl].par_chunks_mut(fsl))
+            .enumerate()
+            .for_each(|(j, ((col, dst), scratch))| {
+                for row in 0..carry {
+                    col[row] = hist[row * t_count + j];
+                }
+                for row in 0..n {
+                    col[carry + row] = block[row * t_count + j];
+                }
+                col[carry + n..].fill(0.0);
+                fwd.process_with_scratch(col, dst, scratch).expect("forward transform");
+            });
+        decode_mac(&self.freqs[..t_count * bins], &self.hc, &mut self.acc_l, &mut self.acc_r, t_count, bins);
+        let inv = &self.inv;
+        let (acc_l, acc_r) = (&mut self.acc_l, &mut self.acc_r);
+        let (time_l, time_r) = (&mut self.time_l, &mut self.time_r);
+        let (sl, sr) = (&mut self.inv_scratch_l, &mut self.inv_scratch_r);
+        rayon::join(
+            || inv.process_with_scratch(acc_l, time_l, sl).expect("inverse transform"),
+            || inv.process_with_scratch(acc_r, time_r, sr).expect("inverse transform"),
+        );
+        let (tl, tr) = (&self.time_l[carry..carry + n], &self.time_r[carry..carry + n]);
+        for t in 0..n {
+            out[t * stride] += tl[t] * scale;
+            out[t * stride + 1] += tr[t] * scale;
+        }
+        // carry
+        let tc = t_count;
+        if n >= carry {
+            self.hist.copy_from_slice(&block[(n - carry) * tc..n * tc]);
+        } else if n > 0 {
+            self.hist.copy_within(n * tc.., 0);
+            let off = (carry - n) * tc;
+            self.hist[off..].copy_from_slice(&block[..n * tc]);
+        }
+    }
+}
+
+#[pymethods]
+impl GainedBinauralStream {
+    /// `decoder`: the MagLS filters in time, `(2, K, taps)` float32; `size`: the transform size.
+    #[new]
+    fn new(decoder: PyReadonlyArray3<'_, f32>, size: usize) -> PyResult<Self> {
+        let shape = decoder.shape().to_vec();
+        let (k, taps) = (shape[1], shape[2]);
+        if shape[0] != 2 || taps < 2 || size < 2 * taps || size % 2 != 0 {
+            return Err(PyValueError::new_err(format!(
+                "GainedBinauralStream: decoder must be (2, K, taps >= 2) and size even >= 2 taps, got {:?} / {size}",
+                shape
+            )));
+        }
+        let dec = decoder
+            .as_slice()
+            .map_err(|_| PyValueError::new_err("GainedBinauralStream: decoder is not C-contiguous"))?
+            .to_vec();
+        let bins = size / 2 + 1;
+        let mut planner = RealFftPlanner::<f32>::new();
+        let fwd = planner.plan_fft_forward(size);
+        let inv = planner.plan_fft_inverse(size);
+        let isl = inv.get_scratch_len().max(1);
+        Ok(GainedBinauralStream {
+            k,
+            taps,
+            size,
+            bins,
+            dec,
+            t_count: 0,
+            hc: Vec::new(),
+            hist: Vec::new(),
+            cols: Vec::new(),
+            freqs: Vec::new(),
+            fwd_scratch: Vec::new(),
+            acc_l: vec![Complex32::new(0.0, 0.0); bins],
+            acc_r: vec![Complex32::new(0.0, 0.0); bins],
+            time_l: vec![0.0f32; size],
+            time_r: vec![0.0f32; size],
+            inv_scratch_l: vec![Complex32::new(0.0, 0.0); isl],
+            inv_scratch_r: vec![Complex32::new(0.0, 0.0); isl],
+            fwd,
+            inv,
+        })
+    }
+
+    #[getter]
+    fn max_block(&self) -> usize {
+        self.size - (self.taps - 1)
+    }
+
+    #[getter]
+    fn signals(&self) -> usize {
+        self.t_count
+    }
+
+    /// New gains `(T, K)`: builds each signal's two ear filters and starts from silence.
+    fn set_gains(&mut self, py: Python<'_>, gains: PyReadonlyArray2<'_, f32>) -> PyResult<()> {
+        let shape = gains.shape().to_vec();
+        if shape[1] != self.k || shape[0] == 0 {
+            return Err(PyValueError::new_err(format!(
+                "GainedBinauralStream.set_gains: gains must be (T >= 1, {}), got {:?}",
+                self.k, shape
+            )));
+        }
+        let g = gains
+            .as_slice()
+            .map_err(|_| PyValueError::new_err("GainedBinauralStream.set_gains: gains not contiguous"))?;
+        let t_count = shape[0];
+        let (k, taps, size, bins) = (self.k, self.taps, self.size, self.bins);
+        let fsl = self.fwd.get_scratch_len().max(1);
+        if self.t_count != t_count {
+            self.cols = vec![0.0; t_count * size];
+            self.freqs = vec![Complex32::new(0.0, 0.0); t_count * bins];
+            self.fwd_scratch = vec![Complex32::new(0.0, 0.0); t_count * fsl];
+            self.hc = vec![Complex32::new(0.0, 0.0); 2 * t_count * bins];
+            self.t_count = t_count;
+        }
+        self.hist = vec![0.0; (taps - 1) * t_count];
+        let dec = &self.dec;
+        let fwd = &self.fwd;
+        let hc = &mut self.hc;
+        py.allow_threads(|| {
+            // (ear, signal) pairs in parallel: c[tau] = sum_k g[j,k] dec[e,k,tau], then its spectrum
+            hc.par_chunks_mut(bins).enumerate().for_each(|(idx, dst)| {
+                let (e, j) = (idx / t_count, idx % t_count);
+                let mut c = vec![0.0f32; size];
+                for kk in 0..k {
+                    let gk = g[j * k + kk];
+                    if gk == 0.0 {
+                        continue;
+                    }
+                    let d = &dec[(e * k + kk) * taps..(e * k + kk + 1) * taps];
+                    for tau in 0..taps {
+                        c[tau] += gk * d[tau];
+                    }
+                }
+                let mut scratch = fwd.make_scratch_vec();
+                fwd.process_with_scratch(&mut c, dst, &mut scratch).expect("forward transform");
+            });
+        });
+        Ok(())
+    }
+
+    fn reset(&mut self) {
+        self.hist.iter_mut().for_each(|v| *v = 0.0);
+    }
+
+    /// Decode `(n, T)` signals and add them into `out[row:row + n, 0:2]`.
+    fn push_add<'py>(
+        &mut self,
+        py: Python<'py>,
+        block: PyReadonlyArray2<'py, f32>,
+        mut out: numpy::PyReadwriteArray2<'py, f32>,
+        row: usize,
+    ) -> PyResult<()> {
+        let shape = block.shape().to_vec();
+        if self.t_count == 0 || shape[1] != self.t_count {
+            return Err(PyValueError::new_err("GainedBinauralStream.push_add: signal count does not match set_gains"));
+        }
+        let n = shape[0];
+        if n > self.max_block() {
+            return Err(PyValueError::new_err("GainedBinauralStream.push_add: block too long"));
+        }
+        let oshape = out.shape().to_vec();
+        if oshape[1] < 2 || row + n > oshape[0] {
+            return Err(PyValueError::new_err("GainedBinauralStream.push_add: output too small for the block"));
+        }
+        let data = block
+            .as_slice()
+            .map_err(|_| PyValueError::new_err("GainedBinauralStream.push_add: block is not C-contiguous"))?;
+        let stride = oshape[1];
+        let dst = out
+            .as_slice_mut()
+            .map_err(|_| PyValueError::new_err("GainedBinauralStream.push_add: output not contiguous"))?;
+        if n > 0 {
+            let dst = &mut dst[row * stride..(row + n) * stride];
+            py.allow_threads(|| self.decode_block(data, n, dst, stride));
+        }
+        Ok(())
     }
 }
 

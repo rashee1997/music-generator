@@ -18,6 +18,8 @@
                                         "$Y_{1, 0}$", "$Y_{1, 1}$"])
 """
 
+import os
+
 import numpy as np
 from scipy import special as scyspecial
 
@@ -97,6 +99,12 @@ def sh_matrix(N_sph, azi, zen, sh_type='real'):
         Q = 1
     else:
         Q = len(azi)
+    if sh_type == 'real' and azi.ndim == 1 and not os.environ.get('MUSICGEN_NO_RUST_SH'):
+        # Rust: the same real N3D harmonics from a Legendre recurrence, rows in parallel (agrees to ~1e-14).
+        from . import _rust_ops
+        got = _rust_ops.sh_real_n3d(N_sph, azi, zen)
+        if got is not None:
+            return got
     if sh_type == 'complex':
         Ymn = np.zeros([Q, (N_sph+1)**2], dtype=np.complex128)
     elif sh_type == 'real':
