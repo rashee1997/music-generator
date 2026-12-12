@@ -315,15 +315,24 @@ def work_estimate(model):
 
 
 def _colored_noise(rng, n, color):
-    x = rng.standard_normal(n)
     if color == 'white' or n < 16:
-        return x
+        return rng.standard_normal(n)
+    # Shaped over a fast FFT length (2-3-5 smooth) and cut to n: a note's own length often has a large prime factor,
+    # where pocketfft spent ~35 ms per note. The noise is the same process (stationary, same colour, unit variance);
+    # its samples differ from a render shaped over exactly n.
+    m = _fast_len(n)
+    x = rng.standard_normal(m)
     X = np.fft.rfft(x)
-    f = np.fft.rfftfreq(n)
+    f = np.fft.rfftfreq(m)
     f[0] = f[1]
     X *= f ** (-0.5 if color == 'pink' else -1.0)
-    y = np.fft.irfft(X, n)
+    y = np.fft.irfft(X, m)[:n]
     return y / (np.std(y) + 1e-12)
+
+
+def _fast_len(n):
+    import scipy.fft
+    return int(scipy.fft.next_fast_len(int(n), real=True))
 
 
 def _band(x, band, sr, order=2):
