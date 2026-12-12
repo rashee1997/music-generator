@@ -2,8 +2,9 @@
 // No fetch(), TextDecoder, or URL inside the worklet; no allocations in process() beyond the telemetry message.
 //
 // Stems arrive whole (one transferred Int16Array each, interleaved, scaled by the stem's peak) and are copied into
-// the engine a few chunks per render quantum, so loading 20 long stems never stalls the audio thread: a stem is
-// silent until it is complete, then fades in.
+// the engine a few chunks per render quantum, so loading 20 long stems never stalls the audio thread. While any stem
+// is still being copied the transport holds (silence, playhead still), so pressing Play during a load never skips a
+// stem's opening; a stem loaded mid-play (a re-render) fades in.
 
 const ABI = 2;
 const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
@@ -20,6 +21,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     this.metersCopy = null;
     this.numStems = 0;
     this.chunkFrames = 0;
+    this.staging = null;          // Int16Array view on the engine's staging buffer (rebuilt when memory grows)
     this.pending = [];            // [{idx, data, channels, frames, done}] stems still being copied in
     this.playing = false;
     this.disposed = false;
@@ -39,6 +41,8 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       this.outL = lp ? new Float32Array(buf, lp, 128) : null;
       this.outR = rp ? new Float32Array(buf, rp, 128) : null;
       this.meters = (mp && this.numStems > 0) ? new Float32Array(buf, mp, this.numStems) : null;
+      const sp = this.wasm.stem_chunk_ptr();
+      this.staging = sp ? new Int16Array(buf, sp, this.chunkFrames * 2) : null;
     }
   }
 
@@ -54,6 +58,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       this.outL = null;
       this.outR = null;
       this.meters = null;
+      this.staging = null;
       this.pending = [];
       this.playing = false;
       this.disposed = true;
@@ -68,7 +73,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
             error: 'preview_dsp.wasm is out of date: run python scripts/setup_skill.py to rebuild it' });
           return;
         }
-        const numStems = msg.numStems | 0;
+        const numStems = Math.min(msg.numStems | 0, ex.max_stems());
         const rc = ex.init(sampleRate | 0, numStems, msg.maxSamples | 0);
         if (rc !== 0) {
           this.port.postMessage({ type: 'ready', ok: false, error: 'wasm init returned ' + rc });
@@ -79,6 +84,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         this.memBuf = null;
         this.numStems = numStems;
         this.chunkFrames = ex.chunk_frames();
+        this.staging = null;
         this.metersCopy = new Float32Array(Math.max(1, numStems));
         this.pending = [];
         this.disposed = false;
@@ -120,6 +126,10 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         }
         break;
       }
+      case 'law': {
+        this.wasm.set_distance_law(msg.falloff, msg.ref, msg.damp, msg.minHz);
+        break;
+      }
       case 'room': {
         this.wasm.set_room(msg.rt60, msg.wet);
         break;
@@ -144,9 +154,8 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       const p = this.pending[0];
       const n = Math.min(this.chunkFrames, p.frames - p.done);
       if (n > 0) {
-        const ptr = this.wasm.stem_chunk_ptr();
-        const dst = new Int16Array(this.mem.buffer, ptr, n * p.channels);
-        dst.set(p.data.subarray(p.done * p.channels, (p.done + n) * p.channels));
+        this._syncViews();
+        this.staging.set(p.data.subarray(p.done * p.channels, (p.done + n) * p.channels));
         if (this.wasm.stem_append(p.idx, n) < 0) {
           this.pending.shift();
           this.port.postMessage({ type: 'stem-error', stemIdx: p.idx, code: -3 });
@@ -174,8 +183,9 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       if (R) R.fill(0);
       return true;
     }
-    if (this.pending.length) this._pump();
-    const samplePos = this.wasm.render_128(this.playing ? 1 : 0);
+    const loading = this.pending.length > 0;
+    if (loading) this._pump();
+    const samplePos = this.wasm.render_128(this.playing && !loading ? 1 : 0);
     this._syncViews();
     if (this.outL && this.outR) {
       L.set(this.outL);

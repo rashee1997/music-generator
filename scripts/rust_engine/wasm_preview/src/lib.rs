@@ -209,8 +209,25 @@ impl FdnRoom {
     }
 }
 
+/// The mix's distance law (`mix.distance_law`): direct gain 1 / (1 + falloff (d - 1)), and beyond `air_ref` m a one-pole
+/// air low-pass at max(air_min_hz, min(0.45 sr, 22000 / (1 + air_damp (d - air_ref)))). Defaults are the engine's.
+#[derive(Clone, Copy)]
+struct DistanceLaw {
+    falloff: f32,
+    air_ref: f32,
+    air_damp: f32,
+    air_min_hz: f32,
+}
+
+impl Default for DistanceLaw {
+    fn default() -> Self {
+        Self { falloff: 0.18, air_ref: 1.5, air_damp: 0.4, air_min_hz: 3200.0 }
+    }
+}
+
 pub struct PreviewEngine {
     sr: f32,
+    law: DistanceLaw,
     smooth_a: f32,
     playhead: usize,
     stems: Vec<Stem>,
@@ -232,6 +249,7 @@ impl PreviewEngine {
         let srf = sr as f32;
         Some(Self {
             sr: srf,
+            law: DistanceLaw::default(),
             smooth_a: 1.0 - (-1.0 / (SMOOTH_TAU_S * srf)).exp(),
             playhead: 0,
             stems: (0..n).map(|_| Stem::new()).collect(),
@@ -315,6 +333,7 @@ impl PreviewEngine {
         send: f32,
     ) {
         let sr = self.sr;
+        let law = self.law;
         let Some(s) = self.stems.get_mut(stem_idx as usize) else { return };
         if muted != 0 || !gain.is_finite() || gain <= 0.0 {
             s.tgt_gl = 0.0;
@@ -327,20 +346,31 @@ impl PreviewEngine {
         let d = if dist_m.is_finite() { dist_m.max(0.5) } else { 1.5 };
         let g = gain.clamp(0.0, 8.0);
 
-        // direct gain 1 / (1 + 0.18 (d - 1)) (dsp_utils._direct_gain); balance pan as the speaker preview
-        let dist_gain = if d > 1.0 { 1.0 / (1.0 + 0.18 * (d - 1.0)) } else { 1.0 };
+        // direct gain 1 / (1 + falloff (d - 1)) (dsp_utils._direct_gain); balance pan as the speaker preview
+        let dist_gain = if d > 1.0 { 1.0 / (1.0 + law.falloff * (d - 1.0)) } else { 1.0 };
         let pan = (el.cos() * az.sin()).clamp(-1.0, 1.0);
         let th = (pan + 1.0) * FRAC_PI_4;
         s.tgt_gl = g * dist_gain * th.cos() * SQRT_2;
         s.tgt_gr = g * dist_gain * th.sin() * SQRT_2;
         s.tgt_gs = g * if send.is_finite() { send.clamp(0.0, 4.0) } else { 0.0 };
 
-        // air: max(3200, min(0.45 sr, 22000 / (1 + 0.4 (d - 1.5)))) beyond the 1.5 m reference (dsp_utils._air_absorb)
-        s.tgt_air = if d <= 1.5 {
+        // air: max(min_hz, min(0.45 sr, 22000 / (1 + damp (d - ref)))) beyond the reference (dsp_utils._air_absorb)
+        s.tgt_air = if d <= law.air_ref {
             1.0
         } else {
-            let fc = (22000.0 / (1.0 + 0.4 * (d - 1.5))).clamp(3200.0, sr * 0.45);
+            let fc = (22000.0 / (1.0 + law.air_damp * (d - law.air_ref))).max(law.air_min_hz).min(sr * 0.45);
             (1.0 - (-2.0 * PI * fc / sr).exp()).clamp(0.01, 1.0)
+        };
+    }
+
+    pub fn set_distance_law(&mut self, falloff: f32, air_ref: f32, air_damp: f32, air_min_hz: f32) {
+        let d = DistanceLaw::default();
+        let ok = |v: f32, lo: f32, hi: f32, def: f32| if v.is_finite() { v.clamp(lo, hi) } else { def };
+        self.law = DistanceLaw {
+            falloff: ok(falloff, 0.0, 10.0, d.falloff),
+            air_ref: ok(air_ref, 0.1, 100.0, d.air_ref),
+            air_damp: ok(air_damp, 0.0, 10.0, d.air_damp),
+            air_min_hz: ok(air_min_hz, 20.0, 22000.0, d.air_min_hz),
         };
     }
 
@@ -579,6 +609,17 @@ pub extern "C" fn set_stem_pose(
 }
 
 #[no_mangle]
+pub extern "C" fn set_distance_law(falloff: f32, air_ref: f32, air_damp: f32, air_min_hz: f32) {
+    with_engine!((), |e| e.set_distance_law(falloff, air_ref, air_damp, air_min_hz))
+}
+
+/// The most stems one engine holds; the host maps no more parts than this.
+#[no_mangle]
+pub extern "C" fn max_stems() -> u32 {
+    MAX_STEMS as u32
+}
+
+#[no_mangle]
 pub extern "C" fn set_room(rt60_s: f32, wet_gain: f32) {
     with_engine!((), |e| e.set_room(rt60_s, wet_gain))
 }
@@ -747,6 +788,21 @@ mod tests {
         assert!(e_muted < 1e-9, "muted energy {e_muted}");
         eng.render_128(1);
         assert_eq!(energy(&eng.out_l), 0.0);
+    }
+
+    #[test]
+    fn distance_law_comes_from_the_mix() {
+        let mut eng = PreviewEngine::new(48000, 1, 0).unwrap();
+        eng.set_stem_pose(0, 0.0, 0.0, 5.0, 1.0, 0, 0.0);
+        let default_gl = eng.stems[0].tgt_gl;
+        eng.set_distance_law(0.5, 1.5, 0.4, 3200.0);
+        eng.set_stem_pose(0, 0.0, 0.0, 5.0, 1.0, 0, 0.0);
+        assert!(eng.stems[0].tgt_gl < default_gl * 0.6, "steeper falloff should be quieter");
+        eng.set_distance_law(0.18, 10.0, 0.4, 3200.0);
+        eng.set_stem_pose(0, 0.0, 0.0, 5.0, 1.0, 0, 0.0);
+        assert_eq!(eng.stems[0].tgt_air, 1.0, "inside the air reference: no filter");
+        eng.set_distance_law(f32::NAN, f32::NAN, f32::NAN, f32::NAN);
+        assert_eq!(eng.law.falloff, 0.18);
     }
 
     #[test]
