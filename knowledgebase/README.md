@@ -28,6 +28,9 @@ Read one file at a time. `scripts/research_kb.py` pulls the file a piece needs.
 | `genre-and-feel/orchestral-writing.md` | Playable ranges, polyphony and note rates for orchestral parts a SoundFont plays, parallel fifths and octaves, legato overlap | partly-sourced |
 | `genre-and-feel/tension-orchestration.md` | Dissonance devices (clusters, minor ninths, tritone pedals, polychords, octatonic and whole-tone cells), the registers where they bite, and what resolves them | partly-sourced |
 | `genre-and-feel/psychoacoustic-genre.md` | Genre and mood tempo, interval, timbre and reverb values | unverified |
+| `musicology/harmony-counterpoint-and-form.md` | Functional & modal harmony, voice leading, counterpoint, fugue, motivic development, phrase syntax and macro forms | partly-sourced |
+| `musicology/orchestration-timbre-and-texture.md` | Rimsky-Korsakov & Adler register spacing, bass gapping, spectral blending, doubling and textural stratification | partly-sourced |
+| `musicology/rhythm-meter-and-world-traditions.md` | Additive/asymmetric meters, polymeter, Indian tala/raga, Arabic maqam/iqa'at, Afro-Cuban clave and pentatonic systems | partly-sourced |
 | `media/game-score-dos-and-donts.md` | What a game score should and should not be: platform loudness, loops, layers, states, ducking, instrument families per state | partly-sourced |
 | `media/film-scene-score-dos-and-donts.md` | What a scene-based film underscore should and should not be: spotting, hit points, speech band, dialogue carve, instrument families per scene | partly-sourced |
 | `media/game-music.md` | Stem layers, transition modes and loop folding | unverified |

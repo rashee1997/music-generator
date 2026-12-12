@@ -26,6 +26,7 @@ So, out of the box:
    a note (`references/workflow/compose-first.md`, `composer_brief.json`).
 2. **Write the music before the compliance.** Phrases, a hook, a density map, an ending. Then run the checklist.
    A piece written to satisfy the gate sounds like it (`references/workflow/compose-first.md`).
+   **Mandatory musicology foundation:** Before writing any note, read the three musicology lessons in `knowledgebase/musicology/` (`harmony-counterpoint-and-form.md`, `orchestration-timbre-and-texture.md`, `rhythm-meter-and-world-traditions.md`) and apply their voice-leading, register-spacing, motivic-development, and rhythmic-tradition rules.
 3. **Use the engine's depth when the piece needs it,** not to look thorough. A modelled `synth:` part, a
    `hybrid:` layer, a measured room, an odd bar, a library with the right room: each is a colour, and a colour
    that does not serve the piece is a distraction. Two instruments played well beat six played to fill a quota.
