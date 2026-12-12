@@ -21,9 +21,8 @@ import os
 import re
 import shutil
 import tempfile
-import time
 
-from common import ENGINE_LOCK, ROOT, _load_json, _show, _write_json
+from common import ENGINE_LOCK, ROOT, _load_json, _show, load_json_strict, write_all
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
@@ -411,8 +410,6 @@ def save(pid, body):
                                         '(a project file of the same name would change every piece that plays it here)'])
     if os.path.exists(path) and not body.get('overwrite'):
         return dict(ok=False, exists=True, problems=[f'presets/{KINDS[kind]}/{name}.json exists in this project'])
-    stamp = time.strftime('%Y%m%d-%H%M%S')
-    bdir = os.path.join(pdir, '.ui_backups', stamp)
     written = []
     score_path = None
     score = None
@@ -421,7 +418,7 @@ def save(pid, body):
         score_path, _ = pick_score(pdir, body.get('score'))
         if not score_path:
             return dict(ok=False, problems=['the project has no score'])
-        score = _load_json(score_path, {}) or {}
+        score = load_json_strict(score_path, {}) or {}
         tracks = score.setdefault('tracks', [])
         inst = PREFIX[kind] + name
         if assign:
@@ -434,13 +431,7 @@ def save(pid, body):
             tn = str(add.get('name') or '')
             if not NAME.match(tn) or any(t.get('name') == tn for t in tracks):
                 return dict(ok=False, problems=[f'the new part needs a new name (lowercase, digits, _): "{tn}"'])
-    for f in [path] + ([score_path] if score_path else []):
-        if os.path.exists(f):
-            dst = os.path.join(bdir, os.path.relpath(f, pdir))
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy2(f, dst)
-    _write_json(path, p)
-    written.append(_show(path, pdir))
+    out = {path: p}
     note = ''
     if score_path:
         tracks = score.setdefault('tracks', [])
@@ -454,7 +445,7 @@ def save(pid, body):
             import roles
             tracks.append(dict(name=tn, instrument=inst, role=roles.canonical(add.get('role') or 'melody'), notes=[]))
             note = f'new part {tn} on {inst}: write its notes in the Editor before a render'
-        _write_json(score_path, score)
-        written.append(_show(score_path, pdir))
-    return dict(ok=True, written=written, instrument=PREFIX[kind] + name, note=note,
-                backup=_show(bdir, pdir) if os.path.isdir(bdir) else None)
+        out[score_path] = score
+    bshown = write_all(pdir, out)                   # the preset and the score land together or not at all
+    written = [_show(f, pdir) for f in out]
+    return dict(ok=True, written=written, instrument=PREFIX[kind] + name, note=note, backup=bshown)

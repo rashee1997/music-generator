@@ -4,7 +4,7 @@ file each comes from, the space, the mix preset's sections the browser mirrors, 
 import copy
 import os
 
-from common import DISTANCE_LAW_DEFAULTS, ENGINE_LOCK, ROOT, _load_json, _show
+from common import DISTANCE_LAW_DEFAULTS, ENGINE_LOCK, ROOT, _load_json, _show, project_lock, project_version
 from projects import pick_score, project_dir
 
 
@@ -192,9 +192,27 @@ def _theory():
         return dict(names=[], pcs={}, modes={})
 
 
+def _humanize_options():
+    """The humanize presets and pockets the engine knows (the page's menus, and what a save accepts)."""
+    try:
+        import humanize_engine.config as hcfg
+        import humanize_engine.pocket as hpocket
+        return dict(
+            presets=sorted(hcfg.PRESETS.keys()),
+            pockets=sorted(hpocket.presets()) if callable(getattr(hpocket, 'presets', None)) else [],
+        )
+    except Exception:
+        return dict(presets=['tight', 'natural', 'loose', 'rubato', 'punchy', 'bouncy'], pockets=[])
+
+
 def session(pid, score=None):
     """Everything the page needs for one project, in seconds, with each value's source."""
     pdir = project_dir(pid)
+    with project_lock(pdir):                       # the files and their version are read as one: no save in between
+        return _session(pid, pdir, score)
+
+
+def _session(pid, pdir, score):
     name = os.path.basename(pdir)
     with ENGINE_LOCK:
         import daw_session
@@ -406,15 +424,7 @@ def session(pid, score=None):
             except Exception as exc:
                 warnings.append(f'{t["name"]}: path unavailable ({exc})')
                 t['motion'] = None
-        try:
-            import humanize_engine.config as hcfg
-            import humanize_engine.pocket as hpocket
-            hum_opts = dict(
-                presets=sorted(hcfg.PRESETS.keys()),
-                pockets=sorted(hpocket.presets()) if callable(getattr(hpocket, 'presets', None)) else [],
-            )
-        except Exception:
-            hum_opts = dict(presets=['tight', 'natural', 'loose', 'rubato', 'punchy', 'bouncy'], pockets=[])
+        hum_opts = _humanize_options()
         mix_schema_meta = {}
         try:
             import mix_schema as ms
@@ -427,7 +437,7 @@ def session(pid, score=None):
         automation = _load_json(os.path.join(pdir, 'automation.json'), {}) or {}
         clip_fades = _load_json(os.path.join(pdir, 'clip_fades.json'), {}) or {}
         out = dict(
-            id=pid, name=name, path=pdir, title=sess.get('title'), bpm=score.get('bpm'), ts=sess.get('ts'),
+            id=pid, name=name, path=pdir, version=project_version(pdir), title=sess.get('title'), bpm=score.get('bpm'), ts=sess.get('ts'),
             meter_plan=[dict(at_beat=float(r['at_beat']), num=int(r['num']), den=int(r['den']))
                         for r in (sess.get('meter_plan') or [])], key=score.get('key'),
             mode=score.get('mode'), duration_s=round(end_s, 3), sample_rate=sess.get('sample_rate'),

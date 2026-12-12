@@ -22,7 +22,7 @@ import shutil
 import tempfile
 import time
 
-from common import ROOT, _load_json, _show, _write_json, backup
+from common import ROOT, _load_json, _show, _write_json, load_json_strict, write_all
 from designer import _with_project
 from projects import pick_score, project_dir
 
@@ -474,14 +474,13 @@ def save(pid, body):
         score_path, _ = pick_score(pdir, body.get('score'))
         if not score_path:
             return dict(ok=False, problems=['the project has no score'])
-    bdir = backup(pdir, [path] + ([score_path] if score_path else []))
-    _write_json(path, p)
-    written = [_show(path, pdir)]
+    out = {path: p}
     note = ''
     if score_path:
-        score = _load_json(score_path, {}) or {}
+        score = load_json_strict(score_path, {}) or {}
         note = f'score space: {score.get("space")} -> {name}'
         score['space'] = name
-        _write_json(score_path, score)
-        written.append(_show(score_path, pdir))
+        out[score_path] = score
+    bdir = write_all(pdir, out)                     # the space and the score land together or not at all
+    written = [_show(f, pdir) for f in out]
     return dict(ok=True, written=written, name=name, note=note, warnings=res['warnings'], backup=bdir)

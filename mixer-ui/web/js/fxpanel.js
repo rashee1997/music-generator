@@ -10,6 +10,7 @@ import { api } from './api.js';
 import { h, paramCtl, chainStep, BADGE } from './strip.js';
 import { SUPPORT, withDefaults } from './fx.js';
 import { createMicPanel } from './micpanel.js';
+import { choose } from './ui.js';
 
 const AUTO_MS = 450;          // a change re-renders the preview this long after the last edit
 const MAX_SEG = 30;           // fxpanel.MAX_PREVIEW_S on the API
@@ -345,14 +346,23 @@ export function createFxPanel(el, cb) {
   async function saveChain() {
     const t = tr();
     try {
+      // the chain this panel opened is replaced in place; another project chain of the typed name is only replaced on a yes
+      const own = (state.chains || []).some((c) => c.name === state.name && c.origin === 'project');
+      let overwrite = own && state.from === state.name;
+      if (own && !overwrite) {
+        overwrite = !!(await choose('Replace the chain?', `The project already has a chain named "${state.name}". Replace it? The old file is backed up to .ui_backups/.`,
+          [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]));
+        if (!overwrite) return;
+      }
       const r = await api.fx.save(cb.pid(), { name: state.name, character: state.character, chain: state.chain.filter((x) => !x._bypass).map(strip),
-        derived_from: state.from && state.from !== state.name ? state.from : undefined, assign: state.assign ? t.name : undefined, overwrite: (state.chains || []).some((c) => c.name === state.name && c.origin === 'project') });
+        derived_from: state.from && state.from !== state.name ? state.from : undefined, assign: state.assign ? t.name : undefined, overwrite });
+      state.from = state.name;
       cb.toast(`Saved ${r.file}${state.assign ? ` · ${t.name} plays it` : ''}`);
       state.dirty = false;
       state.chains = (await api.fx.chains(cb.pid())).chains; state.chains.pid = cb.pid();
       if (state.assign) await cb.onSaved(t.name);
       draw();
-    } catch (e) { state.problems = String(e.message || e).split('; '); drawRight(); }
+    } catch (e) { state.problems = (e.data && e.data.problems) || String(e.message || e).split('; '); drawRight(); }
   }
 
   function draw() { if (!S()) return; drawLeft(); drawMid(); drawRight(); }

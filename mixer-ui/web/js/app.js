@@ -155,16 +155,45 @@ function refreshMotion(force) {
 }
 function refresh() { pathCache.clear(); refreshMotion(true); scheduleMess(); renderPanel(); updateBar(); timeline && timeline.draw(); }
 
-function snapshot() { return JSON.stringify({ e: st.edits, m: st.masterChain, s: st.sceneEdits, i: st.install, n: st.noteEdits, q: st.scoreMeta, r: st.removeTracks }); }
-function remember() { st.past.push(snapshot()); if (st.past.length > 200) st.past.shift(); st.future = []; endFix(); }
+function snapshot() { return JSON.stringify({ e: st.edits, m: st.masterChain, s: st.sceneEdits, x: st.mixEdits, i: st.install, n: st.noteEdits, q: st.scoreMeta, r: st.removeTracks }); }
+function remember() { leaveB(); st.past.push(snapshot()); if (st.past.length > 200) st.past.shift(); st.future = []; endFix(); }
+// B plays the saved mix: an edit made while hearing B would change A unheard, so the first edit goes back to A
+function leaveB() {
+  if (!st.ab) return;
+  st.ab = false; pathCache.clear(); audio.rebuildAll(); refreshMotion(true); scheduleMess(); updateBar();
+  toast('Back on your changes (A): edits are made to A, not to the saved mix');
+}
 function restore(s) {
-  const x = JSON.parse(s); st.edits = x.e; st.masterChain = x.m; st.sceneEdits = x.s || {}; st.install = x.i || {};
+  const x = JSON.parse(s); st.edits = x.e; st.masterChain = x.m; st.sceneEdits = x.s || {}; st.mixEdits = x.x || {}; st.install = x.i || {};
   st.noteEdits = x.n || {}; st.scoreMeta = x.q || {}; st.removeTracks = x.r || []; pushOverrides(); renderTransport();
   if (editor && editor.track()) editor.setNotesQuiet(notesBeats(editor.track()));
-  audio.masterChain = st.masterChain || st.origMaster; audio.rigSpec = rigSpec(); audio.rebuildAll(); drawSpeakers(); refresh();
+  audio.masterChain = st.masterChain || st.origMaster; audio.rigSpec = rigSpec(); audio.rebuildAll(); drawSpeakers(); refresh(); updateBar();
 }
 function undo() { if (!st.past.length) return; endFix(); st.future.push(snapshot()); restore(st.past.pop()); toast('Undone'); }
 function redo() { if (!st.future.length) return; endFix(); st.past.push(snapshot()); restore(st.future.pop()); toast('Redone'); }
+
+// automation and clip fades are written as they change (no Save): debounced, and numbered so the server never lets an
+// older post overwrite a newer one that overtook it
+// the page token starts with its load time: the server never lets an older page's post overwrite a newer page's
+const SIDECAR_PAGE = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+let sidecarN = 0;
+const sidecarPending = {};                 // kind -> {timer, pid, data}: the state to post, captured when it changed
+function postSidecar(kind) {
+  const p = sidecarPending[kind];
+  if (!p) return Promise.resolve();
+  clearTimeout(p.timer); delete sidecarPending[kind];
+  return api.saveSidecar(p.pid, kind, p.data, { page: SIDECAR_PAGE, n: ++sidecarN }).catch((e) => toast(e.message, true));
+}
+function saveSidecar(kind) {
+  if (!st.pid) return;
+  const prev = sidecarPending[kind];
+  if (prev && prev.pid !== st.pid) postSidecar(kind);
+  if (sidecarPending[kind]) clearTimeout(sidecarPending[kind].timer);
+  sidecarPending[kind] = { pid: st.pid, data: JSON.parse(JSON.stringify(st.sidecars[kind])), timer: setTimeout(() => postSidecar(kind), 250) };
+}
+// before the session is read again (a reload, another project), every change still waiting is written: the reload
+// then reads it back instead of replacing it with the older file
+function flushSidecars() { return Promise.all(Object.keys(sidecarPending).map(postSidecar)); }
 
 let pendingMemo = false;
 function setEdit(t, patch) {               // the edit itself, with no sound and no history
@@ -174,6 +203,7 @@ function setEdit(t, patch) {               // the edit itself, with no sound and
   if (Object.keys(cur).length) st.edits[t.name] = cur; else delete st.edits[t.name];
 }
 function edit(t, patch, opts = {}) {
+  leaveB();
   if (!pendingMemo) { remember(); pendingMemo = true; }
   setEdit(t, patch);
   if (opts.rebuild) audio.buildTrack(t); else audio.setLevel(t);
@@ -195,6 +225,7 @@ function editKey(t, index, patch, opts = {}) {
 // one room of the space (scene index, or "base" for the room before the first scene)
 let roomTimer = null;
 function editScene(key, patch) {
+  leaveB();
   if (!pendingMemo) { remember(); pendingMemo = true; }
   const orig = ((st.S.space || {}).scenes || []).find((x) => (x.index == null ? 'base' : x.index) === key) || {};
   const was = { transition_s: orig.fade_s, level_db: orig.level_db, hf_decay: orig.hf_decay,
@@ -487,11 +518,13 @@ function renderPanel() {
           const ctx = audio.ensure();
           if (ctx.state === 'suspended') await ctx.resume();
           const buf = await ctx.decodeAudioData(ab.slice(0));
+          stopStagePreview(); if (audio.playing) { audio.pause(); $('play').textContent = '▶'; }
           const src = ctx.createBufferSource();
           src.buffer = buf;
           src.connect(ctx.destination);
-          src.start();
-          toast('Playing 4 s spaudiopy StereoStageBus preview');
+          src.onended = () => { if (stagePreview === src) stagePreview = null; };
+          src.start(); stagePreview = src;
+          toast('Playing 4 s spaudiopy StereoStageBus preview (Space or Esc stops it)');
         } catch (e) { toast(e.message, true); }
       },
       onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
@@ -545,6 +578,7 @@ async function openProject(pid, score) {
   if (studio && pid !== st.pid && !(await studio.beforeProject())) { back(); return; }
   const seq = ++openSeq;
   const prevPid = st.pid;
+  await flushSidecars();
   audio.stop();
   setBusy('Loading project…');
   try {
@@ -601,7 +635,7 @@ function payload(dry) {
     tracks[name] = {};
     for (const k of EDIT_KEYS) if (k in e) tracks[name][k] = k === 'fx_mix' ? clean(e[k]) : k === 'eq_mix' ? clean(e[k]) : e[k];
   }
-  const p = { dry_run: dry, tracks, score: st.S.score_file };
+  const p = { dry_run: dry, tracks, score: st.S.score_file, base_version: st.S.version };
   if (Object.keys(st.sceneEdits).length) p.scenes = st.sceneEdits;
   if (Object.keys(st.mixEdits).length) p.mix_settings = st.mixEdits;
   if (st.masterChain) p.master_fx = clean(st.masterChain);
@@ -616,66 +650,116 @@ function payload(dry) {
   return p;
 }
 
-async function save() {
+// the edit state a save sent, per map: after it lands, only the entries still equal to what was sent are cleared, so an
+// edit made while the save was on its way stays (and stays unsaved)
+function sentState() { return JSON.parse(JSON.stringify({ edits: st.edits, sceneEdits: st.sceneEdits, mixEdits: st.mixEdits, noteEdits: st.noteEdits, scoreMeta: st.scoreMeta, masterChain: st.masterChain, removeTracks: st.removeTracks })); }
+function clearSent(sent) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const k of ['edits', 'sceneEdits', 'mixEdits', 'noteEdits', 'scoreMeta']) {
+    for (const key of Object.keys(st[k])) if (key in sent[k] && same(st[k][key], sent[k][key])) delete st[k][key];
+  }
+  if (same(st.masterChain, sent.masterChain)) st.masterChain = null;
+  st.removeTracks = st.removeTracks.filter((n) => !sent.removeTracks.includes(n));
+}
+// a score-level edit (notes, humanize, library profile, dryness) changes what the engine renders for that part
+const SCORE_KEYS = ['humanize_cfg', 'library_profile', 'input_dryness'];
+
+let saving = false;
+async function save(force = false) {
   if (!changed()) return toast('Nothing to save');
+  if (saving) return toast('A save is already on its way');
+  saving = true;
   try {
-    const plan = await api.save(st.pid, payload(true));
+    // the plan the user confirms and the save that writes are the same payload, captured once: an edit made while the
+    // plan is shown is not written (it stays unsaved, and is kept by clearSent)
+    const sent = sentState();
+    const writePayload = Object.assign(payload(false), force ? { force: true } : {});
+    let plan;
+    try { plan = await api.save(st.pid, Object.assign({}, writePayload, { dry_run: true })); } catch (e) {
+      if (e.data && e.data.conflict) return conflict(e.data);
+      throw e;
+    }
     const ok = plan.ok && plan.changes.length;
+    const warn = plan.warnings || [];
     const body = h('div', {},
       plan.problems.length ? h('div', { class: 'note warn' }, h('b', {}, 'The engine refuses these:'), h('ul', {}, ...plan.problems.map((p) => h('li', {}, p)))) : '',
+      warn.length ? h('div', { class: 'note warn' }, h('b', {}, 'Check before writing:'), h('ul', {}, ...warn.map((p) => h('li', {}, p)))) : '',
       plan.changes.length ? h('table', { class: 'changes' }, h('tr', {}, h('th', {}, 'File'), h('th', {}, 'Setting'), h('th', {}, 'Was'), h('th', {}, 'Becomes')),
         ...plan.changes.map((c) => h('tr', {}, h('td', {}, c.file), h('td', {}, c.key), h('td', {}, short(c.old)), h('td', {}, short(c.new))))) : h('div', { class: 'note' }, 'No file would change.'),
       h('div', { class: 'note' }, 'Every file is backed up to .ui_backups/ in the project before it is written.'));
     const yes = await modal('Save to the project presets', body, ok ? 'Write files' : null);
     if (!yes) return;
-    const res = await api.save(st.pid, payload(false));
-    if (!res.ok) return toast(res.problems.join('; '), true);
+    const editedTracks = Array.from(new Set([
+      ...Object.keys(sent.noteEdits || {}),
+      ...Object.keys(sent.edits || {}).filter((k) => sent.edits[k] && SCORE_KEYS.some((x) => x in sent.edits[k])),
+    ]));
+    let res;
+    try { res = await api.save(st.pid, writePayload); } catch (e) {
+      if (e.data && e.data.conflict) return conflict(e.data);
+      if (e.data && e.data.problems) return toast(e.data.problems.join('; '), true);
+      throw e;
+    }
     toast(`Saved ${res.written.length} file(s)`);
     const keep = st.selected;
-    const editedTracks = Array.from(new Set([
-      ...Object.keys(st.noteEdits || {}),
-      ...Object.keys(st.edits || {}).filter((k) => st.edits[k] && st.edits[k].instrument),
-    ]));
-    st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = [];
+    clearSent(sent);
     await openProjectQuiet(keep);
     if (res.written.some((f) => f.startsWith('scores/'))) {
-      await refreshStems(editedTracks);
+      const tempoOrKey = sent.scoreMeta && Object.keys(sent.scoreMeta).length;   // tempo, meter or key: every part moves
+      await refreshStems(tempoOrKey ? [] : editedTracks);
     }
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(e.message, true); } finally { saving = false; }
 }
 
+// the files changed on disk since this page loaded them: reload (drops the page's edits) or write over them
+async function conflict(d) {
+  const r = await choose('The project changed on disk', h('div', {},
+    h('p', {}, (d.problems || []).join(' ')),
+    h('p', {}, 'Reload shows what is on disk now and drops your unsaved changes. Save anyway writes your changes over it; a note edit may then land on a note that moved.')),
+  [{ label: 'Cancel', value: null }, { label: 'Reload', value: 'reload' }, { label: 'Save anyway', value: 'force', danger: true }]);
+  if (r === 'reload') {
+    st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.past = []; st.future = [];
+    await openProjectQuiet(st.selected);
+  } else if (r === 'force') { saving = false; await save(true); }
+}
+
+// re-render the stems a save changed, then hear them. The render can take longer than anyone waits at a busy overlay:
+// after a minute the overlay goes and the job is followed in the background until it ends, whatever it takes.
 async function refreshStems(tracks) {
   if (!st.pid || !st.S) return;
+  const pid = st.pid;
+  let job, busy = true;
+  const label = tracks && tracks.length ? `Refreshing stems (${tracks.join(', ')})…` : 'Refreshing stems…';
   try {
-    setBusy(tracks && tracks.length ? `Refreshing stems (${tracks.join(', ')})…` : 'Refreshing stems…');
-    const job = await api.render(st.pid, {
-      draft: true,
-      score: st.S.score_file,
-      stems_only: true,
-      tracks: tracks && tracks.length ? tracks : undefined,
-    });
-    for (let i = 0; i < 240; i++) {
-      await new Promise((r) => setTimeout(r, 500));
-      const j = await api.job(job.id);
-      if (j.state !== 'running') {
-        if (j.state === 'done') {
-          const targetTracks = tracks && tracks.length ? tracks : (st.S.tracks || []).filter((t) => t.stem).map((t) => t.name);
-          await audio.reloadStems(targetTracks);
-          toast('Stems refreshed');
-        } else {
-          toast('Stem refresh failed: see log', true);
-        }
-        break;
+    setBusy(label);
+    job = await api.render(pid, { draft: true, score: st.S.score_file, stems_only: true, tracks: tracks && tracks.length ? tracks : undefined });
+    const t0 = Date.now(), DEADLINE = 2 * 3600e3;  // a stem render that runs past two hours is reported, not followed forever
+    for (let wait = 500; ; wait = Math.min(5000, wait * 1.25)) {
+      await new Promise((r) => setTimeout(r, wait));
+      if (busy && Date.now() - t0 > 60000) { busy = false; setBusy(null); toast('Still rendering the stems: they refresh by themselves when the render ends'); }
+      if (Date.now() - t0 > DEADLINE) { toast('The stem render has run for two hours: stems not refreshed. Check the render log, or render again', true); break; }
+      let j;
+      try { j = await api.job(job.id); } catch { continue; }   // a hiccup of the API: keep following until the deadline
+      if (j.state === 'running') continue;
+      if (st.pid !== pid) break;                    // another project is open now: nothing of this one to reload
+      if (j.state === 'done') {
+        const targetTracks = tracks && tracks.length ? tracks : (st.S.tracks || []).filter((t) => t.stem).map((t) => t.name);
+        await audio.reloadStems(targetTracks);
+        toast('Stems refreshed');
+      } else {
+        toast('Stem refresh failed: see the render log', true);
       }
+      break;
     }
   } catch (e) { toast('Stem refresh failed: ' + e.message, true); }
-  setBusy(null);
+  if (busy) setBusy(null);
 }
 
 async function openProjectQuiet(keep) {
   const pos = audio.position();
+  await flushSidecars();
   const S = await api.session(st.pid, st.S && st.S.score_file);
-  st.S = S; st.sidecars = { automation: S.automation || {}, clip_fades: S.clip_fades || {} }; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.origMaster; clock = createClock(S);
+  // a master chain edited while a save was on its way is still unsaved: keep hearing it
+  st.S = S; st.sidecars = { automation: S.automation || {}, clip_fades: S.clip_fades || {} }; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.masterChain || st.origMaster; clock = createClock(S);
   for (const n of Object.keys(st.noteEdits)) if (!S.tracks.some((t) => t.name === n)) delete st.noteEdits[n];
   if (S.telemetry_available) { try { st.tel = await api.telemetry(st.pid); } catch { /* */ } }
   const bufs = audio.buffers;
@@ -988,8 +1072,11 @@ function scrubTo(t, o) {
   if (o && o.scrub === false && !st.selected) renderPanel();
 }
 
+let stagePreview = null;                   // the master panel's 4 s stage preview, while it sounds
+function stopStagePreview() { if (stagePreview) { const s = stagePreview; stagePreview = null; try { s.stop(); } catch { /* ended */ } return true; } return false; }
 async function togglePlay() {
   if (!st.S) return;
+  if (stopStagePreview()) return;           // Space first stops the preview it is hearing
   audio.ensure(); audio.unlock();
   if (audio.loading) {
     toast('Preparing stems — playback will start automatically when ready');
@@ -1075,13 +1162,13 @@ async function main() {
     automationOf: (t, param) => ((st.sidecars.automation[t.name] || {})[param]) || [],
     onAutomationChange: (tname, param, pts, preview) => {
       st.sidecars.automation[tname] = Object.assign({}, st.sidecars.automation[tname] || {}, { [param]: pts });
-      if (!preview && st.pid) api.saveSidecar(st.pid, 'automation', st.sidecars.automation).catch((e) => toast(e.message, true));
+      if (!preview) saveSidecar('automation');
     },
     clipFadeOf: (t, clipIdx) => ((st.sidecars.clip_fades[t.name] || {})[String(clipIdx)]) || {},
     onClipFadeChange: (tname, clipIdx, patch, preview) => {
       const tk = st.sidecars.clip_fades[tname] || (st.sidecars.clip_fades[tname] = {});
       tk[String(clipIdx)] = Object.assign({}, tk[String(clipIdx)] || {}, patch);
-      if (!preview && st.pid) api.saveSidecar(st.pid, 'clip_fades', st.sidecars.clip_fades).catch((e) => toast(e.message, true));
+      if (!preview) saveSidecar('clip_fades');
     },
     onOpenCurves: () => openCurvesModal(),
     // the FX lane: a span opens the part's fx; dragging the project's own span retimes it
@@ -1170,6 +1257,9 @@ async function main() {
   studio = createStudio({ presets: presetsView, compose: composeView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, sfx: sfxDesigner, project: projectView }, {
     onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
     onClose: () => { layout(); },
+    // a design saved here changed files the mix's own save checks: take the new disk version, so the next mixer save
+    // is not refused as a conflict with the user's own design
+    onSaved: async () => { if (!st.pid) return; try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } },
   });
   installScrollHints();
   const selVocal = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && t.preset && t.preset.kind === 'vocals' ? t.instrument : null; };
@@ -1359,13 +1449,21 @@ async function main() {
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
     else if (e.key === 'Home') { audio.seek(0); timeline.setTime(0); }
-    else if (e.key === 'Escape') select(null);
+    else if (e.key === 'Escape') { if (!stopStagePreview()) select(null); }
     else if (e.key === 'm' && t) toggleMute(t);
     else if (e.key === 's' && t) toggleSolo(t);
     else if (e.key === 'b') $('ab').click();
     else if (e.key === 'f' && stagefs) stagefs.toggle();
     else if (e.key === '[' && st.fix) hearFix('before');
     else if (e.key === ']' && st.fix) hearFix('after');
+  });
+  // a file this page wrote outside the mixer's own Save (a designer, the fx or mic panel, a preset): take the new disk
+  // version, so the next mixer save is not refused as a conflict with the user's own work
+  let verTimer = null;
+  window.addEventListener('mixer:project-written', (e) => {
+    if (!st.pid || e.detail.pid !== st.pid) return;
+    clearTimeout(verTimer);
+    verTimer = setTimeout(async () => { try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } }, 150);
   });
   window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   requestAnimationFrame(tick);
