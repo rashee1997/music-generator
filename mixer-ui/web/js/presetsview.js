@@ -13,6 +13,7 @@ import { h } from './strip.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 import { expressiveView } from './expressive.js';
+import { seg } from './synthkit.js';
 
 const PHRASES = [['melody', 'melody'], ['chord', 'chords'], ['low', 'bass line'], ['long', 'one long note'], ['drum', 'drum pattern']];
 
@@ -21,6 +22,7 @@ export function createPresetsView(cb) {
   const left = h('div', { class: 'rd-left' }), mid = h('div', { class: 'rd-mid' }), right = h('div', { class: 'rd-right' });
   el.append(left, mid, right);
   let cat = null, pid = null, kind = 'instruments', q = '', cur = null, P = null, saved = null, name = '', raw = false;
+  let look = localStorage.getItem('presets.look') || 'knobs';   // how the preset is drawn: a rack of knobs or a form
   let problems = [], live = true, phrase = 'melody', room = '', send = 0.3, playing = null, lastBuf = null, lastMeta = null;
   let busy = false, err = '', tCheck = null, tLive = null, abort = null, seq = 0;
 
@@ -183,8 +185,10 @@ export function createPresetsView(cb) {
       h('span', { class: `pz-orig ${cur.origin}` }, cur.origin === 'project' ? 'project' : 'shipped · saving makes a project copy'),
       h('span', { class: 'grow' }),
       cur.designer && cb.openDesigner ? h('button', { class: 'ds-x', title: 'The full designer of this kind', onclick: () => cb.openDesigner(cur.designer, cur.name) }, 'Open in designer') : '',
-      h('button', { class: 'ds-x', onclick: () => { raw = !raw; drawMid(); } }, raw ? 'Form' : 'JSON'));
-    const body = raw ? rawEditor() : treeForm(P, { onChange: () => changed(false), openDepth: 1, noAdd: ro });
+      seg([['knobs', '◎ Rack'], ['form', '☰ Form'], ['json', '{ } JSON']], raw ? 'json' : look, (v) => { raw = v === 'json'; if (!raw) { look = v; localStorage.setItem('presets.look', v); } drawMid(); },
+        'Rack: every number a knob (the engine\'s range where it documents one). Form: every value as a field. JSON: the file'));
+    const docs = cur.docs || {};
+    const body = raw ? rawEditor() : treeForm(P, { onChange: () => changed(false), openDepth: 1, noAdd: ro, knobs: look === 'knobs' && !ro, doc: (p) => docs[p] });
     if (ro) body.querySelectorAll('input, textarea, select, button').forEach((x) => { x.disabled = true; });
     mid.replaceChildren(head, h('div', { class: 'sub pz-src' }, cur.source || ''), ro ? h('div', { class: 'note warn' }, cur.read_only) : '', quick(), materialsChart(), body);
   }

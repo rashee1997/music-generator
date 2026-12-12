@@ -8,6 +8,7 @@ import { h } from './strip.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 import { num, sel, check, card } from './formkit.js';
+import { knob } from './synthkit.js';
 
 const SPATIAL = '__spatial__';
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -181,7 +182,13 @@ export function createProjectView(cb) {
     const marks = [];
     const mark = (node, path) => { const b = h('span', { class: 'pv-own', title: 'Differs from the engine default: written into this project\'s mix preset' }, '●'); marks.push([b, path]); (node.querySelector('.fk-l') || node.querySelector('span')).append(b); return node; };
     const badges = () => marks.forEach(([b, p]) => { b.hidden = JSON.stringify(at(p)) === JSON.stringify(dflt(p)); });
-    const N = (label, path, o = {}) => mark(num(label, () => at(path), (v) => put(path, v), { min: doc(path).low, max: doc(path).high, title: tip(path), ...o }), path);
+    // a number with a range (the engine's, or the field's own) is a knob; one without a range stays a field
+    const N = (label, path, o = {}) => {
+      const lo = o.min ?? doc(path).low, hi = o.max ?? doc(path).high;
+      if (lo == null || hi == null) return mark(num(label, () => at(path), (v) => put(path, v), { title: tip(path), ...o }), path);
+      return mark(h('div', { class: 'pv-kn' }, knob({ label, value: at(path), def: dflt(path), min: lo, max: hi, unit: o.unit || (doc(path).unit !== '-' ? doc(path).unit : ''), step: o.step, help: tip(path), size: 40,
+        onChange: (v) => put(path, v) })), path);
+    };
     const S = (label, path, opts) => mark(sel(label, () => at(path), (v) => put(path, v), opts || doc(path).options || [], { title: tip(path) }), path);
     const C = (label, path) => mark(check(label, () => at(path), (v) => put(path, v), { title: tip(path) }), path);
 
@@ -206,19 +213,18 @@ export function createProjectView(cb) {
         h('div', { class: 'pv-tgts' }, ...tgt)]),
       card('Placement engine', [
         C('Immersive placement (height, ambisonic bus)', 'enabled'),
-        S('Engine', 'engine'), N('Ambisonic order', 'order', { step: 1 }),
-        S('Stereo decode', 'stereo_decode'), S('Stereo layout', 'stereo_layout'), S('Speaker decoder', 'decoder'),
-        N('Max elevation', 'max_elevation', { unit: '°' }), N('Lifted tracks at least', 'min_height_tracks', { step: 1 })]),
+        S('Engine', 'engine'), S('Stereo decode', 'stereo_decode'), S('Stereo layout', 'stereo_layout'), S('Speaker decoder', 'decoder'),
+        N('Ambisonic order', 'order', { step: 1 }), N('Max elevation', 'max_elevation', { unit: '°' }), N('Lifted tracks at least', 'min_height_tracks', { step: 1 })]),
       card('Headphones (binaural)', [
         S('Head set (HRTF)', 'hrtf.dataset', heads), C('Symmetrise the head set (a centre stays centred)', 'hrtf.symmetrise'),
-        S('Without head data', 'hrtf.fallback'), N('HRTF transition', 'hrtf.f_trans_hz', { unit: 'Hz' }), C('Diffuse-field EQ', 'hrtf.diffuse_eq'),
-        C('Keep the bass out of the head filter', 'bass_head.enabled'), N('Bass crossover', 'bass_head.crossover_hz', { unit: 'Hz' }), N('Bass gain', 'bass_head.gain_db', { unit: 'dB' })]),
+        S('Without head data', 'hrtf.fallback'), C('Diffuse-field EQ', 'hrtf.diffuse_eq'), C('Keep the bass out of the head filter', 'bass_head.enabled'),
+        N('HRTF transition', 'hrtf.f_trans_hz', { unit: 'Hz' }), N('Bass crossover', 'bass_head.crossover_hz', { unit: 'Hz' }), N('Bass gain', 'bass_head.gain_db', { unit: 'dB' })]),
       card('Ambisonic deliverable (AmbiX)', [
-        C('Rotate the delivered field', 'rotation.enabled'), N('Yaw', 'rotation.yaw_deg', { unit: '°', min: -180, max: 180, slider: true }),
-        N('Pitch', 'rotation.pitch_deg', { unit: '°', min: -90, max: 90, slider: true }), N('Roll', 'rotation.roll_deg', { unit: '°', min: -180, max: 180, slider: true }),
-        C('Near-field compensation', 'nfc.enabled'), N('NFC reference', 'nfc.ref_m', { unit: 'm' }), N('NFC max distance', 'nfc.max_m', { unit: 'm' }), N('NFC max gain', 'nfc.max_gain_db', { unit: 'dB' })], { closed: !I.enabled }),
+        C('Rotate the delivered field', 'rotation.enabled'), C('Near-field compensation', 'nfc.enabled'),
+        N('Yaw', 'rotation.yaw_deg', { unit: '°', min: -180, max: 180 }), N('Pitch', 'rotation.pitch_deg', { unit: '°', min: -90, max: 90 }), N('Roll', 'rotation.roll_deg', { unit: '°', min: -180, max: 180 }),
+        N('NFC reference', 'nfc.ref_m', { unit: 'm' }), N('NFC max distance', 'nfc.max_m', { unit: 'm' }), N('NFC max gain', 'nfc.max_gain_db', { unit: 'dB' })], { closed: !I.enabled }),
       card('Height by role (degrees)', [treeForm(I.height_by_role || (I.height_by_role = {}), { onChange: () => changed(false), noAdd: false })], { closed: true }),
-      card('Everything else in the block', [treeForm(rest, { onChange: () => { Object.assign(I, rest); changed(false); }, doc: (p) => doc(p), openDepth: 0, noAdd: true })], { closed: true }),
+      card('Everything else in the block', [treeForm(rest, { onChange: () => { Object.assign(I, rest); changed(false); }, doc: (p) => doc(p), openDepth: 0, noAdd: true, knobs: true })], { closed: true }),
     ];
     badges();
     return out;

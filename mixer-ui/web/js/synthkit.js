@@ -38,7 +38,7 @@ export const learn = { macro: null, take: null, mapped: new Map() };   // mapped
 export function setLearn(i, take) { learn.macro = i; learn.take = take; document.body.classList.toggle('sk-learning', i != null); }
 
 // ---------------------------------------------------------------- knob
-// o: { label, value, def, min, max, unit, help, step, log, bipolar, path, size, onInput(v), onChange(v) }
+// o: { label, value, def, min, max, unit, help, step, log, bipolar, path, size, free (a typed value may leave the range), onInput(v), onChange(v) }
 export function knob(o) {
   let { value, min, max } = o;
   min = +min; max = +max;
@@ -91,7 +91,7 @@ export function knob(o) {
   read.addEventListener('click', () => {
     const inp = h('input', { class: 'sk-kin', value: value ?? o.def ?? '' });
     inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); if (e.key === 'Escape') { inp.value = ''; inp.blur(); } });
-    inp.addEventListener('blur', () => { const t = inp.value.trim(); inp.replaceWith(read); if (t !== '' && !Number.isNaN(+t)) set(clamp(+t, min, max), true); });
+    inp.addEventListener('blur', () => { const t = inp.value.trim(); inp.replaceWith(read); if (t !== '' && !Number.isNaN(+t)) set(o.free ? +t : clamp(+t, min, max), true); });   // free: the range is a guide, not a limit
     read.replaceWith(inp); inp.focus(); inp.select();
   });
   draw();
