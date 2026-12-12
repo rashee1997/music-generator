@@ -6,6 +6,9 @@
 //! - places it with the speaker preview's balance pan (L x cos(th) sqrt2, R x sin(th) sqrt2, th = (pan + 1) pi / 4,
 //!   pan = cos(el) sin(az)), the engine's direct-gain distance law and a one-pole air low-pass, all of them smoothed
 //!   per sample (a pose update is a glide, never a 128-sample ramp, so a moving part has no zipper or pitch wobble);
+//! - runs each stem's own chain first, as the final mix does before placement (mix_engine/chains.process_chain):
+//!   its EQ bands as RBJ cookbook biquads (f64 state, the coefficients of the engine's Rust stem chain
+//!   `mix_fx::stem_chain_f32`) and its feed-forward stereo-linked compressor (the same detector and gain law);
 //! - sends each stem to one shared room by its own send level (8-line Hadamard FDN tuned from `rt60_s`, damped, with
 //!   a 150 Hz high-pass on the return), and exports a per-stem RMS meter.
 //!
@@ -27,6 +30,120 @@ const FDN_BASE_DELAYS: [usize; FDN_N] = [1031, 1327, 1523, 1801, 2053, 2311, 263
 const FDN_INJECT: f32 = 0.5;
 const FDN_OUT: f32 = 0.5;
 const ROOM_HP_HZ: f32 = 150.0;
+const MAX_BANDS: usize = 16;
+
+/// One RBJ cookbook biquad, Direct Form II transposed, f64 state per channel (a 20 Hz high-pass in f32 state hisses).
+#[derive(Clone, Copy)]
+struct Band {
+    b0: f64,
+    b1: f64,
+    b2: f64,
+    a1: f64,
+    a2: f64,
+    z: [[f64; 2]; 2],
+}
+
+impl Band {
+    const IDENT: Band = Band { b0: 1.0, b1: 0.0, b2: 0.0, a1: 0.0, a2: 0.0, z: [[0.0; 2]; 2] };
+
+    /// `kind`: 0 = peak, 1 = high-pass, 2 = low-pass, 3 = low shelf, 4 = high shelf (mix_fx::Biquad::rbj).
+    fn rbj(kind: u32, f0: f64, gain_db: f64, q: f64, sr: f64) -> Self {
+        let fc = f0.clamp(5.0, sr * 0.495);
+        let q = q.max(0.05);
+        let w0 = 2.0 * core::f64::consts::PI * fc / sr;
+        let (cw, sw) = (w0.cos(), w0.sin());
+        let al = sw / (2.0 * q);
+        let a = 10f64.powf(gain_db / 40.0);
+        let (b0, b1, b2, a0, a1, a2) = match kind {
+            0 => (1.0 + al * a, -2.0 * cw, 1.0 - al * a, 1.0 + al / a, -2.0 * cw, 1.0 - al / a),
+            1 => ((1.0 + cw) * 0.5, -(1.0 + cw), (1.0 + cw) * 0.5, 1.0 + al, -2.0 * cw, 1.0 - al),
+            2 => ((1.0 - cw) * 0.5, 1.0 - cw, (1.0 - cw) * 0.5, 1.0 + al, -2.0 * cw, 1.0 - al),
+            3 => {
+                let sq = 2.0 * a.sqrt() * al;
+                (a * ((a + 1.0) - (a - 1.0) * cw + sq), 2.0 * a * ((a - 1.0) - (a + 1.0) * cw),
+                 a * ((a + 1.0) - (a - 1.0) * cw - sq), (a + 1.0) + (a - 1.0) * cw + sq,
+                 -2.0 * ((a - 1.0) + (a + 1.0) * cw), (a + 1.0) + (a - 1.0) * cw - sq)
+            }
+            _ => {
+                let sq = 2.0 * a.sqrt() * al;
+                (a * ((a + 1.0) + (a - 1.0) * cw + sq), -2.0 * a * ((a - 1.0) + (a + 1.0) * cw),
+                 a * ((a + 1.0) + (a - 1.0) * cw - sq), (a + 1.0) - (a - 1.0) * cw + sq,
+                 2.0 * ((a - 1.0) - (a + 1.0) * cw), (a + 1.0) - (a - 1.0) * cw - sq)
+            }
+        };
+        let k = 1.0 / a0;
+        Band { b0: b0 * k, b1: b1 * k, b2: b2 * k, a1: a1 * k, a2: a2 * k, z: [[0.0; 2]; 2] }
+    }
+
+    #[inline(always)]
+    fn tick(&mut self, ch: usize, x: f64) -> f64 {
+        let z = &mut self.z[ch];
+        let y = self.b0 * x + z[0];
+        z[0] = self.b1 * x - self.a1 * y + z[1];
+        z[1] = self.b2 * x - self.a2 * y;
+        y
+    }
+}
+
+/// A stem's own processing before placement: EQ bands, then the compressor. The compressor hears the stem after its
+/// gain staging (`pre`, the stage gain), as the final mix's does; the stage and the fader are applied later as the
+/// pose gain, which commutes with the (linear) EQ and with a gain reduction.
+struct StemChain {
+    bands: [Band; MAX_BANDS],
+    n_bands: usize,
+    comp_on: bool,
+    thr_db: f64,
+    slope: f64,
+    atk_a: f64,
+    rel_a: f64,
+    pre: f64,
+    env: f64,
+}
+
+impl StemChain {
+    fn new() -> Self {
+        Self { bands: [Band::IDENT; MAX_BANDS], n_bands: 0, comp_on: false, thr_db: 0.0, slope: 0.0, atk_a: 0.0,
+               rel_a: 0.0, pre: 1.0, env: 0.0 }
+    }
+
+    fn active(&self) -> bool {
+        self.n_bands > 0 || self.comp_on
+    }
+
+    fn reset(&mut self) {
+        for b in &mut self.bands[..self.n_bands] {
+            b.z = [[0.0; 2]; 2];
+        }
+        self.env = 0.0;
+    }
+
+    /// mix_fx::apply_compressor_inplace for one frame: a peak follower over both channels, attack when rising.
+    #[inline(always)]
+    fn run(&mut self, xl: f32, xr: f32) -> (f32, f32) {
+        let (mut l, mut r) = (xl as f64, xr as f64);
+        for b in &mut self.bands[..self.n_bands] {
+            l = b.tick(0, l);
+            r = b.tick(1, r);
+        }
+        if self.comp_on {
+            let pk = l.abs().max(r.abs()) * self.pre;
+            let c = if pk > self.env { self.atk_a } else { self.rel_a };
+            self.env = c * self.env + (1.0 - c) * pk;
+            if self.env < 1e-30 {
+                self.env = 0.0;
+            }
+            if self.env > 1e-12 {
+                let env_db = 20.0 * self.env.log10();
+                if env_db > self.thr_db {
+                    let g = 10f64.powf(-self.slope * (env_db - self.thr_db) / 20.0);
+                    l *= g;
+                    r *= g;
+                }
+            }
+        }
+        (flush(l as f32), flush(r as f32))
+    }
+}
 
 #[inline(always)]
 fn flush(x: f32) -> f32 {
@@ -51,6 +168,7 @@ struct Stem {
     tgt_gr: f32,
     tgt_gs: f32,
     tgt_air: f32,
+    chain: StemChain,
 }
 
 impl Stem {
@@ -72,6 +190,7 @@ impl Stem {
             tgt_gr: 0.0,
             tgt_gs: 0.0,
             tgt_air: 1.0,
+            chain: StemChain::new(),
         }
     }
 
@@ -363,6 +482,44 @@ impl PreviewEngine {
         };
     }
 
+    /// Replace a stem's EQ with no bands (then add them with `stem_eq_band`); its filter state starts clean.
+    pub fn stem_eq_clear(&mut self, idx: u32) {
+        if let Some(s) = self.stems.get_mut(idx as usize) {
+            s.chain.n_bands = 0;
+        }
+    }
+
+    /// Append one EQ band (`Band::rbj` kinds); returns the band count, or -1 once the stem holds MAX_BANDS.
+    pub fn stem_eq_band(&mut self, idx: u32, kind: u32, f0: f32, gain_db: f32, q: f32) -> i32 {
+        let sr = self.sr as f64;
+        let Some(s) = self.stems.get_mut(idx as usize) else { return -1 };
+        let c = &mut s.chain;
+        if c.n_bands >= MAX_BANDS || !f0.is_finite() || !gain_db.is_finite() || !q.is_finite() {
+            return -1;
+        }
+        c.bands[c.n_bands] = Band::rbj(kind, f0 as f64, gain_db as f64, q as f64, sr);
+        c.n_bands += 1;
+        c.n_bands as i32
+    }
+
+    /// A stem's compressor (ratio <= 1 turns it off) and its gain staging `pre` (linear) that the detector hears.
+    pub fn set_stem_comp(&mut self, idx: u32, thr_db: f32, ratio: f32, attack_ms: f32, release_ms: f32, pre: f32) {
+        let sr = self.sr as f64;
+        let Some(s) = self.stems.get_mut(idx as usize) else { return };
+        let c = &mut s.chain;
+        let ok = thr_db.is_finite() && ratio.is_finite() && attack_ms.is_finite() && release_ms.is_finite();
+        c.comp_on = ok && ratio > 1.0;
+        if !c.comp_on {
+            c.env = 0.0;
+            return;
+        }
+        c.thr_db = thr_db as f64;
+        c.slope = 1.0 - 1.0 / (ratio as f64).min(100.0);
+        c.atk_a = (-1.0 / (((attack_ms as f64).max(0.05) * 1e-3) * sr)).exp();
+        c.rel_a = (-1.0 / (((release_ms as f64).max(1.0) * 1e-3) * sr)).exp();
+        c.pre = if pre.is_finite() && pre > 0.0 { pre as f64 } else { 1.0 };
+    }
+
     pub fn set_distance_law(&mut self, falloff: f32, air_ref: f32, air_damp: f32, air_min_hz: f32) {
         let d = DistanceLaw::default();
         let ok = |v: f32, lo: f32, hi: f32, def: f32| if v.is_finite() { v.clamp(lo, hi) } else { def };
@@ -383,6 +540,7 @@ impl PreviewEngine {
         for s in &mut self.stems {
             s.air_zl = 0.0;
             s.air_zr = 0.0;
+            s.chain.reset();
         }
         self.stem_rms.fill(0.0);
         self.room.clear();
@@ -420,7 +578,8 @@ impl PreviewEngine {
             let data = &s.data[..];
             let mut sq = 0.0_f32;
 
-            if s.settled() && s.cur_air >= 0.9999 {
+            let chained = s.chain.active();
+            if s.settled() && s.cur_air >= 0.9999 && !chained {
                 // steady and unfiltered: a plain gain per channel
                 let (gl, gr, gs) = (s.cur_gl, s.cur_gr, s.cur_gs);
                 any_send |= gs > 0.0;
@@ -442,6 +601,7 @@ impl PreviewEngine {
                 let (mut gl, mut gr, mut gs, mut aa) = (s.cur_gl, s.cur_gr, s.cur_gs, s.cur_air);
                 let (tgl, tgr, tgs, taa) = (s.tgt_gl, s.tgt_gr, s.tgt_gs, s.tgt_air);
                 let (mut zl, mut zr) = (s.air_zl, s.air_zr);
+                let chain = &mut s.chain;
                 for i in i0..i1 {
                     gl += sa * (tgl - gl);
                     gr += sa * (tgr - gr);
@@ -450,6 +610,7 @@ impl PreviewEngine {
                     let k = (pos0 + i - s.start) * ch;
                     let xl = data[k] as f32 * scale;
                     let xr = if ch == 2 { data[k + 1] as f32 * scale } else { xl };
+                    let (xl, xr) = if chained { chain.run(xl, xr) } else { (xl, xr) };
                     zl = flush(zl + aa * (xl - zl));
                     zr = flush(zr + aa * (xr - zr));
                     let ol = zl * gl;
@@ -562,7 +723,7 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    2
+    3
 }
 
 #[no_mangle]
@@ -611,6 +772,21 @@ pub extern "C" fn set_stem_pose(
 #[no_mangle]
 pub extern "C" fn set_distance_law(falloff: f32, air_ref: f32, air_damp: f32, air_min_hz: f32) {
     with_engine!((), |e| e.set_distance_law(falloff, air_ref, air_damp, air_min_hz))
+}
+
+#[no_mangle]
+pub extern "C" fn stem_eq_clear(idx: u32) {
+    with_engine!((), |e| e.stem_eq_clear(idx))
+}
+
+#[no_mangle]
+pub extern "C" fn stem_eq_band(idx: u32, kind: u32, f0: f32, gain_db: f32, q: f32) -> i32 {
+    with_engine!(-1, |e| e.stem_eq_band(idx, kind, f0, gain_db, q))
+}
+
+#[no_mangle]
+pub extern "C" fn set_stem_comp(idx: u32, thr_db: f32, ratio: f32, attack_ms: f32, release_ms: f32, pre: f32) {
+    with_engine!((), |e| e.set_stem_comp(idx, thr_db, ratio, attack_ms, release_ms, pre))
 }
 
 /// The most stems one engine holds; the host maps no more parts than this.
@@ -846,6 +1022,87 @@ mod tests {
             eng.render_128(1);
         }
         let avg_us = t0.elapsed().as_secs_f64() * 1e6 / (iters as f64);
+        assert!(avg_us < 1000.0, "render_128 took {avg_us:.1} us (> 1 ms)");
+    }
+
+    /// Steady-state RMS of the left output for one mono sine through stem 0 with the given chain.
+    fn chain_rms(hz: f32, amp: f32, setup: impl Fn(&mut PreviewEngine)) -> f32 {
+        let sr = 48000.0;
+        let mut eng = PreviewEngine::new(48000, 1, 0).unwrap();
+        load(&mut eng, 0, 0, &sine(48000, hz, sr, amp), 1);
+        setup(&mut eng);
+        eng.set_stem_pose(0, 0.0, 0.0, 1.0, 1.0, 0, 0.0);
+        let mut tail = Vec::new();
+        for b in 0..300 {
+            eng.render_128(1);
+            if b >= 150 {
+                tail.extend_from_slice(&eng.out_l);
+            }
+        }
+        (energy(&tail) / tail.len() as f32).sqrt()
+    }
+
+    #[test]
+    fn eq_bands_shape_the_stem_as_rbj_biquads() {
+        let flat = chain_rms(1000.0, 0.3, |_| {});
+        // +6 dB peak at 1 kHz: +6 dB at its centre
+        let peak = chain_rms(1000.0, 0.3, |e| {
+            e.stem_eq_clear(0);
+            assert_eq!(e.stem_eq_band(0, 0, 1000.0, 6.0, 1.0), 1);
+        });
+        let db = 20.0 * (peak / flat).log10();
+        assert!((db - 6.0).abs() < 0.2, "peak band gave {db:.2} dB");
+        // 4-pole high-pass at 200 Hz: a 50 Hz sine falls by ~48 dB
+        let lo = chain_rms(50.0, 0.3, |_| {});
+        let hp = chain_rms(50.0, 0.3, |e| {
+            e.stem_eq_band(0, 1, 200.0, 0.0, 0.707);
+            e.stem_eq_band(0, 1, 200.0, 0.0, 0.707);
+        });
+        assert!(20.0 * (hp / lo).log10() < -40.0);
+        // cleared: back to flat
+        let back = chain_rms(1000.0, 0.3, |e| {
+            e.stem_eq_band(0, 0, 1000.0, 6.0, 1.0);
+            e.stem_eq_clear(0);
+        });
+        assert!((back - flat).abs() < 1e-4);
+    }
+
+    #[test]
+    fn compressor_follows_the_engine_gain_law() {
+        // a 0 dBFS-peak sine, threshold -20 dB, 4:1: the peak settles 15 dB lower (slope 0.75 x 20 dB)
+        let dry = chain_rms(440.0, 1.0, |_| {});
+        let comp = chain_rms(440.0, 1.0, |e| e.set_stem_comp(0, -20.0, 4.0, 5.0, 200.0, 1.0));
+        let db = 20.0 * (comp / dry).log10();
+        assert!(db < -12.0 && db > -16.0, "compressor gave {db:.2} dB");
+        // the detector hears the stage gain: at -30 dB staging the same stem is under the threshold
+        let quiet = chain_rms(440.0, 1.0, |e| e.set_stem_comp(0, -20.0, 4.0, 5.0, 200.0, 0.0316));
+        assert!((20.0 * (quiet / dry).log10()).abs() < 0.1);
+        // ratio 1 is off
+        let off = chain_rms(440.0, 1.0, |e| e.set_stem_comp(0, -20.0, 1.0, 5.0, 200.0, 1.0));
+        assert!((off - dry).abs() < 1e-4);
+    }
+
+    #[test]
+    fn bench_24_stems_with_eq_and_compressor() {
+        let sr = 48000.0;
+        let mut eng = PreviewEngine::new(48000, 24, 0).unwrap();
+        eng.set_room(1.8, 0.65);
+        let x: Vec<f32> = sine(48000, 220.0, sr, 0.3).into_iter().flat_map(|v| [v, -v]).collect();
+        for i in 0..24 {
+            load(&mut eng, i, 0, &x, 2);
+            for k in 0..6 {
+                eng.stem_eq_band(i, k % 5, 100.0 + 900.0 * k as f32, 3.0, 0.9);
+            }
+            eng.set_stem_comp(i, -24.0, 3.0, 10.0, 150.0, 1.0);
+            eng.set_stem_pose(i, i as f32 * 0.2, 0.0, 2.0, 0.5, 0, 0.3);
+        }
+        let iters = 300;
+        let t0 = Instant::now();
+        for _ in 0..iters {
+            eng.render_128(1);
+        }
+        let avg_us = t0.elapsed().as_secs_f64() * 1e6 / (iters as f64);
+        eprintln!("24 stems, 6 bands + comp: {avg_us:.1} us per 128-sample block");
         assert!(avg_us < 1000.0, "render_128 took {avg_us:.1} us (> 1 ms)");
     }
 }

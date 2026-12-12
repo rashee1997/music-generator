@@ -12,7 +12,7 @@
 // Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
 // context time (and the time the speakers are playing) to a song position exactly.
 
-const ABI = 2;
+const ABI = 3;            // 3: per-stem EQ bands and compressor ('chain')
 const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
 
 class MusicgenPreviewWorklet extends AudioWorkletProcessor {
@@ -146,6 +146,16 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         else this.motion[idx] = { hz: msg.hz, az: msg.az, el: msg.el, dist: msg.dist, send: msg.send, n: msg.az.length };
         this.motionCount = this.motion.filter(Boolean).length;
         if (this.motionCount) this._applyMotion();
+        break;
+      }
+      case 'chain': {
+        // a part's own EQ and compressor, replaced whole between two render quanta (never half-applied)
+        const idx = msg.stemIdx | 0;
+        this.wasm.stem_eq_clear(idx);
+        for (const [kind, f, gain, q] of (msg.bands || [])) this.wasm.stem_eq_band(idx, kind >>> 0, f, gain, q);
+        const c = msg.comp;
+        if (c) this.wasm.set_stem_comp(idx, c.thr, c.ratio, c.attack, c.release, c.pre);
+        else this.wasm.set_stem_comp(idx, 0, 1, 1, 1, 1);
         break;
       }
       case 'law': {

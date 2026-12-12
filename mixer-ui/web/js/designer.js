@@ -418,7 +418,7 @@ export function createDesigner(el, cb) {
     const my = audSeq;
     const ctx = cb.ctx(); if (ctx.state === 'suspended') await ctx.resume();
     if (my !== audSeq) return;                       // stopped (or replaced) while the audio context woke up
-    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination);
     s.onended = () => { if (playing === s) { playing = null; playingKey = null; syncPv(); } };
     s.start(); playing = s; playingKey = key; syncPv();
   }

@@ -195,7 +195,7 @@ export function createVocalDesigner(cb) {
       let buf = cache.get(key);
       if (!buf) { const ctx = await cb.ctx(), wav = await api.design.audition(cb.pid(), { kind: 'vocal', preset: P, notes: ns, bpm, role: P.role || 'melody' }), meta = wav.expressive; buf = await ctx.decodeAudioData(wav); buf.expressive = meta; cache.set(key, buf); }
       if (my !== hearSeq) return;                  // stopped while it rendered
-      const ctx = await cb.ctx(), s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
+      const ctx = await cb.ctx(), s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start(); playing = s;
       s.onended = () => { if (playing === s) playing = null; };
       lastBuf = buf; drawAudition(aud, buf, '#ff6fa8');
       const a = audStats(buf), f = (v, d = 1) => (v == null ? '—' : v.toFixed(d));

@@ -126,7 +126,7 @@ export function createSfxDesigner(cb) {
     if (!buf) { hear(); return; }
     stop(); cb.stopMain();
     const ctx = cb.ctx(), s = ctx.createBufferSource();
-    s.buffer = buf; s.connect(ctx.destination); s.start();
+    s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start();
     s.onended = () => { if (playing === s) { playing = null; drawPlay(); } };
     playing = s; drawPlay();
   }

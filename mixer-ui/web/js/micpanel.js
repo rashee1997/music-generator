@@ -118,7 +118,7 @@ export function createMicPanel(cb) {
       const buf = await ctx.decodeAudioData(wav);
       if (!st.track || st.track.name !== myTrack) return;
       stop(); cb.stopMain && cb.stopMain();
-      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start();
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start();
       s.onended = () => { if (st.src === s) { st.src = null; draw(); } };
       st.src = s;
     } catch (e) { if (st.track && st.track.name === myTrack) st.err = String(e.message || e); }
