@@ -14,7 +14,7 @@ import math
 import numpy as np
 
 import sound_model
-from instrument_engine import excite, legacy, preset, resonate, schema
+from instrument_engine import excite, legacy, preset, resonate, schema, shaping
 
 SR = schema.SR
 
@@ -24,6 +24,8 @@ GLIDE_S = 0.14          # a note with `gl` slides in over this long unless it sa
 
 def _stereo(y, pan):
     th = (float(pan) + 1.0) * math.pi / 4.0
+    if y.ndim == 2:                  # a note whose voices pan: [left, right] at centre = [y, y], then the note's own pan
+        return np.stack([y[:, 0] * math.cos(th), y[:, 1] * math.sin(th)], 1).astype(np.float32)
     return np.stack([y * math.cos(th), y * math.sin(th)], 1).astype(np.float32)
 
 
@@ -34,10 +36,11 @@ def _ramps(y, attack=True):
     would be a second onset in the middle of one stroke.
     """
     ramp = min(len(y), max(1, int(0.003 * SR))) if attack else 0
+    col = (slice(None), None) if y.ndim == 2 else (slice(None),)
     if ramp:
-        y[:ramp] *= np.linspace(0.0, 1.0, ramp)
+        y[:ramp] *= np.linspace(0.0, 1.0, ramp)[col]
     fade = min(len(y), max(1, int(0.02 * SR)))
-    y[-fade:] *= np.linspace(1.0, 0.0, fade)
+    y[-fade:] *= np.linspace(1.0, 0.0, fade)[col]
     return y
 
 
@@ -48,7 +51,8 @@ def _gate(y, dur):
     if gate < len(y):
         y[gate:] = 0.0
         a = max(0, gate - rel)
-        y[a:gate] *= np.linspace(1.0, 0.0, gate - a) ** 2
+        ramp = np.linspace(1.0, 0.0, gate - a) ** 2
+        y[a:gate] *= ramp[:, None] if y.ndim == 2 else ramp
     return y
 
 
@@ -87,7 +91,7 @@ def ring_s(name_or_preset):
         return 0.0 if preset.is_sustained(p) else float(p.get('release_s', 0.3))
     if p.get('engine') == schema.ENGINE:
         if preset.is_sustained(p):
-            return 0.0
+            return shaping.release_s(p)          # 0 unless a voice declares an amp envelope that rings past note-off
         # a chain is built from a *frequency*, so the reference is the middle of the preset's range, not a
         # MIDI number: `t60_at_hz` reads that frequency and a note number there would give a ten-second tail.
         mid = int(round((p['range'][0] + p['range'][1]) / 2.0)) if p.get('range') else 60
@@ -164,11 +168,32 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     voices = preset.voices_for(p, midi)
     rings = [resonate.ring_s(resonate.build_chain(v, f_note), v) for v in voices]
     ring = max(rings) if rings else 0.2
-    total = (float(dur) + 0.06) if sustain else (max(float(dur), ring) + 0.05)
+    rel = shaping.release_s(p)                     # an amp envelope's release rings past note-off (0 without one)
+    total = (float(dur) + 0.06 + rel) if sustain else (max(float(dur), ring) + 0.05)
     n = max(1, int(round(total * sr)))
     y = np.zeros(n)
     for i, voice in enumerate(voices):
-        y += _voice_audio(voice, f_note, vel, sr, total, seed, i, take=take, variation=variation)
+        if not shaping.active(voice):              # a voice with no playable layer renders exactly as it always did
+            yv = _voice_audio(voice, f_note, vel, sr, total, seed, i, take=take, variation=variation)
+            y = y + (yv[:, None] if y.ndim == 2 else yv)
+            continue
+        zg = shaping.zone_gain(voice, midi, vel)
+        if zg <= 0.0:
+            continue
+        f_v = f_note * 2.0 ** (float(voice.get('tune_cents', 0.0)) / 1200.0)
+        yv = shaping.apply(_voice_audio(voice, f_v, vel, sr, total, seed, i, take=take, variation=variation),
+                           voice, midi, vel, float(dur), sr, seed, i, take=take) * zg
+        if yv.ndim == 2 and y.ndim == 1:
+            y = np.stack([y, y], 1)
+        elif yv.ndim == 1 and y.ndim == 2:
+            yv = np.stack([yv, yv], 1)
+        y = y + yv
+    if y.ndim == 2:
+        if glide_cents:
+            y = np.stack([glide(y[:, c], glide_cents, glide_s, sr) for c in range(2)], 1)
+        if damp_t60 and not sustain:
+            y = np.stack([damp(y[:, c], dur, damp_t60, sr) for c in range(2)], 1)
+        glide_cents, damp_t60 = 0.0, None
     if glide_cents:
         y = glide(y, glide_cents, glide_s, sr)
     if damp_t60 and not sustain:
@@ -179,7 +204,7 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     level_exp = float((p.get('velocity') or {}).get('level_exp', 1.2))
     y = y * (float(np.clip(float(vel) / 127.0, 0.0, 1.0)) ** level_exp)
     if sustain:
-        y = _gate(y, dur)
+        y = _gate(y, float(dur) + rel)
     peak = float(np.abs(y).max())
     if peak > 0.98:
         y = y * (0.95 / peak)

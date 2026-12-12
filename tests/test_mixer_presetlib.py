@@ -35,6 +35,23 @@ class PresetLib(unittest.TestCase):
         grouped = {k for g in cat['groups'] for k in g['kinds']}
         self.assertEqual(grouped, set(presets.KINDS))
 
+    def test_open_sends_the_engine_ranges_the_rack_draws(self):
+        import presetlib
+        import presets
+        mix = next(iter(presets.load('mix')))
+        d = presetlib.open_preset(self.pid, 'mix', mix)['docs']
+        self.assertEqual(d['gain_staging.max_boost_db'], {'low': 0.0, 'high': 30.0})
+        voc = next(iter(presets.load('vocals')))
+        v = presetlib.open_preset(self.pid, 'vocals', voc)['docs']
+        self.assertEqual((v['vibrato.rate_hz']['low'], v['vibrato.rate_hz']['high']), (2, 14))
+        self.assertEqual(presetlib.open_preset(self.pid, 'sfx', 'boom')['docs'], {})
+
+    def test_vocal_catalog_carries_schema_and_macro_limits(self):
+        import designer
+        voc = designer.catalog(self.pid)['vocal']
+        self.assertIn('description', voc['schema']['technique']['properties']['singer_formant'])
+        self.assertEqual(voc['limits'], {'macros': 8, 'macro_targets': 8})
+
     def test_shipped_preset_is_saved_as_a_project_copy(self):
         import presetlib
         o = presetlib.open_preset(self.pid, 'sfx', 'boom')

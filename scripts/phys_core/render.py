@@ -25,10 +25,10 @@ Adding a new interaction means adding one function and one line in INTERACTIONS.
 """
 import numpy as np
 
-from . import calibrate, excite, fracture, gait, geometry, materials, propagate, resonate, vegetation
+from . import calibrate, controls, excite, fracture, gait, geometry, kernels, materials, mechanisms, propagate, resonate, vegetation
 
 INTERACTIONS = ('impact', 'repeated_impact', 'friction', 'stick_slip', 'rolling', 'flow',
-                'granular', 'creak', 'fracture', 'gait', 'foliage')
+                'granular', 'creak', 'fracture', 'gait', 'foliage') + tuple(mechanisms.MECHANISMS)
 MAX_DEPTH = 6
 # a grain, a leaf edge, a twig: small and stiff, so its contact modes are inharmonic and high. A short contact on a
 # substrate is not what a listener hears; the small struck body is.
@@ -43,8 +43,25 @@ def render_scene(scene, sr=44100, seed=1, seconds=None):
     out = np.zeros(n)
     for i, act in enumerate(scene.get('timeline') or []):
         out += _action(act, ctx, seed, i, n, 0)
-    out = propagate.apply(out, sr, scene.get('propagation'), ctx['materials'])
+    az = None
+    if scene.get('motion'):
+        from . import motion
+        out, az = motion.apply(out, sr, scene['motion'])
+    prop = scene.get('propagation') or {}
+    if isinstance(prop.get('outdoor'), dict):
+        # the room engine's outdoor model (ground interference, refraction, turbulence, air, 1/r) replaces the simple
+        # chain when a scene asks for it; it lives with the room acoustics, not here
+        try:
+            from room_engine import outdoor
+        except ImportError as exc:
+            raise ValueError('propagation.outdoor needs scripts/room_engine (the room acoustics engine), '
+                             'which is not installed in this checkout') from exc
+        out = np.asarray(outdoor.apply(out, sr, prop['outdoor']), dtype=float)
+    else:
+        out = propagate.apply(out, sr, prop, ctx['materials'])
     out, report = calibrate.apply(out, scene.get('calibration'), sr)
+    if az is not None:
+        report = dict(report, motion={'azimuth_deg': az})
     return out, report
 
 
@@ -91,6 +108,62 @@ def _modal_hit(ctx, mat, f1, ratios, t60, tau, energy, rng, pitch=1.0):
     return y / peak * calibrate.amplitude(energy, ctx['ref_j'])
 
 
+def modal_rows(f1, ratios, t60, mat, rng, sr, pitch=1.0, strike_spread=0.3):
+    """The (k, 3) [f_hz, decay_per_s, gain] table resonate.modal would run for one hit, drawing the same random
+    strike gains from `rng` in the same order, so a batched render consumes the generator exactly as the loop did."""
+    r = np.asarray(ratios, dtype=float)[:resonate.MAX_MODES]
+    f = f1 * pitch * r
+    keep = f < sr / 2 - 200
+    r, f = r[keep], f[keep]
+    if f.size == 0:
+        return np.zeros((0, 3))
+    t = np.clip(float(t60) * np.maximum(r, 1e-9) ** (-float(mat['damp_exp'])), 0.002, 8.0)
+    a = r ** -1.0
+    if strike_spread > 0 and rng is not None:
+        a = a * np.exp(rng.standard_normal(a.size) * strike_spread)
+    a = a / (np.abs(a).max() + 1e-12)
+    return np.stack([f, 6.907755 / t, a], axis=1)
+
+
+class _Batch:
+    """Many `_modal_hit`s collected and rendered in one kernels.modal_events call (Rust when built): a downpour or a
+    gravel walk is tens of thousands of contacts, and each one cost ~100 us of Python as its own lfilter."""
+
+    def __init__(self, ctx):
+        self.ctx, self.start, self.amp, self.tau, self.len, self.rows = ctx, [], [], [], [], []
+
+    def add(self, at_s, mat, f1, ratios, t60, tau, energy, rng, pitch=1.0, gain=1.0):
+        sr = self.ctx['sr']
+        rows = modal_rows(f1, ratios, t60, mat, rng, sr, pitch, 0.3)
+        pulse = max(2, int(round(max(float(tau), 1e-6) * 6.0 * sr)))
+        self.start.append(int(round(float(at_s) * sr)))
+        self.amp.append(calibrate.amplitude(energy, self.ctx['ref_j']) * float(gain))
+        self.tau.append(float(tau))
+        self.len.append(max(pulse, int(min(8.0, t60 * 1.2) * sr)))
+        self.rows.append(rows if len(rows) else np.zeros((1, 3)))
+
+    def grain(self, at_s, mat, rng, act, size, velocity):
+        hz, tau, energy, t60 = _grain_params(mat, act, size, velocity)
+        self.add(at_s, mat, hz, CONTACT_RATIOS, t60, tau, energy, rng)
+
+    def flush(self, out):
+        if self.start:
+            out += kernels.modal_events(len(out), self.ctx['sr'], np.array(self.start, np.int64), np.array(self.amp),
+                                        np.array(self.tau), np.array(self.len, np.int64), self.rows)
+        self.__init__(self.ctx)
+
+
+def _grain_params(mat, act, size, velocity):
+    d = float(mat.get('grain_size_m', 0.005)) * float(size) ** 0.5
+    d = float(np.clip(d, 5e-5, 0.06))
+    m_grain = float(mat['density']) * (np.pi / 6.0) * d ** 3
+    tau = excite.contact_time(float(mat['young_modulus_gpa']) * 1e9 * 0.1, m_grain, float(velocity))
+    hz = float(act.get('contact_hz') or min(12000.0, 1.0 / (np.pi * max(tau, 1e-6))))
+    energy = excite.impact_energy(m_grain, float(velocity))
+    t60 = float(np.clip(0.02 * (d / 0.005) ** 0.3, 0.004, 0.12))
+    return hz, tau, energy, t60
+
+
 def _grain_hit(ctx, mat, rng, act, size, velocity):
     """One grain contact, from the grain itself: its mass, its Hertz contact time, its momentum.
 
@@ -123,6 +196,10 @@ def _action(act, ctx, seed, index, n, depth):
     handler = INTERACTIONS_MAP.get(kind)
     if handler is not None:
         handler(act, ctx, rng, out, at, n, depth)
+        if act.get('level_db') is not None:          # a level that moves: any interaction can swell, fade or drift
+            i0 = max(0, min(n, int(round(at * ctx['sr']))))
+            db = controls.series(act['level_db'], n - i0, ctx['sr'], rng, 0.0)
+            out[i0:] *= 10.0 ** (db / 20.0)
     for j, child in enumerate(act.get('then') or []):
         sub = dict(child)
         sub['at'] = at + float(sub.get('offset', sub.get('at', 0.0)))
@@ -151,12 +228,13 @@ def _repeated_impact(act, ctx, rng, out, at, n, depth):
     gap = float(act.get('gap_s', 0.3))
     count = int(act.get('count', 8))
     t = at
+    batch = _Batch(ctx)
     for k in range(count):
         vk = v0 * (e ** k)
         energy = excite.impact_energy(mass, max(vk, 1e-3)) * float(act.get('efficiency', 0.25))
-        y = _modal_hit(ctx, mat, f1, ratios, t60, excite.contact_time(1e7, mass, max(vk, 1e-3)), energy, rng)
-        _place(out, y, t, ctx['sr'])
+        batch.add(t, mat, f1, ratios, t60, excite.contact_time(1e7, mass, max(vk, 1e-3)), energy, rng)
         t += gap * (e ** k) * (1.0 + 0.05 * rng.standard_normal())
+    batch.flush(out)
 
 
 def _friction(act, ctx, rng, out, at, n, depth):
@@ -224,8 +302,10 @@ def _granular(act, ctx, rng, out, at, n, depth):
     rate = float(act.get('rate_hz', 80.0))
     vel = float(act.get('velocity_m_s', 1.0))
     times, sizes = excite.granular(dur, rng, rate=rate, restitution=mat['restitution'])
+    batch = _Batch(ctx)
     for t, size in zip(times, sizes):
-        _place(out, _grain_hit(ctx, mat, rng, act, size, vel), at + float(t), sr)
+        batch.grain(at + float(t), mat, rng, act, size, vel)
+    batch.flush(out)
 
 
 def _creak(act, ctx, rng, out, at, n, depth):
@@ -249,22 +329,22 @@ def _fracture(act, ctx, rng, out, at, n, depth):
     if energy <= 0:
         energy = fracture.released_energy(float(act.get('mass_kg', 0.5)), float(act.get('velocity_m_s', 2.0)))
     crack_pitch = float(act.get('crack_pitch', 2.2))
+    batch = _Batch(ctx)
     for t, amp, tau in fracture.crack_train(mat, energy, rng, brittle=act.get('brittle')):
-        y = _modal_hit(ctx, mat, f1, ratios, t60 * 0.5, tau, energy * amp * 0.5, rng, pitch=crack_pitch)
-        _place(out, y, at + t, sr)
+        batch.add(at + t, mat, f1, ratios, t60 * 0.5, tau, energy * amp * 0.5, rng, pitch=crack_pitch)
     if act.get('fragments', True):
         for size, delay in fracture.fragments(mat, energy, rng, count=act.get('piece_count'),
                                               brittle=act.get('brittle')):
             pitch = float(np.clip(float(size) ** -0.5, 0.5, 4.0))
             e = energy * 0.12 * float(size)
-            y = _modal_hit(ctx, mat, f1, ratios, t60, excite.contact_time(1e7, 0.05 * size, 1.5), e, rng, pitch=pitch)
-            _place(out, y, at + 0.15 + delay, sr)
+            batch.add(at + 0.15 + delay, mat, f1, ratios, t60, excite.contact_time(1e7, 0.05 * size, 1.5), e, rng,
+                      pitch=pitch)
     if act.get('settle', True):
         times, sizes = excite.granular(float(act.get('settle_s', 0.8)), rng, rate=float(act.get('settle_rate_hz', 25.0)))
         for t, size in zip(times, sizes):
-            y = _modal_hit(ctx, mat, f1, ratios, t60 * 0.3, 0.001, energy * 0.02 * float(size), rng,
-                           pitch=float(size) ** -0.5)
-            _place(out, y, at + 0.4 + float(t), sr)
+            batch.add(at + 0.4 + float(t), mat, f1, ratios, t60 * 0.3, 0.001, energy * 0.02 * float(size), rng,
+                      pitch=float(size) ** -0.5)
+    batch.flush(out)
 
 
 def _gait(act, ctx, rng, out, at, n, depth):
@@ -278,6 +358,7 @@ def _gait(act, ctx, rng, out, at, n, depth):
     # a granular or absorbent surface has no ringing mode to excite: the force goes into the grains. Trying to ring
     # it on its structural mode is what makes sand footfalls rumble instead of hiss.
     nonresonant = materials.is_granular(mat) or mat['family'] == 'absorbent'
+    grains = _Batch(ctx)
     for step in gait.steps(dur, cadence, rng):
         env = gait.grf(int(step['contact_s'] * sr), sr, peak=mass * 9.81 * step['weight'],
                        style='run' if run else 'walk', heel=step['phase'] == 'heel')
@@ -297,8 +378,8 @@ def _gait(act, ctx, rng, out, at, n, depth):
         if materials.is_granular(mat):
             times, sizes = excite.granular(min(0.09, step['contact_s']), rng, rate=float(act.get('grain_rate_hz', 500.0)))
             for t, size in zip(times, sizes):
-                gy = _grain_hit(ctx, mat, rng, act, size, step['velocity'])
-                _place(out, gy, at + step['t'] + float(t), sr)
+                grains.grain(at + step['t'] + float(t), mat, rng, act, size, step['velocity'])
+    grains.flush(out)
 
 
 def _foliage(act, ctx, rng, out, at, n, depth):
@@ -308,16 +389,18 @@ def _foliage(act, ctx, rng, out, at, n, depth):
     speed = float(act.get('speed_m_s', 3.0))
     gust = vegetation.gust_envelope(dur, sr, rng, float(act.get('corner_hz', 0.15)), float(act.get('intensity', 0.35)))
     times, amps, sizes = vegetation.leaf_events(dur, speed, float(act.get('leaf_count', 4000.0)), rng, gust)
+    batch = _Batch(ctx)
     for t, amp, size in zip(times, amps, sizes):
         if t >= dur:
             continue
-        y = _grain_hit(ctx, mat, rng, act, float(size) * 0.6, float(amp) * 1.2)
-        _place(out, y, at + float(t), sr)
+        batch.grain(at + float(t), mat, rng, act, float(size) * 0.6, float(amp) * 1.2)
+    batch.flush(out)
 
 
 INTERACTIONS_MAP = {'impact': _impact, 'repeated_impact': _repeated_impact, 'friction': _friction,
                     'stick_slip': _stick_slip, 'rolling': _rolling, 'flow': _flow, 'granular': _granular,
-                    'creak': _creak, 'fracture': _fracture, 'gait': _gait, 'foliage': _foliage}
+                    'creak': _creak, 'fracture': _fracture, 'gait': _gait, 'foliage': _foliage,
+                    **mechanisms.MECHANISMS}
 
 
 def _fit(x, n, at, sr):

@@ -36,9 +36,15 @@ TOP_V2 = {'kind', 'name', 'engine', 'summary', 'range', 'sustain', 'voices', 're
           'notes', 'sources', 'articulation', 'family', 'spatial', 'expression', 'gm',
           # a project's own preset says what it is (`character`, which the project gate requires), how it is played (`humanize`) and what it
           # needs of the performance engine (`performance`: a mic setup, takes, damping), checked where each is read
-          'character', 'humanize', 'performance'}
+          'character', 'humanize', 'performance',
+          # named 0..1 knobs, each setting several parameters (instrument_engine/shaping.py)
+          'macros',
+          # an insert chain (fx_engine), run on the part's stem by the mixer exactly as a hybrid's or a mix preset's
+          'fx'}
 VOICE_V2 = {'name', 'gain_db', 'excite', 'resonator', 'resonators', 'events', 'control', 'vibrato',
-            'velocity', 'ring_s', 'note'}
+            'velocity', 'ring_s', 'note',
+            # the playable layer (shaping.py): zones, tuning, pan, amp envelope, filter, LFOs and the mod matrix
+            'keys', 'key_fade', 'vels', 'vel_fade', 'pan', 'tune_cents', 'amp', 'filter', 'lfos', 'mods'}
 EXCITE_PARAMS = {
     'impact': {'tau'},
     'friction': {'beta', 'speed', 'speed_curve', 'amp_exp', 'slip_hz', 'slip_depth'},
@@ -172,6 +178,9 @@ def validate_v2(p):
     if p.get('engine') != ENGINE:
         bad.append(f'engine must be "{ENGINE}" (got {p.get("engine")!r})')
     _unknown('preset', p, TOP_V2, bad)
+    if p.get('fx'):
+        import fx_engine
+        bad += [f'fx: {w}' for w in fx_engine.problems(p['fx'])]
     rng = _note_range(p, bad)
     _sources(p, bad)
     if 'sustain' in p and not isinstance(p['sustain'], bool):
@@ -343,6 +352,8 @@ def voice_problems(v, rng, where):
         _unknown(f'{where}.control', ctl, CONTROL_KEYS, out)
     if 'ring_s' in v and not _in(v['ring_s'], 0.0, 20.0):
         out.append(f'{where}.ring_s must be from 0 to 20 s')
+    from instrument_engine import shaping
+    out += shaping.voice_problems(v, where)
     return out
 
 
@@ -469,6 +480,10 @@ def problems(p):
     if not isinstance(p, dict):
         return ['a preset must be an object']
     if p.get('engine') == ENGINE:
+        if p.get('macros') is not None:          # the knobs first, then the preset as they set it
+            from instrument_engine import shaping
+            bad = shaping.macro_problems(p)
+            return bad + (validate_v2(shaping.resolve_macros(p)) if not bad else [])
         return validate_v2(p)
     if p.get('engine') == ENGINE_SPECTRAL:
         import spectral_model

@@ -48,10 +48,13 @@ Routes
   POST /api/project/<p>/fx/mics-preview    {track, mic_array, start_s, end_s}: WAV of the model through those mics
   POST /api/project/<p>/fx/mics-save       {track, mic_array}: the model preset's performance.mic_array
   GET  /api/project/<p>/room/catalog       spaces to start from, the material library, the score's space (rooms.py)
-  POST /api/project/<p>/room/start         {from | blank}: a space preset to edit
+  POST /api/project/<p>/room/start         {from | blank, shape?}: a space preset to edit
   POST /api/project/<p>/room/analyze       {preset, source?}: Eyring per band, modes, image taps, the IR measured back
   POST /api/project/<p>/room/audition      {preset, signal: ir|clap|stem, track?, start_s?, send?}: WAV
   POST /api/project/<p>/room/save          {preset, overwrite?, use?}: presets/spaces/<name>.json (+ the score's space)
+  POST /api/project/<p>/room/material      {spec}: one material's alpha / scattering / angle curves (physical engine)
+  POST /api/project/<p>/room/impulse       {preset, sr?}: WAV (float): the room's stereo bus IR, for the live preview
+  POST /api/project/<p>/room/outdoor       {cfg, audition?}: the outdoor path's response (JSON) or a WAV across it
   GET  /api/project/<p>/ambience/catalog   environments, primitives, calls, biome schema (ambience.py)
   POST /api/project/<p>/ambience/start     {from | blank: layers|biome}
   POST /api/project/<p>/ambience/check     {preset}: the engine's problems and the project's rules
@@ -458,6 +461,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, rooms.audition(pid, body), 'audio/wav')
             if act == 'stage-preview' and mod is rooms:
                 return self._send(200, rooms.stage_preview(pid, body), 'audio/wav')
+            if act == 'material' and mod is rooms:
+                return self._send(200, rooms.material(pid, body))
+            if act == 'impulse' and mod is rooms:
+                return self._send(200, rooms.impulse(pid, body), 'audio/wav')
+            if act == 'outdoor' and mod is rooms:
+                res = rooms.outdoor(pid, body)
+                return self._send(200, res, 'audio/wav') if isinstance(res, bytes) else self._send(200, res)
             if act == 'render' and mod is ambience:
                 return self._send(200, ambience.render(pid, body))
             if act == 'save':

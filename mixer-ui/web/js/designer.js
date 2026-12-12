@@ -3,6 +3,10 @@
 //           as one stem (scripts/hybrid.py). Saved as presets/hybrids/<name>.json, played as hybrid:<name>.
 //   Model:  an instrument/2 preset - voices, each an exciter into a chain of resonators (scripts/instrument_engine/).
 //           Start from a shipped model or a world instrument's blueprint. Saved as presets/instruments/<name>.json (synth:<name>).
+// The form is a rack (synthkit.js), laid out the way commercial instruments are: macros on top (one knob, several parameters),
+// a key × velocity mapping of every voice / layer, then one module per voice / layer with tabs - a model voice's Source
+// (exciter → resonators), Filter, Amp (DAHDSR), Mod (LFOs + a source → target matrix) and Zone; a hybrid layer's Source, Mix,
+// Zone and Envelope - and the preset's insert effects. Ranges, units and help come from instrument_engine/shaping.ui_spec.
 // Every number the form shows comes from the preset; the fields a model may declare come from the engine's schema
 // (designer.catalog), so nothing here is a second list. The engine checks each change and renders each audition.
 // Around the form: undo/redo of every edit, a map of the design (the layers over the keyboard range, or each voice's
@@ -13,8 +17,8 @@ import { h } from './strip.js';
 import { pitchName } from './beats.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView, expressiveShort } from './expressive.js';
+import { knob, bound, seg, envEditor, filterEditor, lfoEditor, modMatrix, keymap, macroBar, learn, setLearn } from './synthkit.js';
 
-const HY_NUMS = [['gain_db', 'dB'], ['transpose', 'st'], ['delay_ms', 'ms'], ['hpf_hz', 'HPF Hz'], ['lpf_hz', 'LPF Hz'], ['velocity_scale', 'vel ×'], ['attack_ms', 'att ms'], ['sustain_delay_ms', 'sus ms']];
 const ROLES = ['melody', 'lead', 'counter', 'chord', 'pad', 'bass', 'arp', 'texture', 'drone'];
 
 const fmtVal = (v) => (v == null ? '' : Array.isArray(v) && v.every((x) => typeof x === 'number') ? v.join(', ')
@@ -217,13 +221,89 @@ export function createDesigner(el, cb) {
   const syncPv = () => el.querySelectorAll('button[data-pv]').forEach(setPv);
 
   // ---------------------------------------------------------------- the design
+  // A rack, the way a commercial instrument is laid out: macros on top, the key/velocity mapping of every voice or layer,
+  // then one module per voice (model) or layer (hybrid), each with tabs, then the insert effects and the paperwork.
+  const tabs = new Map();                                   // card key -> the tab it shows
+  const SH = () => cat.schema.shaping;
+  function rebuild() { const y = mid.scrollTop; drawMid(); mid.scrollTop = y; changed(); }
+  const commit = (re) => (re ? rebuild() : changed());
+  function tabbed(key, list) {
+    const cur = tabs.get(key) && list.some(([id]) => id === tabs.get(key)) ? tabs.get(key) : list[0][0];
+    const body = h('div', { class: 'sk-tabbody' });
+    const strip = h('div', { class: 'sk-tabs' });
+    const show = (id) => {
+      tabs.set(key, id);
+      strip.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
+      const t = list.find((x) => x[0] === id); body.replaceChildren(...[].concat(t[2]()).filter(Boolean));
+    };
+    list.forEach(([id, label, , badge]) => strip.append(h('button', { 'data-id': id, onclick: () => show(id), title: label }, label, badge ? h('i', { class: 'sk-dot' }) : null)));
+    show(cur);
+    return [strip, body];
+  }
+  // where a knob lives in the preset, for a macro, and how to say it
+  function describe(path) {
+    const ps = path.split('.');
+    const coll = P[ps[0]], it = Array.isArray(coll) ? coll[+ps[1]] || coll.find((x) => x && x.name === ps[1]) : null;
+    const who = it ? (it.name || `${ps[0]} ${ps[1]}`) : ps[0];
+    const leaf = ps[ps.length - 1], S = SH();
+    const lab = (S.labels[leaf] || S.filter[leaf] || S.env[leaf] || S.lfo[leaf] || S.voice[leaf] || (cat.schema.hybrid_help || {})[leaf] || { label: leaf }).label;
+    const mid2 = ps.slice(it ? 2 : 1, -1).filter((x) => !/^\d+$/.test(x)).join(' ');
+    return `${who}${mid2 ? ` · ${mid2}` : ''} · ${lab}`;
+  }
+  const getPath = (path) => path.split('.').reduce((o, k) => (o == null ? o : Array.isArray(o) && !/^\d+$/.test(k) ? o.find((x) => x && x.name === k) : o[k]), P);
+  function setPath(path, v) {
+    const ps = path.split('.'); let o = P;
+    for (const k of ps.slice(0, -1)) { const nx = Array.isArray(o) && !/^\d+$/.test(k) ? o.find((x) => x && x.name === k) : o[k]; if (nx == null) { o[k] = {}; o = o[k]; } else o = nx; }
+    o[ps[ps.length - 1]] = v;
+  }
+  function mapMacros() {
+    learn.mapped.clear();
+    (P.macros || []).forEach((m, i) => (m.targets || []).forEach((t) => learn.mapped.set(t.path, i)));
+  }
+  function macrosCard() {
+    const M = P.macros || [];
+    const take = (path, k) => {
+      const m = (P.macros || [])[learn.macro]; if (!m) return;
+      m.targets = (m.targets || []).filter((t) => t.path !== path);
+      const v = +k.value, lo = +k.min, hi = +k.max, log = lo > 0 && hi / lo >= 50;
+      const top = log ? Math.min(hi, v * 4) : Math.min(hi, v + (hi - lo) * 0.5), bot = log ? Math.max(lo, v / 4) : Math.max(lo, v - (hi - lo) * 0.5);
+      if (m.targets.length >= SH().limits.macro_targets) { cb.toast(`A macro drives at most ${SH().limits.macro_targets} parameters`, true); return; }
+      m.targets.push({ path, min: +bot.toPrecision(4), max: +top.toPrecision(4) });
+      setPath(path, +(bot + (top - bot) * m.value).toPrecision(5));
+      cb.toast(`${m.name} → ${describe(path)}: ${+bot.toPrecision(4)} … ${+top.toPrecision(4)} ${k.unit || ''}`);
+      rebuild();
+    };
+    const arm = (i) => { setLearn(i, take); rebuild(); };
+    return card([h('b', {}, 'Macros'), h('span', { class: 'sub' }, ' one knob, several parameters: Assign, then click the knobs it should drive')],
+      macroBar({ macros: P.macros || (P.macros = []), max: SH().limits.macros, describe, set: setPath, arm,
+        onCommit: (re) => { if (!(P.macros || []).length) delete P.macros; commit(re); } }));
+  }
+  function mappingCard() {
+    const r = P.range || [36, 84];
+    const items = kind === 'hybrid'
+      ? (P.layers || []).map((ly) => ({ label: ly.name || ly.source, keys: ly.pitch_range ? [...ly.pitch_range] : [...r], vels: ly.vel_range ? [...ly.vel_range] : null, muted: !!ly.mute }))
+      : (P.voices || []).map((v) => ({ label: v.name || 'voice', keys: v.keys ? [...v.keys] : [...r], vels: v.vels ? [...v.vels] : null }));
+    const km = keymap({ items, range: r,
+      onPick: (i) => goTo(`${kind === 'hybrid' ? 'layer' : 'voice'}${i}`),
+      onChange: (i, keys, vels, final) => {
+        const o = kind === 'hybrid' ? P.layers[i] : P.voices[i];
+        const full = keys[0] <= r[0] && keys[1] >= r[1];
+        const kk = kind === 'hybrid' ? 'pitch_range' : 'keys', vk = kind === 'hybrid' ? 'vel_range' : 'vels';
+        if (full) delete o[kk]; else o[kk] = keys;
+        if (vels && !(vels[0] === 0 && vels[1] === 127)) o[vk] = vels; else delete o[vk];
+        if (final) { tabs.set(`${kind === 'hybrid' ? 'layer' : 'voice'}${i}`, 'zone'); rebuild(); }
+      } });
+    return card([h('b', {}, 'Mapping'), h('span', { class: 'sub' }, kind === 'hybrid' ? ' the notes and velocities each layer plays' : ' the notes and velocities each voice plays (zones)')], km);
+  }
+
   function drawMid() {
     if (!P) {
       mid.replaceChildren(h('div', { class: 'ds-empty' }, h('b', {}, 'Design an instrument'),
-        h('p', {}, 'Choose a starting point on the left. Change its layers or its physics, hear it through the engine, then save it to this project and play a part on it.'),
+        h('p', {}, 'Choose a starting point on the left. Shape its layers or its physics with the rack (envelopes, filter, LFOs, a mod matrix, macros, key and velocity zones), hear it through the engine, then save it to this project and play a part on it.'),
         h('p', { class: 'sub' }, 'A design is a preset: hybrids go to presets/hybrids/, models to presets/instruments/. Nothing is written until you save.')));
       return;
     }
+    mapMacros();
     const top = h('div', { class: 'ds-grid' },
       field('Name', P, 'name', { ph: 'lowercase_name', title: 'The preset name: the part plays it as ' + (kind === 'hybrid' ? 'hybrid:<name>' : 'synth:<name>') }),
       field('Range low', P.range || (P.range = [36, 84]), 0, { small: true, title: 'Lowest MIDI note' }),
@@ -235,7 +315,7 @@ export function createDesigner(el, cb) {
     jump.clear();
     const parts = kind === 'hybrid' ? hybridForm() : modelForm();
     drawMap(); drawTools();
-    mid.replaceChildren(tools, h('div', { class: 'ds-note' }, note), top, map, ...parts,
+    mid.replaceChildren(tools, h('div', { class: 'ds-note' }, note), top, macrosCard(), mappingCard(), map, ...parts, fxCard(),
       card('Sources', field('', P, 'sources', { type: 'area', lines: true, wide: true, rows: 3, ph: 'One per line: the paper, book, knowledge-base id or measurement each layer’s physics rests on' })),
       card('Notes', field('', P, 'notes', { type: 'area', wide: true, rows: 3, ph: 'Why these choices; for an invented instrument, that its numbers are starting values' })),
       rawJson());
@@ -254,17 +334,31 @@ export function createDesigner(el, cb) {
     return h('label', { class: 'ds-f', title: 'This instrument does not exist: marked INVENTED in its summary and notes (AGENTS.md)' }, h('span', {}, 'Invented'), b);
   }
 
+  // ---------------------------------------------------------------- hybrid: one module per layer
+  function hyKnob(ly, k, i, extra = {}) {
+    const rg = cat.schema.hybrid_ranges[k] || [0, 1], hp = (cat.schema.hybrid_help || {})[k] || { label: k };
+    const def = { gain_db: 0, pan: 0, transpose: 0, delay_ms: 0, velocity_scale: 1, attack_ms: 120, sustain_delay_ms: 60 }[k];
+    return bound(ly, k, { min: rg[0], max: rg[1], default: def, label: hp.label, unit: hp.unit, help: hp.help },
+      { size: 36, path: `layers.${i}.${k}`, step: k === 'transpose' ? 1 : undefined, onChange: () => changed(), ...extra });
+  }
+  function pairKnobs(obj, key, labels, i, base, def = [0, 127], unit = '') {
+    const cur = () => obj[key] || def;
+    const mk = (j) => knob({ label: labels[j], value: cur()[j], def: def[j], min: 0, max: 127, unit, step: 1, size: 36,
+      help: `${labels[j]} (0..127)${unit === 'MIDI' ? ` · ${pitchName(cur()[j])}` : ''}`,
+      onChange: (v) => { const p = [...cur()]; p[j] = v; if (p[0] > p[1]) p[1 - j] = v; if (p[0] === def[0] && p[1] === def[1]) delete obj[key]; else obj[key] = p; rebuild(); } });
+    return [mk(0), mk(1)];
+  }
   function hybridForm() {
     const L = P.layers || (P.layers = []);
     const cards = L.map((ly, i) => {
-      const src = h('select', {}, ...cat.schema.hybrid_sources.map((s) => h('option', { value: s }, { model: 'Model', sf2: 'GM (SoundFont)', sfz: 'SFZ library' }[s] || s)));
+      const src = h('select', { title: 'What plays this layer' }, ...cat.schema.hybrid_sources.map((s) => h('option', { value: s }, { model: 'Model', sf2: 'GM (SoundFont)', sfz: 'SFZ library' }[s] || s)));
       src.value = ly.source;
       src.addEventListener('change', () => {
         ly.source = src.value;
         if (ly.source === 'model') { ly.instrument = cat.models[0] && cat.models[0].name; delete ly.library; }
         if (ly.source === 'sf2') { ly.instrument = 'cello'; delete ly.library; }
         if (ly.source === 'sfz') { ly.library = Object.keys(cat.sfz)[0] || ''; ly.instrument = (cat.sfz[ly.library] || [])[0] || ''; }
-        drawMid(); changed();
+        rebuild();
       });
       let inst;
       if (ly.source === 'model') inst = field('Model', ly, 'instrument', { options: cat.models.map((m) => m.name) });
@@ -274,71 +368,167 @@ export function createDesigner(el, cb) {
         inst = h('div', { class: 'ds-row' }, field('Library', ly, 'library', { options: libs, after: () => { ly.instrument = (cat.sfz[ly.library] || [])[0]; drawMid(); } }),
           field('Instrument', ly, 'instrument', { options: cat.sfz[ly.library] || [] }));
       }
-      return foldCard(`layer${i}`, [field('', ly, 'name', { title: 'Layer name' }), src,
+      const mute = h('button', { class: `ds-x${ly.mute ? ' on' : ''}`, title: ly.mute ? 'Muted: this layer plays nothing. Click to unmute' : 'Mute this layer (it stays in the preset)', onclick: () => { if (ly.mute) delete ly.mute; else ly.mute = true; rebuild(); } }, 'M');
+      const key = `layer${i}`;
+      const [strip, body] = tabbed(key, [
+        ['src', 'Source', () => [h('div', { class: 'ds-grid' }, inst), field('Why this layer', ly, 'why', { type: 'text', wide: true, ph: 'What this layer contributes (the attack, the body, the air…)' })]],
+        ['mix', 'Mix', () => h('div', { class: 'sk-knobs' }, hyKnob(ly, 'gain_db', i), hyKnob(ly, 'pan', i), hyKnob(ly, 'transpose', i), hyKnob(ly, 'delay_ms', i),
+          hyKnob(ly, 'velocity_scale', i), hyKnob(ly, 'hpf_hz', i, { log: true }), hyKnob(ly, 'lpf_hz', i, { log: true }))],
+        ['zone', 'Zone', () => [h('div', { class: 'sk-knobs' }, ...pairKnobs(ly, 'pitch_range', ['Key low', 'Key high'], i, 'pitch_range', P.range || [36, 84], 'MIDI'),
+          ...pairKnobs(ly, 'vel_range', ['Vel low', 'Vel high'], i, 'vel_range'), ...pairKnobs(ly, 'vel_xfade', ['Fade from', 'Fade to'], i, 'vel_xfade')),
+        h('div', { class: 'sub' }, 'Vel fade: the layer fades in between these two velocities (a soft layer under a hard one). The mapping above shows the zones.')], !!(ly.pitch_range || ly.vel_range || ly.vel_xfade)],
+        ['env', 'Envelope', () => [h('div', { class: 'sk-row' }, h('span', { class: 'lbl' }, 'Role in the note'), seg((cat.schema.hybrid_env_modes || ['full', 'attack', 'sustain']).map((m) => [m, { full: 'Whole note', attack: 'Attack only', sustain: 'Sustain only' }[m] || m]), ly.env_mode || 'full', (m) => { if (m === 'full') delete ly.env_mode; else ly.env_mode = m; rebuild(); })),
+          h('div', { class: 'sk-knobs' }, ly.env_mode === 'attack' ? hyKnob(ly, 'attack_ms', i) : null, ly.env_mode === 'sustain' ? hyKnob(ly, 'sustain_delay_ms', i) : null),
+          h('div', { class: 'sub' }, 'Attack only: this layer is heard for the onset and fades out (a modelled strike on a sampled body). Sustain only: it fades in after the onset (a pad under a pluck).')], !!ly.env_mode],
+      ]);
+      const c = foldCard(key, [field('', ly, 'name', { title: 'Layer name' }), src, mute,
         h('span', { class: 'grow' }),
-        i > 0 ? small('↑', 'Move up', () => { [L[i - 1], L[i]] = [L[i], L[i - 1]]; drawMid(); changed(); }) : null,
-        small('⧉', 'Duplicate this layer', () => { if (L.length < cat.schema.hybrid_max_layers) { L.splice(i + 1, 0, JSON.parse(JSON.stringify(ly))); L[i + 1].name = `${ly.name || 'layer'}_2`; drawMid(); changed(); } }),
+        i > 0 ? small('↑', 'Move up', () => { [L[i - 1], L[i]] = [L[i], L[i - 1]]; rebuild(); }) : null,
+        small('⧉', 'Duplicate this layer', () => { if (L.length < cat.schema.hybrid_max_layers) { L.splice(i + 1, 0, JSON.parse(JSON.stringify(ly))); L[i + 1].name = `${ly.name || 'layer'}_2`; rebuild(); } }),
         pvBtn(`layer${i}`, 'Hear this layer alone (the others muted)', () => soloLayer(i)),
-        small('×', 'Remove this layer', () => { L.splice(i, 1); drawMid(); changed(); })],
-      h('div', { class: 'ds-grid' }, inst, ...HY_NUMS.map(([k, lab]) => field(lab, ly, k, { small: true, ph: '—', title: `${k} ${(cat.schema.hybrid_ranges[k] || []).join(' … ')}` })),
-        field('Notes it plays', ly, 'pitch_range', { small: true, ph: 'all', title: 'low, high MIDI notes this layer plays (empty = all)' }),
-        field('Vel range', ly, 'vel_range', { small: true, ph: '0, 127', title: 'low, high velocity 0..127' }),
-        field('Vel xfade', ly, 'vel_xfade', { small: true, ph: '—', title: 'low, high velocity fade-in range 0..127' }),
-        field('Env mode', ly, 'env_mode', { small: true, options: ['full', 'attack', 'sustain'] }),
-        field('Why this layer', ly, 'why', { type: 'text', wide: true, ph: 'What this layer contributes (the attack, the body, the air…)' })));
+        small('×', 'Remove this layer', () => { L.splice(i, 1); rebuild(); })], strip, body);
+      c.classList.add(`src-${ly.source}`, 'sk-module'); if (ly.mute) c.classList.add('muted');
+      return c;
     });
     const add = L.length < cat.schema.hybrid_max_layers
-      ? h('button', { onclick: () => { L.push({ name: `layer${L.length + 1}`, source: 'sf2', instrument: 'strings', gain_db: -6, why: '' }); drawMid(); changed(); } }, '+ Add a layer') : null;
+      ? h('button', { onclick: () => { L.push({ name: `layer${L.length + 1}`, source: 'sf2', instrument: 'strings', gain_db: -6, why: '' }); rebuild(); } }, '+ Add a layer') : null;
     return [h('div', { class: 'ds-h' }, `Layers (${L.length}/${cat.schema.hybrid_max_layers}) — at least two of different kinds`), ...cards, add];
   }
 
-  function paramGrid(obj, keys, skip = []) {
-    return h('div', { class: 'ds-grid' }, ...keys.filter((k) => !skip.includes(k)).map((k) =>
-      k === 'law' ? field('law', obj, k, { options: ['', ...cat.schema.laws] }) : field(k, obj, k, { small: true, ph: '—' })));
+  // ---------------------------------------------------------------- model: one module per voice
+  // the physics of a stage (an exciter or a resonator) as knobs where the engine bounds a number, a field otherwise
+  function physics(obj, keys, kindName, path) {
+    const tbl = (SH().physics || {})[kindName] || {};
+    const knobs = [], fields = [];
+    for (const k of keys) {
+      const sp = tbl[k] || {}, lab = SH().labels[k] || { label: k, unit: '', help: '' };
+      const spec = { min: sp.min, max: sp.max, default: sp.default, label: lab.label, unit: lab.unit, help: lab.help };
+      const noteable = ['f0', 'f1', 'slip_hz', 'am_hz'].includes(k);
+      if (noteable && (obj[k] === 'note' || (obj[k] == null && sp.default == null))) {
+        knobs.push(h('div', { class: 'sk-knob sk-note', title: `${lab.label}: on the written pitch. Click for a fixed frequency` },
+          h('button', { class: 'ds-x on', onclick: () => { obj[k] = typeof sp.default === 'number' ? sp.default : 440; rebuild(); } }, 'note'), h('span', { class: 'sk-klab' }, lab.label)));
+        continue;
+      }
+      if (sp.min != null && sp.max != null && (obj[k] == null || typeof obj[k] === 'number')) {
+        const kn = bound(obj, k, spec, { size: 36, path: `${path}.${k}`, onChange: () => changed() });
+        if (noteable) kn.append(h('button', { class: 'ds-x sk-tonote', title: 'Put it on the written pitch ("note")', onclick: () => { obj[k] = 'note'; rebuild(); } }, '♪'));
+        knobs.push(kn);
+      } else if (k === 'law') fields.push(field(lab.label, obj, k, { options: ['', ...cat.schema.laws], title: lab.help }));
+      else fields.push(field(lab.label, obj, k, { small: !['ratios', 'formants', 'speed_curve', 'glide', 'band'].includes(k), ph: sp.default == null ? '—' : String(sp.default), title: `${k}: ${lab.help}` }));
+    }
+    return [knobs.length ? h('div', { class: 'sk-knobs' }, ...knobs) : null, fields.length ? h('div', { class: 'ds-grid' }, ...fields) : null];
   }
-
+  function specKnobs(obj, table, path, keys) {
+    return h('div', { class: 'sk-knobs' }, ...(keys || Object.keys(table)).map((k) => bound(obj, k, table[k], { size: 36, path: `${path}.${k}`, onChange: () => changed() })));
+  }
+  function voiceSource(v, i) {
+    const S = cat.schema;
+    const ex = v.excite || (v.excite = { kind: 'impact' });
+    const exKind = h('select', {}, ...S.exciters.map((k) => h('option', { value: k }, k))); exKind.value = ex.kind;
+    exKind.addEventListener('change', () => {
+      const keep = new Set(S.excite_params[exKind.value] || []);
+      for (const k of Object.keys(ex)) if (k !== 'kind' && !keep.has(k)) delete ex[k];
+      ex.kind = exKind.value; rebuild();
+    });
+    const R = v.resonators || (v.resonators = v.resonator ? [v.resonator] : []); delete v.resonator;
+    const rcards = R.map((r, j) => {
+      const rk = h('select', {}, ...S.resonators.map((k) => h('option', { value: k }, k))); rk.value = r.kind;
+      rk.addEventListener('change', () => {
+        const keep = new Set(S.resonator_params[rk.value] || []);
+        for (const k of Object.keys(r)) if (k !== 'kind' && !keep.has(k)) delete r[k];
+        r.kind = rk.value; rebuild();
+      });
+      return h('div', { class: 'ds-sub sk-stage res' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, `resonator ${j + 1}`), rk, h('span', { class: 'grow' }),
+        j > 0 ? small('↑', 'Earlier in the chain', () => { [R[j - 1], R[j]] = [R[j], R[j - 1]]; rebuild(); }) : null,
+        small('×', 'Remove', () => { R.splice(j, 1); rebuild(); })),
+      ...physics(r, S.resonator_params[r.kind] || [], r.kind, `voices.${i}.resonators.${j}`));
+    });
+    const ev = v.events || (v.events = { kind: S.events[0] });
+    const vib = v.vibrato;
+    return [h('div', { class: 'ds-sub sk-stage ex' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, 'exciter'), exKind, h('span', { class: 'sub' }, 'what sets it in motion')),
+      ...physics(ex, S.excite_params[ex.kind] || [], ex.kind, `voices.${i}.excite`)),
+    ...rcards,
+    h('div', { class: 'ds-row' }, h('button', { onclick: () => { R.push({ kind: 'modal', f1: 'note', law: 'string', n: 8, t60: 1.0 }); rebuild(); } }, '+ resonator'),
+      field('events', ev, 'kind', { options: S.events, title: 'continuous: the exciter runs for the held note (bow, breath). single: one event (strike, pluck)' }),
+      h('label', { class: 'sk-chk' }, (() => { const c = h('input', { type: 'checkbox', checked: !!vib }); c.onchange = () => { if (c.checked) v.vibrato = { hz: 5.5, cents: 8, delay_s: 0.3, ease_s: 0.2 }; else delete v.vibrato; rebuild(); }; return c; })(), 'vibrato')),
+    vib ? h('div', { class: 'ds-sub' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, 'vibrato')), specKnobs(vib, SH().vibrato, `voices.${i}.vibrato`)) : null,
+    h('div', { class: 'ds-sub' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, 'velocity (this voice)')), specKnobs(v.velocity || (v.velocity = {}), SH().velocity, `voices.${i}.velocity`))];
+  }
+  function voiceFilter(v, i) {
+    if (!v.filter) return [h('div', { class: 'sk-empty' }, h('p', {}, 'No filter: the voice is heard as its physics makes it.'),
+      h('button', { onclick: () => { v.filter = { type: 'lp', slope: 12, cutoff_hz: 4000, resonance: 0.15 }; rebuild(); } }, '+ Add a filter'))];
+    return [filterEditor({ filter: v.filter, spec: SH().filter, types: SH().filter_types, envSpec: SH().env, pathBase: `voices.${i}.filter`, onCommit: commit }),
+      h('button', { class: 'sk-remove', onclick: () => { delete v.filter; v.mods = (v.mods || []).filter((m) => !['cutoff', 'resonance'].includes(m.target) && m.source !== 'filter_env'); if (!v.mods.length) delete v.mods; rebuild(); } }, 'Remove the filter')];
+  }
+  function voiceAmp(v, i) {
+    if (!v.amp) return [h('div', { class: 'sk-empty' }, h('p', {}, 'No amp envelope: the level is the physics alone (a struck note rings out, a held note is gated at release).'),
+      h('button', { onclick: () => { v.amp = P.sustain ? { attack: 0.02, decay: 0.3, sustain: 1, release: 0.3 } : { attack: 0.001, decay: 1.5, sustain: 0, release: 0.4 }; rebuild(); } }, '+ Add an amp envelope'))];
+    return [envEditor({ env: v.amp, spec: SH().env, title: 'Amp envelope (the release rings past key-up)', pathBase: `voices.${i}.amp`, onCommit: () => changed() }),
+      h('button', { class: 'sk-remove', onclick: () => { delete v.amp; v.mods = (v.mods || []).filter((m) => m.source !== 'amp_env'); if (!v.mods.length) delete v.mods; rebuild(); } }, 'Remove the envelope')];
+  }
+  function voiceMod(v, i) {
+    const L = v.lfos || [];
+    const lf = L.map((x, j) => lfoEditor({ lfo: x, spec: SH().lfo, shapes: SH().lfo_shapes, title: `LFO ${j + 1}`, pathBase: `voices.${i}.lfos.${j}`, onCommit: commit,
+      remove: () => { L.splice(j, 1); v.mods = (v.mods || []).filter((m) => m.source !== `lfo${j + 1}`).map((m) => (m.source === 'lfo2' && j === 0 ? { ...m, source: 'lfo1' } : m)); if (!L.length) delete v.lfos; if (!v.mods.length) delete v.mods; rebuild(); } }));
+    const avail = (s) => (s === 'lfo1' ? L.length >= 1 : s === 'lfo2' ? L.length >= 2 : s === 'amp_env' ? !!v.amp : s === 'filter_env' ? !!(v.filter && v.filter.env) : true);
+    return [...lf, L.length < SH().limits.lfos ? h('button', { onclick: () => { (v.lfos || (v.lfos = [])).push({ shape: 'sine', hz: 5, fade_s: 0.2 }); rebuild(); } }, '+ Add an LFO') : null,
+      h('div', { class: 'ds-h' }, 'Mod matrix'),
+      modMatrix({ mods: v.mods || (v.mods = []), sources: SH().mod_sources, targets: SH().mod_targets, available: avail, max: SH().limits.mods,
+        enabled: (t) => !['cutoff', 'resonance'].includes(t) || !!v.filter, onCommit: (re) => { if (!v.mods.length) delete v.mods; commit(re); } })];
+  }
+  function voiceZone(v, i) {
+    const VS = SH().voice;
+    const kn = (k) => bound(v, k, VS[k], { size: 36, path: `voices.${i}.${k}`, step: ['key_fade', 'vel_fade'].includes(k) ? 1 : undefined, onChange: () => changed() });
+    return [h('div', { class: 'sk-knobs' }, ...pairKnobs(v, 'keys', ['Key low', 'Key high'], i, 'keys', [0, 127], 'MIDI'), kn('key_fade'),
+      ...pairKnobs(v, 'vels', ['Vel low', 'Vel high'], i, 'vels'), kn('vel_fade'), kn('tune_cents')),
+    h('div', { class: 'sub' }, 'Outside its zone a voice is silent, or fades out over the fade width (an equal-power crossfade, so two voices can hand a note to each other). Drag the zones in the mapping above.')];
+  }
+  const dot = (b) => !!b;
   function modelForm() {
     const S = cat.schema, V = P.voices || (P.voices = []);
     const vel = P.velocity || (P.velocity = {});
     const cards = V.map((v, i) => {
-      const ex = v.excite || (v.excite = { kind: 'impact' });
-      const exKind = h('select', {}, ...S.exciters.map((k) => h('option', { value: k }, k))); exKind.value = ex.kind;
-      exKind.addEventListener('change', () => {
-        const keep = new Set(S.excite_params[exKind.value] || []);
-        for (const k of Object.keys(ex)) if (k !== 'kind' && !keep.has(k)) delete ex[k];
-        ex.kind = exKind.value; drawMid(); changed();
-      });
-      const R = v.resonators || (v.resonators = v.resonator ? [v.resonator] : []); delete v.resonator;
-      const rcards = R.map((r, j) => {
-        const rk = h('select', {}, ...S.resonators.map((k) => h('option', { value: k }, k))); rk.value = r.kind;
-        rk.addEventListener('change', () => {
-          const keep = new Set(S.resonator_params[rk.value] || []);
-          for (const k of Object.keys(r)) if (k !== 'kind' && !keep.has(k)) delete r[k];
-          r.kind = rk.value; drawMid(); changed();
-        });
-        return h('div', { class: 'ds-sub' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, `resonator ${j + 1}`), rk, h('span', { class: 'grow' }),
-          j > 0 ? small('↑', 'Earlier in the chain', () => { [R[j - 1], R[j]] = [R[j], R[j - 1]]; drawMid(); changed(); }) : null,
-          small('×', 'Remove', () => { R.splice(j, 1); drawMid(); changed(); })),
-        paramGrid(r, S.resonator_params[r.kind] || []));
-      });
-      const ev = v.events || (v.events = { kind: S.events[0] });
-      const vib = v.vibrato;
-      return foldCard(`voice${i}`, [field('', v, 'name', { title: 'Voice name' }), field('dB', v, 'gain_db', { small: true, ph: '0' }), h('span', { class: 'grow' }),
+      const key = `voice${i}`;
+      const [strip, body] = tabbed(key, [
+        ['src', 'Source', () => voiceSource(v, i)],
+        ['filter', 'Filter', () => voiceFilter(v, i), dot(v.filter)],
+        ['amp', 'Amp', () => voiceAmp(v, i), dot(v.amp)],
+        ['mod', 'Mod', () => voiceMod(v, i), dot((v.lfos || []).length || (v.mods || []).length)],
+        ['zone', 'Zone', () => voiceZone(v, i), dot(v.keys || v.vels || v.tune_cents)],
+      ]);
+      const gain = bound(v, 'gain_db', { min: -40, max: 12, default: 0, label: 'Level', unit: 'dB', help: 'Level of this voice in the instrument' }, { size: 30, path: `voices.${i}.gain_db`, onChange: () => changed() });
+      const pan = bound(v, 'pan', SH().voice.pan, { size: 30, path: `voices.${i}.pan`, onChange: () => changed() });
+      const c = foldCard(key, [field('', v, 'name', { title: 'Voice name' }), gain, pan, h('span', { class: 'grow' }),
         pvBtn(`voice${i}`, 'Hear this voice alone (the others removed for the audition)', () => soloVoice(i)),
-        small('⧉', 'Duplicate this voice', () => { if (V.length < S.max_voices) { V.splice(i + 1, 0, JSON.parse(JSON.stringify(v))); V[i + 1].name = `${v.name || `voice${i + 1}`}_2`; drawMid(); changed(); } }),
-        small('×', 'Remove this voice', () => { V.splice(i, 1); drawMid(); changed(); })],
-      h('div', { class: 'ds-sub' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, 'exciter'), exKind), paramGrid(ex, S.excite_params[ex.kind] || [])),
-      ...rcards,
-      h('div', { class: 'ds-row' }, h('button', { onclick: () => { R.push({ kind: 'modal', f1: 'note', law: 'string', n: 8, t60: 1.0 }); drawMid(); changed(); } }, '+ resonator'),
-        field('events', ev, 'kind', { options: S.events }),
-        h('label', { class: 'ds-f' }, h('span', {}, 'vibrato'), (() => { const c = h('input', { type: 'checkbox', checked: !!vib }); c.onchange = () => { if (c.checked) v.vibrato = { hz: 5.5, cents: 8, delay_s: 0.3, ease_s: 0.2 }; else delete v.vibrato; drawMid(); changed(); }; return c; })())),
-      vib ? h('div', { class: 'ds-sub' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, 'vibrato')), paramGrid(vib, S.vibrato)) : null,
-      h('div', { class: 'ds-sub' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, 'velocity (this voice)')), paramGrid(v.velocity || (v.velocity = {}), S.velocity)));
+        small('⧉', 'Duplicate this voice', () => { if (V.length < S.max_voices) { V.splice(i + 1, 0, JSON.parse(JSON.stringify(v))); V[i + 1].name = `${v.name || `voice${i + 1}`}_2`; rebuild(); } }),
+        small('×', 'Remove this voice', () => { V.splice(i, 1); rebuild(); })], strip, body);
+      c.classList.add('sk-module');
+      return c;
     });
-    return [card('Velocity (the whole instrument)', paramGrid(vel, S.velocity)),
+    return [card('Velocity (the whole instrument)', specKnobs(vel, SH().velocity, 'velocity', ['level_exp'])),
       card('Summary', field('', P, 'summary', { type: 'area', wide: true, ph: 'What the model is, in one line' }), field('Family', P, 'family', { type: 'text' })),
-      h('div', { class: 'ds-h' }, `Voices (${V.length}/${S.max_voices}) — each an exciter into a chain of resonators`), ...cards,
-      V.length < S.max_voices ? h('button', { onclick: () => { V.push({ name: `voice${V.length + 1}`, excite: { kind: 'impact', tau: 0.002 }, resonators: [{ kind: 'modal', f1: 'note', law: 'string', n: 8, t60: 1.0 }], events: { kind: 'single' } }); drawMid(); changed(); } }, '+ Add a voice') : null];
+      h('div', { class: 'ds-h' }, `Voices (${V.length}/${S.max_voices}) — each an exciter into resonators, then filter, amp and modulation`), ...cards,
+      V.length < S.max_voices ? h('button', { onclick: () => { V.push({ name: `voice${V.length + 1}`, excite: { kind: 'impact', tau: 0.002 }, resonators: [{ kind: 'modal', f1: 'note', law: 'string', n: 8, t60: 1.0 }], events: { kind: 'single' } }); rebuild(); } }, '+ Add a voice') : null];
+  }
+
+  // ---------------------------------------------------------------- insert effects: the preset's own fx chain (fx_engine), heard in the audition
+  function fxCard() {
+    const lib = cat.schema.fx || { effects: {}, common: {} };
+    const C = P.fx || [];
+    const rows = C.map((e, j) => {
+      const L = lib.effects[e.type] || { params: {}, character: '' };
+      const knobs = [], fields = [];
+      for (const [k, m] of Object.entries({ ...L.params, ...lib.common })) {
+        if (m.choices) { const s = h('select', { title: m.text || '' }, ...m.choices.map((c) => h('option', { value: c }, c))); s.value = e[k] ?? m.default; s.onchange = () => { e[k] = s.value; changed(); }; fields.push(h('label', { class: 'ds-f' }, h('span', {}, k.replace(/_/g, ' ')), s)); }
+        else if (m.min != null && m.max != null && (m.default == null || typeof m.default === 'number')) knobs.push(bound(e, k, { min: m.min, max: m.max, default: m.default, label: k.replace(/_/g, ' '), unit: m.unit, help: m.text }, { size: 34, path: `fx.${j}.${k}`, onChange: () => changed() }));
+      }
+      return h('div', { class: 'ds-sub sk-fx' }, h('div', { class: 'ds-ct' }, h('b', {}, e.type), h('span', { class: 'sub', title: L.character }, ` ${L.character.slice(0, 90)}${L.character.length > 90 ? '…' : ''}`), h('span', { class: 'grow' }),
+        j > 0 ? small('↑', 'Earlier in the chain', () => { [C[j - 1], C[j]] = [C[j], C[j - 1]]; rebuild(); }) : null,
+        small('×', 'Remove', () => { C.splice(j, 1); if (!C.length) delete P.fx; rebuild(); })), h('div', { class: 'sk-knobs' }, ...knobs), fields.length ? h('div', { class: 'ds-grid' }, ...fields) : null);
+    });
+    const pick = h('select', {}, h('option', { value: '' }, '+ Add an effect…'), ...Object.entries(lib.effects).map(([k, e]) => h('option', { value: k, title: e.character }, k.replace(/_/g, ' '))));
+    pick.onchange = () => { if (!pick.value) return; (P.fx || (P.fx = [])).push({ type: pick.value }); rebuild(); };
+    return card([h('b', {}, 'Insert effects'), h('span', { class: 'sub' }, ' run on the instrument\'s stem by the mixer, in this order, and heard in the audition')], ...rows, pick);
   }
 
   function rawJson() {
@@ -520,6 +710,7 @@ export function createDesigner(el, cb) {
   // the computer keyboard as a piano: A W S E D F T G Y H U J K = one octave up from the pitch field, Z / X = octave down / up
   const QW = 'awsedftgyhujk';
   function onKey(e) {
+    if (e.key === 'Escape' && learn.macro != null) { e.preventDefault(); setLearn(null); const y = mid.scrollTop; drawMid(); mid.scrollTop = y; return; }
     if (!P || e.ctrlKey || e.metaKey || e.altKey) {
       if (P && (e.ctrlKey || e.metaKey) && !e.altKey) {
         const k = e.key.toLowerCase();
@@ -604,7 +795,7 @@ export function createDesigner(el, cb) {
     save: () => doSave(false),
     revert() { if (clean) { P = JSON.parse(clean); cache.clear(); drawMid(); drawRight(); recheck(true); resetHistory(); } },
     onKey,
-    hide() { stopAll(); },
+    hide() { stopAll(); if (learn.macro != null) setLearn(null); },
     async show(arg) {
       try {
         await ensure(); loadRooms();

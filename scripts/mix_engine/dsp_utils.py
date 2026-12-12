@@ -333,14 +333,20 @@ def _ir_from_geometry(space, sr=SR, seed=3):
     late = dict(enabled=True, rt60_s=t_mid, rt60_bands_s=[float(v) for v in t60], bands_hz=[float(b) for b in bands],
                 hf_decay=float((refl.get('late') or {}).get('hf_decay', 0.55)), pre_delay_ms=0.0,
                 rise_s=float((refl.get('late') or {}).get('rise_s', mix_ms / 1000.0)))
-    for ch in range(2):
-        tail = rm.late_ir(dict(late, seed=int(seed) + ch), sr)
+    if rm.physical(geom):
+        late['geometry'] = geom                     # the traced tail of this room, not noise under Eyring's slopes
+    tails = [rm.late_ir(dict(late, seed=int(seed) + ch), sr) for ch in range(2)]
+    if rm.physical(geom) and len(tails[0]) > n:      # a coupled, frozen or dispersed tail outlasts its declared decay
+        ir = np.zeros((len(tails[0]), 2), np.float32)
+        n = len(ir)
+    for ch, tail in enumerate(tails):
         ir[:min(n, len(tail)), ch] += tail[:n]
     # the specular images, each at its own path length through its surfaces' absorption
     pre = float((space.get('room') or {}).get('pre_delay_ms') or 0.0)
     for t in rm.taps(geom, 0.0, 0.0, 1.5, sr=sr):
         d = int((float(t['delay_ms']) + pre) / 1000.0 * sr)
-        h = rm.absorption_fir(t['coeffs'], bands=bands, sr=sr) * float(t['level'])
+        # a physical tap's FIR carries its whole absorption: its gain is the spreading alone ('spread')
+        h = rm.absorption_fir(t['coeffs'], bands=bands, sr=sr) * float(t.get('spread', t['level']))
         if d >= n or d + len(h) > n:
             h = h[:max(0, n - d)]
         if len(h):

@@ -71,7 +71,7 @@ def catalog(pid):
     def run():
         import presets
         import soundbank
-        from instrument_engine import schema as S
+        from instrument_engine import schema as S, shaping
         import hybrid
         models = []
         for name, p in sorted(presets.load('instruments').items()):
@@ -101,9 +101,23 @@ def catalog(pid):
                         resonator_params={k: sorted(v) for k, v in S.RESONATOR_PARAMS.items()},
                         velocity=sorted(S.VELOCITY_KEYS), vibrato=sorted(S.VIBRATO_KEYS), max_voices=S.MAX_VOICES,
                         hybrid_sources=list(hybrid.SOURCES), hybrid_ranges={k: list(v) for k, v in hybrid.RANGES.items()},
-                        hybrid_max_layers=hybrid.MAX_LAYERS),
+                        hybrid_max_layers=hybrid.MAX_LAYERS, hybrid_env_modes=list(hybrid.ENV_MODES),
+                        hybrid_help={k: dict(label=a, unit=b, help=c) for k, (a, b, c) in hybrid.LAYER_HELP.items()},
+                        shaping=shaping.ui_spec(), fx=_fx_library()),
             tracks=_tracks(pdir))
     return _with_project(pdir, run)
+
+
+def _fx_library():
+    """The insert effects a preset's `fx` chain may name, with their parameters (fx_engine's library, references/data/presets/fx/effects.json)."""
+    try:
+        from fx_engine import spec as fxs
+        lib = fxs.library()
+        return dict(common={k: v for k, v in (lib.get('common') or {}).items() if k in ('mix',)},
+                    effects={k: dict(character=e.get('character', ''), params=e.get('params') or {})
+                             for k, e in sorted(lib['effects'].items()) if k not in ('pedalboard', 'external', 'custom')})
+    except Exception:
+        return dict(common={}, effects={})
 
 
 def _vocal_catalog(pdir):
@@ -116,9 +130,14 @@ def _vocal_catalog(pdir):
     vocals = [dict(name=n, character=p.get('character') or p.get('description') or '', origin=_origin(p, pdir), role=p.get('role'),
                    category=p.get('category'), voices=((p.get('ensemble') or {}).get('voices')))
               for n, p in sorted(presets.load('vocals').items()) if isinstance(p, dict)]
+    from instrument_engine import shaping
+    # the schema's per-key description, enum and bounds: the rack's knob help, choices and the range of a number the
+    # engine does not clamp (data `ranges` wins where both exist)
+    schema = (data._read('vocal.schema.json').get('properties') or {})
     return dict(presets=vocals, sections=list(vcfg.SECTIONS), defaults={k: v for k, v in d.items() if k != 'ranges'},
                 ranges=d.get('ranges') or {}, vowels=d['tract']['vowels'], registers=sorted(d['source']['registers']),
-                styles=sorted(data.styles()), expressions=expression.names())
+                styles=sorted(data.styles()), expressions=expression.names(), schema=schema,
+                limits=dict(macros=shaping.MAX_MACROS, macro_targets=shaping.MAX_MACRO_TARGETS))
 
 
 def _tracks(pdir):
@@ -314,6 +333,10 @@ def audition(pid, body, want_meta=False):
             else:
                 y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
             meta = _expressive(y, rn.SR, bpm, {k: dict(v) for k, v in rn.REPORT.items() if k.startswith('audition')})
+            if p_aud.get('fx') and kind in ('hybrid', 'model') and solo is None:
+                # the preset's insert chain, as the mixer runs it on the stem (mix_engine.chains): heard in the audition too
+                import fx_engine
+                y = fx_engine.apply(np.asarray(y, dtype=np.float32), rn.SR, p_aud['fx'], seed=7)
             room = body.get('room')
             if room:
                 y = _in_room(y, rn.SR, room, pdir, float(body.get('send') if body.get('send') is not None else 0.25))

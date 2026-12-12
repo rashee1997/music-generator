@@ -144,10 +144,38 @@ def _nested_old(cfg, config, warn):
                 pass                       # accepted and ignored: a legacy preset keeps loading silently
 
 
+def _macros(config):
+    """The preset with its macros applied (instrument_engine.shaping's resolver: path, min, max per target), and the
+    problems. A target must name a key the vocal engine has (a section's default or the preset's own): one that does not
+    is reported and skipped, never created (a made-up ensemble.layers.<name> would turn the layer list into a dict)."""
+    from instrument_engine import shaping
+    warn = list(shaping.macro_problems(config))
+    base = data.deep_merge(data.defaults(), {k: v for k, v in config.items() if k in SECTIONS and isinstance(v, dict)})
+    kept = []
+    for m in config.get('macros') or []:
+        if not isinstance(m, dict):
+            continue
+        ts = []
+        for t in m.get('targets') or []:
+            parts = str((t or {}).get('path', '')).split('.') if isinstance(t, dict) else []
+            try:
+                shaping._walk(copy.deepcopy(base), parts[:-1], create=False)
+                if parts[0] not in SECTIONS:
+                    raise KeyError(parts[0])
+                ts.append(t)
+            except (KeyError, ValueError, TypeError, IndexError):
+                warn.append(f'macro "{m.get("name")}": {".".join(parts)} is not a vocal engine setting; ignored')
+        kept.append(dict(m, targets=ts))
+    return shaping.resolve_macros(dict(config, macros=kept)), warn
+
+
 def resolve(config=None, voices=None, spread_cents=None, pan_width=None, vowel=None, formant_scale=None, hum=False):
     """-> (cfg, warnings). cfg is a complete config for ensemble.render."""
     config = config or {}
     warn = []
+    if config.get('macros') is not None:                     # named 0..1 knobs: their targets are set before anything else reads them
+        config, mw = _macros(config)
+        warn += mw
     cfg = data.defaults()
     hum = bool(hum or config.get('hum'))
     if hum:                                                  # hum defaults first, so expression and the preset can override them
@@ -172,7 +200,7 @@ def resolve(config=None, voices=None, spread_cents=None, pan_width=None, vowel=N
             warn.append(str(e.args[0]))
     _nested_old(cfg, config, warn)
     for key, v in config.items():
-        if key in SECTIONS or key in ('formant_profile',):
+        if key in SECTIONS or key in ('formant_profile', 'macros'):
             continue
         if key == 'articulation' or v is None:        # null in JSON = unset
             continue

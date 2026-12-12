@@ -12,7 +12,7 @@
 // Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
 // context time (and the time the speakers are playing) to a song position exactly.
 
-const ABI = 3;            // 3: per-stem EQ bands and compressor ('chain')
+const ABI = 4;            // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external')
 const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
 
 class MusicgenPreviewWorklet extends AudioWorkletProcessor {
@@ -50,6 +50,9 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       const mp = this.wasm.stem_meters_ptr();
       this.outL = lp ? new Float32Array(buf, lp, 128) : null;
       this.outR = rp ? new Float32Array(buf, rp, 128) : null;
+      const sl = this.wasm.send_left_ptr(), sr = this.wasm.send_right_ptr();
+      this.sendL = sl ? new Float32Array(buf, sl, 128) : null;
+      this.sendR = sr ? new Float32Array(buf, sr, 128) : null;
       this.meters = (mp && this.numStems > 0) ? new Float32Array(buf, mp, this.numStems) : null;
       const sp = this.wasm.stem_chunk_ptr();
       this.staging = sp ? new Int16Array(buf, sp, this.chunkFrames * 2) : null;
@@ -166,6 +169,11 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         this.wasm.set_room(msg.rt60, msg.wet);
         break;
       }
+      case 'room-external': {
+        // the page convolves the send bus (output 1) with the room's own impulse response; the FDN goes idle
+        this.wasm.set_room_external(msg.on ? 1 : 0);
+        break;
+      }
       case 'seek': {
         this.wasm.seek(msg.samplePos >>> 0);
         if (this.motionCount) this._applyMotion();
@@ -249,6 +257,11 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     } else {
       L.fill(0);
       if (R) R.fill(0);
+    }
+    const bus = outputs[1];
+    if (bus && bus.length) {
+      if (this.sendL && this.sendR) { bus[0].set(this.sendL); if (bus[1]) bus[1].set(this.sendR); }
+      else { bus[0].fill(0); if (bus[1]) bus[1].fill(0); }
     }
     if (this.playing && (++this.telemTick % 8 === 0)) {
       let meters = null;

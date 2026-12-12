@@ -125,6 +125,39 @@ registers, sustain), `excite.py`, `resonate.py`, `render.py`, `legacy.py` (the f
 `"note"` is allowed anywhere a frequency is expected (`f1`, `f0`, `am_hz`, `slip_hz`) and means the written pitch of the note
 being rendered. A numeric `f0` on a periodic source is a reference frequency: the engine scales it to the note.
 
+## The playable layer: zones, envelopes, filter, LFOs, mod matrix, macros
+
+The physics makes the sound; `instrument_engine/shaping.py` is what a player of a commercial instrument shapes it with afterwards,
+in a sampler's order (pitch → filter → amp → pan). Every block is optional per voice, and a voice that declares none of them renders
+sample for sample as before. The Instrument designer draws each one as a control (knobs, a draggable envelope, the filter's curve,
+the LFO's shape, a key × velocity mapping) from `shaping.ui_spec()`, which holds every range, unit and default.
+
+```json
+{"name": "string", "excite": {...}, "resonators": [...], "events": {"kind": "continuous"},
+ "keys": [48, 84], "key_fade": 6, "vels": [30, 127], "vel_fade": 20, "tune_cents": -4, "pan": -0.2,
+ "amp": {"attack": 0.04, "decay": 0.5, "sustain": 0.7, "release": 0.6, "curve": 0.5},
+ "filter": {"type": "lp", "slope": 24, "cutoff_hz": 900, "resonance": 0.3, "key_track": 0.5, "vel_track": 2,
+            "env_amount": 3, "env": {"attack": 0.01, "decay": 0.4, "sustain": 0.2, "release": 0.4}},
+ "lfos": [{"shape": "triangle", "hz": 5.2, "delay_s": 0.3, "fade_s": 0.4}],
+ "mods": [{"source": "lfo1", "target": "cutoff", "amount": 0.4}, {"source": "velocity", "target": "gain", "amount": 6}]}
+```
+
+| Key | What it decides |
+|---|---|
+| `keys` / `vels` + `key_fade` / `vel_fade` | the voice's zone (Kontakt zones, Falcon keygroups): outside it the voice is silent, or fades out with an equal-power curve over the fade width, so two voices can hand a note to each other |
+| `tune_cents`, `pan` | a fixed detune of the voice (the source is built on the detuned pitch) and its place in the pair |
+| `amp` | a DAHDSR envelope (`delay`, `attack`, `hold`, `decay`, `sustain`, `release`, `curve` 0 linear .. 1 exponential); the release rings past key-up and the note's tail is extended by it |
+| `filter` | a state-variable filter (Simper/Zavalishin TPT, stable under per-sample modulation; Rust `svf_mod_f64`, numpy fallback): `lp` / `hp` / `bp` / `notch`, 12 or 24 dB, `cutoff_hz` at C4 and velocity 0, `key_track` (1 = follows the note), `vel_track` and `env_amount` in octaves, its own `env` |
+| `lfos` | up to two: `sine`, `triangle`, `saw`, `square`, `sh`; `hz`, `delay_s`, `fade_s`, `phase` (absent = a different phase every note) |
+| `mods` | up to eight `{source, target, amount}`: sources `lfo1`, `lfo2`, `amp_env`, `filter_env`, `velocity`, `key`, `random` (per note); targets `pitch` (cents), `cutoff` (octaves), `resonance`, `gain` (dB), `pan` |
+
+On the preset (models and hybrids), `macros` are up to eight named 0..1 knobs, each setting up to eight parameters between their own
+two values: `{"name": "Brightness", "value": 0.6, "targets": [{"path": "voices.string.filter.cutoff_hz", "min": 400, "max": 6000}]}`.
+A path names a voice or layer by index or by name. Macros are applied before the preset is checked or rendered, so the knob's
+position is what plays. A model preset may also carry an insert chain, `fx` (the same `fx_engine` chain a hybrid or a mix preset
+carries), which the mixer runs on the part's stem and the designer's audition plays. A hybrid layer has `pan` (constant power) and
+`mute` (kept in the preset, plays nothing).
+
 ## Project level
 
 A project model is a file at `<project>/presets/instruments/<name>.json` with `engine: instrument/2` and its own `voices`;

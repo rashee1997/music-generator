@@ -121,8 +121,42 @@ def open_preset(pid, kind, name):
             designer = 'instrument'
         return dict(kind=kind, name=name, origin=_origin(p, pdir), source=_show(p.get('_source'), pdir),
                     preset=_clean(p), problems=presets.preset_problems(kind, name, p), read_only=READ_ONLY.get(kind),
-                    preview=PREVIEW.get(kind), designer=designer)
+                    preview=PREVIEW.get(kind), designer=designer, docs=_docs(kind))
     return _with(pdir, run)
+
+
+def _docs(kind):
+    """path -> {doc, unit, low, high, options} the form shows for a kind, from the engine's own tables: the mix schema's
+    ranges, enums and provenance notes for a mix preset, the vocal engine's clamp ranges and schema for a voice. A kind
+    the engine documents nowhere gets {} (its numbers are knobs with a guide range)."""
+    out = {}
+    try:
+        if kind == 'mix':
+            import mix_schema as ms
+            for (sec, key), (_t, lo, hi) in ms.RANGES.items():
+                out[f'{sec}.{key}' if sec else key] = dict(low=lo, high=hi)
+            for (sec, key), opts in ms.ENUMS.items():
+                out.setdefault(f'{sec}.{key}' if sec else key, {})['options'] = list(opts)
+            raw = _load_json(ms.MIX_DEFAULTS_PATH, {}) or {}
+            for k, v in (raw.get('_provenance') or {}).items():
+                if isinstance(v, str):
+                    out.setdefault(k, {})['doc'] = v
+        elif kind == 'vocals':
+            from vocal_engine import data
+            for path, (lo, hi) in (data.defaults().get('ranges') or {}).items():
+                out[path] = dict(low=lo, high=hi)
+            for sec, sc in (data._read('vocal.schema.json').get('properties') or {}).items():
+                for k, v in ((sc or {}).get('properties') or {}).items():
+                    d = out.setdefault(f'{sec}.{k}', {})
+                    if v.get('description'):
+                        d['doc'] = v['description']
+                    if 'enum' in v:
+                        d['options'] = list(v['enum'])
+                    if 'low' not in d and v.get('minimum') is not None and v.get('maximum') is not None:
+                        d['low'], d['high'] = v['minimum'], v['maximum']
+    except Exception:                    # documentation is a courtesy: a table that fails to load leaves the form plain
+        return {}
+    return {k: v for k, v in out.items() if v}
 
 
 def _staged(kind, name, preset):
