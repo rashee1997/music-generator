@@ -584,12 +584,14 @@ class _FieldSink:
         n = min(len(signals), self.n - start)
         if n <= 0:
             return True
+        if os.environ.get('MUSICGEN_NO_GAINED'):
+            return False                                       # the field route, for an A/B against this one
         if self.decode == 'speakers':
             self.out[start:start + n] += signals[:n] @ (gains @ self._d)
             self._cursor = None
             return True
         t = signals.shape[1]
-        if self.decode != 'binaural' or self._gstream is None or t >= self.k:
+        if self.decode != 'binaural' or self._gstream is None or t >= self.k or not self.out.flags.c_contiguous:
             return False
         if start != self._gcursor or self._ggains is None or not np.array_equal(gains, self._ggains):
             self._gstream.set_gains(np.ascontiguousarray(gains))     # a new contribution: its filters start from silence

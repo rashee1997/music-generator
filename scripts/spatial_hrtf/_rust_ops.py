@@ -442,14 +442,26 @@ def have(name):
 
 # --- Dec 2026 performance pass (docs/rust_performance_2026-12.md) -------------------------------------------
 
+_WARNED = set()
+
+
+def _fell_back(name, err):
+    """A kernel that raised is not hidden: the caller still falls back to Python, and the first failure is said."""
+    if name not in _WARNED:
+        _WARNED.add(name)
+        import warnings
+        warnings.warn(f'musicgen_dsp_rs.{name} failed ({err!r}); using the Python path', RuntimeWarning, stacklevel=3)
+    return None
+
+
 def gained_stream(decoder_td, size):
     """A `GainedBinauralStream` (fixed-direction signals to the ears without a field), or None."""
     if not have('GainedBinauralStream'):
         return None
     try:
         return _ext.GainedBinauralStream(np.ascontiguousarray(decoder_td, dtype=np.float32), int(size))
-    except Exception:
-        return None
+    except Exception as err:
+        return _fell_back('GainedBinauralStream', err)
 
 
 def encode_moving_many_block(signals, gains, start, hop):
@@ -459,8 +471,8 @@ def encode_moving_many_block(signals, gains, start, hop):
     try:
         return _ext.encode_moving_many_block(np.ascontiguousarray(signals, dtype=np.float32),
                                              np.ascontiguousarray(gains, dtype=np.float32), int(start), int(hop))
-    except Exception:
-        return None
+    except Exception as err:
+        return _fell_back('encode_moving_many_block', err)
 
 
 def late_tails_chunk(send, irs, level):
@@ -470,8 +482,8 @@ def late_tails_chunk(send, irs, level):
     try:
         return _ext.late_tails_chunk(np.ascontiguousarray(send, dtype=np.float32),
                                      np.ascontiguousarray(irs, dtype=np.float32), float(level))
-    except Exception:
-        return None
+    except Exception as err:
+        return _fell_back('late_tails_chunk', err)
 
 
 def fir_centered_f32(x, h, centre):
@@ -481,8 +493,8 @@ def fir_centered_f32(x, h, centre):
     try:
         return _ext.fir_centered_f32(np.ascontiguousarray(x, dtype=np.float32),
                                      np.ascontiguousarray(h, dtype=np.float32), int(centre))
-    except Exception:
-        return None
+    except Exception as err:
+        return _fell_back('fir_centered_f32', err)
 
 
 def bs1770_windows(x, starts, win, b, a, gains, rate, block_s=0.4, overlap=0.75):
@@ -495,8 +507,8 @@ def bs1770_windows(x, starts, win, b, a, gains, rate, block_s=0.4, overlap=0.75)
                                    np.ascontiguousarray(a, dtype=np.float64),
                                    np.ascontiguousarray(gains, dtype=np.float64), float(rate),
                                    float(block_s), float(overlap))
-    except Exception:
-        return None
+    except Exception as err:
+        return _fell_back('bs1770_windows', err)
 
 
 def sh_real_n3d(order, azi, zen):
@@ -509,5 +521,5 @@ def sh_real_n3d(order, azi, zen):
         if len(azi) != len(zen):
             return None
         return _ext.sh_real_n3d(int(order), azi, zen)
-    except Exception:
-        return None
+    except Exception as err:
+        return _fell_back('sh_real_n3d', err)
