@@ -238,7 +238,7 @@ export function createDesigner(el, cb) {
       if (b.checked) {
         if (!has()) P.summary = `INVENTED: ${P.summary || ''}`;
         if (!/INVENTED/i.test(P.notes || '')) P.notes = `INVENTED: an instrument that does not exist; its numbers are starting values. ${P.notes || ''}`.trim();
-      } else { P.summary = (P.summary || '').replace(/^INVENTED:\s*/i, ''); P.notes = (P.notes || '').replace(/^INVENTED:[^.]*\.[^.]*\.\s*/i, ''); }
+      } else { P.summary = (P.summary || '').replace(/^INVENTED:\s*/i, ''); P.notes = (P.notes || '').replace(/^INVENTED:[^.]*\.\s*/i, ''); }
       drawMid(); changed();
     });
     return h('label', { class: 'ds-f', title: 'This instrument does not exist: marked INVENTED in its summary and notes (AGENTS.md)' }, h('span', {}, 'Invented'), b);
@@ -253,7 +253,7 @@ export function createDesigner(el, cb) {
         ly.source = src.value;
         if (ly.source === 'model') { ly.instrument = cat.models[0] && cat.models[0].name; delete ly.library; }
         if (ly.source === 'sf2') { ly.instrument = 'cello'; delete ly.library; }
-        if (ly.source === 'sfz') { ly.library = Object.keys(cat.sfz)[0]; ly.instrument = (cat.sfz[ly.library] || [])[0]; }
+        if (ly.source === 'sfz') { ly.library = Object.keys(cat.sfz)[0] || ''; ly.instrument = (cat.sfz[ly.library] || [])[0] || ''; }
         drawMid(); changed();
       });
       let inst;
@@ -315,7 +315,7 @@ export function createDesigner(el, cb) {
       const vib = v.vibrato;
       return foldCard(`voice${i}`, [field('', v, 'name', { title: 'Voice name' }), field('dB', v, 'gain_db', { small: true, ph: '0' }), h('span', { class: 'grow' }),
         small('▶', 'Hear this voice alone (the others removed for the audition)', () => soloVoice(i)),
-        small('⧉', 'Duplicate this voice', () => { if (V.length < S.max_voices) { V.splice(i + 1, 0, JSON.parse(JSON.stringify(v))); V[i + 1].name += '_2'; drawMid(); changed(); } }),
+        small('⧉', 'Duplicate this voice', () => { if (V.length < S.max_voices) { V.splice(i + 1, 0, JSON.parse(JSON.stringify(v))); V[i + 1].name = `${v.name || `voice${i + 1}`}_2`; drawMid(); changed(); } }),
         small('×', 'Remove this voice', () => { V.splice(i, 1); drawMid(); changed(); })],
       h('div', { class: 'ds-sub' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, 'exciter'), exKind), paramGrid(ex, S.excite_params[ex.kind] || [])),
       ...rcards,
@@ -402,10 +402,13 @@ export function createDesigner(el, cb) {
 
   // ---------------------------------------------------------------- takes: every audition heard, replayable, one of them the A of an A/B
   const takesBox = h('div', { class: 'ds-takes' });
-  function play(buf) {
+  async function play(buf) {
     if (playing) try { playing.stop(); } catch { /* ended */ }
-    const ctx = cb.ctx(); if (ctx.state === 'suspended') ctx.resume();
-    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
+    cb.stopMain();
+    const ctx = cb.ctx(); if (ctx.state === 'suspended') await ctx.resume();
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+    s.onended = () => { if (playing === s) playing = null; };
+    s.start(); playing = s;
   }
   function addTake(buf, label) {
     const same = takes.findIndex((t) => t.buf === buf);
@@ -451,29 +454,34 @@ export function createDesigner(el, cb) {
     if (kindOf === 'chord') return [0, 4, 7, 12].map((d) => [0, 3, p + d, 0.6]);
     return [0, 4, 7, 12].map((d, i) => [i * 0.5, 0.5, p + d, 0.7]).concat([[2, 2, p, 0.8]]);
   }
+  let audSeq = 0;
   async function hear(notes, label, opt = {}) {
     if (!P || busy) return;
     let bpm;
     if (notes && !Array.isArray(notes)) { bpm = notes.bpm; notes = notes.notes; }
     if (!notes || !notes.length) { cb.toast('Select a part that plays notes after the playhead', true); return; }
-    await loadRooms();
-    const room = roomSel.value || null, sendV = +send.value;
-    const preset = opt.preset || P;
-    const key = JSON.stringify([preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
     busy = true; info.textContent = 'rendering through the engine…';
+    const mySeq = ++audSeq;
     try {
+      await loadRooms();
+      if (mySeq !== audSeq) return;
+      const room = roomSel.value || null, sendV = +send.value;
+      const preset = opt.preset || P;
+      const key = JSON.stringify([preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
       let buf = cache.get(key);
       const t0 = performance.now();
       if (!buf) {
         const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(opt.solo != null ? { solo: opt.solo } : {}) });
+        if (mySeq !== audSeq) return;
         const meta = wav.expressive;                       // read before decoding: decodeAudioData detaches the buffer
         buf = await cb.ctx().decodeAudioData(wav); cache.set(key, buf); exprOf.set(buf, meta);
       }
-      play(buf);
+      if (mySeq !== audSeq) return;
+      await play(buf);
       showAudition(buf); addTake(buf, label);
       info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`;
-    } catch (e) { info.textContent = ''; cb.toast(e.message, true); }
-    busy = false;
+    } catch (e) { if (mySeq === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
+    if (mySeq === audSeq) busy = false;
   }
   const current = () => notesFor(phrase.value, +pitch.value);
   function soloLayer(i) {
@@ -571,8 +579,17 @@ export function createDesigner(el, cb) {
     save: () => doSave(false),
     revert() { if (clean) { P = JSON.parse(clean); cache.clear(); drawMid(); drawRight(); recheck(true); resetHistory(); } },
     onKey,
-    hide() { if (playing) try { playing.stop(); } catch { /* */ } },
-    async show() { try { await ensure(); loadRooms(); } catch (e) { cb.toast(e.message, true); } },
-    reset() { cat = null; P = null; clean = null; fresh = false; cache.clear(); takes.length = 0; refTake = null; undo = []; redo = []; if (!el.hidden) this.show(); },
+    hide() { ++audSeq; busy = false; if (playing) try { playing.stop(); playing = null; } catch { /* */ } },
+    async show(arg) {
+      try {
+        await ensure(); loadRooms();
+        if (arg && arg.from) {
+          const isHy = cat.hybrids.some((x) => x.name === arg.from);
+          const isMo = cat.models.some((x) => x.name === arg.from);
+          if (isHy || isMo) { kind = isHy ? 'hybrid' : 'model'; drawLeft(); await begin(`from:${arg.from}`); }
+        }
+      } catch (e) { cb.toast(e.message, true); }
+    },
+    reset() { ++audSeq; busy = false; cat = null; P = null; clean = null; fresh = false; cache.clear(); takes.length = 0; refTake = null; undo = []; redo = []; if (!el.hidden) this.show(); },
   };
 }

@@ -53,8 +53,17 @@ export function createAmbienceDesigner(cb) {
     cat = await api.ambience.catalog(cb.pid()); cat.pid = cb.pid();
   }
   const isBiome = () => !!(P && P.schema);
-  const items = () => (!P ? [] : P.schema ? (P.generators || (P.generators = [])) : P.scene_layers ? P.scene_layers : (P.layers || (P.layers = [])));
-  const nameOf = (it, i) => String(it.name || it.primitive || it.type || `part_${i + 1}`);
+  const items = () => (!P ? [] : P.schema ? (P.generators || (P.generators = [])) : P.scene_layers ? P.scene_layers : P.scene && !P.layers ? [] : (P.layers || (P.layers = [])));
+  function namesList() {
+    const seen = new Map();
+    return items().map((it, i) => {
+      const base = String(it.name || it.primitive || it.type || `part_${i + 1}`);
+      const c = (seen.get(base) || 0) + 1;
+      seen.set(base, c);
+      return c === 1 ? base : `${base}_${c}`;
+    });
+  }
+  const nameOf = (it, i) => namesList()[i] || String(it.name || it.primitive || it.type || `part_${i + 1}`);
   const colorOf = (i) => COLORS[i % COLORS.length];
   const partIdx = (name) => (R ? R.parts.findIndex((p) => p.name === name) : -1);
   const canon = (it) => { const p = it.primitive || it.type || 'noise_bed'; return cat.primitives[p] ? p : cat.aliases[p] || p; };
@@ -73,7 +82,7 @@ export function createAmbienceDesigner(cb) {
     saved = JSON.stringify(P);
     const t = cat.tracks.find((x) => x.instrument === `env:${body.from}`);
     then = t ? 'assign' : 'none'; assignTo = t ? t.name : (cat.tracks[0] || {}).name || '';
-    drawAll(); recheck(); if (autoRender) scheduleRender(10);
+    drawAll(); recheck().then(() => { if (autoRender && (!chk || !chk.problems.length)) scheduleRender(10); });
   }
 
   // what a change needs: {live} a level heard at once, {redraw} the whole view, else the map and the rows
@@ -92,35 +101,70 @@ export function createAmbienceDesigner(cb) {
   }
   function scheduleRender(ms) { clearTimeout(rTimer); rTimer = setTimeout(() => { if (!chk || !chk.problems.length) render(); }, ms); }
 
+  let renderAbort = null;
   async function render() {
-    if (!P || rendering) return;
+    if (!P) return;
+    if (renderAbort) renderAbort.abort();
+    const ac = renderAbort = new AbortController();
     rendering = true; drawTransport();
     const wasPlaying = !!nodes;
     try {
       const r = await api.ambience.render(cb.pid(), { preset: P, duration_s: dur, seed, start_s: cb.now() });
+      if (ac.signal.aborted) return;
       const ctx = await cb.ctx(), nb = new Map();
       await Promise.all(r.parts.map(async (p, i) => { nb.set(p.name, await ctx.decodeAudioData(await api.ambience.part(cb.pid(), r.id, i))); }));
+      if (ac.signal.aborted) return;
       stopAudio(); R = r; bufs = nb; stale = false;
-      renderedGain = new Map(items().map((it, i) => [nameOf(it, i), +(it.gain_db ?? 0)]));
+      const nms = namesList();
+      renderedGain = new Map(items().map((it, i) => [nms[i], +(it.gain_db ?? 0)]));
       if (autoMon) monitorDb = Math.max(-12, Math.min(48, -6 - (r.bed.peak_db ?? -60)));
       if (wasPlaying) play();
+    } catch (e) { if (!ac.signal.aborted) cb.toast(e.message, true); }
+    if (ac === renderAbort) { rendering = false; drawTransport(); drawMap(); drawParts(); }
+  }
+
+  async function playLayer(i, n) {
+    if (!P) return;
+    stopAudio(); cb.stopMain();
+    try {
+      let b = !stale && bufs.get(n);
+      if (!b) {
+        const r = await api.ambience.render(cb.pid(), { preset: P, layer: i, duration_s: dur, seed, start_s: cb.now() });
+        if (!r.parts.length) return cb.toast(`"${n}" produced no audio`, true);
+        const ctx = await cb.ctx();
+        if (ctx.state === 'suspended') await ctx.resume();
+        b = await ctx.decodeAudioData(await api.ambience.part(cb.pid(), r.id, 0));
+      }
+      const ctx = await cb.ctx();
+      if (ctx.state === 'suspended') await ctx.resume();
+      const mon = ctx.createGain(), s = ctx.createBufferSource();
+      mon.gain.value = undb(monitorDb ?? 0); mon.connect(ctx.destination);
+      s.buffer = b; s.loop = loop; s.connect(mon);
+      const at = ctx.currentTime + 0.03; s.start(at);
+      s.onended = () => { if (nodes && nodes.src[0] === s && !loop) stopAudio(); };
+      nodes = { src: [s], gains: new Map([[n, mon]]), mon }; t0 = at; drawTransport(); tickHead();
     } catch (e) { cb.toast(e.message, true); }
-    rendering = false; drawTransport(); drawMap(); drawParts();
   }
 
   // ------------------------------------------------------------------ sound: every part through its own gain
-  function stopAudio() { if (nodes) { for (const n of nodes.src) { try { n.stop(); } catch { /* */ } } nodes = null; } drawTransport(); }
+  function stopAudio() {
+    if (filePlaying) { try { filePlaying.stop(); } catch { /* */ } filePlaying = null; }
+    if (nodes) { for (const n of nodes.src) { try { n.stop(); } catch { /* */ } } nodes = null; }
+    drawTransport();
+  }
   async function play() {
-    if (!R || !bufs.size) { await render(); if (!R) return; }
+    if (!R || !bufs.size) { await render(); if (!R || !bufs.size) return; }
     stopAudio(); cb.stopMain();
-    const ctx = await cb.ctx(), mon = ctx.createGain(), src = [], gains = new Map();
+    const ctx = await cb.ctx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    const mon = ctx.createGain(), src = [], gains = new Map();
     mon.connect(ctx.destination);
     const at = ctx.currentTime + 0.05;
     for (const [name, b] of bufs) {
       const s = ctx.createBufferSource(), g = ctx.createGain();
       s.buffer = b; s.loop = loop; s.connect(g); g.connect(mon); s.start(at); src.push(s); gains.set(name, g);
     }
-    src[0].onended = () => { if (nodes && nodes.src === src && !loop) stopAudio(); };
+    if (src.length) src[0].onended = () => { if (nodes && nodes.src === src && !loop) stopAudio(); };
     nodes = { src, gains, mon }; t0 = at; applyGains(); drawTransport(); tickHead();
   }
   function applyGains() {
@@ -323,6 +367,7 @@ export function createAmbienceDesigner(cb) {
       return h('div', { class: `ad-row${i === sel_ ? ' on' : ''}`, onclick: (e) => { if (e.target.closest('button,input')) return; sel_ = i; drawParts(); drawMap(); drawRight(); } },
         h('i', { class: 'ad-sw', style: `background:${colorOf(i)}` }),
         h('div', { class: 'ad-nm' }, h('b', {}, n), h('span', { class: 'sub' }, kindTxt)),
+        h('button', { class: 'ad-ms', title: 'Play this single layer alone', onclick: () => playLayer(i, n) }, '▶'),
         h('button', { class: `ad-ms${mutes.has(n) ? ' on' : ''}`, title: 'Mute', onclick: () => { mutes.has(n) ? mutes.delete(n) : mutes.add(n); applyGains(); drawParts(); drawMap(); } }, 'M'),
         h('button', { class: `ad-ms${solo === n ? ' on solo' : ''}`, title: 'Solo', onclick: () => { solo = solo === n ? null : n; applyGains(); drawParts(); drawMap(); } }, 'S'),
         g, gl, wave,

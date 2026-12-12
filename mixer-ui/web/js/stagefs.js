@@ -56,7 +56,7 @@ export function createStageFullscreen({ wrap, stageEl, cardsEl, backBtn, fsBtn, 
   const lvlVal = h('span', { class: 'mono sub', style: 'width:46px;text-align:right' }, '0.0 dB');
   const lvlInp = h('input', { type: 'range', min: -24, max: 12, step: 0.2, value: 0 });
   const distVal = h('span', { class: 'mono sub', style: 'width:46px;text-align:right' }, '2.0 m');
-  const distInp = h('input', { type: 'range', min: 0.4, max: 14, step: 0.1, value: 2 });
+  const distInp = h('input', { type: 'range', min: 0.5, max: 14, step: 0.1, value: 2 });
   const partCtls = h('div', { hidden: true },
     h('div', { class: 'fs-row' }, h('span', { class: 'sub', style: 'width:34px' }, 'Gain'), lvlInp, lvlVal),
     h('div', { class: 'fs-row', style: 'margin-top:4px' }, h('span', { class: 'sub', style: 'width:34px' }, 'Dist'), distInp, distVal));
@@ -66,7 +66,7 @@ export function createStageFullscreen({ wrap, stageEl, cardsEl, backBtn, fsBtn, 
   });
   distInp.addEventListener('input', () => {
     const v = Number(distInp.value); distVal.textContent = `${v.toFixed(1)} m`;
-    onTrackEdit({ distance_m: v });
+    onTrackEdit({ distance: v });
   });
   const cPart = makeCard('part', 'Selected Part', h('div', {}, partTitle, partCtls));
 
@@ -94,7 +94,7 @@ export function createStageFullscreen({ wrap, stageEl, cardsEl, backBtn, fsBtn, 
     if (trackInfo) {
       partTitle.textContent = `${trackInfo.name}${trackInfo.badge}`;
       partCtls.hidden = false;
-      const g = Number(trackInfo.gain_db || 0), d = Number(trackInfo.distance_m ?? 2);
+      const g = Number(trackInfo.gain_db || 0), d = Number(trackInfo.distance ?? 2);
       lvlInp.value = String(g); lvlVal.textContent = `${g.toFixed(1)} dB`;
       distInp.value = String(d); distVal.textContent = `${d.toFixed(1)} m`;
     } else {

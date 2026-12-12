@@ -339,7 +339,7 @@ export function createPianoRoll(el, cb) {
     else if (!ctrl && (k === 'v' || k === 'V')) { stop(); setTool('select'); }
     else if (!ctrl && (k === 'b' || k === 'B')) { stop(); setTool('draw'); }
     else if (!ctrl && (k === 'e' || k === 'E')) { stop(); setTool('erase'); }
-    else if (!ctrl && (k === '+' || k === '=' || k === '-')) { stop(); if (sel.size) setVel(sel, selected()[0].v + (k === '-' ? -8 : 8)); }
+    else if (!ctrl && (k === '+' || k === '=' || k === '-')) { stop(); if (sel.size) { const dv = k === '-' ? -8 : 8; const nxt = notes.map((n, i) => sel.has(i) ? Object.assign({}, n, { v: Math.max(1, Math.min(127, n.v + dv)) }) : n); cb.setNotes && cb.setNotes(nxt, 'velocity'); } }
     else if (k === 'Escape') { stop(); sel.clear(); draw(); }
   });
   cv.addEventListener('wheel', (ev) => {

@@ -39,11 +39,11 @@ export function createSfxDesigner(cb) {
     async show(arg) {
       await ensure();
       if (arg && arg.from && arg.from !== cur) await pick(arg.from);
-      else if (arg && arg.way) startNew(arg.way);
+      else if (arg && arg.way) await startNew(arg.way);
       draw();
     },
     hide() { stop(); },
-    revert() { if (saved != null) { P = JSON.parse(saved); name = cur; changed(true); } },
+    revert() { if (saved != null) { P = JSON.parse(saved); name = cur || name; fresh = !cur; changed(true); } },
     reset() { cat = null; pid = null; cur = null; P = null; saved = null; problems = []; buf = null; meta = null; },
     save,
     onKey(e) { if (e.code === 'Space') { e.preventDefault(); playing ? stop() : play(); } },
@@ -71,14 +71,14 @@ export function createSfxDesigner(cb) {
     try {
       const r = await api.presets.open(pid, 'sfx', n);
       P = r.preset; saved = JSON.stringify(P); cur = n; name = n; fresh = false; problems = r.problems || [];
-    } catch (e) { toast(e.message, true); }
+    } catch (e) { toast(e.message, true); return; }
     draw(); cb.update();
     if (live) hear();
   }
   async function startNew(way) {
     if (!(await leave())) return;
     stop(); buf = null; meta = null; err = '';
-    P = JSON.parse(JSON.stringify(cat.starters[way])); saved = null; cur = null; fresh = true; problems = [];
+    P = JSON.parse(JSON.stringify(cat.starters[way])); saved = JSON.stringify(P); cur = null; fresh = true; problems = [];
     let n = `my_${way}`, i = 2; while (cat.items.some((x) => x.name === n)) n = `my_${way}_${i++}`;
     name = n; draw(); cb.update(); if (live) hear();
   }
@@ -169,7 +169,7 @@ export function createSfxDesigner(cb) {
       return;
     }
     const nm = h('input', { class: 'pz-name', value: name, spellcheck: 'false', title: 'Save under this name (a new name makes a new preset)' });
-    nm.addEventListener('input', () => { name = nm.value.trim(); cb.update(); });
+    nm.addEventListener('input', () => { name = nm.value.trim(); changed(false); });
     nm.addEventListener('keydown', (e) => e.stopPropagation());
     const way = wayOf(P);
     const head = h('div', { class: 'pz-head' }, h('span', { class: 'pz-kind' }, 'sfx'), nm,
@@ -328,7 +328,7 @@ export function createSfxDesigner(cb) {
       h('div', { class: 'sx-row' }, h('b', {}, L.name || `${key.slice(0, -1)} ${i + 1}`),
         kinds ? sel(kinds, L.kind, (v) => { L.kind = v; changed(false); }) : '',
         h('label', {}, 'gain ', num(L.gain, 0, 4, 0.05, (v) => { if (v == null) delete L.gain; else L.gain = v; changed(false); })),
-        h('button', { class: 'ds-x', title: 'Duplicate', onclick: () => { S[key].splice(i + 1, 0, JSON.parse(JSON.stringify(L))); changed(true); } }, '⧉'),
+        h('button', { class: 'ds-x', title: 'Duplicate', onclick: () => { const c = JSON.parse(JSON.stringify(L)); if (c.name) c.name += '_2'; S[key].splice(i + 1, 0, c); changed(true); } }, '⧉'),
         h('button', { class: 'ds-x', title: 'Remove', onclick: () => { S[key].splice(i, 1); changed(true); } }, '✕')),
       treeForm(L, { onChange: () => changed(false), skip: new Set(['kind', 'gain', 'name']), openDepth: 1 })));
     const add = h('button', { class: 'ds-x', onclick: () => {
@@ -394,7 +394,7 @@ export function createSfxDesigner(cb) {
     const lo = Math.log(30), hi = Math.log(sr / 2), db = new Float32Array(W);
     for (let px = 0; px < W; px++) {           // one bin per pixel, read straight from a DFT at that frequency
       const f = Math.exp(lo + (hi - lo) * px / (W - 1)), w = 2 * Math.PI * f / sr;
-      let re = 0, im = 0; for (let i = 0; i < N; i += 2) { re += x[i] * Math.cos(w * i); im -= x[i] * Math.sin(w * i); }
+      let re = 0, im = 0; for (let i = 0; i < N; i++) { re += x[i] * Math.cos(w * i); im -= x[i] * Math.sin(w * i); }
       db[px] = 20 * Math.log10(Math.hypot(re, im) + 1e-9);
     }
     const top = Math.max(...db);

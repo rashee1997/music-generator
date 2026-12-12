@@ -30,7 +30,13 @@ export function createPresetsView(cb) {
     dirty: () => P != null && (JSON.stringify(P) !== saved || (cur && name !== cur.name)),
     isNew: () => false,
     status: () => ({ problems: problems.length }),
-    async show(arg) { await ensure(); if (arg && arg.kind) { kind = arg.kind; if (arg.name) await pick(arg.kind, arg.name); } draw(); },
+    async show(arg) {
+      await ensure();
+      if (arg && arg.kind) {
+        if (arg.name) await pick(arg.kind, arg.name);
+        else { kind = arg.kind; draw(); }
+      } else draw();
+    },
     hide() { stop(); },
     revert() { if (saved != null) { P = JSON.parse(saved); name = cur.name; changed(true); } },
     reset() { cat = null; pid = null; cur = null; P = null; saved = null; problems = []; lastBuf = null; },
@@ -50,6 +56,8 @@ export function createPresetsView(cb) {
       if (r === 'stay' || r == null) return;
       if (r === 'save' && !(await save())) return;
     }
+    if (abort) { abort.abort(); abort = null; }
+    busy = false;
     stop(); lastBuf = null; lastMeta = null; err = ''; raw = false;
     try {
       cur = await api.presets.open(pid, k, n);
@@ -101,10 +109,12 @@ export function createPresetsView(cb) {
       busy = false; err = e.message; drawRight();
     }
   }
-  function play() {
+  async function play() {
     if (!lastBuf) { hear(); return; }
     stop(); cb.stopMain();
-    const ctx = cb.ctx(), s = ctx.createBufferSource();
+    const ctx = cb.ctx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    const s = ctx.createBufferSource();
     s.buffer = lastBuf; s.connect(ctx.destination); s.start();
     s.onended = () => { if (playing === s) { playing = null; drawPlay(); } };
     playing = s; drawPlay();
@@ -141,8 +151,9 @@ export function createPresetsView(cb) {
     }
     drawList();
     const k = cat.kinds[kind];
+    const hadFocus = document.activeElement === search;
     left.replaceChildren(search, kinds, k && k.read_only && !q ? h('div', { class: 'note' }, k.read_only) : '', list);
-    if (q && document.activeElement !== search) { search.focus(); search.setSelectionRange(q.length, q.length); }
+    if (hadFocus && q) { search.focus(); search.setSelectionRange(q.length, q.length); }
     const on = list.querySelector('.rd-item.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
 
@@ -150,7 +161,7 @@ export function createPresetsView(cb) {
     if (!cur || !P) { mid.replaceChildren(h('div', { class: 'note' }, 'Choose a preset on the left: every kind of the engine is here.')); return; }
     const ro = !!cur.read_only;
     const nm = h('input', { class: 'pz-name', value: name, spellcheck: 'false', disabled: ro || undefined, title: 'Save under this name (a new name makes a new preset)' });
-    nm.addEventListener('input', () => { name = nm.value.trim(); cb.update(); });
+    nm.addEventListener('input', () => { name = nm.value.trim(); changed(false); });
     nm.addEventListener('keydown', (e) => e.stopPropagation());
     const head = h('div', { class: 'pz-head' },
       h('span', { class: 'pz-kind' }, cur.kind), nm,
@@ -168,7 +179,7 @@ export function createPresetsView(cb) {
     if (cur.kind !== 'instruments' || P.engine || cur.read_only) return '';
     const gm = h('select', {}, ...['', ...cat.gm].map((x) => h('option', { value: x }, x || '(as the part names it)')));
     gm.value = P.instrument || P.gm || '';
-    gm.addEventListener('change', () => { const key = 'gm' in P && !('instrument' in P) ? 'gm' : 'instrument'; if (gm.value) P[key] = gm.value; else delete P[key]; changed(true); });
+    gm.addEventListener('change', () => { delete P.gm; if (gm.value) P.instrument = gm.value; else delete P.instrument; changed(true); });
     const bank = h('select', {}, ...['', ...cat.banks].map((x) => h('option', { value: x }, x || '(the default bank)')));
     bank.value = P.soundfont || '';
     bank.addEventListener('change', () => { if (bank.value) P.soundfont = bank.value; else delete P.soundfont; changed(true); });

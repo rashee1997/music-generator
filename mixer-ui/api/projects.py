@@ -109,6 +109,14 @@ def _entry(d, source):
                 has_telemetry=os.path.exists(os.path.join(stems, 'telemetry.json')))
 
 
+def opened_id():
+    for d in OPENED:
+        d = os.path.abspath(os.path.expanduser(d))
+        if is_project(d):
+            return project_id(d)
+    return None
+
+
 def list_projects():
     return [_entry(d, src) for d, src in _candidates()]
 

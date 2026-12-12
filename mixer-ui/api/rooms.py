@@ -382,7 +382,13 @@ def _signal(pdir, body, sr):
         info = sf.info(path)
         s0 = max(0.0, float(body.get('start_s') or 0.0))
         dur = min(MAX_AUDITION_S, max(0.5, float(body.get('length_s') or 6.0)))
-        y, fs = sf.read(path, start=int(s0 * info.samplerate), stop=int((s0 + dur) * info.samplerate), dtype='float32', always_2d=True)
+        start_f = int(s0 * info.samplerate)
+        if start_f >= info.frames:
+            start_f = 0
+        y, fs = sf.read(path, start=start_f, stop=int(start_f + dur * info.samplerate), dtype='float32', always_2d=True)
+        if not len(y):
+            y = np.zeros((int(0.5 * sr), 2), dtype=np.float32)
+            fs = sr
         if fs != sr:
             from scipy.signal import resample_poly
             y = resample_poly(y, sr, fs, axis=0).astype(np.float32)

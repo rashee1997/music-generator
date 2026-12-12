@@ -45,7 +45,7 @@ export function createStudio(views, opts = {}) {
     state.textContent = !t ? '' : d ? '● Unsaved changes' : fresh ? '○ Not in the project yet' : '✓ Saved';
     if (s.problems) state.textContent += ` · ${s.problems} problem${s.problems > 1 ? 's' : ''}`;
     else if (s.warnings) state.textContent += ` · ${s.warnings} warning${s.warnings > 1 ? 's' : ''}`;
-    saveBtn.disabled = saving || !t || !(d || fresh);
+    saveBtn.disabled = saving || !t || !(d || fresh) || (s.problems > 0);
     saveBtn.textContent = saving ? 'Saving…' : 'Save';
     revertBtn.disabled = !d;
     document.title = `${d ? '● ' : ''}${v.label} — Mixer`;
@@ -73,7 +73,7 @@ export function createStudio(views, opts = {}) {
 
   async function go(id, arg) {
     if (!views[id]) return;
-    if (id !== cur && !(await guard('Leave it anyway?'))) return;
+    if ((id !== cur || arg) && !(await guard('Leave it anyway?'))) return;
     if (cur && cur !== id) { views[cur].hide(); views[cur].el.hidden = true; }
     if (!open) {
       open = true; root.hidden = false; document.body.classList.add('studio-open');
@@ -88,7 +88,7 @@ export function createStudio(views, opts = {}) {
   async function close(fromHistory) {
     if (!open) return true;
     if (!(await guard('Go back to the mix anyway?'))) { if (fromHistory) history.pushState({ studio: cur }, '', location.href); return false; }
-    views[cur].hide(); views[cur].el.hidden = true;
+    views[cur].hide(); views[cur].el.hidden = true; cur = null;
     open = false; root.hidden = true; document.body.classList.remove('studio-open'); document.title = 'Mixer — music-generator';
     if (!fromHistory && history.state && history.state.studio) history.back();
     if (opts.onClose) opts.onClose();
@@ -105,7 +105,7 @@ export function createStudio(views, opts = {}) {
   window.addEventListener('popstate', () => { if (open) close(true); });
   window.addEventListener('keydown', (e) => {
     if (!open || document.querySelector('dialog[open]')) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopImmediatePropagation(); doSave(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopImmediatePropagation(); if (!saveBtn.disabled) doSave(); return; }
     const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
     if (e.key === 'Escape' && !typing) { e.preventDefault(); close(false); return; }
     if (!typing && views[cur].onKey) views[cur].onKey(e);

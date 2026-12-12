@@ -27,9 +27,9 @@ export function createProjectView(cb) {
     status: () => ({ problems: problems.filter((p) => p.level !== 'WARN').length, warnings: problems.filter((p) => p.level === 'WARN').length }),
     async show(arg) {
       await ensure();
-      if (arg && arg.kind && (!cur || cur.kind !== arg.kind)) {
+      if (arg && arg.kind && (!cur || cur.kind !== arg.kind || (arg.file && arg.file !== cur.file))) {
         const k = list.kinds.find((x) => x.kind === arg.kind);
-        if (arg.kind !== SPATIAL && k && !k.files.length) { if (!cur) await pick({ kind: SPATIAL }); else draw(); return; }
+        if (arg.kind !== SPATIAL && k && !k.files.length) { cur = { kind: arg.kind, file: null }; data = null; saved = null; draw(); return; }
         await pick(arg);
       } else if (!cur) await pick({ kind: SPATIAL });
       else draw();
@@ -73,7 +73,8 @@ export function createProjectView(cb) {
     if (!cur || data == null) return false;
     try {
       if (cur.kind === SPATIAL) {
-        const body = { immersive: data.immersive };
+        const body = {};
+        if (meta && meta.mix_preset) body.immersive = data.immersive;
         if (JSON.stringify(data.targets) !== JSON.stringify(meta.requested ?? null)) body.targets = data.targets;
         const r = await api.spatialSave(pid, body);
         problems = r.problems.map((t) => ({ level: /check could not run/.test(t) ? 'FAIL' : 'WARN', text: t }));
@@ -206,7 +207,7 @@ export function createProjectView(cb) {
       card('Placement engine', [
         C('Immersive placement (height, ambisonic bus)', 'enabled'),
         S('Engine', 'engine'), N('Ambisonic order', 'order', { step: 1 }),
-        S('Stereo decode', 'stereo_decode'), S('Speaker decoder', 'decoder'),
+        S('Stereo decode', 'stereo_decode'), S('Stereo layout', 'stereo_layout'), S('Speaker decoder', 'decoder'),
         N('Max elevation', 'max_elevation', { unit: '°' }), N('Lifted tracks at least', 'min_height_tracks', { step: 1 })]),
       card('Headphones (binaural)', [
         S('Head set (HRTF)', 'hrtf.dataset', heads), C('Symmetrise the head set (a centre stays centred)', 'hrtf.symmetrise'),

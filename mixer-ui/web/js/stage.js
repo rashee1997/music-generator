@@ -318,7 +318,7 @@ function threeStage(THREE, el, cb) {
     pick(ev);
     if (ev.button === 2 || ev.button === 1) { drag = { orbit: true, x: ev.clientX, y: ev.clientY }; dom.setPointerCapture(ev.pointerId); return; }
     const hit = ray.intersectObjects(balls())[0];
-    if (!hit) { cb.onSelect && cb.onSelect(null); drag = { orbit: true, x: ev.clientX, y: ev.clientY, maybe: true }; dom.setPointerCapture(ev.pointerId); return; }
+    if (!hit) { drag = { orbit: true, x: ev.clientX, y: ev.clientY, maybe: true, moved: false }; dom.setPointerCapture(ev.pointerId); return; }
     const t = hit.object.userData.track;
     cb.onSelect && cb.onSelect(t);
     drag = { t, y: ev.clientY, plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -hit.object.position.y), h: hit.object.position.y };
@@ -331,6 +331,7 @@ function threeStage(THREE, el, cb) {
       return;
     }
     if (drag.orbit) {
+      if (Math.abs(ev.clientX - drag.x) > 2 || Math.abs(ev.clientY - drag.y) > 2) drag.moved = true;
       orbit.yaw -= (ev.clientX - drag.x) * 0.006; orbit.pitch = Math.max(0.05, Math.min(1.5, orbit.pitch + (ev.clientY - drag.y) * 0.006));
       drag.x = ev.clientX; drag.y = ev.clientY; view = null; syncHud(); place(); return;
     }
@@ -410,7 +411,7 @@ function flatStage(el, cb) {
     g.setLineDash([]);
     for (const t of tracks) {
       const s = valuesOf(t) || {}, [x, y] = xy(s);
-      const lv = levels.get(t.name) ?? -60, rad = (6 + Math.max(0, (lv + 60) / 4) + (s.elevation ?? 0) / 10) * dpr;
+      const lv = levels.get(t.name) ?? -60, rad = Math.max(2 * dpr, (6 + Math.max(0, (lv + 60) / 4) + (s.elevation ?? 0) / 10) * dpr);
       g.globalAlpha = t._mute ? 0.3 : focus && !focus.has(t.name) ? 0.15 : 1; g.fillStyle = colorOf(t); g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
       if (t.name === selected) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; }
       g.fillStyle = '#e8ecf7'; g.fillText(t.name + ((s.elevation ?? 0) ? ` ↑${s.elevation}°` : ''), x + rad + 2, y + 4);
@@ -436,7 +437,7 @@ function flatStage(el, cb) {
   c.addEventListener('pointerup', () => { if (drag) cb.onCommit && cb.onCommit(drag.t); drag = null; });
   function resize() { const dpr = window.devicePixelRatio || 1; c.width = el.clientWidth * dpr; c.height = el.clientHeight * dpr; c.style.width = '100%'; c.style.height = '100%'; draw(); }
   new ResizeObserver(resize).observe(el); resize();
-  (function loop() { draw(); requestAnimationFrame(loop); })();
+  (function loop() { if (el.offsetParent !== null) draw(); requestAnimationFrame(loop); })();
   return {
     kind: 'flat',
     setData: (tr, v, col) => { tracks = tr; valuesOf = v; colorOf = col; },

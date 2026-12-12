@@ -40,7 +40,7 @@ export function createVocalDesigner(cb) {
     async show(arg) { await ensure(); if (arg && arg.from && arg.from !== openedAs) await begin({ from: arg.from }, true); drawAll(); },
     hide() { stop(); },
     revert() { if (saved) { P = JSON.parse(saved); cache.clear(); drawAll(); recheck(); } },
-    reset() { cat = null; V = null; P = null; saved = null; openedAs = null; chk = null; cache.clear(); },
+    reset() { stop(); cat = null; V = null; P = null; saved = null; openedAs = null; chk = null; cache.clear(); },
     save,
     onKey(e) { if (e.code === 'Space') { e.preventDefault(); playing ? stop() : hear(); } },
   };
@@ -219,7 +219,7 @@ export function createVocalDesigner(cb) {
       kids.push(h('div', { class: 'ad-pf' }, f, reset));
     }
     const set = Object.keys(own).filter((k) => !(k in D));
-    if (set.length) kids.push(h('div', { class: 'ds-h' }, 'Other keys'), treeForm(Object.fromEntries(set.map((k) => [k, own[k]])), { onChange: () => changed(), noAdd: true }));
+    if (set.length) kids.push(h('div', { class: 'ds-h' }, 'Other keys'), treeForm(own, { skip: new Set(Object.keys(D)), onChange: () => changed(), noAdd: true }));
     const n = Object.keys(own).length;
     return card(sec[0].toUpperCase() + sec.slice(1).replace('_', ' '), kids, { closed: !['source', 'vibrato', 'ensemble'].includes(sec), badge: n ? `${n} set` : '' });
   }
@@ -293,7 +293,7 @@ export function createVocalDesigner(cb) {
       saved = JSON.stringify(P); openedAs = P.name; isNew = false;
       cb.toast(`Saved ${r.written.join(', ')}${r.note ? ` — ${r.note}` : ''}`);
       cat = null; await ensure(); drawLeft(); cb.update();
-      await cb.onSaved(r, body);
+      await cb.onSaved(r, body.assign || body.add_track ? body : { assign: P.name });
       return true;
     } catch (e) {
       if (/exists in this project/.test(e.message)) {

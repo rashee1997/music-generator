@@ -114,6 +114,9 @@ def generate(pid, body):
             import theory
             key = str(body.get('key') or score.get('key') or 'C')
             mode = str(body.get('mode') or score.get('mode') or 'minor')
+            if ' ' in key and not body.get('mode'):
+                parts_k = key.split(None, 1)
+                key, mode = parts_k[0], parts_k[1].lower().replace(' ', '_')
             key_obj = theory.Key(key, mode)
             ts = score.get('ts') or [4, 4]
             bb = float(body.get('bb') or (ts[0] * 4.0 / ts[1] if isinstance(ts, list) and len(ts) == 2 else 4.0))
@@ -180,8 +183,8 @@ def generate(pid, body):
                     chords = [x.strip() for x in chords.replace(',', ' ').split() if x.strip()]
                 else:
                     chords = None
-                line = counterpoint.make_counterline(melody, key, chords_by_bar=chords, lo=lo, hi=hi, species=species, bb=bb)
-                chk = counterpoint.check(melody, line, species=species, key=key)
+                line = counterpoint.make_counterline(melody, key_obj, chords_by_bar=chords, lo=lo, hi=hi, species=species, bb=bb)
+                chk = counterpoint.check(melody, line, species=species, key=key_obj)
                 return dict(ok=True, kind=kind, candidates=[dict(
                     id='cp_0',
                     label=f'Species {species} counterline vs {tname}',
@@ -218,9 +221,10 @@ def audition(pid, body):
     notes = body.get('notes') or []
     if not notes:
         raise ValueError('no notes to audition')
-    inst = str(body.get('instrument') or 'acoustic_grand_piano')
+    inst = str(body.get('instrument') or 'piano')
     role = str(body.get('role') or 'melody')
     with ENGINE_LOCK:
+        import numpy as np
         import presets
         import render_natural as rn
         import soundbank
@@ -237,9 +241,17 @@ def audition(pid, body):
             shifted = [dict(n, t=round(float(n.get('t', 0.0)) - t0, 4)) for n in notes]
             tm = tempo_map_for({'bpm': bpm, 'ts': list(ts), 'tracks': []})
             tr = dict(name='audition', instrument=inst, role=role, notes=shifted)
+            if isinstance(body.get('sfz'), dict):
+                tr['sfz'] = body['sfz']
             audio = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, ts, float(score.get('swing') or 0.5))
+            y = np.asarray(audio, dtype=np.float32)
+            if y.ndim == 2 and y.shape[0] in (1, 2) and y.shape[1] > 2:
+                y = y.T
+            pk = float(np.max(np.abs(y))) if y.size else 0.0
+            if pk > 0.98:
+                y = y * (0.98 / pk)
             buf = io.BytesIO()
-            sf.write(buf, audio, rn.SR, format='WAV', subtype='PCM_16')
+            sf.write(buf, y, rn.SR, format='WAV', subtype='PCM_16')
             return buf.getvalue()
         finally:
             presets.reset_projects()

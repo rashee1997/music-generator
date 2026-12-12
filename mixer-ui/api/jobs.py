@@ -51,8 +51,12 @@ def start_render(pid, payload):
     JOBS[job_id] = dict(id=job_id, project=name, path=pdir, cmd=cmd, state='running', returncode=None, log=[], started=time.time())
 
     def telemetry():
-        import stem_telemetry
-        stem_telemetry.build(pdir)
+        with ENGINE_LOCK:
+            import presets
+            presets.reset_projects()
+            presets.add_project(pdir)
+            import stem_telemetry
+            stem_telemetry.build(pdir)
     threading.Thread(target=_run_job, args=(job_id, cmd, ROOT, telemetry), daemon=True).start()
     return JOBS[job_id]
 
@@ -159,7 +163,10 @@ def save_sidecar(pid, kind, data):
     pdir = project_dir(pid)
     if kind not in ('automation', 'clip_fades'):
         raise ValueError('unknown sidecar')
+    if not isinstance(data, dict):
+        raise ValueError('sidecar data must be a JSON object')
     path = os.path.join(pdir, kind + '.json')
-    with open(path, 'w', encoding='utf-8') as fh:
-        json.dump(data, fh, indent=2, ensure_ascii=False)
+    with ENGINE_LOCK:
+        with open(path, 'w', encoding='utf-8') as fh:
+            json.dump(data, fh, indent=2, ensure_ascii=False)
     return dict(file=_show(path, pdir), ok=True, kind=kind)

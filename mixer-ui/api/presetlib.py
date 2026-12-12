@@ -116,9 +116,12 @@ def open_preset(pid, kind, name):
         p = presets.load(kind).get(name)
         if p is None:
             raise KeyError(f'no {kind} preset {name!r}')
+        designer = DESIGNER.get(kind)
+        if kind == 'instruments' and isinstance(p, dict) and p.get('engine') == 'instrument/2':
+            designer = 'instrument'
         return dict(kind=kind, name=name, origin=_origin(p, pdir), source=_show(p.get('_source'), pdir),
                     preset=_clean(p), problems=presets.preset_problems(kind, name, p), read_only=READ_ONLY.get(kind),
-                    preview=PREVIEW.get(kind), designer=DESIGNER.get(kind))
+                    preview=PREVIEW.get(kind), designer=designer)
     return _with(pdir, run)
 
 
@@ -177,7 +180,7 @@ def save(pid, body):
     with ENGINE_LOCK:
         saved = backup(pdir, [path])
         _write_json(path, dict(_clean(preset), name=name))
-    return dict(ok=True, kind=kind, name=name, file=_show(path, pdir), backup=saved, problems=probs)
+    return dict(ok=True, kind=kind, name=name, file=_show(path, pdir).replace('\\', '/'), backup=saved, problems=probs)
 
 
 # ------------------------------------------------------------------------------------------------ preview

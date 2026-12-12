@@ -81,7 +81,7 @@ export function createMicPanel(cb) {
     const setups = Object.keys(i.setups || {});
     const top = h('div', { class: 'ds-row' },
       h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: b.enabled !== false, onchange: (e) => { b.enabled = e.target.checked; st.dirty = true; draw(); } }), 'on'),
-      h('label', { class: 'ds-f' }, 'Setup', h('select', { onchange: (e) => { const s = i.setups[e.target.value]; if (s) { Object.assign(b, clone(s), { setup: undefined }); delete b.setup; delete b.character; st.sel = 0; st.dirty = true; draw(); } } },
+      h('label', { class: 'ds-f' }, 'Setup', h('select', { onchange: (e) => { const s = i.setups[e.target.value]; if (s) { delete b.align_to; delete b.space; delete b.room_db; Object.assign(b, clone(s)); delete b.setup; delete b.character; st.sel = 0; st.dirty = true; draw(); } } },
         h('option', { value: '' }, '— load a setup —'), ...setups.map((n) => h('option', { value: n, title: i.setups[n].character || '' }, n.replace(/_/g, ' '))))),
       h('label', { class: 'ds-f' }, 'Space', h('select', { onchange: (e) => { b.space = e.target.value; st.dirty = true; } }, ...(i.spaces || []).map((s) => h('option', { value: s, selected: (b.space || 'hall') === s }, s.replace(/_/g, ' '))))),
       h('label', { class: 'ds-f' }, 'Align to', h('select', { title: 'Nearer microphones are delayed to arrive with this one', onchange: (e) => { b.align_to = e.target.value; st.dirty = true; } },
@@ -108,15 +108,20 @@ export function createMicPanel(cb) {
 
   async function hear() {
     if (!st.seg) return;
+    const myTrack = st.track && st.track.name;
     st.busy = true; st.err = ''; draw();
     try {
-      const wav = await api.fx.micPreview(cb.pid(), { track: st.track.name, mic_array: st.block, start_s: st.seg.a, end_s: Math.min(st.seg.b, st.seg.a + 15) });
-      const buf = await cb.ctx().decodeAudioData(wav);
+      const wav = await api.fx.micPreview(cb.pid(), { track: myTrack, mic_array: st.block, start_s: st.seg.a, end_s: Math.min(st.seg.b, st.seg.a + 15) });
+      if (!st.track || st.track.name !== myTrack) return;
+      const ctx = cb.ctx();
+      if (ctx.state === 'suspended') await ctx.resume();
+      const buf = await ctx.decodeAudioData(wav);
+      if (!st.track || st.track.name !== myTrack) return;
       stop(); cb.stopMain && cb.stopMain();
-      const s = cb.ctx().createBufferSource(); s.buffer = buf; s.connect(cb.ctx().destination); s.start();
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start();
       s.onended = () => { if (st.src === s) { st.src = null; draw(); } };
       st.src = s;
-    } catch (e) { st.err = String(e.message || e); }
+    } catch (e) { if (st.track && st.track.name === myTrack) st.err = String(e.message || e); }
     st.busy = false; draw();
   }
   function stop() { if (st.src) { const s = st.src; st.src = null; s.onended = null; try { s.stop(); } catch { /* ended */ } } }

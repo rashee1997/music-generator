@@ -16,6 +16,7 @@ export function h(tag, attrs = {}, ...kids) {
     if (k === 'class') e.className = v;
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (k === 'style') e.style.cssText = v;
+    else if (k === 'value' && tag === 'textarea') e.value = v ?? '';
     else if (v === true) e.setAttribute(k, '');
     else if (v !== false && v != null) e.setAttribute(k, v);
   }
@@ -53,8 +54,8 @@ export function renderTrack(el, o) {
       h('button', { class: t._solo ? 'on' : '', title: 'Solo (preview only)', onclick: () => o.onSolo() }, 'S')),
     h('div', { class: 'note' }, p.character || '', h('br'), h('i', {}, where)));
 
-  const sp = v.spatial || {};
-  const setSp = (k) => (x) => o.onChange({ spatial: Object.assign({}, v.spatial, { [k]: x }) }, { rebuild: true });
+  const sp = Object.assign({}, v.spatial || {});
+  const setSp = (k) => (x) => { sp[k] = x; o.onChange({ spatial: Object.assign({}, sp) }, { rebuild: true }); };
   const moving = !!t.motion;
   el.append(h('details', { open: true }, h('summary', {}, 'Level and place'),
     moving ? h('div', { class: 'note' }, (t.preset || {}).kind === 'hybrids'
@@ -68,7 +69,7 @@ export function renderTrack(el, o) {
     slider('Distance', sp.distance ?? 1.5, 0.5, 12, 0.1, 'm', setSp('distance'), o.onCommit, 'spatial.distance: further is quieter, darker and wetter (the engine\'s distance law)'),
     h('label', { class: 'ctl', title: 'Override sf2_dry (100% room send) vs recorded_wet (scaled by 1 - input_dryness)' },
       h('span', { class: 'lbl' }, 'Room profile'),
-      h('select', { onchange: (e) => { const val = e.target.value; o.onChange({ library_profile: val, ...(val === 'sf2_dry' ? { input_dryness: 0 } : val === 'recorded_wet' ? { input_dryness: 0.75 } : {}) }, { light: true }); o.onCommit && o.onCommit(); } },
+      h('select', { onchange: (e) => { const val = e.target.value; o.onChange({ library_profile: val, ...(val === 'sf2_dry' ? { input_dryness: 0 } : val === 'recorded_wet' ? { input_dryness: 0.75 } : {}) }, { light: true, rerender: true }); o.onCommit && o.onCommit(); } },
         ...[['auto', `auto (${t.library_profile || 'sf2_dry'})`], ['sf2_dry', 'sf2_dry (dry sample, 100% room)'], ['recorded_wet', 'recorded_wet (carries own room)']].map(([val, lbl]) => h('option', { value: val, selected: (v.library_profile || 'auto') === val }, lbl)))),
     slider('Input dryness', v.input_dryness ?? 0, 0, 1, 0.05, '', (x) => o.onChange({ input_dryness: x }, { light: true }), o.onCommit, '0 = dry sample (full room send), 0.75 = recorded wet (25% room send)')));
 
@@ -97,12 +98,12 @@ function movementSection(o) {
   const mode = traj.mode || (m && m.mode) || 'static';
   const keys = m ? editedKeys(m, v.keys) : [];
   const route = (o.session.space || {}).route || {};
-  const setTraj = (patch) => {
-    const next = Object.assign({ mode }, traj, patch);
-    o.onChange({ trajectory: next }, { rebuild: true });
+  const setTraj = (patch, extra = {}) => {
+    Object.assign(traj, patch);
+    o.onChange({ trajectory: Object.assign({ mode }, traj) }, Object.assign({ rebuild: true }, extra));
   };
   const modeSel = h('select', {
-    onchange: (e) => setTraj({ mode: e.target.value }),
+    onchange: (e) => { setTraj({ mode: e.target.value }, { rerender: true }); o.onCommit && o.onCommit(); },
   }, ...['static', 'line', 'sway', 'keyframes'].map((x) => h('option', { value: x, selected: mode === x }, x)));
 
   const box = h('details', { open: !!m || !!v.trajectory },
@@ -159,10 +160,10 @@ function humanizeSection(o) {
   const { track: t, values: v, session } = o;
   const opts = (session && session.humanize_options) || { presets: ['tight', 'natural', 'loose', 'rubato', 'punchy', 'bouncy'], pockets: [] };
   const hc = Object.assign({}, t.humanize_cfg || {}, v.humanize_cfg || {});
-  const setHC = (patch) => {
-    const next = Object.assign({}, hc, patch);
-    o.onChange({ humanize_cfg: next }, { light: true });
-    if (o.onCommit) o.onCommit();
+  const setHC = (patch, commitNow = true, extra = {}) => {
+    Object.assign(hc, patch);
+    o.onChange({ humanize_cfg: Object.assign({}, hc) }, Object.assign({ light: true }, extra));
+    if (commitNow && o.onCommit) o.onCommit();
   };
 
   const presetSel = h('select', { onchange: (e) => setHC({ humanize: e.target.value || null }) },
@@ -177,21 +178,21 @@ function humanizeSection(o) {
   const ensChk = h('input', {
     type: 'checkbox',
     checked: !!ens,
-    onchange: (e) => setHC({ ensemble: e.target.checked ? { players: 4, spread_cents: 8, spread_ms: 12, vel_spread: 8 } : null }),
+    onchange: (e) => setHC({ ensemble: e.target.checked ? { players: 4, spread_cents: 8, spread_ms: 12, vel_spread: 8 } : null }, true, { rerender: true }),
   });
 
   const box = h('details', {},
     h('summary', {}, `Humanize & Ensemble${hc.humanize ? ` · ${hc.humanize}` : ''}`),
     h('div', { class: 'note' }, 'Saved to the score track on Save; heard after Render.'),
     h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Preset'), presetSel),
-    slider('Swing', hc.swing ?? 0.5, 0.5, 0.75, 0.01, '', (x) => setHC({ swing: x }), o.onCommit, 'track.swing (0.5 = straight, 0.67 = triplet)'),
+    slider('Swing', hc.swing ?? 0.5, 0.5, 0.75, 0.01, '', (x) => setHC({ swing: x }, false), o.onCommit, 'track.swing (0.5 = straight, 0.67 = triplet)'),
     h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Pocket'), pocketSel),
     h('label', { class: 'row' }, coupChk, ' Ensemble phase coupling'),
     h('label', { class: 'row' }, ensChk, ' Section ensemble (multi-player)'),
   );
 
   if (ens) {
-    const setEns = (patch) => setHC({ ensemble: Object.assign({}, ens, patch) });
+    const setEns = (patch) => setHC({ ensemble: Object.assign({}, ens, patch) }, false);
     box.append(
       slider('Players', ens.players ?? 4, 2, 24, 1, '', (x) => setEns({ players: Math.round(x) }), o.onCommit),
       slider('Detune', ens.spread_cents ?? 8, 0, 40, 0.5, 'ct', (x) => setEns({ spread_cents: x }), o.onCommit),

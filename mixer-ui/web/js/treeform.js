@@ -14,7 +14,7 @@ export function parseVal(s) {
   return s;
 }
 const isPairs = (v) => Array.isArray(v) && v.length > 1 && v.every((p) => Array.isArray(p) && p.length === 2 && p.every((x) => typeof x === 'number'));
-const isNums = (v) => Array.isArray(v) && v.every((x) => typeof x === 'number');
+const isNums = (v) => Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'number');
 const isStrs = (v) => Array.isArray(v) && v.length && v.every((x) => typeof x === 'string');
 
 function spark(pairs) {

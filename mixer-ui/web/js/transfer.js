@@ -66,7 +66,21 @@ export async function importMidi(file, cb) {
   setBusy(null);
 }
 
-function grab(url) { const a = h('a', { href: url, download: '' }); document.body.append(a); a.click(); a.remove(); }
+async function grab(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      throw new Error(j.error || `${res.status} ${res.statusText}`);
+    }
+    const blob = await res.blob();
+    const cd = res.headers.get('Content-Disposition') || '';
+    const m = cd.match(/filename="([^"]+)"/);
+    const a = h('a', { href: URL.createObjectURL(blob), download: m ? m[1] : 'export' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { toast(e.message, true); }
+}
 
 export async function exportMenu(cb) {
   let f;

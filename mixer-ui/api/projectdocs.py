@@ -263,8 +263,8 @@ def doc_save(pid, body):
     if kind not in DOCS:
         raise KeyError(f'no document kind {kind!r}')
     with ENGINE_LOCK:
-        if body.get('create'):
-            name = str(body['create']).strip().lower().replace(' ', '_')
+        if 'create' in body:
+            name = str(body.get('create') or '').strip().lower().replace(' ', '_')
             if DOCS[kind].get('many'):
                 import re
                 if not re.match(r'^[a-z][a-z0-9_]{0,39}$', name):

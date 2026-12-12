@@ -271,6 +271,8 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query)
             if parts[1:] == ['projects']:
                 return self._send(200, projects.list_projects())
+            if parts[1:] == ['startup']:
+                return self._send(200, dict(opened_id=projects.opened_id()))
             if parts[1:] == ['fx-library']:
                 return self._send(200, session._fx_library())
             if parts[1:] == ['layouts']:
@@ -466,7 +468,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, compose_tools.insert_notes(pid, body))
             if act == 'notes-plan':
                 res = compose_tools.notes_plan_action(pid, body)
-                return self._send(200 if res.get('ok', True) or body.get('action') == 'check' else 400, res)
+                return self._send(200, res)
         return self._send(404, {'error': 'unknown route'})
 
 

@@ -139,7 +139,7 @@ def midi_inspect(pid, data, filename=''):
     import soundbank as sb
     score_path, _ = pick_score(pdir, None)
     parts = [t.get('name') for t in ((_load_json(score_path, {}) or {}).get('tracks') or []) if isinstance(t, dict)] if score_path else []
-    return dict(file=os.path.relpath(path, pdir), tpq=tpq, bpm=bpm, ts=ts, tracks=rows, parts=parts,
+    return dict(file=os.path.relpath(path, pdir).replace('\\', '/'), tpq=tpq, bpm=bpm, ts=ts, tracks=rows, parts=parts,
                 gm=sorted(set(sb.GM) | {'drums'}), roles=[r for r in roles.CANONICAL_ROLES if r not in ('environment', 'fx')],
                 thresholds={k: v.get('level', v.get('percent')) for k, v in em.thresholds()['thresholds'].items()})
 

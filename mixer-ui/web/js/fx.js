@@ -319,7 +319,9 @@ export function buildEffect(ctx, fx, library) {
     for (const [node, inside, outside] of [[dry.gain, 1 - mix, 1], [wetIn.gain, 1, 0], [wetOut.gain, mix, 0]]) {
       node.cancelScheduledValues(0);
       const isIn = pos >= start && pos < end;
-      node.setValueAtTime(isIn ? inside : outside, now);
+      const target = isIn ? inside : outside;
+      node.setValueAtTime(node.value, now);
+      node.linearRampToValueAtTime(target, now + Math.min(0.012, edge));
       if (pos < start) {
         node.setValueAtTime(outside, now + (start - pos));
         node.linearRampToValueAtTime(inside, now + (start - pos) + edge);

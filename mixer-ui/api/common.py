@@ -50,7 +50,7 @@ def _show(path, pdir=None):
     a = os.path.abspath(path)
     for base, prefix in ((pdir, ''), (ROOT, '')):
         if base and a.startswith(os.path.abspath(base) + os.sep):
-            return prefix + os.path.relpath(a, base)
+            return prefix + os.path.relpath(a, base).replace('\\', '/')
     return a
 
 

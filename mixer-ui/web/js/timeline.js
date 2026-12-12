@@ -608,8 +608,10 @@ export function createTimeline(wrap, cb) {
     if (!edrag) return;
     const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     if (edrag.kind === 'auto') {
-      edrag.pts[edrag.idx] = [+Math.max(0, T(x)).toFixed(3), edrag.valAt(y)];
+      const pt = [+Math.max(0, T(x)).toFixed(3), edrag.valAt(y)];
+      edrag.pts[edrag.idx] = pt;
       edrag.pts.sort((a, b) => a[0] - b[0]);
+      edrag.idx = edrag.pts.indexOf(pt);
       cb.onAutomationChange && cb.onAutomationChange(edrag.t.name, autoParam, edrag.pts, true);
       drawLanes();
       return;
@@ -739,7 +741,7 @@ export function createTimeline(wrap, cb) {
     const L = loop();
     if (L) { loopDiv.style.display = 'block'; loopDiv.style.left = `${gut + X(L.a)}px`; loopDiv.style.width = `${Math.max(1, X(L.b) - X(L.a))}px`; }
     else loopDiv.style.display = 'none';
-    if (loopOnVal() && L && L.b > L.a && now >= L.b - 0.02 && cb.onSeek) cb.onSeek(L.a, { scrub: true });
+    if (loopOnVal() && L && L.b > L.a && now >= L.b - 0.02 && cb.onSeek && window.__mixer && window.__mixer.audio && window.__mixer.audio.playing) cb.onSeek(L.a);
   }
   function drawMini() { drawMinimapMod(mini, S, view, span0(), loop(), [...((S && S.grid && S.grid.markers) || []), ...markStore.all()]); }
   function addMark(t) {
@@ -850,7 +852,7 @@ export function createTimeline(wrap, cb) {
     if (!ev.altKey) return;
     ev.stopImmediatePropagation();
     const r = ruler.getBoundingClientRect(), a = T(ev.clientX - r.left);
-    loopReg.set(a, a); loopReg.setOn(true);
+    loopReg.set(a, a); loopReg.setOn(true); loopBtn.classList.toggle('on', true);
     const mv = (e) => { loopReg.set(a, T(e.clientX - r.left)); draw(); };
     const up = (e) => { loopReg.set(a, T(e.clientX - r.left)); draw(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
@@ -887,7 +889,7 @@ export function createTimeline(wrap, cb) {
       updatePlayhead();
     },
     getLoop() { const L = loop(); return L && L.b > L.a ? { a: Math.min(L.a, L.b), b: Math.max(L.a, L.b) } : null; },
-    setLoop(l) { if (l) loopReg.set(l.a, l.b); else loopReg.clear(); draw(); },
+    setLoop(l) { if (l) { loopReg.set(l.a, l.b); loopReg.setOn(true); } else { loopReg.clear(); loopReg.setOn(false); } loopBtn.classList.toggle('on', !!l); draw(); },
     setSelected(n) {
       selected = n; refreshRows(); drawLanes();
       const i = S ? S.tracks.findIndex((t) => t.name === n) : -1;
@@ -899,6 +901,7 @@ export function createTimeline(wrap, cb) {
     refreshRows: () => { refreshRows(); drawLanes(); },
     // live meters in the part headers: levelOf(name) -> {rms, peak}; step/draw come from mixerview.js
     meters(levelOf, step, drawFn) {
+      if (root.offsetParent === null) return;
       const t = performance.now();
       for (const [n, x] of meters) { step(x.m, levelOf(n), t); drawFn(x.cv, x.m, false); }
     },

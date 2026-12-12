@@ -238,7 +238,17 @@ def audition(pid, body, want_meta=False):
     if kind not in KINDS:
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
     p = _clean(kind, body.get('preset'))
-    name = 'ui_audition_' + re.sub(r'[^a-z0-9_]', '', str(p.get('name') or 'x').lower())[:24]
+    orig_name = str(p.get('name') or '')
+    if kind == 'instrument' and not p.get('instrument') and not p.get('gm') and not isinstance(p.get('audio'), dict) and orig_name:
+        p['instrument'] = orig_name
+    if isinstance(p.get('audio'), dict) and isinstance(p['audio'].get('file'), str):
+        af = p['audio']['file']
+        if not os.path.isabs(af):
+            cand = os.path.join(pdir, af)
+            if os.path.exists(cand):
+                p = json.loads(json.dumps(p))
+                p['audio']['file'] = cand
+    name = 'ui_audition_' + re.sub(r'[^a-z0-9_]', '', orig_name.lower() or 'x')[:24]
     bpm = float(body.get('bpm') or 96)
     raw = body.get('notes') or [[0, 0.5, 60, 0.7], [0.5, 0.5, 64, 0.7], [1, 0.5, 67, 0.7], [1.5, 0.5, 72, 0.75], [2, 2, 60, 0.8]]
     if not isinstance(raw, list) or not raw or len(raw) > MAX_NOTES:
@@ -251,14 +261,28 @@ def audition(pid, body, want_meta=False):
         notes.append(dict(t=t, d=d, p=int(pitch), v=v))
     if max(n['t'] + n['d'] for n in notes) * 60.0 / bpm > MAX_SECONDS:
         raise ValueError(f'an audition is at most {MAX_SECONDS:.0f} s')
+    p_aud = json.loads(json.dumps(p))
+    if kind == 'hybrid':
+        if not p_aud.get('character'):
+            p_aud['character'] = 'audition draft instrument'
+        if not p_aud.get('sources'):
+            p_aud['sources'] = ['audition draft source']
+        for ly in p_aud.get('layers') or []:
+            if isinstance(ly, dict) and (not ly.get('why') or len(str(ly.get('why')).strip()) < 16):
+                ly['why'] = 'audition draft layer contribution'
+    elif kind == 'model':
+        if not p_aud.get('character'):
+            p_aud['character'] = 'audition draft instrument'
+        if not p_aud.get('sources'):
+            p_aud['sources'] = ['audition draft source']
     tmp = tempfile.mkdtemp(prefix='mixer_design_')
     try:
         os.makedirs(os.path.join(tmp, 'presets', KINDS[kind]))
         with open(os.path.join(tmp, 'presets', KINDS[kind], name + '.json'), 'w', encoding='utf-8') as fh:
-            json.dump(dict(p, name=name), fh)
+            json.dump(dict(p_aud, name=name), fh)
 
         def run():
-            bad = _engine_problems(kind, dict(p, name=name))
+            bad = _engine_problems(kind, dict(p_aud, name=name))
             if bad:
                 raise ValueError('the engine refuses this design: ' + '; '.join(bad[:4]))
             import render_natural as rn
@@ -293,6 +317,8 @@ def audition(pid, body, want_meta=False):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     y = np.asarray(y, dtype=np.float32)
+    if y.ndim == 2 and y.shape[0] in (1, 2) and y.shape[1] > 2:
+        y = y.T
     peak = float(np.max(np.abs(y))) if y.size else 0.0
     if peak > 0.98:                      # an audition is a listening level, not a mix level
         y = y * (0.98 / peak)
@@ -380,20 +406,12 @@ def save(pid, body):
     bdir = os.path.join(pdir, '.ui_backups', stamp)
     written = []
     score_path = None
+    score = None
     assign, add = body.get('assign'), body.get('add_track')
     if assign or add:
         score_path, _ = pick_score(pdir, body.get('score'))
         if not score_path:
             return dict(ok=False, problems=['the project has no score'])
-    for f in [path] + ([score_path] if score_path else []):
-        if os.path.exists(f):
-            dst = os.path.join(bdir, os.path.relpath(f, pdir))
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy2(f, dst)
-    _write_json(path, p)
-    written.append(_show(path, pdir))
-    note = ''
-    if score_path:
         score = _load_json(score_path, {}) or {}
         tracks = score.setdefault('tracks', [])
         inst = PREFIX[kind] + name
@@ -403,12 +421,27 @@ def save(pid, body):
                 return dict(ok=False, problems=[f'no part "{assign}" in the score'])
             if str(t.get('instrument', '')).startswith(('audio:', 'sfx:', 'env:')) or t.get('role') in ('drum', 'environment'):
                 return dict(ok=False, problems=[f'"{assign}" is a {t.get("instrument")} part: a pitched instrument cannot replace it'])
-            note = f'{assign}: {t.get("instrument")} -> {inst}'
-            t['instrument'] = inst
         if add:
             tn = str(add.get('name') or '')
             if not NAME.match(tn) or any(t.get('name') == tn for t in tracks):
                 return dict(ok=False, problems=[f'the new part needs a new name (lowercase, digits, _): "{tn}"'])
+    for f in [path] + ([score_path] if score_path else []):
+        if os.path.exists(f):
+            dst = os.path.join(bdir, os.path.relpath(f, pdir))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(f, dst)
+    _write_json(path, p)
+    written.append(_show(path, pdir))
+    note = ''
+    if score_path:
+        tracks = score.setdefault('tracks', [])
+        inst = PREFIX[kind] + name
+        if assign:
+            t = next((t for t in tracks if t.get('name') == assign), None)
+            note = f'{assign}: {t.get("instrument")} -> {inst}'
+            t['instrument'] = inst
+        if add:
+            tn = str(add.get('name') or '')
             import roles
             tracks.append(dict(name=tn, instrument=inst, role=roles.canonical(add.get('role') or 'melody'), notes=[]))
             note = f'new part {tn} on {inst}: write its notes in the Editor before a render'

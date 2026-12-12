@@ -30,7 +30,24 @@ export function createRoomDesigner(cb) {
   const src = { azimuth: 25, elevation: 0, distance: 4 };
   let useInScore = false, playing = null, sig = 'clap', send = 0.5, stemTrack = '', drag = null;
 
-  const geom = () => (P && P.reflections && P.reflections.geometry) || null;
+  const deepMerge = (base, ov) => {
+    const out = clone(base);
+    for (const [k, v] of Object.entries(ov || {})) {
+      if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) out[k] = deepMerge(out[k], v);
+      else out[k] = clone(v);
+    }
+    return out;
+  };
+  const effectivePreset = () => {
+    if (!P || focusScene == null || !P.scenes || !P.scenes[focusScene]) return P;
+    const ov = P.scenes[focusScene].space_overrides || {};
+    const merged = deepMerge(P, ov);
+    // hoa.HoaBus._states merges top-level geometry/late into reflections if placed at top level of space_overrides
+    if (ov.geometry) (merged.reflections || (merged.reflections = {})).geometry = deepMerge((P.reflections || {}).geometry || {}, ov.geometry);
+    if (ov.late) (merged.reflections || (merged.reflections = {})).late = deepMerge((P.reflections || {}).late || {}, ov.late);
+    return merged;
+  };
+  const geom = () => { const ep = effectivePreset(); return (ep && ep.reflections && ep.reflections.geometry) || null; };
   const view = {
     el, label: 'Room', noun: 'Room', hint: 'Design a space: its box, materials and decay, worked out and heard through the engine',
     title: () => (P ? P.name || 'new room' : ''),
@@ -46,7 +63,7 @@ export function createRoomDesigner(cb) {
     },
     hide() { stop(); },
     revert() { if (saved) { P = JSON.parse(saved); changed(true); } },
-    reset() { cat = null; P = null; saved = null; A = null; openedAs = null; },
+    reset() { stop(); cat = null; P = null; saved = null; A = null; openedAs = null; focusScene = null; sig = 'clap'; stemTrack = ''; },
     save,
     onKey(e) { if (e.code === 'Space') { e.preventDefault(); playing ? stop() : hear(); } },
   };
@@ -82,7 +99,7 @@ export function createRoomDesigner(cb) {
     if (!P) return;
     const my = ++seq; busy = true; drawSummary();
     try {
-      const r = await api.room.analyze(cb.pid(), { preset: P, source: src });
+      const r = await api.room.analyze(cb.pid(), { preset: effectivePreset(), source: src });
       if (my !== seq) return;
       A = r;
     } catch (e) { if (my === seq) A = { problems: [e.message], warnings: [] }; }
@@ -109,7 +126,7 @@ export function createRoomDesigner(cb) {
           if (!P) return;
           P.room = Object.assign({}, P.room || {}, { ir: { file: ir.file, source: "Conner's IR Library (MIT)" }, ...(ir.t30 ? { rt60: ir.t30 } : {}) });
           if (P.reflections) delete P.reflections.geometry;
-          drawAll(); schedule();
+          drawAll(); changed(true);
         },
       }, h('b', {}, ir.file.split('/').pop().replace(/\.wav$/i, '')),
       h('span', { class: 'sub' }, `${ir.category || ''} · T30 ${ir.t30 ?? '?'} s · ${ir.channels || 2}ch`))));
@@ -156,8 +173,22 @@ export function createRoomDesigner(cb) {
       h('button', { title: 'The same sound through the room as it was opened or last saved', disabled: !saved || undefined, onclick: () => hear(true) }, '▶ Saved (B)'),
       h('button', { onclick: stop }, '■'), hearInfo);
     const legend = h('div', { class: 'rd-legend' }, ...Object.entries(MAT_COLOR).filter(([k]) => k !== 'open').map(([k, c]) => h('span', {}, h('i', { style: `background:${c}` }), k)));
+    const scenesList = P.scenes || [];
+    const sceneBar = h('div', { class: 'rd-hear' },
+      h('b', {}, 'Scene'),
+      h('button', { class: `ds-x${focusScene == null ? ' on' : ''}`, onclick: () => { focusScene = null; drawAll(); analyze(); } }, 'Base room'),
+      ...scenesList.map((sc, idx) => h('button', {
+        class: `ds-x${focusScene === idx ? ' on' : ''}`,
+        onclick: () => { focusScene = idx; drawAll(); analyze(); },
+      }, `${idx + 1}: ${(sc.anchor && sc.anchor.section) || sc.label || `scene ${idx + 1}`}`)),
+      h('button', { class: 'ds-x', title: 'Add a dynamic room scene for a section', onclick: () => {
+        if (!P.scenes) P.scenes = [];
+        P.scenes.push({ anchor: { section: `scene_${P.scenes.length + 1}` }, transition_s: 2.0, space_overrides: { room: { rt60: (P.room || {}).rt60 || 1.2 } } });
+        focusScene = P.scenes.length - 1;
+        changed(true);
+      } }, '+ Add scene'));
     mid.replaceChildren(
-      note ? h('div', { class: 'ds-note' }, note) : '', summary, statusBox,
+      note ? h('div', { class: 'ds-note' }, note) : '', sceneBar, summary, statusBox,
       h('div', { class: 'rd-views' },
         h('div', { class: 'rd-vw' }, h('div', { class: 'rd-vt' }, 'Plan (from above)', h('span', { class: 'sub' }, ' drag the listener ◉, the source ●, the right and front walls')), plan),
         h('div', { class: 'rd-vw' }, h('div', { class: 'rd-vt' }, 'Section (from the side)', h('span', { class: 'sub' }, ' drag heights and the ceiling')), section)),
@@ -193,7 +224,7 @@ export function createRoomDesigner(cb) {
     statusBox.replaceChildren(
       ...A.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p)),
       ...A.warnings.map((w) => h('div', { class: 'ds-r' }, '⚠ ', w, /declares .* but Eyring/.test(w) && (A.geometry || {}).eyring_mid
-        ? h('button', { class: 'ds-x', title: 'Write the Eyring decay into room.rt60', onclick: () => { P.room.rt60 = +A.geometry.eyring_mid.toFixed(2); changed(true); } }, 'Use the Eyring value') : '')),
+        ? h('button', { class: 'ds-x', title: 'Write the Eyring decay into room.rt60', onclick: () => { (P.room || (P.room = {})).rt60 = +A.geometry.eyring_mid.toFixed(2); changed(true); } }, 'Use the Eyring value') : '')),
       !A.problems.length && !A.warnings.length ? h('div', { class: 'ds-ok' }, '✓ One room: the declared decay agrees with its own box') : '');
   }
 
@@ -202,7 +233,7 @@ export function createRoomDesigner(cb) {
     const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     cv.width = Math.max(10, r.width * dpr); cv.height = Math.max(10, r.height * dpr);
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const s = Math.min((r.width - 2 * pad) / wM, (r.height - 2 * pad) / hM);
+    const s = Math.max(0.1, Math.min((r.width - 2 * pad) / wM, (r.height - 2 * pad) / hM));
     const ox = (r.width - wM * s) / 2, oy = (r.height - hM * s) / 2;
     return { g, s, ox, oy, W: r.width, H: r.height };
   }
@@ -320,8 +351,8 @@ export function createRoomDesigner(cb) {
         else if (drag === 'srcz') { const dz = ry - p.lz, dh = Math.hypot(p.sx - p.lx, p.sy - p.ly); src.elevation = Math.round(Math.atan2(dz, Math.max(0.1, dh)) * 180 / Math.PI); src.distance = q(Math.hypot(dz, dh)); }
         changed(); syncRight();
       };
-      const up = () => { cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); drag = null; drawAll(); };
-      cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up);
+      const up = () => { cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); drag = null; drawAll(); };
+      cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     });
   }
 
@@ -379,7 +410,7 @@ export function createRoomDesigner(cb) {
     }
     { // modes
       const t = frame(cModes), { g } = t, L = 10, R = t.W - 6, T = 8, B = t.H - 16;
-      const ms = (g0 && g0.modes) || [], fmax = Math.max(40, Math.min(400, (g0 ? g0.schroeder_hz : 100) * 1.25, ...ms.map((m) => m.f + 5)));
+      const ms = (g0 && g0.modes) || [], fmax = Math.max(40, Math.min(400, Math.max((g0 ? g0.schroeder_hz : 100) * 1.25, ...ms.map((m) => m.f + 5))));
       const X = (f) => L + f / fmax * (R - L);
       g.strokeStyle = '#262c40'; g.beginPath(); g.moveTo(L, B); g.lineTo(R, B); g.stroke();
       for (const m of ms) { g.strokeStyle = MODE_COLOR[m.type]; g.lineWidth = m.type === 'axial' ? 2.5 : 1.5; const hh = m.type === 'axial' ? 1 : m.type === 'tangential' ? 0.7 : 0.45; g.beginPath(); g.moveTo(X(m.f), B); g.lineTo(X(m.f), B - hh * (B - T)); g.stroke(); }
@@ -474,9 +505,11 @@ export function createRoomDesigner(cb) {
       card('Distance law', [treeForm(P.distance || (P.distance = {}), { onChange: ch })], { closed: true }),
       card('Binaural', [check('bed through the head', () => !!(P.binaural || {}).bed, (v) => { (P.binaural || (P.binaural = {})).bed = v; ch(); }),
         check('spots through the head', () => !!(P.binaural || {}).spot, (v) => { (P.binaural || (P.binaural = {})).spot = v; ch(); })], { closed: true }),
-      P.scenes && P.scenes.length ? card(`Scenes (${P.scenes.length})`, [h('div', { class: 'note' }, 'The rooms this space changes into by section: each deep-merges its space_overrides over the room before it.'),
-        ...(focusScene != null && P.scenes[focusScene] ? [h('div', { class: 'ds-h' }, `Scene ${focusScene + 1} (opened from the timeline)`), treeForm(P.scenes[focusScene], { onChange: ch, openDepth: 2 })] : []),
-        h('div', { class: 'ds-h' }, 'All scenes'), treeForm(P.scenes, { onChange: ch, openDepth: 0, noAdd: true })], { closed: focusScene == null, badge: focusScene != null ? `scene ${focusScene + 1}` : '' }) : '',
+      card(`Scenes (${(P.scenes || []).length})`, [h('div', { class: 'note' }, 'Dynamic rooms: one space JSON can change per section via space_overrides. Select a scene above to preview and hear its merged acoustics.'),
+        ...(focusScene != null && P.scenes && P.scenes[focusScene] ? [h('div', { class: 'ds-h' }, `Scene ${focusScene + 1} (${(P.scenes[focusScene].anchor && P.scenes[focusScene].anchor.section) || 'override'})`,
+          h('button', { class: 'ds-x', style: 'margin-left:8px', onclick: () => { P.scenes.splice(focusScene, 1); focusScene = null; changed(true); } }, '× Remove')),
+        treeForm(P.scenes[focusScene], { onChange: ch, openDepth: 2 })] : []),
+        h('div', { class: 'ds-h' }, 'All scenes'), treeForm(P.scenes || (P.scenes = []), { onChange: ch, openDepth: 0 })], { closed: focusScene == null && !(P.scenes && P.scenes.length), badge: focusScene != null ? `scene ${focusScene + 1}` : '' }),
       card('Raw JSON', [rawJson()], { closed: true }),
       card('Save', [check('Use as this score\'s space', () => useInScore, (v) => { useInScore = v; }, { title: 'Write the name into the score\'s "space", so the mix and the render use this room' }),
         h('div', { class: 'note' }, `presets/spaces/${P.name || '<name>'}.json in this project. Any file it replaces is backed up to .ui_backups/.`)]),
@@ -497,19 +530,27 @@ export function createRoomDesigner(cb) {
   }
 
   // ------------------------------------------------------------------ hear
-  function stop() { if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } }
+  let hearSeq = 0;
+  function stop() { ++hearSeq; if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } }
   async function hear(savedOne) {
     if (!P) return;
     stop(); cb.stopMain();
-    const body = { preset: savedOne ? JSON.parse(saved) : P, signal: sig, send };
+    const my = ++hearSeq;
+    const preset = savedOne ? (saved ? JSON.parse(saved) : P) : effectivePreset();
+    const body = { preset, signal: sig, send };
     if (sig === 'stem') Object.assign(body, { track: stemTrack, start_s: cb.now(), length_s: 6 });
     hearInfo.textContent = 'rendering…';
     try {
-      const ctx = await cb.ctx(), buf = await ctx.decodeAudioData(await api.room.audition(cb.pid(), body));
+      const wav = await api.room.audition(cb.pid(), body);
+      if (my !== hearSeq) return;
+      const ctx = await cb.ctx();
+      if (ctx.state === 'suspended') await ctx.resume();
+      const buf = await ctx.decodeAudioData(wav);
+      if (my !== hearSeq) return;
       const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
       s.onended = () => { if (playing === s) playing = null; };
-      hearInfo.textContent = `${savedOne ? 'the saved room' : 'this room'} · ${buf.duration.toFixed(1)} s`;
-    } catch (e) { hearInfo.textContent = ''; cb.toast(e.message, true); }
+      hearInfo.textContent = `${savedOne ? 'the saved room' : focusScene != null ? `scene ${focusScene + 1}` : 'this room'} · ${buf.duration.toFixed(1)} s`;
+    } catch (e) { if (my === hearSeq) { hearInfo.textContent = ''; cb.toast(e.message, true); } }
   }
 
   // ------------------------------------------------------------------ save

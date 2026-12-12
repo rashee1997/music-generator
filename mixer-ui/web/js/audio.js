@@ -103,6 +103,10 @@ export class AudioEngine {
     this.ctx = null; this.session = null; this.library = null;
     this.chains = new Map(); this.buffers = new Map(); this.stemDb = new Map(); this.sources = [];
     this.playing = false; this.pos0 = 0; this.t0 = 0; this.mode = 'stems'; this.route = 'speakers';
+    // A project whose session takes seconds to build (a big band of parts, a long piece) leaves the page interactive
+    // before its graph exists: `st.S` is set first, so Play used to start a transport against a half-built or absent
+    // graph and the UI moved in silence. `ready` resolves only when the graph and the stems are in place.
+    this.loading = false; this.ready = Promise.resolve();
     this.volume = 0.8; this.onEnded = null; this.timer = null; this.noteCursor = new Map();
     // edited parts: name -> [[start_s, dur_s, pitch, vel]] played as the note sketch (a rendered stem holds the old
     // notes until the next render); a recorded part (t.audio) always plays as clips: name -> [[start_s, dur_s, offset_s, gain]]
@@ -152,6 +156,17 @@ export class AudioEngine {
   }
 
   async load(session, library, valuesOf) {
+    let done = () => {};
+    this.ready = new Promise((r) => { done = r; });
+    this.loading = true;
+    try {
+      return await this._load(session, library, valuesOf);
+    } finally {
+      this.loading = false; done();
+    }
+  }
+
+  async _load(session, library, valuesOf) {
     this.stop();
     this.session = session; this.library = library; this.valuesOf = valuesOf;
     this.buffers.clear(); this.stemDb.clear(); this.pos0 = 0;
@@ -166,6 +181,20 @@ export class AudioEngine {
     for (const t of session.tracks) this.buildTrack(t);
     this.mode = session.tracks.some((t) => t.stem) ? 'stems' : 'notes';
     return ctx;
+  }
+
+  async loadAll(onProgress) {
+    let done = () => {};
+    const prev = this.ready;
+    this.ready = new Promise((r) => { done = r; });
+    this.loading = true;
+    try {
+      await prev;
+      if (this.mode === 'stems' && this.session) await this.loadStems(onProgress);
+      if (this.session) await this.loadAudioClips();
+    } finally {
+      this.loading = false; done();
+    }
   }
 
   async loadStems(onProgress) {
@@ -261,22 +290,33 @@ export class AudioEngine {
     if (!m) return;
     const w = sc.length > 1 ? sceneWeights(sc, t) : [1];
     const now = this.ctx.currentTime;            // a short glide, so scrubbing across a scene change is a crossfade, not a click
-    m.rooms.forEach((r, i) => { r.w.gain.cancelScheduledValues(0); r.w.gain.setTargetAtTime((w[i] || 0) * r.lvl, now, 0.015); });
+    m.rooms.forEach((r, i) => {
+      const target = Math.max(0, Number.isFinite(w[i]) ? w[i] : 0) * r.lvl;
+      r.w.gain.cancelScheduledValues(0);
+      r.w.gain.setValueAtTime(r.w.gain.value, now);
+      r.w.gain.linearRampToValueAtTime(target, now + 0.02);
+    });
   }
 
   scheduleRooms(from, when) {
     const m = this.master, sc = this.scenes();
     if (!m || sc.length < 2) return;
-    const end = (this.session.duration_s || 0) + 2, n = Math.max(2, Math.ceil((end - from) * CURVE_HZ));
+    const end = Math.max(from + 0.1, (this.session.duration_s || 0) + 2), n = Math.max(2, Math.ceil((end - from) * CURVE_HZ));
     const curves = m.rooms.map(() => new Float32Array(n));
     for (let j = 0; j < n; j++) {
       const w = sceneWeights(sc, from + j / CURVE_HZ);
-      m.rooms.forEach((r, i) => { curves[i][j] = (w[i] || 0) * r.lvl; });
+      m.rooms.forEach((r, i) => {
+        const val = (Number.isFinite(w[i]) ? w[i] : 0) * r.lvl;
+        curves[i][j] = Number.isFinite(val) ? val : 0;
+      });
     }
-    const now = this.ctx.currentTime;          // glide to the curve's start, so a seek while playing crossfades the rooms
+    const now = this.ctx.currentTime;          // linear ramp to curve start (never setTargetAtTime before setValueCurveAtTime)
+    const start = Math.max(when, now + 0.025);
     m.rooms.forEach((r, i) => {
-      r.w.gain.cancelScheduledValues(0); r.w.gain.setTargetAtTime(curves[i][0], now, 0.015);
-      r.w.gain.setValueCurveAtTime(curves[i], Math.max(when, now + 0.02), (n - 1) / CURVE_HZ);
+      r.w.gain.cancelScheduledValues(0);
+      r.w.gain.setValueAtTime(r.w.gain.value, now);
+      r.w.gain.linearRampToValueAtTime(curves[i][0], start);
+      r.w.gain.setValueCurveAtTime(curves[i], start, (n - 1) / CURVE_HZ);
     });
   }
 
@@ -400,21 +440,28 @@ export class AudioEngine {
   // Every placement parameter of a moving part as a value curve from `from` (piece seconds) at `when` (context time).
   scheduleMotion(c, from, when) {
     const m = c.motion, ctx = this.ctx, mix = this.session.mix || {}, law = mix.distance_law || {};
-    const end = (this.session.duration_s || 0) + 2, n = Math.max(2, Math.ceil((end - from) * CURVE_HZ)), dur = (n - 1) / CURVE_HZ;
+    const end = Math.max(from + 0.1, (this.session.duration_s || 0) + 2), n = Math.max(2, Math.ceil((end - from) * CURVE_HZ)), dur = (n - 1) / CURVE_HZ;
     const air = new Float32Array(n), dg = new Float32Array(n), snd = new Float32Array(n), a1 = new Float32Array(n), a2 = new Float32Array(n), a3 = new Float32Array(n);
     const sc = m.spk ? Object.fromEntries(Object.keys(m.spk).map((k) => [k, new Float32Array(n)])) : null;
+    const fin = (x, dflt = 0) => (Number.isFinite(x) ? x : dflt);
     for (let j = 0; j < n; j++) {
-      const p = m.path(from + j / CURVE_HZ), d = Math.max(0.5, p.distance);
-      if (sc) { const g = vbap(p.azimuth, p.elevation, mains(this.rig.L)); for (const k of Object.keys(sc)) sc[k][j] = g[k] || 0; }
-      air[j] = airCutoff(d, law, ctx.sampleRate) || (this.worklet ? ctx.sampleRate / 2 : ctx.sampleRate * 0.45);
-      dg[j] = directGain(d, law);
-      snd[j] = sendLevel(Object.assign({}, m.v, { spatial: p }), mix);
-      if (m.panner) { const [x, y, z] = dirXYZ(p.azimuth, p.elevation); a1[j] = x; a2[j] = y; a3[j] = z; } else {
-        const th = (Math.max(-1, Math.min(1, Math.sin(p.azimuth * Math.PI / 180))) + 1) * Math.PI / 4;
+      const p = m.path(from + j / CURVE_HZ) || {}, d = Math.max(0.5, fin(p.distance, 1.5)), az = fin(p.azimuth, 0), el = fin(p.elevation, 0);
+      if (sc) { const g = vbap(az, el, mains(this.rig.L)); for (const k of Object.keys(sc)) sc[k][j] = fin(g[k], 0); }
+      air[j] = fin(airCutoff(d, law, ctx.sampleRate), this.worklet ? ctx.sampleRate / 2 : ctx.sampleRate * 0.45);
+      dg[j] = fin(directGain(d, law), 1);
+      snd[j] = fin(sendLevel(Object.assign({}, m.v, { spatial: { azimuth: az, elevation: el, distance: d } }), mix), 0);
+      if (m.panner) { const [x, y, z] = dirXYZ(az, el); a1[j] = fin(x, 0); a2[j] = fin(y, 0); a3[j] = fin(z, -1); } else {
+        const th = (Math.max(-1, Math.min(1, Math.sin(az * Math.PI / 180))) + 1) * Math.PI / 4;
         a1[j] = Math.cos(th) * Math.SQRT2; a2[j] = Math.sin(th) * Math.SQRT2;
       }
     }
-    const curve = (param, arr) => { param.cancelScheduledValues(0); param.setValueCurveAtTime(arr, when, dur); };
+    const now = ctx.currentTime, start = Math.max(when, now + 0.005);
+    const curve = (param, arr) => {
+      param.cancelScheduledValues(0);
+      param.setValueAtTime(param.value, now);
+      param.linearRampToValueAtTime(arr[0], start);
+      param.setValueCurveAtTime(arr, start, dur);
+    };
     if (m.air) curve(m.air instanceof AudioWorkletNode ? m.air.parameters.get('cutoff') : m.air.frequency, air);
     curve(m.dg.gain, dg); curve(c.send.gain, snd);
     if (sc) for (const k of Object.keys(sc)) curve(m.spk[k].gain, sc[k]);
@@ -460,7 +507,9 @@ export class AudioEngine {
       if (this.playing) this.scheduleMotion(c, this.position(), this.ctx.currentTime); else this.holdMotion(this.pos0);
       return;
     }
-    c.send.gain.setTargetAtTime(sendLevel(v, this.session.mix || {}), this.ctx.currentTime, 0.02);
+    const now = this.ctx.currentTime;
+    c.send.gain.cancelScheduledValues(0);
+    c.send.gain.setTargetAtTime(sendLevel(v, this.session.mix || {}), now, 0.02);
   }
 
   // {rms, peak} in dBFS of one part after its chain (the meters of the track headers and the mixer)
@@ -502,7 +551,8 @@ export class AudioEngine {
 
   // ---------------------------------------------------------------- transport
   async play(from = this.pos0) {
-    // never "start before rendering": wait out a graph rebuild and stem decode first
+    // never "start before rendering": wait for the project's graph, then for a rebuild and the stem decode
+    if (this.loading) await this.ready;
     for (let i = 0; i < 200 && this.rebuilding; i++) await new Promise((r) => setTimeout(r, 10));
     if (this.mode === 'stems' && this.session) {
       const missing = this.session.tracks.some((t) => t.stem && !t.audio && !this.buffers.has(t.name));
@@ -511,7 +561,8 @@ export class AudioEngine {
     const ctx = this.ensure();
     if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { console.warn('resume', e); } }
     this.stopSources();
-    this.pos0 = Math.max(0, from); this.t0 = ctx.currentTime + 0.05; this.playing = true;
+    this.pos0 = Math.max(0, from); this.t0 = ctx.currentTime + 0.02; this.playing = true;
+    if (this.masterFx) this.masterFx.forEach((e) => e.schedule(this.pos0, this.t0));
     for (const c of this.chains.values()) {
       c.effects.forEach((e) => e.schedule(this.pos0, this.t0));
       if (c.motion) this.scheduleMotion(c, this.pos0, this.t0);
@@ -525,9 +576,13 @@ export class AudioEngine {
         const skip = Math.max(0, this.pos0 - s), o = off + skip, len = d - skip;
         if (o >= buf.duration || len <= 0) continue;
         const src = ctx.createBufferSource(); src.buffer = buf;
-        const gn = ctx.createGain(); gn.gain.value = g; src.connect(gn); gn.connect(c.input);
-        src.start(this.t0 + Math.max(0, s - this.pos0), o, Math.min(len, buf.duration - o));
-        this.sources.push(src);
+        const gn = ctx.createGain();
+        const startAt = this.t0 + Math.max(0, s - this.pos0);
+        gn.gain.setValueAtTime(0, startAt);
+        gn.gain.linearRampToValueAtTime(g, startAt + 0.008);
+        src.connect(gn); gn.connect(c.input);
+        src.start(startAt, o, Math.min(len, buf.duration - o));
+        this.sources.push({ node: src, gain: gn });
       }
     }
     if (this.mode === 'stems') {
@@ -535,11 +590,16 @@ export class AudioEngine {
         const buf = this.buffers.get(t.name), c = this.chains.get(t.name);
         if (!buf || !c || t.audio || this.noteOverride.has(t.name)) continue;
         const start = (t.stem && t.stem.start_s) || 0;
-        const src = ctx.createBufferSource(); src.buffer = buf; src.connect(c.input);
-        if (this.pos0 < start) src.start(this.t0 + (start - this.pos0), 0);
-        else if (this.pos0 - start < buf.duration) src.start(this.t0, this.pos0 - start);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const gn = ctx.createGain();
+        const startAt = this.pos0 < start ? this.t0 + (start - this.pos0) : this.t0;
+        gn.gain.setValueAtTime(0, startAt);
+        gn.gain.linearRampToValueAtTime(1, startAt + 0.008);
+        src.connect(gn); gn.connect(c.input);
+        if (this.pos0 < start) src.start(startAt, 0);
+        else if (this.pos0 - start < buf.duration) src.start(startAt, this.pos0 - start);
         else continue;
-        this.sources.push(src);
+        this.sources.push({ node: src, gain: gn });
       }
     }
     this.noteCursor.clear();
@@ -633,7 +693,19 @@ export class AudioEngine {
 
   stopSources() {
     clearInterval(this.timer); clearInterval(this.endTimer);
-    for (const s of this.sources) { try { s.stop(); } catch { /* not started */ } }
+    const now = this.ctx ? this.ctx.currentTime : 0;
+    for (const s of this.sources) {
+      if (s && s.node && s.gain) {
+        try {
+          s.gain.gain.cancelScheduledValues(now);
+          s.gain.gain.setValueAtTime(s.gain.gain.value, now);
+          s.gain.gain.linearRampToValueAtTime(0, now + 0.012);
+          s.node.stop(now + 0.015);
+        } catch { /* not started */ }
+      } else {
+        try { s.stop(); } catch { /* not started */ }
+      }
+    }
     this.sources = [];
   }
 

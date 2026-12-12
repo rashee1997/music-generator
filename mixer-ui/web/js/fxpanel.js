@@ -251,28 +251,34 @@ export function createFxPanel(el, cb) {
     const t = tr();
     if (!t || state.busy) { if (state.busy) state.again = andPlay || state.again; return; }
     state.busy = true; drawRight();
-    const at = state.src ? pos() : 0;
+    const at = state.src ? pos() : 0, myTrack = t.name;
     try {
       state.dry = state.dry || sliceDry();
       const t0 = performance.now();
       const wav = await api.fx.preview(cb.pid(), { track: t.name, chain: state.chain.map(strip).filter((x, i) => !state.chain[i]._bypass), start_s: state.seg.a, end_s: state.seg.b });
+      if (state.track !== myTrack) return;
       state.wet = await cb.ctx().decodeAudioData(wav);
+      if (state.track !== myTrack) return;
       state.ms = Math.round(performance.now() - t0); state.problems = [];
-      if (andPlay || state.src) play(at);
-    } catch (e) { state.problems = [String(e.message || e)]; }
-    state.busy = false; drawRight();
-    if (state.again) { state.again = false; render(true); }
+      if (andPlay || state.src) await play(at);
+    } catch (e) { if (state.track === myTrack) state.problems = [String(e.message || e)]; }
+    if (state.track === myTrack) {
+      state.busy = false; drawRight();
+      if (state.again) { state.again = false; render(true); }
+    } else state.busy = false;
   }
   function pos() {
     if (!state.src) return state.off;
     const d = state.dry ? state.dry.duration : 1, p = state.off + (cb.ctx().currentTime - state.t0);
     return state.loop ? p % d : Math.min(p, d);
   }
-  function play(at = 0) {
+  async function play(at = 0) {
     if (!state.dry || !state.wet) return render(true);
     stopSources();
     cb.stopMain && cb.stopMain();
-    const ctx = cb.ctx(), out = ctx.createGain();
+    const ctx = cb.ctx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    const out = ctx.createGain();
     out.connect(ctx.destination);
     const mk = (buf, on) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = state.loop; g.gain.value = on ? 1 : 0; s.connect(g).connect(out); return { s, g }; };
     const dry = mk(state.dry, state.hearing === 'dry'), wet = mk(state.wet, state.hearing === 'wet');
@@ -327,8 +333,11 @@ export function createFxPanel(el, cb) {
     state.dirty = true;
     if (redraw) { drawMid(); drawRight(); }
     clearTimeout(timer);
+    const myTrack = state.track;
     timer = setTimeout(async () => {
+      if (state.track !== myTrack) return;
       try { state.problems = (await api.fx.check(cb.pid(), { chain: state.chain.map(strip).filter((x, i) => !state.chain[i]._bypass) })).problems; } catch (e) { state.problems = [String(e.message || e)]; }
+      if (state.track !== myTrack) return;
       if (!state.problems.length && state.auto && (state.src || state.wet)) render(false);
       else drawRight();
     }, AUTO_MS);

@@ -227,8 +227,8 @@ def _assign(pdir, track, chain_name):
     """Point the mix preset's fx[<instrument>] at a project chain (by name)."""
     spath, score = _score(pdir)
     t = _track(score, track)
-    mname = score.get('mix_preset')
-    mix_path = os.path.join(pdir, 'presets', 'mix', f'{mname}.json') if mname else None
+    import session as _sess
+    mix_path = _sess._mix_preset_path(pdir, score)
     if not mix_path or not os.path.isfile(mix_path):
         return dict(problems=[f'{track}: the project has no mix preset of its own to hold fx (score.mix_preset)'])
     inst_key = str(t.get('instrument', '')).lower().replace(' ', '_')
@@ -356,9 +356,11 @@ def mic_preview(pid, body):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     y = np.asarray(y, dtype=np.float32)
+    if y.ndim == 1:
+        y = np.stack([y, y], axis=1)
     seg = y[int(t0 * sr):int(t1 * sr)]
     if len(seg) < int((t1 - t0) * sr):
-        seg = np.concatenate([seg, np.zeros((int((t1 - t0) * sr) - len(seg), seg.shape[1] if seg.ndim > 1 else 2), np.float32)])
+        seg = np.concatenate([seg, np.zeros((int((t1 - t0) * sr) - len(seg), seg.shape[1]), np.float32)])
     return _wav(seg, sr)
 
 

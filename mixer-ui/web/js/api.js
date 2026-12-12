@@ -23,6 +23,7 @@ export const api = {
   base,
   url: (path) => base + path,
   projects: () => call('GET', '/api/projects'),
+  startup: () => call('GET', '/api/startup'),
   open: (path) => call('POST', '/api/open', { path }),
   forget: (id) => call('POST', `/api/project/${id}/forget`, {}),
   session: (id, score) => call('GET', `/api/project/${id}${score ? `?score=${encodeURIComponent(score)}` : ''}`),

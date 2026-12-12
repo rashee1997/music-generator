@@ -34,7 +34,7 @@ SOUNDS = os.path.join('sounds', 'ambience')      # <project>/sounds/ambience/<en
 MAX_UPLOAD = 512 * 2 ** 20                       # ten minutes of 24-bit 96 kHz stereo is about 350 MB
 RENDERS = collections.OrderedDict()           # render id -> {pid, sr, parts: [(name, bytes)]}
 _RLOCK = threading.Lock()
-KEEP = 4
+KEEP = 16
 
 
 def _origin(p, pdir):
@@ -183,17 +183,31 @@ def check(pid, body):
 
 
 def render(pid, body):
-    """{preset, duration_s?, seed?, start_s?} -> {id, sr, parts: [{name, kind, spatial, peak_db, rms_db}]}.
-    Each part's WAV is then fetched with part(id, index)."""
+    """{preset, duration_s?, seed?, start_s?, layer?} -> {id, sr, parts: [{name, kind, spatial, peak_db, rms_db}]}.
+    Each part's WAV is then fetched with part(id, index). When `layer` (int index or name) is given, only that layer
+    is validated and rendered so incomplete sibling layers do not block single-layer audition."""
     import numpy as np
     import soundfile as sf
     pdir = project_dir(pid)
     p = _clean(body.get('preset'))
+    layer = body.get('layer')
+    if layer is not None:
+        key = 'generators' if p.get('schema') else ('scene_layers' if p.get('scene_layers') else 'layers')
+        lst = list(p.get(key) or [])
+        if isinstance(layer, int):
+            if not 0 <= layer < len(lst):
+                raise ValueError(f'no layer at index {layer}')
+            p[key] = [lst[layer]]
+        else:
+            hit = [x for x in lst if isinstance(x, dict) and x.get('name') == str(layer)]
+            if not hit:
+                raise ValueError(f'no layer named {layer!r}')
+            p[key] = [hit[0]]
     dur = float(body.get('duration_s') or 12.0)
     if not 1.0 <= dur <= MAX_S:
         raise ValueError(f'a preview is 1 to {MAX_S:.0f} s')
     seed = int(body.get('seed') or 42)
-    path, _ = pick_score(pdir)
+    path, _ = pick_score(pdir, body.get('score'))
     score = _load_json(path, {}) if path else {}
 
     def run():
@@ -213,7 +227,12 @@ def render(pid, body):
         y = np.asarray(d['audio'], np.float32)
         if y.ndim == 1:
             y = np.stack([y, y], axis=1)
-        total = y.copy() if total is None else total[:len(y)] + y[:len(total)]
+        if total is None:
+            total = y.copy()
+        else:
+            if len(y) > len(total):
+                total = np.pad(total, ((0, len(y) - len(total)), (0, 0)))
+            total[:len(y)] += y
         pk = float(np.max(np.abs(y))) if y.size else 0.0
         rms = float(np.sqrt(np.mean(y.astype(np.float64) ** 2))) if y.size else 0.0
         buf = io.BytesIO()

@@ -32,7 +32,7 @@ export function createSpectrum(el, cb) {
     if (el.offsetParent === null) return;
     const k = window.devicePixelRatio || 1, w = cv.clientWidth, hh = cv.clientHeight;
     if (!w || !hh) return;
-    if (cv.width !== Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(hh * k); }
+    if (cv.width !== Math.round(w * k) || cv.height !== Math.round(hh * k)) { cv.width = Math.round(w * k); cv.height = Math.round(hh * k); }
     const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
     g.fillStyle = '#0b0e1a'; g.fillRect(0, 0, w, hh);
     // the bands the "Is it a mess?" lights use, named under the axis
@@ -45,7 +45,7 @@ export function createSpectrum(el, cb) {
     for (let db = -20; db > DBMIN; db -= 20) { const y = yy(db, hh); g.fillRect(0, y, w, 1); g.fillStyle = '#8790a8'; g.fillText(`${db}`, 3, y - 2); g.fillStyle = 'rgba(255,255,255,0.12)'; }
     const sel = cb.selected();
     who.textContent = sel ? `· ${sel}` : '';
-    if (!cb.playing()) { g.fillStyle = '#8790a8'; g.font = '12px system-ui'; g.fillText('Press play to see the spectrum.', w / 2 - 80, hh / 2); if (hold) drawLine(g, hold, hh, '#ffd23f', 1); return; }
+    if (!cb.playing()) { last = 0; g.fillStyle = '#8790a8'; g.font = '12px system-ui'; g.fillText('Press play to see the spectrum.', w / 2 - 80, hh / 2); if (hold) drawLine(g, hold, hh, '#ffd23f', 1); return; }
     const m = cb.spectrum(null);
     if (m) {
       const c = curve(m, w);

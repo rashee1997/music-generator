@@ -107,6 +107,7 @@ export function createComposeView(cb) {
 
   async function playWav(ab) {
     stopAudio();
+    cb.stopMain();
     const ctx = cb.ctx();
     if (ctx.state === 'suspended') await ctx.resume();
     const buf = await ctx.decodeAudioData(ab.slice(0));
@@ -404,8 +405,9 @@ export function createComposeView(cb) {
                 try {
                   const ab = await api.compose.audition(pid, {
                     notes: c.notes,
-                    instrument: (trObj && trObj.instrument) || 'acoustic_grand_piano',
+                    instrument: (trObj && trObj.instrument) || 'piano',
                     role: (trObj && trObj.role) || 'melody',
+                    ...(trObj && trObj.sfz ? { sfz: trObj.sfz } : {}),
                   });
                   await playWav(ab);
                 } catch (e) { toast(e.message, true); }
@@ -452,7 +454,11 @@ export function createComposeView(cb) {
       const ta = h('textarea', {
         class: 'pv-raw',
         spellcheck: 'false',
-        oninput: (e) => { npRawText = e.target.value; try { npData = JSON.parse(npRawText); cb.update(); } catch {} },
+        oninput: (e) => {
+          npRawText = e.target.value;
+          try { npData = JSON.parse(npRawText); ta.classList.remove('bad'); cb.update(); }
+          catch { ta.classList.add('bad'); }
+        },
       }, npRawText);
       mid.replaceChildren(bar, h('div', { class: 'pv-rawbox' }, ta));
       return;

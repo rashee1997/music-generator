@@ -498,15 +498,19 @@ async function loadProjects(selectId) {
   requestAnimationFrame(fitBar);
 }
 
+let openSeq = 0;
 async function openProject(pid, score) {
   if (!pid) return;
   const back = () => { $('project').value = st.pid; if (st.S) $('score').value = st.S.score_file; };
   if (changed() && !confirm('Leave this project? Unsaved changes are dropped.')) { back(); return; }
   if (studio && pid !== st.pid && !(await studio.beforeProject())) { back(); return; }
+  const seq = ++openSeq;
+  const prevPid = st.pid;
   audio.stop();
   setBusy('Loading project…');
   try {
     const [S, lib, lays] = await Promise.all([api.session(pid, score), st.lib ? st.lib : api.fxLibrary(), api.layouts(pid).catch(() => null)]);
+    if (seq !== openSeq) return;
     st.layouts = lays ? lays.layouts : []; st.c = lays ? lays.c : 343; st.install = {}; st.fix = null; renderFixBar();
     const wantRig = localStorage.getItem('mixer.rig') || null;
     st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
@@ -515,14 +519,17 @@ async function openProject(pid, score) {
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
     if (S.telemetry_available) { try { st.tel = await api.telemetry(pid); } catch { /* computed later */ } }
+    if (seq !== openSeq) return;
     localStorage.setItem('mixer.pid', pid);
     history.replaceState(null, '', `?${new URLSearchParams(Object.assign(Object.fromEntries(new URLSearchParams(location.search)), { project: pid }))}`);
-    await audio.load(S, lib, valuesOf);
-    if (audio.mode === 'stems') { await audio.loadStems((i, n) => setBusy(`Loading stems ${i}/${n}…`)); }
-    await audio.loadAudioClips(); pushOverrides();
     if (editor) { editor.setTrack(null, []); $('edname').textContent = ''; }
-    if (studio && pid !== st.pid) studio.reset();
+    if (studio && pid !== prevPid) studio.reset();
     if (fxPanel) fxPanel.reset();
+    await audio.load(S, lib, valuesOf);
+    if (seq !== openSeq) return;
+    await audio.loadAll((i, n) => setBusy(`Loading stems ${i}/${n}…`));
+    if (seq !== openSeq) return;
+    pushOverrides();
     stage.setData(S.tracks, placeNow, colorOf, S.space);
     drawSpeakers(); stage.setFocus(null); st.hover = null;
     refreshMotion(true);
@@ -531,7 +538,7 @@ async function openProject(pid, score) {
     $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${rigLayout() ? ` · on ${rigLayout().label} (${rigLayout().name})` : ''}`;
     const sc = $('score'), list = S.scores || [];
     sc.replaceChildren(...list.map((x) => h('option', { value: x.file, title: `${x.tracks} parts · ${x.notes} notes` }, `${x.file}${x.title ? ` — ${x.title}` : ''}`)));
-    sc.value = S.score_file || ''; sc.hidden = list.length < 2;
+    sc.value = S.score_file || ''; sc.hidden = list.length < 1;      // show the score being mixed even when it is the only one
     $('title').textContent = S.title || S.name;
     $('meta').textContent = [S.key && `${S.key} ${S.mode || ''}`, S.bpm && `${S.bpm} bpm`, S.duration_s && fmt(S.duration_s),
       `${S.tracks.length} parts`, S.path].filter(Boolean).join(' · ');
@@ -544,7 +551,7 @@ async function openProject(pid, score) {
     $('mode').title = audio.mode === 'stems' ? 'Playing the rendered stems through the preview chain' : 'No stems yet: a simple sketch of each part from its notes. Render to hear the real instruments.';
     requestAnimationFrame(fitBar);
   } catch (e) { toast(e.message, true); console.error(e); }
-  setBusy(null);
+  if (seq === openSeq) setBusy(null);
 }
 
 // ------------------------------------------------------------------------------------------------ save / render
@@ -871,7 +878,14 @@ function scrubTo(t, o) {
 
 async function togglePlay() {
   if (!st.S) return;
-  if (audio.playing) audio.pause(); else { if (fxPanel) fxPanel.hide(); await audio.play(audio.position()); }
+  audio.ensure(); audio.unlock();
+  if (audio.loading) { toast('Still loading this project: its parts and stems are being prepared — Play will start when it is ready'); return; }
+  if (audio.playing) audio.pause();
+  else {
+    if (fxPanel) fxPanel.hide();
+    try { await audio.play(audio.position()); }
+    catch (e) { audio.playing = false; audio.stopSources(); toast(`Playback error: ${e.message}`, true); console.error(e); }
+  }
   $('play').textContent = audio.playing ? '❚❚' : '▶';
   if (stagefs) stagefs.sync();
 }
@@ -907,7 +921,7 @@ async function main() {
         trackInfo: tr ? {
           name: tr.name,
           badge: tr.library_profile === 'recorded_wet' ? ' [wet]' : (tr.library_profile ? ' [dry]' : ''),
-          gain_db: v.gain_db ?? 0, distance_m: sp.distance_m ?? 2,
+          gain_db: v.gain_db ?? 0, distance: sp.distance ?? 2,
         } : null,
       };
     },
@@ -918,7 +932,7 @@ async function main() {
       const tr = st.S && st.selected && (st.S.tracks || []).find((x) => x.name === st.selected);
       if (!tr) return;
       if (patch.gain_db !== undefined) edit(tr, { gain_db: patch.gain_db });
-      if (patch.distance_m !== undefined) edit(tr, { spatial: Object.assign({}, valuesOf(tr).spatial, { distance_m: patch.distance_m }) }, { rebuild: true });
+      if (patch.distance !== undefined) edit(tr, { spatial: Object.assign({}, valuesOf(tr).spatial, { distance: patch.distance }) }, { rebuild: true });
     },
   });
   timeline = createTimeline($('timeline'), {
@@ -1140,6 +1154,8 @@ async function main() {
               h('td', {}, r.detail || ''),
             )))
           : h('div', { class: 'note ok' }, g.has_report ? 'All gate rows passed.' : ''),
+        (g.rca || []).length ? h('div', { class: 'tx-h' }, `Root-cause analysis (${g.rca.length})`) : '',
+        (g.rca || []).length ? h('ul', { class: 'sub' }, ...g.rca.slice(0, 20).map((x) => h('li', {}, `${x.row || x.id || '?'}: ${x.verdict || ''} — ${x.cause || x.summary || JSON.stringify(x)}`))) : '',
       );
       await choose('Quality Gate & SFZ Status', body, [{ label: 'Close', value: null }]);
     } catch (e) { toast(e.message, true); }
@@ -1236,7 +1252,8 @@ async function main() {
   window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   requestAnimationFrame(tick);
   try {
-    const want = new URLSearchParams(location.search).get('project') || localStorage.getItem('mixer.pid');
+    const startup = await api.startup().catch(() => ({}));
+    const want = new URLSearchParams(location.search).get('project') || startup.opened_id || localStorage.getItem('mixer.pid');
     await loadProjects(want);
     if (want && st.projects.some((p) => p.id === want)) openProject(want);
   } catch (e) { toast(`API not reachable at ${api.base || location.origin}: ${e.message}`, true); }

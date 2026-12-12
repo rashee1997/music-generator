@@ -173,7 +173,7 @@ def save(pid, payload):
                     from spatial_engine import trajectory
                     trajectory.path(traj, 0.0, 0.0, 1.5, 6400, 640, score)       # raises on a bad path
                     preset_keys.setdefault('spatial', {})['trajectory'] = traj
-                if 'trajectory' in ed and isinstance(ed['trajectory'], dict):
+                if 'trajectory' in ed and isinstance(ed['trajectory'], dict) and not ed.get('keys'):
                     traj = dict(ed['trajectory'])
                     from spatial_engine import trajectory
                     trajectory.path(traj, 0.0, 0.0, 1.5, 6400, 640, score)
