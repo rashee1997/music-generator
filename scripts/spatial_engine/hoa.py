@@ -881,7 +881,9 @@ class HoaBus:
         if not cfg or not cfg.get('enabled', False) or len(send) < 2048:
             return
         dirs = room.directions(dict(cfg, bias_azimuth_deg=float(cfg.get('bias_azimuth_deg', 0.0))))
-        level = 10.0 ** (float(cfg.get('level_db', -18.0)) / 20.0) / np.sqrt(len(dirs))
+        raw_lvl = cfg.get('level_db', -18.0)
+        lvl_db = -18.0 if raw_lvl in (None, 'auto') else float(raw_lvl)
+        level = 10.0 ** (lvl_db / 20.0) / np.sqrt(len(dirs))
         H = _hrtf()
         # One pass over the field per group of directions, not one per direction: the tail itself is six
         # convolutions, but the field is memory-bound and adding six columns at a time costs what one did.

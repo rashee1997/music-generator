@@ -819,7 +819,10 @@ def _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead):
         sub = hybrid.layer_track(tr, ly)
         if not sub['notes']:
             continue
-        y = render_track(sub, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)
+        if key_lead is None and not _no_cache:
+            y = _render_cached(sub, sub.get('name', ly['name']), tm, sfpath, global_dyn, cfg, seed, ts, swing)
+        else:
+            y = render_track(sub, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)
         parts.append(hybrid.treat(y, ly, SR))
     _record(tr.get('name', 'hybrid'), hybrid=[ly['name'] for ly in p['layers']])
     return hybrid.mix(parts) if parts else np.zeros((SR // 10, 2), np.float32)

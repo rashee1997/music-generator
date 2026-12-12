@@ -247,9 +247,16 @@ def treat(y, ly, sr):
         y = np.pad(y, ((d_int, 0), (0, 0))) if d_int > 0 else y
         if d_frac > 1e-4 and len(y) > 4:
             try:
+                from spatial_hrtf import _rust_ops
                 from spatial_hrtf.process import lagrange_delay
                 N_del = max(1, int(np.ceil(d_frac)) + 2)
+                d_arr = np.full(len(y), float(d_frac), dtype=np.float64) if _rust_ops.have('lagrange4') else None
                 for ch in range(y.shape[1]):
+                    if d_arr is not None:
+                        got = _rust_ops.lagrange4(np.ascontiguousarray(y[:, ch], dtype=np.float64), d_arr)
+                        if got is not None:
+                            y[:, ch] = np.asarray(got, dtype=np.float32)
+                            continue
                     y[:, ch] = np.asarray(lagrange_delay(y[:, ch], N=N_del, delay=d_frac), dtype=np.float32)
             except Exception:
                 pass

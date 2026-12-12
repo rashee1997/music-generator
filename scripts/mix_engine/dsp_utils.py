@@ -533,7 +533,9 @@ def _workers_that_fit(requested, n, sr, rcfg):
     import resources
     per_mb = float(rcfg.get('mix_worker_mb_per_second', 2.0))
     per_stem = max(48.0, per_mb * (n / float(sr))) * 1e6
-    free = resources.available_gb() * 1e9 - resources.HEADROOM_GB * 1e9
+    avail = resources.available_gb()
+    headroom = min(resources.HEADROOM_GB, 1.5) if avail > 2.0 else resources.HEADROOM_GB
+    free = avail * 1e9 - headroom * 1e9
     fit = int(free // per_stem)
     if fit < requested:
         print(f'  [mix] {requested} stem worker(s) requested; {max(1, fit)} fit in the '
