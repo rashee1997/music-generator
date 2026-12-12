@@ -296,13 +296,18 @@ def taps(geom, azimuth_deg=0.0, elevation_deg=0.0, distance_m=2.0, sr=SR):
                 # scattering: the share that stops being a mirror image, per band, after all bounces
                 scat = 1.0 - ((1.0 - np.clip(s_wall, 0, 1)) ** nx * (1.0 - np.clip(s_wall, 0, 1)) ** ny
                               * (1.0 - np.clip(s_ceil if k > 0 else s_floor, 0, 1)) ** nz)
-                level = float(np.sqrt(np.mean(coeff ** 2))) * direct / path
                 keep = np.sqrt(np.clip(1.0 - scat, 0.0, 1.0))
+                amp = coeff * keep                     # what comes back specular, in amplitude, per band
+                level = float(np.sqrt(np.mean(amp ** 2))) * direct / path
+                # `coeffs` is the path's absorption-equivalent (1 - |amp|^2): `absorption_fir` and `apply_absorption`
+                # apply sqrt(1 - coeffs), i.e. exactly `amp`. They used to receive `amp` itself, which turned every
+                # reflection inside out: a plaster wall (amp 0.98) came back at sqrt(0.02) = -17 dB and a carpet
+                # (amp 0.6) at -2 dB, brighter where it should be darker. `spread` is the 1/r part alone.
                 out.append(dict(delay_ms=(path - direct) / c_m * 1000.0, distance_m=float(path), direct_m=float(direct),
                                 azimuth=float(np.degrees(np.arctan2(ix - lx, iy - ly))),
                                 elevation=float(np.degrees(np.arcsin(np.clip((iz - lz) / path, -1, 1)))),
-                                coeffs=coeff, level=level * float(np.sqrt(np.mean(keep ** 2))),
-                                scatter=scat, image=(i, j, k)))
+                                coeffs=np.clip(1.0 - amp ** 2, 0.0, 1.0), level=level, spread=float(direct / path),
+                                amplitude=amp, scatter=scat, image=(i, j, k)))
     if not out:
         return []
     floor_db = float(geom.get('min_level_db', -30.0))

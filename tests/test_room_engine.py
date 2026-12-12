@@ -232,6 +232,22 @@ class Outdoor(unittest.TestCase):
         self.assertTrue(np.all(np.isfinite(y)))
 
 
+class LegacyReflections(unittest.TestCase):
+
+    def test_a_hard_wall_reflects_louder_and_brighter_than_carpet(self):
+        def gain(material):
+            g = dict(width_m=10, depth_m=10, height_m=4, materials=dict(floor=material, ceiling=material, walls=material),
+                     max_order=1, max_taps=1)
+            t = room.taps(g, 0, 0, 2)[0]
+            h = np.abs(np.fft.rfft(room.absorption_fir(t['coeffs']), 4096))
+            f = np.fft.rfftfreq(4096, 1 / SR)
+            return 20 * np.log10(h[np.argmin(abs(f - 250))]), 20 * np.log10(h[np.argmin(abs(f - 4000))])
+        hard, soft = gain('plaster'), gain('carpet')
+        self.assertGreater(hard[0], -1.0)                         # plaster gives back nearly all of it
+        self.assertGreater(hard[1], soft[1] + 6.0)                 # carpet eats the highs
+        self.assertGreater(soft[0], soft[1])                       # ...and so is darker than it is bright
+
+
 class Wiring(unittest.TestCase):
 
     def test_legacy_geometry_is_not_physical(self):
