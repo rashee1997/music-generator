@@ -1,0 +1,77 @@
+{
+  "name": "treated_live_room",
+  "kind": "spaces",
+  "character": "a recording live room 9x7x3.6 m: wool absorbers on the ceiling, slotted wood and a diffuser on the walls, a wood floor on joists (physical room engine: built materials)",
+  "room": {
+    "rt60": 0.37,
+    "pre_delay_ms": 15.4,
+    "hf_decay": 1.0,
+    "early_level": 0.3
+  },
+  "distance": {
+    "ref_m": 1.5,
+    "falloff": 0.18,
+    "air_damping": 0.4,
+    "min_cutoff_hz": 3200,
+    "reverb_exponent": 0.65,
+    "pre_delay_law": {
+      "base_ms": 32.0,
+      "per_m": 3.5,
+      "max_ms": 30.0
+    }
+  },
+  "binaural": {
+    "bed": false,
+    "spot": true
+  },
+  "reflections": {
+    "path_physics": true,
+    "ref_m": 1.5,
+    "geometry": {
+      "engine": "physical",
+      "width_m": 9.0,
+      "depth_m": 7.0,
+      "height_m": 3.6,
+      "listener": {
+        "x": 4.5,
+        "y": 2.4,
+        "z": 1.4
+      },
+      "materials": {
+        "floor": "wood_floor_on_joists",
+        "ceiling": "glass_wool_100_gap",
+        "left": "slotted_wood",
+        "right": "slotted_wood",
+        "front": "qrd_diffuser",
+        "back": "gypsum_stud_wall"
+      },
+      "max_order": 3,
+      "max_taps": 14,
+      "min_level_db": -34.0,
+      "material_set": "room_materials"
+    },
+    "late": {
+      "enabled": true,
+      "rt60_s": "auto",
+      "pre_delay_ms": "auto",
+      "hf_decay": 1.0,
+      "level_db": "auto",
+      "offset_db": 0.0,
+      "count": 8,
+      "spread_deg": 70.0,
+      "rise_s": 0.03,
+      "seed": 11,
+      "bands_hz": [
+        125,
+        250,
+        500,
+        1000,
+        2000,
+        4000,
+        8000
+      ],
+      "directions": "traced"
+    }
+  },
+  "note": "Physical room engine (scripts/room_engine): image sources for this shape with each bounce absorbed at its own angle, a late field shaped by the ray-traced energy decay of this room (diffuse rain), the arrival directions the tracer measured, and the physics block for anything beyond a real room. room.rt60 is the traced mid-band T30 (natural decay), so the declared room and the simulated one agree."
+}

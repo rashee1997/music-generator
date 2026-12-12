@@ -11,6 +11,11 @@ Image-source method (Allen & Berkley 1979): every wall reflects the source into 
 through the wall's absorption, arriving from that image's direction. We keep the `max_taps` strongest images and stop
 below `min_level_db` re the direct sound, because a dense uncountable tail is what the late field is for.
 
+A geometry that asks for it (`engine: "physical"`, a non-box `shape`, a `physics` block or `coupled` rooms) is handed
+to the physical room engine (scripts/room_engine, references/spatial/room-engine.md): any convex shape, built
+materials with angle-dependent absorption, a ray-traced late field with diffuse rain, coupled volumes and surreal
+physics. Everything below describes the legacy shoebox, which every other geometry still gets unchanged.
+
 What is not modelled: diffusion from surface roughness, diffraction around the listener's own body, and coupling
 through open doors. Every image is a perfect specular mirror, so a room with hard parallel walls keeps its flutter
 echo: there is no scattering coefficient in the material library and none in the taps. The late field's own spread
@@ -69,11 +74,43 @@ def material_table(name=None):
     return table[key]
 
 
+def _physical(surface):
+    """room_engine.materials when `surface` is a built material (a name in its library, or a spec dict), else None."""
+    scripts = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    from room_engine import materials as phys
+    if isinstance(surface, dict):
+        return phys
+    return phys if str(surface or '').strip().lower().replace(' ', '_') in phys.names() else None
+
+
+def physical(geom):
+    """True when a geometry asks for the physical room engine (scripts/room_engine): `engine: "physical"`, any shape
+    other than the shoebox, a `physics` block or `coupled` rooms. Every other geometry renders exactly as before."""
+    if not isinstance(geom, dict):
+        return False
+    return (str(geom.get('engine', '')).lower() == 'physical' or str(geom.get('shape', 'box')).lower() != 'box'
+            or bool(geom.get('physics')) or bool(geom.get('coupled')))
+
+
+def _engine():
+    scripts = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import room_engine
+    from room_engine import geometry, ism, late, tracer
+    return room_engine
+
+
 def coefficients(materials_doc, surface):
     """The octave absorption coefficients of a named surface, in the table's band order."""
     surfaces = {k.lower(): v for k, v in (materials_doc.get('surfaces') or {}).items()}
-    name = str(surface or '').lower()
+    name = str(surface or '').lower() if not isinstance(surface, dict) else ''
     if name not in surfaces:
+        phys = _physical(surface)
+        if phys is not None:                       # a built surface (room_engine.materials): computed at these bands
+            return phys.alpha_bands(surface, materials_doc.get('bands_hz') or BANDS_HZ)
         raise KeyError(f'material "{surface}" is not in the materials preset; known: {sorted(surfaces)}')
     coeff = [float(x) for x in surfaces[name]]
     if len(coeff) != len(materials_doc.get('bands_hz') or BANDS_HZ):
@@ -91,8 +128,12 @@ def scattering_coefficient(table, surface):
     """
     table = table or {}
     surfaces = {k.lower(): v for k, v in (table.get('scattering') or {}).items()}
-    name = str(surface or '').lower()
+    name = str(surface or '').lower() if not isinstance(surface, dict) else ''
     got = surfaces.get(name)
+    if got is None and name not in {k.lower() for k in (table.get('surfaces') or {})}:
+        phys = _physical(surface)
+        if phys is not None:
+            return phys.scattering(surface, np.asarray(table.get('bands_hz') or BANDS_HZ, float))
     if got is None:
         return np.zeros(len(table.get('bands_hz') or BANDS_HZ))
     if isinstance(got, (int, float)):
@@ -105,6 +146,9 @@ def scattering_coefficient(table, surface):
 
 def volume_surface(geom):
     """(volume m3, total surface m2) of the shoebox: the two numbers every statistical law here needs."""
+    if physical(geom):
+        r = _engine().geometry.Room(geom)
+        return r.volume, r.surface
     w, d, h = (float(geom.get(k, v)) for k, v in (('width_m', 10.0), ('depth_m', 12.0), ('height_m', 5.0)))
     plan = w * d
     return w * d * h, 2.0 * plan + 2.0 * h * (w + d)
@@ -204,6 +248,8 @@ def taps(geom, azimuth_deg=0.0, elevation_deg=0.0, distance_m=2.0, sr=SR):
     """
     if not geom:
         return []
+    if physical(geom):           # any convex shape, per-face materials, absorption at each bounce's own angle
+        return _engine().ism.taps(geom, azimuth_deg, elevation_deg, distance_m, sr=sr)
     w = float(geom.get('width_m', 10.0))
     d = float(geom.get('depth_m', 12.0))
     h = float(geom.get('height_m', 5.0))
@@ -270,6 +316,8 @@ def late_ir(cfg, sr=SR):
     a modal resynthesis (R7) below the Schroeder frequency for a shoebox geometry. Seeded, so a render is repeatable.
     """
     _cfg = cfg if isinstance(cfg, dict) else {}
+    if physical(_cfg.get('geometry')):       # the room's own traced decay, coupled / surreal layers included
+        return _engine().late.late_ir(_cfg, sr)
     per_band = _cfg.get('rt60_bands_s')
     rt60 = max(0.05, float(max(per_band) if per_band else _cfg.get('rt60_s', 1.6)))
     hf = float(np.clip(_cfg.get('hf_decay', 0.55), 0.05, 1.5))
@@ -348,6 +396,9 @@ def eyring_rt60(geom, temp_c=None, rh=None):
     for an open one. `geometry.absorbers` (an audience, a stage) add their area to both the absorption and the
     surface, which is what a hall needs: without it a plaster box of 14 000 m3 reads ten seconds.
     """
+    if physical(geom):           # the tracer's T30 at this library's bands (Eyring is wrong for a non-diffuse room)
+        table = material_table(geom.get('material_set'))
+        return _engine().late.rt60(geom, [float(b) for b in table.get('bands_hz') or BANDS_HZ])
     w, d, h, a_floor, a_ceil, a_wall, bands = _box(geom)
     scripts = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if scripts not in sys.path:
@@ -545,6 +596,9 @@ def return_band(space, ret):
 def mixing_time_ms(geom):
     """When a shoebox's reflections have become a diffuse field: 20 V/S + 12 ms (the model-based predictor of
     Lindau, Kosanke & Weinzierl, JAES 2012). The late tail starts here when `late.pre_delay_ms` is "auto"."""
+    if physical(geom):
+        vol, surf = volume_surface(geom)
+        return 20.0 * vol / surf + 12.0
     w, d, h = (float(geom.get(k, v)) for k, v in (('width_m', 10.0), ('depth_m', 12.0), ('height_m', 5.0)))
     return 20.0 * (w * d * h) / (2.0 * (w * d + h * (w + d))) + 12.0
 
@@ -556,6 +610,10 @@ def late_cfg(refl):
     geom = (refl or {}).get('geometry') if isinstance(refl, dict) else None
     if cfg and geom:
         cfg = dict(cfg, geometry=geom)                 # the late field reads the room for its auto level
+    if cfg and physical(geom) and not cfg.get('directions_deg') and cfg.get('directions', 'traced') == 'traced':
+        # where the late energy actually arrives from in this room (the tracer's directional histogram)
+        rt = _engine().tracer.trace(_engine().late.late_geometry(geom))
+        cfg = dict(cfg, directions_deg=[[a, e] for a, e, _ in rt.late_directions(int(cfg.get('count', 6)))])
     if not cfg or 'auto' not in (cfg.get('rt60_s'), cfg.get('pre_delay_ms')):
         return cfg
     if not geom:
@@ -578,6 +636,8 @@ def image_tracks(geom, azimuth_deg, elevation_deg, distance_m, sr=SR):
     are chosen once, at the path's mean position, so a tap never appears or vanishes mid-move. Returns
     (direct_m, [dict(path_m, azimuth, elevation, coeffs)]), every array the length of the input.
     """
+    if physical(geom):
+        return _engine().ism.image_tracks(geom, azimuth_deg, elevation_deg, distance_m, sr=sr)
     az = np.radians(np.atleast_1d(np.asarray(azimuth_deg, float)))
     el = np.radians(np.atleast_1d(np.asarray(elevation_deg, float)))
     dist = np.maximum(0.2, np.atleast_1d(np.asarray(distance_m, float)))
