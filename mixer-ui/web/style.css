@@ -571,7 +571,7 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 @media (max-width: 1250px) { .rd, .ad { grid-template-columns: 190px minmax(0, 1fr) 320px; } .ad-split, .rd-views { grid-template-columns: 1fr; } }
 
 /* the Vocal designer */
-.vd-vowels { width: 100%; height: 320px; cursor: pointer; }
+.vd-vowels { width: 100%; height: 260px; cursor: pointer; touch-action: none; }
 .vd-kb { display: flex; height: 64px; position: relative; flex-wrap: wrap; user-select: none; margin-bottom: 6px; }
 .vd-kb .k { flex: 1 0 0; min-width: 6px; height: 48px; background: #c9cedd; border-right: 1px solid #555; font-size: 8px; color: #333; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
 .vd-kb .k.b { background: #2a2f40; height: 30px; color: #ccc; }
@@ -852,3 +852,70 @@ button.primary.playing { background: #3a2230; border-color: var(--bad); color: #
 .rr-ftbl tr { cursor: pointer; } .rr-ftbl tr.on td { background: #1c2246; } .rr-ftbl tr:hover td { background: #161b33; }
 @media (max-width: 1250px) { .rr-views { grid-template-columns: 1fr; } .rr-3d { height: 340px; } }
 .rd-tables > div { min-width: 0; overflow-x: auto; }
+/* Rack for any engine block (rackkit.js): the Vocal designer, the FX rack, the presets and project views */
+.rk-mod { border-left: 3px solid #3b4466; }
+.rk-mod > .ds-ct > b { font-size: 13px; } .rk-mod > .ds-ct > .sub { font-size: 11px; }
+.rk-block { display: flex; flex-direction: column; gap: 4px; }
+.rk-picks { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.rk-pick { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; } .rk-pl { color: var(--sub); }
+.rk-pick .seg button { padding: 2px 8px; font-size: 11px; }
+.rk-tog { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; padding: 2px 8px; border-radius: 12px; }
+.rk-tog i { width: 22px; height: 12px; border-radius: 6px; background: #2a3150; position: relative; }
+.rk-tog i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: #8a93ad; transition: left .12s; }
+.rk-tog.on i { background: color-mix(in srgb, var(--accent) 55%, #2a3150); } .rk-tog.on i::after { left: 12px; background: #fff; }
+.rk-tog.unset { color: var(--sub); font-style: italic; }
+.rk-groups { display: flex; flex-wrap: wrap; gap: 6px; }
+.rk-group { border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px 0; background: #0f1222; }
+.rk-group.set { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.rk-gl { font-size: 10px; color: var(--sub); text-transform: uppercase; letter-spacing: .05em; }
+.rk-ovr { font-size: 11px; padding: 1px 8px; opacity: .8; }
+.rk-tree { font-size: 12px; margin: 2px 0; } .rk-tree > summary { cursor: pointer; color: var(--sub); display: flex; gap: 6px; align-items: center; }
+.rk-macros { border-left-color: #ff7ab8; }
+
+/* Vocal designer rack */
+.vd .rd-mid { gap: 8px; }
+.vd-hear { position: sticky; top: -10px; z-index: 2; }
+.vd-hear .rd-status { margin-left: auto; } .vd-bad > summary { cursor: pointer; }
+.vd-audrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.vd-audrow .vd-aud { height: 70px; width: 100%; } .vd-audrow .ds-read { max-width: 340px; }
+.vd-views { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.vd-sel { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.vd-m-voice { border-left-color: #ff6fa8; } .vd-m-src { border-left-color: #ffcf7a; } .vd-m-expr { border-left-color: #7ab8ff; }
+.vd-m-dyn { border-left-color: #3ee0a1; } .vd-m-choir { border-left-color: #c08bff; } .vd-m-post { border-left-color: #ff9f5a; }
+.vd-vib, .vd-art { max-height: 120px; margin-bottom: 4px; }
+.vd-dynrow { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 10px; align-items: start; }
+.vd-velg { max-height: 110px; }
+.vd-secrow { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; } .vd-secrow .fk-row { min-width: 200px; }
+.vd-map { margin-bottom: 4px; }
+.vd-audrow[hidden] { display: none; }
+
+/* FX rack (fxpanel.js): every effect a module of knobs */
+.fxp-card.sk-module { border-left: 3px solid #3b4466; margin: 0; } .fxp-card.fx-live { border-left-color: #3ee0a1; } .fxp-card.fx-approx { border-left-color: #ffcf7a; } .fxp-card.fx-offline { border-left-color: #c08bff; }
+.fxp-chead { cursor: grab; } .fxp-chead .fxp-fold { border: none; background: none; padding: 0 2px; color: var(--sub); }
+.fxp-card.dragging { opacity: .4; } .fxp-card.dropto { box-shadow: 0 -2px 0 var(--accent); }
+.fxp-chead .fxp-byp.on { color: var(--bad); }
+.fxp-sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: 11px; }
+.fxp-body { display: flex; flex-direction: column; gap: 4px; }
+.fxp-knobs { gap: 6px 8px; }
+.fxp-kw { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.fxp-kw .fxp-auto { padding: 0 5px; font-size: 10px; line-height: 14px; opacity: .55; } .fxp-kw .fxp-auto:hover, .fxp-kw .fxp-auto.on { opacity: 1; }
+.fxp-kw.auto { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 6px; padding: 2px 4px; }
+.fxp-kw.mix { border-left: 1px solid var(--line); padding-left: 8px; }
+/* a tree form whose numbers are knobs (presets view, project view) */
+.tf-knobs .tf-knob { display: inline-flex; position: relative; vertical-align: top; margin: 2px 2px 4px; }
+.tf-knobs .tf-knob > .ds-x { position: absolute; top: -4px; right: -2px; padding: 0 3px; font-size: 10px; opacity: 0; } .tf-knobs .tf-knob:hover > .ds-x { opacity: .8; }
+.tf-knobs .tf-sub > summary { margin-top: 2px; }
+.pv-kn { display: inline-flex; vertical-align: top; margin: 4px 4px 2px 0; position: relative; } .pv-kn .pv-own { position: absolute; top: 0; right: 4px; }
+/* mechform.js: physical-scene events, moving parameters and motion (SFX and ambience designers) */
+.mf-events { display: flex; flex-direction: column; gap: 6px; }
+.mf-ev { border: 1px solid #262c44; border-radius: 6px; padding: 6px 8px; background: #141a2c; }
+.mf-doc { margin: 2px 0 4px; font-size: 11px; }
+.mf-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 3px 0; }
+.mf-ctl { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.mf-k { min-width: 84px; font-weight: 600; font-size: 12px; }
+.mf-num { width: 72px; }
+.mf-curve { width: 200px; font-family: ui-monospace, monospace; font-size: 11px; }
+.mf-log { font-size: 11px; display: inline-flex; align-items: center; gap: 2px; }
+.mf-spark { background: #10142a; border-radius: 3px; vertical-align: middle; }
+.mf-add { align-self: flex-start; margin-top: 2px; }
+.mf-motion { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }

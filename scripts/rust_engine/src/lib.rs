@@ -19,6 +19,7 @@ pub mod sfz;
 pub mod modal;
 pub mod room;
 pub mod svf;
+pub mod procedural;
 
 pub const VERSION: &str = "0.1.0";
 
@@ -80,6 +81,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(room::room_raytrace_f64, m)?)?;
     m.add_function(wrap_pyfunction!(room::room_ism_f64, m)?)?;
     m.add_function(wrap_pyfunction!(svf::svf_mod_f64, m)?)?;
+    procedural::register(m)?;
     m.add_class::<stream::BinauralStream>()?;
     m.add_class::<stream::GainedBinauralStream>()?;
     Ok(())

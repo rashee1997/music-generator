@@ -4,7 +4,8 @@
 // own microphones and gets none; a modal/1 model's engine applies none, and the panel says so instead of offering it.
 // The plan: the source at the bottom, facing up; drag a microphone to set its distance (log scale) and angle.
 import { api } from './api.js';
-import { h, slider } from './strip.js';
+import { h } from './strip.js';
+import { knob } from './synthkit.js';
 
 const DMIN = 0.05, DMAX = 30;
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -86,7 +87,11 @@ export function createMicPanel(cb) {
       h('label', { class: 'ds-f' }, 'Space', h('select', { onchange: (e) => { b.space = e.target.value; st.dirty = true; } }, ...(i.spaces || []).map((s) => h('option', { value: s, selected: (b.space || 'hall') === s }, s.replace(/_/g, ' '))))),
       h('label', { class: 'ds-f' }, 'Align to', h('select', { title: 'Nearer microphones are delayed to arrive with this one', onchange: (e) => { b.align_to = e.target.value; st.dirty = true; } },
         h('option', { value: '' }, 'none'), ...b.mics.map((x) => h('option', { value: x.name, selected: b.align_to === x.name }, x.name)))));
-    const room = slider('room level', b.room_db ?? -22, lim.room_db[0], lim.room_db[1], 0.5, 'dB', (v) => { b.room_db = v; st.dirty = true; }, null, 'One reverberant level for the whole array, relative to the close mic\'s direct sound');
+    const dirt = () => { st.dirty = true; const sb = el.querySelector('.mic-save'); if (sb) sb.disabled = false; };
+    // a knob of the array: the limits are the engine's (mic_array LIMITS); drag, wheel once clicked, or type the value
+    const kn = (label, value, lo, hi, unit, step, set, help, live) => knob({ label, value, def: value, min: lo, max: hi, unit, step, size: 38, help, log: unit === 'm',
+      onInput: (v) => { set(v); if (live) drawPlan(); }, onChange: (v) => { set(v); dirt(); drawPlan(); } });
+    const room = h('div', { class: 'sk-knobs mic-room' }, kn('Room level', b.room_db ?? -22, lim.room_db[0], lim.room_db[1], 'dB', 0.5, (v) => { b.room_db = v; }, 'One reverberant level for the whole array, relative to the close mic\'s direct sound'));
     const tabs = h('div', { class: 'mic-tabs' }, ...b.mics.map((x, j) => h('button', { class: j === st.sel ? 'on' : '', onclick: () => { st.sel = j; draw(); } }, x.name)),
       b.mics.length < lim.max_mics ? h('button', { title: 'Add a microphone', onclick: () => { let n = b.mics.length + 1; while (b.mics.some((x) => x.name === `mic${n}`)) n++; b.mics.push({ name: `mic${n}`, distance_m: 1.5, azimuth_deg: 0, gain_db: 0, room_gain_db: 0, capsule: 'cardioid' }); st.sel = b.mics.length - 1; st.dirty = true; draw(); } }, '+') : '');
     const one = m ? h('div', { class: 'mic-one' },
@@ -94,13 +99,14 @@ export function createMicPanel(cb) {
         h('label', { class: 'ds-f' }, 'Name', h('input', { value: m.name, class: 'ds-num', onchange: (e) => { const v = e.target.value.trim(); if (v && !b.mics.some((x) => x !== m && x.name === v)) { if (b.align_to === m.name) b.align_to = v; m.name = v; st.dirty = true; } draw(); } })),
         h('label', { class: 'ds-f' }, 'Capsule', h('select', { onchange: (e) => { m.capsule = e.target.value; st.dirty = true; drawPlan(); } }, ...(i.capsules || []).map((c) => h('option', { value: c, selected: (m.capsule || 'cardioid') === c }, c)))),
         b.mics.length > 1 ? h('button', { title: 'Remove this microphone', onclick: () => { b.mics.splice(st.sel, 1); if (b.align_to === m.name) b.align_to = ''; st.sel = 0; st.dirty = true; draw(); } }, 'Remove') : ''),
-      slider('distance', m.distance_m, lim.distance_m[0], lim.distance_m[1], 0.01, 'm', (v) => { m.distance_m = v; st.dirty = true; drawPlan(); }),
-      slider('angle', m.azimuth_deg || 0, lim.azimuth_deg[0], lim.azimuth_deg[1], 1, '°', (v) => { m.azimuth_deg = v; st.dirty = true; drawPlan(); }),
-      slider('gain', m.gain_db || 0, lim.gain_db[0], lim.gain_db[1], 0.5, 'dB', (v) => { m.gain_db = v; st.dirty = true; }),
-      slider('room share', m.room_gain_db || 0, lim.room_gain_db[0], lim.room_gain_db[1], 0.5, 'dB', (v) => { m.room_gain_db = v; st.dirty = true; })) : '';
+      h('div', { class: 'sk-knobs' },
+        kn('Distance', m.distance_m, lim.distance_m[0], lim.distance_m[1], 'm', 0, (v) => { m.distance_m = +v.toFixed(2); }, 'How far the microphone is from the instrument (distance law, arrival delay, air)', true),
+        kn('Angle', m.azimuth_deg || 0, lim.azimuth_deg[0], lim.azimuth_deg[1], '°', 1, (v) => { m.azimuth_deg = Math.round(v); }, 'Where it stands around the instrument: 0 is in front', true),
+        kn('Gain', m.gain_db || 0, lim.gain_db[0], lim.gain_db[1], 'dB', 0.5, (v) => { m.gain_db = v; }, 'This microphone\'s level in the array'),
+        kn('Room share', m.room_gain_db || 0, lim.room_gain_db[0], lim.room_gain_db[1], 'dB', 0.5, (v) => { m.room_gain_db = v; }, 'How much of the room this microphone hears, relative to the array\'s room level'))) : '';
     const actions = h('div', { class: 'ds-row' },
       h('button', { class: st.src ? 'on' : '', onclick: () => (st.src ? stop() : hear()), title: 'The part\'s notes in the preview segment, rendered by its model through these microphones' }, st.busy ? 'rendering…' : st.src ? '■ Stop' : '▶ Hear through these mics'),
-      h('button', { class: 'primary', disabled: !st.dirty, onclick: save, title: `Write performance.mic_array into ${i.file || 'the project preset'}${i.owned ? '' : ' (a project override over the shipped model)'}` }, 'Save to model'),
+      h('button', { class: 'primary mic-save', disabled: !st.dirty, onclick: save, title: `Write performance.mic_array into ${i.file || 'the project preset'}${i.owned ? '' : ' (a project override over the shipped model)'}` }, 'Save to model'),
       h('span', { class: 'sub' }, i.model));
     el.replaceChildren(head, top, plan, tabs, one, room, actions, st.err ? h('div', { class: 'ds-p' }, st.err) : '');
     requestAnimationFrame(drawPlan);

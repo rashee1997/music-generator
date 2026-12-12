@@ -1,0 +1,18 @@
+{
+  "name": "explosion_blast",
+  "character": "A charge going off 120 m away: one Friedlander shock with its ground reflection, then the low fireball rumble.",
+  "seconds": 4.0,
+  "scene": {
+    "seconds": 4.0,
+    "timeline": [
+      {
+        "interaction": "blast",
+        "charge_kg": 5.0,
+        "distance_m": 120.0,
+        "height_m": 0.5,
+        "rumble": 0.25
+      }
+    ]
+  },
+  "note": "Friedlander pulse with cube-root (Hopkinson-Cranz) scaling of the positive phase; the 1.3 ms reference and the rumble share are starting values, not a design curve. Air absorption is the medium's for 120 m (ISO 9613-1)."
+}

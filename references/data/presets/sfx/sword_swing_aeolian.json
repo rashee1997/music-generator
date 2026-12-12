@@ -1,0 +1,38 @@
+{
+  "name": "sword_swing_aeolian",
+  "character": "A blade cutting air: the vortex-shedding tone rises and falls with the swing speed, with its turbulent wake.",
+  "seconds": 1.2,
+  "scene": {
+    "seconds": 1.2,
+    "timeline": [
+      {
+        "interaction": "aeolian",
+        "for": 1.2,
+        "speed_m_s": {
+          "curve": [
+            [
+              0,
+              0
+            ],
+            [
+              0.3,
+              32
+            ],
+            [
+              0.55,
+              6
+            ],
+            [
+              1.2,
+              0
+            ]
+          ]
+        },
+        "diameter_m": 0.006,
+        "length_m": 0.8,
+        "shape": "blade"
+      }
+    ]
+  },
+  "note": "Physical: Strouhal tone f = St u / d of the blade edge (Selfridge, Reiss et al., AES 141, 2016); St 0.18 for a blade and the speed curve are starting values. Pitch follows speed, so a harder swing is higher and louder (p ~ u^3)."
+}

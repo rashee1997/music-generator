@@ -18,6 +18,7 @@ import { api } from './api.js';
 import { h } from './strip.js';
 import { card, check, db, num, sel, text, undb } from './formkit.js';
 import { treeForm } from './treeform.js';
+import { eventsEditor, motionEditor } from './mechform.js';
 import { choose } from './ui.js';
 
 const COLORS = ['#ff8a5b', '#7aa2ff', '#3ee0a1', '#ffd23f', '#ff6fa8', '#b49cff', '#5bd1ff', '#f5e663', '#8f7aff', '#6fcf97', '#ffb36b', '#9aa7c7'];
@@ -224,6 +225,7 @@ export function createAmbienceDesigner(cb) {
     left.replaceChildren(
       h('button', { class: 'primary', onclick: () => begin({ blank: 'layers' }) }, '＋ New ambience (layers)'),
       h('button', { onclick: () => begin({ blank: 'biome' }), title: 'A biome/1 world: medium, materials, physical generators, controls over time' }, '＋ New biome (physical world)'),
+      h('button', { onclick: () => begin({ blank: 'scene' }), title: 'Physical scenes: rain, bubbling water, wind in wires, fire, engines, thunder, each with parameters that move over time' }, '＋ New scene ambience (mechanisms)'),
       h('div', { class: 'ds-h' }, "This project's ambiences"), ...(mine.length ? mine.map(item) : [h('div', { class: 'sub' }, 'None yet.')]),
       h('div', { class: 'ds-h' }, 'Shipped (opened as a copy)'), ...shipped.map(item),
       h('div', { class: 'note' }, 'Ambience is added only when the brief asks for it (AGENTS.md). Saved to presets/environments/<name>.json; a part plays it as env:<name>.'));
@@ -254,7 +256,18 @@ export function createAmbienceDesigner(cb) {
   }
 
   function addPartBtn() {
-    if (P.scene_layers) return '';
+    if (P.scene_layers) {
+      const s = h('select', { title: 'Add a scene made of this mechanism' }, h('option', { value: '' }, '＋ add…'),
+        ...Object.keys(cat.scene.mechanisms).map((k) => h('option', { value: k, title: cat.scene.mechanisms[k].doc }, k)));
+      s.addEventListener('change', () => {
+        const k = s.value; s.value = ''; if (!k) return;
+        const m = cat.scene.mechanisms[k];
+        P.scene_layers.push({ name: k, gain_db: 0, scene: { calibration: { normalize: 'rms', level_db: -30 },
+          timeline: [{ interaction: k, ...JSON.parse(JSON.stringify(m.defaults || {})) }] } });
+        sel_ = P.scene_layers.length - 1; chR();
+      });
+      return s;
+    }
     const s = h('select', { title: isBiome() ? 'Add a source of this kind' : 'Add a layer made of this primitive' },
       h('option', { value: '' }, '＋ add…'),
       ...(isBiome() ? cat.biome.generator_kinds : Object.keys(cat.primitives)).map((k) => h('option', { value: k }, k)));
@@ -443,7 +456,17 @@ export function createAmbienceDesigner(cb) {
 
   function partCard(it) {
     const i = sel_, n = nameOf(it, i);
-    if (P.scene_layers) return card(`Scene: ${n}`, [treeForm(it, { onChange: ch, openDepth: 1 })]);
+    if (P.scene_layers) {
+      it.scene = it.scene || { timeline: [] };
+      const len = Number((cat && cat.duration_s) || 30);
+      const onCh = (structural) => (structural ? chR() : ch());
+      return card(`Scene: ${n}`, [
+        h('div', { class: 'rd-vt' }, 'What happens'),
+        eventsEditor(it.scene, cat.scene, onCh, { seconds: len }),
+        h('div', { class: 'rd-vt' }, 'Where it is'),
+        motionEditor(it.scene, onCh, len),
+        h('details', { class: 'sx-more' }, h('summary', {}, 'the whole scene'), treeForm(it, { onChange: ch, openDepth: 1 }))]);
+    }
     if (isBiome()) {
       const doc = (p) => cat.biome.numbers[p] || null;
       const rec = it.kind === 'recorded';

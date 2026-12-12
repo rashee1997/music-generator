@@ -130,9 +130,14 @@ def _vocal_catalog(pdir):
     vocals = [dict(name=n, character=p.get('character') or p.get('description') or '', origin=_origin(p, pdir), role=p.get('role'),
                    category=p.get('category'), voices=((p.get('ensemble') or {}).get('voices')))
               for n, p in sorted(presets.load('vocals').items()) if isinstance(p, dict)]
+    from instrument_engine import shaping
+    # the schema's per-key description, enum and bounds: the rack's knob help, choices and the range of a number the
+    # engine does not clamp (data `ranges` wins where both exist)
+    schema = (data._read('vocal.schema.json').get('properties') or {})
     return dict(presets=vocals, sections=list(vcfg.SECTIONS), defaults={k: v for k, v in d.items() if k != 'ranges'},
                 ranges=d.get('ranges') or {}, vowels=d['tract']['vowels'], registers=sorted(d['source']['registers']),
-                styles=sorted(data.styles()), expressions=expression.names())
+                styles=sorted(data.styles()), expressions=expression.names(), schema=schema,
+                limits=dict(macros=shaping.MAX_MACROS, macro_targets=shaping.MAX_MACRO_TARGETS))
 
 
 def _tracks(pdir):

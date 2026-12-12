@@ -3,6 +3,8 @@
 // documented numbers (path -> {doc, unit, low, high}) are shown as tooltips and an out-of-range number is marked; the
 // engine's own check still decides. Edits mutate the object and call onChange().
 import { h } from './strip.js';
+import { knob } from './synthkit.js';
+import { specOf } from './rackkit.js';
 
 export function parseVal(s) {
   s = String(s).trim();
@@ -55,6 +57,13 @@ export function treeForm(obj, opts = {}) {
     }
     let inp;
     const set = (nv) => { o[k] = nv; onChange(); };
+    if (opts.knobs && typeof v === 'number' && !Array.isArray(o)) {
+      // a number as a knob: the engine's documented range when there is one, else a guide around the value (typing may leave it)
+      const sp = specOf(String(k), v, { range: d.low != null && d.high != null ? [d.low, d.high] : null, unit: d.unit && d.unit !== '-' ? d.unit : undefined, help: d.doc });
+      if (sp.free) { sp.min = Math.min(sp.min, v); sp.max = Math.max(sp.max, v); }
+      const kn = knob({ label: String(k), value: v, def: v, min: sp.min, max: sp.max, unit: sp.unit, help: sp.help, step: sp.step, log: sp.log, size: 34, free: sp.free, onChange: (nv) => set(nv) });
+      return h('div', { class: 'tf-knob' }, kn, del);
+    }
     if (typeof v === 'boolean') {
       inp = h('input', { type: 'checkbox', checked: v }); inp.addEventListener('change', () => set(inp.checked));
     } else if (typeof v === 'number') {
@@ -93,6 +102,7 @@ export function treeForm(obj, opts = {}) {
   function draw() {
     const keys = Object.keys(obj).filter((k) => !skip.has(k));
     box.replaceChildren(...keys.map((k) => row(obj, k, path0, 0)), opts.noAdd ? '' : addKey(obj));
+    if (opts.knobs) box.classList.add('tf-knobs');
   }
   draw();
   box.redraw = draw;
