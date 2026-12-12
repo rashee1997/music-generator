@@ -18,10 +18,11 @@ velocity layers are blunt (see references/instruments-and-vocals/scoring-with-vs
 A layer is `source: "model"` (`instrument` is an `instrument/2` or `modal/1` preset: `synth:<instrument>`), `source: "sf2"` (`instrument` is
 a General MIDI name, played by the bank) or `source: "sfz"` (a recorded library patch: `library` names an `sfzlib` preset and `instrument`
 names one of its instruments - its articulations map supplies the patch per note `art`, so the library picks sustain, staccato and so on - or
-`patch` names one patch directly). Per layer: `gain_db`, `transpose` (semitones), `delay_ms` (a sampled body that speaks a little late),
+`patch` names one patch directly). Per layer: `gain_db`, `pan` (-1..1, constant power), `mute`, `transpose` (semitones), `delay_ms` (a sampled body that speaks a little late),
 `hpf_hz` / `lpf_hz` (the band a layer is allowed), `velocity_scale`, `pitch_range` [low, high] (the notes this layer plays), and a `why`.
 A hybrid must hold at least two layers of DIFFERENT kinds (model, sf2, sfz), or it is not a hybrid; an unknown key or a value out of range
-is an error. Every layer plays the same humanized performance (the same seed), so the layers move together like one player.
+is an error. Preset-level `macros` (instrument_engine/shaping.py) are named 0..1 knobs that set layer values such as
+"layers.body.gain_db" before the preset is read. Every layer plays the same humanized performance (the same seed), so the layers move together like one player.
 """
 import numpy as np
 
@@ -30,12 +31,24 @@ import presets
 KIND = 'hybrids'
 PREFIX = 'hybrid:'
 SOURCES = ('model', 'sf2', 'sfz')
-LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'polarity_align', 'why'}
+LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'polarity_align', 'why', 'pan', 'mute'}
 TOP_KEYS = {'name', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
-            'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', 'polarity_align', '_source'}
+            'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', 'polarity_align', 'macros', '_source'}
 RANGES = {'gain_db': (-40.0, 12.0), 'transpose': (-36, 36), 'delay_ms': (0.0, 250.0), 'hpf_hz': (20.0, 8000.0), 'lpf_hz': (200.0, 20000.0),
-          'velocity_scale': (0.1, 2.0), 'attack_ms': (1.0, 2000.0), 'sustain_delay_ms': (0.0, 1000.0)}
+          'velocity_scale': (0.1, 2.0), 'attack_ms': (1.0, 2000.0), 'sustain_delay_ms': (0.0, 1000.0), 'pan': (-1.0, 1.0)}
 ENV_MODES = ('full', 'attack', 'sustain')
+# what each layer number means, for the designer page (label, unit, help); the ranges are RANGES above
+LAYER_HELP = {
+    'gain_db': ('Level', 'dB', 'Level of this layer in the sum'),
+    'pan': ('Pan', '', 'Balance of this layer: -1 left, +1 right'),
+    'transpose': ('Transpose', 'st', 'Semitones this layer plays away from the written note'),
+    'delay_ms': ('Delay', 'ms', 'How late this layer speaks (a sampled body behind a modelled attack)'),
+    'hpf_hz': ('High-pass', 'Hz', 'Removes everything below: the band this layer is allowed'),
+    'lpf_hz': ('Low-pass', 'Hz', 'Removes everything above: the band this layer is allowed'),
+    'velocity_scale': ('Vel scale', '×', 'Multiplies every velocity this layer receives'),
+    'attack_ms': ('Attack window', 'ms', 'Env mode "attack": how long this layer is heard after the onset'),
+    'sustain_delay_ms': ('Sustain fade', 'ms', 'Env mode "sustain": how long this layer takes to fade in after the onset'),
+}
 MAX_LAYERS = 4
 
 
@@ -53,6 +66,9 @@ def preset(raw):
     p = presets.exact(KIND, name)
     if p is None:
         raise ValueError(f'unknown hybrid "{name}"; known: {", ".join(sorted(presets.load(KIND))) or "none"}')
+    if p.get('macros'):                              # named knobs set their targets before anything reads the preset
+        from instrument_engine import shaping
+        p = shaping.resolve_macros(p)
     return p
 
 
@@ -67,6 +83,12 @@ def problems(p):
     out = []
     if not isinstance(p, dict):
         return ['a hybrid preset must be an object']
+    if p.get('macros') is not None:
+        from instrument_engine import shaping
+        out += shaping.macro_problems(p)
+        if out:
+            return out
+        p = shaping.resolve_macros(p)
     out += [f'unknown key "{k}" (known: {", ".join(sorted(TOP_KEYS))})' for k in p if k not in TOP_KEYS]
     if p.get('fx'):
         import fx_engine
@@ -123,6 +145,8 @@ def problems(p):
             vr = ly.get(vrk)
             if vr is not None and not (isinstance(vr, list) and len(vr) == 2 and all(_num(x) for x in vr) and 0 <= vr[0] <= vr[1] <= 127):
                 out.append(f'{w}.{vrk} must be [low, high] velocities 0..127')
+        if 'mute' in ly and not isinstance(ly['mute'], bool):
+            out.append(f'{w}.mute must be true or false')
         if ly.get('env_mode') is not None and ly['env_mode'] not in ENV_MODES:
             out.append(f'{w}.env_mode must be one of {", ".join(ENV_MODES)}')
         if _num(ly.get('hpf_hz')) and _num(ly.get('lpf_hz')) and ly['hpf_hz'] >= ly['lpf_hz']:
@@ -181,7 +205,7 @@ def layer_track(tr, ly):
     """The ordinary track one layer plays: the hybrid track's notes (transposed, scaled, range-limited) on the layer's instrument."""
     import cli_util
     notes = []
-    for n in tr.get('notes', []):
+    for n in ([] if ly.get('mute') else tr.get('notes', [])):     # a muted layer plays nothing (kept in the preset)
         n = dict(n)
         try:
             p = cli_util.midi_int(n['p'])
@@ -239,6 +263,9 @@ def treat(y, ly, sr):
             env[:del_n] = np.sin(0.5 * np.pi * np.linspace(0.0, 1.0, del_n, dtype=np.float32))
             y = y * env[:, None]
     y = y * np.float32(10.0 ** (float(ly.get('gain_db', 0.0)) / 20.0))
+    if ly.get('pan') and y.ndim == 2 and y.shape[1] == 2:
+        th = (float(np.clip(ly['pan'], -1.0, 1.0)) + 1.0) * np.pi / 4.0       # constant-power balance, unity at centre
+        y = y * np.array([np.cos(th), np.sin(th)], dtype=np.float32) * np.float32(np.sqrt(2.0))
     delay_ms = float(ly.get('delay_ms', 0.0))
     if delay_ms > 0.0:
         d_samp = delay_ms * sr / 1000.0

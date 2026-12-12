@@ -1301,6 +1301,7 @@ async function main() {
     // is not refused as a conflict with the user's own design
     onSaved: async () => { if (!st.pid) return; try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } },
   });
+  window.__mixer.studio = studio;          // the page tests open a full-screen view by name
   installScrollHints();
   const selVocal = () => { const t = st.S && st.S.tracks.find((x) => x.name === st.selected); return t && t.preset && t.preset.kind === 'vocals' ? t.instrument : null; };
   const selPreset = () => {                 // the selected part's own preset, when it has one
