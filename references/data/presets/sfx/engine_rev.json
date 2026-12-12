@@ -1,0 +1,55 @@
+{
+  "name": "engine_rev",
+  "character": "A four-cylinder engine at idle, revved to 5200 rpm under load and let back down.",
+  "seconds": 6.0,
+  "scene": {
+    "seconds": 6.0,
+    "timeline": [
+      {
+        "interaction": "engine",
+        "cylinders": 4,
+        "rpm": {
+          "curve": [
+            [
+              0,
+              900
+            ],
+            [
+              2,
+              900
+            ],
+            [
+              4,
+              5200
+            ],
+            [
+              6,
+              1500
+            ]
+          ]
+        },
+        "load": {
+          "curve": [
+            [
+              0,
+              0.2
+            ],
+            [
+              2,
+              0.9
+            ],
+            [
+              4,
+              0.9
+            ],
+            [
+              4.3,
+              0.1
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "note": "Firing-pulse train with cycle-to-cycle jitter and uneven cylinders (half orders), through the exhaust's quarter-wave modes at 600 K; jitter, unevenness and the muffler corner are starting values."
+}

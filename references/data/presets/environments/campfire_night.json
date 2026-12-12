@@ -1,0 +1,61 @@
+{
+  "name": "campfire_night",
+  "description": "A small wood fire a metre away, catching and settling.",
+  "character": "A low flickering roar at the flame's puffing rate, sparse crackles and pops from the pine, a little hiss when it flares.",
+  "scene_layers": [
+    {
+      "name": "fire",
+      "gain_db": 0.0,
+      "scene": {
+        "objects": {
+          "log": {
+            "material": "pine",
+            "geometry": {
+              "shape": "bar",
+              "length_m": 0.4,
+              "thickness_m": 0.05
+            }
+          }
+        },
+        "timeline": [
+          {
+            "interaction": "fire",
+            "target": "log",
+            "size_m": 0.5,
+            "intensity": {
+              "curve": [
+                [
+                  0,
+                  0.4
+                ],
+                [
+                  8,
+                  1.1
+                ],
+                [
+                  30,
+                  0.8
+                ],
+                [
+                  60,
+                  1.0
+                ]
+              ],
+              "ou": {
+                "sigma": 0.15,
+                "tau_s": 3
+              },
+              "min": 0.1
+            },
+            "crackle_hz": 5.0
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -26
+        }
+      }
+    }
+  ],
+  "note": "Roar flicker at the puffing frequency 1.5 / sqrt(D) (Cetegen & Ahmed 1993); crackle as power-law gas-pocket bursts ringing the fuel (Chadwick & James 2011; Verron & Drettakis 2012). Levels are starting values."
+}
