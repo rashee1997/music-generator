@@ -69,6 +69,20 @@ def filter_sweep(x, sr, p, rng):
     lo = max(0, i0 - WARMUP)
     if i0 - lo > 8:
         _, zi = signal.lfilter(b, a, x[lo:i0].astype(np.float64), axis=0, zi=zi)
+    from spatial_hrtf import _rust_ops
+    if _rust_ops.have('biquad_sweep_f64'):
+        starts = range(i0, j1, BLOCK)
+        bs, as_ = [], []
+        for s in starts:
+            e = min(j1, s + BLOCK)
+            bb, aa = _biquad(kind, cutoff((s + e) / 2.0), q, sr)
+            bs.append(bb)
+            as_.append(aa)
+        got = _rust_ops.biquad_sweep_f64(x[i0:j1].astype(np.float64), np.asarray(bs, dtype=np.float64),
+                                         np.asarray(as_, dtype=np.float64), BLOCK, zi)
+        if got is not None:
+            y[i0:j1] = got.astype(np.float32)
+            return y
     for s in range(i0, j1, BLOCK):
         e = min(j1, s + BLOCK)
         b, a = _biquad(kind, cutoff((s + e) / 2.0), q, sr)

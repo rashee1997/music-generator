@@ -4,9 +4,11 @@
 //! pass in `f64`, exactly like `np.einsum('ij,ij->', seg, seg, dtype=np.float64)`. Nothing here is
 //! parallelised across samples — a parallel sum would reorder the additions and change the last bit.
 
-use numpy::{PyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
+use numpy::{PyArray1, PyArray2, PyArrayMethods, PyReadonlyArray1, PyReadonlyArray2, PyUntypedArrayMethods};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use rayon::prelude::*;
+use realfft::RealFftPlanner;
 
 /// Sum of squares of every row `[i, i + win)` over a `(n, c)` block, ascending in `i` then channel.
 ///
@@ -92,6 +94,122 @@ pub fn envelope<'py>(py: Python<'py>, x: PyReadonlyArray2<'py, f64>) -> PyResult
     let mut out = vec![0.0f64; n];
     py.allow_threads(|| abs_max_rows_into(&data, n, c, &mut out));
     Ok(PyArray1::from_vec_bound(py, out))
+}
+
+#[inline]
+fn to_db(p: f64) -> f64 {
+    if p > 1e-12 {
+        10.0 * p.log10()
+    } else {
+        -120.0
+    }
+}
+
+/// Fast `stem_telemetry.frame_features` kernel: computes `(rms_db, bands_db, flux)` across `n_frames`.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+pub fn telemetry_frames<'py>(
+    py: Python<'py>,
+    y: PyReadonlyArray1<'py, f64>,
+    pad: PyReadonlyArray1<'py, f64>,
+    window: PyReadonlyArray1<'py, f64>,
+    hop: usize,
+    win_size: usize,
+    n_frames: usize,
+    band_ranges: PyReadonlyArray2<'py, usize>,
+    norm: f64,
+) -> PyResult<(Bound<'py, PyArray1<f64>>, Bound<'py, PyArray2<f64>>, Bound<'py, PyArray1<f64>>)> {
+    let ys = y.as_slice()?;
+    let ps = pad.as_slice()?;
+    let ws = window.as_slice()?;
+    if ws.len() != win_size {
+        return Err(PyValueError::new_err("telemetry_frames: window length mismatch"));
+    }
+    let br_shape = band_ranges.shape();
+    let n_bands = br_shape[0];
+    if br_shape[1] != 2 {
+        return Err(PyValueError::new_err("telemetry_frames: band_ranges must be (B, 2)"));
+    }
+    let brs = band_ranges.as_slice()?;
+    let bins = win_size / 2 + 1;
+    let mut planner = RealFftPlanner::<f64>::new();
+    let fwd = planner.plan_fft_forward(win_size);
+
+    let frame_results: Vec<(f64, Vec<f64>, Vec<f64>)> = py.allow_threads(|| {
+        (0..n_frames)
+            .into_par_iter()
+            .map(|i| {
+                let c0 = (i * hop).min(ys.len());
+                let c1 = ((i + 1) * hop).min(ys.len());
+                let rms = if c1 > c0 {
+                    let mut sum = 0.0f64;
+                    for &v in &ys[c0..c1] {
+                        sum += v * v;
+                    }
+                    to_db(sum / ((c1 - c0) as f64))
+                } else {
+                    -120.0
+                };
+
+                let p0 = i * hop;
+                let mut seg = vec![0.0f64; win_size];
+                for j in 0..win_size {
+                    seg[j] = ps[p0 + j] * ws[j];
+                }
+                let mut spec = fwd.make_output_vec();
+                let mut scratch = fwd.make_scratch_vec();
+                let _ = fwd.process_with_scratch(&mut seg, &mut spec, &mut scratch);
+                let mut mag = vec![0.0f64; bins];
+                for b in 0..bins {
+                    mag[b] = spec[b].norm();
+                }
+
+                let mut bands = vec![0.0f64; n_bands];
+                for bi in 0..n_bands {
+                    let lo = brs[bi * 2].min(bins);
+                    let hi = brs[bi * 2 + 1].min(bins);
+                    let mut psum = 0.0f64;
+                    for b in lo..hi {
+                        let m = mag[b];
+                        psum += (m * m) / norm;
+                    }
+                    bands[bi] = to_db(psum);
+                }
+                (rms, bands, mag)
+            })
+            .collect()
+    });
+
+    let mut rms_out = vec![0.0f64; n_frames];
+    let mut flux_out = vec![0.0f64; n_frames];
+    let bands_arr = PyArray2::<f64>::zeros_bound(py, [n_frames, n_bands], false);
+    {
+        let mut rw = bands_arr.try_readwrite()?;
+        let bslice = rw.as_slice_mut()?;
+        for i in 0..n_frames {
+            rms_out[i] = frame_results[i].0;
+            for bi in 0..n_bands {
+                bslice[i * n_bands + bi] = frame_results[i].1[bi];
+            }
+            if i > 0 {
+                let prev = &frame_results[i - 1].2;
+                let cur = &frame_results[i].2;
+                let mut fsum = 0.0f64;
+                for b in 0..bins {
+                    let d = cur[b] - prev[b];
+                    if d > 0.0 {
+                        fsum += d;
+                    }
+                }
+                flux_out[i] = fsum;
+            }
+        }
+    }
+    Ok((
+        PyArray1::from_vec_bound(py, rms_out),
+        bands_arr,
+        PyArray1::from_vec_bound(py, flux_out),
+    ))
 }
 
 #[cfg(test)]

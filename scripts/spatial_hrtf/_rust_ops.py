@@ -274,6 +274,41 @@ def phaser_allpass_f64(sub, g_blocks, block, stages):
         return None
 
 
+def biquad_sweep_f64(x, b_blocks, a_blocks, block, zi_init):
+    """Blockwise time-varying biquad filter (`(N, C) f64`), or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'biquad_sweep_f64'):
+        return None
+    try:
+        return _ext.biquad_sweep_f64(
+            np.ascontiguousarray(x, dtype=np.float64),
+            np.ascontiguousarray(b_blocks, dtype=np.float64),
+            np.ascontiguousarray(a_blocks, dtype=np.float64),
+            int(block),
+            np.ascontiguousarray(zi_init, dtype=np.float64),
+        )
+    except Exception:
+        return None
+
+
+def telemetry_frames(y, pad, window, hop, win_size, n_frames, band_ranges, norm):
+    """Fast `stem_telemetry.frame_features` kernel -> `(rms_db, bands_db, flux)` or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'telemetry_frames'):
+        return None
+    try:
+        return _ext.telemetry_frames(
+            np.ascontiguousarray(y, dtype=np.float64),
+            np.ascontiguousarray(pad, dtype=np.float64),
+            np.ascontiguousarray(window, dtype=np.float64),
+            int(hop),
+            int(win_size),
+            int(n_frames),
+            np.ascontiguousarray(band_ranges, dtype=np.uintp),
+            float(norm),
+        )
+    except Exception:
+        return None
+
+
 def have(name):
     """True when the extension exports kernel `name` (lets a caller degrade per kernel, not per build)."""
     return bool(HAVE_RUST and hasattr(_ext, name))

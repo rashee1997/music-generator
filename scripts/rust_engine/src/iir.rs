@@ -296,6 +296,67 @@ pub fn phaser_allpass_f64<'py>(
     Ok(arr)
 }
 
+/// Blockwise time-varying biquad filter (`fx_engine/modfx.py:filter_sweep`).
+///
+/// Exact Direct Form II Transposed parity with `scipy.signal.lfilter(b[b_idx], a[b_idx], seg, axis=0, zi=zi)`.
+#[pyfunction]
+pub fn biquad_sweep_f64<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray2<'py, f64>,
+    b_blocks: PyReadonlyArray2<'py, f64>,
+    a_blocks: PyReadonlyArray2<'py, f64>,
+    block: usize,
+    zi_init: PyReadonlyArray2<'py, f64>,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    let shape = x.shape();
+    let (n, c) = (shape[0], shape[1]);
+    let xs = x.as_slice()?;
+    let bs = b_blocks.as_slice()?;
+    let as_ = a_blocks.as_slice()?;
+    let zis = zi_init.as_slice()?;
+    if b_blocks.shape()[1] != 3 || a_blocks.shape()[1] != 3 {
+        return Err(PyValueError::new_err("biquad_sweep_f64: b/a must be (B, 3)"));
+    }
+    if zi_init.shape()[0] != 2 || zi_init.shape()[1] != c {
+        return Err(PyValueError::new_err("biquad_sweep_f64: zi must be (2, C)"));
+    }
+    let arr = PyArray2::<f64>::zeros_bound(py, [n, c], false);
+    if n == 0 || c == 0 || block == 0 {
+        return Ok(arr);
+    }
+    let mut rw = arr.try_readwrite()?;
+    let out = rw.as_slice_mut()?;
+    let mut zi = zis.to_vec();
+    let n_blocks = b_blocks.shape()[0];
+    for b_idx in 0..n_blocks {
+        let s = b_idx * block;
+        if s >= n {
+            break;
+        }
+        let e = (s + block).min(n);
+        let b = &bs[b_idx * 3..(b_idx + 1) * 3];
+        let a = &as_[b_idx * 3..(b_idx + 1) * 3];
+        let inv_a0 = 1.0 / a[0];
+        let (b0, b1, b2) = (b[0] * inv_a0, b[1] * inv_a0, b[2] * inv_a0);
+        let (a1, a2) = (a[1] * inv_a0, a[2] * inv_a0);
+        for ch in 0..c {
+            let mut z0 = zi[ch];
+            let mut z1 = zi[c + ch];
+            for i in s..e {
+                let idx = i * c + ch;
+                let xv = xs[idx];
+                let yv = b0 * xv + z0;
+                z0 = b1 * xv - a1 * yv + z1;
+                z1 = b2 * xv - a2 * yv;
+                out[idx] = yv;
+            }
+            zi[ch] = z0;
+            zi[c + ch] = z1;
+        }
+    }
+    Ok(arr)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

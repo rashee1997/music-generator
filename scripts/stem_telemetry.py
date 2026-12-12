@@ -63,21 +63,32 @@ def frame_features(x, sr, hop_s=HOP_S):
     freqs = np.fft.rfftfreq(WIN, 1.0 / sr)
     masks = [(freqs >= lo) & (freqs < min(hi, sr / 2.0)) for _n, lo, hi in BANDS]
     norm = (np.sum(window) ** 2) / 2.0
-    rms, bands, flux = [], [], []
-    prev = None
-    for i in range(n_frames):
-        seg = pad[i * hop: i * hop + WIN]
-        centre = y[i * hop: i * hop + hop]
-        rms.append(float(_db(np.mean(centre ** 2)) if len(centre) else FLOOR_DB))
-        mag = np.abs(np.fft.rfft(seg * window))
-        pw = mag ** 2 / norm
-        bands.append([round(float(_db(np.sum(pw[m]))), 1) for m in masks])
-        if prev is not None:
-            flux.append(float(np.sum(np.maximum(mag - prev, 0.0))))
-        else:
-            flux.append(0.0)
-        prev = mag
-    flux = np.asarray(flux)
+    from spatial_hrtf import _rust_ops
+    band_ranges = []
+    for m in masks:
+        idx = np.flatnonzero(m)
+        band_ranges.append([int(idx[0]), int(idx[-1]) + 1] if len(idx) else [0, 0])
+    rs = _rust_ops.telemetry_frames(y, pad, window, hop, WIN, n_frames, np.asarray(band_ranges, dtype=np.uintp), float(norm))
+    if rs is not None:
+        rms_arr, bands_arr, flux = rs
+        rms = [float(v) for v in rms_arr]
+        bands = [[round(float(v), 1) for v in row] for row in bands_arr]
+    else:
+        rms, bands, flux = [], [], []
+        prev = None
+        for i in range(n_frames):
+            seg = pad[i * hop: i * hop + WIN]
+            centre = y[i * hop: i * hop + hop]
+            rms.append(float(_db(np.mean(centre ** 2)) if len(centre) else FLOOR_DB))
+            mag = np.abs(np.fft.rfft(seg * window))
+            pw = mag ** 2 / norm
+            bands.append([round(float(_db(np.sum(pw[m]))), 1) for m in masks])
+            if prev is not None:
+                flux.append(float(np.sum(np.maximum(mag - prev, 0.0))))
+            else:
+                flux.append(0.0)
+            prev = mag
+        flux = np.asarray(flux)
     onsets = []
     if len(flux) > 2 and np.max(flux) > 0:
         # adaptive threshold: a local median plus a share of the spread, the usual spectral-flux picker

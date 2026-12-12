@@ -44,6 +44,41 @@ class PreviewRustOpsParityTests(unittest.TestCase):
             _rust_ops.HAVE_RUST = old_flag
         self.assertLess(float(np.max(np.abs(rs - py))), 1e-6)
 
+    def test_biquad_sweep_f64_parity(self):
+        from fx_engine import modfx
+        from spatial_hrtf import _rust_ops
+        self.assertTrue(_rust_ops.have('biquad_sweep_f64'))
+
+        rng = np.random.default_rng(303)
+        x = rng.standard_normal((8192, 2)).astype(np.float32) * 0.2
+        p = {'kind': 'lowpass', 'f_start_hz': 400.0, 'f_end_hz': 4000.0, 'q': 1.2, 'curve': 'exp', 'start_s': 0.0, 'end_s': 0.15}
+        rs = modfx.filter_sweep(x.copy(), 44100, p, rng)
+        old_flag = _rust_ops.HAVE_RUST
+        try:
+            _rust_ops.HAVE_RUST = False
+            py = modfx.filter_sweep(x.copy(), 44100, p, rng)
+        finally:
+            _rust_ops.HAVE_RUST = old_flag
+        self.assertLess(float(np.max(np.abs(rs - py))), 1e-6)
+
+    def test_telemetry_frames_parity(self):
+        import stem_telemetry
+        from spatial_hrtf import _rust_ops
+        self.assertTrue(_rust_ops.have('telemetry_frames'))
+
+        rng = np.random.default_rng(404)
+        x = rng.standard_normal((22050, 2)).astype(np.float32) * 0.25
+        rs_rms, rs_bands, rs_onsets = stem_telemetry.frame_features(x, 44100)
+        old_flag = _rust_ops.HAVE_RUST
+        try:
+            _rust_ops.HAVE_RUST = False
+            py_rms, py_bands, py_onsets = stem_telemetry.frame_features(x, 44100)
+        finally:
+            _rust_ops.HAVE_RUST = old_flag
+        self.assertEqual(rs_rms, py_rms)
+        self.assertEqual(rs_bands, py_bands)
+        self.assertEqual(rs_onsets, py_onsets)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -38,6 +38,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(iir::bass_head_split, m)?)?;
     m.add_function(wrap_pyfunction!(iir::micro_itd_f64, m)?)?;
     m.add_function(wrap_pyfunction!(iir::phaser_allpass_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(iir::biquad_sweep_f64, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::encode_block, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::encode_many_block, m)?)?;
     m.add_function(wrap_pyfunction!(hoa::tap_multiply, m)?)?;
@@ -48,6 +49,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(stats::window_energy, m)?)?;
     m.add_function(wrap_pyfunction!(stats::absolute_peak, m)?)?;
     m.add_function(wrap_pyfunction!(stats::envelope, m)?)?;
+    m.add_function(wrap_pyfunction!(stats::telemetry_frames, m)?)?;
     m.add_function(wrap_pyfunction!(waveguide::kl_waveguide, m)?)?;
     m.add_class::<stream::BinauralStream>()?;
     Ok(())
