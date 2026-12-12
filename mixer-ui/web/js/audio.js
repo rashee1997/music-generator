@@ -40,6 +40,7 @@ const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
   }
 }
 registerProcessor('one-pole', OnePole);`;
+const WASM_ROOM_RETURN = 0.4;    // the WASM room return: same tail-to-dry ratio as the previous engine at equal sends
 const CURVE_HZ = 50;           // automation points per second along a path
 const SKETCH_DB = -12;         // the RMS of one sketch voice at velocity 100, dBFS
 // a stem's loudness where it plays: the 90th percentile of its 50 ms RMS frames (silence and fades do not pull it down)
@@ -184,23 +185,50 @@ export class AudioEngine {
     }
   }
 
+  // A stem goes to the engine as 16-bit interleaved PCM scaled by its own peak (half the memory of float, and the
+  // quantisation floor sits 96 dB under the stem's peak), keeping its stereo pair: a mono fold-down of a recorded
+  // stereo stem combs and narrows it. The worklet copies it in a few chunks per block, never in one stall.
   _pushWasmStem(t, buf) {
     if (!this.wasm || !buf) return;
     const idx = this.wasm.idxByName.get(t.name);
     if (idx == null) return;
-    const len = buf.length;
-    const pcm = new Float32Array(len);
-    if (buf.numberOfChannels <= 1) {
-      pcm.set(buf.getChannelData(0));
+    const len = buf.length, channels = buf.numberOfChannels >= 2 ? 2 : 1;
+    const c0 = buf.getChannelData(0), c1 = channels === 2 ? buf.getChannelData(1) : null;
+    let peak = 0;
+    for (let i = 0; i < len; i++) { const a = Math.abs(c0[i]); if (a > peak) peak = a; }
+    if (c1) for (let i = 0; i < len; i++) { const a = Math.abs(c1[i]); if (a > peak) peak = a; }
+    const scale = peak > 0 && Number.isFinite(peak) ? peak / 32767 : 0;
+    const inv = scale > 0 ? 1 / scale : 0;
+    const data = new Int16Array(len * channels);
+    if (c1) {
+      for (let i = 0, k = 0; i < len; i++, k += 2) { data[k] = Math.round(c0[i] * inv); data[k + 1] = Math.round(c1[i] * inv); }
     } else {
-      const c0 = buf.getChannelData(0), c1 = buf.getChannelData(1);
-      for (let i = 0; i < len; i++) pcm[i] = Math.SQRT1_2 * (c0[i] + c1[i]);
+      for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
     }
-    const offset = Math.max(0, Math.round(((t.stem && t.stem.start_s) || 0) * this.ctx.sampleRate));
-    this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, offset, pcm }, [pcm.buffer]);
+    const start = Math.max(0, Math.round(((t.stem && t.stem.start_s) || 0) * this.ctx.sampleRate));
+    this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
     this.wasmStems.add(t.name);
+    this._gateChain(t);
     this._pushWasmPoses(this.pos0);
+    this._pushWasmRoom(this.pos0);
   }
+
+  // A part the WASM engine plays has no Web Audio source, but its chain (EQ, compressor, fx with running LFOs,
+  // delays, convolvers, HRTF panner) would still be pulled by the audio thread every block. Unhook the chain's
+  // processing half from its level stage while the engine owns the part, so twenty idle chains cost nothing.
+  _wasmOwns(t) {
+    return !!(this.wasm && this.mode === 'stems' && this.wasmStems.has(t.name) && !t.audio && !this.noteOverride.has(t.name));
+  }
+
+  _gateChain(t, forceOpen = false) {
+    const c = this.chains.get(t.name);
+    if (!c || !c.pre) return;
+    const open = forceOpen || !this._wasmOwns(t);
+    if (open === c.linked) return;
+    try { if (open) c.pre.connect(c.level); else c.pre.disconnect(c.level); c.linked = open; } catch { /* rebuilt */ }
+  }
+
+  _gateChains() { if (this.session) for (const t of this.session.tracks) this._gateChain(t); }
 
   _pushWasmPoses(tSec) {
     if (!this.wasm || !this.session) return;
@@ -221,14 +249,16 @@ export class AudioEngine {
       }
       const gain = dbToGain((v.stage_gain_db || 0) + (v.gain_db || 0));
       const muted = !this.audible(t) || this.noteOverride.has(t.name) || !!t.audio;
-      items.push([idx, az * DEG, el * DEG, dist, gain, muted ? 1 : 0]);
+      const send = sendLevel(c && c.motion ? Object.assign({}, v, { spatial: { azimuth: az, elevation: el, distance: dist } }) : v,
+        this.session.mix || {});
+      items.push([idx, az * DEG, el * DEG, dist, gain, muted ? 1 : 0, send]);
     }
     this.wasm.node.port.postMessage({ type: 'poses', items });
   }
 
   _pushWasmRoom(tSec) {
     if (!this.wasm || !this.session) return;
-    const sp = this.session.space || {}, mix = this.session.mix || {};
+    const sp = this.session.space || {};
     const sc = this.scenes();
     let rt60 = sp.rt60 || 1.2;
     if (sc.length > 1 && tSec != null) {
@@ -241,13 +271,8 @@ export class AudioEngine {
       }
       if (den > 1e-6) rt60 = num / den;
     }
-    let sendSum = 0, count = 0;
-    for (const t of this.session.tracks) {
-      if (!this.audible(t) || !this.wasmStems.has(t.name)) continue;
-      sendSum += sendLevel(this.valuesOf(t), mix);
-      count++;
-    }
-    const wet = count ? Math.min(1.0, (sendSum / count) * 0.65) : 0;
+    // each part reaches the room by its own send (set with its pose); this is the room's return level
+    const wet = WASM_ROOM_RETURN;
     this.wasm.node.port.postMessage({ type: 'room', rt60, wet });
   }
 
@@ -265,6 +290,7 @@ export class AudioEngine {
     const was = this.playing, pos = this.position();
     if (was) this.pause();
     this.noteOverride = notes; this.clipOverride = clips;
+    this._gateChains();
     if (was) this.play(pos);
   }
 
@@ -323,6 +349,7 @@ export class AudioEngine {
     for (const t of session.tracks) this.buildTrack(t);
     this.mode = session.tracks.some((t) => t.stem) ? 'stems' : 'notes';
     await this._initWasm(ctx, session);
+    this._gateChains();                         // a fallback to Web Audio reopens every chain
     return ctx;
   }
 
@@ -364,6 +391,8 @@ export class AudioEngine {
     for (const name of set) {
       this.buffers.delete(name);
       this.wasmStems.delete(name);
+      const t = this.session.tracks.find((x) => x.name === name);
+      if (t) this._gateChain(t);
     }
     await this.loadStems(onProgress);
   }
@@ -542,6 +571,7 @@ export class AudioEngine {
       const e = buildEffect(ctx, fx, this.library);
       node.connect(e.input); node = e.output; effects.push(e);
     }
+    const pre = node;
     const level = ctx.createGain(); level.gain.value = dbToGain(v.gain_db); to(level);
     const mute = ctx.createGain(); mute.gain.value = this.audible(t) ? 1 : 0; to(mute);
     const meter = ctx.createAnalyser(); meter.fftSize = 2048; mute.connect(meter);
@@ -597,9 +627,10 @@ export class AudioEngine {
     if (!this.rig) node.connect(this.master.input);
     const send = ctx.createGain(); send.gain.value = sendLevel(Object.assign({}, v, { spatial: path ? here : sp }), mix);
     mute.connect(send); send.connect(this.master.roomIn);
-    const chain = { input, out: node, send, meter, mute, level, effects, buf: new Float32Array(1024),
+    const chain = { input, out: node, send, meter, mute, level, pre, linked: true, effects, buf: new Float32Array(1024),
       motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null };
     this.chains.set(t.name, chain);
+    this._gateChain(t);
     if (this.playing) {
       effects.forEach((e) => e.schedule(this.position(), ctx.currentTime));
       if (chain.motion) this.scheduleMotion(chain, this.position(), ctx.currentTime);
@@ -786,6 +817,7 @@ export class AudioEngine {
         this.sources.push({ node: src, gain: gn });
       }
     }
+    this._gateChains();                         // an auditioned part goes back to the engine
     if (this.mode === 'stems') {
       if (this.wasm) {
         this._pushWasmPoses(this.pos0);
@@ -883,6 +915,7 @@ export class AudioEngine {
     const ctx = this.ensure(), c = this.chains.get(t.name);
     if (!c || t.audio) return;
     if (ctx.state === 'suspended') ctx.resume();
+    this._gateChain(t, true);                    // the note plays through the part's own chain
     // Real sound first: a rendered stem sliced at this note's onset (the engine's instrument,
     // not the sketch oscillator). Fall back to the sketch only before any render.
     const buf = !this.noteOverride.has(t.name) && this.buffers.get(t.name);
