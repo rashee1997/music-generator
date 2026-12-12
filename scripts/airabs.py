@@ -32,6 +32,7 @@ the engine. On the CPU the transform is float64 with SciPy's own next_fast_len, 
 always used, so a CPU render does not depend on `compute` for its numbers.
 """
 import collections
+import os
 import threading
 
 import numpy as np
@@ -151,12 +152,15 @@ def alpha_db_per_m(f, temp_c=None, rh=None, pressure_kpa=None):
     return iso_alpha_db_per_m(f, *st) if st else m.alpha_db_per_m(f)
 
 
-def apply(x, distance_m, temp_c=None, rh=None, pressure_kpa=None, sr=SR):
-    """Filter x ((N,) or (N, C)) for distance_m of the active medium. Returns float32, same shape."""
+def apply(x, distance_m, temp_c=None, rh=None, pressure_kpa=None, sr=SR, fast=False):
+    """Filter x ((N,) or (N, C)) for distance_m of the active medium. Returns float32, same shape.
+
+    `fast` lets the Earth-air filter run in Rust (float32 overlap-save, ~1e-7 relative to SciPy's float64 path);
+    the default keeps SciPy's arithmetic, which the byte-identical preset renders depend on."""
     m, st = _route(temp_c, rh, pressure_kpa)
     if st is None:
         return m.absorb(x, distance_m, sr)
-    return iso_apply(x, distance_m, *st, sr=sr)
+    return iso_apply(x, distance_m, *st, sr=sr, fast=fast)
 
 
 def iso_fir(distance_m, temp_c=20.0, rh=50.0, pressure_kpa=101.325, sr=SR):
@@ -189,7 +193,7 @@ def group_delay(taps=TAPS):
     return (int(taps) - 1) // 2
 
 
-def apply_fir(x, ir, centre=None):
+def apply_fir(x, ir, centre=None, fast=False):
     """`x` ((N,) or (N, C)) full-convolved with `ir` ((M,) or (M, C)) along axis 0 and read out centred, so a
     linear-phase response adds its magnitude and no delay.
 
@@ -206,18 +210,25 @@ def apply_fir(x, ir, centre=None):
     h = np.asarray(ir)
     hh = h[:, None] if (x.ndim == 2 and h.ndim == 1) else h
     import compute                    # lazy: this module is imported by the environment code, which does not need it
+    g = (len(h) - 1) // 2 if centre is None else int(centre)
+    if fast and not compute.on_gpu() and h.ndim == 1 and not os.environ.get('MUSICGEN_NO_RUST_FIR'):
+        # Rust, when the caller asks: overlap-save in parallel blocks, float32 (docs/rust_performance_2026-12.md).
+        # SciPy's float64 whole-signal transform agrees to ~1e-7 relative; the result is float32 either way.
+        from spatial_hrtf import _rust_ops
+        got = _rust_ops.fir_centered_f32(x if x.ndim == 2 else x[:, None], h, g)
+        if got is not None:
+            return got if x.ndim == 2 else got[:, 0]
     if compute.on_gpu():
         out = compute.fftconvolve(x, hh, mode='full')
     else:
         out = signal.fftconvolve(x, hh, mode='full', axes=0)
-    g = (len(h) - 1) // 2 if centre is None else int(centre)
     return out[g:g + n].astype(np.float32)
 
 
-def iso_apply(x, distance_m, temp_c=20.0, rh=50.0, pressure_kpa=101.325, sr=SR):
+def iso_apply(x, distance_m, temp_c=20.0, rh=50.0, pressure_kpa=101.325, sr=SR, fast=False):
     """The ISO 9613-1 linear-phase filter for distance_m of Earth air: `x` convolved with `iso_fir` and read out
     centred, so the path adds absorption and no delay."""
     x = np.asarray(x, dtype=np.float32)
     if distance_m <= 0:
         return x
-    return apply_fir(x, _iso_fir_shared(distance_m, temp_c, rh, pressure_kpa, sr), centre=TAPS // 2)
+    return apply_fir(x, _iso_fir_shared(distance_m, temp_c, rh, pressure_kpa, sr), centre=TAPS // 2, fast=fast)

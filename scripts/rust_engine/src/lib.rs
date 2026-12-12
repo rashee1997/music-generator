@@ -6,6 +6,7 @@
 
 use pyo3::prelude::*;
 
+pub mod fast;
 pub mod hoa;
 pub mod humanize;
 pub mod iir;
@@ -64,7 +65,13 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(humanize::smooth_conv_f64, m)?)?;
     m.add_function(wrap_pyfunction!(waveguide::kl_waveguide, m)?)?;
     m.add_function(wrap_pyfunction!(waveguide::wg_string_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(fast::encode_moving_many_block, m)?)?;
+    m.add_function(wrap_pyfunction!(fast::late_tails_chunk, m)?)?;
+    m.add_function(wrap_pyfunction!(fast::fir_centered_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(fast::bs1770_windows, m)?)?;
+    m.add_function(wrap_pyfunction!(fast::sh_real_n3d, m)?)?;
     m.add_class::<stream::BinauralStream>()?;
+    m.add_class::<stream::GainedBinauralStream>()?;
     Ok(())
 }
 

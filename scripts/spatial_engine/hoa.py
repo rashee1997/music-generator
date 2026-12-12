@@ -117,6 +117,17 @@ def _add(bus, start, values):
         bus[start:start + n] += values
 
 
+def _add_gained(bus, start, signals, gains):
+    """Add `signals (n, T) @ gains (T, K)` without building the field rows, when the sink can.
+
+    A sink that decodes linearly (binaural, speakers) can take fixed-direction signals straight to its outputs:
+    the field it would have held is `signals @ gains`, and its decode is linear, so the gains fold into the
+    decoder instead (`GainedBinauralStream`, or `gains @ D` for loudspeakers). Returns False when the caller must
+    write the field rows itself (a plain array, AmbiX, or no Rust)."""
+    add = getattr(bus, 'add_gained', None)
+    return bool(add is not None and add(start, signals, gains))
+
+
 def _rows(obj, a, b):
     """Rows [a, b) of a field sink (a live window that decodes) or of a plain array (the tests' path)."""
     window = getattr(obj, 'window', None)          # numpy has its own .view: the sink's factory is called window
@@ -135,6 +146,8 @@ def encode(bus, s, g):
     for a in range(0, n, ROWS):
         b = min(n, a + ROWS)
         if g.ndim == 1:
+            if _add_gained(bus, a, s[a:b, None], g[None, :]):
+                continue
             got = _rust_ops.encode_block(np.ascontiguousarray(s[a:b]), np.ascontiguousarray(g))
             _add(bus, a, got if got is not None else s[a:b, None] * g[None, :])
             continue
@@ -319,8 +332,35 @@ def encode_many(bus, signals, gains):
     n = min(len(bus), signals.shape[0])
     for a in range(0, n, ROWS):
         b = min(n, a + ROWS)
+        if _add_gained(bus, a, signals[a:b], gains):
+            continue
         got = _rust_ops.encode_many_block(np.ascontiguousarray(signals[a:b]), np.ascontiguousarray(gains))
         _add(bus, a, got if got is not None else signals[a:b] @ gains)
+
+
+def encode_moving_many(bus, signals, gains):
+    """Add several moving signals to the field in one pass: `signals` (n, T), `gains` T arrays of (m, K) on the
+    control grid. The same field as calling `encode` once per signal, written (and decoded) once per row block."""
+    signals = np.asarray(signals, np.float32)
+    gl = [np.asarray(g, np.float32) for g in gains]
+    if not gl:
+        return
+    if len({g.shape for g in gl}) != 1 or gl[0].ndim != 2 or len(gl[0]) < 2 or not _rust_ops.have('encode_moving_many_block'):
+        for j, g in enumerate(gl):
+            encode(bus, signals[:, j], g)
+        return
+    g3 = np.ascontiguousarray(np.stack(gl, axis=0))
+    n = min(len(bus), signals.shape[0])
+    hop = trajectory.HOP
+    for a in range(0, n, ROWS):
+        b = min(n, a + ROWS)
+        got = _rust_ops.encode_moving_many_block(signals[a:b], g3, a, hop)
+        if got is None:                                       # the numpy form of the same lerp, summed per signal
+            at = np.arange(a, b) / hop
+            i = np.minimum(at.astype(np.int64), g3.shape[1] - 2)
+            fr = np.clip(at - i, 0.0, 1.0).astype(np.float32)[:, None]
+            got = sum(signals[a:b, j, None] * (g[i] * (1.0 - fr) + g[i + 1] * fr) for j, g in enumerate(gl))
+        _add(bus, a, got)
 
 
 _ALLRAD = {}
@@ -462,6 +502,12 @@ class _FieldView:
             return
         self.sink.add(self.a + start, values[:n])
 
+    def add_gained(self, start, signals, gains):
+        start, n = int(start), min(len(signals), len(self) - int(start))
+        if start < 0 or n <= 0:
+            return True
+        return self.sink.add_gained(self.a + start, signals[:n], gains)
+
 
 class _FieldSink:
     """One piece's sound field, row block by row block, decoded as it goes.
@@ -488,6 +534,7 @@ class _FieldSink:
         self.out = np.zeros((self.n, bus.out_channels()), np.float32) if out is None else out
         self._cursor = None
         self._stream = None
+        self._gstream, self._gcursor, self._ggains = None, None, None
         if self.decode == 'binaural':
             h, self.M, self.L = bus.decoder_spectra()          # shared by every worker: (2, M, K) complex64
             self._h = h
@@ -495,6 +542,9 @@ class _FieldSink:
             # Stage 3: the same overlap-save decode with its state (carried rows, plans, scratch) inside
             # Rust. It is the same arithmetic block for block; the whole-array path below stays the fallback.
             self._stream = _rust_ops.binaural_stream(self.L, h)
+            if (self._stream is not None and hasattr(bus, 'decoder_filters')
+                    and not os.environ.get('MUSICGEN_NO_GAINED')):
+                self._gstream = _rust_ops.gained_stream(bus.decoder_filters(), self.M)
         elif self.decode == 'speakers':
             self._d = bus.speaker_matrix().astype(np.float32).T    # (K, speakers)
         else:
@@ -518,6 +568,7 @@ class _FieldSink:
             if self._stream is not None:
                 self._stream.reset()
         self._cursor = start + n
+        self._gcursor = None                                   # a gained contribution after this one starts from silence
         if self.decode == 'binaural':
             self._binaural(start, values[:n])
         elif self.decode == 'speakers':
@@ -525,7 +576,39 @@ class _FieldSink:
         else:
             self.out[start:start + n] += values[:n] * self._scale     # AmbiX: every contribution is added, then scaled
 
+    def add_gained(self, start, signals, gains):
+        """Fixed-direction signals `(n, T)` with harmonic gains `(T, K)` straight to the output; False = not here."""
+        start = int(start)
+        signals = np.asarray(signals, np.float32)
+        gains = np.asarray(gains, np.float32)
+        n = min(len(signals), self.n - start)
+        if n <= 0:
+            return True
+        if self.decode == 'speakers':
+            self.out[start:start + n] += signals[:n] @ (gains @ self._d)
+            self._cursor = None
+            return True
+        t = signals.shape[1]
+        if self.decode != 'binaural' or self._gstream is None or t >= self.k:
+            return False
+        if start != self._gcursor or self._ggains is None or not np.array_equal(gains, self._ggains):
+            self._gstream.set_gains(np.ascontiguousarray(gains))     # a new contribution: its filters start from silence
+            self._ggains = gains.copy()
+        self._gcursor = start + n
+        self._cursor = None                                    # and the field contribution after it starts from silence too
+        step = int(self._gstream.max_block)
+        for a in range(0, n, step):
+            seg = np.ascontiguousarray(signals[a:min(n, a + step)])
+            self._gstream.push_add(seg, self.out, start + a)
+        return True
+
     def _binaural(self, start, v):
+        if self._stream is not None and hasattr(self._stream, 'push_add') and self.out.flags.c_contiguous:
+            step = int(self._stream.max_block)
+            for a in range(0, len(v), step):
+                seg = np.ascontiguousarray(v[a:a + step], dtype=np.float32)
+                self._stream.push_add(seg, self.out, start + a)
+            return
         if self._stream is not None:
             # The stream decodes any block up to its own buffer; a bigger contribution is fed in those
             # pieces. Many small pushes and one big push give the same samples (block-size invariance is
@@ -694,6 +777,12 @@ class HoaBus:
                           dec.shape[-1])
         return self._spec
 
+    def decoder_filters(self):
+        """(2, K, taps) float32 MagLS filters in time: what `decoder_spectra` transforms, for the gained route."""
+        if getattr(self, '_dec_td', None) is None:
+            self._dec_td = np.ascontiguousarray(np.asarray(_hrtf().magls(self.order), np.float32))
+        return self._dec_td
+
     def _sink(self, n):
         return _FieldSink(self, n)
 
@@ -783,7 +872,7 @@ class HoaBus:
             if p is None:
                 d_s = None
                 air_m = max(0.0, dist - baked_m) if wet else max(0.0, dist - 1.0)
-                direct = airabs.apply(x, air_m, temp_c, rh, sr=sr) if air_m > 0.0 else x
+                direct = airabs.apply(x, air_m, temp_c, rh, sr=sr, fast=True) if air_m > 0.0 else x
                 g = H.gains(self.order, a0, el)[0]
             else:
                 d_s = trajectory.at_samples(p, 2, 0, n)
@@ -839,7 +928,7 @@ class HoaBus:
         geom = refl.get('geometry')
 
         def air(s, metres):
-            return airabs.apply(s, metres - 1.0, temp_c, rh, sr=sr) if physics and metres > 1.0 else s
+            return airabs.apply(s, metres - 1.0, temp_c, rh, sr=sr, fast=True) if physics and metres > 1.0 else s
 
         if geom and p is None:
             # Still source in a shoebox: every tap is delay + material + air + distance. One transform of the
@@ -854,19 +943,28 @@ class HoaBus:
             grid = np.arange(len(direct)) * trajectory.HOP
             c_m = medium.speed_of_sound()
             lead = dop * (direct - direct.min()) / c_m
-            for im in images:
-                delay = np.interp(t, grid, (lead + (im['path_m'] - direct) / c_m) * sr)
-                s = read(raw, t - delay)
-                path_t = np.interp(t, grid, im['path_m'])
-                if physics:
-                    s = s / path_t
-                # centred: the wall's linear-phase filter must not add its 64 samples to the image's own path
-                s = room.apply_absorption(s, im['coeffs'], sr=sr)
-                # Shortcut: one air filter per image, for its mean path, while the direct sound gets the exact air
-                # of its own path. Air per sample (the `_air_moving` blend) was measured here at +10% on a five
-                # second move (2.79 s -> 3.06 s, two cores) and is not audited yet; a reflection's brightness is a
-                # second-order cue next to its delay, so it waits for a render that says it lags a long move.
-                encode(bus, air(s, float(np.mean(im['path_m']))), H.gains(self.order, im['azimuth'], im['elevation']))
+            # The images are summed into the field a group at a time (`encode_moving_many`): one field block and
+            # one decode per group instead of one per image. Each image is the same arithmetic as before.
+            group = _group_size(len(images), n)
+            for g0 in range(0, len(images), group):
+                part = images[g0:g0 + group]
+                sigs = np.empty((n, len(part)), np.float32)
+                gains = []
+                for j, im in enumerate(part):
+                    delay = np.interp(t, grid, (lead + (im['path_m'] - direct) / c_m) * sr)
+                    s = read(raw, t - delay)
+                    path_t = np.interp(t, grid, im['path_m'])
+                    if physics:
+                        s = s / path_t
+                    # centred: the wall's linear-phase filter must not add its 64 samples to the image's own path
+                    s = room.apply_absorption(s, im['coeffs'], sr=sr)
+                    # Shortcut: one air filter per image, for its mean path, while the direct sound gets the exact air
+                    # of its own path. Air per sample (the `_air_moving` blend) was measured here at +10% on a five
+                    # second move (2.79 s -> 3.06 s, two cores) and is not audited yet; a reflection's brightness is a
+                    # second-order cue next to its delay, so it waits for a render that says it lags a long move.
+                    sigs[:, j] = np.asarray(air(s, float(np.mean(im['path_m']))), np.float32)[:n]
+                    gains.append(H.gains(self.order, im['azimuth'], im['elevation']))
+                encode_moving_many(bus, sigs, gains)
         else:
             a_mean = az if p is None else float(np.mean(p[:, 0]))
             d_mean = dist if p is None else float(np.mean(p[:, 2]))
@@ -905,6 +1003,11 @@ class HoaBus:
                 irs = np.stack([room.late_ir(dict(cfg, seed=int(cfg.get('seed', 7)) + i), self.sr).astype(np.float32)
                                 for i in part], axis=0)
                 gains = np.stack([H.gains(self.order, dirs[i][0], dirs[i][1])[0] for i in part], axis=0).astype(np.float32)
+                if getattr(bus, 'add_gained', None) is not None and self.decode != 'ambix':
+                    tails = _rust_ops.late_tails_chunk(send, irs, level)     # the tails without their field
+                    if tails is not None:
+                        encode_many(bus, tails, gains)                       # -> straight to the ears / speakers
+                        continue
                 got = _rust_ops.late_encode_chunk(send, irs, gains, level)
                 if got is not None:
                     _add(bus, 0, got)

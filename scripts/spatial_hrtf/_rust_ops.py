@@ -438,3 +438,76 @@ def reverb_bus_f32(x, ir, sr, hp_hz, lp_hz, gated=False, gate_thr_db=-32.0, gate
 def have(name):
     """True when the extension exports kernel `name` (lets a caller degrade per kernel, not per build)."""
     return bool(HAVE_RUST and hasattr(_ext, name))
+
+
+# --- Dec 2026 performance pass (docs/rust_performance_2026-12.md) -------------------------------------------
+
+def gained_stream(decoder_td, size):
+    """A `GainedBinauralStream` (fixed-direction signals to the ears without a field), or None."""
+    if not have('GainedBinauralStream'):
+        return None
+    try:
+        return _ext.GainedBinauralStream(np.ascontiguousarray(decoder_td, dtype=np.float32), int(size))
+    except Exception:
+        return None
+
+
+def encode_moving_many_block(signals, gains, start, hop):
+    """`sum_j signals[:, j] * lerp(gains[j])` into `(n, K)` field rows, or None."""
+    if not have('encode_moving_many_block'):
+        return None
+    try:
+        return _ext.encode_moving_many_block(np.ascontiguousarray(signals, dtype=np.float32),
+                                             np.ascontiguousarray(gains, dtype=np.float32), int(start), int(hop))
+    except Exception:
+        return None
+
+
+def late_tails_chunk(send, irs, level):
+    """`(n, T)` late tails (send * ir_j, normalised, times level), or None."""
+    if not have('late_tails_chunk'):
+        return None
+    try:
+        return _ext.late_tails_chunk(np.ascontiguousarray(send, dtype=np.float32),
+                                     np.ascontiguousarray(irs, dtype=np.float32), float(level))
+    except Exception:
+        return None
+
+
+def fir_centered_f32(x, h, centre):
+    """`x` `(N, C)` float32 full-convolved with `h` and read out from `centre`, or None."""
+    if not have('fir_centered_f32'):
+        return None
+    try:
+        return _ext.fir_centered_f32(np.ascontiguousarray(x, dtype=np.float32),
+                                     np.ascontiguousarray(h, dtype=np.float32), int(centre))
+    except Exception:
+        return None
+
+
+def bs1770_windows(x, starts, win, b, a, gains, rate, block_s=0.4, overlap=0.75):
+    """Integrated BS.1770 loudness of each window (pyloudnorm's algorithm), or None."""
+    if not have('bs1770_windows'):
+        return None
+    try:
+        return _ext.bs1770_windows(np.ascontiguousarray(x, dtype=np.float64), np.asarray(starts, dtype=np.int64),
+                                   int(win), np.ascontiguousarray(b, dtype=np.float64),
+                                   np.ascontiguousarray(a, dtype=np.float64),
+                                   np.ascontiguousarray(gains, dtype=np.float64), float(rate),
+                                   float(block_s), float(overlap))
+    except Exception:
+        return None
+
+
+def sh_real_n3d(order, azi, zen):
+    """`sph.sh_matrix(order, azi, zen, 'real')` from Rust, or None."""
+    if not have('sh_real_n3d'):
+        return None
+    try:
+        azi = np.ascontiguousarray(azi, dtype=np.float64).reshape(-1)
+        zen = np.ascontiguousarray(zen, dtype=np.float64).reshape(-1)
+        if len(azi) != len(zen):
+            return None
+        return _ext.sh_real_n3d(int(order), azi, zen)
+    except Exception:
+        return None
