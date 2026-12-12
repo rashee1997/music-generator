@@ -105,15 +105,17 @@ class StereoStageBus:
             try:
                 from spatial_hrtf import room as hroom
                 mono = x.mean(axis=1) if x.ndim == 2 else x
-                taps = hroom.image_tracks(geom, az, el, dist, sr=self.sr)
+                # room.taps, not image_tracks: image_tracks returns (direct, tracks) for a moving source, and the
+                # loop below read keys neither function has, so this branch silently added nothing
+                taps = hroom.taps(geom, az, el, dist, sr=self.sr)
                 for tap in (taps or [])[:6]:
-                    d_samp = int(round(float(tap.get('delay_s', 0.0)) * self.sr))
-                    g = float(tap.get('gain', 0.0)) * er_scale
+                    d_samp = int(round(float(tap.get('delay_ms', 0.0)) / 1000.0 * self.sr))
+                    g = float(tap.get('level', 0.0)) * er_scale
                     if d_samp <= 0 or g <= 1e-4 or d_samp >= n:
                         continue
                     tap_sig = np.zeros(n, dtype=np.float32)
                     tap_sig[d_samp:] = mono[:n - d_samp] * np.float32(g)
-                    self.field[:n] += _encode_dir(tap_sig, float(tap.get('azimuth_deg', az)), float(tap.get('elevation_deg', el)))
+                    self.field[:n] += _encode_dir(tap_sig, float(tap.get('azimuth', az)), float(tap.get('elevation', el)))
             except Exception:
                 pass
 

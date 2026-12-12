@@ -813,6 +813,45 @@ button.primary.playing { background: #3a2230; border-color: var(--bad); color: #
 .sk-madd { align-self: center; }
 .sk-fx { border-left-color: #c08bff; }
 
+/* ---- room designer: the physical engine's rack (roomrack.js) */
+.rr-views { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 10px; }
+.rr-3d { width: 100%; height: 420px; touch-action: none; cursor: grab; background: radial-gradient(ellipse at 50% 35%, #141a30, #0a0c16 75%); border-radius: 6px; }
+.rr-3d:active { cursor: grabbing; }
+.rr-views-btn { margin-left: auto; display: inline-flex; gap: 2px; } .rr-views-btn .ds-x { font-size: 10px; padding: 0 6px; }
+.rr-side { align-items: center; } .rr-polarbox { width: 100%; } .rr-polar { width: 100%; height: auto; display: block; }
+.rr-ring { fill: none; stroke: #2a3150; stroke-width: 1; }
+.rr-dir { fill: rgba(255,184,77,.55); stroke: #ffb84d; stroke-width: 1; } .rr-dir.up { fill: rgba(90,215,255,.5); stroke: #5ad7ff; } .rr-dir.down { fill: rgba(176,74,107,.55); stroke: #ff7ab8; }
+.rr-scale { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 10px; }
+.rr-grad { display: inline-block; width: 80px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, hsl(215,70%,58%), hsl(118,70%,51%), hsl(20,70%,44%)); }
+.rr-mod > summary { display: flex; align-items: center; gap: 6px; } .rr-mt { font-weight: 600; letter-spacing: .02em; }
+.rr-mod > summary .ds-x { margin-left: auto; }
+.rr-mod.rr-surreal { border-left-color: #ff7ab8; box-shadow: inset 3px 0 12px -8px #ff7ab8; }
+.rr-overlay { border-left-color: #ffcf7a; background: #121630; }
+.rr-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 4px; margin: 4px 0 6px; }
+.rr-shape { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; font-size: 10px; background: #10142a; border: 1px solid var(--line); border-radius: 6px; }
+.rr-shape:hover { border-color: #4a5380; } .rr-shape.on { border-color: var(--accent); background: #1c2246; color: var(--text); }
+.rr-icon { fill: none; stroke: #aab3ff; stroke-width: 1.4; stroke-linejoin: round; } .rr-shape.on .rr-icon { stroke: var(--accent); }
+.rr-new > summary { cursor: pointer; font-size: 12px; color: var(--sub); padding: 4px 0; } .rr-new .rr-shape { font-size: 11px; padding: 6px 2px; }
+.rr-slot { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1.4fr) 22px; gap: 4px; align-items: center; padding: 2px 4px; border-radius: 4px; font-size: 12px; }
+.rr-slot.on { background: #1c2246; } .rr-sl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-mat { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 2px 6px; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rr-mat.inherit { color: var(--sub); font-style: italic; border-style: dashed; }
+.rr-spark { flex: none; background: #0d1020; border-radius: 3px; }
+.rr-pick { font-size: 11px; color: var(--sub); display: flex; flex-direction: column; gap: 4px; margin-top: 6px; padding: 6px; border: 1px dashed #4a5380; border-radius: 6px; }
+.rr-browser .rr-q, .rr-lab .rr-q { flex: 1; min-width: 0; }
+.rr-mlist { display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow: auto; margin-top: 4px; }
+.rr-mitem { display: grid; grid-template-columns: 76px 1fr auto; grid-template-rows: auto auto; gap: 0 6px; align-items: center; text-align: left; padding: 3px 6px; background: transparent; border: 1px solid transparent; font-size: 12px; }
+.rr-mitem:hover { background: #1a2036; } .rr-mitem.on { border-color: var(--accent); background: #1c2246; }
+.rr-mitem .rr-spark { grid-row: span 2; } .rr-why { grid-column: 2 / span 2; font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-kind { font-size: 9px; text-transform: uppercase; letter-spacing: .05em; padding: 0 5px; border-radius: 8px; border: 1px solid #3b4466; color: var(--sub); }
+.rr-kind.k-porous { color: #3ee0a1; border-color: #2f7a5c; } .rr-kind.k-panel { color: #ffcf7a; border-color: #7a6330; } .rr-kind.k-perforated { color: #5ad7ff; border-color: #2c6a80; } .rr-kind.k-rigid { color: #c9cfe6; } .rr-kind.k-open { color: #ff7ab8; border-color: #7a2f55; }
+.rr-chart { margin: 4px 0; } .rr-chart .sk-graph { max-height: 140px; }
+.rr-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 10px; color: var(--sub); } .rr-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: 2px; }
+.rr-abs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 2px 0; } .rr-abs select { max-width: 130px; font-size: 11px; }
+.rr-link { border-left: 2px solid #8f9bff; padding: 2px 0 4px 8px; margin: 6px 0; } .rr-link select { font-size: 11px; max-width: 120px; }
+.rr-ftbl tr { cursor: pointer; } .rr-ftbl tr.on td { background: #1c2246; } .rr-ftbl tr:hover td { background: #161b33; }
+@media (max-width: 1250px) { .rr-views { grid-template-columns: 1fr; } .rr-3d { height: 340px; } }
+.rd-tables > div { min-width: 0; overflow-x: auto; }
 /* Rack for any engine block (rackkit.js): the Vocal designer, the FX rack, the presets and project views */
 .rk-mod { border-left: 3px solid #3b4466; }
 .rk-mod > .ds-ct > b { font-size: 13px; } .rk-mod > .ds-ct > .sub { font-size: 11px; }

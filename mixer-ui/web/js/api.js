@@ -133,6 +133,10 @@ export const api = {
     save: (id, body) => call('POST', `/api/project/${id}/room/save`, body),
     audition: (id, body) => wav(`/api/project/${id}/room/audition`, body),
     stagePreview: (id, body) => wav(`/api/project/${id}/room/stage-preview`, body),
+    material: (id, body) => call('POST', `/api/project/${id}/room/material`, body),
+    impulse: (id, body) => wav(`/api/project/${id}/room/impulse`, body),
+    outdoor: (id, body) => call('POST', `/api/project/${id}/room/outdoor`, body),
+    outdoorAudition: (id, body) => wav(`/api/project/${id}/room/outdoor`, body),
   },
   ambience: {
     catalog: (id) => call('GET', `/api/project/${id}/ambience/catalog`),

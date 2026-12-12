@@ -17,6 +17,7 @@ pub mod stream;
 pub mod waveguide;
 pub mod sfz;
 pub mod modal;
+pub mod room;
 pub mod svf;
 pub mod procedural;
 
@@ -77,6 +78,8 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(sfz::sfz_voice_f32, m)?)?;
     m.add_function(wrap_pyfunction!(modal::resonator_sum_f64, m)?)?;
     m.add_function(wrap_pyfunction!(modal::boxcar_same_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(room::room_raytrace_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(room::room_ism_f64, m)?)?;
     m.add_function(wrap_pyfunction!(svf::svf_mod_f64, m)?)?;
     procedural::register(m)?;
     m.add_class::<stream::BinauralStream>()?;

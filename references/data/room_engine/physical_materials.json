@@ -1,0 +1,263 @@
+{
+  "name": "physical_materials",
+  "character": "Surfaces described by how they are built (flow resistivity, thickness, air gap, panel mass, perforation), so absorption, its angle dependence and scattering are computed (scripts/room_engine/materials.py) rather than read from a table.",
+  "units": {
+    "flow_resistivity": "Pa s/m2 (rayl/m)",
+    "thickness_m": "m",
+    "air_gap_m": "m",
+    "mass_kg_m2": "kg/m2",
+    "loss_rayl": "Pa s/m",
+    "hole_d_m": "m",
+    "plate_t_m": "m",
+    "open_ratio": "0..1",
+    "relief_m": "m, peak-to-trough depth of the surface relief",
+    "back": "\"open\" = free air behind the layer (it radiates through); default a cavity over a rigid wall"
+  },
+  "materials": {
+    "glass_wool_50": {
+      "kind": "porous",
+      "flow_resistivity": 12000,
+      "thickness_m": 0.05,
+      "relief_m": 0.0,
+      "why": "48 kg/m3 glass wool slab on a rigid wall; sigma from Komatsu (2008) fits, 10-20 kPa s/m2"
+    },
+    "glass_wool_100_gap": {
+      "kind": "porous",
+      "flow_resistivity": 12000,
+      "thickness_m": 0.1,
+      "air_gap_m": 0.1,
+      "why": "the same wool, 100 mm thick on a 100 mm gap: broadband down to ~100 Hz"
+    },
+    "rock_wool_25": {
+      "kind": "porous",
+      "flow_resistivity": 30000,
+      "thickness_m": 0.025,
+      "why": "thin dense mineral board: absorbs mids and highs, lets the bass reflect"
+    },
+    "heavy_curtain": {
+      "kind": "porous",
+      "flow_resistivity": 400000,
+      "thickness_m": 0.002,
+      "air_gap_m": 0.12,
+      "relief_m": 0.1,
+      "why": "velour (~600 g/m2) hung 120 mm from the wall with folds; ESTIMATE"
+    },
+    "carpet_on_concrete": {
+      "kind": "porous",
+      "flow_resistivity": 40000,
+      "thickness_m": 0.01,
+      "why": "10 mm cut pile on concrete; ESTIMATE sigma"
+    },
+    "plywood_panel": {
+      "kind": "panel",
+      "mass_kg_m2": 3.6,
+      "air_gap_m": 0.05,
+      "loss_rayl": 120.0,
+      "relief_m": 0.0,
+      "surface_mass_kg_m2": 3.6,
+      "why": "6 mm plywood on battens over a 50 mm cavity: resonance 60/sqrt(m d) ~ 140 Hz"
+    },
+    "gypsum_stud_wall": {
+      "kind": "panel",
+      "mass_kg_m2": 10.0,
+      "air_gap_m": 0.075,
+      "loss_rayl": 150.0,
+      "fill": {
+        "flow_resistivity": 8000
+      },
+      "surface_mass_kg_m2": 10.0,
+      "why": "12.5 mm plasterboard on 75 mm studs with wool fill: the low-frequency drain of a modern room"
+    },
+    "wood_floor_on_joists": {
+      "kind": "panel",
+      "mass_kg_m2": 14.0,
+      "air_gap_m": 0.2,
+      "loss_rayl": 180.0,
+      "relief_m": 0.005,
+      "surface_mass_kg_m2": 14.0,
+      "why": "22 mm boards on joists over a void"
+    },
+    "mpp_ceiling": {
+      "kind": "perforated",
+      "hole_d_m": 0.0005,
+      "plate_t_m": 0.0005,
+      "open_ratio": 0.01,
+      "air_gap_m": 0.1,
+      "why": "a micro-perforated panel (Maa 1998): absorption without fibres, a glass-like look"
+    },
+    "slotted_wood": {
+      "kind": "perforated",
+      "hole_d_m": 0.006,
+      "plate_t_m": 0.016,
+      "open_ratio": 0.12,
+      "air_gap_m": 0.05,
+      "fill": {
+        "flow_resistivity": 12000
+      },
+      "relief_m": 0.01,
+      "why": "slotted/perforated wood acoustic panel with wool behind"
+    },
+    "brick_painted": {
+      "kind": "rigid",
+      "alpha": [
+        0.01,
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.02,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "relief_m": 0.01,
+      "surface_mass_kg_m2": 200.0,
+      "why": "painted brick; Everest & Pohlmann tables, extended to 63 Hz and 16 kHz"
+    },
+    "rough_stone": {
+      "kind": "rigid",
+      "alpha": [
+        0.02,
+        0.02,
+        0.03,
+        0.03,
+        0.04,
+        0.05,
+        0.05,
+        0.06,
+        0.08
+      ],
+      "relief_m": 0.08,
+      "surface_mass_kg_m2": 500.0,
+      "why": "rubble masonry of a church or a cave: hard, but its relief scatters above ~500 Hz"
+    },
+    "marble": {
+      "kind": "rigid",
+      "alpha": [
+        0.01,
+        0.01,
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.02,
+        0.03,
+        0.03
+      ],
+      "relief_m": 0.0,
+      "surface_mass_kg_m2": 270.0,
+      "why": "polished stone: the mirror of a palace hall"
+    },
+    "polished_concrete": {
+      "kind": "rigid",
+      "alpha": [
+        0.01,
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.03,
+        0.04
+      ],
+      "surface_mass_kg_m2": 450.0
+    },
+    "window_glass": {
+      "kind": "panel",
+      "mass_kg_m2": 15.0,
+      "air_gap_m": 0.012,
+      "loss_rayl": 300.0,
+      "surface_mass_kg_m2": 15.0,
+      "why": "6 mm glass double-glazed on a 12 mm gap: a mass-spring resonance near 140 Hz, the bass a window drains (Everest lists 0.35 at 125 Hz for large panes)"
+    },
+    "qrd_diffuser": {
+      "kind": "rigid",
+      "alpha": [
+        0.05,
+        0.06,
+        0.08,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "relief_m": 0.2,
+      "why": "a quadratic-residue diffuser, 200 mm deep: scatters from ~400 Hz up"
+    },
+    "audience_seated": {
+      "kind": "porous",
+      "flow_resistivity": 6000,
+      "thickness_m": 0.6,
+      "relief_m": 0.5,
+      "scattering_max": 0.8,
+      "why": "an occupied upholstered seating block treated as a deep, soft porous layer; ESTIMATE matched to Beranek's 0.6-0.9 mids"
+    },
+    "grass_ground": {
+      "kind": "porous",
+      "flow_resistivity": 200000,
+      "thickness_m": 0.3,
+      "relief_m": 0.05,
+      "why": "grassland; Embleton, Piercy & Daigle (1983) effective flow resistivity 150-300 kPa s/m2"
+    },
+    "forest_floor": {
+      "kind": "porous",
+      "flow_resistivity": 40000,
+      "thickness_m": 0.3,
+      "relief_m": 0.2,
+      "why": "litter-covered forest floor, 20-80 kPa s/m2 (Embleton 1983)"
+    },
+    "fresh_snow": {
+      "kind": "porous",
+      "flow_resistivity": 15000,
+      "thickness_m": 0.3,
+      "relief_m": 0.02,
+      "why": "new snow, 10-30 kPa s/m2 (Embleton 1983)"
+    },
+    "sand": {
+      "kind": "porous",
+      "flow_resistivity": 500000,
+      "thickness_m": 0.5,
+      "relief_m": 0.05,
+      "why": "dry sand 300-800 kPa s/m2"
+    },
+    "asphalt": {
+      "kind": "rigid",
+      "alpha": [
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.02,
+        0.03,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "why": "sealed asphalt, 20 000+ kPa s/m2: acoustically rigid"
+    },
+    "water_surface": {
+      "kind": "rigid",
+      "alpha": 0.01,
+      "why": "a lake or a pool: a near-perfect mirror"
+    },
+    "foliage_wall": {
+      "kind": "porous",
+      "flow_resistivity": 3000,
+      "thickness_m": 1.5,
+      "relief_m": 0.6,
+      "scattering_max": 0.9,
+      "why": "a hedge or a wall of leaves: open, deep, scatters almost everything; ESTIMATE"
+    }
+  },
+  "sources": [
+    "Y. Miki, Acoustical properties of porous materials - modifications of Delany-Bazley models, J. Acoust. Soc. Jpn (E) 11(1) 1990",
+    "T. Komatsu, Improvement of the Delany-Bazley and Miki models for fibrous sound-absorbing materials, Acoust. Sci. Tech. 29(2) 2008",
+    "D.-Y. Maa, Potential of microperforated panel absorber, JASA 104(5) 1998",
+    "T. Embleton, J. Piercy, G. Daigle, Effective flow resistivity of ground surfaces determined by acoustical measurements, JASA 74 1983",
+    "H. Kuttruff, Room Acoustics (6th ed.), ch. 2 (locally reacting surfaces, Paris' formula) and ch. 4 (scattering)",
+    "Everest & Pohlmann, Master Handbook of Acoustics, absorption tables (rigid entries)"
+  ]
+}

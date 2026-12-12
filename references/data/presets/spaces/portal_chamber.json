@@ -1,0 +1,88 @@
+{
+  "name": "portal_chamber",
+  "kind": "spaces",
+  "character": "SURREAL: a dry concrete chamber joined by a portal to a distant cathedral-sized marble void: its answer arrives 350 ms late and rings for seconds",
+  "room": {
+    "rt60": 6.25,
+    "pre_delay_ms": 14.7,
+    "hf_decay": 0.5,
+    "early_level": 0.3
+  },
+  "distance": {
+    "ref_m": 1.5,
+    "falloff": 0.18,
+    "air_damping": 0.4,
+    "min_cutoff_hz": 3200,
+    "reverb_exponent": 0.65,
+    "pre_delay_law": {
+      "base_ms": 32.0,
+      "per_m": 3.5,
+      "max_ms": 30.0
+    }
+  },
+  "binaural": {
+    "bed": false,
+    "spot": true
+  },
+  "reflections": {
+    "path_physics": true,
+    "ref_m": 1.5,
+    "geometry": {
+      "engine": "physical",
+      "width_m": 6.0,
+      "depth_m": 8.0,
+      "height_m": 3.5,
+      "listener": {
+        "x": 3.0,
+        "y": 2.5,
+        "z": 1.5
+      },
+      "materials": {
+        "default": "polished_concrete",
+        "ceiling": "glass_wool_50"
+      },
+      "max_order": 3,
+      "max_taps": 12,
+      "min_level_db": -34.0,
+      "coupled": [
+        {
+          "geometry": {
+            "shape": "dome",
+            "radius_m": 15.0,
+            "wall_h_m": 20.0,
+            "materials": {
+              "default": "rough_stone",
+              "floor": "sand"
+            }
+          },
+          "aperture_m2": 6.0,
+          "delay_ms": 350.0
+        }
+      ],
+      "material_set": "room_materials"
+    },
+    "late": {
+      "enabled": true,
+      "rt60_s": "auto",
+      "pre_delay_ms": "auto",
+      "hf_decay": 0.5,
+      "level_db": "auto",
+      "offset_db": 0.0,
+      "count": 8,
+      "spread_deg": 70.0,
+      "rise_s": 0.03,
+      "seed": 11,
+      "bands_hz": [
+        125,
+        250,
+        500,
+        1000,
+        2000,
+        4000,
+        8000
+      ],
+      "directions": "traced"
+    }
+  },
+  "note": "Physical room engine (scripts/room_engine): image sources for this shape with each bounce absorbed at its own angle, a late field shaped by the ray-traced energy decay of this room (diffuse rain), the arrival directions the tracer measured, and the physics block for anything beyond a real room. room.rt60 is the traced mid-band T30 (natural decay), so the declared room and the simulated one agree."
+}

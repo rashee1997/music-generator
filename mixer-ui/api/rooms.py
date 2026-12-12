@@ -69,7 +69,7 @@ def catalog(pid):
                 continue
             g = (p.get('reflections') or {}).get('geometry')
             spaces.append(dict(name=name, character=p.get('character') or p.get('description') or '', origin=_origin(p, pdir),
-                               geometry=bool(g), rt60=(p.get('room') or {}).get('rt60'), ir=bool((p.get('room') or {}).get('ir')),
+                               geometry=bool(g), physical=R.physical(g), shape=str((g or {}).get('shape', 'box')) if g else None, rt60=(p.get('room') or {}).get('rt60'), ir=bool((p.get('room') or {}).get('ir')),
                                scenes=len(p.get('scenes') or [])))
         sets = {}
         for name, t in sorted(presets.load('materials').items()):
@@ -80,7 +80,9 @@ def catalog(pid):
         score = _load_json(path, {}) if path else {}
         mine = [s for s in spaces if s['origin'] == 'project']
         score_space = score.get('space') or (mine[0]['name'] if len(mine) == 1 else None)
-        return dict(spaces=spaces, materials=sets, ir_catalog=_ir_catalog(), score_space=score_space, score=_show(path, pdir) if path else None)
+        import rooms_physical
+        return dict(spaces=spaces, materials=sets, ir_catalog=_ir_catalog(), score_space=score_space,
+                    score=_show(path, pdir) if path else None, physical=rooms_physical.schema())
     return _with_project(pdir, run)
 
 
@@ -173,6 +175,19 @@ def start(pid, body):
                  materials=dict(floor='wood', ceiling='plaster', walls='plaster'))
         p['room'].update(rt60=0.8, pre_delay_ms=8)
         p.pop('scenes', None)
+        shape = str(body.get('shape') or 'box')
+        if shape != 'box' or body.get('physical'):
+            import rooms_physical
+            if shape not in rooms_physical.SHAPES:
+                raise ValueError(f'shape: one of {", ".join(rooms_physical.SHAPES)}')
+            for k in ('width_m', 'depth_m', 'height_m'):
+                g.pop(k, None)
+            g.update(engine='physical', shape=shape, **rooms_physical.SHAPES[shape]['keys'])
+            if shape == 'polyhedron':
+                g['vertices'] = [[0, 0, 0], [10, 0, 0], [5, 9, 0], [0, 0, 6], [10, 0, 6], [5, 9, 6], [5, 3, 10]]
+            g.pop('listener', None)
+            return dict(preset=p, note=f'a blank {rooms_physical.SHAPES[shape]["label"].lower()} on the physical engine; '
+                                       'the listener starts at the centre')
         return dict(preset=p, note='a blank shoebox: 8 x 10 x 3.5 m, wood floor, plaster walls; set rt60 from its physics')
     p['name'] = src
     return dict(preset=p, note=f'a copy of {src} ({origin}); save it under a new name' if origin == 'shipped'
@@ -289,7 +304,18 @@ def analyze(pid, body):
             geom = refl.get('geometry')
             room = p.get('room') or {}
             declared = room.get('rt60')
-            if geom:
+            if geom and R.physical(geom):
+                import rooms_physical
+                gp = rooms_physical.problems(geom)
+                out['problems'] += gp
+                if not gp:
+                    try:
+                        g = rooms_physical.analyze(geom, az, el, dist, rays=body.get('rays'))
+                        g.update(declared=declared, agreement=None if not declared else round(g['traced_mid'] / float(declared), 2))
+                        out['geometry'] = g
+                    except Exception as exc:
+                        out['problems'].append(f'room engine: {exc}')
+            elif geom:
                 try:
                     table = R.material_table(geom.get('material_set'))
                 except KeyError as exc:
@@ -484,3 +510,68 @@ def save(pid, body):
     bdir = write_all(pdir, out)                     # the space and the score land together or not at all
     written = [_show(f, pdir) for f in out]
     return dict(ok=True, written=written, name=name, note=note, warnings=res['warnings'], backup=bdir)
+
+
+def material(pid, body):
+    """{spec} -> one material's curves (the custom-material editor draws them while a knob turns)."""
+    import rooms_physical
+    return _with_project(project_dir(pid), lambda: rooms_physical.material(body.get('spec')))
+
+
+def outdoor(pid, body):
+    """{cfg, audition?: signal|null, ...} -> the outdoor path's response (JSON), or the sound across it (WAV)."""
+    import rooms_physical
+    pdir = project_dir(pid)
+    cfg = body.get('cfg') or {}
+    if not isinstance(cfg, dict):
+        raise ValueError('cfg: the outdoor block')
+    for k, v in cfg.items():
+        if k in rooms_physical.OUTDOOR and isinstance(v, (int, float)):
+            lo, hi = rooms_physical.OUTDOOR[k][:2]
+            if not lo <= float(v) <= hi:
+                raise ValueError(f'outdoor.{k}: {lo:g} to {hi:g}')
+    if not body.get('audition'):
+        return _with_project(pdir, lambda: rooms_physical.outdoor_response(cfg))
+    sr = 44100
+    y = _signal(pdir, dict(body, signal=body.get('audition')), sr)
+    return _with_project(pdir, lambda: rooms_physical.outdoor_wav(cfg, y, sr))
+
+
+_IMPULSE_CACHE = {}
+
+
+def impulse(pid, body):
+    """{preset | space, sr?, max_s?} -> WAV: the stereo bus impulse response of a room (mix_engine.dsp_utils.make_ir),
+    what the page's live preview convolves the room send with. `space` names a preset the project resolves."""
+    import hashlib
+    import numpy as np
+    import soundfile as sf
+    pdir = project_dir(pid)
+    sr = int(body.get('sr') or 48000)
+    if sr not in (44100, 48000):
+        raise ValueError('sr: 44100 or 48000')
+
+    def run():
+        import presets
+        from mix_engine import dsp_utils
+        if body.get('space'):
+            raw = presets.exact('spaces', str(body['space']))
+            if not isinstance(raw, dict):
+                raise KeyError(f'no space preset "{body["space"]}"')
+            p = _clean(raw)
+        else:
+            p = _clean(body.get('preset'))
+        key = hashlib.sha1(json.dumps([p, sr], sort_keys=True, default=str).encode()).hexdigest()
+        if key not in _IMPULSE_CACHE:
+            if len(_IMPULSE_CACHE) >= 8:
+                _IMPULSE_CACHE.pop(next(iter(_IMPULSE_CACHE)))
+            _IMPULSE_CACHE[key] = np.asarray(dsp_utils.make_ir(dict(p), sr), dtype=np.float32)
+        return _IMPULSE_CACHE[key]
+    ir = _with_project(pdir, run)
+    n = min(len(ir), int(float(body.get('max_s') or 12.0) * sr))
+    ir = ir[:n].copy()
+    fade = min(n, int(0.3 * sr))
+    ir[n - fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)[:, None]
+    buf = io.BytesIO()
+    sf.write(buf, ir, sr, format='WAV', subtype='FLOAT')
+    return buf.getvalue()
