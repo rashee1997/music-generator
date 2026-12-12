@@ -102,12 +102,19 @@ export function createTimeline(wrap, cb) {
     h('span', { class: 'grow' }),
     sfxBtn, fxBtn, loudBtn, messBtn);
   const gl = (txt, y) => h('div', { class: 'tl-gutlabel', style: `top:${y}px` }, txt);
+  const gsep = (y) => h('div', { class: 'tl-gutsep', style: `top:${y}px` });
   const roomLab = gl('Room', ROOM_Y - RULER_H + 3);
+  const roomSep = gsep(ROOM_Y - RULER_H - 3);
   const sfxLab = gl('SFX', 0), fxLab = gl('FX', 0);
+  const sfxSep = gsep(0), fxSep = gsep(0);
   // one scrolling surface: the ruler sticks to the top, everything else (structure, room, lanes, loudness, mess) scrolls
   const rulerRow = h('div', { class: 'tl-ruler' }, h('div', { class: 'tl-gut abs' }, gl('Bar · time', 9)), ruler, phRuler);
   const head = h('div', { class: 'tl-head', style: `height:${TOP_H - RULER_H}px` },
-    h('div', { class: 'tl-gut abs' }, gl('Meter · tempo', 1), gl('Markers', 14), gl('Structure', STRUCT_Y - RULER_H + 8), roomLab, sfxLab, fxLab), top);
+    h('div', { class: 'tl-gut abs' },
+      gl('Meter · tempo', 1), gsep(12),
+      gl('Markers', 14), gsep(26),
+      gl('Structure', STRUCT_Y - RULER_H + 8),
+      roomSep, roomLab, sfxSep, sfxLab, fxSep, fxLab), top);
   const rows = h('div', { class: 'tl-rows' }, names, lanes);
   const footGut = h('div', { class: 'tl-gut abs' });
   const foot = h('div', { class: 'tl-foot' }, footGut, bot);
@@ -235,14 +242,18 @@ export function createTimeline(wrap, cb) {
     // meter and tempo changes
     for (const m of grid.meters || []) {
       if (m.t < view.t0 || m.t > view.t1) continue;
-      g.fillStyle = '#5bd1ff'; g.font = 'bold 10px system-ui'; g.fillText(`${m.num}/${m.den}`, X(m.t) + 2, 41);
+      g.fillStyle = '#5bd1ff'; g.font = 'bold 10px system-ui'; g.fillText(`${m.num}/${m.den}`, X(m.t) + 5, 40);
     }
     const tempos = grid.tempos || [];
     tempos.forEach((tp, i) => {
       if (tp.t < view.t0 || tp.t > view.t1) return;
       if (i > 0 && tempos[i - 1].bpm === tp.bpm) return;              // a point that only anchors a ramp
-      g.fillStyle = '#ffd166'; g.font = '10px system-ui'; g.fillText(`♩=${Math.round(tp.bpm)}`, X(tp.t) + 26, 41);
+      g.fillStyle = '#ffd166'; g.font = '10px system-ui'; g.fillText(`♩=${Math.round(tp.bpm)}`, X(tp.t) + 29, 40);
     });
+    // horizontal row dividers inside the head
+    g.fillStyle = 'rgba(255,255,255,0.08)';
+    g.fillRect(0, 42, w, 1);
+    g.fillRect(0, 56, w, 1);
     // section markers (flags), the user's markers and hits (diamonds)
     const marks = [...(grid.markers || []).map((m) => ({ t: m.t, name: m.name, col: '#9aa6ff' })),
       ...markStore.all().map((m) => ({ t: m.t, name: m.name, col: '#ffd166' })),
@@ -271,7 +282,7 @@ export function createTimeline(wrap, cb) {
     for (const s of S.sections || []) {
       const x0 = X(s.start_s), x1 = X(s.end_s ?? S.duration_s), e = s.energy ?? 0.5;
       g.fillStyle = `rgba(111,124,255,${0.12 + 0.5 * e})`; g.fillRect(x0, y0, Math.max(1, x1 - x0 - 1), yh);
-      g.fillStyle = '#e8ecf7'; g.font = '11px system-ui'; g.fillText(s.name, x0 + 4, y0 + 13, Math.max(0, x1 - x0 - 6));
+      g.fillStyle = '#e8ecf7'; g.font = '11px system-ui'; g.fillText(s.name, x0 + 6, y0 + 13, Math.max(0, x1 - x0 - 8));
     }
     if ((S.dynamics || []).length) {
       g.strokeStyle = '#ffd166'; g.beginPath();
@@ -280,6 +291,7 @@ export function createTimeline(wrap, cb) {
     }
     const sc = scenes();
     if (sc.length >= 1 && S.space && S.space.name) {   // which room is heard: a block per scene, its fade as a ramp (double-click: edit it)
+      g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(0, ROOM_Y - 3, w, 1);
       const hoa = S.space.route && S.space.route.hoa, rtMax = Math.max(...sc.map((x) => x.rt60 || 0), 0.5);
       sc.forEach((x, i) => {
         const a = X(x.start_s), b = X(i + 1 < sc.length ? sc[i + 1].start_s : S.duration_s), f = X(x.start_s + (x.fade_s || 0)) - a;
@@ -287,11 +299,11 @@ export function createTimeline(wrap, cb) {
         g.fillStyle = hoa ? `rgba(143,155,255,${shade})` : `rgba(120,120,140,${shade * 0.5})`;
         g.beginPath(); g.moveTo(a, ROOM_Y + ROOM_H); g.lineTo(a + f, ROOM_Y); g.lineTo(b, ROOM_Y); g.lineTo(b, ROOM_Y + ROOM_H); g.closePath(); g.fill();
         g.fillStyle = '#e8ecf7'; g.font = '10px system-ui';
-        g.fillText(`${i === 0 ? 'Room: ' : ''}${x.label} · ${x.rt60 ?? '?'} s${x.geometry ? ` · ${x.geometry.width_m}×${x.geometry.depth_m} m` : ''}`, a + Math.max(4, f + 3), ROOM_Y + 12, Math.max(0, b - a - f - 6));
+        g.fillText(`${i === 0 ? 'Room: ' : ''}${x.label} · ${x.rt60 ?? '?'} s${x.geometry ? ` · ${x.geometry.width_m}×${x.geometry.depth_m} m` : ''}`, a + Math.max(6, f + 4), ROOM_Y + 12, Math.max(0, b - a - f - 8));
       });
     }
-    if (SFX_Y) drawSfxLane(g, w);
-    if (FX_Y) drawFxLane(g, w);
+    if (SFX_Y) { g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(0, SFX_Y - 2, w, 1); drawSfxLane(g, w); }
+    if (FX_Y) { g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(0, FX_Y - 2, w, 1); drawFxLane(g, w); }
     // playhead is an overlay div now (no 60fps canvas redraw)
   }
 
@@ -326,8 +338,11 @@ export function createTimeline(wrap, cb) {
     SFX_Y = prefs.sfx ? y : 0; if (prefs.sfx) y += SFX_H + 4;
     const rowsN = Math.max(1, ...fxSpans().map((x) => x.row + 1));
     FX_H = rowsN * FX_ROW + 4; FX_Y = prefs.fx ? y : 0; if (prefs.fx) y += FX_H + 4;
-    roomLab.hidden = !rooms; sfxLab.hidden = !prefs.sfx; fxLab.hidden = !prefs.fx;
+    roomLab.hidden = !rooms; roomSep.hidden = !rooms;
+    sfxLab.hidden = !prefs.sfx; sfxSep.hidden = !prefs.sfx;
+    fxLab.hidden = !prefs.fx; fxSep.hidden = !prefs.fx;
     sfxLab.style.top = `${SFX_Y - RULER_H + 5}px`; fxLab.style.top = `${FX_Y - RULER_H + 2}px`;
+    sfxSep.style.top = `${SFX_Y - RULER_H - 2}px`; fxSep.style.top = `${FX_Y - RULER_H - 2}px`;
     const want = y - 2;
     if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H - RULER_H}px`; }
   }

@@ -404,6 +404,28 @@ def save(pid, payload):
                             sd.pop('tempo_points', None)
                 except (TypeError, ValueError, IndexError) as exc:
                     problems.append(f'tempo_points: {exc}')
+            if 'meter_plan' in meta:
+                try:
+                    import meter as meterlib
+                    rows = []
+                    for row in (meta['meter_plan'] or []):
+                        at = float(row.get('at_beat', row.get('beat', 0)))
+                        num, den = int(row.get('num')), int(row.get('den'))
+                        rows.append(dict(at_beat=round(at, 4), num=num, den=den))
+                    rows.sort(key=lambda r: r['at_beat'])
+                    plan = meterlib.validate_plan(rows) if rows else []
+                    clean = [dict(at_beat=r['at_beat'], num=r['num'], den=r['den']) for r in plan]
+                    ts = sd.get('ts') or [4, 4]
+                    if len(clean) == 1 and (clean[0]['num'], clean[0]['den']) == (int(ts[0]), int(ts[1])):
+                        clean = []                     # a one-bar plan equal to `ts` is not a plan
+                    if clean != (sd.get('meter_plan') or []):
+                        changes.append(dict(file=sshow, key='meter_plan', track=None, old=sd.get('meter_plan'), new=clean))
+                        if clean:
+                            sd['meter_plan'] = clean
+                        else:
+                            sd.pop('meter_plan', None)
+                except (TypeError, ValueError, KeyError, IndexError) as exc:
+                    problems.append(f'meter_plan: {exc}')
             if 'dynamics' in meta:
                 try:
                     pts = sorted([[round(float(p[0]), 4), round(float(p[1]), 3)] for p in (meta['dynamics'] or [])], key=lambda x: x[0])

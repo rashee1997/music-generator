@@ -1,8 +1,9 @@
 //! Lightweight `wasm32` (`extern "C"`) preview DSP engine for browser `AudioWorklet`.
 //!
 //! Zero heap allocations and zero JS/JSON parsing inside `render_128()`.
-//! Implements per-stem ITD/ILD spatialization, 1-pole distance air absorption,
-//! and a 4-channel Hadamard FDN room tuned from `rt60_s`.
+//! Implements per-stem exact buffer allocation (no upfront `num_stems * max_samples` bloat),
+//! per-stem ITD/ILD spatialization, 1-pole distance air absorption, denormal-flushed
+//! 4-channel Hadamard FDN room tuned from `rt60_s`, and per-stem RMS meter export.
 
 use core::f32::consts::{FRAC_PI_4, PI};
 
@@ -10,6 +11,7 @@ const BLOCK: usize = 128;
 const ITD_RING: usize = 64;
 const ITD_MASK: usize = ITD_RING - 1;
 const HEAD_ITD_MAX_S: f32 = 0.00066; // ~0.66 ms max interaural delay
+const DENORM_FLUSH: f32 = 1e-18;
 
 // Base FDN delay lengths at 44.1 kHz (pairwise coprime)
 const FDN_BASE_DELAYS: [usize; 4] = [293, 379, 467, 563];
@@ -33,9 +35,9 @@ struct StemState {
 }
 
 impl StemState {
-    fn new(max_samples: usize) -> Self {
+    fn new() -> Self {
         Self {
-            buf: vec![0.0; max_samples],
+            buf: Vec::new(),
             len: 0,
             ring: [0.0; ITD_RING],
             ring_pos: 0,
@@ -51,6 +53,20 @@ impl StemState {
             tgt_itd_r: 0.0,
             tgt_air_a: 1.0,
         }
+    }
+
+    fn alloc_exact(&mut self, len: usize) -> Option<*mut f32> {
+        self.buf.clear();
+        if len == 0 {
+            self.len = 0;
+            return Some(self.buf.as_mut_ptr());
+        }
+        if self.buf.capacity() < len {
+            self.buf.try_reserve_exact(len - self.buf.capacity()).ok()?;
+        }
+        self.buf.resize(len, 0.0);
+        self.len = len;
+        Some(self.buf.as_mut_ptr())
     }
 }
 
@@ -110,8 +126,10 @@ impl FdnRoom {
         for i in 0..4 {
             let p = self.pos[i];
             let raw = self.lines[i][p];
-            self.lp[i] += self.damp_a * (raw - self.lp[i]);
-            y[i] = self.lp[i] * self.fb[i];
+            // +DENORM_FLUSH - DENORM_FLUSH flushes FPU subnormals on quiet tails
+            let lp = (self.lp[i] + self.damp_a * (raw - self.lp[i])) + DENORM_FLUSH - DENORM_FLUSH;
+            self.lp[i] = lp;
+            y[i] = lp * self.fb[i];
         }
         // 4x4 Hadamard matrix * 0.5 (orthogonal)
         let s01 = y[0] + y[1];
@@ -127,7 +145,7 @@ impl FdnRoom {
         let inj = [in_l, in_r, 0.70710677 * (in_l + in_r), 0.70710677 * (in_l - in_r)];
         for i in 0..4 {
             let p = self.pos[i];
-            self.lines[i][p] = h[i] + inj[i] * 0.35;
+            self.lines[i][p] = (h[i] + inj[i] * 0.35) + DENORM_FLUSH - DENORM_FLUSH;
             let next = p + 1;
             self.pos[i] = if next >= self.lines[i].len() { 0 } else { next };
         }
@@ -142,6 +160,7 @@ pub struct PreviewEngine {
     max_samples: usize,
     playhead: usize,
     stems: Vec<StemState>,
+    stem_rms: Vec<f32>,
     room: FdnRoom,
     out_l: [f32; BLOCK],
     out_r: [f32; BLOCK],
@@ -156,13 +175,14 @@ impl PreviewEngine {
         let max_s = max_samples as usize;
         let mut stems = Vec::with_capacity(n);
         for _ in 0..n {
-            stems.push(StemState::new(max_s));
+            stems.push(StemState::new());
         }
         Some(Self {
             sr: sr as f32,
             max_samples: max_s,
             playhead: 0,
             stems,
+            stem_rms: vec![0.0; n],
             room: FdnRoom::new(sr as f32),
             out_l: [0.0; BLOCK],
             out_r: [0.0; BLOCK],
@@ -174,10 +194,8 @@ impl PreviewEngine {
         if idx >= self.stems.len() {
             return core::ptr::null_mut();
         }
-        let s = &mut self.stems[idx];
         let clamped = (len as usize).min(self.max_samples);
-        s.len = clamped;
-        s.buf.as_mut_ptr()
+        self.stems[idx].alloc_exact(clamped).unwrap_or(core::ptr::null_mut())
     }
 
     pub fn set_stem_pose(
@@ -239,6 +257,7 @@ impl PreviewEngine {
             s.ring_pos = 0;
             s.air_z1 = 0.0;
         }
+        self.stem_rms.fill(0.0);
         self.room.clear();
     }
 
@@ -246,19 +265,24 @@ impl PreviewEngine {
         self.out_l = [0.0; BLOCK];
         self.out_r = [0.0; BLOCK];
         if playing == 0 {
+            self.stem_rms.fill(0.0);
             return self.playhead as u32;
         }
 
         let inv_n = 1.0 / (BLOCK as f32);
         let pos0 = self.playhead;
 
-        for s in &mut self.stems {
-            if s.len == 0 || (s.cur_gl == 0.0 && s.tgt_gl == 0.0 && s.cur_gr == 0.0 && s.tgt_gr == 0.0) {
+        for (si, s) in self.stems.iter_mut().enumerate() {
+            if s.len == 0
+                || pos0 >= s.len
+                || (s.cur_gl == 0.0 && s.tgt_gl == 0.0 && s.cur_gr == 0.0 && s.tgt_gr == 0.0)
+            {
                 s.cur_gl = s.tgt_gl;
                 s.cur_gr = s.tgt_gr;
                 s.cur_itd_l = s.tgt_itd_l;
                 s.cur_itd_r = s.tgt_itd_r;
                 s.cur_air_a = s.tgt_air_a;
+                self.stem_rms[si] = 0.0;
                 continue;
             }
             let d_gl = (s.tgt_gl - s.cur_gl) * inv_n;
@@ -267,48 +291,108 @@ impl PreviewEngine {
             let d_ir = (s.tgt_itd_r - s.cur_itd_r) * inv_n;
             let d_aa = (s.tgt_air_a - s.cur_air_a) * inv_n;
 
-            let mut gl = s.cur_gl;
-            let mut gr = s.cur_gr;
-            let mut il = s.cur_itd_l;
-            let mut ir = s.cur_itd_r;
-            let mut aa = s.cur_air_a;
+            let steady = d_gl == 0.0 && d_gr == 0.0 && d_il == 0.0 && d_ir == 0.0 && d_aa == 0.0;
+            let avail = (s.len - pos0).min(BLOCK);
+            let mut sq_sum = 0.0_f32;
 
-            for i in 0..BLOCK {
-                let idx = pos0 + i;
-                let raw = if idx < s.len { s.buf[idx] } else { 0.0 };
-                let x = if raw.is_finite() { raw } else { 0.0 };
+            if steady && s.cur_air_a >= 0.9999 && s.cur_itd_l == 0.0 && s.cur_itd_r == 0.0 {
+                // Fast path: steady center/unfiltered stem (no ITD, no air filter, no ramp)
+                let gl = s.cur_gl;
+                let gr = s.cur_gr;
+                let src = &s.buf[pos0..pos0 + avail];
+                for i in 0..avail {
+                    let x = src[i];
+                    let ol = x * gl;
+                    let or = x * gr;
+                    self.out_l[i] += ol;
+                    self.out_r[i] += or;
+                    sq_sum += ol * ol + or * or;
+                }
+                sq_sum *= 0.5;
+            } else if steady {
+                // Fast path: steady pose (constant ITD offsets and gains across the 128-sample block)
+                let gl = s.cur_gl;
+                let gr = s.cur_gr;
+                let aa = s.cur_air_a;
+                let no_air = aa >= 0.9999;
+                let l_i0 = s.cur_itd_l as usize;
+                let l_frac = s.cur_itd_l - (l_i0 as f32);
+                let r_i0 = s.cur_itd_r as usize;
+                let r_frac = s.cur_itd_r - (r_i0 as f32);
+                let mut wp = s.ring_pos;
+                let mut az1 = s.air_z1;
+                for i in 0..BLOCK {
+                    let x = if i < avail { s.buf[pos0 + i] } else { 0.0 };
+                    let xf = if no_air {
+                        x
+                    } else {
+                        az1 = (az1 + aa * (x - az1)) + DENORM_FLUSH - DENORM_FLUSH;
+                        az1
+                    };
+                    s.ring[wp] = xf;
+                    let l0 = s.ring[(wp.wrapping_sub(l_i0)) & ITD_MASK];
+                    let l1 = s.ring[(wp.wrapping_sub(l_i0 + 1)) & ITD_MASK];
+                    let xl = l0 + l_frac * (l1 - l0);
+                    let r0 = s.ring[(wp.wrapping_sub(r_i0)) & ITD_MASK];
+                    let r1 = s.ring[(wp.wrapping_sub(r_i0 + 1)) & ITD_MASK];
+                    let xr = r0 + r_frac * (r1 - r0);
+                    let ol = xl * gl;
+                    let or = xr * gr;
+                    self.out_l[i] += ol;
+                    self.out_r[i] += or;
+                    sq_sum += ol * ol + or * or;
+                    wp = (wp + 1) & ITD_MASK;
+                }
+                s.ring_pos = wp;
+                s.air_z1 = if no_air { 0.0 } else { az1 };
+                sq_sum *= 0.5;
+            } else {
+                let mut gl = s.cur_gl;
+                let mut gr = s.cur_gr;
+                let mut il = s.cur_itd_l;
+                let mut ir = s.cur_itd_r;
+                let mut aa = s.cur_air_a;
 
-                // 1-pole air absorption
-                s.air_z1 += aa * (x - s.air_z1);
-                let xf = s.air_z1;
+                for i in 0..BLOCK {
+                    let idx = pos0 + i;
+                    let raw = if idx < s.len { s.buf[idx] } else { 0.0 };
+                    let x = if raw.is_finite() { raw } else { 0.0 };
 
-                // Write to ITD ring
-                let wp = s.ring_pos;
-                s.ring[wp] = xf;
+                    // 1-pole air absorption with denormal flush
+                    s.air_z1 = (s.air_z1 + aa * (x - s.air_z1)) + DENORM_FLUSH - DENORM_FLUSH;
+                    let xf = s.air_z1;
 
-                // Fractional read L
-                let l_i0 = il as usize;
-                let l_frac = il - (l_i0 as f32);
-                let l0 = s.ring[(wp.wrapping_sub(l_i0)) & ITD_MASK];
-                let l1 = s.ring[(wp.wrapping_sub(l_i0 + 1)) & ITD_MASK];
-                let xl = l0 + l_frac * (l1 - l0);
+                    // Write to ITD ring
+                    let wp = s.ring_pos;
+                    s.ring[wp] = xf;
 
-                // Fractional read R
-                let r_i0 = ir as usize;
-                let r_frac = ir - (r_i0 as f32);
-                let r0 = s.ring[(wp.wrapping_sub(r_i0)) & ITD_MASK];
-                let r1 = s.ring[(wp.wrapping_sub(r_i0 + 1)) & ITD_MASK];
-                let xr = r0 + r_frac * (r1 - r0);
+                    // Fractional read L
+                    let l_i0 = il as usize;
+                    let l_frac = il - (l_i0 as f32);
+                    let l0 = s.ring[(wp.wrapping_sub(l_i0)) & ITD_MASK];
+                    let l1 = s.ring[(wp.wrapping_sub(l_i0 + 1)) & ITD_MASK];
+                    let xl = l0 + l_frac * (l1 - l0);
 
-                self.out_l[i] += xl * gl;
-                self.out_r[i] += xr * gr;
+                    // Fractional read R
+                    let r_i0 = ir as usize;
+                    let r_frac = ir - (r_i0 as f32);
+                    let r0 = s.ring[(wp.wrapping_sub(r_i0)) & ITD_MASK];
+                    let r1 = s.ring[(wp.wrapping_sub(r_i0 + 1)) & ITD_MASK];
+                    let xr = r0 + r_frac * (r1 - r0);
 
-                s.ring_pos = (wp + 1) & ITD_MASK;
-                gl += d_gl;
-                gr += d_gr;
-                il += d_il;
-                ir += d_ir;
-                aa += d_aa;
+                    let ol = xl * gl;
+                    let or = xr * gr;
+                    self.out_l[i] += ol;
+                    self.out_r[i] += or;
+                    sq_sum += 0.5 * (ol * ol + or * or);
+
+                    s.ring_pos = (wp + 1) & ITD_MASK;
+                    gl += d_gl;
+                    gr += d_gr;
+                    il += d_il;
+                    ir += d_ir;
+                    aa += d_aa;
+                }
             }
 
             s.cur_gl = s.tgt_gl;
@@ -316,6 +400,7 @@ impl PreviewEngine {
             s.cur_itd_l = s.tgt_itd_l;
             s.cur_itd_r = s.tgt_itd_r;
             s.cur_air_a = s.tgt_air_a;
+            self.stem_rms[si] = (sq_sum * inv_n).sqrt();
         }
 
         // Room FDN
@@ -342,6 +427,14 @@ impl PreviewEngine {
     pub fn out_right_ptr(&self) -> *const f32 {
         self.out_r.as_ptr()
     }
+
+    pub fn stem_meters_ptr(&self) -> *const f32 {
+        self.stem_rms.as_ptr()
+    }
+
+    pub fn playhead_samples(&self) -> u32 {
+        self.playhead as u32
+    }
 }
 
 // Single-threaded WASM instance holder
@@ -362,6 +455,11 @@ pub extern "C" fn init(sr: u32, num_stems: u32, max_samples: u32) -> i32 {
         }
         None => -1,
     }
+}
+
+#[no_mangle]
+pub extern "C" fn dispose() {
+    unsafe { ENGINE = None; }
 }
 
 #[no_mangle]
@@ -438,6 +536,26 @@ pub extern "C" fn out_right_ptr() -> *const f32 {
     }
 }
 
+#[no_mangle]
+pub extern "C" fn stem_meters_ptr() -> *const f32 {
+    unsafe {
+        match engine_mut() {
+            Some(eng) => eng.stem_meters_ptr(),
+            None => core::ptr::null(),
+        }
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn playhead_samples() -> u32 {
+    unsafe {
+        match engine_mut() {
+            Some(eng) => eng.playhead_samples(),
+            None => 0,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -456,7 +574,35 @@ mod tests {
                 assert!(v.is_finite());
                 assert_eq!(v, 0.0);
             }
+            for &m in &eng.stem_rms {
+                assert_eq!(m, 0.0);
+            }
         }
+    }
+
+    #[test]
+    fn exact_per_stem_allocation_and_playhead_meters() {
+        let mut eng = PreviewEngine::new(44100, 2, 441000).unwrap();
+        // Unloaded stem has 0 capacity
+        assert_eq!(eng.stems[0].buf.capacity(), 0);
+        // Allocate only 512 samples for stem 0 (not 441000)
+        let ptr = eng.stem_buf_ptr(0, 512);
+        assert!(!ptr.is_null());
+        assert_eq!(eng.stems[0].len, 512);
+        assert_eq!(eng.stems[1].buf.capacity(), 0);
+        let slice = unsafe { core::slice::from_raw_parts_mut(ptr, 512) };
+        for s in slice.iter_mut() {
+            *s = 0.5;
+        }
+        eng.set_stem_pose(0, 0.0, 0.0, 1.0, 1.0, 0);
+        eng.render_128(1);
+        assert_eq!(eng.playhead_samples(), 128);
+        assert!(eng.stem_rms[0] > 0.1, "expected active meter, got {}", eng.stem_rms[0]);
+        assert_eq!(eng.stem_rms[1], 0.0);
+        // Paused holds playhead and zeros meters
+        eng.render_128(0);
+        assert_eq!(eng.playhead_samples(), 128);
+        assert_eq!(eng.stem_rms[0], 0.0);
     }
 
     #[test]

@@ -126,10 +126,14 @@ export class AudioEngine {
 
   async _initWasm(ctx, session) {
     if (this.wasm && this.wasm.node) {
+      try { this.wasm.node.port.postMessage({ type: 'dispose' }); } catch { /* */ }
       try { this.wasm.node.disconnect(); } catch { /* */ }
     }
     this.wasm = null;
     this.wasmStems.clear();
+    this.wasmMeters = null;
+    this.wasmSyncPos = null;
+    this.wasmSyncAt = 0;
     if (!this._useWasmPreview() || !ctx.audioWorklet) return;
     try {
       const base = (typeof window !== 'undefined' && window.__apiBase) || '';
@@ -146,11 +150,20 @@ export class AudioEngine {
       const numStems = Math.max(1, (session.tracks || []).length);
       const maxSamples = Math.max(ctx.sampleRate, Math.ceil(((session.duration_s || 0) + 4) * ctx.sampleRate));
       const ok = await new Promise((resolve) => {
-        const timer = setTimeout(() => resolve(false), 2000);
+        const timer = setTimeout(() => { console.warn('wasm preview init timed out'); resolve(false); }, 10000);
         node.port.onmessage = (ev) => {
-          if (ev.data && ev.data.type === 'ready') {
+          const d = ev.data;
+          if (!d) return;
+          if (d.type === 'ready') {
             clearTimeout(timer);
-            resolve(!!ev.data.ok);
+            if (!d.ok) console.warn('wasm preview init failed:', d.error);
+            resolve(!!d.ok);
+          } else if (d.type === 'telemetry') {
+            if (d.meters) this.wasmMeters = d.meters;
+            if (d.samplePos != null && this.ctx) {
+              this.wasmSyncPos = d.samplePos / this.ctx.sampleRate;
+              this.wasmSyncAt = this.ctx.currentTime;
+            }
           }
         };
         node.port.postMessage({ type: 'init', wasmBytes, numStems, maxSamples }, [wasmBytes]);
@@ -181,7 +194,7 @@ export class AudioEngine {
       pcm.set(buf.getChannelData(0));
     } else {
       const c0 = buf.getChannelData(0), c1 = buf.getChannelData(1);
-      for (let i = 0; i < len; i++) pcm[i] = 0.5 * (c0[i] + c1[i]);
+      for (let i = 0; i < len; i++) pcm[i] = Math.SQRT1_2 * (c0[i] + c1[i]);
     }
     const offset = Math.max(0, Math.round(((t.stem && t.stem.start_s) || 0) * this.ctx.sampleRate));
     this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, offset, pcm }, [pcm.buffer]);
@@ -206,7 +219,7 @@ export class AudioEngine {
         const sp = v.spatial || {};
         az = sp.azimuth ?? 0; el = sp.elevation ?? 0; dist = Math.max(0.5, sp.distance ?? 1.5);
       }
-      const gain = dbToGain(v.gain_db || 0);
+      const gain = dbToGain((v.stage_gain_db || 0) + (v.gain_db || 0));
       const muted = !this.audible(t) || this.noteOverride.has(t.name) || !!t.audio;
       items.push([idx, az * DEG, el * DEG, dist, gain, muted ? 1 : 0]);
     }
@@ -265,7 +278,7 @@ export class AudioEngine {
   }
 
   ensure() {
-    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
     return this.ctx;
   }
 
@@ -277,7 +290,11 @@ export class AudioEngine {
   }
 
   position() {
-    return this.playing ? this.pos0 + (this.ctx.currentTime - this.t0) : this.pos0;
+    if (!this.playing) return this.pos0;
+    if (this.wasm && this.wasmStems.size > 0 && this.wasmSyncPos != null) {
+      return this.wasmSyncPos + Math.min(0.06, Math.max(0, this.ctx.currentTime - this.wasmSyncAt));
+    }
+    return this.pos0 + (this.ctx.currentTime - this.t0);
   }
 
   async load(session, library, valuesOf) {
@@ -386,7 +403,7 @@ export class AudioEngine {
     lim.threshold.value = (s.master || {}).true_peak ?? -1.0; lim.ratio.value = 20; lim.knee.value = 0;
     lim.attack.value = 0.001; lim.release.value = 0.12; chainTo(lim);
     const vol = ctx.createGain(); vol.gain.value = this.volume; chainTo(vol);
-    const an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0.7; chainTo(an);
+    const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.7; chainTo(an);
     an.connect(ctx.destination);
     // on a speaker layout the parts and the room return go to the virtual loudspeakers (rig.js), which feed the master
     if (this.rig) this.rig.dispose();
@@ -395,6 +412,10 @@ export class AudioEngine {
     try { room.out.disconnect(); } catch { /* new */ }
     room.out.connect(this.rig ? this.rig.reverbIn : input);
     this.master = { input, out: an, analyser: an, vol, roomIn: room.roomIn, rooms: room.rooms };
+    if (this.wasm && this.wasm.node) {
+      try { this.wasm.node.disconnect(); } catch { /* fresh */ }
+      this.wasm.node.connect(input);
+    }
     this.setRoomWeights(this.pos0);
   }
 
@@ -677,8 +698,16 @@ export class AudioEngine {
 
   // {rms, peak} in dBFS of one part after its chain (the meters of the track headers and the mixer)
   meter(name) {
+    if (!this.playing) return { rms: -100, peak: -100 };
+    if (this.wasm && this.wasmStems.has(name) && this.wasmMeters) {
+      const idx = this.wasm.idxByName.get(name);
+      if (idx != null && idx < this.wasmMeters.length) {
+        const db = 20 * Math.log10((this.wasmMeters[idx] || 0) + 1e-9);
+        return { rms: db, peak: db };
+      }
+    }
     const c = this.chains.get(name);
-    if (!c || !this.playing) return { rms: -100, peak: -100 };
+    if (!c) return { rms: -100, peak: -100 };
     c.meter.getFloatTimeDomainData(c.buf);
     let s = 0, pk = 0;
     for (let i = 0; i < c.buf.length; i++) { const x = c.buf[i]; s += x * x; if (Math.abs(x) > pk) pk = Math.abs(x); }
@@ -695,6 +724,12 @@ export class AudioEngine {
   }
 
   levelDb(name) {
+    if (this.wasm && this.wasmStems.has(name) && this.wasmMeters) {
+      const idx = this.wasm.idxByName.get(name);
+      if (idx != null && idx < this.wasmMeters.length) {
+        return 20 * Math.log10((this.wasmMeters[idx] || 0) + 1e-9);
+      }
+    }
     const c = this.chains.get(name);
     if (!c) return -100;
     c.meter.getFloatTimeDomainData(c.buf);
@@ -727,6 +762,7 @@ export class AudioEngine {
     if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { console.warn('resume', e); } }
     this.stopSources();
     this.pos0 = Math.max(0, from); this.t0 = ctx.currentTime + 0.02; this.playing = true;
+    this.wasmSyncPos = this.pos0; this.wasmSyncAt = this.t0;
     if (this.masterFx) this.masterFx.forEach((e) => e.schedule(this.pos0, this.t0));
     for (const c of this.chains.values()) {
       c.effects.forEach((e) => e.schedule(this.pos0, this.t0));
@@ -761,7 +797,7 @@ export class AudioEngine {
             const p = this.position();
             this._pushWasmPoses(p);
             this._pushWasmRoom(p);
-          }, 20);
+          }, 50);
         }
       }
       for (const t of this.session.tracks) {

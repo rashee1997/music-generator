@@ -148,9 +148,10 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .tl-content > .tl-loop { top: 0; bottom: 0; }
 .tl-rows { align-items: start; }
 .tl-c { display: block; width: 100%; }
-.tl-gut { background: var(--panel); border-right: 1px solid var(--line); padding: 3px 8px; overflow: hidden; position: relative; min-width: 0; }
+.tl-gut { background: var(--panel); border-right: 1px solid #2b334b; padding: 3px 8px; overflow: hidden; position: relative; min-width: 0; z-index: 7; }
 .tl-gut.abs { padding: 0; }
 .tl-gut.abs > * { position: absolute; left: 8px; right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-gut.abs > .tl-gutsep { left: 0; right: 0; height: 1px; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
 .tl-gutlabel { color: var(--sub); font-size: 10px; line-height: 12px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl-messlabel { font-size: 10px; line-height: 13px; }
 .tl-tools { display: flex; gap: 4px; flex: none; align-items: center; padding: 3px 6px; background: var(--panel); border-bottom: 1px solid var(--line); overflow: hidden; flex-wrap: wrap; row-gap: 3px; }
@@ -271,7 +272,7 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .tl-meter { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; border-radius: 2px; }
 .tl-edited { color: var(--warn); }
 #timeline .tl-c:focus { outline: none; }
-.tl-playhead { position: absolute; top: 0; bottom: 0; width: 1.5px; background: #fff; box-shadow: 0 0 6px #fff8; pointer-events: none; z-index: 6; }
+.tl-playhead { position: absolute; top: 0; bottom: 0; width: 1.5px; background: #fff; box-shadow: 2px 0 6px rgba(255, 255, 255, 0.45); pointer-events: none; z-index: 6; }
 
 /* 3D stage overlay: one-size labels, view buttons, the room's name and a key (stage.js) */
 #stage { overflow: hidden; }

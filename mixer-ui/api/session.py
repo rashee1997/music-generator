@@ -427,7 +427,9 @@ def session(pid, score=None):
         automation = _load_json(os.path.join(pdir, 'automation.json'), {}) or {}
         clip_fades = _load_json(os.path.join(pdir, 'clip_fades.json'), {}) or {}
         out = dict(
-            id=pid, name=name, path=pdir, title=sess.get('title'), bpm=score.get('bpm'), ts=sess.get('ts'), key=score.get('key'),
+            id=pid, name=name, path=pdir, title=sess.get('title'), bpm=score.get('bpm'), ts=sess.get('ts'),
+            meter_plan=[dict(at_beat=float(r['at_beat']), num=int(r['num']), den=int(r['den']))
+                        for r in (sess.get('meter_plan') or [])], key=score.get('key'),
             mode=score.get('mode'), duration_s=round(end_s, 3), sample_rate=sess.get('sample_rate'),
             score_path=_show(sess.get('score_path'), pdir),
             score_file=os.path.basename(score_file) if score_file else None, scores=score_list,

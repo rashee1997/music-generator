@@ -736,6 +736,7 @@ function renderTransport() {
   $('tkey').textContent = k.key ? `${k.key} ${(k.mode || '').replace(/_/g, ' ')}` : '—';
   $('tkeycell').classList.toggle('pending', 'key' in st.scoreMeta || 'mode' in st.scoreMeta);
   $('tbpmcell').classList.toggle('pending', 'bpm' in st.scoreMeta);
+  $('tmetercell').classList.toggle('pending', 'meter_plan' in st.scoreMeta);
   tickTransport(true);
 }
 let lastBar = '';
@@ -867,6 +868,9 @@ async function openCurvesModal() {
   if (!st.S) return;
   const tp = (st.scoreMeta.tempo_points || st.S.tempo_points || []).map((p) => p.slice());
   const dyn = (st.scoreMeta.dynamics || st.S.dynamics_beats || []).map((p) => p.slice());
+  // the bar plan in beats (at_beat, num, den): the piece's `meter_plan`, or its one `ts` when it never changes
+  const mp = (st.scoreMeta.meter_plan || st.S.meter_plan || []).map((r) => [Number(r.at_beat) || 0, Number(r.num) || 4, Number(r.den) || 4]);
+  if (!mp.length) mp.push([0, (st.S.ts && st.S.ts[0]) || 4, (st.S.ts && st.S.ts[1]) || 4]);
   const box = h('div', { class: 'tx-form' });
   const renderRows = () => {
     const mkTable = (title, pts, unit, minV, maxV, stepV, defV) => {
@@ -882,20 +886,47 @@ async function openCurvesModal() {
           ? h('table', { class: 'tx-table' }, h('tr', {}, h('th', {}, 'Beat'), h('th', {}, unit), h('th', {})), ...rows)
           : h('div', { class: 'sub' }, 'No points (uses constant score value).'));
     };
+    const denOf = (r, i) => {
+      const sel = h('select', {}, ...[2, 4, 8, 16].map((d) => h('option', { value: d }, `/${d}`)));
+      sel.value = String(r[2]); sel.addEventListener('change', () => { r[2] = +sel.value; });
+      return sel;
+    };
+    const meterTable = h('div', { class: 'sx-box' },
+      h('div', { class: 'sx-row' }, h('b', {}, 'Meter plan (bar changes)'), h('span', { class: 'grow' }),
+        h('button', { onclick: () => { const z = mp[mp.length - 1]; mp.push([z ? z[0] + 4 : 0, z ? z[1] : 4, z ? z[2] : 4]); renderRows(); } }, '+ Change')),
+      h('table', { class: 'tx-table' },
+        h('tr', {}, h('th', {}, 'Beat'), h('th', {}, 'Num'), h('th', {}, 'Den'), h('th', {})),
+        ...mp.map((r, i) => h('tr', {},
+          h('td', {}, h('input', { type: 'number', class: 'num', min: 0, step: 0.5, value: r[0], onchange: (e) => { r[0] = Math.max(0, +e.target.value || 0); } })),
+          h('td', {}, h('input', { type: 'number', class: 'num', min: 1, max: 32, step: 1, value: r[1], onchange: (e) => { r[1] = Math.max(1, Math.min(32, Math.round(+e.target.value) || 4)); } })),
+          h('td', {}, denOf(r, i)),
+          h('td', {}, h('button', { onclick: () => { mp.splice(i, 1); renderRows(); } }, '✕')),
+        ))),
+      h('div', { class: 'note' }, 'The bar each change starts on (beats, the same clock as tempo points). A plan starts at beat 0 and every change is later than the last; denominators 2, 4, 8, 16. The grouping (9/8 as 3+3+3 or aksak 2+2+2+3, 4/4 as 3+3+2) is a direction-sheet decision and the renderer accents a compound numerator 3+3+3 by default.'),
+    );
     box.replaceChildren(
       h('p', { class: 'sub' }, 'Written to the score on Save; heard after Render.'),
+      meterTable,
       mkTable('Tempo points (rubato / accelerando)', tp, 'BPM', 20, 400, 1, st.S.bpm || 110),
       mkTable('Dynamics curve (0..1)', dyn, 'Level', 0, 1, 0.05, 0.7),
     );
   };
   renderRows();
-  const ok = await modal('Tempo & Dynamics Curves', box, 'Apply');
+  const ok = await modal('Tempo, Meter & Dynamics Curves', box, 'Apply');
   if (!ok) return;
+  const plan = mp.map((r) => [Number(r[0]) || 0, Math.max(1, Math.round(Number(r[1]) || 4)), Number(r[2]) || 4]).sort((a, b) => a[0] - b[0]);
+  let bad = null;
+  if (!plan.length) bad = 'the meter plan needs the opening bar';
+  else if (plan[0][0] !== 0) bad = 'the meter plan must start at beat 0';
+  else for (let i = 1; i < plan.length && !bad; i++) if (!(plan[i][0] > plan[i - 1][0])) bad = 'every meter change must be later than the one before';
+  for (const r of plan) if (!bad && ![2, 4, 8, 16].includes(r[2])) bad = 'a meter denominator must be 2, 4, 8 or 16';
+  if (bad) { toast(bad, true); return; }
   remember(); commit();
+  st.scoreMeta.meter_plan = plan.map(([at_beat, num, den]) => ({ at_beat, num, den }));
   st.scoreMeta.tempo_points = tp.sort((a, b) => a[0] - b[0]);
   st.scoreMeta.dynamics = dyn.sort((a, b) => a[0] - b[0]);
-  updateBar();
-  toast('Tempo & dynamics curves staged (click Save to write to score)');
+  updateBar(); renderTransport(); if (timeline) timeline.draw();
+  toast('Tempo, meter plan & dynamics staged (click Save to write to score)');
 }
 const addRecording = (file, atSec) => (isMidi(file) ? importMidi(file, { ...txCb, beat: () => clock.beat(atSec ?? audio.position()) }) : addRecordingTo(file, atSec, {
   session: () => st.S, pid: () => st.pid, clock: () => clock, openProjectQuiet,
@@ -916,7 +947,7 @@ function tick() {
   $('time').textContent = fmt(t);
   if (st.S && (audio.playing || t !== tick.last)) {
     tick.last = t;
-    if (nowMs - (tick.motionAt || 0) > 66) { tick.motionAt = nowMs; refreshMotion(); }
+    if (nowMs - (tick.motionAt || 0) > 32) { tick.motionAt = nowMs; refreshMotion(); }
     tickTransport(); if (editor && view.dock && view.tab === 'editor') editor.draw();
   }
   if (audio.playing) tick.activeUntil = nowMs + 1200;
@@ -960,7 +991,11 @@ function scrubTo(t, o) {
 async function togglePlay() {
   if (!st.S) return;
   audio.ensure(); audio.unlock();
-  if (audio.loading) { toast('Still loading this project: its parts and stems are being prepared — Play will start when it is ready'); return; }
+  if (audio.loading) {
+    toast('Preparing stems — playback will start automatically when ready');
+    audio.ready.then(() => { if (!audio.playing && st.S) togglePlay(); });
+    return;
+  }
   if (audio.playing) audio.pause();
   else {
     if (fxPanel) fxPanel.hide();
@@ -1173,6 +1208,7 @@ async function main() {
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => showDock(b.dataset.tab)));
   layout(); showDock(view.tab || 'editor');
   $('tbpmcell').addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') editBpm(); });
+  $('tmetercell').addEventListener('click', () => openCurvesModal());
   $('tkeycell').addEventListener('click', editScoreKey);
   $('addaudio').addEventListener('click', () => $('audiofile').click());
   $('audiofile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; $('filemenu').open = false; if (f) addRecording(f, audio.position()); });
