@@ -1033,7 +1033,21 @@ def tension_ic_row(score):
 
 
 def _beats_per_bar(score):
-    """Quarter-note beats in a bar. ts is [numerator, denominator], so 7/8 is 3.5 beats, not 7."""
+    """Quarter-note beats in a bar. ts is [numerator, denominator], so 7/8 is 3.5 beats, not 7.
+
+    A score whose meter changes has no single bar length: this returns the median bar of its `meter_plan` (the
+    bar length most of the piece is in), so a bar-block repeat test still measures bars and not a length the piece
+    leaves behind at its first meter change.
+    """
+    if score.get('meter_plan'):
+        try:
+            import meter
+            import statistics
+            bars = meter.bar_map(score)
+            if bars:
+                return float(statistics.median(b['beats'] for b in bars))
+        except (ValueError, KeyError, TypeError):
+            pass
     ts = score.get('ts', [4, 4])
     if isinstance(ts, (list, tuple)) and len(ts) >= 2 and float(ts[1]):
         return float(ts[0]) * 4.0 / float(ts[1])

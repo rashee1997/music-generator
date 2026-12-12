@@ -116,8 +116,15 @@ def score_chord_roots(tracks):
     return np.array(beats, float), np.array([int(round(r)) % 12 for r in roots], int)
 
 
-def _beat_accent(t, ts=(4, 4), upbeat=False):
-    """Metric weight 0..1 for a position in beats (strong on bar start, medium on mid-bar, weak off-beat)."""
+def _beat_accent(t, ts=(4, 4), upbeat=False, plan=None):
+    """Metric weight 0..1 for a position in beats (strong on bar start, medium on mid-bar, weak off-beat).
+
+    `plan` is a validated meter plan (`meter.plan_for(score)`): a piece whose bars change length, or whose
+    compound bars group 3+3+3, is accented where its own bar lines are, not at `t % ts[0]`.
+    """
+    if plan:
+        import meter
+        return meter.accent_at(plan, t, upbeat=upbeat)
     bar = ts[0]
     pos = t % bar
     if upbeat:

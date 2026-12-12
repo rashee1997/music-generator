@@ -21,6 +21,13 @@ bar with its meter, its start beat and its length in beats, so a renderer, a not
 agree on where bar 9 is.
 
 A score without `meter_plan` behaves exactly as before: one `ts` for the whole piece.
+
+The performance layer reads the plan per beat: `position(plan, beat)` says where a note sits in its bar and in a
+compound bar's group, and `accent_at(plan, beat)` is the metric weight the humanizer accents with (1.0 bar line,
+0.7 a compound group start, 0.65 an even bar's half, 0.4 on beat, 0.15 an eighth). A track that declares its own
+`meter` ([num, den]) plays that cycle with no plan: polymeter, anchored by the tracks that keep the piece's bar
+(see `references/workflow/meter-and-tempo.md`). `median_bar(score)` is the one bar length a report written before
+plans existed should use.
 """
 import argparse
 import json
@@ -102,6 +109,22 @@ def bar_map(score, total_beats=None):
     return bars
 
 
+def median_bar(score):
+    """The bar length most of the piece is in (quarter-note beats), for a report that needs one number.
+
+    A bar-block test, a motif length or a feature row written before meter plans existed needs one bar length;
+    a score whose meter changes has no single one, so this returns the median bar of its plan.
+    """
+    if not score.get('meter_plan'):
+        ts = score.get('ts') or [4, 4]
+        return beats_per_bar(ts[0], ts[1] if len(ts) > 1 else 4)
+    import statistics
+    bars = bar_map(score)
+    if not bars:
+        return 4.0
+    return float(statistics.median(b['beats'] for b in bars))
+
+
 def bar_at(score, beat, total_beats=None):
     """The bar containing `beat` (the last bar when the beat is past the end)."""
     bars = bar_map(score, total_beats)
@@ -111,6 +134,64 @@ def bar_at(score, beat, total_beats=None):
         if b['start_beat'] <= beat < b['end_beat'] - 1e-9:
             return b
     return bars[-1]
+
+
+def position(plan, beat):
+    """Where `beat` sits in a validated plan: {bar_start, bar_len, pos, num, den, compound, group, group_len}.
+
+    `pos` and `bar_len` are quarter-note beats from the start of the bar, so a 9/8 bar is 4.5 long and its three
+    dotted-quarter groups start at 0, 1.5 and 3.0. This is the per-beat lookup the performance layer needs: a
+    humanizer that accents `beat % 4` turns every 9/8 bar into a 4/4 bar with a beat missing.
+    """
+    if not plan:
+        raise ValueError('position needs a validated meter plan')
+    beat = float(beat)
+    seg = plan[0]
+    for s in plan:                       # the last segment that starts at or before the beat
+        if beat >= float(s['at_beat']) - 1e-9:
+            seg = s
+    bpb = float(seg['beats_per_bar'])
+    pos = (beat - float(seg['at_beat'])) % bpb
+    num, den = int(seg['num']), int(seg['den'])
+    compound = den == 8 and num > 3 and num % 3 == 0
+    group_len = 1.5 if compound else bpb
+    group = int(pos // group_len + 1e-9)
+    return dict(bar_start=round(beat - pos, 6), bar_len=bpb, pos=round(pos, 6), num=num, den=den,
+                compound=compound, group=group, group_len=group_len)
+
+
+def accent_at(plan, beat, upbeat=False):
+    """Metric weight 0..1 for a beat under a meter plan (same scale as humanize._beat_accent).
+
+    The bar line is 1.0; an even bar's half is 0.65 and a compound bar's other group starts are 0.7 (a 9/8 bar
+    breathes on its three dotted-quarter groups, not on a half that does not exist); an on-beat note is 0.4, an
+    eighth 0.15. A phrase written in 9/8 therefore accents 1.5 and 3.0, where `beat % 4` accents 2.0.
+    """
+    p = position(plan, beat)
+    pos, bar, num, den = p['pos'], p['bar_len'], p['num'], p['den']
+    if upbeat:
+        if abs(pos * 2 - round(pos * 2)) < 0.04 and abs(pos - round(pos)) > 0.04:
+            return 1.0
+        if abs(pos * 4 - round(pos * 4)) < 0.04 and abs(pos * 2 - round(pos * 2)) > 0.04:
+            return 0.85
+        if abs(pos) < 0.02:
+            return 0.75
+        return 0.4
+    if abs(pos) < 0.02:
+        return 1.0
+    if p['compound']:
+        # the pulse is the dotted quarter (1.5 quarter beats): its group starts are the accents, the eighths
+        # between them are weak, and a quarter-note grid does not exist in this bar
+        if abs(pos - round(pos / 1.5) * 1.5) < 0.02:
+            return 0.7
+        return 0.15 if abs(pos * 2 - round(pos * 2)) < 0.04 else 0.0
+    if num % 2 == 0 and abs(pos - bar / 2.0) < 0.02:
+        return 0.65
+    if abs(pos - round(pos)) < 0.02:
+        return 0.4
+    if abs(pos * 2 - round(pos * 2)) < 0.04:
+        return 0.15
+    return 0.0
 
 
 def metric_modulation(bpm, ratio=(3, 2)):
@@ -166,10 +247,12 @@ def report(score, sheet=None):
                                 + ". Run `python scripts/meter.py suggest \"<the brief>\"` and write the sheet's `meter` block")
     elif decided and sheet is not None:
         out['flags'].append(f"meter {plan[0]['num']}/{plan[0]['den']} has no recorded reason: " + '; '.join(decided))
-    starts = {round(b['start_beat'], 6) for b in bars}
+    starts = [float(b['start_beat']) for b in bars]
     for sec in (sheet or {}).get('sections') or []:
         at = _section_start_beat(score, sec)
-        if at is not None and round(at, 6) not in starts:
+        # a section edge is written in seconds and the bar line in beats: a round-trip through the tempo is exact
+        # only to a few decimals, so a 1e-4-beat tolerance keeps a rounded second from being called a mid-bar start
+        if at is not None and not any(abs(at - s) < 1e-4 for s in starts):
             name = sec.get('name') or sec.get('id') or '?'
             out['flags'].append(f'section {name!r} starts at beat {at:g}, which is not a bar line')
     return out

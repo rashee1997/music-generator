@@ -223,8 +223,16 @@ wrong by default for a cue whose job is breath, hesitation, folk idiom or a chas
 | 6/8 | a barcarolle, a jig, a rocking or limping gait; two groups of three, not three of two |
 | 5/4 | one extra beat that will not resolve; a limp, a threat, a dance that never settles |
 | 7/8 | a chase, a ritual, an asymmetric ostinato (2+2+3 or 3+2+2) |
+| 9/8 | 3+3+3 a wide compound sway (a chase in slow threes); 2+2+2+3 aksak, a limp that lands late |
 | 12/8 | a slow blues, a processional, a wide swing |
 | mixed | a form that changes with its sections: state it as a `meter_plan` |
+
+**A bar that changes, and two bars at once.** A `meter_plan` at section turns is how a cue changes air (4/4 stare,
+9/8 chase, 4/4 climax). The performance layer reads it: the metric accent, the bar breath and the anticipation follow
+the plan's own bar lines, so a 9/8 bar is accented 3+3+3, not at the half of a 4/4 bar. A part may declare its own
+`"meter": [num, den]` on the track — polymeter — but only with an anchor part keeping the piece's bar and cycles chosen
+to re-align (6/8 against 9/8 every two bars), never two long odd cycles that phase into a near-miss. See
+`references/workflow/meter-and-tempo.md`.
 
 Write the choice in the sheet's `meter` block (`{"plan": "4/4 for the statement, 7/8 from bar 9", "why": "..."}`) and,
 when it changes, as the score's `meter_plan` (`scripts/meter.py` validates it). Change meter at a section turn, not

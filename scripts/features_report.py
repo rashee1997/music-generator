@@ -75,7 +75,7 @@ def harmony_report(score, sheet=None):
 def collect(score, sheet=None, motif_bars=1.0):
     """Every advisory row for one score, in a stable order."""
     rows = []
-    bpb = meter.beats_per_bar(*(score.get('ts') or [4, 4]))
+    bpb = meter.median_bar(score)
     track = form.figure_track(score)
     if track is None:
         rows.append(_rows('WARN', 'feature.theme', 'no figure track (melody/lead/vocal)'))

@@ -311,10 +311,16 @@ def report_for_score(score, project=None, humanized=True):
         if humanized:
             try:
                 notes = [dict(n, p=int(n['p']) if isinstance(n.get('p'), (int, float)) else 60) for n in tr.get('notes', [])]
+                tr_meter = tr.get('meter')
+                _ts = (int(tr_meter[0]), int(tr_meter[1])) if tr_meter else tuple(ts)
+                _plan = None
+                if not tr_meter and score.get('meter_plan'):
+                    import meter as meterlib
+                    _plan = meterlib.plan_for(score)
                 ev = hz.humanize_track(notes, tm, hcfg, role=tr.get('role') or 'chord',
-                                       seed=score.get('seed', 1), ts=tuple(ts), swing=swing,
+                                       seed=score.get('seed', 1), ts=_ts, swing=swing,
                                        articulation=tr.get('articulation') or (inst_cfg or {}).get('articulation'),
-                                       instrument=raw, part=name)
+                                       instrument=raw, part=name, meter_plan=_plan)
                 hv = [float(e['v']) for e in ev]
                 row['humanized_coverage'] = coverage(hv, layers)
                 row['humanized'] = dict(mean=round(float(np.mean(hv)), 2) if hv else 0.0,

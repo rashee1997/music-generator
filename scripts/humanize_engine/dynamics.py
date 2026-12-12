@@ -17,11 +17,11 @@ from .noise import _fractal_noise
 
 
 def shape_velocity(ns, p, v_in, rd, c, base_role, is_drum, phrases, clusters, ts, rng, frac, n, fig_roles,
-                   step_beats=1.0):
+                   step_beats=1.0, meter_plan=None):
     """The velocity of every note, before KTH charges and the expectation coupling."""
     v = v_in.copy()
     upbeat = bool(c.get('upbeat', False) or c.get('upbeats', False))
-    acc = np.array([_beat_accent(nt['t'], ts, upbeat=upbeat) for nt in ns])
+    acc = np.array([_beat_accent(nt['t'], ts, upbeat=upbeat, plan=meter_plan) for nt in ns])
     v += rd['vel'] + float(c.get('vel_bias', 0.0))
     v += c['accent'] * (acc - 0.35) * 9.0                          # downbeats stronger
     arch_amp = float(c.get('vel_arch', 7.0))

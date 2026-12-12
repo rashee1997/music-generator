@@ -142,6 +142,28 @@ def _inst_cfg_for(tr):
         return None
 
 
+def _meter_for_track(tr, ts):
+    """(ts, meter_plan) for one track.
+
+    A track may declare its own `meter` ([num, den]) and then plays its cycle against no plan: that is polymeter
+    (a 6/8 ostinato under a 9/8 bar) and it is a decision the track's own notes carry out. Every other track reads
+    the piece's `meter_plan`, so its metric accents and bar lines are the bars it was written in. When no part
+    declares a meter and the score has no plan, this is the old single-`ts` behaviour exactly.
+    """
+    m = (tr or {}).get('meter')
+    if m:
+        try:
+            return (int(m[0]), int(m[1])), None
+        except (TypeError, ValueError, IndexError):
+            raise ValueError(f"track {tr.get('name')!r}: meter must be [numerator, denominator]")
+    plan = None
+    score = _PIECE.get('score') or {}
+    if score.get('meter_plan'):
+        import meter as meterlib
+        plan = meterlib.plan_for(score)
+    return ts, plan
+
+
 def _humanize_cfg_for(tr, inst_cfg, score_cfg):
     """(cfg, source) for one track: track > instrument preset > score (humanize_engine.config.resolve_track).
 
@@ -154,7 +176,9 @@ def _humanize_cfg_for(tr, inst_cfg, score_cfg):
 def _humanize_and_record(tr, inst_cfg, notes, tm, cfg, role, seed, ts, swing, **kw):
     """Humanize one track with its resolved config and record the stats under the same config."""
     hcfg, hsrc = _humanize_cfg_for(tr, inst_cfg, cfg)
-    ev = hz.humanize_track(notes, tm, hcfg, role=role, seed=seed, ts=tuple(ts), swing=swing, **kw)
+    ts, meter_plan = _meter_for_track(tr, ts)
+    ev = hz.humanize_track(notes, tm, hcfg, role=role, seed=seed, ts=tuple(ts), swing=swing,
+                           meter_plan=meter_plan, **kw)
     _record(tr.get('name', kw.get('part', 'track')), **hz.event_stats(ev, tm, hcfg), humanize_source=hsrc)
     return ev
 
@@ -716,10 +740,11 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
     # the role's default gate (0.90 for bass, 0.95 for chord), so an SFZ string note was cut 5-10% short and the
     # piece's last note died 0.5-1.7 s before its written end (stem.edge, stem.dropout on all four string parts).
     _hcfg, _hsrc = _humanize_cfg_for(tr, inst_cfg, cfg)
+    ts, _mplan = _meter_for_track(tr, ts)
     ev = hz.humanize_track(notes, tm, _hcfg, role=role, seed=seed, ts=tuple(ts), swing=swing,
                            swing_unit=_swing_unit(tr, notes, swing), strum_dir=tr.get('strum', 'alt'),
                            articulation=(tr.get('articulation') or (inst_cfg or {}).get('articulation')),
-                           part=name)
+                           part=name, meter_plan=_mplan)
     _record(name, **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
     track_dyn = tr.get('dynamics')
 
@@ -1007,6 +1032,7 @@ def _swing_unit(tr, notes, swing):
 
 def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None, mic=None, perf=None):
     raw_inst = str(tr.get('instrument', 'piano'))
+    ts, _mplan = _meter_for_track(tr, ts)
     if raw_inst.startswith('synth:'):                      # physically modelled instrument (instrument_synth.py)
         import instrument_synth as isyn
         p = isyn.preset(raw_inst)
@@ -1016,7 +1042,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         _hcfg, _hsrc = _humanize_cfg_for(tr, p, cfg)
         ev = hz.humanize_track(snotes, tm, _hcfg, role=role,
                                seed=seed, ts=tuple(ts), swing=swing, swing_unit=_swing_unit(tr, snotes, swing),
-                               strum_dir=tr.get('strum', 'alt'), part=name,
+                               strum_dir=tr.get('strum', 'alt'), part=name, meter_plan=_mplan,
                                articulation=(tr.get('articulation') or p.get('articulation')))
         _record(name, **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
         # the same declaration the bank path reads, resolved for a model: takes of the strike and joined notes, and
@@ -1034,7 +1060,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         _hcfg, _hsrc = _humanize_cfg_for(tr, None, cfg)
         ev = hz.humanize_track(cnotes, tm, _hcfg, role=role,
                                seed=seed, ts=tuple(ts), swing=swing, swing_unit=_swing_unit(tr, cnotes, swing),
-                               strum_dir=tr.get('strum', 'alt'), part=tr.get('name', 'clone'))
+                               strum_dir=tr.get('strum', 'alt'), part=tr.get('name', 'clone'), meter_plan=_mplan)
         _record(tr.get('name', 'clone'), **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
         return ci.render_events(inst_obj, ev)
     if raw_inst.startswith('audio:'):                      # a recorded file the user brought (audio_clip.py); each note = one clip
@@ -1125,7 +1151,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         ev = hz.humanize_track(vnotes, tm, _hcfg,
                                role=tr.get('role', 'melody'), seed=seed, ts=tuple(ts), swing=swing,
                                swing_unit=_swing_unit(tr, vnotes, swing), strum_dir=tr.get('strum', 'alt'),
-                               part=tr.get('name', inst))
+                               part=tr.get('name', inst), meter_plan=_mplan)
         _record(tr.get('name', inst), **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
         merged_vocal = {}
         if vocal_cfg:
@@ -1191,7 +1217,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                            detune_cents=tr.get('detune_cents', 0.0), strum_dir=tr.get('strum', 'alt'), instrument=inst,
                            articulation=(tr.get('articulation') or (inst_cfg or {}).get('articulation')),
                            bpm=float(np.atleast_1d(getattr(tm, 'base_bpm', 96.0)).ravel()[0]),
-                           part=tr.get('name', inst))
+                           part=tr.get('name', inst), meter_plan=_mplan)
     _record(tr.get('name', inst), **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
     vox = Voice(sfpath, SR, _oversample())
     track_dyn = tr.get('dynamics')
@@ -1746,7 +1772,13 @@ def _track_cache_key(tr, seed, ts, swing, tm, global_dyn, sr, sfpath=None):
     # stem from surviving a change that the listener would hear.
     roots = getattr(tm, 'chord_roots', None)
     roots_sig = None if roots is None else [[round(float(b), 4) for b in roots[0]], [int(r) for r in roots[1]]]
+    # the bar a track is performed in: the meter plan moves its metric accents and bar lines, so a cached stem
+    # rendered under another plan is not the same performance even when its notes and tempo are unchanged.
+    _mb_ts, _mb_plan = _meter_for_track(tr, ts)
+    meter_sig = dict(ts=[int(_mb_ts[0]), int(_mb_ts[1])],
+                     plan=[[round(float(p['at_beat']), 4), int(p['num']), int(p['den'])] for p in (_mb_plan or [])])
     sig = json.dumps(dict(tr=stem_cache.dry_track(tr), seed=seed, ts=list(ts), swing=swing, global_dyn=global_dyn,
+                          meter=meter_sig,
                           mood=getattr(tm, 'mood', None), key=getattr(tm, 'key', None), roots=roots_sig,
                           asynchrony=getattr(tm, 'asynchrony_sig', None),
                           phase=_phase_sig(tm, tr.get('name')),
@@ -1880,12 +1912,13 @@ def _coupling_prepass(score, tm, marked, cfg, seed, ts, swing):
         if not notes:
             continue
         try:
+            _ts_t, _plan_t = _meter_for_track(tr, ts)
             events[name] = hz.humanize_track(notes, tm, _humanize_cfg_for(tr, inst_cfg, cfg)[0], role=role,
-                                             seed=_track_seed(name, tr, tm, cfg), ts=tuple(ts), swing=swing,
+                                             seed=_track_seed(name, tr, tm, cfg), ts=tuple(_ts_t), swing=swing,
                                              swing_unit=_swing_unit(tr, notes, swing),
                                              strum_dir=tr.get('strum', 'alt'),
                                              articulation=(tr.get('articulation') or (inst_cfg or {}).get('articulation')),
-                                             instrument=_name(raw), part=name)
+                                             instrument=_name(raw), part=name, meter_plan=_plan_t)
         except (ValueError, KeyError, TypeError) as exc:
             print(f'  coupling: skipped {name} ({exc})', flush=True)
             continue

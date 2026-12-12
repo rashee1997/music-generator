@@ -35,7 +35,7 @@ from .swing import apply_swing
 def humanize_track(notes, tm, cfg='natural', role=None, seed=0, ts=(4, 4), swing=0.5, swing_unit=0.5,
                    legato_overlap_ms=35, strum_dir='alt', detune_cents=0.0, instrument=None,
                    drift=None, articulation=None, bpm=None, mood=None, key=None, chord_roots=None,
-                   tempo_swing=None, part=None):
+                   tempo_swing=None, part=None, meter_plan=None):
     """Humanize one track. Returns events in seconds sorted by time. cfg = preset name or dict.
 
     drift: (beats, values) from shared_drift(). When None the tempo map's own `shared_drift` is used, so every track of a
@@ -47,6 +47,9 @@ def humanize_track(notes, tm, cfg='natural', role=None, seed=0, ts=(4, 4), swing
     tempo_swing: alias for `swing` that also accepts 'auto'.
     part: the track's name. A named part reads its stable ensemble asynchrony from the tempo map
     (`tempo_map_for` builds one field for the piece); an unnamed line plays with no ensemble offset.
+    meter_plan: the score's validated `meter_plan` (`meter.plan_for`). Metric accent and the bar line the
+    anticipation/bar-breath rules lean into follow the plan's own bars (a 9/8 bar groups 3+3+3) instead of
+    `t % ts[0]`. A track played in its own meter passes that meter as `ts` and no plan.
     detune_cents: accepted for call compatibility; track detune is applied by the renderer when it places the
     notes on channels, not here.
     """
@@ -138,7 +141,7 @@ def humanize_track(notes, tm, cfg='natural', role=None, seed=0, ts=(4, 4), swing
     # ---- velocities ---------------------------------------------------------------------------
     v_in = np.array([_vel127(nt.get('v', 0.7)) for nt in ns], dtype=float)
     v, acc = shape_velocity(ns, p, v_in, rd, c, base_role, is_drum, phrases, clusters, ts, rng, frac, n,
-                            FIG, step_beats=step_beats)
+                            FIG, step_beats=step_beats, meter_plan=meter_plan)
 
     # ---- pocket: a pushed or laid-back groove is timing AND dynamics -------------------------
     pk = pocketlib.get(str(c['pocket'])) if c.get('pocket') else None
@@ -200,22 +203,37 @@ def humanize_track(notes, tm, cfg='natural', role=None, seed=0, ts=(4, 4), swing
         an = float(c.get('anticipate_ms', 0.0) or 0.0)
         bb = float(c.get('bar_breath_ms', 0.0) or 0.0)
         if (an > 0 or bb > 0) and base_role in FIG + ('counter', 'arp', 'chord', 'ostinato'):
-            bar = float(ts[0]) * 4.0 / float(ts[1])
-            half = bar / 2.0 if ts[0] % 2 == 0 else None
+            # The bar line a note leans into is the piece's own: under a meter plan a 9/8 bar's strong points are
+            # its group starts (0, 1.5, 3.0), not `t % 4`. The plan is only read here, when the track asked for
+            # anticipation or a bar breath, so a track that names neither is unchanged.
+            import meter as meterlib
+
+            def _metric(t):
+                if meter_plan:
+                    q = meterlib.position(meter_plan, t)
+                    bar, pos, gl, even = q['bar_len'], q['pos'], q['group_len'], q['num'] % 2 == 0
+                    half = gl if gl < bar - 1e-9 else (bar / 2.0 if even else None)
+                else:
+                    bar = float(ts[0]) * 4.0 / float(ts[1])
+                    pos = t % bar
+                    half = bar / 2.0 if ts[0] % 2 == 0 else None
+                return bar, pos, half
+
             for i in range(n):
-                pos = t_beats[i] % bar
+                bar, pos, half = _metric(t_beats[i])
                 to_bar = bar - pos
                 to_half = (half - (pos % half)) if half else None
                 near = min(x for x in (to_bar, to_half) if x is not None)
                 frac_pos = t_beats[i] - np.floor(t_beats[i] + 1e-9)
                 if an > 0 and frac_pos > 1e-6 and 0 < near <= 0.76:
                     start_boost[i] -= an / 1000.0 * (0.6 + 0.8 * rng.random())
-                end_off = (t_beats[i] + d_beats[i]) % bar
-                if bb > 0 and (end_off < 0.06 or bar - end_off < 0.06):
+                ebar, end_off, _ = _metric(t_beats[i] + d_beats[i])
+                if bb > 0 and (end_off < 0.06 or ebar - end_off < 0.06):
                     d_beats[i] = max(0.5 * d_beats[i], d_beats[i] - bb * ms2b)
                     breathed.add(float(t_beats[i]))
                     for j in range(i + 1, n):
-                        if t_beats[j] >= t_beats[i] + d_beats[i] - 1e-6 and t_beats[j] % bar < 0.06:
+                        jbar, jpos, _ = _metric(t_beats[j])
+                        if t_beats[j] >= t_beats[i] + d_beats[i] - 1e-6 and jpos < 0.06:
                             start_boost[j] += 0.35 * bb / 1000.0
                             break
         # Punctuation: a micro-phrase comma - a fragment that departs at least a whole tone and then turns back -
