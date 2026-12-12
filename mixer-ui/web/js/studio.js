@@ -108,8 +108,9 @@ export function createStudio(views, opts = {}) {
     if (!open || document.querySelector('dialog[open]')) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopImmediatePropagation(); if (!saveBtn.disabled) doSave(); return; }
     const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
-    if (e.key === 'Escape' && !typing) { e.preventDefault(); close(false); return; }
+    // the view hears a key first: Esc that ends something of its own (a macro being assigned) does not leave the view
     if (!typing && views[cur].onKey) views[cur].onKey(e);
+    if (e.key === 'Escape' && !typing && !e.defaultPrevented) { e.preventDefault(); close(false); }
   }, true);
 
   return {
