@@ -175,25 +175,35 @@ export function createVocalDesigner(cb) {
     if (phrase === 'range') return [0, 1, 2, 3, 4].map((i) => [i * 1.2, 1.1, Math.round(lo + (hi - lo) * i / 4), 0.7]);
     return [[0, 1, p, 0.6], [1, 0.5, p + 2, 0.65], [1.5, 0.5, p + 4, 0.7], [2, 1.5, p + 7, 0.8], [3.5, 0.5, p + 5, 0.7], [4, 2, p + 4, 0.65]];
   }
-  function stop() { if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } }
+  // stop also cancels a take still being sung by the engine: its result is cached, not played
+  let hearSeq = 0;
+  function stop() {
+    ++hearSeq;
+    if (busy) { busy = false; info.textContent = ''; }
+    if (playing) { try { playing.stop(); } catch { /* */ } playing = null; }
+  }
   async function hear() {
-    if (!P || busy) return;
+    if (!P) return;
+    if (busy) { stop(); return; }                  // a second click while it renders cancels it
     let ns = notes(), bpm = 84;
     if (ns && !Array.isArray(ns)) { bpm = ns.bpm; ns = ns.notes; }
     if (!ns || !ns.length) { cb.toast('Select a part that plays notes after the playhead', true); return; }
-    stop(); cb.stopMain(); busy = true; info.textContent = 'singing through the engine…';
+    stop(); cb.stopMain(); busy = true; info.textContent = 'singing through the engine… (■ or ▶ again cancels)';
+    const my = ++hearSeq;
     try {
       const key = JSON.stringify([P, ns, bpm]), t0 = performance.now();
       let buf = cache.get(key);
       if (!buf) { const ctx = await cb.ctx(), wav = await api.design.audition(cb.pid(), { kind: 'vocal', preset: P, notes: ns, bpm, role: P.role || 'melody' }), meta = wav.expressive; buf = await ctx.decodeAudioData(wav); buf.expressive = meta; cache.set(key, buf); }
-      const ctx = await cb.ctx(), s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
+      if (my !== hearSeq) return;                  // stopped while it rendered
+      const ctx = await cb.ctx(), s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start(); playing = s;
       s.onended = () => { if (playing === s) playing = null; };
       lastBuf = buf; drawAudition(aud, buf, '#ff6fa8');
       const a = audStats(buf), f = (v, d = 1) => (v == null ? '—' : v.toFixed(d));
       readout.replaceChildren(...[['peak', `${f(a.peakDb)} dB`], ['rms', `${f(a.rmsDb)} dB`], ['attack', `${f(a.attackMs, 0)} ms`], ['brightness', `${f(a.centroidHz, 0)} Hz`], ['decay', a.decayS == null ? 'past the end' : `${f(a.decayS, 2)} s`]].map(([k, v]) => h('span', {}, `${k} `, h('b', {}, v))), expressiveView(buf.expressive));
       info.textContent = `${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`;
-    } catch (e) { info.textContent = ''; cb.toast(e.message, true); }
-    busy = false;
+    } catch (e) { if (my === hearSeq) { info.textContent = ''; cb.toast(e.message, true); } } finally {
+      if (my === hearSeq) busy = false;
+    }
   }
 
   // ------------------------------------------------------------------ right: every section
@@ -296,7 +306,7 @@ export function createVocalDesigner(cb) {
       await cb.onSaved(r, body.assign || body.add_track ? body : { assign: P.name });
       return true;
     } catch (e) {
-      if (/exists in this project/.test(e.message)) {
+      if ((e.data && e.data.exists) || /exists in this project/.test(e.message)) {
         const ok = await choose('Replace the voice?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]);
         return ok ? save(true) : false;
       }

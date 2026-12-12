@@ -134,7 +134,7 @@ pub fn encode_block<'py>(
         let out = rw
             .as_slice_mut()
             .map_err(|_| PyValueError::new_err("encode_block: output not contiguous"))?;
-        encode_block_into(s, g, out, n, k);
+        py.allow_threads(|| encode_block_into(s, g, out, n, k));
     }
     Ok(arr)
 }
@@ -168,7 +168,7 @@ pub fn encode_many_block<'py>(
         let out = rw
             .as_slice_mut()
             .map_err(|_| PyValueError::new_err("encode_many_block: output not contiguous"))?;
-        encode_many_block_into(sig, gv, out, n, taps, k);
+        py.allow_threads(|| encode_many_block_into(sig, gv, out, n, taps, k));
     }
     Ok(arr)
 }

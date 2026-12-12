@@ -12,16 +12,18 @@ Where an edit is written (sound and space stay in presets/, AGENTS.md section 1)
         `scenes[i]` (`transition_s`, `space_overrides.late`, `space_overrides.geometry`) or, for "base", its
         `reflections.late` / `reflections.geometry`; checked by spatial_hrtf.room.late_cfg on every resulting room.
 Every chain is checked with fx_engine.problems and the whole mix preset with mix_schema.validate before a byte is
-written; the files a save replaces are copied to <project>/.ui_backups/<time>/ first.
+written; the files a save replaces are copied to <project>/.ui_backups/<time>/ first, and they are written all or none
+(common.write_all). The whole save runs under the project's write lock (common.project_lock).
+
+Stale pages: the session carries `version` (common.project_version); a save that sends it as `base_version` is refused
+with `conflict` when a score or preset changed since (another tab, a designer, a MIDI import), unless it sends `force`.
 """
 import copy
 import os
-import shutil
-import time
 
-from common import ENGINE_LOCK, _load_json, _show, _write_json
+from common import ENGINE_LOCK, _load_json, _show, load_json_strict, project_lock, project_version, write_all
 from projects import pick_score, project_dir
-from session import _find_preset, _mix_preset_path
+from session import _find_preset, _humanize_options, _mix_preset_path
 
 
 def _fx_problems(chain):
@@ -120,32 +122,156 @@ def _apply_scene(space, key, vals):
     return done
 
 
+# what the Master panel's engine settings may write (web/js/wiring/engine.js GROUPS); `distance_law` lands in `spatial`.
+MIX_SECTIONS = {'gain_staging', 'stereo_stage', 'space', 'sidechain', 'mastering', 'immersive', 'distance_law',
+                'recorded_wet', 'diagnostics'}
+MIX_SUBDICTS = {'return', 'send_by_role', 'ref_by_role'}      # the only keys whose value is a table of settings
+MIX_FORBIDDEN = {'fx', 'tones', 'profiles'}                    # chains and tables edited elsewhere, with their own checks
+
+
+def _scalar(v):
+    return v is None or isinstance(v, (bool, int, float, str))
+
+
+def _clean_mix_settings(ms):
+    """The page's engine settings, refused unless they are what the Master panel edits: a known section, a plain value,
+    or one of MIX_SUBDICTS holding plain values. mix_schema.validate then checks ranges and enums."""
+    if not isinstance(ms, dict):
+        raise ValueError('mix_settings must be an object')
+    for sec, vals in ms.items():
+        if sec not in MIX_SECTIONS:
+            raise ValueError(f'mix_settings.{sec}: not a section the page edits ({", ".join(sorted(MIX_SECTIONS))})')
+        if not isinstance(vals, dict):
+            raise ValueError(f'mix_settings.{sec} must be an object')
+        for k, v in vals.items():
+            if k in MIX_FORBIDDEN:
+                raise ValueError(f'mix_settings.{sec}.{k}: edited with its own panel and checks, not here')
+            if isinstance(v, dict):
+                if k not in MIX_SUBDICTS:
+                    raise ValueError(f'mix_settings.{sec}.{k}: a table is only accepted for {", ".join(sorted(MIX_SUBDICTS))}')
+                bad = [sk for sk, sv in v.items() if not _scalar(sv)]
+                if bad:
+                    raise ValueError(f'mix_settings.{sec}.{k}: {", ".join(bad)} must be plain values')
+            elif not _scalar(v):
+                raise ValueError(f'mix_settings.{sec}.{k} must be a plain value')
+    return ms
+
+
+ENSEMBLE_RANGES = {'players': (2, 24), 'spread_cents': (0.0, 40.0), 'spread_ms': (0.0, 50.0), 'vel_spread': (0.0, 30.0)}
+
+
+def _clean_humanize(hk, val, options):
+    """One humanize_cfg value, checked: names from the engine's lists, swing 0.5..0.75, an ensemble of known numbers."""
+    if val in (None, '', False) and hk != 'coupling':
+        return None
+    if hk == 'humanize':
+        if not isinstance(val, str) or (options.get('presets') and val not in options['presets']):
+            raise ValueError(f'humanize {val!r} is not one of {", ".join(options.get("presets") or [])}')
+        return val
+    if hk == 'pocket':
+        if not isinstance(val, str) or (options.get('pockets') and val not in options['pockets']):
+            raise ValueError(f'pocket {val!r} is not one of {", ".join(options.get("pockets") or [])}')
+        return val
+    if hk == 'swing':
+        v = float(val)
+        if not 0.5 <= v <= 0.75:
+            raise ValueError(f'swing {v} is outside 0.5..0.75')
+        return round(v, 3)
+    if hk == 'coupling':
+        if not isinstance(val, bool):
+            raise ValueError('coupling is true or false')
+        return val
+    if hk == 'ensemble':
+        if not isinstance(val, dict):
+            raise ValueError('ensemble is an object {players, spread_cents, spread_ms, vel_spread}')
+        out = {}
+        for k, v in val.items():
+            if k not in ENSEMBLE_RANGES:
+                raise ValueError(f'ensemble.{k} is not an ensemble setting ({", ".join(ENSEMBLE_RANGES)})')
+            lo, hi = ENSEMBLE_RANGES[k]
+            x = float(v)
+            if not lo <= x <= hi:
+                raise ValueError(f'ensemble.{k} {x:g} is outside {lo:g}..{hi:g}')
+            out[k] = int(round(x)) if k == 'players' else round(x, 3)
+        if 'players' not in out:
+            raise ValueError('ensemble.players is required (2 or more)')
+        return out
+    raise ValueError(f'{hk} is not a humanize setting')
+
+
 def save(pid, payload):
+    """The page's edits, planned and written under the project's write lock (see the module doc)."""
+    with project_lock(project_dir(pid)):
+        return _save(pid, payload)
+
+
+def _save(pid, payload):
     """Plan, validate and (unless dry_run) write the page's edits. Returns {ok, dry_run, changes, problems, written}."""
+    if not isinstance(payload, dict):
+        raise ValueError('a save is a JSON object')
     pdir = project_dir(pid)
     dry = bool(payload.get('dry_run'))
-    problems, changes = [], []
+    problems, changes, warnings = [], [], []
     files = {}                 # path -> new json
+    owners = {}                # (file, key) -> (track, value): two parts that share one preset must agree
+
+    version = project_version(pdir)
+    base = payload.get('base_version')
+    if base and base != version and not payload.get('force'):
+        return dict(ok=False, conflict=True, dry_run=dry, changes=[], warnings=[], written=[], version=version,
+                    problems=['the project changed on disk since this page loaded it (another tab, a designer, an import '
+                              'or a render): reload to see it, or save anyway over it'])
 
     def doc(path, default):
         if path not in files:
-            files[path] = copy.deepcopy(_load_json(path, None)) if os.path.exists(path) else copy.deepcopy(default)
+            data = load_json_strict(path, None)
+            files[path] = copy.deepcopy(data) if data is not None else copy.deepcopy(default)
+            if not isinstance(files[path], dict):
+                raise ValueError(f'{_show(path, pdir)} does not hold a JSON object')
         return files[path]
+
+    def claim(file, key, tname, value):
+        """Two parts on one instrument share its preset and its mix-preset entries: refuse different values."""
+        prev = owners.get((file, key))
+        if prev and prev[0] != tname and prev[1] != value:
+            problems.append(f'{tname} and {prev[0]} play the same preset ({file}): they cannot have different {key}; '
+                            'give one of them its own preset to set them apart')
+        owners.setdefault((file, key), (tname, value))
 
     with ENGINE_LOCK:
         import presets
         presets.reset_projects()
         presets.add_project(pdir)
         score_path, _lst = pick_score(pdir, payload.get('score'))
-        score = _load_json(score_path, {}) if score_path else {}
-        score = score or {}
-        by_name = {str(t.get('name') or t.get('instrument')): t for t in score.get('tracks') or [] if isinstance(t, dict)}
+        score = (load_json_strict(score_path, {}) if score_path else {}) or {}
+        score_tracks = [t for t in score.get('tracks') or [] if isinstance(t, dict)]
+        by_name = {str(t.get('name') or t.get('instrument')): t for t in score_tracks}
+        if len(by_name) != len(score_tracks):
+            seen, dup = set(), set()
+            for t in score_tracks:
+                n = str(t.get('name') or t.get('instrument'))
+                (dup if n in seen else seen).add(n)
+            problems.append(f'the score has more than one part named {", ".join(sorted(dup))}: rename them before saving '
+                            'from the page (an edit could land on the wrong one)')
+        sharing = {}
+        for t in score_tracks:
+            sharing.setdefault(str(t.get('instrument') or t.get('name')), []).append(str(t.get('name') or t.get('instrument')))
         mix_path = _mix_preset_path(pdir, score)
         for tname, ed in (payload.get('tracks') or {}).items():
             tr = by_name.get(tname)
             if tr is None:
                 problems.append(f'{tname}: not a track of the score')
                 continue
+            if not isinstance(ed, dict):
+                problems.append(f'{tname}: an edit is an object')
+                continue
+            inst_for_share = str(tr.get('instrument') or tname)
+            others = [n for n in sharing.get(inst_for_share, []) if n != tname]
+            shared_keys = [k for k in ('gain_db', 'send', 'widen', 'spatial', 'keys', 'trajectory', 'eq_mix', 'fx_mix') if k in ed]
+            if others and shared_keys:
+                warnings.append(f'{tname} shares {inst_for_share} with {", ".join(others)}: its '
+                                f'{", ".join(shared_keys)} change{"s" if len(shared_keys) == 1 else ""} '
+                                f'{"it" if len(others) == 1 else "them"} too')
             inst = str(tr.get('instrument') or tname)
             inst_key = inst.lower().replace(' ', '_')
             preset_keys = {}
@@ -203,6 +329,7 @@ def save(pid, payload):
                             sp = dict(d.get('spatial') or {})
                             sp.update(v)
                             v = sp
+                        claim(_show(path, pdir), k, tname, v)
                         if d.get(k) != v:
                             changes += _diff(_show(path, pdir), k, tname, d.get(k), v)
                             d[k] = v
@@ -223,6 +350,7 @@ def save(pid, payload):
                         problems.append(f'{tname}.eq: {exc}')
                         bands = None
                     if bands is not None:
+                        claim(_show(mix_path, pdir), f'inst_eq.{inst_key}', tname, bands)
                         table = dict(m.get('inst_eq') or {})
                         old = table.get(inst_key)
                         if bands:
@@ -239,6 +367,7 @@ def save(pid, payload):
                     if pr:
                         problems += [f'{tname}.fx: {p}' for p in pr]
                     else:
+                        claim(_show(mix_path, pdir), f'fx.{inst_key}', tname, chain)
                         table = dict(m.get('fx') or {})
                         old = table.get(inst_key)
                         if chain:
@@ -291,10 +420,16 @@ def save(pid, payload):
                                         old=ms.get('fx'), new=chain))
                     ms['fx'] = chain
                     m['mastering'] = ms
-        if 'mix_settings' in payload and isinstance(payload['mix_settings'], dict):
-            if not mix_path:
+        if 'mix_settings' in payload:
+            try:
+                _clean_mix_settings(payload['mix_settings'])
+                ms_ok = True
+            except (TypeError, ValueError) as exc:
+                problems.append(f'mix_settings: {exc}')
+                ms_ok = False
+            if ms_ok and not mix_path:
                 problems.append('mix_settings: the project has no mix preset of its own')
-            else:
+            elif ms_ok:
                 m = doc(mix_path, {})
                 for sec, vals in payload['mix_settings'].items():
                     if not isinstance(vals, dict):
@@ -476,14 +611,22 @@ def save(pid, payload):
                 if 'humanize_cfg' not in ed:
                     continue
                 hc = ed['humanize_cfg'] or {}
+                if not isinstance(hc, dict):
+                    problems.append(f'{tname}.humanize_cfg must be an object')
+                    continue
+                unknown = [k for k in hc if k not in ('humanize', 'swing', 'pocket', 'ensemble', 'coupling')]
+                if unknown:
+                    problems.append(f'{tname}.humanize_cfg: {", ".join(unknown)} not a humanize setting')
+                hopts = _humanize_options()
                 for hk in ('humanize', 'swing', 'pocket', 'ensemble', 'coupling'):
                     if hk in hc:
-                        val = hc[hk]
-                        if hk == 'ensemble' and isinstance(val, dict) and int(val.get('players', 2)) < 2:
-                            problems.append(f'{tname}.ensemble: players must be >= 2')
+                        try:
+                            val = _clean_humanize(hk, hc[hk], hopts)
+                        except (TypeError, ValueError) as exc:
+                            problems.append(f'{tname}.{exc}')
                             continue
                         old_v = tr.get(hk)
-                        if val in (None, '', False) and hk != 'coupling':
+                        if val is None and hk != 'coupling':
                             if hk in tr:
                                 tr.pop(hk, None)
                                 changes.append(dict(file=sshow, key=f'tracks[{tname}].{hk}', track=tname, old=old_v, new=None))
@@ -535,23 +678,16 @@ def save(pid, payload):
         if mix_path and mix_path in files:
             try:
                 import mix_schema
-                before = set(mix_schema.validate(_load_json(mix_path, {}) or {}))
+                before = set(mix_schema.validate(_load_json(mix_path, {}) or {}))      # the file was parsed by doc()
                 problems += [f'mix preset: {p}' for p in mix_schema.validate(files[mix_path]) if p not in before]
             except Exception as exc:
                 problems.append(f'mix preset could not be validated ({exc})')
         presets.reset_projects()
-    written = []
+    written, bshown = [], None
     if not dry and not problems and changes:
-        stamp = time.strftime('%Y%m%d-%H%M%S')
-        bdir = os.path.join(pdir, '.ui_backups', stamp)
-        for path, data in files.items():
-            if not any(c['file'] == _show(path, pdir) for c in changes):
-                continue
-            if os.path.exists(path):
-                dst = os.path.join(bdir, os.path.relpath(path, pdir))
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copy2(path, dst)
-            _write_json(path, data)
-            written.append(_show(path, pdir))
-    return dict(ok=not problems, dry_run=dry, changes=changes, problems=problems, written=written)
-
+        changed_files = {c['file'] for c in changes}
+        out = {path: data for path, data in files.items() if _show(path, pdir) in changed_files}
+        bshown = write_all(pdir, out)
+        written = [_show(path, pdir) for path in out]
+    return dict(ok=not problems, dry_run=dry, changes=changes, problems=problems, warnings=warnings, written=written,
+                backup=bshown, version=project_version(pdir))

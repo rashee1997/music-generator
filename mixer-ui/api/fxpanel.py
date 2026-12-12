@@ -21,7 +21,7 @@ import shutil
 import tempfile
 import time
 
-from common import ENGINE_LOCK, ROOT, _load_json, _show, _write_json
+from common import ENGINE_LOCK, ROOT, _load_json, _show, load_json_strict, write_all
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
@@ -44,13 +44,6 @@ def _with_project(pdir, fn, extra_root=None):
             return fn()
         finally:
             presets.reset_projects()
-
-
-def _backup(path, pdir):
-    if os.path.isfile(path):
-        bdir = os.path.join(pdir, '.ui_backups')
-        os.makedirs(bdir, exist_ok=True)
-        shutil.copy2(path, os.path.join(bdir, f'{os.path.basename(path)}.{time.strftime("%Y%m%d-%H%M%S")}'))
 
 
 def _score(pdir, name=None):
@@ -206,40 +199,47 @@ def save_chain(pid, body):
             import fx_engine
             return list(fx_engine.problems(chain))
         problems += _with_project(pdir, run)
+    plan = None
+    if not problems and body.get('assign'):          # checked before anything is written: no chain without its use
+        plan = _assign_plan(pdir, str(body['assign']), name)
+        problems += plan.get('problems', [])
     if problems:
-        return dict(ok=False, problems=problems)
+        return dict(ok=False, problems=problems, exists=os.path.isfile(path) and not body.get('overwrite'))
     doc = dict(name=name, character=character, provenance=PROVENANCE, chain=chain)
     if body.get('derived_from'):
         doc['derived_from'] = str(body['derived_from'])
     if body.get('intent'):
         doc['intent'] = [str(i) for i in body['intent']][:8]
-    _backup(path, pdir)
-    _write_json(path, doc)
+    out = {path: doc}
     changes = [dict(file=_show(path, pdir), key='chain', new=len(chain))]
-    if body.get('assign'):
-        res = _assign(pdir, str(body['assign']), name)
-        problems += res.get('problems', [])
-        changes += res.get('changes', [])
-    return dict(ok=not problems, file=_show(path, pdir), changes=changes, problems=problems)
+    if plan:
+        out[plan['path']] = plan['data']
+        changes += plan['changes']
+    bshown = write_all(pdir, out)                   # the chain and the mix preset that uses it land together
+    return dict(ok=True, file=_show(path, pdir), changes=changes, problems=[], backup=bshown)
 
 
-def _assign(pdir, track, chain_name):
-    """Point the mix preset's fx[<instrument>] at a project chain (by name)."""
+def _assign_plan(pdir, track, chain_name):
+    """The mix preset with fx[<instrument>] pointing at a project chain (by name), not yet written."""
     spath, score = _score(pdir)
-    t = _track(score, track)
+    try:
+        t = _track(score, track)
+    except (KeyError, ValueError) as exc:
+        return dict(problems=[str(exc.args[0] if exc.args else exc)])
     import session as _sess
     mix_path = _sess._mix_preset_path(pdir, score)
     if not mix_path or not os.path.isfile(mix_path):
         return dict(problems=[f'{track}: the project has no mix preset of its own to hold fx (score.mix_preset)'])
-    inst_key = str(t.get('instrument', '')).lower().replace(' ', '_')
-    m = _load_json(mix_path, {}) or {}
+    inst_key = str(t.get('instrument') or t.get('name') or '').lower().replace(' ', '_')   # as edits.save keys it
+    if not inst_key:
+        return dict(problems=[f'{track}: the part names no instrument to key its fx by'])
+    m = load_json_strict(mix_path, {}) or {}
     table = dict(m.get('fx') or {})
     old = table.get(inst_key)
     table[inst_key] = chain_name
     m['fx'] = table
-    _backup(mix_path, pdir)
-    _write_json(mix_path, m)
-    return dict(changes=[dict(file=_show(mix_path, pdir), key=f'fx.{inst_key}', track=track, old=old, new=chain_name)])
+    return dict(path=mix_path, data=m,
+                changes=[dict(file=_show(mix_path, pdir), key=f'fx.{inst_key}', track=track, old=old, new=chain_name)])
 
 
 # ---------------------------------------------------------------- simulated microphones (modelled instruments only)
@@ -387,7 +387,7 @@ def save_mics(pid, body):
     src = os.path.abspath(str(preset.get('_source') or ''))
     owned = src.startswith(os.path.abspath(pdir) + os.sep)
     path = src if owned else os.path.join(pdir, 'presets', 'instruments', f'{name}.json')
-    doc = _load_json(path, None) if os.path.isfile(path) else None
+    doc = load_json_strict(path, None)
     if doc is None:
         doc = dict(name=name, note='project override written by the browser mixer over the shipped preset of the same '
                                    'name (presets.load deep-merges it)')
@@ -397,7 +397,6 @@ def save_mics(pid, body):
                              'starting values chosen by ear, not a recording or a measurement')
     perf['mic_array'] = block
     doc['performance'] = perf
-    _backup(path, pdir)
-    _write_json(path, doc)
-    return dict(ok=True, file=_show(path, pdir), changes=[dict(file=_show(path, pdir), key='performance.mic_array',
+    bshown = write_all(pdir, {path: doc})
+    return dict(ok=True, file=_show(path, pdir), backup=bshown, changes=[dict(file=_show(path, pdir), key='performance.mic_array',
                                                                track=t['name'], old=old, new=block)])

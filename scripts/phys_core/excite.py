@@ -146,11 +146,18 @@ def rolling(seconds, sr, rng, roughness=-1.2, speed=1.0):
 def gust_series(n, sr, rng, corner_hz=0.12):
     """Zero-mean turbulence series, PSD ~ (1 + (f/fc)^2)^(-5/6): the -5/3 slope above the corner (von Karman / Kaimal).
     Not normalised: each caller scales it the way it always did."""
-    spec = np.fft.rfft(rng.standard_normal(int(n)))
-    f = np.fft.rfftfreq(int(n), 1.0 / sr)
+    # Shaped over a fast FFT length (2-3-5 smooth) and cut to n: a stem-long n often has a large prime factor, where
+    # pocketfft took ~2 s per call (forest_night: 23 s of 27 s). Same process and slope; the cut is re-centred so the
+    # series stays zero-mean, as the circular shaping over n made it.
+    import scipy.fft
+    n = int(n)
+    m = int(scipy.fft.next_fast_len(n, real=True))
+    spec = np.fft.rfft(rng.standard_normal(m))
+    f = np.fft.rfftfreq(m, 1.0 / sr)
     spec *= (1.0 + (f / max(corner_hz, 1e-3)) ** 2) ** (-5.0 / 12.0)
     spec[0] = 0.0
-    return np.fft.irfft(spec, int(n))
+    y = np.fft.irfft(spec, m)[:n]
+    return y - y.mean()
 
 
 def kaimal(n, sr, rng, corner_hz=0.12, intensity=0.2):

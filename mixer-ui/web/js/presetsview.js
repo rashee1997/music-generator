@@ -67,17 +67,32 @@ export function createPresetsView(cb) {
     if (live && cur && cur.preview) hear();
   }
 
-  async function save() {
+  async function save(opts = {}) {
     if (!cur || cur.read_only) return false;
     try {
-      const r = await api.presets.save(pid, { kind: cur.kind, name, preset: P, from: cur.name });
-      problems = r.problems; toast(`Saved ${r.file}${r.backup ? ` (old file in ${r.backup})` : ''}`);
+      const r = await api.presets.save(pid, { kind: cur.kind, name, preset: P, from: cur.name, ...opts });
+      problems = r.problems; toast(`Saved ${r.file}${r.backup ? ` (old file in ${r.backup})` : ''}${r.problems && r.problems.length ? ` with ${r.problems.length} engine problem(s)` : ''}`, !!(r.problems && r.problems.length));
       cat = await api.presets.catalog(pid);
       cur = Object.assign(cur, { name, origin: 'project', source: r.file });
       saved = JSON.stringify(P); draw(); cb.update();
       if (cb.onSaved) cb.onSaved(cur.kind, name);
       return true;
-    } catch (e) { toast(e.message, true); return false; }
+    } catch (e) {
+      const d = e.data || {};
+      if (d.can_force) {                             // the engine refuses this preset: saving it anyway is a choice, not a default
+        problems = d.problems || []; draw();
+        const go = await choose('The engine refuses this preset', h('div', {}, h('ul', {}, ...problems.map((p) => h('li', {}, p))),
+          h('p', {}, 'A preset with these problems can break the next render. Save it anyway?')),
+        [{ label: 'Keep editing', value: false }, { label: 'Save anyway', value: true, danger: true }]);
+        return go ? save(Object.assign({}, opts, { force: true })) : false;
+      }
+      if (d.exists) {
+        const go = await choose(d.shadows ? 'Override a shipped preset?' : 'Replace the preset?', h('p', {}, `${(d.problems || [e.message]).join(' ')}${d.shadows ? '' : ' The old file is backed up to .ui_backups/.'}`),
+          [{ label: 'Cancel', value: false }, { label: d.shadows ? 'Make the override' : 'Replace', value: true, primary: true }]);
+        return go ? save(Object.assign({}, opts, { overwrite: true })) : false;
+      }
+      toast(e.message, true); return false;
+    }
   }
 
   // every change: check soon, and (Live) hear it soon after
@@ -115,7 +130,7 @@ export function createPresetsView(cb) {
     const ctx = cb.ctx();
     if (ctx.state === 'suspended') await ctx.resume();
     const s = ctx.createBufferSource();
-    s.buffer = lastBuf; s.connect(ctx.destination); s.start();
+    s.buffer = lastBuf; s.connect(ctx.monitor || ctx.destination); s.start();
     s.onended = () => { if (playing === s) { playing = null; drawPlay(); } };
     playing = s; drawPlay();
   }

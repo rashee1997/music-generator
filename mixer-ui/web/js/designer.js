@@ -31,6 +31,7 @@ function parseVal(s) {
 
 export function createDesigner(el, cb) {
   let clean = null, fresh = false, cat = null, kind = 'hybrid', P = null, note = '', status = { problems: [], rules: [] }, timer = null, playing = null, busy = false;
+  let playingKey = null, pendingKey = null;                     // which preview button is heard now / still rendering: 'main', 'layer2', 'voice0', 'take5'
   const cache = new Map();
   let undo = [], redo = [], snap = null, lastPush = 0;          // edit history: JSON snapshots of P
   const takes = []; let refTake = null, takeSeq = 0;              // auditions heard, newest first; refTake: the A of an A/B
@@ -205,6 +206,15 @@ export function createDesigner(el, cb) {
     return c;
   }
   const small = (txt, title, fn) => h('button', { class: 'ds-x', title, onclick: fn }, txt);
+  // a preview button: ▶ while idle, … while its render is on its way, ■ while it plays; a click on … or ■ stops it
+  function pvBtn(key, title, fn, cls = 'ds-x') { const b = h('button', { class: cls, 'data-pv': key, 'data-title': title, title, onclick: fn }); setPv(b); return b; }
+  function setPv(b) {
+    const k = b.dataset.pv, wait = pendingKey === k, on = wait || playingKey === k, main = k === 'main';
+    b.textContent = wait ? (main ? '… rendering' : '…') : on ? (main ? '■ Stop' : '■') : (main ? '▶ Hear' : '▶');
+    b.title = wait ? 'Rendering through the engine… click to cancel' : on ? 'Stop' : b.dataset.title;
+    b.classList.toggle('playing', on);
+  }
+  const syncPv = () => el.querySelectorAll('button[data-pv]').forEach(setPv);
 
   // ---------------------------------------------------------------- the design
   function drawMid() {
@@ -268,7 +278,7 @@ export function createDesigner(el, cb) {
         h('span', { class: 'grow' }),
         i > 0 ? small('↑', 'Move up', () => { [L[i - 1], L[i]] = [L[i], L[i - 1]]; drawMid(); changed(); }) : null,
         small('⧉', 'Duplicate this layer', () => { if (L.length < cat.schema.hybrid_max_layers) { L.splice(i + 1, 0, JSON.parse(JSON.stringify(ly))); L[i + 1].name = `${ly.name || 'layer'}_2`; drawMid(); changed(); } }),
-        small('▶', 'Hear this layer alone (the others muted)', () => soloLayer(i)),
+        pvBtn(`layer${i}`, 'Hear this layer alone (the others muted)', () => soloLayer(i)),
         small('×', 'Remove this layer', () => { L.splice(i, 1); drawMid(); changed(); })],
       h('div', { class: 'ds-grid' }, inst, ...HY_NUMS.map(([k, lab]) => field(lab, ly, k, { small: true, ph: '—', title: `${k} ${(cat.schema.hybrid_ranges[k] || []).join(' … ')}` })),
         field('Notes it plays', ly, 'pitch_range', { small: true, ph: 'all', title: 'low, high MIDI notes this layer plays (empty = all)' }),
@@ -314,7 +324,7 @@ export function createDesigner(el, cb) {
       const ev = v.events || (v.events = { kind: S.events[0] });
       const vib = v.vibrato;
       return foldCard(`voice${i}`, [field('', v, 'name', { title: 'Voice name' }), field('dB', v, 'gain_db', { small: true, ph: '0' }), h('span', { class: 'grow' }),
-        small('▶', 'Hear this voice alone (the others removed for the audition)', () => soloVoice(i)),
+        pvBtn(`voice${i}`, 'Hear this voice alone (the others removed for the audition)', () => soloVoice(i)),
         small('⧉', 'Duplicate this voice', () => { if (V.length < S.max_voices) { V.splice(i + 1, 0, JSON.parse(JSON.stringify(v))); V[i + 1].name = `${v.name || `voice${i + 1}`}_2`; drawMid(); changed(); } }),
         small('×', 'Remove this voice', () => { V.splice(i, 1); drawMid(); changed(); })],
       h('div', { class: 'ds-sub' }, h('div', { class: 'ds-ct' }, h('span', { class: 'lbl' }, 'exciter'), exKind), paramGrid(ex, S.excite_params[ex.kind] || [])),
@@ -402,13 +412,23 @@ export function createDesigner(el, cb) {
 
   // ---------------------------------------------------------------- takes: every audition heard, replayable, one of them the A of an A/B
   const takesBox = h('div', { class: 'ds-takes' });
-  async function play(buf) {
-    if (playing) try { playing.stop(); } catch { /* ended */ }
+  async function play(buf, key = null) {
+    if (playing) { const p = playing; playing = null; try { p.stop(); } catch { /* ended */ } }
     cb.stopMain();
+    const my = audSeq;
     const ctx = cb.ctx(); if (ctx.state === 'suspended') await ctx.resume();
-    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
-    s.onended = () => { if (playing === s) playing = null; };
-    s.start(); playing = s;
+    if (my !== audSeq) return;                       // stopped (or replaced) while the audio context woke up
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination);
+    s.onended = () => { if (playing === s) { playing = null; playingKey = null; syncPv(); } };
+    s.start(); playing = s; playingKey = key; syncPv();
+  }
+  // the global stop: the sound, and any audition still rendering (its result is kept in the cache, not played)
+  function stopAll() {
+    ++audSeq; busy = false;
+    if (pendingKey != null || /^rendering/.test(info.textContent)) info.textContent = '';
+    pendingKey = null; playingKey = null;
+    if (playing) { const p = playing; playing = null; try { p.stop(); } catch { /* ended */ } }
+    syncPv();
   }
   function addTake(buf, label) {
     const same = takes.findIndex((t) => t.buf === buf);
@@ -420,7 +440,7 @@ export function createDesigner(el, cb) {
   function drawTakes() {
     if (!takes.length) { takesBox.replaceChildren(h('div', { class: 'sub' }, 'Each audition is kept here: replay it, mark one as A and compare the next ones to it.')); return; }
     takesBox.replaceChildren(...takes.map((t) => h('div', { class: `ds-take${t === refTake ? ' ref' : ''}${lastBuf === t.buf ? ' cur' : ''}` },
-      h('button', { class: 'ds-x', title: 'Play this take', onclick: () => { play(t.buf); showAudition(t.buf); drawTakes(); } }, '▶'),
+      pvBtn(`take${t.id}`, 'Play this take', () => { if (playingKey === `take${t.id}`) { stopAll(); return; } stopAll(); play(t.buf, `take${t.id}`); showAudition(t.buf); drawTakes(); }),
       h('span', { class: 'ds-tl', title: `${t.label}\n${t.at.toLocaleTimeString()}` }, `#${t.id} ${t.label}`),
       h('span', { class: 'sub', title: 'peak level · what GigaMIDI\'s NOMML calls the performed notes' }, `${t.stats.peakDb == null ? '' : t.stats.peakDb.toFixed(1)} dB${expressiveShort(exprOf.get(t.buf)) ? ` · ${expressiveShort(exprOf.get(t.buf))}` : ''}`),
       h('button', { class: `ds-x${t === refTake ? ' on' : ''}`, title: t === refTake ? 'The reference: other takes show their difference to it. Click to clear' : 'Make this the reference (A) for the readout', onclick: () => { refTake = t === refTake ? null : t; if (lastBuf) showAudition(lastBuf); drawTakes(); } }, 'A'),
@@ -456,41 +476,46 @@ export function createDesigner(el, cb) {
   }
   let audSeq = 0;
   async function hear(notes, label, opt = {}) {
-    if (!P || busy) return;
+    const key = opt.key || null;
+    if (!P) return;
+    if (key && (key === pendingKey || key === playingKey)) { stopAll(); return; }   // the same button again: stop
+    if (busy && !key) return;                                                        // a key of the piano waits; a button takes over
+    if (busy) stopAll();
     let bpm;
     if (notes && !Array.isArray(notes)) { bpm = notes.bpm; notes = notes.notes; }
     if (!notes || !notes.length) { cb.toast('Select a part that plays notes after the playhead', true); return; }
     busy = true; info.textContent = 'rendering through the engine…';
     const mySeq = ++audSeq;
+    pendingKey = key; syncPv();
     try {
       await loadRooms();
       if (mySeq !== audSeq) return;
       const room = roomSel.value || null, sendV = +send.value;
       const preset = opt.preset || P;
-      const key = JSON.stringify([preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
-      let buf = cache.get(key);
+      const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
+      let buf = cache.get(ck);
       const t0 = performance.now();
       if (!buf) {
         const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(opt.solo != null ? { solo: opt.solo } : {}) });
-        if (mySeq !== audSeq) return;
         const meta = wav.expressive;                       // read before decoding: decodeAudioData detaches the buffer
-        buf = await cb.ctx().decodeAudioData(wav); cache.set(key, buf); exprOf.set(buf, meta);
+        buf = await cb.ctx().decodeAudioData(wav); cache.set(ck, buf); exprOf.set(buf, meta);   // kept even when stopped: the next click is instant
       }
       if (mySeq !== audSeq) return;
-      await play(buf);
+      pendingKey = null;
+      await play(buf, key);
       showAudition(buf); addTake(buf, label);
       info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`;
     } catch (e) { if (mySeq === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
-    if (mySeq === audSeq) busy = false;
+    if (mySeq === audSeq) { busy = false; pendingKey = null; syncPv(); }
   }
   const current = () => notesFor(phrase.value, +pitch.value);
   function soloLayer(i) {
     const ly = (P.layers || [])[i];
-    if (ly) hear(current(), `${ly.name || `layer ${i + 1}`} alone`, { solo: i });
+    if (ly) hear(current(), `${ly.name || `layer ${i + 1}`} alone`, { solo: i, key: `layer${i}` });
   }
   function soloVoice(i) {
     const v = (P.voices || [])[i];
-    if (v) hear(current(), `${v.name || `voice ${i + 1}`} alone`, { preset: { ...JSON.parse(JSON.stringify(P)), voices: [JSON.parse(JSON.stringify(v))] } });
+    if (v) hear(current(), `${v.name || `voice ${i + 1}`} alone`, { preset: { ...JSON.parse(JSON.stringify(P)), voices: [JSON.parse(JSON.stringify(v))] }, key: `voice${i}` });
   }
   // the computer keyboard as a piano: A W S E D F T G Y H U J K = one octave up from the pitch field, Z / X = octave down / up
   const QW = 'awsedftgyhujk';
@@ -507,7 +532,7 @@ export function createDesigner(el, cb) {
     const k = e.key.toLowerCase(), i = QW.indexOf(k);
     if (i >= 0) { e.preventDefault(); const p = Math.max(0, Math.min(127, +pitch.value + i)); hear([[0, 1.5, p, 0.75]], `${pitchName(p)} (key ${k.toUpperCase()})`); }
     else if (k === 'z' || k === 'x') { e.preventDefault(); pitch.value = Math.max(0, Math.min(115, +pitch.value + (k === 'z' ? -12 : 12))); kbWrap.replaceChildren(keyboard()); }
-    else if (k === ' ') { e.preventDefault(); if (playing) try { playing.stop(); playing = null; } catch { /* */ } else hear(current(), phrase.selectedOptions[0].textContent); }
+    else if (k === ' ') { e.preventDefault(); if (playing || busy) stopAll(); else hear(current(), phrase.selectedOptions[0].textContent, { key: 'main' }); }
   }
   function keyboard() {
     const kb = h('div', { class: 'ds-kb', title: 'Click a key: one note through the engine' });
@@ -559,10 +584,10 @@ export function createDesigner(el, cb) {
     kbWrap.replaceChildren(keyboard()); drawThen(); drawTakes();
     right.replaceChildren(h('div', { class: 'ds-h' }, 'Check'), stat,
       h('div', { class: 'ds-h' }, 'Hear it (the engine renders it)'), h('div', { class: 'ds-row' }, phrase, h('span', { class: 'lbl' }, 'from'), pitch),
-      h('div', { class: 'ds-row' }, h('button', { class: 'primary', onclick: () => hear(notesFor(phrase.value, +pitch.value), phrase.selectedOptions[0].textContent) }, '▶ Hear'),
-        h('button', { onclick: () => { if (playing) try { playing.stop(); } catch { /* */ } } }, '■'), info),
+      h('div', { class: 'ds-row' }, pvBtn('main', 'Hear the phrase through the engine', () => hear(notesFor(phrase.value, +pitch.value), phrase.selectedOptions[0].textContent, { key: 'main' }), 'primary'),
+        h('button', { title: 'Stop everything: the phrase, a layer or voice heard alone, a take, and any render still on its way (Space)', onclick: stopAll }, '■ Stop all'), info),
       h('div', { class: 'ds-row' }, h('span', { class: 'lbl' }, 'heard'), roomSel, send, sendLbl),
-      kbWrap, h('div', { class: 'note' }, 'Keys A W S E D F T G Y H U J K play from the pitch above; Z / X shift an octave; Space plays the phrase or stops.'),
+      kbWrap, h('div', { class: 'note' }, 'Keys A W S E D F T G Y H U J K play from the pitch above; Z / X shift an octave; Space plays the phrase or stops everything.'),
       view, readout,
       h('div', { class: 'ds-h' }, 'Takes'), takesBox,
       h('div', { class: 'ds-h' }, 'Save'), then, thenBox, saveBtn,
@@ -579,7 +604,7 @@ export function createDesigner(el, cb) {
     save: () => doSave(false),
     revert() { if (clean) { P = JSON.parse(clean); cache.clear(); drawMid(); drawRight(); recheck(true); resetHistory(); } },
     onKey,
-    hide() { ++audSeq; busy = false; if (playing) try { playing.stop(); playing = null; } catch { /* */ } },
+    hide() { stopAll(); },
     async show(arg) {
       try {
         await ensure(); loadRooms();
@@ -590,6 +615,6 @@ export function createDesigner(el, cb) {
         }
       } catch (e) { cb.toast(e.message, true); }
     },
-    reset() { ++audSeq; busy = false; cat = null; P = null; clean = null; fresh = false; cache.clear(); takes.length = 0; refTake = null; undo = []; redo = []; if (!el.hidden) this.show(); },
+    reset() { stopAll(); cat = null; P = null; clean = null; fresh = false; cache.clear(); takes.length = 0; refTake = null; undo = []; redo = []; if (!el.hidden) this.show(); },
   };
 }

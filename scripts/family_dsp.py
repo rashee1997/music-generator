@@ -28,13 +28,29 @@ from scipy import signal
 import dsp
 import families
 
+try:
+    import os as _os
+    import musicgen_dsp_rs as _rs_mod
+    _RS_BOX = getattr(_rs_mod, 'boxcar_same_f64', None) if _os.environ.get('MUSICGEN_BOXCAR_RUST', '1') != '0' else None
+except ImportError:
+    _RS_BOX = None
+
 NOISE_BANDS = {'bow': (2000.0, 6000.0), 'breath': (1000.0, 4000.0)}     # starting values
+
+
+def boxcar(m, n):
+    """`np.convolve(m, np.ones(n) / n, mode='same')`: in Rust in O(len) where it is built (to ~1e-16 relative; numpy's
+    direct sum was O(len * n), about a second per call on a stem with a 40 ms window)."""
+    m = np.asarray(m, dtype=np.float64)
+    if _RS_BOX is not None and m.ndim == 1 and len(m) >= n >= 1:
+        return _RS_BOX(np.ascontiguousarray(m), int(n))
+    return np.convolve(m, np.ones(n) / n, mode='same')
 
 
 def _env(y, sr, ms=25.0):
     m = np.abs(y).mean(axis=1) if y.ndim == 2 else np.abs(y)
     n = max(1, int(sr * ms / 1000.0))
-    return np.convolve(m, np.ones(n) / n, mode='same')
+    return boxcar(m, n)
 
 
 def noise_layer(y, sr, kind, level_db, seed=0):
@@ -132,7 +148,8 @@ def velocity_brightness(y, sr, events, h_lo, h_hi, gamma=1.0, jitter_oct=0.0, fc
                     seg[:m] = seg[:m] * (1 - t) + sus * t if len(seg) >= m else seg
                     curve[i0:i1] = seg
     w = max(1, int(sr * ramp_ms / 1000.0))
-    smooth = lambda c: np.convolve(np.pad(c, (w, w), mode='edge'), np.ones(2 * w + 1) / (2 * w + 1), mode='valid')[:n]
+    # 'valid' over the edge-padded curve is the 'same' boxcar shifted by w
+    smooth = lambda c: boxcar(np.pad(c, (w, w), mode='edge'), 2 * w + 1)[w:w + n]
     curve = smooth(curve)
     if drive_k > 0:
         d = smooth(drive).astype(np.float32)[:, None]
@@ -143,7 +160,7 @@ def velocity_brightness(y, sr, events, h_lo, h_hi, gamma=1.0, jitter_oct=0.0, fc
         # scaled back, moment by moment, to the short-time level of the dry stem, so only the timbre changes.
         e_in, e_out = _env(y, sr, 40.0), _env(sat, sr, 40.0)
         g = np.clip(e_in / np.maximum(e_out, 1e-7), 0.05, 20.0)
-        g = np.convolve(g, np.ones(int(sr * 0.02)) / int(sr * 0.02), mode='same').astype(np.float32)[:, None]
+        g = boxcar(g, int(sr * 0.02)).astype(np.float32)[:, None]
         y = (sat * g).astype(np.float32)
     lo = float(np.log2(float(fc_min) / 1.4))
     levels = np.linspace(lo, top, int(bank))

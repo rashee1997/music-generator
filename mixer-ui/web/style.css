@@ -614,6 +614,9 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
 .ds-take { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 4px; }
 .ds-take.cur { background: rgba(143, 155, 255, .12); } .ds-take.ref { box-shadow: inset 2px 0 0 #ffcf7a; }
 .ds-take .ds-tl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-x.on { background: #ffcf7a; color: #0f1220; }
+/* a preview button while its sound plays (■) or renders (…): a click stops it */
+button.playing { background: #173d33; border-color: #3ee0a1; color: #c8ffe9; }
+button.primary.playing { background: #3a2230; border-color: var(--bad); color: #fff; }
 .ds-delta { font-style: normal; color: #ffcf7a; } .ds-vs { color: #ffcf7a; flex-basis: 100%; }
 .ds-kb .k { position: relative; } .ds-kb .k i { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 8px; color: #6b74a0; }
 .ds-kb .k.b i { color: #8f9bff; }
@@ -735,3 +738,13 @@ input.bad, textarea.bad { border-color: var(--bad) !important; }
   .tl-tools { flex-wrap: wrap; }
   .pr-bar { flex-wrap: wrap; }
 }
+/* stage: the Look and Sync menus, and the new key entries */
+.st-menu { position: absolute; right: 8px; top: 34px; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; font-size: 11px; color: #c9d1e6; background: rgba(14, 17, 28, 0.94); border: 1px solid #2a3150; border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+.st-menu[hidden] { display: none; }
+.st-menu label { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+.st-menu.st-sync { width: 260px; }
+.st-menu .st-row { display: flex; align-items: center; gap: 6px; }
+.st-menu .st-row input[type=range] { flex: 1; min-width: 0; }
+.st-menu .st-row .mono { width: 52px; text-align: right; }
+.lg-wave { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #7aa2ff; box-sizing: border-box; }
+.lg-trail { width: 14px; height: 2px; background: linear-gradient(90deg, transparent, #7aa2ff); }

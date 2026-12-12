@@ -129,10 +129,34 @@ def apply_mid_side(x, mid_gain=1.0, side_gain=1.0):
     return out.astype(np.float32)
 
 
+def _kweight(sr):
+    """The meter's K-weighting stages as (b (S, 3), a (S, 3), passband gains (S,)), for the Rust meter."""
+    m = dsp.meter(sr)
+    st = list(m._filters.values())
+    return (np.array([f.b for f in st], np.float64), np.array([f.a for f in st], np.float64),
+            np.array([f.passband_gain for f in st], np.float64))
+
+
+def _rust_lufs(x, sr, starts, win):
+    """pyloudnorm's integrated loudness of each window, computed in Rust (same algorithm), or None."""
+    if not _rust_ops.have('bs1770_windows'):
+        return None
+    m = dsp.meter(sr)
+    if (not hasattr(m, '_filters') or getattr(m, 'filter_class', None) != 'K-weighting'
+            or x.shape[1] > 5):
+        return None                                   # not pyloudnorm's K-weighted meter: let the meter itself measure
+    b, a, g = _kweight(sr)
+    return _rust_ops.bs1770_windows(x, starts, win, b, a, g, sr, m.block_size, m.overlap)
+
+
 def lufs(x, sr=SR):
     x = to_stereo(x)
     if len(x) < int(0.5 * sr):
         x = np.pad(x, ((0, int(0.5 * sr) - len(x)), (0, 0)))
+    got = _rust_lufs(np.ascontiguousarray(x, dtype=np.float64), sr, [0], len(x))
+    if got is not None:
+        v = float(got[0])
+        return -70.0 if not np.isfinite(v) else v
     v = dsp.meter(sr).integrated_loudness(x.astype(np.float64))     # a meter error propagates: -70 means silence
     return -70.0 if not np.isfinite(v) else float(v)
 
@@ -424,7 +448,12 @@ def active_lufs(x, sr=SR, block=0.4, active_db=None):
         keep = np.array([int(np.argmax(rms))])
     # One measurement per active window, averaged in the power domain. Concatenating them (the old way) put a hard
     # splice through the K-weighting filter at every 0.4 s and under-read every hit shorter than a block.
-    vals = [lufs(x[starts[i]:starts[i] + win], sr) for i in keep]
+    got = _rust_lufs(np.ascontiguousarray(x[:len(starts) * win], dtype=np.float64), sr,
+                     [starts[i] for i in keep], win)      # every window at once, in parallel
+    if got is not None:
+        vals = [(-70.0 if not np.isfinite(v) else float(v)) for v in got]
+    else:
+        vals = [lufs(x[starts[i]:starts[i] + win], sr) for i in keep]
     vals = np.asarray([v for v in vals if np.isfinite(v) and v > -70.0], dtype=float)
     if not len(vals):
         return -70.0

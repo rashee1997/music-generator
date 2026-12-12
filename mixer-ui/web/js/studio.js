@@ -68,6 +68,7 @@ export function createStudio(views, opts = {}) {
     let ok = false;
     try { ok = await views[cur].save(); } catch (e) { toast(e.message, true); }
     saving = false; update();
+    if (ok && opts.onSaved) opts.onSaved(cur);     // the mixer keeps its idea of the files on disk current
     return ok;
   }
 

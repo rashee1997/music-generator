@@ -1,5 +1,19 @@
-// Pure ES module AudioWorkletProcessor for WASM preview DSP.
-// No fetch(), TextDecoder, or URL inside the worklet; no allocations in process().
+// Pure ES module AudioWorkletProcessor for the WASM preview DSP (scripts/rust_engine/wasm_preview).
+// No fetch(), TextDecoder, or URL inside the worklet; no allocations in process() beyond the telemetry message.
+//
+// Stems arrive whole (one transferred Int16Array each, interleaved, scaled by the stem's peak) and are copied into
+// the engine a few chunks per render quantum, so loading 20 long stems never stalls the audio thread. While any stem
+// is still being copied the transport holds (silence, playhead still), so pressing Play during a load never skips a
+// stem's opening; a stem loaded mid-play (a re-render) fades in.
+//
+// Motion is driven here, by the engine's own playhead: a moving part's whole path arrives once as a pose track
+// (azimuth / elevation / distance / send sampled at `hz`), and every render quantum sets that part's pose for the
+// sample about to be heard, so a part's sound moves exactly with the transport (no main-thread timer, no jitter).
+// Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
+// context time (and the time the speakers are playing) to a song position exactly.
+
+const ABI = 3;            // 3: per-stem EQ bands and compressor ('chain')
+const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
 
 class MusicgenPreviewWorklet extends AudioWorkletProcessor {
   constructor() {
@@ -12,9 +26,16 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     this.meters = null;
     this.metersCopy = null;
     this.numStems = 0;
+    this.chunkFrames = 0;
+    this.staging = null;          // Int16Array view on the engine's staging buffer (rebuilt when memory grows)
+    this.pending = [];            // [{idx, data, channels, frames, done}] stems still being copied in
     this.playing = false;
     this.disposed = false;
     this.telemTick = 0;
+    this.startAt = 0;             // context time the transport starts at (so it lines up with Web Audio parts)
+    this.motion = [];             // stemIdx -> {hz, az, el, dist, send, n} or undefined
+    this.base = [];               // stemIdx -> [gain, muted] from the last 'poses'
+    this.motionCount = 0;
 
     this.port.onmessage = (ev) => this._onMessage(ev.data);
   }
@@ -26,10 +47,12 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       this.memBuf = buf;
       const lp = this.wasm.out_left_ptr();
       const rp = this.wasm.out_right_ptr();
-      const mp = this.wasm.stem_meters_ptr ? this.wasm.stem_meters_ptr() : 0;
+      const mp = this.wasm.stem_meters_ptr();
       this.outL = lp ? new Float32Array(buf, lp, 128) : null;
       this.outR = rp ? new Float32Array(buf, rp, 128) : null;
       this.meters = (mp && this.numStems > 0) ? new Float32Array(buf, mp, this.numStems) : null;
+      const sp = this.wasm.stem_chunk_ptr();
+      this.staging = sp ? new Int16Array(buf, sp, this.chunkFrames * 2) : null;
     }
   }
 
@@ -45,7 +68,10 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       this.outL = null;
       this.outR = null;
       this.meters = null;
+      this.staging = null;
+      this.pending = [];
       this.playing = false;
+      this.motion = []; this.base = []; this.motionCount = 0;
       this.disposed = true;
       return;
     }
@@ -53,7 +79,12 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       try {
         const { instance } = await WebAssembly.instantiate(msg.wasmBytes, {});
         const ex = instance.exports;
-        const numStems = msg.numStems | 0;
+        if (!ex.abi_version || ex.abi_version() !== ABI) {
+          this.port.postMessage({ type: 'ready', ok: false,
+            error: 'preview_dsp.wasm is out of date: run python scripts/setup_skill.py to rebuild it' });
+          return;
+        }
+        const numStems = Math.min(msg.numStems | 0, ex.max_stems());
         const rc = ex.init(sampleRate | 0, numStems, msg.maxSamples | 0);
         if (rc !== 0) {
           this.port.postMessage({ type: 'ready', ok: false, error: 'wasm init returned ' + rc });
@@ -63,7 +94,10 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         this.mem = ex.memory;
         this.memBuf = null;
         this.numStems = numStems;
+        this.chunkFrames = ex.chunk_frames();
+        this.staging = null;
         this.metersCopy = new Float32Array(Math.max(1, numStems));
+        this.pending = [];
         this.disposed = false;
         this.telemTick = 0;
         this._syncViews();
@@ -77,34 +111,55 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
 
     switch (msg.type) {
       case 'stem': {
-        const pcm = msg.pcm;
-        const off = msg.offset | 0;
-        const total = off + pcm.length;
-        const ptr = this.wasm.stem_buf_ptr(msg.stemIdx | 0, total);
-        if (!ptr) return;
-        this._syncViews();
-        const dst = new Float32Array(this.mem.buffer, ptr, total);
-        if (off > 0) dst.fill(0, 0, off);
-        dst.set(pcm, off);
+        const idx = msg.stemIdx | 0;
+        const channels = msg.channels === 2 ? 2 : 1;
+        const frames = (msg.data.length / channels) | 0;
+        this.pending = this.pending.filter((p) => p.idx !== idx);   // a reload replaces a half-copied stem
+        const rc = this.wasm.stem_begin(idx, msg.start >>> 0, frames, channels, msg.scale);
+        if (rc !== 0) {
+          this.port.postMessage({ type: 'stem-error', stemIdx: idx, code: rc });
+          break;
+        }
+        this.pending.push({ idx, data: msg.data, channels, frames, done: 0 });
         break;
       }
-      case 'pose': {
-        this.wasm.set_stem_pose(
-          msg.stemIdx | 0,
-          msg.az,
-          msg.el,
-          msg.dist,
-          msg.gain,
-          msg.muted ? 1 : 0
-        );
+      case 'clear': {
+        const idx = msg.stemIdx | 0;
+        this.pending = this.pending.filter((p) => p.idx !== idx);
+        this.wasm.stem_clear(idx);
         break;
       }
       case 'poses': {
         const items = msg.items;
         for (let i = 0; i < items.length; i++) {
           const p = items[i];
-          this.wasm.set_stem_pose(p[0] | 0, p[1], p[2], p[3], p[4], p[5] ? 1 : 0);
+          this.base[p[0] | 0] = [p[4], p[5] ? 1 : 0];
+          if (this.motion[p[0] | 0]) continue;      // a moving part's pose comes from its track, each quantum
+          this.wasm.set_stem_pose(p[0] | 0, p[1], p[2], p[3], p[4], p[5] ? 1 : 0, p[6] || 0);
         }
+        if (this.motionCount) this._applyMotion();
+        break;
+      }
+      case 'motion': {
+        const idx = msg.stemIdx | 0;
+        if (msg.clear) this.motion[idx] = undefined;
+        else this.motion[idx] = { hz: msg.hz, az: msg.az, el: msg.el, dist: msg.dist, send: msg.send, n: msg.az.length };
+        this.motionCount = this.motion.filter(Boolean).length;
+        if (this.motionCount) this._applyMotion();
+        break;
+      }
+      case 'chain': {
+        // a part's own EQ and compressor, replaced whole between two render quanta (never half-applied)
+        const idx = msg.stemIdx | 0;
+        this.wasm.stem_eq_clear(idx);
+        for (const [kind, f, gain, q] of (msg.bands || [])) this.wasm.stem_eq_band(idx, kind >>> 0, f, gain, q);
+        const c = msg.comp;
+        if (c) this.wasm.set_stem_comp(idx, c.thr, c.ratio, c.attack, c.release, c.pre);
+        else this.wasm.set_stem_comp(idx, 0, 1, 1, 1, 1);
+        break;
+      }
+      case 'law': {
+        this.wasm.set_distance_law(msg.falloff, msg.ref, msg.damp, msg.minHz);
         break;
       }
       case 'room': {
@@ -113,14 +168,60 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       }
       case 'seek': {
         this.wasm.seek(msg.samplePos >>> 0);
+        if (this.motionCount) this._applyMotion();
         break;
       }
       case 'play': {
         if (msg.samplePos != null) this.wasm.seek(msg.samplePos >>> 0);
         this.playing = !!msg.playing;
+        this.startAt = msg.at || 0;
         this.telemTick = 0;
+        if (this.motionCount) this._applyMotion();
         break;
       }
+    }
+  }
+
+  // Copy up to CHUNKS_PER_QUANTUM chunks of the oldest pending stem(s) into the engine.
+  _pump() {
+    let budget = CHUNKS_PER_QUANTUM;
+    while (budget > 0 && this.pending.length) {
+      const p = this.pending[0];
+      const n = Math.min(this.chunkFrames, p.frames - p.done);
+      if (n > 0) {
+        this._syncViews();
+        this.staging.set(p.data.subarray(p.done * p.channels, (p.done + n) * p.channels));
+        if (this.wasm.stem_append(p.idx, n) < 0) {
+          this.pending.shift();
+          this.port.postMessage({ type: 'stem-error', stemIdx: p.idx, code: -3 });
+          continue;
+        }
+        p.done += n;
+        budget--;
+      }
+      if (p.done >= p.frames) {
+        this.wasm.stem_end(p.idx);
+        this.pending.shift();
+        this.port.postMessage({ type: 'stem-ready', stemIdx: p.idx });
+      }
+    }
+  }
+
+  // Every moving part's pose at the playhead, a glide's time constant ahead (the engine glides each pose change with
+  // a 15 ms time constant, so aiming that far ahead lands the heard position on the path, not 15 ms behind it).
+  _applyMotion() {
+    const t = (this.wasm.playhead_samples() + 64) / sampleRate + 0.015;
+    for (let i = 0; i < this.motion.length; i++) {
+      const m = this.motion[i];
+      if (!m) continue;
+      const b = this.base[i];
+      if (!b) continue;
+      const x = Math.max(0, Math.min(m.n - 1, t * m.hz)), j = Math.min(m.n - 2, x | 0), f = m.n > 1 ? x - j : 0;
+      const k = m.n > 1 ? j : 0, k1 = m.n > 1 ? j + 1 : 0;
+      let da = m.az[k1] - m.az[k];                  // azimuth in radians: the short way round
+      if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+      this.wasm.set_stem_pose(i, m.az[k] + da * f, m.el[k] + (m.el[k1] - m.el[k]) * f,
+        m.dist[k] + (m.dist[k1] - m.dist[k]) * f, b[0], b[1], m.send[k] + (m.send[k1] - m.send[k]) * f);
     }
   }
 
@@ -135,7 +236,12 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       if (R) R.fill(0);
       return true;
     }
-    const samplePos = this.wasm.render_128(this.playing ? 1 : 0);
+    const loading = this.pending.length > 0;
+    if (loading) this._pump();
+    const run = this.playing && !loading && currentTime >= this.startAt;
+    if (run && this.motionCount) this._applyMotion();
+    const blockPos = this.wasm.playhead_samples(), blockAt = currentTime;
+    this.wasm.render_128(run ? 1 : 0);
     this._syncViews();
     if (this.outL && this.outR) {
       L.set(this.outL);
@@ -144,13 +250,13 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       L.fill(0);
       if (R) R.fill(0);
     }
-    if (this.playing && (++this.telemTick % 16 === 0)) {
+    if (this.playing && (++this.telemTick % 8 === 0)) {
       let meters = null;
       if (this.meters && this.metersCopy) {
         this.metersCopy.set(this.meters);
         meters = this.metersCopy;
       }
-      this.port.postMessage({ type: 'telemetry', samplePos, meters });
+      this.port.postMessage({ type: 'telemetry', samplePos: blockPos, ctxTime: blockAt, running: run, meters });
     }
     return true;
   }

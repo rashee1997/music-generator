@@ -45,6 +45,22 @@ from phys_core import excite as _excite
 from phys_core import resonate as _resonate
 from jit_compat import njit
 
+try:            # every mode of a modal bank or formant set in one Rust call, GIL released, bit-identical to the lfilter loop
+    import os as _os
+    import musicgen_dsp_rs as _rs_mod
+    _RS_RES = getattr(_rs_mod, 'resonator_sum_f64', None) if _os.environ.get('MUSICGEN_MODAL_RUST', '1') != '0' else None
+except ImportError:
+    _RS_RES = None
+_RS_BOX = getattr(_rs_mod, 'boxcar_same_f64', None) if _RS_RES is not None else None
+
+
+def _boxcar(x, k):
+    """np.convolve(x, ones(k) / k, 'same'), in Rust in O(len) when built (to ~1e-16 relative)."""
+    if _RS_BOX is not None and len(x) >= k >= 1:
+        return _RS_BOX(np.ascontiguousarray(x, dtype=np.float64), int(k))
+    return np.convolve(x, np.ones(k) / k, 'same')
+
+
 SR = 44100
 MAX_WORK = 6e8              # estimated multiply-adds for one render (about 10 s of CPU on a laptop); above this the model is refused
 MAX_VOICES = 24
@@ -299,15 +315,24 @@ def work_estimate(model):
 
 
 def _colored_noise(rng, n, color):
-    x = rng.standard_normal(n)
     if color == 'white' or n < 16:
-        return x
+        return rng.standard_normal(n)
+    # Shaped over a fast FFT length (2-3-5 smooth) and cut to n: a note's own length often has a large prime factor,
+    # where pocketfft spent ~35 ms per note. The noise is the same process (stationary, same colour, unit variance);
+    # its samples differ from a render shaped over exactly n.
+    m = _fast_len(n)
+    x = rng.standard_normal(m)
     X = np.fft.rfft(x)
-    f = np.fft.rfftfreq(n)
+    f = np.fft.rfftfreq(m)
     f[0] = f[1]
     X *= f ** (-0.5 if color == 'pink' else -1.0)
-    y = np.fft.irfft(X, n)
+    y = np.fft.irfft(X, m)[:n]
     return y / (np.std(y) + 1e-12)
+
+
+def _fast_len(n):
+    import scipy.fft
+    return int(scipy.fft.next_fast_len(int(n), real=True))
 
 
 def _band(x, band, sr, order=2):
@@ -357,7 +382,7 @@ def excitation(ex, dur, sr, rng, pitch=1.0, speed_scale=1.0):
             f = np.asarray(f0, dtype=float)
             f = np.full(n, float(f)) if f.ndim == 0 else np.resize(f, n)
         if ex['jitter']:
-            f = f * (1 + ex['jitter'] * np.convolve(rng.standard_normal(n), np.ones(max(1, sr // 200)) / max(1, sr // 200), 'same'))
+            f = f * (1 + ex['jitter'] * _boxcar(rng.standard_normal(n), max(1, sr // 200)))
         ph = np.cumsum(2 * np.pi * f / sr)
         nh = int(min(ex['harmonics'], max(1, (sr / 2 - 200) / max(f.max(), 1.0))))
         # 1/n^rolloff, not 1/n: `rolloff` above 1 steepens the source's spectrum (a reed at a soft dynamic, a bow
@@ -432,6 +457,13 @@ def modal_bank(x, rs, sr, rng, pitch=1.0):
     if rs['strike_spread'] > 0:
         gains = gains * np.exp(rng.standard_normal(len(f)) * rs['strike_spread'])
     gains = gains / (gains.max() + 1e-12)
+    if _RS_RES is not None and getattr(x, 'dtype', None) == np.float64 and np.ndim(x) == 1:
+        co = []
+        for fn, dn, an in zip(f, d, gains):
+            r = math.exp(-dn / sr)
+            th = 2 * math.pi * fn / sr
+            co.append([0.0, r * math.sin(th), 0.0, -2 * r * math.cos(th), r * r, float(an)])
+        return _RS_RES(np.ascontiguousarray(x), np.asarray(co, dtype=np.float64))
     y = np.zeros(len(x))
     for fn, dn, an in zip(f, d, gains):
         r = math.exp(-dn / sr)
@@ -629,6 +661,15 @@ def resonate(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
         lo, hi = rs['band']
         return _band(x, [lo * pitch, hi * pitch], sr, int(rs['order']))
     if k == 'formant':
+        if _RS_RES is not None and getattr(x, 'dtype', None) == np.float64 and np.ndim(x) == 1 and rs['formants']:
+            co = []
+            for fm in rs['formants']:
+                fc, bw = float(fm[0]) * pitch, float(fm[1])
+                g = float(fm[2]) if len(fm) > 2 else 1.0
+                r = math.exp(-math.pi * bw / sr)
+                th = 2 * math.pi * min(fc, sr / 2 - 200) / sr
+                co.append([1 - r, 0.0, 0.0, -2 * r * math.cos(th), r * r, g])
+            return _RS_RES(np.ascontiguousarray(x), np.asarray(co, dtype=np.float64))
         y = np.zeros(len(x))
         for fm in rs['formants']:
             fc, bw = float(fm[0]) * pitch, float(fm[1])

@@ -16,6 +16,11 @@
 // are automated along the path (motion.js), the air filter being an exact one-pole AudioWorklet so its cutoff can move.
 // A space with scenes gets one room per scene, each weighted over time as hoa.scene_weights does; on a mix that does
 // not use the ambisonic bus the engine renders neither, and neither does the preview. Doppler is not previewed.
+//
+// The WASM engine (preview_dsp.wasm, preview-worklet.js) plays a rendered stem instead of its Web Audio chain when it
+// can do the whole chain: stage gain, EQ bands and compressor (the engine's RBJ / feed-forward math), level, air,
+// direct gain, balance pan and the room send. A part with an active effect, and every part on headphones or on a
+// speaker layout, stays on its Web Audio chain (_wasmCan).
 
 import { buildEffect, dbToGain, makeIR } from './fx.js';
 import { sceneWeights } from './motion.js';
@@ -40,8 +45,13 @@ const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
   }
 }
 registerProcessor('one-pole', OnePole);`;
+const WASM_MAX_STEMS = 256;     // the engine's stem table (wasm max_stems); parts beyond it play through Web Audio
+const WASM_ROOM_RETURN = 0.4;    // the WASM room return: same tail-to-dry ratio as the previous engine at equal sends
 const CURVE_HZ = 50;           // automation points per second along a path
-const SKETCH_DB = -12;         // the RMS of one sketch voice at velocity 100, dBFS
+const POSE_HZ = 100;           // pose-track points per second sent to the WASM worklet (it interpolates per quantum)
+const SKETCH_DB = -12;
+// EQ band type -> the WASM engine's RBJ kind (0 peak, 1 high-pass, 2 low-pass, 3 low shelf, 4 high shelf)
+const WASM_EQ_KIND = { peak: 0, bell: 0, notch: 0, hp: 1, highpass: 1, lp: 2, lowpass: 2, lowshelf: 3, highshelf: 4 };         // the RMS of one sketch voice at velocity 100, dBFS
 // a stem's loudness where it plays: the 90th percentile of its 50 ms RMS frames (silence and fades do not pull it down)
 function activeDb(buf) {
   const x = buf.getChannelData(0), y = buf.numberOfChannels > 1 ? buf.getChannelData(1) : x, n = Math.round(buf.sampleRate * 0.05), fr = [];
@@ -65,6 +75,35 @@ export function bandNode(ctx, b) {
   if (f.type === 'lowshelf' || f.type === 'highshelf') f.Q.value = 0.707;   // the shelf's slope is fixed in Web Audio
   f.gain.value = b.gain || 0;
   return f;
+}
+
+// A part's EQ as the final mix runs it (mix_engine/dsp_utils.eq_object over _band): q 1 and gain 0 unless given, a
+// pass filter at Butterworth Q, and a pass band with an `order` as that many Butterworth poles (dsp.slope_filter).
+// Returns [[kind, f, gain_db, q], ...] for the WASM engine.
+export function wasmBands(bands) {
+  const out = [];
+  for (const b of bands) {
+    if (!b || b._bypass) continue;
+    const kind = WASM_EQ_KIND[b.type || 'peak'];
+    if (kind == null) continue;
+    const f = Number(b.f ?? b.freq ?? 1000);
+    if (!(f > 0)) continue;
+    if (kind === 1 || kind === 2) {
+      const n = Math.max(2, Math.round(Number(b.order) || 2)), m = Math.ceil(n / 2), N = 2 * m;
+      for (let k = 0; k < m; k++) out.push([kind, f, 0, 1 / (2 * Math.sin(Math.PI * (2 * k + 1) / (2 * N)))]);
+    } else {
+      out.push([kind, f, Number(b.gain ?? 0) || 0, Number(b.q ?? 1) || 1]);
+    }
+  }
+  return out;
+}
+
+// A DynamicsCompressorNode adds its own make-up gain, (1 / the curve's gain at 0 dBFS) ^ 0.6 (Web Audio spec,
+// "makeup gain"); the engine's compressors (pedalboard, mix_fx) add none. This gain after the node takes it back off,
+// so a compressed part is not ~7 dB louder in the preview than in the render (exact at knee 0, close with a soft knee).
+export function compMakeupUndo(thrDb, ratio) {
+  const thr = Math.min(0, Number(thrDb) || 0), r = Math.max(1, Number(ratio) || 1);
+  return Math.pow(10, ((thr - thr / r) / 20) * 0.6);
 }
 
 export function sendLevel(v, mix) {
@@ -112,6 +151,20 @@ export class AudioEngine {
     // notes until the next render); a recorded part (t.audio) always plays as clips: name -> [[start_s, dur_s, offset_s, gain]]
     this.noteOverride = new Map(); this.clipOverride = new Map();
     this.wasm = null; this.wasmTimer = null; this.wasmStems = new Set(); this._wasmWorkletAdded = false;
+    this.wasmMotion = new Map();   // stemIdx -> the chain motion whose pose track the worklet holds
+    this._stemTok = new Map();
+    // what the listener hears lags what is rendered by the output latency (device buffer, Bluetooth, OS mixer):
+    // heardPosition() maps the moment the speakers play to a song position; avOffsetMs is a hand trim on top of it
+    this.avOffsetMs = 0; this._clk = null; this._lastHeard = 0;
+    this.onNotice = null;          // (message) => void: something the user should know (an out-of-date engine build)
+    this._noticed = new Set();
+  }
+
+  _notice(msg) {
+    if (!msg || this._noticed.has(msg)) return;
+    this._noticed.add(msg);
+    console.warn(msg);
+    if (this.onNotice) try { this.onNotice(msg); } catch { /* */ }
   }
 
   _useWasmPreview() {
@@ -134,6 +187,8 @@ export class AudioEngine {
     this.wasmMeters = null;
     this.wasmSyncPos = null;
     this.wasmSyncAt = 0;
+    this.wasmSyncRun = true;
+    this.wasmMotion.clear();
     if (!this._useWasmPreview() || !ctx.audioWorklet) return;
     try {
       const base = (typeof window !== 'undefined' && window.__apiBase) || '';
@@ -147,7 +202,7 @@ export class AudioEngine {
       const node = new AudioWorkletNode(ctx, 'musicgen-preview-worklet', {
         numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
       });
-      const numStems = Math.max(1, (session.tracks || []).length);
+      const numStems = Math.max(1, Math.min(WASM_MAX_STEMS, (session.tracks || []).length));
       const maxSamples = Math.max(ctx.sampleRate, Math.ceil(((session.duration_s || 0) + 4) * ctx.sampleRate));
       const ok = await new Promise((resolve) => {
         const timer = setTimeout(() => { console.warn('wasm preview init timed out'); resolve(false); }, 10000);
@@ -156,13 +211,26 @@ export class AudioEngine {
           if (!d) return;
           if (d.type === 'ready') {
             clearTimeout(timer);
-            if (!d.ok) console.warn('wasm preview init failed:', d.error);
+            if (!d.ok) this._notice(`Fast preview engine off, using the slower browser mixer: ${d.error || 'init failed'}`);
             resolve(!!d.ok);
+          } else if (d.type === 'stem-error') {
+            // the engine could not take this stem (memory): hand the part back to its Web Audio chain
+            const name = this.wasm && this.wasm.nameByIdx[d.stemIdx];
+            console.warn('wasm preview could not load stem', name, d.code);
+            if (name != null) {
+              this.wasmStems.delete(name);
+              const t = this.session.tracks.find((x) => x.name === name);
+              if (t) { this._gateChain(t); if (this.playing) this.seek(this.position()); }
+            }
           } else if (d.type === 'telemetry') {
+            if (!this.wasm || this.wasm.node !== node) return;     // a replaced engine's late message
             if (d.meters) this.wasmMeters = d.meters;
-            if (d.samplePos != null && this.ctx) {
+            // the worklet's playhead at the start of a render quantum, and that quantum's context time: an exact
+            // anchor (the message's arrival time would add the main thread's delay to every reading)
+            if (d.samplePos != null && this.ctx && this.playing) {
               this.wasmSyncPos = d.samplePos / this.ctx.sampleRate;
-              this.wasmSyncAt = this.ctx.currentTime;
+              this.wasmSyncAt = d.ctxTime != null ? d.ctxTime : this.ctx.currentTime;
+              this.wasmSyncRun = d.running !== false;
             }
           }
         };
@@ -173,9 +241,11 @@ export class AudioEngine {
         return;
       }
       node.connect(this.master.input);
+      const owned = (session.tracks || []).slice(0, numStems);
       this.wasm = {
         node,
-        idxByName: new Map((session.tracks || []).map((t, i) => [t.name, i])),
+        idxByName: new Map(owned.map((t, i) => [t.name, i])),
+        nameByIdx: owned.map((t) => t.name),
         maxSamples,
       };
     } catch (e) {
@@ -184,23 +254,83 @@ export class AudioEngine {
     }
   }
 
+  // A stem goes to the engine as 16-bit interleaved PCM scaled by its own peak (half the memory of float, and the
+  // quantisation floor sits 96 dB under the stem's peak), keeping its stereo pair: a mono fold-down of a recorded
+  // stereo stem combs and narrows it. The worklet copies it in a few chunks per block, never in one stall.
   _pushWasmStem(t, buf) {
     if (!this.wasm || !buf) return;
     const idx = this.wasm.idxByName.get(t.name);
     if (idx == null) return;
-    const len = buf.length;
-    const pcm = new Float32Array(len);
-    if (buf.numberOfChannels <= 1) {
-      pcm.set(buf.getChannelData(0));
+    const len = buf.length, channels = buf.numberOfChannels >= 2 ? 2 : 1;
+    const c0 = buf.getChannelData(0), c1 = channels === 2 ? buf.getChannelData(1) : null;
+    let peak = 0;
+    for (let i = 0; i < len; i++) { const a = Math.abs(c0[i]); if (a > peak) peak = a; }
+    if (c1) for (let i = 0; i < len; i++) { const a = Math.abs(c1[i]); if (a > peak) peak = a; }
+    const scale = peak > 0 && Number.isFinite(peak) ? peak / 32767 : 0;
+    const inv = scale > 0 ? 1 / scale : 0;
+    const data = new Int16Array(len * channels);
+    if (c1) {
+      for (let i = 0, k = 0; i < len; i++, k += 2) { data[k] = Math.round(c0[i] * inv); data[k + 1] = Math.round(c1[i] * inv); }
     } else {
-      const c0 = buf.getChannelData(0), c1 = buf.getChannelData(1);
-      for (let i = 0; i < len; i++) pcm[i] = Math.SQRT1_2 * (c0[i] + c1[i]);
+      for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
     }
-    const offset = Math.max(0, Math.round(((t.stem && t.stem.start_s) || 0) * this.ctx.sampleRate));
-    this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, offset, pcm }, [pcm.buffer]);
+    const start = Math.max(0, Math.round(((t.stem && t.stem.start_s) || 0) * this.ctx.sampleRate));
+    this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
     this.wasmStems.add(t.name);
+    this._pushWasmChain(t);
+    this._gateChain(t);
+    this._pushWasmMotion(t);
     this._pushWasmPoses(this.pos0);
+    this._pushWasmRoom(this.pos0);
   }
+
+  // A part the WASM engine plays has no Web Audio source, but its chain (EQ, compressor, fx with running LFOs,
+  // delays, convolvers, HRTF panner) would still be pulled by the audio thread every block. Unhook the chain's
+  // processing half from its level stage while the engine owns the part, so twenty idle chains cost nothing.
+  _wasmOwns(t) {
+    return !!(this.wasm && this.mode === 'stems' && this.wasmStems.has(t.name) && !t.audio && !this.noteOverride.has(t.name)
+      && this._wasmCan(t));
+  }
+
+  // What the engine can play as the final mix would: a stereo placement with the part's EQ and compressor. A part
+  // with an active effect (reverb, delay, chorus...), and every part on headphones (HRTF) or on a speaker layout,
+  // plays through its Web Audio chain instead, so the preview never drops a step the render will take.
+  _wasmCan(t) {
+    if (this.rig || this.route === 'headphones') return false;
+    const v = this.valuesOf(t), shared = (t.fx_shared || []).flatMap((s) => s.chain || []);
+    return ![...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])].some((fx) => fx && !fx._bypass);
+  }
+
+  // The part's own chain in the engine: its EQ bands, then its compressor, which hears the stem at its stage gain.
+  _pushWasmChain(t) {
+    if (!this.wasm) return;
+    const idx = this.wasm.idxByName.get(t.name);
+    if (idx == null) return;
+    const v = this.valuesOf(t);
+    const bands = wasmBands([...((t.role_chain || {}).eq || []), ...(v.eq_mix || []), ...(t.eq_preset || [])]);
+    const comp = t.comp || (t.role_chain || {}).comp;
+    const c = comp ? { thr: comp.thr ?? -22, ratio: comp.ratio ?? 2.5, attack: comp.attack ?? 15, release: comp.release ?? 150,
+      pre: this.mode === 'stems' ? dbToGain(v.stage_gain_db || 0) : 1 } : null;
+    const key = JSON.stringify([bands, c]);
+    if (this.wasm.chainKey && this.wasm.chainKey[idx] === key) return;
+    (this.wasm.chainKey || (this.wasm.chainKey = []))[idx] = key;
+    this.wasm.node.port.postMessage({ type: 'chain', stemIdx: idx, bands, comp: c });
+  }
+
+  _gateChain(t, forceOpen = false) {
+    const c = this.chains.get(t.name);
+    if (!c || !c.pre) return;
+    const open = forceOpen || !this._wasmOwns(t);
+    if (open === c.linked) return;
+    try { if (open) c.pre.connect(c.level); else c.pre.disconnect(c.level); c.linked = open; } catch { /* rebuilt */ }
+  }
+
+  _ownsName(name) {
+    const t = this.session && this.session.tracks.find((x) => x.name === name);
+    return !!t && this._wasmOwns(t);
+  }
+
+  _gateChains() { if (this.session) for (const t of this.session.tracks) this._gateChain(t); }
 
   _pushWasmPoses(tSec) {
     if (!this.wasm || !this.session) return;
@@ -216,19 +346,53 @@ export class AudioEngine {
         const p = c.motion.path(tSec) || {};
         az = p.azimuth ?? 0; el = p.elevation ?? 0; dist = Math.max(0.5, p.distance ?? 1.5);
       } else {
-        const sp = v.spatial || {};
+        // the same placement as the Web Audio speaker path: an explicit pan wins, then the azimuth, then the part's pan
+        const sp = v.spatial || {}, placed = Object.keys(sp).length > 0;
+        const pan = placed ? sp.pan : (v.pan || 0);
         az = sp.azimuth ?? 0; el = sp.elevation ?? 0; dist = Math.max(0.5, sp.distance ?? 1.5);
+        if (pan != null) { az = Math.asin(Math.max(-1, Math.min(1, pan))) / DEG; el = 0; }
       }
       const gain = dbToGain((v.stage_gain_db || 0) + (v.gain_db || 0));
-      const muted = !this.audible(t) || this.noteOverride.has(t.name) || !!t.audio;
-      items.push([idx, az * DEG, el * DEG, dist, gain, muted ? 1 : 0]);
+      const muted = !this.audible(t) || !this._wasmOwns(t);
+      const send = sendLevel(c && c.motion ? Object.assign({}, v, { spatial: { azimuth: az, elevation: el, distance: dist } }) : v,
+        this.session.mix || {});
+      items.push([idx, az * DEG, el * DEG, dist, gain, muted ? 1 : 0, send]);
     }
     this.wasm.node.port.postMessage({ type: 'poses', items });
   }
 
+  // A moving part's whole path as a pose track: the worklet sets the pose from its own playhead every quantum, so the
+  // sound moves with the transport sample-exactly (a main-thread timer stepped it every 50 ms, late and jittery).
+  _pushWasmMotion(t) {
+    if (!this.wasm || !this.session) return;
+    const idx = this.wasm.idxByName.get(t.name);
+    if (idx == null) return;
+    const c = this.chains.get(t.name), m = c && c.motion;
+    const sent = this.wasmMotion.get(idx);
+    if (!m) {
+      if (sent) {                                    // back to a fixed place: clear the track, then send that place
+        this.wasmMotion.delete(idx); this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, clear: true });
+        this._pushWasmPoses(this.position());
+      }
+      return;
+    }
+    if (sent && sent.m === m && sent.v === m.v) return;
+    const DEG = Math.PI / 180, mix = this.session.mix || {}, fin = (x, d) => (Number.isFinite(x) ? x : d);
+    const n = Math.max(2, Math.ceil(((this.session.duration_s || 0) + 2) * POSE_HZ) + 1);
+    const az = new Float32Array(n), el = new Float32Array(n), dist = new Float32Array(n), send = new Float32Array(n);
+    for (let j = 0; j < n; j++) {
+      const p = m.path(j / POSE_HZ) || {}, d = Math.max(0.5, fin(p.distance, 1.5)), a = fin(p.azimuth, 0), e = fin(p.elevation, 0);
+      az[j] = a * DEG; el[j] = e * DEG; dist[j] = d;
+      send[j] = fin(sendLevel(Object.assign({}, m.v, { spatial: { azimuth: a, elevation: e, distance: d } }), mix), 0);
+    }
+    this.wasmMotion.set(idx, { m, v: m.v });
+    this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, hz: POSE_HZ, az, el, dist, send },
+      [az.buffer, el.buffer, dist.buffer, send.buffer]);
+  }
+
   _pushWasmRoom(tSec) {
     if (!this.wasm || !this.session) return;
-    const sp = this.session.space || {}, mix = this.session.mix || {};
+    const sp = this.session.space || {};
     const sc = this.scenes();
     let rt60 = sp.rt60 || 1.2;
     if (sc.length > 1 && tSec != null) {
@@ -241,13 +405,11 @@ export class AudioEngine {
       }
       if (den > 1e-6) rt60 = num / den;
     }
-    let sendSum = 0, count = 0;
-    for (const t of this.session.tracks) {
-      if (!this.audible(t) || !this.wasmStems.has(t.name)) continue;
-      sendSum += sendLevel(this.valuesOf(t), mix);
-      count++;
-    }
-    const wet = count ? Math.min(1.0, (sendSum / count) * 0.65) : 0;
+    // each part reaches the room by its own send (set with its pose); this is the room's return level
+    const wet = WASM_ROOM_RETURN;
+    const law = (this.session.mix || {}).distance_law || {};
+    this.wasm.node.port.postMessage({ type: 'law', falloff: law.direct_falloff_scale ?? 0.18,
+      ref: law.air_absorption_ref_distance ?? 1.5, damp: law.air_absorption_damping ?? 0.4, minHz: law.min_air_cutoff_hz ?? 3200 });
     this.wasm.node.port.postMessage({ type: 'room', rt60, wet });
   }
 
@@ -265,6 +427,7 @@ export class AudioEngine {
     const was = this.playing, pos = this.position();
     if (was) this.pause();
     this.noteOverride = notes; this.clipOverride = clips;
+    this._gateChains();
     if (was) this.play(pos);
   }
 
@@ -278,7 +441,14 @@ export class AudioEngine {
   }
 
   ensure() {
-    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
+      // the monitor: every preview outside the mix (designers, auditions, the fx panel) plays through it, so the
+      // master volume reaches them too; ctx.monitor is read where a preview used to connect to ctx.destination
+      this.ctx.monitor = this.ctx.createGain();
+      this.ctx.monitor.gain.value = this.volume;
+      this.ctx.monitor.connect(this.ctx.destination);
+    }
     return this.ctx;
   }
 
@@ -289,12 +459,51 @@ export class AudioEngine {
     if (c && c.state === 'suspended') c.resume().catch(() => {});
   }
 
-  position() {
+  // The song position being rendered at context time `ct` (now, by default). With the WASM engine the anchor is
+  // the worklet's own playhead (it holds while stems are still loading); otherwise the transport's start.
+  posAt(ct) {
     if (!this.playing) return this.pos0;
     if (this.wasm && this.wasmStems.size > 0 && this.wasmSyncPos != null) {
-      return this.wasmSyncPos + Math.min(0.06, Math.max(0, this.ctx.currentTime - this.wasmSyncAt));
+      if (!this.wasmSyncRun) return this.wasmSyncPos;
+      return Math.max(this.pos0, this.wasmSyncPos + Math.max(-0.5, Math.min(0.25, ct - this.wasmSyncAt)));
     }
-    return this.pos0 + (this.ctx.currentTime - this.t0);
+    return Math.max(this.pos0, this.pos0 + (ct - this.t0));
+  }
+
+  position() { return this.ctx ? this.posAt(this.ctx.currentTime) : this.pos0; }
+
+  // The context time the speakers are playing at the moment `nowMs` (performance.now()). getOutputTimestamp() gives
+  // that directly (it includes the device's output latency); without it, currentTime less the reported latencies.
+  // The offset to the page clock is smoothed, so the result advances evenly every animation frame instead of in the
+  // steps of the audio callback.
+  heardCtxTime(nowMs = performance.now()) {
+    const ctx = this.ctx;
+    if (!ctx) return 0;
+    let raw = null;
+    try {
+      const ts = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
+      if (ts && ts.performanceTime > 0 && ts.contextTime > 0) raw = ts.contextTime - ts.performanceTime / 1000;
+    } catch { /* */ }
+    if (raw == null) raw = ctx.currentTime - (ctx.outputLatency || 0) - (ctx.baseLatency || 0) - nowMs / 1000;
+    if (this._clk == null || Math.abs(raw - this._clk) > 0.05) this._clk = raw;
+    else this._clk += (raw - this._clk) * 0.08;
+    return this._clk + nowMs / 1000 - (this.avOffsetMs || 0) / 1000;
+  }
+
+  // How far behind the render the listener is, in ms (for the stage's sync readout).
+  latencyMs() {
+    if (!this.ctx) return 0;
+    return Math.max(0, (this.ctx.currentTime - this.heardCtxTime()) * 1000);
+  }
+
+  // The song position the listener hears now: what the stage, the playhead and the meters follow, so what moves on
+  // screen is what is heard, not what the audio thread rendered a buffer ago. Never runs backwards while playing.
+  heardPosition(nowMs = performance.now()) {
+    if (!this.playing || !this.ctx) { this._lastHeard = this.pos0; return this.pos0; }
+    let p = this.posAt(this.heardCtxTime(nowMs));
+    if (p < this._lastHeard && this._lastHeard - p < 0.08) p = this._lastHeard;
+    this._lastHeard = p;
+    return p;
   }
 
   async load(session, library, valuesOf) {
@@ -311,7 +520,7 @@ export class AudioEngine {
   async _load(session, library, valuesOf) {
     this.stop();
     this.session = session; this.library = library; this.valuesOf = valuesOf;
-    this.buffers.clear(); this.stemDb.clear(); this.pos0 = 0;
+    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.pos0 = 0;
     const ctx = this.ensure();
     if (this.worklet == null) {
       try {
@@ -323,6 +532,7 @@ export class AudioEngine {
     for (const t of session.tracks) this.buildTrack(t);
     this.mode = session.tracks.some((t) => t.stem) ? 'stems' : 'notes';
     await this._initWasm(ctx, session);
+    this._gateChains();                         // a fallback to Web Audio reopens every chain
     return ctx;
   }
 
@@ -346,9 +556,12 @@ export class AudioEngine {
     const BATCH = 4;
     for (let i = 0; i < withStem.length; i += BATCH) {
       await Promise.all(withStem.slice(i, i + BATCH).map(async (t) => {
+        const tok = {};                              // a newer load of this part (or a new project) supersedes this one
+        this._stemTok.set(t.name, tok);
         try {
           const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
           const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+          if (this._stemTok.get(t.name) !== tok) return;
           this.buffers.set(t.name, buf);
           this.stemDb.set(t.name, activeDb(buf));
           this._pushWasmStem(t, buf);
@@ -364,6 +577,10 @@ export class AudioEngine {
     for (const name of set) {
       this.buffers.delete(name);
       this.wasmStems.delete(name);
+      const idx = this.wasm && this.wasm.idxByName.get(name);
+      if (idx != null) this.wasm.node.port.postMessage({ type: 'clear', stemIdx: idx });   // never keep the old render
+      const t = this.session.tracks.find((x) => x.name === name);
+      if (t) this._gateChain(t);
     }
     await this.loadStems(onProgress);
   }
@@ -392,6 +609,7 @@ export class AudioEngine {
       const g = ctx.createDynamicsCompressor();
       g.threshold.value = ms.glue.threshold_db; g.ratio.value = ms.glue.ratio; g.knee.value = 6;
       g.attack.value = ms.glue.attack_ms / 1000; g.release.value = ms.glue.release_ms / 1000; chainTo(g);
+      const mk = ctx.createGain(); mk.gain.value = compMakeupUndo(g.threshold.value, g.ratio.value); chainTo(mk);
     }
     const fxIn = ctx.createGain(); chainTo(fxIn);
     this.masterFx = [];
@@ -497,7 +715,11 @@ export class AudioEngine {
 
   setMasterChain(chain) { this.masterChain = chain; this.rebuildAll(); }
 
-  setVolume(v) { this.volume = v; if (this.master) this.master.vol.gain.value = v; }
+  setVolume(v) {
+    this.volume = v;
+    if (this.master) this.master.vol.gain.value = v;
+    if (this.ctx && this.ctx.monitor) this.ctx.monitor.gain.setTargetAtTime(v, this.ctx.currentTime, 0.01);
+  }
 
   setRoute(route) { this.route = route; this.rebuildAll(); }
 
@@ -534,6 +756,7 @@ export class AudioEngine {
       const c = ctx.createDynamicsCompressor();
       c.threshold.value = comp.thr ?? -22; c.ratio.value = Math.min(20, comp.ratio ?? 2.5); c.knee.value = 0;
       c.attack.value = (comp.attack ?? 15) / 1000; c.release.value = (comp.release ?? 150) / 1000; to(c);
+      const mk = ctx.createGain(); mk.gain.value = compMakeupUndo(c.threshold.value, c.ratio.value); to(mk);
     }
     const effects = [];
     const shared = (t.fx_shared || []).flatMap((s) => s.chain);
@@ -542,6 +765,7 @@ export class AudioEngine {
       const e = buildEffect(ctx, fx, this.library);
       node.connect(e.input); node = e.output; effects.push(e);
     }
+    const pre = node;
     const level = ctx.createGain(); level.gain.value = dbToGain(v.gain_db); to(level);
     const mute = ctx.createGain(); mute.gain.value = this.audible(t) ? 1 : 0; to(mute);
     const meter = ctx.createAnalyser(); meter.fftSize = 2048; mute.connect(meter);
@@ -597,9 +821,15 @@ export class AudioEngine {
     if (!this.rig) node.connect(this.master.input);
     const send = ctx.createGain(); send.gain.value = sendLevel(Object.assign({}, v, { spatial: path ? here : sp }), mix);
     mute.connect(send); send.connect(this.master.roomIn);
-    const chain = { input, out: node, send, meter, mute, level, effects, buf: new Float32Array(1024),
+    const chain = { input, out: node, send, meter, mute, level, pre, linked: true, effects, buf: new Float32Array(1024),
       motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null };
+    const owned = this._wasmOwns(t);
     this.chains.set(t.name, chain);
+    this._gateChain(t);
+    if (this.wasm && this.wasmStems.has(t.name)) { this._pushWasmChain(t); this._pushWasmMotion(t); }
+    // an effect added to (or taken off) a part moves it between the engine and Web Audio: restart its source there
+    if (this.playing && !this.rebuilding && old && owned !== old.owned) this.seek(this.position());
+    chain.owned = owned;
     if (this.playing) {
       effects.forEach((e) => e.schedule(this.position(), ctx.currentTime));
       if (chain.motion) this.scheduleMotion(chain, this.position(), ctx.currentTime);
@@ -683,6 +913,8 @@ export class AudioEngine {
     c.level.gain.setTargetAtTime(dbToGain(v.gain_db), this.ctx.currentTime, 0.02);
     if (c.motion) {                                   // the send follows the path: rebuild its curve with the new level
       c.motion.v = v;
+      this._pushWasmMotion(t);
+      if (this.wasm) this._pushWasmPoses(this.position());   // its gain and mute ride on the pose, not the track
       if (this.playing) this.scheduleMotion(c, this.position(), this.ctx.currentTime); else this.holdMotion(this.pos0);
       return;
     }
@@ -699,7 +931,7 @@ export class AudioEngine {
   // {rms, peak} in dBFS of one part after its chain (the meters of the track headers and the mixer)
   meter(name) {
     if (!this.playing) return { rms: -100, peak: -100 };
-    if (this.wasm && this.wasmStems.has(name) && this.wasmMeters) {
+    if (this.wasm && this.wasmStems.has(name) && this.wasmMeters && this._ownsName(name)) {
       const idx = this.wasm.idxByName.get(name);
       if (idx != null && idx < this.wasmMeters.length) {
         const db = 20 * Math.log10((this.wasmMeters[idx] || 0) + 1e-9);
@@ -724,7 +956,7 @@ export class AudioEngine {
   }
 
   levelDb(name) {
-    if (this.wasm && this.wasmStems.has(name) && this.wasmMeters) {
+    if (this.wasm && this.wasmStems.has(name) && this.wasmMeters && this._ownsName(name)) {
       const idx = this.wasm.idxByName.get(name);
       if (idx != null && idx < this.wasmMeters.length) {
         return 20 * Math.log10((this.wasmMeters[idx] || 0) + 1e-9);
@@ -762,7 +994,7 @@ export class AudioEngine {
     if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { console.warn('resume', e); } }
     this.stopSources();
     this.pos0 = Math.max(0, from); this.t0 = ctx.currentTime + 0.02; this.playing = true;
-    this.wasmSyncPos = this.pos0; this.wasmSyncAt = this.t0;
+    this.wasmSyncPos = this.pos0; this.wasmSyncAt = this.t0; this.wasmSyncRun = true; this._lastHeard = this.pos0;
     if (this.masterFx) this.masterFx.forEach((e) => e.schedule(this.pos0, this.t0));
     for (const c of this.chains.values()) {
       c.effects.forEach((e) => e.schedule(this.pos0, this.t0));
@@ -786,22 +1018,19 @@ export class AudioEngine {
         this.sources.push({ node: src, gain: gn });
       }
     }
+    this._gateChains();                         // an auditioned part goes back to the engine
     if (this.mode === 'stems') {
       if (this.wasm) {
+        for (const t of this.session.tracks) if (this.wasmStems.has(t.name)) this._pushWasmMotion(t);
         this._pushWasmPoses(this.pos0);
         this._pushWasmRoom(this.pos0);
-        this.wasm.node.port.postMessage({ type: 'play', playing: true, samplePos: Math.max(0, Math.round(this.pos0 * ctx.sampleRate)) });
-        const hasMotion = Array.from(this.chains.values()).some((c) => c.motion) || this.scenes().length > 1;
-        if (hasMotion) {
-          this.wasmTimer = setInterval(() => {
-            const p = this.position();
-            this._pushWasmPoses(p);
-            this._pushWasmRoom(p);
-          }, 50);
-        }
+        // the engine starts at t0, the same context time as the Web Audio parts, so the two stay sample-aligned
+        this.wasm.node.port.postMessage({ type: 'play', playing: true, at: this.t0, samplePos: Math.max(0, Math.round(this.pos0 * ctx.sampleRate)) });
+        // moving parts follow their pose tracks inside the worklet; only the scene crossfade (room) still steps here
+        if (this.scenes().length > 1) this.wasmTimer = setInterval(() => this._pushWasmRoom(this.position()), 50);
       }
       for (const t of this.session.tracks) {
-        if (this.wasm && this.wasmStems.has(t.name)) continue;
+        if (this._wasmOwns(t)) continue;
         const buf = this.buffers.get(t.name), c = this.chains.get(t.name);
         if (!buf || !c || t.audio || this.noteOverride.has(t.name)) continue;
         const start = (t.stem && t.stem.start_s) || 0;
@@ -883,6 +1112,7 @@ export class AudioEngine {
     const ctx = this.ensure(), c = this.chains.get(t.name);
     if (!c || t.audio) return;
     if (ctx.state === 'suspended') ctx.resume();
+    this._gateChain(t, true);                    // the note plays through the part's own chain
     // Real sound first: a rendered stem sliced at this note's onset (the engine's instrument,
     // not the sketch oscillator). Fall back to the sketch only before any render.
     const buf = !this.noteOverride.has(t.name) && this.buffers.get(t.name);
@@ -900,10 +1130,12 @@ export class AudioEngine {
       const g = ctx.createGain(); g.gain.value = Math.max(0.05, (vel || 100) / 127);
       src.connect(g); g.connect(c.input);
       src.start(ctx.currentTime + 0.01, sec, Math.min(buf.duration - sec, Math.max(dur, 0.35)));
+      src.onended = () => this._gateChain(t);       // back to the engine once the note has played
       this.sources.push(src);
       return;
     }
     this.voice(t, c.input, ctx.currentTime + 0.01, 0.35, pitch, vel);
+    setTimeout(() => this._gateChain(t), 1200);     // the sketch voice rings out in under a second
   }
 
   stopSources() {
@@ -930,7 +1162,9 @@ export class AudioEngine {
 
   pause() {
     if (!this.playing) return;
-    this.pos0 = this.position(); this.playing = false; this.stopSources(); this.holdMotion(this.pos0);
+    // stop where the listener is, not a device buffer ahead of it: the stage and playhead stay put, and Play resumes
+    // from the last moment heard
+    this.pos0 = this.heardPosition(); this.playing = false; this.stopSources(); this.holdMotion(this.pos0);
   }
 
   stop() { this.pause(); this.pos0 = 0; if (this.ctx && this.master) this.holdMotion(0); }

@@ -33,6 +33,7 @@ export function createAmbienceDesigner(cb) {
   let R = null, rendering = false, stale = false, autoRender = true, dur = 12, seed = 42, loop = true;
   let bufs = new Map(), renderedGain = new Map(), mutes = new Set(), solo = null, nodes = null, t0 = 0, monitorDb = null, autoMon = true;
   let then = 'none', assignTo = '', newPart = { name: '', start: 0, length: 32 };
+  let layerPending = null, layerSeq = 0, mixPending = false, filePending = null;   // mixPending: ▶ Play waiting on its first render; filePending: a recording still loading      // the part whose single-layer preview is still rendering; a stop or a newer preview bumps layerSeq
 
   const view = {
     el, label: 'Ambience', noun: 'Ambience', hint: 'Design an environment or a biome: its parts placed around the listener, rendered by the engine, heard part by part',
@@ -45,7 +46,7 @@ export function createAmbienceDesigner(cb) {
     revert() { if (saved) { P = JSON.parse(saved); sel_ = Math.min(sel_, items().length - 1); changed({ redraw: true }); } },
     reset() { cat = null; P = null; saved = null; chk = null; R = null; openedAs = null; stopAudio(); bufs = new Map(); },
     save,
-    onKey(e) { if (e.code === 'Space') { e.preventDefault(); nodes ? stopAudio() : play(); } },
+    onKey(e) { if (e.code === 'Space') { e.preventDefault(); sounding() ? stopAudio() : play(); } },
   };
 
   async function ensure() {
@@ -107,64 +108,93 @@ export function createAmbienceDesigner(cb) {
     if (renderAbort) renderAbort.abort();
     const ac = renderAbort = new AbortController();
     rendering = true; drawTransport();
-    const wasPlaying = !!nodes;
     try {
       const r = await api.ambience.render(cb.pid(), { preset: P, duration_s: dur, seed, start_s: cb.now() });
       if (ac.signal.aborted) return;
       const ctx = await cb.ctx(), nb = new Map();
       await Promise.all(r.parts.map(async (p, i) => { nb.set(p.name, await ctx.decodeAudioData(await api.ambience.part(cb.pid(), r.id, i))); }));
       if (ac.signal.aborted) return;
-      stopAudio(); R = r; bufs = nb; stale = false;
+      const wasPlaying = !!nodes, wasLayer = nodes && nodes.layer;   // what is heard now: kept as it is (the mix, or one part alone)
+      if (wasPlaying) stopAudio(); R = r; bufs = nb; stale = false;
       const nms = namesList();
       renderedGain = new Map(items().map((it, i) => [nms[i], +(it.gain_db ?? 0)]));
       if (autoMon) monitorDb = Math.max(-12, Math.min(48, -6 - (r.bed.peak_db ?? -60)));
-      if (wasPlaying) play();
+      if (wasLayer != null) { const li = namesList().indexOf(wasLayer); if (li >= 0) playLayer(li, wasLayer); } else if (wasPlaying) play();
     } catch (e) { if (!ac.signal.aborted) cb.toast(e.message, true); }
     if (ac === renderAbort) { rendering = false; drawTransport(); drawMap(); drawParts(); }
   }
 
+  // one part heard alone; its row button toggles: a second click (or any stop) ends it, also while it is still rendering
   async function playLayer(i, n) {
     if (!P) return;
+    if (layerPending === n || (nodes && nodes.layer === n)) { stopAudio(); return; }
     stopAudio(); cb.stopMain();
+    const my = ++layerSeq;
+    layerPending = n; drawTransport();
     try {
       let b = !stale && bufs.get(n);
       if (!b) {
         const r = await api.ambience.render(cb.pid(), { preset: P, layer: i, duration_s: dur, seed, start_s: cb.now() });
+        if (my !== layerSeq) return;
         if (!r.parts.length) return cb.toast(`"${n}" produced no audio`, true);
         const ctx = await cb.ctx();
-        if (ctx.state === 'suspended') await ctx.resume();
         b = await ctx.decodeAudioData(await api.ambience.part(cb.pid(), r.id, 0));
       }
       const ctx = await cb.ctx();
       if (ctx.state === 'suspended') await ctx.resume();
+      if (my !== layerSeq) return;
+      if (namesList()[i] !== n) { cb.toast(`"${n}" changed while it rendered: click ▶ again`, true); return; }
       const mon = ctx.createGain(), s = ctx.createBufferSource();
-      mon.gain.value = undb(monitorDb ?? 0); mon.connect(ctx.destination);
+      mon.gain.value = undb(monitorDb ?? 0); mon.connect(ctx.monitor || ctx.destination);
       s.buffer = b; s.loop = loop; s.connect(mon);
       const at = ctx.currentTime + 0.03; s.start(at);
-      s.onended = () => { if (nodes && nodes.src[0] === s && !loop) stopAudio(); };
-      nodes = { src: [s], gains: new Map([[n, mon]]), mon }; t0 = at; drawTransport(); tickHead();
-    } catch (e) { cb.toast(e.message, true); }
+      s.onended = () => { if (nodes && nodes.src[0] === s) stopAudio(); };
+      layerPending = null;
+      nodes = { src: [s], gains: new Map([[n, mon]]), mon, layer: n }; t0 = at; drawTransport(); tickHead();
+    } catch (e) { if (my === layerSeq) cb.toast(e.message, true); } finally {
+      if (my === layerSeq && layerPending === n) { layerPending = null; drawTransport(); }
+    }
   }
 
   // ------------------------------------------------------------------ sound: every part through its own gain
+  // the one stop for everything this view sounds: the mix, a single-layer preview (playing or still rendering), a recording
+  const sounding = () => !!(nodes || layerPending != null || filePlaying || filePending != null || mixPending);
   function stopAudio() {
-    if (filePlaying) { try { filePlaying.stop(); } catch { /* */ } filePlaying = null; }
-    if (nodes) { for (const n of nodes.src) { try { n.stop(); } catch { /* */ } } nodes = null; }
-    drawTransport();
+    ++layerSeq; layerPending = null; mixPending = false; filePending = null;
+    if (filePlaying) { const f = filePlaying; filePlaying = null; try { f.stop(); } catch { /* */ } }
+    if (nodes) { const src = nodes.src; nodes = null; for (const n of src) { try { n.stop(); } catch { /* */ } } }
+    drawTransport(); syncFileBtns();
+  }
+  // each row's ▶ shows ■ while that part is heard alone (… while it renders), without rebuilding the rows
+  function syncLayerBtns() {
+    for (const b of partsBox.querySelectorAll('button[data-layer]')) {
+      const n = b.dataset.layer, wait = layerPending === n, on = wait || !!(nodes && nodes.layer === n);
+      b.textContent = wait ? '…' : on ? '■' : '▶';
+      b.title = wait ? 'Rendering this layer alone… click to cancel' : on ? 'Stop this layer' : 'Play this single layer alone';
+      b.classList.toggle('playing', on);
+    }
   }
   async function play() {
-    if (!R || !bufs.size) { await render(); if (!R || !bufs.size) return; }
     stopAudio(); cb.stopMain();
+    const my = layerSeq;
+    if (!R || !bufs.size) {
+      mixPending = true; drawTransport();
+      await render();
+      if (my !== layerSeq) return;                 // stopped while the first render ran
+      mixPending = false; drawTransport();
+      if (!R || !bufs.size) return;
+    }
     const ctx = await cb.ctx();
     if (ctx.state === 'suspended') await ctx.resume();
+    if (my !== layerSeq) return;                   // stopped while the audio context woke up
     const mon = ctx.createGain(), src = [], gains = new Map();
-    mon.connect(ctx.destination);
+    mon.connect(ctx.monitor || ctx.destination);
     const at = ctx.currentTime + 0.05;
     for (const [name, b] of bufs) {
       const s = ctx.createBufferSource(), g = ctx.createGain();
       s.buffer = b; s.loop = loop; s.connect(g); g.connect(mon); s.start(at); src.push(s); gains.set(name, g);
     }
-    if (src.length) src[0].onended = () => { if (nodes && nodes.src === src && !loop) stopAudio(); };
+    if (src.length) src[0].onended = () => { if (nodes && nodes.src === src) stopAudio(); };
     nodes = { src, gains, mon }; t0 = at; applyGains(); drawTransport(); tickHead();
   }
   function applyGains() {
@@ -248,6 +278,7 @@ export function createAmbienceDesigner(cb) {
   }
 
   function drawTransport() {
+    syncLayerBtns();
     if (!P) return;
     const durSel = h('select', { title: 'How long a preview the engine renders' }, ...[6, 12, 20, 30].map((d) => h('option', { value: d }, `${d} s`)));
     durSel.value = dur; durSel.addEventListener('change', () => { dur = +durSel.value; scheduleRender(10); });
@@ -258,10 +289,11 @@ export function createAmbienceDesigner(cb) {
     const monLbl = h('span', { class: 'sub mono' }, `${monitorDb == null ? '—' : (monitorDb >= 0 ? '+' : '') + monitorDb.toFixed(0)} dB${autoMon ? ' auto' : ''}`);
     monIn.addEventListener('input', () => { autoMon = false; monitorDb = +monIn.value; monLbl.textContent = `${monitorDb >= 0 ? '+' : ''}${monitorDb} dB`; applyGains(); });
     transport.replaceChildren(
-      h('button', { class: 'primary', disabled: !R && rendering || undefined, onclick: () => (nodes ? stopAudio() : play()) }, nodes ? '■ Stop' : '▶ Play'),
+      sounding() ? h('button', { class: 'primary playing', title: 'Stop everything this view is playing', onclick: stopAudio }, nodes && nodes.layer != null ? `■ Stop (${nodes.layer})` : layerPending != null ? `■ Stop (${layerPending}…)` : mixPending || filePending != null ? '■ Stop (rendering…)' : '■ Stop')
+        : h('button', { class: 'primary', disabled: !R && rendering || undefined, onclick: play }, '▶ Play'),
       h('button', { disabled: rendering || undefined, onclick: render, title: 'Render every part with the engine' }, rendering ? 'Rendering…' : stale ? '⟳ Render (changed)' : '⟳ Render'),
       check('auto', () => autoRender, (v) => { autoRender = v; if (v && stale) scheduleRender(10); }, { title: 'Render again shortly after each change (levels are heard at once either way)' }),
-      check('loop', () => loop, (v) => { loop = v; if (nodes) play(); }),
+      check('loop', () => loop, (v) => { loop = v; if (nodes) for (const n of nodes.src) n.loop = v; }),
       durSel, h('span', { class: 'sub' }, 'seed'), seedIn, h('button', { class: 'ds-x', title: 'Another seed: the same parts, other events', onclick: () => { seed = 1 + Math.floor(Math.random() * 9999); seedIn.value = seed; scheduleRender(10); } }, '🎲'),
       h('span', { class: 'grow' }), h('span', { class: 'sub' }, 'listening'), monIn, monLbl,
       R ? h('span', { class: 'sub mono', title: 'The bed as rendered (all parts summed), before the listening gain' }, `bed ${R.bed.rms_db} dB rms / ${R.bed.peak_db} dB peak`) : '');
@@ -367,7 +399,7 @@ export function createAmbienceDesigner(cb) {
       return h('div', { class: `ad-row${i === sel_ ? ' on' : ''}`, onclick: (e) => { if (e.target.closest('button,input')) return; sel_ = i; drawParts(); drawMap(); drawRight(); } },
         h('i', { class: 'ad-sw', style: `background:${colorOf(i)}` }),
         h('div', { class: 'ad-nm' }, h('b', {}, n), h('span', { class: 'sub' }, kindTxt)),
-        h('button', { class: 'ad-ms', title: 'Play this single layer alone', onclick: () => playLayer(i, n) }, '▶'),
+        h('button', { class: 'ad-ms', 'data-layer': n, title: 'Play this single layer alone', onclick: () => playLayer(i, n) }, '▶'),
         h('button', { class: `ad-ms${mutes.has(n) ? ' on' : ''}`, title: 'Mute', onclick: () => { mutes.has(n) ? mutes.delete(n) : mutes.add(n); applyGains(); drawParts(); drawMap(); } }, 'M'),
         h('button', { class: `ad-ms${solo === n ? ' on solo' : ''}`, title: 'Solo', onclick: () => { solo = solo === n ? null : n; applyGains(); drawParts(); drawMap(); } }, 'S'),
         g, gl, wave,
@@ -377,6 +409,7 @@ export function createAmbienceDesigner(cb) {
           h('button', { class: 'ds-x', title: 'Duplicate', onclick: () => { const c = clone(it); c.name = `${n}_copy`; list.splice(i + 1, 0, c); sel_ = i + 1; changed({ redraw: true }); } }, '⧉'),
           h('button', { class: 'ds-x', title: 'Remove this part', onclick: async () => { const ok = await choose('Remove part', `Remove "${n}" from this ambience?`, [{ label: 'Cancel', value: false }, { label: 'Remove', value: true, danger: true }]); if (ok) { list.splice(i, 1); sel_ = Math.max(0, Math.min(sel_, list.length - 1)); changed({ redraw: true }); } } }, '×')));
     }), list.length ? '' : h('div', { class: 'sub' }, 'No parts yet: add one above.'));
+    syncLayerBtns();
   }
   function drawWave(c, b, col) {
     const r = c.getBoundingClientRect(); if (!r.width) return;
@@ -472,13 +505,28 @@ export function createAmbienceDesigner(cb) {
 
   // the recordings a layer or a source plays: where they come from (required), the files, a drop zone
   let filePlaying = null;
+  function syncFileBtns() {
+    for (const b of el.querySelectorAll('button[data-file]')) {
+      const wait = filePending === b.dataset.file, on = wait || !!(filePlaying && filePlaying.file === b.dataset.file);
+      b.textContent = wait ? '…' : on ? '■' : '▶'; b.title = wait ? 'Loading this file… click to cancel' : on ? 'Stop this file' : 'Hear this file as it is'; b.classList.toggle('playing', on);
+    }
+  }
   async function hearFile(f) {
+    if (filePending === f || (filePlaying && filePlaying.file === f)) { stopAudio(); return; }
+    stopAudio(); cb.stopMain();
+    const my = layerSeq;
+    filePending = f; drawTransport(); syncFileBtns();
     try {
-      if (filePlaying) { try { filePlaying.stop(); } catch { /* already ended */ } filePlaying = null; }
       const ctx = await cb.ctx(), buf = await ctx.decodeAudioData(await api.ambience.sound(cb.pid(), f));
-      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); filePlaying = s;
-      s.onended = () => { if (filePlaying === s) filePlaying = null; };
-    } catch (e) { cb.toast(e.message, true); }
+      if (ctx.state === 'suspended') await ctx.resume();
+      if (my !== layerSeq) return;
+      filePending = null;
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start(); s.file = f; filePlaying = s;
+      s.onended = () => { if (filePlaying === s) { filePlaying = null; drawTransport(); syncFileBtns(); } };
+      drawTransport(); syncFileBtns();
+    } catch (e) { if (my === layerSeq) cb.toast(e.message, true); } finally {
+      if (my === layerSeq && filePending === f) { filePending = null; drawTransport(); syncFileBtns(); }
+    }
   }
   function recordingsBox(it, hint) {
     it.files = Array.isArray(it.files) ? it.files : [];
@@ -490,7 +538,7 @@ export function createAmbienceDesigner(cb) {
       return i;
     };
     const rows = it.files.map((f, i) => h('div', { class: 'sx-row sx-file' },
-      h('button', { class: 'ds-x', title: 'Hear this file as it is', onclick: () => hearFile(f) }, '▶'),
+      h('button', { class: `ds-x${filePlaying && filePlaying.file === f ? ' playing' : ''}`, 'data-file': f, title: filePlaying && filePlaying.file === f ? 'Stop this file' : 'Hear this file as it is', onclick: () => hearFile(f) }, filePlaying && filePlaying.file === f ? '■' : '▶'),
       h('span', { class: 'sub', title: f }, f.split('/').pop()), h('span', { class: 'grow' }),
       h('button', { class: 'ds-x', title: 'Take this file out (it stays in the project)', onclick: () => { it.files.splice(i, 1); chR(); } }, '✕')));
     const pick = h('input', { type: 'file', accept: '.wav,.wave,.flac,.aif,.aiff,.ogg,audio/*', multiple: true, hidden: true });

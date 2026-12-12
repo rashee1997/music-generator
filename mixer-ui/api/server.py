@@ -17,13 +17,17 @@ loopback origins (a page served by another local static server); any other origi
 
 Routes
   GET  /api/projects                       [{id, name, path, source, title, tracks, has_stems, has_telemetry}]
+  GET  /api/startup                        {opened_id, engine: {ok, messages}}: an out-of-date Rust or WASM build
+                                              (scripts/engine_build_check.py), so the page can say renders run slower
   POST /api/open                           {path}: open a project folder, or add a folder of projects as a scan root
   POST /api/project/<p>/forget             drop a project from the recent list (nothing on disk is touched)
   GET  /api/project/<p>[?score=<file>]     the session the page edits (session.session); scores[] lists the choices
   GET  /api/project/<p>/stem/<track>.wav   a stage-4 stem (pre mix bus: no staging, EQ, fx, placement or room)
   GET  /api/project/<p>/telemetry          stems/telemetry.json (404 until computed)
   POST /api/project/<p>/telemetry          (re)compute it (scripts/stem_telemetry.py)
-  POST /api/project/<p>/save               write the edits into the project's presets (edits.save; dry_run: plan only; score)
+  GET  /api/project/<p>/version            {version}: the scores' and presets' token a save sends back as base_version
+  POST /api/project/<p>/save               write the edits into the project's presets (edits.save; dry_run: plan only; score;
+                                              base_version/force). 200 a plan or a save, 409 {conflict}, 400 refused
   POST /api/project/<p>/render             start pipeline.py on the project's score; returns the job
   GET  /api/jobs/<id>                      {state, returncode, log}
   GET  /api/fx-library                     the effect library and the shipped chain presets
@@ -113,7 +117,29 @@ import session  # noqa: E402
 
 LOOPBACK = re.compile(r'^https?://(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$')
 WEB = {'dir': common.WEB_DIR}
+# Host names a request may name (DNS rebinding: a page on another domain that resolves to 127.0.0.1 sends its own name)
+HOSTS = {'127.0.0.1', 'localhost', '[::1]', '::1'}
+# POST actions on /api/project/<p>/... that only read the project (auditions, checks, previews): every other one changes
+# files and runs under the project's write lock (common.project_lock), so two of them never interleave.
+READ_ACTIONS = {'forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
+                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject'}
 
+
+
+_ENGINE_STATUS = None
+
+
+def _engine_status():
+    """Whether the compiled engine matches its source, asked once per server (an import and two file reads)."""
+    global _ENGINE_STATUS
+    if _ENGINE_STATUS is None:
+        try:
+            import engine_build_check
+            st = engine_build_check.status()
+            _ENGINE_STATUS = dict(ok=st['ok'], messages=st['messages'])
+        except Exception as exc:                       # never let a status probe break startup
+            _ENGINE_STATUS = dict(ok=True, messages=[], error=str(exc))
+    return _ENGINE_STATUS
 
 class Handler(BaseHTTPRequestHandler):
     server_version = 'MixerAPI/1'
@@ -125,6 +151,16 @@ class Handler(BaseHTTPRequestHandler):
     def _origin_ok(self):
         o = self.headers.get('Origin')
         return (not o) or bool(LOOPBACK.match(o))
+
+    def _host_ok(self):
+        h = (self.headers.get('Host') or '').strip().lower()
+        if not h:
+            return True                                  # HTTP/1.0 clients (curl -0) send none
+        if h.startswith('['):                            # [::1] or [::1]:8765
+            name = h[:h.index(']') + 1] if ']' in h else h
+        else:                                            # name or name:port (a bare IPv6 address has several colons)
+            name = h.split(':', 1)[0] if h.count(':') <= 1 else h
+        return name in HOSTS
 
     def _send(self, code, body, ctype='application/json; charset=utf-8', headers=None):
         data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body, default=str).encode('utf-8')
@@ -180,20 +216,41 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', o)
             self.send_header('Vary', 'Origin')
 
-    def _body(self):
-        n = int(self.headers.get('Content-Length') or 0)
-        if n > 8 * 1024 * 1024:
+    def _length(self, limit):
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            raise ValueError('Content-Length is not a number')
+        if n < 0:
+            raise ValueError('Content-Length is negative')
+        if n > limit:
             raise ValueError('request too large')
+        return n
+
+    def _body(self):
+        n = self._length(8 * 1024 * 1024)
         raw = self.rfile.read(n) if n else b'{}'
-        return json.loads(raw.decode('utf-8') or '{}')
+        try:
+            body = json.loads(raw.decode('utf-8') or '{}')
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f'the request body is not JSON ({exc})')
+        if not isinstance(body, dict):
+            raise ValueError('the request body must be a JSON object')
+        return body
 
     def _guard(self, fn):
         try:
+            if not self._host_ok():
+                return self._send(403, {'error': 'unknown Host (the mixer answers loopback names only)'})
             if not self._origin_ok():
                 return self._send(403, {'error': 'cross-origin request refused (loopback origins only)'})
             return fn()
         except KeyError as exc:
-            return self._send(404, {'error': exc.args[0] if exc.args else str(exc)})
+            msg = exc.args[0] if exc.args else ''
+            if isinstance(msg, str) and ' ' in msg:     # a deliberate "no such ..." of the API
+                return self._send(404, {'error': msg})
+            traceback.print_exc()                       # a missing key in a payload or a file: a bug, not a missing thing
+            return self._send(500, {'error': f'missing key {msg!r} (a malformed request or file)'})
         except ValueError as exc:
             return self._send(400, {'error': str(exc)})
         except Exception as exc:
@@ -201,7 +258,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(500, {'error': f'{type(exc).__name__}: {exc}'})
 
     def do_OPTIONS(self):
-        if not self._origin_ok():
+        if not self._host_ok() or not self._origin_ok():
             return self._send(403, {'error': 'cross-origin request refused'})
         self.send_response(204)
         o = self.headers.get('Origin')
@@ -219,20 +276,29 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'upload':
-            return self._guard(lambda: self._upload(parts[2]))
+            return self._guard(lambda: self._locked(parts[2], self._upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['midi', 'inspect']:
             return self._guard(lambda: self._midi_in(parts[2]))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sfx', 'upload']:
-            return self._guard(lambda: self._sfx_upload(parts[2]))
+            return self._guard(lambda: self._locked(parts[2], self._sfx_upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['ambience', 'upload']:
-            return self._guard(lambda: self._amb_upload(parts[2]))
-        self._guard(lambda: self._post(parts, self._body()))
+            return self._guard(lambda: self._locked(parts[2], self._amb_upload))
+        self._guard(lambda: self._post_locked(parts))
+
+    def _post_locked(self, parts):
+        body = self._body()
+        if len(parts) >= 4 and parts[:2] == ['api', 'project'] and parts[-1] not in READ_ACTIONS:
+            with common.project_lock(projects.project_dir(parts[2])):
+                return self._post(parts, body)
+        return self._post(parts, body)
+
+    def _locked(self, pid, fn):
+        with common.project_lock(projects.project_dir(pid)):
+            return fn(pid)
 
     def _upload(self, pid):
         """A recorded file as the raw request body; its name, role, start and licence in the query (uploads.py)."""
-        n = int(self.headers.get('Content-Length') or 0)
-        if n > uploads.MAX_BYTES:
-            raise ValueError('the file is too large')
+        n = self._length(uploads.MAX_BYTES)
         data = self.rfile.read(n) if n else b''
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         res = uploads.add_recording(pid, data, q)
@@ -240,27 +306,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def _sfx_upload(self, pid):
         """A sound for a recorded effect as the raw body; the effect, file name, source and licence in the query."""
-        n = int(self.headers.get('Content-Length') or 0)
-        if n > sfxdesign.MAX_UPLOAD:
-            raise ValueError('the file is too large')
+        n = self._length(sfxdesign.MAX_UPLOAD)
         data = self.rfile.read(n) if n else b''
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, sfxdesign.upload(pid, data, q))
 
     def _amb_upload(self, pid):
         """A recording for an ambience or a biome as the raw body; the environment, file name, source and licence in the query."""
-        n = int(self.headers.get('Content-Length') or 0)
-        if n > ambience.MAX_UPLOAD:
-            raise ValueError('the file is too large')
+        n = self._length(ambience.MAX_UPLOAD)
         data = self.rfile.read(n) if n else b''
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, ambience.upload(pid, data, q))
 
     def _midi_in(self, pid):
         """A MIDI file as the raw request body (transfer.midi_inspect); its file name in ?filename=."""
-        n = int(self.headers.get('Content-Length') or 0)
-        if n > transfer.MAX_MIDI:
-            raise ValueError('the MIDI file is too large')
+        n = self._length(transfer.MAX_MIDI)
         data = self.rfile.read(n) if n else b''
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, transfer.midi_inspect(pid, data, q.get('filename', '')))
@@ -274,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts[1:] == ['projects']:
                 return self._send(200, projects.list_projects())
             if parts[1:] == ['startup']:
-                return self._send(200, dict(opened_id=projects.opened_id()))
+                return self._send(200, dict(opened_id=projects.opened_id(), engine=_engine_status()))
             if parts[1:] == ['fx-library']:
                 return self._send(200, session._fx_library())
             if parts[1:] == ['layouts']:
@@ -298,6 +358,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, designer.rooms(parts[2]))
             if parts[3:] == ['design', 'catalog'] and parts[1] == 'project':
                 return self._send(200, designer.catalog(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'version':
+                return self._send(200, dict(version=common.project_version(projects.project_dir(parts[2]))))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'versions':
                 return self._send(200, jobs.list_versions(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'gate':
@@ -429,7 +491,8 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'check':
                 return self._send(200, presetlib.check(pid, body))
             if act == 'save':
-                return self._send(200, presetlib.save(pid, body))
+                res = presetlib.save(pid, body)
+                return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
             if act == 'preview':
                 wav, meta = presetlib.preview(pid, body)
                 return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})
@@ -444,7 +507,10 @@ class Handler(BaseHTTPRequestHandler):
             if action == 'forget':
                 return self._send(200, projects.forget(pid))
             if action == 'save':
-                return self._send(200, edits.save(pid, body))
+                res = edits.save(pid, body)
+                # a dry run is a plan (its problems are its content); a conflict is 409; a refused save is 400
+                code = 409 if res.get('conflict') else 200 if res['ok'] or res.get('dry_run') else 400
+                return self._send(code, res if code == 200 else dict(res, error='; '.join(res['problems'])))
             if action == 'render':
                 return self._send(202, dict(jobs.start_render(pid, body), log=[]))
             if action == 'telemetry':
@@ -452,7 +518,7 @@ class Handler(BaseHTTPRequestHandler):
             if action == 'dawproject':
                 return self._send(200, jobs.export_dawproject(pid, body))
             if action == 'sidecar':
-                return self._send(200, jobs.save_sidecar(pid, body.get('kind', ''), body.get('data', {})))
+                return self._send(200, jobs.save_sidecar(pid, body.get('kind', ''), body.get('data', {}), body.get('seq')))
             if action == 'versions':
                 return self._send(200, jobs.list_versions(pid))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'versions':
@@ -503,6 +569,11 @@ def main(argv=None):
             projects.open_path(d)
         except (KeyError, ValueError) as exc:
             print(f'[mixer-api] --open {d}: {exc}')
+    if a.host not in ('0.0.0.0', '::', ''):              # a specific --host address names itself; a wildcard bind
+        HOSTS.add(a.host.lower())                        # names nothing, and the API has no authentication for it
+    else:
+        print('[mixer-api] warning: bound to every interface; the API has no authentication, so only loopback Host '
+              'names are answered', file=sys.stderr)
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     def _prewarm():
         with common.ENGINE_LOCK:

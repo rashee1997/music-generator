@@ -557,7 +557,7 @@ export function createRoomDesigner(cb) {
         auditionCache.set(cacheKey, buf);
       }
       if (my !== hearSeq) return;
-      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start(); playing = s;
       s.onended = () => { if (playing === s) playing = null; };
       hearInfo.textContent = `${savedOne ? 'the saved room' : focusScene != null ? `scene ${focusScene + 1}` : 'this room'} · ${buf.duration.toFixed(1)} s`;
     } catch (e) { if (my === hearSeq) { hearInfo.textContent = ''; cb.toast(e.message, true); } }
@@ -575,7 +575,7 @@ export function createRoomDesigner(cb) {
       await cb.onSaved({ space: P.name, use: useInScore });
       return true;
     } catch (e) {
-      if (/exists in this project/.test(e.message)) {
+      if ((e.data && e.data.exists) || /exists in this project/.test(e.message)) {
         const ok = await choose('Replace the room?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]);
         return ok ? save(true) : false;
       }

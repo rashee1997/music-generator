@@ -18,7 +18,7 @@ import re
 import shutil
 import tempfile
 
-from common import ENGINE_LOCK, _load_json, _show, _write_json, backup
+from common import ENGINE_LOCK, _load_json, _show, write_all
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{0,47}$')
@@ -176,10 +176,21 @@ def save(pid, body):
         if cur is not None and _origin(cur, pdir) == 'shipped':
             raise ValueError('a shipped fx chain is a starting point: save it under a name of this project (AGENTS.md section 1)')
     probs = check(pid, dict(kind=kind, name=name, preset=preset))['problems']
+    if probs and not body.get('force'):
+        return dict(ok=False, can_force=True, problems=probs)
     path = os.path.join(pdir, 'presets', _kind_dir(kind), name + '.json')
+    if not body.get('overwrite'):
+        if os.path.exists(path) and src != name:
+            return dict(ok=False, exists=True,
+                        problems=[f'presets/{_kind_dir(kind)}/{name}.json exists in this project: replace it?'])
+        if not os.path.exists(path) and src != name:   # opened as this shipped preset: its project copy is the point
+            cur = _with(pdir, lambda: presets.load(kind).get(name))
+            if cur is not None and _origin(cur, pdir) == 'shipped':
+                return dict(ok=False, exists=True, shadows=True,
+                            problems=[f'"{name}" is a shipped {kind} preset: saving it here makes a project override, and '
+                                      'every part of this project that plays it changes'])
     with ENGINE_LOCK:
-        saved = backup(pdir, [path])
-        _write_json(path, dict(_clean(preset), name=name))
+        saved = write_all(pdir, {path: dict(_clean(preset), name=name)})
     return dict(ok=True, kind=kind, name=name, file=_show(path, pdir).replace('\\', '/'), backup=saved, problems=probs)
 
 
