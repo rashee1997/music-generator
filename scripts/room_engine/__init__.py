@@ -18,4 +18,10 @@
     materials.py   absorption (angle-dependent) and scattering from how a surface is built
     geometry.py    convex rooms of any shape, a material per face
     tracer.py      stochastic rays + diffuse rain (Rust hot path): energy per band, time and direction
+    ism.py         image sources for any convex room, angle-dependent absorption per bounce (Rust hot path)
+    late.py        the late field shaped by the traced decay; coupled volumes; surreal physics layers
+    outdoor.py     ground impedance, refraction, turbulence and distant reflectors: outdoor.apply(x, sr, cfg)
+
+spatial_hrtf/room.py hands any geometry with `engine: "physical"` (or a non-box shape, `physics`, `coupled`) here;
+see references/spatial/room-engine.md.
 """
