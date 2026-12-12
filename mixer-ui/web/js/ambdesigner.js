@@ -145,7 +145,7 @@ export function createAmbienceDesigner(cb) {
       if (my !== layerSeq) return;
       if (namesList()[i] !== n) { cb.toast(`"${n}" changed while it rendered: click ▶ again`, true); return; }
       const mon = ctx.createGain(), s = ctx.createBufferSource();
-      mon.gain.value = undb(monitorDb ?? 0); mon.connect(ctx.destination);
+      mon.gain.value = undb(monitorDb ?? 0); mon.connect(ctx.monitor || ctx.destination);
       s.buffer = b; s.loop = loop; s.connect(mon);
       const at = ctx.currentTime + 0.03; s.start(at);
       s.onended = () => { if (nodes && nodes.src[0] === s) stopAudio(); };
@@ -188,7 +188,7 @@ export function createAmbienceDesigner(cb) {
     if (ctx.state === 'suspended') await ctx.resume();
     if (my !== layerSeq) return;                   // stopped while the audio context woke up
     const mon = ctx.createGain(), src = [], gains = new Map();
-    mon.connect(ctx.destination);
+    mon.connect(ctx.monitor || ctx.destination);
     const at = ctx.currentTime + 0.05;
     for (const [name, b] of bufs) {
       const s = ctx.createBufferSource(), g = ctx.createGain();
@@ -521,7 +521,7 @@ export function createAmbienceDesigner(cb) {
       if (ctx.state === 'suspended') await ctx.resume();
       if (my !== layerSeq) return;
       filePending = null;
-      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); s.file = f; filePlaying = s;
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start(); s.file = f; filePlaying = s;
       s.onended = () => { if (filePlaying === s) { filePlaying = null; drawTransport(); syncFileBtns(); } };
       drawTransport(); syncFileBtns();
     } catch (e) { if (my === layerSeq) cb.toast(e.message, true); } finally {

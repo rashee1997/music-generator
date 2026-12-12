@@ -113,7 +113,7 @@ export function createComposeView(cb) {
     const buf = await ctx.decodeAudioData(ab.slice(0));
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.connect(ctx.destination);
+    src.connect(ctx.monitor || ctx.destination);
     src.onended = () => { if (playing === src) playing = null; };
     src.start();
     playing = src;
