@@ -867,3 +867,16 @@ button.primary.playing { background: #3a2230; border-color: var(--bad); color: #
 .tf-knobs .tf-knob > .ds-x { position: absolute; top: -4px; right: -2px; padding: 0 3px; font-size: 10px; opacity: 0; } .tf-knobs .tf-knob:hover > .ds-x { opacity: .8; }
 .tf-knobs .tf-sub > summary { margin-top: 2px; }
 .pv-kn { display: inline-flex; vertical-align: top; margin: 4px 4px 2px 0; position: relative; } .pv-kn .pv-own { position: absolute; top: 0; right: 4px; }
+/* mechform.js: physical-scene events, moving parameters and motion (SFX and ambience designers) */
+.mf-events { display: flex; flex-direction: column; gap: 6px; }
+.mf-ev { border: 1px solid #262c44; border-radius: 6px; padding: 6px 8px; background: #141a2c; }
+.mf-doc { margin: 2px 0 4px; font-size: 11px; }
+.mf-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 3px 0; }
+.mf-ctl { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.mf-k { min-width: 84px; font-weight: 600; font-size: 12px; }
+.mf-num { width: 72px; }
+.mf-curve { width: 200px; font-family: ui-monospace, monospace; font-size: 11px; }
+.mf-log { font-size: 11px; display: inline-flex; align-items: center; gap: 2px; }
+.mf-spark { background: #10142a; border-radius: 3px; vertical-align: middle; }
+.mf-add { align-self: flex-start; margin-top: 2px; }
+.mf-motion { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }

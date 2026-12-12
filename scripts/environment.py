@@ -829,7 +829,7 @@ def decorrelate(mono, sr=SR, seed=0, stages=32, f_lo=100.0, f_hi=16000.0, r_hi=0
     keep 0.985 and event layers (calls, syllables, bubbles) use a lower r_hi such as 0.86 (see EVENT_RADIUS).
     """
     centres = auditory.erb_centres(f_lo, f_hi, stages)
-    chans = []
+    tables = []
     for ch in (0, 1):
         r = np.random.default_rng(seed * 2 + ch)
         sos = []
@@ -838,8 +838,11 @@ def decorrelate(mono, sr=SR, seed=0, stages=32, f_lo=100.0, f_hi=16000.0, r_hi=0
             rad = float(r.uniform(r_hi - 0.085, r_hi))
             c = -2.0 * rad * np.cos(w)
             sos.append([rad * rad, c, 1.0, 1.0, c, rad * rad])
-        chans.append(signal.sosfilt(np.array(sos), mono))
-    return np.stack(chans, axis=1).astype(np.float32)
+        tables.append(np.array(sos))
+    # kernels.sos_cascade is scipy's sosfilt with subnormal state flushed: a high-radius chain on a sparse layer
+    # decays into subnormals, which made this one call most of an ambience render (4.6 of 5.2 s, amazon_rainforest)
+    from phys_core import kernels
+    return kernels.sos_cascade(np.asarray(mono, np.float64), tables).astype(np.float32)
 
 
 def _pan_stereo(mono, pan_val):

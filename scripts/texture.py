@@ -352,15 +352,12 @@ def fdn(x, sr=SR, rt60_s=3.0, hf_ratio=0.5, size=1.0, predelay_ms=20.0, diffusio
     pre = int(float(predelay_ms) * 1e-3 * sr)
     x = np.concatenate([np.zeros((pre, 2)), x])[:n]
     g_ap = float(np.clip(diffusion, 0.0, 0.85))
+    from phys_core import kernels
     if g_ap > 0:
         for m in (int(0.0047 * sr), int(0.0113 * sr)):       # 4.7 / 11.3 ms: short, incommensurate (starting values)
-            b = np.zeros(m + 1)
-            b[0], b[-1] = -g_ap, 1.0
-            a = np.zeros(m + 1)
-            a[0], a[-1] = 1.0, -g_ap
-            x = signal.lfilter(b, a, x, axis=0)
+            x = kernels.schroeder_ap(x, m, g_ap)
     d = _delays(size, sr)
-    N, B = 8, min(d)
+    N = 8
     H = _hadamard8()
     t60 = max(0.05, float(rt60_s))
     alpha = float(np.clip(hf_ratio, 0.05, 1.0))
@@ -369,21 +366,8 @@ def fdn(x, sr=SR, rt60_s=3.0, hf_ratio=0.5, size=1.0, predelay_ms=20.0, diffusio
     p = np.clip(p, 0.0, 0.999)
     b_in = np.array([[1, 1], [1, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]], np.float64) * 0.5
     c_out = np.array([[1, 1], [1, -1], [-1, 1], [1, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]], np.float64) / math.sqrt(N)
-    lines = [np.zeros(n + m + B) for m in d]
-    zi = np.zeros(N)
-    y = np.zeros((n, 2))
-    for t0 in range(0, n, B):
-        L = min(B, n - t0)
-        o = np.empty((N, L))
-        for i in range(N):
-            seg = lines[i][t0:t0 + L]
-            # H_i(z) = g (1 - p) / (1 - p z^-1)
-            o[i], zf = signal.lfilter([g[i] * (1.0 - p[i])], [1.0, -p[i]], seg, zi=[zi[i]])
-            zi[i] = zf[0]
-        y[t0:t0 + L] = o.T @ c_out
-        w = H @ o + b_in @ x[t0:t0 + L].T
-        for i in range(N):
-            lines[i][t0 + d[i]:t0 + d[i] + L] += w[i]
+    # the loop itself (kernels.fdn8): per sample in Rust, or in exact blocks of the shortest delay in numpy
+    y = kernels.fdn8(x, list(d), g, p, b_in, c_out, H)
     return y
 
 

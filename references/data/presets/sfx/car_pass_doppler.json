@@ -1,0 +1,40 @@
+{
+  "name": "car_pass_doppler",
+  "character": "A six-cylinder car passing at 100 km/h, 6 m away: the engine order drops in pitch as it passes and the far side loses its top end.",
+  "seconds": 8.0,
+  "scene": {
+    "seconds": 8.0,
+    "motion": {
+      "pass_by": {
+        "speed_m_s": 28.0,
+        "closest_m": 6.0,
+        "at_s": 4.0
+      }
+    },
+    "timeline": [
+      {
+        "interaction": "engine",
+        "rpm": {
+          "curve": [
+            [
+              0,
+              3100
+            ],
+            [
+              8,
+              3300
+            ]
+          ],
+          "ou": {
+            "sigma": 40,
+            "tau_s": 0.5
+          }
+        },
+        "load": 0.55,
+        "cylinders": 6,
+        "exhaust_length_m": 2.2
+      }
+    ]
+  },
+  "note": "Engine: firing-pulse train rpm/60 x cyl/2 through quarter-wave exhaust modes (Doerfler & Wyse 2026 pulse-train-resonator view). Motion: emission-time read (true Doppler), 1/r and per-distance air absorption (phys_core/motion.py)."
+}

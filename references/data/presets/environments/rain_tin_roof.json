@@ -1,0 +1,91 @@
+{
+  "name": "rain_tin_roof",
+  "description": "Rain on a thin steel roof overhead, with the run-off splashing into a water butt to the right.",
+  "character": "Steady rain that thickens and eases: every drop a contact into the sheet's modes, the butt full of small bubbles.",
+  "scene_layers": [
+    {
+      "name": "roof",
+      "gain_db": 0.0,
+      "scene": {
+        "objects": {
+          "roof": {
+            "material": "steel",
+            "geometry": {
+              "shape": "plate",
+              "length_m": 1.2,
+              "thickness_m": 0.0006
+            }
+          }
+        },
+        "timeline": [
+          {
+            "interaction": "rain",
+            "target": "roof",
+            "liquid": false,
+            "area_m2": 0.6,
+            "rate_mm_h": {
+              "curve": [
+                [
+                  0,
+                  6
+                ],
+                [
+                  20,
+                  18
+                ],
+                [
+                  40,
+                  4
+                ],
+                [
+                  60,
+                  10
+                ]
+              ],
+              "ou": {
+                "sigma": 2,
+                "tau_s": 6
+              },
+              "min": 0.5
+            }
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -24
+        }
+      }
+    },
+    {
+      "name": "butt",
+      "gain_db": -6.0,
+      "spatial": {
+        "azimuth": 55
+      },
+      "scene": {
+        "timeline": [
+          {
+            "interaction": "bubbles",
+            "rate_hz": {
+              "ou": {
+                "mean": 90,
+                "sigma": 30,
+                "tau_s": 4
+              },
+              "min": 5
+            },
+            "radius_mm": {
+              "median": 2.5,
+              "sigma": 0.5
+            }
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -30
+        }
+      }
+    }
+  ],
+  "note": "Drops: Marshall-Palmer sizes and 3.778 D^0.67 m/s fall speed, Hertzian contact into the plate (van den Doel, Kry & Pai 2001). Bubbles: Minnaert pitch, van den Doel (2005) damping. Rates are starting values."
+}

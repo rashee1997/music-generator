@@ -1,0 +1,68 @@
+{
+  "name": "bubbling_stream",
+  "description": "A shallow stream over stones, close on the left, with a deeper pour further right.",
+  "character": "Dense small bubbles with their rising pitch, a slower deeper burble beyond.",
+  "scene_layers": [
+    {
+      "name": "riffle",
+      "gain_db": 0.0,
+      "spatial": {
+        "azimuth": -35
+      },
+      "scene": {
+        "timeline": [
+          {
+            "interaction": "bubbles",
+            "rate_hz": {
+              "ou": {
+                "mean": 320,
+                "sigma": 60,
+                "tau_s": 2
+              },
+              "min": 40
+            },
+            "radius_mm": {
+              "median": 1.2,
+              "sigma": 0.6
+            }
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -26
+        }
+      }
+    },
+    {
+      "name": "pour",
+      "gain_db": -5.0,
+      "spatial": {
+        "azimuth": 40
+      },
+      "scene": {
+        "timeline": [
+          {
+            "interaction": "bubbles",
+            "rate_hz": {
+              "ou": {
+                "mean": 70,
+                "sigma": 25,
+                "tau_s": 3
+              },
+              "min": 10
+            },
+            "radius_mm": {
+              "median": 4.0,
+              "sigma": 0.5
+            }
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -30
+        }
+      }
+    }
+  ],
+  "note": "Stochastic bubble model of liquid sound (van den Doel, ACM TAP 2005): Minnaert pitch, damping 0.13/r + 0.0072 r^-1.5, pitch rise xi = 0.1. Rates and radii are starting values; fit them to a recording when one exists."
+}

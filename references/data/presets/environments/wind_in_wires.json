@@ -1,0 +1,35 @@
+{
+  "name": "wind_in_wires",
+  "description": "Gusty wind singing in overhead wires, with the broadband rush around them.",
+  "character": "Several wires whistling at their Strouhal pitches, which climb and fall with each gust.",
+  "scene_layers": [
+    {
+      "name": "wires",
+      "gain_db": 0.0,
+      "scene": {
+        "timeline": [
+          {
+            "interaction": "aeolian",
+            "diameter_m": 0.005,
+            "length_m": 20.0,
+            "count": 4,
+            "spread": 0.2,
+            "speed_m_s": {
+              "ou": {
+                "mean": 11,
+                "sigma": 3.5,
+                "tau_s": 4
+              },
+              "min": 2
+            }
+          }
+        ],
+        "calibration": {
+          "normalize": "rms",
+          "level_db": -28
+        }
+      }
+    }
+  ],
+  "note": "Aeolian tone f = St(Re) u / d with St from biome.physics.strouhal, dipole pressure ~ u^3 (Selfridge et al., AES 141, 2016); gusts as an Ornstein-Uhlenbeck speed. Wire sizes and the gust statistics are starting values."
+}
