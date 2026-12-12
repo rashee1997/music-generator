@@ -6,7 +6,7 @@ import threading
 import time
 import uuid
 
-from common import ENGINE_LOCK, ROOT, SCRIPTS, _show
+from common import ENGINE_LOCK, ROOT, SCRIPTS, _show, _write_json, backup, project_lock
 from projects import pick_score, project_dir
 
 JOBS = {}
@@ -169,15 +169,32 @@ def version_audio_path(pid, filename):
     return target
 
 
-def save_sidecar(pid, kind, data):
-    import json
+_SIDECAR_SEQ = {}          # (project folder, kind) -> the newest page sequence number written
+
+
+def save_sidecar(pid, kind, data, seq=None):
+    """automation.json / clip_fades.json, written whole (atomically) as the page holds them. The page numbers its posts:
+    one older than the last written (a slow request overtaken by a newer one) is dropped, never written over it.
+    The first write of a page session backs up the file it replaces."""
     pdir = project_dir(pid)
     if kind not in ('automation', 'clip_fades'):
         raise ValueError('unknown sidecar')
     if not isinstance(data, dict):
         raise ValueError('sidecar data must be a JSON object')
     path = os.path.join(pdir, kind + '.json')
-    with ENGINE_LOCK:
-        with open(path, 'w', encoding='utf-8') as fh:
-            json.dump(data, fh, indent=2, ensure_ascii=False)
-    return dict(file=_show(path, pdir), ok=True, kind=kind)
+    key = (os.path.abspath(pdir), kind)
+    bshown = None
+    with project_lock(pdir):
+        if seq is not None:
+            try:
+                seq = (str(seq.get('page')), int(seq.get('n'))) if isinstance(seq, dict) else (None, int(seq))
+            except (TypeError, ValueError):
+                raise ValueError('seq is {page, n}')
+            last = _SIDECAR_SEQ.get(key)
+            if last and last[0] == seq[0] and seq[1] <= last[1]:
+                return dict(file=_show(path, pdir), ok=True, kind=kind, stale=True)
+            if not last or last[0] != seq[0]:
+                bshown = backup(pdir, [path])          # a new page session: keep what was there before it
+            _SIDECAR_SEQ[key] = seq
+        _write_json(path, data)
+    return dict(file=_show(path, pdir), ok=True, kind=kind, backup=bshown)

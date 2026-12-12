@@ -1,0 +1,186 @@
+"""Mixer UI save API: saves never interleave or lose each other's changes, a stale page is refused, backups never share a
+folder, a multi-file save lands whole or not at all, settings the page does not edit are refused, two parts on one
+preset are reported, a broken file is never overwritten, sidecar posts that arrive late are dropped."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+API = os.path.join(ROOT, 'mixer-ui', 'api')
+SRC = os.path.join(ROOT, 'projects', 'redline_apex')
+SCORE = 'main_score.json'
+if API not in sys.path:
+    sys.path.insert(0, API)
+
+
+class Common(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_backup_folders_are_never_shared(self):
+        import common
+        a, b = common.backup_dir(self.tmp), common.backup_dir(self.tmp)
+        self.assertNotEqual(a, b)
+        self.assertTrue(os.path.isdir(a) and os.path.isdir(b))
+
+    def test_write_all_lands_whole_or_not_at_all(self):
+        import common
+        one, two = os.path.join(self.tmp, 'a.json'), os.path.join(self.tmp, 'b.json')
+        for p in (one, two):
+            with open(p, 'w') as fh:
+                json.dump({'v': 1}, fh)
+        real = os.replace
+        calls = []
+
+        def flaky(src, dst):
+            calls.append(dst)
+            if dst == two:
+                raise OSError('disk full')
+            return real(src, dst)
+        with mock.patch('common.os.replace', side_effect=flaky):
+            with self.assertRaises(OSError):
+                common.write_all(self.tmp, {one: {'v': 2}, two: {'v': 2}})
+        self.assertEqual(json.load(open(one)), {'v': 1})          # restored from the backup
+        self.assertEqual(json.load(open(two)), {'v': 1})
+        self.assertFalse([f for f in os.listdir(self.tmp) if f.endswith('.tmp')])
+
+    def test_a_broken_file_is_refused_not_overwritten(self):
+        import common
+        p = os.path.join(self.tmp, 'x.json')
+        with open(p, 'w') as fh:
+            fh.write('{broken')
+        with self.assertRaises(ValueError):
+            common.load_json_strict(p)
+        self.assertIsNone(common.load_json_strict(os.path.join(self.tmp, 'none.json')))
+
+
+@unittest.skipUnless(os.path.isdir(os.path.join(SRC, 'scores')), 'needs projects/redline_apex')
+class Save(unittest.TestCase):
+    def setUp(self):
+        import projects
+        self.tmp = tempfile.mkdtemp()
+        self.pdir = os.path.join(self.tmp, 'proj')
+        for d in ('scores', 'presets'):
+            shutil.copytree(os.path.join(SRC, d), os.path.join(self.pdir, d))
+        self.pid = projects.project_id(self.pdir)
+        projects.REGISTRY[self.pid] = self.pdir
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _save(self, **kw):
+        import edits
+        return edits.save(self.pid, dict(dict(score=SCORE), **kw))
+
+    def _gain(self, inst):
+        return json.load(open(os.path.join(self.pdir, 'presets', 'instruments', f'{inst}.json'))).get('gain_db')
+
+    def test_a_stale_page_is_refused_and_force_writes(self):
+        import common
+        v = common.project_version(self.pdir)
+        with open(os.path.join(self.pdir, 'scores', SCORE)) as fh:
+            score = json.load(fh)
+        score['bpm'] = (score.get('bpm') or 100) + 1
+        common._write_json(os.path.join(self.pdir, 'scores', SCORE), score)    # another tab saved
+        r = self._save(base_version=v, tracks={'flute_melody': {'gain_db': -7.5}})
+        self.assertFalse(r['ok'])
+        self.assertTrue(r['conflict'])
+        self.assertNotEqual(self._gain('lead_flute'), -7.5)
+        r = self._save(base_version=v, force=True, tracks={'flute_melody': {'gain_db': -7.5}})
+        self.assertTrue(r['ok'], r)
+        self.assertEqual(self._gain('lead_flute'), -7.5)
+        self.assertTrue(r['backup'])
+
+    def test_concurrent_saves_both_land(self):
+        errs = []
+
+        def go(track, g):
+            try:
+                r = self._save(tracks={track: {'gain_db': g}})
+                if not r['ok']:
+                    errs.append(r['problems'])
+            except Exception as exc:              # noqa: BLE001
+                errs.append(exc)
+        ts = [threading.Thread(target=go, args=a) for a in (('flute_melody', -3.25), ('piano_chords', -4.75))] * 1
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join()
+        self.assertFalse(errs, errs)
+        self.assertEqual(self._gain('lead_flute'), -3.25)
+        self.assertEqual(self._gain('warm_piano'), -4.75)
+
+    def test_mix_settings_outside_the_panel_are_refused(self):
+        r = self._save(dry_run=True, mix_settings={'mastering': {'fx': [{'type': 'gain'}]}})
+        self.assertFalse(r['ok'])
+        r = self._save(dry_run=True, mix_settings={'nonsense': {'a': 1}})
+        self.assertFalse(r['ok'])
+        r = self._save(dry_run=True, mix_settings={'gain_staging': {'x': {'deep': {'er': 1}}}})
+        self.assertFalse(r['ok'])
+
+    def test_humanize_values_are_checked(self):
+        r = self._save(dry_run=True, tracks={'flute_melody': {'humanize_cfg': {'swing': 3}}})
+        self.assertFalse(r['ok'])
+        r = self._save(dry_run=True, tracks={'flute_melody': {'humanize_cfg': {'ensemble': {'players': 1}}}})
+        self.assertFalse(r['ok'])
+        r = self._save(dry_run=True, tracks={'flute_melody': {'humanize_cfg': {'swing': 0.6, 'coupling': True}}})
+        self.assertTrue(r['ok'], r)
+
+    def test_two_parts_on_one_preset(self):
+        import common
+        path = os.path.join(self.pdir, 'scores', SCORE)
+        score = json.load(open(path))
+        twin = json.loads(json.dumps(next(t for t in score['tracks'] if t['name'] == 'flute_melody')))
+        twin['name'] = 'flute_twin'
+        score['tracks'].append(twin)
+        common._write_json(path, score)
+        r = self._save(dry_run=True, tracks={'flute_melody': {'gain_db': -6}})
+        self.assertTrue(r['ok'], r)
+        self.assertTrue(any('flute_twin' in w for w in r['warnings']), r['warnings'])
+        r = self._save(dry_run=True, tracks={'flute_melody': {'gain_db': -6}, 'flute_twin': {'gain_db': -2}})
+        self.assertFalse(r['ok'])
+
+    def test_a_broken_mix_preset_is_not_overwritten(self):
+        mix = os.path.join(self.pdir, 'presets', 'mix', 'redline_apex_mix.json')
+        with open(mix, 'w') as fh:
+            fh.write('{oops')
+        with self.assertRaises(ValueError):
+            self._save(tracks={'flute_melody': {'eq_mix': [{'type': 'peak', 'f': 1000, 'gain': 2, 'q': 1}]}})
+        self.assertEqual(open(mix).read(), '{oops')
+
+
+class Sidecar(unittest.TestCase):
+    def setUp(self):
+        import projects
+        self.tmp = tempfile.mkdtemp()
+        self.pdir = os.path.join(self.tmp, 'proj')
+        os.makedirs(os.path.join(self.pdir, 'scores'))
+        with open(os.path.join(self.pdir, 'scores', 's.json'), 'w') as fh:
+            json.dump(dict(bpm=96, tracks=[]), fh)
+        self.pid = projects.project_id(self.pdir)
+        projects.REGISTRY[self.pid] = self.pdir
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_an_older_post_never_overwrites_a_newer_one(self):
+        import jobs
+        jobs.save_sidecar(self.pid, 'automation', {'a': 2}, {'page': 'p1', 'n': 2})
+        r = jobs.save_sidecar(self.pid, 'automation', {'a': 1}, {'page': 'p1', 'n': 1})
+        self.assertTrue(r.get('stale'))
+        self.assertEqual(json.load(open(os.path.join(self.pdir, 'automation.json'))), {'a': 2})
+        r = jobs.save_sidecar(self.pid, 'automation', {'a': 3}, {'page': 'p2', 'n': 1})    # a new page session
+        self.assertTrue(r['backup'])
+        self.assertEqual(json.load(open(os.path.join(self.pdir, 'automation.json'))), {'a': 3})
+
+
+if __name__ == '__main__':
+    unittest.main()

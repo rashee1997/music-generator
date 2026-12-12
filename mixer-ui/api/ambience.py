@@ -24,7 +24,7 @@ import re
 import threading
 import uuid
 
-from common import _load_json, _show, _write_json, backup
+from common import _load_json, _show, load_json_strict, write_all
 from designer import _with_project
 from projects import pick_score, project_dir
 
@@ -289,7 +289,7 @@ def save(pid, body):
         score_path, _ = pick_score(pdir, body.get('score'))
         if not score_path:
             return dict(ok=False, problems=['the project has no score'])
-    score = _load_json(score_path, {}) if score_path else None
+    score = (load_json_strict(score_path, {}) or {}) if score_path else None
     note = ''
     if score is not None:
         tracks = score.setdefault('tracks', [])
@@ -309,10 +309,9 @@ def save(pid, body):
             tracks.append(dict(name=tn, instrument=inst, role='environment', notes=[dict(t=t0, d=dl, p=60, v=1.0)],
                                fade_in_s=2.0, fade_out_s=2.0))
             note = f'new environment part {tn} on {inst} (beats {t0:g} to {t0 + dl:g}); move it in the timeline'
-    bdir = backup(pdir, [path] + ([score_path] if score_path else []))
-    _write_json(path, p)
-    written = [_show(path, pdir)]
+    out = {path: p}
     if score is not None:
-        _write_json(score_path, score)
-        written.append(_show(score_path, pdir))
+        out[score_path] = score
+    bdir = write_all(pdir, out)                     # the preset and the score land together or not at all
+    written = [_show(f, pdir) for f in out]
     return dict(ok=True, written=written, instrument='env:' + name, note=note, hints=res['hints'], backup=bdir)

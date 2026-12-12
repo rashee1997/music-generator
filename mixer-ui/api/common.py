@@ -34,13 +34,29 @@ def _load_json(path, default=None):
         return default
 
 
+def load_json_strict(path, default=None):
+    """A JSON file about to be edited: `default` when it does not exist, a ValueError (HTTP 400) when it cannot be
+    parsed. A save must never start from None or {} because the file on disk is broken: it would overwrite it."""
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f'cannot read {os.path.basename(path)} ({exc}); fix or restore the file before saving') from exc
+
+
 def _write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as fh:
-        json.dump(data, fh, indent=2, ensure_ascii=False)
-        fh.write('\n')
-    os.replace(tmp, path)
+    tmp = f'{path}.{os.getpid()}.{threading.get_ident()}.tmp'
+    try:
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(data, fh, indent=2, ensure_ascii=False)
+            fh.write('\n')
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
 
 
 def _show(path, pdir=None):
@@ -56,17 +72,125 @@ def _show(path, pdir=None):
 
 
 
+_LOCKS_GUARD = threading.Lock()
+_PROJECT_LOCKS = {}
+
+
+def project_lock(pdir):
+    """The one write lock of a project folder. Every request that reads, changes and writes a project's files holds it
+    from the first read to the last write, so two saves (two tabs, the mixer and a designer) never interleave and drop
+    each other's changes. Take it before ENGINE_LOCK, never inside it."""
+    key = os.path.normcase(os.path.abspath(pdir))
+    with _LOCKS_GUARD:
+        lk = _PROJECT_LOCKS.get(key)
+        if lk is None:
+            lk = _PROJECT_LOCKS[key] = threading.RLock()
+        return lk
+
+
+def file_token(path):
+    """A file's version as the page last saw it: its size and modification time (absent: '-')."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return '-'
+    return f'{st.st_size:x}-{st.st_mtime_ns:x}'
+
+
+def project_version(pdir):
+    """One token for everything a mixer save edits: every score and every preset of the project. The page sends it back
+    with a save; a different token means another tab, a designer or the engine changed a file since the page loaded."""
+    import hashlib
+    h = hashlib.sha1()
+    for sub in ('scores', 'presets'):
+        root = os.path.join(pdir, sub)
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames.sort()
+            for f in sorted(filenames):
+                if f.endswith('.json'):
+                    p = os.path.join(dirpath, f)
+                    h.update(f'{os.path.relpath(p, pdir)}:{file_token(p)};'.encode('utf-8'))
+    return h.hexdigest()[:16]
+
+
+def backup_dir(pdir):
+    """A new, empty folder <project>/.ui_backups/<time>[-n]/ that no other save shares: two saves in the same second
+    each keep their own copy of the files they replace."""
+    import time
+    base = os.path.join(pdir, '.ui_backups', time.strftime('%Y%m%d-%H%M%S'))
+    path, n = base, 1
+    while True:
+        try:
+            os.makedirs(path)
+            return path
+        except FileExistsError:
+            n += 1
+            path = f'{base}-{n}'
+
+
 def backup(pdir, paths):
-    """Copy every existing file of `paths` to <project>/.ui_backups/<stamp>/ (relative paths kept) before a save
+    """Copy every existing file of `paths` to a new <project>/.ui_backups/<stamp>/ (relative paths kept) before a save
     replaces it. Returns the backup folder as the page shows it, or None when nothing existed."""
     import shutil
-    import time
-    bdir = os.path.join(pdir, '.ui_backups', time.strftime('%Y%m%d-%H%M%S'))
-    done = False
-    for f in paths:
-        if f and os.path.exists(f):
-            dst = os.path.join(bdir, os.path.relpath(f, pdir))
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy2(f, dst)
-            done = True
-    return _show(bdir, pdir) if done else None
+    existing = [f for f in paths if f and os.path.exists(f)]
+    if not existing:
+        return None
+    bdir = backup_dir(pdir)
+    for f in existing:
+        dst = os.path.join(bdir, _backup_rel(f, pdir))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(f, dst)
+    return _show(bdir, pdir)
+
+
+def _backup_rel(path, pdir):
+    """Where a file goes inside a backup folder: its path in the project, or `_outside/<name>` for a file elsewhere
+    (a relative path with .. would land outside the backup folder)."""
+    rel = os.path.relpath(os.path.abspath(path), os.path.abspath(pdir))
+    if rel.startswith('..') or os.path.isabs(rel):
+        return os.path.join('_outside', os.path.basename(path))
+    return rel
+
+
+def write_all(pdir, files):
+    """Write several JSON files as one save: every file is backed up, then written to a temporary file next to it; only
+    when all of them are written are they moved into place. If moving one fails, the ones already moved are restored from
+    the backup, so a save either lands whole or not at all. `files`: {path: data}. Returns the backup folder (shown) or None."""
+    import shutil
+    paths = list(files)
+    bshown = backup(pdir, paths)
+    bdir = os.path.join(pdir, bshown) if bshown and not os.path.isabs(bshown) else bshown
+    tmps = {}
+    try:
+        for path, data in files.items():
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            tmp = f'{path}.{os.getpid()}.{threading.get_ident()}.tmp'
+            with open(tmp, 'w', encoding='utf-8') as fh:
+                json.dump(data, fh, indent=2, ensure_ascii=False)
+                fh.write('\n')
+            tmps[path] = tmp
+    except Exception:
+        for tmp in tmps.values():
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        raise
+    done = []
+    try:
+        for path in paths:
+            existed = os.path.exists(path)
+            os.replace(tmps[path], path)
+            done.append((path, existed))
+    except Exception:
+        for path, existed in done:                 # put back what this save already replaced
+            try:
+                if existed and bdir:
+                    shutil.copy2(os.path.join(bdir, _backup_rel(path, pdir)), path)
+                elif not existed:
+                    os.remove(path)
+            except OSError:
+                pass
+        for tmp in tmps.values():
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        raise
+    return bshown

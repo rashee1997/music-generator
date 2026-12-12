@@ -9,7 +9,11 @@ async function call(method, path, body) {
   });
   let data = null;
   try { data = await res.json(); } catch { /* binary or empty */ }
-  if (!res.ok) throw new Error((data && data.error) || `${res.status} ${res.statusText}`);
+  if (!res.ok) {                                   // the parsed body rides along: e.data.exists, e.data.conflict, e.data.problems
+    const err = new Error((data && data.error) || `${res.status} ${res.statusText}`);
+    err.status = res.status; err.data = data || {};
+    throw err;
+  }
   return data;
 }
 
@@ -32,6 +36,7 @@ export const api = {
   telemetry: (id) => call('GET', `/api/project/${id}/telemetry`),
   computeTelemetry: (id) => call('POST', `/api/project/${id}/telemetry`, {}),
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),
+  version: (id) => call('GET', `/api/project/${id}/version`),
   render: (id, opts) => call('POST', `/api/project/${id}/render`, opts || {}),
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
   newProject: (body) => call('POST', '/api/projects/new', body),
@@ -87,7 +92,7 @@ export const api = {
   tagVersion: (id, body) => call('POST', `/api/project/${id}/versions/tag`, body),
   rollbackVersion: (id, body) => call('POST', `/api/project/${id}/versions/rollback`, body),
   versionAudioUrl: (id, file) => `${base}/api/project/${id}/versions/audio?file=${encodeURIComponent(file)}`,
-  saveSidecar: (id, kind, data) => call('POST', `/api/project/${id}/sidecar`, { kind, data }),
+  saveSidecar: (id, kind, data, seq) => call('POST', `/api/project/${id}/sidecar`, { kind, data, seq }),
   compose: {
     suggest: (id, brief) => call('GET', `/api/project/${id}/compose/suggest${brief ? `?brief=${encodeURIComponent(brief)}` : ''}`),
     saveSuggestions: (id, body) => call('POST', `/api/project/${id}/compose/save-suggestions`, body),

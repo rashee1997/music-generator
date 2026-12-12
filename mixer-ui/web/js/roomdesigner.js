@@ -575,7 +575,7 @@ export function createRoomDesigner(cb) {
       await cb.onSaved({ space: P.name, use: useInScore });
       return true;
     } catch (e) {
-      if (/exists in this project/.test(e.message)) {
+      if ((e.data && e.data.exists) || /exists in this project/.test(e.message)) {
         const ok = await choose('Replace the room?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]);
         return ok ? save(true) : false;
       }
