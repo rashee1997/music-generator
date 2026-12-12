@@ -1,0 +1,18 @@
+{
+  "versions": [
+    {
+      "version": 1,
+      "file": "redline_apex_v01.wav",
+      "master": "redline_apex.wav",
+      "timestamp": "2026-12-10T20:46:55+00:00",
+      "change": "cleared end.abrupt; tempo.audio",
+      "attempts": 6,
+      "title": "Redline Apex",
+      "piece_type": "redline_apex",
+      "integrated_lufs": -23.993286799011518,
+      "true_peak_dbtp": -7.737547249258554,
+      "crest_factor_db": 17.81935684801882
+    }
+  ],
+  "latest": 1
+}

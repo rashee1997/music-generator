@@ -1,0 +1,57 @@
+{
+  "versions": [
+    {
+      "version": 1,
+      "file": "amazon_dawn_ambience_v01.wav",
+      "master": "amazon_dawn_ambience.wav",
+      "timestamp": "2026-12-12T17:45:12+00:00",
+      "change": "cleared ambient_bed",
+      "attempts": 5,
+      "title": "Amazon Dawn - Ethereal Immersive",
+      "piece_type": "amazon_dawn_ambience",
+      "integrated_lufs": -16.0000732883519,
+      "true_peak_dbtp": -3.724363159146966,
+      "crest_factor_db": 16.116457639567418
+    },
+    {
+      "version": 2,
+      "file": "amazon_dawn_ambience_v02.wav",
+      "master": "amazon_dawn_ambience.wav",
+      "timestamp": "2026-12-12T18:30:02+00:00",
+      "change": "cleared stem.dropout",
+      "attempts": 8,
+      "title": "Amazon Dawn - Ethereal Immersive v02 (woody piano + flute + strings, dynamic rooms)",
+      "piece_type": "amazon_dawn_ambience",
+      "integrated_lufs": -16.042717414487054,
+      "true_peak_dbtp": -1.5000677045621367,
+      "crest_factor_db": 17.45309715592112
+    },
+    {
+      "version": 3,
+      "file": "amazon_dawn_ambience_v03.wav",
+      "master": "amazon_dawn_ambience.wav",
+      "timestamp": "2026-12-12T18:36:29+00:00",
+      "change": "cleared stem.dropout",
+      "attempts": 9,
+      "title": "Amazon Dawn - Ethereal Immersive v02 (woody piano + flute + strings, dynamic rooms)",
+      "piece_type": "amazon_dawn_ambience",
+      "integrated_lufs": -16.19170444773252,
+      "true_peak_dbtp": -1.6490670259405982,
+      "crest_factor_db": 17.4530846444066
+    },
+    {
+      "version": 4,
+      "file": "amazon_dawn_ambience_v04.wav",
+      "master": "amazon_dawn_ambience.wav",
+      "timestamp": "2026-12-12T18:59:22+00:00",
+      "change": "cleared stem.edge",
+      "attempts": 11,
+      "title": "Amazon Dawn - Ethereal Immersive v02 (woody piano + flute + strings, dynamic rooms)",
+      "piece_type": "amazon_dawn_ambience",
+      "integrated_lufs": -16.92217241915455,
+      "true_peak_dbtp": -2.5338141496918833,
+      "crest_factor_db": 17.517319693535104
+    }
+  ],
+  "latest": 4
+}

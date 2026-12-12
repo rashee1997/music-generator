@@ -1,9 +1,0 @@
-[FAULT] dropout  -  rest
-    995 ms at 62.015 s (58.81 s before the end); master -27.0 dB there, floor -64.6 dB; carried by violas -32 dB, celli -32 dB, horns -33 dB, sfx_v8 -38 dB
-      -> rest: no stem in the score sounds there: a gap between phrases the row reads as a hole
-    70 ms at 120.300 s (0.52 s before the end); master -58.3 dB there, floor -64.6 dB; carried by sfx_boom -43 dB, violins_long -44 dB, sfx_impacts -54 dB, taiko -66 dB
-      -> tail: 0.52 s before the end of the file: the decay of the last sounds crosses the floor and wobbles around it
-    fix here: the score: a rest the row reads as a hole; fill it or make it a declared silence
-    tolerance: bounded relaxation exists: min_ms 20.0 (range 5.0..50.0), max_ms 1000.0 (range 500.0..2000.0), floor_below_db 45.0 (range 30.0..60.0), honour_rests True (choices [True])
-    do next (render): a stem or the mix falls to nothing outside a declared rest: check the note durations against the section edge (the renderer clips a note at the bar line), and check the reverb tail
-

@@ -1,0 +1,70 @@
+{
+  "versions": [
+    {
+      "version": 1,
+      "file": "jaguar_vsco_v01.wav",
+      "master": "jaguar_vsco.wav",
+      "timestamp": "2026-12-11T05:19:20+00:00",
+      "change": "cleared stem.dead",
+      "attempts": 4,
+      "title": "Black Jaguar (VSCO)",
+      "piece_type": "amazon_jaguar__vsco",
+      "integrated_lufs": -16.268970210529414,
+      "true_peak_dbtp": -1.5007482700741783,
+      "crest_factor_db": 17.509529351964858
+    },
+    {
+      "version": 2,
+      "file": "jaguar_vsco_v02.wav",
+      "master": "jaguar_vsco.wav",
+      "timestamp": "2026-12-11T14:05:26+00:00",
+      "change": "cleared stereo.correlation; imm_foldown",
+      "attempts": 10,
+      "title": "Black Jaguar (VSCO)",
+      "piece_type": "amazon_jaguar__vsco",
+      "integrated_lufs": -17.11355823582889,
+      "true_peak_dbtp": -2.7126935940616144,
+      "crest_factor_db": 18.145849839541782
+    },
+    {
+      "version": 3,
+      "file": "jaguar_vsco_v03.wav",
+      "master": "jaguar_vsco.wav",
+      "timestamp": "2026-12-11T14:18:58+00:00",
+      "change": "cleared stereo.correlation; imm_foldown",
+      "attempts": 10,
+      "title": "Black Jaguar (VSCO)",
+      "piece_type": "amazon_jaguar__vsco",
+      "integrated_lufs": -17.11355823849331,
+      "true_peak_dbtp": -2.7126935940616144,
+      "crest_factor_db": 18.145849842914448
+    },
+    {
+      "version": 4,
+      "file": "jaguar_vsco_v04.wav",
+      "master": "jaguar_vsco.wav",
+      "timestamp": "2026-12-11T20:08:54+00:00",
+      "change": "cleared stem.dropout",
+      "attempts": 16,
+      "title": "Black Jaguar (VSCO)",
+      "piece_type": "amazon_jaguar__vsco",
+      "integrated_lufs": -14.972039362081928,
+      "true_peak_dbtp": -1.5007495008015257,
+      "crest_factor_db": 16.135996610741145
+    },
+    {
+      "version": 5,
+      "file": "jaguar_vsco_v05.wav",
+      "master": "jaguar_vsco.wav",
+      "timestamp": "2026-12-12T14:32:17+00:00",
+      "change": "cleared stem.edge",
+      "attempts": 20,
+      "title": "Black Jaguar (VSCO)",
+      "piece_type": "amazon_jaguar__vsco",
+      "integrated_lufs": -14.769270777767888,
+      "true_peak_dbtp": -1.5007482700741783,
+      "crest_factor_db": 15.895885878029954
+    }
+  ],
+  "latest": 5
+}

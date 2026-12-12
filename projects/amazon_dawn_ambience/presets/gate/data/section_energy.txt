@@ -1,6 +1,0 @@
-rho: 1.000
-section,start_s,end_s,promised,level_db
-first_light,0.00,15.00,0.500,-29.42
-chorus_rises,15.00,35.00,0.500,-21.76
-full_dawn,35.00,50.00,0.500,-20.19
-morning_settles,50.00,60.00,0.500,-24.78
