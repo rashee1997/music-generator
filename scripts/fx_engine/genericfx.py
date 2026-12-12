@@ -142,16 +142,21 @@ def phaser(x, sr, p, rng):
     t = np.arange(len(sub)) / sr
     lfo = 0.5 + 0.5 * np.sin(2.0 * np.pi * rate * t)
     # First-order allpass per block via lfilter: y[n] = -g*x[n] + x[n-1] + g*y[n-1], g from the LFO in [0.1, 0.9].
-    out = sub.astype(np.float64).copy()
-    zi = np.zeros((stages, 1, sub.shape[1]))       # lfilter's state: (max(len(a), len(b)) - 1) rows per channel
-    for s in range(0, len(sub), BLOCK):
-        e = min(len(sub), s + BLOCK)
-        g = 0.1 + 0.8 * float(np.mean(lfo[s:e]))
-        b, a = np.array([-g, 1.0]), np.array([1.0, g])
-        seg = out[s:e].copy()
-        for k in range(stages):
-            seg, zi[k] = signal.lfilter(b, a, seg, axis=0, zi=zi[k])
-        out[s:e] = seg
+    from spatial_hrtf import _rust_ops
+    g_blocks = np.array([0.1 + 0.8 * float(np.mean(lfo[s:min(len(sub), s + BLOCK)]))
+                         for s in range(0, len(sub), BLOCK)], dtype=np.float64)
+    out = _rust_ops.phaser_allpass_f64(sub.astype(np.float64), g_blocks, BLOCK, stages)
+    if out is None:
+        out = sub.astype(np.float64).copy()
+        zi = np.zeros((stages, 1, sub.shape[1]))       # lfilter's state: (max(len(a), len(b)) - 1) rows per channel
+        for b_idx, s in enumerate(range(0, len(sub), BLOCK)):
+            e = min(len(sub), s + BLOCK)
+            g = float(g_blocks[b_idx])
+            b, a = np.array([-g, 1.0]), np.array([1.0, g])
+            seg = out[s:e].copy()
+            for k in range(stages):
+                seg, zi[k] = signal.lfilter(b, a, seg, axis=0, zi=zi[k])
+            out[s:e] = seg
     y[i0:i1] = out.astype(np.float32)
     return y
 

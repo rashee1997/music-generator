@@ -32,7 +32,13 @@ def reverse_swell(x, sr, p, rng):
     ln = max(2, int(round(float(p['decay_s']) * sr)))
     t = np.arange(ln) / sr
     ir = rng.standard_normal((ln, 2)) * (10.0 ** (-3.0 * t / float(p['decay_s'])))[:, None]
-    wet = np.stack([signal.fftconvolve(sub[::-1, c].astype(np.float64), ir[:, c])[:len(sub)] for c in range(2)], axis=1)[::-1]
+    from spatial_hrtf import _rust_ops
+    rev = np.ascontiguousarray(sub[::-1, :2], dtype=np.float32)
+    wet = _rust_ops.stereo_convolve(rev, ir.astype(np.float32))
+    if wet is not None:
+        wet = wet[:len(sub)][::-1]
+    else:
+        wet = np.stack([signal.fftconvolve(sub[::-1, c].astype(np.float64), ir[:, c])[:len(sub)] for c in range(2)], axis=1)[::-1]
     wet = core.match_rms(wet.astype(np.float32), core.rms(sub) * core.db(p['wet_db']))
     y[i0:i1] = sub + wet
     return y

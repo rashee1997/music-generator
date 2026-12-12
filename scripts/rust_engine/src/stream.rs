@@ -330,6 +330,90 @@ pub fn tap_convolve_chunk<'py>(
     Ok(arr)
 }
 
+/// Parallel multi-channel linear FFT convolution (`x: (N, C) f32`, `ir: (M, C_ir) f32` -> `(N + M - 1, C) f32`).
+///
+/// Matches `[scipy.signal.fftconvolve(x[:, c], ir[:, min(c, C_ir - 1)]) for c in range(C)]`.
+#[pyfunction]
+pub fn stereo_convolve<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray2<'py, f32>,
+    ir: PyReadonlyArray2<'py, f32>,
+) -> PyResult<Bound<'py, PyArray2<f32>>> {
+    let x_shape = x.shape();
+    let ir_shape = ir.shape();
+    let (n, c_x) = (x_shape[0], x_shape[1]);
+    let (m, c_ir) = (ir_shape[0], ir_shape[1]);
+    if c_x == 0 || c_ir == 0 {
+        return Err(PyValueError::new_err("stereo_convolve: channel count must be > 0"));
+    }
+    if n == 0 || m == 0 {
+        return Ok(PyArray2::<f32>::zeros_bound(py, [0, c_x], false));
+    }
+    let xs = x
+        .as_slice()
+        .map_err(|_| PyValueError::new_err("stereo_convolve: x must be contiguous"))?;
+    let irs = ir
+        .as_slice()
+        .map_err(|_| PyValueError::new_err("stereo_convolve: ir must be contiguous"))?;
+
+    let out_len = n + m - 1;
+    let size = out_len.next_power_of_two();
+    let bins = size / 2 + 1;
+    let mut planner = RealFftPlanner::<f32>::new();
+    let fwd = planner.plan_fft_forward(size);
+    let inv = planner.plan_fft_inverse(size);
+    let scale = 1.0f32 / (size as f32);
+    let even = size % 2 == 0;
+
+    let ch_outputs: Vec<Vec<f32>> = (0..c_x)
+        .into_par_iter()
+        .map(|ch| {
+            let irc = ch.min(c_ir - 1);
+            let mut buf_x = vec![0.0f32; size];
+            let mut buf_ir = vec![0.0f32; size];
+            for i in 0..n {
+                buf_x[i] = xs[i * c_x + ch];
+            }
+            for i in 0..m {
+                buf_ir[i] = irs[i * c_ir + irc];
+            }
+            let mut spec_x = vec![Complex32::new(0.0, 0.0); bins];
+            let mut spec_ir = vec![Complex32::new(0.0, 0.0); bins];
+            let mut fscratch = fwd.make_scratch_vec();
+            let _ = fwd.process_with_scratch(&mut buf_x, &mut spec_x, &mut fscratch);
+            let _ = fwd.process_with_scratch(&mut buf_ir, &mut spec_ir, &mut fscratch);
+            for b in 0..bins {
+                spec_x[b] *= spec_ir[b];
+            }
+            spec_x[0].im = 0.0;
+            if even {
+                spec_x[bins - 1].im = 0.0;
+            }
+            let mut time = vec![0.0f32; size];
+            let mut iscratch = inv.make_scratch_vec();
+            let _ = inv.process_with_scratch(&mut spec_x, &mut time, &mut iscratch);
+            let mut out = vec![0.0f32; out_len];
+            for i in 0..out_len {
+                out[i] = time[i] * scale;
+            }
+            out
+        })
+        .collect();
+
+    let arr = PyArray2::<f32>::zeros_bound(py, [out_len, c_x], false);
+    let mut rw = arr.try_readwrite()?;
+    let out = rw
+        .as_slice_mut()
+        .map_err(|_| PyValueError::new_err("stereo_convolve: output not contiguous"))?;
+    for ch in 0..c_x {
+        let col = &ch_outputs[ch];
+        for i in 0..out_len {
+            out[i * c_x + ch] = col[i];
+        }
+    }
+    Ok(arr)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

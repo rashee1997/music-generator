@@ -227,6 +227,75 @@ pub fn micro_itd_f64<'py>(
     Ok(arr)
 }
 
+/// Blockwise time-varying 1st-order allpass cascade (`fx_engine/genericfx.py:phaser`).
+///
+/// Exact Direct Form II Transposed parity with `scipy.signal.lfilter([-g, 1.0], [1.0, g], seg, zi=zi[k])`.
+pub fn phaser_allpass_f64_into(
+    sub: &[f64],
+    n: usize,
+    c: usize,
+    g_blocks: &[f64],
+    block: usize,
+    stages: usize,
+    out: &mut [f64],
+) {
+    out[..n * c].copy_from_slice(&sub[..n * c]);
+    if n == 0 || c == 0 || stages == 0 || block == 0 {
+        return;
+    }
+    let mut zi = vec![0.0f64; stages * c];
+    for (b_idx, &g) in g_blocks.iter().enumerate() {
+        let s = b_idx * block;
+        if s >= n {
+            break;
+        }
+        let e = (s + block).min(n);
+        for k in 0..stages {
+            let z_off = k * c;
+            for ch in 0..c {
+                let mut z = zi[z_off + ch];
+                for i in s..e {
+                    let idx = i * c + ch;
+                    let x = out[idx];
+                    let y = -g * x + z;
+                    z = x - g * y;
+                    out[idx] = y;
+                }
+                zi[z_off + ch] = z;
+            }
+        }
+    }
+}
+
+#[pyfunction]
+pub fn phaser_allpass_f64<'py>(
+    py: Python<'py>,
+    sub: PyReadonlyArray2<'py, f64>,
+    g_blocks: PyReadonlyArray1<'py, f64>,
+    block: usize,
+    stages: usize,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    let shape = sub.shape();
+    let (n, c) = (shape[0], shape[1]);
+    let sv = sub.as_array();
+    let ss = sv
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("phaser_allpass_f64: sub is not contiguous"))?;
+    let gv = g_blocks.as_array();
+    let gs = gv
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("phaser_allpass_f64: g_blocks is not contiguous"))?;
+    let arr = PyArray2::<f64>::zeros_bound(py, [n, c], false);
+    if n > 0 && c > 0 {
+        let mut rw = arr.try_readwrite()?;
+        let out = rw
+            .as_slice_mut()
+            .map_err(|_| PyValueError::new_err("phaser_allpass_f64: output not contiguous"))?;
+        phaser_allpass_f64_into(ss, n, c, gs, block, stages, out);
+    }
+    Ok(arr)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

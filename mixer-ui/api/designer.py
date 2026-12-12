@@ -370,7 +370,10 @@ def _in_room(y, sr, room, pdir, send):
     y = np.asarray(y, dtype=np.float32)
     if y.ndim == 1:
         y = np.stack([y, y], axis=1)
-    wet = np.stack([fftconvolve(y[:, c], ir[:, min(c, ir.shape[1] - 1)]) for c in range(2)], axis=1).astype(np.float32)
+    from spatial_hrtf import _rust_ops
+    wet = _rust_ops.stereo_convolve(y, ir)
+    if wet is None:
+        wet = np.stack([fftconvolve(y[:, c], ir[:, min(c, ir.shape[1] - 1)]) for c in range(2)], axis=1).astype(np.float32)
     out = np.zeros_like(wet)
     out[:len(y)] = y
     return out + np.float32(send) * wet

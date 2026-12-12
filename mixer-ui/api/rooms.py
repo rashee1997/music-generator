@@ -431,7 +431,10 @@ def audition(pid, body):
     send = float(body.get('send') if body.get('send') is not None else 0.5)
     if not 0.0 <= send <= 2.0:
         raise ValueError('send is 0..2')
-    wet = np.stack([fftconvolve(y[:, c], ir[:, min(c, ir.shape[1] - 1)]) for c in range(2)], axis=1)
+    from spatial_hrtf import _rust_ops
+    wet = _rust_ops.stereo_convolve(y, ir)
+    if wet is None:
+        wet = np.stack([fftconvolve(y[:, c], ir[:, min(c, ir.shape[1] - 1)]) for c in range(2)], axis=1)
     out = np.zeros_like(wet)
     if (body.get('signal') or 'clap') != 'ir' and not body.get('wet_only'):
         out[:len(y)] = y

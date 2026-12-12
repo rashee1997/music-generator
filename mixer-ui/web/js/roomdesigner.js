@@ -531,6 +531,7 @@ export function createRoomDesigner(cb) {
 
   // ------------------------------------------------------------------ hear
   let hearSeq = 0;
+  const auditionCache = new Map();
   function stop() { ++hearSeq; if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } }
   async function hear(savedOne) {
     if (!P) return;
@@ -539,13 +540,19 @@ export function createRoomDesigner(cb) {
     const preset = savedOne ? (saved ? JSON.parse(saved) : P) : effectivePreset();
     const body = { preset, signal: sig, send };
     if (sig === 'stem') Object.assign(body, { track: stemTrack, start_s: cb.now(), length_s: 6 });
-    hearInfo.textContent = 'rendering…';
+    const cacheKey = JSON.stringify(body);
+    hearInfo.textContent = auditionCache.has(cacheKey) ? 'playing cached…' : 'rendering…';
     try {
-      const wav = await api.room.audition(cb.pid(), body);
-      if (my !== hearSeq) return;
       const ctx = await cb.ctx();
       if (ctx.state === 'suspended') await ctx.resume();
-      const buf = await ctx.decodeAudioData(wav);
+      let buf = auditionCache.get(cacheKey);
+      if (!buf) {
+        const wav = await api.room.audition(cb.pid(), body);
+        if (my !== hearSeq) return;
+        buf = await ctx.decodeAudioData(wav);
+        if (auditionCache.size >= 16) auditionCache.delete(auditionCache.keys().next().value);
+        auditionCache.set(cacheKey, buf);
+      }
       if (my !== hearSeq) return;
       const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); playing = s;
       s.onended = () => { if (playing === s) playing = null; };

@@ -246,6 +246,34 @@ def kl_waveguide(x, areas, r_glottis=1.0, r_lip=-1.0):
         return None
 
 
+def stereo_convolve(x, ir):
+    """Parallel multi-channel linear FFT convolution (`(N, C) f32`, `(M, C_ir) f32`), or None."""
+    if not HAVE_RUST or not hasattr(_ext, 'stereo_convolve'):
+        return None
+    try:
+        return _ext.stereo_convolve(
+            np.ascontiguousarray(x, dtype=np.float32),
+            np.ascontiguousarray(ir, dtype=np.float32),
+        )
+    except Exception:
+        return None
+
+
+def phaser_allpass_f64(sub, g_blocks, block, stages):
+    """Blockwise 1st-order allpass cascade (`(N, C) f64`), or None when Rust cannot."""
+    if not HAVE_RUST or not hasattr(_ext, 'phaser_allpass_f64'):
+        return None
+    try:
+        return _ext.phaser_allpass_f64(
+            np.ascontiguousarray(sub, dtype=np.float64),
+            np.ascontiguousarray(g_blocks, dtype=np.float64),
+            int(block),
+            int(stages),
+        )
+    except Exception:
+        return None
+
+
 def have(name):
     """True when the extension exports kernel `name` (lets a caller degrade per kernel, not per build)."""
     return bool(HAVE_RUST and hasattr(_ext, name))
