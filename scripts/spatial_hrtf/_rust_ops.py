@@ -309,6 +309,21 @@ def telemetry_frames(y, pad, window, hop, win_size, n_frames, band_ranges, norm)
         return None
 
 
+def wg_string_f64(x, f0, sr, comp, stiffness, brightness, loop_gain, droop_cents, droop_tau, n_out):
+    """Digital waveguide struck/plucked string (`float64`), or None when Rust cannot."""
+    if not HAVE_RUST or not hasattr(_ext, 'wg_string_f64'):
+        return None
+    try:
+        return _ext.wg_string_f64(
+            np.ascontiguousarray(x, dtype=np.float64),
+            float(f0), float(sr), float(comp), float(stiffness),
+            float(brightness), float(loop_gain), float(droop_cents),
+            float(droop_tau), int(n_out),
+        )
+    except Exception:
+        return None
+
+
 def have(name):
     """True when the extension exports kernel `name` (lets a caller degrade per kernel, not per build)."""
     return bool(HAVE_RUST and hasattr(_ext, name))

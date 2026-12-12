@@ -70,6 +70,7 @@ Entry point: `mixer-ui/api/server.py` (`ThreadingHTTPServer` on `127.0.0.1:8765`
 | `GET /api/projects`, `GET /api/startup`, `POST /api/open`, `POST /api/project/<p>/forget`, `POST /api/projects/new` | `projects.*`, `transfer.new_project` | JSON project list, recent state, or scaffolded project | Sync / Fast (scaffold runs `setup_project.py`) |
 | `GET /api/project/<p>[?score=]` | `session.session` | Full UI session JSON (tracks, notes in sec & beats, resolved presets, space/scenes, mix) | Sync / Medium (imports engine under `ENGINE_LOCK`) |
 | `GET /api/project/<p>/stem/<track>.wav` | `Handler._file` | Stage-4 dry stem WAV (`stems/<track>.wav`, `ETag` cached) | Sync / File stream |
+| `GET /api/project/<p>/component/<file>` | `Handler._file` | Stage-4 ambience/SFX component WAV (`stems/components/<file>`, `ETag` cached) | Sync / File stream |
 | `GET /api/project/<p>/custom/<file>` | `Handler._file` | Uploaded audio clip (`stems/custom/<file>`) | Sync / File stream |
 | `POST /api/project/<p>/upload?name=&role=&start=&source=&licence=` | `uploads.add_recording` | Raw audio body -> JSON `{ok, ...}` | Sync / Disk write |
 | `GET,POST /api/project/<p>/telemetry` | `Handler._file` / `jobs.compute_telemetry` | `stems/telemetry.json` (`stem_telemetry.py`) | Sync / Medium |

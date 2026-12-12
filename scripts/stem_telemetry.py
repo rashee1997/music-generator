@@ -149,7 +149,7 @@ def build(project_dir, hop_s=HOP_S):
             manifest = json.load(fh)
     specs = _specs(project_dir)
     out = dict(version=VERSION, hop_s=hop_s, bands=[dict(name=n, lo_hz=lo, hi_hz=hi) for n, lo, hi in BANDS],
-               floor_db=FLOOR_DB, stems={})
+               floor_db=FLOOR_DB, stems={}, components={})
     for fn in sorted(os.listdir(stems_dir)):
         if not fn.lower().endswith('.wav'):
             continue
@@ -166,7 +166,35 @@ def build(project_dir, hop_s=HOP_S):
             onsets_s=[round(start + t, 3) for t in onsets],
             peak_db=round(float(_db(peak ** 2)), 2), crest_db=round(float(_db(peak ** 2) - _db(mean_sq)), 2),
             in_lufs=lufs, stage_gain_db=gain)
-    out['timeline_s'] = max([s['start_s'] + s['length_s'] for s in out['stems'].values()] or [0.0])
+
+    comp_dir = os.path.join(stems_dir, 'components')
+    if os.path.isdir(comp_dir):
+        comp_manifest = {}
+        cp = os.path.join(comp_dir, 'components.json')
+        if os.path.exists(cp):
+            with open(cp, encoding='utf-8') as fh:
+                comp_manifest = json.load(fh)
+        for fn in sorted(os.listdir(comp_dir)):
+            if not fn.lower().endswith('.wav'):
+                continue
+            cname = os.path.splitext(fn)[0]
+            cm = comp_manifest.get(cname) or {}
+            x, sr = sf.read(os.path.join(comp_dir, fn), dtype='float32', always_2d=True)
+            start = float(cm.get('start_s', 0.0))
+            rms, bands, onsets = frame_features(x, sr, hop_s)
+            peak = float(np.max(np.abs(x))) if x.size else 0.0
+            mean_sq = float(np.mean(x.astype(np.float64) ** 2)) if x.size else 0.0
+            out['components'][cname] = dict(
+                track=cm.get('track'), part=cm.get('part') or cname, kind=cm.get('kind') or 'component',
+                spatial=cm.get('spatial'), placed=cm.get('placed'),
+                start_s=round(start, 4), length_s=round(len(x) / sr, 4), sr=int(sr), channels=int(x.shape[1]),
+                start_frame=int(round(start / hop_s)), rms_db=rms, bands_db=bands,
+                onsets_s=[round(start + t, 3) for t in onsets],
+                peak_db=round(float(_db(peak ** 2)), 2), crest_db=round(float(_db(peak ** 2) - _db(mean_sq)), 2))
+
+    all_spans = [s['start_s'] + s['length_s'] for s in out['stems'].values()]
+    all_spans += [c['start_s'] + c['length_s'] for c in out['components'].values()]
+    out['timeline_s'] = max(all_spans or [0.0])
     path = os.path.join(stems_dir, 'telemetry.json')
     with open(path, 'w', encoding='utf-8') as fh:
         json.dump(out, fh, separators=(',', ':'))

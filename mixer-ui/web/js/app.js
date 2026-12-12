@@ -412,6 +412,45 @@ function goIssue(i) {
 // ------------------------------------------------------------------------------------------------ panel
 function toggleMute(t) { t._mute = !t._mute; audio.refreshMutes(); scheduleMess(); renderPanel(); timeline.refreshRows(); }
 function openEditor(t, at) { select(t); showDock('editor'); if (editor) { editor.setTrack(t, notesBeats(t), { at: at != null ? clock.beat(at) : null }); editor.focus(); } }
+function openSpatialQuickEdit(t, at) {
+  if (!t) return;
+  select(t);
+  const v = valuesOf(t), sp = Object.assign({ azimuth: 0, elevation: 0, distance: 1.5 }, v.spatial || {});
+  const sliderRow = (label, min, max, step, val, unit, onVal) => {
+    const num = h('span', { class: 'mono' }, `${val}${unit}`);
+    const inp = h('input', { type: 'range', min, max, step, value: val, oninput: () => {
+      const x = parseFloat(inp.value);
+      num.textContent = `${x}${unit}`;
+      onVal(x);
+    } });
+    return h('div', { class: 'ds-row', style: 'display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;margin:6px 0;' },
+      h('span', { class: 'lbl' }, label), inp, num);
+  };
+  const applySp = (patch) => {
+    Object.assign(sp, patch);
+    edit(t, { spatial: Object.assign({}, sp) });
+    audio.holdMotion(audio.position());
+    stage.setData(st.S.tracks, placeNow, colorOf, st.S.space);
+    timeline.refreshRows();
+  };
+  const body = h('div', { style: 'min-width:340px;' },
+    h('div', { class: 'note' }, `${t.instrument} · ${t.role || 'track'}`),
+    sliderRow('Azimuth', -180, 180, 1, Math.round(sp.azimuth ?? 0), '°', (x) => applySp({ azimuth: x })),
+    sliderRow('Elevation', -90, 90, 1, Math.round(sp.elevation ?? 0), '°', (x) => applySp({ elevation: x })),
+    sliderRow('Distance', 0.5, 30, 0.25, +(sp.distance ?? 1.5).toFixed(2), ' m', (x) => applySp({ distance: x })),
+    sliderRow('Gain', -36, 12, 0.5, +(v.gain_db ?? 0).toFixed(1), ' dB', (x) => { edit(t, { gain_db: x }); audio.setLevel(t); }),
+    sliderRow('Room Send', 0, 1.5, 0.02, +(v.send ?? 0).toFixed(2), '', (x) => { edit(t, { send: x }); audio.setLevel(t); }),
+    sliderRow('Width', 0, 2, 0.05, +(v.widen ?? 0).toFixed(2), '', (x) => { edit(t, { widen: x }); }),
+    h('div', { class: 'ds-row', style: 'margin-top:10px;display:flex;gap:8px;' },
+      h('button', { onclick: () => toggleMute(t) }, t._mute ? 'Unmute' : 'Mute'),
+      h('button', { onclick: () => toggleSolo(t) }, t._solo ? 'Unsolo' : 'Solo'),
+      /^env:/.test(t.instrument || '') && studio ? h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; studio.open('ambience', { from: t.instrument.slice(4) }); } }, 'Ambience Designer')
+      : /^sfx:/.test(t.instrument || '') && studio ? h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; studio.open('sfx', { from: t.instrument.slice(4) }); } }, 'SFX Designer')
+      : h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; openEditor(t, at); } }, 'Notes Editor')
+    )
+  );
+  modal(`Spatial & Mix — ${t.name}`, body, 'Done');
+}
 function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); updateFocus(); }
 function select(t) {
   st.selected = t ? t.name : null;
@@ -984,6 +1023,7 @@ async function main() {
     isEdited: (t) => isEdited(t),
     bufferOf: (t) => audio.buffers.get(t.name),
     onOpenEditor: (t, at) => openEditor(t, at),
+    onQuickSpatial: (t, at) => openSpatialQuickEdit(t, at),
     onLanePreview: (t, idx, kind, ds, copy) => { st.lanePreview = t ? { name: t.name, arr: laneTransform(t, idx, kind, ds, copy).arr } : null; timeline.draw(); },
     onLaneEdit: (t, idx, kind, ds, copy) => { const r = laneTransform(t, idx, kind, ds, copy); setNotes(t, r.arr, copy ? 'copied' : kind === 'move' ? 'moved' : 'trimmed'); return { name: t.name, idx: r.sel }; },
     onLaneDelete: (t, idx) => setNotes(t, notesBeats(t).filter((_, i) => !idx.has(i)), `deleted ${idx.size}`),

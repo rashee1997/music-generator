@@ -234,6 +234,17 @@ def session(pid, score=None):
         except Exception:
             pass
         stems_meta = _load_json(os.path.join(pdir, 'stems', 'stems.json'), {}) or {}
+        comp_meta = _load_json(os.path.join(pdir, 'stems', 'components', 'components.json'), {}) or {}
+        comp_by_track = {}
+        for cname, cm in comp_meta.items():
+            if not isinstance(cm, dict) or not cm.get('track'):
+                continue
+            comp_by_track.setdefault(str(cm['track']), []).append(dict(
+                stem=cname, part=cm.get('part') or cname, kind=cm.get('kind') or 'component',
+                start_s=float(cm.get('start_s', 0.0)), length_s=float(cm.get('length_s') or 0.0),
+                spatial=cm.get('spatial'), placed=cm.get('placed'),
+                url=f'/api/project/{pid}/component/{cname}.wav',
+            ))
         fx_table = (mix_raw or {}).get('fx') or {}
         inst_eq = (mix_raw or {}).get('inst_eq') or {}
         tracks, specs_for_motion = [], []
@@ -313,6 +324,17 @@ def session(pid, score=None):
             ))
             hum_cfg = {k: raw_tr[k] for k in ('humanize', 'swing', 'pocket', 'ensemble', 'coupling') if k in raw_tr}
             traj_raw = ((pre.get('spatial') or {}).get('trajectory') or raw_tr.get('trajectory'))
+            track_comps = sorted(comp_by_track.get(tname, []), key=lambda c: (c['start_s'], c['part']))
+            if not notes and (inst.lower().startswith('env:') or tr.get('role') in ('environment', 'ambience')):
+                if track_comps:
+                    for ci, cm in enumerate(track_comps):
+                        s0 = float(cm.get('start_s', 0.0))
+                        dur = max(0.25, float(cm.get('length_s') or 1.0))
+                        notes.append([round(s0, 4), round(dur, 4), 60 + (ci % 7) * 2, 96, cm['part'], round(s0 * 2.0, 4), round(dur * 2.0, 4), ci, 0.0])
+                elif stem:
+                    s0 = float(stem.get('start_s', 0.0))
+                    dur = max(0.5, float(stem.get('length_s') or 4.0))
+                    notes.append([round(s0, 4), round(dur, 4), 60, 96, 'ambience', 0.0, round(dur * 2.0, 4), 0, 0.0])
             tracks.append(dict(
                 name=tname, instrument=inst, inst_key=inst_key, role=tr.get('role'), role_source=tr.get('role_source'),
                 preset=dict(kind=kind, path=_show(src, pdir), owned=owned,
@@ -334,7 +356,7 @@ def session(pid, score=None):
                 fx_mix=_resolved_chain(named_fx, warnings, f'mix.fx.{inst_key}'),
                 fx_mix_raw=named_fx,
                 duck_by=pre.get('duck_by'), duck_db=pre.get('duck_db'),
-                notes=notes, stem=stem, audio=audio))
+                notes=notes, stem=stem, audio=audio, components=track_comps))
         dyn = []
         dyn_beats = []
         for pt in score.get('dynamics') or []:
@@ -352,6 +374,15 @@ def session(pid, score=None):
         end_s = max([n[0] + n[1] for t in tracks for n in t['notes']] or [0.0])
         if any(t['stem'] for t in tracks):
             end_s = max([end_s] + [t['stem']['start_s'] + float(t['stem']['length_s'] or 0) for t in tracks if t['stem']])
+        if not isinstance(space_cfg, dict) or not space_cfg:
+            sp_dir = os.path.join(pdir, 'presets', 'spaces')
+            sp_files = sorted(f for f in os.listdir(sp_dir) if f.endswith('.json')) if os.path.isdir(sp_dir) else []
+            if sp_files:
+                loaded = _load_json(os.path.join(sp_dir, sp_files[0]), {}) or {}
+                if isinstance(loaded, dict) and loaded:
+                    space_cfg = loaded
+                    space_cfg.setdefault('_source', os.path.join(sp_dir, sp_files[0]))
+                    space_cfg.setdefault('name', os.path.splitext(sp_files[0])[0])
         room = (space_cfg.get('room') or {}) if isinstance(space_cfg, dict) else {}
         import motion
         imm_resolved = mix_resolved.get('immersive') or {}
@@ -365,6 +396,10 @@ def session(pid, score=None):
         except Exception as exc:
             warnings.append(f'space scenes unavailable ({exc})')
             scene_list = []
+        if not scene_list and (space_name or room):
+            scene_list = [dict(index=None, label=space_name or 'room', start_s=0.0, fade_s=0.0,
+                               rt60=room.get('rt60') or 1.2, pre_delay_ms=room.get('pre_delay_ms'),
+                               hf_decay=room.get('hf_decay'))]
         for t, spec in zip(tracks, specs_for_motion):
             try:
                 t['motion'] = motion.track_path(spec, imm_resolved, score, end_s, warnings)

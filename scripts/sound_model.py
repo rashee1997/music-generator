@@ -549,8 +549,12 @@ def waveguide_course(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
         comp, lg = _loop_budget(fk, sr, stiff, bright, t60)
         lag = int(round(start[k] * sr))
         xk = np.concatenate([np.zeros(lag), xc])[:n] if lag else xc
-        y += _waveguide_string_jit(np.ascontiguousarray(xk), fk, float(sr), comp, stiff, bright, lg,
-                                   droop, float(rs['droop_tau']), n)
+        from spatial_hrtf import _rust_ops
+        xk_c = np.ascontiguousarray(xk, dtype=np.float64)
+        got = _rust_ops.wg_string_f64(xk_c, fk, float(sr), comp, stiff, bright, lg,
+                                      droop, float(rs['droop_tau']), n)
+        y += (got if got is not None else _waveguide_string_jit(xk_c, fk, float(sr), comp, stiff, bright, lg,
+                                                                 droop, float(rs['droop_tau']), n))
     return y / ns
 
 

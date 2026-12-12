@@ -328,6 +328,11 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
                     return self._send(404, {'error': 'no such stem'})
                 return self._file(os.path.join(sd, parts[4]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'component':
+                cd = os.path.join(projects.project_dir(parts[2]), 'stems', 'components')
+                if parts[4] not in (os.listdir(cd) if os.path.isdir(cd) else []):
+                    return self._send(404, {'error': 'no such component'})
+                return self._file(os.path.join(cd, parts[4]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sfx', 'catalog']:
                 return self._send(200, sfxdesign.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('presets', 'preset'):

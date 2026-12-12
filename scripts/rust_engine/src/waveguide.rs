@@ -76,6 +76,86 @@ pub fn kl_waveguide<'py>(
     Ok(arr)
 }
 
+/// Digital waveguide struck/plucked string (`sound_model.py:_waveguide_string_jit`).
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+pub fn wg_string_f64<'py>(
+    py: Python<'py>,
+    x: PyReadonlyArray1<'py, f64>,
+    f0: f64,
+    sr: f64,
+    comp: f64,
+    stiffness: f64,
+    brightness: f64,
+    loop_gain: f64,
+    droop_cents: f64,
+    droop_tau: f64,
+    n_out: usize,
+) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    let xv = x.as_array();
+    let xs = xv
+        .as_slice()
+        .ok_or_else(|| PyValueError::new_err("wg_string_f64: x is not contiguous"))?;
+    let arr = PyArray1::<f64>::zeros_bound(py, [n_out], false);
+    if n_out == 0 {
+        return Ok(arr);
+    }
+    let mut rw = arr.try_readwrite()?;
+    let out = rw
+        .as_slice_mut()
+        .map_err(|_| PyValueError::new_err("wg_string_f64: output not contiguous"))?;
+
+    let nbuf = ((sr / f0.max(1.0)) as usize) + 16;
+    let mut buf = vec![0.0f64; nbuf];
+    let mut wp: usize = 0;
+    const LN2_1200: f64 = 0.577_622_650_466_621_1e-3;
+    let mut th_x1 = 0.0f64;
+    let mut th_y1 = 0.0f64;
+    let mut ds_x1 = 0.0f64;
+    let mut ds_y1 = 0.0f64;
+    let mut lp_y1 = 0.0f64;
+    let xlen = xs.len();
+
+    for n in 0..n_out {
+        let t = (n as f64) / sr;
+        let cents = if droop_cents != 0.0 {
+            droop_cents * (-t / droop_tau).exp()
+        } else {
+            0.0
+        };
+        let f = f0 * (cents * LN2_1200).exp();
+        let mut dt = sr / f - comp;
+        if dt < 1.6 {
+            dt = 1.6;
+        }
+        let max_dt = (nbuf - 3) as f64;
+        if dt > max_dt {
+            dt = max_dt;
+        }
+        let ni = (dt - 0.5) as usize;
+        let d = dt - (ni as f64);
+        let c = (1.0 - d) / (1.0 + d);
+        let idx = (wp + nbuf - (ni % nbuf)) % nbuf;
+        let u = buf[idx];
+        let v = c * u + th_x1 - c * th_y1;
+        th_x1 = u;
+        th_y1 = v;
+        let w = stiffness * v + ds_x1 - stiffness * ds_y1;
+        ds_x1 = v;
+        ds_y1 = w;
+        lp_y1 = brightness * w + (1.0 - brightness) * lp_y1;
+        let s = if n < xlen {
+            xs[n] + loop_gain * lp_y1
+        } else {
+            loop_gain * lp_y1
+        };
+        buf[wp] = s;
+        wp = (wp + 1) % nbuf;
+        out[n] = s;
+    }
+    Ok(arr)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

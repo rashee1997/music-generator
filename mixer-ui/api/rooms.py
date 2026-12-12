@@ -78,7 +78,9 @@ def catalog(pid):
                                   scattering=t.get('scattering') or {}, character=t.get('character', ''), origin=_origin(t, pdir))
         path, _ = pick_score(pdir)
         score = _load_json(path, {}) if path else {}
-        return dict(spaces=spaces, materials=sets, ir_catalog=_ir_catalog(), score_space=score.get('space'), score=_show(path, pdir) if path else None)
+        mine = [s for s in spaces if s['origin'] == 'project']
+        score_space = score.get('space') or (mine[0]['name'] if len(mine) == 1 else None)
+        return dict(spaces=spaces, materials=sets, ir_catalog=_ir_catalog(), score_space=score_space, score=_show(path, pdir) if path else None)
     return _with_project(pdir, run)
 
 

@@ -71,7 +71,10 @@ export function createRoomDesigner(cb) {
   async function ensure() {
     if (cat && cat.pid === cb.pid()) return;
     cat = await api.room.catalog(cb.pid()); cat.pid = cb.pid();
-    if (!P && cat.score_space && cat.spaces.some((s) => s.name === cat.score_space)) await begin({ from: cat.score_space }, true);
+    const target = (cat.score_space && cat.spaces.some((s) => s.name === cat.score_space))
+      ? cat.score_space
+      : (cat.spaces.find((s) => s.origin === 'project') || {}).name;
+    if (!P && target) await begin({ from: target }, true);
   }
 
   // ------------------------------------------------------------------ open a room

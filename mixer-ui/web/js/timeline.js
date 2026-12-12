@@ -177,15 +177,18 @@ export function createTimeline(wrap, cb) {
       const cv = h('canvas', { class: 'tl-meter' });
       meters.set(t.name, { cv, m: { rms: -100, held: -100, heldAt: 0, max: -100 } });
       const edited = cb.isEdited && cb.isEdited(t);
+      const sp = (valuesOf && valuesOf(t).spatial) || t.spatial || {};
+      const azTxt = sp.azimuth != null ? `${Math.round(sp.azimuth)}°` : '3D';
       return h('div', {
       class: `tl-name ${t.name === selected ? 'sel' : ''} ${t._mute ? 'muted' : ''}`, style: `height:${rowH}px`,
-      title: `${t.name}\n${t.instrument} · ${t.role || '?'}${t.audio ? ' · recorded file' : t.stem ? '' : ' · no stem'}${edited ? '\nnotes edited: heard as a sketch until the next render' : ''}`,
+      title: `${t.name}\n${t.instrument} · ${t.role || '?'}${t.audio ? ' · recorded file' : t.stem ? '' : ' · no stem'}${edited ? '\nnotes edited: heard as a sketch until the next render' : ''}\nDouble-click lane: Editor (Shift+double-click or 3D pill: Spatial Quick-Edit)`,
       onclick: () => cb.onSelect && cb.onSelect(t),
-      ondblclick: () => cb.onOpenEditor && cb.onOpenEditor(t),
+      ondblclick: (e) => (e.shiftKey || /^(env|sfx):/.test(t.instrument || '')) ? (cb.onQuickSpatial && cb.onQuickSpatial(t, now)) : (cb.onOpenEditor && cb.onOpenEditor(t)),
       onmouseenter: () => hover(t), onmouseleave: () => hover(null),
     },
     h('span', { class: 'tl-dot', style: `background:${colorOf(t)}` }),
     h('span', { class: 'tl-nm' }, t.audio ? `🎙 ${t.name}` : t.name, edited ? h('span', { class: 'tl-edited', title: 'notes edited (sketch until render)' }, ' ✎') : ''),
+    h('button', { class: 'tl-ms', title: 'Quick-edit spatial placement (azimuth, elevation, distance, gain)', onclick: (e) => { e.stopPropagation(); cb.onQuickSpatial && cb.onQuickSpatial(t, now); } }, azTxt),
     h('button', { class: `tl-ms ${t._mute ? 'on' : ''}`, title: 'Mute (preview)', onclick: (e) => { e.stopPropagation(); cb.onMute && cb.onMute(t); } }, 'M'),
     h('button', { class: `tl-ms ${t._solo ? 'on solo' : ''}`, title: 'Solo (preview)', onclick: (e) => { e.stopPropagation(); cb.onSolo && cb.onSolo(t); } }, 'S'),
     cv);
@@ -444,7 +447,19 @@ export function createTimeline(wrap, cb) {
         g.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,0.22)'; g.lineWidth = on ? 1.5 : 1; g.strokeRect(a + 0.5, y0 + 1.5, b - a - 1, hh - 1); g.lineWidth = 1;
         if (t.audio) drawClip(g, t, r, y0, hh);
       }
-      if (ns.length && rowH >= 18 && !t.audio) {   // the notes, scaled to the lane's own pitch range
+      if (t.components && t.components.length && !t.audio) {
+        for (const cm of t.components) {
+          const s0 = cm.start_s || 0, s1 = s0 + Math.max(0.2, cm.length_s || 1);
+          if (s1 < view.t0 || s0 > view.t1) continue;
+          const a = X(s0), b = Math.max(a + 6, X(s1));
+          g.fillStyle = 'rgba(111,124,255,0.12)'; g.fillRect(a, y0 + 2, b - a, hh - 2);
+          g.strokeStyle = 'rgba(143,155,255,0.35)'; g.strokeRect(a + 0.5, y0 + 2.5, b - a - 1, hh - 3);
+          const spTxt = cm.spatial && cm.spatial.azimuth != null ? ` · ${Math.round(cm.spatial.azimuth)}°` : '';
+          g.fillStyle = 'rgba(232,236,247,0.82)'; g.font = '10px system-ui';
+          g.fillText(`${cm.part}${spTxt}`, a + 4, y0 + 13, Math.max(0, b - a - 6));
+        }
+      }
+      if (ns.length && rowH >= 18 && !t.audio && !(t.components && t.components.length)) {   // the notes, scaled to the lane's own pitch range
         let lo = 127, hi = 0; for (const n of ns) { lo = Math.min(lo, n[2]); hi = Math.max(hi, n[2]); }
         const nh = Math.max(1.5, Math.min(4, hh / Math.max(6, hi - lo + 1)));
         ns.forEach(([st, d, p], i) => {
@@ -656,7 +671,13 @@ export function createTimeline(wrap, cb) {
   lanes.addEventListener('contextmenu', (e) => { if (autoOn) e.preventDefault(); });
   lanes.addEventListener('dblclick', (ev) => {
     const r = lanes.getBoundingClientRect(), t = S && S.tracks[Math.floor((ev.clientY - r.top) / rowH)];
-    if (t) cb.onOpenEditor && cb.onOpenEditor(t, T(ev.clientX - r.left));
+    if (!t) return;
+    const at = T(ev.clientX - r.left);
+    if (ev.shiftKey || /^(env|sfx):/.test(t.instrument || '')) {
+      cb.onQuickSpatial && cb.onQuickSpatial(t, at);
+    } else {
+      cb.onOpenEditor && cb.onOpenEditor(t, at);
+    }
   });
   lanes.tabIndex = 0;
   lanes.addEventListener('keydown', (e) => {
