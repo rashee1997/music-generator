@@ -31,11 +31,11 @@ def preset(name_or_dict):
     if isinstance(name_or_dict, dict):
         p = dict(name_or_dict)
         p.setdefault('name', p.get('_name', 'preset'))
-        return p
+        return _knobs(p)
     if isinstance(name_or_dict, str) and name_or_dict.endswith('.json'):
         p = _json(name_or_dict)
         p.setdefault('name', os.path.splitext(os.path.basename(name_or_dict))[0])
-        return p
+        return _knobs(p)
     name = str(name_or_dict)
     if name.startswith('synth:'):
         name = name.split(':', 1)[1]
@@ -49,6 +49,14 @@ def preset(name_or_dict):
         raise ValueError(f'"{name}" is not a virtual instrument: the file has no `voices` (and no `modes`), so it is '
                          f'a General MIDI instrument preset. A model needs `engine: instrument/2` and its voices; '
                          f'rename the GM preset or give the model its own name.')
+    return _knobs(p)
+
+
+def _knobs(p):
+    """The preset as its `macros` set it (shaping.resolve_macros); a preset without macros is returned as it is."""
+    if p.get('macros'):
+        from instrument_engine import shaping
+        return shaping.resolve_macros(p)
     return p
 
 
