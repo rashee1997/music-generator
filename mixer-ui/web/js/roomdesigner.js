@@ -8,12 +8,17 @@
 //                    back from the IR the mix bus builds of this preset; the energy decay curve; the early echogram
 //   modes            the room's eigenfrequencies below the Schroeder frequency (where the noise tail is not the room)
 //   absorption       sabins per surface and band: what makes the room as dead or as live as it is
+// A room on the physical engine (any convex shape, per-face built materials, coupled volumes, surreal physics) is
+// drawn in 3-D and edited as rack modules (roomrack.js): its decay is ray-traced, and every face, material curve
+// and reflection comes from scripts/room_engine (rooms_physical.py). A shoebox on the legacy engine keeps its plan
+// and section views; one click moves it to the physical engine.
 // Every number is the engine's; the page only draws them. A save writes presets/spaces/<name>.json in the project.
 import { api } from './api.js';
 import { h } from './strip.js';
 import { card, check, num, sel, text } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { choose } from './ui.js';
+import * as RR from './roomrack.js';
 
 const MAT_COLOR = { wood: '#b0793f', plaster: '#cfd3dc', concrete: '#8d8d8d', glass: '#7fd3ff', carpet: '#b04a6b', curtain: '#8a4fbf',
   audience: '#e0a84b', foliage: '#4caf50', metal: '#9fb3c8', water: '#3d7bd9', earth: '#7a5a3a', snow: '#f0f6ff', open: 'transparent' };
@@ -29,6 +34,10 @@ export function createRoomDesigner(cb) {
   let focusScene = null, isNew = false, cat = null, P = null, saved = null, openedAs = null, A = null, note = '', busy = false, timer = null, seq = 0;
   const src = { azimuth: 25, elevation: 0, distance: 4 };
   let useInScore = false, playing = null, sig = 'clap', send = 0.5, stemTrack = '', drag = null;
+  let selFace = null, overlay = null;                         // the face picked in the 3-D view; the material browser / lab
+  const engineOpt = { rays: 20000 }, outdoorCfg = {};
+  const isPhys = (G) => !!G && (String(G.engine || '').toLowerCase() === 'physical' || String(G.shape || 'box').toLowerCase() !== 'box' || !!G.physics || !!G.coupled);
+  const PG = () => (A && A.geometry && A.geometry.engine === 'physical' ? A.geometry : null);
 
   const deepMerge = (base, ov) => {
     const out = clone(base);
@@ -63,7 +72,7 @@ export function createRoomDesigner(cb) {
     },
     hide() { stop(); },
     revert() { if (saved) { P = JSON.parse(saved); changed(true); } },
-    reset() { stop(); cat = null; P = null; saved = null; A = null; openedAs = null; focusScene = null; sig = 'clap'; stemTrack = ''; },
+    reset() { stop(); cat = null; P = null; saved = null; A = null; openedAs = null; focusScene = null; sig = 'clap'; stemTrack = ''; selFace = null; overlay = null; },
     save,
     onKey(e) { if (e.code === 'Space') { e.preventDefault(); playing ? stop() : hear(); } },
   };
@@ -90,11 +99,13 @@ export function createRoomDesigner(cb) {
     } else { openedAs = body.from || null; isNew = !!body.blank; }
     saved = JSON.stringify(P);
     useInScore = !!(s && s.name === cat.score_space);
-    A = null; drawAll(); analyze();
+    A = null; drawAll();
+    saved = JSON.stringify(P);       // the panels fill in empty blocks (scenes: [], distance: {}): opening a room is not an edit
+    cb.update(); analyze();
   }
 
   function changed(redraw) {
-    if (redraw) drawAll(); else { drawPlan(); drawSection(); }
+    if (redraw) drawAll(); else { drawPlan(); drawSection(); draw3d(); }
     cb.update(); clearTimeout(timer); timer = setTimeout(analyze, 220);
   }
 
@@ -102,11 +113,12 @@ export function createRoomDesigner(cb) {
     if (!P) return;
     const my = ++seq; busy = true; drawSummary();
     try {
-      const r = await api.room.analyze(cb.pid(), { preset: effectivePreset(), source: src });
+      const r = await api.room.analyze(cb.pid(), { preset: effectivePreset(), source: src, rays: isPhys(geom()) ? engineOpt.rays : undefined });
       if (my !== seq) return;
       A = r;
     } catch (e) { if (my === seq) A = { problems: [e.message], warnings: [] }; }
     busy = false; drawSummary(); drawCharts(); drawPlan(); drawSection(); drawStatus(); cb.update();
+    if (isPhys(geom())) { draw3d(); drawRight(); }
   }
 
   // ------------------------------------------------------------------ left: what to start from
@@ -114,7 +126,7 @@ export function createRoomDesigner(cb) {
     if (!cat) { left.replaceChildren(h('div', { class: 'sub' }, 'Loading…')); return; }
     const item = (s) => h('button', { class: `rd-item${P && (openedAs === s.name) ? ' on' : ''}`, title: s.character, onclick: () => begin({ from: s.name }) },
       h('b', {}, s.name, s.name === cat.score_space ? h('span', { class: 'rd-star', title: 'The space this score uses' }, ' ★') : ''),
-      h('span', { class: 'sub' }, [s.rt60 != null && `${s.rt60} s`, s.geometry ? 'box' : s.ir ? 'measured IR' : 'taps only', s.scenes && `${s.scenes} scenes`].filter(Boolean).join(' · ')));
+      h('span', { class: 'sub' }, [s.rt60 != null && `${s.rt60} s`, s.geometry ? (s.physical ? `${s.shape} · physical` : 'box') : s.ir ? 'measured IR' : 'taps only', s.scenes && `${s.scenes} scenes`].filter(Boolean).join(' · ')));
     const mine = cat.spaces.filter((s) => s.origin === 'project'), shipped = cat.spaces.filter((s) => s.origin !== 'project');
     const irList = cat.ir_catalog || [];
     const irSearch = h('input', { placeholder: 'Filter 134 measured IRs…', style: 'width:100%;margin:4px 0;' });
@@ -138,6 +150,8 @@ export function createRoomDesigner(cb) {
     renderIrs();
     left.replaceChildren(
       h('button', { class: 'primary', onclick: () => begin({ blank: true }) }, '＋ New room (a shoebox)'),
+      h('details', { class: 'rr-new' }, h('summary', {}, '＋ New room of any shape (physical engine)'),
+        h('div', { class: 'rr-shapes' }, ...Object.entries((cat.physical || {}).shapes || {}).map(([k, v]) => h('button', { class: 'rr-shape', title: v.note, onclick: () => begin({ blank: true, shape: k, physical: true }) }, h('span', {}, v.label))))),
       h('div', { class: 'ds-h' }, "This project's rooms"), ...(mine.length ? mine.map(item) : [h('div', { class: 'sub' }, 'None yet: start from a shipped one.')]),
       h('div', { class: 'ds-h' }, 'Shipped (opened as a copy)'), ...shipped.map(item),
       h('details', { style: 'margin-top:8px;' },
@@ -153,6 +167,15 @@ export function createRoomDesigner(cb) {
   const absBox = h('div', { class: 'rd-abs' }), tapsBox = h('div', { class: 'rd-taps' });
   const statusBox = h('div', { class: 'rd-status' });
   const hearInfo = h('span', { class: 'sub' });
+  const cv3 = h('canvas', { class: 'rr-3d' }), polarBox = h('div', { class: 'rr-polarbox' });
+  const v3 = RR.view3d({ canvas: cv3, onPick: (i) => { selFace = i; draw3d(); drawRight(); },
+    get: () => { const g = PG(); return g && { faces: g.faces, coupled: g.coupled, listener: g.listener, source: g.source, taps: Array.isArray(g.taps) ? g.taps : [], dirs: g.late_directions, selected: selFace, bounds: g.bounds }; } });
+  function draw3d() {
+    if (!cv3.isConnected) return;
+    v3.draw();
+    const g = PG();
+    polarBox.replaceChildren(g ? RR.polarDirections(g.late_directions) : h('div', { class: 'sub' }, '…'));
+  }
 
   function drawAll() { drawLeft(); drawMid(); drawRight(); }
 
@@ -190,20 +213,27 @@ export function createRoomDesigner(cb) {
         focusScene = P.scenes.length - 1;
         changed(true);
       } }, '+ Add scene'));
-    mid.replaceChildren(
-      note ? h('div', { class: 'ds-note' }, note) : '', sceneBar, summary, statusBox,
-      h('div', { class: 'rd-views' },
+    const phys = isPhys(geom());
+    const views = phys
+      ? h('div', { class: 'rr-views' },
+        h('div', { class: 'rd-vw rr-3dw' }, h('div', { class: 'rd-vt' }, 'The room in 3-D', h('span', { class: 'sub' }, ' drag to orbit · wheel to zoom · double-click to reset · click a face to give it its own material'),
+          h('span', { class: 'rr-views-btn' }, ...[['3/4', -0.65, 0.55], ['plan', 0, 1.5], ['front', 0, 0], ['side', -1.5708, 0]].map(([t, y, p]) => h('button', { class: 'ds-x', onclick: () => v3 && v3.view(y, p) }, t)))), cv3),
+        h('div', { class: 'rd-vw rr-side' }, h('div', { class: 'rd-vt' }, 'Where the late field comes from', h('span', { class: 'sub' }, ' traced, seen from above')), polarBox,
+          h('div', { class: 'rr-scale' }, h('span', { class: 'sub' }, 'faces: α at 1 kHz'), h('i', { class: 'rr-grad' }), h('span', { class: 'sub' }, '0 → 1'))))
+      : h('div', { class: 'rd-views' },
         h('div', { class: 'rd-vw' }, h('div', { class: 'rd-vt' }, 'Plan (from above)', h('span', { class: 'sub' }, ' drag the listener ◉, the source ●, the right and front walls')), plan),
-        h('div', { class: 'rd-vw' }, h('div', { class: 'rd-vt' }, 'Section (from the side)', h('span', { class: 'sub' }, ' drag heights and the ceiling')), section)),
-      legend, hearBar,
+        h('div', { class: 'rd-vw' }, h('div', { class: 'rd-vt' }, 'Section (from the side)', h('span', { class: 'sub' }, ' drag heights and the ceiling')), section));
+    mid.replaceChildren(
+      note ? h('div', { class: 'ds-note' }, note) : '', sceneBar, summary, statusBox, views,
+      phys ? '' : legend, hearBar,
       h('div', { class: 'rd-charts' },
-        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Decay per band', h('span', { class: 'sub' }, ' Eyring (bars) · declared (line) · measured from the IR (dots)')), cRt),
-        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Energy decay of the IR', h('span', { class: 'sub' }, ' dashed: the declared rt60')), cEdc),
+        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Decay per band', h('span', { class: 'sub' }, phys ? ' traced (bars) · Eyring (ticks) · declared (line) · measured from the IR (dots)' : ' Eyring (bars) · declared (line) · measured from the IR (dots)')), cRt),
+        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, phys ? 'Energy decay per band (traced)' : 'Energy decay of the IR', h('span', { class: 'sub' }, phys ? ' white: the IR the mix builds · dashed: the declared rt60' : ' dashed: the declared rt60')), cEdc),
         h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Early response (200 ms)', h('span', { class: 'sub' }, ' IR envelope · image sources below')), cEcho),
-        h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Room modes', h('span', { class: 'sub' }, ' below the Schroeder frequency')), cModes)),
-      h('div', { class: 'rd-tables' }, h('div', {}, h('div', { class: 'rd-vt' }, 'Absorption (sabins, m²)'), absBox), h('div', {}, h('div', { class: 'rd-vt' }, 'Early reflections at this source'), tapsBox)));
+        phys ? '' : h('div', { class: 'rd-cw' }, h('div', { class: 'rd-vt' }, 'Room modes', h('span', { class: 'sub' }, ' below the Schroeder frequency')), cModes)),
+      h('div', { class: 'rd-tables' }, h('div', {}, h('div', { class: 'rd-vt' }, phys ? 'Faces (absorption α per octave)' : 'Absorption (sabins, m²)'), absBox), h('div', {}, h('div', { class: 'rd-vt' }, 'Early reflections at this source'), tapsBox)));
     bindDrag(plan, 'plan'); bindDrag(section, 'section');
-    requestAnimationFrame(() => { drawSummary(); drawStatus(); drawPlan(); drawSection(); drawCharts(); });
+    requestAnimationFrame(() => { drawSummary(); drawStatus(); drawPlan(); drawSection(); drawCharts(); draw3d(); });
   }
 
   function drawSummary() {
@@ -213,13 +243,15 @@ export function createRoomDesigner(cb) {
     summary.replaceChildren(
       busy ? h('span', { class: 'rd-chip busy' }, 'working out…') : '',
       chip('declared rt60', `${f1(decl, 2)} s`, 'room.rt60: the decay the stereo bus\'s tail is built from'),
-      g ? chip('Eyring (500–1k)', `${f1(g.eyring_mid, 2)} s`, 'Eyring over the box, the materials, the absorbers and the air', ag && Math.abs(ag - 1) > 0.3 ? 'bad' : ag && Math.abs(ag - 1) > 0.15 ? 'warn' : 'ok') : chip('geometry', 'none', 'No box: four fixed taps and a noise tail'),
+      g && g.engine === 'physical' ? chip('traced (500–1k)', `${f1(g.traced_mid, 2)} s`, 'Ray-traced T30 of this room with its coupled / surreal layers: what the render builds', ag && Math.abs(ag - 1) > 0.3 ? 'bad' : ag && Math.abs(ag - 1) > 0.15 ? 'warn' : 'ok') : '',
+      g ? chip('Eyring (500–1k)', `${f1(g.eyring_mid, 2)} s`, g.engine === 'physical' ? 'Eyring on the same faces: a diffuse-field estimate, for comparison (a non-diffuse room departs from it)' : 'Eyring over the box, the materials, the absorbers and the air', g.engine === 'physical' ? '' : ag && Math.abs(ag - 1) > 0.3 ? 'bad' : ag && Math.abs(ag - 1) > 0.15 ? 'warn' : 'ok') : chip('geometry', 'none', 'No box: four fixed taps and a noise tail'),
+      g && g.engine === 'physical' ? chip('shape', `${((cat.physical || {}).shapes || {})[g.shape] ? cat.physical.shapes[g.shape].label : g.shape}`, `${g.faces.length} faces${g.coupled.length ? `, ${g.coupled.length + 1} volumes` : ''}`) : '',
       ir ? chip('T20 of the IR', `${f1(ir.t20, 2)} s`, 'Measured back from the impulse response the mix bus builds of this preset') : '',
       g ? chip('volume', `${f1(g.volume_m3, 0)} m³`, '') : '', g ? chip('surface', `${f1(g.surface_m2, 0)} m²`, 'walls + absorbers') : '',
       g ? chip('Schroeder', `${f1(g.schroeder_hz, 0)} Hz`, 'Below it the room is a set of modes, above it a diffuse field') : '',
       g ? chip('critical distance', `${f1(g.critical_m, 2)} m`, 'Where direct and reverberant sound are equal: a part further away is heard through the room') : '',
       g ? chip('mixing time', `${f1(g.mixing_ms, 0)} ms`, 'When the reflections have become a diffuse field (Lindau et al. 2012): where an "auto" tail starts') : '',
-      g ? chip('scattered', `${Math.round(g.scattered_share * 100)} %`, 'Share of the early energy that leaves diffuse (ISO 17497-1) and feeds the late field') : '');
+      g && g.scattered_share != null ? chip('scattered', `${Math.round(g.scattered_share * 100)} %`, 'Share of the early energy that leaves diffuse (ISO 17497-1) and feeds the late field') : '');
   }
 
   function drawStatus() {
@@ -227,7 +259,9 @@ export function createRoomDesigner(cb) {
     statusBox.replaceChildren(
       ...A.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p)),
       ...A.warnings.map((w) => h('div', { class: 'ds-r' }, '⚠ ', w, /declares .* but Eyring/.test(w) && (A.geometry || {}).eyring_mid
-        ? h('button', { class: 'ds-x', title: 'Write the Eyring decay into room.rt60', onclick: () => { (P.room || (P.room = {})).rt60 = +A.geometry.eyring_mid.toFixed(2); changed(true); } }, 'Use the Eyring value') : '')),
+        ? h('button', { class: 'ds-x', title: 'Write the room\'s own decay into room.rt60', onclick: () => { (P.room || (P.room = {})).rt60 = +(PG() ? A.geometry.traced_mid : A.geometry.eyring_mid).toFixed(2); changed(true); } }, PG() ? 'Use the traced value' : 'Use the Eyring value') : '')),
+      PG() && A.geometry.agreement && Math.abs(A.geometry.agreement - 1) > 0.15 && !A.warnings.some((w) => /declares .* but Eyring/.test(w)) ? h('div', { class: 'ds-r' }, `⚠ room.rt60 (${(P.room || {}).rt60} s) is not the traced ${A.geometry.traced_mid} s of this room`,
+        h('button', { class: 'ds-x', onclick: () => { (P.room || (P.room = {})).rt60 = +A.geometry.traced_mid.toFixed(2); changed(true); } }, 'Use the traced value')) : '',
       !A.problems.length && !A.warnings.length ? h('div', { class: 'ds-ok' }, '✓ One room: the declared decay agrees with its own box') : '');
   }
 
@@ -369,6 +403,7 @@ export function createRoomDesigner(cb) {
   function drawCharts() {
     if (!P || !cRt.isConnected) return;
     const g0 = A && A.geometry, ir = A && A.ir;
+    if (g0 && g0.engine === 'physical') { drawPhysCharts(g0, ir); return; }
     { // decay per band
       const t = frame(cRt), { g } = t, L = 34, R = t.W - 6, T = 8, B = t.H - 18;
       const bands = (g0 && g0.bands_hz) || [125, 250, 500, 1000, 2000, 4000, 8000];
@@ -437,6 +472,66 @@ export function createRoomDesigner(cb) {
     } else { absBox.replaceChildren(h('div', { class: 'sub' }, P && !geom() ? 'No box, no surfaces.' : '…')); tapsBox.replaceChildren(); }
   }
 
+  const BAND_COL = ['#6b5bff', '#7a7dff', '#5ad7ff', '#3ee0a1', '#9be35a', '#ffcf7a', '#ff9f5a', '#ff7ab8', '#c08bff'];
+  const kHz = (b) => (b >= 1000 ? `${b / 1000}k` : String(b));
+  function drawPhysCharts(g0, ir) {
+    const decl = (P.room || {}).rt60;
+    { // traced decay per band, Eyring ticks, IR T20 dots, the declared line
+      const t = frame(cRt), { g } = t, L = 34, R = t.W - 6, T = 8, B = t.H - 18, bands = g0.bands_hz;
+      const vals = [...g0.traced, ...g0.eyring, decl || 0, ...((ir && ir.t20_bands.map((b) => b[1]).filter((x) => x != null)) || [])].filter((x) => x != null && isFinite(x));
+      const ymax = Math.max(0.5, ...vals) * 1.15, Y = (v) => B - (Math.min(v, ymax) / ymax) * (B - T), bw = (R - L) / bands.length;
+      const step = ymax > 12 ? 4 : ymax > 6 ? 2 : ymax > 2.5 ? 1 : 0.5;
+      axes(g, L, T, R, B, Array.from({ length: Math.floor(ymax / step) + 1 }, (_, i) => [i * step, Y(i * step)]), (v) => `${v}s`);
+      bands.forEach((b, i) => {
+        const x = L + i * bw;
+        if (g0.traced[i] != null) { g.fillStyle = BAND_COL[i % BAND_COL.length]; g.globalAlpha = 0.8; g.fillRect(x + bw * 0.2, Y(g0.traced[i]), bw * 0.6, B - Y(g0.traced[i])); g.globalAlpha = 1; }
+        if (g0.eyring[i] != null) { g.strokeStyle = '#e8ecf7'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + bw * 0.12, Y(g0.eyring[i])); g.lineTo(x + bw * 0.88, Y(g0.eyring[i])); g.stroke(); }
+        g.fillStyle = '#8790a8'; g.font = '10px system-ui'; g.fillText(kHz(b), x + bw / 2 - 7, t.H - 5);
+        const m = ir && (ir.t20_bands.find((q) => q[0] === b) || [])[1];
+        if (m != null) dot(g, x + bw / 2, Y(m), 4, '#3ee0a1');
+      });
+      if (decl) { g.strokeStyle = '#ffb84d'; g.lineWidth = 2; g.beginPath(); g.moveTo(L, Y(decl)); g.lineTo(R, Y(decl)); g.stroke(); }
+    }
+    { // EDC per band (traced), the IR's broadband EDC in white
+      const t = frame(cEdc), { g } = t, L = 34, R = t.W - 6, T = 6, B = t.H - 16;
+      const dt = g0.edc.step_s, curves = g0.edc.bands;
+      const irPts = (ir && ir.edc) || [];
+      const tmax = Math.max(0.3, ...curves.map((c) => c.length * dt), irPts.length ? irPts[irPts.length - 1][0] : 0);
+      const X = (s2) => L + s2 / tmax * (R - L), Y = (d) => T + (Math.min(70, -d) / 70) * (B - T);
+      axes(g, L, T, R, B, [0, -20, -40, -60].map((d) => [d, Y(d)]), (v) => `${v}`);
+      g.fillStyle = '#8790a8'; g.fillText(`${tmax.toFixed(1)} s`, R - 26, t.H - 3);
+      curves.forEach((c, b) => {
+        g.strokeStyle = BAND_COL[b % BAND_COL.length]; g.lineWidth = 1.4; g.beginPath();
+        c.forEach((d, i) => { if (d == null) return; const x = X(i * dt), y = Y(Math.max(-70, d)); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+      });
+      if (irPts.length) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.beginPath(); irPts.forEach(([s2, d], i) => (i ? g.lineTo(X(s2), Y(Math.max(-70, d))) : g.moveTo(X(s2), Y(d)))); g.stroke(); }
+      if (decl) { g.strokeStyle = '#ffb84d'; g.setLineDash([4, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(0), Y(0)); const te = Math.min(tmax, decl * 70 / 60); g.lineTo(X(te), Y(-60 * te / decl)); g.stroke(); g.setLineDash([]); }
+      g.font = '10px system-ui'; g0.bands_hz.forEach((b, i) => { g.fillStyle = BAND_COL[i % BAND_COL.length]; g.fillText(kHz(b), R - 30, T + 10 + i * 11); });
+    }
+    { // early echogram + image taps (as for the box)
+      const t = frame(cEcho), { g } = t, L = 34, R = t.W - 6, T = 6, mid2 = t.H * 0.62, B = t.H - 14;
+      const env = (ir && ir.early_db) || [], n = Math.max(1, env.length), X = (ms) => L + ms / 200 * (R - L), pk = Math.max(-120, ...env);
+      axes(g, L, T, R, mid2, [[0, T], [-40, mid2]], (v) => `${v}`);
+      g.fillStyle = 'rgba(62,224,161,.8)';
+      env.forEach((d, i) => { const y = T + Math.min(1, (pk - d) / 40) * (mid2 - T); g.fillRect(X(i), y, Math.max(1, (R - L) / n), mid2 - y); });
+      const on = ir ? ir.onset_ms : 0;
+      for (const tp of Array.isArray(g0.taps) ? g0.taps : []) { const x = X(on + tp.delay_ms), y = mid2 + 4 + Math.min(1, -tp.level_db / 30) * (B - mid2 - 6); g.strokeStyle = '#7aa2ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, B); g.lineTo(x, y); g.stroke(); }
+      g.strokeStyle = '#ffb84d'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(g0.mixing_ms), T); g.lineTo(X(g0.mixing_ms), B); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffb84d'; g.fillText('mixing time', X(g0.mixing_ms) + 3, T + 10);
+      g.fillStyle = '#8790a8'; [0, 50, 100, 150, 200].forEach((ms) => g.fillText(`${ms}`, X(ms) - 6, t.H - 2));
+    }
+    const nm = (m) => (typeof m === 'string' ? m : m.name || (m.base ? `${m.base}*` : `custom ${m.kind}`));
+    absBox.replaceChildren(h('table', { class: 'rd-tbl rr-ftbl' },
+      h('tr', {}, h('th', {}, 'face'), h('th', {}, 'm²'), ...g0.bands_hz.map((b) => h('th', {}, kHz(b))), h('th', {}, 'scat.')),
+      ...g0.faces.map((f) => h('tr', { class: selFace === f.i ? 'on' : '', onclick: () => { selFace = f.i; draw3d(); drawRight(); drawCharts(); } },
+        h('td', {}, h('i', { class: 'sw', style: `background:${RR.alphaColor(f.alpha[4])}` }), `${f.i} ${f.label}: ${nm(f.material)}`), h('td', {}, f.area_m2),
+        ...f.alpha.map((v) => h('td', { style: `color:${RR.alphaColor(v)}` }, v.toFixed(2))), h('td', {}, f.scattering.toFixed(2))))));
+    const taps = Array.isArray(g0.taps) ? g0.taps : [];
+    tapsBox.replaceChildren(h('table', { class: 'rd-tbl' },
+      h('tr', {}, h('th', {}, 'after direct'), h('th', {}, 'from'), h('th', {}, 'level'), h('th', {}, 'scattered'), h('th', {}, 'faces')),
+      ...taps.map((tp) => h('tr', {}, h('td', {}, `${tp.delay_ms} ms`), h('td', {}, `${tp.azimuth}° / ${tp.elevation}°`), h('td', {}, `${tp.level_db} dB`), h('td', {}, `${Math.round(tp.scatter * 100)} %`), h('td', { class: 'sub' }, tp.image.join(', '))))),
+      h('div', { class: 'note' }, `Source at ${src.azimuth}°, ${src.elevation}° elevation, ${src.distance} m. Image sources of the convex room with angle-dependent reflection (room_engine.ism).${g0.taps && g0.taps.error ? ` ${g0.taps.error}` : ''}`));
+  }
+
   // ------------------------------------------------------------------ right: every value of the preset
   function syncRight() { clearTimeout(syncRight.t); syncRight.t = setTimeout(drawRight, 120); }
   function drawRight() {
@@ -450,28 +545,31 @@ export function createRoomDesigner(cb) {
     const matPick = (surf, dflt) => sel(surf, () => (G.materials || {})[surf] || dflt, (v) => { (G.materials || (G.materials = {}))[surf] = v; chR(); }, matNames,
       { after: absorbSpark((setMat.surfaces || {})[(G.materials || {})[surf] || dflt]), title: `What the ${surf} is made of (absorption per octave, ${setMat.bands_hz.join(', ')} Hz)` });
     const late = refl.late;
+    const phys = isPhys(G);
     const cards = [
       card('Identity', [
         text('Name', () => P.name, (v) => { P.name = v.trim(); cb.update(); }, { placeholder: 'lowercase_name', title: 'presets/spaces/<name>.json; the score names it as its space' }),
         text('Character', () => P.character, (v) => { P.character = v; cb.update(); clearTimeout(timer); timer = setTimeout(analyze, 400); }, { rows: 3, placeholder: 'One sentence on the place (the project gate requires it)' }),
         text('Note', () => P.note, (v) => { P.note = v; cb.update(); }, { rows: 2, placeholder: 'Why these numbers, where they come from' })]),
-      G ? card('Box', [
+      ...(phys ? physRack(G, setMat) : []),
+      phys ? '' : G ? card('Box', [
         num('Width', () => G.width_m, (v) => { G.width_m = v; ch(); }, { min: 1, max: 120, step: 0.1, unit: 'm', slider: true }),
         num('Depth', () => G.depth_m, (v) => { G.depth_m = v; ch(); }, { min: 1, max: 160, step: 0.1, unit: 'm', slider: true }),
         num('Height', () => G.height_m, (v) => { G.height_m = v; ch(); }, { min: 1.8, max: 60, step: 0.1, unit: 'm', slider: true }),
         Object.keys(cat.materials).length > 1 ? sel('Material set', () => G.material_set || 'room_materials', (v) => { G.material_set = v; chR(); }, Object.keys(cat.materials)) : '',
         matPick('floor', 'wood'), matPick('ceiling', 'plaster'), matPick('walls', 'plaster'),
+        h('button', { class: 'primary', title: 'Same box, on the physical engine: built materials, any shape, a ray-traced decay, coupled rooms and surreal physics', onclick: () => { G.engine = 'physical'; chR(); } }, 'Move to the physical engine'),
         h('button', { class: 'ds-x', title: 'Remove the box: the room falls back to four fixed taps and a noise tail', onclick: () => { delete refl.geometry; chR(); } }, 'Remove the box')], { badge: 'geometry' })
         : card('Box', [h('div', { class: 'note' }, (P.room || {}).ir ? 'This room is a measured impulse response (room.ir): its decay is the recording.' : 'This space has no geometry: its early sound is four fixed taps and its tail a noise decay from room.rt60.'),
           h('button', { onclick: () => { refl.geometry = { width_m: 10, depth_m: 12, height_m: 4, listener: { x: 5, y: 4, z: 1.2 }, materials: { floor: 'wood', ceiling: 'plaster', walls: 'plaster' }, material_set: 'room_materials', max_order: 2, max_taps: 10, min_level_db: -32, absorbers: [] }; chR(); } }, 'Give it a box')]),
-      G ? card('Absorbers', [
+      G && !phys ? card('Absorbers', [
         ...(G.absorbers || []).map((a, i) => h('div', { class: 'rd-abrow' },
           sel('', () => a.surface, (v) => { a.surface = v; chR(); }, matNames),
           num('', () => a.area_m2, (v) => { a.area_m2 = v; ch(); }, { min: 0, max: 20000, step: 1, unit: 'm²' }),
           h('button', { class: 'ds-x', title: 'Remove', onclick: () => { G.absorbers.splice(i, 1); chR(); } }, '×'))),
         h('button', { class: 'ds-x', onclick: () => { (G.absorbers || (G.absorbers = [])).push({ surface: matNames.includes('audience') ? 'audience' : matNames[0], area_m2: Math.round(G.width_m * G.depth_m * 0.5) }); chR(); } }, '+ absorber (an audience, a carpet, a stage)'),
         h('div', { class: 'note' }, 'Absorbing area that is not a wall. Without it a big plaster box rings for ten seconds; a seated audience is most of a hall\'s absorption.')]) : '',
-      G ? card('Listener and source', [
+      G && !phys ? card('Listener and source', [
         num('Listener x', () => (G.listener || {}).x ?? G.width_m / 2, (v) => { (G.listener || (G.listener = {})).x = v; ch(); }, { min: 0.1, max: G.width_m - 0.1, step: 0.1, unit: 'm' }),
         num('Listener y', () => (G.listener || {}).y ?? 0.3 * G.depth_m, (v) => { (G.listener || (G.listener = {})).y = v; ch(); }, { min: 0.1, max: G.depth_m - 0.1, step: 0.1, unit: 'm' }),
         num('Ear height', () => (G.listener || {}).z ?? 1.5, (v) => { (G.listener || (G.listener = {})).z = v; ch(); }, { min: 0.1, max: G.height_m - 0.1, step: 0.05, unit: 'm' }),
@@ -481,7 +579,8 @@ export function createRoomDesigner(cb) {
         num('Source distance', () => src.distance, (v) => { src.distance = v; ch(); }, { min: 0.3, max: 80, step: 0.1, unit: 'm' })]) : '',
       card('Declared decay (the stereo bus)', [
         num('rt60', () => room.rt60, (v) => { room.rt60 = v; ch(); }, { min: 0.05, max: 30, step: 0.01, unit: 's', slider: true, title: 'room.rt60: the decay the shared return is built from' }),
-        A && A.geometry ? h('button', { class: 'ds-x', onclick: () => { room.rt60 = +A.geometry.eyring_mid.toFixed(2); chR(); } }, `= Eyring ${A.geometry.eyring_mid} s`) : '',
+        A && A.geometry ? (PG() ? h('button', { class: 'ds-x', onclick: () => { room.rt60 = +A.geometry.traced_mid.toFixed(2); chR(); } }, `= traced ${A.geometry.traced_mid} s`)
+          : h('button', { class: 'ds-x', onclick: () => { room.rt60 = +A.geometry.eyring_mid.toFixed(2); chR(); } }, `= Eyring ${A.geometry.eyring_mid} s`)) : '',
         num('Pre-delay', () => room.pre_delay_ms, (v) => { room.pre_delay_ms = v; ch(); }, { min: 0, max: 200, step: 1, unit: 'ms' }),
         num('HF decay', () => room.hf_decay, (v) => { room.hf_decay = v; ch(); }, { min: 0.05, max: 1.5, step: 0.01, title: 'How much faster the highs die than the lows (1 = the same)' }),
         num('Early level', () => room.early_level, (v) => { room.early_level = v; ch(); }, { min: 0, max: 1.5, step: 0.01 }),
@@ -500,7 +599,7 @@ export function createRoomDesigner(cb) {
         h('button', { class: 'ds-x', onclick: () => { delete refl.late; chR(); } }, 'Remove the late field')]
         : [h('div', { class: 'note' }, 'No late field: the binaural route has early reflections only.'),
           h('button', { onclick: () => { refl.late = { enabled: true, rt60_s: 'auto', hf_decay: room.hf_decay || 0.6, level_db: 'auto', pre_delay_ms: 'auto', count: 8, spread_deg: 75, rise_s: 0.03, seed: 11, bands_hz: [125, 250, 500, 1000, 2000, 4000, 8000], offset_db: 0 }; chR(); } }, 'Add a late field (auto from the box)')], { closed: !late }) : '',
-      G ? card('Early reflections (image sources)', [
+      G && !phys ? card('Early reflections (image sources)', [
         check('path physics', () => refl.path_physics !== false, (v) => { refl.path_physics = v; ch(); }),
         num('Order', () => G.max_order ?? 2, (v) => { G.max_order = Math.round(v); ch(); }, { min: 0, max: 4, step: 1, title: 'Bounces followed per image (Allen & Berkley)' }),
         num('Taps kept', () => G.max_taps ?? 8, (v) => { G.max_taps = Math.round(v); ch(); }, { min: 1, max: 40, step: 1 }),
@@ -518,6 +617,36 @@ export function createRoomDesigner(cb) {
         h('div', { class: 'note' }, `presets/spaces/${P.name || '<name>'}.json in this project. Any file it replaces is backed up to .ui_backups/.`)]),
     ];
     right.replaceChildren(...cards.filter(Boolean));
+  }
+
+  // the physical engine's rack: modules from roomrack.js, every change re-analysed (the tracer is cached by geometry)
+  function physRack(G, setMat) {
+    const S = cat.physical;
+    const g = PG();
+    const legacy = (setMat && setMat.surfaces) || {};
+    const on = { live: () => {}, final: () => changed(), rebuild: () => changed(true) };
+    const assign = (target, spec) => {
+      const mats = G.materials || (G.materials = {});
+      if (target.face != null) (mats.faces || (mats.faces = {}))[target.face] = spec; else mats[target.label] = spec;
+      overlay = null; changed(true);
+    };
+    const curOf = (t) => (t.face != null ? ((G.materials || {}).faces || {})[t.face] ?? (g && g.faces[t.face] || {}).material : (G.materials || {})[t.label]);
+    const ov = overlay ? RR.module(overlay.target.face != null ? `Material for face ${overlay.target.face}` : `Material for ${overlay.target.label}`,
+      overlay.mode === 'lab'
+        ? RR.materialLab(cb.pid(), S, typeof curOf(overlay.target) === 'object' ? curOf(overlay.target) : null, (spec) => assign(overlay.target, spec), () => { overlay = null; drawRight(); })
+        : RR.materialBrowser(S, legacy, curOf(overlay.target), (name) => assign(overlay.target, name), () => { overlay.mode = 'lab'; drawRight(); }),
+      { cls: 'rr-overlay', right: h('button', { class: 'ds-x', onclick: (e) => { e.preventDefault(); overlay = null; drawRight(); } }, '×') }) : '';
+    return [
+      ov,
+      RR.shapeModule(G, S, on),
+      RR.surfaceModule(G, S, g, { selected: overlay ? (overlay.target.face ?? overlay.target.label) : selFace, browse: (t) => { overlay = { target: t, mode: 'browse' }; drawRight(); right.scrollTop = 0; }, rebuild: on.rebuild }),
+      RR.absorberModule(G, S, legacy, g, on),
+      RR.placeModule(G, g, src, on),
+      RR.physicsModule(G, S, on),
+      RR.coupledModule(G, S, g, on),
+      RR.engineModule(G, S, g, engineOpt, on),
+      RR.outdoorModule(cb.pid(), S, outdoorCfg, hearOutdoor),
+    ];
   }
   function absorbSpark(coeffs) {
     if (!coeffs) return '';
@@ -563,6 +692,23 @@ export function createRoomDesigner(cb) {
     } catch (e) { if (my === hearSeq) { hearInfo.textContent = ''; cb.toast(e.message, true); } }
   }
 
+  async function hearOutdoor(cfg) {
+    stop(); cb.stopMain();
+    const my = ++hearSeq;
+    const body = { cfg, audition: sig === 'ir' ? 'clap' : sig };
+    if (sig === 'stem') Object.assign(body, { track: stemTrack, start_s: cb.now(), length_s: 6 });
+    hearInfo.textContent = 'rendering the outdoor path…';
+    try {
+      const ctx = await cb.ctx();
+      if (ctx.state === 'suspended') await ctx.resume();
+      const buf = await ctx.decodeAudioData(await api.room.outdoorAudition(cb.pid(), body));
+      if (my !== hearSeq) return;
+      const s2 = ctx.createBufferSource(); s2.buffer = buf; s2.connect(ctx.monitor || ctx.destination); s2.start(); playing = s2;
+      s2.onended = () => { if (playing === s2) playing = null; };
+      hearInfo.textContent = `outdoors, ${cfg.distance_m} m over ${cfg.ground} · ${buf.duration.toFixed(1)} s`;
+    } catch (e) { if (my === hearSeq) { hearInfo.textContent = ''; cb.toast(e.message, true); } }
+  }
+
   // ------------------------------------------------------------------ save
   async function save(overwrite) {
     if (!P) return false;
@@ -583,6 +729,6 @@ export function createRoomDesigner(cb) {
     }
   }
 
-  window.addEventListener('resize', () => { if (!el.hidden && P) { drawPlan(); drawSection(); drawCharts(); } });
+  window.addEventListener('resize', () => { if (!el.hidden && P) { drawPlan(); drawSection(); drawCharts(); draw3d(); } });
   return view;
 }

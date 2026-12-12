@@ -247,7 +247,8 @@ def drift(ir, sr, hz_per_s, start_s=0.0):
     t = np.arange(len(ir)) / sr
     tt = np.maximum(t - start_s, 0.0)
     phase = 2.0 * np.pi * 0.5 * float(hz_per_s) * tt ** 2
-    a = signal.hilbert(ir)
+    # zero-padded: the FFT Hilbert transform is circular, and the loud start of a tail would leak into its end
+    a = signal.hilbert(np.concatenate([ir, np.zeros(len(ir))]))[:len(ir)]
     return np.real(a * np.exp(1j * phase)).astype(ir.dtype)
 
 

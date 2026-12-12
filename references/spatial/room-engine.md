@@ -44,6 +44,28 @@ T30 so the declared and simulated rooms agree (`project_gate.space_acoustics_war
 - Speed (dome, 20 000 rays): numpy 12-13 s, Rust 0.9 s; image sources to order 3 on a 16-segment dome: Python 3.1 s,
   Rust 0.12 s.
 
+## In the mixer: the Room designer and the live preview
+
+The Room designer (mixer-ui `roomdesigner.js` + `roomrack.js`, API `mixer-ui/api/rooms_physical.py`) builds a physical
+room as rack modules in the instrument designer's style: Shape (every shape here with its dimension knobs, or a free
+convex hull of points), Surfaces (a material per label or per face, picked from the built library or the legacy
+table, or built in the material lab from its layers with its absorption curve redrawn as a knob turns), Absorbers
+(laid on a chosen face), Listener and source, Physics (air, speed of sound, wall gain, inner scale, dispersion, drift,
+decay shape), Coupled rooms (aperture, portal delay, which room the listener is in), Engine (rays while designing,
+image order, taps) and Outdoors (ground, distance, heights, wind, temperature gradient, turbulence: a response and a
+sound; a path is carried by an ambience scene's `propagation.outdoor`, not by a space). The room is drawn in 3-D with
+every face coloured by its 1 kHz absorption; clicking a face edits it alone. Charts: traced decay per band against
+Eyring and the declared `room.rt60`, the tracer's per-band EDC with the mix IR's, the early echogram with the image
+taps, the late-field directions. A shoebox on the legacy engine keeps its plan and section and moves to the physical
+engine with one click (its legacy materials then trace longer than Eyring: the page says so and offers the traced
+value).
+
+The live preview convolves the room send with the space's own `make_ir` (`POST room/impulse`, unit energy, as the
+render's stereo bus), swapped in for the synthetic stand-in once it arrives (one room; a space with scenes keeps a
+synthetic IR per scene). The WASM engine (ABI 4) hands its summed room send to that convolver as a second worklet
+output (`set_room_external`), so WASM and Web Audio parts sit in one room; `?wasmroom=fdn` keeps the engine's FDN.
+After pulling, rerun `python scripts/setup_skill.py` (the worklet refuses an ABI 3 build).
+
 ## Not modelled
 
 Edge diffraction around obstacles inside a room (the occlusion path in `phys_core/propagate` covers barriers),

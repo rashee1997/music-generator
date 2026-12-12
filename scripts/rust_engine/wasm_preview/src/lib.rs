@@ -10,7 +10,10 @@
 //!   its EQ bands as RBJ cookbook biquads (f64 state, the coefficients of the engine's Rust stem chain
 //!   `mix_fx::stem_chain_f32`) and its feed-forward stereo-linked compressor (the same detector and gain law);
 //! - sends each stem to one shared room by its own send level (8-line Hadamard FDN tuned from `rt60_s`, damped, with
-//!   a 150 Hz high-pass on the return), and exports a per-stem RMS meter.
+//!   a 150 Hz high-pass on the return), and exports a per-stem RMS meter;
+//! - or (ABI 4, `set_room_external(1)`) hands the summed send bus to the host instead (`send_left_ptr` /
+//!   `send_right_ptr`), so the page convolves it with the room's own impulse response (the engine's `make_ir`), the
+//!   same room the Web Audio parts and the render use. The FDN is then idle.
 //!
 //! Loading never blocks the audio thread for long: the worklet copies a stem in chunks through a fixed staging buffer
 //! (`stem_begin` / `stem_chunk_ptr` / `stem_append` / `stem_end`), a few chunks per render quantum. A stem plays only
@@ -352,6 +355,7 @@ pub struct PreviewEngine {
     stems: Vec<Stem>,
     stem_rms: Vec<f32>,
     room: FdnRoom,
+    room_external: bool,
     staging: Vec<i16>,
     send_l: [f32; BLOCK],
     send_r: [f32; BLOCK],
@@ -374,6 +378,7 @@ impl PreviewEngine {
             stems: (0..n).map(|_| Stem::new()).collect(),
             stem_rms: vec![0.0; n],
             room: FdnRoom::new(srf),
+            room_external: false,
             staging: vec![0; CHUNK_FRAMES * 2],
             send_l: [0.0; BLOCK],
             send_r: [0.0; BLOCK],
@@ -535,6 +540,21 @@ impl PreviewEngine {
         self.room.set_params(self.sr, rt60_s, wet_gain);
     }
 
+    /// true: the send bus leaves the engine (the host convolves it); false: the internal FDN plays the room.
+    pub fn set_room_external(&mut self, on: bool) {
+        self.room_external = on;
+        self.room.clear();
+        self.room.active = false;
+    }
+
+    pub fn send_left_ptr(&self) -> *const f32 {
+        self.send_l.as_ptr()
+    }
+
+    pub fn send_right_ptr(&self) -> *const f32 {
+        self.send_r.as_ptr()
+    }
+
     pub fn seek(&mut self, sample_pos: u32) {
         self.playhead = sample_pos as usize;
         for s in &mut self.stems {
@@ -550,12 +570,12 @@ impl PreviewEngine {
     pub fn render_128(&mut self, playing: u32) -> u32 {
         self.out_l = [0.0; BLOCK];
         self.out_r = [0.0; BLOCK];
+        self.send_l = [0.0; BLOCK];
+        self.send_r = [0.0; BLOCK];
         if playing == 0 {
             self.stem_rms.fill(0.0);
             return self.playhead as u32;
         }
-        self.send_l = [0.0; BLOCK];
-        self.send_r = [0.0; BLOCK];
         let inv_n = 1.0 / (BLOCK as f32);
         let pos0 = self.playhead;
         let sa = self.smooth_a;
@@ -637,7 +657,9 @@ impl PreviewEngine {
 
         // Room: fed by the per-stem sends; it keeps ringing after the sends stop until its tail is gone
         let room = &mut self.room;
-        if any_send || room.active || room.wet_tgt != room.wet_cur {
+        if self.room_external {
+            // the host convolves send_l / send_r; nothing to add here
+        } else if any_send || room.active || room.wet_tgt != room.wet_cur {
             let d_wet = (room.wet_tgt - room.wet_cur) * inv_n;
             let mut wet = room.wet_cur;
             let mut energy = 0.0_f32;
@@ -657,9 +679,14 @@ impl PreviewEngine {
         for i in 0..BLOCK {
             acc += self.out_l[i] + self.out_r[i];
         }
+        for i in 0..BLOCK {
+            acc += self.send_l[i] + self.send_r[i];
+        }
         if !acc.is_finite() {
             self.out_l = [0.0; BLOCK];
             self.out_r = [0.0; BLOCK];
+            self.send_l = [0.0; BLOCK];
+            self.send_r = [0.0; BLOCK];
             self.room.clear();
         }
 
@@ -723,7 +750,7 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    3
+    4
 }
 
 #[no_mangle]
@@ -798,6 +825,21 @@ pub extern "C" fn max_stems() -> u32 {
 #[no_mangle]
 pub extern "C" fn set_room(rt60_s: f32, wet_gain: f32) {
     with_engine!((), |e| e.set_room(rt60_s, wet_gain))
+}
+
+#[no_mangle]
+pub extern "C" fn set_room_external(on: u32) {
+    with_engine!((), |e| e.set_room_external(on != 0))
+}
+
+#[no_mangle]
+pub extern "C" fn send_left_ptr() -> *const f32 {
+    with_engine!(core::ptr::null(), |e| e.send_left_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn send_right_ptr() -> *const f32 {
+    with_engine!(core::ptr::null(), |e| e.send_right_ptr())
 }
 
 #[no_mangle]
@@ -1001,6 +1043,31 @@ mod tests {
         let late = tail[tail.len() - 10..].iter().sum::<f32>();
         assert!(late < tail[..10].iter().sum::<f32>() * 1e-4, "room tail should decay");
         assert!(tail.iter().all(|e| e.is_finite()));
+    }
+
+    #[test]
+    fn external_room_hands_the_send_bus_out_and_adds_no_tail() {
+        let sr = 48000.0;
+        let mut eng = PreviewEngine::new(48000, 1, 0).unwrap();
+        eng.set_room(1.0, 0.65);
+        eng.set_room_external(true);
+        let mut x = sine(4800, 700.0, sr, 0.5);
+        x.extend(std::iter::repeat(0.0).take(4800));
+        load(&mut eng, 0, 0, &x, 1);
+        eng.set_stem_pose(0, 0.0, 0.0, 1.0, 1.0, 0, 0.5);
+        let (mut sends, mut tail) = (0.0_f32, 0.0_f32);
+        for b in 0..(48000 / BLOCK) {
+            eng.render_128(1);
+            if b * BLOCK < 4000 {
+                sends += energy(&eng.send_l) + energy(&eng.send_r);
+            } else if b * BLOCK > 9600 {
+                tail += energy(&eng.out_l) + energy(&eng.out_r) + energy(&eng.send_l) + energy(&eng.send_r);
+            }
+        }
+        assert!(sends > 0.0, "the send bus carries the stem while it plays");
+        assert!(tail < 1e-12, "no internal room: silence once the stem has ended");
+        eng.render_128(0);
+        assert!(energy(&eng.send_l) == 0.0, "stopped: the bus is silent");
     }
 
     #[test]

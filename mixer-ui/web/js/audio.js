@@ -21,6 +21,12 @@
 // can do the whole chain: stage gain, EQ bands and compressor (the engine's RBJ / feed-forward math), level, air,
 // direct gain, balance pan and the room send. A part with an active effect, and every part on headphones or on a
 // speaker layout, stays on its Web Audio chain (_wasmCan).
+//
+// One room for every part: the shared room's convolver plays the space's own impulse response, the one the render's
+// stereo bus builds (rooms.py impulse -> mix_engine.dsp_utils.make_ir: image taps, a ray-traced or Eyring tail, any
+// coupled or surreal layer), fetched after load and swapped in for the quick synthetic IR. The WASM engine hands its
+// summed room send out as a second output (ABI 4, 'room-external') into the same convolver, so WASM parts and Web
+// Audio parts are heard in one room. `?wasmroom=fdn` keeps the engine's own 8-line FDN instead.
 
 import { buildEffect, dbToGain, makeIR } from './fx.js';
 import { sceneWeights } from './motion.js';
@@ -200,7 +206,7 @@ export class AudioEngine {
         this._wasmWorkletAdded = true;
       }
       const node = new AudioWorkletNode(ctx, 'musicgen-preview-worklet', {
-        numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
+        numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2],
       });
       const numStems = Math.max(1, Math.min(WASM_MAX_STEMS, (session.tracks || []).length));
       const maxSamples = Math.max(ctx.sampleRate, Math.ceil(((session.duration_s || 0) + 4) * ctx.sampleRate));
@@ -240,10 +246,13 @@ export class AudioEngine {
         try { node.disconnect(); } catch { /* */ }
         return;
       }
-      node.connect(this.master.input);
+      node.connect(this.master.input, 0);
+      const external = !/[?&]wasmroom=fdn\b/.test((typeof location !== 'undefined' && location.search) || '');
+      node.port.postMessage({ type: 'room-external', on: external });
+      if (external && this.master.roomIn) node.connect(this.master.roomIn, 1);
       const owned = (session.tracks || []).slice(0, numStems);
       this.wasm = {
-        node,
+        node, external,
         idxByName: new Map(owned.map((t, i) => [t.name, i])),
         nameByIdx: owned.map((t) => t.name),
         maxSamples,
@@ -533,6 +542,7 @@ export class AudioEngine {
     this.mode = session.tracks.some((t) => t.stem) ? 'stems' : 'notes';
     await this._initWasm(ctx, session);
     this._gateChains();                         // a fallback to Web Audio reopens every chain
+    this.loadEngineRoom();                      // the space's own IR replaces the synthetic room when it arrives
     return ctx;
   }
 
@@ -632,7 +642,8 @@ export class AudioEngine {
     this.master = { input, out: an, analyser: an, vol, roomIn: room.roomIn, rooms: room.rooms };
     if (this.wasm && this.wasm.node) {
       try { this.wasm.node.disconnect(); } catch { /* fresh */ }
-      this.wasm.node.connect(input);
+      this.wasm.node.connect(input, 0);
+      if (this.wasm.external) this.wasm.node.connect(room.roomIn, 1);    // its room send: into the shared room
     }
     this.setRoomWeights(this.pos0);
   }
@@ -648,7 +659,9 @@ export class AudioEngine {
     const specs = (scenes.length > 1 ? scenes : [{ rt60: sp.rt60, pre_delay_ms: sp.pre_delay_ms, hf_decay: sp.hf_decay }]).map((sc) => ({
       decay: Math.min(12, sc.rt60 || sp.rt60 || 1.2), predelayMs: sc.pre_delay_ms ?? sp.pre_delay_ms ?? 10, dampHz: 9000, hfDecay: sc.hf_decay ?? 0.5,
       lvl: (sc.level_db != null && scenes[0] && scenes[0].level_db != null) ? dbToGain(sc.level_db - scenes[0].level_db) : 1 }));
-    const key = JSON.stringify([specs, ret.highpass_hz, ret.lowpass_hz, ret.low_gain_db]);
+    // one room with the engine's own IR (when it has arrived), else the synthetic stand-in shaped from rt60
+    const eng = specs.length === 1 && this.engineIR && this.engineIR.ctx === ctx && this.engineIR.name === sp.name ? this.engineIR : null;
+    const key = JSON.stringify([specs, ret.highpass_hz, ret.lowpass_hz, ret.low_gain_db, eng ? eng.id : null]);
     if (this._room && this._room.key === key && this._room.ctx === ctx) return this._room;
     if (this._room) { try { this._room.roomIn.disconnect(); this._room.out.disconnect(); } catch { /* */ } }
     const rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = ret.highpass_hz || 150;
@@ -657,13 +670,50 @@ export class AudioEngine {
     const roomIn = ctx.createGain();
     rhp.connect(rlp); rlp.connect(rls);
     const rooms = specs.map(({ lvl, ...ir }) => {
-      const conv = ctx.createConvolver(); conv.buffer = makeIR(ctx, ir);
+      const conv = ctx.createConvolver();
+      if (eng) conv.normalize = false;             // the engine's IR carries its own level, as the render convolves it
+      conv.buffer = eng ? eng.buffer : makeIR(ctx, ir);
       const w = ctx.createGain();
       roomIn.connect(conv); conv.connect(w); w.connect(rhp);
       return { w, lvl };
     });
-    this._room = { key, ctx, roomIn, rooms, out: rls };
+    this._room = { key, ctx, roomIn, rooms, out: rls, engine: !!eng };
     return this._room;
+  }
+
+  // Fetch the space's impulse response from the engine (the same make_ir the render's stereo bus uses) and swap it
+  // into the shared room. A room with scenes keeps one synthetic IR per scene (their weights move over time).
+  async loadEngineRoom() {
+    const s = this.session, ctx = this.ctx, sp = (s && s.space) || {};
+    if (!ctx || !s || !s.id || !sp.name || this.scenes().length > 1) return false;
+    if (this.engineIR && this.engineIR.ctx === ctx && this.engineIR.name === sp.name && this.engineIR.version === s.version) return true;
+    const base = (typeof window !== 'undefined' && window.__apiBase) || '';
+    try {
+      const res = await fetch(`${base}/api/project/${s.id}/room/impulse`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ space: sp.name, sr: ctx.sampleRate === 44100 ? 44100 : 48000, max_s: 12 }) });
+      if (!res.ok) return false;
+      const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+      if (this.session !== s) return false;
+      this.engineIR = { ctx, name: sp.name, version: s.version, buffer, id: `${sp.name}@${s.version}@${buffer.length}` };
+      this._rewireRoom();
+      return true;
+    } catch (e) { console.warn('engine room IR unavailable, keeping the synthetic room', e); return false; }
+  }
+
+  _rewireRoom() {
+    const m = this.master;
+    if (!m) return;
+    const old = this._room, room = this.roomGraph();
+    if (room === old) return;
+    try { room.out.disconnect(); } catch { /* new */ }
+    room.out.connect(this.rig ? this.rig.reverbIn : m.input);
+    for (const c of this.chains.values()) { try { c.send.disconnect(); } catch { /* */ } c.send.connect(room.roomIn); }
+    if (this.wasm && this.wasm.node && this.wasm.external) {
+      try { this.wasm.node.disconnect(1); } catch { /* */ }
+      this.wasm.node.connect(room.roomIn, 1);
+    }
+    m.roomIn = room.roomIn; m.rooms = room.rooms;
+    this.setRoomWeights(this.pos0);
   }
 
   scenes() {
@@ -733,6 +783,7 @@ export class AudioEngine {
     for (const t of this.session.tracks) this.buildTrack(t);
     this.rebuilding = false;
     if (was) this.play(pos);
+    this.loadEngineRoom();
   }
 
   // ---------------------------------------------------------------- one stem's chain

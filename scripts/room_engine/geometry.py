@@ -126,6 +126,7 @@ class Room:
             tri_area.append(0.5 * np.linalg.norm(np.cross(b - a, c - a)))
         tri_area = np.asarray(tri_area)
         self.areas = np.array([tri_area[g].sum() for g in groups])
+        self._pts, self._simplices, self._groups = pts, hull.simplices, groups
         self.volume = float(hull.volume)
         self.surface = float(self.areas.sum())
         self.lo, self.hi = pts.min(axis=0), pts.max(axis=0)
@@ -143,6 +144,21 @@ class Room:
         if ax == 0:
             return 'left' if n[0] > 0 else 'right'           # an inward normal pointing +x is the wall at low x
         return 'front' if n[1] < 0 else 'back'               # inward normal -y: the wall at high y, ahead of a listener facing +y
+
+    def face_polygons(self):
+        """Every face as its outline (vertices in order around the face), for drawing."""
+        out = []
+        for gi, g in enumerate(self._groups):
+            idx = sorted({int(v) for t in g for v in self._simplices[t]})
+            p = self._pts[idx]
+            n = self.planes[gi, :3]
+            c = p.mean(axis=0)
+            a = np.cross(n, [1.0, 0.0, 0.0] if abs(n[0]) < 0.9 else [0.0, 1.0, 0.0])
+            a /= np.linalg.norm(a)
+            b = np.cross(n, a)
+            ang = np.arctan2((p - c) @ b, (p - c) @ a)
+            out.append(p[np.argsort(ang)])
+        return out
 
     def inside(self, p, margin=0.0):
         p = np.asarray(p, float)
