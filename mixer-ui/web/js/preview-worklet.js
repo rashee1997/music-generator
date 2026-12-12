@@ -5,6 +5,12 @@
 // the engine a few chunks per render quantum, so loading 20 long stems never stalls the audio thread. While any stem
 // is still being copied the transport holds (silence, playhead still), so pressing Play during a load never skips a
 // stem's opening; a stem loaded mid-play (a re-render) fades in.
+//
+// Motion is driven here, by the engine's own playhead: a moving part's whole path arrives once as a pose track
+// (azimuth / elevation / distance / send sampled at `hz`), and every render quantum sets that part's pose for the
+// sample about to be heard, so a part's sound moves exactly with the transport (no main-thread timer, no jitter).
+// Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
+// context time (and the time the speakers are playing) to a song position exactly.
 
 const ABI = 2;
 const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
@@ -26,6 +32,10 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     this.playing = false;
     this.disposed = false;
     this.telemTick = 0;
+    this.startAt = 0;             // context time the transport starts at (so it lines up with Web Audio parts)
+    this.motion = [];             // stemIdx -> {hz, az, el, dist, send, n} or undefined
+    this.base = [];               // stemIdx -> [gain, muted] from the last 'poses'
+    this.motionCount = 0;
 
     this.port.onmessage = (ev) => this._onMessage(ev.data);
   }
@@ -61,6 +71,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       this.staging = null;
       this.pending = [];
       this.playing = false;
+      this.motion = []; this.base = []; this.motionCount = 0;
       this.disposed = true;
       return;
     }
@@ -122,8 +133,19 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         const items = msg.items;
         for (let i = 0; i < items.length; i++) {
           const p = items[i];
+          this.base[p[0] | 0] = [p[4], p[5] ? 1 : 0];
+          if (this.motion[p[0] | 0]) continue;      // a moving part's pose comes from its track, each quantum
           this.wasm.set_stem_pose(p[0] | 0, p[1], p[2], p[3], p[4], p[5] ? 1 : 0, p[6] || 0);
         }
+        if (this.motionCount) this._applyMotion();
+        break;
+      }
+      case 'motion': {
+        const idx = msg.stemIdx | 0;
+        if (msg.clear) this.motion[idx] = undefined;
+        else this.motion[idx] = { hz: msg.hz, az: msg.az, el: msg.el, dist: msg.dist, send: msg.send, n: msg.az.length };
+        this.motionCount = this.motion.filter(Boolean).length;
+        if (this.motionCount) this._applyMotion();
         break;
       }
       case 'law': {
@@ -136,12 +158,15 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       }
       case 'seek': {
         this.wasm.seek(msg.samplePos >>> 0);
+        if (this.motionCount) this._applyMotion();
         break;
       }
       case 'play': {
         if (msg.samplePos != null) this.wasm.seek(msg.samplePos >>> 0);
         this.playing = !!msg.playing;
+        this.startAt = msg.at || 0;
         this.telemTick = 0;
+        if (this.motionCount) this._applyMotion();
         break;
       }
     }
@@ -172,6 +197,24 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     }
   }
 
+  // Every moving part's pose at the playhead, a glide's time constant ahead (the engine glides each pose change with
+  // a 15 ms time constant, so aiming that far ahead lands the heard position on the path, not 15 ms behind it).
+  _applyMotion() {
+    const t = (this.wasm.playhead_samples() + 64) / sampleRate + 0.015;
+    for (let i = 0; i < this.motion.length; i++) {
+      const m = this.motion[i];
+      if (!m) continue;
+      const b = this.base[i];
+      if (!b) continue;
+      const x = Math.max(0, Math.min(m.n - 1, t * m.hz)), j = Math.min(m.n - 2, x | 0), f = m.n > 1 ? x - j : 0;
+      const k = m.n > 1 ? j : 0, k1 = m.n > 1 ? j + 1 : 0;
+      let da = m.az[k1] - m.az[k];                  // azimuth in radians: the short way round
+      if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+      this.wasm.set_stem_pose(i, m.az[k] + da * f, m.el[k] + (m.el[k1] - m.el[k]) * f,
+        m.dist[k] + (m.dist[k1] - m.dist[k]) * f, b[0], b[1], m.send[k] + (m.send[k1] - m.send[k]) * f);
+    }
+  }
+
   process(_inputs, outputs) {
     if (this.disposed) return false;
     const out = outputs[0];
@@ -185,7 +228,10 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     }
     const loading = this.pending.length > 0;
     if (loading) this._pump();
-    const samplePos = this.wasm.render_128(this.playing && !loading ? 1 : 0);
+    const run = this.playing && !loading && currentTime >= this.startAt;
+    if (run && this.motionCount) this._applyMotion();
+    const blockPos = this.wasm.playhead_samples(), blockAt = currentTime;
+    this.wasm.render_128(run ? 1 : 0);
     this._syncViews();
     if (this.outL && this.outR) {
       L.set(this.outL);
@@ -194,13 +240,13 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       L.fill(0);
       if (R) R.fill(0);
     }
-    if (this.playing && (++this.telemTick % 16 === 0)) {
+    if (this.playing && (++this.telemTick % 8 === 0)) {
       let meters = null;
       if (this.meters && this.metersCopy) {
         this.metersCopy.set(this.meters);
         meters = this.metersCopy;
       }
-      this.port.postMessage({ type: 'telemetry', samplePos, meters });
+      this.port.postMessage({ type: 'telemetry', samplePos: blockPos, ctxTime: blockAt, running: run, meters });
     }
     return true;
   }
