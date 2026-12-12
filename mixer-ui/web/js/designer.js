@@ -415,7 +415,9 @@ export function createDesigner(el, cb) {
   async function play(buf, key = null) {
     if (playing) { const p = playing; playing = null; try { p.stop(); } catch { /* ended */ } }
     cb.stopMain();
+    const my = audSeq;
     const ctx = cb.ctx(); if (ctx.state === 'suspended') await ctx.resume();
+    if (my !== audSeq) return;                       // stopped (or replaced) while the audio context woke up
     const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
     s.onended = () => { if (playing === s) { playing = null; playingKey = null; syncPv(); } };
     s.start(); playing = s; playingKey = key; syncPv();
@@ -490,7 +492,7 @@ export function createDesigner(el, cb) {
       if (mySeq !== audSeq) return;
       const room = roomSel.value || null, sendV = +send.value;
       const preset = opt.preset || P;
-      const ck = JSON.stringify([preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
+      const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
       let buf = cache.get(ck);
       const t0 = performance.now();
       if (!buf) {

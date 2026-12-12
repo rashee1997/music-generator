@@ -33,7 +33,7 @@ export function createAmbienceDesigner(cb) {
   let R = null, rendering = false, stale = false, autoRender = true, dur = 12, seed = 42, loop = true;
   let bufs = new Map(), renderedGain = new Map(), mutes = new Set(), solo = null, nodes = null, t0 = 0, monitorDb = null, autoMon = true;
   let then = 'none', assignTo = '', newPart = { name: '', start: 0, length: 32 };
-  let layerPending = null, layerSeq = 0;      // the part whose single-layer preview is still rendering; a stop or a newer preview bumps layerSeq
+  let layerPending = null, layerSeq = 0, mixPending = false, filePending = null;   // mixPending: ▶ Play waiting on its first render; filePending: a recording still loading      // the part whose single-layer preview is still rendering; a stop or a newer preview bumps layerSeq
 
   const view = {
     el, label: 'Ambience', noun: 'Ambience', hint: 'Design an environment or a biome: its parts placed around the listener, rendered by the engine, heard part by part',
@@ -143,6 +143,7 @@ export function createAmbienceDesigner(cb) {
       const ctx = await cb.ctx();
       if (ctx.state === 'suspended') await ctx.resume();
       if (my !== layerSeq) return;
+      if (namesList()[i] !== n) { cb.toast(`"${n}" changed while it rendered: click ▶ again`, true); return; }
       const mon = ctx.createGain(), s = ctx.createBufferSource();
       mon.gain.value = undb(monitorDb ?? 0); mon.connect(ctx.destination);
       s.buffer = b; s.loop = loop; s.connect(mon);
@@ -157,9 +158,9 @@ export function createAmbienceDesigner(cb) {
 
   // ------------------------------------------------------------------ sound: every part through its own gain
   // the one stop for everything this view sounds: the mix, a single-layer preview (playing or still rendering), a recording
-  const sounding = () => !!(nodes || layerPending != null || filePlaying);
+  const sounding = () => !!(nodes || layerPending != null || filePlaying || filePending != null || mixPending);
   function stopAudio() {
-    ++layerSeq; layerPending = null;
+    ++layerSeq; layerPending = null; mixPending = false; filePending = null;
     if (filePlaying) { const f = filePlaying; filePlaying = null; try { f.stop(); } catch { /* */ } }
     if (nodes) { const src = nodes.src; nodes = null; for (const n of src) { try { n.stop(); } catch { /* */ } } }
     drawTransport(); syncFileBtns();
@@ -174,10 +175,18 @@ export function createAmbienceDesigner(cb) {
     }
   }
   async function play() {
-    if (!R || !bufs.size) { await render(); if (!R || !bufs.size) return; }
     stopAudio(); cb.stopMain();
+    const my = layerSeq;
+    if (!R || !bufs.size) {
+      mixPending = true; drawTransport();
+      await render();
+      if (my !== layerSeq) return;                 // stopped while the first render ran
+      mixPending = false; drawTransport();
+      if (!R || !bufs.size) return;
+    }
     const ctx = await cb.ctx();
     if (ctx.state === 'suspended') await ctx.resume();
+    if (my !== layerSeq) return;                   // stopped while the audio context woke up
     const mon = ctx.createGain(), src = [], gains = new Map();
     mon.connect(ctx.destination);
     const at = ctx.currentTime + 0.05;
@@ -280,7 +289,7 @@ export function createAmbienceDesigner(cb) {
     const monLbl = h('span', { class: 'sub mono' }, `${monitorDb == null ? '—' : (monitorDb >= 0 ? '+' : '') + monitorDb.toFixed(0)} dB${autoMon ? ' auto' : ''}`);
     monIn.addEventListener('input', () => { autoMon = false; monitorDb = +monIn.value; monLbl.textContent = `${monitorDb >= 0 ? '+' : ''}${monitorDb} dB`; applyGains(); });
     transport.replaceChildren(
-      sounding() ? h('button', { class: 'primary playing', title: 'Stop everything this view is playing', onclick: stopAudio }, nodes && nodes.layer != null ? `■ Stop (${nodes.layer})` : layerPending != null ? `■ Stop (${layerPending}…)` : '■ Stop')
+      sounding() ? h('button', { class: 'primary playing', title: 'Stop everything this view is playing', onclick: stopAudio }, nodes && nodes.layer != null ? `■ Stop (${nodes.layer})` : layerPending != null ? `■ Stop (${layerPending}…)` : mixPending || filePending != null ? '■ Stop (rendering…)' : '■ Stop')
         : h('button', { class: 'primary', disabled: !R && rendering || undefined, onclick: play }, '▶ Play'),
       h('button', { disabled: rendering || undefined, onclick: render, title: 'Render every part with the engine' }, rendering ? 'Rendering…' : stale ? '⟳ Render (changed)' : '⟳ Render'),
       check('auto', () => autoRender, (v) => { autoRender = v; if (v && stale) scheduleRender(10); }, { title: 'Render again shortly after each change (levels are heard at once either way)' }),
@@ -498,22 +507,26 @@ export function createAmbienceDesigner(cb) {
   let filePlaying = null;
   function syncFileBtns() {
     for (const b of el.querySelectorAll('button[data-file]')) {
-      const on = !!(filePlaying && filePlaying.file === b.dataset.file);
-      b.textContent = on ? '■' : '▶'; b.title = on ? 'Stop this file' : 'Hear this file as it is'; b.classList.toggle('playing', on);
+      const wait = filePending === b.dataset.file, on = wait || !!(filePlaying && filePlaying.file === b.dataset.file);
+      b.textContent = wait ? '…' : on ? '■' : '▶'; b.title = wait ? 'Loading this file… click to cancel' : on ? 'Stop this file' : 'Hear this file as it is'; b.classList.toggle('playing', on);
     }
   }
   async function hearFile(f) {
-    if (filePlaying && filePlaying.file === f) { stopAudio(); return; }
+    if (filePending === f || (filePlaying && filePlaying.file === f)) { stopAudio(); return; }
     stopAudio(); cb.stopMain();
     const my = layerSeq;
+    filePending = f; drawTransport(); syncFileBtns();
     try {
       const ctx = await cb.ctx(), buf = await ctx.decodeAudioData(await api.ambience.sound(cb.pid(), f));
-      if (my !== layerSeq) return;
       if (ctx.state === 'suspended') await ctx.resume();
+      if (my !== layerSeq) return;
+      filePending = null;
       const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); s.file = f; filePlaying = s;
       s.onended = () => { if (filePlaying === s) { filePlaying = null; drawTransport(); syncFileBtns(); } };
       drawTransport(); syncFileBtns();
-    } catch (e) { cb.toast(e.message, true); }
+    } catch (e) { if (my === layerSeq) cb.toast(e.message, true); } finally {
+      if (my === layerSeq && filePending === f) { filePending = null; drawTransport(); syncFileBtns(); }
+    }
   }
   function recordingsBox(it, hint) {
     it.files = Array.isArray(it.files) ? it.files : [];
