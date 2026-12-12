@@ -91,9 +91,9 @@
       ]
     },
     "env:campfire_night": {
-      "centroid_hz": 197.0,
-      "rms_db": -29.01,
-      "sha256": "fa718c6ab99617fc4b379c1f9a04c9a01741f92add219a8cbdeffb328b3baba2",
+      "centroid_hz": 3696.6,
+      "rms_db": -35.01,
+      "sha256": "a596898408a7914fe5628a86b709888247d8b92a96b5da36113ea3c1c9207e7f",
       "shape": [
         264600,
         2

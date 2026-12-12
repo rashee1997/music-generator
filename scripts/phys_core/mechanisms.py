@@ -283,7 +283,8 @@ def fire(act, ctx, rng, out, at, n, depth):
     puff = 1.5 / math.sqrt(max(D, 0.01))                      # Cetegen & Ahmed: puffing frequency of a pool flame
     flick = excite.kaimal(m, sr, rng, corner_hz=puff, intensity=0.45)
     roar = _unit(resonate.bandpass(rng.standard_normal(m), 25.0, float(act.get('roar_hz', 120.0 / math.sqrt(max(D, 0.05)))), sr))
-    roar = roar * flick * inten * float(act.get('roar', 0.05)) * D
+    # a campfire is heard mostly as its crackles; the roar sits at about their rms, so the bed doesn't read as noise
+    roar = roar * flick * inten * float(act.get('roar', 0.004)) * D
     hiss = _unit(resonate.bandpass(rng.standard_normal(m), 2500.0, 0.45 * sr, sr)) * flick * inten ** 1.5 * float(act.get('hiss', 0.004)) * D
     rate = controls.series(act.get('crackle_hz', 6.0), m, sr, rng, 6.0) * inten
     times = _poisson_times(rate, sr, rng)

@@ -52,7 +52,7 @@
         ],
         "calibration": {
           "normalize": "rms",
-          "level_db": -26
+          "level_db": -32
         }
       }
     }
