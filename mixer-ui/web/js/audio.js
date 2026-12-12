@@ -43,6 +43,7 @@ registerProcessor('one-pole', OnePole);`;
 const WASM_MAX_STEMS = 256;     // the engine's stem table (wasm max_stems); parts beyond it play through Web Audio
 const WASM_ROOM_RETURN = 0.4;    // the WASM room return: same tail-to-dry ratio as the previous engine at equal sends
 const CURVE_HZ = 50;           // automation points per second along a path
+const POSE_HZ = 100;           // pose-track points per second sent to the WASM worklet (it interpolates per quantum)
 const SKETCH_DB = -12;         // the RMS of one sketch voice at velocity 100, dBFS
 // a stem's loudness where it plays: the 90th percentile of its 50 ms RMS frames (silence and fades do not pull it down)
 function activeDb(buf) {
@@ -114,7 +115,11 @@ export class AudioEngine {
     // notes until the next render); a recorded part (t.audio) always plays as clips: name -> [[start_s, dur_s, offset_s, gain]]
     this.noteOverride = new Map(); this.clipOverride = new Map();
     this.wasm = null; this.wasmTimer = null; this.wasmStems = new Set(); this._wasmWorkletAdded = false;
+    this.wasmMotion = new Map();   // stemIdx -> the chain motion whose pose track the worklet holds
     this._stemTok = new Map();
+    // what the listener hears lags what is rendered by the output latency (device buffer, Bluetooth, OS mixer):
+    // heardPosition() maps the moment the speakers play to a song position; avOffsetMs is a hand trim on top of it
+    this.avOffsetMs = 0; this._clk = null; this._lastHeard = 0;
   }
 
   _useWasmPreview() {
@@ -137,6 +142,8 @@ export class AudioEngine {
     this.wasmMeters = null;
     this.wasmSyncPos = null;
     this.wasmSyncAt = 0;
+    this.wasmSyncRun = true;
+    this.wasmMotion.clear();
     if (!this._useWasmPreview() || !ctx.audioWorklet) return;
     try {
       const base = (typeof window !== 'undefined' && window.__apiBase) || '';
@@ -172,9 +179,12 @@ export class AudioEngine {
             }
           } else if (d.type === 'telemetry') {
             if (d.meters) this.wasmMeters = d.meters;
-            if (d.samplePos != null && this.ctx) {
+            // the worklet's playhead at the start of a render quantum, and that quantum's context time: an exact
+            // anchor (the message's arrival time would add the main thread's delay to every reading)
+            if (d.samplePos != null && this.ctx && this.playing) {
               this.wasmSyncPos = d.samplePos / this.ctx.sampleRate;
-              this.wasmSyncAt = this.ctx.currentTime;
+              this.wasmSyncAt = d.ctxTime != null ? d.ctxTime : this.ctx.currentTime;
+              this.wasmSyncRun = d.running !== false;
             }
           }
         };
@@ -222,6 +232,7 @@ export class AudioEngine {
     this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
     this.wasmStems.add(t.name);
     this._gateChain(t);
+    this._pushWasmMotion(t);
     this._pushWasmPoses(this.pos0);
     this._pushWasmRoom(this.pos0);
   }
@@ -270,6 +281,32 @@ export class AudioEngine {
       items.push([idx, az * DEG, el * DEG, dist, gain, muted ? 1 : 0, send]);
     }
     this.wasm.node.port.postMessage({ type: 'poses', items });
+  }
+
+  // A moving part's whole path as a pose track: the worklet sets the pose from its own playhead every quantum, so the
+  // sound moves with the transport sample-exactly (a main-thread timer stepped it every 50 ms, late and jittery).
+  _pushWasmMotion(t) {
+    if (!this.wasm || !this.session) return;
+    const idx = this.wasm.idxByName.get(t.name);
+    if (idx == null) return;
+    const c = this.chains.get(t.name), m = c && c.motion;
+    const sent = this.wasmMotion.get(idx);
+    if (!m) {
+      if (sent) { this.wasmMotion.delete(idx); this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, clear: true }); }
+      return;
+    }
+    if (sent && sent.m === m && sent.v === m.v) return;
+    const DEG = Math.PI / 180, mix = this.session.mix || {}, fin = (x, d) => (Number.isFinite(x) ? x : d);
+    const n = Math.max(2, Math.ceil(((this.session.duration_s || 0) + 2) * POSE_HZ) + 1);
+    const az = new Float32Array(n), el = new Float32Array(n), dist = new Float32Array(n), send = new Float32Array(n);
+    for (let j = 0; j < n; j++) {
+      const p = m.path(j / POSE_HZ) || {}, d = Math.max(0.5, fin(p.distance, 1.5)), a = fin(p.azimuth, 0), e = fin(p.elevation, 0);
+      az[j] = a * DEG; el[j] = e * DEG; dist[j] = d;
+      send[j] = fin(sendLevel(Object.assign({}, m.v, { spatial: { azimuth: a, elevation: e, distance: d } }), mix), 0);
+    }
+    this.wasmMotion.set(idx, { m, v: m.v });
+    this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, hz: POSE_HZ, az, el, dist, send },
+      [az.buffer, el.buffer, dist.buffer, send.buffer]);
   }
 
   _pushWasmRoom(tSec) {
@@ -334,12 +371,51 @@ export class AudioEngine {
     if (c && c.state === 'suspended') c.resume().catch(() => {});
   }
 
-  position() {
+  // The song position being rendered at context time `ct` (now, by default). With the WASM engine the anchor is
+  // the worklet's own playhead (it holds while stems are still loading); otherwise the transport's start.
+  posAt(ct) {
     if (!this.playing) return this.pos0;
     if (this.wasm && this.wasmStems.size > 0 && this.wasmSyncPos != null) {
-      return this.wasmSyncPos + Math.min(0.06, Math.max(0, this.ctx.currentTime - this.wasmSyncAt));
+      if (!this.wasmSyncRun) return this.wasmSyncPos;
+      return Math.max(this.pos0, this.wasmSyncPos + Math.max(-0.5, Math.min(0.25, ct - this.wasmSyncAt)));
     }
-    return this.pos0 + (this.ctx.currentTime - this.t0);
+    return Math.max(this.pos0, this.pos0 + (ct - this.t0));
+  }
+
+  position() { return this.ctx ? this.posAt(this.ctx.currentTime) : this.pos0; }
+
+  // The context time the speakers are playing at the moment `nowMs` (performance.now()). getOutputTimestamp() gives
+  // that directly (it includes the device's output latency); without it, currentTime less the reported latencies.
+  // The offset to the page clock is smoothed, so the result advances evenly every animation frame instead of in the
+  // steps of the audio callback.
+  heardCtxTime(nowMs = performance.now()) {
+    const ctx = this.ctx;
+    if (!ctx) return 0;
+    let raw = null;
+    try {
+      const ts = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
+      if (ts && ts.performanceTime > 0 && ts.contextTime > 0) raw = ts.contextTime - ts.performanceTime / 1000;
+    } catch { /* */ }
+    if (raw == null) raw = ctx.currentTime - (ctx.outputLatency || 0) - (ctx.baseLatency || 0) - nowMs / 1000;
+    if (this._clk == null || Math.abs(raw - this._clk) > 0.05) this._clk = raw;
+    else this._clk += (raw - this._clk) * 0.08;
+    return this._clk + nowMs / 1000 - (this.avOffsetMs || 0) / 1000;
+  }
+
+  // How far behind the render the listener is, in ms (for the stage's sync readout).
+  latencyMs() {
+    if (!this.ctx) return 0;
+    return Math.max(0, (this.ctx.currentTime - this.heardCtxTime()) * 1000);
+  }
+
+  // The song position the listener hears now: what the stage, the playhead and the meters follow, so what moves on
+  // screen is what is heard, not what the audio thread rendered a buffer ago. Never runs backwards while playing.
+  heardPosition(nowMs = performance.now()) {
+    if (!this.playing || !this.ctx) { this._lastHeard = this.pos0; return this.pos0; }
+    let p = this.posAt(this.heardCtxTime(nowMs));
+    if (p < this._lastHeard && this._lastHeard - p < 0.08) p = this._lastHeard;
+    this._lastHeard = p;
+    return p;
   }
 
   async load(session, library, valuesOf) {
@@ -655,6 +731,7 @@ export class AudioEngine {
       motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null };
     this.chains.set(t.name, chain);
     this._gateChain(t);
+    if (this.wasm && this.wasmStems.has(t.name)) this._pushWasmMotion(t);
     if (this.playing) {
       effects.forEach((e) => e.schedule(this.position(), ctx.currentTime));
       if (chain.motion) this.scheduleMotion(chain, this.position(), ctx.currentTime);
@@ -738,6 +815,7 @@ export class AudioEngine {
     c.level.gain.setTargetAtTime(dbToGain(v.gain_db), this.ctx.currentTime, 0.02);
     if (c.motion) {                                   // the send follows the path: rebuild its curve with the new level
       c.motion.v = v;
+      this._pushWasmMotion(t);
       if (this.playing) this.scheduleMotion(c, this.position(), this.ctx.currentTime); else this.holdMotion(this.pos0);
       return;
     }
@@ -817,7 +895,7 @@ export class AudioEngine {
     if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { console.warn('resume', e); } }
     this.stopSources();
     this.pos0 = Math.max(0, from); this.t0 = ctx.currentTime + 0.02; this.playing = true;
-    this.wasmSyncPos = this.pos0; this.wasmSyncAt = this.t0;
+    this.wasmSyncPos = this.pos0; this.wasmSyncAt = this.t0; this.wasmSyncRun = true; this._lastHeard = this.pos0;
     if (this.masterFx) this.masterFx.forEach((e) => e.schedule(this.pos0, this.t0));
     for (const c of this.chains.values()) {
       c.effects.forEach((e) => e.schedule(this.pos0, this.t0));
@@ -844,17 +922,13 @@ export class AudioEngine {
     this._gateChains();                         // an auditioned part goes back to the engine
     if (this.mode === 'stems') {
       if (this.wasm) {
+        for (const t of this.session.tracks) if (this.wasmStems.has(t.name)) this._pushWasmMotion(t);
         this._pushWasmPoses(this.pos0);
         this._pushWasmRoom(this.pos0);
-        this.wasm.node.port.postMessage({ type: 'play', playing: true, samplePos: Math.max(0, Math.round(this.pos0 * ctx.sampleRate)) });
-        const hasMotion = Array.from(this.chains.values()).some((c) => c.motion) || this.scenes().length > 1;
-        if (hasMotion) {
-          this.wasmTimer = setInterval(() => {
-            const p = this.position();
-            this._pushWasmPoses(p);
-            this._pushWasmRoom(p);
-          }, 50);
-        }
+        // the engine starts at t0, the same context time as the Web Audio parts, so the two stay sample-aligned
+        this.wasm.node.port.postMessage({ type: 'play', playing: true, at: this.t0, samplePos: Math.max(0, Math.round(this.pos0 * ctx.sampleRate)) });
+        // moving parts follow their pose tracks inside the worklet; only the scene crossfade (room) still steps here
+        if (this.scenes().length > 1) this.wasmTimer = setInterval(() => this._pushWasmRoom(this.position()), 50);
       }
       for (const t of this.session.tracks) {
         if (this.wasm && this.wasmStems.has(t.name)) continue;
