@@ -35,15 +35,19 @@ def _load_json(path, default=None):
 
 
 def load_json_strict(path, default=None):
-    """A JSON file about to be edited: `default` when it does not exist, a ValueError (HTTP 400) when it cannot be
-    parsed. A save must never start from None or {} because the file on disk is broken: it would overwrite it."""
+    """A JSON object file about to be edited: `default` when it does not exist, a ValueError (HTTP 400) when it cannot
+    be parsed or does not hold an object (a `null` root included). A save must never start from None or {} because the
+    file on disk is broken: it would overwrite it."""
     if not os.path.exists(path):
         return default
     try:
         with open(path, encoding='utf-8') as fh:
-            return json.load(fh)
+            data = json.load(fh)
     except (OSError, ValueError) as exc:
         raise ValueError(f'cannot read {os.path.basename(path)} ({exc}); fix or restore the file before saving') from exc
+    if not isinstance(data, dict):
+        raise ValueError(f'{os.path.basename(path)} does not hold a JSON object; fix or restore the file before saving')
+    return data
 
 
 def _write_json(path, data):
@@ -89,12 +93,14 @@ def project_lock(pdir):
 
 
 def file_token(path):
-    """A file's version as the page last saw it: its size and modification time (absent: '-')."""
+    """A file's version as the page last saw it: a hash of its bytes (absent: '-'). Size and time alone miss a rewrite
+    of the same length within the file system's time resolution."""
+    import hashlib
     try:
-        st = os.stat(path)
+        with open(path, 'rb') as fh:
+            return hashlib.sha1(fh.read()).hexdigest()[:16]
     except OSError:
         return '-'
-    return f'{st.st_size:x}-{st.st_mtime_ns:x}'
 
 
 def project_version(pdir):
@@ -180,17 +186,21 @@ def write_all(pdir, files):
             existed = os.path.exists(path)
             os.replace(tmps[path], path)
             done.append((path, existed))
-    except Exception:
+    except Exception as exc:
+        stuck = []
         for path, existed in done:                 # put back what this save already replaced
             try:
                 if existed and bdir:
                     shutil.copy2(os.path.join(bdir, _backup_rel(path, pdir)), path)
                 elif not existed:
                     os.remove(path)
-            except OSError:
-                pass
+            except OSError as rexc:
+                stuck.append(f'{_show(path, pdir)} ({rexc})')
         for tmp in tmps.values():
             if os.path.exists(tmp):
                 os.remove(tmp)
+        if stuck:                                  # never hide a half-written project behind the first error
+            raise OSError(f'the save failed ({exc}) and these files could not be put back, so they hold the new version: '
+                          f'{"; ".join(stuck)}. The old ones are in {bshown}') from exc
         raise
     return bshown

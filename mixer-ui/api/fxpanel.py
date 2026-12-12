@@ -230,7 +230,9 @@ def _assign_plan(pdir, track, chain_name):
     mix_path = _sess._mix_preset_path(pdir, score)
     if not mix_path or not os.path.isfile(mix_path):
         return dict(problems=[f'{track}: the project has no mix preset of its own to hold fx (score.mix_preset)'])
-    inst_key = str(t.get('instrument', '')).lower().replace(' ', '_')
+    inst_key = str(t.get('instrument') or t.get('name') or '').lower().replace(' ', '_')   # as edits.save keys it
+    if not inst_key:
+        return dict(problems=[f'{track}: the part names no instrument to key its fx by'])
     m = load_json_strict(mix_path, {}) or {}
     table = dict(m.get('fx') or {})
     old = table.get(inst_key)

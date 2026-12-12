@@ -60,6 +60,23 @@ class Common(unittest.TestCase):
         with self.assertRaises(ValueError):
             common.load_json_strict(p)
         self.assertIsNone(common.load_json_strict(os.path.join(self.tmp, 'none.json')))
+        with open(p, 'w') as fh:
+            fh.write('null')                           # valid JSON, but no document to edit
+        with self.assertRaises(ValueError):
+            common.load_json_strict(p)
+
+    def test_a_same_length_rewrite_changes_the_version(self):
+        import common
+        os.makedirs(os.path.join(self.tmp, 'scores'))
+        p = os.path.join(self.tmp, 'scores', 's.json')
+        with open(p, 'w') as fh:
+            fh.write('{"bpm": 90}')
+        st = os.stat(p)
+        v = common.project_version(self.tmp)
+        with open(p, 'w') as fh:
+            fh.write('{"bpm": 91}')
+        os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))  # same size, same time
+        self.assertNotEqual(v, common.project_version(self.tmp))
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(SRC, 'scores')), 'needs projects/redline_apex')
@@ -118,6 +135,37 @@ class Save(unittest.TestCase):
         self.assertEqual(self._gain('lead_flute'), -3.25)
         self.assertEqual(self._gain('warm_piano'), -4.75)
 
+    def test_concurrent_saves_to_one_preset_both_land(self):
+        # the same file, two keys: each save is slow to write, so without the project lock the second one plans from
+        # the file before the first has written it, and its write drops the first one's key
+        import time
+        import edits
+        real_write = edits.write_all
+
+        def slow_write(pdir, files):
+            time.sleep(0.3)
+            return real_write(pdir, files)
+        errs = []
+
+        def go(ed):
+            try:
+                r = self._save(tracks={'flute_melody': ed})
+                if not r['ok']:
+                    errs.append(r['problems'])
+            except Exception as exc:              # noqa: BLE001
+                errs.append(exc)
+        with mock.patch('edits.write_all', side_effect=slow_write):
+            ts = [threading.Thread(target=go, args=(e,)) for e in ({'gain_db': -2.5}, {'send': 0.33})]
+            for t in ts:
+                t.start()
+                time.sleep(0.05)
+            for t in ts:
+                t.join()
+        self.assertFalse(errs, errs)
+        d = json.load(open(os.path.join(self.pdir, 'presets', 'instruments', 'lead_flute.json')))
+        self.assertEqual(d.get('gain_db'), -2.5)
+        self.assertEqual(d.get('reverb'), 0.33)
+
     def test_mix_settings_outside_the_panel_are_refused(self):
         r = self._save(dry_run=True, mix_settings={'mastering': {'fx': [{'type': 'gain'}]}})
         self.assertFalse(r['ok'])
@@ -173,13 +221,25 @@ class Sidecar(unittest.TestCase):
 
     def test_an_older_post_never_overwrites_a_newer_one(self):
         import jobs
-        jobs.save_sidecar(self.pid, 'automation', {'a': 2}, {'page': 'p1', 'n': 2})
-        r = jobs.save_sidecar(self.pid, 'automation', {'a': 1}, {'page': 'p1', 'n': 1})
+        jobs.save_sidecar(self.pid, 'automation', {'a': 2}, {'page': '100-p1', 'n': 2})
+        r = jobs.save_sidecar(self.pid, 'automation', {'a': 1}, {'page': '100-p1', 'n': 1})
         self.assertTrue(r.get('stale'))
         self.assertEqual(json.load(open(os.path.join(self.pdir, 'automation.json'))), {'a': 2})
-        r = jobs.save_sidecar(self.pid, 'automation', {'a': 3}, {'page': 'p2', 'n': 1})    # a new page session
+        r = jobs.save_sidecar(self.pid, 'automation', {'a': 3}, {'page': '200-new', 'n': 1})    # a newer page session
         self.assertTrue(r['backup'])
         self.assertEqual(json.load(open(os.path.join(self.pdir, 'automation.json'))), {'a': 3})
+        r = jobs.save_sidecar(self.pid, 'automation', {'a': 0}, {'page': '100-old', 'n': 9})    # a page loaded before it
+        self.assertTrue(r.get('stale'))
+        self.assertEqual(json.load(open(os.path.join(self.pdir, 'automation.json'))), {'a': 3})
+
+    def test_a_failed_write_can_be_retried(self):
+        import jobs
+        with mock.patch('jobs._write_json', side_effect=OSError('disk full')):
+            with self.assertRaises(OSError):
+                jobs.save_sidecar(self.pid, 'clip_fades', {'x': 1}, {'page': '5-a', 'n': 1})
+        r = jobs.save_sidecar(self.pid, 'clip_fades', {'x': 1}, {'page': '5-a', 'n': 1})
+        self.assertFalse(r.get('stale'))
+        self.assertEqual(json.load(open(os.path.join(self.pdir, 'clip_fades.json'))), {'x': 1})
 
 
 if __name__ == '__main__':

@@ -551,7 +551,11 @@ def main(argv=None):
             projects.open_path(d)
         except (KeyError, ValueError) as exc:
             print(f'[mixer-api] --open {d}: {exc}')
-    HOSTS.add(a.host.lower())                            # a --host bind address names itself
+    if a.host not in ('0.0.0.0', '::', ''):              # a specific --host address names itself; a wildcard bind
+        HOSTS.add(a.host.lower())                        # names nothing, and the API has no authentication for it
+    else:
+        print('[mixer-api] warning: bound to every interface; the API has no authentication, so only loopback Host '
+              'names are answered', file=sys.stderr)
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     def _prewarm():
         with common.ENGINE_LOCK:

@@ -186,15 +186,21 @@ def save_sidecar(pid, kind, data, seq=None):
     bshown = None
     with project_lock(pdir):
         if seq is not None:
+            # {page: "<load time ms>-<random>", n}: pages are ordered by when they loaded, posts of one page by n
             try:
-                seq = (str(seq.get('page')), int(seq.get('n'))) if isinstance(seq, dict) else (None, int(seq))
+                page = str(seq.get('page')) if isinstance(seq, dict) else ''
+                started = int(page.split('-', 1)[0]) if page and page.split('-', 1)[0].isdigit() else 0
+                n = int(seq.get('n') if isinstance(seq, dict) else seq)
             except (TypeError, ValueError):
                 raise ValueError('seq is {page, n}')
-            last = _SIDECAR_SEQ.get(key)
-            if last and last[0] == seq[0] and seq[1] <= last[1]:
+            mine, last = (started, page, n), _SIDECAR_SEQ.get(key)
+            stale = bool(last) and (n <= last[2] if page == last[1] else started < last[0])
+            if stale:          # a post this page already overtook, or a page older than the one writing now
                 return dict(file=_show(path, pdir), ok=True, kind=kind, stale=True)
-            if not last or last[0] != seq[0]:
+            if not last or last[1] != page:
                 bshown = backup(pdir, [path])          # a new page session: keep what was there before it
-            _SIDECAR_SEQ[key] = seq
-        _write_json(path, data)
+            _write_json(path, data)
+            _SIDECAR_SEQ[key] = mine                   # only once written: a failed write can be retried
+        else:
+            _write_json(path, data)
     return dict(file=_show(path, pdir), ok=True, kind=kind, backup=bshown)

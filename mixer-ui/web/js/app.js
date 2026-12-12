@@ -174,18 +174,26 @@ function redo() { if (!st.future.length) return; endFix(); st.past.push(snapshot
 
 // automation and clip fades are written as they change (no Save): debounced, and numbered so the server never lets an
 // older post overwrite a newer one that overtook it
-const SIDECAR_PAGE = Math.random().toString(36).slice(2);
+// the page token starts with its load time: the server never lets an older page's post overwrite a newer page's
+const SIDECAR_PAGE = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 let sidecarN = 0;
-const sidecarTimers = {};
+const sidecarPending = {};                 // kind -> {timer, pid, data}: the state to post, captured when it changed
+function postSidecar(kind) {
+  const p = sidecarPending[kind];
+  if (!p) return Promise.resolve();
+  clearTimeout(p.timer); delete sidecarPending[kind];
+  return api.saveSidecar(p.pid, kind, p.data, { page: SIDECAR_PAGE, n: ++sidecarN }).catch((e) => toast(e.message, true));
+}
 function saveSidecar(kind) {
   if (!st.pid) return;
-  const pid = st.pid;
-  clearTimeout(sidecarTimers[kind]);
-  sidecarTimers[kind] = setTimeout(() => {
-    if (st.pid !== pid) return;
-    api.saveSidecar(pid, kind, st.sidecars[kind], { page: SIDECAR_PAGE, n: ++sidecarN }).catch((e) => toast(e.message, true));
-  }, 250);
+  const prev = sidecarPending[kind];
+  if (prev && prev.pid !== st.pid) postSidecar(kind);
+  if (sidecarPending[kind]) clearTimeout(sidecarPending[kind].timer);
+  sidecarPending[kind] = { pid: st.pid, data: JSON.parse(JSON.stringify(st.sidecars[kind])), timer: setTimeout(() => postSidecar(kind), 250) };
 }
+// before the session is read again (a reload, another project), every change still waiting is written: the reload
+// then reads it back instead of replacing it with the older file
+function flushSidecars() { return Promise.all(Object.keys(sidecarPending).map(postSidecar)); }
 
 let pendingMemo = false;
 function setEdit(t, patch) {               // the edit itself, with no sound and no history
@@ -570,6 +578,7 @@ async function openProject(pid, score) {
   if (studio && pid !== st.pid && !(await studio.beforeProject())) { back(); return; }
   const seq = ++openSeq;
   const prevPid = st.pid;
+  await flushSidecars();
   audio.stop();
   setBusy('Loading project…');
   try {
@@ -661,8 +670,12 @@ async function save(force = false) {
   if (saving) return toast('A save is already on its way');
   saving = true;
   try {
+    // the plan the user confirms and the save that writes are the same payload, captured once: an edit made while the
+    // plan is shown is not written (it stays unsaved, and is kept by clearSent)
+    const sent = sentState();
+    const writePayload = Object.assign(payload(false), force ? { force: true } : {});
     let plan;
-    try { plan = await api.save(st.pid, Object.assign(payload(true), force ? { force: true } : {})); } catch (e) {
+    try { plan = await api.save(st.pid, Object.assign({}, writePayload, { dry_run: true })); } catch (e) {
       if (e.data && e.data.conflict) return conflict(e.data);
       throw e;
     }
@@ -676,13 +689,12 @@ async function save(force = false) {
       h('div', { class: 'note' }, 'Every file is backed up to .ui_backups/ in the project before it is written.'));
     const yes = await modal('Save to the project presets', body, ok ? 'Write files' : null);
     if (!yes) return;
-    const sent = sentState();
     const editedTracks = Array.from(new Set([
       ...Object.keys(sent.noteEdits || {}),
       ...Object.keys(sent.edits || {}).filter((k) => sent.edits[k] && SCORE_KEYS.some((x) => x in sent.edits[k])),
     ]));
     let res;
-    try { res = await api.save(st.pid, Object.assign(payload(false), force ? { force: true } : {})); } catch (e) {
+    try { res = await api.save(st.pid, writePayload); } catch (e) {
       if (e.data && e.data.conflict) return conflict(e.data);
       if (e.data && e.data.problems) return toast(e.data.problems.join('; '), true);
       throw e;
@@ -720,12 +732,13 @@ async function refreshStems(tracks) {
   try {
     setBusy(label);
     job = await api.render(pid, { draft: true, score: st.S.score_file, stems_only: true, tracks: tracks && tracks.length ? tracks : undefined });
-    const t0 = Date.now();
+    const t0 = Date.now(), DEADLINE = 2 * 3600e3;  // a stem render that runs past two hours is reported, not followed forever
     for (let wait = 500; ; wait = Math.min(5000, wait * 1.25)) {
       await new Promise((r) => setTimeout(r, wait));
       if (busy && Date.now() - t0 > 60000) { busy = false; setBusy(null); toast('Still rendering the stems: they refresh by themselves when the render ends'); }
+      if (Date.now() - t0 > DEADLINE) { toast('The stem render has run for two hours: stems not refreshed. Check the render log, or render again', true); break; }
       let j;
-      try { j = await api.job(job.id); } catch (e) { if (Date.now() - t0 > 6 * 3600e3) throw e; continue; }   // a hiccup of the API: keep following
+      try { j = await api.job(job.id); } catch { continue; }   // a hiccup of the API: keep following until the deadline
       if (j.state === 'running') continue;
       if (st.pid !== pid) break;                    // another project is open now: nothing of this one to reload
       if (j.state === 'done') {
@@ -743,8 +756,10 @@ async function refreshStems(tracks) {
 
 async function openProjectQuiet(keep) {
   const pos = audio.position();
+  await flushSidecars();
   const S = await api.session(st.pid, st.S && st.S.score_file);
-  st.S = S; st.sidecars = { automation: S.automation || {}, clip_fades: S.clip_fades || {} }; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.origMaster; clock = createClock(S);
+  // a master chain edited while a save was on its way is still unsaved: keep hearing it
+  st.S = S; st.sidecars = { automation: S.automation || {}, clip_fades: S.clip_fades || {} }; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.masterChain || st.origMaster; clock = createClock(S);
   for (const n of Object.keys(st.noteEdits)) if (!S.tracks.some((t) => t.name === n)) delete st.noteEdits[n];
   if (S.telemetry_available) { try { st.tel = await api.telemetry(st.pid); } catch { /* */ } }
   const bufs = audio.buffers;
@@ -1441,6 +1456,14 @@ async function main() {
     else if (e.key === 'f' && stagefs) stagefs.toggle();
     else if (e.key === '[' && st.fix) hearFix('before');
     else if (e.key === ']' && st.fix) hearFix('after');
+  });
+  // a file this page wrote outside the mixer's own Save (a designer, the fx or mic panel, a preset): take the new disk
+  // version, so the next mixer save is not refused as a conflict with the user's own work
+  let verTimer = null;
+  window.addEventListener('mixer:project-written', (e) => {
+    if (!st.pid || e.detail.pid !== st.pid) return;
+    clearTimeout(verTimer);
+    verTimer = setTimeout(async () => { try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } }, 150);
   });
   window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   requestAnimationFrame(tick);

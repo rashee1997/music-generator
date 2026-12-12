@@ -4,7 +4,7 @@ file each comes from, the space, the mix preset's sections the browser mirrors, 
 import copy
 import os
 
-from common import DISTANCE_LAW_DEFAULTS, ENGINE_LOCK, ROOT, _load_json, _show, project_version
+from common import DISTANCE_LAW_DEFAULTS, ENGINE_LOCK, ROOT, _load_json, _show, project_lock, project_version
 from projects import pick_score, project_dir
 
 
@@ -208,6 +208,11 @@ def _humanize_options():
 def session(pid, score=None):
     """Everything the page needs for one project, in seconds, with each value's source."""
     pdir = project_dir(pid)
+    with project_lock(pdir):                       # the files and their version are read as one: no save in between
+        return _session(pid, pdir, score)
+
+
+def _session(pid, pdir, score):
     name = os.path.basename(pdir)
     with ENGINE_LOCK:
         import daw_session

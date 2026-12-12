@@ -1,6 +1,18 @@
 // api.js - the only file that knows the API's URLs. Base: ?api=<url>, else window.MIXER_API (config.js), else same origin.
 const base = (new URLSearchParams(location.search).get('api') || window.MIXER_API || '').replace(/\/$/, '');
 
+// POST actions that only read a project (mirrors server.READ_ACTIONS); every other POST under /api/project/<id>/
+// changes files, and the page is told so it can take the new disk version
+const READ_ACTIONS = new Set(['forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
+  'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save']);   // 'save' (the mixer's) reloads the session itself
+function announceWrite(method, path) {
+  const m = method === 'POST' && /^\/api\/project\/([^/?]+)\/(.+?)(\?|$)/.exec(path);
+  if (!m) return;
+  const action = m[2].split('/').pop();
+  if (READ_ACTIONS.has(action) && !(action === 'save' && m[2] !== 'save')) return;
+  window.dispatchEvent(new CustomEvent('mixer:project-written', { detail: { pid: m[1], action: m[2] } }));
+}
+
 async function call(method, path, body) {
   const res = await fetch(base + path, {
     method,
@@ -14,6 +26,7 @@ async function call(method, path, body) {
     err.status = res.status; err.data = data || {};
     throw err;
   }
+  announceWrite(method, path);
   return data;
 }
 
