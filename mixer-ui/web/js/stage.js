@@ -42,11 +42,21 @@ function threeStage(THREE, el, cb) {
   const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
   const VIEWS = { '3d': { yaw: 0, pitch: 0.95 }, top: { yaw: 0, pitch: 1.5 }, front: { yaw: 0, pitch: 0.12 } };
   const orbit = { yaw: 0, pitch: 0.95, dist: 12, target: new THREE.Vector3(0, 0, 0) };
+  let dirty = true;
+  const markDirty = () => { dirty = true; };
+  const disposeGroup = (grp) => {
+    grp.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) { if (Array.isArray(o.material)) o.material.forEach((m) => m.dispose()); else o.material.dispose(); }
+    });
+    grp.clear();
+  };
   const place = () => {
     cam.position.set(orbit.target.x + orbit.dist * Math.sin(orbit.yaw) * Math.cos(orbit.pitch),
       orbit.target.y + orbit.dist * Math.sin(orbit.pitch), orbit.target.z + orbit.dist * Math.cos(orbit.yaw) * Math.cos(orbit.pitch));
     cam.up.set(0, 1, 0); if (orbit.pitch > 1.45) cam.up.set(0, 0, -1);      // top view: the front is up on screen
     cam.lookAt(orbit.target);
+    dirty = true;
   };
   scene.add(new THREE.HemisphereLight(0xdde6ff, 0x202030, 1.3));
   const dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(3, 8, 4); scene.add(dl);
@@ -91,7 +101,7 @@ function threeStage(THREE, el, cb) {
   const floor = new THREE.Group(); scene.add(floor);
   const RING_SET = [1, 2, 3, 5, 8, 13, 20, 30];
   function buildFloor(maxR) {
-    floor.clear(); dropLabels((l) => l.floor);
+    disposeGroup(floor); dropLabels((l) => l.floor); markDirty();
     const rings = RING_SET.filter((r) => r <= Math.max(2, maxR * 1.15));
     for (const r of rings) {
       const g = new THREE.RingGeometry(r - 0.012, r + 0.012, 128); g.rotateX(-Math.PI / 2);
@@ -126,7 +136,7 @@ function threeStage(THREE, el, cb) {
   box.add(boxEdges, boxFloor);
   function setRoom(sc) {
     const g = sc && sc.geometry;
-    box.visible = !!g; roomTag.hidden = !g;
+    box.visible = !!g; roomTag.hidden = !g; markDirty();
     if (!g) return;
     const L = g.listener, x0 = -L.x, x1 = g.width_m - L.x, y0 = -L.z, y1 = g.height_m - L.z, z0 = L.y, z1 = -(g.depth_m - L.y);
     boxEdges.scale.set(x1 - x0, y1 - y0, Math.abs(z1 - z0)); boxEdges.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
@@ -140,7 +150,7 @@ function threeStage(THREE, el, cb) {
   let rigItems = new Map();
   const GROUP_COLOR = { front: 0x7aa2ff, surround: 0x3ee0a1, height: 0xffb84d, lfe: 0xff6b6b };
   function setSpeakers(list, listener) {
-    rig.clear(); rigItems = new Map(); dropLabels((l) => l.speaker);
+    disposeGroup(rig); rigItems = new Map(); dropLabels((l) => l.speaker); markDirty();
     head.position.set(listener ? listener.x : 0, 0.1 + (listener ? listener.z : 0), listener ? -listener.y : 0);
     for (const sp of list || []) {
       const col = sp.mute ? 0x555c70 : GROUP_COLOR[sp.group] || 0xc9d1e6;
@@ -160,6 +170,7 @@ function threeStage(THREE, el, cb) {
       const s = 0.8 + Math.max(0, Math.min(1.2, (levelOf(n) + 60) / 40));
       m.scale.setScalar(m.scale.x * 0.6 + s * 0.4);
     }
+    if (rigItems.size) markDirty();
   }
 
   // focus: every part not in `names` fades back, so one part's paths and collisions stand out
@@ -169,7 +180,7 @@ function threeStage(THREE, el, cb) {
 
   let pathList = [];
   function setPaths(list) {
-    paths.clear(); pathList = [];
+    disposeGroup(paths); pathList = []; markDirty();
     for (const p of list || []) {
       const g = new THREE.Group(); g.userData.name = p.name;
       const pts = p.points.map(([az, el, d]) => new THREE.Vector3(...toXYZ(az, el, d)));
@@ -187,7 +198,7 @@ function threeStage(THREE, el, cb) {
   let crowd = [];
   function setCrowd(pairs) { crowd = pairs || []; drawCrowd(); }
   function drawCrowd() {
-    crowdLines.clear();
+    disposeGroup(crowdLines); markDirty();
     for (const [a, b] of crowd) {
       if (!inFocus(a) && !inFocus(b)) continue;        // only the clashes of the part being looked at
       const A = items.get(a), B = items.get(b);
@@ -359,14 +370,15 @@ function threeStage(THREE, el, cb) {
     const w = Math.max(50, el.clientWidth || 300), h = Math.max(50, el.clientHeight || 300);
     renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
     if (dom.style) { dom.style.width = '100%'; dom.style.height = '100%'; dom.style.display = 'block'; }
+    markDirty();
   }
   let rT = null;
   const onResize = () => { clearTimeout(rT); rT = setTimeout(resize, 30); };
   new ResizeObserver(onResize).observe(el); onResize(); buildFloor(3); setView('3d');
-  // drawn only while the stage is on screen (a layout without it costs nothing)
-  (function loop() { if (el.offsetParent !== null && el.clientWidth) { renderer.render(scene, cam); placeLabels(); } requestAnimationFrame(loop); })();
-  return { kind: '3d', setData, update, setCrowd, meters, setRoom, setPaths, setSpeakers, speakerMeters, setFocus,
-    setSelected: (n) => { selected = n; applyVis(); }, resize, fit, setView };
+  // drawn only while the stage is on screen and something changed (camera, parts, meters, room)
+  (function loop() { if (dirty && el.offsetParent !== null && el.clientWidth) { dirty = false; renderer.render(scene, cam); placeLabels(); } requestAnimationFrame(loop); })();
+  return { kind: '3d', setData: (...a) => { setData(...a); markDirty(); }, update: (...a) => { update(...a); markDirty(); }, setCrowd, meters: (...a) => { meters(...a); markDirty(); }, setRoom, setPaths, setSpeakers, speakerMeters, setFocus,
+    setSelected: (n) => { selected = n; applyVis(); markDirty(); }, resize, fit, setView };
 }
 
 // ------------------------------------------------------------------------------------------------ flat fallback

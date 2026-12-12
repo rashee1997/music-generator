@@ -839,27 +839,35 @@ function updateBar() {
 }
 
 function tick() {
-  const t = audio.position();
+  const t = audio.position(), nowMs = performance.now();
   $('time').textContent = fmt(t);
   if (st.S && (audio.playing || t !== tick.last)) {
     tick.last = t;
-    if (performance.now() - (tick.motionAt || 0) > 66) { tick.motionAt = performance.now(); refreshMotion(); }
+    if (nowMs - (tick.motionAt || 0) > 66) { tick.motionAt = nowMs; refreshMotion(); }
     tickTransport(); if (editor && view.dock && view.tab === 'editor') editor.draw();
   }
-  if (st.S) {
+  if (audio.playing) tick.activeUntil = nowMs + 1200;
+  if (st.S && (audio.playing || nowMs < (tick.activeUntil || 0)) && nowMs - (tick.meterAt || 0) > 32) {
+    tick.meterAt = nowMs;
     timeline.meters((n) => audio.meter(n), stepMeter, drawMeter);
     if (view.dock && view.tab === 'mixer') mixerView.update();
     if (view.dock && view.tab === 'spectrum') spectrum.update();
+  } else if (st.S && !audio.playing && view.dock && view.tab === 'spectrum' && !tick.specPaused) {
+    tick.specPaused = true; spectrum.update();
   }
   if (audio.playing) {
+    tick.specPaused = false;
     if (st.S && (metro.on || countInBars > 0)) metro.tick(clock.beat(t));
     timeline.setTime(t);
-    stage.meters((n) => audio.levelDb(n));
-    if (st.rigName) stage.speakerMeters((n) => audio.speakerDb(n));
-    const m = audio.masterDb();
-    $('meter').style.width = `${Math.max(0, Math.min(100, (m.rms + 50) * 2))}%`;
-    $('meter').classList.toggle('hot', m.peak > -1);
-    if (stagefs) stagefs.sync();
+    if (nowMs - (tick.stageAt || 0) > 32) {
+      tick.stageAt = nowMs;
+      stage.meters((n) => audio.levelDb(n));
+      if (st.rigName) stage.speakerMeters((n) => audio.speakerDb(n));
+      const m = audio.masterDb();
+      $('meter').style.width = `${Math.max(0, Math.min(100, (m.rms + 50) * 2))}%`;
+      $('meter').classList.toggle('hot', m.peak > -1);
+      if (stagefs) stagefs.sync();
+    }
   }
   requestAnimationFrame(tick);
 }

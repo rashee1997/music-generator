@@ -124,7 +124,7 @@ export function createTimeline(wrap, cb) {
     if (prefs.loud) { lab.push(h('div', { class: 'tl-gutlabel', style: 'top:4px' }, 'Loudness')); y = LOUD_H + 4; }
     if (prefs.mess) KIND.forEach(([, n, col], i) => lab.push(h('div', { class: 'tl-messlabel', style: `color:${col};top:${y + i * MESS_GAP - 1}px` }, n)));
     botH = (prefs.loud ? LOUD_H + 4 : 0) + (prefs.mess ? KIND.length * MESS_GAP + 4 : 0);
-    footGut.replaceChildren(...lab); foot.style.height = `${botH}px`; foot.hidden = !botH;
+    footGut.replaceChildren(...lab); foot.style.height = `${botH}px`; foot.hidden = !botH; foot.style.display = botH ? '' : 'none';
   }
   buildFoot();
   // plain wheel scrolls the surface natively; Ctrl zooms; Shift, a sideways swipe, the overview, or a surface that
@@ -699,37 +699,43 @@ export function createTimeline(wrap, cb) {
     g.fillStyle = '#0f1320'; g.fillRect(0, 0, w, botH);
     if (!S) return;
     gridLines(g, botH, false);
-    const LH = LOUD_H, lb = LH - 2;
-    if (F) {                                // the column is the total level; each part's colour is its share of the power
-      const f0 = Math.max(0, Math.floor(view.t0 / HOP)), f1 = Math.min(F.n, Math.ceil(view.t1 / HOP));
-      const live = S.tracks.filter((t) => !t._mute && F.stems.get(t.name));
-      const tot = new Float32Array(F.n), base = new Float32Array(F.n);
-      for (const t of live) { const s = F.stems.get(t.name); for (let f = f0; f < f1; f++) tot[f] += Math.pow(10, s.lvl[f] / 10); }
-      for (const t of live) {
-        const s = F.stems.get(t.name);
-        g.fillStyle = colorOf(t); g.globalAlpha = 0.8;
-        for (let f = f0; f < f1; f++) {
-          if (tot[f] <= 0) continue;
-          const col = Math.max(0, Math.min(1, (10 * Math.log10(tot[f] + 1e-12) + 60) / 60)) * (LH - 6);
-          const share = Math.pow(10, s.lvl[f] / 10) / tot[f];
-          const y1 = lb - base[f] * col, y0 = y1 - share * col;
-          if (y1 - y0 > 0.2) g.fillRect(X(f * HOP), y0, Math.max(1, X((f + 1) * HOP) - X(f * HOP) + 0.5), y1 - y0);
-          base[f] += share;
+    let y = 0;
+    if (prefs.loud) {
+      const LH = LOUD_H, lb = LH - 2;
+      if (F) {                                // the column is the total level; each part's colour is its share of the power
+        const f0 = Math.max(0, Math.floor(view.t0 / HOP)), f1 = Math.min(F.n, Math.ceil(view.t1 / HOP));
+        const live = S.tracks.filter((t) => !t._mute && F.stems.get(t.name));
+        const tot = new Float32Array(F.n), base = new Float32Array(F.n);
+        for (const t of live) { const s = F.stems.get(t.name); for (let f = f0; f < f1; f++) tot[f] += Math.pow(10, s.lvl[f] / 10); }
+        for (const t of live) {
+          const s = F.stems.get(t.name);
+          g.fillStyle = colorOf(t); g.globalAlpha = 0.8;
+          for (let f = f0; f < f1; f++) {
+            if (tot[f] <= 0) continue;
+            const col = Math.max(0, Math.min(1, (10 * Math.log10(tot[f] + 1e-12) + 60) / 60)) * (LH - 6);
+            const share = Math.pow(10, s.lvl[f] / 10) / tot[f];
+            const y1 = lb - base[f] * col, y0 = y1 - share * col;
+            if (y1 - y0 > 0.2) g.fillRect(X(f * HOP), y0, Math.max(1, X((f + 1) * HOP) - X(f * HOP) + 0.5), y1 - y0);
+            base[f] += share;
+          }
         }
+        g.globalAlpha = 1;
       }
-      g.globalAlpha = 1;
+      y = LOUD_H + 4;
     }
-    KIND.forEach(([key, , col], i) => {
-      const y0 = LH + 4 + i * MESS_GAP, hm = M && M.heat[key];
-      g.fillStyle = '#151a29'; g.fillRect(0, y0, w, MESS_H);
-      if (!hm) return;
-      for (let f = Math.max(0, Math.floor(view.t0 / HOP)); f < Math.min(hm.length, Math.ceil(view.t1 / HOP)); f++) {
-        if (hm[f] <= 0) continue;
-        g.globalAlpha = 0.25 + 0.75 * hm[f]; g.fillStyle = col;
-        g.fillRect(X(f * HOP), y0, Math.max(1, X((f + 1) * HOP) - X(f * HOP) + 0.5), MESS_H);
-      }
-      g.globalAlpha = 1;
-    });
+    if (prefs.mess) {
+      KIND.forEach(([key, , col], i) => {
+        const y0 = y + i * MESS_GAP, hm = M && M.heat[key];
+        g.fillStyle = '#151a29'; g.fillRect(0, y0, w, MESS_H);
+        if (!hm) return;
+        for (let f = Math.max(0, Math.floor(view.t0 / HOP)); f < Math.min(hm.length, Math.ceil(view.t1 / HOP)); f++) {
+          if (hm[f] <= 0) continue;
+          g.globalAlpha = 0.25 + 0.75 * hm[f]; g.fillStyle = col;
+          g.fillRect(X(f * HOP), y0, Math.max(1, X((f + 1) * HOP) - X(f * HOP) + 0.5), MESS_H);
+        }
+        g.globalAlpha = 1;
+      });
+    }
     // playhead overlay div
   }
 

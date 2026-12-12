@@ -198,17 +198,20 @@ export class AudioEngine {
   }
 
   async loadStems(onProgress) {
-    const withStem = this.session.tracks.filter((t) => t.stem && !t.audio);
+    const withStem = this.session.tracks.filter((t) => t.stem && !t.audio && !this.buffers.has(t.name));
     let done = 0;
-    await Promise.all(withStem.map(async (t) => {
-      try {
-        const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
-        const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
-        this.buffers.set(t.name, buf);
-        this.stemDb.set(t.name, activeDb(buf));
-      } catch (e) { console.warn('stem', t.name, e); }
-      onProgress && onProgress(++done, withStem.length);
-    }));
+    const BATCH = 4;
+    for (let i = 0; i < withStem.length; i += BATCH) {
+      await Promise.all(withStem.slice(i, i + BATCH).map(async (t) => {
+        try {
+          const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
+          const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+          this.buffers.set(t.name, buf);
+          this.stemDb.set(t.name, activeDb(buf));
+        } catch (e) { console.warn('stem', t.name, e); }
+        onProgress && onProgress(++done, withStem.length);
+      }));
+    }
   }
 
   // ---------------------------------------------------------------- master and room
@@ -541,11 +544,13 @@ export class AudioEngine {
   }
 
   masterDb() {
-    if (!this.master) return -100;
-    const b = new Float32Array(this.master.analyser.fftSize);
-    this.master.analyser.getFloatTimeDomainData(b);
+    if (!this.master) return { rms: -100, peak: -100 };
+    const an = this.master.analyser;
+    if (!this.master._buf || this.master._buf.length !== an.fftSize) this.master._buf = new Float32Array(an.fftSize);
+    const b = this.master._buf;
+    an.getFloatTimeDomainData(b);
     let s = 0, pk = 0;
-    for (const x of b) { s += x * x; pk = Math.max(pk, Math.abs(x)); }
+    for (let i = 0; i < b.length; i++) { const x = b[i]; s += x * x; const ax = Math.abs(x); if (ax > pk) pk = ax; }
     return { rms: 10 * Math.log10(s / b.length + 1e-12), peak: 20 * Math.log10(pk + 1e-9) };
   }
 
