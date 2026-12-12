@@ -1,3 +1,11 @@
+---
+title: Physical room engine
+summary: Opt-in physical rooms (any shape, built materials, ray tracing, coupled and surreal spaces, outdoor paths) and how the Room designer and live preview use them.
+tags: [room, reverb, acoustics, materials, raytrace, surreal, coupled, outdoor, room-designer]
+load_when:
+  - a space uses engine physical, a non-box shape, physics or coupled rooms
+  - editing room acoustics, materials or the Room designer
+---
 # The physical room engine (`scripts/room_engine`)
 
 A space opts in by writing `"engine": "physical"` in `reflections.geometry` (or any `shape` other than `box`, a
