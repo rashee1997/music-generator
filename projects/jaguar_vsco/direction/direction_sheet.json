@@ -36,7 +36,7 @@
     {
       "name": "stare",
       "start_s": 0.0,
-      "end_s": 11.0,
+      "end_s": 10.746269,
       "energy": 0.45,
       "action": "dark forest, jaguar staring, nothing moves",
       "music": "low D drone, rising violin tremolo, glassy harmonic",
@@ -44,8 +44,8 @@
     },
     {
       "name": "build",
-      "start_s": 11.0,
-      "end_s": 22.0,
+      "start_s": 10.746269,
+      "end_s": 21.492537,
       "energy": 0.62,
       "action": "the pulse starts, quarters then eighths, col legno rattle",
       "music": "D-Eb minor-second pulse in cellos/basses, timpani swell, synth cluster enters",
@@ -53,8 +53,8 @@
     },
     {
       "name": "chase",
-      "start_s": 22.0,
-      "end_s": 43.0,
+      "start_s": 21.492537,
+      "end_s": 42.985075,
       "energy": 0.8,
       "action": "full pursuit through the trees",
       "music": "marcato eighths, horn/trombone accents, drums follow strings, flute runs, synth breath on top",
@@ -62,8 +62,8 @@
     },
     {
       "name": "climax",
-      "start_s": 43.0,
-      "end_s": 68.0,
+      "start_s": 42.985075,
+      "end_s": 68.059701,
       "energy": 1.0,
       "action": "closest, fastest, loudest; two stop-time slams",
       "music": "sixteenth spiccato, syncopated conga/timpani, synth cluster + drone at full tension",
@@ -71,8 +71,8 @@
     },
     {
       "name": "close",
-      "start_s": 68.0,
-      "end_s": 73.0,
+      "start_s": 68.059701,
+      "end_s": 72.089552,
       "energy": 0.45,
       "action": "half-step lift, D to Eb, the net tightens",
       "music": "same pulse a semitone up, brass sustains",
@@ -80,7 +80,7 @@
     },
     {
       "name": "outro",
-      "start_s": 73.0,
+      "start_s": 72.089552,
       "end_s": 81.0,
       "energy": 0.22,
       "action": "one hard hit, chord rings and falls, forest alone",
@@ -124,7 +124,7 @@
   "avoid_sounds": [
     "animal voice",
     "sound effects",
-    "synth pad clich\u00c3\u00a9",
+    "synth pad clichÃ©",
     "major cadence"
   ],
   "pulse": "steady",
@@ -134,16 +134,28 @@
     134
   ],
   "meter": {
-    "plan": "4/4",
-    "why": "the pulse is the subject: a locked 134 BPM heartbeat; 4/4 is the point because the chase figure subdivides the bar metronomically (quarters->eighths->sixteenths) and the stop-time slams land on downbeats",
+    "plan": "4/4 stare+build (bars 1-12); 9/8 3+3+3 chase (13-22); one 6/8 bar as the turn (23); 4/4 climax (24-37); 9/8 close (38-39); 6/8 dying pulse (40-44); 4/4 forest (45+)",
+    "why": "two motions, two bars. The stare and the build are the pulse as subject, so 4/4 lets the D-Eb heartbeat hammer a square bar. The chase is a pursuit, and 9/8 grouped 3+3+3 leans forward in slow threes while the celli/basses keep the written 4/4 pulse underneath: the polymeter between the chase bar and the low anchor is the sense of being pulled. The one 6/8 bar (23) is the gallop that turns into the climax. The climax returns to 4/4 so the stop-time slams land on downbeats the ear already has. The close drops to 9/8 (the lift has no floor), the outro's dying pulse is 6/8, and the forest returns to 4/4 as the one square thing left",
+    "polymeter": {
+      "anchor": [
+        "jag_celli_marc",
+        "jag_basses_stac"
+      ],
+      "voices": {
+        "jag_violas_stac": "6/8 (3 quarter beats), 3+3+2 inside the cycle",
+        "jag_conga": "6/8"
+      },
+      "realign": "6/8 against the 9/8 bar every 9 beats (two bars); against the 4/4 climax every 12 beats (three bars)",
+      "why": "the short re-alignment is heard as a rub you can follow; a 7/8 against 9/8 (63 beats) would read as a near-miss, so no second odd cycle is used"
+    },
     "considered": [
       {
-        "bar": "7/8 2+2+3",
-        "rejected_because": "a limp that falls forward suits ritual, not a locked heartbeat chase; the D-Eb pulse needs a square bar to hammer against"
+        "bar": "7/8 2+2+3 for the chase",
+        "rejected_because": "a forward fall, but its 14-beat four-bar phrase would move the horn answer off the bar the stop-time slams need; 9/8 lets the chase lean and still return to the square 4/4 climax"
       },
       {
-        "bar": "6/8 3+3",
-        "rejected_because": "a gallop in two would swing the pulse; the brief is a straight metronomic pursuit, and 6/8 would hide the half-note chase figure that tempo.audio reads at 67 BPM"
+        "bar": "4/4 throughout (the v05 score)",
+        "rejected_because": "the pulse stayed the subject for 80 seconds and the chase read as a faster build; the brief asks for a pursuit, and a bar that never changes leaves the acceleration to tempo alone"
       }
     ]
   },
@@ -151,8 +163,18 @@
   "mode": "minor",
   "energy": 0.85,
   "space": "amazon_jaguar__vsco_room",
-  "hits_at": [],
-  "hits": [],
+  "hits_at": [
+    68.35
+  ],
+  "hits": [
+    {
+      "t": 68.35,
+      "kind": "cut",
+      "sync": "hard",
+      "label": "stop-time cut into the close",
+      "why": "the written dynamics drop 1.0 -> 0.08 between beats 152 and 153, under the boom at beat 152; declared so the renderer ramps the sustained voices over 15 ms instead of stepping, and the gate reads the drop as the cut the piece asked for"
+    }
+  ],
   "mix_intent": {
     "hero": "jag_violins_stac",
     "support": [
@@ -195,7 +217,7 @@
     "avoid_conventions": [
       "heroic major cadences",
       "four-on-the-floor",
-      "trailer riser clich\u00c3\u00a9",
+      "trailer riser clichÃ©",
       "animal-voice or SFX storytelling (the brief forbids it)"
     ],
     "cues": {

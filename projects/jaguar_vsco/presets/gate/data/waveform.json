@@ -4,36 +4,36 @@
     {
       "name": "stare",
       "start_s": 0.0,
-      "end_s": 11.0,
+      "end_s": 10.746269,
       "dyn": 0.45
     },
     {
       "name": "build",
-      "start_s": 11.0,
-      "end_s": 22.0,
+      "start_s": 10.746269,
+      "end_s": 21.492537,
       "dyn": 0.62
     },
     {
       "name": "chase",
-      "start_s": 22.0,
-      "end_s": 43.0,
+      "start_s": 21.492537,
+      "end_s": 42.985075,
       "dyn": 0.8
     },
     {
       "name": "climax",
-      "start_s": 43.0,
-      "end_s": 68.0,
+      "start_s": 42.985075,
+      "end_s": 68.059701,
       "dyn": 1.0
     },
     {
       "name": "close",
-      "start_s": 68.0,
-      "end_s": 73.0,
+      "start_s": 68.059701,
+      "end_s": 72.089552,
       "dyn": 0.45
     },
     {
       "name": "outro",
-      "start_s": 73.0,
+      "start_s": 72.089552,
       "end_s": 81.0,
       "dyn": 0.22
     }
@@ -52,7 +52,7 @@
       "PASS"
     ],
     [
-      0.9288,
+      0.9172,
       "stem.tick",
       "jag_violins_trem",
       "PASS"
@@ -94,7 +94,7 @@
       "PASS"
     ],
     [
-      21.6758,
+      21.4436,
       "stem.tick",
       "jag_violas_stac",
       "PASS"

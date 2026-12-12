@@ -1,0 +1,97 @@
+{
+  "kind": "instrument",
+  "name": "jag_invented_reed",
+  "engine": "instrument/2",
+  "summary": "INVENTED: jag_invented_reed, a split-bone reed with a buzzing membrane that does not exist. A stopped (clarinet-like) air column gives the odd-harmonic core, and a membrane over the slit adds a narrow broadband buzz for a snarl that sits between a reed and a plastic kazoo. Mid register, written as a semitone drone pair so the buzz beats against the pulse. Physically modelled (instrument/2), starting values, not a SoundFont.",
+  "range": [50, 78],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.05,
+    "brightness": 0.35
+  },
+  "voices": [
+    {
+      "name": "reed",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 7,
+        "noise_mix": 0.06,
+        "attack": 0.05,
+        "jitter": 0.008
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 9,
+          "t60": 0.35,
+          "damp_exp": 0.3,
+          "gain_exp": 0.7,
+          "strike_spread": 0.02
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [520, 180, 1.0],
+            [1400, 420, 0.5],
+            [2900, 1600, 0.35]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.6,
+        "cents": 14,
+        "delay_s": 0.25,
+        "ease_s": 0.3
+      },
+      "velocity": {
+        "brightness": 0.45
+      }
+    },
+    {
+      "name": "buzz",
+      "gain_db": -22.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [600, 4200],
+        "attack": 0.03
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [500, 3800],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 6.0
+      }
+    }
+  ],
+  "notes": "INVENTED instrument. Each layer's physics is cited in sources as a starting value. No player and no recorded room: the split-bone reed is a model, the membrane buzz stands in for a mirliton the piece's palette has no patch for. Numbers (7 harmonics, 6% noise, 0.5-3.8 kHz buzz band) are starting values to be measured, never a claim of a real instrument.",
+  "sources": [
+    "Fletcher & Rossing, The Physics of Musical Instruments: a reed-excited air column radiates a harmonic spectrum shaped by the bore's resonances; a stopped (clarinet-like) bore favours odd harmonics. Starting value for harmonics 7 and the 520/1400/2900 Hz body formants, not a measurement.",
+    "Fletcher & Rossing, The Physics of Musical Instruments: a membrane coupled to an air column adds a broadband buzz over the pitch (the mirliton/kazoo effect). Band 500-3800 Hz and 6% noise are starting values, not a measurement.",
+    "Moore, 'The Acoustics of Brass Musical Instruments', Acoustics Today (2018): the lip/reed excitation and radiation are why a louder note is brighter, not merely louder. Starting value for velocity.brightness, not a measurement.",
+    "INVENTED: the split-bone reed plus membrane combination is declared invented; the model is the instrument here."
+  ],
+  "spatial": {
+    "azimuth": 62.0,
+    "distance": 6.5,
+    "elevation": 34.0,
+    "half_width_deg": 14.0,
+    "temp_c": 28.0,
+    "rh": 90.0
+  },
+  "character": "INVENTED split-bone reed: a buzzing semitone drone that enters under the build and doubles the climax cluster in the mid register.",
+  "family": "blown_reed"
+}

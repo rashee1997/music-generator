@@ -1,35 +1,35 @@
-stem gate: 0 FAIL, 0 WARN, 201 rows, profile amazon_jaguar__vsco, 2520 ms
+stem gate: 0 FAIL, 0 WARN, 209 rows, profile amazon_jaguar__vsco, 5943 ms
 [PASS] stem.dc: stem "forest_night": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "forest_night": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "forest_night": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "forest_night": longest hole 0 ms (limit 20-1000 ms), floor -92.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "forest_night": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.tick: stem "forest_night": onset autocorrelation 0.12 at a 244 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 583 strong onset(s) of 583, 94 on the grid, IOI CV 0.584; peak rise 1.43 dB at those onsets over 583 onset(s) (min 3); tempogram peak ratio 0.72, PLP peak ratio 1.00
-[PASS] stem.dc: stem "jag_bassdrum": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_bassdrum": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_bassdrum": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_bassdrum": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [INFO] stem.dropout: stem "jag_bassdrum": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
 [INFO] stem.cut: stem "jag_bassdrum": not applied: a percussive stem has no sustained level to cut at a section boundary
 [INFO] stem.edge: stem "jag_bassdrum": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "jag_bassdrum": not applied: a percussive stem is allowed a pulse
-[PASS] stem.dead: stem "jag_bassdrum": own median -31.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dead: stem "jag_bassdrum": own median -32.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
 [PASS] stem.dc: stem "jag_basses_stac": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_basses_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_basses_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_basses_stac": longest hole 0 ms (limit 20-1000 ms), floor -99.3 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_basses_stac": longest hole 0 ms (limit 20-1000 ms), floor -99.4 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_basses_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_basses_stac": audible span 11.160-68.190 s against score notes 11.170-67.576 s: leading silence -10 ms, trailing silence -614 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_basses_stac": onset autocorrelation 0.64 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 65 strong onset(s) of 702, 17 on the grid, IOI CV 0.387; peak rise 17.14 dB at those onsets over 65 onset(s) (min 3); tempogram peak ratio 0.97, PLP peak ratio 1.00
+[PASS] stem.edge: stem "jag_basses_stac": audible span 11.160-68.215 s against score notes 11.170-67.576 s: leading silence -10 ms, trailing silence -639 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_basses_stac": onset autocorrelation 0.62 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 67 strong onset(s) of 718, 15 on the grid, IOI CV 0.385; peak rise 14.89 dB at those onsets over 67 onset(s) (min 3); tempogram peak ratio 0.97, PLP peak ratio 1.00
 [PASS] stem.dead: stem "jag_basses_stac": own median -45.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "jag_basses_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "jag_basses_sus": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_basses_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_basses_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_basses_sus": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_basses_sus": longest hole 0 ms (limit 20-1000 ms), floor -106.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_basses_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "jag_basses_sus": audible span 0.000-81.790 s against score notes 0.000-81.704 s: leading silence 0 ms, trailing silence -86 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_basses_sus": onset autocorrelation 0.27 at a 882 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 112 strong onset(s) of 788, 11 on the grid, IOI CV 1.157; peak rise 2.02 dB at those onsets over 112 onset(s) (min 3); tempogram peak ratio 0.79, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_basses_sus": own median -53.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
+[PASS] stem.tick: stem "jag_basses_sus": onset autocorrelation 0.25 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 124 strong onset(s) of 785, 49 on the grid, IOI CV 1.196; peak rise 2.47 dB at those onsets over 124 onset(s) (min 3); tempogram peak ratio 0.79, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_basses_sus": own median -55.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
 [PASS] stem.flatness: stem "jag_basses_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "jag_celli_legno": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_celli_legno": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -37,136 +37,144 @@ stem gate: 0 FAIL, 0 WARN, 201 rows, profile amazon_jaguar__vsco, 2520 ms
 [PASS] stem.dropout: stem "jag_celli_legno": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_celli_legno": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "jag_celli_legno": audible span 14.390-66.830 s against score notes 14.418-66.180 s: leading silence -28 ms, trailing silence -650 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_celli_legno": onset autocorrelation 0.41 at a 557 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 31 strong onset(s) of 107, 8 on the grid, IOI CV 3.770; peak rise 5.29 dB at those onsets over 31 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_celli_legno": own median -62.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+[PASS] stem.tick: stem "jag_celli_legno": onset autocorrelation 0.41 at a 557 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 31 strong onset(s) of 103, 9 on the grid, IOI CV 3.770; peak rise 5.47 dB at those onsets over 30 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_celli_legno": own median -62.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.flatness: stem "jag_celli_legno": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "jag_celli_marc": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_celli_marc": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_celli_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_celli_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_celli_marc": longest hole 0 ms (limit 20-1000 ms), floor -89.4 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_celli_marc": longest hole 0 ms (limit 20-1000 ms), floor -89.5 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_celli_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_celli_marc": audible span 14.270-68.720 s against score notes 14.304-67.997 s: leading silence -34 ms, trailing silence -723 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_celli_marc": onset autocorrelation 0.54 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 117 strong onset(s) of 398, 13 on the grid, IOI CV 0.783; peak rise 3.22 dB at those onsets over 117 onset(s) (min 3); tempogram peak ratio 0.95, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_celli_marc": own median -42.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "jag_celli_marc": audible span 14.270-68.725 s against score notes 14.304-67.997 s: leading silence -34 ms, trailing silence -728 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_celli_marc": onset autocorrelation 0.53 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 115 strong onset(s) of 395, 12 on the grid, IOI CV 0.834; peak rise 3.49 dB at those onsets over 115 onset(s) (min 3); tempogram peak ratio 0.95, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_celli_marc": own median -42.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "jag_celli_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "jag_celli_sus": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_celli_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_celli_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_celli_sus": longest hole 0 ms (limit 20-1000 ms), floor -98.5 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_celli_sus": longest hole 0 ms (limit 20-1000 ms), floor -99.1 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_celli_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_celli_sus": audible span 2.710-73.155 s against score notes 2.695-72.756 s: leading silence 15 ms, trailing silence -399 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_celli_sus": onset autocorrelation 0.29 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 12 strong onset(s) of 526, 7 on the grid, IOI CV 2.406; peak rise 1.49 dB at those onsets over 12 onset(s) (min 3); tempogram peak ratio 0.80, PLP peak ratio 0.99
-[PASS] stem.dead: stem "jag_celli_sus": own median -54.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "jag_celli_sus": audible span 2.710-73.130 s against score notes 2.695-72.756 s: leading silence 15 ms, trailing silence -374 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_celli_sus": onset autocorrelation 0.29 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 12 strong onset(s) of 539, 6 on the grid, IOI CV 2.406; peak rise 1.44 dB at those onsets over 12 onset(s) (min 3); tempogram peak ratio 0.80, PLP peak ratio 0.98
+[PASS] stem.dead: stem "jag_celli_sus": own median -49.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 6; follows the curve
 [PASS] stem.flatness: stem "jag_celli_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "jag_conga": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_conga": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_conga": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_conga": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [INFO] stem.dropout: stem "jag_conga": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
 [INFO] stem.cut: stem "jag_conga": not applied: a percussive stem has no sustained level to cut at a section boundary
 [INFO] stem.edge: stem "jag_conga": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "jag_conga": not applied: a percussive stem is allowed a pulse
-[PASS] stem.dead: stem "jag_conga": own median -52.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
-[PASS] stem.dc: stem "jag_flutes_run": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dead: stem "jag_conga": own median -52.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+[PASS] stem.dc: stem "jag_flutes_run": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_flutes_run": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_flutes_run": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "jag_flutes_run": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_flutes_run": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_flutes_run": audible span 24.555-68.560 s against score notes 24.547-68.026 s: leading silence 8 ms, trailing silence -534 ms (limit 25 ms)
-[PASS] stem.dead: stem "jag_flutes_run": own median -48.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "jag_flutes_run": audible span 24.550-68.555 s against score notes 24.547-68.026 s: leading silence 3 ms, trailing silence -529 ms (limit 25 ms)
+[PASS] stem.dead: stem "jag_flutes_run": own median -49.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.flatness: stem "jag_flutes_run": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "jag_horns_marc": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_horns_marc": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_horns_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_horns_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_horns_marc": longest hole 0 ms (limit 20-1000 ms), floor -105.6 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_horns_marc": longest hole 0 ms (limit 20-1000 ms), floor -107.4 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_horns_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_horns_marc": audible span 21.405-68.205 s against score notes 21.409-67.802 s: leading silence -4 ms, trailing silence -403 ms (limit 25 ms)
-[PASS] stem.dead: stem "jag_horns_marc": own median -33.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "jag_horns_marc": audible span 21.395-68.305 s against score notes 21.409-67.802 s: leading silence -14 ms, trailing silence -503 ms (limit 25 ms)
+[PASS] stem.dead: stem "jag_horns_marc": own median -33.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "jag_horns_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "jag_horns_sus": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_horns_sus": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_horns_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_horns_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_horns_sus": longest hole 0 ms (limit 20-1000 ms), floor -101.9 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_horns_sus": longest hole 0 ms (limit 20-1000 ms), floor -102.1 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_horns_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_horns_sus": audible span 17.870-73.170 s against score notes 17.856-72.756 s: leading silence 14 ms, trailing silence -414 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_horns_sus": onset autocorrelation 0.52 at a 882 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 41 strong onset(s) of 724, 5 on the grid, IOI CV 1.025; peak rise 4.07 dB at those onsets over 41 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_horns_sus": own median -50.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.edge: stem "jag_horns_sus": audible span 17.870-73.145 s against score notes 17.856-72.756 s: leading silence 14 ms, trailing silence -389 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_horns_sus": onset autocorrelation 0.53 at a 882 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 39 strong onset(s) of 702, 5 on the grid, IOI CV 0.929; peak rise 1.45 dB at those onsets over 39 onset(s) (min 3); tempogram peak ratio 0.98, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_horns_sus": own median -48.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "jag_horns_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [INFO] stem.dc: stem "jag_invented_gong": not applied: a one-shot effect stem has no sustained baseline to drift
 [PASS] stem.clipping: stem "jag_invented_gong": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_invented_gong": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_invented_gong": longest hole 0 ms (limit 20-1000 ms), floor -61.7 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_invented_gong": longest hole 0 ms (limit 20-1000 ms), floor -61.9 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_invented_gong": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [INFO] stem.edge: stem "jag_invented_gong": not applied: a one-shot effect note length is a trigger, not a sound length
 [INFO] stem.tick: stem "jag_invented_gong": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
 [PASS] stem.dead: stem "jag_invented_gong": own median -17.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[INFO] stem.dc: stem "jag_invented_reed": not applied: a one-shot effect stem has no sustained baseline to drift
+[PASS] stem.clipping: stem "jag_invented_reed": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
+[PASS] stem.clicks: stem "jag_invented_reed": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
+[PASS] stem.dropout: stem "jag_invented_reed": longest hole 0 ms (limit 20-1000 ms), floor -64.5 dBFS; 0 hole(s)
+[PASS] stem.cut: stem "jag_invented_reed": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
+[INFO] stem.edge: stem "jag_invented_reed": not applied: a one-shot effect note length is a trigger, not a sound length
+[INFO] stem.tick: stem "jag_invented_reed": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
+[PASS] stem.dead: stem "jag_invented_reed": own median -17.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
 [INFO] stem.dc: stem "jag_invented_thorn": not applied: a one-shot effect stem has no sustained baseline to drift
 [PASS] stem.clipping: stem "jag_invented_thorn": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_invented_thorn": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_invented_thorn": longest hole 0 ms (limit 20-1000 ms), floor -200.1 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_invented_thorn": longest hole 0 ms (limit 20-1000 ms), floor -200.3 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_invented_thorn": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [INFO] stem.edge: stem "jag_invented_thorn": not applied: a one-shot effect note length is a trigger, not a sound length
 [INFO] stem.tick: stem "jag_invented_thorn": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
 [PASS] stem.dead: stem "jag_invented_thorn": own median -21.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
-[PASS] stem.dc: stem "jag_synth_cluster": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_synth_cluster": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_synth_cluster": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_synth_cluster": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_synth_cluster": longest hole 0 ms (limit 20-1000 ms), floor -68.8 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_synth_cluster": longest hole 0 ms (limit 20-1000 ms), floor -68.9 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_synth_cluster": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_synth_cluster": audible span 0.895-71.865 s against score notes 0.898-71.771 s: leading silence -3 ms, trailing silence -94 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_synth_cluster": onset autocorrelation 0.57 at a 128 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 471, 2 on the grid, IOI CV 0.397; peak rise 89.36 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 0.92, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_synth_cluster": own median -22.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "jag_synth_cluster": audible span 0.895-71.860 s against score notes 0.898-71.771 s: leading silence -3 ms, trailing silence -89 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_synth_cluster": onset autocorrelation 0.57 at a 128 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 5 strong onset(s) of 472, 2 on the grid, IOI CV 0.397; peak rise 89.35 dB at those onsets over 5 onset(s) (min 3); tempogram peak ratio 0.92, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_synth_cluster": own median -23.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "jag_synth_cluster": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "jag_timpani": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_timpani": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_timpani": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_timpani": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [INFO] stem.dropout: stem "jag_timpani": not applied: a percussive stem is silent between hits by design: the gap is the sample's decay against the trigger spacing, not an edit
 [INFO] stem.cut: stem "jag_timpani": not applied: a percussive stem has no sustained level to cut at a section boundary
 [INFO] stem.edge: stem "jag_timpani": not applied: a percussive note length is a trigger, not a sound length
 [INFO] stem.tick: stem "jag_timpani": not applied: a percussive stem is allowed a pulse
-[PASS] stem.dead: stem "jag_timpani": own median -45.7 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
-[PASS] stem.dc: stem "jag_trombones_marc": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dead: stem "jag_timpani": own median -44.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 4; follows the curve
+[PASS] stem.dc: stem "jag_trombones_marc": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_trombones_marc": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_trombones_marc": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_trombones_marc": longest hole 0 ms (limit 20-1000 ms), floor -182.5 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_trombones_marc": longest hole 0 ms (limit 20-1000 ms), floor -184.4 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_trombones_marc": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [PASS] stem.edge: stem "jag_trombones_marc": audible span 28.570-67.565 s against score notes 28.576-67.306 s: leading silence -6 ms, trailing silence -259 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_trombones_marc": onset autocorrelation 0.32 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 32 strong onset(s) of 317, 15 on the grid, IOI CV 0.847; peak rise 61.48 dB at those onsets over 32 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_trombones_marc": own median -53.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
+[PASS] stem.tick: stem "jag_trombones_marc": onset autocorrelation 0.33 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 35 strong onset(s) of 316, 17 on the grid, IOI CV 0.851; peak rise 30.34 dB at those onsets over 35 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_trombones_marc": own median -54.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.flatness: stem "jag_trombones_marc": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "jag_trombones_sus": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_trombones_sus": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_trombones_sus": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
 [PASS] stem.dropout: stem "jag_trombones_sus": longest hole 0 ms (limit 20-1000 ms), floor -285.0 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_trombones_sus": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_trombones_sus": audible span 68.010-71.935 s against score notes 68.029-71.771 s: leading silence -19 ms, trailing silence -164 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_trombones_sus": onset autocorrelation 0.30 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 2 strong onset(s) of 42, 1 on the grid, IOI CV 1.000; peak rise 94.78 dB at those onsets over 2 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_trombones_sus": own median -49.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.edge: stem "jag_trombones_sus": audible span 68.010-71.945 s against score notes 68.029-71.771 s: leading silence -19 ms, trailing silence -174 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_trombones_sus": onset autocorrelation 0.30 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 2 strong onset(s) of 43, 1 on the grid, IOI CV 1.000; peak rise 94.78 dB at those onsets over 2 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_trombones_sus": own median -54.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 2; follows the curve
 [PASS] stem.flatness: stem "jag_trombones_sus": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "jag_violas_stac": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_violas_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_violas_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_violas_stac": longest hole 0 ms (limit 20-1000 ms), floor -119.5 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_violas_stac": longest hole 0 ms (limit 20-1000 ms), floor -117.3 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_violas_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_violas_stac": audible span 21.645-68.345 s against score notes 21.636-67.938 s: leading silence 9 ms, trailing silence -407 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_violas_stac": onset autocorrelation 0.60 at a 894 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 103 strong onset(s) of 445, 16 on the grid, IOI CV 0.328; peak rise 21.02 dB at those onsets over 103 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_violas_stac": own median -46.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "jag_violas_stac": audible span 21.405-68.335 s against score notes 21.409-67.938 s: leading silence -4 ms, trailing silence -397 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_violas_stac": onset autocorrelation 0.45 at a 441 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 112 strong onset(s) of 409, 16 on the grid, IOI CV 0.518; peak rise 16.97 dB at those onsets over 112 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_violas_stac": own median -45.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "jag_violas_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [PASS] stem.dc: stem "jag_violins_stac": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_violins_stac": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_violins_stac": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_violins_stac": longest hole 0 ms (limit 20-1000 ms), floor -98.8 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_violins_stac": longest hole 0 ms (limit 20-1000 ms), floor -99.5 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_violins_stac": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_violins_stac": audible span 21.395-68.420 s against score notes 21.409-67.969 s: leading silence -14 ms, trailing silence -451 ms (limit 25 ms)
-[PASS] stem.dead: stem "jag_violins_stac": own median -41.5 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
+[PASS] stem.edge: stem "jag_violins_stac": audible span 21.395-68.425 s against score notes 21.409-67.969 s: leading silence -14 ms, trailing silence -456 ms (limit 25 ms)
+[PASS] stem.dead: stem "jag_violins_stac": own median -42.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve
 [PASS] stem.flatness: stem "jag_violins_stac": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
-[PASS] stem.dc: stem "jag_violins_trem": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
+[PASS] stem.dc: stem "jag_violins_trem": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)
 [PASS] stem.clipping: stem "jag_violins_trem": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "jag_violins_trem": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 0 event(s) rejected as a dense burst, 0 as a steep attack; max cluster span 0.000 ms
-[PASS] stem.dropout: stem "jag_violins_trem": longest hole 0 ms (limit 20-1000 ms), floor -94.1 dBFS; 0 hole(s)
+[PASS] stem.dropout: stem "jag_violins_trem": longest hole 0 ms (limit 20-1000 ms), floor -94.3 dBFS; 0 hole(s)
 [PASS] stem.cut: stem "jag_violins_trem": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
-[PASS] stem.edge: stem "jag_violins_trem": audible span 0.890-71.940 s against score notes 0.898-71.771 s: leading silence -8 ms, trailing silence -169 ms (limit 25 ms)
-[PASS] stem.tick: stem "jag_violins_trem": onset autocorrelation 0.28 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 542 strong onset(s) of 943, 149 on the grid, IOI CV 0.878; peak rise 1.70 dB at those onsets over 542 onset(s) (min 3); tempogram peak ratio 0.78, PLP peak ratio 1.00
-[PASS] stem.dead: stem "jag_violins_trem": own median -43.8 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
+[PASS] stem.edge: stem "jag_violins_trem": audible span 0.880-71.390 s against score notes 0.898-71.045 s: leading silence -18 ms, trailing silence -345 ms (limit 25 ms)
+[PASS] stem.tick: stem "jag_violins_trem": onset autocorrelation 0.30 at a 151 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 440 strong onset(s) of 940, 113 on the grid, IOI CV 1.001; peak rise 1.94 dB at those onsets over 440 onset(s) (min 3); tempogram peak ratio 0.79, PLP peak ratio 1.00
+[PASS] stem.dead: stem "jag_violins_trem": own median -42.9 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 5; follows the curve
 [PASS] stem.flatness: stem "jag_violins_trem": max sustained flatness 0.00 (limit 0.1) over 0 window(s) >= 50 ms
 [INFO] stem.dc: stem "trans_climax_cut": not applied: a one-shot effect stem has no sustained baseline to drift
 [PASS] stem.clipping: stem "trans_climax_cut": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
@@ -175,7 +183,7 @@ stem gate: 0 FAIL, 0 WARN, 201 rows, profile amazon_jaguar__vsco, 2520 ms
 [PASS] stem.cut: stem "trans_climax_cut": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end
 [INFO] stem.edge: stem "trans_climax_cut": not applied: a one-shot effect note length is a trigger, not a sound length
 [INFO] stem.tick: stem "trans_climax_cut": not applied: a one-shot effect stem is a sequence of triggers, not a pulse to hold still
-[PASS] stem.dead: stem "trans_climax_cut": own median -7.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
+[PASS] stem.dead: stem "trans_climax_cut": own median -5.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 1; follows the curve
 [INFO] stem.dc: stem "trans_into_chase": not applied: a one-shot effect stem has no sustained baseline to drift
 [PASS] stem.clipping: stem "trans_into_chase": 0 sample(s) at/above 0.999 FS, 0 flat-top run(s)
 [PASS] stem.clicks: stem "trans_into_chase": 0 clustered impulse event(s) (MAD), 0 LPC frame(s); 37 event(s) rejected as a dense burst, 10 as a steep attack; max cluster span 1.270 ms

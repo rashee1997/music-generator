@@ -5,30 +5,30 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -30.8,
-          "expected_db": -33.01,
+          "start_s": 10.746269,
+          "measured_db": -26.7,
+          "expected_db": -33.67,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -32.34,
-          "expected_db": -30.79,
+          "start_s": 21.492537,
+          "measured_db": -32.78,
+          "expected_db": -31.45,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -32.27,
-          "expected_db": -28.85,
+          "start_s": 42.985075,
+          "measured_db": -32.2,
+          "expected_db": -29.52,
           "dyn": 1.0
         },
         {
           "section": "close",
-          "start_s": 68.0,
-          "measured_db": -31.39,
-          "expected_db": -35.79,
+          "start_s": 68.059701,
+          "measured_db": -35.49,
+          "expected_db": -36.45,
           "dyn": 0.45
         }
       ]
@@ -38,22 +38,22 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -47.47,
+          "start_s": 10.746269,
+          "measured_db": -47.72,
           "expected_db": -47.74,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -41.65,
-          "expected_db": -45.52,
+          "start_s": 21.492537,
+          "measured_db": -42.99,
+          "expected_db": -45.53,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -45.52,
+          "start_s": 42.985075,
+          "measured_db": -45.53,
           "expected_db": -43.59,
           "dyn": 1.0
         }
@@ -65,43 +65,43 @@
         {
           "section": "stare",
           "start_s": 0.0,
-          "measured_db": -51.56,
-          "expected_db": -54.93,
+          "measured_db": -55.06,
+          "expected_db": -57.15,
           "dyn": 0.45
         },
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -54.8,
-          "expected_db": -52.15,
+          "start_s": 10.746269,
+          "measured_db": -56.23,
+          "expected_db": -54.37,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -58.01,
-          "expected_db": -49.94,
+          "start_s": 21.492537,
+          "measured_db": -57.75,
+          "expected_db": -52.15,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -59.73,
-          "expected_db": -48.0,
+          "start_s": 42.985075,
+          "measured_db": -59.17,
+          "expected_db": -50.22,
           "dyn": 1.0
         },
         {
           "section": "close",
-          "start_s": 68.0,
-          "measured_db": -45.6,
-          "expected_db": -54.93,
+          "start_s": 68.059701,
+          "measured_db": -44.64,
+          "expected_db": -57.15,
           "dyn": 0.45
         },
         {
           "section": "outro",
-          "start_s": 73.0,
-          "measured_db": -52.06,
-          "expected_db": -61.15,
+          "start_s": 72.089552,
+          "measured_db": -51.93,
+          "expected_db": -63.37,
           "dyn": 0.22
         }
       ]
@@ -111,16 +111,16 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -64.87,
-          "expected_db": -64.58,
+          "start_s": 10.746269,
+          "measured_db": -64.82,
+          "expected_db": -64.57,
           "dyn": 0.62
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -59.64,
-          "expected_db": -60.43,
+          "start_s": 42.985075,
+          "measured_db": -59.68,
+          "expected_db": -60.42,
           "dyn": 1.0
         }
       ]
@@ -130,23 +130,23 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -48.64,
-          "expected_db": -44.28,
+          "start_s": 10.746269,
+          "measured_db": -48.65,
+          "expected_db": -44.61,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -42.07,
-          "expected_db": -42.07,
+          "start_s": 21.492537,
+          "measured_db": -42.39,
+          "expected_db": -42.39,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -40.35,
-          "expected_db": -40.13,
+          "start_s": 42.985075,
+          "measured_db": -40.34,
+          "expected_db": -40.45,
           "dyn": 1.0
         }
       ]
@@ -157,37 +157,44 @@
         {
           "section": "stare",
           "start_s": 0.0,
-          "measured_db": -36.5,
-          "expected_db": -57.01,
+          "measured_db": -43.2,
+          "expected_db": -50.67,
           "dyn": 0.45
         },
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -54.23,
-          "expected_db": -54.23,
+          "start_s": 10.746269,
+          "measured_db": -55.7,
+          "expected_db": -47.89,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -55.39,
-          "expected_db": -52.02,
+          "start_s": 21.492537,
+          "measured_db": -57.53,
+          "expected_db": -45.67,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -54.86,
-          "expected_db": -50.08,
+          "start_s": 42.985075,
+          "measured_db": -55.14,
+          "expected_db": -43.74,
           "dyn": 1.0
         },
         {
           "section": "close",
-          "start_s": 68.0,
-          "measured_db": -32.8,
-          "expected_db": -57.01,
+          "start_s": 68.059701,
+          "measured_db": -32.7,
+          "expected_db": -50.67,
           "dyn": 0.45
+        },
+        {
+          "section": "outro",
+          "start_s": 72.089552,
+          "measured_db": -38.04,
+          "expected_db": -56.89,
+          "dyn": 0.22
         }
       ]
     },
@@ -196,16 +203,16 @@
       "table": [
         {
           "section": "chase",
-          "start_s": 22.0,
+          "start_s": 21.492537,
           "measured_db": -51.48,
-          "expected_db": -53.31,
+          "expected_db": -53.26,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -53.1,
-          "expected_db": -51.37,
+          "start_s": 42.985075,
+          "measured_db": -52.99,
+          "expected_db": -51.32,
           "dyn": 1.0
         }
       ]
@@ -215,24 +222,17 @@
       "table": [
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -50.49,
-          "expected_db": -48.86,
+          "start_s": 21.492537,
+          "measured_db": -50.54,
+          "expected_db": -50.34,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -48.33,
-          "expected_db": -46.92,
+          "start_s": 42.985075,
+          "measured_db": -48.09,
+          "expected_db": -48.4,
           "dyn": 1.0
-        },
-        {
-          "section": "close",
-          "start_s": 68.0,
-          "measured_db": -48.86,
-          "expected_db": -53.86,
-          "dyn": 0.45
         }
       ]
     },
@@ -241,23 +241,23 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -37.26,
-          "expected_db": -36.02,
+          "start_s": 10.746269,
+          "measured_db": -38.44,
+          "expected_db": -35.38,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -31.49,
-          "expected_db": -33.81,
+          "start_s": 21.492537,
+          "measured_db": -33.17,
+          "expected_db": -33.17,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -33.81,
-          "expected_db": -31.87,
+          "start_s": 42.985075,
+          "measured_db": -26.43,
+          "expected_db": -31.23,
           "dyn": 1.0
         }
       ]
@@ -267,31 +267,38 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -52.38,
-          "expected_db": -51.37,
+          "start_s": 10.746269,
+          "measured_db": -54.92,
+          "expected_db": -48.03,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -52.85,
-          "expected_db": -49.16,
+          "start_s": 21.492537,
+          "measured_db": -54.63,
+          "expected_db": -45.82,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -48.0,
-          "expected_db": -47.22,
+          "start_s": 42.985075,
+          "measured_db": -48.03,
+          "expected_db": -43.88,
           "dyn": 1.0
         },
         {
           "section": "close",
-          "start_s": 68.0,
-          "measured_db": -36.13,
-          "expected_db": -54.15,
+          "start_s": 68.059701,
+          "measured_db": -38.01,
+          "expected_db": -50.81,
           "dyn": 0.45
+        },
+        {
+          "section": "outro",
+          "start_s": 72.089552,
+          "measured_db": -39.64,
+          "expected_db": -57.03,
+          "dyn": 0.22
         }
       ]
     },
@@ -307,17 +314,50 @@
         },
         {
           "section": "build",
-          "start_s": 11.0,
+          "start_s": 10.746269,
           "measured_db": -17.01,
           "expected_db": -17.01,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -12.66,
+          "start_s": 21.492537,
+          "measured_db": -13.3,
           "expected_db": -14.8,
           "dyn": 0.8
+        }
+      ]
+    },
+    {
+      "stem": "jag_invented_reed",
+      "table": [
+        {
+          "section": "build",
+          "start_s": 10.746269,
+          "measured_db": -18.22,
+          "expected_db": -18.21,
+          "dyn": 0.62
+        },
+        {
+          "section": "chase",
+          "start_s": 21.492537,
+          "measured_db": -15.84,
+          "expected_db": -15.99,
+          "dyn": 0.8
+        },
+        {
+          "section": "climax",
+          "start_s": 42.985075,
+          "measured_db": -12.05,
+          "expected_db": -14.05,
+          "dyn": 1.0
+        },
+        {
+          "section": "outro",
+          "start_s": 72.089552,
+          "measured_db": -21.1,
+          "expected_db": -27.21,
+          "dyn": 0.22
         }
       ]
     },
@@ -333,21 +373,21 @@
         },
         {
           "section": "build",
-          "start_s": 11.0,
+          "start_s": 10.746269,
           "measured_db": -21.84,
           "expected_db": -22.39,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -25.74,
+          "start_s": 21.492537,
+          "measured_db": -26.96,
           "expected_db": -20.18,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
+          "start_s": 42.985075,
           "measured_db": -20.59,
           "expected_db": -18.24,
           "dyn": 1.0
@@ -360,36 +400,36 @@
         {
           "section": "stare",
           "start_s": 0.0,
-          "measured_db": -25.46,
-          "expected_db": -24.76,
+          "measured_db": -30.66,
+          "expected_db": -26.25,
           "dyn": 0.45
         },
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -21.97,
-          "expected_db": -21.97,
+          "start_s": 10.746269,
+          "measured_db": -21.85,
+          "expected_db": -23.47,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -21.82,
-          "expected_db": -19.76,
+          "start_s": 21.492537,
+          "measured_db": -22.65,
+          "expected_db": -21.25,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -17.43,
-          "expected_db": -17.82,
+          "start_s": 42.985075,
+          "measured_db": -23.47,
+          "expected_db": -19.32,
           "dyn": 1.0
         },
         {
           "section": "close",
-          "start_s": 68.0,
-          "measured_db": -26.04,
-          "expected_db": -24.76,
+          "start_s": 68.059701,
+          "measured_db": -26.53,
+          "expected_db": -26.25,
           "dyn": 0.45
         }
       ]
@@ -399,30 +439,30 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -47.59,
-          "expected_db": -46.87,
+          "start_s": 10.746269,
+          "measured_db": -47.57,
+          "expected_db": -45.3,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -48.23,
-          "expected_db": -44.66,
+          "start_s": 21.492537,
+          "measured_db": -42.64,
+          "expected_db": -43.08,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -43.71,
-          "expected_db": -42.72,
+          "start_s": 42.985075,
+          "measured_db": -43.69,
+          "expected_db": -41.15,
           "dyn": 1.0
         },
         {
           "section": "close",
-          "start_s": 68.0,
-          "measured_db": -43.8,
-          "expected_db": -49.66,
+          "start_s": 68.059701,
+          "measured_db": -44.55,
+          "expected_db": -48.08,
           "dyn": 0.45
         }
       ]
@@ -432,16 +472,16 @@
       "table": [
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -58.43,
-          "expected_db": -54.17,
+          "start_s": 21.492537,
+          "measured_db": -60.68,
+          "expected_db": -55.35,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -47.87,
-          "expected_db": -52.24,
+          "start_s": 42.985075,
+          "measured_db": -47.97,
+          "expected_db": -53.41,
           "dyn": 1.0
         }
       ]
@@ -450,10 +490,17 @@
       "stem": "jag_trombones_sus",
       "table": [
         {
+          "section": "climax",
+          "start_s": 42.985075,
+          "measured_db": -60.64,
+          "expected_db": -52.08,
+          "dyn": 1.0
+        },
+        {
           "section": "close",
-          "start_s": 68.0,
-          "measured_db": -49.41,
-          "expected_db": -49.41,
+          "start_s": 68.059701,
+          "measured_db": -49.1,
+          "expected_db": -59.01,
           "dyn": 0.45
         }
       ]
@@ -463,23 +510,23 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -45.89,
-          "expected_db": -48.48,
+          "start_s": 10.746269,
+          "measured_db": -42.73,
+          "expected_db": -47.19,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -46.4,
-          "expected_db": -46.26,
+          "start_s": 21.492537,
+          "measured_db": -44.97,
+          "expected_db": -44.97,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -46.26,
-          "expected_db": -44.33,
+          "start_s": 42.985075,
+          "measured_db": -45.69,
+          "expected_db": -43.03,
           "dyn": 1.0
         }
       ]
@@ -489,23 +536,23 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -41.42,
-          "expected_db": -43.68,
+          "start_s": 10.746269,
+          "measured_db": -51.59,
+          "expected_db": -44.98,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -42.28,
-          "expected_db": -41.47,
+          "start_s": 21.492537,
+          "measured_db": -42.77,
+          "expected_db": -42.77,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -41.47,
-          "expected_db": -39.53,
+          "start_s": 42.985075,
+          "measured_db": -41.45,
+          "expected_db": -40.83,
           "dyn": 1.0
         }
       ]
@@ -516,36 +563,36 @@
         {
           "section": "stare",
           "start_s": 0.0,
-          "measured_db": -39.19,
-          "expected_db": -46.53,
+          "measured_db": -40.08,
+          "expected_db": -45.69,
           "dyn": 0.45
         },
         {
           "section": "build",
-          "start_s": 11.0,
-          "measured_db": -43.75,
-          "expected_db": -43.75,
+          "start_s": 10.746269,
+          "measured_db": -42.9,
+          "expected_db": -42.9,
           "dyn": 0.62
         },
         {
           "section": "chase",
-          "start_s": 22.0,
-          "measured_db": -43.93,
-          "expected_db": -41.54,
+          "start_s": 21.492537,
+          "measured_db": -46.85,
+          "expected_db": -40.69,
           "dyn": 0.8
         },
         {
           "section": "climax",
-          "start_s": 43.0,
-          "measured_db": -40.22,
-          "expected_db": -39.6,
+          "start_s": 42.985075,
+          "measured_db": -39.93,
+          "expected_db": -38.75,
           "dyn": 1.0
         },
         {
           "section": "close",
-          "start_s": 68.0,
-          "measured_db": -49.45,
-          "expected_db": -46.53,
+          "start_s": 68.059701,
+          "measured_db": -43.15,
+          "expected_db": -45.69,
           "dyn": 0.45
         }
       ]
@@ -554,11 +601,11 @@
       "stem": "trans_climax_cut",
       "table": [
         {
-          "section": "close",
-          "start_s": 68.0,
-          "measured_db": -7.37,
-          "expected_db": -7.37,
-          "dyn": 0.45
+          "section": "climax",
+          "start_s": 42.985075,
+          "measured_db": -5.19,
+          "expected_db": -5.19,
+          "dyn": 1.0
         }
       ]
     },
@@ -567,7 +614,7 @@
       "table": [
         {
           "section": "build",
-          "start_s": 11.0,
+          "start_s": 10.746269,
           "measured_db": -37.51,
           "expected_db": -37.51,
           "dyn": 0.62
@@ -579,7 +626,7 @@
       "table": [
         {
           "section": "chase",
-          "start_s": 22.0,
+          "start_s": 21.492537,
           "measured_db": -39.81,
           "expected_db": -39.81,
           "dyn": 0.8

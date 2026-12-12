@@ -1,5 +1,5 @@
 {
-  "_what": "The notes of every instrument for Black Jaguar (VSCO): the SF2 original re-voiced for a recorded library. Sections from the direction sheet (4/4, 134 BPM, 45 bars); tension devices per notes_plan.py devices.",
+  "_what": "The notes of every instrument for Black Jaguar (VSCO): the SF2 original re-voiced for a recorded library. Sections from the direction sheet in a dynamic meter (4/4 stare/build, 9/8 chase, 4/4 climax, 9/8 close, 6/8 outro); tension devices per notes_plan.py devices. The violas and conga play a 6/8 cycle against the piece's bar (polymeter).",
   "score": {
     "title": "Black Jaguar (VSCO)",
     "bpm": 134,
@@ -83,6 +83,43 @@
     "output_targets": [
       "stereo",
       "immersive_5_1_4"
+    ],
+    "meter_plan": [
+      {
+        "at_beat": 0.0,
+        "num": 4,
+        "den": 4
+      },
+      {
+        "at_beat": 48.0,
+        "num": 9,
+        "den": 8
+      },
+      {
+        "at_beat": 93.0,
+        "num": 6,
+        "den": 8
+      },
+      {
+        "at_beat": 96.0,
+        "num": 4,
+        "den": 4
+      },
+      {
+        "at_beat": 152.0,
+        "num": 9,
+        "den": 8
+      },
+      {
+        "at_beat": 161.0,
+        "num": 6,
+        "den": 8
+      },
+      {
+        "at_beat": 176.0,
+        "num": 4,
+        "den": 4
+      }
     ]
   },
   "sections": [
@@ -100,7 +137,7 @@
     {
       "name": "build",
       "from_bar": 7,
-      "to_bar": 13,
+      "to_bar": 12,
       "tension": 0.55,
       "devices": [
         "pedal",
@@ -111,8 +148,8 @@
     },
     {
       "name": "chase",
-      "from_bar": 14,
-      "to_bar": 24,
+      "from_bar": 13,
+      "to_bar": 23,
       "tension": 0.85,
       "devices": [
         "semitone_cluster",
@@ -123,8 +160,8 @@
     },
     {
       "name": "climax",
-      "from_bar": 25,
-      "to_bar": 38,
+      "from_bar": 24,
+      "to_bar": 37,
       "tension": 0.95,
       "devices": [
         "semitone_cluster",
@@ -135,8 +172,8 @@
     },
     {
       "name": "close",
-      "from_bar": 39,
-      "to_bar": 41,
+      "from_bar": 38,
+      "to_bar": 39,
       "tension": 0.55,
       "devices": [],
       "emotion": "tense",
@@ -144,8 +181,8 @@
     },
     {
       "name": "outro",
-      "from_bar": 42,
-      "to_bar": 45,
+      "from_bar": 40,
+      "to_bar": 46,
       "tension": 0.3,
       "devices": [
         "pedal"
