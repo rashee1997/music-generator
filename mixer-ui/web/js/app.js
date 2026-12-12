@@ -593,10 +593,44 @@ async function save() {
     if (!res.ok) return toast(res.problems.join('; '), true);
     toast(`Saved ${res.written.length} file(s)`);
     const keep = st.selected;
+    const editedTracks = Array.from(new Set([
+      ...Object.keys(st.noteEdits || {}),
+      ...Object.keys(st.edits || {}).filter((k) => st.edits[k] && st.edits[k].instrument),
+    ]));
     st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = [];
     await openProjectQuiet(keep);
-    if (res.written.some((f) => f.startsWith('scores/'))) toast('The score changed: Render to hear the new notes, tempo or key in the real instruments');
+    if (res.written.some((f) => f.startsWith('scores/'))) {
+      await refreshStems(editedTracks);
+    }
   } catch (e) { toast(e.message, true); }
+}
+
+async function refreshStems(tracks) {
+  if (!st.pid || !st.S) return;
+  try {
+    setBusy(tracks && tracks.length ? `Refreshing stems (${tracks.join(', ')})…` : 'Refreshing stems…');
+    const job = await api.render(st.pid, {
+      draft: true,
+      score: st.S.score_file,
+      stems_only: true,
+      tracks: tracks && tracks.length ? tracks : undefined,
+    });
+    for (let i = 0; i < 240; i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      const j = await api.job(job.id);
+      if (j.state !== 'running') {
+        if (j.state === 'done') {
+          const targetTracks = tracks && tracks.length ? tracks : (st.S.tracks || []).filter((t) => t.stem).map((t) => t.name);
+          await audio.reloadStems(targetTracks);
+          toast('Stems refreshed');
+        } else {
+          toast('Stem refresh failed: see log', true);
+        }
+        break;
+      }
+    }
+  } catch (e) { toast('Stem refresh failed: ' + e.message, true); }
+  setBusy(null);
 }
 
 async function openProjectQuiet(keep) {
@@ -607,7 +641,7 @@ async function openProjectQuiet(keep) {
   if (S.telemetry_available) { try { st.tel = await api.telemetry(st.pid); } catch { /* */ } }
   const bufs = audio.buffers;
   await audio.load(S, st.lib, valuesOf);
-  audio.buffers = bufs; audio.pos0 = pos;
+  audio.buffers = bufs; audio.pos0 = pos; audio.syncWasmStems();
   if (audio.mode === 'stems' && !bufs.size) await audio.loadStems();
   await audio.loadAudioClips(); pushOverrides(); renderTransport(); mixerView && mixerView.build();
   stage.setData(S.tracks, placeNow, colorOf, S.space);

@@ -15,6 +15,7 @@ channel keeps the timbre while breaking the correlation. The amount and the maxi
 """
 import numpy as np
 from scipy.signal import lfilter
+from spatial_hrtf import _rust_ops
 
 
 def _coefficient(seed, max_delay_ms, sr):
@@ -35,7 +36,9 @@ def allpass(y, seed, max_delay_ms, sr, amount=1.0):
         return x.copy()
     a = _coefficient(seed, max_delay_ms, sr)
     # y[n] = -a*x[n] + x[n-1] + a*y[n-1]
-    wet = lfilter([-a, 1.0], [1.0, -a], x)
+    wet = _rust_ops.allpass_1(x, a)
+    if wet is None:
+        wet = lfilter([-a, 1.0], [1.0, -a], x)
     return (1.0 - amount) * x + amount * wet
 
 

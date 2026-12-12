@@ -1958,7 +1958,7 @@ def _apply_hard_cuts(name, stem, tr, tm, cuts):
     return out
 
 
-def build_stems(score, sfpath=None, seed=None, verbose=True):
+def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
     """Humanize + render every track. Returns (stems dict name->(N,2) float32, meta, tempo map)."""
     _PIECE['score'] = score                            # an environment track's ecology reads the piece it sits in
     from biome import spatial as _biome_spatial
@@ -1970,8 +1970,9 @@ def build_stems(score, sfpath=None, seed=None, verbose=True):
     # presets as a project and demand a per-piece mix preset from a scratch test cue.
     # A score played entirely by modelled, cloned, effect or environment tracks needs no bank at all: demanding a
     # SoundFont for it would fail a piece that never asked one to sing. Any GM or SFZ track still needs the bank.
+    want = set(tracks) if tracks is not None else None
     needs_bank = any(not str(t.get('instrument', '')).startswith(('synth:', 'clone:', 'audio:', 'sfx:', 'env:'))
-                     for t in (score.get('tracks') or []) if t.get('notes'))
+                     for t in (score.get('tracks') or []) if t.get('notes') and (want is None or t.get('name') in want))
     sfpath = sfpath or (sb.ensure_soundfont() if needs_bank else None)
     seed = score.get('seed', 7) if seed is None else seed
     ts = score.get('ts', [4, 4])
@@ -1983,8 +1984,8 @@ def build_stems(score, sfpath=None, seed=None, verbose=True):
     stems = {}
     marked = [(i, tr.get('name', f'track{i}'), _mark_accompanied(tr, score['tracks'])) for i, tr in enumerate(score['tracks'])]
     _coupling_prepass(score, tm, marked, cfg, seed, ts, score.get('swing', 0.5))
-    sfz_jobs = [(i, name, tr) for i, name, tr in marked if _is_sfz_track(tr)]
-    other_jobs = [(i, name, tr) for i, name, tr in marked if not _is_sfz_track(tr)]
+    sfz_jobs = [(i, name, tr) for i, name, tr in marked if _is_sfz_track(tr) and (want is None or name in want)]
+    other_jobs = [(i, name, tr) for i, name, tr in marked if not _is_sfz_track(tr) and (want is None or name in want)]
 
     def _other(job, path=None):
         i, name, tr = job

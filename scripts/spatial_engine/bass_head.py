@@ -35,6 +35,8 @@ The band is measured by `measure()`, which the delivery report and the `imm.head
 import numpy as np
 from scipy.signal import butter, sosfilt
 
+from spatial_hrtf import _rust_ops
+
 DEFAULTS = {
     'enabled': True,
     'crossover_hz': 120.0,      # above the sub band, below the first octave a head starts to shadow
@@ -60,7 +62,12 @@ def _lr4(y, sr, hz, kind):
     if kind not in ('lowpass', 'highpass'):
         raise ValueError("kind must be 'lowpass' or 'highpass'")
     sos = butter(2, float(hz), btype=kind, fs=float(sr), output='sos')
-    return sosfilt(sos, sosfilt(sos, np.asarray(y, dtype=np.float64), axis=0), axis=0)
+    x = np.ascontiguousarray(np.asarray(y, dtype=np.float64))
+    # LR4 is this section applied twice; the doubled table is one pass over two identical sections.
+    got = _rust_ops.lr4_sos(x if x.ndim == 2 else x[:, None], np.ascontiguousarray(np.vstack([sos, sos])))
+    if got is not None:
+        return got if x.ndim == 2 else got[:, 0]
+    return sosfilt(sos, sosfilt(sos, x, axis=0), axis=0)
 
 
 def split(pair, sr, crossover_hz):
@@ -69,6 +76,13 @@ def split(pair, sr, crossover_hz):
     if y.ndim != 2 or y.shape[1] != 2:
         raise ValueError(f'a headphone pair is (n, 2); got {y.shape}')
     hz = min(max(float(crossover_hz), 20.0), 0.45 * float(sr))
+    y = np.ascontiguousarray(y)
+    sos_lo = np.ascontiguousarray(butter(2, float(hz), btype='lowpass', fs=float(sr), output='sos'))
+    sos_hi = np.ascontiguousarray(butter(2, float(hz), btype='highpass', fs=float(sr), output='sos'))
+    got = _rust_ops.bass_head_split(y, np.ascontiguousarray(np.vstack([sos_lo, sos_lo])),
+                                     np.ascontiguousarray(np.vstack([sos_hi, sos_hi])))
+    if got is not None:
+        return got
     return _lr4(y, sr, hz, 'lowpass'), _lr4(y, sr, hz, 'highpass')
 
 

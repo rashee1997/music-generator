@@ -321,3 +321,37 @@ Primary distribution is a **prebuilt abi3 wheel** (`maturin build --release` in 
 | 6 | **Block size:** `4096` is a fixed internal Rust constant — not a preset key. Trajectory/spatial interpolation stays on its fixed 64-sample control grid, independent of 4096. | Mix presets (`AGENTS.md`) encode musical/spatial intent, not CPU cache geometry. 4096 (~85 ms @ 48 kHz) keeps `(36, 4096)` `f64` at 1.18 MB (L2/L3-resident) and aligns with power-of-2 `realfft` partitions. The 64-sample control-step invariant guarantees a future block-size change can never change rendered audio. | Phase 2 `stream.rs` |
 | 7 | **Build:** `maturin develop --release` stays manual/optional; `setup_project.py` never requires Rust. `setup_project.py` may only *detect* `cargo`/`maturin` and print a hint (incl. the local-only `RUSTFLAGS="-C target-cpu=native"` variant). | `HAVE_RUST`/`MUSICGEN_NO_RUST=1` already gives a clean Python fallback, so requiring `rustc` + OS C++ linkers during setup adds fragility for zero benefit. **We can build for all OS without Visual Studio** (see §4 build table): Windows defaults to the rustup `x86_64-pc-windows-gnu` toolchain (MinGW-w64 bundled by rustup — no VS Build Tools, no `link.exe`); Linux uses system `cc` and macOS uses Xcode CLT `clang`, both already required by `numpy`/`scipy`; the crate is pure Rust with no FFTW/BLAS/OpenSSL system libraries; and the primary distribution is a prebuilt abi3 wheel (`maturin build --release` in CI: `win_amd64`/`manylinux`/`macosx`), so end users need no compiler on any OS. Verified locally: both `stable-x86_64-pc-windows-gnu` and `stable-x86_64-pc-windows-msvc` toolchains are installed, `rustc 1.99.0`. | Phase 0 distribution |
 | 8 | **`_doppler`:** unify `binaural.py:_doppler` from `CubicSpline` to Lagrange4 **in Python first** (Phase 0.5), bump `MIX_CACHE_VERSION 2 → 3` in that same isolated change, then port the unified kernel to Rust. | `CubicSpline` is a global tridiagonal solve requiring non-causal prefiltering across boundaries — it breaks clean 4096 streaming unless overlap halos are carried and spline boundaries re-solved every block. Lagrange4 is a purely local, causal 4-tap FIR needing only 3 samples of cross-block state, and is already implemented in `binaural_jit.py`. Unifying in Python first verifies audio quality and takes the one-time cache invalidation cleanly, in isolation, before any Rust work. | Phase 0.5, then Phase 1/2 Doppler kernel |
+
+## 7. Implementation status (Stages 0–3 landed)
+
+Every stage is behind the shim `scripts/spatial_hrtf/_rust_ops.py`; `MUSICGEN_NO_RUST=1` restores the
+Python/numba path with no code change, and a missing `.pyd` degrades per kernel.
+
+| Stage | Rust | Python wiring | Parity |
+|---|---|---|---|
+| 0 wire | `lib.rs:version` | `_rust_ops.py`, `tests/test_rust_wire.py` | — |
+| 1 `_doppler` | — (Python first, per §6 row 8) | `binaural._doppler` → `lagrange4`; `hoa.read` → vectorised Lagrange4; `MIX_CACHE_VERSION 2→3` | `tests/test_doppler.py`: 7 passed |
+| 2A `ola.rs` | `ola_add`, `ola_wsum`, `lagrange4` | `binaural_jit.py` dispatches Rust → numba → Python (`binaural.py` unchanged) | OLA **bit-identical** (`np.array_equal`), lagrange4 <1e-9 |
+| 2B `iir.rs` | `lr4_sos`, `allpass_1`, `allpass_cascade`, `bass_head_split` | `bass.py`, `bass_head.py`, `decorrelate.py` | ≤1e-12 vs SciPy `sosfilt`/`lfilter` |
+| 2C `hoa.rs` | `encode_block`, `encode_many_block`, `tap_multiply`, `binaural_block` | `hoa.encode`, `hoa.encode_many`, `_FieldSink._binaural` | ≤1e-5 vs NumPy (`complex64` ↔ `Complex32`) |
+| 2D `stats.rs` | `window_energy`, `absolute_peak`, `envelope` | `dsp_utils.active_lufs`, `dsp_utils.trim_tail` | ≤1e-9 vs `einsum`; envelope exact |
+| 3 `stream.rs` | `BinauralStream` (overlap-save, `realfft` plans, own scratch) | `_FieldSink` decodes through it, chunks a block larger than its buffer, `reset()` on a new contribution | block-size invariant (<1e-5 relative), <1e-5 vs the whole-array path |
+
+**Measured (60 s fixtures, this machine, `--release`, `target-cpu=native`):**
+
+| Kernel | Rust | Baseline | |
+|---|---|---|---|
+| `ola_add`, 128 frames × 1024 | 68 µs | 221 µs (numba) | 3.3× |
+| LR4 120 Hz, stereo | 105 ms | 114 ms (`sosfilt` ×2) | 1.1× |
+| order-5 binaural decode, 4096 blocks | 26.4 s | 123.6 s (NumPy) | 4.7× |
+| `lagrange4`, 2.6 M samples | 54 ms | 23 ms (numba) | **0.44× — numba kept** |
+
+`lagrange4` keeps the numba path: a PyO3 call must allocate its result while the numba kernel writes in
+place, and the kernel is ~10 flops per sample, so the FFI/allocation cost is the whole difference. Rust is
+still used where numba is absent (~40× the pure-Python loop). `binaural_jit.lagrange_backend()` reports
+which one is live. Per §1's determinism rule no kernel is parallelised across samples.
+
+**Two things verified as pre-existing, not caused by the port** (they fail identically with `scripts/`
+stashed at `75f6242`): `tests/test_immersive_v2.py::Bus::test_a_still_source_is_the_same_on_both_engines`
+(per-stem vs hoa_bus agree to −14 dB, not −60 dB), and the SFZ/hybrid/extraction failures that need a
+missing external engine or fixture.

@@ -18,13 +18,21 @@ The crossover, the send level and the stopband come from the layout/target prese
 import numpy as np
 from scipy.signal import butter, lfilter, sosfilt
 
+from spatial_hrtf import _rust_ops
+
 
 def lr4(y, sr, cutoff_hz, kind='low'):
     """Linkwitz-Riley 4th order. `kind` is 'low' or 'high'."""
     if kind not in ('low', 'high'):
         raise ValueError("kind must be 'low' or 'high'")
     sos = butter(2, float(cutoff_hz), btype=kind, fs=float(sr), output='sos')
-    return sosfilt(sos, sosfilt(sos, np.asarray(y, dtype=np.float64), axis=0), axis=0)
+    x = np.ascontiguousarray(np.asarray(y, dtype=np.float64))
+    # LR4 is the 2nd-order Butterworth section applied twice: the doubled table says exactly that,
+    # so one Rust pass over two sections is the same filter as the double `sosfilt` below.
+    got = _rust_ops.lr4_sos(x if x.ndim == 2 else x[:, None], np.ascontiguousarray(np.vstack([sos, sos])))
+    if got is not None:
+        return got if x.ndim == 2 else got[:, 0]
+    return sosfilt(sos, sosfilt(sos, x, axis=0), axis=0)
 
 
 def lowpass(y, sr, cutoff_hz):
@@ -79,9 +87,12 @@ def allpass_cascade(y, sr, stages, max_group_delay_ms):
     n_total = max(2.0, float(max_group_delay_ms) * sr / 1000.0)
     shares = np.linspace(0.5, 1.5, stages) if stages > 1 else np.ones(1)
     shares = shares / shares.sum() * n_total
-    out = np.asarray(y, dtype=np.float64)
-    for n in shares:
-        a = float(np.clip((n - 1.0) / (n + 1.0), 0.0, 0.999))
+    coeffs = [float(np.clip((n - 1.0) / (n + 1.0), 0.0, 0.999)) for n in shares]
+    out = np.ascontiguousarray(np.asarray(y, dtype=np.float64))
+    got = _rust_ops.allpass_cascade(out, np.ascontiguousarray(np.asarray(coeffs)))
+    if got is not None:
+        return got
+    for a in coeffs:
         out = lfilter([-a, 1.0], [1.0, -a], out)
     return out
 

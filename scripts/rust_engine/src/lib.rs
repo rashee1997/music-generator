@@ -1,0 +1,62 @@
+//! musicgen_dsp_rs — Rust kernels for the spatial/mixing DSP hot paths.
+//!
+//! Stage 2: pure kernels behind the Python shim (`spatial_hrtf/_rust_ops.py`).
+//! Everything musical stays in Python: presets, gates, RNG, filter design,
+//! magls, mastering. No kernel here decides anything.
+
+use pyo3::prelude::*;
+
+pub mod hoa;
+pub mod iir;
+pub mod ola;
+pub mod stats;
+pub mod stream;
+
+pub const VERSION: &str = "0.1.0";
+
+/// Crate version string reported to Python.
+pub fn version() -> &'static str {
+    VERSION
+}
+
+#[pyfunction(name = "version")]
+fn version_py() -> &'static str {
+    VERSION
+}
+
+/// Rust kernels for musicgen (PyO3 extension module).
+#[pymodule]
+fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(version_py, m)?)?;
+    m.add_function(wrap_pyfunction!(ola::ola_add, m)?)?;
+    m.add_function(wrap_pyfunction!(ola::ola_wsum, m)?)?;
+    m.add_function(wrap_pyfunction!(ola::lagrange4, m)?)?;
+    m.add_function(wrap_pyfunction!(iir::lr4_sos, m)?)?;
+    m.add_function(wrap_pyfunction!(iir::allpass_1, m)?)?;
+    m.add_function(wrap_pyfunction!(iir::allpass_cascade, m)?)?;
+    m.add_function(wrap_pyfunction!(iir::bass_head_split, m)?)?;
+    m.add_function(wrap_pyfunction!(hoa::encode_block, m)?)?;
+    m.add_function(wrap_pyfunction!(hoa::encode_many_block, m)?)?;
+    m.add_function(wrap_pyfunction!(hoa::tap_multiply, m)?)?;
+    m.add_function(wrap_pyfunction!(hoa::binaural_block, m)?)?;
+    m.add_function(wrap_pyfunction!(stats::window_energy, m)?)?;
+    m.add_function(wrap_pyfunction!(stats::absolute_peak, m)?)?;
+    m.add_function(wrap_pyfunction!(stats::envelope, m)?)?;
+    m.add_class::<stream::BinauralStream>()?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn version_is_nonempty() {
+        assert!(!version().is_empty());
+    }
+
+    #[test]
+    fn version_matches_cargo() {
+        assert_eq!(version(), env!("CARGO_PKG_VERSION"));
+    }
+}

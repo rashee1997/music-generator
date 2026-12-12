@@ -111,6 +111,131 @@ export class AudioEngine {
     // edited parts: name -> [[start_s, dur_s, pitch, vel]] played as the note sketch (a rendered stem holds the old
     // notes until the next render); a recorded part (t.audio) always plays as clips: name -> [[start_s, dur_s, offset_s, gain]]
     this.noteOverride = new Map(); this.clipOverride = new Map();
+    this.wasm = null; this.wasmTimer = null; this.wasmStems = new Set(); this._wasmWorkletAdded = false;
+  }
+
+  _useWasmPreview() {
+    try {
+      if (typeof window === 'undefined') return false;
+      const q = new URLSearchParams(window.location.search).get('preview');
+      if (q === 'webaudio') return false;
+      if (window.localStorage && window.localStorage.getItem('PREVIEW_ENGINE') === 'webaudio') return false;
+      return true;
+    } catch { return true; }
+  }
+
+  async _initWasm(ctx, session) {
+    if (this.wasm && this.wasm.node) {
+      try { this.wasm.node.disconnect(); } catch { /* */ }
+    }
+    this.wasm = null;
+    this.wasmStems.clear();
+    if (!this._useWasmPreview() || !ctx.audioWorklet) return;
+    try {
+      const base = (typeof window !== 'undefined' && window.__apiBase) || '';
+      const res = await fetch(base + '/wasm/preview_dsp.wasm');
+      if (!res.ok) return;
+      const wasmBytes = await res.arrayBuffer();
+      if (!this._wasmWorkletAdded) {
+        await ctx.audioWorklet.addModule('./js/preview-worklet.js');
+        this._wasmWorkletAdded = true;
+      }
+      const node = new AudioWorkletNode(ctx, 'musicgen-preview-worklet', {
+        numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
+      });
+      const numStems = Math.max(1, (session.tracks || []).length);
+      const maxSamples = Math.max(ctx.sampleRate, Math.ceil(((session.duration_s || 0) + 4) * ctx.sampleRate));
+      const ok = await new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(false), 2000);
+        node.port.onmessage = (ev) => {
+          if (ev.data && ev.data.type === 'ready') {
+            clearTimeout(timer);
+            resolve(!!ev.data.ok);
+          }
+        };
+        node.port.postMessage({ type: 'init', wasmBytes, numStems, maxSamples }, [wasmBytes]);
+      });
+      if (!ok) {
+        try { node.disconnect(); } catch { /* */ }
+        return;
+      }
+      node.connect(this.master.input);
+      this.wasm = {
+        node,
+        idxByName: new Map((session.tracks || []).map((t, i) => [t.name, i])),
+        maxSamples,
+      };
+    } catch (e) {
+      console.warn('wasm preview unavailable, using Web Audio fallback', e);
+      this.wasm = null;
+    }
+  }
+
+  _pushWasmStem(t, buf) {
+    if (!this.wasm || !buf) return;
+    const idx = this.wasm.idxByName.get(t.name);
+    if (idx == null) return;
+    const len = buf.length;
+    const pcm = new Float32Array(len);
+    if (buf.numberOfChannels <= 1) {
+      pcm.set(buf.getChannelData(0));
+    } else {
+      const c0 = buf.getChannelData(0), c1 = buf.getChannelData(1);
+      for (let i = 0; i < len; i++) pcm[i] = 0.5 * (c0[i] + c1[i]);
+    }
+    const offset = Math.max(0, Math.round(((t.stem && t.stem.start_s) || 0) * this.ctx.sampleRate));
+    this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, offset, pcm }, [pcm.buffer]);
+    this.wasmStems.add(t.name);
+    this._pushWasmPoses(this.pos0);
+  }
+
+  _pushWasmPoses(tSec) {
+    if (!this.wasm || !this.session) return;
+    const DEG = Math.PI / 180;
+    const items = [];
+    for (const t of this.session.tracks) {
+      const idx = this.wasm.idxByName.get(t.name);
+      if (idx == null) continue;
+      const v = this.valuesOf(t);
+      const c = this.chains.get(t.name);
+      let az = 0, el = 0, dist = 1.5;
+      if (c && c.motion && tSec != null) {
+        const p = c.motion.path(tSec) || {};
+        az = p.azimuth ?? 0; el = p.elevation ?? 0; dist = Math.max(0.5, p.distance ?? 1.5);
+      } else {
+        const sp = v.spatial || {};
+        az = sp.azimuth ?? 0; el = sp.elevation ?? 0; dist = Math.max(0.5, sp.distance ?? 1.5);
+      }
+      const gain = dbToGain(v.gain_db || 0);
+      const muted = !this.audible(t) || this.noteOverride.has(t.name) || !!t.audio;
+      items.push([idx, az * DEG, el * DEG, dist, gain, muted ? 1 : 0]);
+    }
+    this.wasm.node.port.postMessage({ type: 'poses', items });
+  }
+
+  _pushWasmRoom(tSec) {
+    if (!this.wasm || !this.session) return;
+    const sp = this.session.space || {}, mix = this.session.mix || {};
+    const sc = this.scenes();
+    let rt60 = sp.rt60 || 1.2;
+    if (sc.length > 1 && tSec != null) {
+      const w = sceneWeights(sc, tSec);
+      let num = 0, den = 0;
+      for (let i = 0; i < sc.length; i++) {
+        const wi = Math.max(0, Number.isFinite(w[i]) ? w[i] : 0);
+        num += wi * (sc[i].rt60 || rt60);
+        den += wi;
+      }
+      if (den > 1e-6) rt60 = num / den;
+    }
+    let sendSum = 0, count = 0;
+    for (const t of this.session.tracks) {
+      if (!this.audible(t) || !this.wasmStems.has(t.name)) continue;
+      sendSum += sendLevel(this.valuesOf(t), mix);
+      count++;
+    }
+    const wet = count ? Math.min(1.0, (sendSum / count) * 0.65) : 0;
+    this.wasm.node.port.postMessage({ type: 'room', rt60, wet });
   }
 
   clipsOf(t) {
@@ -180,6 +305,7 @@ export class AudioEngine {
     this.buildMaster();
     for (const t of session.tracks) this.buildTrack(t);
     this.mode = session.tracks.some((t) => t.stem) ? 'stems' : 'notes';
+    await this._initWasm(ctx, session);
     return ctx;
   }
 
@@ -208,9 +334,28 @@ export class AudioEngine {
           const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
           this.buffers.set(t.name, buf);
           this.stemDb.set(t.name, activeDb(buf));
+          this._pushWasmStem(t, buf);
         } catch (e) { console.warn('stem', t.name, e); }
         onProgress && onProgress(++done, withStem.length);
       }));
+    }
+  }
+
+  async reloadStems(names, onProgress) {
+    if (!this.session) return;
+    const set = new Set(names || []);
+    for (const name of set) {
+      this.buffers.delete(name);
+      this.wasmStems.delete(name);
+    }
+    await this.loadStems(onProgress);
+  }
+
+  syncWasmStems() {
+    if (!this.wasm || !this.session) return;
+    for (const t of this.session.tracks) {
+      const buf = this.buffers.get(t.name);
+      if (buf && !t.audio && !this.wasmStems.has(t.name)) this._pushWasmStem(t, buf);
     }
   }
 
@@ -299,6 +444,7 @@ export class AudioEngine {
       r.w.gain.setValueAtTime(r.w.gain.value, now);
       r.w.gain.linearRampToValueAtTime(target, now + 0.02);
     });
+    if (this.wasm) this._pushWasmRoom(t);
   }
 
   scheduleRooms(from, when) {
@@ -486,6 +632,10 @@ export class AudioEngine {
       }
     }
     this.setRoomWeights(t);
+    if (this.wasm) {
+      this._pushWasmPoses(t);
+      if (!this.playing) this.wasm.node.port.postMessage({ type: 'seek', samplePos: Math.max(0, Math.round(t * this.ctx.sampleRate)) });
+    }
   }
 
   audible(t) {
@@ -497,6 +647,11 @@ export class AudioEngine {
     for (const t of this.session.tracks) {
       const c = this.chains.get(t.name);
       if (c) c.mute.gain.setTargetAtTime(this.audible(t) ? 1 : 0, this.ctx.currentTime, 0.01);
+    }
+    if (this.wasm) {
+      const now = this.position();
+      this._pushWasmPoses(now);
+      this._pushWasmRoom(now);
     }
   }
 
@@ -513,6 +668,11 @@ export class AudioEngine {
     const now = this.ctx.currentTime;
     c.send.gain.cancelScheduledValues(0);
     c.send.gain.setTargetAtTime(sendLevel(v, this.session.mix || {}), now, 0.02);
+    if (this.wasm) {
+      const pos = this.position();
+      this._pushWasmPoses(pos);
+      this._pushWasmRoom(pos);
+    }
   }
 
   // {rms, peak} in dBFS of one part after its chain (the meters of the track headers and the mixer)
@@ -591,7 +751,21 @@ export class AudioEngine {
       }
     }
     if (this.mode === 'stems') {
+      if (this.wasm) {
+        this._pushWasmPoses(this.pos0);
+        this._pushWasmRoom(this.pos0);
+        this.wasm.node.port.postMessage({ type: 'play', playing: true, samplePos: Math.max(0, Math.round(this.pos0 * ctx.sampleRate)) });
+        const hasMotion = Array.from(this.chains.values()).some((c) => c.motion) || this.scenes().length > 1;
+        if (hasMotion) {
+          this.wasmTimer = setInterval(() => {
+            const p = this.position();
+            this._pushWasmPoses(p);
+            this._pushWasmRoom(p);
+          }, 20);
+        }
+      }
       for (const t of this.session.tracks) {
+        if (this.wasm && this.wasmStems.has(t.name)) continue;
         const buf = this.buffers.get(t.name), c = this.chains.get(t.name);
         if (!buf || !c || t.audio || this.noteOverride.has(t.name)) continue;
         const start = (t.stem && t.stem.start_s) || 0;
@@ -698,6 +872,10 @@ export class AudioEngine {
 
   stopSources() {
     clearInterval(this.timer); clearInterval(this.endTimer);
+    clearInterval(this.wasmTimer); this.wasmTimer = null;
+    if (this.wasm) {
+      try { this.wasm.node.port.postMessage({ type: 'play', playing: false }); } catch { /* */ }
+    }
     const now = this.ctx ? this.ctx.currentTime : 0;
     for (const s of this.sources) {
       if (s && s.node && s.gain) {

@@ -152,6 +152,8 @@ class Handler(BaseHTTPRequestHandler):
         ctype = mimetypes.guess_type(path)[0] or 'application/octet-stream'
         if path.endswith('.js'):
             ctype = 'text/javascript; charset=utf-8'
+        elif path.endswith('.wasm'):
+            ctype = 'application/wasm'
         if etag in [t.strip() for t in (self.headers.get('If-None-Match') or '').split(',')]:
             self.send_response(304)
             self.send_header('ETag', etag)

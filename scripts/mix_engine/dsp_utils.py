@@ -10,6 +10,8 @@ import numpy as np
 import pedalboard as pb
 import resources
 import soundfile as sf
+from spatial_hrtf import _rust_ops
+
 from .core import ROOMS, SR, _active_db, _mix, _space, _space_owned, _space_owned_hook, resolve_space
 
 rms_db = dsp.rms_db                 # one RMS-in-dB for the engine (video_program_mix reads it as mixer.rms_db)
@@ -404,9 +406,13 @@ def active_lufs(x, sr=SR, block=0.4, active_db=None):
     # runs one worker per stem: that was most of why a 21-stem 7.1.2 mix peaked at 13-14 GB.
     starts = list(range(0, len(x) - win + 1, win))
     rms = np.empty(len(starts), dtype=np.float64)
-    for k, s in enumerate(starts):
-        seg = x[s:s + win]
-        rms[k] = np.sqrt(np.einsum('ij,ij->', seg, seg, dtype=np.float64) / seg.size + 1e-20)
+    got = _rust_ops.window_energy(np.ascontiguousarray(x[:len(starts) * win], dtype=np.float64), win)
+    if got is not None:
+        rms[:] = np.sqrt(got / float(win * x.shape[1]) + 1e-20)
+    else:
+        for k, s in enumerate(starts):
+            seg = x[s:s + win]
+            rms[k] = np.sqrt(np.einsum('ij,ij->', seg, seg, dtype=np.float64) / seg.size + 1e-20)
     keep = np.flatnonzero(20 * np.log10(rms) > active_db)
     if not len(keep):
         # Nothing clears the activity floor: it is a very quietly played stem, not silence. Measure the window
@@ -423,7 +429,8 @@ def active_lufs(x, sr=SR, block=0.4, active_db=None):
 
 def trim_tail(x, sr=SR, floor_db=None):
     floor_db = float((_mix().get('space') or {}).get('tail_guard_db', -62.0)) if floor_db is None else floor_db
-    env = np.abs(x).max(1)
+    got = _rust_ops.envelope(np.ascontiguousarray(x, dtype=np.float64))
+    env = got if got is not None else np.abs(x).max(1)
     idx = np.where(env > 10 ** (floor_db / 20))[0]
     end = (idx[-1] + int(0.15 * sr)) if len(idx) else len(x)
     return x[:min(len(x), end)]

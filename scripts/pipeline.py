@@ -93,12 +93,20 @@ def trim_stem(x, sr=SR, pre_s=0.05):
     return x[i0:int(idx[-1]) + 1], i0 / sr
 
 
-def write_stems(stems, stems_dir, full=False, sr=SR):
+def write_stems(stems, stems_dir, full=False, sr=SR, merge=False):
     """Write stems/<name>.wav. Default: each stem holds only the part where it sounds, and stems.json records
     its start_s so it can be put back on the timeline. full=True writes aligned full-length stems instead."""
     os.makedirs(stems_dir, exist_ok=True)
     total = max((len(x) for x in stems.values()), default=0)
     manifest = {}
+    stems_json_path = os.path.join(stems_dir, 'stems.json')
+    manifest_json_path = os.path.join(stems_dir, 'stems_manifest.json')
+    if merge and os.path.isfile(stems_json_path):
+        try:
+            manifest = json.loads(Path(stems_json_path).read_text(encoding='utf-8'))
+            total = max(total, int(round(max((m.get('timeline_s', 0.0) for m in manifest.values()), default=0.0) * sr)))
+        except Exception:
+            manifest = {}
     for name, x in stems.items():
         seg, start = (x, 0.0) if full else trim_stem(x, sr)
         if full and len(x) < total:
@@ -106,10 +114,10 @@ def write_stems(stems, stems_dir, full=False, sr=SR):
         sf.write(os.path.join(stems_dir, f"{name}.wav"), np.asarray(seg, np.float32), sr, subtype='FLOAT')   # not PCM_16: it rounds and clips
         manifest[name] = dict(start_s=round(start, 4), length_s=round(len(seg) / sr, 4),
                               timeline_s=round(total / sr, 4), stem_hash=stem_cache.audio_hash(x, size=16, stride=1))
-    with open(os.path.join(stems_dir, 'stems.json'), 'w', encoding='utf-8') as fh:
+    with open(stems_json_path, 'w', encoding='utf-8') as fh:
         json.dump(manifest, fh, indent=2)
     # The manifest the per-stem cache reads: track -> where its stem is, how long it sounds, and its content hash.
-    with open(os.path.join(stems_dir, 'stems_manifest.json'), 'w', encoding='utf-8') as fh:
+    with open(manifest_json_path, 'w', encoding='utf-8') as fh:
         json.dump({name: dict(stem_hash=m['stem_hash'], wav_path=os.path.join(stems_dir, f'{name}.wav'),
                               span=[m['start_s'], round(m['start_s'] + m['length_s'], 4)]) for name, m in manifest.items()},
                   fh, indent=2)
@@ -285,13 +293,13 @@ class MusicPipeline:
     # -----------------------------------------------------------------------------------------
     # Stage 4: Multi-Engine Stem Rendering
     # -----------------------------------------------------------------------------------------
-    def stage4_render_stems(self, score, stems_dir=None, stems_full=False):
+    def stage4_render_stems(self, score, stems_dir=None, stems_full=False, tracks=None):
         """Stage 4: Render stems using SoundFont, vocals, and environment engines."""
         self.log(4, "Multi-Engine Stem Rendering")
         sb.ensure_soundfont()
-        stems, tm = rn.build_stems(score, verbose=self.verbose)
+        stems, tm = rn.build_stems(score, verbose=self.verbose, tracks=tracks)
         if stems_dir:
-            man = write_stems(stems, stems_dir, full=stems_full)
+            man = write_stems(stems, stems_dir, full=stems_full, merge=(tracks is not None))
             import env_parts
             comp = env_parts.write_components(stems_dir, full=stems_full)
             if self.verbose:
@@ -691,7 +699,7 @@ class MusicPipeline:
                 strict=False, json_report=None, check_only=False, score_path=None,
                 presets_dir=None, adopt_presets=True, wav_path=None, project=None, test=False,
                 max_attempts=5, no_stems=False, stems_full=False, draft=False, targets=None, video_rows=None,
-                **overrides):
+                stems_only=False, tracks=None, **overrides):
         """Execute the complete CI/CD Music Pipeline or Quality Check existing productions."""
         t_start = time.time()
         explicit_out = out_wav is not None
@@ -881,7 +889,9 @@ class MusicPipeline:
         self.stage3_humanize(score)
 
         # Stage 4: Multi-Engine Stem Rendering (stems are written here, before mixing)
-        stems, tm = self.stage4_render_stems(score, stems_dir=stems_dir, stems_full=stems_full)
+        track_list = ([t.strip() for t in str(tracks).split(',') if t.strip()]
+                      if isinstance(tracks, str) else list(tracks) if tracks is not None else None)
+        stems, tm = self.stage4_render_stems(score, stems_dir=stems_dir, stems_full=stems_full, tracks=track_list)
 
         # Stage 4b: stem gate. A stem FAIL stops here: the mixer would only average the defect into the master.
         self.log('4b', 'Stem Gate (each stem measured alone, before the mix)')
@@ -914,6 +924,21 @@ class MusicPipeline:
                                                            fails=stem_meta['fails'], failing=failing)]
                 Path(json_report).write_text(json.dumps(report, indent=2), encoding='utf-8')
             return report
+
+        if stems_only:
+            self.timing_report()
+            return dict(
+                timestamp=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                status='PASSED' if not stem_meta['fails'] else 'FAILED',
+                mode='project' if project_dir else 'test',
+                stems_only=True,
+                deliverables=dict(master_wav=None, stems_dir=stems_dir, stem_count=len(stems)),
+                ci_summary=dict(pass_=sum(1 for l, _, _ in stem_rows if l == 'PASS'),
+                                warn=stem_meta['warns'], fail=stem_meta['fails']),
+                ci_checks=[dict(level=l, name=n, detail=d) for l, n, d in stem_rows],
+                gate=dict(mode='draft' if draft else 'full', stopped='stems_only',
+                          stages=dict(stem=stem_meta, mix=None)),
+            )
 
         # Stage 5: Mixing & Mastering. Written to a draft path: out/ only receives a master the gate
         # has certified, so a file sitting in out/ is always a finished one, never a stub.
@@ -1243,6 +1268,8 @@ def main():
     ap.add_argument('--stems-full', action='store_true', help='Export every stem full length and aligned (default: only the part where each stem sounds, with stems.json)')
     ap.add_argument('--max-attempts', type=int, default=5, help='Attempt count after which a failing run says STOP (default 5)')
     ap.add_argument('--draft', action='store_true', help='Fast check: skip tier 2 rows and never publish to out/')
+    ap.add_argument('--stems-only', action='store_true', help='Run Stage 1-4b only (render/refresh stems, skip Stage 5-7)')
+    ap.add_argument('--tracks', default=None, help='Comma-separated track names to render (with --stems-only)')
     ap.add_argument('--targets', '--only', dest='targets', default=None,
                     help='Render only these deliverable formats, comma separated, overriding the score and the default '
                          '(stereo + immersive_7_1): e.g. --only stereo, or --only stereo,immersive_7_1_4. Name stereo first: '
@@ -1277,7 +1304,7 @@ def main():
                        check_only=a.check_only, score_path=a.score, presets_dir=a.presets_dir,
                        adopt_presets=a.adopt_presets, wav_path=a.wav, project=a.project, test=a.test,
                        max_attempts=a.max_attempts, no_stems=a.no_stems, stems_full=a.stems_full, draft=a.draft,
-                       targets=a.targets)
+                       targets=a.targets, stems_only=a.stems_only, tracks=a.tracks)
     sys.exit(1 if rep['ci_summary']['fail'] else 0)        # an agent calling this must see a failed gate
 
 

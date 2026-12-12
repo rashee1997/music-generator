@@ -470,12 +470,19 @@ def spatialize(audio, azimuth_deg=0.0, elevation_deg=0.0, distance_m=1.5, sr=SR,
 
 def _doppler(x, dist_t, sr, c=SPEED_OF_SOUND):
     """Radial motion as a continuous delay: the path length changes while the sound travels, which is the pitch shift.
-    Causal (the delay is measured from its own minimum), so the first sample is never pulled from before the start."""
-    from scipy.interpolate import CubicSpline
+    Causal (the delay is measured from its own minimum), so the first sample is never pulled from before the start.
+    4-point Lagrange interpolation (binaural_jit.lagrange4): a local 4-tap FIR, so it streams block-by-block with
+    only 3 samples of cross-block state. (Was a global CubicSpline solve — non-causal, not streamable; Stage 1,
+    MIX_CACHE_VERSION 3.)"""
+    from .binaural_jit import lagrange4
+    x = np.asarray(x, dtype=np.float64)
     n = len(x)
-    delay = (dist_t - dist_t.min()) / c * sr
-    idx = np.clip(np.arange(n) - delay, 0, n - 1)
-    return CubicSpline(np.arange(n), x)(idx).astype(float)
+    if n < 4:
+        return x.copy()
+    delay = (np.asarray(dist_t, dtype=np.float64) - np.min(dist_t)) / c * sr
+    out = np.empty(n, dtype=np.float64)
+    lagrange4(x, np.ascontiguousarray(delay, dtype=np.float64), out)
+    return out
 
 
 def _stft_place(x, az_t, el_t, order=ORDER, sr=SR, block=1024, hop=256, chunk=128):

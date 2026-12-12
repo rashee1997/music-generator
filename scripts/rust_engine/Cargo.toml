@@ -1,0 +1,25 @@
+[package]
+name = "musicgen_dsp_rs"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "musicgen_dsp_rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["abi3-py311", "extension-module", "generate-import-lib"] }
+# crates.io name is `numpy` (GitHub repo: PyO3/rust-numpy); version must match pyo3 (0.22).
+# `generate-import-lib` lets pyo3 synthesize the MinGW python3.dll import lib on
+# x86_64-pc-windows-gnu with no Visual Studio / MSVC link.exe. Harmless elsewhere.
+numpy = "0.22"
+rayon = "1.10"
+num-complex = "0.4"
+# Stage 3 only: realfft (Rust FFT for the streaming decode; Stage 0-2 used SciPy pocketfft instead)
+realfft = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+# No fast-math: no reassociation, no FMA contraction across accumulation boundaries.

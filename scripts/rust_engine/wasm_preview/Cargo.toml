@@ -1,0 +1,16 @@
+[package]
+name = "wasm_preview"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "preview_dsp"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "z"
+strip = true

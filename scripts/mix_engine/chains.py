@@ -17,7 +17,7 @@ import zlib
 from .core import REF_LUFS, SR, STATE, _active_db, _gs, _install, _max_boost_db, _mix
 from .dsp_utils import _band, _curve, _dsp_dynamics, _run, active_lufs, dynamics_cfg, eq_object, mono_below, to_stereo, wet_dryness, wet_tail_gate
 
-MIX_CACHE_VERSION = 2                   # bump when the chain's output would change without its inputs changing
+MIX_CACHE_VERSION = 3                   # bump when the chain's output would change without its inputs changing
 
 _CODE_TAG = None                        # the engine's own identity, hashed once per process
 

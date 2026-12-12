@@ -3,6 +3,11 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+*.pyd
+scripts/rust_engine/target/
+scripts/rust_engine/wasm_preview/target/
+mixer-ui/web/wasm/*.wasm
+libs/
 .Python
 build/
 develop-eggs/

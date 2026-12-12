@@ -44,11 +44,22 @@ def start_render(pid, payload):
     cmd = [sys.executable, os.path.join(SCRIPTS, 'pipeline.py'), score_path, '--project', pdir]
     if payload.get('draft', True):
         cmd.append('--draft')
+    if payload.get('stems_only'):
+        cmd.append('--stems-only')
+    tracks = payload.get('tracks')
+    if tracks:
+        if isinstance(tracks, str):
+            tracks = [t.strip() for t in tracks.split(',') if t.strip()]
+        if tracks:
+            cmd += ['--tracks', ','.join(str(t) for t in tracks)]
     targets = payload.get('targets')
     if targets:
         cmd += ['--targets', ','.join(str(t) for t in targets)]
     job_id = uuid.uuid4().hex[:10]
-    JOBS[job_id] = dict(id=job_id, project=name, path=pdir, cmd=cmd, state='running', returncode=None, log=[], started=time.time())
+    JOBS[job_id] = dict(id=job_id, project=name, path=pdir, cmd=cmd,
+                        stems_only=bool(payload.get('stems_only')),
+                        tracks=list(tracks) if tracks else None,
+                        state='running', returncode=None, log=[], started=time.time())
 
     def telemetry():
         with ENGINE_LOCK:

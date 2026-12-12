@@ -38,10 +38,9 @@ def gate_report(pid):
         try:
             import sfz_libs
             reg = sfz_libs.registry()
-            root = sfz_libs.libs_root(pdir)
             for name, e in sorted(reg.items()):
                 if e.get('type') == 'library' and e.get('entry'):
-                    p = sfz_libs.entry_dir(root, name, e)
+                    p = sfz_libs.resolve_entry_dir(name, e, pdir)
                     if p and os.path.isdir(p):
                         sfz_installed.append(name)
         except Exception:
@@ -84,12 +83,11 @@ def soundbanks(pid):
         presets.add_project(pdir)
         try:
             reg = sfz_libs.registry()
-            root = sfz_libs.libs_root(pdir)
             libs = []
             for name, e in sorted(reg.items()):
                 if e.get('type') != 'library':
                     continue
-                ent = sfz_libs.entry_dir(root, name, e) if e.get('entry') else None
+                ent = sfz_libs.resolve_entry_dir(name, e, pdir) if e.get('entry') else None
                 insts = sorted((e.get('instruments') or {}).keys())
                 libs.append(dict(
                     name=name,

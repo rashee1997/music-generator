@@ -35,6 +35,8 @@ import compute
 from phys_core import medium
 from scipy import signal
 
+from spatial_hrtf import _rust_ops
+
 from . import trajectory
 
 ABS_FIR_TAPS = 129                      # room.absorption_fir's own length: a tap's absorption filter is never longer
@@ -80,17 +82,22 @@ def _alloc(n, k):
 
 
 def read(x, pos):
-    """x at fractional sample positions (clipped to the signal): a cubic spline through the neighbouring samples,
-    built block by block so a long stem does not need a spline over all of it."""
-    from scipy.interpolate import CubicSpline
+    """x at fractional sample positions (clipped to the signal): 4-point Lagrange interpolation of the neighbouring
+    samples (a local 4-tap FIR — streamable, and identical in shape to binaural_jit.lagrange4). Was a block-wise
+    CubicSpline solve (Stage 1, MIX_CACHE_VERSION 3). Integer positions are exact, including both edges."""
+    x = np.asarray(x, dtype=np.float64)
     n = len(x)
-    pos = np.clip(np.asarray(pos, float), 0.0, n - 1.0)
-    out = np.empty(len(pos))
-    for a in range(0, len(pos), BLOCK):
-        p = pos[a:a + BLOCK]
-        lo, hi = max(0, int(p.min()) - 16), min(n, int(p.max()) + 18)
-        out[a:a + BLOCK] = CubicSpline(np.arange(lo, hi), x[lo:hi])(p) if hi - lo > 3 else x[lo]
-    return out
+    pos = np.clip(np.asarray(pos, dtype=np.float64), 0.0, n - 1.0)
+    if n < 4:
+        return np.full(len(pos), x[0] if n else 0.0)
+    i0 = np.clip(np.floor(pos).astype(np.int64), 1, n - 3)
+    t = pos - i0
+    v0, v1, v2, v3 = x[i0 - 1], x[i0], x[i0 + 1], x[i0 + 2]
+    w0 = -t * (t - 1.0) * (t - 2.0) / 6.0
+    w1 = (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0
+    w2 = -(t + 1.0) * t * (t - 2.0) / 2.0
+    w3 = (t + 1.0) * t * (t - 1.0) / 6.0
+    return w0 * v0 + w1 * v1 + w2 * v2 + w3 * v3
 
 
 def _add(bus, start, values):
@@ -125,7 +132,8 @@ def encode(bus, s, g):
     for a in range(0, n, ROWS):
         b = min(n, a + ROWS)
         if g.ndim == 1:
-            _add(bus, a, s[a:b, None] * g[None, :])
+            got = _rust_ops.encode_block(np.ascontiguousarray(s[a:b]), np.ascontiguousarray(g))
+            _add(bus, a, got if got is not None else s[a:b, None] * g[None, :])
             continue
         at = np.arange(a, b) / hop                            # linear between control points
         i = np.minimum(at.astype(np.int64), len(g) - 2)
@@ -275,7 +283,8 @@ def encode_many(bus, signals, gains):
     n = min(len(bus), signals.shape[0])
     for a in range(0, n, ROWS):
         b = min(n, a + ROWS)
-        _add(bus, a, signals[a:b] @ gains)
+        got = _rust_ops.encode_many_block(np.ascontiguousarray(signals[a:b]), np.ascontiguousarray(gains))
+        _add(bus, a, got if got is not None else signals[a:b] @ gains)
 
 
 _ALLRAD = {}
@@ -442,10 +451,14 @@ class _FieldSink:
         self.bus, self.n, self.k, self.decode = bus, int(n), bus.k, bus.decode
         self.out = np.zeros((self.n, bus.out_channels()), np.float32) if out is None else out
         self._cursor = None
+        self._stream = None
         if self.decode == 'binaural':
             h, self.M, self.L = bus.decoder_spectra()          # shared by every worker: (2, M, K) complex64
             self._h = h
             self._hist = np.zeros((self.L - 1, self.k), np.float32)
+            # Stage 3: the same overlap-save decode with its state (carried rows, plans, scratch) inside
+            # Rust. It is the same arithmetic block for block; the whole-array path below stays the fallback.
+            self._stream = _rust_ops.binaural_stream(self.L, h)
         elif self.decode == 'speakers':
             self._d = bus.speaker_matrix().astype(np.float32).T    # (K, speakers)
         else:
@@ -466,6 +479,8 @@ class _FieldSink:
             return
         if start != self._cursor and self.decode == 'binaural':
             self._hist[:] = 0.0                                # a new contribution: its filter starts from silence
+            if self._stream is not None:
+                self._stream.reset()
         self._cursor = start + n
         if self.decode == 'binaural':
             self._binaural(start, values[:n])
@@ -475,6 +490,15 @@ class _FieldSink:
             self.out[start:start + n] += values[:n] * self._scale     # AmbiX: every contribution is added, then scaled
 
     def _binaural(self, start, v):
+        if self._stream is not None:
+            # The stream decodes any block up to its own buffer; a bigger contribution is fed in those
+            # pieces. Many small pushes and one big push give the same samples (block-size invariance is
+            # tested in tests/test_rust_streaming.py), so the caller's block size stops mattering here.
+            step = int(self._stream.max_block)
+            for a in range(0, len(v), step):
+                seg = np.ascontiguousarray(v[a:a + step], dtype=np.float32)
+                self.out[start + a:start + a + len(seg), :2] += self._stream.push(seg)
+            return
         if not v.any() and not self._hist.any():
             return                                             # silence into a silent filter adds nothing
         L, M = self.L, self.M
@@ -482,8 +506,13 @@ class _FieldSink:
         buf[:L - 1] = self._hist
         buf[L - 1:] = v
         f = np.fft.rfft(buf, M, axis=0)                        # one transform per block, not per harmonic
+        # The decoder filters are complex64, so the decode is computed there too (Complex32 in Rust):
+        # the block spectrum is cast once, not per ear, and the error is ~1e-7 relative — far below the audio LSB.
+        fc = np.ascontiguousarray(f.astype(np.complex64, copy=False))
+        got = _rust_ops.binaural_block(fc, self._h) if _rust_ops.have('binaural_block') else None
         for e in (0, 1):
-            y = np.fft.irfft(np.einsum('fk,fk->f', f, self._h[e]), M)
+            spec = got[e] if got is not None else np.einsum('fk,fk->f', f, self._h[e])
+            y = np.fft.irfft(spec, M)
             self.out[start:start + len(v), e] += y[L - 1:L - 1 + len(v)]
         self._hist[:] = buf[len(v):]                           # the rows the next block needs
 

@@ -190,13 +190,40 @@ def get_entry(name, kind=None):
 
 
 # ---------------------------------------------------------------- places
+SKILL_ROOT = Path(__file__).resolve().parent.parent
+
+
 def libs_root(project, dest=None):
-    return Path(dest) if dest else Path(project) / 'libs' / 'sfz'
+    return Path(dest) if dest else Path(project or SKILL_ROOT) / 'libs' / 'sfz'
 
 
 def project_dirs():
     """Projects added to the preset layers (render time): the parent of each presets/ root, latest first."""
     return [Path(r).parent for r in reversed(presets.PROJECT_ROOTS)]
+
+
+def search_roots(project=None):
+    """Project root(s) plus the skill's own shared folder (`<skill>/libs/`), deduplicated in priority order."""
+    out, seen = [], set()
+    for p in ([Path(project)] if project else []) + project_dirs() + [SKILL_ROOT]:
+        rp = p.resolve()
+        if rp not in seen:
+            seen.add(rp)
+            out.append(p)
+    return out
+
+
+def resolve_entry_dir(name, e=None, project=None, dest=None):
+    """Return the first existing `entry_dir` across project(s) and `<skill>/libs/sfz`, or None."""
+    e = e or get_entry(name, 'library')
+    if dest:
+        ed = entry_dir(Path(dest), name, e)
+        return ed if ed.exists() else None
+    for pr in search_roots(project):
+        ed = entry_dir(libs_root(pr), name, e)
+        if ed.exists():
+            return ed
+    return None
 
 
 def lock_path(root):
@@ -496,10 +523,10 @@ def engine_name():
 
 
 def find_engine(project=None):
-    """Path to sfizz_render: $SFIZZ_RENDER, then <project>/libs/engine/**, then PATH. None when not found."""
+    """Path to sfizz_render: $SFIZZ_RENDER, then `<project>/libs/engine/**` and `<skill>/libs/engine/**`, then PATH."""
     if os.environ.get('SFIZZ_RENDER') and Path(os.environ['SFIZZ_RENDER']).exists():
         return Path(os.environ['SFIZZ_RENDER'])
-    for pr in ([Path(project)] if project else []) + project_dirs():
+    for pr in search_roots(project):
         hits = sorted((pr / 'libs' / 'engine').rglob(engine_name())) if (pr / 'libs' / 'engine').is_dir() else []
         if hits:
             return hits[0]
@@ -599,12 +626,12 @@ def verify(project, dest=None, names=None):
 def find_patch(name, ref, project=None, dest=None):
     """Resolve 'Strings - Notation/1st Violins Legato' (with or without .sfz) inside an installed library. Raises LookupError with the fix."""
     e = get_entry(name, 'library')
-    for pr in ([Path(project)] if project else []) + project_dirs():
+    for pr in search_roots(project):
         ed = entry_dir(libs_root(pr, dest), name, e)
         if ed.exists():
             break
     else:
-        raise LookupError(f'library "{name}" is not installed in this project. Run: sfz_libs.py get {name} --project <project>')
+        raise LookupError(f'library "{name}" is not installed in this project or skill libs/. Run: python scripts/sfz_libs.py get {name}')
     ref = _posix(ref).strip('/')
     want = ref if ref.lower().endswith('.sfz') else ref + '.sfz'
     direct = ed / want
@@ -827,7 +854,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('cmd', choices=['list', 'get', 'engine', 'install-local', 'check', 'verify', 'find', 'remove', 'registry'])
     ap.add_argument('args', nargs='*')
-    ap.add_argument('--project', default='.')
+    ap.add_argument('--project', default=str(SKILL_ROOT), help='project dir (default: skill shared libs/ folder)')
     ap.add_argument('--part', default=None, help='comma list of parts, or all (default: the library\'s default parts)')
     ap.add_argument('--variant', default=None, help='script set where a library has several (vpo: standard or performance)')
     ap.add_argument('--dry-run', action='store_true')

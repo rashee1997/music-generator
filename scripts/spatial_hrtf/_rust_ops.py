@@ -1,0 +1,195 @@
+"""_rust_ops - tiny bridge to the optional `musicgen_dsp_rs` Rust extension.
+
+Import-safe: without the built extension (or with `MUSICGEN_NO_RUST=1`) every
+caller keeps using the existing Python/Numba path. This module never raises on
+import; `HAVE_RUST` is the single decision point.
+
+Env:
+  MUSICGEN_NO_RUST=1        force the Python path even when the extension is built
+  MUSICGEN_RUST_THREADS=n   thread budget hint for Rust kernels (parsed, not enforced here)
+"""
+import os
+
+import numpy as np
+
+try:
+    if os.environ.get('MUSICGEN_NO_RUST'):
+        raise ImportError('rust disabled by MUSICGEN_NO_RUST')
+    import musicgen_dsp_rs as _ext
+    HAVE_RUST = True
+except Exception:
+    _ext = None
+    HAVE_RUST = False
+
+
+def version():
+    """Extension version string, or `'python'` when the Rust path is unavailable."""
+    if HAVE_RUST:
+        return _ext.version()
+    return 'python'
+
+
+def ola_add(buf, rows, starts, width):
+    """In-place `buf[starts[i] + j] += rows[i, j]`. True when Rust did it, False when the caller must."""
+    if not HAVE_RUST:
+        return False
+    try:
+        _ext.ola_add(buf, rows, starts, width)
+        return True
+    except Exception:
+        return False
+
+
+def ola_wsum(wsum, w, starts, block):
+    """In-place `wsum[starts[i] + j] += w[j]`. True when Rust did it, False when the caller must."""
+    if not HAVE_RUST:
+        return False
+    try:
+        _ext.ola_wsum(wsum, w, starts, block)
+        return True
+    except Exception:
+        return False
+
+
+def lagrange4(x, delay):
+    """`x` read at `k - delay[k]` with 4-point Lagrange weights, or None when Rust cannot."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.lagrange4(x, delay)
+    except Exception:
+        return None
+
+
+def threads():
+    """Parsed MUSICGEN_RUST_THREADS (0 = default/unset)."""
+    try:
+        return int(os.environ.get('MUSICGEN_RUST_THREADS') or 0)
+    except ValueError:
+        return 0
+
+
+def lr4_sos(x, sos):
+    """`sosfilt(sos, sosfilt(sos, x))`-style SOS filtering of an `(N, C)` f64 array, or None when Rust cannot."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.lr4_sos(x, sos)
+    except Exception:
+        return None
+
+
+def allpass_1(x, a):
+    """One first-order all-pass `y[n] = -a x[n] + x[n-1] + a y[n-1]`, or None when Rust cannot."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.allpass_1(x, a)
+    except Exception:
+        return None
+
+
+def allpass_cascade(x, coeffs):
+    """A cascade of first-order all-passes, applied in order, or None when Rust cannot."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.allpass_cascade(x, coeffs)
+    except Exception:
+        return None
+
+
+def bass_head_split(x, sos_lo, sos_hi):
+    """`(low, high)` of an `(N, 2)` f64 pair through two SOS tables, or None when Rust cannot."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.bass_head_split(x, sos_lo, sos_hi)
+    except Exception:
+        return None
+
+
+def encode_block(s, g):
+    """`s[:, None] * g[None, :]` (one fixed-direction source into all harmonics), or None."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.encode_block(s, g)
+    except Exception:
+        return None
+
+
+def encode_many_block(signals, gains):
+    """`signals @ gains` for `(n, T)` signals and `(T, K)` harmonic gains, or None."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.encode_many_block(signals, gains)
+    except Exception:
+        return None
+
+
+def tap_multiply(spec, resp):
+    """`spec * resp` elementwise over `complex64` spectra, or None."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.tap_multiply(spec, resp)
+    except Exception:
+        return None
+
+
+def binaural_block(f, h):
+    """`einsum('fk,efk->ef', f, h)` as `(2, bins) complex64`, or None."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.binaural_block(f, h)
+    except Exception:
+        return None
+
+
+def window_energy(x, win):
+    """Per-window sum of squares of a `(n, c)` f64 block (`win` rows each), or None."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.window_energy(x, win)
+    except Exception:
+        return None
+
+
+def absolute_peak(x):
+    """Largest `|x|` of a `(n, c)` f64 block, or None."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.absolute_peak(x)
+    except Exception:
+        return None
+
+
+def envelope(x):
+    """Per-row largest `|x|` of a `(n, c)` f64 block, or None."""
+    if not HAVE_RUST:
+        return None
+    try:
+        return _ext.envelope(x)
+    except Exception:
+        return None
+
+
+def binaural_stream(taps, decoder):
+    """A streaming overlap-save decode of the field (Stage 3), or None when Rust cannot hold it."""
+    if not HAVE_RUST or not hasattr(_ext, 'BinauralStream'):
+        return None
+    try:
+        return _ext.BinauralStream(int(decoder.shape[2]), int(taps),
+                                   np.ascontiguousarray(decoder, dtype=np.complex64))
+    except Exception:
+        return None
+
+
+def have(name):
+    """True when the extension exports kernel `name` (lets a caller degrade per kernel, not per build)."""
+    return bool(HAVE_RUST and hasattr(_ext, name))
