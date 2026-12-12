@@ -119,10 +119,19 @@ def directivity_db(f, az_deg, radius, floor_db):
     return np.maximum(-1.086 * (k * radius * math.sin(math.radians(az_deg))) ** 2, floor_db)
 
 
+def _fast_len(m):
+    """The smallest m' >= m with no prime factor above 5 (scipy's fast real-FFT length)."""
+    import scipy.fft
+    return int(scipy.fft.next_fast_len(int(m), real=True))
+
+
 def _shape(x, sr, db_of_f):
     """Zero-phase magnitude shaping of a (N, 2) buffer by `db_of_f(frequencies)`."""
     n = len(x)
-    m = n + int(sr)                 # one second of zero padding: the filter's pre-ring wraps into the padding, not onto the end of the note
+    # at least one second of zero padding: the filter's pre-ring wraps into the padding, not onto the end of the note.
+    # Rounded up to a length whose only prime factors are 2, 3 and 5: n + sr is often a large prime times a small
+    # number, and pocketfft took ~2 s per channel pass on those (four stems of jaguar_vsco: 26 s of 77 s).
+    m = _fast_len(n + int(sr))
     f = np.fft.rfftfreq(m, 1.0 / sr)
     g = (10.0 ** (db_of_f(f) / 20.0)).astype(np.float32)
     return np.fft.irfft(np.fft.rfft(x, n=m, axis=0) * g[:, None], n=m, axis=0)[:n].astype(np.float32)

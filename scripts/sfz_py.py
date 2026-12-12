@@ -69,6 +69,12 @@ from pathlib import Path
 import numpy as np
 
 VERSION = '2.0'
+try:                                  # the Rust voice (musicgen_dsp_rs.sfz_voice_f32): same reads, IIR filters, no GIL
+    import musicgen_dsp_rs as _rs_mod
+    _RS = _rs_mod if hasattr(_rs_mod, 'sfz_voice_f32') and os.environ.get('MUSICGEN_SFZ_RUST', '1') != '0' else None
+except ImportError:
+    _RS = None
+
 _SAMPLE_CACHE = {}
 _CACHE_MAX = 8                       # loaded samples kept alive; one patch reuses a few
 _PATCH_CACHE = {}                    # (path, mtime, size) -> Patch
@@ -746,6 +752,10 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
 
     n_glide = int(round(glide_s * sr)) if (glide_cents and glide_s > 0 and not reg['reverse'] and not one_shot) else 0
     n_glide = min(n_glide, max(0, n_hold - 1))
+    if _RS is not None and opts.get('interp', 'cubic') == 'cubic' and not opts.get('python_voice'):
+        y = _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
+                             glide_cents, sample_s, sr, opts)
+        return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
     if n_glide > 0:
         # a per-sample playback rate, ramped from `glide_cents` off pitch to on pitch over the glide window, then the
         # ordinary constant rate: idx is the rate's running sum, so the glide is heard as a pitch slide, not a step.
@@ -823,7 +833,49 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     gl, gr = _pan_gains(reg['pan'])
     y[:, 0] *= np.float32(gl)
     y[:, 1] *= np.float32(gr)
+    return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
 
+
+def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
+                     glide_cents, sample_s, sr, opts):
+    """The audio half of `_render_voice` in Rust: read positions, envelope, cubic read, gain, filters, pan.
+
+    Bit-identical to the numpy path up to the filters; the filters run the biquad's difference equation instead of its
+    response in a padded FFT (the same filter without the circular wrap). `MUSICGEN_SFZ_RUST=0` or the play option
+    `python_voice` keeps the numpy voice."""
+    attack = _seconds(reg['attack'], sample_s) + max(0.0, reg['vel2attack']) * max(0.0, (127 - vel) / 127.0)
+    env = [_seconds(reg['delay'], sample_s), _seconds(reg['hold'], sample_s), attack,
+           _seconds(reg['decay'], sample_s), float(reg['sustain'])]
+    src = _antialiased((reg['sample'], ls, le) if looping else reg['sample'], data, fs, step)
+    vg = (max(0.0, float(vel)) / 127.0) ** (2.0 * max(0.0, reg['amp_veltrack']) / 100.0)
+    gain = vg * (reg['amplitude'] / 100.0) * (10.0 ** (reg['volume'] / 20.0))
+    bqs = []
+    if reg['cutoff'] and reg['cutoff'] > 0:
+        fc = reg['cutoff'] * 2.0 ** ((pitch - 60.0) * reg['fil_keytrack'] / 1200.0)
+        q = 0.7071 * 10.0 ** (reg['resonance'] / 20.0)
+        for _ in range(1 if reg['fil_type'].endswith('_1p') else 2):
+            ba = _biquad(reg['fil_type'], fc, q, sr)
+            if ba is None:
+                break
+            bqs.append(ba)
+    hp = sub_hp_hz(pitch, opts.get('sub_hp'))
+    if hp is not None:
+        for q in BUTTER4_Q:
+            ba = _biquad('hpf_2p', hp, q, sr)
+            if ba is not None:
+                bqs.append(ba)
+        _count('sub_hp')
+    biquads = [[float(b[0]), float(b[1]), float(b[2]), float(a[1]), float(a[2])] for b, a in bqs]
+    gl, gr = _pan_gains(reg['pan'])
+    end_fade = int(float(opts.get('sample_end_fade_s') or 0.0) * sr)
+    return _RS.sfz_voice_f32(np.ascontiguousarray(src, dtype=np.float32), int(start), int(stop), float(step),
+                             int(n_hold), int(n_rel), bool(looping), int(ls), int(le), bool(reg['reverse']),
+                             int(n_glide), float(glide_cents), env, float(sr), end_fade, np.float32(gain), biquads,
+                             [np.float32(gl), np.float32(gr)])
+
+
+def _voice_tail(y, reg, on_s, sr, dyn_level, level_curve):
+    """The relative dynamics curve over a rendered voice, shared by the numpy and the Rust voice."""
     # dynamics: a relative level curve over the note, unless the patch's own controller crossfade carries them
     if not level_curve:
         return y, float(on_s)
