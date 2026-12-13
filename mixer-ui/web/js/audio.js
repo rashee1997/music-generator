@@ -154,6 +154,7 @@ export class AudioEngine {
     this.playing = false; this.pos0 = 0; this.t0 = 0; this.mode = 'stems'; this.route = 'speakers';
     // the WASM headphone monitor: {key, ok} once the piece's decoder is loaded; the listener's turn in degrees
     this.wasmBinaural = null; this.rotation = { yaw: 0, pitch: 0, roll: 0 };
+    this.onHeadphones = null;          // called when headphoneState() changes (the Head menu redraws its status)
     // A project whose session takes seconds to build (a big band of parts, a long piece) leaves the page interactive
     // before its graph exists: `st.S` is set first, so Play used to start a transport against a half-built or absent
     // graph and the UI moved in silence. `ready` resolves only when the graph and the stems are in place.
@@ -233,8 +234,16 @@ export class AudioEngine {
           } else if (d.type === 'binaural-ready') {
             if (!this.wasm || this.wasm.node !== node) return;
             const ok = !!d.ok && this.wasmBinaural && this.wasmBinaural.key === d.key;
-            if (!ok) { if (!d.ok) this._notice('Headphone preview uses the browser HRTF: the decoder filters were refused'); return; }
+            if (!ok) {
+              if (!d.ok && this.wasmBinaural && this.wasmBinaural.key === d.key) {
+                this.wasmBinaural.error = `the engine refused the decoder filters (code ${d.code})`;
+                this._notice('Headphone preview uses the browser HRTF: the decoder filters were refused');
+                this._headChanged();
+              }
+              return;
+            }
             this.wasmBinaural.ok = true;
+            this._headChanged();
             if (this.route === 'headphones') this.rebuildAll();
           } else if (d.type === 'stem-error') {
             // the engine could not take this stem (memory): hand the part back to its Web Audio chain
@@ -914,7 +923,7 @@ export class AudioEngine {
     if (this.ctx && this.ctx.monitor) this.ctx.monitor.gain.setTargetAtTime(v, this.ctx.currentTime, 0.01);
   }
 
-  setRoute(route) { this.route = route; this._wasmMonitor(); this.rebuildAll(); }
+  setRoute(route) { this.route = route; this._wasmMonitor(); this.rebuildAll(); this._headChanged(); }
 
   // The listener's turn of the headphone field in degrees (immersive.rotation's convention: yaw +30 moves a source at
   // 30 deg to 60 deg). A head tracker passes the negative of the head's own turn, so the scene stays put.
@@ -941,11 +950,24 @@ export class AudioEngine {
       const meta = JSON.parse(res.headers.get('X-Filters') || '{}');
       const data = new Float32Array(await res.arrayBuffer());
       if (this.wasm !== w || !this.wasmBinaural || this.wasmBinaural.key !== key) return;
+      this.wasmBinaural.head = meta.head_set || null;
       w.node.port.postMessage({ type: 'binaural-filters', key, taps: meta.taps | 0, channels: meta.channels | 0, data }, [data.buffer]);
     } catch (e) {
       console.warn('headphone decoder unavailable, keeping the browser HRTF', e);
-      if (this.wasmBinaural && this.wasmBinaural.key === key) this.wasmBinaural = null;
+      if (this.wasmBinaural && this.wasmBinaural.key === key) this.wasmBinaural = { key, ok: false, error: String(e.message || e) };
+      this._headChanged();
     }
+  }
+
+  // What the headphone preview plays through: the piece's own decoder ('piece'), the browser panner while the
+  // decoder loads ('loading'), or the browser panner because it could not be had ('browser', with the reason).
+  _headChanged() { if (this.onHeadphones) { try { this.onHeadphones(this.headphoneState()); } catch (e) { console.warn(e); } } }
+
+  headphoneState() {
+    const b = this.wasmBinaural;
+    const decoder = !this.wasm ? 'browser' : b && b.ok ? 'piece' : b && !b.error ? 'loading' : 'browser';
+    return { route: this.route, decoder, head_set: (b && b.head) || null,
+      reason: !this.wasm ? 'the fast preview engine is off' : (b && b.error) || null, rotation: { ...this.rotation } };
   }
 
   rebuilding = false;

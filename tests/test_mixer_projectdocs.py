@@ -73,6 +73,37 @@ class ProjectDocs(unittest.TestCase):
         with self.assertRaises(ValueError):
             P.headphone_filters(self.pid, dict(order=5))
 
+    def test_sound_field_map_of_a_delivered_ambix(self):
+        import numpy as np
+        import soundfile as sf
+        import projectdocs as P
+        from spatial_hrtf import binaural
+        with self.assertRaises(ValueError):                      # nothing rendered yet
+            P.spatial_map(self.pid, {})
+        sr, az, el = 44100, -40.0, 20.0                          # engine azimuth: -40 is left of centre
+        rng = np.random.default_rng(3)
+        sig = rng.standard_normal(sr * 2).astype(np.float64)
+        y = binaural.gains(3, np.array([az]), np.array([el]))[0]         # orthonormal SH row (16,)
+        scale = np.concatenate([[np.sqrt(4 * np.pi / (2 * n + 1))] * (2 * n + 1) for n in range(4)])
+        field = (sig[:, None] * (y * scale)[None, :] * 0.05).astype(np.float32)   # to AmbiX SN3D
+        os.makedirs(os.path.join(self.pdir, 'out'))
+        sf.write(os.path.join(self.pdir, 'out', 'piece_ambix.wav'), field, sr, subtype='FLOAT')
+        sf.write(os.path.join(self.pdir, 'out', 'piece.wav'), field[:, :2], sr)       # stereo: not a field
+        doc = P.spatial_map(self.pid, dict(expect=[[az, el, 'lead']]))
+        self.assertEqual(doc['file'], 'piece_ambix.wav')
+        self.assertEqual([f['file'] for f in doc['files']], ['piece_ambix.wav'])
+        self.assertEqual(len(doc['maps_db']), len(doc['bands']))
+        row = doc['placed_vs_heard'][0]
+        self.assertEqual(row['label'], 'lead')
+        self.assertLessEqual(row['error_deg'], 10.0)
+        cache = os.path.join(self.pdir, 'analysis', 'spatial', 'piece_ambix.map.json')
+        self.assertTrue(os.path.isfile(cache))
+        again = P.spatial_map(self.pid, {})                     # served from the cache, without the comparison
+        self.assertEqual(again['bands'], doc['bands'])
+        self.assertEqual(again['placed_vs_heard'], [])
+        with self.assertRaises(ValueError):
+            P.spatial_map(self.pid, dict(file='../scores/x.wav'))
+
     def test_documents(self):
         import projectdocs as P
         kinds = {k['kind']: k for k in P.docs(self.pid)['kinds']}

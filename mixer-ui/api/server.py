@@ -83,6 +83,8 @@ Routes
   POST /api/project/<p>/spatial            {targets?: [names] | null, immersive?: {...}}: checked, then written
   POST /api/project/<p>/spatial/headphone-filters  {sr?, order?}: the piece's MagLS decoder for the page's headphone
                                            monitor, [2][(order+1)^2][taps] float32 (header X-Filters: shape, head set)
+  POST /api/project/<p>/spatial/map       {file?, expect?: [[az, el, label]]}: where an AmbiX deliverable in out/ puts its
+                                           sound, per band (scripts/spatial_map.py; cached in analysis/spatial/)
   GET  /api/project/<p>/docs               the direction documents, performance presets and metadata of the project
   GET  /api/project/<p>/doc?kind=&file=    one document and its engine check
   POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
@@ -670,6 +672,8 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'preview':
                 wav, meta = presetlib.preview(pid, body)
                 return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['spatial', 'map']:
+            return self._send(200, projectdocs.spatial_map(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['spatial', 'headphone-filters']:
             data, meta = projectdocs.headphone_filters(parts[2], body)
             return self._send(200, data, 'application/octet-stream',

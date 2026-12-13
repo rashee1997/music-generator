@@ -21,6 +21,8 @@ export default async function ({ window, wait, until }) {
     ['timeline.zoom', { factor: 2 }], ['timeline.fit', {}], ['timeline.show', { from_s: 2, to_s: 6 }],
     ['mix.ab', { hear: 'B' }], ['mix.ab', { hear: 'A' }], ['transport.metronome', { on: true }], ['transport.metronome', { on: false }],
     ['track.edit_notes', { track: t0 }],
+    ['monitor.rotate', { yaw: 30, pitch: -10 }], ['monitor.flip', { yaw: true }], ['monitor.flip', { yaw: false }], ['monitor.rotate', { yaw: 0, pitch: 0 }],
+    ['monitor.route', { route: 'headphones' }], ['monitor.route', { route: 'speakers' }],
     ['ui.click', { key: '#master' }], ['ui.read', { key: '#project' }],
   ];
   const noteTrack = tracks.find((t) => !t.audio);

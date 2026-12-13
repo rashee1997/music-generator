@@ -14,6 +14,7 @@ import { createRoomDesigner } from './roomdesigner.js';
 import { createAmbienceDesigner } from './ambdesigner.js';
 import { createStudio } from './studio.js';
 import { createProjectView } from './projectview.js';
+import { createHeadMonitor } from './headmonitor.js';
 import { createPresetsView } from './presetsview.js';
 import { createComposeView } from './composeview.js';
 import { openVersionManager } from './wiring/exporter.js';
@@ -1914,6 +1915,9 @@ async function main() {
     placeTake: (blob, filename) => placeTake(blob, filename),
   }));
   const projectView = createProjectView(Object.assign({}, stCb, {
+    // each placed part's direction, for the sound-field map's placed-versus-heard check
+    placements: () => (st.S ? st.S.tracks.map((t) => [t, valuesOf(t).spatial || {}]).filter(([, sp]) => sp.azimuth != null)
+      .map(([t, sp]) => [+sp.azimuth, +(sp.elevation || 0), t.name]) : []),
     onSaved: async (kind) => { if (kind === '__spatial__' || kind === 'performance') await openProjectQuiet(st.selected); },
   }));
   const presetsView = createPresetsView(Object.assign({}, stCb, {
@@ -2008,6 +2012,7 @@ async function main() {
   $('play').addEventListener('click', togglePlay);
   $('stop').addEventListener('click', () => { audio.stop(); $('play').textContent = '▶'; timeline.setTime(0); });
   $('route').addEventListener('change', (e) => audio.setRoute(e.target.value));
+  createHeadMonitor($('headmenu'), audio, { route: (r) => { $('route').value = r; audio.setRoute(r); } });
   $('ab').addEventListener('click', () => { st.ab = !st.ab; pathCache.clear(); audio.rebuildAll(); refreshMotion(true); scheduleMess(); renderPanel(); updateBar(); toast(st.ab ? 'Hearing the saved mix (B)' : 'Hearing your changes (A)'); });
   $('undo').addEventListener('click', undo); $('redo').addEventListener('click', redo);
   $('save').addEventListener('click', save); $('render').addEventListener('click', render);

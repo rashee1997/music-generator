@@ -325,7 +325,8 @@ Next: <one suggested change>.
   60 deg, diffuse tilt) and reported; `immersive.hrtf.symmetrise` removes a dummy head's 1.6 dB centre offset,
   `immersive.hrtf.covariance_constraint` restores its interaural coherence at a low order, and a part with
   `spatial.render: "direct"` goes straight through the head set. Field dynamics (`immersive.field_dynamics`) need an
-  AmbiX decode; `python scripts/spatial_map.py` checks where each source is heard.
+  AmbiX decode; `python scripts/spatial_map.py` checks where each source is heard (the mixer page draws the same map
+  under Project, Delivery & space, and its Head menu turns the headphone preview).
   `references/spatial/spatial-quality-audit.md` holds the measurements behind each of those defaults.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
 - Each part is mixed for the sample it is: `sf2_dry` (family laws, `dynamic_tilt`, full room send - unchanged) or `recorded_wet` (a recorded hall/chamber library: send and stereo-room taps x `1 - input_dryness`, a 300 Hz-6 kHz reflection band, the baked tail gated, the synthetic one-layer laws skipped, stereo kept as a pair). Detection is per track (`scripts/part_profile.py`), the numbers are the `recorded_wet` section of `references/data/mix_defaults.json`, and the render logs `[mix] project mode sf2|vsco|hybrid`. Override a part with `library_profile` / `input_dryness` only on evidence.

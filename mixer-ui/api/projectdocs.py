@@ -164,6 +164,57 @@ def binaural_sr():
     return int(binaural.SR)
 
 
+def _fields(pdir):
+    """The ambisonic files a render delivered (out/*.wav with (order + 1)^2 channels, order 1 or more), newest first."""
+    import soundfile as sf
+    found = []
+    for path in glob.glob(os.path.join(pdir, 'out', '*.wav')):
+        try:
+            info = sf.info(path)
+        except RuntimeError:
+            continue
+        n = int(info.channels)
+        if n >= 4 and int(round(n ** 0.5)) ** 2 == n:
+            found.append((os.path.getmtime(path), os.path.basename(path), n, float(info.duration)))
+    return [dict(file=f, channels=n, seconds=round(d, 2)) for _t, f, n, d in sorted(found, reverse=True)]
+
+
+def spatial_map(pid, body):
+    """{file?, expect?: [[az, el, label], ...]} -> where a delivered AmbiX field puts its sound (scripts/spatial_map.py).
+
+    `file` is one of the project's ambisonic deliverables in out/ (the newest when left out). The analysis is cached in
+    analysis/spatial/ by the file's size and time, so asking again is instant; `expect` (the page sends each part's
+    placed direction) is compared with the heard peaks on every call."""
+    import spatial_map as sm
+    pdir = project_dir(pid)
+    files = _fields(pdir)
+    if not files:
+        raise ValueError('no ambisonic file in out/: render with the "ambix" deliverable first (Project, Delivery & space)')
+    name = body.get('file') or files[0]['file']
+    if name not in {f['file'] for f in files}:
+        raise ValueError(f'"{name}" is not an ambisonic file in out/')
+    path = os.path.join(pdir, 'out', name)
+    st = os.stat(path)
+    tag = f'{st.st_size}:{int(st.st_mtime)}:{sm.MAX_ORDER}:{sm.GRID_STEP_DEG:g}'
+    cache = os.path.join(pdir, 'analysis', 'spatial', os.path.splitext(name)[0] + '.map.json')
+    doc = _load_json(cache, None) if os.path.isfile(cache) else None
+    if not doc or doc.get('tag') != tag:
+        import soundfile as sf
+        data, sr = sf.read(path, always_2d=True, dtype='float32')
+        doc = sm.to_json(sm.analyse(sm.from_ambix(data), sr))
+        doc['tag'] = tag
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        _write_json(cache, doc)
+    expects = []
+    for row in body.get('expect') or []:
+        if not isinstance(row, (list, tuple)) or len(row) < 2:
+            raise ValueError('expect: a list of [azimuth, elevation, label]')
+        expects.append((float(row[0]), float(row[1]), str(row[2]) if len(row) > 2 else f'{row[0]},{row[1]}'))
+    out = {k: v for k, v in doc.items() if k != 'tag'}
+    out.update(file=name, files=files, placed_vs_heard=sm.compare(doc, expects) if expects else [])
+    return out
+
+
 def spatial_save(pid, body):
     """body: {targets: [names] | null (the default list), immersive: the whole block as the page shows it}."""
     import mix_schema as ms
