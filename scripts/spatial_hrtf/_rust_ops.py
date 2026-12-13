@@ -523,3 +523,61 @@ def sh_real_n3d(order, azi, zen):
         return _ext.sh_real_n3d(int(order), azi, zen)
     except Exception as err:
         return _fell_back('sh_real_n3d', err)
+
+
+# --- virtual ear (ear_model.EarModel._chunk) ------------------------------------------------------------------
+
+def ear_cascade_f64(y, b, a, z):
+    """The CAR cascade over one chunk: `tap (n, T)` float32, `z (n, 2)` updated in place; or None."""
+    if not have('ear_cascade_f64'):
+        return None
+    try:
+        return _ext.ear_cascade_f64(np.ascontiguousarray(y, dtype=np.float64), b, a, z)
+    except Exception as err:
+        return _fell_back('ear_cascade_f64', err)
+
+
+def ear_hair_cell_f64(tap, gain, block, decimate, agc_up, thr, sat, c0, ad_fast, ad_slow, ihc_sos, aa_sos,
+                      last_gain, z_ihc, z_fast, z_slow, z_aa):
+    """Gain upsampling, hair cell, adaptation and decimation of every channel: `(nap, depth)` float32 `(n, T / decimate)`,
+    the five state arrays updated in place; or None."""
+    if not have('ear_hair_cell_f64'):
+        return None
+    try:
+        return _ext.ear_hair_cell_f64(np.ascontiguousarray(tap, dtype=np.float32),
+                                      np.ascontiguousarray(gain, dtype=np.float64), int(block), int(decimate),
+                                      float(agc_up), float(thr), float(sat), float(c0), float(ad_fast), float(ad_slow),
+                                      np.ascontiguousarray(ihc_sos, dtype=np.float64),
+                                      np.ascontiguousarray(aa_sos, dtype=np.float64),
+                                      last_gain, z_ihc, z_fast, z_slow, z_aa)
+    except Exception as err:
+        return _fell_back('ear_hair_cell_f64', err)
+
+
+# --- QA gate (quality_gate.masking_rows, quality_gate._band_frames) -----------------------------------------
+
+def band_mean_square_f64(x, sos_bank, win):
+    """`(bands, len(x) // win)` mean squares of `sosfilt(sos, x)` per whole window, one row per SOS table; or None.
+    `sos_bank` is a list of `(sections, 6)` tables with the same number of sections."""
+    if not have('band_mean_square_f64'):
+        return None
+    try:
+        bank = np.ascontiguousarray([np.asarray(s, dtype=np.float64).reshape(-1) for s in sos_bank], dtype=np.float64)
+        return _ext.band_mean_square_f64(np.ascontiguousarray(x, dtype=np.float64).reshape(-1), bank, int(win))
+    except Exception as err:
+        return _fell_back('band_mean_square_f64', err)
+
+
+# --- dynamics (dsp._follow_rows) -------------------------------------------------------------------------------
+
+def follow_rows_f64(c, attack, release):
+    """`dsp._follow_rows` on a `(blocks, channels)` control array with its two coefficients, or None."""
+    if not have('follow_rows_f64'):
+        return None
+    try:
+        c = np.asarray(c)
+        if c.ndim != 2:
+            return None
+        return _ext.follow_rows_f64(np.ascontiguousarray(c, dtype=np.float64), float(attack), float(release))
+    except Exception as err:
+        return _fell_back('follow_rows_f64', err)

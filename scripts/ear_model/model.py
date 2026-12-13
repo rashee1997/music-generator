@@ -32,6 +32,7 @@ from scipy.signal import butter, firwin2, lfilter, lfilter_zi, resample_poly, so
 
 import auditory
 import presets
+from spatial_hrtf import _rust_ops
 
 
 def params(name='model'):
@@ -76,6 +77,8 @@ class EarModel:
             b = [1.0, -2.0 * rz * math.cos(thz), rz * rz]
             a = [1.0, -2.0 * r * math.cos(th), r * r]
             self.car.append((_unit_dc(b, a), np.asarray(a, dtype=np.float64)))
+        self.car_b = np.ascontiguousarray([b for b, _ in self.car], dtype=np.float64)
+        self.car_a = np.ascontiguousarray([a for _, a in self.car], dtype=np.float64)
         g = p['agc']
         self.agc_a = math.exp(-1.0 / (float(g['tau_ms']) * 1e-3 * rate / self.block))        # per block
         self.agc_up = math.exp(-1.0 / self.block)                                             # gain upsampling, per sample
@@ -123,12 +126,8 @@ class EarModel:
     def _chunk(self, x):
         T, n, B = len(x), self.n, self.block
         y, self.z_me = lfilter(self.me_taps, [1.0], x.astype(np.float64), zi=self.z_me)
-        tap = np.empty((n, T), dtype=np.float32)
-        for k, (b, a) in enumerate(self.car):
-            prev = y
-            y, self.z_car[k] = lfilter(b, a, prev, zi=self.z_car[k])
-            tap[k] = prev - y          # the stage's input minus its output: a band-pass at the stage, no low-frequency tail
-        del y, prev
+        tap = self._cascade(y)
+        del y
         # block-rate level, smoothed in time, spread over neighbouring channels
         nb = T // B
         blocks = tap.reshape(n, nb, B)
@@ -141,12 +140,15 @@ class EarModel:
         env = s[0] * pad[:-2] + s[1] * pad[1:-1] + s[2] * pad[2:]
         gain = np.minimum(1.0, (np.maximum(env, self.knee) / self.knee) ** (self.slope - 1.0))
         gain = np.maximum(gain, self.min_gain)
-        nap = np.empty((n, T // self.decimate), dtype=np.float32)
-        depth = np.empty_like(nap)
         sat = float(self.p['ihc']['sat'])
         thr = float(self.p['ihc'].get('threshold', 0.0))
         c0 = float(self.p['adapt']['c'])
         D = self.decimate
+        out = self._hair_cell_rust(tap, gain, thr, sat, c0)
+        if out is not None:
+            return out
+        nap = np.empty((n, T // self.decimate), dtype=np.float32)
+        depth = np.empty_like(nap)
         for c in range(n):
             g = np.repeat(gain[c], B)
             g, _ = lfilter([1.0 - self.agc_up], [1.0, -self.agc_up], g, zi=[self.last_gain[c] * self.agc_up])
@@ -165,6 +167,40 @@ class EarModel:
             nap[c] = v[D - 1::D]
             depth[c] = d[D - 1::D]
         return nap, depth
+
+    def _cascade(self, y):
+        """Channel k = input of stage k minus its output: a band-pass at the stage, no low-frequency tail."""
+        z = np.ascontiguousarray(self.z_car, dtype=np.float64)
+        tap = _rust_ops.ear_cascade_f64(y, self.car_b, self.car_a, z)
+        if tap is not None:
+            self.z_car = list(z)
+            return tap
+        tap = np.empty((self.n, len(y)), dtype=np.float32)
+        for k, (b, a) in enumerate(self.car):
+            prev = y
+            y, self.z_car[k] = lfilter(b, a, prev, zi=self.z_car[k])
+            tap[k] = prev - y
+        return tap
+
+    def _hair_cell_rust(self, tap, gain, thr, sat, c0):
+        """The per-channel loop of `_chunk` in one Rust call (same arithmetic, channels in parallel), or None."""
+        if not _rust_ops.have('ear_hair_cell_f64'):
+            return None
+        n = self.n
+        z_ihc = np.ascontiguousarray(self.z_ihc, dtype=np.float64).reshape(n, -1)
+        z_aa = np.ascontiguousarray(self.z_aa, dtype=np.float64).reshape(n, -1)
+        last_gain = np.ascontiguousarray(self.last_gain, dtype=np.float64)
+        z_fast = np.ascontiguousarray(self.z_fast, dtype=np.float64)
+        z_slow = np.ascontiguousarray(self.z_slow, dtype=np.float64)
+        out = _rust_ops.ear_hair_cell_f64(tap, gain, self.block, self.decimate, self.agc_up, thr, sat, c0,
+                                          self.ad_fast, self.ad_slow, self.ihc_sos, self.aa_sos,
+                                          last_gain, z_ihc, z_fast, z_slow, z_aa)
+        if out is None:
+            return None
+        self.last_gain, self.z_fast, self.z_slow = last_gain, z_fast, z_slow
+        self.z_ihc = list(z_ihc.reshape(n, -1, 2))
+        self.z_aa = list(z_aa.reshape(n, -1, 2))
+        return out
 
     @staticmethod
     def _ema(v, a, z):
