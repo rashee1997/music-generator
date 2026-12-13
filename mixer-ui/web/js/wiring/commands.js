@@ -13,7 +13,7 @@ import { RANGES, SHAPES } from '../automation.js';
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
 const TRACK = { track: { type: 'string', desc: 'part name; the selected part when left out' } };
-const DOCK_TABS = ['editor', 'mixer', 'fx', 'spectrum', 'picture', 'spotting'];
+const DOCK_TABS = ['browser', 'editor', 'mixer', 'fx', 'spectrum', 'picture', 'spotting'];
 const STUDIO = ['presets', 'compose', 'room', 'ambience', 'instrument', 'vocal', 'sfx', 'project'];
 
 export function installCommands(x) {
@@ -213,6 +213,26 @@ export function installCommands(x) {
   } });
 
   // ---------------------------------------------------------------------------------------------- sound effects
+  // ---------------------------------------------------------------- the Browser: sounds to put on the timeline
+  const br = () => { const b = x.browser && x.browser(); if (!b) throw new Error('the Browser is not ready'); return b; };
+  command('browser.list', { title: 'The sounds and effects the Browser offers (after any search and group)', group: 'browser',
+    args: { search: { type: 'string', desc: 'words to filter by (name, folder, kind)' }, group: { type: 'string', desc: 'all, generated, sfx, ambience, sounds, custom, rendered or presets' } },
+    run: async (a) => { need(); const b = br(); await b.load(); if (a.group !== undefined) b.group(a.group); if (a.search !== undefined) b.search(a.search); return { groups: b.groups(), items: b.list() }; } });
+  command('browser.refresh', { title: 'Read the project\'s sounds again', group: 'browser', run: async () => { need(); const b = br(); b.forget(); await b.load(true); return { items: b.list().length }; } });
+  command('browser.audition', { title: 'Hear a sound from the Browser (again to stop)', group: 'browser',
+    args: { file: { type: 'string', required: true, desc: 'its project path, as browser.list gives it' } },
+    run: async (a) => { need(); const b = br(); await b.load(); return { playing: b.audition(a.file) ? a.file : null }; } });
+  command('browser.stop', { title: 'Stop hearing a sound from the Browser', group: 'browser', run: () => { br().stop(); return { playing: null }; } });
+  command('browser.place', { title: 'Put a sound from the Browser on the timeline (a file as a recorded part, an SFX preset as one hit)', group: 'browser', danger: true,
+    args: Object.assign({ file: { type: 'string', desc: 'a file from browser.list' }, sfx: { type: 'string', desc: 'an SFX preset name' },
+      source: { type: 'string', desc: 'where the file comes from, when it does not say' }, licence: { type: 'string', desc: 'its licence, when it does not say' },
+      name: { type: 'string', desc: 'the new part\'s name' }, role: { type: 'string', desc: 'the new part\'s role (default fx)' } }, AT),
+    run: async (a) => {
+      need(); if (!a.file === !a.sfx) throw new Error('give a file or an sfx preset, one of the two');
+      const s = secOf(a, audio.position());
+      const r = await br().place({ file: a.file, sfx: a.sfx, sec: s, source: a.source, licence: a.licence, name: a.name, role: a.role });
+      return Object.assign({ placed: a.file || a.sfx, track: r && r.track }, where(s));
+    } });
   command('sfx.place', { title: 'Place a sound effect on the timeline (into a part that plays it, or a new effects part)', danger: true,
     args: Object.assign({ name: { type: 'string', required: true, desc: 'the effect\'s name in the SFX catalogue' }, length_s: { type: 'number' }, into: { type: 'string', desc: 'an effects part to add the hit to' } }, AT), run: async (a) => {
       need(); const s = secOf(a, audio.position());

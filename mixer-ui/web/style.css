@@ -1104,3 +1104,32 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 #stripname { text-transform: none; letter-spacing: 0; font-weight: 500; }
 /* the mode pill fills while the stems stream in (app.js streamStems) */
 #mode.loading { color: var(--text); background: linear-gradient(90deg, var(--sel) var(--p, 0%), var(--panel2) var(--p, 0%)); border-color: var(--line2); }
+
+/* ---------------------------------------------------------------- the Browser tab (browser.js) */
+#dock-browser { display: flex; flex-direction: column; min-height: 0; }
+#dock-browser[hidden] { display: none; }
+.br-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.br-search { flex: 0 1 240px; min-width: 140px; height: var(--h); }
+.br-groups { flex-wrap: wrap; }
+.br-groups button { height: var(--h-sm); padding: 0 8px; font-size: var(--fs-xs); }
+.br-count { white-space: nowrap; }
+.br-list { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 2px 0 8px; outline: none; }
+.br-list:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
+.br-head { position: sticky; top: 0; z-index: 1; padding: 6px 10px 3px; background: var(--panel); color: var(--sub);
+  font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); }
+.br-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
+  height: 32px; padding: 0 8px 0 6px; border-bottom: 1px solid var(--line); cursor: grab; user-select: none; }
+.br-row:hover { background: var(--hover); }
+.br-row.cur { background: var(--sel); }
+.br-row.playing .br-play { color: var(--accent-text); border-color: var(--accent); }
+.br-row:active { cursor: grabbing; }
+.br-play { width: 24px; height: 24px; padding: 0; line-height: 1; font-size: 11px; }
+.br-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.br-name > span:first-child { overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.br-name .sub { overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs); }
+.br-len { color: var(--sub); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.br-add { height: var(--h-sm); padding: 0 10px; opacity: 0; }
+.br-row:hover .br-add, .br-row.cur .br-add, .br-add:focus-visible { opacity: 1; }
+.br-empty { padding: 18px 12px; color: var(--sub); }
+@media (pointer: coarse) { .br-add { opacity: 1; } .br-row { height: 40px; } }
+@media (max-width: 640px) { .br-name .sub { display: none; } .br-search { flex-basis: 100%; } }

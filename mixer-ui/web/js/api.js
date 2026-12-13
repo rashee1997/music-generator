@@ -97,6 +97,18 @@ export const api = {
       return ab;
     },
   },
+  sounds: {                                        // the Browser's Sounds: the project's WAVs, heard and placed (sounds.py)
+    list: (id) => call('GET', `/api/project/${id}/sounds`),
+    url: (id, file) => base + `/api/project/${id}/sounds/audio?${new URLSearchParams({ file })}`,
+    place: (id, body) => call('POST', `/api/project/${id}/sounds/place`, body),
+    async keep(id, blob, q) {                      // a take made on the page, kept at sounds/generated/ (raw WAV body)
+      const qs = new URLSearchParams(q).toString();
+      const res = await fetch(base + `/api/project/${id}/sounds/keep?${qs}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || res.statusText);
+      return j;
+    },
+  },
   spatial: (id) => call('GET', `/api/project/${id}/spatial`),
   spatialSave: (id, body) => call('POST', `/api/project/${id}/spatial`, body),
   docs: (id) => call('GET', `/api/project/${id}/docs`),

@@ -29,7 +29,7 @@ export function createSfxDesigner(cb) {
   const left = h('div', { class: 'rd-left' }), mid = h('div', { class: 'rd-mid' }), right = h('div', { class: 'rd-right' });
   el.append(left, mid, right);
   let cat = null, pid = null, cur = null, P = null, saved = null, name = '', fresh = false, problems = [];
-  let live = true, take = 1, buf = null, meta = null, busy = false, err = '', playing = null, abort = null, tLive = null, tCheck = null, seq = 0;
+  let live = true, take = 1, buf = null, meta = null, busy = false, err = '', playing = null, abort = null, tLive = null, tCheck = null, seq = 0, lastWav = null;
 
   const view = {
     el, label: 'SFX', noun: 'Effect', hint: 'One-hit effects: a physical scene, a model, a spec or a recipe, heard as the score plays it',
@@ -119,7 +119,7 @@ export function createSfxDesigner(cb) {
     busy = true; err = ''; drawRight();
     try {
       const wav = await api.sfx.render(pid, { preset: P, name, seed: take }, abort.signal);
-      meta = wav.meta; buf = await cb.ctx().decodeAudioData(wav);
+      meta = wav.meta; lastWav = wav.slice(0); buf = await cb.ctx().decodeAudioData(wav);
       busy = false; drawRight(); play();
     } catch (e) { if (e.name !== 'AbortError') { busy = false; err = e.message; drawRight(); } }
   }
@@ -360,9 +360,16 @@ export function createSfxDesigner(cb) {
         : h('div', { class: 'note ok' }, '✓ presets.py validate finds nothing wrong with it.'),
       h('div', { class: 'panelhead' }, 'Use it'),
       h('button', { class: 'primary', disabled: !cb.placeAt || undefined, title: 'A new effects part with one hit of this effect at the playhead (save first)', onclick: place }, '＋ Place at the playhead'),
-      h('div', { class: 'note' }, 'An effects part renders as its own stem, and every hit of it as a component (stems/components/<part>__hitNN.wav). Hits are moved on the timeline\'s SFX lane.')];
+      h('button', { disabled: !(cb.placeTake && lastWav && buf) || undefined, title: 'Keep this exact take as a WAV (sounds/generated/) and put it on the timeline at the playhead as audio', onclick: placeTake }, '＋ Put this take on the timeline'),
+      h('div', { class: 'note' }, 'Place adds an effects part that renders the effect again with the mix. Put this take keeps the take you hear as a WAV, so it sounds the same every time, and it stays in the Browser.')];
     right.replaceChildren(...kids);
     drawPlay();
+  }
+
+  async function placeTake() {
+    if (!lastWav || !cb.placeTake) return;
+    const fn = `${(name || cur || 'take').replace(/[^a-z0-9_]+/gi, '_')}_take${take}.wav`;
+    await cb.placeTake(new Blob([lastWav], { type: 'audio/wav' }), fn);
   }
 
   async function place() {

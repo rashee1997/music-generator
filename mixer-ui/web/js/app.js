@@ -42,6 +42,7 @@ import { installCommands } from './wiring/commands.js';
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
 import { createPanels } from './panels.js';
+import { createBrowser } from './browser.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
@@ -752,6 +753,7 @@ async function openProject(pid, score) {
     timeline.fit();
     if (film && pid !== prevPid) film.load(pid);   // the picture: its own fetch, the mix does not wait for it
     if (spotting && pid !== prevPid) spotting.load(pid);
+    refreshBrowser();
     computeMess(); select(null); updateBar();
     $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${rigLayout() ? ` · on ${rigLayout().label} (${rigLayout().name})` : ''}`;
     const sc = $('score'), list = S.scores || [];
@@ -937,6 +939,13 @@ async function openProjectQuiet(keep) {
   drawSpeakers();
   refreshMotion(true);
   computeMess(); select(S.tracks.find((t) => t.name === keep) || null); updateBar();
+  refreshBrowser();
+}
+// the Browser's list is read again after the project changes (a render writes stems, a place adds a recorded part)
+function refreshBrowser() {
+  if (!browser) return;
+  browser.forget();
+  if (view.dock && view.tab === 'browser') browser.load(); else browser.paint();
 }
 
 async function render() {
@@ -1044,7 +1053,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null;
+let panels = null, browser = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1066,6 +1075,7 @@ function showDock(tab) {
   if (fxPanel) { if (tab === 'fx' && st.S) fxPanel.show(); else fxPanel.hide(); }
   if (tab === 'picture' && lanes) requestAnimationFrame(() => lanes.draw());
   if (tab === 'spotting' && spotting) requestAnimationFrame(() => spotting.draw());
+  if (tab === 'browser' && browser) browser.load();
   if (panels) panels.sync();
 }
 
@@ -1099,6 +1109,15 @@ async function placeSfx(sfx, sec, lenS, into) {
     await openProjectQuiet(r.part);
     toast(`${r.part}: a new effects part with one ${sfx} hit. ${r.note}`);
   } catch (e) { toast(e.message, true); }
+}
+// A take heard in a designer, kept as a WAV at sounds/generated/ and put on the timeline at the playhead as audio.
+async function placeTake(blob, filename) {
+  if (!st.pid) return null;
+  try {
+    const k = await api.sounds.keep(st.pid, blob, { filename });
+    if (studio && studio.close) studio.close();
+    return await browser.place({ file: k.file, sec: audio.position() });
+  } catch (e) { toast(e.message, true); return null; }
 }
 async function sfxAddDialog(sec) {
   if (!st.S) return;
@@ -1344,6 +1363,14 @@ async function main() {
     onCuesChanged: () => loadProjects(st.pid),
     onSaved: () => film && film.load(st.pid),
   });
+  browser = createBrowser($('dock-browser'), {
+    pid: () => st.pid, session: () => st.S, clock: () => clock, position: () => audio.position(),
+    placeSfx: (n, sec, len) => placeSfx(n, sec, len),
+    importFile: () => $('audiofile').click(),
+    openDesigner: (kind, name) => studio && studio.open(kind, name ? { from: name } : {}),
+    reload: (keep) => openProjectQuiet(keep),
+    stopMain: () => { if (audio.playing) togglePlay(); },
+  });
   timeline = createTimeline($('timeline'), {
     onSeek: (t, o) => scrubTo(t, o),
     onView: (v, gut) => lanes && lanes.onView(v, gut),
@@ -1357,6 +1384,7 @@ async function main() {
     onLaneEdit: (t, idx, kind, ds, copy) => { const r = laneTransform(t, idx, kind, ds, copy); setNotes(t, r.arr, copy ? 'copied' : kind === 'move' ? 'moved' : 'trimmed'); return { name: t.name, idx: r.sel }; },
     onLaneDelete: (t, idx) => setNotes(t, notesBeats(t).filter((_, i) => !idx.has(i)), `deleted ${idx.size}`),
     onDropFile: (f, at) => addRecording(f, at),
+    onDropSound: (snd, at) => browser && browser.drop(snd, at),
     onHover: (t) => { st.hover = t ? t.name : null; updateFocus(); },
     onSelect: (t) => t && select(t),
     onMute: toggleMute,
@@ -1447,6 +1475,7 @@ async function main() {
   const sfxDesigner = createSfxDesigner(Object.assign({}, stCb, {
     onSaved: async (n) => { if (st.S && st.S.tracks.some((t) => t.instrument === `sfx:${n}`)) await openProjectQuiet(st.selected); },
     placeAt: (n, len) => { studio.close && studio.close(); placeSfx(n, audio.position(), len); },
+    placeTake: (blob, filename) => placeTake(blob, filename),
   }));
   const projectView = createProjectView(Object.assign({}, stCb, {
     onSaved: async (kind) => { if (kind === '__spatial__' || kind === 'performance') await openProjectQuiet(st.selected); },
@@ -1680,7 +1709,7 @@ async function main() {
   window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   // every action above as a named command (control.js), for the page tests, the console and AI panels
   installCommands({
-    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio,
+    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
     togglePlay, scrubTo, save, render, undo, redo, openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,

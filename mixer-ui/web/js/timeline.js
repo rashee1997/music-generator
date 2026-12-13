@@ -16,7 +16,8 @@
 // snap (Alt copies), a recorded clip's edges trim it, an empty drag selects the notes in a time range, Del removes,
 // double-click opens the part in the Editor. With Pan (the hand) a drag scrolls in time. Ctrl/Alt + wheel = zoom,
 // Shift + wheel = scroll in time, plain wheel over the lanes = scroll the parts. An audio file dropped on a lane or the
-// empty space below becomes a recorded part starting where it was dropped; a MIDI file opens the import (transfer.js).
+// empty space below becomes a recorded part starting where it was dropped; a MIDI file opens the import (transfer.js);
+// a sound dragged from the Browser lands where it is dropped (browser.js).
 // SFX lane: drag a hit to move it (the part's notes, the same edit as a lane), Del removes it, double-click a hit opens
 // its effect in the SFX designer, double-click empty space places a hit there. FX lane: drag a span to move it, its
 // edges to retime it (the part's own mix chain; an effect that comes from a preset is drawn dashed and is changed in
@@ -752,7 +753,8 @@ export function createTimeline(wrap, cb) {
   // ------------------------------------------------------------------ dropping a recorded part
   let dropAt = null;
   root.addEventListener('dragover', (ev) => {
-    if (!ev.dataTransfer || ![...ev.dataTransfer.types].includes('Files')) return;
+    const types = ev.dataTransfer ? [...ev.dataTransfer.types] : [];
+    if (!types.includes('Files') && !types.includes('application/x-mixer-sound')) return;
     ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy';
     const r = lanes.getBoundingClientRect();
     dropAt = { s: Math.max(0, snapS(T(ev.clientX - r.left))) }; drawLanes();
@@ -762,7 +764,10 @@ export function createTimeline(wrap, cb) {
     ev.preventDefault();
     const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0], at = dropAt ? dropAt.s : now;
     dropAt = null; drawLanes();
-    if (f && cb.onDropFile) cb.onDropFile(f, at);
+    let sound = null;                                          // a row dragged from the Browser (browser.js)
+    try { sound = JSON.parse((ev.dataTransfer && ev.dataTransfer.getData('application/x-mixer-sound')) || 'null'); } catch { sound = null; }
+    if (sound && cb.onDropSound) cb.onDropSound(sound, at);
+    else if (f && cb.onDropFile) cb.onDropFile(f, at);
   });
 
   function drawBot() {

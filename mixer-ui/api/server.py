@@ -81,6 +81,10 @@ Routes
   POST /api/project/<p>/sfx/place          {sfx, at_beats, d_beats?, v?, name?}: a new effects part with that hit
   POST /api/project/<p>/sfx/upload?effect=&filename=&source=&licence=   a WAV for a recorded effect (raw body), kept at
                                            sounds/sfx/<effect>/ (sfxdesign.upload)
+  GET  /api/project/<p>/sounds             the Browser's Sounds: every WAV under sounds/ and stems/ (sounds.py)
+  GET  /api/project/<p>/sounds/audio?file= one of them, to hear it
+  POST /api/project/<p>/sounds/place       {file, at_beats, name?, role?, source?, licence?}: a recorded part playing it
+  POST /api/project/<p>/sounds/keep?filename=&source=&licence=   a take made on the page (raw body), at sounds/generated/
   GET  /api/project/<p>/presets            every preset kind, its presets and where each comes from (presetlib.py)
   GET  /api/project/<p>/preset?kind=&name= one preset merged, its origin and its check
   POST /api/project/<p>/preset/check       {kind, name, preset}: presets.preset_problems as the project would merge it
@@ -138,6 +142,7 @@ import layouts  # noqa: E402
 import uploads  # noqa: E402
 import presetlib  # noqa: E402
 import sfxdesign  # noqa: E402
+import sounds  # noqa: E402
 import projectdocs  # noqa: E402
 import transfer  # noqa: E402
 import projects  # noqa: E402
@@ -387,6 +392,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._locked(parts[2], self._sfx_upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['ambience', 'upload']:
             return self._guard(lambda: self._locked(parts[2], self._amb_upload))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sounds', 'keep']:
+            return self._guard(lambda: self._locked(parts[2], self._keep_take))
         if parts[:2] == ['api', 'ui']:
             return self._guard(lambda: self._send(200, uibridge.post(parts[2:], self._body())))
         self._guard(lambda: self._post_locked(parts))
@@ -423,6 +430,13 @@ class Handler(BaseHTTPRequestHandler):
         data = self.rfile.read(n) if n else b''
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, ambience.upload(pid, data, q))
+
+    def _keep_take(self, pid):
+        """A take made on the page (raw WAV body) kept at sounds/generated/ (sounds.keep)."""
+        n = self._length(sfxdesign.MAX_UPLOAD)
+        data = self.rfile.read(n) if n else b''
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        return self._send(200, sounds.keep(pid, data, q))
 
     def _midi_in(self, pid):
         """A MIDI file as the raw request body (transfer.midi_inspect); its file name in ?filename=."""
@@ -513,6 +527,10 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(cd) if os.path.isdir(cd) else []):
                     return self._send(404, {'error': 'no such component'})
                 return self._file(os.path.join(cd, parts[4]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'sounds':
+                return self._send(200, sounds.listing(parts[2]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sounds', 'audio']:
+                return self._send(200, sounds.audio(parts[2], (q.get('file') or [''])[0]), 'audio/wav')
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sfx', 'catalog']:
                 return self._send(200, sfxdesign.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('presets', 'preset'):
@@ -607,6 +625,9 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'films', 'new']:
             res = transfer.new_film(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if parts[:2] == ['api', 'project'] and parts[3:] == ['sounds', 'place']:
+            res = sounds.place(parts[2], body)
+            return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'sfx':
             pid, act = parts[2], parts[4]
             if act == 'render':

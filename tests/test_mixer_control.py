@@ -93,8 +93,11 @@ class Page(unittest.TestCase):
     def tearDownClass(cls):
         cls.proc.terminate(); cls.proc.wait(10)
 
+    def pid(self):
+        return next((p['id'] for p in self.projects if os.path.basename(p.get('path') or p.get('dir') or '') == 'redline_apex'), self.projects[0]['id'])
+
     def boot(self, checks=None):
-        pid = next((p['id'] for p in self.projects if os.path.basename(p.get('dir') or '') == 'redline_apex'), self.projects[0]['id'])
+        pid = self.pid()
         env = dict(os.environ, MIXER_SHIM_HTML=os.path.join(ROOT, 'mixer-ui', 'web', 'index.html'), MIXER_SHIM_BASE=self.base)
         args = ['node', '--import', './tests/js/dom_shim.mjs', 'tests/js/boot_page.mjs', 'mixer-ui/web', pid] + ([checks] if checks else [])
         out = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True, timeout=180).stdout
@@ -117,11 +120,42 @@ class Page(unittest.TestCase):
 
     def test_panels_open_on_call(self):
         r = self.boot('tests/js/checks_panels.mjs')['results']
-        self.assertEqual(len(r['toggles']), 6)
+        self.assertEqual(len(r['toggles']), 7)
         self.assertGreaterEqual(r['closes'], 4)
         self.assertEqual(r['afterMixer'], dict(dock=True, tab='mixer'))
         self.assertFalse(r['afterSameTab'])         # the open tab clicked again closes the bottom panel
         self.assertFalse(r['afterClose'])
+
+    def test_browser_lists_and_places(self):
+        d = os.path.join(ROOT, 'projects', 'redline_apex', 'sounds')
+        made = [os.path.join(d, 'generated', 'zz_test_take.wav'), os.path.join(d, 'sfx', 'zz_test', 'zz_boom.wav')]
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from test_mixer_sounds import wav_bytes
+        for m in made:
+            os.makedirs(os.path.dirname(m), exist_ok=True)
+            with open(m, 'wb') as f:
+                f.write(wav_bytes())
+        try:
+            r = self.boot('tests/js/checks_browser.mjs')['results']
+        finally:
+            for m in made:
+                os.remove(m)
+            for x in (os.path.join(d, 'sfx', 'zz_test'), os.path.join(d, 'sfx'), os.path.join(d, 'generated'), d):
+                try:
+                    os.rmdir(x)                          # only folders this test left empty
+                except OSError:
+                    pass
+        self.assertTrue(r['toggle'])
+        self.assertEqual(r['open'], dict(dock=True, tab='browser'))
+        self.assertIn('sounds/generated/zz_test_take.wav', r['listed'])
+        self.assertGreaterEqual(r['rows'], 2)
+        self.assertTrue(any(g.startswith('Generated takes') for g in r['groups']), r['groups'])
+        self.assertEqual(r['filtered'], 0)
+        self.assertIn('Nothing matches', r['emptyText'])
+        self.assertGreaterEqual(r['cleared'], 2)
+        self.assertIn('one of the two', r['both'])
+        self.assertIn('licence', r['unlicensed'])
+        self.assertFalse(r['closed'])
 
 
 if __name__ == '__main__':
