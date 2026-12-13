@@ -14,7 +14,7 @@ import { RANGES, SHAPES } from '../automation.js';
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
 const TRACK = { track: { type: 'string', desc: 'part name; the selected part when left out' } };
-const DOCK_TABS = ['browser', 'editor', 'mixer', 'fx', 'spectrum', 'picture', 'spotting'];
+const DOCK_TABS = ['browser', 'editor', 'mixer', 'fx', 'render', 'spectrum', 'picture', 'spotting'];
 const STUDIO = ['presets', 'compose', 'room', 'ambience', 'instrument', 'vocal', 'sfx', 'project'];
 
 export function installCommands(x) {
@@ -229,6 +229,30 @@ export function installCommands(x) {
   } });
   command('console.show_all', { title: 'Show every strip again', run: () => { need(); con().showAll(); return con().state(); } });
   command('console.reset_peaks', { title: 'Reset every held peak on the console', run: () => { need(); con().resetPeaks(); return con().state(); } });
+
+  // ---------------------------------------------------------------------------------------------- render window
+  const rv = () => { const r = x.renderView(); if (!r) throw new Error('the render window is not ready'); return r; };
+  const RENDER_SET = {
+    range: { type: 'string', enum: ['whole', 'loop', 'markers', 'custom'], desc: 'whole piece, the loop, between markers, or the times a and b' },
+    from: { type: 'number', desc: 'markers: index of the first marker (0 = the first)' }, to: { type: 'number', desc: 'markers: index of the end marker; the number of markers = the end' },
+    a: { type: 'number', desc: 'custom: start in seconds' }, b: { type: 'number', desc: 'custom: end in seconds' },
+    mix: { type: 'boolean', desc: 'write the mix' }, tracks: { type: 'any', desc: '"all", "none" or a list of part names' },
+    roles: { type: 'any', desc: '"all" or a list of roles, each summed into one file' },
+    pattern: { type: 'string', desc: 'file name pattern of {project} {title} {stem} {kind} {version} {date} {range}' },
+    bits: { type: 'number', enum: [16, 24, 32], desc: '16 (dithered), 24 or 32-bit float' },
+    loudness: { type: 'boolean', desc: 'match the loudness target' }, target_lufs: { type: 'number', desc: 'loudness target (turns matching on)' },
+    ceiling_dbtp: { type: 'number', desc: 'true-peak ceiling' }, stems_follow: { type: 'boolean', desc: 'stems get the mix\'s gain' },
+    render: { type: 'boolean', desc: 'run the engine before packaging' }, draft: { type: 'boolean', desc: 'a draft engine render' },
+  };
+  command('render.state', { title: 'The render window\'s settings and the file names they give', run: () => { need(); return rv().state(); } });
+  command('render.set', { title: 'Change the render window\'s settings (range, what to write, names, format, loudness, engine)', args: RENDER_SET, run: (a) => { need(); return rv().set(a); } });
+  command('render.names', { title: 'The file names a render with these settings would write', args: RENDER_SET, run: async (a) => { need(); const r = await rv().previewNames(Object.keys(a).length ? a : null); return { files: r.files, version: r.version }; } });
+  command('render.add', { title: 'Queue a render with the window\'s settings (and any given here); it runs in the background', danger: true, args: RENDER_SET,
+    run: async (a) => { need(); const i = await rv().add(Object.keys(a).length ? a : null); return { id: i.id, version: i.version, files: i.planned.map((f) => f.name), state: i.state }; } });
+  command('render.queue', { title: 'The render queue and the finished renders with their files, loudness and true peak', run: async () => { need(); const d = await rv().refresh();
+    return { queue: d.queue.map((i) => ({ id: i.id, version: i.version, state: i.state, progress: i.progress, files: i.planned.map((f) => f.name), error: i.error })),
+      renders: d.renders.map((r) => ({ folder: r.folder, version: r.version, range: r.range, files: r.files })) }; } });
+  command('render.cancel', { title: 'Drop a waiting render or stop a running one', args: { id: { type: 'string', required: true } }, run: async ({ id }) => { need(); await rv().cancel(id); return { cancelled: id }; } });
 
   // ---------------------------------------------------------------------------------------------- automation
   command('automation.get', { title: 'A part\'s automation lanes in beats ([[beat, value, shape]])', args: TRACK, run: ({ track: n }) => x.lanesBeats(track(n).name) });

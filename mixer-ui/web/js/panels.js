@@ -2,7 +2,7 @@
 // button on every panel's head, one key per panel, and the bottom panel's tabs closing it when the open tab is
 // clicked again. Which panels show and their sizes stay in the workspace (workspace.js); this only changes them.
 //
-// Keys (outside a text field): V stage, P problems, I inspector, E note editor, X mixer, Shift+F effects.
+// Keys (outside a text field): V stage, P problems, I inspector, E note editor, X mixer, Shift+F effects, Shift+R render.
 
 import { h } from './strip.js';
 import { $ } from './ui.js';
@@ -15,6 +15,7 @@ export const VIEWS = [
   ['dock:editor', 'Editor', 'e', 'Note editor of the selected part'],
   ['dock:mixer', 'Mixer', 'x', 'Channel strips'],
   ['dock:fx', 'FX', 'F', 'Effects rack of the selected part'],
+  ['dock:render', 'Render', 'R', 'Render window and queue'],
   ['strip', 'Inspector', 'i', 'Settings of the selected part'],
 ];
 const HEADS = { stage: '#stagewrap > .panelhead', film: '#filmwrap .panelhead', issues: '#issues > .panelhead', strip: '#strip > .panelhead' };

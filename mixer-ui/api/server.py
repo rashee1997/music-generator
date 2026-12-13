@@ -68,6 +68,11 @@ Routes
   POST /api/project/<p>/midi/inspect?filename=   a MIDI file (raw body): its tracks, tempo, bar and GigaMIDI detectors
   POST /api/project/<p>/midi/apply         {file, tracks:[{index, name, instrument, role, replace?}], offset_beats?, set_tempo?}
   GET  /api/project/<p>/export/files       renders on disk (out/, midi/) and the stem count
+  GET  /api/project/<p>/renders            the render queue and the finished renders in out/renders/ (renderq.py)
+  POST /api/project/<p>/renders/add        {range, outputs, parts, pattern, bits, loudness, render?}: queued (202)
+  POST /api/project/<p>/renders/names      the same request: the file names it would write
+  POST /api/project/<p>/renders/cancel     {id}: a queued request is dropped, a running one stopped
+  GET  /api/project/<p>/renders/file?folder=&name=   one rendered file
   GET  /api/project/<p>/export/midi?kind=written|performed   the score as a MIDI file (performed: the humanize engine)
   GET  /api/project/<p>/export/stems.zip   every stem in one zip
   GET  /api/project/<p>/export/file?path=  one file under out/, midi/, stems/ or reports/
@@ -146,6 +151,7 @@ import sounds  # noqa: E402
 import projectdocs  # noqa: E402
 import transfer  # noqa: E402
 import projects  # noqa: E402
+import renderq  # noqa: E402
 import rooms  # noqa: E402
 import session  # noqa: E402
 
@@ -500,6 +506,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, gatepanel.hollywood_seating(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'soundbanks':
                 return self._send(200, gatepanel.soundbanks(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'renders':
+                return self._send(200, renderq.listing(parts[2]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['renders', 'file']:
+                return self._file(renderq.file_path(parts[2], (q.get('folder') or [''])[0], (q.get('name') or [''])[0]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['versions', 'audio']:
                 return self._file(jobs.version_audio_path(parts[2], (q.get('file') or [''])[0]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'compose':
@@ -670,6 +680,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, jobs.save_sidecar(pid, body.get('kind', ''), body.get('data', {}), body.get('seq')))
             if action == 'versions':
                 return self._send(200, jobs.list_versions(pid))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'renders':
+            pid, act = parts[2], parts[4]
+            if act == 'add':
+                return self._send(202, renderq.submit(pid, body))
+            if act == 'cancel':
+                return self._send(200, renderq.cancel(pid, body))
+            if act == 'names':
+                return self._send(200, renderq.preview(pid, body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'versions':
             pid, act = parts[2], parts[4]
             if act == 'tag':

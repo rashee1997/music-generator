@@ -43,6 +43,7 @@ window.__apiBase = api.base;
 import { createShell } from './shell.js';
 import { createPanels } from './panels.js';
 import { createBrowser } from './browser.js';
+import { createRenderView } from './renderview.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
@@ -954,6 +955,7 @@ function refreshBrowser() {
   if (!browser) return;
   browser.forget();
   if (view.dock && view.tab === 'browser') browser.load(); else browser.paint();
+  if (renderView && view.dock && view.tab === 'render') renderView.show();
 }
 
 async function render() {
@@ -1061,7 +1063,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null;
+let panels = null, browser = null, renderView = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1084,6 +1086,7 @@ function showDock(tab) {
   if (tab === 'picture' && lanes) requestAnimationFrame(() => lanes.draw());
   if (tab === 'spotting' && spotting) requestAnimationFrame(() => spotting.draw());
   if (tab === 'browser' && browser) browser.load();
+  if (tab === 'render' && renderView) renderView.show();
   if (panels) panels.sync();
 }
 
@@ -1378,6 +1381,13 @@ async function main() {
     openDesigner: (kind, name) => studio && studio.open(kind, name ? { from: name } : {}),
     reload: (keep) => openProjectQuiet(keep),
     stopMain: () => { if (audio.playing) togglePlay(); },
+  });
+  renderView = createRenderView($('dock-render'), {
+    pid: () => st.pid, score: () => st.S && st.S.score_file, title: () => (st.S && (st.S.title || st.S.name)) || '',
+    parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role, mute: !!t._mute })) : []),
+    loop: () => loopSec(), markers: () => markersSec(), duration: () => (st.S && st.S.duration_s) || 0,
+    unsaved: () => !!changed(), stopMain: () => { if (audio.playing) togglePlay(); },
+    onRendered: () => toast('A render finished: its files are in the Render tab'),
   });
   timeline = createTimeline($('timeline'), {
     onSeek: (t, o) => scrubTo(t, o),
@@ -1722,7 +1732,7 @@ async function main() {
   window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   // every action above as a named command (control.js), for the page tests, the console and AI panels
   installCommands({
-    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView,
+    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView, renderView: () => renderView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
     togglePlay, scrubTo, save, render, undo, redo, openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,

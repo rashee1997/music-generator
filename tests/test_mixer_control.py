@@ -129,7 +129,7 @@ class Page(unittest.TestCase):
 
     def test_panels_open_on_call(self):
         r = self.boot('tests/js/checks_panels.mjs')['results']
-        self.assertEqual(len(r['toggles']), 7)
+        self.assertEqual(len(r['toggles']), 8)
         self.assertGreaterEqual(r['closes'], 4)
         self.assertEqual(r['afterMixer'], dict(dock=True, tab='mixer'))
         self.assertFalse(r['afterSameTab'])         # the open tab clicked again closes the bottom panel
@@ -158,6 +158,14 @@ class Page(unittest.TestCase):
         self.assertTrue(r['showButton'])                     # a hidden strip offers the way back
         self.assertEqual(r['level'], -4)
         self.assertEqual(r['unsaved'], 0)
+
+    def test_render_window(self):
+        r = self.boot('tests/js/checks_render.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertTrue(r['toggle'])
+        self.assertTrue(r['first'].endswith('_mix_1s-3.5s.wav'))
+        self.assertEqual(r['row']['state'], 'failed')          # nothing on disk: the row says so, nothing is written
+        self.assertEqual(r['renders'], 0)
 
     def test_browser_lists_and_places(self):
         d = os.path.join(ROOT, 'projects', 'redline_apex', 'sounds')

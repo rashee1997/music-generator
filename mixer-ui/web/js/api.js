@@ -62,6 +62,13 @@ export const api = {
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),
   version: (id) => call('GET', `/api/project/${id}/version`),
   render: (id, opts) => call('POST', `/api/project/${id}/render`, opts || {}),
+  renders: {                                       // the render window's queue (mixer-ui/api/renderq.py)
+    list: (id) => call('GET', `/api/project/${id}/renders`),
+    add: (id, req) => call('POST', `/api/project/${id}/renders/add`, req),
+    names: (id, req) => call('POST', `/api/project/${id}/renders/names`, req),
+    cancel: (id, rid) => call('POST', `/api/project/${id}/renders/cancel`, { id: rid }),
+    fileUrl: (id, folder, name) => `${base}/api/project/${id}/renders/file?folder=${encodeURIComponent(folder)}&name=${encodeURIComponent(name)}`,
+  },
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
   newProject: (body) => call('POST', '/api/projects/new', body),
   newFilm: (body) => call('POST', '/api/films/new', body),

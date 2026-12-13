@@ -35,7 +35,8 @@ def _run_job(job_id, cmd, cwd, after=None, label=('computing stem telemetry', 't
         job['state'] = 'failed'
 
 
-def start_render(pid, payload):
+def render_cmd(pid, payload):
+    """(pipeline command, project folder, track list) for a render of the project's score; shared with the render queue."""
     pdir = project_dir(pid)
     name = os.path.basename(pdir)
     score_path, _lst = pick_score(pdir, payload.get('score'))
@@ -55,10 +56,16 @@ def start_render(pid, payload):
     targets = payload.get('targets')
     if targets:
         cmd += ['--targets', ','.join(str(t) for t in targets)]
+    return cmd, pdir, (list(tracks) if tracks else None)
+
+
+def start_render(pid, payload):
+    cmd, pdir, tracks = render_cmd(pid, payload)
+    name = os.path.basename(pdir)
     job_id = uuid.uuid4().hex[:10]
     JOBS[job_id] = dict(id=job_id, project=name, path=pdir, cmd=cmd,
                         stems_only=bool(payload.get('stems_only')),
-                        tracks=list(tracks) if tracks else None,
+                        tracks=tracks,
                         state='running', returncode=None, log=[], started=time.time())
 
     def telemetry():
