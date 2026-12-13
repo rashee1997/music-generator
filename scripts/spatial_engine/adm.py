@@ -139,8 +139,10 @@ class AdmBus:
 
     places_tracks = True               # the mixer leaves placing to this bus, as it does for the ambisonic bus
 
-    def __init__(self, sr=44100, imm=None, score=None):
+    def __init__(self, sr=44100, imm=None, score=None, max_objects=None):
         self.sr, self.imm, self.score = int(sr), imm or {}, score or {}
+        self.max_objects = int(max_objects) if max_objects else None    # the output target's object slots
+        self.folded = []
         self.objects, self.bed = [], None      # objects: (name, mono, az, el, dist, path|None, role)
         self.meta = {}                          # object index -> declared spatial.object keys (objects.of)
 
@@ -202,9 +204,58 @@ class AdmBus:
     def channel_count(self):
         return len(self.objects) + (2 if self.bed is not None else 0)
 
+    def fit(self, max_objects):
+        """Keep at most `max_objects` objects and fold the rest into the stereo bed. Returns the folded names.
+
+        A playback chain has a fixed number of object slots, so when a piece has more placed sounds than the target
+        allows, the least important go into the bed instead of being dropped. Objects are ranked by their declared
+        `importance` (ADM's default, 10, when the block gives none), then by level; a stereo pair stays together. A
+        folded object is panned into the bed at its (mean) azimuth at constant power, with the distance level the
+        metadata would have applied. No limit, or a piece within it, leaves the bus exactly as it was."""
+        if not max_objects or len(self.objects) <= int(max_objects):
+            return []
+        groups = {}
+        for i, o in enumerate(self.objects):
+            base = o[0][:-2] if o[0][-2:] in (' L', ' R') else o[0]
+            groups.setdefault(base, []).append(i)
+        for base, idx in list(groups.items()):          # a lone "x L" with no "x R" is its own object
+            if len(idx) == 1 and self.objects[idx[0]][0] != base:
+                groups[self.objects[idx[0]][0]] = groups.pop(base)
+
+        def rank(idx):
+            imp = max(int(self.meta.get(i, {}).get('importance', 10)) for i in idx)
+            level = sum(float(np.mean(np.square(self.objects[i][1], dtype=np.float64))) for i in idx)
+            return (-imp, -level, idx[0])
+
+        keep, room = set(), int(max_objects)
+        for idx in sorted(groups.values(), key=rank):
+            if len(idx) <= room:
+                keep.update(idx)
+                room -= len(idx)
+        folded = [i for i in range(len(self.objects)) if i not in keep]
+        n = max([len(o[1]) for o in self.objects] + [len(self.bed) if self.bed is not None else 0])
+        bed = np.zeros((n, 2), np.float64)
+        if self.bed is not None:
+            bed[:len(self.bed)] += self.bed[:, :2]
+        for i in folded:
+            _, y, az, _el, dist, p, _role = self.objects[i]
+            a = _mean_azimuth(p[:, 0]) if p is not None else float(az)
+            d = float(np.mean(p[:, 2])) if p is not None else float(dist)
+            part = np.zeros((n, 2), np.float64)
+            _fold_add(part[:len(y)], np.asarray(y, np.float64) / max(d, 1.0), a)
+            bed += part
+        names = [self.objects[i][0] for i in folded]
+        kept = [i for i in range(len(self.objects)) if i in keep]
+        self.meta = {j: self.meta[i] for j, i in enumerate(kept) if i in self.meta}
+        self.objects = [self.objects[i] for i in kept]
+        self.bed = bed.astype(np.float32)
+        self.folded = names
+        return names
+
     def result(self):
         """(n, objects [+ 2 bed channels]): one channel per object, then the bed's left and right (bed only
-        when the mix has a reverb return)."""
+        when the mix has a reverb return, or when objects past the target's `max_objects` were folded into it)."""
+        self.fit(self.max_objects)
         n = max([len(o[1]) for o in self.objects] + [len(self.bed) if self.bed is not None else 0] + [0])
         extra = 2 if self.bed is not None else 0
         out = np.zeros((n, len(self.objects) + extra), np.float32)
@@ -258,6 +309,7 @@ class AdmBus:
         return dict(renderer='adm', container='BW64 (ITU-R BS.2088, strict form)',
                     sample_rate=sr, bit_depth=BITS, channels=self.channel_count(),
                     objects=[o[0] for o in self.objects], bed=self.bed is not None,
+                    folded_into_bed=list(self.folded),
                     trajectory=blocks,
                     loudness_method='BS.1770 loudness of a constant-power stereo fold of the objects '
                                     '(engine-internal levelling reference; an object file has no loudness)')

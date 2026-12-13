@@ -482,7 +482,7 @@ def adm_mix(score, stems, target, sr=44100, ctx=None):
     import mixer
     from . import adm
     with _immersive(score, ctx) as bctx:
-        bus = adm.AdmBus(sr, bctx.mix['immersive'], score)
+        bus = adm.AdmBus(sr, bctx.mix['immersive'], score, max_objects=target.get('max_objects'))
         audio = mixer.trim_tail(mixer.mix_stems(score, stems, sr, bctx, bus=bus), sr)
         audio = _level(audio, bus.stereo_fold(audio), score, target, sr)
     return audio, bus
