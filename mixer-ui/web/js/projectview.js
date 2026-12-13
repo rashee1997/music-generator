@@ -3,12 +3,15 @@
 // rotation, heights), the performance declaration (presets/performance/*.json) and the direction documents (direction
 // sheet, composer brief, notes plan, emotion arc, metadata). Every value is the engine's (projectdocs.py sends the
 // defaults, ranges and enums); a save writes the file (the old one is backed up) and shows the engine's own check.
+// Delivery & space also maps a rendered AmbiX file (soundfield.js): where each band is heard against where each part
+// was placed.
 import { api } from './api.js';
 import { h } from './strip.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 import { num, sel, check, card } from './formkit.js';
 import { knob } from './synthkit.js';
+import { soundFieldPanel } from './soundfield.js';
 
 const SPATIAL = '__spatial__';
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -225,6 +228,7 @@ export function createProjectView(cb) {
         C('Rotate the delivered field', 'rotation.enabled'), C('Near-field compensation', 'nfc.enabled'),
         N('Yaw', 'rotation.yaw_deg', { unit: '°', min: -180, max: 180 }), N('Pitch', 'rotation.pitch_deg', { unit: '°', min: -90, max: 90 }), N('Roll', 'rotation.roll_deg', { unit: '°', min: -180, max: 180 }),
         N('NFC reference', 'nfc.ref_m', { unit: 'm' }), N('NFC max distance', 'nfc.max_m', { unit: 'm' }), N('NFC max gain', 'nfc.max_gain_db', { unit: 'dB' })], { closed: !I.enabled }),
+      card('Where the sound is (an AmbiX deliverable, mapped)', [soundFieldPanel(pid, () => (cb.placements ? cb.placements() : []))], { closed: true }),
       card('Height by role (degrees)', [treeForm(I.height_by_role || (I.height_by_role = {}), { onChange: () => changed(false), noAdd: false })], { closed: true }),
       card('Everything else in the block', [treeForm(rest, { onChange: () => { Object.assign(I, rest); changed(false); }, doc: (p) => doc(p), openDepth: 0, noAdd: true, knobs: true })], { closed: true }),
     ];

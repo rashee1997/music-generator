@@ -5,7 +5,8 @@ const base = (new URLSearchParams(location.search).get('api') || window.MIXER_AP
 // changes files, and the page is told so it can take the new disk version
 const READ_ACTIONS = new Set(['forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
   'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save',   // 'save' (the mixer's) reloads the session itself
-  'history']);   // the undo history is the page's own memory: it changes no file a save or the version covers
+  'history',   // the undo history is the page's own memory: it changes no file a save or the version covers
+  'map']);     // spatial/map only caches its analysis under analysis/spatial/
 function announceWrite(method, path) {
   const m = method === 'POST' && /^\/api\/project\/([^/?]+)\/(.+?)(\?|$)/.exec(path);
   if (!m) return;
@@ -119,6 +120,7 @@ export const api = {
   },
   spatial: (id) => call('GET', `/api/project/${id}/spatial`),
   spatialSave: (id, body) => call('POST', `/api/project/${id}/spatial`, body),
+  spatialMap: (id, body) => call('POST', `/api/project/${id}/spatial/map`, body),   // {file?, expect?} -> band maps (soundfield.js)
   docs: (id) => call('GET', `/api/project/${id}/docs`),
   doc: (id, kind, file) => call('GET', `/api/project/${id}/doc?kind=${encodeURIComponent(kind)}${file ? `&file=${encodeURIComponent(file)}` : ''}`),
   docSave: (id, body) => call('POST', `/api/project/${id}/doc`, body),

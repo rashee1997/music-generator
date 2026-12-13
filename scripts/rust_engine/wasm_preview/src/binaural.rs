@@ -91,7 +91,11 @@ pub struct Monitor {
     staging: Vec<f32>,
     taps: usize,
     rot: [f32; K * K],
+    /// the matrix the last block ended on: a new rotation glides from it across one block (no zipper steps when a
+    /// head tracker sends small turns many times a second)
+    rot_from: [f32; K * K],
     rot_on: bool,
+    rot_fade: bool,
     pub field: Vec<f32>,
     turned: Vec<f32>,
     ears: Vec<f32>,
@@ -107,7 +111,9 @@ impl Monitor {
             staging: Vec::new(),
             taps: 0,
             rot: identity(),
+            rot_from: identity(),
             rot_on: false,
+            rot_fade: false,
             field: vec![0.0; K * BLOCK],
             turned: vec![0.0; K * BLOCK],
             ears: vec![0.0; 2 * BLOCK],
@@ -159,20 +165,26 @@ impl Monitor {
     /// 30 deg to 60 deg. All zero turns the rotation off.
     pub fn set_rotation(&mut self, yaw: f32, pitch: f32, roll: f32) {
         let ok = yaw.is_finite() && pitch.is_finite() && roll.is_finite();
-        if !ok || (yaw == 0.0 && pitch == 0.0 && roll == 0.0) {
-            self.rot = identity();
-            self.rot_on = false;
+        let mut next = identity();
+        if ok && (yaw != 0.0 || pitch != 0.0 || roll != 0.0) {
+            let mut m = [0.0f64; K * K];
+            sh::rotation(
+                ORDER,
+                &sh::euler(yaw as f64, pitch as f64, roll as f64),
+                &mut m,
+            );
+            for (d, s) in next.iter_mut().zip(m) {
+                *d = s as f32;
+            }
+        }
+        if next == self.rot {
             return;
         }
-        let mut m = [0.0f64; K * K];
-        sh::rotation(
-            ORDER,
-            &sh::euler(yaw as f64, pitch as f64, roll as f64),
-            &mut m,
-        );
-        for (d, s) in self.rot.iter_mut().zip(m) {
-            *d = s as f32;
+        if !self.rot_fade {
+            self.rot_from = self.rot;
         }
+        self.rot = next;
+        self.rot_fade = true;
         self.rot_on = true;
     }
 
@@ -182,6 +194,9 @@ impl Monitor {
 
     pub fn reset(&mut self) {
         self.field.fill(0.0);
+        self.rot_from = self.rot;
+        self.rot_fade = false;
+        self.rot_on = self.rot != identity();
         if let Some(c) = self.conv.as_mut() {
             c.reset();
         }
@@ -200,15 +215,26 @@ impl Monitor {
                 for r in lo..hi {
                     let dst = &mut self.turned[r * BLOCK..(r + 1) * BLOCK];
                     for c in lo..hi {
-                        let w = self.rot[r * K + c];
-                        if w == 0.0 {
-                            continue;
-                        }
-                        for (d, &x) in dst.iter_mut().zip(&self.field[c * BLOCK..(c + 1) * BLOCK]) {
-                            *d += w * x;
+                        let (w0, w) = (self.rot_from[r * K + c], self.rot[r * K + c]);
+                        let x = &self.field[c * BLOCK..(c + 1) * BLOCK];
+                        if self.rot_fade && w0 != w {
+                            // a linear glide of the matrix across the block, ending exactly on the new rotation
+                            let step = (w - w0) / BLOCK as f32;
+                            for (i, (d, &x)) in dst.iter_mut().zip(x).enumerate() {
+                                *d += (w0 + step * (i + 1) as f32) * x;
+                            }
+                        } else if w != 0.0 {
+                            for (d, &x) in dst.iter_mut().zip(x) {
+                                *d += w * x;
+                            }
                         }
                     }
                 }
+            }
+            if self.rot_fade {
+                self.rot_fade = false;
+                self.rot_from = self.rot;
+                self.rot_on = self.rot != identity();
             }
             &self.turned
         } else {
@@ -298,6 +324,51 @@ mod tests {
             assert!((l[i] - i as f32).abs() < 1e-2, "left {i}: {}", l[i]);
             assert!((r[i] + i as f32).abs() < 1e-2, "right {i}: {}", r[i]);
         }
+    }
+
+    #[test]
+    fn a_new_rotation_glides_across_one_block() {
+        // the left ear hears ACN 1 (the left-right harmonic); a field of a constant source on the left (ACN 1 = 1)
+        // turned by 180 degrees of yaw must fall from +1 to -1 smoothly in one block, then stay there
+        let mut m = Monitor::new(0.01);
+        m.on = true;
+        assert_eq!(m.begin(1), 0);
+        let f = unsafe { core::slice::from_raw_parts_mut(m.filter_ptr(), 2 * K) };
+        f[1] = 1.0; // [left][1][0]
+        assert_eq!(m.commit(), 0);
+        let fill = |m: &mut Monitor| {
+            m.field.fill(0.0);
+            m.field[BLOCK..2 * BLOCK].fill(1.0);
+        };
+        let (mut l, mut r) = ([0.0f32; BLOCK], [0.0f32; BLOCK]);
+        fill(&mut m);
+        m.decode(&mut l, &mut r);
+        assert!((l[BLOCK - 1] - 1.0).abs() < 1e-5);
+        m.set_rotation(core::f32::consts::PI, 0.0, 0.0);
+        l.fill(0.0);
+        fill(&mut m);
+        m.decode(&mut l, &mut r);
+        let max_step = l
+            .windows(2)
+            .map(|p| (p[1] - p[0]).abs())
+            .fold(0.0, f32::max);
+        assert!(max_step < 3.0 / BLOCK as f32, "step {max_step}");
+        assert!(
+            (l[BLOCK - 1] + 1.0).abs() < 1e-4,
+            "ends on the new turn: {}",
+            l[BLOCK - 1]
+        );
+        l.fill(0.0);
+        fill(&mut m);
+        m.decode(&mut l, &mut r);
+        assert!(l.iter().all(|v| (v + 1.0).abs() < 1e-4));
+        // back to no rotation: the glide still runs, then the plain path takes over
+        m.set_rotation(0.0, 0.0, 0.0);
+        l.fill(0.0);
+        fill(&mut m);
+        m.decode(&mut l, &mut r);
+        assert!((l[BLOCK - 1] - 1.0).abs() < 1e-4);
+        assert!(!m.rot_on);
     }
 
     #[test]
