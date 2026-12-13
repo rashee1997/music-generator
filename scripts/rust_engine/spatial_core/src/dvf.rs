@@ -126,14 +126,21 @@ fn sphere(rho: Option<f64>, mu: f64, cos_t: f64) -> C64 {
 }
 
 /// DVF magnitude in dB at `f_hz` (20 Hz and up) for a source at `distance_m` and `theta_deg` from the ear axis
-/// (0 = straight at the ear, 180 = opposite side).
-pub fn magnitude_db(distance_m: f64, theta_deg: f64, f_hz: f64, head_radius_m: f64) -> f64 {
+/// (0 = straight at the ear, 180 = opposite side), relative to the same direction at `reference_m` (`None` =
+/// infinitely far). The offline engine uses its `nfc.max_m` as the reference, so a source at or beyond it is
+/// unfiltered; pass the same value here and the two agree.
+pub fn magnitude_db(distance_m: f64, theta_deg: f64, f_hz: f64, head_radius_m: f64, reference_m: Option<f64>) -> f64 {
     let a = head_radius_m;
+    if let Some(r) = reference_m {
+        if distance_m >= r {
+            return 0.0;
+        }
+    }
     let rho = (distance_m / a).max(MIN_RHO);
     let mu = 2.0 * PI * f_hz.max(20.0) * a / SPEED_OF_SOUND;
     let c = theta_deg.to_radians().cos();
     let near = sphere(Some(rho), mu, c).abs();
-    let far = sphere(None, mu, c).abs();
+    let far = sphere(reference_m.map(|r| (r / a).max(MIN_RHO)), mu, c).abs();
     20.0 * (near / far.max(1e-12)).log10()
 }
 
@@ -153,11 +160,11 @@ impl Shelf {
     }
 }
 
-/// Fit the shelf for one ear. Beyond `far_m` (or a distance the head model calls far) it is flat.
-pub fn shelf(distance_m: f64, theta_deg: f64, head_radius_m: f64) -> Shelf {
-    let dc = magnitude_db(distance_m, theta_deg, 20.0, head_radius_m);
+/// Fit the shelf for one ear, relative to `reference_m` as in `magnitude_db` (flat at and beyond it).
+pub fn shelf(distance_m: f64, theta_deg: f64, head_radius_m: f64, reference_m: Option<f64>) -> Shelf {
+    let dc = magnitude_db(distance_m, theta_deg, 20.0, head_radius_m, reference_m);
     let hf_freqs = [12000.0, 14000.0, 16000.0, 18000.0];
-    let hf = hf_freqs.iter().map(|&f| magnitude_db(distance_m, theta_deg, f, head_radius_m)).sum::<f64>() / 4.0;
+    let hf = hf_freqs.iter().map(|&f| magnitude_db(distance_m, theta_deg, f, head_radius_m, reference_m)).sum::<f64>() / 4.0;
     if (dc - hf).abs() < 0.05 {
         return Shelf { dc_db: dc, hf_db: hf, fc_hz: 1000.0 };
     }
@@ -166,7 +173,7 @@ pub fn shelf(distance_m: f64, theta_deg: f64, head_radius_m: f64) -> Shelf {
     let grid = 48;
     let (lo_f, hi_f) = (20.0f64, 18000.0f64);
     let at = |i: usize| lo_f * (hi_f / lo_f).powf(i as f64 / grid as f64);
-    let side = |f: f64| (magnitude_db(distance_m, theta_deg, f, head_radius_m) - mid) * (dc - hf).signum();
+    let side = |f: f64| (magnitude_db(distance_m, theta_deg, f, head_radius_m, reference_m) - mid) * (dc - hf).signum();
     let mut fc = 1000.0;
     for i in 1..=grid {
         if side(at(i)) <= 0.0 {
@@ -199,7 +206,7 @@ mod tests {
     #[test]
     fn far_source_is_flat() {
         for f in [100.0, 1000.0, 8000.0] {
-            let db = magnitude_db(20.0, 30.0, f, HEAD_RADIUS_M);
+            let db = magnitude_db(20.0, 30.0, f, HEAD_RADIUS_M, None);
             assert!(db.abs() < 0.3, "{f} Hz: {db} dB");
         }
     }
@@ -213,13 +220,23 @@ mod tests {
 
     #[test]
     fn near_source_boosts_the_near_ear_more_than_the_far_ear() {
-        let near_ear = shelf(0.2, 10.0, HEAD_RADIUS_M);
-        let far_ear = shelf(0.2, 170.0, HEAD_RADIUS_M);
+        let near_ear = shelf(0.2, 10.0, HEAD_RADIUS_M, None);
+        let far_ear = shelf(0.2, 170.0, HEAD_RADIUS_M, None);
         assert!(near_ear.dc_db > 3.0, "near ear DC {}", near_ear.dc_db);
         assert!(near_ear.dc_db > far_ear.dc_db, "{near_ear:?} vs {far_ear:?}");
         // and the effect grows as the source comes closer
-        let closer = shelf(0.12, 10.0, HEAD_RADIUS_M);
+        let closer = shelf(0.12, 10.0, HEAD_RADIUS_M, None);
         assert!(closer.dc_db > near_ear.dc_db);
         assert!(near_ear.fc_hz > 20.0 && near_ear.fc_hz < 18000.0);
+    }
+
+    #[test]
+    fn a_finite_reference_is_flat_at_and_beyond_it() {
+        assert_eq!(magnitude_db(1.0, 30.0, 500.0, HEAD_RADIUS_M, Some(1.0)), 0.0);
+        assert_eq!(shelf(1.5, 30.0, HEAD_RADIUS_M, Some(1.0)), Shelf { dc_db: 0.0, hf_db: 0.0, fc_hz: 1000.0 });
+        // closer than the reference still boosts the near ear, by less than against an infinite reference
+        let finite = magnitude_db(0.2, 10.0, 100.0, HEAD_RADIUS_M, Some(1.0));
+        let infinite = magnitude_db(0.2, 10.0, 100.0, HEAD_RADIUS_M, None);
+        assert!(finite > 3.0 && finite < infinite, "{finite} vs {infinite}");
     }
 }

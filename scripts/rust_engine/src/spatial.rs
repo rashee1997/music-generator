@@ -85,7 +85,7 @@ pub fn partitioned_convolve<'py>(
 
 /// All-pass decorrelation of `(n, channels)` with the transient ducker; see `spatial_core::decor`.
 #[pyfunction]
-#[pyo3(signature = (signal, sr, seed, sections=8, f_lo=200.0, f_hi=12000.0, amount=1.0, duck_ratio=2.0,
+#[pyo3(signature = (signal, sr, seed, sections=8, f_lo=200.0, f_hi=12000.0, amount=1.0, duck_ratio=4.0,
                     fast_attack_s=0.0005, fast_release_s=0.015, slow_s=0.08, duck_release_s=0.05))]
 #[allow(clippy::too_many_arguments)]
 pub fn decorrelate<'py>(
@@ -177,39 +177,43 @@ pub fn ambi_dynamics<'py>(
     Ok((PyArray1::from_vec_bound(py, data).reshape([n, k])?, PyArray1::from_vec_bound(py, trace).reshape([frames, nb])?))
 }
 
-/// The DVF shelf `(dc_db, hf_db, fc_hz)` for one ear at `distance_m`, `theta_deg` from the ear axis.
+/// The DVF shelf `(dc_db, hf_db, fc_hz)` for one ear at `distance_m`, `theta_deg` from the ear axis, relative
+/// to `reference_m` (None = infinitely far; the engine's `nfc.max_m` for parity with the offline render).
 #[pyfunction]
-#[pyo3(signature = (distance_m, theta_deg, head_radius_m=dvf::HEAD_RADIUS_M))]
-pub fn dvf_shelf(distance_m: f64, theta_deg: f64, head_radius_m: f64) -> PyResult<(f64, f64, f64)> {
-    if !(distance_m > 0.0 && head_radius_m > 0.0) {
-        return Err(err("dvf_shelf: distance and head radius must be positive"));
+#[pyo3(signature = (distance_m, theta_deg, head_radius_m=dvf::HEAD_RADIUS_M, reference_m=None))]
+pub fn dvf_shelf(distance_m: f64, theta_deg: f64, head_radius_m: f64, reference_m: Option<f64>) -> PyResult<(f64, f64, f64)> {
+    if !(distance_m > 0.0 && head_radius_m > 0.0) || reference_m.is_some_and(|r| r <= 0.0) {
+        return Err(err("dvf_shelf: distance, head radius and reference must be positive"));
     }
-    let s = dvf::shelf(distance_m, theta_deg, head_radius_m);
+    let s = dvf::shelf(distance_m, theta_deg, head_radius_m, reference_m);
     Ok((s.dc_db, s.hf_db, s.fc_hz))
 }
 
-/// The exact DVF magnitude in dB at each of `freqs_hz`.
+/// The exact DVF magnitude in dB at each of `freqs_hz`, relative to `reference_m` (None = infinitely far).
 #[pyfunction]
-#[pyo3(signature = (distance_m, theta_deg, freqs_hz, head_radius_m=dvf::HEAD_RADIUS_M))]
+#[pyo3(signature = (distance_m, theta_deg, freqs_hz, head_radius_m=dvf::HEAD_RADIUS_M, reference_m=None))]
 pub fn dvf_magnitude_db<'py>(
     py: Python<'py>,
     distance_m: f64,
     theta_deg: f64,
     freqs_hz: PyReadonlyArray1<'py, f64>,
     head_radius_m: f64,
+    reference_m: Option<f64>,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
-    if !(distance_m > 0.0 && head_radius_m > 0.0) {
-        return Err(err("dvf_magnitude_db: distance and head radius must be positive"));
+    if !(distance_m > 0.0 && head_radius_m > 0.0) || reference_m.is_some_and(|r| r <= 0.0) {
+        return Err(err("dvf_magnitude_db: distance, head radius and reference must be positive"));
     }
     let f = freqs_hz.as_slice()?;
-    let out: Vec<f64> = f.iter().map(|&v| dvf::magnitude_db(distance_m, theta_deg, v, head_radius_m)).collect();
+    let out: Vec<f64> =
+        f.iter().map(|&v| dvf::magnitude_db(distance_m, theta_deg, v, head_radius_m, reference_m)).collect();
     Ok(PyArray1::from_vec_bound(py, out))
 }
 
 /// Near-field shelving of a mono signal `(n,)` to two ears `(n, 2)`, from per-hop tracks of distance (m)
 /// and the angle (deg) between the source and each ear axis. Shelves are refitted only when the pose changes.
 #[pyfunction]
-#[pyo3(signature = (signal, sr, distance_m, theta_left_deg, theta_right_deg, hop, head_radius_m=dvf::HEAD_RADIUS_M))]
+#[pyo3(signature = (signal, sr, distance_m, theta_left_deg, theta_right_deg, hop, head_radius_m=dvf::HEAD_RADIUS_M,
+                    reference_m=None))]
 #[allow(clippy::too_many_arguments)]
 pub fn dvf_filter<'py>(
     py: Python<'py>,
@@ -220,6 +224,7 @@ pub fn dvf_filter<'py>(
     theta_right_deg: PyReadonlyArray1<'py, f64>,
     hop: usize,
     head_radius_m: f64,
+    reference_m: Option<f64>,
 ) -> PyResult<Bound<'py, PyArray2<f32>>> {
     let x = signal.as_slice()?;
     let (d, tl, tr) = (distance_m.as_slice()?, theta_left_deg.as_slice()?, theta_right_deg.as_slice()?);
@@ -236,7 +241,7 @@ pub fn dvf_filter<'py>(
             for (ear, theta) in [tl[f], tr[f]].into_iter().enumerate() {
                 let key = ((d[f] * 1000.0).round() / 1000.0, theta.round());
                 if last[ear] != Some(key) {
-                    let s = dvf::shelf(key.0, key.1, head_radius_m);
+                    let s = dvf::shelf(key.0, key.1, head_radius_m, reference_m);
                     filt[ear].c = s.coefs(sr);
                     last[ear] = Some(key);
                 }

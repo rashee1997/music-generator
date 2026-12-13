@@ -43,7 +43,7 @@ impl Default for DecorParams {
             f_hi: 12000.0,
             seed: 1,
             amount: 1.0,
-            duck_ratio: 2.0,
+            duck_ratio: 4.0,
             fast_attack_s: 0.0005,
             fast_release_s: 0.015,
             slow_s: 0.08,

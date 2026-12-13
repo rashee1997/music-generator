@@ -594,3 +594,87 @@ def follow_rows_f64(c, attack, release):
         return _ext.follow_rows_f64(np.ascontiguousarray(c, dtype=np.float64), float(attack), float(release))
     except Exception as err:
         return _fell_back('follow_rows_f64', err)
+
+
+# --- shared spatial core (scripts/rust_engine/spatial_core, docs/SPATIAL-CORE.md) ------------------------------
+
+def sh_rotation(order, yaw, pitch, roll):
+    """`sph.sh_rotation_matrix(order, yaw, pitch, roll, 'real')` (angles in radians) from Rust, or None."""
+    if not have('sh_rotation'):
+        return None
+    try:
+        return _ext.sh_rotation(int(order), float(yaw), float(pitch), float(roll))
+    except Exception as err:
+        return _fell_back('sh_rotation', err)
+
+
+def decorrelate(signal, sr, seed, **kw):
+    """`(n, C)` float32 through the seeded all-pass cascade with the transient ducker, or None.
+    `kw` are the cascade settings `musicgen_dsp_rs.decorrelate` takes (sections, f_lo, f_hi, amount, duck_ratio, ...)."""
+    if not have('decorrelate'):
+        return None
+    try:
+        x = np.ascontiguousarray(np.asarray(signal, dtype=np.float32).reshape(len(signal), -1))
+        return _ext.decorrelate(x, float(sr), int(seed), **{k: float(v) if k != 'sections' else int(v)
+                                                            for k, v in kw.items()})
+    except Exception as err:
+        return _fell_back('decorrelate', err)
+
+
+def ambi_dynamics(field, sr, crossovers, bands, trace_hop=1024):
+    """Multiband dynamics on a sound field `(n, K)`: gain from W per band, applied to every channel alike.
+    `bands` is `(B, 6)` rows of (threshold dB, ratio, knee dB, attack s, release s, makeup dB). Returns
+    `(field, trace (frames, B) mean gain reduction in dB)` or None."""
+    if not have('ambi_dynamics'):
+        return None
+    try:
+        return _ext.ambi_dynamics(np.ascontiguousarray(field, dtype=np.float32), float(sr),
+                                  np.ascontiguousarray(crossovers, dtype=np.float64).reshape(-1),
+                                  np.ascontiguousarray(bands, dtype=np.float64).reshape(-1, 6), int(trace_hop))
+    except Exception as err:
+        return _fell_back('ambi_dynamics', err)
+
+
+def dvf_magnitude_db(distance_m, theta_deg, freqs_hz, head_radius_m=0.0875, reference_m=None):
+    """The rigid-sphere distance variation function in dB at `freqs_hz`, relative to `reference_m`; or None."""
+    if not have('dvf_magnitude_db'):
+        return None
+    try:
+        return _ext.dvf_magnitude_db(float(distance_m), float(theta_deg),
+                                     np.ascontiguousarray(freqs_hz, dtype=np.float64).reshape(-1),
+                                     float(head_radius_m), None if reference_m is None else float(reference_m))
+    except Exception as err:
+        return _fell_back('dvf_magnitude_db', err)
+
+
+def hrtf_render(signal, hrir, delays, dirs, tri, inv, track, hop):
+    """A mono signal `(n,)` rendered straight to two ears through time-aligned HRIRs along a direction track
+    (see `spatial_hrtf.direct`); `(n, 2)` delayed by `HRTF_READ_LATENCY` samples, or None."""
+    if not have('hrtf_render'):
+        return None
+    try:
+        return _ext.hrtf_render(np.ascontiguousarray(signal, dtype=np.float32).reshape(-1),
+                                np.ascontiguousarray(hrir, dtype=np.float32),
+                                np.ascontiguousarray(delays, dtype=np.float32),
+                                np.ascontiguousarray(dirs, dtype=np.float32),
+                                np.ascontiguousarray(tri, dtype=np.int64),
+                                np.ascontiguousarray(inv, dtype=np.float32),
+                                np.ascontiguousarray(track, dtype=np.float32), int(hop))
+    except Exception as err:
+        return _fell_back('hrtf_render', err)
+
+
+HRTF_READ_LATENCY = 2      # samples: spatial_core::hrtf::READ_LATENCY, the fractional delay line's look-back
+
+
+def field_power_map(field, sr, grid, edges_hz, win=1024, hop=512):
+    """Per frame and band, the steered power over `grid (Q, K)` and the intensity direction
+    `(az, el, diffuseness, energy)`: `(maps (F, B, Q), doa (F, B, 4))`, or None."""
+    if not have('field_power_map'):
+        return None
+    try:
+        return _ext.field_power_map(np.ascontiguousarray(field, dtype=np.float32), float(sr),
+                                    np.ascontiguousarray(grid, dtype=np.float64),
+                                    np.ascontiguousarray(edges_hz, dtype=np.float64).reshape(-1), int(win), int(hop))
+    except Exception as err:
+        return _fell_back('field_power_map', err)

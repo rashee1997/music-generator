@@ -112,6 +112,8 @@ def problems(layout_name=None):
                 if key not in rv:
                     out.append(f'{name}: reverb return has no "{key}" (the shared reverb would be dropped)')
                     break
+        from . import decorrelate
+        out += [f'{name}: {p}' for p in decorrelate.problems(lay.get('decorrelation'))]
         dm = lay.get('downmix') or {}
         for sp in sps:
             if sp['name'] not in dm:

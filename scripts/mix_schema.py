@@ -394,6 +394,29 @@ def immersive_block_problems(imm):
                 if v is not None and (not isinstance(v, (int, float)) or isinstance(v, bool)
                                       or not lo <= float(v) <= hi):
                     problems.append(f'mix.immersive.rotation.{key}: {v} is outside {lo:g}..{hi:g} degrees')
+    if isinstance(hf, dict):
+        cc = hf.get('covariance_constraint')
+        if cc is not None and not isinstance(cc, bool):
+            problems.append(f'mix.immersive.hrtf.covariance_constraint: expected true or false, got {type(cc).__name__}')
+    db = imm.get('decoder_bands')
+    if db is not None:
+        if not isinstance(db, dict):
+            problems.append('mix.immersive.decoder_bands: expected an object {enabled, crossover_hz}')
+        else:
+            for key in db:
+                if key not in DEFAULTS['immersive']['decoder_bands']:
+                    problems.append(f'mix.immersive.decoder_bands.{key}: unknown key (the engine would ignore it); '
+                                    f'known: {", ".join(sorted(DEFAULTS["immersive"]["decoder_bands"]))}')
+            if 'enabled' in db and not isinstance(db['enabled'], bool):
+                problems.append('mix.immersive.decoder_bands.enabled: expected true or false')
+            hz = db.get('crossover_hz')
+            if hz is not None and (not isinstance(hz, (int, float)) or isinstance(hz, bool) or not 100.0 <= float(hz) <= 2000.0):
+                problems.append(f'mix.immersive.decoder_bands.crossover_hz: {hz} is outside 100..2000 Hz')
+    try:
+        from spatial_engine import field_dynamics
+        problems += field_dynamics.problems(imm.get('field_dynamics'))
+    except Exception as exc:                     # an unreadable engine must not turn into a silent pass
+        problems.append(f'mix.immersive.field_dynamics: could not be checked ({exc})')
     return problems
 
 

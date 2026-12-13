@@ -24,7 +24,9 @@ a loudspeaker stereo master first; each extra format is rendered after the first
 
 Another layout is a JSON file in `<project>/presets/layouts/` and a target in `<project>/presets/outputs/`: speakers
 with azimuth and elevation, a `downmix` pair per speaker, the `lfe`, `reverb`, `decorrelation` and `gate` blocks. No
-Python changes.
+Python changes. `decorrelation.method` is `allpass` (one section per speaker, the default) or `cascade` (a seeded chain
+of `sections` all-passes between `f_lo_hz` and `f_hi_hz`, ducked on transients above `duck_ratio`; it decorrelates the
+whole band rather than mostly the top). `spatial_engine.config.problems` names a bad method or an out-of-range value.
 
 **Mono is rendered, never folded.** Adding the two channels of a stereo or headphone master inherits everything that
 master did to place its sources: a hard-panned part comes out 3 dB down, a widened part loses what was added out of
