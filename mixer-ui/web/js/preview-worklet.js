@@ -7,7 +7,7 @@
 // stem's opening; a stem loaded mid-play (a re-render) fades in.
 //
 // Motion is driven here, by the engine's own playhead: a moving part's whole path arrives once as a pose track
-// (azimuth / elevation / distance / send sampled at `hz`), and every render quantum sets that part's pose for the
+// (azimuth / elevation / distance / send, and the score's gain lane as `gain`, sampled at `hz`), and every render quantum sets that part's pose for the
 // sample about to be heard, so a part's sound moves exactly with the transport (no main-thread timer, no jitter).
 // Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
 // context time (and the time the speakers are playing) to a song position exactly.
@@ -148,7 +148,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       case 'motion': {
         const idx = msg.stemIdx | 0;
         if (msg.clear) this.motion[idx] = undefined;
-        else this.motion[idx] = { hz: msg.hz, az: msg.az, el: msg.el, dist: msg.dist, send: msg.send, n: msg.az.length };
+        else this.motion[idx] = { hz: msg.hz, az: msg.az, el: msg.el, dist: msg.dist, send: msg.send, gain: msg.gain || null, n: msg.az.length };
         this.motionCount = this.motion.filter(Boolean).length;
         if (this.motionCount) this._applyMotion();
         break;
@@ -234,8 +234,9 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       const k = m.n > 1 ? j : 0, k1 = m.n > 1 ? j + 1 : 0;
       let da = m.az[k1] - m.az[k];                  // azimuth in radians: the short way round
       if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+      const g = m.gain ? m.gain[k] + (m.gain[k1] - m.gain[k]) * f : 1;     // the score's gain lane on the part's level
       this.wasm.set_stem_pose(i, m.az[k] + da * f, m.el[k] + (m.el[k1] - m.el[k]) * f,
-        m.dist[k] + (m.dist[k1] - m.dist[k]) * f, b[0], b[1], m.send[k] + (m.send[k1] - m.send[k]) * f);
+        m.dist[k] + (m.dist[k1] - m.dist[k]) * f, b[0] * g, b[1], m.send[k] + (m.send[k1] - m.send[k]) * f);
     }
   }
 

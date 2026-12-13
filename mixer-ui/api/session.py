@@ -32,6 +32,46 @@ class _ConstTempo:
         return float(b) * self.k
 
 
+def _automation(score, pdir, tm, warnings):
+    """The score's automation as the page edits it, and the page's older files.
+
+    automation:         {track: {param: [[beat, value, shape], ...]}}: every point of the score's block in beats (a point
+                        the score placed by bar or section is shown at its beat; only a lane the page edits is rewritten).
+    automation_legacy:  lanes of the old automation.json (seconds, written by earlier pages and never played) that the
+                        score does not have yet, converted to beats: the page offers them as unsaved edits.
+    clip_fades:         the old clip_fades.json ({track: {clip index: {fade_in_s, fade_out_s}}}), for the same offer;
+                        a clip's fades now live on its note (kw.fade_in / kw.fade_out in beats)."""
+    import automation as auto
+    lanes = {}
+    try:
+        lanes = {t: {p: [[round(b, 4), v, sh] for b, v, sh in pts] for p, pts in params.items()}
+                 for t, params in auto.lanes(score).items()}
+    except (TypeError, ValueError) as exc:
+        warnings.append(f'automation: {exc}')
+    for msg in auto.problems(score):
+        warnings.append(msg)
+    legacy = {}
+    old = _load_json(os.path.join(pdir, 'automation.json'), {}) or {}
+    if old:
+        def beat_of(sec, lo=0.0, hi=None):
+            hi = hi if hi is not None else max(4.0, float(sec) * 8.0)
+            for _ in range(60):                       # the tempo map runs beats -> seconds: invert it by bisection
+                mid = 0.5 * (lo + hi)
+                if float(tm.sec(mid)) < float(sec):
+                    lo = mid
+                else:
+                    hi = mid
+            return 0.5 * (lo + hi)
+        try:
+            for t, params in auto.from_sidecar(old, beat_of).items():
+                for p, pts in params.items():
+                    if p not in (lanes.get(t) or {}):
+                        legacy.setdefault(t, {})[p] = pts
+        except Exception as exc:
+            warnings.append(f'automation.json could not be read ({exc})')
+    return lanes, legacy, _load_json(os.path.join(pdir, 'clip_fades.json'), {}) or {}
+
+
 def _sections(score, pdir, tm, plan):
     secs = []
     for s in ((score.get('plan') or {}).get('sections') or []):
@@ -299,7 +339,7 @@ def _session(pid, pdir, score):
                     s0, s1 = float(s0), float(s1)
                     v = float(n.get('v', 80))
                     kw = dict(n.get('kw') or {}) if isinstance(n.get('kw'), dict) else {}
-                    expr = {k: kw[k] for k in ('cc11', 'bend_cents', 'gl') if k in kw}
+                    expr = {k: kw[k] for k in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape') if k in kw}
                     row = [round(s0, 4), round(max(0.01, s1 - s0), 4), int(n.get('p', 60)),
                            int(round(v * 127)) if v <= 1.0 else int(round(v)), n.get('art'),
                            round(float(n['t']), 4), round(float(n.get('d', 0.0)), 4), i,
@@ -456,8 +496,7 @@ def _session(pid, pdir, score):
             )
         except Exception:
             pass
-        automation = _load_json(os.path.join(pdir, 'automation.json'), {}) or {}
-        clip_fades = _load_json(os.path.join(pdir, 'clip_fades.json'), {}) or {}
+        automation, automation_legacy, clip_fades = _automation(score, pdir, tm, warnings)
         out = dict(
             id=pid, name=name, path=pdir, version=project_version(pdir), title=sess.get('title'), bpm=score.get('bpm'), ts=sess.get('ts'),
             meter_plan=[dict(at_beat=float(r['at_beat']), num=int(r['num']), den=int(r['den']))
@@ -468,7 +507,7 @@ def _session(pid, pdir, score):
             focus=score.get('focus'), piece_type=score.get('piece_type'), intent=score.get('intent'),
             output_targets=score.get('output_targets'),
             sections=sections, hits=hits, dynamics=dyn, dynamics_beats=dyn_beats, tempo_points=tempo_points,
-            automation=automation, clip_fades=clip_fades, humanize_options=hum_opts,
+            automation=automation, automation_legacy=automation_legacy, clip_fades=clip_fades, humanize_options=hum_opts,
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),
             master=dict(score.get('master') or {}),

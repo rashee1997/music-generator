@@ -129,6 +129,7 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
 ### PHASE 7: SCORE
 - [ ] **7.1** Write `<dir>/scores/<title>_score.json` (for an orchestral piece, build it from `direction/notes.json`: step 4.9f). Tracks reference preset names only, every `role` from `scripts/roles.py`. NO inline EQ/spatial. Carry `piece_type`, `focus` and `intent` from the sheet.
 - [ ] **7.2** Follow all rules in Section 4.
+- [ ] **7.3** Decide the mix's movement with the form (AGENTS.md §1b step 6): write the score's `automation` lanes (`gain_db`, `pan`, `send`, `fx.<i>.<param>`) anchored to bars (`{"bar": n}`) or sections (`{"section": "B", "edge": "start", "beats": -4}`), with a shape on each move, and a clip's fades in its `kw` (`fade_in`, `fade_out`, `fade_shape`). Note in `STATUS.md` why each lane exists. `preflight.automation` must PASS; read its WARNs. After the render, read the rows of each section a lane moved (`section_emotion`, balance, dynamics). Procedure and sizes: `references/mixing/automation.md`.
 
 ### PHASE 8: RENDER & ITERATE
 - [ ] **8.1** Render: `python scripts/pipeline.py <dir>/scores/<title>_score.json --project <dir> --max-attempts 5` (background for long runs)
@@ -231,6 +232,7 @@ Before Phase 4, open every file in the row that matches the request; union sever
 | **Flutes/wind** | `knowledgebase/cultures/flutes.md`, `references/instruments-and-vocals/natural-instruments.md` |
 | **Fusion (2 traditions/genres)** | `references/scoring/genre-fusion.md`, both culture rows, `references/scoring/production-styles.md` |
 | **Vocals/hums/choirs** | `references/instruments-and-vocals/vocals-and-choirs.md` (section 6, choir layers), `references/instruments-and-vocals/vocal-engine.md`, `knowledgebase/cultures/world-other.md`, culture row, `presets/vocals/` preset |
+| **A part that should move with the form: a swell, a ride under the lead, a send throw, a build, a drop, a fade on a clip** | `references/mixing/automation.md`, `scripts/automation.py`, `references/sound-design/fx-engine.md` |
 | **A treatment of a part: riser, downlifter, tape stop, reverse swell, freeze, pass-by, any Pedalboard plugin or a VST3** | `references/sound-design/fx-engine.md`, `references/data/presets/fx/effects.json` |
 | **Ambience/weather/nature/SFX (if requested)** | `references/spatial/environments-as-presets.md`, `references/sound-design/sound-effects.md`, `references/spatial/physical-scene.md`, `knowledgebase/sound-design/sfx-ambience.md` |
 | **A real or invented place by its physics (rainforest, alien atmosphere, animals that share time, a bed that follows the score)** | `references/spatial/biomes.md`, `knowledgebase/sound-design/biome-acoustics.md`, `references/spatial/environments-as-presets.md`, `scripts/biome/`, `scripts/phys_core/medium.py` |
@@ -336,7 +338,7 @@ Override a part only on a measurement or the user's word, never to clear a row.
 
 1. **Archetype from KB** - Don't guess. Use KB archetypes.
 2. **Bass/kick first** - One low-end owner. Set `level_by_role`. Use band-limited ducking.
-3. **Clear arc** - Intro/build/drop/break/outro. Energy from arrangement, not just volume.
+3. **Clear arc** - Intro/build/drop/break/outro. Energy from arrangement, not just volume. The mix moves with it: an `fx` lane that rises through the build (`exp`) and a `step` on the drop, on one or two parts (`references/mixing/automation.md` §2).
 4. **Lane discipline** - Lead 1-3kHz, pads below/wider, arps lower.
 5. **Humanize differently** - Tight grid for kick/hats/bass. Tiny velocity variation, rare ghost notes. No rubato. Never repeat identical 2/4 bars.
 6. **Mix/master** - Target -14 to -9 LUFS for club/stream (default -16 LUFS, true peak -1.5 dBTP). State and justify. The shipped default and the named profiles are data (`references/data/master_targets.json`); a piece that declares `intent.registers` and states no loudness and chooses no mastering profile is levelled to the middle of its registers' `lufs` bands (`intent.register_loudness`, `references/data/presets/intent/registers.json`). No module carries a literal loudness fallback (`tests/test_master_loudness.py`).
@@ -353,6 +355,7 @@ Full procedure: `references/scoring/cinematic-commercial-grade.md`. Facts and so
 
 1. **Pressure is a deliverable.** Decide the carriers (a pulse that does not stop, low brass and sub weight at the turning points, constant percussion, a rising or accelerating device) in the direction sheet before any note.
 2. **A stinger is a decision.** A hit that should stop the music declares `silence_after_s` in the sheet and nothing but the room sounds after it (`scene.silence_honoured` reads the level after `tail_grace_s`, and `dropout` does not count a declared rest; the master dips the room by `mastering.rest_dip.depth_db (-36 dB)` under every declared rest, because a sampled drum rings and a reverb tail runs on for seconds); layer it (`sfx:impact_cinematic`: click, body, sub, tail) and do not glide into the aftermath. A section's contrast between quiet and loud is set in `mastering.section_levels` (from the plan's `energy`), not by pushing the whole cue louder.
+2c. **Swells arrive on the downbeat.** A bed or brass swell into a turning point is a crescendo in the notes and, when the part must grow beyond its playing, a `gain_db` lane anchored to the section's start with shape `exp`; a send thrown open on the last note before a stinger, then a `step` to dry (`references/mixing/automation.md`).
 2b. **The last section is the peak or the cliff**, never the fade of a peak, unless the brief asks for relief.
 3. **Atmosphere sits under the cue.** For a brief about threat, turn rain, river and canopy down.
 4. **Gate rows and pressure collide on heavy cues** (`master.dc`, `dropout`, `cochlear_roughness`, `z_separation`, `fold.mono`). The table in the reference file lists the fix for each in the piece; none of them is a loosened row.
@@ -545,7 +548,7 @@ Rules:
 4. **One hero** - Beds below lead. Rests between phrases.
 5. **Harmony checked** - Every long note is chord tone. Avoid semitones against sounding notes (causes roughness). Keep overlaps at chord changes short.
 6. **No machine-gun** - No identical 2/4 bar blocks. Vary velocity/timing.
-7. **Fades** - Beds/pads fade in/out. Master fades at end. No clicks.
+7. **Fades** - Beds/pads fade in/out. Master fades at end. No clicks. A fade that belongs to the form (a bed leaving before the last part, a swell into a section) is an `automation` lane anchored to the section; a fade on an audio clip is its `kw.fade_in`/`fade_out` (`references/mixing/automation.md`).
 8. **Gate failures are facts** - Measure (per-track LUFS, leave-one-out, spectrum). Balance FAIL = lower track's `gain_db`. Never loosen to pass. A tier-1 row cannot be relaxed at all; the 17 tier-1 rows marked `"relax": "ask"` can only be waived by the user, and a tier-2 row only after `rca.py` says `mismatch`. `loudness` is tier 2 (2026-12-04): a cue more dynamic than its target can be right, and squashing it to reach the number costs the thing the piece was for.
 9. **Ambience only on request** - Rooms/ambience are project presets, never shipped.
 10. **Faithful reporting** - Say what was/wasn't checked. Didn't listen unless `listen.py` ran. Taste/realism/fit aren't measured.

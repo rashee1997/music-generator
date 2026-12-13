@@ -7,8 +7,9 @@ sound, so it is declared in a preset, never in the score: `presets/instruments/<
               "source": "who recorded it",  "licence": "under what terms it may be used"}
 
 and the score's track only says when it plays: every note is one clip, `t`/`d` in beats as for any part, with
-`kw.offset_s` (where in the file the clip starts, default 0) and `v` (a gain 0..1, or a MIDI velocity). Pitch is
-ignored: a recording is not transposed. The file is read as it is (resampled to the render rate when it differs,
+`kw.offset_s` (where in the file the clip starts, default 0) and `v` (a gain 0..1, or a MIDI velocity). A clip may
+fade: `kw.fade_in` / `kw.fade_out` in beats (each at most half the clip) with `kw.fade_shape` (linear, exp, log, s;
+see automation.py). Pitch is ignored: a recording is not transposed. The file is read as it is (resampled to the render rate when it differs,
 mono duplicated to both channels); nothing is added to it here, because its treatment is the mix's (`fx`, `inst_eq`,
 placement), exactly as for a rendered stem.
 """
@@ -16,6 +17,7 @@ import os
 
 import numpy as np
 
+import automation
 import presets
 
 LIMIT_S = 1200.0            # a clip longer than 20 minutes is refused rather than allocated
@@ -112,5 +114,12 @@ def render(tr, tm, sr):
         if i0 >= len(out):
             continue
         seg = seg[:len(out) - i0]
+        kw = n.get('kw') or {}
+        if kw.get('fade_in') or kw.get('fade_out'):
+            b0, b1 = float(n['t']), float(n['t']) + float(n.get('d', 1.0))
+            fi = float(tm.sec(b0 + float(kw.get('fade_in') or 0.0))) - t0
+            fo = t1 - float(tm.sec(b1 - float(kw.get('fade_out') or 0.0)))
+            env = automation.clip_envelope(max(0, int((t1 - t0) * sr)), sr, fi, fo, str(kw.get('fade_shape') or 'linear'))
+            seg = seg * env[:len(seg), None] if len(env) >= len(seg) else seg
         out[i0:i0 + len(seg)] += seg * g
     return out

@@ -1,6 +1,7 @@
 """placement - part of the mixing engine (see scripts/mix_engine/__init__.py)."""
 from __future__ import annotations
 
+import automation
 import mix_schema
 import numpy as np
 import os
@@ -209,6 +210,12 @@ def _place(name, x, spec, mx, sr):
             x = _width_inplace(x, w)
         if spec.get('widen', 0) > 0:
             x = widen(x, spec['widen'], seed=zlib.crc32(name.encode()) % 997, sr=sr)
+        lane = (spec.get('_lanes') or {}).get('pan')
+        if lane:                         # the score moves the part across the stereo field: the same law, per sample
+            gl, gr = automation.pan_gains(lane, len(x), sr)
+            x[:, 0] *= gl
+            x[:, 1] *= gr
+            return x
         return _pan_inplace(x, spec.get('pan', 0.0), spec.get('pan_law', 'legacy'))
 
     imm = _imm()

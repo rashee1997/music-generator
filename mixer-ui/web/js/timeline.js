@@ -30,6 +30,7 @@ import { editedKeys } from './motion.js';
 import { createMarkerStore } from './markers.js';
 import { createLoopRegion } from './loop_region.js';
 import { drawMinimap as drawMinimapMod } from './minimap.js';
+import { RANGES as AUTO_RANGES, SHAPES, SHAPE_LABEL, label as autoLabel, nextShape, valueAt as autoValueAt } from './automation.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
 // Head rows (px from the top of the head drawing): bars+beats 0-16, time 18-28 (the sticky ruler, RULER_H), then
@@ -48,7 +49,8 @@ export function createTimeline(wrap, cb) {
   const markStore = createMarkerStore(), loopReg = createLoopRegion();
   const loop = () => loopReg.loop, loopOnVal = () => loopReg.on;
   let mode = 'edit', tsnap = 'beat', esel = null, edrag = null;          // esel: {name, idx: Set} of the working notes
-  let autoOn = false, autoParam = 'gain_db';
+  let autoOn = false, autoParam = 'gain_db', autoShape = 'linear';
+  const autoRange = () => AUTO_RANGES[autoParam] || [0, 1];
   const meters = new Map();                                               // part -> {cv, m}
   const scenes = () => (cb.scenes ? cb.scenes() : ((S && S.space && S.space.scenes) || []));
   const view = { t0: 0, t1: 60 };
@@ -77,9 +79,11 @@ export function createTimeline(wrap, cb) {
   const messBtn = togBtn('mess', 'Mess', 'Show or remove rows under the lanes: where parts fight, crowd, ring into each other or get too busy');
   const sfxBtn = togBtn('sfx', 'SFX', 'Show or hide the SFX lane: every hit of every effects part');
   const fxBtn = togBtn('fx', 'FX', 'Show or hide the FX lane: every timed effect treatment of every part');
-  const autoBtn = h('button', { class: 'tl-tog', title: 'Show/edit per-track automation curves (gain, send, pan)', onclick: () => { autoOn = !autoOn; autoBtn.classList.toggle('on', autoOn); autoSel.hidden = !autoOn; drawLanes(); } }, '∿ Auto');
-  const autoSel = h('select', { class: 'tl-snap', hidden: true, title: 'Automation parameter', onchange: (e) => { autoParam = e.target.value; drawLanes(); } },
-    h('option', { value: 'gain_db' }, 'Auto: Gain (dB)'), h('option', { value: 'send' }, 'Auto: Send'), h('option', { value: 'pan' }, 'Auto: Pan'));
+  const autoBtn = h('button', { class: 'tl-tog', title: 'Show and draw each part\'s automation: click adds a point, drag moves it, right-click deletes it, Alt+click changes the shape of the curve that leaves it. Saved in the score in beats; plays now and in the render', onclick: () => { autoOn = !autoOn; autoBtn.classList.toggle('on', autoOn); autoSel.hidden = !autoOn; shapeSel.hidden = !autoOn; drawLanes(); } }, '∿ Auto');
+  const autoSel = h('select', { class: 'tl-snap', hidden: true, title: 'Which lane to show and draw', onchange: (e) => { autoParam = e.target.value; drawLanes(); } },
+    h('option', { value: 'gain_db' }, 'Auto: Level (dB)'), h('option', { value: 'send' }, 'Auto: Room send'), h('option', { value: 'pan' }, 'Auto: Pan'));
+  const shapeSel = h('select', { class: 'tl-snap', hidden: true, title: 'The curve a new point starts (Alt+click a point to change its own)', onchange: (e) => { autoShape = e.target.value; } },
+    ...SHAPES.map((k) => h('option', { value: k }, `Curve: ${SHAPE_LABEL[k]}`)));
   const curvesBtn = h('button', { title: 'Edit tempo_points (rubato/accel) and dynamics curve', onclick: () => cb.onOpenCurves && cb.onOpenCurves() }, '〰 Curves');
   const tools = h('div', { class: 'tl-tools' },
     h('span', { class: 'tl-grp' },
@@ -99,7 +103,7 @@ export function createTimeline(wrap, cb) {
     loopBtn,
     h('button', { title: 'Add a marker at the playhead (or double-click the ruler)', onclick: () => addMark(now) }, '⚑ Marker'),
     h('button', { title: 'Place a sound effect at the playhead (or double-click the SFX lane)', onclick: () => cb.onSfxAdd && cb.onSfxAdd(now) }, '＋ SFX'),
-    autoBtn, autoSel, curvesBtn,
+    autoBtn, autoSel, shapeSel, curvesBtn,
     h('span', { class: 'grow' }),
     sfxBtn, fxBtn, loudBtn, messBtn);
   const gl = (txt, y) => h('div', { class: 'tl-gutlabel', style: `top:${y}px` }, txt);
@@ -506,15 +510,26 @@ export function createTimeline(wrap, cb) {
       }
       if (autoOn && cb.automationOf) {
         const pts = cb.automationOf(t, autoParam) || [];
-        const [lo, hi] = autoParam === 'gain_db' ? [-24, 12] : autoParam === 'pan' ? [-180, 180] : [0, 1];
+        const [lo, hi, mid] = autoRange();
         const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
+        g.strokeStyle = 'rgba(62,224,161,0.25)'; g.setLineDash([2, 3]);           // where the lane leaves the mix as it is
+        g.beginPath(); g.moveTo(0, ay(mid)); g.lineTo(w, ay(mid)); g.stroke(); g.setLineDash([]);
         g.strokeStyle = '#3ee0a1'; g.lineWidth = 1.6;
         if (pts.length) {
-          g.beginPath();
-          pts.forEach(([pt, pv], idx) => { const px = X(pt), py = ay(pv); idx ? g.lineTo(px, py) : g.moveTo(px, py); });
+          g.beginPath();                                                           // the curve as it plays, shapes included
+          for (let x = 0; x <= w; x += 2) { const py = ay(autoValueAt(pts, T(x))); x ? g.lineTo(x, py) : g.moveTo(x, py); }
           g.stroke();
           g.fillStyle = '#3ee0a1';
-          for (const [pt, pv] of pts) { g.beginPath(); g.arc(X(pt), ay(pv), 3.5, 0, 7); g.fill(); }
+          for (const [pt, pv, sh] of pts) {
+            g.beginPath();
+            if (sh && sh !== 'linear') { g.rect(X(pt) - 3.5, ay(pv) - 3.5, 7, 7); } else g.arc(X(pt), ay(pv), 3.5, 0, 7);
+            g.fill();
+          }
+          if (edrag && edrag.kind === 'auto' && edrag.t === t && pts[edrag.idx]) {
+            const [pt, pv, sh] = pts[edrag.idx];
+            g.fillStyle = '#e8ecf7'; g.font = '10px system-ui';
+            g.fillText(`${autoLabel(autoParam, pv)}${sh && sh !== 'linear' ? ' · ' + sh : ''}`, X(pt) + 6, Math.max(y0 + 10, ay(pv) - 4));
+          }
         }
         g.lineWidth = 1;
       }
@@ -548,16 +563,17 @@ export function createTimeline(wrap, cb) {
     const fd = (cb.clipFadeOf && cb.clipFadeOf(t, r.idx[0])) || {};
     const fi = Math.max(0, Math.min((r.s1 - r.s0) * 0.48, fd.fade_in_s || 0));
     const fo = Math.max(0, Math.min((r.s1 - r.s0) * 0.48, fd.fade_out_s || 0));
-    if (fi > 0) {
-      const fx = X(r.s0 + fi);
-      g.fillStyle = 'rgba(111,124,255,0.22)';
-      g.beginPath(); g.moveTo(a, y0 + 1); g.lineTo(fx, y0 + 1); g.lineTo(a, y0 + hh); g.closePath(); g.fill();
-    }
-    if (fo > 0) {
-      const fx = X(r.s1 - fo);
-      g.fillStyle = 'rgba(111,124,255,0.22)';
-      g.beginPath(); g.moveTo(b, y0 + 1); g.lineTo(fx, y0 + 1); g.lineTo(b, y0 + hh); g.closePath(); g.fill();
-    }
+    const fadeArea = (x0, x1, up) => {                    // the clip's fade in its shape (automation.clip_envelope)
+      g.fillStyle = 'rgba(111,124,255,0.22)'; g.beginPath(); g.moveTo(x0, y0 + 1);
+      const n = Math.max(2, Math.ceil(Math.abs(x1 - x0) / 2));
+      for (let k = 0; k <= n; k++) {
+        const u = k / n, g = autoValueAt([[0, 0, fd.shape || 'linear'], [1, 1]], up ? 1 - u : u), v = 1 - g;   // shaded above the gain
+        g.lineTo(x0 + (x1 - x0) * u, y0 + 1 + (hh - 1) * v);
+      }
+      g.lineTo(x1, y0 + 1); g.closePath(); g.fill();
+    };
+    if (fi > 0) fadeArea(a, X(r.s0 + fi), false);
+    if (fo > 0) fadeArea(X(r.s1 - fo), b, true);   // up: the fade-out, gain shape(1-u) as in automation.clip_envelope
     g.fillStyle = '#6f7cff';
     g.fillRect(X(r.s0 + fi) - 3, y0 + 2, 6, 6);
     g.fillRect(X(r.s1 - fo) - 3, y0 + 2, 6, 6);
@@ -593,11 +609,11 @@ export function createTimeline(wrap, cb) {
     if (!t) return false;
     cb.onSelect && cb.onSelect(t);
     if (autoOn && cb.automationOf) {
-      const [lo, hi] = autoParam === 'gain_db' ? [-24, 12] : autoParam === 'pan' ? [-180, 180] : [0, 1];
+      const [lo, hi] = autoRange();
       const pts = (cb.automationOf(t, autoParam) || []).map((p) => p.slice());
       const y0 = row * rowH, hh = rowH - 2;
       const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
-      const valAt = (yy) => +(lo + (1 - Math.max(0, Math.min(1, (yy - (y0 + 3)) / Math.max(1, hh - 6)))) * (hi - lo)).toFixed(2);
+      const valAt = (yy) => +(lo + (1 - Math.max(0, Math.min(1, (yy - (y0 + 3)) / Math.max(1, hh - 6)))) * (hi - lo)).toFixed(autoParam === 'gain_db' ? 1 : 2);
       const hitIdx = pts.findIndex(([pt, pv]) => Math.hypot(X(pt) - x, ay(pv) - y) < 8);
       if (ev.button === 2 && hitIdx >= 0) {
         pts.splice(hitIdx, 1);
@@ -605,11 +621,18 @@ export function createTimeline(wrap, cb) {
         drawLanes();
         return true;
       }
+      if (ev.altKey && hitIdx >= 0) {                     // the curve that leaves this point: linear, swell, fast, ease, step
+        pts[hitIdx][2] = nextShape(pts[hitIdx][2]);
+        cb.onAutomationChange && cb.onAutomationChange(t.name, autoParam, pts);
+        drawLanes();
+        return true;
+      }
       let idx = hitIdx;
       if (idx < 0) {
-        pts.push([+Math.max(0, T(x)).toFixed(3), valAt(y)]);
+        const at = +Math.max(0, snapS(T(x))).toFixed(3);
+        pts.push([at, valAt(y), autoShape]);
         pts.sort((a, b) => a[0] - b[0]);
-        idx = pts.findIndex((p) => p[0] === +Math.max(0, T(x)).toFixed(3));
+        idx = pts.findIndex((p) => p[0] === at);
       }
       edrag = { kind: 'auto', t, row, pts, idx, valAt };
       cb.onAutomationChange && cb.onAutomationChange(t.name, autoParam, pts, true);
@@ -620,6 +643,12 @@ export function createTimeline(wrap, cb) {
     if (hit && t.audio && (y - row * rowH) <= 12 && cb.clipFadeOf) {
       const fd = cb.clipFadeOf(t, hit.r.idx[0]) || {};
       const fiX = X(hit.r.s0 + (fd.fade_in_s || 0)), foX = X(hit.r.s1 - (fd.fade_out_s || 0));
+      if (ev.altKey && (Math.abs(x - fiX) < 8 || Math.abs(x - foX) < 8)) {   // Alt+click a fade handle: the next fade curve
+        const order = ['linear', 'exp', 'log', 's'], cur = order.indexOf(fd.shape || 'linear');
+        cb.onClipFadeChange && cb.onClipFadeChange(t.name, hit.r.idx[0], { shape: order[(cur + 1) % order.length] });
+        drawLanes();
+        return true;
+      }
       if (Math.abs(x - fiX) < 8) { edrag = { kind: 'fade_in', t, hit }; return true; }
       if (Math.abs(x - foX) < 8) { edrag = { kind: 'fade_out', t, hit }; return true; }
     }
@@ -640,7 +669,7 @@ export function createTimeline(wrap, cb) {
     if (!edrag) return;
     const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     if (edrag.kind === 'auto') {
-      const pt = [+Math.max(0, T(x)).toFixed(3), edrag.valAt(y)];
+      const pt = [+Math.max(0, ev.shiftKey ? T(x) : snapS(T(x))).toFixed(3), edrag.valAt(y), (edrag.pts[edrag.idx] || [])[2] || 'linear'];
       edrag.pts[edrag.idx] = pt;
       edrag.pts.sort((a, b) => a[0] - b[0]);
       edrag.idx = edrag.pts.indexOf(pt);

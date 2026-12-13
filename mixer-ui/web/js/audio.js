@@ -32,6 +32,7 @@ import { buildEffect, dbToGain, makeIR } from './fx.js';
 import { sceneWeights } from './motion.js';
 import { mains, vbap } from './layouts.js';
 import { buildRig, lr4 } from './rig.js';
+import { panGains, sampled as laneSampled, shape as laneShape, valueAt as laneAt } from './automation.js';
 
 const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [{ name: 'cutoff', defaultValue: 22050, minValue: 10, maxValue: 96000, automationRate: 'k-rate' }]; }
@@ -163,6 +164,8 @@ export class AudioEngine {
     // heardPosition() maps the moment the speakers play to a song position; avOffsetMs is a hand trim on top of it
     this.avOffsetMs = 0; this._clk = null; this._lastHeard = 0;
     this.onNotice = null;          // (message) => void: something the user should know (an out-of-date engine build)
+    this.lanesOf = null;           // (track) => {gain_db, pan, send: [[s, value, shape], ...]}: the score's automation in seconds
+    this.clipFadeOf = null;        // (track, clip index) => {fade_in_s, fade_out_s, shape}
     this._noticed = new Set();
   }
 
@@ -378,25 +381,44 @@ export class AudioEngine {
     if (idx == null) return;
     const c = this.chains.get(t.name), m = c && c.motion;
     const sent = this.wasmMotion.get(idx);
-    if (!m) {
+    const L = (this.lanesOf && this.lanesOf(t)) || {}, key = JSON.stringify(L);
+    const lanes = !!(L.gain_db || L.send || L.pan);
+    if (!m && !lanes) {
       if (sent) {                                    // back to a fixed place: clear the track, then send that place
         this.wasmMotion.delete(idx); this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, clear: true });
         this._pushWasmPoses(this.position());
       }
       return;
     }
-    if (sent && sent.m === m && sent.v === m.v) return;
+    const v = m ? m.v : this.valuesOf(t);
+    if (sent && sent.m === m && sent.v === v && sent.key === key) return;
     const DEG = Math.PI / 180, mix = this.session.mix || {}, fin = (x, d) => (Number.isFinite(x) ? x : d);
     const n = Math.max(2, Math.ceil(((this.session.duration_s || 0) + 2) * POSE_HZ) + 1);
-    const az = new Float32Array(n), el = new Float32Array(n), dist = new Float32Array(n), send = new Float32Array(n);
+    const az = new Float32Array(n), el = new Float32Array(n), dist = new Float32Array(n), send = new Float32Array(n), gain = new Float32Array(n);
+    const fixed = m ? null : this._staticPose(t, v);
+    const panLane = !m && L.pan && !Object.keys(v.spatial || {}).length ? L.pan : null;   // a placed part keeps its place
     for (let j = 0; j < n; j++) {
-      const p = m.path(j / POSE_HZ) || {}, d = Math.max(0.5, fin(p.distance, 1.5)), a = fin(p.azimuth, 0), e = fin(p.elevation, 0);
+      const ts = j / POSE_HZ;
+      const p = m ? (m.path(ts) || {}) : fixed;
+      const d = Math.max(0.5, fin(p.distance, 1.5)), e = fin(p.elevation, 0);
+      const a = panLane ? Math.asin(Math.max(-1, Math.min(1, laneAt(panLane, ts)))) / DEG : fin(p.azimuth, 0);
       az[j] = a * DEG; el[j] = e * DEG; dist[j] = d;
-      send[j] = fin(sendLevel(Object.assign({}, m.v, { spatial: { azimuth: a, elevation: e, distance: d } }), mix), 0);
+      const base = m ? sendLevel(Object.assign({}, v, { spatial: { azimuth: a, elevation: e, distance: d } }), mix) : sendLevel(v, mix);
+      send[j] = fin(base * (L.send ? Math.max(0, laneAt(L.send, ts)) : 1), 0);
+      gain[j] = L.gain_db ? dbToGain(laneAt(L.gain_db, ts)) : 1;
     }
-    this.wasmMotion.set(idx, { m, v: m.v });
-    this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, hz: POSE_HZ, az, el, dist, send },
-      [az.buffer, el.buffer, dist.buffer, send.buffer]);
+    this.wasmMotion.set(idx, { m, v, key });
+    this.wasm.node.port.postMessage({ type: 'motion', stemIdx: idx, hz: POSE_HZ, az, el, dist, send, gain },
+      [az.buffer, el.buffer, dist.buffer, send.buffer, gain.buffer]);
+  }
+
+  // A part's fixed place on the engine path, in degrees and metres (the same rule as _pushWasmPoses).
+  _staticPose(t, v) {
+    const sp = v.spatial || {}, placed = Object.keys(sp).length > 0, pan = placed ? sp.pan : (v.pan || 0);
+    let azimuth = sp.azimuth ?? 0, elevation = sp.elevation ?? 0;
+    const distance = Math.max(0.5, sp.distance ?? 1.5);
+    if (pan != null) { azimuth = Math.asin(Math.max(-1, Math.min(1, pan))) * 180 / Math.PI; elevation = 0; }
+    return { azimuth, elevation, distance };
   }
 
   _pushWasmRoom(tSec) {
@@ -893,6 +915,7 @@ export class AudioEngine {
     }
     const pre = node;
     const level = ctx.createGain(); level.gain.value = dbToGain(v.gain_db); to(level);
+    const ride = ctx.createGain(); to(ride);                 // the score's gain lane, on top of the mixed level
     const mute = ctx.createGain(); mute.gain.value = this.audible(t) ? 1 : 0; to(mute);
     const meter = ctx.createAnalyser(); meter.fftSize = 2048; mute.connect(meter);
     // placement
@@ -946,9 +969,12 @@ export class AudioEngine {
     }
     if (!this.rig) node.connect(this.master.input);
     const send = ctx.createGain(); send.gain.value = sendLevel(Object.assign({}, v, { spatial: path ? here : sp }), mix);
-    mute.connect(send); send.connect(this.master.roomIn);
-    const chain = { input, out: node, send, meter, mute, level, pre, linked: true, effects, buf: new Float32Array(1024),
-      motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null };
+    const sendRide = ctx.createGain();                       // the score's send lane, a factor on the send
+    mute.connect(send); send.connect(sendRide); sendRide.connect(this.master.roomIn);
+    const chain = { input, out: node, send, sendRide, ride, meter, mute, level, pre, linked: true, effects, buf: new Float32Array(1024),
+      motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null, t,
+      // a pan lane moves a part that has no place of its own, on the stereo speaker path (the render's rule)
+      panFree: !path && !this.rig && this.route !== 'headphones' && !Object.keys(sp).length ? { gl, gr } : null };
     const owned = this._wasmOwns(t);
     this.chains.set(t.name, chain);
     this._gateChain(t);
@@ -959,7 +985,8 @@ export class AudioEngine {
     if (this.playing) {
       effects.forEach((e) => e.schedule(this.position(), ctx.currentTime));
       if (chain.motion) this.scheduleMotion(chain, this.position(), ctx.currentTime);
-    }
+      this.scheduleAuto(chain, this.position(), ctx.currentTime);
+    } else this.holdAuto(chain, this.pos0);
     return chain;
   }
 
@@ -994,8 +1021,52 @@ export class AudioEngine {
     else if (m.panner) { curve(m.panner.positionX, a1); curve(m.panner.positionY, a2); curve(m.panner.positionZ, a3); } else { curve(m.gl.gain, a1); curve(m.gr.gain, a2); }
   }
 
+  // The score's automation lanes of one part as value curves from `from` (piece seconds) at `when` (context time).
+  scheduleAuto(c, from, when) {
+    const L = (this.lanesOf && c.t && this.lanesOf(c.t)) || {}, ctx = this.ctx;
+    c.lanes = L;
+    const dur = Math.max(0.1, (this.session.duration_s || 0) + 2 - from);
+    const now = ctx.currentTime, start = Math.max(when, now + 0.005);
+    const curve = (param, arr) => {
+      param.cancelScheduledValues(0);
+      param.setValueAtTime(param.value, now);
+      param.linearRampToValueAtTime(arr[0], start);
+      param.setValueCurveAtTime(arr, start, (arr.length - 1) / CURVE_HZ);
+    };
+    const flat = (param, v) => { param.cancelScheduledValues(0); param.setTargetAtTime(v, now, 0.01); };
+    if (L.gain_db) curve(c.ride.gain, laneSampled(L.gain_db, from, dur, CURVE_HZ, dbToGain)); else flat(c.ride.gain, 1);
+    if (L.send) curve(c.sendRide.gain, laneSampled(L.send, from, dur, CURVE_HZ, (x) => Math.max(0, x))); else flat(c.sendRide.gain, 1);
+    if (c.panFree && L.pan) {
+      curve(c.panFree.gl.gain, laneSampled(L.pan, from, dur, CURVE_HZ, (x) => panGains(x)[0]));
+      curve(c.panFree.gr.gain, laneSampled(L.pan, from, dur, CURVE_HZ, (x) => panGains(x)[1]));
+    } else if (c.panFree && c.panCurved) this.holdAuto(c, from);
+    c.panCurved = !!(c.panFree && L.pan);
+  }
+
+  // Every part's automation held at `t` (paused, seeked, edited while stopped).
+  holdAuto(c, t) {
+    const L = (this.lanesOf && c.t && this.lanesOf(c.t)) || {};
+    c.lanes = L;
+    const set = (param, v) => { param.cancelScheduledValues(0); param.value = v; };
+    set(c.ride.gain, L.gain_db ? dbToGain(laneAt(L.gain_db, t)) : 1);
+    set(c.sendRide.gain, L.send ? Math.max(0, laneAt(L.send, t)) : 1);
+    if (c.panFree) {
+      const v = this.valuesOf(c.t), [l, r] = panGains(L.pan ? laneAt(L.pan, t) : (v.pan || 0));
+      set(c.panFree.gl.gain, l); set(c.panFree.gr.gain, r);
+    }
+  }
+
+  // A part's lanes were edited: hear the new curve from where the transport is.
+  automationChanged(t) {
+    const c = this.chains.get(t.name);
+    if (!c || !this.ctx) return;
+    if (this.playing) this.scheduleAuto(c, this.position(), this.ctx.currentTime); else this.holdAuto(c, this.pos0);
+    if (this.wasm && this.wasmStems.has(t.name)) { this.wasmMotion.delete(this.wasm.idxByName.get(t.name)); this._pushWasmMotion(t); this._pushWasmPoses(this.position()); }
+  }
+
   // Stop the curves and leave every moving part where it is at `t`.
   holdMotion(t) {
+    for (const c of this.chains.values()) if (c.ride) this.holdAuto(c, t);
     for (const c of this.chains.values()) {
       if (!c.motion) continue;
       const m = c.motion, mix = this.session.mix || {}, law = mix.distance_law || {}, p = m.path(t), d = Math.max(0.5, p.distance);
@@ -1128,24 +1199,40 @@ export class AudioEngine {
     for (const c of this.chains.values()) {
       c.effects.forEach((e) => e.schedule(this.pos0, this.t0));
       if (c.motion) this.scheduleMotion(c, this.pos0, this.t0);
+      if (c.ride) this.scheduleAuto(c, this.pos0, this.t0);
     }
     this.scheduleRooms(this.pos0, this.t0);
     for (const t of this.session.tracks) {              // recorded parts: each clip from its offset in the file
       const buf = t.audio && this.buffers.get(t.name), c = this.chains.get(t.name);
       if (!buf || !c) continue;
-      for (const [s, d, off, g] of this.clipsOf(t)) {
-        if (s + d <= this.pos0) continue;
+      this.clipsOf(t).forEach(([s, d, off, g], ci) => {
+        if (s + d <= this.pos0) return;
         const skip = Math.max(0, this.pos0 - s), o = off + skip, len = d - skip;
-        if (o >= buf.duration || len <= 0) continue;
+        if (o >= buf.duration || len <= 0) return;
         const src = ctx.createBufferSource(); src.buffer = buf;
         const gn = ctx.createGain();
         const startAt = this.t0 + Math.max(0, s - this.pos0);
-        gn.gain.setValueAtTime(0, startAt);
-        gn.gain.linearRampToValueAtTime(g, startAt + 0.008);
+        const fd = (this.clipFadeOf && this.clipFadeOf(t, ci)) || {};
+        if (fd.fade_in_s > 0 || fd.fade_out_s > 0) {             // the clip's fades, in their shape, from where play starts
+          const fi = Math.min(d / 2, fd.fade_in_s || 0), fo = Math.min(d / 2, fd.fade_out_s || 0);
+          const env = new Float32Array(Math.max(2, Math.ceil(len * 200)));
+          for (let j = 0; j < env.length; j++) {
+            const u = skip + (j / (env.length - 1)) * len;
+            let k = 1;
+            if (fi > 0 && u < fi) k = laneShape(u / fi, fd.shape);                 // the render's envelope (automation.clip_envelope)
+            if (fo > 0 && u > d - fo) k = Math.min(k, laneShape((d - u) / fo, fd.shape));
+            env[j] = g * Math.max(0, k);
+          }
+          gn.gain.setValueAtTime(env[0], startAt);
+          gn.gain.setValueCurveAtTime(env, startAt, len);
+        } else {
+          gn.gain.setValueAtTime(0, startAt);
+          gn.gain.linearRampToValueAtTime(g, startAt + 0.008);
+        }
         src.connect(gn); gn.connect(c.input);
         src.start(startAt, o, Math.min(len, buf.duration - o));
         this.sources.push({ node: src, gain: gn });
-      }
+      });
     }
     this._gateChains();                         // an auditioned part goes back to the engine
     if (this.program && this.program.node) {    // the program bus follows the same transport, from the same moment

@@ -196,7 +196,9 @@ Starting values: corner 5000 Hz, drive 3, amount -24 dB.
 
 Both are keys in a chain, checked before the render like every other key, and neither adds per-effect code: the engine cuts the range into slices (`steps`) and runs the same function with each slice's values.
 
-**`automate`** moves numeric parameters over the effect's range. A pair `{"from": a, "to": b, "curve": "linear" | "exp"}` or keyframes `[[0, a], [0.6, b], [1, c]]` (time as a fraction of the range). Only an effect marked `"automatable": true` in `effects.json` takes it (`tremolo`, `gate_pulse`, `transient`, `air`, `ring_mod`, `tape_wobble`, `grain_cloud`, `shimmer`, `reverse_swell`); a Pedalboard plugin's own parameters and the effects that own their timing (`tape_stop`, `freeze`, `filter_sweep`) are refused with a message. Every value is checked against the parameter's range. Slices cross-fade, so a rate that changes does not click, but a very large `steps` on a slow rate is a waste: 8 to 16 is typical.
+**`automate`** moves numeric parameters over the effect's range. A pair `{"from": a, "to": b, "curve": "linear" | "exp"}` or keyframes `[[0, a], [0.6, b], [1, c]]` (time as a fraction of the range). Only an effect marked `"automatable": true` in `effects.json` takes it (read the flag there; `tremolo`, `shimmer`, `air`, `chorus` and `tilt_eq` are among them); a Pedalboard plugin's own parameters and the effects that own their timing (`tape_stop`, `freeze`, `filter_sweep`) are refused with a message. Every value is checked against the parameter's range. Slices cross-fade, so a rate that changes does not click, but a very large `steps` on a slow rate is a waste: 8 to 16 is typical.
+
+A move tied to the form (rise through the build, fall on the drop) is better written as a lane in the score's `automation` block, `fx.<index>.<param>` in beats, bars or sections: it becomes this `automate` when the part is rendered, and it follows a tempo or meter change (`references/mixing/automation.md`).
 
 ```json
 {"type": "tremolo", "start_s": 24, "end_s": 32,
