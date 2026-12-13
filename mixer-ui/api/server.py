@@ -122,6 +122,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import common  # noqa: E402  (puts scripts/ on sys.path)
+import fastio  # noqa: E402
 import ambience  # noqa: E402
 import compose_tools  # noqa: E402
 import designer  # noqa: E402
@@ -186,6 +187,11 @@ def _engine_status():
 
 class Handler(BaseHTTPRequestHandler):
     server_version = 'MixerAPI/1'
+    # HTTP/1.1 keeps the connection open between the page's requests (dozens of modules and stems on open), so each
+    # one skips a new TCP handshake. Every response below states its length; an error closes the connection, since
+    # a refused request may leave its body unread on the socket.
+    protocol_version = 'HTTP/1.1'
+    _head = False
 
     def log_message(self, fmt, *args):
         if os.environ.get('MIXER_UI_VERBOSE'):
@@ -206,11 +212,21 @@ class Handler(BaseHTTPRequestHandler):
         return name in HOSTS
 
     def _send(self, code, body, ctype='application/json; charset=utf-8', headers=None):
-        data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body, default=str).encode('utf-8')
+        data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body, default=str, separators=(',', ':')).encode('utf-8')
+        gz = fastio.wants_gzip(self.headers.get('Accept-Encoding'), ctype, len(data))
+        if gz:
+            data = fastio.gzip_bytes(data)
+        if code >= 400:
+            self.close_connection = True
         self.send_response(code)
         self.send_header('Content-Type', ctype)
         for k, v in (headers or {}).items():
             self.send_header(k, v)
+        if gz:
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Vary', 'Accept-Encoding')
+        if code >= 400:
+            self.send_header('Connection', 'close')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         o = self.headers.get('Origin')
@@ -218,7 +234,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', o)
             self.send_header('Vary', 'Origin')
         self.end_headers()
-        self.wfile.write(data)
+        if not self._head:
+            self.wfile.write(data)
 
     def _file(self, path):
         # A file (a stem, a recording, the page's own code) is revalidated, never re-sent unchanged: the ETag is its
@@ -250,6 +267,20 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length', '0')
             self._cors()
             return self.end_headers()
+        if span is None and fastio.wants_gzip(self.headers.get('Accept-Encoding'), ctype, st.st_size):
+            data = fastio.gzip_file(path, etag)          # page code and JSON: compressed once per version, kept
+            self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Vary', 'Accept-Encoding')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('ETag', etag)
+            self.send_header('Cache-Control', 'no-cache')
+            self._cors()
+            self.end_headers()
+            if not self._head:
+                self.wfile.write(data)
+            return
         first, last = span if span else (0, st.st_size - 1)
         self.send_response(206 if span else 200)
         self.send_header('Content-Type', ctype)
@@ -261,6 +292,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')
         self._cors()
         self.end_headers()
+        if self._head:
+            return
         with open(path, 'rb') as fh:
             fh.seek(first)
             left = last - first + 1
@@ -322,6 +355,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._host_ok() or not self._origin_ok():
             return self._send(403, {'error': 'cross-origin request refused'})
         self.send_response(204)
+        self.send_header('Content-Length', '0')
         o = self.headers.get('Origin')
         if o:
             self.send_header('Access-Control-Allow-Origin', o)
@@ -333,6 +367,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
         self._guard(lambda: self._get(parts))
+
+    def do_HEAD(self):
+        # The same answer as GET without its body: a client can ask a stem's size and version before fetching it.
+        self._head = True
+        try:
+            self.do_GET()
+        finally:
+            self._head = False
 
     def do_POST(self):
         parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
