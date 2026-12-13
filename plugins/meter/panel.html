@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Meter's panel: an example of a plugin page that drives the mixer by name (control.js, the frame door). -->
+<meta charset="utf-8">
+<title>Meter</title>
+<style>
+  body { font: 13px system-ui, sans-serif; margin: 12px; color: #ddd; background: #16161c; }
+  button { font: inherit; padding: 4px 10px; margin-right: 6px; }
+  table { border-collapse: collapse; margin-top: 10px; }
+  td, th { padding: 3px 10px; text-align: right; border-bottom: 1px solid #333; }
+  th:first-child, td:first-child { text-align: left; }
+  #msg { margin-top: 8px; color: #aaa; }
+</style>
+<button id="measure">Measure the newest render</button>
+<button id="play">Play</button>
+<button id="stop">Stop</button>
+<div id="msg"></div>
+<div id="out"></div>
+<script>
+  // One request to the mixer: {type: 'mixer.run', id, name, args} -> {type: 'mixer.result', id, ok, result | error}.
+  let seq = 0;
+  const waiting = new Map();
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (ev.source !== window.parent || !d || d.type !== 'mixer.result' || !waiting.has(d.id)) return;
+    const { ok, no } = waiting.get(d.id);
+    waiting.delete(d.id);
+    d.ok ? ok(d.result) : no(new Error(d.error));
+  });
+  function run(name, args = {}) {
+    return new Promise((ok, no) => {
+      const id = `meter-${++seq}`;
+      waiting.set(id, { ok, no });
+      window.parent.postMessage({ type: 'mixer.run', id, name, args }, '*');
+    });
+  }
+  const $ = (id) => document.getElementById(id);
+  const cell = (tag, text) => { const e = document.createElement(tag); e.textContent = text ?? '–'; return e; };
+  $('measure').onclick = async () => {
+    $('msg').textContent = 'Measuring…';
+    try {
+      const r = await run('plugin.analyze', { id: 'meter' });
+      const t = document.createElement('table');
+      const head = t.insertRow();
+      for (const k of ['Channel', 'Peak dBFS', 'RMS dBFS', 'Crest dB', 'DC']) head.append(cell('th', k));
+      r.report.channels.forEach((c, i) => {
+        const row = t.insertRow();
+        for (const v of [i + 1, c.peak_dbfs, c.rms_dbfs, c.crest_db, c.dc]) row.append(cell('td', v));
+      });
+      $('out').replaceChildren(t);
+      $('msg').textContent = `${r.file}: ${r.seconds} s, silent ${Math.round((r.report.silent_share || 0) * 100)}%`
+        + (r.report.correlation_1_2 != null ? `, correlation of channels 1 and 2: ${r.report.correlation_1_2}` : '');
+    } catch (e) { $('msg').textContent = e.message; }
+  };
+  $('play').onclick = () => run('transport.play').catch((e) => { $('msg').textContent = e.message; });
+  $('stop').onclick = () => run('transport.stop').catch((e) => { $('msg').textContent = e.message; });
+</script>

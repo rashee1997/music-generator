@@ -13,6 +13,7 @@ import { PANELS, PRESETS } from '../workspace.js';
 import { RANGES, SHAPES, valueAt } from '../automation.js';
 import * as routekit from '../routing.js';
 import { freshPattern, nextPatternId } from '../patternview.js';
+import { registerPluginCommands } from '../plugins.js';
 
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
@@ -31,6 +32,7 @@ export function installCommands(x) {
     return t;
   };
   const clock = () => x.clock();
+  registerPluginCommands(() => st.pid);
   const barBeat = (n) => {
     const bars = clock().bars;
     const hit = bars.find((b) => b.n === n);

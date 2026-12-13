@@ -248,7 +248,9 @@ def _fx_library():
             c = _load_json(os.path.join(d, f), {}) or {}
             chains[os.path.splitext(f)[0]] = dict(character=c.get('character', ''), relative=bool(c.get('relative')),
                                                    intent=c.get('intent') or [], chain=c.get('chain') or [])
-    return dict(effects=lib.get('effects') or {}, common=lib.get('common') or {}, chains=chains)
+    import plugin_host
+    effects = dict(lib.get('effects') or {}, **plugin_host.effect_entries())     # installed processor plugins as plugin:<id>
+    return dict(effects=effects, common=lib.get('common') or {}, chains=chains)
 
 
 def _resolved_chain(chain, warnings, label):

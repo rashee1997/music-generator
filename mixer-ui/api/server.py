@@ -30,7 +30,11 @@ Routes
                                               base_version/force). 200 a plan or a save, 409 {conflict}, 400 refused
   POST /api/project/<p>/render             start pipeline.py on the project's score; returns the job
   GET  /api/jobs/<id>                      {state, returncode, log}
-  GET  /api/fx-library                     the effect library and the shipped chain presets
+  GET  /api/fx-library                     the effect library (with installed processor plugins as plugin:<id>) and the
+                                           shipped chain presets
+  GET  /api/plugins                        the installed MGP plugins (scripts/plugin_host.py, docs/PLUGINS.md)
+  GET  /api/plugins/<id>/file/<name>       a plugin's .wasm, panel or panel asset (only files inside its folder)
+  POST /api/project/<p>/plugins/<id>/analyze  {file?, params?}: an analyzer plugin's report on a WAV in out/
   POST /api/project/<id>/upload?name=&role=&start=&source=&licence=   a recorded part (raw audio body)
   GET  /api/project/<id>/custom/<file>      a recorded part as dropped
   GET  /api/project/<p>/design/catalog     what an instrument design can be made of (designer.py)
@@ -158,6 +162,7 @@ import uploads  # noqa: E402
 import presetlib  # noqa: E402
 import instlib  # noqa: E402
 import sfxdesign  # noqa: E402
+import plugins  # noqa: E402
 import sounds  # noqa: E402
 import projectdocs  # noqa: E402
 import transfer  # noqa: E402
@@ -476,6 +481,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, dict(opened_id=projects.opened_id(), engine=_engine_status()))
             if parts[1:] == ['fx-library']:
                 return self._send(200, session._fx_library())
+            if parts[1:] == ['plugins']:
+                return self._send(200, plugins.listing())
+            if len(parts) == 5 and parts[1] == 'plugins' and parts[3] == 'file':
+                return self._file(plugins.file_path(parts[2], parts[4]))
             if parts[1:] == ['layouts']:
                 return self._send(200, layouts.list_layouts((q.get('project') or [None])[0]))
             if len(parts) == 3 and parts[1] == 'project':
@@ -672,6 +681,8 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'preview':
                 wav, meta = presetlib.preview(pid, body)
                 return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})
+        if len(parts) == 6 and parts[:2] == ['api', 'project'] and parts[3] == 'plugins' and parts[5] == 'analyze':
+            return self._send(200, plugins.analyze(parts[2], parts[4], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['spatial', 'map']:
             return self._send(200, projectdocs.spatial_map(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['spatial', 'headphone-filters']:

@@ -145,6 +145,15 @@ def _automated(fn, y, sr, p, rng):
     return out
 
 
+def _plugin_effect(kind):
+    """A `plugin:<id>` chain entry: the plugin over the stem, shaped by start_s/end_s/edge_ms like any ranged effect."""
+    import plugin_host
+
+    def fn(y, sr, p, rng):
+        return plugin_host.fx(y, sr, p, rng, kind)
+    return fn, 'ranged', None
+
+
 def apply(x, sr, chain, seed=0):
     """`x` through the chain. Returns (n, 2) float32. An empty or missing chain returns the input as float32 (n, 2). A
     non-finite result raises ValueError naming the effect that made it."""
@@ -153,7 +162,7 @@ def apply(x, sr, chain, seed=0):
         return y
     for i, entry in enumerate(spec.resolve(chain)):
         kind, p = entry['type'], entry['params']
-        fn, mode, window = EFFECTS[kind]
+        fn, mode, window = EFFECTS[kind] if kind in EFFECTS else _plugin_effect(kind)
         rng = np.random.default_rng(_seed(seed, i, p.get('seed')))
         if p.get('automate'):
             out = _automated(fn, y, sr, p, rng)

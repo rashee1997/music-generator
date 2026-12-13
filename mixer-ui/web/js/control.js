@@ -148,10 +148,17 @@ commandsOf({
 });
 
 // ------------------------------------------------------------------------------------------ frames and the server
+// A panel frame is the page's own origin, or the API's when the page is hosted apart from it (a plugin's panel is
+// served by the API: GET /api/plugins/<id>/file/<name>).
+function frameOrigin(o) {
+  if (o === window.location.origin) return true;
+  try { return !!window.__apiBase && o === new URL(window.__apiBase).origin; } catch { return false; }
+}
+
 function installFrames() {
   window.addEventListener('message', async (ev) => {
     const d = ev.data;
-    if (!d || d.type !== 'mixer.run' || ev.origin !== window.location.origin || !ev.source) return;
+    if (!d || d.type !== 'mixer.run' || !ev.source || !frameOrigin(ev.origin)) return;
     try { ev.source.postMessage({ type: 'mixer.result', id: d.id, ok: true, result: await run(d.name, d.args) }, ev.origin); }
     catch (e) { ev.source.postMessage({ type: 'mixer.result', id: d.id, ok: false, error: String(e.message || e) }, ev.origin); }
   });

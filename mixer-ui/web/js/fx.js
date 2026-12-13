@@ -270,6 +270,13 @@ function exciter(ctx, inp, out, corner, drive, amountDb) {
 }
 
 // Fill a chain entry with the library defaults so every parameter has a value.
+// A plugin's effect (plugins.js): `build(ctx, p, wetIn, wetOut)` wires its wet path like the builders above, and
+// `support` badges it ('live' for a WebAssembly build the preview runs, 'offline' for a Python-only plugin).
+export function registerEffect(type, support, build) {
+  SUPPORT[type] = support;
+  if (build) BUILD[type] = build; else delete BUILD[type];
+}
+
 export function withDefaults(fx, library) {
   const meta = (library.effects[fx.type] || {}).params || {};
   const p = {};
