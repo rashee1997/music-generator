@@ -7,6 +7,80 @@
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 <script src="config.js"></script>
+<!-- modulepreload: start (every module app.js imports, fetched in parallel; python mixer-ui/modulepreload.py keeps it current) -->
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/api.js">
+<link rel="modulepreload" href="js/colors.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/beats.js">
+<link rel="modulepreload" href="js/mixerview.js">
+<link rel="modulepreload" href="js/pianoroll.js">
+<link rel="modulepreload" href="js/spectrum.js">
+<link rel="modulepreload" href="js/designer.js">
+<link rel="modulepreload" href="js/roomdesigner.js">
+<link rel="modulepreload" href="js/ambdesigner.js">
+<link rel="modulepreload" href="js/studio.js">
+<link rel="modulepreload" href="js/projectview.js">
+<link rel="modulepreload" href="js/presetsview.js">
+<link rel="modulepreload" href="js/composeview.js">
+<link rel="modulepreload" href="js/wiring/exporter.js">
+<link rel="modulepreload" href="js/vocaldesigner.js">
+<link rel="modulepreload" href="js/sfxdesigner.js">
+<link rel="modulepreload" href="js/scrollhint.js">
+<link rel="modulepreload" href="js/fxpanel.js">
+<link rel="modulepreload" href="js/mess.js">
+<link rel="modulepreload" href="js/fixes.js">
+<link rel="modulepreload" href="js/layouts.js">
+<link rel="modulepreload" href="js/motion.js">
+<link rel="modulepreload" href="js/stage.js">
+<link rel="modulepreload" href="js/stagefs.js">
+<link rel="modulepreload" href="js/strip.js">
+<link rel="modulepreload" href="js/timeline.js">
+<link rel="modulepreload" href="js/film.js">
+<link rel="modulepreload" href="js/picturelanes.js">
+<link rel="modulepreload" href="js/spotting.js">
+<link rel="modulepreload" href="js/programbus.js">
+<link rel="modulepreload" href="js/metronome.js">
+<link rel="modulepreload" href="js/workspace.js">
+<link rel="modulepreload" href="js/automation.js">
+<link rel="modulepreload" href="js/control.js">
+<link rel="modulepreload" href="js/wiring/commands.js">
+<link rel="modulepreload" href="js/shell.js">
+<link rel="modulepreload" href="js/panels.js">
+<link rel="modulepreload" href="js/browser.js">
+<link rel="modulepreload" href="js/instbrowser.js">
+<link rel="modulepreload" href="js/renderview.js">
+<link rel="modulepreload" href="js/modview.js">
+<link rel="modulepreload" href="js/patternview.js">
+<link rel="modulepreload" href="js/clipview.js">
+<link rel="modulepreload" href="js/cliplayers.js">
+<link rel="modulepreload" href="js/recording.js">
+<link rel="modulepreload" href="js/transfer.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/undolist.js">
+<link rel="modulepreload" href="js/modifiers.js">
+<link rel="modulepreload" href="js/routing.js">
+<link rel="modulepreload" href="js/fx.js">
+<link rel="modulepreload" href="js/rig.js">
+<link rel="modulepreload" href="js/theme.js">
+<link rel="modulepreload" href="js/velocity.js">
+<link rel="modulepreload" href="js/notetools.js">
+<link rel="modulepreload" href="js/analysis.js">
+<link rel="modulepreload" href="js/expressive.js">
+<link rel="modulepreload" href="js/synthkit.js">
+<link rel="modulepreload" href="js/formkit.js">
+<link rel="modulepreload" href="js/treeform.js">
+<link rel="modulepreload" href="js/roomrack.js">
+<link rel="modulepreload" href="js/mechform.js">
+<link rel="modulepreload" href="js/rackkit.js">
+<link rel="modulepreload" href="js/micpanel.js">
+<link rel="modulepreload" href="js/wiring/engine.js">
+<link rel="modulepreload" href="js/markers.js">
+<link rel="modulepreload" href="js/loop_region.js">
+<link rel="modulepreload" href="js/minimap.js">
+<link rel="modulepreload" href="js/peaks.js">
+<link rel="modulepreload" href="js/timecode.js">
+<!-- modulepreload: end -->
 <!-- Three.js is the only third-party code; without it the stage falls back to a flat top view. -->
 <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
 </head>
@@ -38,6 +112,7 @@
   <span class="grow"></span>
   <button id="undo" title="Undo (Ctrl+Z)">↶</button>
   <button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+  <details class="menu" id="histmenu"><summary title="Undo history: every step, kept with the project until you save">▾</summary><div class="menubody lm hm"></div></details>
   <button id="ab" title="Compare: your changes (A) against the saved mix (B) — key B">A/B</button>
   <button id="master" title="Master settings (Esc)">Master</button>
   <button id="gatebtn" title="Quality Gate, RCA & SFZ library status">Gate</button>
@@ -83,25 +158,35 @@
     <div id="fixbar" hidden></div>
     <div id="issue-list"></div>
   </section>
-  <aside id="strip"><div id="stripbody"><div class="note">Choose a project to start.</div></div></aside>
+  <aside id="strip"><div class="panelhead">Inspector <span id="stripname" class="sub"></span><span class="grow"></span></div><div id="stripbody"><div class="note">Choose a project to start.</div></div></aside>
   <section id="timelinewrap">
     <div id="timeline"></div>
   </section>
   <section id="dock">
     <div class="dock-tabs">
+      <button data-tab="browser" title="Sounds and effects to put on the timeline: generated takes, recordings, renders, SFX presets">Browser</button>
+      <button data-tab="instruments" title="Instruments for a part: modelled and hybrid presets, sample libraries in the project, and free libraries to add">Instruments</button>
       <button data-tab="editor" class="on" title="Notes of the selected part (a recorded part: its clips)">Editor <span id="edname" class="sub"></span></button>
       <button data-tab="mixer" title="Channel strips with live meters">Mixer</button>
       <button data-tab="spectrum" title="Live spectrum of the master and the selected part">Spectrum</button>
       <button data-tab="picture" title="The film's lanes on the timeline's time (timecode, filmstrip, cuts, scenes, motion, speech, hits) and the cut review">Picture</button>
       <button data-tab="spotting" title="The film's cue sheet: each cue's in and out on the reel, its no-music windows, and the reel built from the certified masters">Spotting</button>
+      <button data-tab="pattern" title="The chord lane, and pattern clips of a part: arpeggios, chords, bass lines, melodies and step grids that keep your note edits">Pattern</button>
+      <button data-tab="mods" title="What moves a part by itself (LFOs, steps, random, followers, note trackers) and the mix macros">Modifiers</button>
+      <button data-tab="render" title="Render the mix, parts or roles over a range, with file names, format and loudness; the queue and finished renders">Render</button>
       <button data-tab="fx" title="Effects of a part through the fx engine, heard before they are saved; simulated microphones of a modelled part">FX</button>
       <span class="grow"></span>
       <span id="dockhint" class="sub"></span>
     </div>
+    <div class="dock-body" data-tab="browser" id="dock-browser" hidden></div>
+    <div class="dock-body" data-tab="instruments" id="dock-instruments" hidden></div>
     <div class="dock-body" data-tab="editor" id="dock-editor"></div>
     <div class="dock-body" data-tab="mixer" id="dock-mixer" hidden></div>
     <div class="dock-body" data-tab="spectrum" id="dock-spectrum" hidden></div>
     <div class="dock-body" data-tab="fx" id="dock-fx" hidden></div>
+    <div class="dock-body" data-tab="pattern" id="dock-pattern" hidden></div>
+    <div class="dock-body" data-tab="mods" id="dock-mods" hidden></div>
+    <div class="dock-body" data-tab="render" id="dock-render" hidden></div>
     <div class="dock-body" data-tab="picture" id="dock-picture" hidden></div>
     <div class="dock-body" data-tab="spotting" id="dock-spotting" hidden></div>
   </section>

@@ -1,0 +1,80 @@
+{
+  "kind": "instrument",
+  "name": "church_bells",
+  "summary": "Church Bells (Carillon): Deep, rich, strongly inharmonic partials with a prominent hum tone below the nominal.",
+  "engine": "instrument/2",
+  "range": [
+    48,
+    96
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "metal",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0006
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 8,
+          "ratios": [
+            0.5,
+            1.0,
+            1.19,
+            1.5,
+            2.0,
+            2.51,
+            3.01,
+            4.0
+          ],
+          "t60": 6.928,
+          "damp_exp": 0.45,
+          "gain_exp": 0.85,
+          "strike_spread": 0.08
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.2,
+        "tau_shorten": 0.3
+      }
+    },
+    {
+      "name": "clang",
+      "gain_db": -20.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2500,
+            14000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "family": "struck_pitched",
+  "notes": "A clapper or hammer strikes cast bronze. A bell with the hum, prime, tierce and quint partials (strongly inharmonic). A real bell's tierce is about 1.183 and its quint about 1.506 of the prime; the shipped bell recipe uses its own partials. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+    "knowledgebase/cultures/western.md (repository note, status unverified)"
+  ]
+}

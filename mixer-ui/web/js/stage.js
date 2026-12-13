@@ -643,22 +643,22 @@ function flatStage(el, cb) {
   function draw() {
     const dpr = window.devicePixelRatio || 1;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
-    g.strokeStyle = '#3a4258'; g.fillStyle = '#7d88a6'; g.font = `${11 * dpr}px system-ui`;
+    g.strokeStyle = '#3a3d44'; g.fillStyle = '#7d88a6'; g.font = `${11 * dpr}px system-ui`;
     for (const r of RINGS) { g.beginPath(); g.arc(c.width / 2, c.height / 2, r * scale(), 0, 7); g.stroke(); g.fillText(`${r} m`, c.width / 2 + r * scale() + 3, c.height / 2 - 3); }
     g.fillText('front', c.width / 2 - 12, 14 * dpr);
-    g.fillStyle = '#c9d1e6'; g.beginPath(); g.arc(c.width / 2, c.height / 2, 6 * dpr, 0, 7); g.fill();
+    g.fillStyle = '#c8cbd2'; g.beginPath(); g.arc(c.width / 2, c.height / 2, 6 * dpr, 0, 7); g.fill();
     if (!valuesOf) return;
     const G = roomSc && roomSc.geometry;
     if (G) {
       const L = G.listener, k = scale();
-      g.strokeStyle = '#8f9bff'; g.strokeRect(c.width / 2 - L.x * k, c.height / 2 - (G.depth_m - L.y) * k, G.width_m * k, G.depth_m * k);
+      g.strokeStyle = '#4f8cff'; g.strokeRect(c.width / 2 - L.x * k, c.height / 2 - (G.depth_m - L.y) * k, G.width_m * k, G.depth_m * k);
       g.fillStyle = '#aab3ff'; g.fillText(`${roomSc.label} · ${G.width_m}×${G.depth_m} m`, c.width / 2 - L.x * k + 4, Math.max(14 * dpr, c.height / 2 - (G.depth_m - L.y) * k + 14 * dpr));
     }
     for (const sp of spk) {
       if (sp.lfe) continue;
       const k = scale(), x = c.width / 2 + sp.pos[0] * k, y = c.height / 2 - sp.pos[1] * k;
       g.fillStyle = sp.mute ? '#555c70' : sp.invert ? '#ff6b6b' : '#7aa2ff'; g.fillRect(x - 5 * dpr, y - 5 * dpr, 10 * dpr, 10 * dpr);
-      g.fillStyle = '#e8ecf7'; g.fillText(sp.name, x + 7 * dpr, y + 4 * dpr);
+      g.fillStyle = '#e4e6ea'; g.fillText(sp.name, x + 7 * dpr, y + 4 * dpr);
     }
     for (const p of paths) {
       g.strokeStyle = p.color; g.globalAlpha = p.selected ? 0.9 : 0.35; g.beginPath();
@@ -678,7 +678,7 @@ function flatStage(el, cb) {
       const lv = levels.get(t.name) ?? -60, rad = Math.max(2 * dpr, (6 + Math.max(0, (lv + 60) / 4) + (s.elevation ?? 0) / 10) * dpr);
       g.globalAlpha = t._mute ? 0.3 : focus && !focus.has(t.name) ? 0.15 : 1; g.fillStyle = colorOf(t); g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
       if (t.name === selected) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; }
-      g.fillStyle = '#e8ecf7'; g.fillText(t.name + ((s.elevation ?? 0) ? ` ↑${s.elevation}°` : ''), x + rad + 2, y + 4);
+      g.fillStyle = '#e4e6ea'; g.fillText(t.name + ((s.elevation ?? 0) ? ` ↑${s.elevation}°` : ''), x + rad + 2, y + 4);
       g.globalAlpha = 1;
     }
   }

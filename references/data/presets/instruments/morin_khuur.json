@@ -1,0 +1,107 @@
+{
+  "kind": "instrument",
+  "name": "morin_khuur",
+  "summary": "Morin Khuur: Reedy and haunting, with a rough, rosiny bite; played alongside throat singing.",
+  "engine": "instrument/2",
+  "range": [
+    45,
+    88
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.15
+  },
+  "voices": [
+    {
+      "name": "string",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 26,
+        "noise_mix": 0.02,
+        "attack": 0.02,
+        "jitter": 0.004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 16,
+          "t60": 0.2,
+          "damp_exp": 0.2,
+          "gain_exp": 0.0,
+          "strike_spread": 0.03
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              290,
+              300,
+              1.0
+            ],
+            [
+              900,
+              2500,
+              0.55
+            ],
+            [
+              3000,
+              2200,
+              0.95
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.6,
+        "cents": 18,
+        "delay_s": 0.22,
+        "ease_s": 0.3
+      },
+      "velocity": {
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "bow",
+      "gain_db": -30.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          1800,
+          9000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 8.0
+      }
+    }
+  ],
+  "family": "bowed",
+  "notes": "A bow (or a rosined wheel) drives the string by stick-slip friction, a Helmholtz motion at the note frequency; modelled as a periodic exciter with bow noise. String modes feed a wooden or skin-covered body whose formant-like resonances colour them. Uses the shipped violin model as an approximation: this instrument's own body, bore or ornaments are not modelled. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Wolfe, J., UNSW Music Acoustics, the bowed string pages",
+    "knowledgebase/cultures/arabic.md (repository note, status unverified)"
+  ]
+}

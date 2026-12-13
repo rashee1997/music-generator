@@ -1,0 +1,85 @@
+{
+  "kind": "instrument",
+  "name": "rudra_veena",
+  "summary": "Rudra Veena: Very low, long sustained and breathy: two large gourd resonators under a bamboo tube.",
+  "engine": "instrument/2",
+  "range": [
+    28,
+    72
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "strings",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0016
+      },
+      "resonators": [
+        {
+          "kind": "waveguide",
+          "f1": "note",
+          "t60": 4.9,
+          "t60_at_hz": 440.0,
+          "decay_scale": 1.0,
+          "strings": 1,
+          "detune_cents": 0.0,
+          "detune_drift_cents": 0.0,
+          "strike_ratio": 0.12,
+          "strike_jitter": 0.06,
+          "stiffness": -0.06,
+          "pitch_droop_cents": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.5,
+        "level_exp": 1.2
+      }
+    },
+    {
+      "name": "body",
+      "gain_db": -15.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.002,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 90.0,
+          "n": 3,
+          "ratios": [
+            1.0,
+            2.2,
+            6.3
+          ],
+          "t60": 0.2,
+          "damp_exp": 0.5,
+          "gain_exp": 0.35
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "level_exp": 0.8
+      }
+    }
+  ],
+  "family": "plucked",
+  "notes": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length. A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body.  Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
+    "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (H-S code; second-hand, from search summaries, not read in full)"
+  ]
+}

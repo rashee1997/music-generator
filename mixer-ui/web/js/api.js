@@ -4,7 +4,8 @@ const base = (new URLSearchParams(location.search).get('api') || window.MIXER_AP
 // POST actions that only read a project (mirrors server.READ_ACTIONS); every other POST under /api/project/<id>/
 // changes files, and the page is told so it can take the new disk version
 const READ_ACTIONS = new Set(['forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
-  'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save']);   // 'save' (the mixer's) reloads the session itself
+  'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save',   // 'save' (the mixer's) reloads the session itself
+  'history']);   // the undo history is the page's own memory: it changes no file a save or the version covers
 function announceWrite(method, path) {
   const m = method === 'POST' && /^\/api\/project\/([^/?]+)\/(.+?)(\?|$)/.exec(path);
   if (!m) return;
@@ -62,6 +63,13 @@ export const api = {
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),
   version: (id) => call('GET', `/api/project/${id}/version`),
   render: (id, opts) => call('POST', `/api/project/${id}/render`, opts || {}),
+  renders: {                                       // the render window's queue (mixer-ui/api/renderq.py)
+    list: (id) => call('GET', `/api/project/${id}/renders`),
+    add: (id, req) => call('POST', `/api/project/${id}/renders/add`, req),
+    names: (id, req) => call('POST', `/api/project/${id}/renders/names`, req),
+    cancel: (id, rid) => call('POST', `/api/project/${id}/renders/cancel`, { id: rid }),
+    fileUrl: (id, folder, name) => `${base}/api/project/${id}/renders/file?folder=${encodeURIComponent(folder)}&name=${encodeURIComponent(name)}`,
+  },
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
   newProject: (body) => call('POST', '/api/projects/new', body),
   newFilm: (body) => call('POST', '/api/films/new', body),
@@ -97,6 +105,18 @@ export const api = {
       return ab;
     },
   },
+  sounds: {                                        // the Browser's Sounds: the project's WAVs, heard and placed (sounds.py)
+    list: (id) => call('GET', `/api/project/${id}/sounds`),
+    url: (id, file) => base + `/api/project/${id}/sounds/audio?${new URLSearchParams({ file })}`,
+    place: (id, body) => call('POST', `/api/project/${id}/sounds/place`, body),
+    async keep(id, blob, q) {                      // a take made on the page, kept at sounds/generated/ (raw WAV body)
+      const qs = new URLSearchParams(q).toString();
+      const res = await fetch(base + `/api/project/${id}/sounds/keep?${qs}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || res.statusText);
+      return j;
+    },
+  },
   spatial: (id) => call('GET', `/api/project/${id}/spatial`),
   spatialSave: (id, body) => call('POST', `/api/project/${id}/spatial`, body),
   docs: (id) => call('GET', `/api/project/${id}/docs`),
@@ -110,9 +130,17 @@ export const api = {
     return j;
   },
   versions: (id) => call('GET', `/api/project/${id}/versions`),
+  history: {                                       // the undo history kept with the project (mixer-ui/api/undohistory.py)
+    get: (id) => call('GET', `/api/project/${id}/history`),
+    put: (id, body) => call('POST', `/api/project/${id}/history`, body),
+  },
   gate: (id) => call('GET', `/api/project/${id}/gate`),
   hollywoodSeating: (id) => call('GET', `/api/project/${id}/hollywood-seating`),
   soundbanks: (id) => call('GET', `/api/project/${id}/soundbanks`),
+  instruments: {                                   // the Browser's Instruments: presets, SFZ patches, free libraries (instlib.py)
+    list: (id) => call('GET', `/api/project/${id}/instruments`),
+    fetch: (id, body) => call('POST', `/api/project/${id}/instruments/fetch`, body),
+  },
   assignInstrument: (id, body) => call('POST', `/api/project/${id}/soundbanks/assign`, body),
   tagVersion: (id, body) => call('POST', `/api/project/${id}/versions/tag`, body),
   rollbackVersion: (id, body) => call('POST', `/api/project/${id}/versions/rollback`, body),
@@ -125,6 +153,9 @@ export const api = {
     generate: (id, body) => call('POST', `/api/project/${id}/compose/generate`, body),
     audition: (id, body) => wav(`/api/project/${id}/compose/audition`, body),
     insert: (id, body) => call('POST', `/api/project/${id}/compose/insert`, body),
+    pattern: (id, body) => call('POST', `/api/project/${id}/compose/pattern`, body),
+    chords: (id, body) => call('POST', `/api/project/${id}/compose/chords`, body),
+    freeze: (id, body) => call('POST', `/api/project/${id}/compose/freeze`, body),
     notesPlanGet: (id) => call('GET', `/api/project/${id}/compose/notes-plan`),
     notesPlanAction: (id, body) => call('POST', `/api/project/${id}/compose/notes-plan`, body),
   },

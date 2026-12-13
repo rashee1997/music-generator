@@ -635,6 +635,96 @@ def automation_rows(score, lookup):
     return out
 
 
+def modifier_rows(score):
+    """`preflight.modifiers`: the score's `modifiers` and `macros` (modifiers.py), checked before the mix adds them to
+    the lanes. A follower whose source is the part itself on a gain target is a WARN: it turns the part down when it is
+    loud, which is a compressor, and a compressor in the chain does that better."""
+    if not (score.get('modifiers') or score.get('macros')):
+        return []
+    import modifiers
+    bad = modifiers.problems(score)
+    if bad:
+        return [('FAIL', 'preflight.modifiers', ' | '.join(bad))]
+    out = []
+    for tname, mods in (score.get('modifiers') or {}).items():
+        for m in mods or []:
+            if m.get('type') == 'follower' and str(m.get('source') or tname) == str(tname) and any(
+                    x.get('param') == 'gain_db' for x in m.get('targets') or []):
+                out.append(('WARN', 'preflight.modifiers', f'"{tname}": a follower of the part itself on its own level is a '
+                            f'compressor; a comp in the part\'s chain sounds better'))
+    n = sum(len(v or []) for v in (score.get('modifiers') or {}).values())
+    out.append(('PASS', 'preflight.modifiers', f'{n} modifier(s) and {len(score.get("macros") or [])} macro(s) are valid'))
+    return out
+
+
+def routing_rows(score):
+    """`preflight.routing`: the score's `buses` and `routing` (render_plan.py), compiled as the mix will compile them. An
+    aux bus that nothing sends to, or a submix nothing goes into, is a WARN: it costs nothing, but it was likely meant to
+    carry something."""
+    if not (score.get('buses') or score.get('routing')):
+        return []
+    import render_plan
+    bad = render_plan.problems(score)
+    if bad:
+        return [('FAIL', 'preflight.routing', ' | '.join(bad))]
+    names = [str(t.get('name') or t.get('instrument')) for t in score.get('tracks') or []]
+    plan = render_plan.compile_plan(score, names)
+    out = []
+    for line in plan.describe():
+        if line.endswith(': nothing routed'):
+            out.append(('WARN', 'preflight.routing', f'{line}: the bus is empty'))
+    out.append(('PASS', 'preflight.routing', f'{len(plan.buses)} bus(es) and {len(score.get("routing") or {})} routed part(s) '
+                'are valid'))
+    return out
+
+
+def pattern_rows(score):
+    """`preflight.patterns`: the score's chord lane and pattern clips (patterns.py). A pattern whose part holds none of
+    its notes any more is a WARN: the clip is kept but plays nothing until it is made again."""
+    if score.get('chords') is None and score.get('patterns') is None:
+        return []
+    import patterns
+    bad = patterns.problems(score)
+    if bad:
+        return [('FAIL', 'preflight.patterns', ' | '.join(bad))]
+    out = []
+    by = {str(t.get('name') or t.get('instrument')): t for t in score.get('tracks') or []}
+    count = 0
+    for tname, pats in (score.get('patterns') or {}).items():
+        ids = {str((n.get('kw') or {}).get('pattern')) for n in by[tname].get('notes') or [] if isinstance(n, dict)}
+        for pat in pats:
+            count += 1
+            if str(pat.get('id')) not in ids:
+                out.append(('WARN', 'preflight.patterns', f'{tname}: pattern "{pat.get("id")}" has no notes in the part'))
+    out.append(('PASS', 'preflight.patterns', f'{len(score.get("chords") or [])} chord(s) on the lane and {count} '
+                'pattern(s) are valid'))
+    return out
+
+
+def clip_rows(score, root=None):
+    """`preflight.clips`: recorded clips' layers (clip_layers.py) and the frozen parts (freeze.py). A frozen part plays
+    the stem it was frozen with, so it is listed: an edit to its notes is heard only after it is unfrozen."""
+    import clip_layers
+    import freeze
+    out, layered = [], 0
+    for t in score.get('tracks') or []:
+        for i, n in enumerate(t.get('notes') or []):
+            layers = (n.get('kw') or {}).get('layers') if isinstance(n, dict) else None
+            if layers is None:
+                continue
+            layered += 1
+            for msg in clip_layers.problems(layers, f'{t.get("name")} clip {i + 1}: layers'):
+                out.append(('FAIL', 'preflight.clips', msg))
+    for msg in freeze.problems(score, root):
+        out.append(('FAIL', 'preflight.clips', msg))
+    fz = sorted((score.get('frozen') or {}) if isinstance(score.get('frozen'), dict) else {})
+    if fz:
+        out.append(('INFO', 'preflight.clips', f'frozen, played from their kept stems: {", ".join(fz)}'))
+    if (layered or fz) and not any(r[0] == 'FAIL' for r in out):
+        out.append(('PASS', 'preflight.clips', f'{layered} clip(s) with layers and {len(fz)} frozen part(s) are valid'))
+    return out
+
+
 def marker_rows(score):
     """`preflight.markers`: the score's own `markers` and `loop` (score_ops.py) placed where the piece is. A marker by a bar
     that is not there, a loop that ends before it starts: each would put a cue or a render range in the wrong place."""
@@ -821,6 +911,10 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += object_rows(score, lookup)
     rows += clock_rows(score)
     rows += automation_rows(score, lookup)
+    rows += modifier_rows(score)
+    rows += routing_rows(score)
+    rows += pattern_rows(score)
+    rows += clip_rows(score, project_dir)
     rows += marker_rows(score)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)

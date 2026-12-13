@@ -29,7 +29,7 @@ export function createSfxDesigner(cb) {
   const left = h('div', { class: 'rd-left' }), mid = h('div', { class: 'rd-mid' }), right = h('div', { class: 'rd-right' });
   el.append(left, mid, right);
   let cat = null, pid = null, cur = null, P = null, saved = null, name = '', fresh = false, problems = [];
-  let live = true, take = 1, buf = null, meta = null, busy = false, err = '', playing = null, abort = null, tLive = null, tCheck = null, seq = 0;
+  let live = true, take = 1, buf = null, meta = null, busy = false, err = '', playing = null, abort = null, tLive = null, tCheck = null, seq = 0, lastWav = null;
 
   const view = {
     el, label: 'SFX', noun: 'Effect', hint: 'One-hit effects: a physical scene, a model, a spec or a recipe, heard as the score plays it',
@@ -119,7 +119,7 @@ export function createSfxDesigner(cb) {
     busy = true; err = ''; drawRight();
     try {
       const wav = await api.sfx.render(pid, { preset: P, name, seed: take }, abort.signal);
-      meta = wav.meta; buf = await cb.ctx().decodeAudioData(wav);
+      meta = wav.meta; lastWav = wav.slice(0); buf = await cb.ctx().decodeAudioData(wav);
       busy = false; drawRight(); play();
     } catch (e) { if (e.name !== 'AbortError') { busy = false; err = e.message; drawRight(); } }
   }
@@ -308,8 +308,8 @@ export function createSfxDesigner(cb) {
     const W = 560, RH = 16, H = Math.max(1, names.length) * RH + 14;
     const len = Number(S.seconds || P.seconds || 2), c = h('canvas', { class: 'sx-strip', width: W, height: H });
     const g = c.getContext('2d');
-    g.fillStyle = '#121729'; g.fillRect(0, 0, W, H); g.font = '10px sans-serif';
-    names.forEach((n, j) => { g.fillStyle = '#5b6488'; g.fillText(n, 4, j * RH + 12); });
+    g.fillStyle = '#141518'; g.fillRect(0, 0, W, H); g.font = '10px sans-serif';
+    names.forEach((n, j) => { g.fillStyle = '#6b6f78'; g.fillText(n, 4, j * RH + 12); });
     for (const e of S.timeline) {
       const j = e.target ? names.indexOf(e.target) : names.length - 1, x = 80 + (W - 90) * Math.min(1, Number(e.at || 0) / len);
       const m = (cat.mechanisms || {})[e.interaction];
@@ -317,7 +317,7 @@ export function createSfxDesigner(cb) {
       g.fillStyle = `hsl(${(cat.interactions.indexOf(e.interaction) * 37) % 360} 70% 62%)`;
       g.fillRect(x, Math.max(0, j) * RH + 3, w, RH - 6);
     }
-    g.fillStyle = '#8a93b8'; g.fillText(`${len} s`, W - 30, H - 2);
+    g.fillStyle = '#969aa4'; g.fillText(`${len} s`, W - 30, H - 2);
     return c;
   }
 
@@ -360,9 +360,16 @@ export function createSfxDesigner(cb) {
         : h('div', { class: 'note ok' }, '✓ presets.py validate finds nothing wrong with it.'),
       h('div', { class: 'panelhead' }, 'Use it'),
       h('button', { class: 'primary', disabled: !cb.placeAt || undefined, title: 'A new effects part with one hit of this effect at the playhead (save first)', onclick: place }, '＋ Place at the playhead'),
-      h('div', { class: 'note' }, 'An effects part renders as its own stem, and every hit of it as a component (stems/components/<part>__hitNN.wav). Hits are moved on the timeline\'s SFX lane.')];
+      h('button', { disabled: !(cb.placeTake && lastWav && buf) || undefined, title: 'Keep this exact take as a WAV (sounds/generated/) and put it on the timeline at the playhead as audio', onclick: placeTake }, '＋ Put this take on the timeline'),
+      h('div', { class: 'note' }, 'Place adds an effects part that renders the effect again with the mix. Put this take keeps the take you hear as a WAV, so it sounds the same every time, and it stays in the Browser.')];
     right.replaceChildren(...kids);
     drawPlay();
+  }
+
+  async function placeTake() {
+    if (!lastWav || !cb.placeTake) return;
+    const fn = `${(name || cur || 'take').replace(/[^a-z0-9_]+/gi, '_')}_take${take}.wav`;
+    await cb.placeTake(new Blob([lastWav], { type: 'audio/wav' }), fn);
   }
 
   async function place() {
@@ -372,8 +379,8 @@ export function createSfxDesigner(cb) {
 
   function wave() {
     const W = 300, H = 70, c = h('canvas', { class: 'pz-wave', width: W, height: H }), g = c.getContext('2d');
-    g.fillStyle = '#121729'; g.fillRect(0, 0, W, H);
-    if (!buf) { g.fillStyle = '#5b6488'; g.font = '11px sans-serif'; g.fillText(busy ? 'rendering…' : 'not rendered yet', 10, H / 2 + 4); return c; }
+    g.fillStyle = '#141518'; g.fillRect(0, 0, W, H);
+    if (!buf) { g.fillStyle = '#6b6f78'; g.font = '11px sans-serif'; g.fillText(busy ? 'rendering…' : 'not rendered yet', 10, H / 2 + 4); return c; }
     const d = buf.getChannelData(0), step = Math.max(1, Math.floor(d.length / W)), env = new Float32Array(W);
     for (let x = 0; x < W; x++) { let mx = 0; for (let i = x * step; i < Math.min(d.length, (x + 1) * step); i++) mx = Math.max(mx, Math.abs(d[i])); env[x] = mx; }
     const peak = Math.max(1e-6, ...env);
@@ -385,7 +392,7 @@ export function createSfxDesigner(cb) {
   // the take's magnitude spectrum on a log frequency axis (one DFT of the loudest 4096 samples)
   function spectrum() {
     const W = 300, H = 70, c = h('canvas', { class: 'pz-wave', width: W, height: H }), g = c.getContext('2d');
-    g.fillStyle = '#121729'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#141518'; g.fillRect(0, 0, W, H);
     if (!buf) return c;
     const d = buf.getChannelData(0), N = 4096, sr = buf.sampleRate;
     let at = 0, mx = 0; for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > mx) { mx = Math.abs(d[i]); at = i; }
@@ -401,7 +408,7 @@ export function createSfxDesigner(cb) {
     g.strokeStyle = '#7aa2ff'; g.beginPath();
     db.forEach((v, px) => { const y = Math.min(H - 12, (top - v) / 60 * (H - 12)); px ? g.lineTo(px, y + 2) : g.moveTo(px, y + 2); });
     g.stroke();
-    g.fillStyle = '#8a93b8'; g.font = '10px sans-serif';
+    g.fillStyle = '#969aa4'; g.font = '10px sans-serif';
     [100, 1000, 10000].forEach((f) => { const px = (Math.log(f) - lo) / (hi - lo) * (W - 1); g.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, px - 6, H - 2); });
     return c;
   }

@@ -32,7 +32,7 @@ export function createShell(ws, onLayout) {
 
   // The bar never scrolls: when it does not fit, the least needed controls move, in this order, into the ⋯ menu (the
   // same elements, so their handlers and state go with them) and come back when there is room again.
-  const OVERFLOW = ['meterbox', 'mode', 'metro', 'ab', 'route', 'redo', 'undo', 'banksbtn', 'gatebtn', 'master', 'score', 'brand', 'stop', 'project', 'render', 'designmenu', 'layoutmenu'];
+  const OVERFLOW = ['meterbox', 'mode', 'metro', 'ab', 'route', 'redo', 'undo', 'banksbtn', 'gatebtn', 'viewbtns', 'master', 'score', 'brand', 'stop', 'project', 'render', 'designmenu', 'layoutmenu'];
   const ovfHome = new Map();
   function fitBar() {
     const bar = $('bar'), box = $('ovf');

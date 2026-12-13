@@ -36,24 +36,37 @@ import { createProgramStrip } from './programbus.js';
 import { createMetronome } from './metronome.js';
 import { createWorkspace } from './workspace.js';
 import * as auto from './automation.js';
+import { install as installControl } from './control.js';
+import { installCommands } from './wiring/commands.js';
 
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
+import { createPanels } from './panels.js';
+import { createBrowser } from './browser.js';
+import { createInstrumentBrowser } from './instbrowser.js';
+import { createRenderView } from './renderview.js';
+import { createModView } from './modview.js';
+import { createPatternView } from './patternview.js';
+import { createClipEditor } from './clipview.js';
+import { problems as layerProblems, split as splitClipNote } from './cliplayers.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
+import { createHistoryMenu, createHistoryStore } from './undolist.js';
+import * as modkit from './modifiers.js';
+import * as routekit from './routing.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
 const colorOf = (t) => (t.role === 'environment' || t.component)
   ? stemColor(t.component || t.name)                                     // ambience: generated per stem, any stem count
-  : (ROLE_COLOR[t.role] || '#c9d1e6');
+  : (ROLE_COLOR[t.role] || '#c8cbd2');
 const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg', 'library_profile', 'input_dryness'];
 
 const st = {
   projects: [], pid: null, S: null, lib: null, tel: null,
   edits: {}, sceneEdits: {}, mixEdits: {}, masterChain: null, origMaster: [], selected: null, ab: false,
-  F: null, M: null, R: null, past: [], future: [],
+  F: null, M: null, R: null, past: [], future: [], pastMeta: [], futureMeta: [],
   layouts: [], c: 343, rigName: null, install: {},   // speaker tabs: the layout heard, the room as installed per layout
   fix: null, hover: null,                            // a fix being previewed; the part under the pointer
   noteEdits: {}, scoreMeta: {}, removeTracks: [],    // the score: edited notes (beats) per part, bpm/key, recorded parts taken out
@@ -64,6 +77,7 @@ const audio = new AudioEngine();
 audio.onNotice = (m) => toast(m, true);
 audio.lanesOf = (t) => lanesSec(t);                 // the score's automation, so the preview plays it
 audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
+audio.clipLayersOf = (t, i) => clipLayersOf(t, i);
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
 let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
@@ -89,6 +103,14 @@ const origNotes = (t) => t.notes.map((n) => ({ t: n[5], d: n[6], p: n[2], v: n[3
 const sameNotes = (a, b) => a.length === b.length && a.every((n, i) => n.t === b[i].t && n.d === b[i].d && n.p === b[i].p && n.v === b[i].v && (n.art || null) === (b[i].art || null) && JSON.stringify(n.kw || null) === JSON.stringify(b[i].kw || null) && n.idx === b[i].idx && (n.off || 0) === (b[i].off || 0));
 function notesBeats(t) { return (!st.ab && st.noteEdits[t.name]) || origNotes(t); }
 const isEdited = (t) => !st.ab && !!st.noteEdits[t.name];
+// the same notes, cached per source list, for views that draw every frame (the editor's ghost notes)
+const notesMemo = new WeakMap();
+function notesBeatsCached(t) {
+  const src = (!st.ab && st.noteEdits[t.name]) || t.notes;
+  let v = notesMemo.get(src);
+  if (!v) { v = src === t.notes ? origNotes(t) : src; notesMemo.set(src, v); }
+  return v;
+}
 function toSec(arr) { return arr.map((n) => { const s0 = clock.sec(n.t); return [s0, clock.sec(n.t + n.d) - s0, n.p, n.v, n.off || 0]; }); }
 function notesSec(t) {
   if (st.lanePreview && st.lanePreview.name === t.name) return toSec(st.lanePreview.arr);
@@ -108,7 +130,11 @@ function pushOverrides() {
   audio.setOverrides(notes, clips);
 }
 function setNotes(t, arr, label) {
-  remember(); commit();
+  remember(label ? `${t.name}: ${label}` : `${t.name}: notes`); commit();
+  putNotes(t, arr, label);
+}
+// the notes of a part replaced, inside an undo step the caller opened
+function putNotes(t, arr, label) {
   if (sameNotes(arr, origNotes(t))) delete st.noteEdits[t.name]; else st.noteEdits[t.name] = arr.map((n) => Object.assign({}, n));
   st.lanePreview = null;
   pushOverrides(); updateBar(); timeline.refreshRows();
@@ -196,8 +222,16 @@ function refreshMotion(force) {
 }
 function refresh() { pathCache.clear(); refreshMotion(true); scheduleMess(); renderPanel(); updateBar(); timeline && timeline.draw(); }
 
+// the words a part's edit shows in the undo history
+const EDIT_WORDS = { gain_db: 'level', pan: 'pan', send: 'room send', widen: 'width', spatial: 'position', mute: 'mute', solo: 'solo',
+  fx_mix: 'effects', instrument: 'instrument', motion: 'movement', eq: 'EQ', comp: 'compressor' };
 function snapshot() { return JSON.stringify({ e: st.edits, m: st.masterChain, s: st.sceneEdits, x: st.mixEdits, i: st.install, n: st.noteEdits, q: st.scoreMeta, r: st.removeTracks }); }
-function remember() { leaveB(); st.past.push(snapshot()); if (st.past.length > 200) st.past.shift(); st.future = []; endFix(); }
+function remember(label) {
+  leaveB(); st.past.push(snapshot()); st.pastMeta.push({ label: label || 'Edit', at: Date.now() });
+  if (st.past.length > 200) { st.past.shift(); st.pastMeta.shift(); }
+  st.future = []; st.futureMeta = []; endFix();
+}
+function clearHistory() { st.past = []; st.future = []; st.pastMeta = []; st.futureMeta = []; }
 // B plays the saved mix: an edit made while hearing B would change A unheard, so the first edit goes back to A
 function leaveB() {
   if (!st.ab) return;
@@ -209,9 +243,71 @@ function restore(s) {
   st.noteEdits = x.n || {}; st.scoreMeta = x.q || {}; st.removeTracks = x.r || []; pushOverrides(); renderTransport();
   if (editor && editor.track()) editor.setNotesQuiet(notesBeats(editor.track()));
   audio.masterChain = st.masterChain || st.origMaster; audio.rigSpec = rigSpec(); audio.rebuildAll(); drawSpeakers(); refresh(); updateBar();
+  paintMods(); paintPatterns(); if ('chords' in st.scoreMeta || keyInfo) refreshKey();
+  mixerView && !$('dock-mixer').hidden && mixerView.build();
 }
-function undo() { if (!st.past.length) return; endFix(); st.future.push(snapshot()); restore(st.past.pop()); toast('Undone'); }
-function redo() { if (!st.future.length) return; endFix(); st.past.push(snapshot()); restore(st.future.pop()); toast('Redone'); }
+function undo(quiet) {
+  if (!st.past.length) return; endFix();
+  const m = st.pastMeta.pop() || { label: 'Edit' };
+  st.future.push(snapshot()); st.futureMeta.push(m); restore(st.past.pop());
+  if (!quiet) toast(`Undone: ${m.label}`);
+}
+function redo(quiet) {
+  if (!st.future.length) return; endFix();
+  const m = st.futureMeta.pop() || { label: 'Edit' };
+  st.past.push(snapshot()); st.pastMeta.push(m); restore(st.future.pop());
+  if (!quiet) toast(`Redone: ${m.label}`);
+}
+// n steps back (negative) or forward (positive) through the history, as one move
+function jumpHistory(n) {
+  const k = Math.trunc(n) || 0;
+  for (let i = 0; i < -k && st.past.length; i++) undo(true);
+  for (let i = 0; i < k && st.future.length; i++) redo(true);
+  return { can_undo: st.past.length, can_redo: st.future.length };
+}
+// the history as the History menu, the commands and the saved file see it
+function historySteps() {
+  return { past: st.pastMeta.map((m) => Object.assign({}, m)), future: st.futureMeta.map((m) => Object.assign({}, m)) };
+}
+// what is written to <project>/.ui_history/undo.json: the unsaved edits and every step, against the version they were made on
+function historyBody() {
+  if (!st.pid || !st.S) return null;
+  return { pid: st.pid, data: { base: String(st.S.version ?? ''), score: st.S.score_file || null, current: snapshot(),
+    past: st.past, future: st.future, past_meta: st.pastMeta, future_meta: st.futureMeta, dirty: !!changed() } };
+}
+const histStore = createHistoryStore({ api, body: historyBody });
+// drop every step and keep the edits as they stand: written at once, so the kept file follows
+async function forgetHistory() {
+  const n = st.past.length + st.future.length;
+  clearHistory(); updateBar(); await histStore.flush();
+  return { forgot: n, can_undo: 0, can_redo: 0 };
+}
+// the project just opened: put back the edits and steps kept for it, when they were made on this version of its files
+async function bringBackHistory(pid, seq) {
+  const H = await histStore.load(pid);
+  if (seq !== openSeq || st.pid !== pid) return;
+  if (!H || !H.found) { histStore.known(pid, null); histStore.resume(); return; }
+  const same = String(H.base || '') === String(st.S.version ?? '') && (H.score || null) === (st.S.score_file || null);
+  const past = Array.isArray(H.past) ? H.past : [], future = Array.isArray(H.future) ? H.future : [];
+  if (!same) {
+    // made on other files (a save elsewhere, the engine): they would land on the wrong notes. The next write removes them
+    histStore.known(pid, null); histStore.resume(); histStore.schedule();
+    if (past.length || future.length) toast('The undo history kept for this project was made on an older version of its files, so it was not put back');
+    return;
+  }
+  try {
+    st.past = past.slice(); st.future = future.slice();
+    st.pastMeta = (H.past_meta || []).slice(-past.length); st.futureMeta = (H.future_meta || []).slice(-future.length);
+    while (st.pastMeta.length < past.length) st.pastMeta.unshift({ label: 'Edit', at: null });
+    while (st.futureMeta.length < future.length) st.futureMeta.unshift({ label: 'Edit', at: null });
+    if (H.current) restore(H.current);
+    const n = changed();
+    if (n || past.length || future.length) toast(`Put back ${n ? `${n} unsaved change${n > 1 ? 's' : ''} and ` : ''}${past.length} undo step${past.length === 1 ? '' : 's'} from your last visit`);
+  } catch (e) {
+    console.warn('undo history', e); clearHistory();
+  }
+  const b = historyBody(); histStore.known(pid, b && b.data); histStore.resume(); updateBar();
+}
 
 // ------------------------------------------------------------------------------------------------ automation
 // The score's lanes (S.automation, in beats) with the page's edits over them (st.scoreMeta.automation: {track: {param:
@@ -226,11 +322,190 @@ function lanesBeats(name) {
 function lanesSec(t) {
   const out = {};
   for (const [k, v] of Object.entries(lanesBeats(t.name))) if (v && v.length) out[k] = auto.toSec(v, clock);
+  return withModifiers(t, out);
+}
+
+// ------------------------------------------------------------------------------------------------ modifiers and macros
+// The score's modifiers ({track: [modifier]}) and macros ([{name, value, targets}]) with the page's edits over them
+// (st.scoreMeta.modifiers: {track: list | null}; st.scoreMeta.macros: the whole list). The preview plays them folded
+// into the lanes (modifiers.js), the render the same way (scripts/modifiers.py).
+function modsOf(name) {
+  const ed = !st.ab && st.scoreMeta.modifiers;
+  if (ed && name in ed) return ed[name] || [];
+  return ((st.S && st.S.modifiers) || {})[name] || [];
+}
+function macrosNow() { return 'macros' in st.scoreMeta && !st.ab ? (st.scoreMeta.macros || []) : ((st.S && st.S.macros) || []); }
+const lanesMemo = new Map(), envMemo = new Map();
+function followerEnv(m, owner) {
+  const src = m.source || owner, buf = audio.buffers.get(src);
+  if (!buf) return null;
+  const key = `${src}|${m.attack_ms}|${m.release_ms}|${m.gain_db}`;
+  const hit = envMemo.get(key);
+  if (hit && hit.buf === buf) return hit.fn;
+  const fn = modkit.followerEnvelope(buf, m.attack_ms, m.release_ms, m.gain_db);
+  envMemo.set(key, { buf, fn });
+  return fn;
+}
+function withModifiers(t, lanes) {
+  const mods = modsOf(t.name), macros = macrosNow(), fold = routekit.foldDb(busesNow(), routingNow(), t.name);
+  if (!mods.length && !fold && !macros.some((mc) => (mc.targets || []).some((x) => x.track === t.name))) return lanes;
+  const statics = { pan: valuesOf(t).pan || 0 };
+  const srcs = mods.filter((m) => m.type === 'follower').map((m) => { const b = audio.buffers.get(m.source || t.name); return b ? b.length : 0; });
+  const key = JSON.stringify([lanes, mods, macros, fold, statics, srcs, st.S.duration_s, clock.sec(64), mods.some((m) => m.sync === 'note' || m.type === 'tracker') ? notesBeats(t).length : 0]);
+  const hit = lanesMemo.get(t.name);
+  if (hit && hit.key === key) return hit.out;
+  const nb = notesBeats(t);
+  const out = modkit.effectiveLanes({ name: t.name, lanes, mods, macros, statics, duration: (st.S.duration_s || 0) + 2, beatOf: (s) => clock.beat(s),
+    notes: nb.map((n) => [n.t, n.p, Math.min(1, (+n.v || 0) / 127)]), env: (m) => followerEnv(m, t.name), offsets: fold ? { gain_db: fold } : null });
+  lanesMemo.set(t.name, { key, out });
   return out;
 }
+function savedMods(name) { return ((st.S && st.S.modifiers) || {})[name] || []; }
+// a part's whole list of modifiers, as one undo step
+function setMods(name, list, label) {
+  const t = st.S && st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  leaveB(); remember(`${name}: ${label || 'modifiers'}`);
+  const meta = Object.assign({}, st.scoreMeta.modifiers || {});
+  const next = (list || []).map((m) => JSON.parse(JSON.stringify(m)));
+  if (sameJSON(next, savedMods(name))) delete meta[name]; else meta[name] = next.length ? next : null;
+  if (Object.keys(meta).length) st.scoreMeta.modifiers = meta; else delete st.scoreMeta.modifiers;
+  audio.automationChanged(t); updateBar(); timeline && timeline.draw(); paintMods();
+  return modsOf(name);
+}
+function setMacros(list, label) {
+  leaveB(); remember(label || 'Macros');
+  const next = (list || []).map((m) => JSON.parse(JSON.stringify(m)));
+  if (sameJSON(next, (st.S && st.S.macros) || [])) delete st.scoreMeta.macros; else st.scoreMeta.macros = next;
+  for (const t of st.S.tracks) audio.automationChanged(t);
+  updateBar(); paintMods();
+  return macrosNow();
+}
+// ------------------------------------------------------------------------------------------------ buses and routing
+// The score's buses ([{name, kind, ...}]) and routing ({part: {out, vca, sends, duck}}) with the page's edits over them
+// (st.scoreMeta.buses: the whole list; st.scoreMeta.routing: {part: route | null}). The preview folds each part's VCA
+// and group levels into its lanes (routing.js); the render runs the whole plan (scripts/render_plan.py).
+function busesNow() { return 'buses' in st.scoreMeta && !st.ab ? (st.scoreMeta.buses || []) : ((st.S && st.S.buses) || []); }
+function routingNow() {
+  const base = Object.assign({}, (st.S && st.S.routing) || {}), ed = (!st.ab && st.scoreMeta.routing) || {};
+  for (const [k, v] of Object.entries(ed)) { if (v === null) delete base[k]; else base[k] = v; }
+  return base;
+}
+// buses and the whole routing as one undo step; throws with what is wrong, so a bad plan never reaches the preview
+function setRouting(next, label) {
+  const names = (st.S && st.S.tracks.map((t) => t.name)) || [];
+  const buses = (next.buses || []).map((b) => routekit.cleanBus(b)), routing = {};
+  for (const [p, r] of Object.entries(next.routing || {})) if (r && Object.keys(r).length) routing[p] = JSON.parse(JSON.stringify(r));
+  const bad = routekit.problems(buses, routing, names, (st.S && st.S.max_buses) || 8);
+  if (bad.length) throw new Error(bad.join('; '));
+  leaveB(); remember(label || 'Routing');
+  if (sameJSON(buses, (st.S && st.S.buses) || [])) delete st.scoreMeta.buses; else st.scoreMeta.buses = buses;
+  const saved = (st.S && st.S.routing) || {}, meta = {};
+  for (const p of new Set([...Object.keys(saved), ...Object.keys(routing)])) {
+    if (!sameJSON(routing[p] || null, saved[p] || null)) meta[p] = routing[p] || null;
+  }
+  if (Object.keys(meta).length) st.scoreMeta.routing = meta; else delete st.scoreMeta.routing;
+  for (const t of st.S.tracks) audio.automationChanged(t);
+  updateBar(); timeline && timeline.draw(); mixerView && !$('dock-mixer').hidden && mixerView.build();
+  return { buses: busesNow(), routing: routingNow() };
+}
+function paintMods() { if (modView && !$('dock-mods').hidden) modView.show(); }
+
+// ------------------------------------------------------------------------------------------------ patterns and chords
+// The chord lane (score `chords`: [{t beat, chord}]) and the pattern clips (score `patterns`: {part: [pattern]}) with
+// the page's edits over them (st.scoreMeta.chords / .patterns: the whole lane, the whole block). A pattern's notes are
+// ordinary note edits of its part, marked kw.pattern; the server makes them (scripts/patterns.py) and keeps hand edits.
+function chordsNow() { return 'chords' in st.scoreMeta && !st.ab ? (st.scoreMeta.chords || []) : ((st.S && st.S.chords) || []); }
+function patternsNow() { return 'patterns' in st.scoreMeta && !st.ab ? (st.scoreMeta.patterns || {}) : ((st.S && st.S.patterns) || {}); }
+function patternsOf(name) { return patternsNow()[name] || []; }
+function barBeats() { const ts = (st.S && st.S.ts) || [4, 4]; return Array.isArray(ts) && ts[1] ? ts[0] * 4 / ts[1] : 4; }
+let keyInfo = null, keyAsk = 0;
+// the lane read in the key (each chord's notes, whether it stays in the key) and the key's own chords, from the server
+async function refreshKey() {
+  if (!st.S) return null;
+  const k = keyNow(), n = ++keyAsk;
+  try {
+    const r = await api.compose.chords(st.pid, { score: st.S.score_file, key: k.key, mode: k.mode, chords: chordsNow() });
+    if (n !== keyAsk) return keyInfo;
+    keyInfo = r;
+  } catch { if (n === keyAsk) keyInfo = null; }
+  timeline && timeline.draw(); editor && editor.draw(); paintPatterns();
+  return keyInfo;
+}
+// the chord lane for drawing: [{t (beat), t_s, end (beat), chord, pcs, in_key}]
+function chordSpans() {
+  const res = new Map(((keyInfo && keyInfo.resolved) || []).map((r) => [`${r.t}|${r.chord}`, r]));
+  const list = chordsNow().slice().sort((a, b) => a.t - b.t), endBeat = clock ? clock.beat((st.S && st.S.duration_s) || 0) : 0;
+  return list.map((c, i) => {
+    const r = res.get(`${+c.t}|${c.chord}`) || {};
+    const end = i + 1 < list.length ? +list[i + 1].t : Math.max(+c.t + barBeats(), endBeat);
+    return { t: +c.t, t_s: clock.sec(+c.t), end, end_s: clock.sec(end), chord: c.chord, pcs: r.pcs || null, in_key: r.in_key !== false && !r.error };
+  });
+}
+function checkChords(list) {
+  if (!Array.isArray(list)) throw new Error('chords: a list of {t, chord}');
+  return list.map((c) => {
+    const t = +(c && c.t), chord = String((c && c.chord) || '').trim();
+    if (!(t >= 0)) throw new Error('a chord starts on a beat of 0 or more');
+    if (!chord) throw new Error('a chord needs a symbol (a roman numeral or a name)');
+    return { t: +t.toFixed(4), chord };
+  }).sort((a, b) => a.t - b.t);
+}
+function setChords(list, label) {
+  const next = checkChords(list);
+  leaveB(); remember(`Chords: ${label || 'lane'}`);
+  if (sameJSON(next, (st.S && st.S.chords) || [])) delete st.scoreMeta.chords; else st.scoreMeta.chords = next;
+  updateBar(); timeline && timeline.draw(); paintPatterns(); refreshKey();
+  return chordsNow();
+}
+const patternIdOf = (n) => (n.kw && n.kw.pattern) || null;
+function patternNotes(name, id) { const t = st.S && st.S.tracks.find((x) => x.name === name); return t ? notesBeats(t).filter((n) => patternIdOf(n) === id) : []; }
+// one undo step: the part's notes of pattern `id` replaced by `notes`, and the pattern itself (null: removed)
+function applyPattern(name, id, notes, pattern, label) {
+  const t = st.S && st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  if (t.audio) throw new Error(`${name} is a recorded part: patterns write notes, so they go on a part that plays notes`);
+  leaveB(); remember(`${name}: ${label || 'pattern'}`); commit();
+  const keep = notesBeats(t).filter((n) => patternIdOf(n) !== id);
+  const made = (notes || []).map((n) => ({ t: +n.t, d: +n.d, p: n.p | 0, v: n.v | 0, art: null, idx: null, off: 0, kw: Object.assign({}, n.kw || {}, { pattern: id }) }));
+  putNotes(t, keep.concat(made).sort((a, b) => a.t - b.t || a.p - b.p), label);
+  const block = JSON.parse(JSON.stringify(patternsNow())), list = (block[name] || []).filter((p) => p.id !== id);
+  const at = (patternsOf(name).findIndex((p) => p.id === id));
+  if (pattern) list.splice(at < 0 ? list.length : at, 0, pattern);
+  if (list.length) block[name] = list; else delete block[name];
+  if (sameJSON(block, (st.S && st.S.patterns) || {})) delete st.scoreMeta.patterns; else st.scoreMeta.patterns = block;
+  updateBar(); timeline && timeline.draw(); paintPatterns();
+  return patternsOf(name);
+}
+// make (or make again) one pattern of a part on the server, then apply it as one undo step
+async function makePattern(name, pattern, label) {
+  if (!st.S) throw new Error('no project open');
+  const t = st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  if (t.audio) throw new Error(`${name} is a recorded part: patterns write notes, so they go on a part that plays notes`);
+  const p = JSON.parse(JSON.stringify(pattern || {}));
+  const fresh = !!p._fresh; delete p._fresh;
+  if (!p.id) throw new Error('a pattern needs an id');
+  const list = patternsOf(name), old = list.find((x) => x.id === p.id) || null;
+  if (!old && list.length >= ((st.S.pattern_meta && st.S.pattern_meta.max_patterns) || 16)) throw new Error(`${name} has the most patterns a part takes`);
+  const k = keyNow();
+  const r = await api.compose.pattern(st.pid, { score: st.S.score_file, key: k.key, mode: k.mode, ts: st.S.ts, chords: chordsNow(),
+    pattern: p, old: fresh ? null : old, current: fresh || !old ? [] : patternNotes(name, p.id) });
+  return applyPattern(name, p.id, r.notes, r.pattern, label || `${p.id} ${old ? 'changed' : 'added'}`);
+}
+function removePattern(name, id) {
+  if (!patternsOf(name).some((p) => p.id === id)) throw new Error(`${name} has no pattern "${id}"`);
+  return applyPattern(name, id, [], null, `${id} removed`);
+}
+async function guessChords() {
+  const k = keyNow();
+  const r = await api.compose.chords(st.pid, { score: st.S.score_file, key: k.key, mode: k.mode, chords: chordsNow(), guess: true });
+  return r.guess || [];
+}
+function paintPatterns() { if (patternView && !$('dock-pattern').hidden) patternView.show(); }
 let autoMemo = false;
 function setLane(tname, param, ptsSec, preview) {
-  if (!autoMemo) { leaveB(); remember(); autoMemo = true; }
+  if (!autoMemo) { leaveB(); remember(`${tname}: ${param} automation`); autoMemo = true; }
   const meta = Object.assign({}, st.scoreMeta.automation || {});
   const lane = ptsSec && ptsSec.length ? auto.toBeats(ptsSec, clock) : null;
   const base = ((st.S.automation || {})[tname] || {})[param];
@@ -261,7 +536,7 @@ const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function markersBeats() { return 'markers' in st.scoreMeta && !st.ab ? st.scoreMeta.markers : ((st.S && st.S.score_markers) || []); }
 function markersSec() { return markersBeats().map((m) => ({ t: clock.sec(m.beat), name: m.name })); }
 function setMarkers(listSec) {
-  remember();
+  remember('Markers');
   const list = listSec.map((m) => ({ beat: +clock.beat(Math.max(0, m.t)).toFixed(4), name: m.name })).sort((a, b) => a.beat - b.beat);
   if (sameJSON(list, (st.S && st.S.score_markers) || [])) delete st.scoreMeta.markers; else st.scoreMeta.markers = list;
   updateBar(); timeline.draw();
@@ -271,7 +546,7 @@ function loopSec() { const l = loopBeats(); return l ? { a: clock.sec(l.a), b: c
 function setLoopEdit(lSec) {
   const l = lSec && lSec.b > lSec.a ? { a: +clock.beat(lSec.a).toFixed(4), b: +clock.beat(lSec.b).toFixed(4) } : null;
   if (sameJSON(l, loopBeats())) return;
-  remember();
+  remember('Loop');
   if (sameJSON(l, (st.S && st.S.loop) || null)) delete st.scoreMeta.loop; else st.scoreMeta.loop = l;
   updateBar();
 }
@@ -327,6 +602,82 @@ function setClipFade(tname, idx, patchSec, preview) {
   setNotes(t, arr, 'clip fade');
 }
 
+// a recorded clip's layers live on its note (kw.layers, scripts/clip_layers.py): an ordered list the render applies
+function clipLayersOf(t, idx) { const n = notesBeats(t)[idx]; return (n && n.kw && n.kw.layers) || null; }
+function setClipLayers(tname, idx, layers, label) {
+  const t = st.S && st.S.tracks.find((x) => x.name === tname);
+  if (!t || !t.audio) throw new Error(`${tname} is not a recorded part`);
+  const arr = notesBeats(t).map((n) => Object.assign({}, n)), n = arr[idx];
+  if (!n) throw new Error(`${tname} has no clip ${idx + 1}`);
+  const bad = layerProblems(layers);
+  if (bad.length) throw new Error(bad.join('; '));
+  const kw = Object.assign({}, n.kw || {});
+  if (layers && layers.length) kw.layers = JSON.parse(JSON.stringify(layers)); else delete kw.layers;
+  n.kw = Object.keys(kw).length ? kw : null;
+  setNotes(t, arr, label ? `clip ${label}` : 'clip layers');
+  return clipLayersOf(t, idx) || [];
+}
+// one recorded clip cut in two at a beat inside it, its sound left where it was (cliplayers.split)
+function splitClip(tname, idx, atBeat) {
+  const t = st.S && st.S.tracks.find((x) => x.name === tname);
+  if (!t || !t.audio) throw new Error(`${tname} is not a recorded part`);
+  const arr = notesBeats(t).map((n) => Object.assign({}, n)), n = arr[idx];
+  if (!n) throw new Error(`${tname} has no clip ${idx + 1}`);
+  const two = splitClipNote(n, atBeat, (b) => clock.sec(b));
+  if (!two) return null;
+  arr.splice(idx, 1, ...two);
+  setNotes(t, arr, 'split clip');
+  return two;
+}
+// frozen parts: {part: {file, start_s}} (scripts/freeze.py). Freezing copies the part's stem on the server; the entry
+// is an ordinary score edit, so undo and unfreeze work like any other
+function frozenNow() { return 'frozen' in st.scoreMeta && !st.ab ? (st.scoreMeta.frozen || {}) : ((st.S && st.S.frozen) || {}); }
+function isFrozen(name) { return !!frozenNow()[name]; }
+function setFrozen(next, label) {
+  leaveB(); remember(label);
+  if (sameJSON(next, (st.S && st.S.frozen) || {})) delete st.scoreMeta.frozen; else st.scoreMeta.frozen = next;
+  updateBar(); timeline && timeline.refreshRows(); mixerView && mixerView.build();
+  return frozenNow();
+}
+async function freezePart(name) {
+  const t = st.S && st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  if (t.audio) throw new Error(`${name} is a recorded part: it already plays its file`);
+  const res = await api.compose.freeze(st.pid, { track: name });
+  setFrozen(Object.assign({}, frozenNow(), { [name]: { file: res.file, start_s: res.start_s } }), `${name}: freeze`);
+  toast(`${name} is frozen: renders play its kept stem until you unfreeze it. Save to keep it.`);
+  return frozenNow()[name];
+}
+function unfreezePart(name) {
+  if (!isFrozen(name)) return null;
+  const next = Object.assign({}, frozenNow()); delete next[name];
+  setFrozen(next, `${name}: unfreeze`);
+  return name;
+}
+// a part's rendered stem added as a recorded part through the upload path (uploads.py); the original is muted here
+async function bouncePart(name, opts = {}) {
+  const t = st.S && st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  if (!t.stem || !t.stem.url) throw new Error(`${name} has no rendered stem yet: render it first`);
+  let base = `${name}_bounce`.toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 40), nm = opts.name || base, i = 2;
+  if (!opts.name) while (st.S.tracks.some((x) => x.name === nm)) nm = `${base.slice(0, 36)}_${i++}`;
+  setBusy(`Bouncing ${name}…`);
+  try {
+    const blob = await (await fetch(api.url(t.stem.url))).blob();
+    const q = new URLSearchParams({ name: nm, role: t.role || 'melody', start: String(+clock.beat(t.stem.start_s || 0).toFixed(4)),
+      source: opts.source || `bounced from the part ${name} of this project`, licence: opts.licence || 'as the project\'s own parts',
+      filename: `${nm}.wav`, score: st.S.score_file || '' });
+    const res = await fetch(api.url(`/api/project/${st.pid}/upload?${q}`), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(data.error || (data.problems || []).join('; ') || res.statusText);
+    await openProjectQuiet(data.track);
+    const orig = st.S.tracks.find((x) => x.name === name);
+    if (orig && !orig._mute && opts.mute !== false) toggleMute(orig);
+    toast(`Bounced ${name} to ${data.track}. ${name} is muted here; mute it in the render too, or a render plays both.`);
+    return { track: data.track, seconds: data.seconds };
+  } finally { setBusy(null); }
+}
+
 let pendingMemo = false;
 function setEdit(t, patch) {               // the edit itself, with no sound and no history
   const cur = Object.assign({}, st.edits[t.name] || {}, patch);
@@ -336,7 +687,7 @@ function setEdit(t, patch) {               // the edit itself, with no sound and
 }
 function edit(t, patch, opts = {}) {
   leaveB();
-  if (!pendingMemo) { remember(); pendingMemo = true; }
+  if (!pendingMemo) { remember(`${t.name}: ${Object.keys(patch).map((k) => EDIT_WORDS[k] || k.replace(/_/g, ' ')).join(', ')}`); pendingMemo = true; }
   setEdit(t, patch);
   if (opts.rebuild) audio.buildTrack(t); else audio.setLevel(t);
   if ('keys' in patch) { refreshMotion(); timeline && timeline.draw(); }
@@ -358,7 +709,7 @@ function editKey(t, index, patch, opts = {}) {
 let roomTimer = null;
 function editScene(key, patch) {
   leaveB();
-  if (!pendingMemo) { remember(); pendingMemo = true; }
+  if (!pendingMemo) { remember('Room'); pendingMemo = true; }
   const orig = ((st.S.space || {}).scenes || []).find((x) => (x.index == null ? 'base' : x.index) === key) || {};
   const was = { transition_s: orig.fade_s, level_db: orig.level_db, hf_decay: orig.hf_decay,
     width_m: (orig.geometry || {}).width_m, depth_m: (orig.geometry || {}).depth_m, height_m: (orig.geometry || {}).height_m };
@@ -405,7 +756,7 @@ function renderTabs() {
 }
 let rigTimer = null;
 function editInstall(fn, opts = {}) {
-  if (!pendingMemo) { remember(); pendingMemo = true; }
+  if (!pendingMemo) { remember('Speaker setup'); pendingMemo = true; }
   fn(rigInstall(rigLayout()));
   drawSpeakers();
   clearTimeout(rigTimer);
@@ -500,7 +851,7 @@ function renderIssues() {
 function applyFix(fx, issue, keep) {
   endFix();
   const before = snapshot();
-  remember();
+  remember(`Fix: ${(issue && (issue.title || issue.kind)) || 'problem'}`);
   for (const p of fx.patches) { const t = st.S.tracks.find((x) => x.name === p.name); if (t) setEdit(t, p.patch); }
   for (const k of fx.keys) {
     const t = st.S.tracks.find((x) => x.name === k.name);
@@ -610,18 +961,27 @@ function openSpatialQuickEdit(t, at) {
       /^env:/.test(t.instrument || '') && studio ? h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; studio.open('ambience', { from: t.instrument.slice(4) }); } }, 'Ambience Designer')
       : /^sfx:/.test(t.instrument || '') && studio ? h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; studio.open('sfx', { from: t.instrument.slice(4) }); } }, 'SFX Designer')
       : h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; openEditor(t, at); } }, 'Notes Editor')
-    )
+    ),
+    t.audio ? '' : h('div', { class: 'ds-row', style: 'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;' },
+      isFrozen(t.name)
+        ? h('button', { title: 'Render this part again from its notes', onclick: () => { unfreezePart(t.name); $('modal').close(); } }, 'Unfreeze')
+        : h('button', { disabled: !t.stem, title: t.stem ? 'Keep the rendered stem: renders skip this part until it is unfrozen' : 'Render once before freezing',
+          onclick: async () => { $('modal').close(); try { await freezePart(t.name); } catch (e) { toast(e.message, true); } } }, 'Freeze'),
+      h('button', { disabled: !t.stem, title: t.stem ? 'Add the rendered stem as a recorded part' : 'Render once before bouncing',
+        onclick: async () => { $('modal').close(); try { await bouncePart(t.name); } catch (e) { toast(e.message, true); } } }, 'Bounce to audio'))
   );
   modal(`Spatial & Mix — ${t.name}`, body, 'Done');
 }
 function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); updateFocus(); }
 function select(t) {
   st.selected = t ? t.name : null;
+  const sn = $('stripname'); if (sn) sn.textContent = t ? `· ${t.name}` : '· Master';
   stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
   if (stagefs) stagefs.sync();
   if (t && editor) { editor.setTrack(t, notesBeats(t)); $('edname').textContent = `· ${t.name}${t.audio ? ' (clips)' : ''}`; }
   if (mixerView && !$('dock-mixer').hidden) mixerView.build();
   if (fxPanel && t && !$('dock-fx').hidden) fxPanel.select(t.name);
+  paintMods();
   renderPanel();
 }
 function renderPanel() {
@@ -633,7 +993,7 @@ function renderPanel() {
     renderMaster(el, { session: st.S, library: st.lib, masterChain: st.masterChain || st.origMaster, volume: audio.volume,
       mixEdits: st.mixEdits,
       onMixSetting: (grp, key, val) => {
-        remember();
+        remember(`Mix: ${key.replace(/_/g, ' ')}`);
         st.mixEdits[grp] = Object.assign({}, st.mixEdits[grp] || {}, { [key]: val });
         commit(); updateBar();
       },
@@ -659,7 +1019,7 @@ function renderPanel() {
           toast('Playing 4 s spaudiopy StereoStageBus preview (Space or Esc stops it)');
         } catch (e) { toast(e.message, true); }
       },
-      onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
+      onMasterChain: (c) => { remember('Master effects'); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
       onDawExport: () => dawExport(),
       onVersions: () => openVersionManager(st.pid) });
     if (rigLayout()) el.prepend(rigSection());
@@ -682,7 +1042,7 @@ function renderPanel() {
     h('div', { class: 'row' }, h('button', { onclick: () => openEditor(t) }, t.audio ? 'Edit clips' : 'Edit notes'),
       isEdited(t) ? h('button', { title: 'Back to the score\'s notes', onclick: () => setNotes(t, origNotes(t), 'notes reset') }, 'Reset notes') : '',
       t.audio ? h('button', { class: st.removeTracks.includes(t.name) ? 'on' : '', title: 'Take this recorded part out of the score on Save (its file and preset stay)',
-        onclick: () => { remember(); commit(); st.removeTracks = st.removeTracks.includes(t.name) ? st.removeTracks.filter((x) => x !== t.name) : [...st.removeTracks, t.name]; updateBar(); renderPanel(); } },
+        onclick: () => { remember(`${t.name}: remove`); commit(); st.removeTracks = st.removeTracks.includes(t.name) ? st.removeTracks.filter((x) => x !== t.name) : [...st.removeTracks, t.name]; updateBar(); renderPanel(); } },
       st.removeTracks.includes(t.name) ? 'Will be removed on Save (undo)' : 'Remove from the score') : ''));
   el.insertBefore(tools, el.children[1] || null);
 }
@@ -719,18 +1079,18 @@ async function openProject(pid, score) {
   const prevPid = st.pid;
   audio.stop();
   setBusy('Loading project…');
+  histStore.pause(60000);
   try {
     const [S, lib, lays] = await Promise.all([api.session(pid, score), st.lib ? st.lib : api.fxLibrary(), api.layouts(pid).catch(() => null)]);
     if (seq !== openSeq) return;
     st.layouts = lays ? lays.layouts : []; st.c = lays ? lays.c : 343; st.install = {}; st.fix = null; renderFixBar();
     const wantRig = localStorage.getItem('mixer.rig') || null;
     st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
-    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; pathCache.clear(); st.past = []; st.future = []; st.selected = null; st.ab = false;
+    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; pathCache.clear(); clearHistory(); st.selected = null; st.ab = false;
     st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S); adoptLegacyLanes(S);
+    keyInfo = null; keyAsk++; if ((S.chords || []).length) refreshKey();
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
-    if (S.telemetry_available) { try { st.tel = await api.telemetry(pid); } catch { /* computed later */ } }
-    if (seq !== openSeq) return;
     localStorage.setItem('mixer.pid', pid);
     history.replaceState(null, '', `?${new URLSearchParams(Object.assign(Object.fromEntries(new URLSearchParams(location.search)), { project: pid }))}`);
     if (editor) { editor.setTrack(null, []); $('edname').textContent = ''; }
@@ -738,8 +1098,11 @@ async function openProject(pid, score) {
     if (fxPanel) fxPanel.reset();
     await audio.load(S, lib, valuesOf);
     if (seq !== openSeq) return;
-    await audio.loadAll((i, n) => setBusy(`Loading stems ${i}/${n}…`));
-    if (seq !== openSeq) return;
+    // the page is usable now: the parts, the timeline and the stage draw at once, and the stems stream in behind them
+    // (play waits for them by itself, audio.play)
+    setBusy(null);
+    streamStems(seq);
+    if (S.telemetry_available) api.telemetry(pid).then((tel) => { if (seq === openSeq) { st.tel = tel; $('telemetry').hidden = true; computeMess(); } }).catch(() => {});
     pushOverrides();
     stage.setData(S.tracks, placeNow, colorOf, S.space);
     drawSpeakers(); stage.setFocus(null); st.hover = null;
@@ -747,6 +1110,7 @@ async function openProject(pid, score) {
     timeline.fit();
     if (film && pid !== prevPid) film.load(pid);   // the picture: its own fetch, the mix does not wait for it
     if (spotting && pid !== prevPid) spotting.load(pid);
+    refreshBrowser();
     computeMess(); select(null); updateBar();
     $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${rigLayout() ? ` · on ${rigLayout().label} (${rigLayout().name})` : ''}`;
     const sc = $('score'), list = S.scores || [];
@@ -760,11 +1124,33 @@ async function openProject(pid, score) {
     const hasStems = S.tracks.some((t) => t.stem);
     $('telemetry').hidden = !hasStems || !!st.tel;
     renderTransport(); mixerView && mixerView.build();
-    $('mode').textContent = audio.mode === 'stems' ? 'Stems' : 'Sketch (notes)';
-    $('mode').title = audio.mode === 'stems' ? 'Playing the rendered stems through the preview chain' : 'No stems yet: a simple sketch of each part from its notes. Render to hear the real instruments.';
+    if (!audio.loading) showMode();
     requestAnimationFrame(fitBar);
-  } catch (e) { toast(e.message, true); console.error(e); }
+    await bringBackHistory(pid, seq);
+  } catch (e) { toast(e.message, true); console.error(e); histStore.resume(); }
   if (seq === openSeq) setBusy(null);
+}
+
+function showMode() {
+  $('mode').textContent = audio.mode === 'stems' ? 'Stems' : 'Sketch (notes)';
+  $('mode').title = audio.mode === 'stems' ? 'Playing the rendered stems through the preview chain' : 'No stems yet: a simple sketch of each part from its notes. Render to hear the real instruments.';
+  $('mode').classList.remove('loading'); $('mode').style.removeProperty('--p');
+}
+// the stems of the project just opened, in the background: the bar's mode pill fills as they land, the timeline redraws
+// each part as its audio arrives, and a newer project stops the drawing (audio.js drops the superseded buffers)
+let stemDraw = 0;
+async function streamStems(seq) {
+  const pill = $('mode');
+  const progress = (i, n) => {
+    if (seq !== openSeq) return;
+    pill.classList.add('loading'); pill.textContent = `Loading audio ${i}/${n}`; pill.style.setProperty('--p', `${Math.round((i / Math.max(1, n)) * 100)}%`);
+    pill.title = 'The page works while the stems load; Play starts when they are in';
+    const now = performance.now();
+    if (now - stemDraw > 150) { stemDraw = now; timeline && timeline.draw(); }
+  };
+  try { await audio.loadAll(progress); } catch (e) { console.warn('stems', e); }
+  if (seq !== openSeq) return;
+  showMode(); timeline && timeline.draw(); mixerView && !$('dock-mixer').hidden && mixerView.build();
 }
 
 // ------------------------------------------------------------------------------------------------ save / render
@@ -843,9 +1229,12 @@ async function save(force = false) {
     const keep = st.selected;
     clearSent(sent);
     await openProjectQuiet(keep);
+    // the steps were made on the files before this save: undoing one now would write the old notes back over the new
+    // ones. A save starts a new history (the file goes when nothing is left to keep)
+    clearHistory(); updateBar();
     if (res.written.some((f) => f.startsWith('scores/'))) {
-      // tempo, meter or key: every part moves. Automation alone changes no stem: the mix plays the lanes
-      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => k !== 'automation').length;
+      // tempo, meter or key: every part moves. Automation, modifiers and routing change no stem: the mix plays them
+      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => !['automation', 'modifiers', 'macros', 'buses', 'routing', 'chords', 'patterns', 'frozen'].includes(k)).length;
       if (tempoOrKey || editedTracks.length) await refreshStems(tempoOrKey ? [] : editedTracks);
     }
   } catch (e) { toast(e.message, true); } finally { saving = false; }
@@ -858,7 +1247,7 @@ async function conflict(d) {
     h('p', {}, 'Reload shows what is on disk now and drops your unsaved changes. Save anyway writes your changes over it; a note edit may then land on a note that moved.')),
   [{ label: 'Cancel', value: null }, { label: 'Reload', value: 'reload' }, { label: 'Save anyway', value: 'force', danger: true }]);
   if (r === 'reload') {
-    st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.past = []; st.future = [];
+    st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; clearHistory();
     await openProjectQuiet(st.selected);
   } else if (r === 'force') { saving = false; await save(true); }
 }
@@ -911,6 +1300,29 @@ async function openProjectQuiet(keep) {
   drawSpeakers();
   refreshMotion(true);
   computeMess(); select(S.tracks.find((t) => t.name === keep) || null); updateBar();
+  refreshBrowser();
+}
+// the Browser's list is read again after the project changes (a render writes stems, a place adds a recorded part)
+function refreshBrowser() {
+  if (!browser) return;
+  browser.forget();
+  if (view.dock && view.tab === 'browser') browser.load(); else browser.paint();
+  if (renderView && view.dock && view.tab === 'render') renderView.show();
+  if (instBrowser) { instBrowser.forget(); if (view.dock && view.tab === 'instruments') instBrowser.load(); else instBrowser.paint(); }
+}
+
+// A part played by another instrument: the score is written by the server (backed up), so unsaved edits are saved first
+// and the project is read again. `sfz` is the {library, instrument} block of a library instrument, or null.
+async function assignInstrument(t, value, sfz) {
+  if (!st.pid || !t) return null;
+  if (t.audio) { toast(`${t.name} plays a recording; it has no instrument to change`, true); return null; }
+  if (changed()) { await save(); if (changed()) { toast('Save or undo the open edits first, then try again', true); return null; } }
+  try {
+    const r = await api.assignInstrument(st.pid, { track: t.name, instrument: value, score: st.S && st.S.score_file, ...(sfz ? { sfz } : {}) });
+    toast(`${t.name} now plays ${value}`);
+    await openProjectQuiet(t.name);
+    return r;
+  } catch (e) { toast(e.message, true); return null; }
 }
 
 async function render() {
@@ -981,7 +1393,7 @@ function editBpm() {
   const inp = h('input', { type: 'number', value: was, min: 20, max: 400, step: 1, style: 'width:64px' });
   const done = (ok) => {
     if (ok && +inp.value !== +was) {
-      remember(); commit();
+      remember('Tempo'); commit();
       if (+inp.value === +st.S.bpm) delete st.scoreMeta.bpm; else st.scoreMeta.bpm = Math.max(20, Math.min(400, +inp.value));
       toast('Tempo is written to the score on Save; the stems keep the old tempo until a render');
     }
@@ -1004,7 +1416,7 @@ async function editScoreKey() {
     h('label', {}, tr, ' Move the pitched notes to the new key (nearest way; drums, recordings and effects stay)'),
     h('div', { class: 'note warn' }, 'A key change is a composition change: it is written to the score on Save and heard after a render.'));
   if (!await modal('Key and scale', body, 'Set')) return;
-  remember(); commit();
+  remember('Key and scale'); commit();
   const was = { key: st.S.key, mode: st.S.mode };
   const meta = Object.assign({}, st.scoreMeta);
   if (ks.value !== was.key) meta.key = ks.value; else delete meta.key;
@@ -1012,14 +1424,16 @@ async function editScoreKey() {
   const d = ((th.pcs[ks.value] - th.pcs[was.key || 'C']) % 12 + 12) % 12, semis = d > 6 ? d - 12 : d;
   if (tr.checked && semis) meta.transpose = semis; else delete meta.transpose;
   if (meta.transpose) { meta.key = ks.value; meta.mode = ms.value; }
-  st.scoreMeta = meta; updateBar(); renderTransport(); editor && editor.draw();
+  st.scoreMeta = meta; updateBar(); renderTransport(); editor && editor.draw(); refreshKey();
 }
 
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
+let panels = null, browser = null, instBrowser = null, renderView = null, modView = null, patternView = null, clipEditor = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
+  if (panels) panels.sync();
   $('filmbtn').classList.toggle('on', !!v.film);
 });
 const view = ws.view;
@@ -1038,6 +1452,12 @@ function showDock(tab) {
   if (fxPanel) { if (tab === 'fx' && st.S) fxPanel.show(); else fxPanel.hide(); }
   if (tab === 'picture' && lanes) requestAnimationFrame(() => lanes.draw());
   if (tab === 'spotting' && spotting) requestAnimationFrame(() => spotting.draw());
+  if (tab === 'browser' && browser) browser.load();
+  if (tab === 'instruments' && instBrowser) instBrowser.load();
+  if (tab === 'render' && renderView) renderView.show();
+  if (tab === 'mods' && modView) modView.show();
+  if (tab === 'pattern' && patternView) { patternView.show(); refreshKey(); }
+  if (panels) panels.sync();
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
@@ -1070,6 +1490,15 @@ async function placeSfx(sfx, sec, lenS, into) {
     await openProjectQuiet(r.part);
     toast(`${r.part}: a new effects part with one ${sfx} hit. ${r.note}`);
   } catch (e) { toast(e.message, true); }
+}
+// A take heard in a designer, kept as a WAV at sounds/generated/ and put on the timeline at the playhead as audio.
+async function placeTake(blob, filename) {
+  if (!st.pid) return null;
+  try {
+    const k = await api.sounds.keep(st.pid, blob, { filename });
+    if (studio && studio.close) studio.close();
+    return await browser.place({ file: k.file, sec: audio.position() });
+  } catch (e) { toast(e.message, true); return null; }
 }
 async function sfxAddDialog(sec) {
   if (!st.S) return;
@@ -1151,7 +1580,7 @@ async function openCurvesModal() {
   else for (let i = 1; i < plan.length && !bad; i++) if (!(plan[i][0] > plan[i - 1][0])) bad = 'every meter change must be later than the one before';
   for (const r of plan) if (!bad && ![2, 4, 8, 16].includes(r[2])) bad = 'a meter denominator must be 2, 4, 8 or 16';
   if (bad) { toast(bad, true); return; }
-  remember(); commit();
+  remember('Meter'); commit();
   st.scoreMeta.meter_plan = plan.map(([at_beat, num, den]) => ({ at_beat, num, den }));
   st.scoreMeta.tempo_points = tp.sort((a, b) => a[0] - b[0]);
   st.scoreMeta.dynamics = dyn.sort((a, b) => a[0] - b[0]);
@@ -1169,7 +1598,10 @@ function updateBar() {
   $('save').textContent = n ? `Save (${n})` : 'Save';
   $('save').disabled = !n;
   $('undo').disabled = !st.past.length; $('redo').disabled = !st.future.length;
+  $('undo').title = st.past.length ? `Undo ${st.pastMeta[st.pastMeta.length - 1].label} (Ctrl+Z)` : 'Undo (Ctrl+Z)';
+  $('redo').title = st.future.length ? `Redo ${st.futureMeta[st.futureMeta.length - 1].label} (Ctrl+Shift+Z)` : 'Redo (Ctrl+Shift+Z)';
   $('ab').classList.toggle('on', st.ab);
+  histStore.schedule();
 }
 
 function tick() {
@@ -1315,7 +1747,59 @@ async function main() {
     onCuesChanged: () => loadProjects(st.pid),
     onSaved: () => film && film.load(st.pid),
   });
+  browser = createBrowser($('dock-browser'), {
+    pid: () => st.pid, session: () => st.S, clock: () => clock, position: () => audio.position(),
+    placeSfx: (n, sec, len) => placeSfx(n, sec, len),
+    importFile: () => $('audiofile').click(),
+    openDesigner: (kind, name) => studio && studio.open(kind, name ? { from: name } : {}),
+    reload: (keep) => openProjectQuiet(keep),
+    stopMain: () => { if (audio.playing) togglePlay(); },
+  });
+  instBrowser = createInstrumentBrowser($('dock-instruments'), {
+    pid: () => st.pid,
+    selected: () => (st.S && st.S.tracks.find((t) => t.name === st.selected)) || null,
+    assign: (t, value, sfz) => assignInstrument(t, value, sfz),
+  });
+  renderView = createRenderView($('dock-render'), {
+    pid: () => st.pid, score: () => st.S && st.S.score_file, title: () => (st.S && (st.S.title || st.S.name)) || '',
+    parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role, mute: !!t._mute })) : []),
+    loop: () => loopSec(), markers: () => markersSec(), duration: () => (st.S && st.S.duration_s) || 0,
+    unsaved: () => !!changed(), stopMain: () => { if (audio.playing) togglePlay(); },
+    onRendered: () => toast('A render finished: its files are in the Render tab'),
+  });
+  modView = createModView($('dock-mods'), {
+    parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role })) : []),
+    selected: () => st.selected,
+    select: (name) => { const t = st.S && st.S.tracks.find((x) => x.name === name); if (t) select(t); },
+    modsOf, setMods, macros: macrosNow, setMacros, toast,
+    hasAudio: (name) => audio.buffers.has(name),
+    spb: () => Math.max(1e-3, clock.sec(1) - clock.sec(0)),
+    notes: (name) => { const t = st.S && st.S.tracks.find((x) => x.name === name); return t ? notesBeats(t).map((n) => [n.t, n.p, Math.min(1, (+n.v || 0) / 127)]) : []; },
+  });
+  patternView = createPatternView($('dock-pattern'), {
+    parts: () => (st.S ? st.S.tracks.filter((t) => !t.audio).map((t) => ({ name: t.name, role: t.role })) : []),
+    selected: () => st.selected,
+    select: (name) => { const t = st.S && st.S.tracks.find((x) => x.name === name); if (t) select(t); },
+    patternsOf, chords: chordsNow, setChords, keyInfo: () => keyInfo, refreshKey,
+    meta: () => (st.S && st.S.pattern_meta) || {},
+    make: makePattern, remove: removePattern, guess: guessChords, barBeats,
+    playheadBeat: () => (clock ? clock.beat(audio.position()) : 0),
+    noteCount: (name, id) => patternNotes(name, id).length, toast,
+  });
+  clipEditor = createClipEditor({
+    clip: (t, idx) => notesBeats(t)[idx] || null,
+    setLayers: (name, idx, layers, label) => { try { setClipLayers(name, idx, layers, label); } catch (e) { toast(e.message, true); } },
+    fadeOf: (t, idx) => clipFadeSec(t, idx),
+    setFade: (name, idx, patch) => setClipFade(name, idx, patch, false),
+    split: (name, idx, at) => { try { return !!splitClip(name, idx, at); } catch (e) { toast(e.message, true); return false; } },
+    playheadBeat: () => (clock ? clock.beat(audio.position()) : 0),
+    clock: () => clock, frozen: (name) => isFrozen(name),
+  });
   timeline = createTimeline($('timeline'), {
+    chordsOf: () => chordSpans(),
+    clipLayersOf: (t, idx) => clipLayersOf(t, idx),
+    frozenOf: (name) => isFrozen(name),
+    onClipMenu: (t, idx) => clipEditor.open(t, idx),
     onSeek: (t, o) => scrubTo(t, o),
     onView: (v, gut) => lanes && lanes.onView(v, gut),
     clock: () => clock,
@@ -1328,6 +1812,8 @@ async function main() {
     onLaneEdit: (t, idx, kind, ds, copy) => { const r = laneTransform(t, idx, kind, ds, copy); setNotes(t, r.arr, copy ? 'copied' : kind === 'move' ? 'moved' : 'trimmed'); return { name: t.name, idx: r.sel }; },
     onLaneDelete: (t, idx) => setNotes(t, notesBeats(t).filter((_, i) => !idx.has(i)), `deleted ${idx.size}`),
     onDropFile: (f, at) => addRecording(f, at),
+    onDropSound: (snd, at) => browser && browser.drop(snd, at),
+    onDropInstrument: (t, inst) => assignInstrument(t, inst.value, inst.sfz),
     onHover: (t) => { st.hover = t ? t.name : null; updateFocus(); },
     onSelect: (t) => t && select(t),
     onMute: toggleMute,
@@ -1364,15 +1850,22 @@ async function main() {
     setNotes: (arr, label) => { const t = editor.track(); if (t) setNotes(t, arr, label); },
     onAudition: (p, v) => { const t = editor.track(); if (t && !audio.playing) audio.audition(t, p, v); $('dockhint').textContent = `${pitchName(p)} · ${p}`; },
     onSeek: (x) => scrubTo(x, { scrub: true }),
-    scale: scalePcs, color: () => { const t = editor.track(); return t ? colorOf(t) : '#7aa2ff'; },
+    scale: scalePcs, chords: () => (st.S ? chordSpans() : []), color: () => { const t = editor.track(); return t ? colorOf(t) : '#7aa2ff'; },
     buffer: () => { const t = editor.track(); return t && audio.buffers.get(t.name); },
     clipLength: () => { const t = editor.track(), b = t && audio.buffers.get(t.name); return b ? b.duration : 1e9; },
+    playing: () => !!audio.playing, loopOf: () => loopSec(),
+    setLoop: (a, b) => timeline && timeline.setLoop({ a, b }),
+    // the other parts' notes, for the editor's ghost view (recorded parts and the one being edited left out)
+    ghosts: () => { const t = editor.track(); return st.S ? st.S.tracks.filter((p) => p !== t && !p.audio && !p.component).map((p) => ({ name: p.name, color: colorOf(p), notes: notesBeatsCached(p) })) : []; },
   });
   mixerView = createMixerView($('dock-mixer'), {
     session: () => st.S, valuesOf, colorOf, selected: () => st.selected, select: (t) => select(t),
     edit: (t, patch, o) => edit(t, patch, o || {}), commit, mute: toggleMute, solo: toggleSolo,
     meter: (n) => audio.meter(n), masterMeter: () => { const m = audio.playing ? audio.masterDb() : null; return m && m.rms != null ? m : { rms: -100, peak: -100 }; },
     volume: () => audio.volume, setVolume: (v) => audio.setVolume(v),
+    openFx: (t) => { select(t); showDock('fx'); },
+    buses: busesNow, routing: routingNow, setRouting, rooms: () => (st.S && st.S.aux_rooms) || [], maxBuses: () => (st.S && st.S.max_buses) || 8,
+    toast,
   });
   spectrum = createSpectrum($('dock-spectrum'), {
     selected: () => st.selected, playing: () => audio.playing, spectrum: (n) => audio.spectrum(n),
@@ -1418,6 +1911,7 @@ async function main() {
   const sfxDesigner = createSfxDesigner(Object.assign({}, stCb, {
     onSaved: async (n) => { if (st.S && st.S.tracks.some((t) => t.instrument === `sfx:${n}`)) await openProjectQuiet(st.selected); },
     placeAt: (n, len) => { studio.close && studio.close(); placeSfx(n, audio.position(), len); },
+    placeTake: (blob, filename) => placeTake(blob, filename),
   }));
   const projectView = createProjectView(Object.assign({}, stCb, {
     onSaved: async (kind) => { if (kind === '__spatial__' || kind === 'performance') await openProjectQuiet(st.selected); },
@@ -1435,7 +1929,7 @@ async function main() {
     onClose: () => { layout(); },
     // a design saved here changed files the mix's own save checks: take the new disk version, so the next mixer save
     // is not refused as a conflict with the user's own design
-    onSaved: async () => { if (!st.pid) return; try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } },
+    onSaved: async () => { if (!st.pid) return; try { const v = await api.version(st.pid); if (st.S) { st.S.version = v.version; histStore.schedule(); } } catch { /* the next save asks */ } },
   });
   window.__mixer.studio = studio;          // the page tests open a full-screen view by name
   installScrollHints();
@@ -1473,7 +1967,8 @@ async function main() {
     onSaved: (name) => openProjectQuiet(name),
   });
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => showDock(b.dataset.tab)));
-  layout(); showDock(view.tab || 'editor');
+  layout(); if (view.dock) showDock(view.tab || 'editor'); else ws.setTab(view.tab || 'editor');
+  panels = createPanels({ ws, showDock }); panels.sync(); fitBar();
   $('tbpmcell').addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') editBpm(); });
   $('tmetercell').addEventListener('click', () => openCurvesModal());
   $('tkeycell').addEventListener('click', editScoreKey);
@@ -1551,7 +2046,7 @@ async function main() {
     try {
       const r = await api.hollywoodSeating(st.pid);
       if (!r.count) return toast('No orchestral instrument names matched hollywood_seating.seats', true);
-      remember();
+      remember('Orchestral seating');
       for (const [tname, seat] of Object.entries(r.seats)) {
         const t = st.S.tracks.find((x) => x.name === tname);
         if (t) edit(t, { spatial: Object.assign({}, valuesOf(t).spatial || {}, seat) }, { rebuild: true });
@@ -1621,6 +2116,7 @@ async function main() {
     if (studio && studio.isOpen()) return;                   // the studio has its own keys (studio.js)
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (ws.key(e)) return;
+    if (panels && panels.key(e)) return;
     if (e.key === 'Escape' && shell.closeMenus()) return;
     if (e.key === 'Escape' && stagefs && stagefs.isOpen()) { stagefs.toggle(false); return; }
     const t = st.S && st.S.tracks.find((x) => x.name === st.selected);
@@ -1644,9 +2140,20 @@ async function main() {
   window.addEventListener('mixer:project-written', (e) => {
     if (!st.pid || e.detail.pid !== st.pid) return;
     clearTimeout(verTimer);
-    verTimer = setTimeout(async () => { try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } }, 150);
+    verTimer = setTimeout(async () => { try { const v = await api.version(st.pid); if (st.S) { st.S.version = v.version; histStore.schedule(); } } catch { /* the next save asks */ } }, 150);
   });
-  window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { histStore.flush(); if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
+  createHistoryMenu($('histmenu'), { steps: historySteps, jump: (n) => jumpHistory(n), clear: forgetHistory });
+  // every action above as a named command (control.js), for the page tests, the console and AI panels
+  installCommands({
+    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, instruments: () => instBrowser, assignInstrument: (t, v, sfz) => assignInstrument(t, v, sfz), editor: () => editor, console: () => mixerView, renderView: () => renderView,
+    click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
+    togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec, busesNow, routingNow, setRouting, chordsNow, setChords, patternsNow, patternsOf, makePattern, removePattern, guessChords, refreshKey, keyInfo: () => keyInfo, barBeats,
+    clipLayersOf, setClipLayers, splitClip, frozenNow, isFrozen, freezePart, unfreezePart, bouncePart, openClip: (t, idx) => clipEditor.open(t, idx),
+    savePlan: () => api.save(st.pid, payload(true)), openProject, placeSfx, notesBeats, setNotes, lanesBeats,
+    setLane, markersSec, setMarkers, loopSec,
+  });
+  installControl({ base: api.base || '' });
   requestAnimationFrame(tick);
   try {
     const startup = await api.startup().catch(() => ({}));

@@ -23,11 +23,11 @@ export function valueAt(pts, t) {
   if (t <= pts[0][0]) return pts[0][1];
   const last = pts[pts.length - 1];
   if (t >= last[0]) return last[1];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1];
-    if (t < b[0]) return a[1] + (b[1] - a[1]) * shape((t - a[0]) / Math.max(1e-12, b[0] - a[0]), a[2] || 'linear');
-  }
-  return last[1];
+  // the segment holding t, by halving: a lane with modifiers folded in has a point every 20 ms
+  let lo = 0, hi = pts.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m][0] <= t) lo = m; else hi = m; }
+  const a = pts[lo], b = pts[hi];
+  return a[1] + (b[1] - a[1]) * shape((t - a[0]) / Math.max(1e-12, b[0] - a[0]), a[2] || 'linear');
 }
 
 // a lane sampled at `hz` from `from` seconds for `dur` seconds (for AudioParam value curves)

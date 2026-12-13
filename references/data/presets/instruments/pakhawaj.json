@@ -1,0 +1,77 @@
+{
+  "kind": "instrument",
+  "name": "pakhawaj",
+  "summary": "Pakhawaj: Deep, resonant, with a strong bass head: the dhrupad drum.",
+  "engine": "instrument/2",
+  "range": [
+    33,
+    60
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "head",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0012
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 5,
+          "ratios": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0
+          ],
+          "t60": 0.65,
+          "damp_exp": 0.8,
+          "gain_exp": 1.0,
+          "strike_spread": 0.15
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4,
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "slap",
+      "gain_db": -28.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.004,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            6000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "family": "struck_membrane",
+  "notes": "A finger or the palm strikes a head loaded with a paste (syahi) that makes the overtones near harmonic. A loaded circular membrane: modes near 1 : 2 : 3 : 4 : 5 instead of Bessel ratios.  Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Raman, C. V., The Indian Musical Drums, Proc. Indian Acad. Sci. A1 (1934)",
+    "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"
+  ]
+}

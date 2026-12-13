@@ -2,11 +2,15 @@
 //
 // Notes are edited in beats, as the score holds them ({t, d, p, v (0..127), idx (its index in the score, null for a new
 // note), off (a clip's offset in its file, s)}). The editor never writes: every finished gesture hands the whole new
-// list to cb.setNotes, which makes it one undoable step. Tools: Select (V), Draw (B), Erase (E).
+// list to cb.setNotes, which makes it one undoable step. Tools: Select (V), Draw (B), Slice (C), Erase (E).
 //   Select  click a note, Shift adds; drag moves (Alt copies), the right edge resizes, empty space draws a box;
 //           double-click empty space adds a note
 //   Draw    click adds a note of the snap length, drag sets its length;  Erase: click or sweep over notes
-//   keys    Del, Ctrl+A/C/V/D, arrows (Shift: octave / bar), Q quantize, +/- velocity
+//   Slice   click a note to cut it at the snapped beat (every selected note there, when it is selected)
+//   keys    Del, Ctrl+A/C/X/V/D, arrows (Shift: octave / bar), Q quantize, +/- velocity, L loops the selection
+//   Notes   the menu of transforms (legato, reverse, invert, strum, chop, glue, swing...), notetools.js
+//   view    Fold shows only the pitches in use; Ghosts shows the other parts' notes faintly behind; Follow keeps the
+//           playhead in view while playing. The velocity lane's top edge drags to make it taller.
 //   Velocity  the lane: drag paints the notes under the pointer, Shift+drag draws a line (a ramp); the Velocity menu sets,
 //           scales, ramps, humanizes, compresses, limits or accents the selection (or every note), velocity.js
 // A recorded part shows one lane of clips over its waveform: move, trim either edge (the left edge moves the offset
@@ -15,13 +19,17 @@
 import { NOTE_NAMES, SNAPS, pitchName, snapBeat, stepOf } from './beats.js';
 import { h } from './strip.js';
 import { OPS, line as velLine, stats as velStats } from './velocity.js';
+import { TRANSFORMS, sliceAt, transform as runTransform } from './notetools.js';
+import { palette } from './theme.js';
 
-const KEY_W = 54, RULER_H = 20, VEL_H = 64, EDGE = 6;
+const KEY_W = 54, RULER_H = 20, EDGE = 6, PREFS_KEY = 'mixer.pianoroll';
 
 export function createPianoRoll(el, cb) {
   let t = null, notes = [], sel = new Set(), tool = 'select', snap = 0.25, clip = false, laneMode = 'vel';
-  const view = { b0: 0, b1: 16, top: 84, rowH: 12 };
-  let drag = null, clipboard = [], hoverPitch = null;
+  const view = { b0: 0, b1: 16, top: 84, rowH: 12, foldTop: 0 };
+  let drag = null, clipboard = [], hoverPitch = null, rows = null, P = palette();
+  const prefs = Object.assign({ fold: false, ghosts: true, follow: true, velH: 64 }, (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch { return {}; } })());
+  const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private mode */ } };
   const artSel = h('select', {
     title: 'Set articulation (art) on selected notes (for SFZ keyswitches / multi-patch)',
     onchange: (e) => {
@@ -45,24 +53,34 @@ export function createPianoRoll(el, cb) {
   const snapSel = h('select', { title: 'Snap to the grid', onchange: (e) => { const v = e.target.value; snap = v === 'bar' ? 'bar' : +v; } },
     ...SNAPS.map(([v, n]) => h('option', { value: v }, n)));
   snapSel.value = '0.25';
+  const viewBtn = (key, label, title) => {
+    const b = h('button', { class: 'pr-tog', 'data-view': key, title, onclick: () => setPref(key, !prefs[key]) }, label);
+    b.classList.toggle('on', !!prefs[key]); return b;
+  };
   const bar = h('div', { class: 'pr-bar' },
-    h('span', { class: 'pr-tools' }, toolBtn('select', '↖', 'Select, move, resize (V)'), toolBtn('draw', '✎', 'Draw notes (B)'), toolBtn('erase', '⌫', 'Erase (E)')),
-    h('label', { class: 'sub' }, 'Snap ', snapSel),
+    h('span', { class: 'pr-tools seg' }, toolBtn('select', '↖', 'Select, move, resize (V)'), toolBtn('draw', '✎', 'Draw notes (B)'),
+      toolBtn('slice', '✂', 'Slice a note at the snapped beat (C)'), toolBtn('erase', '⌫', 'Erase (E)')),
+    h('label', { class: 'sub pr-snap' }, 'Snap ', snapSel),
     h('button', { title: 'Quantize the selected notes (or all) to the snap (Q)', onclick: () => quantize() }, 'Quantize'),
-    h('span', { class: 'pr-tools' },
+    h('span', { class: 'pr-tools seg', title: 'Transpose the selection' },
       h('button', { title: 'Down an octave (Shift+↓)', onclick: () => shift(0, -12) }, '−12'),
       h('button', { title: 'Down a semitone (↓)', onclick: () => shift(0, -1) }, '−1'),
       h('button', { title: 'Up a semitone (↑)', onclick: () => shift(0, 1) }, '+1'),
       h('button', { title: 'Up an octave (Shift+↑)', onclick: () => shift(0, 12) }, '+12')),
-    h('button', { title: 'Duplicate after the selection (Ctrl+D)', onclick: () => duplicate() }, 'Duplicate'),
-    h('button', { title: 'Delete the selected notes (Del)', onclick: () => remove() }, 'Delete'),
+    notesMenu(),
     velMenu(),
     artSel,
     laneSel,
     h('span', { class: 'grow' }),
-    h('button', { title: 'Show every note', onclick: () => fit() }, 'Fit'),
-    h('button', { title: 'Zoom out (Ctrl+wheel)', onclick: () => zoom(1.5) }, '−'),
-    h('button', { title: 'Zoom in (Ctrl+wheel)', onclick: () => zoom(1 / 1.5) }, '+'),
+    h('span', { class: 'pr-tools seg pr-views' },
+      viewBtn('fold', 'Fold', 'Show only the pitches this part uses'),
+      viewBtn('ghosts', 'Ghosts', 'Show the other parts\' notes faintly behind'),
+      viewBtn('follow', 'Follow', 'Keep the playhead in view while playing')),
+    h('button', { title: 'Loop playback over the selected notes (L)', onclick: () => loopSelection() }, 'Loop sel.'),
+    h('span', { class: 'pr-tools seg' },
+      h('button', { title: 'Show every note', onclick: () => fit() }, 'Fit'),
+      h('button', { title: 'Zoom out (Ctrl+wheel)', onclick: () => zoom(1.5) }, '−'),
+      h('button', { title: 'Zoom in (Ctrl+wheel)', onclick: () => zoom(1 / 1.5) }, '+')),
     info);
   const empty = h('div', { class: 'note pr-empty' }, 'Select a part (a lane name, or the stage) to edit its notes.');
   el.replaceChildren(bar, h('div', { class: 'pr-wrap' }, cv, empty));
@@ -71,16 +89,33 @@ export function createPianoRoll(el, cb) {
   // ------------------------------------------------------------------ geometry
   const clock = () => cb.clock();
   const W = () => cv.clientWidth, H = () => cv.clientHeight;
-  const gridH = () => H() - RULER_H - VEL_H;
+  const gridH = () => H() - RULER_H - prefs.velH;
   const X = (b) => KEY_W + (b - view.b0) / (view.b1 - view.b0) * (W() - KEY_W);
   const Bx = (x) => view.b0 + (x - KEY_W) / (W() - KEY_W) * (view.b1 - view.b0);
-  const Y = (p) => RULER_H + (view.top - p) * view.rowH;
-  const Py = (y) => Math.floor(view.top - (y - RULER_H) / view.rowH) + 1;
+  const rowIdx = (p) => { const i = rows.findIndex((r) => r <= p); return i < 0 ? rows.length : i; };
+  const Y = (p) => (rows ? RULER_H + (rowIdx(p) - view.foldTop) * view.rowH : RULER_H + (view.top - p) * view.rowH);
+  const Py = (y) => {
+    if (!rows) return Math.floor(view.top - (y - RULER_H) / view.rowH) + 1;
+    return rows[Math.max(0, Math.min(rows.length - 1, Math.floor((y - RULER_H) / view.rowH) + view.foldTop))];
+  };
+  // the folded rows: the pitches in use, high to low; frozen while dragging so a moved note steps from row to row
+  function refold() {
+    if (drag) return;
+    rows = prefs.fold && !clip && notes.length ? [...new Set(notes.map((n) => n.p))].sort((a, b) => b - a) : null;
+    if (rows) view.foldTop = Math.max(0, Math.min(view.foldTop || 0, rows.length - 1));
+  }
+  function setPref(key, on) {
+    prefs[key] = !!on; savePrefs();
+    bar.querySelectorAll(`[data-view="${key}"]`).forEach((b) => b.classList.toggle('on', !!on));
+    if (key === 'fold') { view.foldTop = 0; refold(); if (!on) fit(); }
+    draw(); return !!on;
+  }
   const rowY = (p) => (clip ? RULER_H + 4 : Y(p));
   const rowHt = () => (clip ? gridH() - 8 : view.rowH);
   const step = (b) => stepOf(clock(), b, snap);
 
-  function setTool(k) { tool = k; bar.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === k)); cv.style.cursor = k === 'draw' ? 'crosshair' : k === 'erase' ? 'not-allowed' : 'default'; }
+  function setTool(k) { tool = k; bar.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === k)); cv.style.cursor = cursorOf(k); }
+  function cursorOf(k) { return k === 'draw' ? 'crosshair' : k === 'erase' ? 'not-allowed' : k === 'slice' ? 'col-resize' : 'default'; }
 
   // ------------------------------------------------------------------ edits (all through cb.setNotes)
   const copy = (n) => Object.assign({}, n, n.kw ? { kw: Object.assign({}, n.kw) } : {});
@@ -124,6 +159,62 @@ export function createPianoRoll(el, cb) {
     const add = clipboard.map((n) => Object.assign(copy(n), { t: at + n.t - a, idx: null }));
     commit([...notes.map(copy), ...add], `paste ${add.length}`, new Set(add.map((_, i) => notes.length + i)));
   }
+  function transformSel(name, params, label) {
+    if (!notes.length || clip) return null;
+    const ks = sel.size ? new Set(sel) : new Set(notes.map((_, i) => i));
+    const r = runTransform(name, notes, ks, params);
+    commit(r.notes, label || TRANSFORMS[name].label.toLowerCase(), r.keep);
+    return { notes: notes.length, selected: sel.size };
+  }
+  function loopSelection() {
+    const s = selected(); if (!s.length || !cb.setLoop) return null;
+    const a = Math.min(...s.map((n) => n.t)), e = Math.max(...s.map((n) => n.t + n.d)), ck = clock();
+    cb.setLoop(ck.sec(a), ck.sec(e)); return { from_beat: a, to_beat: e };
+  }
+  function sliceNote(i, b) {
+    const at = snapBeat(clock(), b, snap || 0.25), ks = sel.has(i) ? new Set(sel) : new Set([i]);
+    const r = sliceAt(notes, ks, at);
+    if (r.notes.length === notes.length) return;
+    commit(r.notes, 'slice', r.keep);
+  }
+  // ------------------------------------------------------------------ the Notes menu (notetools.js)
+  function notesMenu() {
+    const body = h('div', { class: 'pr-velbody' });
+    const menu = h('details', { class: 'pr-velmenu', title: 'Change the selected notes (or every note)' }, h('summary', {}, 'Notes ▾'), body);
+    const vals = {};
+    function fill() {
+      body.replaceChildren(
+        h('div', { class: 'pr-velscope' }, sel.size ? `${sel.size} selected` : `all ${notes.length} notes`),
+        h('div', { class: 'pr-quick' },
+          h('button', { title: 'Duplicate after the selection (Ctrl+D)', onclick: () => { duplicate(); fill(); } }, 'Duplicate'),
+          h('button', { title: 'Cut (Ctrl+X)', onclick: () => { cut(); fill(); } }, 'Cut'),
+          h('button', { title: 'Delete the selected notes (Del)', onclick: () => { remove(); fill(); } }, 'Delete')),
+        ...Object.entries(TRANSFORMS).map(([k, op]) => {
+          const v = vals[k] || (vals[k] = Object.fromEntries(op.params.map((pp) => [pp[0], pp[5]])));
+          return h('div', { class: 'pr-velrow' }, h('b', {}, op.label),
+            h('span', { class: 'ps' }, ...op.params.map(([name, lbl, lo, hi, stp]) => h('label', {}, lbl,
+              Array.isArray(lo) ? h('select', { onchange: (e) => { v[name] = e.target.value; } }, ...lo.map((o) => h('option', { value: o, selected: v[name] === o }, o)))
+                : h('input', { type: 'number', class: 'num', min: lo, max: hi, step: stp, value: v[name], onchange: (e) => { v[name] = Math.max(lo, Math.min(hi, +e.target.value)); } })))),
+            h('button', { onclick: () => {
+              try { transformSel(k, Object.assign({ seed: (Date.now() & 0xffff) || 7 }, v)); } catch (e) { info.textContent = String(e.message || e); }
+              fill();
+            } }, 'Apply'));
+        }));
+    }
+    menu.addEventListener('toggle', () => { if (menu.open) { fill(); placeMenu(menu, body); } });
+    document.addEventListener('pointerdown', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    return menu;
+  }
+  function placeMenu(menu, body) {
+    const r = body.getBoundingClientRect();                   // inside the window: open upward when there is no room below
+    const below = innerHeight - menu.getBoundingClientRect().bottom - 8, above = menu.getBoundingClientRect().top - 8;
+    body.style.top = body.style.bottom = '';
+    if (r.height > below && above > below) { body.style.bottom = 'calc(100% + 4px)'; body.style.top = 'auto'; body.style.maxHeight = `${above}px`; }
+    else body.style.maxHeight = `${below}px`;
+    const right = menu.getBoundingClientRect().left + r.width - innerWidth + 8;
+    body.style.left = right > 0 ? `${-right}px` : '0';
+  }
+  function cut() { if (!sel.size) return; clipboard = selected().map(copy); remove(); }
   // ------------------------------------------------------------------ velocity menu (velocity.js)
   function velMenu() {
     const body = h('div', { class: 'pr-velbody' });
@@ -148,17 +239,7 @@ export function createPianoRoll(el, cb) {
             } }, 'Apply'));
         }));
     }
-    menu.addEventListener('toggle', () => {
-      if (!menu.open) return;
-      fill();
-      const r = body.getBoundingClientRect();                 // inside the window: open upward when there is no room below
-      const below = innerHeight - menu.getBoundingClientRect().bottom - 8, above = menu.getBoundingClientRect().top - 8;
-      body.style.top = body.style.bottom = '';
-      if (r.height > below && above > below) { body.style.bottom = 'calc(100% + 4px)'; body.style.top = 'auto'; body.style.maxHeight = `${above}px`; }
-      else body.style.maxHeight = `${below}px`;
-      const right = menu.getBoundingClientRect().left + r.width - innerWidth + 8;
-      body.style.left = right > 0 ? `${-right}px` : '0';
-    });
+    menu.addEventListener('toggle', () => { if (menu.open) { fill(); placeMenu(menu, body); } });
     document.addEventListener('pointerdown', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
     return menu;
   }
@@ -192,12 +273,14 @@ export function createPianoRoll(el, cb) {
       if (ev.shiftKey) { sel = new Set(notes.map((n, i) => (n.p === p ? i : -1)).filter((i) => i >= 0)); draw(); }
       return;
     }
+    if (Math.abs(y - (RULER_H + gridH())) <= 3) { drag = { kind: 'velh', y0: y, h0: prefs.velH }; return; }
     if (y > RULER_H + gridH()) {
       if (ev.shiftKey && notes.length && laneMode === 'vel') { const v = velY(y); drag = { kind: 'vline', b0: Bx(x), v0: v, b1: Bx(x), v1: v, orig: notes.map((n) => n.v) }; return; }
       drag = { kind: 'vel' }; velAt(x, y); return;
     }
     const b = Bx(x), hN = hit(x, y);
     if (tool === 'erase') { drag = { kind: 'erase', gone: new Set() }; if (hN) { drag.gone.add(hN.i); draw(); } return; }
+    if (tool === 'slice') { if (hN && !clip) sliceNote(hN.i, b); return; }
     if (hN) {
       if (!sel.has(hN.i)) { if (!ev.shiftKey) sel.clear(); sel.add(hN.i); } else if (ev.shiftKey && tool === 'select') { sel.delete(hN.i); draw(); return; }
       const n = notes[hN.i];
@@ -228,13 +311,15 @@ export function createPianoRoll(el, cb) {
     const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     if (!drag) {
       const hN = t && x > KEY_W && y > RULER_H && y < RULER_H + gridH() ? hit(x, y) : null;
-      cv.style.cursor = hN && hN.zone !== 'body' ? 'ew-resize' : hN ? 'move' : tool === 'draw' ? 'crosshair' : tool === 'erase' ? 'not-allowed' : 'default';
+      cv.style.cursor = t && Math.abs(y - (RULER_H + gridH())) <= 3 ? 'ns-resize' : hN && tool === 'slice' ? 'col-resize'
+        : hN && hN.zone !== 'body' && tool === 'select' ? 'ew-resize' : hN && tool === 'select' ? 'move' : cursorOf(tool);
       const hp = x < KEY_W && !clip ? Py(y) : null;
       if (hp !== hoverPitch) { hoverPitch = hp; draw(); }
       return;
     }
     const b = Bx(x);
     if (drag.kind === 'seek') { cb.onSeek(clock().sec(Math.max(0, b))); return; }
+    if (drag.kind === 'velh') { prefs.velH = Math.max(36, Math.min(Math.max(36, H() - RULER_H - 60), Math.round(drag.h0 - (y - drag.y0)))); draw(); return; }
     if (drag.kind === 'vel') { velAt(x, y); return; }
     if (drag.kind === 'vline') {
       Object.assign(drag, { b1: b, v1: velY(y) });
@@ -289,6 +374,7 @@ export function createPianoRoll(el, cb) {
     const d = drag; drag = null;
     if (!d) return;
     if (d.kind === 'box') { draw(); return; }
+    if (d.kind === 'velh') { savePrefs(); draw(); return; }
     if (d.kind === 'erase') { if (d.gone.size) commit(notes.filter((_, i) => !d.gone.has(i)).map(copy), `erase ${d.gone.size}`); return; }
     if (d.kind === 'vel' || d.kind === 'vline') { if (d.changed) commit(notes.map(copy), d.kind === 'vline' ? 'velocity line' : 'velocity', new Set(sel)); else draw(); return; }
     if (['move', 'end', 'start'].includes(d.kind) && d.moved) {
@@ -300,7 +386,7 @@ export function createPianoRoll(el, cb) {
   const laneVal = (n) => (laneMode === 'vel' ? n.v : laneMode === 'cc11' ? ((n.kw && n.kw.cc11) ?? 100) : ((n.kw && n.kw.bend_cents) ?? 0));
   const laneNorm = (val) => (laneMode === 'bend' ? (val + 200) / 400 : val / 127);
   const velY = (y) => {
-    const f = Math.max(0, Math.min(1, (RULER_H + gridH() + VEL_H - 4 - y) / (VEL_H - 8)));
+    const f = Math.max(0, Math.min(1, (RULER_H + gridH() + prefs.velH - 4 - y) / (prefs.velH - 8)));
     return laneMode === 'bend' ? Math.round(-200 + f * 400) : Math.max(1, Math.min(127, Math.round(f * 127)));
   };
   function velAt(x, y) {
@@ -327,6 +413,7 @@ export function createPianoRoll(el, cb) {
     if (k === 'Delete' || k === 'Backspace') { stop(); remove(); }
     else if (ctrl && k.toLowerCase() === 'a') { stop(); sel = new Set(notes.map((_, i) => i)); draw(); }
     else if (ctrl && k.toLowerCase() === 'c') { stop(); clipboard = selected().map(copy); }
+    else if (ctrl && k.toLowerCase() === 'x') { stop(); cut(); }
     else if (ctrl && k.toLowerCase() === 'v') { stop(); paste(); }
     else if (ctrl && k.toLowerCase() === 'd') { stop(); duplicate(); }
     else if (k === 'ArrowUp' || k === 'ArrowDown') { stop(); shift(0, (k === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 12 : 1)); }
@@ -339,6 +426,8 @@ export function createPianoRoll(el, cb) {
     else if (!ctrl && (k === 'v' || k === 'V')) { stop(); setTool('select'); }
     else if (!ctrl && (k === 'b' || k === 'B')) { stop(); setTool('draw'); }
     else if (!ctrl && (k === 'e' || k === 'E')) { stop(); setTool('erase'); }
+    else if (!ctrl && (k === 'c' || k === 'C')) { stop(); setTool('slice'); }
+    else if (!ctrl && (k === 'l' || k === 'L')) { stop(); loopSelection(); }
     else if (!ctrl && (k === '+' || k === '=' || k === '-')) { stop(); if (sel.size) { const dv = k === '-' ? -8 : 8; const nxt = notes.map((n, i) => sel.has(i) ? Object.assign({}, n, { v: Math.max(1, Math.min(127, n.v + dv)) }) : n); cb.setNotes && cb.setNotes(nxt, 'velocity'); } }
     else if (k === 'Escape') { stop(); sel.clear(); draw(); }
   });
@@ -349,6 +438,7 @@ export function createPianoRoll(el, cb) {
     if (ev.ctrlKey || ev.metaKey) zoom(ev.deltaY > 0 ? 1.15 : 1 / 1.15, Bx(ev.clientX - r.left));
     else if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { const sp = view.b1 - view.b0, d = (ev.deltaX || ev.deltaY) / 600 * sp; view.b0 = Math.max(0, view.b0 + d); view.b1 = view.b0 + sp; draw(); }
     else if (ev.altKey) { view.rowH = Math.max(6, Math.min(28, view.rowH + (ev.deltaY > 0 ? -1 : 1))); draw(); }
+    else if (rows) { view.foldTop = Math.max(0, Math.min(rows.length - 1, view.foldTop + (ev.deltaY > 0 ? 1 : -1))); draw(); }
     else if (!clip) { view.top = Math.max(12, Math.min(127, view.top + (ev.deltaY > 0 ? -2 : 2))); draw(); }
   }, { passive: false });
   let spanKeep = 16;
@@ -361,6 +451,7 @@ export function createPianoRoll(el, cb) {
     if (!notes.length) { const b = clock().beat(cb.now()); view.b0 = Math.max(0, b - 2); view.b1 = view.b0 + 16; spanKeep = 16; view.top = 84; draw(); return; }
     const a = Math.min(...notes.map((n) => n.t)), e = Math.max(...notes.map((n) => n.t + n.d));
     view.b0 = Math.max(0, a - 1); view.b1 = e + 1; spanKeep = view.b1 - view.b0;
+    view.foldTop = 0;
     if (!clip) {
       const hi = Math.max(...notes.map((n) => n.p)), lo = Math.min(...notes.map((n) => n.p));
       const rows = Math.floor(gridH() / view.rowH);
@@ -375,105 +466,153 @@ export function createPianoRoll(el, cb) {
     if (!w || !hh) return;
     if (cv.width !== Math.round(w * k) || cv.height !== Math.round(hh * k)) { cv.width = Math.round(w * k); cv.height = Math.round(hh * k); }
     const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
-    g.fillStyle = '#0d1120'; g.fillRect(0, 0, w, hh);
+    P = palette();
+    g.fillStyle = P.well; g.fillRect(0, 0, w, hh);
     empty.hidden = !!t;
     info.textContent = '';
     if (!t) return;
+    refold();
     const ck = clock(), gh = gridH(), scale = cb.scale ? cb.scale() : null;
-    // rows
+    followPlayhead(ck);
+    g.save(); g.beginPath(); g.rect(0, RULER_H, w, gh); g.clip();
+    // rows and the keyboard
     if (!clip) {
-      for (let p = view.top; p > view.top - gh / view.rowH - 1 && p >= 0; p--) {
+      const shown = rows ? rows.slice(view.foldTop, view.foldTop + Math.ceil(gh / view.rowH) + 1)
+        : Array.from({ length: Math.ceil(gh / view.rowH) + 2 }, (_, i) => view.top - i).filter((p) => p >= 0 && p <= 127);
+      for (const p of shown) {
         const y = Y(p), black = [1, 3, 6, 8, 10].includes(p % 12), inScale = scale && scale.has(p % 12);
-        g.fillStyle = inScale ? (black ? '#151b30' : '#1a2138') : (black ? '#0f1324' : '#131829');
+        g.fillStyle = inScale ? (black ? P.panel : P.panel2) : (black ? P.well : P.panel);
         g.fillRect(KEY_W, y, w - KEY_W, view.rowH);
-        if (p % 12 === 0) { g.fillStyle = '#2a3150'; g.fillRect(KEY_W, y + view.rowH - 1, w - KEY_W, 1); }
-        // the keyboard
-        g.fillStyle = p === hoverPitch ? '#6f7cff' : black ? '#20263a' : '#cfd5e6'; g.fillRect(0, y, KEY_W - (black ? 16 : 2), view.rowH - 1);
-        if (p % 12 === 0 || view.rowH >= 12) {
-          g.fillStyle = black ? '#9aa3bd' : '#1a1f30'; g.font = `${Math.min(10, view.rowH - 2)}px system-ui`; g.textBaseline = 'middle';
-          if (p % 12 === 0 || view.rowH >= 14) g.fillText(pitchName(p), 3, y + view.rowH / 2);
+        g.fillStyle = p % 12 === 0 || rows ? P.line : 'transparent'; g.fillRect(KEY_W, y + view.rowH - 1, w - KEY_W, 1);
+        g.fillStyle = p === hoverPitch ? P.accent : black ? P.panel3 : P.text2;
+        g.fillRect(0, y, KEY_W - (black && !rows ? 16 : 2), view.rowH - 1);
+        if (p % 12 === 0 || view.rowH >= 14 || rows) {
+          g.fillStyle = black || p === hoverPitch ? P.text2 : P.panel; g.font = `${Math.min(10, view.rowH - 2)}px ${P.font}`; g.textBaseline = 'middle';
+          g.fillText(pitchName(p), 3, y + view.rowH / 2);
         }
       }
+      // the chord lane: each chord's notes tinted while it holds, its name at the top of the grid
+      const spans = cb.chords ? cb.chords() : [];
+      for (const sp of spans) {
+        if (sp.end <= view.b0 || sp.t >= view.b1) continue;
+        const xa = Math.max(KEY_W, X(sp.t)), xb = Math.min(w, X(sp.end));
+        if (sp.pcs) {
+          g.fillStyle = sp.in_key ? 'rgba(79,140,255,0.10)' : 'rgba(232,163,61,0.12)';
+          for (const p of shown) if (sp.pcs.includes(p % 12)) g.fillRect(xa, Y(p), xb - xa, view.rowH);
+        }
+        g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(X(sp.t), RULER_H, 1, gh);
+        g.font = `10px ${P.font}`; g.textBaseline = 'alphabetic'; g.fillStyle = sp.in_key ? P.text2 : '#e8a33d';
+        g.fillText(sp.chord, Math.max(KEY_W + 2, X(sp.t) + 3), RULER_H + 11, Math.max(0, xb - xa - 4));
+      }
     } else {
-      g.fillStyle = '#141a2c'; g.fillRect(KEY_W, RULER_H, w - KEY_W, gh);
-      g.fillStyle = '#9aa3bd'; g.font = '11px system-ui'; g.fillText('clips', 6, RULER_H + 14);
+      g.fillStyle = P.panel; g.fillRect(KEY_W, RULER_H, w - KEY_W, gh);
+      g.fillStyle = P.sub; g.font = `11px ${P.font}`; g.fillText('clips', 6, RULER_H + 14);
     }
+    g.restore();
     // bars and beats
     const s = view.b1 - view.b0, px = (w - KEY_W) / s;
-    g.fillStyle = '#121729'; g.fillRect(KEY_W, 0, w - KEY_W, RULER_H);
+    g.fillStyle = P.panel; g.fillRect(0, 0, w, RULER_H); g.fillStyle = P.line; g.fillRect(0, RULER_H - 1, w, 1);
     const stepB = snap === 'bar' ? null : (snap || 0.25);
     if (stepB && stepB * px >= 6) {
       g.fillStyle = 'rgba(255,255,255,0.035)';
-      for (let b = Math.ceil(view.b0 / stepB) * stepB; b < view.b1; b += stepB) g.fillRect(X(b), RULER_H, 1, gh + VEL_H);
+      for (let b = Math.ceil(view.b0 / stepB) * stepB; b < view.b1; b += stepB) g.fillRect(X(b), RULER_H, 1, gh + prefs.velH);
+    }
+    const loop = cb.loopOf && cb.loopOf();
+    if (loop) {
+      const la = Math.max(KEY_W, X(ck.beat(loop.a))), lb = Math.min(w, X(ck.beat(loop.b)));
+      if (lb > la) { g.globalAlpha = 0.35; g.fillStyle = P.accent; g.fillRect(la, 0, lb - la, 4); g.globalAlpha = 1; }
     }
     let b = ck.barAt(view.b0).b, guard = 0;
     while (b < view.b1 && guard++ < 2000) {
       const bar = ck.barAt(b + 1e-6), x = X(bar.b);
       if (x >= KEY_W) {
-        g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x, RULER_H, 1, gh + VEL_H);
-        if (bar.len * px > 28 || bar.n % 4 === 1) { g.fillStyle = '#aab3cc'; g.font = '10px system-ui'; g.textBaseline = 'middle'; g.fillText(String(bar.n), x + 3, RULER_H / 2); }
+        g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(x, RULER_H, 1, gh + prefs.velH);
+        if (bar.len * px > 28 || bar.n % 4 === 1) { g.fillStyle = P.text2; g.font = `10px ${P.font}`; g.textBaseline = 'middle'; g.fillText(String(bar.n), x + 3, RULER_H / 2); }
       }
-      for (let q = 1; q < bar.num; q++) { const xb = X(bar.b + q * 4 / bar.den); if (xb > KEY_W && 4 / bar.den * px > 8) { g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(xb, RULER_H, 1, gh); } }
+      for (let q = 1; q < bar.num; q++) { const xb = X(bar.b + q * 4 / bar.den); if (xb > KEY_W && 4 / bar.den * px > 8) { g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(xb, RULER_H, 1, gh); } }
       b = bar.b + bar.len;
     }
     // the recorded file under its clips
-    const col = cb.color ? cb.color() : '#7aa2ff';
+    const col = cb.color ? cb.color() : P.accent;
     if (clip) drawWave(g, gh);
+    g.save(); g.beginPath(); g.rect(KEY_W, RULER_H, w - KEY_W, gh); g.clip();
+    // the other parts' notes, faint, behind this part's
+    if (prefs.ghosts && !clip && cb.ghosts) {
+      for (const gp of cb.ghosts() || []) {
+        g.strokeStyle = gp.color || P.sub; g.globalAlpha = 0.28; g.lineWidth = 1;
+        for (const n of gp.notes) {
+          if (n.t > view.b1 || n.t + n.d < view.b0 || (rows && !rows.includes(n.p))) continue;
+          const x0 = X(n.t), x1 = X(n.t + n.d), y0 = Y(n.p);
+          if (y0 + view.rowH < RULER_H || y0 > RULER_H + gh) continue;
+          g.strokeRect(x0 + 0.5, y0 + 1.5, Math.max(2, x1 - x0 - 1), view.rowH - 3);
+        }
+      }
+      g.globalAlpha = 1;
+    }
     // notes
-    const shown = drag && drag.kind === 'erase' ? notes.map((n, i) => (drag.gone.has(i) ? null : n)) : notes;
-    shown.forEach((n, i) => {
+    const shownNotes = drag && drag.kind === 'erase' ? notes.map((n, i) => (drag.gone.has(i) ? null : n)) : notes;
+    shownNotes.forEach((n, i) => {
       if (!n) return;
       const x0 = X(n.t), x1 = X(n.t + n.d), y0 = rowY(n.p), ht = rowHt();
       if (x1 < KEY_W || x0 > w || y0 + ht < RULER_H || y0 > RULER_H + gh) return;
-      const on = sel.has(i), a = 0.35 + 0.65 * n.v / 127;
-      g.globalAlpha = clip ? 0.35 : a; g.fillStyle = on ? '#ffffff' : col;
-      g.fillRect(Math.max(KEY_W, x0), y0 + 1, Math.max(2, x1 - Math.max(KEY_W, x0) - 1), ht - 2);
-      g.globalAlpha = 1; g.strokeStyle = on ? '#6f7cff' : 'rgba(0,0,0,0.45)'; g.lineWidth = on ? 2 : 1;
-      g.strokeRect(Math.max(KEY_W, x0) + 0.5, y0 + 1.5, Math.max(2, x1 - Math.max(KEY_W, x0) - 2), ht - 3);
-      if (clip) { g.fillStyle = '#e8ecf7'; g.font = '11px system-ui'; g.fillText(`${t.name}${n.off ? ` +${n.off.toFixed(2)} s` : ''}`, Math.max(KEY_W, x0) + 4, y0 + 12); }
+      const on = sel.has(i), a = 0.4 + 0.6 * n.v / 127, xl = Math.max(KEY_W, x0), wd = Math.max(2, x1 - xl - 1);
+      g.globalAlpha = clip ? 0.35 : a; g.fillStyle = on ? P.text : col;
+      g.fillRect(xl, y0 + 1, wd, ht - 2);
+      g.globalAlpha = 1; g.strokeStyle = on ? P.accent : 'rgba(0,0,0,0.45)'; g.lineWidth = on ? 2 : 1;
+      g.strokeRect(xl + 0.5, y0 + 1.5, Math.max(2, wd - 1), ht - 3);
+      if (clip) { g.fillStyle = P.text; g.font = `11px ${P.font}`; g.fillText(`${t.name}${n.off ? ` +${n.off.toFixed(2)} s` : ''}`, xl + 4, y0 + 12); }
       else {
-        if (n.art) { g.fillStyle = '#ffd166'; g.fillRect(Math.max(KEY_W, x0), y0 + 1, Math.max(2, x1 - Math.max(KEY_W, x0) - 1), 2); }
+        if (n.art) { g.fillStyle = P.warn; g.fillRect(xl, y0 + 1, wd, 2); }
         if (x1 - x0 > 26 && ht >= 10) {
-          g.fillStyle = on ? '#1a1f30' : 'rgba(10,12,20,0.8)'; g.font = `${Math.min(10, ht - 2)}px system-ui`;
+          g.fillStyle = on ? P.panel : 'rgba(10,12,20,0.8)'; g.font = `${Math.min(10, ht - 2)}px ${P.font}`; g.textBaseline = 'middle';
           g.fillText(n.art ? `${pitchName(n.p)}·${n.art.slice(0, 4)}` : pitchName(n.p), x0 + 3, y0 + ht / 2);
         }
       }
     });
+    g.restore();
     // the rubber band
     if (drag && drag.kind === 'box') {
-      g.strokeStyle = '#6f7cff'; g.fillStyle = 'rgba(111,124,255,0.12)';
+      g.strokeStyle = P.accent; g.fillStyle = 'rgba(79,140,255,0.12)';
       const x = Math.min(drag.x0, drag.x1), y = Math.min(drag.y0, drag.y1);
       g.fillRect(x, y, Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0)); g.strokeRect(x + 0.5, y + 0.5, Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0));
     }
     // velocity / CC11 / bend (or clip gain)
-    const vy = RULER_H + gh;
-    g.fillStyle = '#10142a'; g.fillRect(0, vy, w, VEL_H); g.fillStyle = '#262c40'; g.fillRect(0, vy, w, 1);
-    g.fillStyle = '#8790a8'; g.font = '10px system-ui'; g.fillText(clip ? 'Gain' : laneMode === 'cc11' ? 'CC11' : laneMode === 'bend' ? 'Bend ct' : 'Velocity', 6, vy + 14);
-    g.fillStyle = '#59617d'; g.fillText(laneMode === 'vel' ? '⇧ line' : 'drag', 6, vy + 28);
+    const vy = RULER_H + gh, VH = prefs.velH;
+    g.fillStyle = P.well; g.fillRect(0, vy, w, VH);
+    g.fillStyle = drag && drag.kind === 'velh' ? P.accent : P.line2; g.fillRect(0, vy, w, 2);
+    g.fillStyle = P.sub; g.font = `10px ${P.font}`; g.textBaseline = 'alphabetic';
+    g.fillText(clip ? 'Gain' : laneMode === 'cc11' ? 'CC11' : laneMode === 'bend' ? 'Bend ct' : 'Velocity', 6, vy + 16);
+    g.fillStyle = P.muted; g.fillText(laneMode === 'vel' ? '⇧ line' : 'drag', 6, vy + 30);
     notes.forEach((n, i) => {
       const x = X(n.t); if (x < KEY_W || x > w) return;
-      const hv = (VEL_H - 8) * Math.max(0, Math.min(1, laneNorm(laneVal(n))));
-      g.fillStyle = sel.has(i) ? '#ffffff' : (laneMode === 'vel' ? col : '#3ee0a1'); g.fillRect(x, vy + VEL_H - 4 - hv, 3, hv);
-      g.beginPath(); g.arc(x + 1.5, vy + VEL_H - 4 - hv, 2.5, 0, 7); g.fill();
+      const hv = (VH - 8) * Math.max(0, Math.min(1, laneNorm(laneVal(n))));
+      g.fillStyle = sel.has(i) ? P.text : (laneMode === 'vel' ? col : P.ok); g.fillRect(x, vy + VH - 4 - hv, 3, hv);
+      g.beginPath(); g.arc(x + 1.5, vy + VH - 4 - hv, 2.5, 0, 7); g.fill();
     });
     g.fillStyle = 'rgba(255,255,255,0.05)';
-    for (const q of [32, 64, 96]) g.fillRect(KEY_W, vy + VEL_H - 4 - (VEL_H - 8) * q / 127, w - KEY_W, 1);
+    for (const q of [32, 64, 96]) g.fillRect(KEY_W, vy + VH - 4 - (VH - 8) * q / 127, w - KEY_W, 1);
     if (drag && drag.kind === 'vline') {
-      const yv = (v) => vy + VEL_H - 4 - (VEL_H - 8) * v / 127;
-      g.strokeStyle = '#ffcf7a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(drag.b0), yv(drag.v0)); g.lineTo(X(drag.b1), yv(drag.v1)); g.stroke();
-      g.fillStyle = '#ffcf7a'; g.font = '10px system-ui'; g.fillText(`${drag.v0} → ${drag.v1}`, Math.min(X(drag.b1) + 6, w - 60), yv(drag.v1) - 4);
+      const yv = (v) => vy + VH - 4 - (VH - 8) * v / 127;
+      g.strokeStyle = P.warn; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(drag.b0), yv(drag.v0)); g.lineTo(X(drag.b1), yv(drag.v1)); g.stroke();
+      g.fillStyle = P.warn; g.font = `10px ${P.font}`; g.fillText(`${drag.v0} → ${drag.v1}`, Math.min(X(drag.b1) + 6, w - 60), yv(drag.v1) - 4);
     }
     // the playhead
     const ph = X(ck.beat(cb.now()));
-    if (ph >= KEY_W && ph <= w) { g.fillStyle = '#ffffff'; g.fillRect(ph, 0, 1.5, hh); }
+    if (ph >= KEY_W && ph <= w) { g.fillStyle = P.text; g.fillRect(ph, 0, 1.5, hh); }
     renderInfo();
+  }
+  // while playing, page the view when the playhead runs off its right edge (or is behind its left edge)
+  function followPlayhead(ck) {
+    if (!prefs.follow || drag || !cb.playing || !cb.playing()) return;
+    const b = ck.beat(cb.now()), span = view.b1 - view.b0;
+    if (b > view.b1 - span * 0.02 || b < view.b0) { view.b0 = Math.max(0, b - span * 0.05); view.b1 = view.b0 + span; }
   }
 
   function drawWave(g, gh) {
     const buf = cb.buffer && cb.buffer();
     if (!buf) return;
     const ck = clock(), d0 = buf.getChannelData(0), sr = buf.sampleRate, mid = RULER_H + gh / 2, amp = gh / 2 - 6;
-    g.fillStyle = 'rgba(200,210,255,0.55)';
+    g.fillStyle = P.text2; g.globalAlpha = 0.55;
     for (const n of notes) {
       const x0 = Math.max(KEY_W, X(n.t)), x1 = Math.min(W(), X(n.t + n.d));
       const s0 = ck.sec(n.t);
@@ -485,6 +624,7 @@ export function createPianoRoll(el, cb) {
         g.fillRect(x, mid - hgt, 1, Math.max(1, hgt * 2));
       }
     }
+    g.globalAlpha = 1;
   }
 
   function renderInfo() {
@@ -521,6 +661,24 @@ export function createPianoRoll(el, cb) {
     track: () => t,
     draw,
     focus: () => cv.focus(),
+    // for the control API (editor.* and notes.transform)
+    state: () => ({ track: t ? t.name : null, clips: clip, tool, snap, notes: notes.length, selected: sel.size, lane: laneMode,
+      fold: prefs.fold, ghosts: prefs.ghosts, follow: prefs.follow, velocity_lane_px: prefs.velH,
+      from_beat: +view.b0.toFixed(3), to_beat: +view.b1.toFixed(3) }),
+    setTool(k) { if (!['select', 'draw', 'slice', 'erase'].includes(k)) throw new Error('a tool is select, draw, slice or erase'); setTool(k); return k; },
+    setSnap(v) { const ok = SNAPS.map(([x]) => String(x)); if (!ok.includes(String(v))) throw new Error(`snap is one of ${ok.join(', ')}`); snap = v === 'bar' ? 'bar' : +v; snapSel.value = String(v); return snap; },
+    setPref(key, on) { if (!['fold', 'ghosts', 'follow'].includes(key)) throw new Error('fold, ghosts or follow'); return setPref(key, on); },
+    setLane(m) { if (!['vel', 'cc11', 'bend'].includes(m)) throw new Error('a lane is vel, cc11 or bend'); laneMode = m; laneSel.value = m; draw(); return m; },
+    select({ all, none, from_beat: a, to_beat: e, pitch_lo: lo, pitch_hi: hi } = {}) {
+      if (none) sel = new Set();
+      else sel = new Set(notes.map((n, i) => (all || ((a == null || n.t + n.d > a) && (e == null || n.t < e) && (lo == null || n.p >= lo) && (hi == null || n.p <= hi))) ? i : -1).filter((i) => i >= 0));
+      draw(); return sel.size;
+    },
+    selection: () => selected().map((n) => ({ t: n.t, d: n.d, p: n.p, v: n.v })),
+    transform: (name, params) => transformSel(name, params),
+    loopSelection,
+    show(a, e) { if (!(e > a)) throw new Error('to_beat must be after from_beat'); view.b0 = Math.max(0, a); view.b1 = e; spanKeep = e - a; draw(); },
+    fit,
     noteNames: NOTE_NAMES,
   };
 }

@@ -234,7 +234,7 @@ export function createVocalDesigner(cb) {
         const X = (f2) => R - (Math.log(f2) - Math.log(500)) / (Math.log(3000) - Math.log(500)) * (R - L);   // front vowels left, as phoneticians draw it
         const Y = (f1) => T + (Math.log(f1) - Math.log(200)) / (Math.log(1000) - Math.log(200)) * (B - T);
         fmGeo = { r, X, Y, F2: (x) => Math.exp(Math.log(500) + (R - x) / (R - L) * (Math.log(3000) - Math.log(500))), F1: (y) => Math.exp(Math.log(200) + (y - T) / (B - T) * (Math.log(1000) - Math.log(200))) };
-        g.strokeStyle = '#262c40'; g.fillStyle = '#5c6580'; g.font = '10px system-ui';
+        g.strokeStyle = '#2e3035'; g.fillStyle = '#5c6580'; g.font = '10px system-ui';
         for (const f of [500, 1000, 2000, 3000]) { g.beginPath(); g.moveTo(X(f), T); g.lineTo(X(f), B); g.stroke(); g.fillText(`${f}`, X(f) - 10, r.height - 8); }
         for (const f of [200, 400, 700, 1000]) { g.beginPath(); g.moveTo(L, Y(f)); g.lineTo(R, Y(f)); g.stroke(); g.fillText(`${f}`, 4, Y(f) + 3); }
         g.fillText('F2 →  (back)', R - 70, r.height - 8); g.fillText('F1', 4, T - 2);
@@ -243,7 +243,7 @@ export function createVocalDesigner(cb) {
         for (const [v, F] of Object.entries(V.vowels)) {
           const x = X(F[1]), y = Y(F[0]), on = cur.includes(v) && !Array.isArray(fm);
           vowelPts.push([v, x, y]);
-          g.fillStyle = on ? '#ff6fa8' : '#3b4466'; g.beginPath(); g.arc(x, y, on ? 13 : 11, 0, 7); g.fill();
+          g.fillStyle = on ? '#ff6fa8' : '#3a3d44'; g.beginPath(); g.arc(x, y, on ? 13 : 11, 0, 7); g.fill();
           g.fillStyle = '#fff'; g.font = `${on ? 'bold ' : ''}12px system-ui`; g.textAlign = 'center'; g.fillText(v, x, y + 4); g.textAlign = 'start';
         }
         if (Array.isArray(fm) && fm.length > 1) {

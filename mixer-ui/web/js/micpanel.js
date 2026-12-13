@@ -29,18 +29,18 @@ export function createMicPanel(cb) {
     const k = devicePixelRatio || 1, W = Math.max(10, plan.clientWidth), H = Math.max(10, plan.clientHeight);
     if (plan.width !== Math.round(W * k) || plan.height !== Math.round(H * k)) { plan.width = Math.round(W * k); plan.height = Math.round(H * k); }
     const g = plan.getContext('2d'), G = geom(); g.setTransform(k, 0, 0, k, 0, 0);
-    g.fillStyle = '#0d1020'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#141518'; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#232a44'; g.fillStyle = '#59617d'; g.font = '10px system-ui'; g.lineWidth = 1;
     for (const d of [0.1, 0.3, 1, 3, 10, 30]) {
       const r = rOf(d, G.R); g.beginPath(); g.arc(G.cx, G.cy, r, Math.PI, 2 * Math.PI); g.stroke();
       g.fillText(`${d} m`, G.cx + 3, G.cy - r - 2);
     }
     for (const a of [-90, -45, 0, 45, 90]) { const t = a * Math.PI / 180; g.beginPath(); g.moveTo(G.cx, G.cy); g.lineTo(G.cx + G.R * Math.sin(t), G.cy - G.R * Math.cos(t)); g.stroke(); }
-    g.fillStyle = cb.colorOf && st.track ? cb.colorOf(st.track) : '#6f7cff';
+    g.fillStyle = cb.colorOf && st.track ? cb.colorOf(st.track) : '#4f8cff';
     g.beginPath(); g.arc(G.cx, G.cy, 6, 0, 7); g.fill();
     (st.block.mics || []).forEach((m, i) => {
       const [x, y] = micXY(m, G);
-      g.strokeStyle = i === st.sel ? '#fff' : '#8a93ad'; g.fillStyle = i === st.sel ? '#ffcf7a' : '#c9cfe6';
+      g.strokeStyle = i === st.sel ? '#fff' : '#969aa4'; g.fillStyle = i === st.sel ? '#ffcf7a' : '#c8cbd2';
       g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke();
       // the capsule's pattern, pointed at the source
       const toSrc = Math.atan2(G.cy - y, G.cx - x);
@@ -50,7 +50,7 @@ export function createMicPanel(cb) {
         g.lineTo(rr * Math.cos(t), rr * Math.sin(t));
       }
       g.stroke(); g.restore();
-      g.fillStyle = '#e6eaf5'; g.fillText(`${m.name} ${(+m.distance_m).toFixed(2)} m`, x + 9, y - 6);
+      g.fillStyle = '#e4e6ea'; g.fillText(`${m.name} ${(+m.distance_m).toFixed(2)} m`, x + 9, y - 6);
     });
   }
   plan.addEventListener('pointerdown', (e) => {

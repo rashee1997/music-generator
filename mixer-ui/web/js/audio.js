@@ -33,6 +33,7 @@ import { sceneWeights } from './motion.js';
 import { mains, vbap } from './layouts.js';
 import { buildRig, lr4 } from './rig.js';
 import { panGains, sampled as laneSampled, shape as laneShape, valueAt as laneAt } from './automation.js';
+import { gainAt as clipGainAt } from './cliplayers.js';
 
 const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [{ name: 'cutoff', defaultValue: 22050, minValue: 10, maxValue: 96000, automationRate: 'k-rate' }]; }
@@ -166,6 +167,9 @@ export class AudioEngine {
     this.onNotice = null;          // (message) => void: something the user should know (an out-of-date engine build)
     this.lanesOf = null;           // (track) => {gain_db, pan, send: [[s, value, shape], ...]}: the score's automation in seconds
     this.clipFadeOf = null;        // (track, clip index) => {fade_in_s, fade_out_s, shape}
+    this.clipLayersOf = null;      // (track, clip index) => the clip's layers (scripts/clip_layers.py), or null
+    this._reversed = new Map();    // file buffer -> the same buffer backwards, for reversed clips
+    this._peaks = new Map();       // 'name|from|to' -> the clip stretch's peak, for normalise
     this._noticed = new Set();
   }
 
@@ -448,6 +452,31 @@ export class AudioEngine {
     this.wasm.node.port.postMessage({ type: 'room', rt60, wet });
   }
 
+  // a file buffer backwards (kept while the buffer is), for reversed clips
+  _reverse(buf) {
+    let r = this._reversed.get(buf);
+    if (r) return r;
+    r = this.ctx.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+    for (let c = 0; c < buf.numberOfChannels; c++) { const a = buf.getChannelData(c), b = r.getChannelData(c); for (let i = 0, n = a.length; i < n; i++) b[i] = a[n - 1 - i]; }
+    if (this._reversed.size > 8) this._reversed.clear();
+    this._reversed.set(buf, r);
+    return r;
+  }
+
+  // the gain that brings a stretch of a file (seconds) to peak_db
+  _normGain(name, buf, a, b, peakDb) {
+    const key = `${name}|${buf.length}|${a.toFixed(4)}|${b.toFixed(4)}`;
+    let pk = this._peaks.get(key);
+    if (pk == null) {
+      pk = 0;
+      const i0 = Math.max(0, Math.floor(a * buf.sampleRate)), i1 = Math.min(buf.length, Math.ceil(b * buf.sampleRate));
+      for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = i0; i < i1; i++) { const v = Math.abs(x[i]); if (v > pk) pk = v; } }
+      if (this._peaks.size > 256) this._peaks.clear();
+      this._peaks.set(key, pk);
+    }
+    return pk > 1e-9 ? Math.pow(10, peakDb / 20) / pk : 1;
+  }
+
   clipsOf(t) {
     if (this.clipOverride.has(t.name)) return this.clipOverride.get(t.name);
     return (t.notes || []).map((n) => [n[0], n[1], n[8] || 0, (n[3] || 127) / 127]);
@@ -586,25 +615,28 @@ export class AudioEngine {
     }
   }
 
+  // Every stem at once over a pool of fetches (a slow one never holds the others back), in the score's order so the
+  // first parts arrive first. onProgress(done, total, name) after each, so the page can draw a part as it lands.
   async loadStems(onProgress) {
     const withStem = this.session.tracks.filter((t) => t.stem && !t.audio && !this.buffers.has(t.name));
-    let done = 0;
-    const BATCH = 4;
-    for (let i = 0; i < withStem.length; i += BATCH) {
-      await Promise.all(withStem.slice(i, i + BATCH).map(async (t) => {
-        const tok = {};                              // a newer load of this part (or a new project) supersedes this one
-        this._stemTok.set(t.name, tok);
-        try {
-          const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
-          const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
-          if (this._stemTok.get(t.name) !== tok) return;
-          this.buffers.set(t.name, buf);
-          this.stemDb.set(t.name, activeDb(buf));
-          this._pushWasmStem(t, buf);
-        } catch (e) { console.warn('stem', t.name, e); }
-        onProgress && onProgress(++done, withStem.length);
-      }));
-    }
+    let done = 0, next = 0;
+    const POOL = 6;
+    const one = async (t) => {
+      const tok = {};                              // a newer load of this part (or a new project) supersedes this one
+      this._stemTok.set(t.name, tok);
+      try {
+        const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+        if (this._stemTok.get(t.name) !== tok) return;
+        this.buffers.set(t.name, buf);
+        this.stemDb.set(t.name, activeDb(buf));
+        this._pushWasmStem(t, buf);
+      } catch (e) { console.warn('stem', t.name, e); }
+      onProgress && onProgress(++done, withStem.length, t.name);
+    };
+    const worker = async () => { while (next < withStem.length) await one(withStem[next++]); };
+    await Promise.all(Array.from({ length: Math.min(POOL, withStem.length) }, worker));
   }
 
   async reloadStems(names, onProgress) {
@@ -1205,32 +1237,48 @@ export class AudioEngine {
     for (const t of this.session.tracks) {              // recorded parts: each clip from its offset in the file
       const buf = t.audio && this.buffers.get(t.name), c = this.chains.get(t.name);
       if (!buf || !c) continue;
-      this.clipsOf(t).forEach(([s, d, off, g], ci) => {
+      this.clipsOf(t).forEach(([s, d, off, g0], ci) => {
         if (s + d <= this.pos0) return;
-        const skip = Math.max(0, this.pos0 - s), o = off + skip, len = d - skip;
-        if (o >= buf.duration || len <= 0) return;
-        const src = ctx.createBufferSource(); src.buffer = buf;
+        // the clip's layers as the page can hear them: varispeed as the playback rate, reverse from a reversed copy of
+        // the file, normalise from the stretch's own peak, polarity as a negative gain, the gain envelope in the curve.
+        // The render applies them in their order (clip_layers.py); here a normalise reads the stretch before the envelope
+        const ly = (this.clipLayersOf && this.clipLayersOf(t, ci)) || [];
+        const vs = ly.find((x) => x.type === 'varispeed'), rate = vs ? Math.pow(2, (+vs.semitones || 0) / 12) : 1;
+        const rev = ly.some((x) => x.type === 'reverse'), env = ly.filter((x) => x.type === 'gain');
+        let g = ly.reduce((k, x) => (x.type === 'invert' ? -k : k), g0);
+        const nm = ly.find((x) => x.type === 'normalise');
+        if (nm) g *= this._normGain(t.name, buf, off, off + d * rate, nm.peak_db ?? -1);
+        const skip = Math.max(0, this.pos0 - s), len = d - skip;
+        // where in the file the playhead is: forwards from off, or backwards from the end of the stretch
+        const o = rev ? buf.duration - (off + (d - skip) * rate) : off + skip * rate;
+        if (len <= 0 || o >= buf.duration || (rev && off >= buf.duration)) return;
+        const src = ctx.createBufferSource(); src.buffer = rev ? this._reverse(buf) : buf;
+        if (rate !== 1) src.playbackRate.value = rate;
         const gn = ctx.createGain();
         const startAt = this.t0 + Math.max(0, s - this.pos0);
         const fd = (this.clipFadeOf && this.clipFadeOf(t, ci)) || {};
-        if (fd.fade_in_s > 0 || fd.fade_out_s > 0) {             // the clip's fades, in their shape, from where play starts
+        if (fd.fade_in_s > 0 || fd.fade_out_s > 0 || env.length) {   // fades in their shape and the envelope, from where play starts
           const fi = Math.min(d / 2, fd.fade_in_s || 0), fo = Math.min(d / 2, fd.fade_out_s || 0);
-          const env = new Float32Array(Math.max(2, Math.ceil(len * 200)));
-          for (let j = 0; j < env.length; j++) {
-            const u = skip + (j / (env.length - 1)) * len;
+          const curve = new Float32Array(Math.max(2, Math.ceil(len * 200)));
+          for (let j = 0; j < curve.length; j++) {
+            const u = skip + (j / (curve.length - 1)) * len;
             let k = 1;
             if (fi > 0 && u < fi) k = laneShape(u / fi, fd.shape);                 // the render's envelope (automation.clip_envelope)
             if (fo > 0 && u > d - fo) k = Math.min(k, laneShape((d - u) / fo, fd.shape));
-            env[j] = g * Math.max(0, k);
+            for (const e of env) k *= clipGainAt(e.points, d > 0 ? u / d : 0);
+            curve[j] = g * Math.max(0, k);
           }
-          gn.gain.setValueAtTime(env[0], startAt);
-          gn.gain.setValueCurveAtTime(env, startAt, len);
+          gn.gain.setValueAtTime(curve[0], startAt);
+          gn.gain.setValueCurveAtTime(curve, startAt, len);
         } else {
           gn.gain.setValueAtTime(0, startAt);
           gn.gain.linearRampToValueAtTime(g, startAt + 0.008);
         }
         src.connect(gn); gn.connect(c.input);
-        src.start(startAt, o, Math.min(len, buf.duration - o));
+        const pre = o < 0 ? -o / rate : 0;                          // a stretch past the file's end is silence first when reversed
+        if (len - pre <= 0) return;
+        const from = Math.max(0, o);
+        src.start(startAt + pre, from, Math.min((len - pre) * rate, buf.duration - from));
         this.sources.push({ node: src, gain: gn });
       });
     }

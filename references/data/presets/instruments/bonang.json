@@ -1,0 +1,80 @@
+{
+  "kind": "instrument",
+  "name": "bonang",
+  "summary": "Bonang (gamelan): Bell-like, rich, a bright gong shimmer in a two-row set of kettles.",
+  "engine": "instrument/2",
+  "range": [
+    57,
+    84
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "metal",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0006
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 8,
+          "ratios": [
+            0.5,
+            1.0,
+            1.19,
+            1.5,
+            2.0,
+            2.51,
+            3.01,
+            4.0
+          ],
+          "t60": 2.449,
+          "damp_exp": 0.45,
+          "gain_exp": 0.85,
+          "strike_spread": 0.08
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.2,
+        "tau_shorten": 0.3
+      }
+    },
+    {
+      "name": "clang",
+      "gain_db": -20.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2500,
+            14000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "family": "struck_pitched",
+  "notes": "A padded beater strikes a bossed bronze gong or kettle. Strongly inharmonic modes of a curved metal plate; slow decay.  Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+    "knowledgebase/cultures/world-other.md (repository note, status unverified)"
+  ]
+}

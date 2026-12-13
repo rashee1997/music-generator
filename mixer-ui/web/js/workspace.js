@@ -16,7 +16,11 @@ export const PRESETS = [
     v: { stage: 0, issues: 0, strip: 0, dock: 0, tab: 'editor', topF: 0.45, dockF: 0.4 } },
   { id: 'film', label: 'Film', hint: 'The picture over the timeline, the film\'s lanes and the cut review below',
     v: { stage: 0, film: 1, issues: 0, strip: 0, dock: 1, tab: 'picture', topF: 0.45, dockF: 0.3 } },
+  { id: 'focus', label: 'Focus', hint: 'The timeline and the inspector; every other panel opens when you call it',
+    v: { stage: 0, film: 0, issues: 0, strip: 1, dock: 0, tab: 'editor', topF: 0.45, dockF: 0.4 } },
 ];
+// a first visit starts in Focus: panels open from the bar's view buttons, their keys, or a double-click on a part
+const FIRST = 'focus';
 export const PANELS = [['stage', '3D stage'], ['film', 'Picture'], ['issues', 'Problems'], ['dock', 'Bottom panel'], ['strip', 'Inspector']];
 const KEYS = ['stage', 'film', 'issues', 'strip', 'dock', 'tab', 'topF', 'dockF', 'stripW', 'issuesW'];
 const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch { return d; } };
@@ -25,7 +29,8 @@ const pick = (v) => Object.fromEntries(KEYS.filter((k) => v[k] != null).map((k) 
 export function createWorkspace(menu, onApply) {
   const custom = load('mixer.layouts', {});
   const saved = load('mixer.view', {});
-  const view = Object.assign({ name: 'mix', custom: false, dirty: false, stripW: 320, issuesW: 260 }, PRESETS[0].v, saved);
+  const first = PRESETS.find((p) => p.id === FIRST);
+  const view = Object.assign({ name: FIRST, custom: false, dirty: false, stripW: 320, issuesW: 260 }, first.v, saved);
   const summary = menu.querySelector('summary'), body = menu.querySelector('.menubody');
 
   const store = () => { localStorage.setItem('mixer.view', JSON.stringify(view)); localStorage.setItem('mixer.layouts', JSON.stringify(custom)); };
@@ -82,10 +87,10 @@ export function createWorkspace(menu, onApply) {
   return {
     get view() { return view; },
     apply, change,
-    // Alt+1..5 picks a built-in layout
+    // Alt+1..6 picks a built-in layout
     key(e) {
       if (!e.altKey || e.ctrlKey || e.metaKey) return false;
-      const i = '12345'.indexOf(e.key); if (i < 0) return false;
+      const i = '123456'.indexOf(e.key); if (i < 0) return false;
       e.preventDefault(); apply(PRESETS[i].id, false); return true;
     },
     setTab(tab) { view.tab = tab; store(); },

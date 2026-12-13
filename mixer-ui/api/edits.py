@@ -506,12 +506,29 @@ def _save(pid, payload):
                                 base['art'] = str(n[6])
                             else:
                                 base.pop('art', None)
-                        if len(n) > 7 and isinstance(n[7], dict):
+                        if len(n) > 7 and (n[7] is None or isinstance(n[7], dict)):
+                            # the page holds every one of these keys the score has (session.py sends them), so one it
+                            # leaves out was removed there (a fade taken off, a clip's last layer deleted)
                             kw = dict(base.get('kw') or {})
-                            for ek in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape'):
+                            sent_kw = n[7] or {}
+                            for ek in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape', 'pattern', 'layers'):
+                                if ek not in sent_kw:
+                                    kw.pop(ek, None)
+                                    continue
                                 if ek in n[7]:
-                                    if n[7][ek] is None or (ek in ('fade_in', 'fade_out') and not float(n[7][ek])):
+                                    if n[7][ek] is None or (ek in ('fade_in', 'fade_out') and not float(n[7][ek])) or n[7][ek] == []:
                                         kw.pop(ek, None)
+                                    elif ek == 'pattern':
+                                        pid_ = str(n[7][ek])
+                                        if not pid_ or len(pid_) > 40:
+                                            raise ValueError(f'pattern id {pid_!r}: 1..40 characters')
+                                        kw[ek] = pid_
+                                    elif ek == 'layers':
+                                        import clip_layers
+                                        bad = clip_layers.problems(n[7][ek], f'clip at beat {t_b:g}: layers')
+                                        if bad:
+                                            raise ValueError('; '.join(bad))
+                                        kw[ek] = clip_layers.clean(n[7][ek])
                                     elif ek == 'fade_shape':
                                         if n[7][ek] not in ('linear', 'exp', 'log', 's'):
                                             raise ValueError(f'fade_shape {n[7][ek]!r} is not linear, exp, log or s')
@@ -701,6 +718,120 @@ def _save(pid, payload):
                             sd.pop('automation', None)
                 except (TypeError, ValueError, IndexError) as exc:
                     problems.append(f'automation: {exc}')
+            if 'modifiers' in meta or 'macros' in meta:
+                # modifiers part by part ({track: [modifiers] | null}), macros as one list (null: none); the whole score is
+                # checked as the mix will read it (scripts/modifiers.py)
+                try:
+                    import modifiers as mods
+                    block = copy.deepcopy(sd.get('modifiers') or {})
+                    for tname, ml in (meta.get('modifiers') or {}).items():
+                        if ml is None or ml == []:
+                            block.pop(tname, None)
+                        elif isinstance(ml, list):
+                            block[tname] = ml
+                        else:
+                            raise ValueError(f'{tname}: a list of modifiers')
+                    macros = meta['macros'] if 'macros' in meta else sd.get('macros')
+                    bad = mods.problems(dict(sd, modifiers=block, macros=macros))
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    if block != (sd.get('modifiers') or {}):
+                        changes.append(dict(file=sshow, key='modifiers', track=None,
+                                            old=f'{sum(len(v) for v in (sd.get("modifiers") or {}).values())} modifier(s)',
+                                            new=f'{sum(len(v) for v in block.values())} modifier(s)'))
+                        if block:
+                            sd['modifiers'] = block
+                        else:
+                            sd.pop('modifiers', None)
+                    if 'macros' in meta and (macros or []) != (sd.get('macros') or []):
+                        changes.append(dict(file=sshow, key='macros', track=None, old=f'{len(sd.get("macros") or [])} macro(s)',
+                                            new=f'{len(macros or [])} macro(s)'))
+                        if macros:
+                            sd['macros'] = macros
+                        else:
+                            sd.pop('macros', None)
+                except (TypeError, ValueError, IndexError) as exc:
+                    problems.append(f'modifiers: {exc}')
+            if 'buses' in meta or 'routing' in meta:
+                # buses as one list (null: none), routing part by part ({track: {out, vca, sends, duck} | null}); the whole
+                # score is checked as the mix will compile it (scripts/render_plan.py), and each bus's effects as a part's are
+                try:
+                    import render_plan
+                    buses = meta['buses'] if 'buses' in meta else sd.get('buses')
+                    block = copy.deepcopy(sd.get('routing') or {})
+                    for tname, r in (meta.get('routing') or {}).items():
+                        if r is None or r == {}:
+                            block.pop(tname, None)
+                        elif isinstance(r, dict):
+                            block[tname] = {k: v for k, v in r.items() if v is not None and v != []}
+                            if not block[tname]:
+                                block.pop(tname)
+                        else:
+                            raise ValueError(f'{tname}: an object {{out, vca, sends, duck}}')
+                    bad = render_plan.problems(dict(sd, buses=buses, routing=block))
+                    for b in buses or []:
+                        if isinstance(b, dict) and b.get('fx'):
+                            bad += [f'bus "{b.get("name")}" fx: {p}' for p in _fx_problems(b['fx'])]
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    if 'buses' in meta and (buses or []) != (sd.get('buses') or []):
+                        changes.append(dict(file=sshow, key='buses', track=None, old=f'{len(sd.get("buses") or [])} bus(es)',
+                                            new=f'{len(buses or [])} bus(es)'))
+                        if buses:
+                            sd['buses'] = buses
+                        else:
+                            sd.pop('buses', None)
+                    if block != (sd.get('routing') or {}):
+                        changes.append(dict(file=sshow, key='routing', track=None,
+                                            old=f'{len(sd.get("routing") or {})} routed part(s)', new=f'{len(block)} routed part(s)'))
+                        if block:
+                            sd['routing'] = block
+                        else:
+                            sd.pop('routing', None)
+                except (TypeError, ValueError, IndexError) as exc:
+                    problems.append(f'routing: {exc}')
+            if 'chords' in meta or 'patterns' in meta:
+                # the chord lane as one list and the pattern clips as one object {part: [pattern]} (null: none); checked as
+                # the score will hold them (scripts/patterns.py). The notes a pattern made come as ordinary note edits.
+                try:
+                    import patterns as pat_mod
+                    chords = meta['chords'] if 'chords' in meta else sd.get('chords')
+                    pats = meta['patterns'] if 'patterns' in meta else sd.get('patterns')
+                    if isinstance(pats, dict):
+                        pats = {k: v for k, v in pats.items() if v}
+                    bad = pat_mod.problems(dict(sd, chords=chords, patterns=pats))
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    for key, new, old, unit in (('chords', chords, sd.get('chords'), 'chord(s)'),
+                                                ('patterns', pats, sd.get('patterns'), 'pattern(s)')):
+                        if key not in meta or (new or None) == (old or None):
+                            continue
+                        size = (lambda v: len(v or []) if key == 'chords' else sum(len(x) for x in (v or {}).values()))
+                        changes.append(dict(file=sshow, key=key, track=None, old=f'{size(old)} {unit}', new=f'{size(new)} {unit}'))
+                        if new:
+                            sd[key] = new
+                        else:
+                            sd.pop(key, None)
+                except (TypeError, ValueError, IndexError, KeyError) as exc:
+                    problems.append(f'patterns: {exc}')
+            if 'frozen' in meta:
+                # the frozen parts as one object {part: {file, start_s}} (null: none), each file checked on disk (freeze.py)
+                try:
+                    import freeze as freeze_mod
+                    fz = {k: v for k, v in (meta['frozen'] or {}).items() if v}
+                    bad = freeze_mod.problems(dict(sd, frozen=fz), pdir)
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    fz = {k: dict(file=str(v['file']).replace('\\', '/'), start_s=round(float(v.get('start_s', 0.0)), 4))
+                          for k, v in fz.items()}
+                    if fz != (sd.get('frozen') or {}):
+                        changes.append(dict(file=sshow, key='frozen', track=None, old=sorted(sd.get('frozen') or {}), new=sorted(fz)))
+                        if fz:
+                            sd['frozen'] = fz
+                        else:
+                            sd.pop('frozen', None)
+                except (TypeError, ValueError, AttributeError) as exc:
+                    problems.append(f'frozen: {exc}')
             for tname, ed in (payload.get('tracks') or {}).items():
                 if not isinstance(ed, dict):
                     continue

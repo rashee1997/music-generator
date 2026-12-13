@@ -1,0 +1,81 @@
+{
+  "kind": "instrument",
+  "name": "steelpan",
+  "summary": "Steelpan (Steel Drum): Bell-like, bright, with an octave-and-twelfth partial structure in each tuned note-field.",
+  "engine": "instrument/2",
+  "range": [
+    50,
+    77
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.4
+  },
+  "voices": [
+    {
+      "name": "note_field",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.006
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 4,
+          "ratios": [
+            1.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "t60": 2.4,
+          "t60_at_hz": 261.6,
+          "damp_exp": 0.7,
+          "gain_exp": 1.1,
+          "strike_spread": 0.22
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.45
+      }
+    },
+    {
+      "name": "gu_cavity",
+      "gain_db": -12.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 98.0,
+          "n": 2,
+          "ratios": [
+            1.0,
+            1.72
+          ],
+          "t60": 0.45,
+          "damp_exp": 0.8,
+          "gain_exp": 0.5
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "family": "struck_pitched",
+  "notes": "A hand or mallet strikes a tuned note-field of the steel shell. Note-field modes tuned about 1:2:3:4 over a Helmholtz body. The untuned modes at 4.78 and 6.31 used by the shipped handpan preset are not confirmed for a steelpan. Nonlinear coupling between the note-field modes is not modelled; modes are fixed. Quadratic coupling between the note-field modes (Monteil, Thomas and Touze; Hampton) shifts energy between partials during the note; modes here are fixed. Range held to MIDI 77: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13). Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Rossing, T. D., The HANG: A Hand Played Steel Drum, ASA 142nd Meeting (2001)",
+    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (steelpan mode tuning and nonlinear coupling; second-hand, from search summaries, not read in full)"
+  ]
+}

@@ -68,6 +68,14 @@ Routes
   POST /api/project/<p>/midi/inspect?filename=   a MIDI file (raw body): its tracks, tempo, bar and GigaMIDI detectors
   POST /api/project/<p>/midi/apply         {file, tracks:[{index, name, instrument, role, replace?}], offset_beats?, set_tempo?}
   GET  /api/project/<p>/export/files       renders on disk (out/, midi/) and the stem count
+  GET  /api/project/<p>/history            the page's undo history and unsaved edits kept with the project (undohistory.py)
+  POST /api/project/<p>/history            {base, score, current, past, future, past_meta, future_meta, dirty}: written,
+                                           or removed when it holds nothing
+  GET  /api/project/<p>/renders            the render queue and the finished renders in out/renders/ (renderq.py)
+  POST /api/project/<p>/renders/add        {range, outputs, parts, pattern, bits, loudness, render?}: queued (202)
+  POST /api/project/<p>/renders/names      the same request: the file names it would write
+  POST /api/project/<p>/renders/cancel     {id}: a queued request is dropped, a running one stopped
+  GET  /api/project/<p>/renders/file?folder=&name=   one rendered file
   GET  /api/project/<p>/export/midi?kind=written|performed   the score as a MIDI file (performed: the humanize engine)
   GET  /api/project/<p>/export/stems.zip   every stem in one zip
   GET  /api/project/<p>/export/file?path=  one file under out/, midi/, stems/ or reports/
@@ -81,6 +89,12 @@ Routes
   POST /api/project/<p>/sfx/place          {sfx, at_beats, d_beats?, v?, name?}: a new effects part with that hit
   POST /api/project/<p>/sfx/upload?effect=&filename=&source=&licence=   a WAV for a recorded effect (raw body), kept at
                                            sounds/sfx/<effect>/ (sfxdesign.upload)
+  GET  /api/project/<p>/sounds             the Browser's Sounds: every WAV under sounds/ and stems/ (sounds.py)
+  GET  /api/project/<p>/sounds/audio?file= one of them, to hear it
+  POST /api/project/<p>/sounds/place       {file, at_beats, name?, role?, source?, licence?}: a recorded part playing it
+  POST /api/project/<p>/sounds/keep?filename=&source=&licence=   a take made on the page (raw body), at sounds/generated/
+  GET  /api/project/<p>/instruments        the Browser's Instruments: presets, installed SFZ patches, the free library catalog
+  POST /api/project/<p>/instruments/fetch  {id, parts?, licence_read}: download a free library into the project (instlib.py)
   GET  /api/project/<p>/presets            every preset kind, its presets and where each comes from (presetlib.py)
   GET  /api/project/<p>/preset?kind=&name= one preset merged, its origin and its check
   POST /api/project/<p>/preset/check       {kind, name, preset}: presets.preset_problems as the project would merge it
@@ -122,6 +136,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import common  # noqa: E402  (puts scripts/ on sys.path)
+import fastio  # noqa: E402
+import uibridge  # noqa: E402
 import ambience  # noqa: E402
 import compose_tools  # noqa: E402
 import designer  # noqa: E402
@@ -131,14 +147,18 @@ import program  # noqa: E402
 import spotting  # noqa: E402
 import fxpanel  # noqa: E402
 import gatepanel  # noqa: E402
+import undohistory  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
 import presetlib  # noqa: E402
+import instlib  # noqa: E402
 import sfxdesign  # noqa: E402
+import sounds  # noqa: E402
 import projectdocs  # noqa: E402
 import transfer  # noqa: E402
 import projects  # noqa: E402
+import renderq  # noqa: E402
 import rooms  # noqa: E402
 import session  # noqa: E402
 
@@ -186,6 +206,11 @@ def _engine_status():
 
 class Handler(BaseHTTPRequestHandler):
     server_version = 'MixerAPI/1'
+    # HTTP/1.1 keeps the connection open between the page's requests (dozens of modules and stems on open), so each
+    # one skips a new TCP handshake. Every response below states its length; an error closes the connection, since
+    # a refused request may leave its body unread on the socket.
+    protocol_version = 'HTTP/1.1'
+    _head = False
 
     def log_message(self, fmt, *args):
         if os.environ.get('MIXER_UI_VERBOSE'):
@@ -206,11 +231,21 @@ class Handler(BaseHTTPRequestHandler):
         return name in HOSTS
 
     def _send(self, code, body, ctype='application/json; charset=utf-8', headers=None):
-        data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body, default=str).encode('utf-8')
+        data = body if isinstance(body, (bytes, bytearray)) else json.dumps(body, default=str, separators=(',', ':')).encode('utf-8')
+        gz = fastio.wants_gzip(self.headers.get('Accept-Encoding'), ctype, len(data))
+        if gz:
+            data = fastio.gzip_bytes(data)
+        if code >= 400:
+            self.close_connection = True
         self.send_response(code)
         self.send_header('Content-Type', ctype)
         for k, v in (headers or {}).items():
             self.send_header(k, v)
+        if gz:
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Vary', 'Accept-Encoding')
+        if code >= 400:
+            self.send_header('Connection', 'close')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         o = self.headers.get('Origin')
@@ -218,7 +253,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', o)
             self.send_header('Vary', 'Origin')
         self.end_headers()
-        self.wfile.write(data)
+        if not self._head:
+            self.wfile.write(data)
 
     def _file(self, path):
         # A file (a stem, a recording, the page's own code) is revalidated, never re-sent unchanged: the ETag is its
@@ -250,6 +286,20 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length', '0')
             self._cors()
             return self.end_headers()
+        if span is None and fastio.wants_gzip(self.headers.get('Accept-Encoding'), ctype, st.st_size):
+            data = fastio.gzip_file(path, etag)          # page code and JSON: compressed once per version, kept
+            self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Vary', 'Accept-Encoding')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('ETag', etag)
+            self.send_header('Cache-Control', 'no-cache')
+            self._cors()
+            self.end_headers()
+            if not self._head:
+                self.wfile.write(data)
+            return
         first, last = span if span else (0, st.st_size - 1)
         self.send_response(206 if span else 200)
         self.send_header('Content-Type', ctype)
@@ -261,6 +311,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')
         self._cors()
         self.end_headers()
+        if self._head:
+            return
         with open(path, 'rb') as fh:
             fh.seek(first)
             left = last - first + 1
@@ -322,6 +374,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._host_ok() or not self._origin_ok():
             return self._send(403, {'error': 'cross-origin request refused'})
         self.send_response(204)
+        self.send_header('Content-Length', '0')
         o = self.headers.get('Origin')
         if o:
             self.send_header('Access-Control-Allow-Origin', o)
@@ -334,6 +387,14 @@ class Handler(BaseHTTPRequestHandler):
         parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
         self._guard(lambda: self._get(parts))
 
+    def do_HEAD(self):
+        # The same answer as GET without its body: a client can ask a stem's size and version before fetching it.
+        self._head = True
+        try:
+            self.do_GET()
+        finally:
+            self._head = False
+
     def do_POST(self):
         parts = [p for p in unquote(urlparse(self.path).path).split('/') if p]
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'upload':
@@ -344,6 +405,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._locked(parts[2], self._sfx_upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['ambience', 'upload']:
             return self._guard(lambda: self._locked(parts[2], self._amb_upload))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sounds', 'keep']:
+            return self._guard(lambda: self._locked(parts[2], self._keep_take))
+        if parts[:2] == ['api', 'ui']:
+            return self._guard(lambda: self._send(200, uibridge.post(parts[2:], self._body())))
         self._guard(lambda: self._post_locked(parts))
 
     def _post_locked(self, parts):
@@ -379,6 +444,13 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, ambience.upload(pid, data, q))
 
+    def _keep_take(self, pid):
+        """A take made on the page (raw WAV body) kept at sounds/generated/ (sounds.keep)."""
+        n = self._length(sfxdesign.MAX_UPLOAD)
+        data = self.rfile.read(n) if n else b''
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        return self._send(200, sounds.keep(pid, data, q))
+
     def _midi_in(self, pid):
         """A MIDI file as the raw request body (transfer.midi_inspect); its file name in ?filename=."""
         n = self._length(transfer.MAX_MIDI)
@@ -392,6 +464,8 @@ class Handler(BaseHTTPRequestHandler):
     def _get(self, parts):
         if parts[:1] == ['api']:
             q = parse_qs(urlparse(self.path).query)
+            if parts[1:2] == ['ui']:                     # the UI bridge (uibridge.py): never touches a project
+                return self._send(200, uibridge.get(parts[2:], q))
             if parts[1:] == ['projects']:
                 return self._send(200, projects.list_projects())
             if parts[1:] == ['startup']:
@@ -439,6 +513,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, gatepanel.hollywood_seating(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'soundbanks':
                 return self._send(200, gatepanel.soundbanks(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'history':
+                return self._send(200, undohistory.load(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'renders':
+                return self._send(200, renderq.listing(parts[2]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['renders', 'file']:
+                return self._file(renderq.file_path(parts[2], (q.get('folder') or [''])[0], (q.get('name') or [''])[0]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['versions', 'audio']:
                 return self._file(jobs.version_audio_path(parts[2], (q.get('file') or [''])[0]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'compose':
@@ -466,6 +546,12 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(cd) if os.path.isdir(cd) else []):
                     return self._send(404, {'error': 'no such component'})
                 return self._file(os.path.join(cd, parts[4]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'sounds':
+                return self._send(200, sounds.listing(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'instruments':
+                return self._send(200, instlib.catalog(parts[2]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sounds', 'audio']:
+                return self._send(200, sounds.audio(parts[2], (q.get('file') or [''])[0]), 'audio/wav')
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sfx', 'catalog']:
                 return self._send(200, sfxdesign.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('presets', 'preset'):
@@ -560,6 +646,11 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'films', 'new']:
             res = transfer.new_film(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if parts[:2] == ['api', 'project'] and parts[3:] == ['instruments', 'fetch']:
+            return self._send(200, instlib.fetch(parts[2], body))
+        if parts[:2] == ['api', 'project'] and parts[3:] == ['sounds', 'place']:
+            res = sounds.place(parts[2], body)
+            return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'sfx':
             pid, act = parts[2], parts[4]
             if act == 'render':
@@ -602,6 +693,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, jobs.save_sidecar(pid, body.get('kind', ''), body.get('data', {}), body.get('seq')))
             if action == 'versions':
                 return self._send(200, jobs.list_versions(pid))
+            if action == 'history':
+                return self._send(200, undohistory.save(pid, body))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'renders':
+            pid, act = parts[2], parts[4]
+            if act == 'add':
+                return self._send(202, renderq.submit(pid, body))
+            if act == 'cancel':
+                return self._send(200, renderq.cancel(pid, body))
+            if act == 'names':
+                return self._send(200, renderq.preview(pid, body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'versions':
             pid, act = parts[2], parts[4]
             if act == 'tag':
@@ -636,6 +737,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, compose_tools.generate(pid, body))
             if act == 'audition':
                 return self._send(200, compose_tools.audition(pid, body), 'audio/wav')
+            if act == 'pattern':
+                return self._send(200, compose_tools.pattern(pid, body))
+            if act == 'chords':
+                return self._send(200, compose_tools.chords(pid, body))
+            if act == 'freeze':
+                return self._send(200, compose_tools.freeze(pid, body))
             if act == 'insert':
                 return self._send(200, compose_tools.insert_notes(pid, body))
             if act == 'notes-plan':
