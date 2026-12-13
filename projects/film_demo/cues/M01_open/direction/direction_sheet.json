@@ -1,0 +1,367 @@
+{
+  "title": "M01_open",
+  "version": 1,
+  "medium": "film",
+  "brief": "no brief given: the picture and its energy decided this cue",
+  "audience": "the picture's own audience, hearing this cue under the film",
+  "purpose": "score the picture window.mov (13.0s, 25.000 fps)",
+  "point_of_view": "the camera: the music follows what the frame is doing, not a character's inner state",
+  "job": [
+    "follow the picture's own energy instead of a fixed arc",
+    "land the cuts on the frame; let movements inside a shot pass softly",
+    "never compete with the dialogue"
+  ],
+  "story": "3 shots in 2 scenes; static movement; speech present",
+  "duration_s": 13.0,
+  "in_point_s": 0.0,
+  "out_point_s": 13.0,
+  "ending": "tail_out",
+  "tempo_bpm": 94.0,
+  "tempo_method": "median cut interval 5.000s = 8 beat(s), frame-locked at 16 frame(s)/beat",
+  "key": "D",
+  "mode": "major",
+  "feel": [
+    "cinematic",
+    "restrained"
+  ],
+  "avoid_feel": [
+    "busy",
+    "harsh",
+    "robotic",
+    "cartoon",
+    "new-age cliche"
+  ],
+  "sections": [
+    {
+      "name": "scene 1",
+      "start_s": 0.0,
+      "end_s": 4.0,
+      "energy": 0.2873,
+      "shot_scale": "medium",
+      "role": "build",
+      "action": "1 shot(s), medium shot, motion 0.29, speech 0 %",
+      "music": "melody, lead, drone, texture, pad, harmony, counter, bass at density 0.46 (medium cap 0.72, energy 0.29)",
+      "density": 0.463,
+      "allowed_roles": [
+        "melody",
+        "lead",
+        "drone",
+        "texture",
+        "pad",
+        "harmony",
+        "counter",
+        "bass"
+      ]
+    },
+    {
+      "name": "scene 2",
+      "start_s": 4.0,
+      "end_s": 13.0,
+      "energy": 1.0,
+      "shot_scale": "insert",
+      "role": "transition",
+      "action": "2 shot(s), insert shot, motion 1.00, speech 0 %",
+      "music": "melody, lead, drone, texture, pad, harmony, counter, bass at density 0.30 (insert cap 0.30, energy 1.00)",
+      "density": 0.3,
+      "allowed_roles": [
+        "melody",
+        "lead",
+        "drone",
+        "texture",
+        "pad",
+        "harmony",
+        "counter",
+        "bass"
+      ]
+    }
+  ],
+  "instruments": [],
+  "spatial_staging": {
+    "lead": {
+      "azimuth": 3.0,
+      "elevation": 4.0,
+      "distance": 1.4,
+      "space": "video_room"
+    },
+    "pad": {
+      "azimuth": 3.0,
+      "elevation": 12.0,
+      "distance": 2.6,
+      "space": "video_room"
+    },
+    "bass": {
+      "azimuth": 0.0,
+      "elevation": -6.0,
+      "distance": 1.2,
+      "space": "video_room"
+    },
+    "drum": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 1.8,
+      "space": "video_room"
+    }
+  },
+  "focus": "melody",
+  "mix_intent": {
+    "hero": "lead",
+    "support": [
+      "pad",
+      "bass"
+    ],
+    "sits_under": [
+      "dialogue"
+    ],
+    "must_hear": [
+      "the lead above the bed",
+      "the low end with the bass and the hits",
+      "250-3800 Hz kept clear while the voice speaks"
+    ],
+    "leave_free_hz": [
+      250,
+      3800
+    ]
+  },
+  "loudness_lufs": -14.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "mp4",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "streaming"
+  },
+  "references": [],
+  "hits_at": [
+    3.0,
+    4.0,
+    9.0
+  ],
+  "hits": [
+    {
+      "t": 3.0,
+      "kind": "motion",
+      "sync": "soft",
+      "sound": "sfx:whoosh",
+      "why": "a movement inside a shot, not an edit: soft sync, accent and get out"
+    },
+    {
+      "t": 4.0,
+      "kind": "cut",
+      "sync": "hard",
+      "sound": "sfx:impact",
+      "why": "a picture cut: the frame jumps and the ear flinches there anyway"
+    },
+    {
+      "t": 9.0,
+      "kind": "cut",
+      "sync": "hard",
+      "sound": "sfx:impact",
+      "why": "a picture cut: the frame jumps and the ear flinches there anyway"
+    }
+  ],
+  "piece_type": "video_dialogue",
+  "gate_reason": "a cue under the picture's own speech: the dialogue rows are the strict ones and the music rows stay those of a scored cue",
+  "video": {
+    "enabled": true,
+    "preset": "default",
+    "source": "/home/user/music-generator/projects/film_demo/cues/M01_open/analysis/window.mov",
+    "in_s": 0.0,
+    "out_s": 13.0,
+    "duration_s": 13.0,
+    "fps": 25.0,
+    "cuts": [
+      4.0,
+      9.0
+    ],
+    "cuts_count": 2,
+    "cut_source": "scdet",
+    "motion_hits": 4,
+    "energy": [
+      0.5985,
+      0.6084,
+      1.0,
+      0.3238,
+      0.4439,
+      0.5075,
+      0.0895,
+      0.0902
+    ],
+    "dropped_cuts": [],
+    "motion_peaks": [
+      0.0833,
+      0.3333,
+      0.5833,
+      1.0,
+      1.1667,
+      2.0833,
+      2.4167,
+      2.75,
+      3.0,
+      3.4167,
+      3.5833,
+      4.0,
+      4.1667,
+      4.4167,
+      4.8333,
+      5.0,
+      5.1667,
+      5.3333,
+      5.5,
+      5.8333,
+      6.0,
+      6.5,
+      6.6667,
+      6.8333,
+      7.0,
+      7.25,
+      8.0,
+      8.25,
+      8.4167,
+      8.5833,
+      8.75,
+      9.0,
+      9.4167,
+      9.8333,
+      10.0,
+      10.25,
+      10.4167,
+      10.5833,
+      10.75,
+      11.0,
+      11.3333,
+      11.5833,
+      11.75,
+      12.0,
+      12.1667,
+      12.3333,
+      12.5,
+      12.6667,
+      12.8333
+    ],
+    "luma": 0.4944,
+    "warmth": -0.0818,
+    "centre": 0.0467,
+    "azimuth": 3.0,
+    "has_audio": true,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125,
+      "aim_ms": 40
+    },
+    "dialogue": {
+      "present": true,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": "streaming",
+    "deliverable": {
+      "container": "mp4",
+      "audio_codec": "aac",
+      "bitrate": "320k",
+      "video_copy": true
+    },
+    "notes": "filled from the picture by video-mixer/video_direction.py; the music still follows every rule in the rest of this sheet",
+    "scenes": [
+      {
+        "start_s": 0.0,
+        "end_s": 4.0,
+        "shots": 1,
+        "motion": 0.2873,
+        "motion_dir": "static",
+        "id": 1,
+        "energy": 0.2873,
+        "shot_scale": "medium",
+        "scale_source": "measured",
+        "speech_activity": 0.0,
+        "music_gap": false,
+        "scale_share": 0.4375
+      },
+      {
+        "start_s": 4.0,
+        "end_s": 13.0,
+        "shots": 2,
+        "motion": 1.0,
+        "motion_dir": "static",
+        "id": 2,
+        "energy": 1.0,
+        "shot_scale": "insert",
+        "scale_source": "measured",
+        "speech_activity": 0.0,
+        "music_gap": false,
+        "scale_share": 0.0486
+      }
+    ],
+    "motion_beats": [
+      {
+        "t": 3.0,
+        "strength": 0.02743,
+        "dir": "static",
+        "kind": "peak"
+      },
+      {
+        "t": 3.5,
+        "strength": 0.03004,
+        "dir": "static",
+        "kind": "peak"
+      },
+      {
+        "t": 4.0,
+        "strength": 0.28183,
+        "dir": "static",
+        "kind": "peak"
+      },
+      {
+        "t": 9.0,
+        "strength": 0.13593,
+        "dir": "static",
+        "kind": "peak"
+      }
+    ],
+    "cut_phase": {
+      "bpm": 94.0,
+      "offset_s": 0.117188,
+      "confidence": 0.8333,
+      "worst_residual_ms": 53.36,
+      "mean_residual_ms": 53.19,
+      "residuals_ms": [
+        53.03,
+        53.36
+      ],
+      "cuts": 2,
+      "period_s": 0.638298,
+      "tolerance_frames": 1.334
+    },
+    "silence_windows": [],
+    "film": {
+      "cue": "M01_open",
+      "reel": 1,
+      "picture": "/home/user/music-generator/projects/film_demo/picture/film_demo_picture.mp4",
+      "film_dir": "/home/user/music-generator/projects/film_demo"
+    }
+  },
+  "reel": {
+    "duration_s": 13.0,
+    "fps": 25.0,
+    "shots": 3,
+    "scenes": 2,
+    "cuts": 2,
+    "mean_luma": 0.4944,
+    "luma_range": [
+      0.4656,
+      0.5461
+    ],
+    "warmth_mean": -0.0818,
+    "motion_mean": 0.01499,
+    "motion_profile": "static",
+    "palette": {
+      "temperature": "cool",
+      "warmth": -0.0818
+    },
+    "text_on_screen": null,
+    "text_note": "not measured: no text detector runs, so nothing claims there is or is not text on screen",
+    "speech_share": 0.0,
+    "has_audio": true,
+    "cut_source": "scdet"
+  },
+  "energy": 0.6437
+}

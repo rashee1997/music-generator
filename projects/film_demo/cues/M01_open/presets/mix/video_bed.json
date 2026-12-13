@@ -1,0 +1,23 @@
+{
+  "name": "video_bed",
+  "character": "A cue written under picture: the lead keeps a narrow band above the bed so dialogue owns the middle, and the low end stays with the bass and the hits.",
+  "lead_band_hz": 2500,
+  "carve_db": -3.0,
+  "max_boost_db": 9.0,
+  "active_db": -55.0,
+  "lead_db_margin": 3.0,
+  "inst_eq": {},
+  "seating": {},
+  "level_by_role": {
+    "lead": -2.0,
+    "pad": -15.0,
+    "chord": -13.0,
+    "arp": -16.0,
+    "bass": -9.0,
+    "drum": -11.0,
+    "sfx": -9.0
+  },
+  "immersive": {
+    "enabled": false
+  }
+}

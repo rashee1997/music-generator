@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "source": "/home/user/music-generator/projects/film_demo/cues/M01_open/analysis/window.mov",
+  "reel": {
+    "duration_s": 13.0,
+    "fps": 25.0,
+    "shots": 3,
+    "scenes": 2,
+    "cuts": 2,
+    "mean_luma": 0.4944,
+    "luma_range": [
+      0.4656,
+      0.5461
+    ],
+    "warmth_mean": -0.0818,
+    "motion_mean": 0.01499,
+    "motion_profile": "static",
+    "palette": {
+      "temperature": "cool",
+      "warmth": -0.0818
+    },
+    "text_on_screen": null,
+    "text_note": "not measured: no text detector runs, so nothing claims there is or is not text on screen",
+    "speech_share": 0.0,
+    "has_audio": true,
+    "cut_source": "scdet"
+  },
+  "shots": [
+    {
+      "start_s": 0.0,
+      "end_s": 4.0
+    },
+    {
+      "start_s": 4.0,
+      "end_s": 9.0
+    },
+    {
+      "start_s": 9.0,
+      "end_s": 13.0
+    }
+  ],
+  "scenes": [
+    {
+      "start_s": 0.0,
+      "end_s": 4.0,
+      "shots": 1,
+      "motion": 0.2873,
+      "motion_dir": "static",
+      "id": 1,
+      "energy": 0.2873,
+      "shot_scale": "medium",
+      "scale_source": "measured",
+      "speech_activity": 0.0,
+      "music_gap": false,
+      "scale_share": 0.4375
+    },
+    {
+      "start_s": 4.0,
+      "end_s": 13.0,
+      "shots": 2,
+      "motion": 1.0,
+      "motion_dir": "static",
+      "id": 2,
+      "energy": 1.0,
+      "shot_scale": "insert",
+      "scale_source": "measured",
+      "speech_activity": 0.0,
+      "music_gap": false,
+      "scale_share": 0.0486
+    }
+  ],
+  "motion_beats": [
+    {
+      "t": 3.0,
+      "strength": 0.02743,
+      "dir": "static",
+      "kind": "peak"
+    },
+    {
+      "t": 3.5,
+      "strength": 0.03004,
+      "dir": "static",
+      "kind": "peak"
+    },
+    {
+      "t": 4.0,
+      "strength": 0.28183,
+      "dir": "static",
+      "kind": "peak"
+    },
+    {
+      "t": 9.0,
+      "strength": 0.13593,
+      "dir": "static",
+      "kind": "peak"
+    }
+  ],
+  "cut_phase": {
+    "bpm": 94.0,
+    "offset_s": 0.117188,
+    "confidence": 0.8333,
+    "worst_residual_ms": 53.36,
+    "mean_residual_ms": 53.19,
+    "residuals_ms": [
+      53.03,
+      53.36
+    ],
+    "cuts": 2,
+    "period_s": 0.638298,
+    "tolerance_frames": 1.334
+  },
+  "silence_windows": [],
+  "speech": {
+    "share": 0.0,
+    "segments": [],
+    "per_second": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "measured": true
+  },
+  "bpm_hint": 94.0,
+  "preset_source": "/home/user/music-generator/references/data/presets/film/analysis.json"
+}

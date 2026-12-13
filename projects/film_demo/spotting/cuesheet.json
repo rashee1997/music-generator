@@ -1,0 +1,29 @@
+{
+  "cues": [
+    {
+      "id": "M01_open",
+      "title": "Open: first light",
+      "reel": 1,
+      "in_s": 0.0,
+      "out_s": 13.0,
+      "duration_s": 13.0,
+      "master": "cues/M01_open/out/master.wav",
+      "purpose": "Establish the place before anyone speaks; carry the eye across the first two cuts",
+      "music": "sustained: hums and bed, flute enters on the second scene",
+      "silence": false
+    },
+    {
+      "id": "M02_river",
+      "title": "River: the turn",
+      "reel": 1,
+      "in_s": 13.0,
+      "out_s": 24.0,
+      "duration_s": 11.0,
+      "master": "cues/M02_river/out/master.wav",
+      "purpose": "Answer the cut at 0:13 and settle the reel",
+      "music": "sparse: bow thread and drops, resolves on the last scene",
+      "silence": false
+    }
+  ],
+  "notes": "in_s/out_s are reel time; duration_s is the cue's own length. A silent cue keeps its gap."
+}

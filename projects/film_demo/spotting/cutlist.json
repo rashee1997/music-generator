@@ -1,0 +1,8 @@
+{
+  "source": null,
+  "fps": 25.0,
+  "cuts": [],
+  "shots": [],
+  "scenes": [],
+  "notes": "fill from analysis/reel_<id>_context.json once the probe has run; a cut is a candidate, not an edit list"
+}

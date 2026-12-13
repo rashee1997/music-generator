@@ -1,0 +1,17 @@
+{
+  "title": "Film demo (picture test)",
+  "fps": 25.0,
+  "timecode_start": "00:00:00:00",
+  "duration_s": 24.0,
+  "video": "picture/film_demo_picture.mp4",
+  "reels": [
+    1
+  ],
+  "delivery": {
+    "sample_rate": 48000,
+    "fade_in_s": 0.02,
+    "fade_out_s": 0.05,
+    "cue_gain_db": 0.0
+  },
+  "notes": "video is the picture path; duration_s is the reel length once the cut is locked"
+}
