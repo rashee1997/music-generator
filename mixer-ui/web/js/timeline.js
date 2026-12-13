@@ -37,6 +37,7 @@ import { drawMinimap as drawMinimapMod } from './minimap.js';
 import { peaksOf, drawWave } from './peaks.js';
 import { palette } from './theme.js';
 import { RANGES as AUTO_RANGES, SHAPES, SHAPE_LABEL, label as autoLabel, nextShape, valueAt as autoValueAt } from './automation.js';
+import { badge as layerBadge, gainAt } from './cliplayers.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
 // Head rows (px from the top of the head drawing): bars+beats 0-16, time 18-28 (the sticky ruler, RULER_H), then
@@ -220,7 +221,8 @@ export function createTimeline(wrap, cb) {
       const kind = t.audio ? 'audio' : /^sfx:/.test(t.instrument || '') ? 'sfx' : /^env:/.test(t.instrument || '') ? 'ambience' : (t.role || '');
       const head = h('div', { class: 'tl-hrow', style: `height:${r.h}px` },
         h('span', { class: 'tl-cbar' }),
-        h('span', { class: 'tl-nm' }, h('span', { class: 'tl-nmt' }, t.name, edited ? h('span', { class: 'tl-edited', title: 'notes edited (sketch until render)' }, ' ✎') : ''),
+        h('span', { class: 'tl-nm' }, h('span', { class: 'tl-nmt' }, t.name, edited ? h('span', { class: 'tl-edited', title: 'notes edited (sketch until render)' }, ' ✎') : '',
+            cb.frozenOf && cb.frozenOf(t.name) ? h('span', { class: 'tl-frozen', title: 'Frozen: a render plays its kept stem until it is unfrozen' }, 'Frozen') : ''),
           r.h >= 40 ? h('span', { class: 'tl-role' }, kind) : ''),
         h('span', { class: 'tl-btns' },
           h('button', { class: 'tl-ms', title: 'Quick-edit spatial placement (azimuth, elevation, distance, gain)', onclick: (e) => { e.stopPropagation(); cb.onQuickSpatial && cb.onQuickSpatial(t, now); } }, azTxt),
@@ -686,6 +688,19 @@ export function createTimeline(wrap, cb) {
     g.fillStyle = '#ffffff';
     g.fillRect(X(r.s0 + fi) - 3, y0 + 2, 6, 6);
     g.fillRect(X(r.s1 - fo) - 3, y0 + 2, 6, 6);
+    const ly = (cb.clipLayersOf && cb.clipLayersOf(t, r.idx[0])) || [], warn = pal().warn;
+    for (const e of ly.filter((x) => x.type === 'gain')) {     // the gain envelope over the clip, 0 dB at the middle line
+      const k = Math.max(2, Math.ceil((b - a) / 3)), yOf = (db) => y0 + 1 + (hh - 1) * (0.5 - Math.max(-24, Math.min(24, db)) / 48);
+      g.strokeStyle = warn; g.lineWidth = 1.5; g.beginPath();
+      for (let j = 0; j <= k; j++) { const u = j / k, db = 20 * Math.log10(gainAt(e.points, u)); const px = a + (b - a) * u; j ? g.lineTo(px, yOf(db)) : g.moveTo(px, yOf(db)); }
+      g.stroke(); g.lineWidth = 1;
+    }
+    if (ly.length && b - a > 18) {                              // what the clip carries: G gain, R reverse, N normalise, V varispeed, Ø polarity
+      const txt = layerBadge(ly);
+      g.font = '600 9px system-ui'; const w = g.measureText(txt).width + 8, bx = Math.min(b, W()) - w - 4;
+      g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(bx, y0 + hh - 13, w, 11);
+      g.fillStyle = warn; g.fillText(txt, bx + 4, y0 + hh - 4);
+    }
     if (b - a > 30) { g.fillStyle = strip ? '#0d0e10' : '#e4e6ea'; g.font = '600 10px system-ui'; g.fillText(t.name, Math.max(a, 0) + 8, y0 + 10, Math.max(0, Math.min(b, W()) - Math.max(a, 0) - 16)); }
   }
 
@@ -819,8 +834,10 @@ export function createTimeline(wrap, cb) {
     drawLanes();
   }
   lanes.addEventListener('contextmenu', (e) => {
-    const rr = rowAtY(e.clientY - lanes.getBoundingClientRect().top);
-    if (autoOn || (rr && rr.ah && e.clientY - lanes.getBoundingClientRect().top >= rr.y + rr.h)) e.preventDefault();
+    const lr = lanes.getBoundingClientRect(), rr = rowAtY(e.clientY - lr.top);
+    if (autoOn || (rr && rr.ah && e.clientY - lr.top >= rr.y + rr.h)) { e.preventDefault(); return; }
+    const t = rr && rr.t, hit = t && t.audio && laneHit(t, e.clientX - lr.left);       // a recorded clip: its own editor
+    if (hit && cb.onClipMenu) { e.preventDefault(); cb.onClipMenu(t, hit.r.idx[0]); }
   });
   lanes.addEventListener('dblclick', (ev) => {
     const r = lanes.getBoundingClientRect(), rr = rowAtY(ev.clientY - r.top), t = rr && rr.t;

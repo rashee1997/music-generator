@@ -2046,8 +2046,20 @@ def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
     # A score played entirely by modelled, cloned, effect or environment tracks needs no bank at all: demanding a
     # SoundFont for it would fail a piece that never asked one to sing. Any GM or SFZ track still needs the bank.
     want = set(tracks) if tracks is not None else None
+    # a frozen part plays the stem it was frozen with (freeze.py); a missing file is said and the part is rendered
+    import freeze as _freeze
+    frozen = {}
+    for _fname, _fe in ((score.get('frozen') or {}) if isinstance(score.get('frozen'), dict) else {}).items():
+        if want is not None and _fname not in want:
+            continue
+        try:
+            frozen[_fname] = _freeze.load(_fe, SR)
+        except Exception as exc:
+            if verbose:
+                print(f'  frozen {_fname}: {exc}; rendering it instead', flush=True)
     needs_bank = any(not str(t.get('instrument', '')).startswith(('synth:', 'clone:', 'audio:', 'sfx:', 'env:'))
-                     for t in (score.get('tracks') or []) if t.get('notes') and (want is None or t.get('name') in want))
+                     for t in (score.get('tracks') or []) if t.get('notes') and (want is None or t.get('name') in want)
+                     and t.get('name') not in frozen)
     sfpath = sfpath or (sb.ensure_soundfont() if needs_bank else None)
     seed = score.get('seed', 7) if seed is None else seed
     ts = score.get('ts', [4, 4])
@@ -2059,8 +2071,14 @@ def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
     stems = {}
     marked = [(i, tr.get('name', f'track{i}'), _mark_accompanied(tr, score['tracks'])) for i, tr in enumerate(score['tracks'])]
     _coupling_prepass(score, tm, marked, cfg, seed, ts, score.get('swing', 0.5))
-    sfz_jobs = [(i, name, tr) for i, name, tr in marked if _is_sfz_track(tr) and (want is None or name in want)]
-    other_jobs = [(i, name, tr) for i, name, tr in marked if not _is_sfz_track(tr) and (want is None or name in want)]
+    sfz_jobs = [(i, name, tr) for i, name, tr in marked if _is_sfz_track(tr) and (want is None or name in want) and name not in frozen]
+    other_jobs = [(i, name, tr) for i, name, tr in marked if not _is_sfz_track(tr) and (want is None or name in want)
+                  and name not in frozen]
+    for _fname, _fx in frozen.items():
+        stems[_fname] = _fx
+        _record(_fname, frozen=True, cached=True)
+        if verbose:
+            print(f'  [FROZEN] {_fname}: its frozen stem, not rendered', flush=True)
 
     hp_by_name = {tr.get('name'): float(tr.get('dc_hp_hz') or 0.0) for tr in score.get('tracks', [])}
     tr_by_name = {tr.get('name'): tr for tr in score.get('tracks', [])}

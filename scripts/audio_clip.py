@@ -9,7 +9,8 @@ sound, so it is declared in a preset, never in the score: `presets/instruments/<
 and the score's track only says when it plays: every note is one clip, `t`/`d` in beats as for any part, with
 `kw.offset_s` (where in the file the clip starts, default 0) and `v` (a gain 0..1, or a MIDI velocity). A clip may
 fade: `kw.fade_in` / `kw.fade_out` in beats (each at most half the clip) with `kw.fade_shape` (linear, exp, log, s;
-see automation.py). Pitch is ignored: a recording is not transposed. The file is read as it is (resampled to the render rate when it differs,
+see automation.py), and an ordered list of offline edits, `kw.layers` (gain envelope, reverse, normalise, varispeed,
+polarity; clip_layers.py), applied before the fades. Pitch is ignored: a recording is not transposed. The file is read as it is (resampled to the render rate when it differs,
 mono duplicated to both channels); nothing is added to it here, because its treatment is the mix's (`fx`, `inst_eq`,
 placement), exactly as for a rendered stem.
 """
@@ -18,6 +19,7 @@ import os
 import numpy as np
 
 import automation
+import clip_layers
 import presets
 
 LIMIT_S = 1200.0            # a clip longer than 20 minutes is refused rather than allocated
@@ -106,15 +108,19 @@ def render(tr, tm, sr):
     out = np.zeros((int(tm.sec(tm.total_beats) * sr) + sr, 2), np.float32)
     for n in tr.get('notes', []):
         t0, t1 = float(tm.sec(n['t'])), float(tm.sec(n['t'] + n.get('d', 1.0)))
-        off = int(max(0.0, float((n.get('kw') or {}).get('offset_s', 0.0))) * sr)
-        seg = x[off:off + max(0, int((t1 - t0) * sr))]
+        kw = n.get('kw') or {}
+        off = int(max(0.0, float(kw.get('offset_s', 0.0))) * sr)
+        frames = max(0, int((t1 - t0) * sr))
+        if kw.get('layers'):
+            seg = clip_layers.render(x, off, frames, kw['layers'], key=(resolve(p), os.path.getmtime(resolve(p)), sr))
+        else:
+            seg = x[off:off + frames]
         v = float(n.get('v', 1.0))
         g = v / 127.0 if v > 1.0 else v
         i0 = int(t0 * sr)
         if i0 >= len(out):
             continue
         seg = seg[:len(out) - i0]
-        kw = n.get('kw') or {}
         if kw.get('fade_in') or kw.get('fade_out'):
             b0, b1 = float(n['t']), float(n['t']) + float(n.get('d', 1.0))
             fi = float(tm.sec(b0 + float(kw.get('fade_in') or 0.0))) - t0

@@ -62,6 +62,18 @@ def _routing(score, warnings):
                 routing=dict(routing) if isinstance(routing, dict) else {}, aux_rooms=rooms, max_buses=limit)
 
 
+def _frozen(score, pdir, warnings):
+    """The frozen parts {part: {file, start_s}} (scripts/freeze.py); a missing file goes to warnings."""
+    try:
+        import freeze
+        for msg in freeze.problems(score, pdir):
+            warnings.append(msg)
+    except Exception as exc:
+        warnings.append(f'frozen: {exc}')
+    block = score.get('frozen')
+    return dict(block) if isinstance(block, dict) else {}
+
+
 def _patterns(score, warnings):
     """The chord lane and pattern clips (scripts/patterns.py), with the key's chords to pick from and the modes and
     styles a pattern takes; what is wrong goes to warnings."""
@@ -394,6 +406,15 @@ def _session(pid, pdir, score):
         fx_table = (mix_raw or {}).get('fx') or {}
         inst_eq = (mix_raw or {}).get('inst_eq') or {}
         tracks, specs_for_motion = [], []
+        # the project's own presets (a recorded part's file, a custom instrument) are found only with the project
+        # registered; daw_session does it on its way, but not when the mix engine cannot load, so it is done here too
+        try:
+            import presets as _presets
+            if os.path.abspath(os.path.join(pdir, 'presets')) not in _presets.PROJECT_ROOTS:
+                _presets.reset_projects()
+                _presets.add_project(pdir)
+        except Exception as exc:
+            warnings.append(f'project presets unavailable ({exc})')
         for tr in sess.get('tracks') or []:
             tname = str(tr.get('name'))
             inst = str(tr.get('instrument') or tname)
@@ -423,7 +444,7 @@ def _session(pid, pdir, score):
                     s0, s1 = float(s0), float(s1)
                     v = float(n.get('v', 80))
                     kw = dict(n.get('kw') or {}) if isinstance(n.get('kw'), dict) else {}
-                    expr = {k: kw[k] for k in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape') if k in kw}
+                    expr = {k: kw[k] for k in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape', 'pattern', 'layers') if k in kw}
                     row = [round(s0, 4), round(max(0.01, s1 - s0), 4), int(n.get('p', 60)),
                            int(round(v * 127)) if v <= 1.0 else int(round(v)), n.get('art'),
                            round(float(n['t']), 4), round(float(n.get('d', 0.0)), 4), i,
@@ -595,6 +616,7 @@ def _session(pid, pdir, score):
             modifiers=_modifiers(score, warnings), macros=list(score.get('macros') or []),
             **_routing(score, warnings),
             **_patterns(score, warnings),
+            frozen=_frozen(score, pdir, warnings),
             score_markers=_score_markers(score), loop=_loop(score), section_bars=_section_bars(score),
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),

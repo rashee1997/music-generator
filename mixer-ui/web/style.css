@@ -1372,3 +1372,20 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   .pat-cards { grid-template-columns: minmax(0, 1fr); }
   .pat-sl input[type=range] { width: 90px; }
 }
+
+/* the clip editor (clipview.js) and frozen parts */
+.tl-frozen { margin-left: 6px; padding: 0 4px; border: 1px solid var(--line2); border-radius: 3px; color: var(--sub); font-size: var(--fs-xs); font-weight: 500; }
+.clip-ed { display: flex; flex-direction: column; gap: 8px; min-width: min(460px, 86vw); max-height: 64vh; overflow: auto; }
+.clip-fades, .clip-add, .clip-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.clip-field { display: flex; flex-direction: column; gap: 2px; }
+.clip-field input { width: 96px; }
+.clip-sec { margin-top: 4px; font-size: var(--fs-xs); color: var(--sub); text-transform: none; }
+.clip-lys { display: flex; flex-direction: column; gap: 6px; }
+.clip-ly { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel2); }
+.clip-ly-head { display: flex; align-items: center; gap: 6px; }
+.clip-ly-n { width: 16px; color: var(--muted); }
+.clip-ly-name { flex: 1 1 auto; }
+.clip-small { height: var(--h-sm); min-width: var(--h-sm); padding: 0 6px; font-size: var(--fs-xs); }
+.clip-pts { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px 6px; align-items: center; max-width: 320px; }
+.clip-pts input { width: 100%; }
+@media (max-width: 560px) { .clip-field input { width: 78px; } .clip-ed { min-width: 0; } }

@@ -46,6 +46,8 @@ import { createBrowser } from './browser.js';
 import { createRenderView } from './renderview.js';
 import { createModView } from './modview.js';
 import { createPatternView } from './patternview.js';
+import { createClipEditor } from './clipview.js';
+import { problems as layerProblems, split as splitClipNote } from './cliplayers.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
@@ -74,6 +76,7 @@ const audio = new AudioEngine();
 audio.onNotice = (m) => toast(m, true);
 audio.lanesOf = (t) => lanesSec(t);                 // the score's automation, so the preview plays it
 audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
+audio.clipLayersOf = (t, i) => clipLayersOf(t, i);
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
 let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
@@ -598,6 +601,82 @@ function setClipFade(tname, idx, patchSec, preview) {
   setNotes(t, arr, 'clip fade');
 }
 
+// a recorded clip's layers live on its note (kw.layers, scripts/clip_layers.py): an ordered list the render applies
+function clipLayersOf(t, idx) { const n = notesBeats(t)[idx]; return (n && n.kw && n.kw.layers) || null; }
+function setClipLayers(tname, idx, layers, label) {
+  const t = st.S && st.S.tracks.find((x) => x.name === tname);
+  if (!t || !t.audio) throw new Error(`${tname} is not a recorded part`);
+  const arr = notesBeats(t).map((n) => Object.assign({}, n)), n = arr[idx];
+  if (!n) throw new Error(`${tname} has no clip ${idx + 1}`);
+  const bad = layerProblems(layers);
+  if (bad.length) throw new Error(bad.join('; '));
+  const kw = Object.assign({}, n.kw || {});
+  if (layers && layers.length) kw.layers = JSON.parse(JSON.stringify(layers)); else delete kw.layers;
+  n.kw = Object.keys(kw).length ? kw : null;
+  setNotes(t, arr, label ? `clip ${label}` : 'clip layers');
+  return clipLayersOf(t, idx) || [];
+}
+// one recorded clip cut in two at a beat inside it, its sound left where it was (cliplayers.split)
+function splitClip(tname, idx, atBeat) {
+  const t = st.S && st.S.tracks.find((x) => x.name === tname);
+  if (!t || !t.audio) throw new Error(`${tname} is not a recorded part`);
+  const arr = notesBeats(t).map((n) => Object.assign({}, n)), n = arr[idx];
+  if (!n) throw new Error(`${tname} has no clip ${idx + 1}`);
+  const two = splitClipNote(n, atBeat, (b) => clock.sec(b));
+  if (!two) return null;
+  arr.splice(idx, 1, ...two);
+  setNotes(t, arr, 'split clip');
+  return two;
+}
+// frozen parts: {part: {file, start_s}} (scripts/freeze.py). Freezing copies the part's stem on the server; the entry
+// is an ordinary score edit, so undo and unfreeze work like any other
+function frozenNow() { return 'frozen' in st.scoreMeta && !st.ab ? (st.scoreMeta.frozen || {}) : ((st.S && st.S.frozen) || {}); }
+function isFrozen(name) { return !!frozenNow()[name]; }
+function setFrozen(next, label) {
+  leaveB(); remember(label);
+  if (sameJSON(next, (st.S && st.S.frozen) || {})) delete st.scoreMeta.frozen; else st.scoreMeta.frozen = next;
+  updateBar(); timeline && timeline.refreshRows(); mixerView && mixerView.build();
+  return frozenNow();
+}
+async function freezePart(name) {
+  const t = st.S && st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  if (t.audio) throw new Error(`${name} is a recorded part: it already plays its file`);
+  const res = await api.compose.freeze(st.pid, { track: name });
+  setFrozen(Object.assign({}, frozenNow(), { [name]: { file: res.file, start_s: res.start_s } }), `${name}: freeze`);
+  toast(`${name} is frozen: renders play its kept stem until you unfreeze it. Save to keep it.`);
+  return frozenNow()[name];
+}
+function unfreezePart(name) {
+  if (!isFrozen(name)) return null;
+  const next = Object.assign({}, frozenNow()); delete next[name];
+  setFrozen(next, `${name}: unfreeze`);
+  return name;
+}
+// a part's rendered stem added as a recorded part through the upload path (uploads.py); the original is muted here
+async function bouncePart(name, opts = {}) {
+  const t = st.S && st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  if (!t.stem || !t.stem.url) throw new Error(`${name} has no rendered stem yet: render it first`);
+  let base = `${name}_bounce`.toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 40), nm = opts.name || base, i = 2;
+  if (!opts.name) while (st.S.tracks.some((x) => x.name === nm)) nm = `${base.slice(0, 36)}_${i++}`;
+  setBusy(`Bouncing ${name}…`);
+  try {
+    const blob = await (await fetch(api.url(t.stem.url))).blob();
+    const q = new URLSearchParams({ name: nm, role: t.role || 'melody', start: String(+clock.beat(t.stem.start_s || 0).toFixed(4)),
+      source: opts.source || `bounced from the part ${name} of this project`, licence: opts.licence || 'as the project\'s own parts',
+      filename: `${nm}.wav`, score: st.S.score_file || '' });
+    const res = await fetch(api.url(`/api/project/${st.pid}/upload?${q}`), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(data.error || (data.problems || []).join('; ') || res.statusText);
+    await openProjectQuiet(data.track);
+    const orig = st.S.tracks.find((x) => x.name === name);
+    if (orig && !orig._mute && opts.mute !== false) toggleMute(orig);
+    toast(`Bounced ${name} to ${data.track}. ${name} is muted here; mute it in the render too, or a render plays both.`);
+    return { track: data.track, seconds: data.seconds };
+  } finally { setBusy(null); }
+}
+
 let pendingMemo = false;
 function setEdit(t, patch) {               // the edit itself, with no sound and no history
   const cur = Object.assign({}, st.edits[t.name] || {}, patch);
@@ -881,7 +960,14 @@ function openSpatialQuickEdit(t, at) {
       /^env:/.test(t.instrument || '') && studio ? h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; studio.open('ambience', { from: t.instrument.slice(4) }); } }, 'Ambience Designer')
       : /^sfx:/.test(t.instrument || '') && studio ? h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; studio.open('sfx', { from: t.instrument.slice(4) }); } }, 'SFX Designer')
       : h('button', { onclick: () => { const m = $('modal'); if (m) m.hidden = true; openEditor(t, at); } }, 'Notes Editor')
-    )
+    ),
+    t.audio ? '' : h('div', { class: 'ds-row', style: 'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;' },
+      isFrozen(t.name)
+        ? h('button', { title: 'Render this part again from its notes', onclick: () => { unfreezePart(t.name); $('modal').close(); } }, 'Unfreeze')
+        : h('button', { disabled: !t.stem, title: t.stem ? 'Keep the rendered stem: renders skip this part until it is unfrozen' : 'Render once before freezing',
+          onclick: async () => { $('modal').close(); try { await freezePart(t.name); } catch (e) { toast(e.message, true); } } }, 'Freeze'),
+      h('button', { disabled: !t.stem, title: t.stem ? 'Add the rendered stem as a recorded part' : 'Render once before bouncing',
+        onclick: async () => { $('modal').close(); try { await bouncePart(t.name); } catch (e) { toast(e.message, true); } } }, 'Bounce to audio'))
   );
   modal(`Spatial & Mix — ${t.name}`, body, 'Done');
 }
@@ -1147,7 +1233,7 @@ async function save(force = false) {
     clearHistory(); updateBar();
     if (res.written.some((f) => f.startsWith('scores/'))) {
       // tempo, meter or key: every part moves. Automation, modifiers and routing change no stem: the mix plays them
-      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => !['automation', 'modifiers', 'macros', 'buses', 'routing', 'chords', 'patterns'].includes(k)).length;
+      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => !['automation', 'modifiers', 'macros', 'buses', 'routing', 'chords', 'patterns', 'frozen'].includes(k)).length;
       if (tempoOrKey || editedTracks.length) await refreshStems(tempoOrKey ? [] : editedTracks);
     }
   } catch (e) { toast(e.message, true); } finally { saving = false; }
@@ -1328,7 +1414,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null, renderView = null, modView = null, patternView = null;
+let panels = null, browser = null, renderView = null, modView = null, patternView = null, clipEditor = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1678,8 +1764,20 @@ async function main() {
     playheadBeat: () => (clock ? clock.beat(audio.position()) : 0),
     noteCount: (name, id) => patternNotes(name, id).length, toast,
   });
+  clipEditor = createClipEditor({
+    clip: (t, idx) => notesBeats(t)[idx] || null,
+    setLayers: (name, idx, layers, label) => { try { setClipLayers(name, idx, layers, label); } catch (e) { toast(e.message, true); } },
+    fadeOf: (t, idx) => clipFadeSec(t, idx),
+    setFade: (name, idx, patch) => setClipFade(name, idx, patch, false),
+    split: (name, idx, at) => { try { return !!splitClip(name, idx, at); } catch (e) { toast(e.message, true); return false; } },
+    playheadBeat: () => (clock ? clock.beat(audio.position()) : 0),
+    clock: () => clock, frozen: (name) => isFrozen(name),
+  });
   timeline = createTimeline($('timeline'), {
     chordsOf: () => chordSpans(),
+    clipLayersOf: (t, idx) => clipLayersOf(t, idx),
+    frozenOf: (name) => isFrozen(name),
+    onClipMenu: (t, idx) => clipEditor.open(t, idx),
     onSeek: (t, o) => scrubTo(t, o),
     onView: (v, gut) => lanes && lanes.onView(v, gut),
     clock: () => clock,
@@ -2028,6 +2126,7 @@ async function main() {
     st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView, renderView: () => renderView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
     togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec, busesNow, routingNow, setRouting, chordsNow, setChords, patternsNow, patternsOf, makePattern, removePattern, guessChords, refreshKey, keyInfo: () => keyInfo, barBeats,
+    clipLayersOf, setClipLayers, splitClip, frozenNow, isFrozen, freezePart, unfreezePart, bouncePart, openClip: (t, idx) => clipEditor.open(t, idx),
     savePlan: () => api.save(st.pid, payload(true)), openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
   });

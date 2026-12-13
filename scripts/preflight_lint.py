@@ -701,6 +701,30 @@ def pattern_rows(score):
     return out
 
 
+def clip_rows(score, root=None):
+    """`preflight.clips`: recorded clips' layers (clip_layers.py) and the frozen parts (freeze.py). A frozen part plays
+    the stem it was frozen with, so it is listed: an edit to its notes is heard only after it is unfrozen."""
+    import clip_layers
+    import freeze
+    out, layered = [], 0
+    for t in score.get('tracks') or []:
+        for i, n in enumerate(t.get('notes') or []):
+            layers = (n.get('kw') or {}).get('layers') if isinstance(n, dict) else None
+            if layers is None:
+                continue
+            layered += 1
+            for msg in clip_layers.problems(layers, f'{t.get("name")} clip {i + 1}: layers'):
+                out.append(('FAIL', 'preflight.clips', msg))
+    for msg in freeze.problems(score, root):
+        out.append(('FAIL', 'preflight.clips', msg))
+    fz = sorted((score.get('frozen') or {}) if isinstance(score.get('frozen'), dict) else {})
+    if fz:
+        out.append(('INFO', 'preflight.clips', f'frozen, played from their kept stems: {", ".join(fz)}'))
+    if (layered or fz) and not any(r[0] == 'FAIL' for r in out):
+        out.append(('PASS', 'preflight.clips', f'{layered} clip(s) with layers and {len(fz)} frozen part(s) are valid'))
+    return out
+
+
 def marker_rows(score):
     """`preflight.markers`: the score's own `markers` and `loop` (score_ops.py) placed where the piece is. A marker by a bar
     that is not there, a loop that ends before it starts: each would put a cue or a render range in the wrong place."""
@@ -890,6 +914,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += modifier_rows(score)
     rows += routing_rows(score)
     rows += pattern_rows(score)
+    rows += clip_rows(score, project_dir)
     rows += marker_rows(score)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)

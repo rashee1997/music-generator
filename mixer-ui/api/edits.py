@@ -506,12 +506,29 @@ def _save(pid, payload):
                                 base['art'] = str(n[6])
                             else:
                                 base.pop('art', None)
-                        if len(n) > 7 and isinstance(n[7], dict):
+                        if len(n) > 7 and (n[7] is None or isinstance(n[7], dict)):
+                            # the page holds every one of these keys the score has (session.py sends them), so one it
+                            # leaves out was removed there (a fade taken off, a clip's last layer deleted)
                             kw = dict(base.get('kw') or {})
-                            for ek in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape'):
+                            sent_kw = n[7] or {}
+                            for ek in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape', 'pattern', 'layers'):
+                                if ek not in sent_kw:
+                                    kw.pop(ek, None)
+                                    continue
                                 if ek in n[7]:
-                                    if n[7][ek] is None or (ek in ('fade_in', 'fade_out') and not float(n[7][ek])):
+                                    if n[7][ek] is None or (ek in ('fade_in', 'fade_out') and not float(n[7][ek])) or n[7][ek] == []:
                                         kw.pop(ek, None)
+                                    elif ek == 'pattern':
+                                        pid_ = str(n[7][ek])
+                                        if not pid_ or len(pid_) > 40:
+                                            raise ValueError(f'pattern id {pid_!r}: 1..40 characters')
+                                        kw[ek] = pid_
+                                    elif ek == 'layers':
+                                        import clip_layers
+                                        bad = clip_layers.problems(n[7][ek], f'clip at beat {t_b:g}: layers')
+                                        if bad:
+                                            raise ValueError('; '.join(bad))
+                                        kw[ek] = clip_layers.clean(n[7][ek])
                                     elif ek == 'fade_shape':
                                         if n[7][ek] not in ('linear', 'exp', 'log', 's'):
                                             raise ValueError(f'fade_shape {n[7][ek]!r} is not linear, exp, log or s')
@@ -797,6 +814,24 @@ def _save(pid, payload):
                             sd.pop(key, None)
                 except (TypeError, ValueError, IndexError, KeyError) as exc:
                     problems.append(f'patterns: {exc}')
+            if 'frozen' in meta:
+                # the frozen parts as one object {part: {file, start_s}} (null: none), each file checked on disk (freeze.py)
+                try:
+                    import freeze as freeze_mod
+                    fz = {k: v for k, v in (meta['frozen'] or {}).items() if v}
+                    bad = freeze_mod.problems(dict(sd, frozen=fz), pdir)
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    fz = {k: dict(file=str(v['file']).replace('\\', '/'), start_s=round(float(v.get('start_s', 0.0)), 4))
+                          for k, v in fz.items()}
+                    if fz != (sd.get('frozen') or {}):
+                        changes.append(dict(file=sshow, key='frozen', track=None, old=sorted(sd.get('frozen') or {}), new=sorted(fz)))
+                        if fz:
+                            sd['frozen'] = fz
+                        else:
+                            sd.pop('frozen', None)
+                except (TypeError, ValueError, AttributeError) as exc:
+                    problems.append(f'frozen: {exc}')
             for tname, ed in (payload.get('tracks') or {}).items():
                 if not isinstance(ed, dict):
                     continue

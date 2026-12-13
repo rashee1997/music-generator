@@ -450,3 +450,29 @@ def chords(pid, body):
     if body.get('guess'):
         out['guess'] = P.guess(head)
     return out
+
+
+def freeze(pid, body):
+    """Keep a part's current stem as its frozen sound (scripts/freeze.py).
+
+    body: {track}. Copies stems/<track>.wav to stems/frozen/<track>.wav and answers {file, start_s, seconds}; the score
+    is not written here: the page puts the entry in `frozen` as an undoable edit and saves it with the score, so undo
+    and unfreeze are ordinary edits. A part with no rendered stem cannot be frozen yet."""
+    import re
+    import shutil
+    pdir = project_dir(pid)
+    name = str(body.get('track') or '')
+    if not re.match(r'^[A-Za-z0-9_][A-Za-z0-9_.\-]{0,79}$', name):
+        raise ValueError('track: the name of a part')
+    src = os.path.join(pdir, 'stems', f'{name}.wav')
+    if not os.path.isfile(src):
+        raise ValueError(f'{name} has no rendered stem yet: render the mix once, then freeze it')
+    meta = (_load_json(os.path.join(pdir, 'stems', 'stems.json'), {}) or {}).get(name) or {}
+    dst_dir = os.path.join(pdir, 'stems', 'frozen')
+    os.makedirs(dst_dir, exist_ok=True)
+    with ENGINE_LOCK:
+        tmp = os.path.join(dst_dir, f'.{name}.wav.tmp')
+        shutil.copyfile(src, tmp)
+        os.replace(tmp, os.path.join(dst_dir, f'{name}.wav'))
+    return dict(file=f'stems/frozen/{name}.wav', start_s=round(float(meta.get('start_s', 0.0)), 4),
+                seconds=meta.get('length_s'))

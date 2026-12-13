@@ -151,6 +151,7 @@ export const api = {
     insert: (id, body) => call('POST', `/api/project/${id}/compose/insert`, body),
     pattern: (id, body) => call('POST', `/api/project/${id}/compose/pattern`, body),
     chords: (id, body) => call('POST', `/api/project/${id}/compose/chords`, body),
+    freeze: (id, body) => call('POST', `/api/project/${id}/compose/freeze`, body),
     notesPlanGet: (id) => call('GET', `/api/project/${id}/compose/notes-plan`),
     notesPlanAction: (id, body) => call('POST', `/api/project/${id}/compose/notes-plan`, body),
   },

@@ -49,7 +49,8 @@ export function installCommands(x) {
     const v = x.valuesOf(t);
     return { name: t.name, role: t.role || null, instrument: t.instrument || null, audio: !!t.audio, mute: !!t._mute, solo: !!t._solo,
       selected: st.selected === t.name, gain_db: v.gain_db, pan: v.pan ?? null, send: v.send, widen: v.widen,
-      distance: (v.spatial || {}).distance ?? null, azimuth: (v.spatial || {}).azimuth ?? null, edited: !!st.edits[t.name] || !!st.noteEdits[t.name] };
+      distance: (v.spatial || {}).distance ?? null, azimuth: (v.spatial || {}).azimuth ?? null, edited: !!st.edits[t.name] || !!st.noteEdits[t.name],
+      frozen: x.isFrozen ? x.isFrozen(t.name) : false };
   };
 
   // ---------------------------------------------------------------------------------------------- state
@@ -513,4 +514,44 @@ export function installCommands(x) {
   command('pattern.remove', { title: 'Remove a pattern clip and its notes (one undo step)', args: Object.assign({ id: { type: 'string', required: true } }, TRACK), danger: true, run: (a) => {
     need(); const t = track(a.track); patOf(t.name, a.id); x.removePattern(t.name, a.id); return { track: t.name, removed: a.id };
   } });
+
+  // ---------------------------------------------------------------------------------------------- clips, freeze, bounce
+  // a recorded part's clips by number (1 = the first in the score's order); layers as clip_layers.py reads them
+  const CLIP = Object.assign({ clip: { type: 'number', required: true, desc: 'clip number, 1 = the first (clip.list)' } }, TRACK);
+  const recorded = (name) => { const t = track(name); if (!t.audio) throw new Error(`${t.name} is not a recorded part (its clips are notes)`); return t; };
+  const clipAt = (t, n) => { const i = Math.round(Number(n)) - 1, c = x.notesBeats(t)[i]; if (!c) throw new Error(`${t.name} has no clip ${n} (clip.list shows them)`); return [i, c]; };
+  const clipRow = (t, c, i) => Object.assign({ clip: i + 1, ...where(clock().sec(c.t)), length_beats: c.d, offset_s: c.off || 0 },
+    { fade_in: (c.kw && c.kw.fade_in) || 0, fade_out: (c.kw && c.kw.fade_out) || 0, fade_shape: (c.kw && c.kw.fade_shape) || null, layers: (c.kw && c.kw.layers) || [] });
+  provideState('frozen', () => (st.S ? x.frozenNow() : null));
+  command('clip.list', { title: 'A recorded part\'s clips: where each starts, its offset in the file, fades and layers', args: TRACK, run: (a) => {
+    const t = recorded(a.track); return x.notesBeats(t).map((c, i) => clipRow(t, c, i));
+  } });
+  command('clip.layers.set', { title: 'Replace a clip\'s layers, in order (one undo step): [{type: gain, points: [[u 0..1, dB]]} | {type: reverse} | {type: normalise, peak_db} | {type: varispeed, semitones} | {type: invert}]',
+    args: Object.assign({ layers: { type: 'array', required: true } }, CLIP), run: (a) => {
+      const t = recorded(a.track), [i] = clipAt(t, a.clip);
+      x.setClipLayers(t.name, i, a.layers, 'layers'); return clipRow(t, x.notesBeats(t)[i], i);
+    } });
+  command('clip.layers.add', { title: 'Add one layer at the end of a clip\'s list (one undo step)', args: Object.assign({ layer: { type: 'object', required: true } }, CLIP), run: (a) => {
+    const t = recorded(a.track), [i, c] = clipAt(t, a.clip);
+    x.setClipLayers(t.name, i, [...((c.kw && c.kw.layers) || []), a.layer], `add ${a.layer && a.layer.type}`); return clipRow(t, x.notesBeats(t)[i], i);
+  } });
+  command('clip.split', { title: 'Cut a clip in two at a position inside it; the sound stays where it was (one undo step)', args: Object.assign({}, CLIP, AT), run: (a) => {
+    const t = recorded(a.track), [i] = clipAt(t, a.clip), at = clock().beat(secOf(a));
+    const two = x.splitClip(t.name, i, at);
+    if (!two) throw new Error(`clip ${a.clip} does not cover ${clock().label(at)}`);
+    return [clipRow(t, x.notesBeats(t)[i], i), clipRow(t, x.notesBeats(t)[i + 1], i + 1)];
+  } });
+  command('clip.open', { title: 'Open a clip\'s editor (fades, layers, split)', args: CLIP, run: (a) => {
+    const t = recorded(a.track), [i] = clipAt(t, a.clip); x.openClip(t, i); return { track: t.name, clip: i + 1 };
+  } });
+  command('track.freeze', { title: 'Keep a part\'s rendered stem: renders play it instead of the part until it is unfrozen (copies the stem; save keeps it)', args: TRACK, danger: true, run: async (a) => {
+    const t = track(a.track); const e = await x.freezePart(t.name); return { track: t.name, frozen: e };
+  } });
+  command('track.unfreeze', { title: 'Render a frozen part from its notes again (one undo step)', args: TRACK, run: (a) => {
+    const t = track(a.track); if (!x.isFrozen(t.name)) throw new Error(`${t.name} is not frozen`); x.unfreezePart(t.name); return { track: t.name, frozen: false };
+  } });
+  command('track.bounce', { title: 'Add a part\'s rendered stem as a new recorded part (writes a file, a preset and a score part); the original is muted on the page',
+    args: Object.assign({ name: { type: 'string', desc: 'the new part\'s name' } }, TRACK), danger: true, run: async (a) => {
+      const t = track(a.track); return x.bouncePart(t.name, { name: a.name });
+    } });
 }
