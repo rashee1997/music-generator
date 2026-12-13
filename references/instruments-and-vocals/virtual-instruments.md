@@ -53,7 +53,9 @@ A layer is a `model` (any `instrument/2` or `modal/1` preset, played as `synth:<
 least two layers of DIFFERENT kinds, a `sources` list and a reason per layer, or `presets.py validate` and the project gate refuse it; an sfz layer must name a library
 and instrument the registry knows. Every layer plays the same humanized performance (the same seed), so they move like one player. A hybrid carrying an sfz layer resolves
 `recorded_wet` in `part_profile`: the recorded room is part of the stem, and the mixer scales its send the same way it does for a plain VSCO part. Seven ship: `glass_cello`,
-`breath_choir`, `steel_music_box`, `ember_santoor`, `bowl_pad`, `glass_celesta`, `rail_marimba`, built on two invented models, `rail_harp` and `glass_santoor`. An invented
+`breath_choir`, `steel_music_box`, `ember_santoor`, `bowl_pad`, `glass_celesta`, `rail_marimba`, built on two invented models, `rail_harp` and `glass_santoor`. Four put a world-instrument model on a VSCO 2 CE recording: `breath_flute`
+(shakuhachi breath on the flute), `gamelan_glock` (a bonang under the glockenspiel), `buzz_marimba` (a balafon's buzz) and `ney_clarinet`; they need the
+library's `woodwinds` or `percussion` part (`sfz_libs.py get vsco2_ce --part woodwinds,percussion`). An invented
 model is declared an invention in its summary and notes; its decay times and stiffness are starting values for the sound, never measurements of an object. A hybrid is a
 stem, not a recording of a real instrument, and the report says which layers played and which backend each used.
 

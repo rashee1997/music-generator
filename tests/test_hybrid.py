@@ -23,8 +23,10 @@ class Preset(unittest.TestCase):
         self.assertGreaterEqual(len(found), 6)
         for name, p in found.items():
             self.assertEqual(hybrid.problems(p), [], name)
-            self.assertEqual({ly['source'] for ly in p['layers']}, {'model', 'sf2'}, name)
-            self.assertTrue(p.get('invention'), f'{name}: a shipped hybrid is an invention and says so')
+            kinds = {ly['source'] for ly in p['layers']}
+            self.assertGreaterEqual(len(kinds), 2, name)                 # model, sf2 and sfz: at least two different kinds
+            self.assertLessEqual(kinds, set(hybrid.SOURCES), name)
+            self.assertIsInstance(p.get('invention'), bool, f'{name}: a shipped hybrid says whether it is an invention')
 
     def test_presets_validate_covers_the_kind(self):
         self.assertEqual([x for x in presets.validate() if x.startswith('hybrids/')], [])

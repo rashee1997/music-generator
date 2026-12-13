@@ -1,0 +1,40 @@
+{
+  "name": "gamelan_glock",
+  "character": "A glockenspiel with a bronze heart: the recorded VSCO glockenspiel's bright strike over a modelled bonang kettle gong, so each note rings with a gamelan bronze underneath the steel bar.",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    57,
+    96
+  ],
+  "layers": [
+    {
+      "name": "bar",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "glockenspiel",
+      "gain_db": 12.0,
+      "pitch_range": [
+        67,
+        96
+      ],
+      "why": "the recorded steel bar's strike and shimmer"
+    },
+    {
+      "name": "bronze",
+      "source": "model",
+      "instrument": "bonang",
+      "gain_db": -10.0,
+      "pitch_range": [
+        57,
+        84
+      ],
+      "lpf_hz": 6000.0,
+      "why": "the modelled bronze kettle's inharmonic ring and slow decay under the bar"
+    }
+  ],
+  "sources": [
+    "VSCO 2 CE (CC0) glockenspiel, Versilian Studios.",
+    "The shipped bonang model (modal bronze kettle gong)."
+  ]
+}

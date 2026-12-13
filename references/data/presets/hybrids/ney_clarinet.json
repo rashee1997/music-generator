@@ -1,0 +1,32 @@
+{
+  "name": "ney_clarinet",
+  "character": "A clarinet with the breathy edge of a ney: the recorded VSCO clarinet's warm reed body under the modelled ney's airy, rim-blown tone, for a melody voice between Western and Middle Eastern wind.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    60,
+    90
+  ],
+  "layers": [
+    {
+      "name": "reed",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "clarinet",
+      "gain_db": 0.0,
+      "why": "a recorded clarinet with its hall, for the warm sustained body"
+    },
+    {
+      "name": "air",
+      "source": "model",
+      "instrument": "ney",
+      "gain_db": -7.0,
+      "hpf_hz": 400.0,
+      "why": "the modelled rim-blown reed flute's breath and edge across the whole note"
+    }
+  ],
+  "sources": [
+    "VSCO 2 CE (CC0) clarinet, Versilian Studios.",
+    "The shipped ney model (rim-blown end flute)."
+  ]
+}
