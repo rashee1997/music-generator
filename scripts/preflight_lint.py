@@ -442,6 +442,28 @@ def placement_rows(score, lookup):
              'Move one 25 deg or more in azimuth or 15 deg in height')]
 
 
+def object_rows(score, lookup):
+    """FAIL for a track (or its preset) whose `spatial.object` block the ADM export would refuse: an unknown key,
+    a value out of range or the wrong type (`scripts/spatial_engine/objects.py`). No row when no part declares one."""
+    from spatial_engine import objects
+    seen, bad = 0, []
+    for t in score.get('tracks') or []:
+        sp = t.get('spatial')
+        if not sp:
+            kind, name = _kind_name(t)
+            sp = (_preset(lookup, kind, name) or {}).get('spatial')
+        if not isinstance(sp, dict) or sp.get('object') is None:
+            continue
+        seen += 1
+        bad += [f'"{t.get("name", "?")}": {p}' for p in objects.problems(sp['object'])]
+    if not seen:
+        return []
+    if bad:
+        return [('FAIL', 'preflight.object', f'{len(bad)} problem(s) in spatial.object, e.g. {bad[0]}. '
+                 'The ADM export stops on these; fix the value or remove the key')]
+    return [('PASS', 'preflight.object', f'{seen} part(s) declare a valid spatial.object block')]
+
+
 def _shared_seconds(sa, sb):
     total, j = 0.0, 0
     for a0, a1 in sa:
@@ -737,6 +759,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += unison_rows(score)
     rows += figure_level_rows(score)
     rows += placement_rows(score, lookup)
+    rows += object_rows(score, lookup)
     rows += clock_rows(score)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)

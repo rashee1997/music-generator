@@ -141,6 +141,7 @@ COVERAGE['imm.kinematics'] = ('score', 'the trajectories are in the presets and 
 
 PREFLIGHT_ROWS = (
     'preflight.range', 'preflight.sfx_length', 'preflight.fx', 'preflight.section_edge', 'preflight.unison', 'preflight.figure_level', 'preflight.placement',
+    'preflight.object',
     'preflight.stem_level', 'preflight.arc', 'preflight.tempo', 'preflight.roughness', 'preflight.roughness_partials', 'preflight.master_highpass',
     'preflight.performance_features',
     'probe.silent', 'probe.clip', 'probe.start', 'probe.tail', 'probe.dc',

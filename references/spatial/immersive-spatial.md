@@ -180,6 +180,11 @@ ADM routing and metadata (what the file actually contains):
 | reverb return, when the mix produced one | two extra channels | a `room return` stereo bed on the 0+2+0 common definition (AP_00010002, referenced, not redefined) |
 | no reverb return | no bed channels | no bed object |
 
+**Object size, spread and importance** (`spatial.object`, optional, on a track or its preset): `importance` (0..10),
+`width_deg`, `height_deg`, `depth`, `diffuse`, `divergence` and `divergence_range_deg` become the BS.2076-3 block
+elements of that track's objects, written only when declared (`scripts/spatial_engine/objects.py` has the table and
+the checks; `preflight.object` names a bad value). This engine's own renders do not act on them yet.
+
 A moving object (trajectory `line`/`keyframes`/`sway`, anchored the same way `hoa` anchors it) gets `audioBlockFormat`
 blocks whose stride adapts to the trajectory's fastest angular speed: at least every 0.1 s, at most 200 blocks per
 second, and no step above about 2 deg (the largest step is reported in the delivery report). Blocks are positioned
