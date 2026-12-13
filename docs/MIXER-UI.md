@@ -44,7 +44,7 @@ Top bar:
 
 - **Project / Score** selects which project and which score to mix. The score whose parts match the rendered stems is chosen first; otherwise the one with the most notes.
 - **Play / Stop / transport** — play, pause, scrub. Shows bar.beat.sixteenth, time, BPM, meter, key.
-- **Workspaces** (Mix / Arrange / Console) — switch the layout.
+- **Workspaces** (Mix / Arrange / Console / Timeline / Film, Alt+1..5) — switch the layout.
 - **Panels** (Stage ▣ / Issues ⚠ / Dock ▤ / Inspector ◧) — show/hide.
 - **Undo / Redo**, **A/B** compare (your changes A vs saved mix B), **Master** settings, **Save** (writes edits into the project's presets and score), **Render** (runs `pipeline.py`).
 
@@ -55,6 +55,15 @@ Main area:
 - **Timeline** — parts over time.
 - **Dock** — tabs: Editor (notes of the selected part, or clips for a recorded part), Mixer (channel strips with live meters), Spectrum (live spectrum of master + selected part), Design (instrument designer).
 - **Inspector (strip)** — part/master settings.
+
+## Film workspace
+
+For a cue scored against picture (`scripts/video_score.py --video <file> --project <cue>`). Choose **Film** in the Layout menu (Alt+5).
+
+- **Picture** (top) — the cue's picture, played from a low-res all-intra proxy that **Prepare picture** makes once with ffmpeg into `analysis/picture/`. The audio is the clock: the picture follows it (rate nudged up to 2% within a frame, seeked past a frame). Paused, the frame on screen is an exact still cut from the original. Timecode counts from `film.json` `timecode_start` (or the file's own timecode tag); 29.97 and 59.94 use drop-frame when the start timecode has `;`. **offset** moves the picture on the timeline in frames (kept per project in the browser). `,` and `.` step one frame. **Sync check** flashes every kept cut; **Streamers** draws a 2 s streamer and a punch for each hit. The video.* gate rows are listed under the picture.
+- **Picture tab** (bottom panel) — the film's lanes on the timeline's time axis: timecode ruler, filmstrip, cuts, scenes and no-music windows, motion, speech with the guide sound's level, hits with their class window (a hit drawn red sits outside its window).
+- **Cut review** (Picture tab toolbar) — the scdet candidates from the probe, a score slider for sensitivity, keep or drop, a one-frame nudge, a cut at the playhead, before and after stills of the selected cut, then **Save cut list**, which writes `spotting/cutlist.json` (the film's, for a cue under `cues/`) with provenance. The probe's own candidate list is not changed.
+- Needs ffmpeg and ffprobe on the PATH.
 
 Menu (⋯):
 
@@ -92,6 +101,7 @@ Key endpoints:
 - `GET /api/fx-library` — effect library + shipped chain presets.
 - `POST /api/project/<id>/upload?name=&role=&start=&source=&licence=` — add a recorded part (raw audio body).
 - `GET /api/project/<p>/design/catalog` — what an instrument design can be made of.
+- `GET /api/project/<p>/picture` — the Film workspace's picture facts; `POST .../picture/prepare` makes the proxy, filmstrip and guide envelope; `GET .../picture/proxy.mp4` (Range requests served), `.../picture/filmstrip.jpg`, `.../picture/frame?n=` (an exact still); `POST .../picture/cuts {cuts, threshold?}` writes the reviewed cut list.
 
 ## Notes
 

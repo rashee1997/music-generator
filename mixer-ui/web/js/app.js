@@ -29,6 +29,8 @@ import { createStage } from './stage.js';
 import { createStageFullscreen } from './stagefs.js';
 import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
+import { createFilm } from './film.js';
+import { createPictureLanes } from './picturelanes.js';
 import { createMetronome } from './metronome.js';
 import { createWorkspace } from './workspace.js';
 
@@ -60,6 +62,7 @@ const audio = new AudioEngine();
 audio.onNotice = (m) => toast(m, true);
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
+let film = null, lanes = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
 
 // ------------------------------------------------------------------------------------------------ values
 function original(t) {
@@ -641,6 +644,7 @@ async function openProject(pid, score) {
     drawSpeakers(); stage.setFocus(null); st.hover = null;
     refreshMotion(true);
     timeline.fit();
+    if (film && pid !== prevPid) film.load(pid);   // the picture: its own fetch, the mix does not wait for it
     computeMess(); select(null); updateBar();
     $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${rigLayout() ? ` · on ${rigLayout().label} (${rigLayout().name})` : ''}`;
     const sc = $('score'), list = S.scores || [];
@@ -926,6 +930,7 @@ function showDock(tab) {
   if (tab === 'mixer' && mixerView) mixerView.build();
   if (tab === 'editor' && editor) requestAnimationFrame(() => editor.draw());
   if (fxPanel) { if (tab === 'fx' && st.S) fxPanel.show(); else fxPanel.hide(); }
+  if (tab === 'picture' && lanes) requestAnimationFrame(() => lanes.draw());
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
@@ -1070,6 +1075,8 @@ function tick() {
     if (audio.playing || nowMs - (tick.motionAt || 0) > 32) { tick.motionAt = nowMs; refreshMotion(); }
     tickTransport(); if (editor && view.dock && view.tab === 'editor') editor.draw();
   }
+  if (film && view.film) film.sync(t, audio.playing);
+  if (lanes && view.dock && view.tab === 'picture') lanes.setTime(t);
   if (audio.playing) tick.activeUntil = nowMs + 1200;
   if (st.S && (audio.playing || nowMs < (tick.activeUntil || 0)) && nowMs - (tick.meterAt || 0) > 32) {
     tick.meterAt = nowMs;
@@ -1181,8 +1188,18 @@ async function main() {
       if (patch.distance !== undefined) edit(tr, { spatial: Object.assign({}, valuesOf(tr).spatial, { distance: patch.distance }) }, { rebuild: true });
     },
   });
+  // the Film workspace (film.js, picturelanes.js): the picture is slaved to the heard time; the lanes share the
+  // timeline's axis (onView) and seek through it
+  const filmCb = { time: () => viewPos(), seek: (t) => scrubTo(t), toast, offset: () => (film ? film.offset : 0) };
+  lanes = createPictureLanes($('dock-picture'), api, filmCb);
+  film = createFilm($('filmwrap'), api, Object.assign({}, filmCb, {
+    cuts: () => lanes.cuts(),
+    onPicture: (p) => lanes.setPicture(p, st.pid),
+    onOffset: () => lanes.draw(),
+  }));
   timeline = createTimeline($('timeline'), {
     onSeek: (t, o) => scrubTo(t, o),
+    onView: (v, gut) => lanes && lanes.onView(v, gut),
     clock: () => clock,
     notesOf: (t) => notesSec(t),
     isEdited: (t) => isEdited(t),
@@ -1498,6 +1515,7 @@ async function main() {
     else if (e.key === 's' && t) toggleSolo(t);
     else if (e.key === 'b') $('ab').click();
     else if (e.key === 'f' && stagefs) stagefs.toggle();
+    else if ((e.key === ',' || e.key === '.') && film && view.film) film.step(e.key === ',' ? -1 : 1);
     else if (e.key === '[' && st.fix) hearFix('before');
     else if (e.key === ']' && st.fix) hearFix('after');
   });

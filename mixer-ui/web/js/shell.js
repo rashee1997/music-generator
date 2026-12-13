@@ -10,12 +10,14 @@ export function createShell(ws, onLayout) {
   // here from that, so whatever the screen, every panel fits inside the viewport and scrolls inside itself.
   const clampF = (x, lo, hi) => Math.max(lo, Math.min(hi, Number(x) || 0));
   function layout() {
-    const m = document.querySelector('main'), top = [view.stage && 'stage', view.issues && 'issues'].filter(Boolean);
-    $('stagewrap').hidden = !view.stage; $('issues').hidden = !view.issues; $('strip').hidden = !view.strip; $('dock').hidden = !view.dock;
+    const m = document.querySelector('main'), top = [view.stage && 'stage', view.film && 'film', view.issues && 'issues'].filter(Boolean);
+    $('stagewrap').hidden = !view.stage; $('filmwrap').hidden = !view.film; $('issues').hidden = !view.issues; $('strip').hidden = !view.strip; $('dock').hidden = !view.dock;
     const vw = window.innerWidth || 1400;
     const issW = Math.round(Math.max(200, Math.min(view.issuesW || 260, vw * 0.26)));
     const shpW = Math.round(Math.max(240, Math.min(view.stripW || 320, vw * 0.32)));
-    const left = top.length === 2 ? ['minmax(0, 1fr)', `${issW}px`] : ['minmax(0, 1fr)'], cols = [...left, ...(view.strip ? [`${shpW}px`] : [])];
+    // the top row's panels side by side: the problems list at its own width, the stage and the picture sharing the rest
+    const left = top.length ? top.map((k) => (k === 'issues' && top.length > 1 ? `${issW}px` : 'minmax(0, 1fr)')) : ['minmax(0, 1fr)'];
+    const cols = [...left, ...(view.strip ? [`${shpW}px`] : [])];
     const span = (a) => [...left.map(() => a), ...(view.strip ? ['strip'] : [])].join(' ');
     const topF = top.length ? clampF(view.topF, 0.2, 0.7) : 0, dockF = view.dock ? clampF(view.dockF, 0.2, 0.65) : 0;
     const timeF = Math.max(0.25, 1 - topF - dockF), areas = [], rows = [];

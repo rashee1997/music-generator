@@ -275,6 +275,8 @@ def probe(path, cfg, verbose=False):
                centre_mean=round(float(np.mean(frames['centre'])) if frames['centre'] else 0.0, 4),
                centre_range=[round(float(np.min(frames['centre'])), 4), round(float(np.max(frames['centre'])), 4)] if frames['centre'] else [0.0, 0.0],
                motion_mean=round(float(np.mean(frames['motion'])) if frames['motion'] else 0.0, 5),
+               # the whole frame-difference curve at analysis_fps, for the mixer's motion lane (a few floats a second)
+               motion_curve=[round(float(v), 5) for v in frames['motion']],
                frames_analysed=frames['frames'], analysis_fps=frames['fps'])
     if pcfg.get('keyframe_probe'):
         out['keyframes'] = keyframe_times(path)

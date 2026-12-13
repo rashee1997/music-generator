@@ -85,6 +85,14 @@ Routes
   POST /api/project/<p>/preset/check       {kind, name, preset}: presets.preset_problems as the project would merge it
   POST /api/project/<p>/preset/save        {kind, name, preset, from?}: presets/<kind>/<name>.json (gate and chem read-only)
   POST /api/project/<p>/preset/preview     {kind, name, preset, phrase?, room?, send?}: a WAV (header X-Expressive)
+  GET  /api/project/<p>/picture            the film picture for the Film workspace (film.py): source, timecode, cuts and
+                                              their scdet scores, shots, scenes, motion, speech, hits with class windows,
+                                              no-music windows, the video.* gate rows, what is prepared
+  POST /api/project/<p>/picture/prepare    {force?}: the proxy (all-intra), filmstrip and guide envelope into analysis/picture/
+  GET  /api/project/<p>/picture/proxy.mp4  the playback proxy (Range requests served, so the video element can seek);
+                                              also filmstrip.jpg and guide.wav (the film's own sound)
+  GET  /api/project/<p>/picture/frame?n=   frame n of the original as a JPEG (exact, cached)
+  POST /api/project/<p>/picture/cuts       {cuts: [s], threshold?}: the reviewed cuts into the spotting cut list
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -105,6 +113,7 @@ import ambience  # noqa: E402
 import compose_tools  # noqa: E402
 import designer  # noqa: E402
 import edits  # noqa: E402
+import film  # noqa: E402
 import fxpanel  # noqa: E402
 import gatepanel  # noqa: E402
 import jobs  # noqa: E402
@@ -127,6 +136,22 @@ HOSTS = {'127.0.0.1', 'localhost', '[::1]', '::1'}
 READ_ACTIONS = {'forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
                 'telemetry', 'versions', 'suggest', 'idioms', 'dawproject'}
 
+
+
+def byte_range(header, size):
+    """A `Range: bytes=...` header -> (first, last) inclusive, None (no range, or one this server does not serve:
+    several ranges, another unit) or 'unsatisfiable' (416)."""
+    m = re.fullmatch(r'\s*bytes\s*=\s*(\d*)\s*-\s*(\d*)\s*', header or '')
+    if not m or (not m.group(1) and not m.group(2)):
+        return None
+    if not m.group(1):                                   # bytes=-N: the last N bytes
+        n = int(m.group(2))
+        return (max(0, size - n), size - 1) if n > 0 and size > 0 else 'unsatisfiable'
+    first = int(m.group(1))
+    last = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+    if first >= size or last < first:
+        return 'unsatisfiable'
+    return first, last
 
 
 _ENGINE_STATUS = None
@@ -199,19 +224,37 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-cache')
             self._cors()
             return self.end_headers()
-        self.send_response(200)
+        # A video element seeks with Range requests; without them it can only play from the start. One range per
+        # request (what browsers send for media); If-Range with a stale ETag gets the whole file, as RFC 9110 says.
+        span = byte_range(self.headers.get('Range'), st.st_size)
+        if span is not None and self.headers.get('If-Range') not in (None, etag):
+            span = None
+        if span == 'unsatisfiable':
+            self.send_response(416)
+            self.send_header('Content-Range', f'bytes */{st.st_size}')
+            self.send_header('Content-Length', '0')
+            self._cors()
+            return self.end_headers()
+        first, last = span if span else (0, st.st_size - 1)
+        self.send_response(206 if span else 200)
         self.send_header('Content-Type', ctype)
-        self.send_header('Content-Length', str(st.st_size))
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Length', str(max(0, last - first + 1)))
+        if span:
+            self.send_header('Content-Range', f'bytes {first}-{last}/{st.st_size}')
         self.send_header('ETag', etag)
         self.send_header('Cache-Control', 'no-cache')
         self._cors()
         self.end_headers()
         with open(path, 'rb') as fh:
-            while True:
-                chunk = fh.read(1 << 20)
+            fh.seek(first)
+            left = last - first + 1
+            while left > 0:
+                chunk = fh.read(min(1 << 20, left))
                 if not chunk:
                     break
                 self.wfile.write(chunk)
+                left -= len(chunk)
 
     def _cors(self):
         o = self.headers.get('Origin')
@@ -365,6 +408,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, dict(version=common.project_version(projects.project_dir(parts[2]))))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'versions':
                 return self._send(200, jobs.list_versions(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'picture':
+                return self._send(200, film.picture(parts[2]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'picture':
+                if parts[4] == 'frame':
+                    return self._file(film.frame(parts[2], (q.get('n') or ['0'])[0]))
+                return self._file(film.media_path(parts[2], parts[4]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'gate':
                 return self._send(200, gatepanel.gate_report(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'hollywood-seating':
@@ -537,6 +586,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, jobs.tag_version(pid, body))
             if act == 'rollback':
                 return self._send(200, jobs.rollback_version(pid, body))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'picture':
+            if parts[4] == 'prepare':
+                return self._send(200, film.prepare(parts[2], body))
+            if parts[4] == 'cuts':
+                return self._send(200, film.save_cuts(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['soundbanks', 'assign']:
             return self._send(200, gatepanel.assign_instrument(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'compose':

@@ -1,5 +1,5 @@
 // workspace.js - which panels show and how big they are, as named layouts (the pattern of an image editor's
-// Window > Workspace menu): four built-in layouts, the user's own saved ones, "Save current as…", "Reset" and a
+// Window > Workspace menu): five built-in layouts, the user's own saved ones, "Save current as…", "Reset" and a
 // checkbox per panel. The timeline is the one panel that never hides. Sizes are fractions of the window, so a layout
 // fits any screen it is opened on; app.js layout() turns them into the grid.
 
@@ -14,9 +14,11 @@ export const PRESETS = [
     v: { stage: 0, issues: 0, strip: 1, dock: 1, tab: 'mixer', topF: 0.45, dockF: 0.5 } },
   { id: 'timeline', label: 'Timeline', hint: 'Only the timeline, for editing on a small screen',
     v: { stage: 0, issues: 0, strip: 0, dock: 0, tab: 'editor', topF: 0.45, dockF: 0.4 } },
+  { id: 'film', label: 'Film', hint: 'The picture over the timeline, the film\'s lanes and the cut review below',
+    v: { stage: 0, film: 1, issues: 0, strip: 0, dock: 1, tab: 'picture', topF: 0.45, dockF: 0.3 } },
 ];
-export const PANELS = [['stage', '3D stage'], ['issues', 'Problems'], ['dock', 'Bottom panel'], ['strip', 'Inspector']];
-const KEYS = ['stage', 'issues', 'strip', 'dock', 'tab', 'topF', 'dockF', 'stripW', 'issuesW'];
+export const PANELS = [['stage', '3D stage'], ['film', 'Picture'], ['issues', 'Problems'], ['dock', 'Bottom panel'], ['strip', 'Inspector']];
+const KEYS = ['stage', 'film', 'issues', 'strip', 'dock', 'tab', 'topF', 'dockF', 'stripW', 'issuesW'];
 const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch { return d; } };
 const pick = (v) => Object.fromEntries(KEYS.filter((k) => v[k] != null).map((k) => [k, v[k]]));
 
@@ -80,10 +82,10 @@ export function createWorkspace(menu, onApply) {
   return {
     get view() { return view; },
     apply, change,
-    // Alt+1..4 picks a built-in layout
+    // Alt+1..5 picks a built-in layout
     key(e) {
       if (!e.altKey || e.ctrlKey || e.metaKey) return false;
-      const i = '1234'.indexOf(e.key); if (i < 0) return false;
+      const i = '12345'.indexOf(e.key); if (i < 0) return false;
       e.preventDefault(); apply(PRESETS[i].id, false); return true;
     },
     setTab(tab) { view.tab = tab; store(); },
