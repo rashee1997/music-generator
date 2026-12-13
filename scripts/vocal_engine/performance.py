@@ -469,6 +469,14 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
         u = np.linspace(0.0, 1.0, k)
         off = float(TM['phrase_bend_ms']) * 1e-3 * np.cos(np.pi * u)
         off = off + float(TM['sigma_ms']) * 1e-3 * rng.standard_normal(k)
+        wander_ms = float(TM.get('wander_ms', 0.0))
+        if wander_ms > 0 and k > 2:      # correlated rubato: a slow AR(1) wander on top of the per-note jitter, so timing drifts and returns instead of twitching note to note
+            w = np.zeros(k); eps = rng.standard_normal(k); rho = 0.6
+            for j in range(k):
+                w[j] = eps[j] if j == 0 else rho * w[j - 1] + np.sqrt(1.0 - rho * rho) * eps[j]
+            w = w - w.mean()
+            off = off + wander_ms * 1e-3 * w
+            off = off - off[0]
         mw = np.array([_metric_weight(e['t'], beat_s, bpb) for e in notes], dtype=float)
         if beat_s:
             off = off + float(TM['metric_lag_ms']) * 1e-3 * (np.nan_to_num(mw, nan=0.0) - 0.5)
@@ -496,6 +504,17 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
         timing_ms = (np.asarray(s) - np.asarray(grid)) / sr * 1e3
     else:
         timing_ms = np.zeros(k)
+    # phrase-final lengthening (amt-gated, 0 = old render): the last note of each legato group is held a little
+    # longer, capped at the next onset (or the tail for the phrase's last group), so endings breathe instead of stopping dead.
+    fin_frac = float((PH.get('timing') or {}).get('final_lengthen_frac', 0.0)) if amt > 0 else 0.0
+    if fin_frac > 0:
+        min_gap = int(0.006 * sr)
+        for gi, grp in enumerate(groups):
+            li = grp[-1]
+            extra = int(fin_frac * (e_[li] - s[li]))
+            cap = (s[grp[0] + len(grp)] - min_gap) if gi + 1 < len(groups) else e_[li] + int(tail * sr)
+            if extra > 0:
+                e_[li] = min(e_[li] + extra, max(cap, e_[li]))
     n = max(e_) + int(tail * sr) + 1
     T = n / sr
     pos = np.arange(n) / max(n - 1, 1)
@@ -508,6 +527,9 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
         d = base[i + 1] - base[i]
         if connected[i]:
             ms = P['portamento_ms'] if arts[i + 1] == 'legato' else P['non_legato_ms']
+            if arts[i + 1] == 'legato':   # a wider leap glides longer: a semitone step and an octave take the same time today
+                ms = ms + float(P.get('portamento_interval_ms', 0.0)) * max(0.0, abs(d) / 100.0 - 2.0)
+                ms = min(ms, 300.0)
             w = int(min(ms * 1e-3 * sr, 0.8 * (e_[i] - s[i])))
             c = (s[i + 1] - ant) if e_[i] >= s[i + 1] else ((e_[i] + s[i + 1]) // 2 - ant)
             steps.append((c, w, d))
@@ -768,11 +790,32 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
     cal = step_curve(n, cals[0], [(c, w, cals[i + 1] - cals[i]) for i, (c, w, _) in enumerate(vsteps)])
     reg_cfg = voice.register_track(cfg, reg or (cfg['humming']['register'] if hum else None), f0)
     tilt = np.asarray(reg_cfg['tilt_hz'], dtype=float) * 2.0 ** (D['timbre_follow'] * (np.clip(level, 0, 1) - 0.5) * 2.0)
+    dip_db = float(D.get('presence_dip_db', 0.0))          # dynamic presence: loud moments darken instead of getting harsher; 0 = old render
+    if dip_db > 0:
+        d0 = float(D.get('presence_dip_start', 0.65))
+        frac = np.clip((np.clip(level, 0, 1) - d0) / max(1.0 - d0, 1e-3), 0.0, 1.0)
+        tilt = tilt * 10.0 ** (-dip_db * frac / 20.0)
     B = cfg['breathing']
     if breath_track is not None:
         br = breath_track
     else:
-        base_br = float(notes[0].get('breath', style.get('breath', cfg['source']['breathiness'])))
+        default_br = float(style.get('breath', cfg['source']['breathiness']))
+        per_note_br = np.array([float(e.get('breath', default_br)) for e in notes], dtype=float)
+        coup = float(cfg['source'].get('breath_level_coupling', 0.0)) if amt > 0 else 0.0
+        if coup > 0:      # softer notes are breathier, fuller notes clearer: breathiness follows the sung level, not a constant
+            per_note_br = per_note_br * np.clip(1.0 + coup * (0.65 - np.clip(lv, 0, 1)) / 0.65, 0.2, 3.0)
+        pend = float(cfg['source'].get('breath_phrase_end', 0.0)) if amt > 0 else 0.0
+        if pend > 0 and k:      # air escapes as the phrase runs out: the last group breathes more
+            per_note_br[groups[-1][0]:] *= (1.0 + pend)
+        if np.allclose(per_note_br, per_note_br[0]):
+            base_br = float(per_note_br[0])
+        else:           # per-note contour: hold each note's value, then smooth the joins so breathiness never steps
+            base_br = np.full(n, float(per_note_br[0]))
+            for i in range(k):
+                hi_i = s[i + 1] if i + 1 < k else n
+                base_br[s[i]:hi_i] = per_note_br[i]
+            _w = max(3, int(0.03 * sr)); _ker = np.hanning(_w); _ker = _ker / _ker.sum()
+            base_br = np.convolve(np.pad(base_br, (_w // 2,), mode='edge'), _ker, mode='valid')[:n]
         weights = None
         if amt > 0 and acc_db.any() and onsets:
             peak = max(float(np.abs(acc_db).max()), 1e-9)
@@ -889,7 +932,7 @@ def _place_consonants(sig, codes, cn, sr, rng, f0, s, e_, Fn, lv, n, notes, reg=
     out = []
     if not codes or not any(codes):
         return out
-    gain = 10.0 ** (float(cn.get('gain_db', 0.0)) / 20.0)
+    gain = 10.0 ** ((float(cn.get('gain_db', 0.0)) + float(cn.get('softness_db', 0.0))) / 20.0)   # softness_db: the gentle-delivery trim over every recipe
     for i, code in enumerate(codes):
         if not code:
             continue

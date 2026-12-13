@@ -80,6 +80,8 @@
     "open_quotient_scale": 1.0,
     "jitter_period_pct": 0.6,
     "jitter_shimmer_corr": 0.5,
+    "breath_level_coupling": 0.0,
+    "breath_phrase_end": 0.0,
     "register_ladder": [
       "chest",
       "modal",
@@ -338,6 +340,7 @@
     "connect_gap_s": 0.1,
     "phrase_gap_s": 0.35,
     "portamento_ms": 90.0,
+    "portamento_interval_ms": 0.0,
     "non_legato_ms": 25.0,
     "anticipation_ms": 25.0,
     "overshoot_cents": 10.0,
@@ -391,7 +394,9 @@
     "arc_peak": 0.6,
     "timbre_follow": 0.35,
     "level_scale": 1.0,
-    "pitch_compensation": 1.0
+    "pitch_compensation": 1.0,
+    "presence_dip_db": 0.0,
+    "presence_dip_start": 0.65
   },
   "breathing": {
     "capacity_s": 7.0,
@@ -450,6 +455,12 @@
     "closure_floor_db": -55.0,
     "buzz_tilt_hz": 1500.0,
     "tract_mix": 0.35,
+    "softness_db": 0.0,
+    "burst_gain": 1.0,
+    "aspiration_gain": 1.0,
+    "voiced_gain": 1.0,
+    "fricative_gain": 1.0,
+    "fricative_dur": 1.0,
     "inventory": {
       "p": {"type": "stop", "place_hz": 900.0, "band": [250.0, 2200.0], "vot_ms": 60.0, "burst_ms": 6.0, "closure_ms": 45.0, "voiced": false},
       "t": {"type": "stop", "place_hz": 4000.0, "band": [2200.0, 7000.0], "vot_ms": 70.0, "burst_ms": 5.0, "closure_ms": 45.0, "voiced": false},
@@ -822,7 +833,9 @@
       "metric_lag_ms": 10.0,
       "short_note_s": 0.35,
       "short_note_rush_ms": 4.0,
-      "clamp_frac": 0.45
+      "clamp_frac": 0.45,
+      "wander_ms": 0.0,
+      "final_lengthen_frac": 0.0
     },
     "pitch": {
       "stress_cents": 3.5,
@@ -1252,7 +1265,63 @@
       0,
       300
     ],
-    "phrasing.formants.diphthong_ms": [
+        "consonants.softness_db": [
+      -24,
+      0
+    ],
+    "consonants.burst_gain": [
+      0.05,
+      2
+    ],
+    "consonants.aspiration_gain": [
+      0.05,
+      2
+    ],
+    "consonants.voiced_gain": [
+      0.05,
+      2
+    ],
+    "consonants.fricative_gain": [
+      0.05,
+      2
+    ],
+    "consonants.fricative_dur": [
+      0.3,
+      2
+    ],
+    "dynamics.presence_dip_db": [
+      0,
+      12
+    ],
+    "dynamics.presence_dip_start": [
+      0.3,
+      0.95
+    ],
+    "source.breath_level_coupling": [
+      0,
+      2
+    ],
+    "source.breath_phrase_end": [
+      0,
+      2
+    ],
+    "performance.portamento_interval_ms": [
+      0,
+      60
+    ],
+    "phrasing.timing.wander_ms": [
+      0,
+      60
+    ],
+    "phrasing.timing.final_lengthen_frac": [
+      0,
+      0.6
+    ],
+    "articulation.onset_scoop_cents": [
+      0,
+      80
+    ],
+"phrasing.formants.diphthong_ms": [
       30,
       600
     ],

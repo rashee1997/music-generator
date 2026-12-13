@@ -2,7 +2,8 @@
   "_about": "Expression profile 'gentle': partial override of defaults.json (design choice, not tuned by ear). Edit freely; blend with expression_intensity.",
   "articulation": {
     "attack_ms": 260,
-    "release_ms": 320
+    "release_ms": 320,
+    "onset_scoop_cents": 10
   },
   "vibrato": {
     "depth_cents": 12,
@@ -11,11 +12,31 @@
   },
   "performance": {
     "portamento_ms": 120,
-    "jitter_cents": 2.0
+    "jitter_cents": 2.0,
+    "portamento_interval_ms": 8
   },
   "dynamics": {
     "phrase_arc_db": 1.5,
     "flutter": 0.02,
-    "level_scale": 0.8
+    "level_scale": 0.8,
+    "presence_dip_db": 1.8,
+    "presence_dip_start": 0.62
+  },
+  "consonants": {
+    "softness_db": -4.0,
+    "burst_gain": 0.7,
+    "aspiration_gain": 0.8,
+    "fricative_gain": 0.85,
+    "fricative_dur": 0.9
+  },
+  "source": {
+    "breath_level_coupling": 0.6,
+    "breath_phrase_end": 0.3
+  },
+  "phrasing": {
+    "timing": {
+      "wander_ms": 4.0,
+      "final_lengthen_frac": 0.08
+    }
   }
 }

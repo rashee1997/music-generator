@@ -15,15 +15,31 @@
     "portamento_ms": 160,
     "overshoot_cents": 6,
     "settle_ms": 140,
-    "end_sag_cents": 14.0
+    "end_sag_cents": 14.0,
+    "portamento_interval_ms": 8
   },
   "dynamics": {
     "phrase_arc_db": 1.5,
     "arc_peak": 0.45,
     "timbre_follow": 0.2,
-    "level_scale": 0.75
+    "level_scale": 0.75,
+    "presence_dip_db": 1.5,
+    "presence_dip_start": 0.65
   },
   "source": {
-    "breathiness": 0.05
+    "breathiness": 0.05,
+    "breath_level_coupling": 0.5,
+    "breath_phrase_end": 0.35
+  },
+  "consonants": {
+    "softness_db": -3.0,
+    "burst_gain": 0.8,
+    "aspiration_gain": 0.85
+  },
+  "phrasing": {
+    "timing": {
+      "wander_ms": 5.0,
+      "final_lengthen_frac": 0.15
+    }
   }
 }

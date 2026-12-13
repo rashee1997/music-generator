@@ -50,8 +50,11 @@ def pressure_curve(n, sr, B):
 
 def aspiration_track(n, sr, base, B, onsets, weights=None):
     """Per-sample breathiness: base, rising with exhaustion, plus an aspirated puff at each onset (sample indices).
+    `base` may be a scalar or a per-sample (n,) contour (per-note breathiness, built by performance.py): the
+    exhaustion rise multiplies either form identically.
     `weights` (optional, one per onset) scales each puff: an accented note starts with a little more air."""
-    br = base * (1.0 + (B['exhaust_breath'] - 1.0) * _exhaustion(n, sr, B) ** 2) * np.ones(n)
+    base_arr = np.broadcast_to(np.asarray(base, dtype=float), (n,))
+    br = base_arr * (1.0 + (B['exhaust_breath'] - 1.0) * _exhaustion(n, sr, B) ** 2)
     tau = max(B['aspirate_attack_ms'] * 1e-3, 1e-3)
     for j, o in enumerate(onsets):
         o = int(o)

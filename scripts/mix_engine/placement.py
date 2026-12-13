@@ -84,7 +84,9 @@ def _use_head_set(imm):
 
 def _head_set(name):
     """Resolve a mix preset's `immersive.hrtf.dataset` to a file path (None = the bundled set). A bare name looks in
-    every project's presets/hrtf/ for <name>.sofa or <name>.mat; a path is used as given."""
+    every project's presets/hrtf/ for <name>.sofa or <name>.mat, then in the skill's shared store
+    <skill>/libs/hrtf/ (scripts/hrtf_libs.py downloads measured-human sets there on demand; the folder is
+    gitignored, so no dataset binary is committed and no project folder is needed); a path is used as given."""
     if not name or name.lower() in ('fabian', 'default', 'bundled'):
         return None
     if os.path.exists(name):
@@ -94,8 +96,14 @@ def _head_set(name):
             p = os.path.join(os.path.dirname(root), 'presets', 'hrtf', name + ext)
             if os.path.exists(p):
                 return p
-    raise FileNotFoundError(f'no presets/hrtf/{name}.sofa or .mat in any project; '
-                            f'put the listener\'s set there or give a path')
+    skill_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    for ext in ('.sofa', '.mat'):
+        p = os.path.join(skill_root, 'libs', 'hrtf', name + ext)
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError(f'no presets/hrtf/{name}.sofa or .mat in any project and no libs/hrtf/{name}.sofa '
+                            f'in the skill; put the listener\'s set in a project presets/hrtf/, fetch one with '
+                            f'`python scripts/hrtf_libs.py get <subject>`, or give a path')
 
 
 def default_spec(tr):

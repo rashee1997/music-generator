@@ -246,6 +246,37 @@ def check(pid, body):
     return dict(problems=probs, rules=rules)
 
 
+# a note's own performance keys, as written in a score or sent by the Vocal designer: the humanizer passes them
+# through (scripts/humanize_engine/track.py) and the vocal engine reads syl/consonant/vowel/breath/art per note.
+_AUDITION_EXTRA_STR = ('syl', 'consonant', 'vowel', 'style', 'art', 'lyric')
+_AUDITION_EXTRA_NUM = ('breath', 'attack', 'release', 'vib_cents', 'vib_hz', 'vib_delay', 'formant_scale', 'spread_cents')
+_AUDITION_EXTRA_ANY = ('formants', 'bandwidths')
+
+
+def _audition_note(t, d, pitch, v, extra, raw):
+    """One audition note dict, with its performance extras validated loudly: a syllable the engine cannot sing,
+    or a key it would silently drop, is an error here, not a quieter render. Unknown keys raise."""
+    note = dict(t=float(t), d=float(d), p=int(pitch), v=float(v))
+    if not isinstance(extra, dict):
+        raise ValueError(f'bad audition note extras in {raw}')
+    for k, val in extra.items():
+        if k in _AUDITION_EXTRA_STR:
+            if not isinstance(val, str) or not val:
+                raise ValueError(f'audition note key {k!r} must be a non-empty string in {raw}')
+        elif k in _AUDITION_EXTRA_NUM:
+            if not isinstance(val, (int, float)) or isinstance(val, bool):
+                raise ValueError(f'audition note key {k!r} must be a number in {raw}')
+            val = float(val)
+        elif k in _AUDITION_EXTRA_ANY:
+            if not isinstance(val, (list, str)):
+                raise ValueError(f'audition note key {k!r} must be a list or vowel name in {raw}')
+        else:
+            raise ValueError(f'unknown audition note key {k!r} in {raw}; allowed: '
+                             f'{sorted(_AUDITION_EXTRA_STR + _AUDITION_EXTRA_NUM + _AUDITION_EXTRA_ANY)}')
+        note[k] = val
+    return note
+
+
 def audition(pid, body, want_meta=False):
     """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?, solo?} -> WAV bytes of the engine's render.
 
@@ -279,10 +310,18 @@ def audition(pid, body, want_meta=False):
         raise ValueError(f'an audition plays 1 to {MAX_NOTES} notes')
     notes = []
     for n in raw:
-        t, d, pitch, v = (float(x) for x in n[:4])
+        extra = {}
+        if isinstance(n, dict):            # {t, d, p, v, ...extras}: the extras ride along for the vocal engine
+            core = {k: n.get(k) for k in ('t', 'd', 'p', 'v')}
+            extra = {k: n[k] for k in n if k not in core}
+            t, d, pitch, v = (float(core[k]) for k in ('t', 'd', 'p', 'v'))
+        else:                               # [t, d, pitch, vel, extras?]: a 5th element carries the note's own keys
+            t, d, pitch, v = (float(x) for x in n[:4])
+            if len(n) > 4 and isinstance(n[4], dict):
+                extra = dict(n[4])
         if not (0 <= t and 0 < d and 0 <= pitch <= 127 and 0 < v <= 1):
             raise ValueError(f'bad audition note {n}')
-        notes.append(dict(t=t, d=d, p=int(pitch), v=v))
+        notes.append(_audition_note(t, d, pitch, v, extra, n))
     if max(n['t'] + n['d'] for n in notes) * 60.0 / bpm > MAX_SECONDS:
         raise ValueError(f'an audition is at most {MAX_SECONDS:.0f} s')
     p_aud = json.loads(json.dumps(p))

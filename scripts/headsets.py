@@ -56,9 +56,21 @@ def _project_sets():
     return out
 
 
+def _skill_sets():
+    """{name: path} of every `<skill>/libs/hrtf/*.sofa|*.mat`: the shared on-demand store hrtf_libs.py fills
+    (gitignored, no dataset binary committed). A project set of the same name shadows the skill one."""
+    out = {}
+    skill_root = os.path.dirname(HERE)
+    for path in sorted(glob.glob(os.path.join(skill_root, 'libs', 'hrtf', '*.*'))):
+        if os.path.splitext(path)[1].lower() in ('.sofa', '.mat'):
+            out[os.path.splitext(os.path.basename(path))[0]] = path
+    return out
+
+
 def sets():
-    """{name: path or None} with the bundled set under its own names and each project's sets after it."""
+    """{name: path or None} with the bundled set under its own names, each project's sets, then the skill store's."""
     out = {name: None for name in BUNDLED}
+    out.update(_skill_sets())
     out.update(_project_sets())
     return out
 
@@ -176,7 +188,8 @@ def main(argv=None):
             path = known[name] or '(bundled, scripts/spatial_hrtf/data/HRIRs)'
             print(f'{name:24s} {path}')
         print('\npick one with "immersive.hrtf.dataset": "<name>" in the piece\'s mix preset '
-              '(a bare name resolves to <project>/presets/hrtf/<name>.sofa|.mat).')
+              '(a bare name resolves to <project>/presets/hrtf/<name>.sofa|.mat, then <skill>/libs/hrtf/; '
+              'fetch a measured-human set with `python scripts/hrtf_libs.py get <subject>`).')
         return 0
     try:
         info = measure(args.name, with_decoder=args.decoder)

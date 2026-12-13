@@ -162,7 +162,7 @@ export function createVocalDesigner(cb) {
     }
     learn.mapped.clear();
     (P.macros || []).forEach((m, i) => (m.targets || []).forEach((t) => learn.mapped.set(t.path, i)));
-    const phSel = h('select', { title: 'What the audition sings' }, ...[['line', 'A sung line'], ['one', 'One long note'], ['swell', 'A swell pp → ff (the sections enter)'], ['chord', 'A held chord'], ['range', 'Across the register'], ['part', 'The selected part, from the playhead']].map(([v, t]) => h('option', { value: v }, t)));
+    const phSel = h('select', { title: 'What the audition sings' }, ...[['line', 'A sung line'], ['softline', 'A soft, breathy line'], ['syllables', 'Syllables (consonants)'], ['one', 'One long note'], ['swell', 'A swell pp → ff (the sections enter)'], ['chord', 'A held chord'], ['range', 'Across the register'], ['part', 'The selected part, from the playhead']].map(([v, t]) => h('option', { value: v }, t)));
     phSel.value = phrase; phSel.addEventListener('change', () => { phrase = phSel.value; });
     const hearBar = h('div', { class: 'rd-hear vd-hear' }, h('b', {}, 'Hear'), phSel, singBtn, info, h('span', { class: 'grow' }), statusBox);
     mid.replaceChildren(note ? h('div', { class: 'ds-note' }, note) : '', hearBar, h('div', { class: 'vd-audrow', hidden: !lastBuf }, aud, readout),
@@ -497,6 +497,8 @@ export function createVocalDesigner(cb) {
     if (phrase === 'swell') return [0, 1, 2, 3, 4, 5].map((i) => [i * 1.5, 1.4, p, 0.15 + i * 0.16]);
     if (phrase === 'chord') return [0, 4, 7, 12].map((d) => [0, 4, Math.min(hi, p + d), 0.65]);
     if (phrase === 'range') return [0, 1, 2, 3, 4].map((i) => [i * 1.2, 1.1, Math.round(lo + (hi - lo) * i / 4), 0.7]);
+    if (phrase === 'softline') return [[0, 1.2, p, 0.38, { syl: 'la', breath: 0.12 }], [1.2, 0.8, p + 2, 0.44, { syl: 'ma', breath: 0.14 }], [2, 1.4, p, 0.4, { syl: 'sha', breath: 0.18 }], [3.4, 2, p - 2, 0.34, { syl: 'la', breath: 0.22 }]];
+    if (phrase === 'syllables') return [['la', 0], ['sha', 2], ['ta', 4], ['ma', 7], ['sa', 4], ['ka', 2], ['da', 0]].map(([syl, d], i) => [i * 1.1, 0.9, Math.min(hi, p + d), 0.6, { syl }]);
     return [[0, 1, p, 0.6], [1, 0.5, p + 2, 0.65], [1.5, 0.5, p + 4, 0.7], [2, 1.5, p + 7, 0.8], [3.5, 0.5, p + 5, 0.7], [4, 2, p + 4, 0.65]];
   }
   function syncBtn() {

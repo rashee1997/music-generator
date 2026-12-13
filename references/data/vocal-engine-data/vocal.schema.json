@@ -157,6 +157,18 @@
           "minimum": 0,
           "maximum": 0.5
         },
+        "breath_level_coupling": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "how strongly per-note breathiness follows the sung level: soft notes breathier, full notes clearer (0 = constant breathiness)."
+        },
+        "breath_phrase_end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "extra breathiness fraction on the last legato group (air escaping as the phrase ends); 0 = constant."
+        },
         "aspiration_pulse_depth": {
           "type": "number",
           "minimum": 0,
@@ -331,7 +343,10 @@
           "type": "number"
         },
         "onset_scoop_cents": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 80,
+          "description": "pitch scoop at the start of an unconnected note, in cents (singers approach pitch from below); shipped default 0, 8-25 reads natural, 40+ is a deliberate sob."
         },
         "onset_scoop_ms": {
           "type": "number"
@@ -362,6 +377,12 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1000
+        },
+        "portamento_interval_ms": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "extra glide time, ms per semitone of interval beyond 2 semitones (0 = the same portamento_ms for every leap, as shipped)."
         },
         "non_legato_ms": {
           "type": "number",
@@ -490,6 +511,18 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "presence_dip_db": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 12,
+          "description": "dynamic presence: as the sung level passes presence_dip_start, the source tilt corner is pulled down by up to this many dB, so loud moments darken instead of turning harsher. 0 = off."
+        },
+        "presence_dip_start": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 0.95,
+          "description": "sung level (0..1) above which presence_dip_db engages."
         },
         "level_scale": {
           "type": "number",
@@ -638,6 +671,12 @@
         "codas": {"type": "boolean"},
         "min_note_s": {"type": "number"},
         "gain_db": {"type": "number", "minimum": -40, "maximum": 0},
+        "softness_db": {"type": "number", "minimum": -24, "maximum": 0, "description": "extra gentle-delivery trim (dB) over every consonant recipe, on top of gain_db; 0 = unsoftened. -3..-8 dB reads intimate without losing the consonant."},
+        "burst_gain": {"type": "number", "minimum": 0.05, "maximum": 2, "description": "stop-burst level multiplier (1.0 = shipped recipe); <1 softens the click of /t,d,k,g/."},
+        "aspiration_gain": {"type": "number", "minimum": 0.05, "maximum": 2, "description": "voice-onset aspiration multiplier after a stop; <1 takes the hiss off the release."},
+        "voiced_gain": {"type": "number", "minimum": 0.05, "maximum": 2, "description": "voiced-consonant buzz level multiplier (/z,v,g/ murmur)."},
+        "fricative_gain": {"type": "number", "minimum": 0.05, "maximum": 2, "description": "fricative level multiplier (/s,sh,f,h/); <1 keeps the sibilance from dominating a soft line."},
+        "fricative_dur": {"type": "number", "minimum": 0.3, "maximum": 2, "description": "fricative duration scale; <1 shortens sibilants so a soft phrase does not drag on s."},
         "closure_floor_db": {"type": "number"},
         "inventory": {"type": "object", "description": "code -> {type: stop|fricative|nasal|liquid|trill, band, vot_ms, dur_ms, ...}"}
       },
@@ -686,7 +725,17 @@
           "type": "object"
         },
         "timing": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+          "wander_ms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "correlated rubato: sigma (ms) of a slow AR(1) timing wander added to the per-note jitter - timing drifts and returns instead of twitching note to note. 0 = iid jitter only."
+          },
+          "final_lengthen_frac": {"type": "number", "minimum": 0, "maximum": 0.6, "description": "phrase-final lengthening: the last note of each legato group is held this fraction longer (capped at the next onset). 0 = square endings."}
+          }
         },
         "pitch": {
           "type": "object"

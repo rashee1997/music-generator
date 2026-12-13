@@ -87,6 +87,15 @@ def _resonate(x, formants, bandwidths, sr):
     return tract.bank(x, list(formants[:k]), list(bandwidths[:k]), gains, sr)
 
 
+def _soft(cn, key, row=None):
+    """A softness gain: per-recipe row (`<key>_db`, so `fricative_gain` reads `fricative_gain_db`) or the section
+    (`<stem>_gain`); 1.0 = the old render. Data, never code: a preset that wants gentle consonants turns these down
+    (references/instruments-and-vocals/vocal-engine.md §5c)."""
+    if row is not None and row.get(f'{key}_db') is not None:
+        return 10.0 ** (float(row[f'{key}_db']) / 20.0)
+    return float((cn or {}).get(key, 1.0)) if cn else 1.0
+
+
 def _stop(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
     nc = max(int(float(row.get('closure_ms', 40.0)) * 1e-3 * sr), 8)
     nb = max(int(float(row.get('burst_ms', 6.0)) * 1e-3 * sr), 6)
@@ -100,23 +109,24 @@ def _stop(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
     burst = _bp(rng.standard_normal(nb), sr, band[0], band[1])
     burst = burst * np.exp(-np.arange(nb) / max(0.35 * nb, 1.0))
     burst = _tract_colour(burst, vowel, cn, sr)
-    burst = burst / (rms(burst) + 1e-12)
+    burst = burst / (rms(burst) + 1e-12) * _soft(cn, 'burst_gain', row)
     # voice-onset time: aspiration between the release and the voicing, falling into the note
     asp = _bp(rng.standard_normal(nv), sr, 220.0, min(band[1] * 1.1, 0.45 * sr))
     asp = asp * np.exp(-np.arange(nv) / max(0.55 * nv, 1.0)) * _env(nv, 2.0, 8.0, sr)
     asp = _tract_colour(asp, vowel, cn, sr)
-    asp = 0.35 * asp / (rms(asp) + 1e-12)
+    asp = 0.35 * _soft(cn, 'aspiration_gain', row) * asp / (rms(asp) + 1e-12)
     voiced = np.zeros(nb + nv)
     if row.get('voiced'):
         voiced = 0.35 * _resonate(_buzz(nb + nv, sr, f0, rng, cn, reg, model), vowel or [500.0, 1500.0, 2500.0],
                                   [90.0, 120.0, 200.0], sr)
-        voiced = voiced / (rms(voiced) + 1e-12) * 0.6
+        voiced = voiced / (rms(voiced) + 1e-12) * 0.6 * _soft(cn, 'voiced_gain', row)
     tail = np.concatenate([burst, asp]) + voiced
     return np.concatenate([closure, tail]), dict(vot_ms=vot)
 
 
 def _fricative(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
-    n = max(int(float(row.get('dur_ms', 110.0)) * 1e-3 * sr), 8)
+    scale = float((cn or {}).get('fricative_dur', 1.0)) if cn else 1.0
+    n = max(int(float(row.get('dur_ms', 110.0)) * scale * 1e-3 * sr), 8)
     w = rng.standard_normal(n)
     band = row['band']
     if row.get('tract_shape') and vowel is not None:
@@ -128,7 +138,7 @@ def _fricative(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
             y = y + 10.0 ** (tilt / 20.0) * _lp(y, sr, band[0])
         y = _tract_colour(y, vowel, cn, sr)
     y = y * _env(n, 15.0, 25.0, sr)
-    return y / (rms(y) + 1e-12), dict(vot_ms=None)
+    return y / (rms(y) + 1e-12) * _soft(cn, 'fricative_gain', row), dict(vot_ms=None)
 
 
 def _nasal(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):

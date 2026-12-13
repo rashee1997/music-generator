@@ -86,7 +86,8 @@ structure works as designed, not that it sounds like a person humming.
 
 ## 5. Phrase performance (`performance.*`, `vibrato.*`, `articulation.*`)
 
-- **Connected vs detached.** Notes closer than `connect_gap_s` (0.10 s) are joined: pitch glides over `portamento_ms`, starting
+- **Connected vs detached.** Notes closer than `connect_gap_s` (0.10 s) are joined: pitch glides over `portamento_ms`
+  (`+ portamento_interval_ms` per semitone beyond 2 st when a preset sets it, §5c), starting
   `anticipation_ms` early, overshooting by a fraction (`overshoot_frac`, up to `overshoot_cents`) and settling over
   `settle_ms`. A note's `art` (`legato` | `non_legato` | `detached`/`staccato`) or `articulation.mode` chooses how.
 - **Vibrato.** One continuous phase per phrase; depth develops after `delay_s` over `onset_s`; rate and depth wander
@@ -135,6 +136,49 @@ Measured A/B (`tests/vocal_expression_report.py`, 7-note line, same seeds, `amou
 | Pitch error vs the score (median inside a note) | 4.1 cents | 4.8 cents |
 | Solo stem RMS | −27.46 dBFS | −27.79 dBFS |
 
+## 5c. Soft, intimate delivery (`consonants.*` gains, `source.breath_*`, `dynamics.presence_*`, `phrasing.timing.*`)
+
+Intimate is not "the same voice, quieter". A close, soft delivery changes the consonants, the breath, the glide
+shapes and the timing together, and every one of those is data here — no engine constants. All shipped defaults are
+neutral (gains 1.0, dB 0, couplings 0), so an existing render is unchanged until a preset or an expression profile
+opts in. `tests/test_vocal_soft_delivery.py` measures each effect on the signal; none of this has been listened to (§11).
+
+| You hear | Key | Shipped | Intimate range | intimate profile |
+|---|---|---|---|---|
+| softer articulation | `consonants.softness_db` (over `gain_db`), `burst_gain`, `aspiration_gain`, `voiced_gain`, `fricative_gain`, `fricative_dur` | 0 dB, 1.0 | −3…−8 dB, gains 0.55–0.85, dur 0.75–0.9 | −7 dB, burst 0.55, aspiration/fricative 0.7, fricative_dur 0.8 |
+| subtle breathiness that follows dynamics | per-note `breath` key; `source.breath_level_coupling`, `source.breath_phrase_end` | 0, 0 (constant from `source.breathiness`) | coupling 0.5–0.9, phrase_end 0.3–0.5 | coupling 0.9, phrase_end 0.4 |
+| smoother transitions | `performance.portamento_interval_ms`; `articulation.onset_scoop_cents` | 0 ms/st, 0 cents | 8–12 ms/st beyond 2 st; scoop 8–25 cents | 10 ms/st, scoop 12 |
+| less aggressive presence | `dynamics.presence_dip_db`, `presence_dip_start` | 0 dB (off) | 1.5–2.5 dB from level 0.6 | 2.5 dB from 0.6 |
+| natural phrasing and timing | `phrasing.timing.wander_ms`, `final_lengthen_frac` | 0, 0 | wander σ 4–6 ms; final 0.08–0.15 | 6 ms, 0.12 |
+
+- **Consonants** (`vocal_engine/consonant.py`): every recipe multiplies its burst / aspiration / voiced buzz /
+  fricative by the section gain, or by a per-recipe `<part>_gain_db` row in `consonants.inventory` when present.
+  Fricative duration scales by `fricative_dur`. `_place_consonants` adds `softness_db` to the global `gain_db`.
+  Softening a consonant past about −10 dB total stops reading as speech; that is the weak/muffled failure, not intimacy.
+- **Breathiness is per note now.** A note's own `breath` key was read only from the first note; it is honoured on
+  every note (held per note, joined over 30 ms). With `breath_level_coupling > 0` soft notes get breathier and full
+  notes clearer (`clip(1 + coupling·(0.65−level)/0.65, 0.2, 3)`); `breath_phrase_end` adds air on the last legato
+  group. `breath.aspiration_track` accepts a per-sample contour as well as a scalar.
+- **Portamento scales with the interval** when `portamento_interval_ms > 0`: `portamento_ms + interval_ms·max(0, |st|−2)`,
+  capped at 300 ms — a step and an octave no longer glide in the same time. The onset scoop (§5) shipped at 0; profiles
+  set 10–25 cents, 40+ is a deliberate sob, not polish.
+- **Presence dip**: above `presence_dip_start`, the source tilt corner is pulled down by up to `presence_dip_db`
+  (×10^(−dB·frac/20)), so a loud attack darkens instead of turning harsher. It shapes the voice, not the mix level:
+  the phrase mean is untouched, the same guarantee as the contours in §5b.
+- **Timing**: `wander_ms` adds a slow AR(1) rubato (ρ 0.6) under the iid jitter of §5b, so timing drifts and
+  returns; `final_lengthen_frac` holds each legato group's last note longer, capped at the next onset. Both are
+  `phrasing.amount`-gated like every §5b term: `amount 0` still reproduces the previous phrase.
+- **Writing the notes**: `syl` (e.g. `"la"`, `"sha"`), `consonant`, `vowel`, `breath`, `art`, `attack`, `release`,
+  `vib_cents/hz/delay`, `formant_scale` on a score note now survive `humanize_track` (`humanize_engine/track.py`
+  passes them through) — before this they were dropped silently, so a written syllable never reached the singer.
+  The Vocal designer audition (`mixer-ui/api/designer.py`) accepts the same keys as a note's 5th element or dict
+  keys and rejects unknown ones loudly; its "soft line" and "syllables" audition phrases sing them. New numeric
+  sections appear in the designer rack automatically from `defaults.json` ranges + `vocal.schema.json` descriptions.
+- **Profiles**: `intimate`, `gentle`, `melancholic`, `ethereal` carry the values above; blend with
+  `expression_intensity`. Do not soften everything at once past these ranges — that is the weak/muffled render this
+  section exists to avoid. Soften the consonants and the presence, keep attack/release and level honest, and let
+  `breathiness` stay subtle (0.05–0.09); the register (`breathy`/`head`) does more than the noise gain.
+
 ## 6. Breathing (`breathing.*`)
 
 **The breath is a continuous airflow, not an event.** `breath.bed()` builds one envelope for the whole line:
@@ -153,7 +197,8 @@ inhale alone: the old flat band had a centroid of 2211 Hz with as much energy ab
 sits at 719 Hz and puts the air band 17 dB down. A preset overrides any of those keys.
 
 Three separate gains. **Aspiration** (inside the voiced signal): an aspirated onset (`aspirate_gain`, `aspirate_attack_ms`)
-and a rise as the breath runs out. **Inhalation**: band noise (`inhale_band_hz`) of `inhale_ms`, ending `inhale_lead_ms`
+and a rise as the breath runs out. Per-note breathiness (§5c): a note's `breath` key, `breath_level_coupling` and
+`breath_phrase_end` shape the aspiration contour before exhaustion multiplies it. **Inhalation**: band noise (`inhale_band_hz`) of `inhale_ms`, ending `inhale_lead_ms`
 before a phrase, only when the gap is at least `inhale_min_gap_s` and there is room (never before time 0). **Release**: an
 exhale puff after the phrase. **Exhaustion**: past `capacity_s * exhaust_start` the pressure falls by up to
 `pressure_drop_db` and breathiness rises to `exhaust_breath` times. Inhale and release go to the **breath stem**, about 20 dB
@@ -173,7 +218,7 @@ after a short one. With `phrasing.amount` 0 the plan is applied exactly as befor
 `gentle reflective melancholic hopeful ethereal cinematic devotional powerful intimate mysterious` are JSON files in
 `references/data/vocal-engine-data/expression/` (a project adds or overrides one with `<project>/presets/vocals/expression/<name>.json`, found
 automatically once the project is added; or give an inline object). Each moves several sections: attack and release, vibrato depth/rate/delay, portamento, overshoot, phrase
-arc, level scale, register, breathiness, breathing, scoop, tail. `expression_intensity` blends every number between the current
+arc, level scale, register, breathiness, breathing, scoop, tail, consonant softness and presence dip (§5c). `expression_intensity` blends every number between the current
 value (0) and the profile (1), and can exceed 1. **Order:** defaults, then the profile, then the preset's explicit values, so a
 preset that says `attack: 0.5` keeps its attack under any profile. The profiles are design choices, not measurements.
 
@@ -268,6 +313,9 @@ phrase where the coupling is fully developed. They are never read off the `vibra
 - The singer's formant, formant tuning, vowel cover, creak and the consonant recipes are literature-informed starting
   values (Klatt 1980, Sundberg 1975/1987, Peterson & Barney 1952, Ladefoged & Johnson). They are unmeasured as a *whole
   voice*; `listen.py` is the only judge of whether the result reads as a person.
+- **Soft delivery (§5c) is measured, not heard.** The tests prove the gains move burst/aspiration/fricative level,
+  breathiness follows level and phrase end, wide intervals glide longer, loud moments darken, timing wanders
+  correlatedly and endings lengthen. They do not prove it sounds intimate rather than merely quieter.
 - `technique.tuning_upper_share` rests on a measurement of the *tract* (Joliveau, Smith & Wolfe 2004: R4 rises with f0,
   regression 0.46), not on a measurement of this engine's output. The default is 0 and nothing has been listened to, so
   treat a non-zero value as a preset experiment, not as a proven improvement. The regression is an average over sopranos:

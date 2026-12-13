@@ -35,7 +35,7 @@ own `vocal` block (any key or section of the vocal config). Notes take `c` (cent
 - **Syllables.** A line with no consonants has no words in it. `consonants.inventory` holds a physical recipe per code
   (stop with a closure, burst and voice-onset time; fricative with its noise band; nasal with its anti-formant; liquid;
   trill), placed before the voiced onset. `consonants.auto` assigns them round-robin from `onsets` (default off); a note
-  can name its own with `consonant: "s"`.
+  can name its own with `consonant: "s"`. For a softer, more intimate delivery (consonant softness, level-coupled breathiness, presence dip, interval-scaled portamento, timing wander, phrase-final lengthening) see `vocal-engine.md` §5c; a note's `syl`/`breath` survive humanization.
 - **A real choir is many people.** Several singers slightly out of tune with each other, different vibrato phases and
   breathing, spread across the stereo field. Each singer here has their own identity (formant scale, vibrato, tuning, pitch
   stability, breath capacity, attack and release) derived from the seed, their own timing and their own pitch curve.
