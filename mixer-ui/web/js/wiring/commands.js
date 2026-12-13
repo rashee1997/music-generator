@@ -6,6 +6,7 @@
 // placing a new effects part, moving a section) is marked danger, so a panel that drives the page can ask its user
 // first; the page itself runs it like the button.
 
+import { TRANSFORMS, transform as noteTransform } from '../notetools.js';
 import { command, provideState } from '../control.js';
 import { PANELS, PRESETS } from '../workspace.js';
 import { RANGES, SHAPES } from '../automation.js';
@@ -170,6 +171,51 @@ export function installCommands(x) {
     }).sort((p, q) => p.t - q.t || p.p - q.p);
     x.setNotes(t, arr, a.why || `${arr.length} notes set from a panel`);
     return { track: t.name, notes: arr.length };
+  } });
+
+  const tnames = Object.keys(TRANSFORMS);
+  command('notes.transform', { title: `Change a part's notes in one undo step: ${tnames.join(', ')}`, args: Object.assign({
+    op: { type: 'string', required: true, enum: tnames }, params: { type: 'object', desc: 'the op\'s settings, e.g. {"step": 0.25} for chop; editor.transforms lists them' },
+    selected: { type: 'boolean', desc: 'act on the notes selected in the note editor (that part must be open there)' },
+    from_beat: { type: 'number' }, to_beat: { type: 'number' }, pitch_lo: { type: 'number' }, pitch_hi: { type: 'number' },
+  }, TRACK), run: (a) => {
+    const t = track(a.track); if (t.audio) throw new Error(`${t.name} is recorded audio, it has clips and no notes`);
+    const ed = x.editor && x.editor();
+    if (a.selected) {
+      if (!ed || !ed.track() || ed.track().name !== t.name) throw new Error(`open ${t.name} in the note editor first (track.edit_notes)`);
+      const r = ed.transform(a.op, a.params || {}); if (!r) throw new Error('nothing to change');
+      return Object.assign({ track: t.name, op: a.op }, r);
+    }
+    const list = x.notesBeats(t);
+    const ks = new Set(list.map((n, i) => (((a.from_beat == null || n.t + n.d > a.from_beat) && (a.to_beat == null || n.t < a.to_beat)
+      && (a.pitch_lo == null || n.p >= a.pitch_lo) && (a.pitch_hi == null || n.p <= a.pitch_hi)) ? i : -1)).filter((i) => i >= 0));
+    if (!ks.size) throw new Error('no notes in that range');
+    const r = noteTransform(a.op, list, ks, a.params || {});
+    const out = r.notes.slice().sort((p, q) => p.t - q.t || p.p - q.p);
+    x.setNotes(t, out, `${TRANSFORMS[a.op].label.toLowerCase()} (${ks.size} notes)`);
+    return { track: t.name, op: a.op, changed: ks.size, notes: out.length };
+  } });
+
+  // ---------------------------------------------------------------------------------------------- the note editor's view
+  const ed = () => { const e = x.editor && x.editor(); if (!e) throw new Error('the note editor is not ready'); return e; };
+  const edOpen = () => { const e = ed(); if (!e.track()) throw new Error('no part is open in the note editor (track.edit_notes opens one)'); return e; };
+  command('editor.state', { title: 'What the note editor shows: part, tool, snap, selection, view', run: () => ed().state() });
+  command('editor.transforms', { title: 'The note transforms and their settings', run: () => Object.fromEntries(Object.entries(TRANSFORMS).map(([k, o]) => [k, {
+    label: o.label, params: o.params.map(([n, l, lo, hi, , d]) => (Array.isArray(lo) ? { name: n, label: l, choices: lo, default: d } : { name: n, label: l, min: lo, max: hi, default: d })) }])) });
+  command('editor.tool', { title: 'Pick the note editor\'s tool', args: { tool: { type: 'string', required: true, enum: ['select', 'draw', 'slice', 'erase'] } }, run: ({ tool }) => { ed().setTool(tool); return ed().state(); } });
+  command('editor.snap', { title: 'Set the note editor\'s snap in beats (bar, 1, 0.5, 0.25, 0.125, or 0 for off)', args: { snap: { required: true } }, run: ({ snap }) => { ed().setSnap(snap); return ed().state(); } });
+  command('editor.lane', { title: 'What the editor\'s bottom lane shows', args: { lane: { type: 'string', required: true, enum: ['vel', 'cc11', 'bend'] } }, run: ({ lane }) => { ed().setLane(lane); return ed().state(); } });
+  command('editor.view', { title: 'Fold to used pitches, show other parts as ghosts, follow the playhead', args: { fold: { type: 'boolean' }, ghosts: { type: 'boolean' }, follow: { type: 'boolean' } }, run: (a) => {
+    const e = ed(); for (const k of ['fold', 'ghosts', 'follow']) if (a[k] != null) e.setPref(k, a[k]); return e.state();
+  } });
+  command('editor.select', { title: 'Select notes in the editor: all, none, or by beats and pitch', args: { all: { type: 'boolean' }, none: { type: 'boolean' }, from_beat: { type: 'number' }, to_beat: { type: 'number' }, pitch_lo: { type: 'number' }, pitch_hi: { type: 'number' } }, run: (a) => {
+    const e = edOpen(); return { selected: e.select(a), notes: e.selection() };
+  } });
+  command('editor.show', { title: 'Show a stretch of beats in the editor (leave both out to fit every note)', args: { from_beat: { type: 'number' }, to_beat: { type: 'number' } }, run: (a) => {
+    const e = edOpen(); if (a.from_beat == null && a.to_beat == null) e.fit(); else e.show(a.from_beat ?? 0, a.to_beat); return e.state();
+  } });
+  command('editor.loop_selection', { title: 'Loop playback over the notes selected in the editor', run: () => {
+    const r = edOpen().loopSelection(); if (!r) throw new Error('select some notes first (editor.select)'); return r;
   } });
 
   // ---------------------------------------------------------------------------------------------- automation

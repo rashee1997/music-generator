@@ -1152,3 +1152,19 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .tl-resize:hover { background: rgba(79, 140, 255, .35); }
 .tl-name .tl-meter { left: 10px; }
 @media (max-width: 760px) { .tl-btns .tl-ms:first-child { display: none; } }
+
+/* ---------------------------------------------------------------- note editor toolbar (pianoroll.js) */
+.pr-bar { gap: 6px; min-height: var(--h-lg); }
+.pr-bar .seg { display: inline-flex; gap: 0; }
+.pr-bar .seg > button { border-radius: 0; margin-left: -1px; }
+.pr-bar .seg > button:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.pr-bar .seg > button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.pr-bar [data-tool].on, .pr-bar .pr-tog.on { background: var(--sel); border-color: var(--accent); color: var(--accent-text); position: relative; z-index: 1; }
+.pr-snap select { margin-left: 2px; }
+.pr-quick { display: flex; gap: 4px; padding: 2px 0 6px; border-bottom: 1px solid var(--line); }
+.pr-quick button { padding: 1px 8px; }
+.pr-velrow select { font-size: 11px; padding: 1px 4px; }
+@media (max-width: 760px) {
+  .pr-bar .pr-views, .pr-bar .pr-snap { order: 9; }
+  .pr-velbody { min-width: min(360px, calc(100vw - 24px)); }
+}

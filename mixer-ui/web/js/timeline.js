@@ -35,6 +35,7 @@ import { createMarkerStore } from './markers.js';
 import { createLoopRegion } from './loop_region.js';
 import { drawMinimap as drawMinimapMod } from './minimap.js';
 import { peaksOf, drawWave } from './peaks.js';
+import { palette } from './theme.js';
 import { RANGES as AUTO_RANGES, SHAPES, SHAPE_LABEL, label as autoLabel, nextShape, valueAt as autoValueAt } from './automation.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
@@ -496,12 +497,7 @@ export function createTimeline(wrap, cb) {
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   }, true);
 
-  // the page's own colours (style.css tokens), read once per drawing
-  function pal() {
-    const cs = getComputedStyle(document.documentElement), v = (k, d) => { const x = cs.getPropertyValue(k); return (typeof x === 'string' && x.trim()) || d; };
-    return { well: v('--well', '#141518'), alt: v('--bg', '#121316'), panel: v('--panel', '#18191c'), line: v('--line', '#2e3035'),
-      text: v('--text', '#e4e6ea'), sub: v('--sub', '#969aa4'), accent: v('--accent', '#4f8cff'), warn: v('--warn', '#e8a33d'), ok: v('--ok', '#3ccf8e') };
-  }
+  const pal = palette;
   // a part's lane shows the rendered sound when it has one and its notes are as rendered (or always, or never)
   function waveOf(t) {
     if (t.audio || prefs.view === 'notes' || !cb.bufferOf) return null;

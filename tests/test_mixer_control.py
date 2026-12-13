@@ -62,6 +62,15 @@ class Bridge(unittest.TestCase):
 
 
 class Preload(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('node'), 'Node is not installed')
+    def test_note_transforms(self):
+        res = subprocess.run(['node', 'tests/js/unit_notetools.mjs'], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        line = [x for x in res.stdout.splitlines() if x.startswith('@@REPORT@@')]
+        self.assertTrue(line, res.stderr)
+        rep = json.loads(line[0][len('@@REPORT@@'):])
+        self.assertEqual(rep['bad'], {})
+        self.assertGreaterEqual(len(rep['ok']), 15)
+
     def test_modulepreload_current(self):
         sys.path.insert(0, os.path.join(ROOT, 'mixer-ui'))
         import modulepreload
@@ -132,6 +141,14 @@ class Page(unittest.TestCase):
         self.assertEqual(r['rows'], r['parts'])
         self.assertEqual(r['headers'], r['parts'])          # one header per part
         self.assertEqual(r['autoHead'], 1)                  # the opened automation lane has its own header
+
+    def test_note_editor(self):
+        r = self.boot('tests/js/checks_editor.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertTrue(r['toolbar']['slice'])
+        self.assertEqual(r['toolbar']['views'], 3)          # Fold, Ghosts, Follow
+        self.assertGreaterEqual(r['transforms'], 10)
+        self.assertEqual(r['unsaved'], 0)                    # every probe edit was undone
 
     def test_browser_lists_and_places(self):
         d = os.path.join(ROOT, 'projects', 'redline_apex', 'sounds')

@@ -93,6 +93,14 @@ const origNotes = (t) => t.notes.map((n) => ({ t: n[5], d: n[6], p: n[2], v: n[3
 const sameNotes = (a, b) => a.length === b.length && a.every((n, i) => n.t === b[i].t && n.d === b[i].d && n.p === b[i].p && n.v === b[i].v && (n.art || null) === (b[i].art || null) && JSON.stringify(n.kw || null) === JSON.stringify(b[i].kw || null) && n.idx === b[i].idx && (n.off || 0) === (b[i].off || 0));
 function notesBeats(t) { return (!st.ab && st.noteEdits[t.name]) || origNotes(t); }
 const isEdited = (t) => !st.ab && !!st.noteEdits[t.name];
+// the same notes, cached per source list, for views that draw every frame (the editor's ghost notes)
+const notesMemo = new WeakMap();
+function notesBeatsCached(t) {
+  const src = (!st.ab && st.noteEdits[t.name]) || t.notes;
+  let v = notesMemo.get(src);
+  if (!v) { v = src === t.notes ? origNotes(t) : src; notesMemo.set(src, v); }
+  return v;
+}
 function toSec(arr) { return arr.map((n) => { const s0 = clock.sec(n.t); return [s0, clock.sec(n.t + n.d) - s0, n.p, n.v, n.off || 0]; }); }
 function notesSec(t) {
   if (st.lanePreview && st.lanePreview.name === t.name) return toSec(st.lanePreview.arr);
@@ -1424,6 +1432,10 @@ async function main() {
     scale: scalePcs, color: () => { const t = editor.track(); return t ? colorOf(t) : '#7aa2ff'; },
     buffer: () => { const t = editor.track(); return t && audio.buffers.get(t.name); },
     clipLength: () => { const t = editor.track(), b = t && audio.buffers.get(t.name); return b ? b.duration : 1e9; },
+    playing: () => !!audio.playing, loopOf: () => loopSec(),
+    setLoop: (a, b) => timeline && timeline.setLoop({ a, b }),
+    // the other parts' notes, for the editor's ghost view (recorded parts and the one being edited left out)
+    ghosts: () => { const t = editor.track(); return st.S ? st.S.tracks.filter((p) => p !== t && !p.audio && !p.component).map((p) => ({ name: p.name, color: colorOf(p), notes: notesBeatsCached(p) })) : []; },
   });
   mixerView = createMixerView($('dock-mixer'), {
     session: () => st.S, valuesOf, colorOf, selected: () => st.selected, select: (t) => select(t),
@@ -1709,7 +1721,7 @@ async function main() {
   window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   // every action above as a named command (control.js), for the page tests, the console and AI panels
   installCommands({
-    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser,
+    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
     togglePlay, scrubTo, save, render, undo, redo, openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
