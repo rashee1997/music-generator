@@ -603,6 +603,75 @@ export class AudioEngine {
     }
   }
 
+  // ---------------------------------------------------------------- the film program bus
+  // The cue as the dialogue program will hear it: the mixer's output (after its master chain) through the program
+  // bus of preview_dsp.wasm (program-worklet.js), ducked by the render's own curves, with the guide voice added and
+  // metered (BS.1770). `curves` is GET /api/project/<p>/program; `guide` the AudioBuffer of its program_voice.wav.
+  // setProgram(null) takes it out: the mix plays as before.
+  async setProgram(curves, guide, onMeters) {
+    const ctx = this.ensure();
+    if (!curves) {
+      if (this.program && this.program.node) {
+        try { this.program.node.port.postMessage({ type: 'dispose' }); } catch { /* */ }
+        this._wireProgram(false);
+      }
+      this.program = null;
+      return true;
+    }
+    if (!this.program) {
+      const base = (typeof window !== 'undefined' && window.__apiBase) || '';
+      const res = await fetch(base + '/wasm/preview_dsp.wasm');
+      if (!res.ok) throw new Error('preview_dsp.wasm is not built: run python scripts/setup_skill.py');
+      const wasmBytes = await res.arrayBuffer();
+      if (!this._programWorkletAdded) { await ctx.audioWorklet.addModule('./js/program-worklet.js'); this._programWorkletAdded = true; }
+      const node = new AudioWorkletNode(ctx, 'musicgen-program-worklet', {
+        numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit',
+      });
+      const ok = await new Promise((resolve) => {
+        const timer = setTimeout(() => resolve('the program bus did not start'), 10000);
+        node.port.onmessage = (ev) => {
+          const d = ev.data || {};
+          if (d.type === 'ready') { clearTimeout(timer); resolve(d.ok ? true : (d.error || 'init failed')); }
+          else if (d.type === 'meters' && this.program && this.program.onMeters) this.program.onMeters(d.m, d.running);
+        };
+        node.port.postMessage({ type: 'init', wasmBytes }, [wasmBytes]);
+      });
+      if (ok !== true) throw new Error(ok);
+      this.program = { node, onMeters };
+      this._wireProgram(true);
+    }
+    this.program.onMeters = onMeters || this.program.onMeters;
+    const port = this.program.node.port;
+    port.postMessage({ type: 'curves', hz: curves.hz, pre: curves.pre, split: curves.split,
+      rest: Float32Array.from(curves.rest), band: Float32Array.from(curves.band), shape: Float32Array.from(curves.shape) });
+    if (guide) {
+      const ch = Math.min(2, guide.numberOfChannels), n = guide.length;
+      let peak = 0;
+      const chans = [...Array(ch)].map((_, c) => guide.getChannelData(c));
+      for (const d of chans) for (let i = 0; i < n; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
+      const scale = (peak || 1) / 32767, data = new Int16Array(n * ch);
+      for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) data[i * ch + c] = Math.round(chans[c][i] / scale);
+      port.postMessage({ type: 'guide', data, channels: ch, frames: n, scale }, [data.buffer]);
+    }
+    port.postMessage({ type: 'seek', samplePos: Math.max(0, Math.round(this.position() * ctx.sampleRate)) });
+    if (this.playing) this.seek(this.position());
+    return true;
+  }
+
+  setProgramLevels(duck, bedDb, guideDb) {
+    if (!this.program || !this.program.node) return;
+    this.program.node.port.postMessage({ type: 'set', duck: !!duck, bed: Math.pow(10, bedDb / 20), guide: Math.pow(10, guideDb / 20) });
+  }
+
+  _wireProgram(on) {
+    const m = this.master, node = this.program && this.program.node;
+    if (!m || !m.preVol || !node) return;
+    try { m.preVol.disconnect(m.vol); } catch { /* not wired */ }
+    try { m.preVol.disconnect(node); } catch { /* not wired */ }
+    try { node.disconnect(); } catch { /* not wired */ }
+    if (on) { m.preVol.connect(node); node.connect(m.vol); } else m.preVol.connect(m.vol);
+  }
+
   // ---------------------------------------------------------------- master and room
   buildMaster() {
     const ctx = this.ctx, s = this.session, mix = s.mix || {};
@@ -630,6 +699,7 @@ export class AudioEngine {
     const lim = ctx.createDynamicsCompressor();          // a stand-in for the brickwall limiter at the true-peak target
     lim.threshold.value = (s.master || {}).true_peak ?? -1.0; lim.ratio.value = 20; lim.knee.value = 0;
     lim.attack.value = 0.001; lim.release.value = 0.12; chainTo(lim);
+    const preVol = node;                                 // the film program bus goes here, after the limiter
     const vol = ctx.createGain(); vol.gain.value = this.volume; chainTo(vol);
     const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.7; chainTo(an);
     an.connect(ctx.destination);
@@ -639,7 +709,8 @@ export class AudioEngine {
     const room = this.roomGraph();
     try { room.out.disconnect(); } catch { /* new */ }
     room.out.connect(this.rig ? this.rig.reverbIn : input);
-    this.master = { input, out: an, analyser: an, vol, roomIn: room.roomIn, rooms: room.rooms };
+    this.master = { input, out: an, analyser: an, vol, preVol, roomIn: room.roomIn, rooms: room.rooms };
+    if (this.program && this.program.node) this._wireProgram(true);
     if (this.wasm && this.wasm.node) {
       try { this.wasm.node.disconnect(); } catch { /* fresh */ }
       this.wasm.node.connect(input, 0);
@@ -938,6 +1009,9 @@ export class AudioEngine {
       this._pushWasmPoses(t);
       if (!this.playing) this.wasm.node.port.postMessage({ type: 'seek', samplePos: Math.max(0, Math.round(t * this.ctx.sampleRate)) });
     }
+    if (this.program && this.program.node && !this.playing) {
+      this.program.node.port.postMessage({ type: 'seek', samplePos: Math.max(0, Math.round(t * this.ctx.sampleRate)) });
+    }
   }
 
   audible(t) {
@@ -1070,6 +1144,9 @@ export class AudioEngine {
       }
     }
     this._gateChains();                         // an auditioned part goes back to the engine
+    if (this.program && this.program.node) {    // the program bus follows the same transport, from the same moment
+      this.program.node.port.postMessage({ type: 'play', playing: true, at: this.t0, samplePos: Math.max(0, Math.round(this.pos0 * ctx.sampleRate)) });
+    }
     if (this.mode === 'stems') {
       if (this.wasm) {
         for (const t of this.session.tracks) if (this.wasmStems.has(t.name)) this._pushWasmMotion(t);
@@ -1194,6 +1271,9 @@ export class AudioEngine {
     clearInterval(this.wasmTimer); this.wasmTimer = null;
     if (this.wasm) {
       try { this.wasm.node.port.postMessage({ type: 'play', playing: false }); } catch { /* */ }
+    }
+    if (this.program && this.program.node) {
+      try { this.program.node.port.postMessage({ type: 'play', playing: false }); } catch { /* */ }
     }
     const now = this.ctx ? this.ctx.currentTime : 0;
     for (const s of this.sources) {

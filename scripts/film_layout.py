@@ -15,7 +15,8 @@ start at the cue's own zero. deliver/reel.py then places each master back at its
 
   film_dir_of(project)          the film folder when the project is one of its cues, else None
   film_video(film_dir)          the film's picture as an absolute path, or None
-  cue_window(project)           the cue's film, id, reel, window and no-music windows (cue time), or None
+  cue_window(project)           the cue's film, id, reel, window, no-music windows and spotted hits (cue time), or None
+  spotted_hits(entry)           a cue sheet entry's hand-placed hits, or None when the picture places them
   attach_video(film_dir, path)  record the picture in film.json with the facts read from the file
   window_clip(window, out_dir)  the picture of the cue's window as a file (the film's own file when it is all of it)
 
@@ -134,7 +135,30 @@ def cue_window(project):
             no_music.append((round(a - start, 4), round(b - start, 4)))
     return dict(film_dir=film_dir, film=film, cue=cue_id, entry=entry, reel=entry.get('reel') or 1,
                 in_s=start, sheet_in_s=in_s, off_frame=off_frame, in_frame=in_frame,
-                out_s=out_s, whole=whole, no_music=no_music, video=film_video(film_dir, film), fps=fps)
+                out_s=out_s, whole=whole, no_music=no_music, hits=spotted_hits(entry, start, end),
+                video=film_video(film_dir, film), fps=fps)
+
+
+def spotted_hits(entry, start=0.0, end=float('inf')):
+    """The cue's hand-spotted hits in its own time, or None when the cue sheet has none (the picture decides).
+
+    A cue sheet entry may carry `hits: [{t, class, offset_s?, kind?}]`, `t` being the picture moment in reel time.
+    Once present (even empty) they are the cue's hits: the analysis never overwrites them, because the analysis
+    rebuilds the direction sheet on every run and a hand decision has to live where the analysis does not write.
+    """
+    raw = entry.get('hits')
+    if raw is None:
+        return None
+    out = []
+    for h in raw:
+        t = _num(h.get('t'), f'cue {entry.get("id")} hit t')
+        if not start <= t < end:
+            continue
+        hit = {'t': round(t - start, 4), 'class': str(h.get('class') or 'dead_on'), 'kind': str(h.get('kind') or 'cut')}
+        if h.get('offset_s') is not None:
+            hit['offset_s'] = round(_num(h['offset_s'], f'cue {entry.get("id")} hit offset_s'), 4)
+        out.append(hit)
+    return sorted(out, key=lambda h: h['t'])
 
 
 def probe_facts(path):

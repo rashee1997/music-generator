@@ -141,6 +141,12 @@ An accent is not always on the frame:
 `video.motion_sync` judge the two sync families separately: a cut is hard, a movement inside a shot is
 softer (music-to-motion synchrony is detected inside about 300–450 ms).
 
+Hits can be spotted by hand: a cue sheet entry's `hits: [{t, class, offset_s?, kind}]` (`t` in reel time,
+`kind` cut or motion) is authoritative when present, even when empty. `film_layout.cue_window` returns them in
+cue time, `video_score.py` hands them to `video_direction.plan_hits` as `spotted_hits`, and they are placed as
+spotted: no minimum gap and no budget, each with its own `offset_s` (or its class's) instead of the class
+default. Remove the key to give the hits back to the picture analysis. The mixer's Picture tab writes them.
+
 ## The gate rows
 
 Registered in `scripts/gate_profiles.py`; chosen by a `video_*` profile.

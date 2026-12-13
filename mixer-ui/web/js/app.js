@@ -31,6 +31,8 @@ import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
 import { createFilm } from './film.js';
 import { createPictureLanes } from './picturelanes.js';
+import { createSpotting } from './spotting.js';
+import { createProgramStrip } from './programbus.js';
 import { createMetronome } from './metronome.js';
 import { createWorkspace } from './workspace.js';
 
@@ -62,7 +64,7 @@ const audio = new AudioEngine();
 audio.onNotice = (m) => toast(m, true);
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
-let film = null, lanes = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
+let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
 
 // ------------------------------------------------------------------------------------------------ values
 function original(t) {
@@ -652,6 +654,7 @@ async function openProject(pid, score) {
     refreshMotion(true);
     timeline.fit();
     if (film && pid !== prevPid) film.load(pid);   // the picture: its own fetch, the mix does not wait for it
+    if (spotting && pid !== prevPid) spotting.load(pid);
     computeMess(); select(null); updateBar();
     $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${rigLayout() ? ` · on ${rigLayout().label} (${rigLayout().name})` : ''}`;
     const sc = $('score'), list = S.scores || [];
@@ -942,6 +945,7 @@ function showDock(tab) {
   if (tab === 'editor' && editor) requestAnimationFrame(() => editor.draw());
   if (fxPanel) { if (tab === 'fx' && st.S) fxPanel.show(); else fxPanel.hide(); }
   if (tab === 'picture' && lanes) requestAnimationFrame(() => lanes.draw());
+  if (tab === 'spotting' && spotting) requestAnimationFrame(() => spotting.draw());
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
@@ -1088,6 +1092,7 @@ function tick() {
   }
   if (film && view.film) film.sync(t, audio.playing);
   if (lanes && view.dock && view.tab === 'picture') lanes.setTime(t);
+  if (spotting && view.dock && view.tab === 'spotting' && audio.playing) spotting.draw();
   if (audio.playing) tick.activeUntil = nowMs + 1200;
   if (st.S && (audio.playing || nowMs < (tick.activeUntil || 0)) && nowMs - (tick.meterAt || 0) > 32) {
     tick.meterAt = nowMs;
@@ -1205,10 +1210,19 @@ async function main() {
   lanes = createPictureLanes($('dock-picture'), api, filmCb);
   film = createFilm($('filmwrap'), api, Object.assign({}, filmCb, {
     cuts: () => lanes.cuts(),
-    onPicture: (p) => lanes.setPicture(p, st.pid),
+    onPicture: (p) => { lanes.setPicture(p, st.pid); program.load(p && p.source ? st.pid : null); },
     onPictureChanged: (id) => loadProjects(id),
     onOffset: () => lanes.draw(),
   }));
+  // Part B: the program bus under the picture (programbus.js) and the film's cue sheet (spotting.js)
+  program = createProgramStrip(audio, api, { toast });
+  $('filmwrap').append(program.el);
+  spotting = createSpotting($('dock-spotting'), api, {
+    time: () => viewPos() - (film ? film.offset : 0), toast,
+    openCue: async (id) => { await openProject(id); await loadProjects(st.pid); },
+    onCuesChanged: () => loadProjects(st.pid),
+    onSaved: () => film && film.load(st.pid),
+  });
   timeline = createTimeline($('timeline'), {
     onSeek: (t, o) => scrubTo(t, o),
     onView: (v, gut) => lanes && lanes.onView(v, gut),

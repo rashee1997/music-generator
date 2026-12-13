@@ -97,6 +97,15 @@ Routes
   POST /api/project/<p>/picture/add        {path}: a video file becomes the picture (the film's, for a cue), then the
                                            analysis job runs (video_score.py --analyse-only) and the picture is prepared
   POST /api/project/<p>/picture/analyse    the same job on the picture the project already has (a moved cue, a new cut)
+  POST /api/project/<p>/picture/hits       {hits: [{t, class, offset_s?, kind?}] | null}: this cue's hand-spotted hits
+                                           into the cue sheet (null: the picture analysis places them again)
+  GET  /api/project/<p>/spotting           the film's cue sheet (spotting.py): each cue's window, no-music windows,
+                                           what it has (analysed, master, certified) and each reel's gaps and overlaps
+  POST /api/project/<p>/spotting           {cues: [{id, title?, reel?, in_s, out_s, no_music?}]}: the windows, on frames
+  POST /api/project/<p>/spotting/add       {id, title?, in_s, out_s}: a new cue (its own music project) and its entry
+  POST /api/project/<p>/spotting/reel      {reel}: deliver/reel.py as a job, the certified masters placed on the reel
+  GET  /api/project/<p>/program?sr=        the dialogue program's gain curves for live listening (program.py): duck,
+                                           band split, swell, bed and guide gains at control rate, the loudness target
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -118,6 +127,8 @@ import compose_tools  # noqa: E402
 import designer  # noqa: E402
 import edits  # noqa: E402
 import film  # noqa: E402
+import program  # noqa: E402
+import spotting  # noqa: E402
 import fxpanel  # noqa: E402
 import gatepanel  # noqa: E402
 import jobs  # noqa: E402
@@ -414,6 +425,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, jobs.list_versions(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'picture':
                 return self._send(200, film.picture(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'spotting':
+                return self._send(200, spotting.spotting(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'program':
+                return self._send(200, program.curves(parts[2], (q.get('sr') or ['48000'])[0]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'picture':
                 if parts[4] == 'frame':
                     return self._file(film.frame(parts[2], (q.get('n') or ['0'])[0]))
@@ -602,6 +617,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(202, film.add_video(parts[2], body))
             if parts[4] == 'analyse':
                 return self._send(202, film.analyse(parts[2]))
+            if parts[4] == 'hits':
+                return self._send(200, spotting.save_hits(parts[2], body))
+        if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'spotting':
+            return self._send(200, spotting.save_spotting(parts[2], body))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'spotting':
+            if parts[4] == 'add':
+                return self._send(200, spotting.add_cue(parts[2], body))
+            if parts[4] == 'reel':
+                return self._send(202, spotting.build_reel(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['soundbanks', 'assign']:
             return self._send(200, gatepanel.assign_instrument(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'compose':

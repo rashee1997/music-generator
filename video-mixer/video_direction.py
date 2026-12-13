@@ -122,6 +122,20 @@ def plan_hits(rep, cfg, bpm, duration_s):
                     # a cut or a movement is dead on; a reaction accent is chosen by the spotting, never guessed
                     **({'class': 'dead_on'} if classes else {}))
 
+    if rep.get('spotted_hits') is not None:     # hand-spotted in the cue sheet: placed as spotted, no gap, no budget
+        kept = []
+        for s in rep['spotted_hits']:
+            kind = s.get('kind') or 'cut'
+            hit = make(s['t'], h['cut_sound'] if kind == 'cut' else h['motion_sound'],
+                       float(h['cut_velocity'] if kind == 'cut' else h['motion_velocity']), kind)
+            if classes:
+                hit['class'] = s.get('class') or 'dead_on'
+            if s.get('offset_s') is not None:
+                hit['offset_s'] = float(s['offset_s'])
+            hit['spotted'] = True
+            kept.append(hit)
+        return sorted(kept, key=lambda k: k['t_s']), []
+
     kept, dropped = [], []
     for t in sorted(float(c['t']) for c in rep['cuts']):
         if t <= 0:
@@ -304,6 +318,8 @@ def class_shift(hit, hits_cfg):
     """
     classes = (hits_cfg or {}).get('classes') or {}
     cls = str(hit.get('class') or 'dead_on')
+    if hit.get('offset_s') is not None:         # a hand-spotted hit keeps the offset it was spotted with
+        return cls, float(hit['offset_s'])
     return cls, float((classes.get(cls) or {}).get('after_s', 0.0))
 
 
@@ -483,7 +499,8 @@ def score_from_sheet(sheet, cfg, rep, context=None, mapping=None, film=None):
                                     notes=[dict(t=round((h['t_s'] + shift) / beat, 4), d=round(dur_beats, 4),
                                                 v=float(h['velocity']))]))
         placed.append(dict(t=h['t_s'] + shift, kind=h['kind'], sync=h['sync'], sound=h['sound'],
-                           event_t=h['t_s'], offset_s=shift, **({'class': cls} if hits_cfg.get('classes') else {})))
+                           event_t=h['t_s'], offset_s=shift, **({'class': cls} if hits_cfg.get('classes') else {}),
+                           **({'spotted': True} if h.get('spotted') else {})))
     if placed:
         sheet['hits'] = [dict(p, why=next((x['why'] for x in sheet['hits'] if abs(x['t'] - p['event_t']) < 1e-6),
                                     'placed from the picture')) for p in placed]
