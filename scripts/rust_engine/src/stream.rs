@@ -157,26 +157,11 @@ impl BinauralStream {
     }
 }
 
-#[pymethods]
 impl BinauralStream {
-    #[new]
-    fn new(k: usize, taps: usize, decoder: PyReadonlyArray3<'_, num_complex::Complex32>) -> PyResult<Self> {
-        let shape = decoder.shape().to_vec();
-        if shape[0] != 2 || shape[2] != k {
-            return Err(PyValueError::new_err(format!(
-                "BinauralStream: decoder must be (2, bins, {k}), got {:?}",
-                shape
-            )));
-        }
-        if taps < 2 {
-            return Err(PyValueError::new_err("BinauralStream: taps must be >= 2"));
-        }
-        let bins = shape[1];
+    /// Build from decoder spectra laid out (ear, bin, harmonic), the shape Python hands over.
+    /// Shared by the Python constructor and the unit tests, so both build the same state.
+    fn from_spectra(k: usize, taps: usize, bins: usize, h: &[Complex32]) -> Self {
         let size = 2 * (bins - 1);
-        let view = decoder.as_array();
-        let h = view
-            .as_slice()
-            .ok_or_else(|| PyValueError::new_err("BinauralStream: decoder spectra are not C-contiguous"))?;
         let mut ht = vec![Complex32::new(0.0, 0.0); 2 * k * bins];
         for e in 0..2 {
             for b in 0..bins {
@@ -190,7 +175,7 @@ impl BinauralStream {
         let inv = planner.plan_fft_inverse(size);
         let fsl = fwd.get_scratch_len().max(1);
         let isl = inv.get_scratch_len().max(1);
-        Ok(BinauralStream {
+        BinauralStream {
             k,
             taps,
             size,
@@ -208,7 +193,30 @@ impl BinauralStream {
             inv_scratch_r: vec![Complex32::new(0.0, 0.0); isl],
             fwd,
             inv,
-        })
+        }
+    }
+}
+
+#[pymethods]
+impl BinauralStream {
+    #[new]
+    fn new(k: usize, taps: usize, decoder: PyReadonlyArray3<'_, num_complex::Complex32>) -> PyResult<Self> {
+        let shape = decoder.shape().to_vec();
+        if shape[0] != 2 || shape[2] != k {
+            return Err(PyValueError::new_err(format!(
+                "BinauralStream: decoder must be (2, bins, {k}), got {:?}",
+                shape
+            )));
+        }
+        if taps < 2 {
+            return Err(PyValueError::new_err("BinauralStream: taps must be >= 2"));
+        }
+        let bins = shape[1];
+        let view = decoder.as_array();
+        let h = view
+            .as_slice()
+            .ok_or_else(|| PyValueError::new_err("BinauralStream: decoder spectra are not C-contiguous"))?;
+        Ok(BinauralStream::from_spectra(k, taps, bins, h))
     }
 
     /// Filter length the stream was built for (the MagLS taps).
@@ -1000,11 +1008,6 @@ pub fn stft_gain_f64<'py>(
 mod tests {
     use super::*;
 
-    fn plan(size: usize) -> (Arc<dyn RealToComplex<f32>>, Arc<dyn ComplexToReal<f32>>) {
-        let mut p = RealFftPlanner::<f32>::new();
-        (p.plan_fft_forward(size), p.plan_fft_inverse(size))
-    }
-
     /// A stream built directly (no Python), with a decoder whose ear filters are a unit gain
     /// on harmonic 0 and zero elsewhere: the decode then equals the input's harmonic 0 delayed
     /// by `taps - 1` and windowed by the overlap-save carry.
@@ -1016,18 +1019,12 @@ mod tests {
                 h[e * bins * k + b * k] = Complex32::new(1.0, 0.0);
             }
         }
-        let (fwd, inv) = plan(size);
-        BinauralStream {
-            k, taps, size, bins, h,
-            hist: vec![0.0f32; (taps - 1) * k],
-            freqs: vec![Complex32::new(0.0, 0.0); k * bins],
-            fwd, inv,
-        }
+        BinauralStream::from_spectra(k, taps, bins, &h)
     }
 
     fn push(s: &mut BinauralStream, block: &[f32], n: usize, k: usize) -> Vec<f32> {
         let mut out = vec![0.0f32; n * 2];
-        s.decode_block(block, n, &mut out);
+        s.decode_block(block, n, &mut out, 2);
         let carry = s.taps - 1;
         let total = carry + n;
         let mut joined = vec![0.0f32; total * k];
