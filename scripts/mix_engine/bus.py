@@ -41,18 +41,29 @@ def _biome_sources(name, placed, stem, spec, sr):
     return biome_spatial.bus_sources(name, placed, stem, spec, sr)
 
 
-def _attach_automation(score, specs):
+def _attach_automation(score, specs, stems=None, sr=SR):
     """The score's `automation` lanes through the renderer's tempo map, as `_lanes` on each part's spec: the chain
     reads gain and fx lanes (and they enter the processed-stem cache key with the spec), placement reads pan, the
-    send loop reads send. A lane on a part with no stem is reported once and skipped."""
-    if not score.get('automation'):
+    send loop reads send. A lane on a part with no stem is reported once and skipped. The score's `modifiers` and
+    `macros` (modifiers.py) are added to the lanes here, so everything after reads one curve per setting."""
+    if not (score.get('automation') or score.get('modifiers') or score.get('macros')):
         return
     bad = automation.problems(score)
     if bad:
         raise ValueError('automation: ' + '; '.join(bad))
+    import modifiers
+    bad = modifiers.problems(score)
+    if bad:
+        raise ValueError('modifiers: ' + '; '.join(bad))
     import humanize as hz
     tm = hz.tempo_map_for(score, seed=score.get('seed', 7))     # the clock render_natural played the notes on
     lanes_s = automation.to_seconds(score, tm)
+    if score.get('modifiers') or score.get('macros'):
+        statics = {nm: {'pan': float(sp.get('pan') or 0.0)} for nm, sp in specs.items()}
+        dur = max([len(v) for v in (stems or {}).values()] + [0]) / float(sr)
+        lanes_s, notes = modifiers.apply(score, tm, lanes_s, statics, dur, stems=stems, sr=sr)
+        for line in notes:
+            print(f'  [mix] {line}')
     for nm, lanes in lanes_s.items():
         if nm not in specs:
             print(f'  [mix] automation: "{nm}" has lanes but no stem in this mix; skipped')
@@ -126,7 +137,7 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
             sp.pop('duck_by', None)
 
     carve_for_lead(specs, mx)                           # the mix rule: beds make room for the lead
-    _attach_automation(score, specs)                    # the score's lanes, in seconds, on each part's spec
+    _attach_automation(score, specs, stems, sr)         # the score's lanes (and modifiers), in seconds, on each part's spec
     dry = np.zeros((n, 2), np.float32)
     send = np.zeros((n, 2), np.float32)
     processed = {}

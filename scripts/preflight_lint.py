@@ -635,6 +635,28 @@ def automation_rows(score, lookup):
     return out
 
 
+def modifier_rows(score):
+    """`preflight.modifiers`: the score's `modifiers` and `macros` (modifiers.py), checked before the mix adds them to
+    the lanes. A follower whose source is the part itself on a gain target is a WARN: it turns the part down when it is
+    loud, which is a compressor, and a compressor in the chain does that better."""
+    if not (score.get('modifiers') or score.get('macros')):
+        return []
+    import modifiers
+    bad = modifiers.problems(score)
+    if bad:
+        return [('FAIL', 'preflight.modifiers', ' | '.join(bad))]
+    out = []
+    for tname, mods in (score.get('modifiers') or {}).items():
+        for m in mods or []:
+            if m.get('type') == 'follower' and str(m.get('source') or tname) == str(tname) and any(
+                    x.get('param') == 'gain_db' for x in m.get('targets') or []):
+                out.append(('WARN', 'preflight.modifiers', f'"{tname}": a follower of the part itself on its own level is a '
+                            f'compressor; a comp in the part\'s chain sounds better'))
+    n = sum(len(v or []) for v in (score.get('modifiers') or {}).values())
+    out.append(('PASS', 'preflight.modifiers', f'{n} modifier(s) and {len(score.get("macros") or [])} macro(s) are valid'))
+    return out
+
+
 def marker_rows(score):
     """`preflight.markers`: the score's own `markers` and `loop` (score_ops.py) placed where the piece is. A marker by a bar
     that is not there, a loop that ends before it starts: each would put a cue or a render range in the wrong place."""
@@ -821,6 +843,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += object_rows(score, lookup)
     rows += clock_rows(score)
     rows += automation_rows(score, lookup)
+    rows += modifier_rows(score)
     rows += marker_rows(score)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)

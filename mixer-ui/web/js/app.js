@@ -44,10 +44,12 @@ import { createShell } from './shell.js';
 import { createPanels } from './panels.js';
 import { createBrowser } from './browser.js';
 import { createRenderView } from './renderview.js';
+import { createModView } from './modview.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
 import { createHistoryMenu, createHistoryStore } from './undolist.js';
+import * as modkit from './modifiers.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
@@ -231,6 +233,7 @@ function restore(s) {
   st.noteEdits = x.n || {}; st.scoreMeta = x.q || {}; st.removeTracks = x.r || []; pushOverrides(); renderTransport();
   if (editor && editor.track()) editor.setNotesQuiet(notesBeats(editor.track()));
   audio.masterChain = st.masterChain || st.origMaster; audio.rigSpec = rigSpec(); audio.rebuildAll(); drawSpeakers(); refresh(); updateBar();
+  paintMods();
 }
 function undo(quiet) {
   if (!st.past.length) return; endFix();
@@ -308,8 +311,66 @@ function lanesBeats(name) {
 function lanesSec(t) {
   const out = {};
   for (const [k, v] of Object.entries(lanesBeats(t.name))) if (v && v.length) out[k] = auto.toSec(v, clock);
+  return withModifiers(t, out);
+}
+
+// ------------------------------------------------------------------------------------------------ modifiers and macros
+// The score's modifiers ({track: [modifier]}) and macros ([{name, value, targets}]) with the page's edits over them
+// (st.scoreMeta.modifiers: {track: list | null}; st.scoreMeta.macros: the whole list). The preview plays them folded
+// into the lanes (modifiers.js), the render the same way (scripts/modifiers.py).
+function modsOf(name) {
+  const ed = !st.ab && st.scoreMeta.modifiers;
+  if (ed && name in ed) return ed[name] || [];
+  return ((st.S && st.S.modifiers) || {})[name] || [];
+}
+function macrosNow() { return 'macros' in st.scoreMeta && !st.ab ? (st.scoreMeta.macros || []) : ((st.S && st.S.macros) || []); }
+const lanesMemo = new Map(), envMemo = new Map();
+function followerEnv(m, owner) {
+  const src = m.source || owner, buf = audio.buffers.get(src);
+  if (!buf) return null;
+  const key = `${src}|${m.attack_ms}|${m.release_ms}|${m.gain_db}`;
+  const hit = envMemo.get(key);
+  if (hit && hit.buf === buf) return hit.fn;
+  const fn = modkit.followerEnvelope(buf, m.attack_ms, m.release_ms, m.gain_db);
+  envMemo.set(key, { buf, fn });
+  return fn;
+}
+function withModifiers(t, lanes) {
+  const mods = modsOf(t.name), macros = macrosNow();
+  if (!mods.length && !macros.some((mc) => (mc.targets || []).some((x) => x.track === t.name))) return lanes;
+  const statics = { pan: valuesOf(t).pan || 0 };
+  const srcs = mods.filter((m) => m.type === 'follower').map((m) => { const b = audio.buffers.get(m.source || t.name); return b ? b.length : 0; });
+  const key = JSON.stringify([lanes, mods, macros, statics, srcs, st.S.duration_s, clock.sec(64), mods.some((m) => m.sync === 'note' || m.type === 'tracker') ? notesBeats(t).length : 0]);
+  const hit = lanesMemo.get(t.name);
+  if (hit && hit.key === key) return hit.out;
+  const nb = notesBeats(t);
+  const out = modkit.effectiveLanes({ name: t.name, lanes, mods, macros, statics, duration: (st.S.duration_s || 0) + 2, beatOf: (s) => clock.beat(s),
+    notes: nb.map((n) => [n.t, n.p, Math.min(1, (+n.v || 0) / 127)]), env: (m) => followerEnv(m, t.name) });
+  lanesMemo.set(t.name, { key, out });
   return out;
 }
+function savedMods(name) { return ((st.S && st.S.modifiers) || {})[name] || []; }
+// a part's whole list of modifiers, as one undo step
+function setMods(name, list, label) {
+  const t = st.S && st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  leaveB(); remember(`${name}: ${label || 'modifiers'}`);
+  const meta = Object.assign({}, st.scoreMeta.modifiers || {});
+  const next = (list || []).map((m) => JSON.parse(JSON.stringify(m)));
+  if (sameJSON(next, savedMods(name))) delete meta[name]; else meta[name] = next.length ? next : null;
+  if (Object.keys(meta).length) st.scoreMeta.modifiers = meta; else delete st.scoreMeta.modifiers;
+  audio.automationChanged(t); updateBar(); timeline && timeline.draw(); paintMods();
+  return modsOf(name);
+}
+function setMacros(list, label) {
+  leaveB(); remember(label || 'Macros');
+  const next = (list || []).map((m) => JSON.parse(JSON.stringify(m)));
+  if (sameJSON(next, (st.S && st.S.macros) || [])) delete st.scoreMeta.macros; else st.scoreMeta.macros = next;
+  for (const t of st.S.tracks) audio.automationChanged(t);
+  updateBar(); paintMods();
+  return macrosNow();
+}
+function paintMods() { if (modView && !$('dock-mods').hidden) modView.show(); }
 let autoMemo = false;
 function setLane(tname, param, ptsSec, preview) {
   if (!autoMemo) { leaveB(); remember(`${tname}: ${param} automation`); autoMemo = true; }
@@ -705,6 +766,7 @@ function select(t) {
   if (t && editor) { editor.setTrack(t, notesBeats(t)); $('edname').textContent = `· ${t.name}${t.audio ? ' (clips)' : ''}`; }
   if (mixerView && !$('dock-mixer').hidden) mixerView.build();
   if (fxPanel && t && !$('dock-fx').hidden) fxPanel.select(t.name);
+  paintMods();
   renderPanel();
 }
 function renderPanel() {
@@ -956,7 +1018,7 @@ async function save(force = false) {
     clearHistory(); updateBar();
     if (res.written.some((f) => f.startsWith('scores/'))) {
       // tempo, meter or key: every part moves. Automation alone changes no stem: the mix plays the lanes
-      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => k !== 'automation').length;
+      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => !['automation', 'modifiers', 'macros'].includes(k)).length;
       if (tempoOrKey || editedTracks.length) await refreshStems(tempoOrKey ? [] : editedTracks);
     }
   } catch (e) { toast(e.message, true); } finally { saving = false; }
@@ -1137,7 +1199,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null, renderView = null;
+let panels = null, browser = null, renderView = null, modView = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1161,6 +1223,7 @@ function showDock(tab) {
   if (tab === 'spotting' && spotting) requestAnimationFrame(() => spotting.draw());
   if (tab === 'browser' && browser) browser.load();
   if (tab === 'render' && renderView) renderView.show();
+  if (tab === 'mods' && modView) modView.show();
   if (panels) panels.sync();
 }
 
@@ -1465,6 +1528,15 @@ async function main() {
     loop: () => loopSec(), markers: () => markersSec(), duration: () => (st.S && st.S.duration_s) || 0,
     unsaved: () => !!changed(), stopMain: () => { if (audio.playing) togglePlay(); },
     onRendered: () => toast('A render finished: its files are in the Render tab'),
+  });
+  modView = createModView($('dock-mods'), {
+    parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role })) : []),
+    selected: () => st.selected,
+    select: (name) => { const t = st.S && st.S.tracks.find((x) => x.name === name); if (t) select(t); },
+    modsOf, setMods, macros: macrosNow, setMacros, toast,
+    hasAudio: (name) => audio.buffers.has(name),
+    spb: () => Math.max(1e-3, clock.sec(1) - clock.sec(0)),
+    notes: (name) => { const t = st.S && st.S.tracks.find((x) => x.name === name); return t ? notesBeats(t).map((n) => [n.t, n.p, Math.min(1, (+n.v || 0) / 127)]) : []; },
   });
   timeline = createTimeline($('timeline'), {
     onSeek: (t, o) => scrubTo(t, o),
@@ -1812,7 +1884,8 @@ async function main() {
   installCommands({
     st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView, renderView: () => renderView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
-    togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, openProject, placeSfx, notesBeats, setNotes, lanesBeats,
+    togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec,
+    savePlan: () => api.save(st.pid, payload(true)), openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
   });
   installControl({ base: api.base || '' });

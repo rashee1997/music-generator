@@ -9,12 +9,12 @@
 import { TRANSFORMS, transform as noteTransform } from '../notetools.js';
 import { command, provideState } from '../control.js';
 import { PANELS, PRESETS } from '../workspace.js';
-import { RANGES, SHAPES } from '../automation.js';
+import { RANGES, SHAPES, valueAt } from '../automation.js';
 
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
 const TRACK = { track: { type: 'string', desc: 'part name; the selected part when left out' } };
-const DOCK_TABS = ['browser', 'editor', 'mixer', 'fx', 'render', 'spectrum', 'picture', 'spotting'];
+const DOCK_TABS = ['browser', 'editor', 'mixer', 'fx', 'mods', 'render', 'spectrum', 'picture', 'spotting'];
 const STUDIO = ['presets', 'compose', 'room', 'ambience', 'instrument', 'vocal', 'sfx', 'project'];
 
 export function installCommands(x) {
@@ -86,6 +86,9 @@ export function installCommands(x) {
     if (!st.projects.some((p) => p.id === id)) throw new Error(`no project "${id}" (project.list shows them)`);
     await x.openProject(id, score); return { id: st.pid, name: st.S && st.S.name };
   } });
+  command('project.plan', { title: 'What a save would write, without writing: each file and setting that would change, and what the engine would refuse', run: async () => {
+    need(); if (!x.changed()) return { ok: true, changes: [], problems: [], warnings: [] };
+    const r = await x.savePlan(); return { ok: r.ok, changes: r.changes, problems: r.problems, warnings: r.warnings || [] }; } });
   command('project.save', { title: 'Save the edits into the project', danger: true, keys: 'Ctrl+S', run: async () => { need(); await x.save(); return { unsaved: x.changed() }; } });
   command('project.render', { title: 'Render the project with the engine', danger: true, run: async () => { need(); await x.render(); return { started: true }; } });
   command('edit.undo', { title: 'Undo', keys: 'Ctrl+Z', run: () => { x.undo(); return { can_undo: st.past.length, can_redo: st.future.length }; } });
@@ -260,6 +263,64 @@ export function installCommands(x) {
     return { queue: d.queue.map((i) => ({ id: i.id, version: i.version, state: i.state, progress: i.progress, files: i.planned.map((f) => f.name), error: i.error })),
       renders: d.renders.map((r) => ({ folder: r.folder, version: r.version, range: r.range, files: r.files })) }; } });
   command('render.cancel', { title: 'Drop a waiting render or stop a running one', args: { id: { type: 'string', required: true } }, run: async ({ id }) => { need(); await rv().cancel(id); return { cancelled: id }; } });
+
+  // ---------------------------------------------------------------------------------------------- modifiers and macros
+  // A modifier moves a part's level, pan or room send by itself (modifiers.js has the fields of each type); a macro is one
+  // 0..1 knob that moves several settings on several parts. Each change is one undo step, saved with the score.
+  const MOD_TYPES = ['lfo', 'step', 'random', 'breakpoint', 'follower', 'tracker'];
+  const modIndex = (list, a) => {
+    if (a.id != null) { const i = list.findIndex((m) => m.id === a.id); if (i < 0) throw new Error(`no modifier "${a.id}" (mod.list shows them)`); return i; }
+    if (a.index != null) { const i = Math.trunc(a.index); if (!list[i]) throw new Error(`no modifier at index ${i}`); return i; }
+    throw new Error('name the modifier by id or index');
+  };
+  const MOD_REF = Object.assign({ id: { type: 'string', desc: 'the modifier\'s id' }, index: { type: 'number', desc: 'its place in the part\'s list, from 0' } }, TRACK);
+  command('mod.values', { title: 'A part\'s level, pan or send as it plays, with its lanes, modifiers and macros together: [[time_s, value]] over a range',
+    args: Object.assign({ param: { type: 'string', required: true, enum: ['gain_db', 'pan', 'send'] }, from_s: { type: 'number', default: 0 }, to_s: { type: 'number' }, points: { type: 'number', default: 33 } }, TRACK),
+    run: (a) => {
+      const t = track(a.track), L = x.lanesSec(t)[a.param], from = Math.max(0, a.from_s || 0), to = a.to_s != null ? a.to_s : from + 8, n = Math.max(2, Math.min(2000, Math.trunc(a.points || 33)));
+      const vals = [];
+      for (let i = 0; i < n; i++) { const s = from + (to - from) * i / (n - 1); vals.push([+s.toFixed(4), L && L.length ? +valueAt(L, s).toFixed(4) : null]); }
+      return { track: t.name, param: a.param, moving: !!(L && L.length), values: vals };
+    } });
+  command('mod.list', { title: 'A part\'s modifiers (what moves its level, pan or send by itself)', args: TRACK, run: ({ track: n }) => { const t = track(n); return { track: t.name, modifiers: x.modsOf(t.name) }; } });
+  command('mod.add', { title: 'Add a modifier to a part (one undo step). type: lfo, step, random, breakpoint, follower or tracker; fields fills or overrides its settings, e.g. {"rate": "1/8", "targets": [{"param": "gain_db", "amount": -6}]}',
+    args: Object.assign({ type: { type: 'string', required: true, enum: MOD_TYPES }, fields: { type: 'object', desc: 'settings over the type\'s defaults' } }, TRACK),
+    run: (a) => {
+      const t = track(a.track), list = JSON.parse(JSON.stringify(x.modsOf(t.name)));
+      if (list.length >= 8) throw new Error('a part takes 8 modifiers at most');
+      let k = 1; while (list.some((m) => m.id === `${a.type}${k}`)) k++;
+      const m = Object.assign(x.freshMod(a.type, `${a.type}${k}`), a.fields || {}, { type: a.type });
+      if (list.some((o) => o.id === m.id)) throw new Error(`a modifier "${m.id}" is already on ${t.name}`);
+      list.push(m);
+      return { track: t.name, id: m.id, modifiers: x.setMods(t.name, list, `add ${a.type}`) };
+    } });
+  command('mod.set', { title: 'Change a modifier\'s settings (one undo step); patch is merged over it, a null field drops it', args: Object.assign({ patch: { type: 'object', required: true } }, MOD_REF),
+    run: (a) => {
+      const t = track(a.track), list = JSON.parse(JSON.stringify(x.modsOf(t.name))), i = modIndex(list, a);
+      for (const [k, v] of Object.entries(a.patch)) { if (k === 'type') throw new Error('the type of a modifier cannot change: remove it and add another'); if (v === null) delete list[i][k]; else list[i][k] = v; }
+      return { track: t.name, modifiers: x.setMods(t.name, list, `${list[i].id || 'modifier'} changed`) };
+    } });
+  command('mod.remove', { title: 'Remove a modifier from a part (one undo step)', args: MOD_REF, run: (a) => {
+    const t = track(a.track), list = JSON.parse(JSON.stringify(x.modsOf(t.name))), i = modIndex(list, a), gone = list.splice(i, 1)[0];
+    return { track: t.name, removed: gone.id || gone.type, modifiers: x.setMods(t.name, list, `${gone.id || gone.type} removed`) };
+  } });
+  const macroAt = (list, name) => { const i = list.findIndex((m) => m.name === name); if (i < 0) throw new Error(`no macro "${name}" (macro.list shows them)`); return i; };
+  const MACRO_TARGETS = { type: 'array', desc: '[{track, param: gain_db|pan|send, amount}]: how far each setting moves with the macro at 1' };
+  const cleanTargets = (ts) => (ts || []).map((tg) => { const t = track(tg.track); if (!['gain_db', 'pan', 'send'].includes(tg.param)) throw new Error(`a macro moves gain_db, pan or send, not "${tg.param}"`); return { track: t.name, param: tg.param, amount: Number(tg.amount) || 0 }; });
+  command('macro.list', { title: 'The mix macros: each knob\'s value and what it moves', run: () => { need(); return { macros: x.macrosNow() }; } });
+  command('macro.add', { title: 'Add a mix macro (one undo step)', args: { name: { type: 'string', required: true }, value: { type: 'number', desc: '0..1, default 0' }, targets: MACRO_TARGETS },
+    run: (a) => { need(); const list = JSON.parse(JSON.stringify(x.macrosNow()));
+      if (list.some((m) => m.name === a.name)) throw new Error(`a macro "${a.name}" already exists`);
+      list.push({ name: a.name, value: Math.max(0, Math.min(1, Number(a.value) || 0)), targets: cleanTargets(a.targets) });
+      return { macros: x.setMacros(list, `Macro ${a.name} added`) }; } });
+  command('macro.set', { title: 'Turn a macro or change it (one undo step): value 0..1, a new name or its targets', args: { name: { type: 'string', required: true }, value: { type: 'number' }, rename: { type: 'string' }, targets: MACRO_TARGETS },
+    run: (a) => { need(); const list = JSON.parse(JSON.stringify(x.macrosNow())), i = macroAt(list, a.name);
+      if (a.value != null) list[i].value = Math.max(0, Math.min(1, Number(a.value) || 0));
+      if (a.targets) list[i].targets = cleanTargets(a.targets);
+      if (a.rename) { if (list.some((m, k) => k !== i && m.name === a.rename)) throw new Error(`a macro "${a.rename}" already exists`); list[i].name = a.rename; }
+      return { macros: x.setMacros(list, `Macro ${list[i].name}`) }; } });
+  command('macro.remove', { title: 'Delete a macro (one undo step)', args: { name: { type: 'string', required: true } },
+    run: ({ name }) => { need(); const list = JSON.parse(JSON.stringify(x.macrosNow())), i = macroAt(list, name); list.splice(i, 1); return { macros: x.setMacros(list, `Macro ${name} removed`) }; } });
 
   // ---------------------------------------------------------------------------------------------- automation
   command('automation.get', { title: 'A part\'s automation lanes in beats ([[beat, value, shape]])', args: TRACK, run: ({ track: n }) => x.lanesBeats(track(n).name) });

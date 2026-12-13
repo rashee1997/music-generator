@@ -701,6 +701,40 @@ def _save(pid, payload):
                             sd.pop('automation', None)
                 except (TypeError, ValueError, IndexError) as exc:
                     problems.append(f'automation: {exc}')
+            if 'modifiers' in meta or 'macros' in meta:
+                # modifiers part by part ({track: [modifiers] | null}), macros as one list (null: none); the whole score is
+                # checked as the mix will read it (scripts/modifiers.py)
+                try:
+                    import modifiers as mods
+                    block = copy.deepcopy(sd.get('modifiers') or {})
+                    for tname, ml in (meta.get('modifiers') or {}).items():
+                        if ml is None or ml == []:
+                            block.pop(tname, None)
+                        elif isinstance(ml, list):
+                            block[tname] = ml
+                        else:
+                            raise ValueError(f'{tname}: a list of modifiers')
+                    macros = meta['macros'] if 'macros' in meta else sd.get('macros')
+                    bad = mods.problems(dict(sd, modifiers=block, macros=macros))
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    if block != (sd.get('modifiers') or {}):
+                        changes.append(dict(file=sshow, key='modifiers', track=None,
+                                            old=f'{sum(len(v) for v in (sd.get("modifiers") or {}).values())} modifier(s)',
+                                            new=f'{sum(len(v) for v in block.values())} modifier(s)'))
+                        if block:
+                            sd['modifiers'] = block
+                        else:
+                            sd.pop('modifiers', None)
+                    if 'macros' in meta and (macros or []) != (sd.get('macros') or []):
+                        changes.append(dict(file=sshow, key='macros', track=None, old=f'{len(sd.get("macros") or [])} macro(s)',
+                                            new=f'{len(macros or [])} macro(s)'))
+                        if macros:
+                            sd['macros'] = macros
+                        else:
+                            sd.pop('macros', None)
+                except (TypeError, ValueError, IndexError) as exc:
+                    problems.append(f'modifiers: {exc}')
             for tname, ed in (payload.get('tracks') or {}).items():
                 if not isinstance(ed, dict):
                     continue

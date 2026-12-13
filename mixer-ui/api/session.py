@@ -32,6 +32,19 @@ class _ConstTempo:
         return float(b) * self.k
 
 
+def _modifiers(score, warnings):
+    """The score's track modifiers ({track: [modifier]}) as written (scripts/modifiers.py), with what is wrong with
+    them and the macros as warnings: the page shows the block it would save, and the render refuses a bad one."""
+    try:
+        import modifiers as mods
+        for msg in mods.problems(score):
+            warnings.append(msg)
+    except ImportError:
+        pass
+    block = score.get('modifiers')
+    return dict(block) if isinstance(block, dict) else {}
+
+
 def _automation(score, pdir, tm, warnings):
     """The score's automation as the page edits it, and the page's older files.
 
@@ -537,6 +550,7 @@ def _session(pid, pdir, score):
             output_targets=score.get('output_targets'),
             sections=sections, hits=hits, dynamics=dyn, dynamics_beats=dyn_beats, tempo_points=tempo_points,
             automation=automation, automation_legacy=automation_legacy, clip_fades=clip_fades, humanize_options=hum_opts,
+            modifiers=_modifiers(score, warnings), macros=list(score.get('macros') or []),
             score_markers=_score_markers(score), loop=_loop(score), section_bars=_section_bars(score),
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),
