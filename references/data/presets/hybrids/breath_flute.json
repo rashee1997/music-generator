@@ -1,0 +1,36 @@
+{
+  "name": "breath_flute",
+  "character": "A flute that breathes like a shakuhachi: the recorded VSCO concert flute carries the tone and the hall, and a modelled end-blown bamboo adds the breath and chiff at each note's start.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    60,
+    91
+  ],
+  "layers": [
+    {
+      "name": "body",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "flute",
+      "gain_db": -1.0,
+      "env_mode": "sustain",
+      "sustain_delay_ms": 30.0,
+      "why": "a recorded concert flute with its own hall, for the steady tone"
+    },
+    {
+      "name": "breath",
+      "source": "model",
+      "instrument": "shakuhachi",
+      "gain_db": 0.0,
+      "hpf_hz": 700.0,
+      "env_mode": "attack",
+      "attack_ms": 180.0,
+      "why": "the modelled edge tone and air noise of an end-blown bamboo, heard only at the onset"
+    }
+  ],
+  "sources": [
+    "VSCO 2 CE (CC0) flute, Versilian Studios.",
+    "The shipped shakuhachi model (jet-drive edge tone and breath noise)."
+  ]
+}
