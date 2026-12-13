@@ -126,6 +126,8 @@ class Page(unittest.TestCase):
         self.assertTrue(r['bridge']['seek']['ok'], r['bridge'])
         self.assertEqual(r['bridge']['seek']['result']['beat'], 4)
         self.assertFalse(r['bridge']['refused']['ok'])
+        self.assertIn('meter:analyzer:0', r['plugins'])           # the shipped example plugins, read by the page
+        self.assertIn('tilt:processor:0', r['plugins'])
 
     def test_panels_open_on_call(self):
         r = self.boot('tests/js/checks_panels.mjs')['results']

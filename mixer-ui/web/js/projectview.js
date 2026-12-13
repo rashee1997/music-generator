@@ -12,8 +12,10 @@ import { treeForm } from './treeform.js';
 import { num, sel, check, card } from './formkit.js';
 import { knob } from './synthkit.js';
 import { soundFieldPanel } from './soundfield.js';
+import { pluginsPanel } from './plugins.js';
 
 const SPATIAL = '__spatial__';
+const PLUGINS = '__plugins__';                 // the installed plugins (plugins.js): nothing to save
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 export function createProjectView(cb) {
@@ -25,7 +27,7 @@ export function createProjectView(cb) {
 
   const view = {
     el, label: 'Project', noun: 'Project setting', hint: 'Deliverables, spatial delivery, performance and the direction documents',
-    title: () => (cur ? (cur.kind === SPATIAL ? 'delivery & space' : cur.file || cur.label) : ''),
+    title: () => (cur ? ({ [SPATIAL]: 'delivery & space', [PLUGINS]: 'plugins' }[cur.kind] || cur.file || cur.label) : ''),
     dirty: () => data != null && JSON.stringify(data) !== saved,
     isNew: () => false,
     status: () => ({ problems: problems.filter((p) => p.level !== 'WARN').length, warnings: problems.filter((p) => p.level === 'WARN').length }),
@@ -33,7 +35,7 @@ export function createProjectView(cb) {
       await ensure();
       if (arg && arg.kind && (!cur || cur.kind !== arg.kind || (arg.file && arg.file !== cur.file))) {
         const k = list.kinds.find((x) => x.kind === arg.kind);
-        if (arg.kind !== SPATIAL && k && !k.files.length) { cur = { kind: arg.kind, file: null }; data = null; saved = null; draw(); return; }
+        if (arg.kind !== SPATIAL && arg.kind !== PLUGINS && k && !k.files.length) { cur = { kind: arg.kind, file: null }; data = null; saved = null; draw(); return; }
         await pick(arg);
       } else if (!cur) await pick({ kind: SPATIAL });
       else draw();
@@ -59,7 +61,9 @@ export function createProjectView(cb) {
     }
     cur = target; raw = false; problems = []; meta = null;
     try {
-      if (target.kind === SPATIAL) {
+      if (target.kind === PLUGINS) {
+        data = null;
+      } else if (target.kind === SPATIAL) {
         meta = await api.spatial(pid);
         data = { targets: meta.requested == null ? null : [].concat(meta.requested), immersive: clone(meta.immersive) };
         problems = meta.problems.map((t) => ({ level: 'FAIL', text: t }));
@@ -121,7 +125,8 @@ export function createProjectView(cb) {
     const item = (label, sub, on, fn, star) => h('button', { class: `rd-item${on ? ' on' : ''}`, onclick: fn }, h('b', {}, label, star ? h('span', { class: 'rd-star' }, ' ●') : ''), h('span', { class: 'sub' }, sub));
     const dirtyHere = (k, f) => view.dirty() && cur && cur.kind === k && (!f || cur.file === f);
     const kids = [h('div', { class: 'lm-head' }, 'Render'),
-      item('Delivery & space', 'deliverables, binaural / ambisonic / speakers, head set, heights', cur && cur.kind === SPATIAL, () => pick({ kind: SPATIAL }), dirtyHere(SPATIAL))];
+      item('Delivery & space', 'deliverables, binaural / ambisonic / speakers, head set, heights', cur && cur.kind === SPATIAL, () => pick({ kind: SPATIAL }), dirtyHere(SPATIAL)),
+      item('Plugins', 'installed effects, analyzers and panels', cur && cur.kind === PLUGINS, () => pick({ kind: PLUGINS }))];
     for (const k of (list ? list.kinds : [])) {
       if (k.kind === 'direction_sheet') kids.push(h('div', { class: 'lm-head' }, 'Direction'));
       if (k.kind === 'performance') kids.push(h('div', { class: 'lm-head' }, 'Performance & metadata'));
@@ -143,13 +148,16 @@ export function createProjectView(cb) {
       h('div', { class: 'panelhead' }, 'Engine check'),
       !cur ? '' : problems.length ? h('ul', { class: 'pv-checks' }, ...fail.map(li), ...warn.map(li))
         : h('div', { class: 'note ok' }, saved == null ? '' : '✓ No problems from the engine\'s check of this file.'),
-      h('div', { class: 'note' }, cur && cur.kind === SPATIAL
+      h('div', { class: 'note' }, cur && cur.kind === PLUGINS
+        ? 'Each manifest is checked by scripts/plugin_host.py (python scripts/plugin_host.py check); a plugin with problems is listed but not loaded.'
+        : cur && cur.kind === SPATIAL
         ? 'Checked by render_targets (what the score asks for), mix_schema (every immersive key, range and enum) and, after the save, project_gate.immersive_problems (heights, head data, lifted tracks).'
         : 'Checked after the save by the same function the pipeline calls. A draft with problems is still written: the pipeline will refuse it until they are answered.'));
   }
 
   function drawMid() {
     if (!cur) { mid.replaceChildren(h('div', { class: 'note' }, 'Choose a setting on the left.')); return; }
+    if (cur.kind === PLUGINS) { mid.replaceChildren(pluginsPanel(pid)); return; }
     if (data == null) {
       mid.replaceChildren(h('div', { class: 'note' }, meta && meta.text != null ? 'This file is not valid JSON; fix it as text below and save.' : 'Nothing to edit.'),
         meta && meta.text != null ? rawEditor(meta.text) : '');

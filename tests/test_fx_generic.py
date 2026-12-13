@@ -44,7 +44,7 @@ def rms(x):
 class Generic(unittest.TestCase):
     def test_library_still_consistent(self):
         self.assertEqual(fx_engine.library_problems(), [])
-        self.assertEqual(sorted(fx_engine.EFFECTS), fx_engine.effect_names())
+        self.assertEqual(sorted(fx_engine.EFFECTS), [n for n in fx_engine.effect_names() if not n.startswith('plugin:')])
         for name in ('reverb', 'delay', 'chorus', 'flanger', 'phaser', 'autopan',
                      'distortion', 'bitcrush', 'stereo_width', 'exciter', 'compressor', 'custom'):
             self.assertIn(name, fx_engine.EFFECTS)

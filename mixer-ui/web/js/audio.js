@@ -31,6 +31,7 @@
 // Audio parts are heard in one room. `?wasmroom=fdn` keeps the engine's own 8-line FDN instead.
 
 import { buildEffect, dbToGain, makeIR } from './fx.js';
+import { loadPlugins } from './plugins.js';
 import { sceneWeights } from './motion.js';
 import { mains, vbap } from './layouts.js';
 import { buildRig, lr4 } from './rig.js';
@@ -615,6 +616,7 @@ export class AudioEngine {
         this.worklet = true;
       } catch (e) { console.warn('one-pole worklet unavailable: a moving part uses a biquad low-pass', e); this.worklet = false; }
     }
+    await loadPlugins(ctx);                     // installed plugins' effects (live when they have a WebAssembly build)
     this.buildMaster();
     for (const t of session.tracks) this.buildTrack(t);
     this.mode = session.tracks.some((t) => t.stem) ? 'stems' : 'notes';

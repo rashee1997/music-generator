@@ -1424,3 +1424,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .sf-pvh { border-collapse: collapse; font-size: 12px; }
 .sf-pvh th, .sf-pvh td { padding: 2px 8px; text-align: left; }
 .sf-pvh tr.warn td { color: var(--warn); }
+/* plugins (plugins.js) */
+.pl-head { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.pl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.pl-row.warn { color: var(--warn); }
+.pl-report { border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.pl-report td { padding: 2px 8px; text-align: left; }
+.pl-report td:first-child { color: var(--sub); }
+.pl-dialog { width: min(900px, 92vw); height: min(640px, 86vh); padding: 0; border: 1px solid var(--line); border-radius: 8px; }
+.pl-dialog .pl-head { padding: 6px 10px; justify-content: space-between; }
+.pl-frame { width: 100%; height: calc(100% - 40px); border: 0; }

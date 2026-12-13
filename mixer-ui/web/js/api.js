@@ -59,6 +59,8 @@ export const api = {
   program: (id, sr) => call('GET', `/api/project/${id}/program?sr=${sr}`),
   layouts: (id) => call('GET', `/api/layouts${id ? `?project=${id}` : ''}`),
   fxLibrary: () => call('GET', '/api/fx-library'),
+  plugins: () => call('GET', '/api/plugins'),                                       // installed MGP plugins (plugins.js)
+  pluginAnalyze: (id, plugin, body) => call('POST', `/api/project/${id}/plugins/${encodeURIComponent(plugin)}/analyze`, body || {}),
   telemetry: (id) => call('GET', `/api/project/${id}/telemetry`),
   computeTelemetry: (id) => call('POST', `/api/project/${id}/telemetry`, {}),
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),

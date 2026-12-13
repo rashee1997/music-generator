@@ -45,6 +45,11 @@ export default async function ({ window, wait, until }) {
   for (const [n, a] of [['track.set', { track: 'nope', gain_db: 1 }], ['track.set', { track: t0 }], ['nope.cmd', {}], ['loop.set', { from_s: 5, to_s: 2 }], ['track.set', { track: t0, gain: 1 }]]) {
     try { await m.run(n, a); out.failed[`${n} should refuse`] = 'it ran'; } catch { out.ran[`refused ${n}`] = 1; }
   }
+  // the installed plugins: listed by name, and a processor's effect reaches the chain library
+  try {
+    const plugs = await m.run('plugin.list');
+    out.plugins = plugs.map((p) => `${p.id}:${p.kind}:${p.problems.length}`).sort();
+  } catch (e) { out.failed['plugin.list'] = String(e.message || e); }
   const state = m.state();
   out.state_keys = Object.keys(state);
   out.unsaved_after = state.project.unsaved;

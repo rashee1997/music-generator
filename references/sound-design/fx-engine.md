@@ -94,7 +94,7 @@ and defaults are written.
 
 ## Creating any fx, even one that is not in the library yet
 
-Three doors, in order:
+Four doors, in order:
 
 1. **A built-in Pedalboard plugin or a VST3** (`pedalboard` / `external`): any of the allow-listed plugins is already an
 effect, no code needed.
@@ -107,6 +107,10 @@ no new effect name and no code is needed. This is the door for "an fx that does 
 `references/data/presets/fx/effects.json` (`character` + every parameter with `default`/`min`/`max`/`text`), and one
 line in `fx_engine.EFFECTS`. `fx_engine.library_problems()` then proves the library and the registry agree; an effect
 with no function or a function with no entry is reported, never silently accepted.
+4. **An installed MGP plugin** (`plugins/<id>/`, `docs/PLUGINS.md`): a processor plugin is in the library as
+`plugin:<id>` with the parameters its manifest declares, and is chained like any effect
+(`{"type": "plugin:<id>", "tilt_db": -3, "start_s": 8, "end_s": 16}`), with `mix`, `start_s`, `end_s` and `edge_ms`
+applied by the engine. Its WebAssembly build plays live in the mixer preview. Use one only if the user installed it.
 
 The generic processors (`reverb`, `delay`, `chorus`, `flanger`, `phaser`, `autopan`, `distortion`, `bitcrush`,
 `stereo_width`, `exciter`, `compressor`, `custom`) live in `genericfx.py` and cover the standard shapes that used to

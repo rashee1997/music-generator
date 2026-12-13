@@ -29,11 +29,14 @@ COMMON_KEYS = ('mix', 'start_s', 'end_s', 'edge_ms', 'seed', 'automate', 'steps'
 
 
 def library():
-    """The effect library, merged with any project override."""
+    """The effect library, merged with any project override and with every installed processor plugin as
+    `plugin:<id>` (scripts/plugin_host.py, docs/PLUGINS.md)."""
     lib = presets.load('fx').get('effects')
     if not lib or 'effects' not in lib:
         raise ValueError('the effect library references/data/presets/fx/effects.json is missing or has no "effects"')
-    return lib
+    import plugin_host
+    extra = plugin_host.effect_entries()
+    return dict(lib, effects={**lib['effects'], **extra}) if extra else lib
 
 
 def effect_names():
@@ -267,6 +270,7 @@ def library_problems(registered=()):
         if not entry.get('character'):
             out.append(f'{name}: no "character"')
     if registered:
-        out += [f'{n}: in the library but no function in fx_engine.EFFECTS' for n in sorted(set(lib['effects']) - set(registered))]
-        out += [f'{n}: a function in fx_engine.EFFECTS but no entry in the library' for n in sorted(set(registered) - set(lib['effects']))]
+        builtin = {n for n in lib['effects'] if not n.startswith('plugin:')}
+        out += [f'{n}: in the library but no function in fx_engine.EFFECTS' for n in sorted(builtin - set(registered))]
+        out += [f'{n}: a function in fx_engine.EFFECTS but no entry in the library' for n in sorted(set(registered) - builtin)]
     return out
