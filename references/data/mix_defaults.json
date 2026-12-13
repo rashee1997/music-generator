@@ -14,6 +14,7 @@
   "theatrical": "starting values, off by default (references/mixing/theatrical-realism.md)",
   "hollywood_seating": "off unless a preset asks (a section shares one seating instead of per-part pans). Starting values, not a measurement: the seat azimuths and distances follow the Decca-tree stage layout the block's own `note` describes; they are read only when a score or an instrument preset selects the seating.",
   "stereo_cues": "off by default (2026-12-13): on the plain stereo pan route, a placed track above ear level gets a peak near 7.5 kHz scaled by sin(elevation) (Blauert's 8 kHz directional band reads as above; Blauert, Spatial Hearing, 1997, 2.3.1), and a spatial.object width_deg and diffuse widen and decorrelate the pair. height_db 3 is a starting value, not a measured one.",
+  "impact": "off by default (2026-12-13): before a planned hit (`plan.hits`, type impact) every track that does not carry it dips by dip_db over the lead_ms before it and comes back from the hit. Approaching and arriving sounds stand out more against a quieter surround (Baumgartner et al., PNAS 2017, on looming salience); the 4 dB and 250 ms are starting values, not measurements, read by realism.hit_contrast.",
   "stereo_stage": "off by default (2026-12-11): encodes seated stems and image-source early reflections into 1st-order Ambisonics via vendored spaudiopy (spatial_hrtf.sph + spatial_hrtf.room.image_tracks) and decodes to stereo via spatial_hrtf.process.b_to_stereo / virtual mic pair (ortf, blumlein, cardioid, hypercardioid). Scaled by (1 - input_dryness) for recorded_wet SFZ parts.",
   "immersive": "starting values for the ambisonic bus (references/spatial/immersive-spatial.md)",
   "immersive.bass_head": "on by default (2026-12-10): 120 Hz is above the sub band and below the first octave a head shadows; measured through this engine at 60 deg a point source is already 0.97 coherent at 40 Hz and 0.84 at 100 Hz, so sharing the band between the ears changes neither level nor timbre, and it stops a headphone master from carrying a direction the head cannot hear. `gain_db` 0 adds nothing: a headphone render has no room gain. US10503461B2 states the same crossover as binaural metadata.",
@@ -768,6 +769,15 @@
   "height_hz": 7500.0,
   "height_q": 1.0,
   "object_size": true
+ },
+ "impact": {
+  "enabled": false,
+  "hit_types": ["impact"],
+  "hit_roles": ["drum", "percussion", "fx"],
+  "dip_db": 4.0,
+  "lead_ms": 250.0,
+  "fall_ms": 40.0,
+  "rise_ms": 30.0
  },
  "sympathetic_resonance": {
   "enabled": false,

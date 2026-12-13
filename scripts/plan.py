@@ -94,6 +94,20 @@ def build_plan(n_bars, bb=4, bpm=100, hits=None):
     return dict(n_bars=n_bars, bb=bb, bpm=bpm, sections=sections, ending=ending, hits=hits)
 
 
+def hit_times(score, types=('impact',)):
+    """Seconds of the score's planned hits (`plan.hits`) of the given types, sorted. The mix's impact dip and the
+    realism report's hit contrast both read the hits through this, never through a track name."""
+    want = {str(t) for t in (types or ())}
+    out = []
+    for h in ((score or {}).get('plan') or {}).get('hits') or []:
+        if isinstance(h, dict) and h.get('type') in want:
+            try:
+                out.append(float(h['t']))
+            except (KeyError, TypeError, ValueError):
+                continue
+    return sorted(t for t in out if t >= 0.0)
+
+
 def per_bar(plan):
     """Per-bar arrays for compose.py: dyn, dens, lead (bool), reg (semitones). Short ramps smooth each boundary,
     except into or out of a hush, which cuts."""
