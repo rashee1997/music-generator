@@ -1,4 +1,4 @@
-// The film cue's program bus as an AudioWorkletProcessor: its own instance of preview_dsp.wasm (ABI 5), the
+// The film cue's program bus as an AudioWorkletProcessor: its own instance of preview_dsp.wasm (ABI 6), the
 // `program_*` calls of scripts/rust_engine/wasm_preview/src/program.rs.
 //
 // Input 0 is the mixer's whole output (after its master chain). The engine carves and splits it, ducks each part by
@@ -6,7 +6,7 @@
 // the page's: 'play' and 'seek' carry the same sample position and start time the preview worklet gets.
 // No allocations in process() beyond the telemetry message.
 
-const ABI = 5;
+const ABI = 6;
 const CHUNKS_PER_QUANTUM = 8;
 
 class MusicgenProgramWorklet extends AudioWorkletProcessor {

@@ -419,6 +419,10 @@ export class AudioEngine {
     const law = (this.session.mix || {}).distance_law || {};
     this.wasm.node.port.postMessage({ type: 'law', falloff: law.direct_falloff_scale ?? 0.18,
       ref: law.air_absorption_ref_distance ?? 1.5, damp: law.air_absorption_damping ?? 0.4, minHz: law.min_air_cutoff_hz ?? 3200 });
+    // the stereo height cue (mix preset stereo_cues): the speaker preview hears what the plain stereo render adds
+    const cues = (this.session.mix || {}).stereo_cues || {};
+    this.wasm.node.port.postMessage({ type: 'cues', db: cues.enabled ? (cues.height_db ?? 3) : 0,
+      hz: cues.height_hz ?? 7500, q: cues.height_q ?? 1 });
     this.wasm.node.port.postMessage({ type: 'room', rt60, wet });
   }
 

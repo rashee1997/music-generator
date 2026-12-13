@@ -234,7 +234,7 @@ const [wasmPath, cfgPath, inPath, outPath] = process.argv.slice(2);
 const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
 WebAssembly.instantiate(fs.readFileSync(wasmPath), {}).then(({ instance }) => {
   const e = instance.exports;
-  if (e.abi_version() !== 5) throw new Error('abi ' + e.abi_version());
+  if (e.abi_version() !== 6) throw new Error('abi ' + e.abi_version());
   if (e.program_init(cfg.sr) !== 0) throw new Error('init');
   const f64 = (s) => [s[0], s[1], s[2], s[4], s[5]];
   e.program_sos_clear(0); e.program_sos_clear(1);

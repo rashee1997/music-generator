@@ -12,8 +12,9 @@
 // Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
 // context time (and the time the speakers are playing) to a song position exactly.
 
-const ABI = 5;            // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
-                          // 5: the film program bus (program-worklet.js, its own instance of the same module)
+const ABI = 6;            // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
+                          // 5: the film program bus (program-worklet.js, its own instance of the same module);
+                          // 6: the stereo height cue ('cues', mix preset stereo_cues)
 const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
 
 class MusicgenPreviewWorklet extends AudioWorkletProcessor {
@@ -164,6 +165,10 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       }
       case 'law': {
         this.wasm.set_distance_law(msg.falloff, msg.ref, msg.damp, msg.minHz);
+        break;
+      }
+      case 'cues': {
+        this.wasm.set_height_cue(msg.db, msg.hz, msg.q);
         break;
       }
       case 'room': {

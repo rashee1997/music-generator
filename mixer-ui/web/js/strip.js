@@ -39,6 +39,40 @@ export function slider(label, value, min, max, step, unit, onInput, onCommit, hi
 
 const fmtNum = (v) => (v == null || v === '' ? '' : Math.abs(v) >= 100 ? Math.round(v) : +(+v).toFixed(2));
 
+// The part's spatial.object block (spatial_engine/objects.py): how big, how diffuse and how important it is. Only the
+// settings touched are saved; Clear drops the block. The ambisonic, speaker and plain stereo renders act on it (stereo
+// with the mix's stereo cues on); the browser preview keeps a point source, so this is heard after a render.
+const OBJECT_FIELDS = [
+  ['importance', 'Importance', 0, 10, 1, '', 'which parts a renderer keeps apart when it has to merge some (10 most important)'],
+  ['width_deg', 'Width', 0, 360, 1, '°', 'horizontal size of the sound'],
+  ['height_deg', 'Height size', 0, 360, 1, '°', 'vertical size of the sound'],
+  ['depth', 'Depth', 0, 1, 0.01, '', 'size along the distance (written to the ADM file; an ambisonic field has no depth)'],
+  ['diffuse', 'Diffuse', 0, 1, 0.01, '', '0 a point, 1 no direction at all'],
+  ['divergence', 'Split', 0, 1, 0.01, '', '0 one source, 1 two copies at the split angle either side'],
+  ['divergence_range_deg', 'Split angle', 0, 180, 1, '°', 'how far either side the split copies sit'],
+];
+
+function objectSection(o, sp) {
+  const obj = Object.assign({}, sp.object || {});
+  // the preview does not play the block, so an edit only marks the part changed (light), never rebuilds the audio
+  const write = (extra) => { sp.object = Object.assign({}, obj); o.onChange({ spatial: Object.assign({}, sp) }, Object.assign({ light: true }, extra)); };
+  const set = (k) => (x) => {
+    obj[k] = k === 'importance' ? Math.round(x) : x;
+    if (k === 'divergence_range_deg' && obj.divergence == null) obj.divergence = 0;
+    write();
+  };
+  const n = Object.keys(obj).length;
+  const clear = h('button', { title: 'Remove the 3-D object settings (saved as no block)', onclick: () => {
+    for (const k of Object.keys(obj)) delete obj[k];
+    write({ rerender: true }); o.onCommit && o.onCommit();
+  } }, 'Clear');
+  return h('details', { open: n > 0 }, h('summary', {}, n ? `3-D object (${n} set)` : '3-D object'),
+    h('div', { class: 'note' }, 'Size, spread and importance for the immersive renders. The preview plays a point source; render to hear these.'),
+    ...OBJECT_FIELDS.map(([k, label, min, max, step, unit, hint]) =>
+      slider(label, obj[k] ?? (k === 'divergence_range_deg' ? 30 : 0), min, max, step, unit, set(k), o.onCommit, `spatial.object.${k}: ${hint}`)),
+    n ? clear : '');
+}
+
 // ------------------------------------------------------------------------------------------------ part panel
 export function renderTrack(el, o) {
   const { track: t, values: v, session, library } = o;
@@ -73,6 +107,7 @@ export function renderTrack(el, o) {
         ...[['auto', `auto (${t.library_profile || 'sf2_dry'})`], ['sf2_dry', 'sf2_dry (dry sample, 100% room)'], ['recorded_wet', 'recorded_wet (carries own room)']].map(([val, lbl]) => h('option', { value: val, selected: (v.library_profile || 'auto') === val }, lbl)))),
     slider('Input dryness', v.input_dryness ?? 0, 0, 1, 0.05, '', (x) => o.onChange({ input_dryness: x }, { light: true }), o.onCommit, '0 = dry sample (full room send), 0.75 = recorded wet (25% room send)')));
 
+  el.append(objectSection(o, sp));
   el.append(movementSection(o));
   el.append(humanizeSection(o));
   el.append(toneSection(o));
