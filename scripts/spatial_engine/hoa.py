@@ -28,6 +28,7 @@ import json
 import os
 import tempfile
 import threading
+import zlib
 
 import numpy as np
 
@@ -37,6 +38,7 @@ from scipy import signal
 
 from spatial_hrtf import _rust_ops
 
+from . import objects as object_meta
 from . import trajectory
 
 ABS_FIR_TAPS = 129                      # room.absorption_fir's own length: a tap's absorption filter is never longer
@@ -845,6 +847,8 @@ class HoaBus:
                 for ch, az in ((0, -STEREO_DEG), (y.shape[1] - 1, STEREO_DEG)):
                     encode(bus, y[:, ch] * (0.707 if y.shape[1] == 1 else 1.0), H.gains(self.order, az, 0.0)[0])
             return
+        meta = object_meta.of(spec)
+        meta = meta if object_meta.renders(meta) else {}
         az, el, dist = mixer.place_of(spec, self.imm)
         traj = sp.get('trajectory')
         p = trajectory.path(traj, az, el, dist, n, sr, self.score)
@@ -875,15 +879,23 @@ class HoaBus:
                 d_s = None
                 air_m = max(0.0, dist - baked_m) if wet else max(0.0, dist - 1.0)
                 direct = airabs.apply(x, air_m, temp_c, rh, sr=sr, fast=True) if air_m > 0.0 else x
-                g = H.gains(self.order, a0, el)[0]
+                g = (object_meta.object_gains(H.gains, self.order, a0, el, meta) if meta else H.gains(self.order, a0, el))[0]
             else:
                 d_s = trajectory.at_samples(p, 2, 0, n)
                 lead = dop * (d_s - d_s.min()) / medium.speed_of_sound() * sr                     # the path the sound still has to travel
                 direct = (read(raw, t - lead) if dop else raw) / np.maximum(d_s, 1.0)
                 alpha = airabs.alpha_spectrum(H.DVF_BLOCK, sr, temp_c, rh)                        # cached: same grid every source
                 direct = H.stft_gain(direct, lambda k: 10.0 ** (-alpha * max(d_s[k] - 1.0, 0.0) / 20.0))
-                g = H.gains(self.order, p[:, 0], p[:, 1])
+                g = (object_meta.object_gains(H.gains, self.order, p[:, 0], p[:, 1], meta) if meta
+                     else H.gains(self.order, p[:, 0], p[:, 1]))
             if not self.room_only:
+                dif = float(meta.get('diffuse', 0.0))
+                if dif > 0.0:                        # that share of the power around the listener, the rest direct
+                    seed = zlib.crc32(f'{name}|{a0:g}'.encode())
+                    feed = object_meta.diffuse_feed(direct * np.float32(np.sqrt(dif)), sr, seed=seed)
+                    encode_many(bus, feed, np.stack([H.gains(self.order, da, de)[0]
+                                                     for da, de in object_meta.DIFFUSE_DIRECTIONS]))
+                    direct = direct * np.float32(np.sqrt(1.0 - dif))
                 is_near = bool(near and near.get('enabled', True)
                                and (dist if p is None else float(p[:, 2].min())) < float(near.get('max_m', 1.0)))
                 if is_near and self.decode == 'binaural':   # the two ears hear different distances: no field holds that
