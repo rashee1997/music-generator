@@ -49,6 +49,10 @@ def _fetched_ids(pdir):
     for row in doc.get('libraries') or []:
         if isinstance(row, dict) and row.get('id'):
             out.setdefault(row['id'], set()).update(row.get('parts') or [])
+    lock = _load_json(os.path.join(pdir, 'libs', 'sfz', 'lock.json'), {}) or {}
+    for lid, rec in (lock.get('libs') or {}).items():
+        if isinstance(rec, dict):
+            out.setdefault(lid, set()).update(p for p in (rec.get('parts') or {}) if p != 'core')
     return out
 
 
@@ -59,10 +63,24 @@ def _summary(p):
     return ''
 
 
-def _patches(name, e, limit=MAX_PATCHES):
+def _plays(sfz):
+    """True when an .sfz patch is on disk and its first sample is too (a library fetched in parts keeps every patch
+    but only the samples of the parts that came)."""
+    if not sfz:
+        return False
+    import sfz_libs
+    samples, _missing = sfz_libs.sfz_samples(sfz)
+    return bool(samples) and os.path.exists(samples[0])
+
+
+def _patches(name, e, entry=None, limit=MAX_PATCHES):
     """[{value, label, family}] a part can be set to, from what library_ingest wrote (`patches`) or the hand-written
-    `instruments` map of a shipped library preset."""
+    `instruments` map of a shipped library preset. With the library's folder (`entry`), an instrument of the map is
+    listed only when its default patch and its samples are on disk: a library fetched in parts holds only some."""
     out, seen = [], set()
+    sfz_files = None
+    if entry and e.get('instruments'):
+        sfz_files = {f[:-4].lower(): os.path.join(d, f) for d, _s, files in os.walk(entry) for f in files if f.lower().endswith('.sfz')}
     for fam, rows in sorted((e.get('patches') or {}).items()):
         for r in rows or []:
             patch = r.get('patch') if isinstance(r, dict) else r
@@ -73,8 +91,21 @@ def _patches(name, e, limit=MAX_PATCHES):
             out.append(dict(value=f'sfz:{name}/{patch}', label=label, family=fam))
             if len(out) >= limit:
                 return out
+    if entry and not out and not e.get('instruments'):
+        for d, dirs, files in sorted(os.walk(entry)):
+            dirs[:] = sorted(x for x in dirs if not x.startswith('.'))
+            for f in sorted(files):
+                if f.lower().endswith('.sfz'):
+                    rel = os.path.relpath(os.path.join(d, f), entry).replace(os.sep, '/')
+                    out.append(dict(value=f'sfz:{name}/{rel}', label=f[:-4], family=rel.split('/')[0] if '/' in rel else ''))
+                    if len(out) >= limit:
+                        return out
     for iname, inst in sorted((e.get('instruments') or {}).items()):
         if iname in seen:
+            continue
+        arts = inst.get('articulations') or {}
+        default = arts.get(inst.get('default')) or next(iter(arts.values()), '')
+        if sfz_files is not None and not _plays(sfz_files.get(os.path.basename(str(default)).lower().removesuffix('.sfz'))):
             continue
         seen.add(iname)
         out.append(dict(value=iname, label=iname, family=inst.get('family') or '', sfz=dict(library=name, instrument=iname)))
@@ -83,7 +114,23 @@ def _patches(name, e, limit=MAX_PATCHES):
     return out
 
 
+def _shipped(lid):
+    """The shipped sfzlib preset of a catalog library that sfz_libs.py fetches itself (git, in parts), or None.
+
+    VSCO 2 CE and SSO keep their playable .sfz patches on another branch than the one the catalog names; the shipped
+    preset knows that branch and the instrument map the player reads, so these two are fetched the player's way."""
+    import sfz_libs
+    e = sfz_libs.registry().get(lid)
+    if e and e.get('type') == 'library' and (e.get('source') or {}).get('kind') == 'git' and e.get('parts'):
+        return e
+    return None
+
+
 def _part_rows(entry):
+    shipped = _shipped(entry.get('id'))
+    if shipped:
+        return [dict(id=k, what=str(v.get('what') or '')[:140], size=f"{v['size_mb']} MB" if v.get('size_mb') else '')
+                for k, v in shipped['parts'].items() if k != 'core' and isinstance(v, dict)]
     parts = entry.get('parts') or {}
     return [dict(id=k, what=str(v.get('what') or '')[:140], size=v.get('size') or '') for k, v in parts.items()
             if isinstance(v, dict)]
@@ -116,7 +163,7 @@ def catalog(pid):
                 if not (ent and os.path.isdir(ent)):
                     continue
                 libs_installed.append(dict(name=name, licence=e.get('licence') or '', attribution=e.get('attribution') or '',
-                                           patches=_patches(name, e)))
+                                           patches=_patches(name, e, ent)))
         finally:
             presets.reset_projects()
     have = _fetched_ids(pdir)
@@ -136,7 +183,7 @@ def catalog(pid):
             bank_redistribute_ok=bool(e.get('bank_redistribute_ok')),
             size=e.get('size') or '', size_gb=library_fetch._size_gb(e), families=e.get('families') or [],
             verified=_verified(e, read_here),
-            fetchable=library_fetch.fetchable(e), parts=_part_rows(e),
+            fetchable=bool(_shipped(lid)) or library_fetch.fetchable(e), parts=_part_rows(e),
             installed=lid in installed_names or on_disk or lid in have, fetched_parts=sorted(have.get(lid, ())),
             playable=lid in installed_names,
         ))
@@ -153,10 +200,10 @@ def _problems(entry, parts, body):
     if not _verified(entry, _curated_ids()):
         out.append(f"{entry['id']}: the catalog has not read its licence page yet")
     import library_fetch
-    if not library_fetch.fetchable(entry):
+    if not (_shipped(entry['id']) or library_fetch.fetchable(entry)):
         page = entry.get('manual') or entry.get('homepage') or 'its page'
         out.append(f"{entry['id']}: it can only be downloaded by hand from {page}")
-    known = set((entry.get('parts') or {}).keys())
+    known = {r['id'] for r in _part_rows(entry)}
     bad = [p for p in parts if p not in known]
     if bad:
         out.append(f"{entry['id']}: no part named {', '.join(bad)} (parts: {', '.join(sorted(known)) or 'none'})")
@@ -178,9 +225,14 @@ def fetch(pid, body):
     for jid, j in JOBS_RUNNING.items():
         if j.get('kind') == 'library' and j.get('library') == lid and j.get('path') == pdir and j.get('state') == 'running':
             return j
-    cmd = [sys.executable, os.path.join(SCRIPTS, 'library_fetch.py'), lid, '--project', pdir]
-    if parts:
-        cmd += ['--parts', ','.join(parts)]
+    if _shipped(lid):
+        cmd = [sys.executable, os.path.join(SCRIPTS, 'sfz_libs.py'), 'get', lid, '--project', pdir, '--yes']
+        if parts:
+            cmd += ['--part', ','.join(parts)]
+    else:
+        cmd = [sys.executable, os.path.join(SCRIPTS, 'library_fetch.py'), lid, '--project', pdir]
+        if parts:
+            cmd += ['--parts', ','.join(parts)]
     import jobs
     job_id = uuid.uuid4().hex[:10]
     job = dict(id=job_id, project=os.path.basename(pdir), path=pdir, cmd=cmd, kind='library', library=lid, parts=parts,
@@ -209,7 +261,9 @@ def _run(job, entry, pdir):
         job['log'].append(f"[ui] downloading {entry.get('name')} ({entry.get('licence')})")
         rc = _stream(job, job['cmd'])
         dest = os.path.join(pdir, 'libs', 'sfz', entry['id'])
-        if rc == 0 and os.path.isdir(dest):
+        if rc == 0 and _shipped(entry['id']):
+            pass                                               # the shipped preset already maps its patches
+        elif rc == 0 and os.path.isdir(dest):
             job['log'].append('[ui] scanning the library for playable patches')
             ingest = [sys.executable, os.path.join(SCRIPTS, 'library_ingest.py'), dest, '--name', entry['id'],
                       '--licence', str(entry.get('licence') or ''), '--licence-read', '--project', pdir]

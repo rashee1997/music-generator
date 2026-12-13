@@ -129,11 +129,26 @@ class Page(unittest.TestCase):
 
     def test_panels_open_on_call(self):
         r = self.boot('tests/js/checks_panels.mjs')['results']
-        self.assertEqual(len(r['toggles']), 10)
+        self.assertEqual(len(r['toggles']), 11)
         self.assertGreaterEqual(r['closes'], 4)
         self.assertEqual(r['afterMixer'], dict(dock=True, tab='mixer'))
         self.assertFalse(r['afterSameTab'])         # the open tab clicked again closes the bottom panel
         self.assertFalse(r['afterClose'])
+
+    def test_instruments_tab(self):
+        r = self.boot('tests/js/checks_instruments.mjs')['results']
+        self.assertTrue(r['toggle'])
+        self.assertEqual(r['open'], dict(dock=True, tab='instruments'))
+        self.assertGreater(r['rows'], 0)
+        self.assertEqual(len(r['tabs']), 3)
+        self.assertTrue(r['hybrid'])
+        self.assertIn('violin', r['filtered'])
+        self.assertTrue(r['libraries']['safeOnlyPaid'])
+        self.assertLess(r['libraries']['safe'], r['libraries']['all'])
+        self.assertIn('licence_read must be true', r['unread'])
+        self.assertIn('by hand', r['manual'])
+        self.assertIn('no part named', r['noPart'])
+        self.assertFalse(r['closed'])
 
     def test_timeline_rows(self):
         r = self.boot('tests/js/checks_timeline.mjs')['results']

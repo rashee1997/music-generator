@@ -92,6 +92,29 @@ class InstrumentCatalog(unittest.TestCase):
             self.skipTest('no library downloaded by hand')
         self.refused({'id': manual[0], 'licence_read': True}, 'by hand')
 
+    def test_shipped_git_library_uses_its_own_parts(self):
+        rows = {r['id']: r for r in self.lib.catalog('x')['libraries']}
+        if 'vsco2_ce' not in rows:
+            self.skipTest('no VSCO 2 CE in the catalog')
+        parts = [p['id'] for p in rows['vsco2_ce']['parts']]
+        self.assertIn('woodwinds', parts)
+        self.assertNotIn('core', parts)                  # always fetched with any part
+        self.assertTrue(rows['vsco2_ce']['fetchable'])
+        self.refused({'id': 'vsco2_ce', 'parts': ['misc'], 'licence_read': True}, 'no part named misc')
+
+    def test_library_instrument_listed_only_with_its_samples(self):
+        lib = os.path.join(self.tmp, 'lib')
+        os.makedirs(os.path.join(lib, 'Flute'))
+        for n in ('FluteSus', 'OboeSus'):
+            with open(os.path.join(lib, n + '.sfz'), 'w') as fh:
+                fh.write(f'<region> sample=Flute/{n}.wav\n')
+        open(os.path.join(lib, 'Flute', 'FluteSus.wav'), 'wb').close()
+        e = {'instruments': {'flute': {'family': 'woodwinds', 'default': 'sustain', 'articulations': {'sustain': 'FluteSus'}},
+                             'oboe': {'family': 'woodwinds', 'default': 'sustain', 'articulations': {'sustain': 'OboeSus'}}}}
+        self.assertEqual([p['label'] for p in self.lib._patches('lib', e, lib)], ['flute'])
+        loose = self.lib._patches('lib', {}, lib)          # no map: every .sfz on disk
+        self.assertEqual(sorted(p['value'] for p in loose), ['sfz:lib/FluteSus.sfz', 'sfz:lib/OboeSus.sfz'])
+
     def test_unknown_library(self):
         with self.assertRaises(KeyError):
             self.lib.fetch('x', {'id': 'zz_no_such_library', 'licence_read': True})

@@ -1,7 +1,8 @@
 // checks_instruments.mjs - the Instruments tab (instbrowser.js): it opens on its key, lists presets, the project's library
 // patches and the free library catalog; the paid-music filter keeps only licences that allow selling the music; a
 // download needs the licence read; and a row put on a part changes what the part plays.
-// Run it on a scratch copy of a project: instruments.assign writes the score (backed up).
+// The assignments run only with MIXER_CHECK_WRITE=1, on a scratch copy of a project: instruments.assign writes the score
+// (backed up), so the suite's run on the shipped project leaves them out.
 export default async function ({ window, document }) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const out = {};
@@ -33,11 +34,12 @@ export default async function ({ window, document }) {
   const S = window.__mixer.st.S;
   const part = S.tracks.find((t) => !t.audio);
   out.part = part && part.name;
-  if (part && installed.length) {
+  const write = globalThis.process && globalThis.process.env && globalThis.process.env.MIXER_CHECK_WRITE === '1';
+  if (write && part && installed.length) {
     await window.mixer.run('instruments.assign', { track: part.name, instrument: installed[0].value });
     out.afterSfz = (window.__mixer.st.S.tracks.find((t) => t.name === part.name) || {}).instrument;
   }
-  if (part) {
+  if (write && part) {
     await window.mixer.run('instruments.assign', { track: part.name, instrument: 'violin' });
     out.afterModel = (window.__mixer.st.S.tracks.find((t) => t.name === part.name) || {}).instrument;
   }
