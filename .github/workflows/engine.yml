@@ -33,6 +33,7 @@ jobs:
             tests.test_humanize_coupling \
             tests.test_mix_engine \
             tests.test_mix_inert_keys \
+            tests.test_automation \
             tests.test_preflight_lint \
             tests.test_intent \
             tests.test_expectation \

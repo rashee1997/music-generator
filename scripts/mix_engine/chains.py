@@ -1,6 +1,7 @@
 """chains - part of the mixing engine (see scripts/mix_engine/__init__.py)."""
 from __future__ import annotations
 
+import automation
 import compute
 import dsp
 import fx_engine
@@ -251,14 +252,24 @@ def process_chain(name, x, spec, sr=SR, ctx=None):
 
     # 3b effects chain (`fx` in the preset): after the EQ and the dynamics, before the low-end hygiene and the level.
     # The seed is the stem's own name, so a render is repeatable and two stems never share a random stream.
+    lanes = spec.get('_lanes') or {}
     if spec.get('fx'):
-        x = fx_engine.apply(x, sr, spec['fx'], seed=zlib.crc32(str(name).encode('utf-8')))
+        fx_chain = spec['fx']
+        if any(k.startswith('fx.') for k in lanes):       # the score moves an effect parameter over the piece
+            fx_chain, bad = automation.fx_chain_with_lanes(fx_chain, lanes, len(x) / float(sr))
+            if bad:
+                raise ValueError(f'track "{name}" automation: ' + '; '.join(bad))
+        x = fx_engine.apply(x, sr, fx_chain, seed=zlib.crc32(str(name).encode('utf-8')))
+    elif any(k.startswith('fx.') for k in lanes):
+        raise ValueError(f'track "{name}" automation: fx lanes need an fx chain on the part')
 
     # 4 low-end hygiene
     if role == 'bass' or spec.get('mono_below'):
         x = mono_below(x, spec.get('mono_below', 120), sr)
     # level (in place: the chain above already made this stem's private copy)
     x *= np.float32(10 ** (float(spec.get('gain_db', 0.0)) / 20.0))
+    if lanes.get('gain_db'):                             # the score's level lane rides on top of the mixed level
+        x *= automation.gain_curve(lanes['gain_db'], len(x), sr)[:, None]
     # macro automation for environment
     if role == 'environment':
         tot_s = len(x) / sr

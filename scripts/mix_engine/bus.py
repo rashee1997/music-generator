@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from scipy import signal
 import argparse
+import automation
 import compute
 import json
 import mix_schema
@@ -38,6 +39,29 @@ def _biome_sources(name, placed, stem, spec, sr):
     if not biome_spatial.is_registered(name):
         return None
     return biome_spatial.bus_sources(name, placed, stem, spec, sr)
+
+
+def _attach_automation(score, specs):
+    """The score's `automation` lanes through the renderer's tempo map, as `_lanes` on each part's spec: the chain
+    reads gain and fx lanes (and they enter the processed-stem cache key with the spec), placement reads pan, the
+    send loop reads send. A lane on a part with no stem is reported once and skipped."""
+    if not score.get('automation'):
+        return
+    bad = automation.problems(score)
+    if bad:
+        raise ValueError('automation: ' + '; '.join(bad))
+    import humanize as hz
+    tm = hz.tempo_map_for(score, seed=score.get('seed', 7))     # the clock render_natural played the notes on
+    lanes_s = automation.to_seconds(score, tm)
+    for nm, lanes in lanes_s.items():
+        if nm not in specs:
+            print(f'  [mix] automation: "{nm}" has lanes but no stem in this mix; skipped')
+            continue
+        specs[nm]['_lanes'] = lanes
+        if lanes.get('pan') and specs[nm].get('spatial'):
+            print(f'  [mix] automation: "{nm}" is placed by its spatial block; its pan lane is not played '
+                  f'(move a placed part with spatial.trajectory)')
+    STATE['automation'] = {nm: sorted(l) for nm, l in lanes_s.items()}
 
 
 def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
@@ -102,6 +126,7 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
             sp.pop('duck_by', None)
 
     carve_for_lead(specs, mx)                           # the mix rule: beds make room for the lead
+    _attach_automation(score, specs)                    # the score's lanes, in seconds, on each part's spec
     dry = np.zeros((n, 2), np.float32)
     send = np.zeros((n, 2), np.float32)
     processed = {}
@@ -295,6 +320,9 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         send_level = reverb_send_level(specs[name], mx, _space())
         STATE['sends'][name] = send_level
         ys = y * send_level
+        lane = (specs[name].get('_lanes') or {}).get('send')
+        if lane:                                        # the score opens or dries this part's room over time
+            ys = ys * automation.sample_curve(lane, len(ys), sr)[:, None]
         pre = _space().get('predelay_ms_by_role') or {}
         if pre:
             ms = float(pre.get(specs[name].get('role'), pre.get('default', 0.0)) or 0.0)

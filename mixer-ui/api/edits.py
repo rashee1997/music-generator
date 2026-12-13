@@ -508,12 +508,23 @@ def _save(pid, payload):
                                 base.pop('art', None)
                         if len(n) > 7 and isinstance(n[7], dict):
                             kw = dict(base.get('kw') or {})
-                            for ek in ('cc11', 'bend_cents', 'gl'):
+                            for ek in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape'):
                                 if ek in n[7]:
-                                    if n[7][ek] is None:
+                                    if n[7][ek] is None or (ek in ('fade_in', 'fade_out') and not float(n[7][ek])):
                                         kw.pop(ek, None)
+                                    elif ek == 'fade_shape':
+                                        if n[7][ek] not in ('linear', 'exp', 'log', 's'):
+                                            raise ValueError(f'fade_shape {n[7][ek]!r} is not linear, exp, log or s')
+                                        kw[ek] = str(n[7][ek])
+                                    elif ek in ('fade_in', 'fade_out'):
+                                        fv = round(float(n[7][ek]), 4)
+                                        if not 0 <= fv <= d_b / 2 + 1e-6:
+                                            raise ValueError(f'{ek} {fv} beats: a fade is 0..half the clip ({d_b / 2:g} beats)')
+                                        kw[ek] = fv
                                     else:
                                         kw[ek] = round(float(n[7][ek]), 3)
+                            if kw.get('fade_shape') and not (kw.get('fade_in') or kw.get('fade_out')):
+                                kw.pop('fade_shape', None)
                             if kw:
                                 base['kw'] = kw
                             else:
@@ -589,6 +600,43 @@ def _save(pid, payload):
                             sd.pop('dynamics', None)
                 except (TypeError, ValueError, IndexError) as exc:
                     problems.append(f'dynamics: {exc}')
+            if 'automation' in meta:
+                # lane by lane: {track: {param: [points] | null}}; a lane the page did not touch keeps its own form (a
+                # point the score placed by bar or section stays so), and the whole block is checked as the mix will read it
+                try:
+                    import automation as auto
+                    edits_a = meta['automation'] or {}
+                    if not isinstance(edits_a, dict):
+                        raise ValueError('an object {track: {param: [points] | null}}')
+                    block = copy.deepcopy(sd.get('automation') or {})
+                    for tname, lanes_e in edits_a.items():
+                        if not isinstance(lanes_e, dict):
+                            raise ValueError(f'{tname}: an object {{param: [points] | null}}')
+                        for param, pts in lanes_e.items():
+                            if pts is None or pts == []:
+                                (block.get(tname) or {}).pop(param, None)
+                            else:
+                                clean = []
+                                for q in pts:
+                                    b, v = round(float(q[0]), 4), round(float(q[1]), 4)
+                                    sh = str(q[2]) if len(q) > 2 and q[2] else 'linear'
+                                    clean.append([b, v] if sh == 'linear' else [b, v, sh])
+                                block.setdefault(tname, {})[param] = sorted(clean, key=lambda x: x[0])
+                        if tname in block and not block[tname]:
+                            block.pop(tname)
+                    bad = auto.problems(dict(sd, automation=block))
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    if block != (sd.get('automation') or {}):
+                        changes.append(dict(file=sshow, key='automation', track=None,
+                                            old=f'{sum(len(v) for v in (sd.get("automation") or {}).values())} lane(s)',
+                                            new=f'{sum(len(v) for v in block.values())} lane(s)'))
+                        if block:
+                            sd['automation'] = block
+                        else:
+                            sd.pop('automation', None)
+                except (TypeError, ValueError, IndexError) as exc:
+                    problems.append(f'automation: {exc}')
             for tname, ed in (payload.get('tracks') or {}).items():
                 if not isinstance(ed, dict):
                     continue

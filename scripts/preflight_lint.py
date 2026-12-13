@@ -598,6 +598,43 @@ def clock_rows(score):
     return [('PASS', 'preflight.clock', f'every section starts within {worst:.2f} s of the renderer\'s tempo map')]
 
 
+def automation_rows(score, lookup):
+    """`preflight.automation`: the score's lanes (automation.py) checked before a render reads them. A lane on a missing part,
+    a value out of range, a shape the engine does not know, an fx lane on an effect that cannot move: each would stop the mix
+    after every stem was drawn. A pan lane on a placed part is a WARN: the render places that part by its spatial block and
+    does not play the lane (a placed part moves through spatial.trajectory)."""
+    if not score.get('automation'):
+        return []
+    import automation
+    tracks = {str(t.get('name') or t.get('instrument')): t for t in score.get('tracks') or [] if isinstance(t, dict)}
+
+    def fx_of(tname):
+        t = tracks.get(str(tname)) or {}
+        kind, name = _kind_name(t)
+        over = ((score.get('mix') or {}).get('tracks') or {}).get(str(tname)) or {}
+        return over.get('fx') or t.get('fx') or (_preset(lookup, kind, name) or {}).get('fx') or []
+
+    bad = automation.problems(score, fx_of)
+    if bad:
+        return [('FAIL', 'preflight.automation', ' | '.join(bad))]
+    out = []
+    lanes = automation.lanes(score)
+    for tname, params in lanes.items():
+        t = tracks.get(tname) or {}
+        over = ((score.get('mix') or {}).get('tracks') or {}).get(tname) or {}
+        placed = over.get('spatial') or t.get('spatial') or (_preset(lookup, *_kind_name(t)) or {}).get('spatial')
+        if params.get('pan') and placed:
+            out.append(('WARN', 'preflight.automation', f'"{tname}": a pan lane on a part placed by its spatial block is not played; '
+                        f'move a placed part with spatial.trajectory keyframes (ambisonic bus), or take its spatial block off'))
+        hot = max((v for _b, v, _s in params.get('gain_db') or []), default=0.0)
+        if hot > 6.0:
+            out.append(('WARN', 'preflight.automation', f'"{tname}": the gain lane lifts the part {hot:g} dB above its mix; '
+                        f'more than +6 dB usually means the part is set too low in the mix, not that it needs a ride'))
+    n = sum(len(p) for p in lanes.values())
+    out.append(('PASS', 'preflight.automation', f'{n} lane(s) on {len(lanes)} part(s) are valid'))
+    return out
+
+
 def full_checks(score, project_dir=None, **kw):
     """The rows the pipeline's stage 2 runs, in one call: the acoustic and cognitive laws, the score-against-presets rows, the focus and
     the intent rows. The pipeline and the command line both use it, so a score cannot pass here and fail the same rows at render time."""
@@ -761,6 +798,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += placement_rows(score, lookup)
     rows += object_rows(score, lookup)
     rows += clock_rows(score)
+    rows += automation_rows(score, lookup)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)
     rows += choir_layer_rows(score, lookup)

@@ -205,6 +205,45 @@ class Save(unittest.TestCase):
         self.assertEqual(open(mix).read(), '{oops')
 
 
+    def _score(self):
+        return json.load(open(os.path.join(self.pdir, 'scores', SCORE)))
+
+    def test_automation_lanes_are_saved_in_beats_lane_by_lane(self):
+        r = self._save(score_meta={'automation': {'flute_melody': {'gain_db': [[0, -6, 's'], [8, 0]]}}})
+        self.assertTrue(r['ok'], r)
+        r = self._save(score_meta={'automation': {'piano_chords': {'send': [[4, 1.0, 'exp'], [6, 1.8, 'step'], [8, 1.0]]}}})
+        self.assertTrue(r['ok'], r)
+        auto = self._score()['automation']
+        self.assertEqual(auto['flute_melody']['gain_db'], [[0.0, -6.0, 's'], [8.0, 0.0]])     # the first save kept
+        self.assertEqual(auto['piano_chords']['send'][1], [6.0, 1.8, 'step'])
+        r = self._save(score_meta={'automation': {'flute_melody': {'gain_db': None}}})      # null removes the lane
+        self.assertTrue(r['ok'], r)
+        self.assertNotIn('flute_melody', self._score()['automation'])
+
+    def test_bad_automation_is_refused_and_nothing_is_written(self):
+        before = self._score()
+        for bad in ({'nobody': {'gain_db': [[0, 0]]}},
+                    {'flute_melody': {'gain_db': [[0, 40]]}},
+                    {'flute_melody': {'pan': [[0, 0, 'wobble']]}},
+                    {'flute_melody': {'volume': [[0, 0]]}}):
+            r = self._save(score_meta={'automation': bad})
+            self.assertFalse(r['ok'], bad)
+        self.assertEqual(self._score(), before)
+
+    def test_clip_fades_are_saved_on_the_note_in_beats(self):
+        notes = self._score()['tracks'][0]['notes']
+        rows = [[n['t'], n['d'], n['p'], n['v'], i] for i, n in enumerate(notes)]
+        rows[0] = rows[0] + [None, None, {'fade_in': 0.5, 'fade_shape': 's'}]
+        r = self._save(notes={'flute_melody': rows})
+        self.assertTrue(r['ok'], r)
+        self.assertEqual(self._score()['tracks'][0]['notes'][0]['kw'], {'fade_in': 0.5, 'fade_shape': 's'})
+        for bad in ({'fade_in': notes[0]['d']}, {'fade_out': 0.2, 'fade_shape': 'zigzag'}):
+            rows[0] = rows[0][:7] + [bad]
+            self.assertFalse(self._save(notes={'flute_melody': rows})['ok'], bad)
+        rows[0] = rows[0][:7] + [{'fade_in': 0}]                       # no fade left: the shape goes too
+        self.assertTrue(self._save(notes={'flute_melody': rows})['ok'])
+        self.assertNotIn('kw', self._score()['tracks'][0]['notes'][0])
+
 class Sidecar(unittest.TestCase):
     def setUp(self):
         import projects

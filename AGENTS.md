@@ -89,6 +89,7 @@ These are not negotiable.
 | **Tension is written, not hoped for** | A section the brief needs tense is declared in `direction/notes.json` with its `tension` and the device that makes it tense (a cluster, a minor ninth, a tritone pedal, a polychord, an octatonic cell), and every instrument's notes are written there as pitches. A tense section written as triads fails before the render. In a declared tense section `harmony_fit` keeps the clash and the roughness ceiling does not judge it; a calm section is judged as before | `notes_plan.py check`, `preflight.notes_plan` |
 | **A library instrument is named, not guessed** | On VSCO 2 CE (and any library preset with `instruments`), a part names its instrument and writes an `art` per note; the patch per articulation, the sampled range and the playback defaults come from the library preset. Never guess a patch path | `sfz_render.expand_block`, `notes_plan.py check` ranges |
 | **Hollywood stage is preset-driven (`sfz`, `hybrid:`, `spaudiopy`)** | For orchestral/cinematic cues, prefer free SFZ libraries (`vsco2_ce`, `vpo`, `sso`) or `hybrid:` presets (`hollywood_strings`, `hollywood_brass` using `vel_xfade`/`env_mode`) over bare 1-layer SF2. `sfizz_render` is the default SFZ engine: if missing, run `python scripts/setup_skill.py` or `python scripts/sfz_libs.py engine` (do not silently fall back to `sfz_py`). **Shared skill-local `libs/` (no symlinks):** `sfz_libs.py` and `gatepanel.py` automatically search `<skill>/libs/sfz` and `<skill>/libs/engine` after `<project>/libs/`, so downloading once into `<skill>/libs/` shares across all projects without symlinks or junctions. Place sections with `mix_preset: "hollywood_stage"` (`stereo_stage` via `spatial_hrtf`/`spaudiopy` + `hollywood_seating`), never hardcoded track names or pans in Python. | `setup_skill.py --check`, `mix_engine/stereo_stage.py`, `references/instruments-and-vocals/hollywood-scoring.md` |
+| **A part's movement is written in the score, in beats** | A swell into a section, a ride under the lead, a send thrown open at a phrase end, an effect that rises through a build: these are the score's `automation` block (`gain_db`, `pan`, `send`, `fx.<i>.<param>`), anchored to bars and sections, shaped (`exp` to arrive, `s` to ride, `step` to cut). The static balance stays in the mix preset and the playing stays in the notes (velocity, CC): a lane never fixes a part that is too loud everywhere, and never stands in for a dynamic the player should make. Few parts move at once, so the move reads. | `preflight.automation`, `scripts/automation.py`, `references/mixing/automation.md` |
 | **Do not fight what the defaults already do** | The engine already stages gain per role with a crest guard, keeps one room, sends per role, and leaves auto-carve, the resonator bed, the second stereo room and the rest dip **off** on purpose. Turning one on is a decision with a reason in the preset, said in the report. | `references/data/mix_defaults.json` `_provenance`, `python scripts/mix_schema.py --defaults` |
 
 ---
@@ -119,6 +120,12 @@ So the music comes first and the compliance work follows it (`references/workflo
    and per-octave decay (`references/spatial/measured-rooms.md` §1c); a modelled solo part can be a `spectral/1`
    instrument analysed from recordings (`scripts/spectral_model.py`); every other part plays its General MIDI program or
    its own model.
+
+6. **Then decide how the mix moves with the form.** Once the notes are right, mark where the engineer's hand
+   would move: which part swells into the arrival, which bed steps back while the hook speaks, which phrase end
+   opens into the room, what rises through the build and falls on the drop. Write those as `automation` lanes
+   anchored to bars and sections (`references/mixing/automation.md`), one gesture per moment, and say in
+   `STATUS.md` why each one is there. A piece with no lane is fine when nothing in the form asks for one.
 
 Then the checklist, in order. The research, the sheet and the gate are where the brief is tested, not where it is made.
 

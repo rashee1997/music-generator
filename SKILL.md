@@ -265,6 +265,7 @@ exists so the agent can decide values, not so it can be quoted.
 - **One change at a time**: When fixing gate failures, change exactly one parameter and re-measure.
 - **Measure, don't guess**: Use pipeline metrics and diagnostics. Taste is not measured.
 - **Every piece gets a mix preset**: Controls gain staging, dynamics, sidechain, mastering.
+- **The mix moves with the form**: swells, rides, send throws and effect builds are the score's `automation` lanes, anchored to bars and sections (`references/mixing/automation.md`); the preset holds the static balance.
 - **Fx is mandatory, not optional**: every stem and section gets a written fx decision (treat it, or stay dry with a `why`); every treatment is a project-authored chain in `presets/fx/` shaped to this piece's sections and hits — shipped chains are starting points to rewrite, never defaults to place as-is.
 
 ## Routes by Task
@@ -277,6 +278,7 @@ exists so the agent can decide values, not so it can be quoted.
 | Cultural styles/fusion | [`knowledgebase/README.md`](knowledgebase/README.md), [`references/scoring/cultural-soul.md`](references/scoring/cultural-soul.md), [`references/scoring/genre-fusion.md`](references/scoring/genre-fusion.md) |
 | A place by its physics (biome) | [`references/spatial/biomes.md`](references/spatial/biomes.md) |
 | Effects on a part (riser, downlifter, tape stop, reverse swell, freeze, pass-by, Pedalboard plugins, a VST3) — **mandatory creative decision for every stem/section, always as a project-authored chain in `presets/fx/`, never a shipped default verbatim** | [`references/sound-design/fx-engine.md`](references/sound-design/fx-engine.md), `scripts/fx_engine/` |
+| A part that moves with the form (swell, ride under the lead, send throw, build, drop, clip fade) | [`references/mixing/automation.md`](references/mixing/automation.md), `scripts/automation.py` |
 | SFX/ambience/foley | [`references/sound-design/sound-effects.md`](references/sound-design/sound-effects.md), [`references/spatial/physical-scene.md`](references/spatial/physical-scene.md), [`references/spatial/environments-as-presets.md`](references/spatial/environments-as-presets.md) |
 | A measured room, a modelled body, a spectral model | [`references/spatial/measured-rooms.md`](references/spatial/measured-rooms.md) |
 | Composing the piece | [`references/workflow/compose-first.md`](references/workflow/compose-first.md) |

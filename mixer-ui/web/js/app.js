@@ -35,6 +35,7 @@ import { createSpotting } from './spotting.js';
 import { createProgramStrip } from './programbus.js';
 import { createMetronome } from './metronome.js';
 import { createWorkspace } from './workspace.js';
+import * as auto from './automation.js';
 
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
@@ -52,7 +53,6 @@ const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'k
 const st = {
   projects: [], pid: null, S: null, lib: null, tel: null,
   edits: {}, sceneEdits: {}, mixEdits: {}, masterChain: null, origMaster: [], selected: null, ab: false,
-  sidecars: { automation: {}, clip_fades: {} },
   F: null, M: null, R: null, past: [], future: [],
   layouts: [], c: 343, rigName: null, install: {},   // speaker tabs: the layout heard, the room as installed per layout
   fix: null, hover: null,                            // a fix being previewed; the part under the pointer
@@ -62,6 +62,8 @@ const st = {
 let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null, fxPanel = null, studio = null;
 const audio = new AudioEngine();
 audio.onNotice = (m) => toast(m, true);
+audio.lanesOf = (t) => lanesSec(t);                 // the score's automation, so the preview plays it
+audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
 let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
@@ -211,28 +213,74 @@ function restore(s) {
 function undo() { if (!st.past.length) return; endFix(); st.future.push(snapshot()); restore(st.past.pop()); toast('Undone'); }
 function redo() { if (!st.future.length) return; endFix(); st.past.push(snapshot()); restore(st.future.pop()); toast('Redone'); }
 
-// automation and clip fades are written as they change (no Save): debounced, and numbered so the server never lets an
-// older post overwrite a newer one that overtook it
-// the page token starts with its load time: the server never lets an older page's post overwrite a newer page's
-const SIDECAR_PAGE = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-let sidecarN = 0;
-const sidecarPending = {};                 // kind -> {timer, pid, data}: the state to post, captured when it changed
-function postSidecar(kind) {
-  const p = sidecarPending[kind];
-  if (!p) return Promise.resolve();
-  clearTimeout(p.timer); delete sidecarPending[kind];
-  return api.saveSidecar(p.pid, kind, p.data, { page: SIDECAR_PAGE, n: ++sidecarN }).catch((e) => toast(e.message, true));
+// ------------------------------------------------------------------------------------------------ automation
+// The score's lanes (S.automation, in beats) with the page's edits over them (st.scoreMeta.automation: {track: {param:
+// lane | null}}). Edits are score edits: they go through undo and Save like a tempo change, and play at once.
+function lanesBeats(name) {
+  const base = (st.S && st.S.automation && st.S.automation[name]) || {};
+  const ed = (!st.ab && st.scoreMeta.automation && st.scoreMeta.automation[name]) || {};
+  const out = Object.assign({}, base);
+  for (const [k, v] of Object.entries(ed)) { if (v === null) delete out[k]; else out[k] = v; }
+  return out;
 }
-function saveSidecar(kind) {
-  if (!st.pid) return;
-  const prev = sidecarPending[kind];
-  if (prev && prev.pid !== st.pid) postSidecar(kind);
-  if (sidecarPending[kind]) clearTimeout(sidecarPending[kind].timer);
-  sidecarPending[kind] = { pid: st.pid, data: JSON.parse(JSON.stringify(st.sidecars[kind])), timer: setTimeout(() => postSidecar(kind), 250) };
+function lanesSec(t) {
+  const out = {};
+  for (const [k, v] of Object.entries(lanesBeats(t.name))) if (v && v.length) out[k] = auto.toSec(v, clock);
+  return out;
 }
-// before the session is read again (a reload, another project), every change still waiting is written: the reload
-// then reads it back instead of replacing it with the older file
-function flushSidecars() { return Promise.all(Object.keys(sidecarPending).map(postSidecar)); }
+let autoMemo = false;
+function setLane(tname, param, ptsSec, preview) {
+  if (!autoMemo) { leaveB(); remember(); autoMemo = true; }
+  const meta = Object.assign({}, st.scoreMeta.automation || {});
+  const lane = ptsSec && ptsSec.length ? auto.toBeats(ptsSec, clock) : null;
+  const base = ((st.S.automation || {})[tname] || {})[param];
+  const tk = Object.assign({}, meta[tname] || {});
+  if (JSON.stringify(lane) === JSON.stringify(base ? base.map((p) => [p[0], p[1], p[2] || 'linear']) : null)) delete tk[param]; else tk[param] = lane;
+  if (Object.keys(tk).length) meta[tname] = tk; else delete meta[tname];
+  if (Object.keys(meta).length) st.scoreMeta.automation = meta; else delete st.scoreMeta.automation;
+  if (!preview) {
+    autoMemo = false;
+    const t = st.S.tracks.find((x) => x.name === tname);
+    if (t) audio.automationChanged(t);
+    updateBar();
+  }
+}
+// the page's older automation.json: lanes the score does not have yet, offered as unsaved edits so one Save keeps them
+function adoptLegacyLanes(S) {
+  const old = S.automation_legacy || {};
+  if (!Object.keys(old).length) return;
+  const meta = Object.assign({}, st.scoreMeta.automation || {});
+  for (const [t, lanes] of Object.entries(old)) meta[t] = Object.assign({}, lanes, meta[t] || {});
+  st.scoreMeta.automation = meta;
+  toast('Automation drawn on an earlier page is loaded. Save to keep it in the score, where the render plays it');
+}
+// a recorded clip's fades live on its note (kw.fade_in / kw.fade_out in beats, kw.fade_shape)
+let fadeDrag = null;                          // {name, idx, patch} while a fade handle is dragged
+function clipFadeSec(t, idx) {
+  const n = notesBeats(t)[idx];
+  if (!n) return {};
+  const kw = Object.assign({}, n.kw || {}, fadeDrag && fadeDrag.name === t.name && fadeDrag.idx === idx ? fadeDrag.patch : {});
+  const s0 = clock.sec(n.t), s1 = clock.sec(n.t + n.d);
+  return { fade_in_s: kw.fade_in ? clock.sec(n.t + kw.fade_in) - s0 : 0, fade_out_s: kw.fade_out ? s1 - clock.sec(n.t + n.d - kw.fade_out) : 0,
+    shape: kw.fade_shape || 'linear' };
+}
+function setClipFade(tname, idx, patchSec, preview) {
+  const t = st.S.tracks.find((x) => x.name === tname);
+  if (!t) return;
+  const arr = notesBeats(t).map((n) => Object.assign({}, n)), n = arr[idx];
+  if (!n) return;
+  const patch = Object.assign({}, fadeDrag && fadeDrag.idx === idx && fadeDrag.name === tname ? fadeDrag.patch : {});
+  if ('fade_in_s' in patchSec) patch.fade_in = patchSec.fade_in_s > 0 ? +(clock.beat(clock.sec(n.t) + patchSec.fade_in_s) - n.t).toFixed(4) : null;
+  if ('fade_out_s' in patchSec) patch.fade_out = patchSec.fade_out_s > 0 ? +(n.t + n.d - clock.beat(clock.sec(n.t + n.d) - patchSec.fade_out_s)).toFixed(4) : null;
+  if ('shape' in patchSec) patch.fade_shape = patchSec.shape;
+  if (preview) { fadeDrag = { name: tname, idx, patch }; return; }
+  fadeDrag = null;
+  const kw = Object.assign({}, n.kw || {}, patch);
+  for (const k of Object.keys(kw)) if (kw[k] === null || kw[k] === 0) delete kw[k];
+  if (!kw.fade_in && !kw.fade_out) delete kw.fade_shape;
+  n.kw = Object.keys(kw).length ? kw : null;
+  setNotes(t, arr, 'clip fade');
+}
 
 let pendingMemo = false;
 function setEdit(t, patch) {               // the edit itself, with no sound and no history
@@ -624,7 +672,6 @@ async function openProject(pid, score) {
   if (studio && pid !== st.pid && !(await studio.beforeProject())) { back(); return; }
   const seq = ++openSeq;
   const prevPid = st.pid;
-  await flushSidecars();
   audio.stop();
   setBusy('Loading project…');
   try {
@@ -633,8 +680,8 @@ async function openProject(pid, score) {
     st.layouts = lays ? lays.layouts : []; st.c = lays ? lays.c : 343; st.install = {}; st.fix = null; renderFixBar();
     const wantRig = localStorage.getItem('mixer.rig') || null;
     st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
-    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.sidecars = { automation: S.automation || {}, clip_fades: S.clip_fades || {} }; pathCache.clear(); st.past = []; st.future = []; st.selected = null; st.ab = false;
-    st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S);
+    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; pathCache.clear(); st.past = []; st.future = []; st.selected = null; st.ab = false;
+    st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S); adoptLegacyLanes(S);
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
     if (S.telemetry_available) { try { st.tel = await api.telemetry(pid); } catch { /* computed later */ } }
@@ -752,8 +799,9 @@ async function save(force = false) {
     clearSent(sent);
     await openProjectQuiet(keep);
     if (res.written.some((f) => f.startsWith('scores/'))) {
-      const tempoOrKey = sent.scoreMeta && Object.keys(sent.scoreMeta).length;   // tempo, meter or key: every part moves
-      await refreshStems(tempoOrKey ? [] : editedTracks);
+      // tempo, meter or key: every part moves. Automation alone changes no stem: the mix plays the lanes
+      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => k !== 'automation').length;
+      if (tempoOrKey || editedTracks.length) await refreshStems(tempoOrKey ? [] : editedTracks);
     }
   } catch (e) { toast(e.message, true); } finally { saving = false; }
 }
@@ -804,10 +852,9 @@ async function refreshStems(tracks) {
 
 async function openProjectQuiet(keep) {
   const pos = audio.position();
-  await flushSidecars();
   const S = await api.session(st.pid, st.S && st.S.score_file);
   // a master chain edited while a save was on its way is still unsaved: keep hearing it
-  st.S = S; st.sidecars = { automation: S.automation || {}, clip_fades: S.clip_fades || {} }; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.masterChain || st.origMaster; clock = createClock(S);
+  st.S = S; pathCache.clear(); st.origMaster = S.mix.master_fx || []; audio.masterChain = st.masterChain || st.origMaster; clock = createClock(S);
   for (const n of Object.keys(st.noteEdits)) if (!S.tracks.some((t) => t.name === n)) delete st.noteEdits[n];
   if (S.telemetry_available) { try { st.tel = await api.telemetry(st.pid); } catch { /* */ } }
   const bufs = audio.buffers;
@@ -1245,17 +1292,10 @@ async function main() {
     // the SFX lane: a hit opens its effect in the SFX designer; a double-click on empty lane places one
     onSfxOpen: (t) => studio && studio.open('sfx', { from: t.instrument.slice(4) }),
     onSfxAdd: (sec) => sfxAddDialog(sec),
-    automationOf: (t, param) => ((st.sidecars.automation[t.name] || {})[param]) || [],
-    onAutomationChange: (tname, param, pts, preview) => {
-      st.sidecars.automation[tname] = Object.assign({}, st.sidecars.automation[tname] || {}, { [param]: pts });
-      if (!preview) saveSidecar('automation');
-    },
-    clipFadeOf: (t, clipIdx) => ((st.sidecars.clip_fades[t.name] || {})[String(clipIdx)]) || {},
-    onClipFadeChange: (tname, clipIdx, patch, preview) => {
-      const tk = st.sidecars.clip_fades[tname] || (st.sidecars.clip_fades[tname] = {});
-      tk[String(clipIdx)] = Object.assign({}, tk[String(clipIdx)] || {}, patch);
-      if (!preview) saveSidecar('clip_fades');
-    },
+    automationOf: (t, param) => lanesSec(t)[param] || [],
+    onAutomationChange: (tname, param, pts, preview) => setLane(tname, param, pts, preview),
+    clipFadeOf: (t, clipIdx) => clipFadeSec(t, clipIdx),
+    onClipFadeChange: (tname, clipIdx, patch, preview) => setClipFade(tname, clipIdx, patch, preview),
     onOpenCurves: () => openCurvesModal(),
     // the FX lane: a span opens the part's fx; dragging the project's own span retimes it
     onOpenFx: (t) => { select(t); showDock('fx'); },
