@@ -81,6 +81,8 @@ Routes
   GET  /api/project/<p>/export/file?path=  one file under out/, midi/, stems/ or reports/
   GET  /api/project/<p>/spatial            deliverables (score output_targets) and the mix preset's immersive block (projectdocs.py)
   POST /api/project/<p>/spatial            {targets?: [names] | null, immersive?: {...}}: checked, then written
+  POST /api/project/<p>/spatial/headphone-filters  {sr?, order?}: the piece's MagLS decoder for the page's headphone
+                                           monitor, [2][(order+1)^2][taps] float32 (header X-Filters: shape, head set)
   GET  /api/project/<p>/docs               the direction documents, performance presets and metadata of the project
   GET  /api/project/<p>/doc?kind=&file=    one document and its engine check
   POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
@@ -668,6 +670,10 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'preview':
                 wav, meta = presetlib.preview(pid, body)
                 return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['spatial', 'headphone-filters']:
+            data, meta = projectdocs.headphone_filters(parts[2], body)
+            return self._send(200, data, 'application/octet-stream',
+                              {'X-Filters': json.dumps(meta, separators=(',', ':'))})
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] in ('spatial', 'doc'):
             res = (projectdocs.spatial_save if parts[3] == 'spatial' else projectdocs.doc_save)(parts[2], body)
             return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))

@@ -12,9 +12,10 @@
 // Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
 // context time (and the time the speakers are playing) to a song position exactly.
 
-const ABI = 6;            // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
+const ABI = 7;            // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
                           // 5: the film program bus (program-worklet.js, its own instance of the same module);
-                          // 6: the stereo height cue ('cues', mix preset stereo_cues)
+                          // 6: the stereo height cue ('cues', mix preset stereo_cues);
+                          // 7: the headphone monitor ('monitor', 'binaural-filters', 'rotation')
 const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
 
 class MusicgenPreviewWorklet extends AudioWorkletProcessor {
@@ -178,6 +179,29 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       case 'room-external': {
         // the page convolves the send bus (output 1) with the room's own impulse response; the FDN goes idle
         this.wasm.set_room_external(msg.on ? 1 : 0);
+        break;
+      }
+      case 'monitor': {
+        this.wasm.set_monitor(msg.mode === 'headphones' ? 1 : 0);
+        break;
+      }
+      case 'binaural-filters': {
+        // the piece's MagLS decoder, [2][16][taps] f32: copied into the engine and built between two render quanta
+        const taps = msg.taps | 0, k = this.wasm.binaural_order() + 1;
+        let rc = (msg.channels | 0) === k * k && msg.data && msg.data.length === 2 * k * k * taps
+          ? this.wasm.binaural_begin(taps) : -1;
+        if (rc === 0) {
+          const ptr = this.wasm.binaural_filter_ptr();
+          new Float32Array(this.mem.buffer, ptr, msg.data.length).set(msg.data);   // memory may have grown: a fresh view
+          rc = this.wasm.binaural_commit();
+          this._syncViews();
+        }
+        this.port.postMessage({ type: 'binaural-ready', ok: rc === 0, code: rc, key: msg.key });
+        break;
+      }
+      case 'rotation': {
+        const r = Math.PI / 180;
+        this.wasm.set_rotation((+msg.yaw || 0) * r, (+msg.pitch || 0) * r, (+msg.roll || 0) * r);
         break;
       }
       case 'seek': {

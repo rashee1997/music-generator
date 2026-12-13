@@ -85,7 +85,9 @@ def wasm_status(wasm_out: Path = WASM_OUT) -> dict:
     if not out['built']:
         out.update(ok=False, message=f'preview_dsp.wasm is not built: the mixer previews with Web Audio; {REBUILD}')
         return out
-    srcs = [WASM_SRC, WASM_SRC.parent.parent / 'Cargo.toml']
+    # the preview crate and the spatial core it links: any of their sources newer than the module means a rebuild
+    crates = [WASM_SRC.parent.parent, ROOT / 'scripts' / 'rust_engine' / 'spatial_core']
+    srcs = [p for c in crates for p in [c / 'Cargo.toml', *sorted((c / 'src').glob('*.rs'))]]
     newest = max((os.path.getmtime(p) for p in srcs if p.is_file()), default=0.0)
     if newest > os.path.getmtime(wasm_out) + 1.0:
         out.update(ok=False, message=f'preview_dsp.wasm is older than its source: the mixer may refuse it and '

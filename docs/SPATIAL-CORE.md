@@ -56,6 +56,12 @@ kernel is not built (or `MUSICGEN_NO_RUST=1`), and the caller then runs the same
 | Direct-path HRTF objects | `hrtf_render` | `spatial_hrtf/direct.py` | part `spatial.render: "direct"` |
 | Sound-field map and placed-versus-heard check | `field_power_map` | `scripts/spatial_map.py` | (a tool, not a render setting) |
 
+The browser preview links the same crate (`wasm_preview` depends on `spatial_core` by path). On headphones,
+`wasm_preview/src/binaural.rs` builds each part's order-3 SH row with `sh::real_row`, turns the summed field with
+`sh::rotation`, and decodes it with `conv::PartitionedConv` using the filters `binaural.magls` makes for the piece
+(served by `POST /api/project/<p>/spatial/headphone-filters`). So the preview and the render share both the
+arithmetic and the decoder.
+
 A render made before these keys existed comes out the same, because every one of them is off until a preset turns
 it on, and the MagLS cache tag only changes when the coherence constraint is on.
 

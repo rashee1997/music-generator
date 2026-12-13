@@ -53,6 +53,26 @@ class ProjectDocs(unittest.TestCase):
         self.assertFalse(P.spatial_save(self.pid, dict(immersive=imm))['ok'])
         self.assertEqual(open(os.path.join(self.pdir, s['mix_preset'])).read(), before)
 
+    def test_headphone_filters_are_the_pieces_own_decoder(self):
+        from unittest import mock
+        import numpy as np
+        import projectdocs as P
+        from spatial_hrtf import binaural, io
+        with mock.patch.object(binaural, '_load_hrirs', lambda sr=44100: io.load_hrirs(sr, 'dummy')):
+            data, meta = P.headphone_filters(self.pid, dict(sr=48000))
+            self.assertEqual((meta['order'], meta['channels'], meta['sr']), (3, 16, 48000))
+            dec = np.frombuffer(data, '<f4').reshape(2, 16, meta['taps'])
+            self.assertTrue(np.isfinite(dec).all() and np.abs(dec).max() > 0)
+            # at 44.1 kHz the filters are the engine's own, untouched
+            data44, meta44 = P.headphone_filters(self.pid, dict(sr=44100))
+            np.testing.assert_allclose(np.frombuffer(data44, '<f4').reshape(2, 16, -1),
+                                       np.asarray(binaural.magls(3), np.float32), atol=1e-6)
+        self.assertEqual(binaural._dataset['name'], 'fabian')     # the request leaves the engine's head set alone
+        with self.assertRaises(ValueError):
+            P.headphone_filters(self.pid, dict(sr=96000))
+        with self.assertRaises(ValueError):
+            P.headphone_filters(self.pid, dict(order=5))
+
     def test_documents(self):
         import projectdocs as P
         kinds = {k['kind']: k for k in P.docs(self.pid)['kinds']}

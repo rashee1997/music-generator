@@ -19,6 +19,11 @@
 //! - ABI 6 adds the stereo height cue (`set_height_cue`, mix preset `stereo_cues`): a part above ear level gets the
 //!   RBJ peak of mix_engine/stereo_cues.height_cue, height_db * sin(elevation) at height_hz, on its direct path only
 //!   (the room hears the part before placement, as placement.py's room does). height_db 0 turns it off.
+//! - ABI 7 adds the headphone monitor (`binaural.rs`, `set_monitor(1)`): each stem's direct path is encoded into an
+//!   order-3 field, turned by `set_rotation`, and decoded to the ears by the render's own MagLS filters
+//!   (`binaural_begin` / `binaural_filter_ptr` / `binaural_commit`). The send and the room are unchanged; the stereo
+//!   height cue is skipped, because the head filters carry elevation. Until a filter set is loaded the speaker pan
+//!   plays, so turning the monitor on never goes silent.
 //!
 //! Loading never blocks the audio thread for long: the worklet copies a stem in chunks through a fixed staging buffer
 //! (`stem_begin` / `stem_chunk_ptr` / `stem_append` / `stem_end`), a few chunks per render quantum. A stem plays only
@@ -26,6 +31,7 @@
 
 use core::f32::consts::{FRAC_PI_4, PI, SQRT_2};
 
+pub mod binaural;
 pub mod program;
 
 pub(crate) const BLOCK: usize = 128;
@@ -182,6 +188,7 @@ struct Stem {
     el_rad: f32,
     height: Band,
     height_on: bool,
+    sh: binaural::Encoder,
 }
 
 impl Stem {
@@ -207,6 +214,7 @@ impl Stem {
             el_rad: 0.0,
             height: Band::IDENT,
             height_on: false,
+            sh: binaural::Encoder::SILENT,
         }
     }
 
@@ -216,6 +224,7 @@ impl Stem {
     }
 
     fn snap(&mut self) {
+        self.sh.snap();
         self.cur_gl = self.tgt_gl;
         self.cur_gr = self.tgt_gr;
         self.cur_gs = self.tgt_gs;
@@ -413,6 +422,8 @@ pub struct PreviewEngine {
     send_r: [f32; BLOCK],
     out_l: [f32; BLOCK],
     out_r: [f32; BLOCK],
+    monitor: binaural::Monitor,
+    mono: [f32; BLOCK],
 }
 
 impl PreviewEngine {
@@ -422,11 +433,12 @@ impl PreviewEngine {
         }
         let n = (num_stems as usize).min(MAX_STEMS);
         let srf = sr as f32;
+        let smooth_a = 1.0 - (-1.0 / (SMOOTH_TAU_S * srf)).exp();
         Some(Self {
             sr: srf,
             law: DistanceLaw::default(),
             cue: HeightCue::OFF,
-            smooth_a: 1.0 - (-1.0 / (SMOOTH_TAU_S * srf)).exp(),
+            smooth_a,
             playhead: 0,
             stems: (0..n).map(|_| Stem::new()).collect(),
             stem_rms: vec![0.0; n],
@@ -437,6 +449,8 @@ impl PreviewEngine {
             send_r: [0.0; BLOCK],
             out_l: [0.0; BLOCK],
             out_r: [0.0; BLOCK],
+            monitor: binaural::Monitor::new(smooth_a),
+            mono: [0.0; BLOCK],
         })
     }
 
@@ -489,6 +503,7 @@ impl PreviewEngine {
         s.cur_gl = 0.0;
         s.cur_gr = 0.0;
         s.cur_gs = 0.0;
+        s.sh.fade_in();
         s.frames as i32
     }
 
@@ -520,6 +535,7 @@ impl PreviewEngine {
             s.tgt_gl = 0.0;
             s.tgt_gr = 0.0;
             s.tgt_gs = 0.0;
+            s.sh.silence();
             return;
         }
         let az = if az_rad.is_finite() { az_rad } else { 0.0 };
@@ -534,6 +550,8 @@ impl PreviewEngine {
         s.tgt_gl = g * dist_gain * th.cos() * SQRT_2;
         s.tgt_gr = g * dist_gain * th.sin() * SQRT_2;
         s.tgt_gs = g * if send.is_finite() { send.clamp(0.0, 4.0) } else { 0.0 };
+        // the headphone monitor's encoder: the same direction and level, unpanned (the head filters place it)
+        s.sh.aim(az, el, g * dist_gain);
 
         // air: max(min_hz, min(0.45 sr, 22000 / (1 + damp (d - ref)))) beyond the reference (dsp_utils._air_absorb)
         s.tgt_air = if d <= law.air_ref {
@@ -634,6 +652,19 @@ impl PreviewEngine {
         self.stem_rms.fill(0.0);
         self.room.clear();
         self.room.active = false;
+        self.monitor.reset();
+    }
+
+    /// ABI 7: 0 = the speaker pan, 1 = the headphone monitor (heard once a filter set is committed).
+    pub fn set_monitor(&mut self, mode: u32) {
+        let on = mode == 1;
+        if on != self.monitor.on {
+            self.monitor.reset();
+            for s in &mut self.stems {
+                s.sh.snap();
+            }
+        }
+        self.monitor.on = on;
     }
 
     pub fn render_128(&mut self, playing: u32) -> u32 {
@@ -649,6 +680,11 @@ impl PreviewEngine {
         let pos0 = self.playhead;
         let sa = self.smooth_a;
         let mut any_send = false;
+        let bin = self.monitor.active();
+        let glide = self.monitor.glide;
+        if bin {
+            self.monitor.clear_field();
+        }
 
         for (si, s) in self.stems.iter_mut().enumerate() {
             let end = s.start + s.filled_frames();
@@ -668,7 +704,7 @@ impl PreviewEngine {
             let mut sq = 0.0_f32;
 
             let chained = s.chain.active();
-            let high = s.height_on;
+            let high = s.height_on && !bin;
             if s.settled() && s.cur_air >= 0.9999 && !chained && !high {
                 // steady and unfiltered: a plain gain per channel
                 let (gl, gr, gs) = (s.cur_gl, s.cur_gr, s.cur_gs);
@@ -679,8 +715,12 @@ impl PreviewEngine {
                     let xr = if ch == 2 { data[k + 1] as f32 * scale } else { xl };
                     let ol = xl * gl;
                     let or = xr * gr;
-                    self.out_l[i] += ol;
-                    self.out_r[i] += or;
+                    if bin {
+                        self.mono[i] = 0.5 * (xl + xr);
+                    } else {
+                        self.out_l[i] += ol;
+                        self.out_r[i] += or;
+                    }
                     self.send_l[i] += xl * gs;
                     self.send_r[i] += xr * gs;
                     sq += ol * ol + or * or;
@@ -708,8 +748,12 @@ impl PreviewEngine {
                     zr = flush(zr + aa * (dr - zr));
                     let ol = zl * gl;
                     let or = zr * gr;
-                    self.out_l[i] += ol;
-                    self.out_r[i] += or;
+                    if bin {
+                        self.mono[i] = 0.5 * (zl + zr);
+                    } else {
+                        self.out_l[i] += ol;
+                        self.out_r[i] += or;
+                    }
                     self.send_l[i] += xl * gs;
                     self.send_r[i] += xr * gs;
                     sq += ol * ol + or * or;
@@ -725,7 +769,13 @@ impl PreviewEngine {
                     s.snap();
                 }
             }
+            if bin {
+                s.sh.add(&self.mono, i0, i1, glide, &mut self.monitor.field);
+            }
             self.stem_rms[si] = (0.5 * sq * inv_n).sqrt();
+        }
+        if bin {
+            self.monitor.decode(&mut self.out_l, &mut self.out_r);
         }
 
         // Room: fed by the per-stem sends; it keeps ringing after the sends stop until its tail is gone
@@ -761,6 +811,7 @@ impl PreviewEngine {
             self.send_l = [0.0; BLOCK];
             self.send_r = [0.0; BLOCK];
             self.room.clear();
+            self.monitor.reset();
         }
 
         self.playhead = self.playhead.saturating_add(BLOCK).min(u32::MAX as usize);
@@ -823,7 +874,7 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    6
+    7
 }
 
 #[no_mangle]
@@ -918,6 +969,40 @@ pub extern "C" fn send_left_ptr() -> *const f32 {
 #[no_mangle]
 pub extern "C" fn send_right_ptr() -> *const f32 {
     with_engine!(core::ptr::null(), |e| e.send_right_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn set_monitor(mode: u32) {
+    with_engine!((), |e| e.set_monitor(mode))
+}
+
+/// Reserve the headphone decoder: `taps` per (ear, harmonic), written as `[2][16][taps]` f32 at `binaural_filter_ptr`.
+#[no_mangle]
+pub extern "C" fn binaural_begin(taps: u32) -> i32 {
+    with_engine!(-1, |e| e.monitor.begin(taps))
+}
+
+#[no_mangle]
+pub extern "C" fn binaural_filter_ptr() -> *mut f32 {
+    with_engine!(core::ptr::null_mut(), |e| e.monitor.filter_ptr())
+}
+
+/// Build the decoder from the written filters: 0, or negative when the set is refused (the old one stays).
+#[no_mangle]
+pub extern "C" fn binaural_commit() -> i32 {
+    with_engine!(-1, |e| e.monitor.commit())
+}
+
+/// The field's rotation in radians (`immersive.rotation`'s convention); all zero turns it off.
+#[no_mangle]
+pub extern "C" fn set_rotation(yaw: f32, pitch: f32, roll: f32) {
+    with_engine!((), |e| e.monitor.set_rotation(yaw, pitch, roll))
+}
+
+/// The harmonic order of the headphone monitor (the filter set has `(order + 1)^2` channels per ear).
+#[no_mangle]
+pub extern "C" fn binaural_order() -> u32 {
+    binaural::ORDER as u32
 }
 
 #[no_mangle]
@@ -1168,6 +1253,100 @@ mod tests {
         }
         let avg_us = t0.elapsed().as_secs_f64() * 1e6 / (iters as f64);
         assert!(avg_us < 1000.0, "render_128 took {avg_us:.1} us (> 1 ms)");
+    }
+
+    /// A toy decoder, one tap per filter: each ear hears W plus or minus the left/right harmonic (ACN 1 is positive
+    /// on the left in the SH convention), so a source's side shows as an ear level difference.
+    fn toy_decoder(eng: &mut PreviewEngine) {
+        let k = binaural::K;
+        assert_eq!(eng.monitor.begin(1), 0);
+        let f = unsafe { core::slice::from_raw_parts_mut(eng.monitor.filter_ptr(), 2 * k) };
+        f[0] = 0.5;
+        f[1] = 0.5;
+        f[k] = 0.5;
+        f[k + 1] = -0.5;
+        assert_eq!(eng.monitor.commit(), 0);
+    }
+
+    fn ear_energy(eng: &mut PreviewEngine, blocks: usize) -> (f32, f32) {
+        let (mut l, mut r) = (0.0, 0.0);
+        for b in 0..blocks {
+            eng.render_128(1);
+            if b >= blocks / 2 {
+                l += energy(&eng.out_l);
+                r += energy(&eng.out_r);
+            }
+        }
+        (l, r)
+    }
+
+    #[test]
+    fn the_monitor_plays_the_pan_until_its_filters_arrive() {
+        let x = sine(48000, 440.0, 48000.0, 0.3);
+        let run = |monitor: u32| {
+            let mut eng = PreviewEngine::new(48000, 1, 0).unwrap();
+            load(&mut eng, 0, 0, &x, 1);
+            eng.set_monitor(monitor);
+            eng.set_stem_pose(0, 0.7, 0.2, 2.0, 1.0, 0, 0.0);
+            let mut out = Vec::new();
+            for _ in 0..50 {
+                eng.render_128(1);
+                out.extend_from_slice(&eng.out_l);
+            }
+            out
+        };
+        assert_eq!(run(0), run(1));
+    }
+
+    #[test]
+    fn the_monitor_places_a_part_by_its_direction_and_the_rotation_turns_it() {
+        let x = sine(48000, 440.0, 48000.0, 0.3);
+        let mut eng = PreviewEngine::new(48000, 1, 0).unwrap();
+        load(&mut eng, 0, 0, &x, 1);
+        toy_decoder(&mut eng);
+        eng.set_monitor(1);
+        eng.set_stem_pose(0, 1.2, 0.0, 1.0, 1.0, 0, 0.0); // to the right
+        let (l, r) = ear_energy(&mut eng, 60);
+        assert!(r > 4.0 * l, "right {r} left {l}");
+        // turned by -140 degrees of yaw, the same part is on the left
+        eng.monitor.set_rotation(-140f32.to_radians(), 0.0, 0.0);
+        let (l, r) = ear_energy(&mut eng, 60);
+        assert!(l > 4.0 * r, "left {l} right {r}");
+        // muted: silence, no NaN
+        eng.set_stem_pose(0, 1.2, 0.0, 1.0, 1.0, 1, 0.0);
+        let (l, r) = ear_energy(&mut eng, 200);
+        assert!(l < 1e-6 && r < 1e-6);
+    }
+
+    #[test]
+    fn bench_24_stems_on_the_headphone_monitor() {
+        let sr = 48000.0;
+        let mut eng = PreviewEngine::new(48000, 24, 0).unwrap();
+        eng.set_room(1.8, 0.65);
+        let x: Vec<f32> = sine(48000, 220.0, sr, 0.3).into_iter().flat_map(|v| [v, -v]).collect();
+        for i in 0..24 {
+            load(&mut eng, i, 0, &x, 2);
+        }
+        let taps = 279; // the engine's 256-tap MagLS set at 48 kHz
+        assert_eq!(eng.monitor.begin(taps), 0);
+        let f = unsafe { core::slice::from_raw_parts_mut(eng.monitor.filter_ptr(), 2 * binaural::K * taps as usize) };
+        for (i, v) in f.iter_mut().enumerate() {
+            *v = ((i * 7919 % 1000) as f32 / 1000.0 - 0.5) * 0.01;
+        }
+        assert_eq!(eng.monitor.commit(), 0);
+        eng.set_monitor(1);
+        eng.monitor.set_rotation(0.3, 0.1, 0.0);
+        let iters = 300;
+        let t0 = Instant::now();
+        for k in 0..iters {
+            for i in 0..24 {
+                eng.set_stem_pose(i, (k as f32 * 0.01 + i as f32).sin(), 0.2, 2.0 + (i as f32) * 0.2, 0.5, 0, 0.3);
+            }
+            eng.render_128(1);
+        }
+        let avg_us = t0.elapsed().as_secs_f64() * 1e6 / (iters as f64);
+        assert!(eng.out_l.iter().all(|v| v.is_finite()));
+        assert!(avg_us < 1500.0, "render_128 took {avg_us:.1} us (> 1.5 ms)");
     }
 
     /// Steady-state RMS of the left output for one mono sine through stem 0 with the given chain.

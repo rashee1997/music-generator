@@ -8,6 +8,8 @@ name = "preview_dsp"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+# The spatial DSP the native engine uses too (SH encode and rotation, the partitioned decoder convolution).
+spatial_core = { path = "../spatial_core" }
 
 [profile.release]
 lto = true
