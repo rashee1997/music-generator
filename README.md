@@ -9,7 +9,6 @@ An AI agent skill, Python/Rust DSP audio pipeline, and browser studio UI that co
 **Demo:** **Black Jaguar (VSCO Orchestral Chase, v04)** — *D · 134 BPM · 24-track VSCO 2 CE orchestra (-15.0 LUFS)*
 ▶ **[Listen in Browser](https://rashee1997.github.io/music-generator/docs/listen.html#black-jaguar)** · **[Download MP3 (320 kbps)](https://rashee1997.github.io/music-generator/assets/samples/black-jaguar-cinematic-chase.mp3)**
 ▶ **[Amazon Dawn: Ethereal Immersive (v05)](https://rashee1997.github.io/music-generator/docs/listen.html#amazon-dawn)** — *60 BPM · woody piano, dawn flute, strings, ethereal voices & canopy rooms* · **[Download MP3 (320 kbps)](https://rashee1997.github.io/music-generator/assets/samples/amazon-dawn-ambience.mp3)**
-▶ **[Arabian Nights: The Desert Crossing (Immersive 2.0)](https://rashee1997.github.io/music-generator/docs/listen.html#arabian-nights)** — with the desert air, mixed on the ambisonic bus · **[Download MP3 (320 kbps)](https://rashee1997.github.io/music-generator/assets/samples/arabian-nights-desert.mp3)**
 
 ## What it does
 
