@@ -47,6 +47,8 @@ export const api = {
   picture: (id) => call('GET', `/api/project/${id}/picture`),
   preparePicture: (id, body = {}) => call('POST', `/api/project/${id}/picture/prepare`, body),
   savePictureCuts: (id, body) => call('POST', `/api/project/${id}/picture/cuts`, body),
+  addVideo: (id, path) => call('POST', `/api/project/${id}/picture/add`, { path }),
+  analysePicture: (id) => call('POST', `/api/project/${id}/picture/analyse`, {}),
   layouts: (id) => call('GET', `/api/layouts${id ? `?project=${id}` : ''}`),
   fxLibrary: () => call('GET', '/api/fx-library'),
   telemetry: (id) => call('GET', `/api/project/${id}/telemetry`),
@@ -56,6 +58,7 @@ export const api = {
   render: (id, opts) => call('POST', `/api/project/${id}/render`, opts || {}),
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
   newProject: (body) => call('POST', '/api/projects/new', body),
+  newFilm: (body) => call('POST', '/api/films/new', body),
   exportFiles: (id) => call('GET', `/api/project/${id}/export/files`),
   presets: {
     catalog: (id) => call('GET', `/api/project/${id}/presets`),

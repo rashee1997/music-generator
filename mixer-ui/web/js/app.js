@@ -37,7 +37,7 @@ import { createWorkspace } from './workspace.js';
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
 import { addRecording as addRecordingTo } from './recording.js';
-import { exportMenu, importMidi, newProject } from './transfer.js';
+import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
@@ -597,11 +597,18 @@ async function loadProjects(selectId) {
   st.projects = await api.projects();
   const sel = $('project');
   const groups = { opened: 'Opened', recent: 'Recent', scan: 'Found in project folders' };
+  const opt = (p) => h('option', { value: p.id, title: p.path }, p.film
+    ? `${p.film.cue}${p.title && p.title !== p.name ? ` · ${p.title}` : ''}${p.film.has_video ? '' : ' · no picture yet'}`
+    : `${p.title}${p.title !== p.name ? ` (${p.name})` : ''}${p.has_stems ? '' : ' · notes only'}${p.in_skill ? '' : ' · external'}`);
+  // a film's cues sit together under the film's name, whichever list found it
+  const films = new Map();
+  for (const p of st.projects) if (p.film && !films.has(p.film.path)) films.set(p.film.path, { title: p.film.title, cues: [] });
+  for (const p of st.projects) if (p.film) films.get(p.film.path).cues.push(p);
   sel.replaceChildren(h('option', { value: '' }, st.projects.length ? 'Choose a project…' : 'No projects found: open a folder'),
+    ...[...films.values()].map((f) => h('optgroup', { label: `Film: ${f.title}` }, ...f.cues.map(opt))),
     ...Object.entries(groups).map(([k, label]) => {
-      const ps = st.projects.filter((p) => p.source === k);
-      return ps.length ? h('optgroup', { label }, ...ps.map((p) => h('option', { value: p.id, title: p.path },
-        `${p.title}${p.title !== p.name ? ` (${p.name})` : ''}${p.has_stems ? '' : ' · notes only'}${p.in_skill ? '' : ' · external'}`))) : null;
+      const ps = st.projects.filter((p) => p.source === k && !p.film);
+      return ps.length ? h('optgroup', { label }, ...ps.map(opt)) : null;
     }));
   if (selectId) sel.value = selectId;
   requestAnimationFrame(fitBar);
@@ -916,8 +923,12 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-const ws = createWorkspace($('layoutmenu'), (v, fresh) => { layout(); if (fresh && v.dock) showDock(v.tab || 'editor'); });
+const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
+  layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
+  $('filmbtn').classList.toggle('on', !!v.film);
+});
 const view = ws.view;
+$('filmbtn').classList.toggle('on', !!view.film);
 const shell = createShell(ws, () => { timeline && timeline.draw(); editor && editor.draw(); });
 const layout = () => shell.layout(), fitBar = () => shell.fitBar();
 
@@ -1195,6 +1206,7 @@ async function main() {
   film = createFilm($('filmwrap'), api, Object.assign({}, filmCb, {
     cuts: () => lanes.cuts(),
     onPicture: (p) => lanes.setPicture(p, st.pid),
+    onPictureChanged: (id) => loadProjects(id),
     onOffset: () => lanes.draw(),
   }));
   timeline = createTimeline($('timeline'), {
@@ -1383,10 +1395,11 @@ async function main() {
     if (!path) return;
     try {
       const r = await api.open(path);
-      const id = r.kind === 'project' ? r.project.id : (r.projects[0] || {}).id;
-      toast(r.kind === 'project' ? `Opened ${r.project.title}` : `Added ${r.projects.length} project(s) from that folder`);
+      const id = r.kind === 'root' ? (r.projects[0] || {}).id : r.project.id;
+      toast(r.kind === 'project' ? `Opened ${r.project.title}` : r.kind === 'film' ? `Opened the film ${r.film.title || ''}: ${r.projects.length} cue(s)`
+        : `Added ${r.projects.length} project(s) from that folder`);
       await loadProjects(id);
-      if (r.kind === 'project') openProject(id);
+      if (r.kind !== 'root') openProject(id);
     } catch (err) { toast(err.message, true); }
   });
   $('forget').addEventListener('click', async () => {
@@ -1491,6 +1504,8 @@ async function main() {
   $('logclose').addEventListener('click', () => { $('logbox').hidden = true; });
   $('export').addEventListener('click', () => { $('filemenu').open = false; if (st.pid) exportMenu(txCb); });
   $('newproject').addEventListener('click', () => { $('filemenu').open = false; newProject(txCb); });
+  $('newfilm').addEventListener('click', () => { $('filemenu').open = false; newFilm(txCb, () => ws.apply('film', false)); });
+  $('filmbtn').addEventListener('click', () => ws.apply(view.film && view.name === 'film' ? 'mix' : 'film', false));
   $('importmidi').addEventListener('click', () => $('midifile').click());
   $('midifile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; $('filemenu').open = false; if (f && st.pid) importMidi(f, txCb); });
   document.querySelectorAll('.light').forEach((el) => el.addEventListener('click', () => {

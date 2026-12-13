@@ -30,6 +30,16 @@ python3 video-mixer/deliver/reel.py D:/films/glaciers --reel 1 --mux
 A film project is not a music project with extra folders: its unit of work is a **cue**, and each
 cue folder is a complete music project, so every rule in `AGENTS.md` applies to it unchanged.
 
+The picture belongs to the film: the first `--video` given for a cue (or **Add video** in the
+mixer's Film workspace) is recorded in `film.json` with its length, frame rate and start timecode,
+and later runs on any cue need no `--video`. Each cue scores only its own window of the picture,
+`[in_s, out_s)` in reel time from `spotting/cuesheet.json` (snapped to whole frames; an empty
+`out_s` means to the end), cut frame-exact by `scripts/film_layout.py` into the cue's
+`analysis/window.mov`. Its probe, hits and master start at the cue's own zero, which is where
+`deliver/reel.py` puts them back. The entry's `reel` names the context file
+(`analysis/reel_<n>_context.json`) and its `no_music` windows (`[[a, b], ...]`, reel time) become
+the cue's no-music windows. `video_score.py --analyse-only` stops after the direction sheet.
+
 ```
 my-film/
   film.json                 reel facts: fps, picture, duration, delivery, reels

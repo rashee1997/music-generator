@@ -19,7 +19,7 @@ Routes
   GET  /api/projects                       [{id, name, path, source, title, tracks, has_stems, has_telemetry}]
   GET  /api/startup                        {opened_id, engine: {ok, messages}}: an out-of-date Rust or WASM build
                                               (scripts/engine_build_check.py), so the page can say renders run slower
-  POST /api/open                           {path}: open a project folder, or add a folder of projects as a scan root
+  POST /api/open                           {path}: open a project folder or a film, or add a folder of projects as a scan root
   POST /api/project/<p>/forget             drop a project from the recent list (nothing on disk is touched)
   GET  /api/project/<p>[?score=<file>]     the session the page edits (session.session); scores[] lists the choices
   GET  /api/project/<p>/stem/<track>.wav   a stage-4 stem (pre mix bus: no staging, EQ, fx, placement or room)
@@ -64,6 +64,7 @@ Routes
                                            sounds/ambience/<environment>/ (ambience.upload)
   GET  /api/project/<p>/ambience/sound?file=sounds/...   a recording of the project, to hear it
   POST /api/projects/new                   {name, title}: scaffold a project (setup_project.py) and open it (transfer.py)
+  POST /api/films/new                      {name, title, fps, cues}: scaffold a film (setup_project.py --new-film), open its cues
   POST /api/project/<p>/midi/inspect?filename=   a MIDI file (raw body): its tracks, tempo, bar and GigaMIDI detectors
   POST /api/project/<p>/midi/apply         {file, tracks:[{index, name, instrument, role, replace?}], offset_beats?, set_tempo?}
   GET  /api/project/<p>/export/files       renders on disk (out/, midi/) and the stem count
@@ -93,6 +94,9 @@ Routes
                                               also filmstrip.jpg and guide.wav (the film's own sound)
   GET  /api/project/<p>/picture/frame?n=   frame n of the original as a JPEG (exact, cached)
   POST /api/project/<p>/picture/cuts       {cuts: [s], threshold?}: the reviewed cuts into the spotting cut list
+  POST /api/project/<p>/picture/add        {path}: a video file becomes the picture (the film's, for a cue), then the
+                                           analysis job runs (video_score.py --analyse-only) and the picture is prepared
+  POST /api/project/<p>/picture/analyse    the same job on the picture the project already has (a moved cue, a new cut)
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
@@ -538,6 +542,9 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'projects', 'new']:
             res = transfer.new_project(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if parts == ['api', 'films', 'new']:
+            res = transfer.new_film(body)
+            return self._send(200, dict(res, opened=projects.open_path(res['path'])))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'sfx':
             pid, act = parts[2], parts[4]
             if act == 'render':
@@ -591,6 +598,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, film.prepare(parts[2], body))
             if parts[4] == 'cuts':
                 return self._send(200, film.save_cuts(parts[2], body))
+            if parts[4] == 'add':
+                return self._send(202, film.add_video(parts[2], body))
+            if parts[4] == 'analyse':
+                return self._send(202, film.analyse(parts[2]))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['soundbanks', 'assign']:
             return self._send(200, gatepanel.assign_instrument(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'compose':

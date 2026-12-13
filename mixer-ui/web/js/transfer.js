@@ -23,6 +23,26 @@ export async function newProject(cb) {
   setBusy(null);
 }
 
+export async function newFilm(cb, showFilm) {
+  const name = h('input', { placeholder: 'my_film', spellcheck: 'false' }), title = h('input', { placeholder: 'My Film' });
+  const fps = h('select', {}, ...['23.976', '24', '25', '29.97', '30', '48', '50', '59.94', '60'].map((f) => h('option', { value: f }, f)));
+  fps.value = '25';
+  const cues = h('input', { placeholder: '1m1, 1m2, 2m1', spellcheck: 'false', value: '1m1' });
+  const ok = await modal('New film', h('div', { class: 'tx-form' },
+    h('label', {}, h('span', {}, 'Folder name'), name), h('label', {}, h('span', {}, 'Title'), title),
+    h('label', {}, h('span', {}, 'Picture rate (fps)'), fps), h('label', {}, h('span', {}, 'Cues'), cues),
+    h('p', { class: 'sub' }, 'Makes film.json, spotting/ (cut list, cue sheet, notes) and one music project per cue (setup_project.py --new-film), then opens the first cue in the Film workspace, where you add the video. The rate is replaced by the video\'s own once it is added.')), 'Create');
+  if (!ok) return;
+  setBusy('Creating the film…');
+  try {
+    const r = await api.newFilm({ name: name.value, title: title.value, fps: Number(fps.value), cues: cues.value });
+    toast(`Created ${r.title} (${r.path})`);
+    await cb.opened(r.opened && r.opened.project ? r.opened.project.id : null);
+    showFilm && showFilm();
+  } catch (e) { toast(e.message, true); }
+  setBusy(null);
+}
+
 export async function importMidi(file, cb) {
   if (cb.dirty() && !(await choose('Unsaved edits', 'Importing writes the score on disk. Your unsaved edits on this page stay, but save them first if they matter.', [
     { label: 'Cancel', value: false }, { label: 'Import anyway', value: true, primary: true }]))) return;

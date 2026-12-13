@@ -96,6 +96,9 @@ class PictureProjectTests(unittest.TestCase):
                 '-c:v', 'libx264', '-g', '250', '-bf', '2', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', cls.video)
         with open(os.path.join(cls.tmp, 'film', 'film.json'), 'w', encoding='utf-8') as fh:
             json.dump({'fps': FPS, 'timecode_start': '01:00:00:00', 'video': 'picture.mp4'}, fh)
+        os.makedirs(os.path.join(cls.tmp, 'film', 'spotting'))
+        with open(os.path.join(cls.tmp, 'film', 'spotting', 'cuesheet.json'), 'w', encoding='utf-8') as fh:
+            json.dump({'cues': [{'id': 'reel_1', 'reel': 1, 'in_s': 0.0, 'out_s': None}]}, fh)     # the whole picture
         probe = dict(path=cls.video, cut_source='scdet', analysis_fps=10.0,
                      source=dict(duration_s=float(SECONDS), fps=float(FPS), width=64, height=36, has_audio=True,
                                  video_codec='h264'),
