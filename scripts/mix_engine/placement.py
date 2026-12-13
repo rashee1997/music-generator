@@ -310,12 +310,19 @@ def _place(name, x, spec, mx, sr):
     if not binaural and not own_distance:
         p_db, p_hz = _use_proximity(sp_cfg, sp)
         x = _proximity(x, dist, ref_d, p_db, p_hz, sr)
-    # C. apparent source width
+    # C. apparent source width (and, with the mix's stereo cues on, the object's size and the height band)
     spread = float(np.clip(float(sp.get('spread', 0.0)), 0.0, 1.0))
+    widen_amt = float(sp.get('widen', spec.get('widen', 0.0)))
+    cues = mix_schema.section(mx, 'stereo_cues') if not binaural else {}
+    if cues.get('enabled'):
+        from . import stereo_cues
+        if cues.get('object_size', True):
+            more, diffuse = stereo_cues.object_size(sp.get('object'))
+            spread, widen_amt = max(spread, more), max(widen_amt, diffuse)
+        x = stereo_cues.height_cue(x, el, sr, cues)
     w = float(sp.get('width', spec.get('width', 1.0))) * (1.0 + spread)
     if w != 1.0:
         x = _width_inplace(x, w)
-    widen_amt = float(sp.get('widen', spec.get('widen', 0.0)))
     if widen_amt > 0:
         x = widen(x, widen_amt, seed=zlib.crc32(name.encode()) % 997, sr=sr)
     # D. pan (no comb delays)
