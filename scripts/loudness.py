@@ -53,6 +53,31 @@ def weights_for(layout_name):
     return np.asarray(out, dtype=np.float64)
 
 
+def block_energies(y, sr, w, n_block, hop):
+    """The Python path of `Blocks.z`: K-weight every channel, weight its power, average each gating block."""
+    k = k_weight(y, sr)
+    power = np.einsum('ij,ij,j->i', k, k, w)    # weighted instantaneous power, no N x C temporaries
+    c = np.concatenate([[0.0], np.cumsum(power)])
+    starts = np.arange(0, len(power) - n_block + 1, hop)
+    return (c[starts + n_block] - c[starts]) / float(n_block)
+
+
+def _rust_blocks(y, sr, w, n_block, hop):
+    """The same block energies from the Rust kernel (`rust_engine/src/loudness.rs`), or None when it is not built.
+    The filter stages are pyloudnorm's, read here and handed over, so both paths filter with the same numbers."""
+    from spatial_hrtf import _rust_ops
+    if not _rust_ops.have('loudness_blocks'):
+        return None
+    import dsp
+    stages = list(dsp.meter(sr)._filters.values())
+    b = np.array([np.asarray(st.b, dtype=np.float64) for st in stages])
+    a = np.array([np.asarray(st.a, dtype=np.float64) for st in stages])
+    g = np.array([float(st.passband_gain) for st in stages])
+    if b.shape[1:] != (3,) or a.shape[1:] != (3,):
+        return None                                 # not biquads: the Python path handles any order
+    return _rust_ops.loudness_blocks(y, b, a, g, w, n_block, hop)
+
+
 class Blocks:
     """The 400 ms block energies of a programme: z[j] = sum over channels of weight * mean square, K-weighted."""
 
@@ -68,11 +93,8 @@ class Blocks:
         w = np.ones(y.shape[1]) if weights is None else np.asarray(weights, dtype=np.float64)
         if len(w) != y.shape[1]:
             raise ValueError(f'{len(w)} loudness weights for {y.shape[1]} channels')
-        k = k_weight(y, self.sr)
-        power = np.einsum('ij,ij,j->i', k, k, w)    # weighted instantaneous power, no N x C temporaries
-        c = np.concatenate([[0.0], np.cumsum(power)])
-        starts = np.arange(0, len(power) - n_block + 1, self.hop)
-        self.z = (c[starts + n_block] - c[starts]) / float(n_block)
+        z = _rust_blocks(y, self.sr, w, n_block, self.hop)
+        self.z = block_energies(y, self.sr, w, n_block, self.hop) if z is None else z
         self.per_s = self.sr / float(self.hop)      # blocks per second
 
     @staticmethod
@@ -140,6 +162,15 @@ class Blocks:
 
 def integrated(x, sr, weights=None):
     return Blocks(x, sr, weights).integrated()
+
+
+def anchor_ratio(programme, anchor, sr):
+    """Programme loudness minus anchor loudness, LU (the loudness-to-dialogue ratio of EBU R 128 s4, with the piece's
+    lead figure as the anchor). None when the anchor is silent under the gates."""
+    lp, la = integrated(programme, sr), integrated(anchor, sr)
+    if la <= SILENCE or lp <= SILENCE:
+        return None
+    return float(lp - la)
 
 
 def layout_lufs(audio, layout_name, sr):

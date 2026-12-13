@@ -511,6 +511,19 @@ def bs1770_windows(x, starts, win, b, a, gains, rate, block_s=0.4, overlap=0.75)
         return _fell_back('bs1770_windows', err)
 
 
+def loudness_blocks(x, b, a, gains, weights, n_block, hop):
+    """`loudness.Blocks` block energies (K-weighted, channel-weighted mean square per gating block), or None."""
+    if not have('loudness_blocks'):
+        return None
+    try:
+        return _ext.loudness_blocks(np.ascontiguousarray(x, dtype=np.float64), np.ascontiguousarray(b, dtype=np.float64),
+                                    np.ascontiguousarray(a, dtype=np.float64),
+                                    np.ascontiguousarray(gains, dtype=np.float64),
+                                    np.ascontiguousarray(weights, dtype=np.float64), int(n_block), int(hop))
+    except Exception as err:
+        return _fell_back('loudness_blocks', err)
+
+
 def sh_real_n3d(order, azi, zen):
     """`sph.sh_matrix(order, azi, zen, 'real')` from Rust, or None."""
     if not have('sh_real_n3d'):

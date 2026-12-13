@@ -326,6 +326,9 @@
     "lfe.sum_coherence": {
       "min_rho": 0.9
     },
+    "loud.anchor_ratio": {
+      "warn_lu": 5.0
+    },
     "loudness": {},
     "low_interval_mud": {},
     "machine_gun_percussion": {},

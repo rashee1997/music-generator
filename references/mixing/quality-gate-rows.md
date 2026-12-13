@@ -96,6 +96,11 @@ declaration and whose room are two different places — the example hall declare
 9.6 s, because a 1400-seat hall is mostly audience. A synthetic space builds its IR from that same number, so there the
 row can only confirm it; it earns its place on geometry rooms and measured IRs. `max_dev_pct` is a starting value.
 
+**`loud.anchor_ratio`** (INFO/WARN, tier 3). The integrated loudness (BS.1770) of the sum of the processed stems minus
+that of the stems in the type's focus roles: the loudness-to-dialogue ratio of EBU R 128 s4 (2023), with the lead figure
+as the anchor. Above `warn_lu` (5 LU, that supplement's limit for cinematic content) the big moments bury the line the
+listener follows. With no focus track it says `INFO: not measured`.
+
 **`imm.head_bass`** (WARN; a binaural file only). Reads the delivered pair below `immersive.bass_head.crossover_hz` and
 reports the correlation between the ears and the band's share of the programme. A head has no shadow at 60 Hz, so a
 real source is already coherent down there (0.97 at 40 Hz through this engine); a correlation below `min_rho` (0.9)

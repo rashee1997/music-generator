@@ -12,6 +12,7 @@ pub mod fast;
 pub mod hoa;
 pub mod humanize;
 pub mod iir;
+pub mod loudness;
 pub mod mix_fx;
 pub mod ola;
 pub mod stats;
@@ -77,6 +78,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(fast::late_tails_chunk, m)?)?;
     m.add_function(wrap_pyfunction!(fast::fir_centered_f32, m)?)?;
     m.add_function(wrap_pyfunction!(fast::bs1770_windows, m)?)?;
+    m.add_function(wrap_pyfunction!(loudness::loudness_blocks, m)?)?;
     m.add_function(wrap_pyfunction!(fast::sh_real_n3d, m)?)?;
     m.add_function(wrap_pyfunction!(sfz::sfz_voice_f32, m)?)?;
     m.add_function(wrap_pyfunction!(modal::resonator_sum_f64, m)?)?;
