@@ -129,6 +129,12 @@ The delivered file is checked as an ISO-BMFF/IAMF container (`iamf.container`) a
 same loudness/conform figures; it is not decoded with libiamf and not profile-validated here. Both targets are listed in
 `render_targets` and can be named in `output_targets` like any other format.
 
+**Loudness range and the lead anchor.** The `loudnessMetadata` block also carries `loudnessRange` (EBU Tech 3342 on the
+same stereo fold), and the validator rejects a negative one. The ADM and IAMF render reports add the lead anchor: the
+focus roles present (`anchor_roles`), the loudness of a fold of those objects alone (`anchor_lufs`) and its distance from
+the programme (`anchor_ratio_lu`), the figure the `loud.anchor_ratio` row checks on the stereo master. It stays in the
+report, not in `dialogueLoudness`, because a sung or played lead is not dialogue.
+
 ## Device masters and the impact dip
 
 **`stereo_mobile` and `stereo_night`.** One mix, a copy of the certified stereo master for each device, never one

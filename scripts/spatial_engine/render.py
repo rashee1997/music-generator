@@ -524,6 +524,31 @@ def conform_length(audio, n):
     return out
 
 
+def _scene_loudness(bus, audio, sr, score):
+    """What an object render measures on itself, all on the bus's stereo fold (adm.AdmBus.stereo_fold): integrated
+    loudness and loudness range of the programme, the sample peak of every channel, and the lead figure's own
+    loudness. The anchor is the objects in this type of music's focus roles (gate_profiles focus_roles); the gap
+    between the programme and the anchor is EBU R 128 s4's loudness-to-dialogue ratio with the lead as the
+    reference. None when the piece has no anchor object or it is silent under the gates."""
+    import gate_profiles
+    import loudness
+    from mix_engine import dsp_utils as _du
+    from . import master as _master
+    fold = bus.stereo_fold(audio)
+    out = dict(integrated_lufs=float(_du.lufs(fold, sr)),
+               loudness_range_lu=float(loudness.Blocks(np.asarray(fold, np.float64), sr).lra()),
+               max_true_peak_dbtp=float(max(_master.channel_peaks(audio, sr))),
+               anchor_roles=[], anchor_lufs=None, anchor_ratio_lu=None)
+    focus = [r for r in gate_profiles.resolve(score).focus_roles() if r in bus.roles()]
+    if focus:
+        anchor = float(_du.lufs(bus.stereo_fold(audio, roles=set(focus)), sr))
+        out['anchor_roles'] = focus
+        if np.isfinite(anchor) and anchor > loudness.ABS_GATE:
+            out['anchor_lufs'] = anchor
+            out['anchor_ratio_lu'] = out['integrated_lufs'] - anchor
+    return out
+
+
 def iamf_encoder():
     """The AOMedia iamf-tools encoder this run can call, or None.
 
@@ -616,16 +641,11 @@ def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, leng
         if length_s is not None:
             audio = conform_length(audio, round(float(length_s) * sr))
         audio = to_rate(audio, sr, rate, ceiling)   # rescales at the target rate, re-alarms its true peak
-        from mix_engine import dsp_utils as _du
-        from . import master as _master
-        fold = bus.stereo_fold(audio)
-        measured = dict(integrated_lufs=float(_du.lufs(fold, rate)),
-                        max_true_peak_dbtp=float(max(_master.channel_peaks(audio, rate))))
+        measured = _scene_loudness(bus, audio, rate, score)
         out_path = adm.write(path, audio, rate, bus.xml(len(audio), rate, measured), bus.chna())
         report = bus.report(len(audio), rate)
         report.update({'format': 'BW64', 'file': str(out_path), 'true_peak_ceiling_dbtp': ceiling,
-                       'integrated_lufs': measured['integrated_lufs'],
-                       'max_true_peak_dbtp': measured['max_true_peak_dbtp'],
+                       **measured,
                        'loudness_renderer': 'urn:rashee1997:music-generator:adm-stereo-fold',
                        'conform_ms': (None if length_s is None
                                       else float((len(audio) / float(rate) - float(length_s)) * 1000.0)),
@@ -666,11 +686,7 @@ def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, leng
         if length_s is not None:
             audio = conform_length(audio, round(float(length_s) * sr))
         audio = to_rate(audio, sr, rate, ceiling)
-        from mix_engine import dsp_utils as _du
-        from . import master as _master
-        fold = bus.stereo_fold(audio)
-        measured = dict(integrated_lufs=float(_du.lufs(fold, rate)),
-                        max_true_peak_dbtp=float(max(_master.channel_peaks(audio, rate))))
+        measured = _scene_loudness(bus, audio, rate, score)
         work = tempfile.mkdtemp(prefix='iamf_')
         adm_path = _os.path.join(work, 'master_adm.wav')
         adm.write(adm_path, audio, rate, bus.xml(len(audio), rate, measured), bus.chna())
@@ -679,8 +695,7 @@ def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, leng
         ok, note = _iamf_validate(out_path)
         report.update({'iamf_validated': ok, 'iamf_validation': note})
         report.update({'format': 'IAMF', 'file': str(out_path), 'encoder': iamf_encoder(),
-                       'integrated_lufs': measured['integrated_lufs'],
-                       'max_true_peak_dbtp': measured['max_true_peak_dbtp'],
+                       **measured,
                        'conform_ms': (None if length_s is None
                                       else float((len(audio) / float(rate) - float(length_s)) * 1000.0)),
                        'validation': ('encoded by AOMedia iamf-tools from this engine\'s ADM BW64; the container was '

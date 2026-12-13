@@ -265,19 +265,28 @@ class AdmBus:
             out[:len(self.bed), len(self.objects):] = self.bed[:, :2]
         return out
 
-    def stereo_fold(self, audio):
+    def stereo_fold(self, audio, roles=None):
         """A plain two-speaker fold of the objects (constant-power pan by azimuth) plus the bed: what the
         loudness of the file is measured on, since an object file has no loudness until something renders
         it. This fold is this engine's internal levelling reference, not a standard-required measurement --
-        see the delivery docs."""
+        see the delivery docs.
+
+        With `roles` (canonical role names), only the objects of those roles and no bed: the anchor the
+        programme's loudness is compared with (render._scene_loudness)."""
         n_obj = len(self.objects)
         out = np.zeros((len(audio), 2), np.float64)
-        if self.bed is not None:
+        if self.bed is not None and roles is None:
             out[:] += audio[:, n_obj:n_obj + 2]
-        for i, (_, _, az, _el, _d, p, _role) in enumerate(self.objects):
+        for i, (_, _, az, _el, _d, p, role) in enumerate(self.objects):
+            if roles is not None and _canonical(role) not in roles:
+                continue
             a = _mean_azimuth(p[:, 0]) if p is not None else float(az)
             _fold_add(out, audio[:, i], a)
         return out.astype(np.float32)
+
+    def roles(self):
+        """The canonical roles of the objects on this bus (a folded object's role is in the bed, not here)."""
+        return {_canonical(o[6]) for o in self.objects} - {None}
 
     def chna(self):
         """[(track number from 1, track UID, track format, pack format)] for the chna chunk, in data-chunk
@@ -338,11 +347,7 @@ class AdmBus:
                              start=_time(0), end=dur)
         ET.SubElement(prog, 'audioContentIDRef').text = 'ACO_1001'
         lm = ET.SubElement(prog, 'loudnessMetadata')
-        if isinstance(loudness, dict):
-            if loudness.get('integrated_lufs') is not None:
-                ET.SubElement(lm, 'integratedLoudness').text = f"{float(loudness['integrated_lufs']):.1f}"
-            if loudness.get('max_true_peak_dbtp') is not None:
-                ET.SubElement(lm, 'maxTruePeak').text = f"{float(loudness['max_true_peak_dbtp']):.1f}"
+        _loudness_elements(lm, loudness)
         ET.SubElement(lm, 'renderer', uri='urn:rashee1997:music-generator:adm-stereo-fold',
                       name='constant-power stereo fold of the objects (engine levelling reference)', version='3.1')
         content = ET.SubElement(afx, 'audioContent', audioContentID='ACO_1001', audioContentName=title)
@@ -458,11 +463,7 @@ class SpeakerBed:
                              start=_time(0), end=dur)
         ET.SubElement(prog, 'audioContentIDRef').text = 'ACO_1001'
         lm = ET.SubElement(prog, 'loudnessMetadata')
-        if isinstance(loudness, dict):
-            if loudness.get('integrated_lufs') is not None:
-                ET.SubElement(lm, 'integratedLoudness').text = f"{float(loudness['integrated_lufs']):.1f}"
-            if loudness.get('max_true_peak_dbtp') is not None:
-                ET.SubElement(lm, 'maxTruePeak').text = f"{float(loudness['max_true_peak_dbtp']):.1f}"
+        _loudness_elements(lm, loudness)
         ET.SubElement(lm, 'renderer', uri='urn:rashee1997:music-generator:bs1770-layout-weights',
                       name='BS.1770 with the layout channel weights, low-frequency channels excluded', version='3.2')
         content = ET.SubElement(afx, 'audioContent', audioContentID='ACO_1001', audioContentName=title)
@@ -592,6 +593,26 @@ def _pcm24_block(block):
     """float32 (frames, channels) -> 24-bit LE interleaved bytes, no clipping (|x| <= 1 already checked)."""
     pcm = np.ascontiguousarray(np.round(np.asarray(block, dtype=np.float64) * 8388607.0).astype('<i4'))   # a transposed view is not viewable as bytes
     return pcm.view(np.uint8).reshape(-1, 4)[:, :3].tobytes()
+
+
+def _canonical(role):
+    """A role in the one vocabulary of scripts/roles.py, or None when it is not one."""
+    import roles as rolelib
+    try:
+        return rolelib.canonical(role)
+    except (rolelib.UnknownRole, TypeError, AttributeError):
+        return None
+
+
+def _loudness_elements(lm, loudness):
+    """The measured values of one render in a loudnessMetadata block, in the BS.2076 element order
+    (integratedLoudness, loudnessRange, maxTruePeak). `loudness` is the render's measurement dict."""
+    if not isinstance(loudness, dict):
+        return
+    for key, tag in (('integrated_lufs', 'integratedLoudness'), ('loudness_range_lu', 'loudnessRange'),
+                     ('max_true_peak_dbtp', 'maxTruePeak')):
+        if loudness.get(key) is not None:
+            ET.SubElement(lm, tag).text = f'{float(loudness[key]):.1f}'
 
 
 def write(path, audio, sr, xml, chna):
@@ -871,6 +892,12 @@ def validate_adm(xml_bytes, chna, sr=None, channels=None):
     if root.tag != f"{{{_NS['e']}}}ebuCoreMain":
         problems.append(f'axml root is {root.tag!r}, expected ebuCoreMain')
         return problems
+    for el in root.findall('.//e:loudnessMetadata/e:loudnessRange', _NS):
+        try:
+            if float(el.text) < 0.0:
+                problems.append(f'loudnessRange {el.text} LU is negative')
+        except (TypeError, ValueError):
+            problems.append(f'loudnessRange {el.text!r} is not a number')
     defined, seen = {}, {}
     for el in root.iter():
         id_attr = next((v for k, v in el.attrib.items() if k.endswith('ID') or k in ('UID',)), None)
