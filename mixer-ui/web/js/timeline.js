@@ -34,6 +34,7 @@ import { editedKeys } from './motion.js';
 import { createMarkerStore } from './markers.js';
 import { createLoopRegion } from './loop_region.js';
 import { drawMinimap as drawMinimapMod } from './minimap.js';
+import { peaksOf, drawWave } from './peaks.js';
 import { RANGES as AUTO_RANGES, SHAPES, SHAPE_LABEL, label as autoLabel, nextShape, valueAt as autoValueAt } from './automation.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
@@ -47,7 +48,22 @@ const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart
 
 export function createTimeline(wrap, cb) {
   let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 90;
-  const prefs = Object.assign({ loud: false, mess: false, sfx: true, fx: true }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+  const prefs = Object.assign({ loud: false, mess: false, sfx: true, fx: true, view: 'auto', heights: {}, autoLanes: {} }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+  const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  // Each part's row: its clip lane (its own height, dragged at the header's bottom edge) and, when opened from the
+  // header's ∿, an automation lane of one parameter under it. R is worked out before every draw and hit test.
+  const AUTO_H = 52, AUTO_PARAMS = [['gain_db', 'Level (dB)'], ['pan', 'Pan'], ['send', 'Room send']];
+  let R = [], lanesH = 1;
+  function layoutRows() {
+    let y = 0;
+    R = (S ? S.tracks : []).map((t, i) => {
+      const hh = Math.max(18, Math.min(240, prefs.heights[t.name] || rowH)), param = prefs.autoLanes[t.name] || null, ah = param ? AUTO_H : 0;
+      const r = { t, i, y, h: hh, ah, param, H: hh + ah }; y += r.H; return r;
+    });
+    lanesH = Math.max(1, y);
+  }
+  const rowAtY = (y) => { for (const r of R) if (y >= r.y && y < r.y + r.H) return r; return null; };
+  const rowOf = (t) => R.find((r) => r.t === t || r.t.name === (t && t.name)) || null;
   let SFX_Y = 0, FX_Y = 0, FX_H = 0, fxDrag = null;                      // where the SFX and FX lanes sit in the head (0 = hidden)
   let botH = 0;
   const markStore = createMarkerStore(), loopReg = createLoopRegion();
@@ -56,7 +72,6 @@ export function createTimeline(wrap, cb) {
   const userMarks = () => (cb.markersOf ? cb.markersOf() : markStore.all());
   let mode = 'edit', tsnap = 'beat', esel = null, edrag = null;          // esel: {name, idx: Set} of the working notes
   let autoOn = false, autoParam = 'gain_db', autoShape = 'linear';
-  const autoRange = () => AUTO_RANGES[autoParam] || [0, 1];
   const meters = new Map();                                               // part -> {cv, m}
   const scenes = () => (cb.scenes ? cb.scenes() : ((S && S.space && S.space.scenes) || []));
   const view = { t0: 0, t1: 60 };
@@ -102,8 +117,10 @@ export function createTimeline(wrap, cb) {
       h('button', { title: 'Show the whole piece', onclick: () => fit() }, 'Fit'),
       h('button', { title: 'Zoom in (Ctrl+wheel)', onclick: () => zoomAt(null, 1 / 1.5) }, '+')),
     h('span', { class: 'tl-grp' },
-      h('button', { title: 'Shorter lanes', onclick: () => { rowH = Math.max(18, rowH - 6); layout(); } }, '↕−'),
-      h('button', { title: 'Taller lanes', onclick: () => { rowH = Math.min(80, rowH + 6); layout(); } }, '↕+')),
+      h('button', { title: 'Shorter lanes (each lane\'s own height is dragged at the bottom of its header)', onclick: () => { rowH = Math.max(18, rowH - 6); layout(); } }, '↕−'),
+      h('button', { title: 'Taller lanes', onclick: () => { rowH = Math.min(120, rowH + 6); layout(); } }, '↕+')),
+    h('select', { class: 'tl-snap', title: 'What a part\'s lane shows: the rendered sound\'s waveform, its notes, or the waveform until the notes are edited', onchange: (e) => { prefs.view = e.target.value; savePrefs(); drawLanes(); } },
+      ...[['auto', 'Lanes: auto'], ['wave', 'Lanes: waveform'], ['notes', 'Lanes: notes']].map(([v, l]) => h('option', { value: v, selected: prefs.view === v || undefined }, l))),
     h('select', { class: 'tl-snap', title: 'Follow the playhead while playing (scrolling by hand pauses it for 5 s)', onchange: (e) => { followMode = e.target.value; follow = followMode !== 'off'; } },
       h('option', { value: 'off' }, 'Follow: off'), h('option', { value: 'page', selected: true }, 'Follow: page'), h('option', { value: 'cont' }, 'Follow: centre')),
     loopBtn,
@@ -190,27 +207,66 @@ export function createTimeline(wrap, cb) {
   // ------------------------------------------------------------------ rows (sidebar)
   function refreshRows() {
     if (!S) return;
+    layoutRows();
     meters.clear();
-    names.replaceChildren(...S.tracks.map((t) => {
+    names.replaceChildren(...R.map((r) => {
+      const t = r.t;
       const cv = h('canvas', { class: 'tl-meter' });
       meters.set(t.name, { cv, m: { rms: -100, held: -100, heldAt: 0, max: -100 } });
       const edited = cb.isEdited && cb.isEdited(t);
       const sp = (valuesOf && valuesOf(t).spatial) || t.spatial || {};
       const azTxt = sp.azimuth != null ? `${Math.round(sp.azimuth)}°` : '3D';
+      const kind = t.audio ? 'audio' : /^sfx:/.test(t.instrument || '') ? 'sfx' : /^env:/.test(t.instrument || '') ? 'ambience' : (t.role || '');
+      const head = h('div', { class: 'tl-hrow', style: `height:${r.h}px` },
+        h('span', { class: 'tl-cbar' }),
+        h('span', { class: 'tl-nm' }, h('span', { class: 'tl-nmt' }, t.name, edited ? h('span', { class: 'tl-edited', title: 'notes edited (sketch until render)' }, ' ✎') : ''),
+          r.h >= 40 ? h('span', { class: 'tl-role' }, kind) : ''),
+        h('span', { class: 'tl-btns' },
+          h('button', { class: 'tl-ms', title: 'Quick-edit spatial placement (azimuth, elevation, distance, gain)', onclick: (e) => { e.stopPropagation(); cb.onQuickSpatial && cb.onQuickSpatial(t, now); } }, azTxt),
+          h('button', { class: `tl-ms ${t._mute ? 'on' : ''}`, title: 'Mute (preview)', 'aria-pressed': String(!!t._mute), onclick: (e) => { e.stopPropagation(); cb.onMute && cb.onMute(t); } }, 'M'),
+          h('button', { class: `tl-ms ${t._solo ? 'on solo' : ''}`, title: 'Solo (preview)', 'aria-pressed': String(!!t._solo), onclick: (e) => { e.stopPropagation(); cb.onSolo && cb.onSolo(t); } }, 'S'),
+          h('button', { class: `tl-ms tl-autob ${r.param ? 'on auto' : ''}`, title: r.param ? 'Hide this part\'s automation lane' : 'Show an automation lane under this part', 'aria-pressed': String(!!r.param), onclick: (e) => { e.stopPropagation(); toggleAutoLane(t.name); } }, '∿')),
+        cv);
+      const kids = [head];
+      if (r.ah) {
+        kids.push(h('div', { class: 'tl-autohead', style: `height:${r.ah}px`, onclick: (e) => e.stopPropagation() },
+          h('select', { class: 'tl-autosel', title: 'Which parameter this lane draws: click adds a point, drag moves it, right-click removes it, Alt+click changes its curve',
+            onchange: (e) => { prefs.autoLanes[t.name] = e.target.value; savePrefs(); drawLanes(); } },
+          ...AUTO_PARAMS.map(([k, l]) => h('option', { value: k, selected: r.param === k || undefined }, l))),
+          h('button', { class: 'pclose', title: 'Hide this automation lane', 'aria-label': 'Hide this automation lane', onclick: () => toggleAutoLane(t.name) }, '×')));
+      }
+      kids.push(h('div', { class: 'tl-resize', title: 'Drag to change this lane\'s height (double-click: the default height)',
+        onpointerdown: (e) => startResize(e, t.name), onclick: (e) => e.stopPropagation(),
+        ondblclick: (e) => { e.stopPropagation(); delete prefs.heights[t.name]; savePrefs(); layout(); } }));
       return h('div', {
-      class: `tl-name ${t.name === selected ? 'sel' : ''} ${t._mute ? 'muted' : ''}`, style: `height:${rowH}px`,
-      title: `${t.name}\n${t.instrument} · ${t.role || '?'}${t.audio ? ' · recorded file' : t.stem ? '' : ' · no stem'}${edited ? '\nnotes edited: heard as a sketch until the next render' : ''}\nDouble-click lane: Editor (Shift+double-click or 3D pill: Spatial Quick-Edit)`,
-      onclick: () => cb.onSelect && cb.onSelect(t),
-      ondblclick: (e) => (e.shiftKey || /^(env|sfx):/.test(t.instrument || '')) ? (cb.onQuickSpatial && cb.onQuickSpatial(t, now)) : (cb.onOpenEditor && cb.onOpenEditor(t)),
-      onmouseenter: () => hover(t), onmouseleave: () => hover(null),
-    },
-    h('span', { class: 'tl-dot', style: `background:${colorOf(t)}` }),
-    h('span', { class: 'tl-nm' }, t.audio ? `🎙 ${t.name}` : t.name, edited ? h('span', { class: 'tl-edited', title: 'notes edited (sketch until render)' }, ' ✎') : ''),
-    h('button', { class: 'tl-ms', title: 'Quick-edit spatial placement (azimuth, elevation, distance, gain)', onclick: (e) => { e.stopPropagation(); cb.onQuickSpatial && cb.onQuickSpatial(t, now); } }, azTxt),
-    h('button', { class: `tl-ms ${t._mute ? 'on' : ''}`, title: 'Mute (preview)', onclick: (e) => { e.stopPropagation(); cb.onMute && cb.onMute(t); } }, 'M'),
-    h('button', { class: `tl-ms ${t._solo ? 'on solo' : ''}`, title: 'Solo (preview)', onclick: (e) => { e.stopPropagation(); cb.onSolo && cb.onSolo(t); } }, 'S'),
-    cv);
+        class: `tl-name ${t.name === selected ? 'sel' : ''} ${t._mute ? 'muted' : ''}`, style: `height:${r.H}px;--c:${colorOf(t)}`,
+        title: `${t.name}\n${t.instrument} · ${t.role || '?'}${t.audio ? ' · recorded file' : t.stem ? '' : ' · no stem'}${edited ? '\nnotes edited: heard as a sketch until the next render' : ''}\nDouble-click lane: Editor (Shift+double-click or 3D pill: Spatial Quick-Edit)`,
+        onclick: () => cb.onSelect && cb.onSelect(t),
+        ondblclick: (e) => (e.shiftKey || /^(env|sfx):/.test(t.instrument || '')) ? (cb.onQuickSpatial && cb.onQuickSpatial(t, now)) : (cb.onOpenEditor && cb.onOpenEditor(t)),
+        onmouseenter: () => hover(t), onmouseleave: () => hover(null),
+      }, ...kids);
     }));
+  }
+  function toggleAutoLane(name, param) {
+    if (param === 'off' || (prefs.autoLanes[name] && !param)) delete prefs.autoLanes[name];
+    else prefs.autoLanes[name] = param || autoParam || 'gain_db';
+    savePrefs(); layout();
+    return prefs.autoLanes[name] || null;
+  }
+  function setLaneHeight(name, px) {
+    if (px == null) delete prefs.heights[name]; else prefs.heights[name] = Math.max(18, Math.min(240, Math.round(px)));
+    savePrefs(); layout();
+  }
+  function startResize(ev, name) {
+    ev.preventDefault(); ev.stopPropagation();
+    const r0 = rowOf(S.tracks.find((t) => t.name === name)), y0 = ev.clientY, h0 = r0 ? r0.h : rowH;
+    let raf = 0;
+    const mv = (e) => {
+      prefs.heights[name] = Math.max(18, Math.min(240, Math.round(h0 + e.clientY - y0)));
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; refreshRows(); drawLanes(); });
+    };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); savePrefs(); layout(); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   }
   function setMode(m) { mode = m; root.querySelectorAll('.tl-mode').forEach((b, i) => b.classList.toggle('on', (i === 0) === (m === 'edit'))); lanes.style.cursor = m === 'pan' ? 'grab' : 'default'; }
 
@@ -440,112 +496,144 @@ export function createTimeline(wrap, cb) {
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   }, true);
 
+  // the page's own colours (style.css tokens), read once per drawing
+  function pal() {
+    const cs = getComputedStyle(document.documentElement), v = (k, d) => { const x = cs.getPropertyValue(k); return (typeof x === 'string' && x.trim()) || d; };
+    return { well: v('--well', '#141518'), alt: v('--bg', '#121316'), panel: v('--panel', '#18191c'), line: v('--line', '#2e3035'),
+      text: v('--text', '#e4e6ea'), sub: v('--sub', '#969aa4'), accent: v('--accent', '#4f8cff'), warn: v('--warn', '#e8a33d'), ok: v('--ok', '#3ccf8e') };
+  }
+  // a part's lane shows the rendered sound when it has one and its notes are as rendered (or always, or never)
+  function waveOf(t) {
+    if (t.audio || prefs.view === 'notes' || !cb.bufferOf) return null;
+    if (prefs.view !== 'wave' && cb.isEdited && cb.isEdited(t)) return null;
+    return peaksOf(cb.bufferOf(t));
+  }
   function drawLanes() {
     if (!S) return;
-    const w = W(), H = Math.max(1, S.tracks.length * rowH), g = size(lanes, w, H);
-    g.fillStyle = '#141518'; g.fillRect(0, 0, w, H);
-    S.tracks.forEach((t, i) => {
-      const y0 = i * rowH;
-      g.fillStyle = t.name === selected ? 'rgba(79,140,255,0.12)' : (i % 2 ? '#10141f' : '#141518'); g.fillRect(0, y0, w, rowH);
-      g.fillStyle = '#2e3035'; g.fillRect(0, y0 + rowH - 1, w, 1);
-    });
+    layoutRows();
+    const w = W(), H = lanesH, g = size(lanes, w, H), P = pal();
+    g.fillStyle = P.well; g.fillRect(0, 0, w, H);
+    for (const r of R) {
+      g.fillStyle = r.t.name === selected ? 'rgba(79,140,255,0.10)' : (r.i % 2 ? P.alt : P.well); g.fillRect(0, r.y, w, r.h);
+      if (r.ah) { g.fillStyle = P.panel; g.fillRect(0, r.y + r.h, w, r.ah); g.fillStyle = P.line; g.fillRect(0, r.y + r.h, w, 1); }
+      g.fillStyle = P.line; g.fillRect(0, r.y + r.H - 1, w, 1);
+    }
     gridLines(g, H, true);
     const f0 = Math.max(0, Math.floor(view.t0 / HOP)), f1 = F ? Math.min(F.n, Math.ceil(view.t1 / HOP)) : 0;
-    S.tracks.forEach((t, i) => {
-      const y0 = i * rowH, hh = rowH - 2, col = colorOf(t), s = F && F.stems.get(t.name);
-      if (s) {                              // where it plays: a clip-like block whose opacity follows the level
-        for (let f = f0; f < f1; f++) {
-          const a = Math.max(0, Math.min(1, (s.lvl[f] + 60) / 50));
-          if (a <= 0) continue;
-          g.globalAlpha = t._mute ? 0.12 : 0.18 + 0.5 * a; g.fillStyle = col;
-          g.fillRect(X(f * HOP), y0 + 1, Math.max(1, X((f + 1) * HOP) - X(f * HOP) + 0.5), hh);
-        }
-        g.globalAlpha = 1;
-      }
-      const ns = notesSec(t), isSel = esel && esel.name === t.name;
-      if (cb.isEdited && cb.isEdited(t) && !t.audio) {     // the stem holds the old notes: the lane says so
-        g.fillStyle = 'rgba(255,209,102,0.06)'; g.fillRect(0, y0, w, rowH - 1);
-      }
-      for (const r of regions(t, ns)) {     // phrases (or clips) as regions, like a DAW's clips
-        if (r.s1 < view.t0 || r.s0 > view.t1) continue;
-        const a = X(r.s0), b = X(r.s1), on = isSel && r.idx.some((i) => esel.idx.has(i));
-        g.fillStyle = on ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.05)'; g.fillRect(a, y0 + 1, b - a, hh);
-        g.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,0.22)'; g.lineWidth = on ? 1.5 : 1; g.strokeRect(a + 0.5, y0 + 1.5, b - a - 1, hh - 1); g.lineWidth = 1;
-        if (t.audio) drawClip(g, t, r, y0, hh);
-      }
-      if (t.components && t.components.length && !t.audio) {
-        for (const cm of t.components) {
-          const s0 = cm.start_s || 0, s1 = s0 + Math.max(0.2, cm.length_s || 1);
-          if (s1 < view.t0 || s0 > view.t1) continue;
-          const a = X(s0), b = Math.max(a + 6, X(s1));
-          const ckey = cm.stem || `${t.name}__${cm.part}`;   // the component's own generated colour (its stem id)
-          g.fillStyle = stemRgba(ckey, 0.16); g.fillRect(a, y0 + 2, b - a, hh - 2);
-          g.strokeStyle = stemRgba(ckey, 0.55); g.strokeRect(a + 0.5, y0 + 2.5, b - a - 1, hh - 3);
-          const spTxt = cm.spatial && cm.spatial.azimuth != null ? ` · ${Math.round(cm.spatial.azimuth)}°` : '';
-          g.fillStyle = 'rgba(232,236,247,0.82)'; g.font = '10px system-ui';
-          g.fillText(`${cm.part}${spTxt}`, a + 4, y0 + 13, Math.max(0, b - a - 6));
-        }
-      }
-      if (ns.length && rowH >= 18 && !t.audio && !(t.components && t.components.length)) {   // the notes, scaled to the lane's own pitch range
-        let lo = 127, hi = 0; for (const n of ns) { lo = Math.min(lo, n[2]); hi = Math.max(hi, n[2]); }
-        const nh = Math.max(1.5, Math.min(4, hh / Math.max(6, hi - lo + 1)));
-        ns.forEach(([st, d, p], i) => {
-          if (st + d < view.t0 || st > view.t1) return;
-          g.fillStyle = isSel && esel.idx.has(i) ? '#ffd166' : t._mute ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.8)';
-          const yy = y0 + 3 + (hh - 6 - nh) * (1 - (p - lo) / Math.max(1, hi - lo));
-          g.fillRect(X(st), yy, Math.max(1.5, X(st + d) - X(st) - 0.5), nh);
-        });
-      }
-      const v = valuesOf(t);                // effects with a time span
-      for (const fx of [...(t.fx_preset || []), ...(v.fx_mix || [])]) {
-        if (fx.start_s == null && fx.end_s == null) continue;
-        const a = X(fx.start_s || 0), b = X(fx.end_s ?? S.duration_s);
-        g.strokeStyle = fx._bypass ? '#555c70' : '#ffd166'; g.lineWidth = 1.5;
-        g.beginPath(); g.moveTo(a, y0 + hh); g.lineTo(a, y0 + 2); g.lineTo(b, y0 + 2); g.lineTo(b, y0 + hh); g.stroke(); g.lineWidth = 1;
-        g.fillStyle = '#ffd166'; g.font = '9px system-ui'; g.fillText(fx.type, a + 3, y0 + 11);
-      }
-      if (t.motion) {                       // where the part's path has a key (a moving part)
-        const keys = editedKeys(t.motion, v.keys), ym = y0 + rowH / 2;
-        g.strokeStyle = 'rgba(255,255,255,0.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, ym); g.lineTo(w, ym); g.stroke(); g.setLineDash([]);
-        for (const k of keys) {
-          const x = X(k.t), r = Math.min(6, rowH / 3), edited = v.keys && v.keys[k.index];
-          g.fillStyle = edited ? '#ffd166' : '#ffffff'; g.strokeStyle = '#141518';
-          g.beginPath(); g.moveTo(x, ym - r); g.lineTo(x + r, ym); g.lineTo(x, ym + r); g.lineTo(x - r, ym); g.closePath(); g.fill(); g.stroke();
-          if (rowH >= 26) { g.fillStyle = '#cfd6ea'; g.font = '9px system-ui'; g.fillText(`${Math.round(k.azimuth)}° ${k.distance.toFixed(1)}m`, x + r + 2, ym - 3); }
-        }
-      }
-      if (autoOn && cb.automationOf) {
-        const pts = cb.automationOf(t, autoParam) || [];
-        const [lo, hi, mid] = autoRange();
-        const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
-        g.strokeStyle = 'rgba(62,224,161,0.25)'; g.setLineDash([2, 3]);           // where the lane leaves the mix as it is
-        g.beginPath(); g.moveTo(0, ay(mid)); g.lineTo(w, ay(mid)); g.stroke(); g.setLineDash([]);
-        g.strokeStyle = '#3ee0a1'; g.lineWidth = 1.6;
-        if (pts.length) {
-          g.beginPath();                                                           // the curve as it plays, shapes included
-          for (let x = 0; x <= w; x += 2) { const py = ay(autoValueAt(pts, T(x))); x ? g.lineTo(x, py) : g.moveTo(x, py); }
-          g.stroke();
-          g.fillStyle = '#3ee0a1';
-          for (const [pt, pv, sh] of pts) {
-            g.beginPath();
-            if (sh && sh !== 'linear') { g.rect(X(pt) - 3.5, ay(pv) - 3.5, 7, 7); } else g.arc(X(pt), ay(pv), 3.5, 0, 7);
-            g.fill();
-          }
-          if (edrag && edrag.kind === 'auto' && edrag.t === t && pts[edrag.idx]) {
-            const [pt, pv, sh] = pts[edrag.idx];
-            g.fillStyle = '#e4e6ea'; g.font = '10px system-ui';
-            g.fillText(`${autoLabel(autoParam, pv)}${sh && sh !== 'linear' ? ' · ' + sh : ''}`, X(pt) + 6, Math.max(y0 + 10, ay(pv) - 4));
-          }
-        }
-        g.lineWidth = 1;
-      }
-    });
+    for (const r of R) drawRow(g, r, w, P, f0, f1);
     if (edrag && edrag.kind === 'range') {
-      const y0 = edrag.row * rowH, a = Math.min(edrag.x0, edrag.x1), b = Math.max(edrag.x0, edrag.x1);
-      g.fillStyle = 'rgba(79,140,255,0.18)'; g.fillRect(a, y0, b - a, rowH); g.strokeStyle = '#4f8cff'; g.strokeRect(a + 0.5, y0 + 0.5, b - a, rowH - 1);
+      const rr = rowOf(edrag.t), y0 = rr ? rr.y : 0, hh = rr ? rr.h : rowH, a = Math.min(edrag.x0, edrag.x1), b = Math.max(edrag.x0, edrag.x1);
+      g.fillStyle = 'rgba(79,140,255,0.18)'; g.fillRect(a, y0, b - a, hh); g.strokeStyle = P.accent; g.strokeRect(a + 0.5, y0 + 0.5, b - a, hh - 1);
     }
-    if (dropAt) { g.fillStyle = 'rgba(62,224,161,0.25)'; g.fillRect(X(dropAt.s), 0, 3, H); }
-    // playhead overlay div
+    if (dropAt) { g.fillStyle = 'rgba(62,224,161,0.35)'; g.fillRect(X(dropAt.s), 0, 3, H); }
+  }
+  function drawRow(g, r, w, P, f0, f1) {
+    const t = r.t, y0 = r.y, hh = r.h - 2, col = colorOf(t), s = F && F.stems.get(t.name);
+    const strip = r.h >= 34 ? 12 : 0;                         // the clip's name strip, when the lane is tall enough
+    const ns = notesSec(t), isSel = esel && esel.name === t.name, regs = regions(t, ns).filter((x) => x.s1 >= view.t0 && x.s0 <= view.t1);
+    if (cb.isEdited && cb.isEdited(t) && !t.audio) {         // the stem holds the old notes: the lane says so
+      g.fillStyle = 'rgba(232,163,61,0.06)'; g.fillRect(0, y0, w, r.h - 1);
+    }
+    for (const x of regs) {                                  // phrases (or clips) as regions, like a DAW's clips
+      const a = X(x.s0), b = X(x.s1), on = isSel && x.idx.some((i) => esel.idx.has(i));
+      g.fillStyle = col; g.globalAlpha = t._mute ? 0.06 : on ? 0.30 : 0.14; g.fillRect(a, y0 + 1, b - a, hh); g.globalAlpha = 1;
+    }
+    const wave = waveOf(t);
+    if (wave) drawWave(g, wave, { x0: 0, x1: w, y: y0 + 1 + strip, hh: hh - strip, T, color: col, alpha: t._mute ? 0.25 : 0.9 });
+    else if (s && !t.audio) {                                // no waveform yet: where it plays, its opacity following the level
+      for (let f = f0; f < f1; f++) {
+        const a = Math.max(0, Math.min(1, (s.lvl[f] + 60) / 50));
+        if (a <= 0) continue;
+        g.globalAlpha = t._mute ? 0.06 : 0.06 + 0.22 * a; g.fillStyle = col;
+        g.fillRect(X(f * HOP), y0 + 1 + strip, Math.max(1, X((f + 1) * HOP) - X(f * HOP) + 0.5), hh - strip);
+      }
+      g.globalAlpha = 1;
+    }
+    for (const x of regs) {
+      const a = X(x.s0), b = X(x.s1), on = isSel && x.idx.some((i) => esel.idx.has(i));
+      if (strip && b - a > 6) {
+        g.fillStyle = col; g.globalAlpha = t._mute ? 0.25 : on ? 0.95 : 0.6; g.fillRect(a, y0 + 1, b - a, strip); g.globalAlpha = 1;
+        if (b - a > 30 && !t.audio) { g.fillStyle = '#0d0e10'; g.font = '600 10px system-ui'; g.fillText(t.name, Math.max(a, 0) + 4, y0 + 10, Math.max(0, Math.min(b, w) - Math.max(a, 0) - 8)); }
+      }
+      g.strokeStyle = on ? '#ffffff' : col; g.globalAlpha = on ? 1 : 0.55; g.lineWidth = on ? 1.5 : 1;
+      g.strokeRect(a + 0.5, y0 + 1.5, b - a - 1, hh - 1); g.globalAlpha = 1; g.lineWidth = 1;
+      if (t.audio) drawClip(g, t, x, y0, hh, strip);
+    }
+    if (t.components && t.components.length && !t.audio) {
+      for (const cm of t.components) {
+        const s0 = cm.start_s || 0, s1 = s0 + Math.max(0.2, cm.length_s || 1);
+        if (s1 < view.t0 || s0 > view.t1) continue;
+        const a = X(s0), b = Math.max(a + 6, X(s1));
+        const ckey = cm.stem || `${t.name}__${cm.part}`;   // the component's own generated colour (its stem id)
+        g.fillStyle = stemRgba(ckey, 0.16); g.fillRect(a, y0 + 2, b - a, hh - 2);
+        g.strokeStyle = stemRgba(ckey, 0.55); g.strokeRect(a + 0.5, y0 + 2.5, b - a - 1, hh - 3);
+        const spTxt = cm.spatial && cm.spatial.azimuth != null ? ` · ${Math.round(cm.spatial.azimuth)}°` : '';
+        g.fillStyle = P.text; g.font = '10px system-ui';
+        g.fillText(`${cm.part}${spTxt}`, a + 4, y0 + 13, Math.max(0, b - a - 6));
+      }
+    }
+    if (!wave && ns.length && r.h >= 18 && !t.audio && !(t.components && t.components.length)) {   // the notes, scaled to the lane's own pitch range
+      let lo = 127, hi = 0; for (const n of ns) { lo = Math.min(lo, n[2]); hi = Math.max(hi, n[2]); }
+      const top0 = y0 + 3 + strip, room = hh - 6 - strip, nh = Math.max(1.5, Math.min(5, room / Math.max(6, hi - lo + 1)));
+      ns.forEach(([st, d, p], i) => {
+        if (st + d < view.t0 || st > view.t1) return;
+        g.fillStyle = isSel && esel.idx.has(i) ? P.warn : t._mute ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.85)';
+        const yy = top0 + (room - nh) * (1 - (p - lo) / Math.max(1, hi - lo));
+        g.fillRect(X(st), yy, Math.max(1.5, X(st + d) - X(st) - 0.5), nh);
+      });
+    }
+    const v = valuesOf(t);                // effects with a time span
+    for (const fx of [...(t.fx_preset || []), ...(v.fx_mix || [])]) {
+      if (fx.start_s == null && fx.end_s == null) continue;
+      const a = X(fx.start_s || 0), b = X(fx.end_s ?? S.duration_s);
+      g.strokeStyle = fx._bypass ? '#555c70' : P.warn; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(a, y0 + hh); g.lineTo(a, y0 + 2); g.lineTo(b, y0 + 2); g.lineTo(b, y0 + hh); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = P.warn; g.font = '9px system-ui'; g.fillText(fx.type, a + 3, y0 + 11 + strip);
+    }
+    if (t.motion) {                       // where the part's path has a key (a moving part)
+      const keys = editedKeys(t.motion, v.keys), ym = y0 + r.h / 2;
+      g.strokeStyle = 'rgba(255,255,255,0.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, ym); g.lineTo(w, ym); g.stroke(); g.setLineDash([]);
+      for (const k of keys) {
+        const x = X(k.t), rr = Math.min(6, r.h / 3), edited = v.keys && v.keys[k.index];
+        g.fillStyle = edited ? P.warn : '#ffffff'; g.strokeStyle = P.well;
+        g.beginPath(); g.moveTo(x, ym - rr); g.lineTo(x + rr, ym); g.lineTo(x, ym + rr); g.lineTo(x - rr, ym); g.closePath(); g.fill(); g.stroke();
+        if (r.h >= 26) { g.fillStyle = P.text; g.font = '9px system-ui'; g.fillText(`${Math.round(k.azimuth)}° ${k.distance.toFixed(1)}m`, x + rr + 2, ym - 3); }
+      }
+    }
+    if (autoOn && cb.automationOf) drawAuto(g, t, autoParam, y0, hh, w, P);         // the overlay on every lane
+    if (r.ah && cb.automationOf) drawAuto(g, t, r.param, y0 + r.h + 2, r.ah - 4, w, P, true);
+  }
+  // one automation curve of `param` drawn in the band y0..y0+hh (an overlay on the clip lane, or its own lane)
+  function drawAuto(g, t, param, y0, hh, w, P, own) {
+    const pts = cb.automationOf(t, param) || [];
+    const [lo, hi, mid] = AUTO_RANGES[param] || [0, 1, 0.5];
+    const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
+    g.strokeStyle = 'rgba(62,224,161,0.25)'; g.setLineDash([2, 3]);           // where the lane leaves the mix as it is
+    g.beginPath(); g.moveTo(0, ay(mid)); g.lineTo(w, ay(mid)); g.stroke(); g.setLineDash([]);
+    if (own && !pts.length) { g.fillStyle = P.sub; g.font = '10px system-ui'; g.fillText(`${autoLabel(param, mid)}: click to add the first point`, 8, y0 + hh / 2 + 3); }
+    g.strokeStyle = P.ok; g.lineWidth = 1.6;
+    if (pts.length) {
+      if (own) {                                                              // the area under the curve, on its own lane
+        g.beginPath(); g.moveTo(0, y0 + hh);
+        for (let x = 0; x <= w; x += 2) g.lineTo(x, ay(autoValueAt(pts, T(x))));
+        g.lineTo(w, y0 + hh); g.closePath(); g.fillStyle = 'rgba(60,207,142,0.12)'; g.fill();
+      }
+      g.beginPath();                                                           // the curve as it plays, shapes included
+      for (let x = 0; x <= w; x += 2) { const py = ay(autoValueAt(pts, T(x))); x ? g.lineTo(x, py) : g.moveTo(x, py); }
+      g.stroke();
+      g.fillStyle = P.ok;
+      for (const [pt, pv, sh] of pts) {
+        g.beginPath();
+        if (sh && sh !== 'linear') { g.rect(X(pt) - 3.5, ay(pv) - 3.5, 7, 7); } else g.arc(X(pt), ay(pv), 3.5, 0, 7);
+        g.fill();
+      }
+      if (edrag && edrag.kind === 'auto' && edrag.t === t && edrag.param === param && pts[edrag.idx]) {
+        const [pt, pv, sh] = pts[edrag.idx];
+        g.fillStyle = P.text; g.font = '10px system-ui';
+        g.fillText(`${autoLabel(param, pv)}${sh && sh !== 'linear' ? ' · ' + sh : ''}`, X(pt) + 6, Math.max(y0 + 10, ay(pv) - 4));
+      }
+    }
+    g.lineWidth = 1;
   }
 
   // ------------------------------------------------------------------ notes as the page edits them
@@ -563,36 +651,31 @@ export function createTimeline(wrap, cb) {
     }
     return out;
   }
-  function drawClip(g, t, r, y0, hh) {
+  function drawClip(g, t, r, y0, hh, strip = 0) {
     const buf = cb.bufferOf && cb.bufferOf(t), n = notesSec(t)[r.idx[0]];
     const a = X(r.s0), b = X(r.s1);
     const fd = (cb.clipFadeOf && cb.clipFadeOf(t, r.idx[0])) || {};
     const fi = Math.max(0, Math.min((r.s1 - r.s0) * 0.48, fd.fade_in_s || 0));
     const fo = Math.max(0, Math.min((r.s1 - r.s0) * 0.48, fd.fade_out_s || 0));
+    if (buf && n) {                                       // the clip's own audio from its offset into the file
+      const xa = Math.max(0, a), xb = Math.min(W(), b);
+      drawWave(g, peaksOf(buf), { x0: xa, x1: xb, y: y0 + 1 + strip, hh: hh - strip, T, start: r.s0, offset: n[4] || 0, color: colorOf(t), alpha: t._mute ? 0.3 : 0.9 });
+    }
     const fadeArea = (x0, x1, up) => {                    // the clip's fade in its shape (automation.clip_envelope)
-      g.fillStyle = 'rgba(79,140,255,0.22)'; g.beginPath(); g.moveTo(x0, y0 + 1);
-      const n = Math.max(2, Math.ceil(Math.abs(x1 - x0) / 2));
-      for (let k = 0; k <= n; k++) {
-        const u = k / n, g = autoValueAt([[0, 0, fd.shape || 'linear'], [1, 1]], up ? 1 - u : u), v = 1 - g;   // shaded above the gain
+      g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.moveTo(x0, y0 + 1);
+      const k = Math.max(2, Math.ceil(Math.abs(x1 - x0) / 2));
+      for (let j = 0; j <= k; j++) {
+        const u = j / k, gv = autoValueAt([[0, 0, fd.shape || 'linear'], [1, 1]], up ? 1 - u : u), v = 1 - gv;   // shaded above the gain
         g.lineTo(x0 + (x1 - x0) * u, y0 + 1 + (hh - 1) * v);
       }
       g.lineTo(x1, y0 + 1); g.closePath(); g.fill();
     };
     if (fi > 0) fadeArea(a, X(r.s0 + fi), false);
     if (fo > 0) fadeArea(X(r.s1 - fo), b, true);   // up: the fade-out, gain shape(1-u) as in automation.clip_envelope
-    g.fillStyle = '#4f8cff';
+    g.fillStyle = '#ffffff';
     g.fillRect(X(r.s0 + fi) - 3, y0 + 2, 6, 6);
     g.fillRect(X(r.s1 - fo) - 3, y0 + 2, 6, 6);
-    g.fillStyle = '#e4e6ea'; g.font = '10px system-ui'; g.fillText(t.name, a + 4, y0 + 11);
-    if (!buf || !n) return;
-    const d0 = buf.getChannelData(0), sr = buf.sampleRate, mid = y0 + hh / 2 + 4, amp = hh / 2 - 6, off = n[4] || 0;
-    g.fillStyle = 'rgba(220,228,255,0.6)';
-    const xa = Math.max(0, a), xb = Math.min(W(), b);
-    for (let x = Math.floor(xa); x < xb; x++) {
-      const i0 = Math.floor((T(x) - r.s0 + off) * sr), i1 = Math.floor((T(x + 1) - r.s0 + off) * sr);
-      let pk = 0; for (let j = Math.max(0, i0); j < Math.min(d0.length, i1); j += Math.max(1, (i1 - i0) >> 5)) pk = Math.max(pk, Math.abs(d0[j]));
-      g.fillRect(x, mid - pk * amp, 1, Math.max(1, pk * amp * 2));
-    }
+    if (b - a > 30) { g.fillStyle = strip ? '#0d0e10' : '#e4e6ea'; g.font = '600 10px system-ui'; g.fillText(t.name, Math.max(a, 0) + 8, y0 + 10, Math.max(0, Math.min(b, W()) - Math.max(a, 0) - 16)); }
   }
 
   // ------------------------------------------------------------------ editing in the lanes
@@ -611,42 +694,13 @@ export function createTimeline(wrap, cb) {
     return null;
   }
   function editDown(ev) {
-    const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, row = Math.floor(y / rowH), t = S && S.tracks[row];
+    const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, rr = rowAtY(y), t = rr && rr.t;
     if (!t) return false;
     cb.onSelect && cb.onSelect(t);
-    if (autoOn && cb.automationOf) {
-      const [lo, hi] = autoRange();
-      const pts = (cb.automationOf(t, autoParam) || []).map((p) => p.slice());
-      const y0 = row * rowH, hh = rowH - 2;
-      const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
-      const valAt = (yy) => +(lo + (1 - Math.max(0, Math.min(1, (yy - (y0 + 3)) / Math.max(1, hh - 6)))) * (hi - lo)).toFixed(autoParam === 'gain_db' ? 1 : 2);
-      const hitIdx = pts.findIndex(([pt, pv]) => Math.hypot(X(pt) - x, ay(pv) - y) < 8);
-      if (ev.button === 2 && hitIdx >= 0) {
-        pts.splice(hitIdx, 1);
-        cb.onAutomationChange && cb.onAutomationChange(t.name, autoParam, pts);
-        drawLanes();
-        return true;
-      }
-      if (ev.altKey && hitIdx >= 0) {                     // the curve that leaves this point: linear, swell, fast, ease, step
-        pts[hitIdx][2] = nextShape(pts[hitIdx][2]);
-        cb.onAutomationChange && cb.onAutomationChange(t.name, autoParam, pts);
-        drawLanes();
-        return true;
-      }
-      let idx = hitIdx;
-      if (idx < 0) {
-        const at = +Math.max(0, snapS(T(x))).toFixed(3);
-        pts.push([at, valAt(y), autoShape]);
-        pts.sort((a, b) => a[0] - b[0]);
-        idx = pts.findIndex((p) => p[0] === at);
-      }
-      edrag = { kind: 'auto', t, row, pts, idx, valAt };
-      cb.onAutomationChange && cb.onAutomationChange(t.name, autoParam, pts, true);
-      drawLanes();
-      return true;
-    }
+    if (rr.ah && y >= rr.y + rr.h) return autoDown(ev, t, rr.param, rr.y + rr.h + 2, rr.ah - 4, x, y);   // its own automation lane
+    if (autoOn && cb.automationOf) return autoDown(ev, t, autoParam, rr.y, rr.h - 2, x, y);
     const hit = laneHit(t, x);
-    if (hit && t.audio && (y - row * rowH) <= 12 && cb.clipFadeOf) {
+    if (hit && t.audio && (y - rr.y) <= 12 && cb.clipFadeOf) {
       const fd = cb.clipFadeOf(t, hit.r.idx[0]) || {};
       const fiX = X(hit.r.s0 + (fd.fade_in_s || 0)), foX = X(hit.r.s1 - (fd.fade_out_s || 0));
       if (ev.altKey && (Math.abs(x - fiX) < 8 || Math.abs(x - foX) < 8)) {   // Alt+click a fade handle: the next fade curve
@@ -665,9 +719,42 @@ export function createTimeline(wrap, cb) {
       edrag = { kind: hit.edge || 'move', t, x0: x, s0: T(x), copy: ev.altKey, hit };
     } else {
       esel = null;
-      edrag = { kind: 'range', t, row, x0: x, x1: x };
+      edrag = { kind: 'range', t, x0: x, x1: x };
       cb.onSeek && cb.onSeek(Math.max(0, T(x)));
     }
+    drawLanes();
+    return true;
+  }
+  // a press on an automation curve of `param` drawn in the band y0..y0+hh: add, drag, remove (right) or reshape (Alt)
+  function autoDown(ev, t, param, y0, hh, x, y) {
+    if (!cb.automationOf) return false;
+    const [lo, hi] = AUTO_RANGES[param] || [0, 1];
+    const pts = (cb.automationOf(t, param) || []).map((p) => p.slice());
+    const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
+    const valAt = (yy) => +(lo + (1 - Math.max(0, Math.min(1, (yy - (y0 + 3)) / Math.max(1, hh - 6)))) * (hi - lo)).toFixed(param === 'gain_db' ? 1 : 2);
+    const hitIdx = pts.findIndex(([pt, pv]) => Math.hypot(X(pt) - x, ay(pv) - y) < 8);
+    if (ev.button === 2 && hitIdx >= 0) {
+      pts.splice(hitIdx, 1);
+      cb.onAutomationChange && cb.onAutomationChange(t.name, param, pts);
+      drawLanes();
+      return true;
+    }
+    if (ev.button === 2) return true;
+    if (ev.altKey && hitIdx >= 0) {                     // the curve that leaves this point: linear, swell, fast, ease, step
+      pts[hitIdx][2] = nextShape(pts[hitIdx][2]);
+      cb.onAutomationChange && cb.onAutomationChange(t.name, param, pts);
+      drawLanes();
+      return true;
+    }
+    let idx = hitIdx;
+    if (idx < 0) {
+      const at = +Math.max(0, snapS(T(x))).toFixed(3);
+      pts.push([at, valAt(y), autoShape]);
+      pts.sort((a, b) => a[0] - b[0]);
+      idx = pts.findIndex((p) => p[0] === at);
+    }
+    edrag = { kind: 'auto', t, param, pts, idx, valAt };
+    cb.onAutomationChange && cb.onAutomationChange(t.name, param, pts, true);
     drawLanes();
     return true;
   }
@@ -679,7 +766,7 @@ export function createTimeline(wrap, cb) {
       edrag.pts[edrag.idx] = pt;
       edrag.pts.sort((a, b) => a[0] - b[0]);
       edrag.idx = edrag.pts.indexOf(pt);
-      cb.onAutomationChange && cb.onAutomationChange(edrag.t.name, autoParam, edrag.pts, true);
+      cb.onAutomationChange && cb.onAutomationChange(edrag.t.name, edrag.param, edrag.pts, true);
       drawLanes();
       return;
     }
@@ -701,7 +788,7 @@ export function createTimeline(wrap, cb) {
     const d = edrag; edrag = null;
     if (!d) return;
     if (d.kind === 'auto') {
-      cb.onAutomationChange && cb.onAutomationChange(d.t.name, autoParam, d.pts, false);
+      cb.onAutomationChange && cb.onAutomationChange(d.t.name, d.param, d.pts, false);
       drawLanes(); return;
     }
     if (d.kind === 'fade_in' || d.kind === 'fade_out') {
@@ -720,10 +807,13 @@ export function createTimeline(wrap, cb) {
     else cb.onLanePreview && cb.onLanePreview(null);
     drawLanes();
   }
-  lanes.addEventListener('contextmenu', (e) => { if (autoOn) e.preventDefault(); });
+  lanes.addEventListener('contextmenu', (e) => {
+    const rr = rowAtY(e.clientY - lanes.getBoundingClientRect().top);
+    if (autoOn || (rr && rr.ah && e.clientY - lanes.getBoundingClientRect().top >= rr.y + rr.h)) e.preventDefault();
+  });
   lanes.addEventListener('dblclick', (ev) => {
-    const r = lanes.getBoundingClientRect(), t = S && S.tracks[Math.floor((ev.clientY - r.top) / rowH)];
-    if (!t) return;
+    const r = lanes.getBoundingClientRect(), rr = rowAtY(ev.clientY - r.top), t = rr && rr.t;
+    if (!t || ev.clientY - r.top >= rr.y + rr.h) return;      // a double-click in an automation lane adds a point, nothing more
     const at = T(ev.clientX - r.left);
     if (ev.shiftKey || /^(env|sfx):/.test(t.instrument || '')) {
       cb.onQuickSpatial && cb.onQuickSpatial(t, at);
@@ -952,8 +1042,8 @@ export function createTimeline(wrap, cb) {
     }
   });
   attach(ruler, null); attach(top, null); attach(bot, null);
-  attach(lanes, (y) => (S ? S.tracks[Math.floor(y / rowH)] : null));
-  lanes.addEventListener('pointermove', (ev) => { if (S && !ev.buttons) hover(S.tracks[Math.floor((ev.clientY - lanes.getBoundingClientRect().top) / rowH)] || null); });
+  attach(lanes, (y) => { const rr = S && rowAtY(y); return rr ? rr.t : null; });
+  lanes.addEventListener('pointermove', (ev) => { if (S && !ev.buttons) { const rr = rowAtY(ev.clientY - lanes.getBoundingClientRect().top); hover(rr ? rr.t : null); } });
   lanes.addEventListener('pointerleave', () => hover(null));
   ruler.addEventListener('pointerdown', (ev) => {
     if (!ev.altKey) return;
@@ -1009,10 +1099,10 @@ export function createTimeline(wrap, cb) {
     setLoop(l) { if (l) { loopReg.set(l.a, l.b); loopReg.setOn(true); } else { loopReg.clear(); loopReg.setOn(false); } loopBtn.classList.toggle('on', !!l); draw(); if (cb.onLoopChange) cb.onLoopChange(l); },
     setSelected(n) {
       selected = n; refreshRows(); drawLanes();
-      const i = S ? S.tracks.findIndex((t) => t.name === n) : -1;
-      if (i >= 0) {                         // bring the selected lane into view
-        const y = rows.offsetTop + i * rowH;
-        if (y < mid.scrollTop + RULER_H || y + rowH > mid.scrollTop + mid.clientHeight) mid.scrollTop = Math.max(0, y - mid.clientHeight / 3);
+      const rr = S ? R.find((x) => x.t.name === n) : null;
+      if (rr) {                             // bring the selected lane into view
+        const y = rows.offsetTop + rr.y;
+        if (y < mid.scrollTop + RULER_H || y + rr.h > mid.scrollTop + mid.clientHeight) mid.scrollTop = Math.max(0, y - mid.clientHeight / 3);
       }
     },
     refreshRows: () => { refreshRows(); drawLanes(); },
@@ -1023,6 +1113,11 @@ export function createTimeline(wrap, cb) {
       for (const [n, x] of meters) { step(x.m, levelOf(n), t); drawFn(x.cv, x.m, false); }
     },
     clearSelection() { esel = null; drawLanes(); },
+    // each part's lane as the page lays it out, and the controls on it (the control API's timeline.lanes / lane.*)
+    lanes: () => { layoutRows(); return R.map((r) => ({ track: r.t.name, height: r.h, automation: r.param, top: r.y })); },
+    setLaneHeight, toggleAutoLane,
+    setView(v) { if (!['auto', 'wave', 'notes'].includes(v)) throw new Error('a lane view is auto, wave or notes'); prefs.view = v; savePrefs(); const sel = root.querySelector('.tl-tools select[title^="What a part"]'); if (sel) sel.value = v; drawLanes(); return v; },
+    view: () => prefs.view,
     draw,
   };
 }

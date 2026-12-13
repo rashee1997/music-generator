@@ -1,0 +1,56 @@
+// peaks.js - a waveform's outline, worked out once per decoded buffer and drawn at any zoom.
+//
+// peaksOf(buf) keeps the largest |sample| of every block of BLOCK samples, over all channels (every other sample is
+// read: an outline, not a meter). drawWave() draws it mirrored around a lane's centre, one column per pixel, from
+// whichever block range a pixel covers. Both the timeline lanes and the clip view use it.
+export const BLOCK = 256;
+const cache = new WeakMap();
+
+export function peaksOf(buf) {
+  if (!buf || typeof buf.getChannelData !== 'function' || !buf.length) return null;
+  let p = cache.get(buf);
+  if (p) return p;
+  const n = Math.ceil(buf.length / BLOCK), out = new Float32Array(n);
+  for (let c = 0; c < (buf.numberOfChannels || 1); c++) {
+    const d = buf.getChannelData(c);
+    if (!d || !d.length) continue;
+    for (let b = 0; b < n; b++) {
+      let m = out[b];
+      const e = Math.min(d.length, (b + 1) * BLOCK);
+      for (let i = b * BLOCK; i < e; i += 2) { const v = d[i] < 0 ? -d[i] : d[i]; if (v > m) m = v; }
+      out[b] = m;
+    }
+  }
+  p = { blocks: out, rate: buf.sampleRate / BLOCK, length_s: buf.length / buf.sampleRate };
+  cache.set(buf, p);
+  return p;
+}
+
+// The largest peak between two times in the buffer (seconds); 0 outside it.
+export function peakIn(p, s0, s1) {
+  if (!p) return 0;
+  const n = p.blocks.length;
+  let i0 = Math.floor(s0 * p.rate), i1 = Math.ceil(s1 * p.rate);
+  if (i1 <= 0 || i0 >= n) return 0;
+  i0 = Math.max(0, i0); i1 = Math.min(n, Math.max(i0 + 1, i1));
+  let m = 0;
+  for (let i = i0; i < i1; i++) if (p.blocks[i] > m) m = p.blocks[i];
+  return m;
+}
+
+// Draw `p` between pixels x0..x1 of a lane (top y, height hh): pixel x plays buffer time T(x) - start + offset.
+// Levels are shown on a gentle curve so quiet passages still read (a commercial DAW's "log" waveform view).
+export function drawWave(g, p, { x0, x1, y, hh, T, start = 0, offset = 0, color = 'rgba(255,255,255,0.6)', alpha = 1 }) {
+  if (!p || x1 <= x0 || hh < 4) return;
+  const mid = y + hh / 2, amp = hh / 2 - 1;
+  g.globalAlpha = alpha; g.fillStyle = color;
+  for (let x = Math.floor(x0); x < x1; x++) {
+    const a = T(x) - start + offset, b = T(x + 1) - start + offset;
+    if (b <= 0 || a >= p.length_s) continue;
+    const pk = peakIn(p, a, b);
+    if (pk <= 0.0005) continue;
+    const v = Math.min(1, Math.sqrt(pk));                     // 0.25 (-12 dB) draws at half the height
+    g.fillRect(x, mid - v * amp, 1, Math.max(1, 2 * v * amp));
+  }
+  g.globalAlpha = 1;
+}

@@ -211,6 +211,18 @@ export function installCommands(x) {
   command('timeline.show', { title: 'Show a stretch of time', args: { from_s: { type: 'number', required: true }, to_s: { type: 'number', required: true } }, run: ({ from_s, to_s }) => {
     need(); if (!(to_s > from_s)) throw new Error('to_s must be after from_s'); x.timeline().focus(from_s, to_s); return x.timeline().range();
   } });
+  command('timeline.lanes', { title: 'The timeline rows: each part, its height and its open automation lane', run: () => { need(); return x.timeline().lanes(); } });
+  command('timeline.view', { title: 'What clips show: auto, wave or notes', args: { view: { type: 'string', enum: ['auto', 'wave', 'notes'] } }, run: ({ view }) => {
+    need(); if (view) x.timeline().setView(view); return { view: x.timeline().view() };
+  } });
+  command('lane.height', { title: 'Set a part\'s row height in pixels (leave px out to reset)', args: { track: { type: 'string' }, px: { type: 'number' } }, run: ({ track: n, px }) => {
+    const t = track(n); x.timeline().setLaneHeight(t.name, px == null ? null : px);
+    return x.timeline().lanes().find((r) => r.track === t.name);
+  } });
+  command('lane.automation', { title: 'Open or close a part\'s own automation lane', args: { track: { type: 'string' }, param: { type: 'string', enum: ['gain_db', 'pan', 'send', 'off'] } }, run: ({ track: n, param }) => {
+    const t = track(n); x.timeline().toggleAutoLane(t.name, param || 'gain_db');
+    return x.timeline().lanes().find((r) => r.track === t.name);
+  } });
 
   // ---------------------------------------------------------------------------------------------- sound effects
   // ---------------------------------------------------------------- the Browser: sounds to put on the timeline

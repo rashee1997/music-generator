@@ -126,6 +126,13 @@ class Page(unittest.TestCase):
         self.assertFalse(r['afterSameTab'])         # the open tab clicked again closes the bottom panel
         self.assertFalse(r['afterClose'])
 
+    def test_timeline_rows(self):
+        r = self.boot('tests/js/checks_timeline.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertEqual(r['rows'], r['parts'])
+        self.assertEqual(r['headers'], r['parts'])          # one header per part
+        self.assertEqual(r['autoHead'], 1)                  # the opened automation lane has its own header
+
     def test_browser_lists_and_places(self):
         d = os.path.join(ROOT, 'projects', 'redline_apex', 'sounds')
         made = [os.path.join(d, 'generated', 'zz_test_take.wav'), os.path.join(d, 'sfx', 'zz_test', 'zz_boom.wav')]
