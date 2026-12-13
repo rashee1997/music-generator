@@ -2652,6 +2652,18 @@
      "source": "starting value: the width of a T20 on a truncated tail, not a published limit"
     }
    }
+  },
+  "loud.anchor_ratio": {
+   "meaning": "how far the whole programme sits above its lead figure (melody, lead or vocal)",
+   "hint": "raise the lead figure, or pull back the loudest sections around it",
+   "params": {
+    "warn_lu": {
+     "default": 5.0,
+     "low": 2.0,
+     "high": 12.0,
+     "source": "EBU R 128 s4 (2023): a programme-to-dialogue loudness ratio above about 5 LU makes the anchor hard to follow"
+    }
+   }
   }
  }
 }

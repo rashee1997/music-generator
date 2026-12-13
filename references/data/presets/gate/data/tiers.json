@@ -203,6 +203,7 @@
         "imm.head_bass",
         "lfe.modal_spread",
         "lfe.sum_coherence",
+        "loud.anchor_ratio",
         "masking.excess",
         "master.micro_dynamics",
         "master.mono_bands",

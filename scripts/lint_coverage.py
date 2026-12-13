@@ -74,6 +74,7 @@ COVERAGE = {
     'orch.playable': ('stage2', 'orch_rows.playable_rows'),
     'orch.legato': ('stage2', 'orch_rows.legato_rows'),
     'balance.vs_lead': (A, 'stem levels after gain staging'),
+    'loud.anchor_ratio': (A, 'K-weighted loudness of the processed stems against the focus-role stems'),
     'focus.declared': ('score', 'quality_gate.focus_rows, run in stage 2'),
     'intent.vocabulary': ('score', 'quality_gate.intent_rows, run in stage 2'),
     'intent.avoid': ('score', 'quality_gate.intent_rows, run in stage 2'),

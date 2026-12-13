@@ -1635,6 +1635,51 @@ def balance_rows(score, stems=None, out=None, sr=44100):
     return rows
 
 
+def anchor_ratio_rows(score, stems=None, out=None, sr=44100):
+    """loud.anchor_ratio: how far the whole programme sits above its lead figure, in LU (EBU R 128 s4's
+    loudness-to-dialogue ratio, with the type's focus roles as the anchor). A large gap means the theatre-scale
+    moments bury the line the listener follows. Advisory: WARN above `warn_lu`, INFO when there is no anchor."""
+    import gate_profiles
+    import loudness
+    import mixer
+    rows = []
+    gp = gate_profiles.resolve(score)
+    st = mixer.STATE.get('processed') or stems
+    if gp.on('loud.anchor_ratio') and st:
+        roles = {t['name']: t.get('role') for t in score.get('tracks', [])}
+        focus = set(gp.focus_roles())
+        parts = {n: np.asarray(v, dtype=np.float64) for n, v in st.items() if n in roles}
+        anchor = [v for n, v in parts.items() if _role_in(roles[n], focus)]
+        if not anchor:
+            rows.append(('INFO', 'loud.anchor_ratio', f'not measured: no track in this type\'s focus '
+                                                      f'({", ".join(sorted(focus)) or "none"})'))
+        else:
+            ratio = loudness.anchor_ratio(_sum_stems(parts.values()), _sum_stems(anchor), sr)
+            lim = float(gp.param('loud.anchor_ratio', 'warn_lu'))
+            if ratio is None:
+                rows.append(('INFO', 'loud.anchor_ratio', 'not measured: the lead figure is silent under the gates'))
+            elif ratio > lim:
+                rows.append(('WARN', 'loud.anchor_ratio',
+                             f'the programme plays {ratio:.1f} LU above its lead figure (limit {lim:g} LU): raise the lead '
+                             f'or pull back the loudest sections so the line stays clear'))
+            else:
+                rows.append(('PASS', 'loud.anchor_ratio', f'the programme plays {ratio:.1f} LU above its lead figure '
+                                                          f'(limit {lim:g} LU)'))
+    if out is not None:
+        out.extend(rows)
+    return rows
+
+
+def _sum_stems(stems):
+    """The sum of stems of any length and channel count, as a stereo (n, 2) array."""
+    two = [v[:, None].repeat(2, axis=1) if v.ndim == 1 else v[:, :2] for v in stems]
+    n = max(len(v) for v in two)
+    acc = np.zeros((n, 2))
+    for v in two:
+        acc[:len(v)] += v
+    return acc
+
+
 def layer_balance_rows(score, lv, roles, gp):
     """No lead to measure against (effects-only, ambient, a cue): each layer against the median layer.
     WARN / FAIL at balance.layers warn_db / fail_db above or below. Environment stems are judged by ambient_bed instead.
@@ -2316,6 +2361,7 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
         focus_rows(score, out=out)
         intent_rows(score, out=out)
         balance_rows(score, stems, out=out)
+        anchor_ratio_rows(score, stems, out=out)
         spatial_separation_rows(score, stems, out=out)
         equal_loudness_rows(score, stems, out=out)
         vocal_rows(score, stems, out=out)
