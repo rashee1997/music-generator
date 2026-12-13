@@ -1,0 +1,21 @@
+{
+  "name": "stereo_xtc",
+  "character": "The stereo master with crosstalk cancellation for one known loudspeaker pair: each speaker's sound that would also reach the far ear is cancelled between 200 Hz and 6 kHz, so a listener on the centre line hears sound outside the speakers and above them. Only for that seat and that pair: on headphones, off-axis or on other speakers it sounds worse than plain stereo, so it is its own file and never a default.",
+  "label": "stereo for speakers (crosstalk cancelled)",
+  "order": 2.5,
+  "aliases": ["xtc", "stereo_speakers_xtc"],
+  "channels": 2,
+  "channel_order": ["L", "R"],
+  "file": "master_xtc.wav",
+  "renderer": "mix_master",
+  "true_peak_dbtp": -1.5,
+  "layout": null,
+  "xtc": {"speaker_deg": 30.0, "head_radius_m": 0.0875, "far_gain": 0.85, "shadow_hz": 1500.0,
+          "max_gain_db": 9.0, "low_hz": 200.0, "high_hz": 6000.0},
+  "sources": [
+    "Crosstalk cancellation (Atal and Schroeder, 1963; Bauck and Cooper, 1996) inverts the two speaker-to-ear paths. This engine uses the shuffler form (sum and difference) of a regularised inverse of a simple head model: the far-ear delay a(theta + sin theta)/c (Woodworth), a 0.85 gain and a one-pole shadow at 1.5 kHz. Those three numbers are a model, not a measured head",
+    "max_gain_db bounds the boost of every band (Tikhonov regularisation), which is what keeps the low end of the difference signal from running away; 9 dB is a starting value",
+    "The speakers are assumed at +-30 degrees (ITU-R BS.775 stereo), the listener on the centre line at the sweet spot",
+    "The -1.5 dBTP ceiling is the stereo master's; the file is turned down as a whole if the filters push it over"
+  ]
+}

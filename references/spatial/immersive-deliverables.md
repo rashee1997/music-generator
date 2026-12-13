@@ -93,6 +93,15 @@ order 3 is what removes a loud sub from a loudspeaker stereo master. The sub is 
 channel. `master.dc` measures 1 s block means, and a loud 80-120 Hz tone that does not complete its cycles in each block
 reads as drift, which is why the high-pass, and not a looser row, is the fix.
 
+## Stereo cues and the crosstalk-cancelled file
+
+On the plain pan route (no head filter), mix preset `stereo_cues` (off by default; `scripts/mix_engine/stereo_cues.py`)
+gives a track above ear level a peak near 7.5 kHz scaled by sin(elevation), `height_db` 3 at 90 deg, because Blauert's
+8 kHz directional band reads as above. With `object_size`, a `spatial.object` `width_deg` widens the pair and `diffuse`
+decorrelates it. Output `stereo_xtc` (`master_xtc.wav`, never a default) is the stereo master with crosstalk cancelled
+for a pair at +-30 deg between 200 Hz and 6 kHz, each band's boost capped at `max_gain_db` (9). It is for the centre
+seat of that pair only: on headphones or off-axis it sounds worse than plain stereo. The head model is a starting value.
+
 ## Choosing what to render
 
 Each format is its own mixing pass, run one after another after the stereo master is certified, so a render with six formats takes about six times as long. With no format named the default is `stereo` plus `immersive_7_1` (8 channels). `pipeline.py --only <comma list>` renders only those and overrides the score; name `stereo` first because the `fold.*` rows compare every other format with it. A 7.1 file as the only format used to fail three rows on a 117 s cue. Two of them were measurements taken on the wrong basis and are fixed: `master.dc` no longer reads the low-frequency channel (it carries the sub, not the programme), the loudness row reads the basis the master was levelled on (`loudness.method`), and the peak of the two-channel fold is reported INFO instead of failing, because `delivery.true_peak` certifies every delivered channel against the format's own ceiling and a fold is a sum of channels. A genuine clip in one channel still fails `clipping`, so the fix for that is the master chain or the send, never the row. `--only immersive_7_1_2` therefore certifies that format alone; `fold.mono` / `fold.timbre` still compare a format with a stereo master, so a run delivering both keeps `stereo` first.
