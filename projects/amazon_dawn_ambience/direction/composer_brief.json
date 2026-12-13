@@ -14,7 +14,8 @@
   "orchestration": [
     "amazon_dawn (env:amazon_dawn) carries everything at low overall level, master -16 LUFS",
     "stream_close and stream_far run constant underneath at two distances as the floor of the piece",
-    "frogs crickets and owl start present and cross-fade down as songbirds, dawn chorus and cicadas cross-fade up"
+    "frogs crickets and owl start present and cross-fade down as songbirds, dawn chorus and cicadas cross-fade up",
+    "v06 invented parts: dawn_breath_flute long breath phrases above the chorus, dawn_bow_thread low haze entering chorus_rises, dawn_pluck_drops sparse droplets, dawn_hum_voices long hums with breath gaps, woody_felt_piano sparse strikes (all disclosed models, no SFZ)"
   ],
   "bold_choices": [
     {
@@ -28,11 +29,13 @@
       "evidence": "frogs/crickets/owl gain curves fall while songbirds, dawn_chorus dawn_s and cicadas rise in the same preset"
     },
     {
-      "choice": "No instruments at all: one env-only track, effects_only gate clone",
-      "why": "The user asked for ambience with no instruments; the engine renders env tracks without any notes so there is no need to disguise ambience as instruments",
-      "evidence": "scores/main_score.json single env:amazon_dawn track, piece_type amazon_dawn_ambience extends effects_only"
+      "choice": "v06: invented organic instruments only, no SFZ and no synth pads; haunting closed-mouth hums replace the choir pad",
+      "why": "User: synth-sounding parts removed, make natural blended instruments organically, keep piano. Three INVENTED modelled voices (breath-jet flute with slow in-buffer phrases, low bowed thread as haze, sparse droplet plucks) plus a vocal-engine hum model (intimate profile) carry the ethereal line over the unchanged env bed; woody_felt_piano retained as the approved invented piano. Approximations disclosed in each preset; no samples anywhere in v06.",
+      "evidence": "presets/instruments/dawn_breath_flute.json, dawn_bow_thread.json, dawn_pluck_drops.json, presets/vocals/dawn_hum_voices.json; scores/main_score_v06.json stereo-only; reports/research_v06_natural_instruments.md"
     }
   ],
   "generic_version": "A continuous pink-noise wind bed at one level under a few chirps and a pad chord, same loudness start to finish.",
-  "copy_ok": ["amazon_dawn"]
+  "copy_ok": [
+    "amazon_dawn"
+  ]
 }

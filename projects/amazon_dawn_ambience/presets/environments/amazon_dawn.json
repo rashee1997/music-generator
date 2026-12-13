@@ -1,7 +1,7 @@
 {
   "name": "amazon_dawn",
-  "description": "Amazon rainforest at first light: a humid stream-side clearing waking up — frogs and crickets loosening, songbirds starting, cicadas building, water moving close and far, wind only in brief soft passes through the canopy.",
-  "character": "Dawn on a stream bank in terra firme forest: living layers cross-fade as light arrives (frogs/crickets down, birdsong/cicadas up), two water courses run underneath, and wind is never a continuous bed — only a few low, soft canopy passes with quiet between them.",
+  "description": "Amazon rainforest at first light: a humid stream-side clearing waking up \u00e2\u20ac\u201d frogs and crickets loosening, songbirds starting, cicadas building, water moving close and far, wind only in brief soft passes through the canopy.",
+  "character": "Dawn on a stream bank in terra firme forest: living layers cross-fade as light arrives (frogs/crickets down, birdsong/cicadas up), two water courses run underneath, and wind is never a continuous bed \u00e2\u20ac\u201d only a few low, soft canopy passes with quiet between them.",
   "atmosphere": {
     "temp_c": 24,
     "rh": 88
@@ -189,7 +189,8 @@
           60,
           -5
         ]
-      ]
+      ],
+      "swell_depth": 0.15
     },
     {
       "name": "stream_far",
@@ -238,7 +239,8 @@
           60,
           -6
         ]
-      ]
+      ],
+      "swell_depth": 0.15
     },
     {
       "name": "drips",
@@ -441,7 +443,7 @@
       "species": 5,
       "f_lo": 1400.0,
       "f_hi": 6800.0,
-      "event_rate": 3.4,
+      "event_rate": 6.5,
       "dawn_s": 38.0,
       "gain_db": -17.0,
       "spatial": {
@@ -613,7 +615,8 @@
           60,
           -4
         ]
-      ]
+      ],
+      "swell_depth": 0.15
     },
     {
       "name": "earth_rumble",
@@ -889,5 +892,5 @@
     "stream_water_flow",
     "birdsong_dawn_chorus"
   ],
-  "note": "REVISED 2026-12-12 per user: ethereal wordless vocals (separate track), river running, earth rumble, more native dawn animals (howler, tinamou, oropendola, potoo, heron, fish splashes). Original: night layers cross-fade down as dawn layers rise; water constant; wind only in brief soft low-band windows, never continuous/high-noise. Call sources: physalaemus_whine (Kaefer et al. 2011, Physalaemus ephippifer: 818->840->443 Hz whine 0.41 s + ~5 chucks; ESTIMATE chuck pitch/gap), songbird_phrase (ESTIMATE), owl_hoot (ESTIMATE), howler_roar/tinamou_whistle/oropendola_liquid/potoo_lament/heron_grunt (ESTIMATE shapes from Cuyabeno field-recording notes; see reports/research_amazon_dawn_ambience.md). Earth: brown 28-180Hz bed at -30dB, felt-not-heard floor."
+  "note": "REVISED 2026-12-12 per user: ethereal wordless vocals (separate track), river running, earth rumble, more native dawn animals (howler, tinamou, oropendola, potoo, heron, fish splashes). Original: night layers cross-fade down as dawn layers rise; water constant; wind only in brief soft low-band windows, never continuous/high-noise. Call sources: physalaemus_whine (Kaefer et al. 2011, Physalaemus ephippifer: 818->840->443 Hz whine 0.41 s + ~5 chucks; ESTIMATE chuck pitch/gap), songbird_phrase (ESTIMATE), owl_hoot (ESTIMATE), howler_roar/tinamou_whistle/oropendola_liquid/potoo_lament/heron_grunt (ESTIMATE shapes from Cuyabeno field-recording notes; see reports/research_amazon_dawn_ambience.md). Earth: brown 28-180Hz bed at -30dB, felt-not-heard floor. v06 measured (attempt13 ambient_bed pump 5.2dB at 8.0s on unprocessed bed): stream voices pulled -6dB rel, drips +4dB as continuous anchor; bed block levels re-measured after. v06 measured (attempt15 ambient_bed pump 5.7dB at 8.0s): swell_depth 0.3->0.15 on the three water voices (their swell can reach 0.4x = -9dB together; at 0.15 the floor is 0.7x = -3.1dB). Attempt14's -6dB rel pull was reverted (stem.dead 13.7dB on the quieter bed) and the track fade_in_s=10 that produced it was removed. [v06 a18 measured: ambient_bed pump 4.6dB@20.0s (a17 gate; probe_bed4-7 exact-seed, corr=1.0000, reproduced 4.62@20.0 processed). Per-part blocks at 19.5-20.5: dawn_chorus dips -57.2/-61.9/-56.5 (chirp events are discrete 0.15-0.45s placements in synth_fm_chirp_cluster; no envelope lever exists), river_main -65.1/-69.7/-69.1. Fix is material density: dawn_chorus event_rate 3.4->6.5 (species jitter 0.6-1.4x still applies per species) overlaps chirps so no 0.5s block starves; probe through real process_chain: max jump 3.75@8.0s, 20.0s down to 3.21 (limit 3.9). Rejected: frogs/howler gain+bout tweaks (per-part blocks show both <-85dBFS at 20s; their apparent combo fix 3.47 was shared-RNG relocation luck, mechanism-opaque), dawn_chorus_under fill (only -0.08dB). Thin margin 0.15dB: pipeline gate is arbiter; next lever if needed is +dawn_chorus_under gain fill, measured, never thresholds.]"
 }

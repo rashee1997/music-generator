@@ -1,0 +1,58 @@
+{
+  "kind": "instrument",
+  "name": "dawn_breath_flute",
+  "engine": "instrument/2",
+  "family": "blown_reed",
+  "summary": "INVENTED (v06, user: invented instruments, made organic, no SFZ): a breath-led jet flute voicing copied from the shipped flute physics and retuned so the air is the instrument — slow jet attack, breath layer loud at soft velocities, vibrato late and shallow, phrases swell and release INSIDE the note buffer. It is a modelled breath line standing in for the kind of bamboo/kotira flute researched for this piece (Frontiers 2021). It is not a recording of any real flute, bamboo or otherwise.",
+  "character": "Ethereal dawn breath flute: one seamless breath at a time, no tongued attacks (legato notes, gaps are rests with reverb tail). Organic retune from shipped flute.json + the v02 dawn_flute envelope that passed the gate: soft breathy air-jet kept LOW (D4-A4, below pad top and bird band), breath layer raised so attacks stay whispery, vibrato slower and shallower (4.6Hz/9c, delay 0.55s). Glue: project room chains keyed synth:dawn_breath_flute in the mix fx table (open/dense/cliff/settle per section) plus the shared forest room send — one treatment per section, timed from the score sections.",
+  "range": [62, 79],
+  "sustain": true,
+  "articulation": "legato",
+  "velocity": {"level_exp": 1.1},
+  "voices": [
+    {
+      "name": "jet",
+      "excite": {"kind": "periodic", "f0": "note", "harmonics": 10, "noise_mix": 0.3, "attack": 0.35},
+      "resonators": [
+        {"kind": "modal", "law": "string", "f1": "note", "n": 10, "t60": 0.15, "damp_exp": 0.15, "gain_exp": 0.25},
+        {"kind": "formant", "formants": [[2500, 900, 0.6], [4200, 1600, 0.35]]}
+      ],
+      "events": {"kind": "continuous"},
+      "vibrato": {"hz": 4.6, "cents": 9, "delay_s": 0.55, "ease_s": 0.6},
+      "velocity": {"brightness": 0.22},
+      "control": {"gain_db": [{"kind": "curve", "points": [[0.0, -60.0], [0.6, -18.0], [1.2, -4.0], [1.8, 0.0], [5.6, 0.0], [6.9, -60.0]]}]}
+    },
+    {
+      "name": "breath",
+      "gain_db": -22.0,
+      "excite": {"kind": "noise", "color": "white", "band": [1500, 12000], "attack": 0.25},
+      "resonators": [{"kind": "bandpass", "band": [1500, 11000], "order": 2}],
+      "events": {"kind": "continuous"},
+      "velocity": {"soft_gain_db": 11.0},
+      "control": {"gain_db": [{"kind": "curve", "points": [[0.0, -60.0], [0.6, -18.0], [1.2, -4.0], [1.8, 0.0], [5.6, 0.0], [6.9, -60.0]]}]}
+    }
+  ],
+  "notes": "INVENTED voicing; numbers are starting values copied from the shipped flute preset and the project's v02 dawn_flute retune (which passed stem.edge/stem.dropout after the in-buffer envelope fix). A flute has no reed: the air jet is the oscillator, crossing the embouchure and striking the labium; noise_mix 0.3 and the separate breath layer are that physics, and the breath layer is louder when the note is soft (soft_gain_db 11) — where a real player's air is most exposed. Vibrato arrives after 0.55s: a player does not start a note with it. Organic rules encoded here: slow attacks (jet 0.35s, breath 0.25s), swell ~1.8s and release ~1.3s INSIDE the buffer so the engine's 30ms sustain gate cuts only near-silence, shallow late vibrato, low brightness 0.22. Range capped 62-79; the score plays 62-69. Written note durations up to ~7s keep the release curve inside the buffer; longer phrases need the curve rescaled, not removed.",
+  "sources": [
+    "references/data/presets/instruments/flute.json (shipped jet physics: Wolfe UNSW flute acoustics, de la Cuadra CCRMA jet deflection, Verge et al. JASA recorderlike jet model) — copied and retuned organic",
+    "projects/amazon_dawn_ambience/presets/instruments/dawn_flute.json (v02 retune + v04 envelope fix; measured: 0 drops >10dB above -45dBFS, stem.edge/stem.dropout PASS)",
+    "Frontiers in Psychology 2021, 'A Flute, Musical Bows and Bamboo Clarinets that Speak in the Amazon Rainforest' (Gaviao kotira flute): https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.674289/full — researched nature instrument this invented breath line stands in for (disclosed approximation, no samples)",
+    "User 2026-12-13: invented instruments made organic, no SFZ; smooth flowing ethereal blend with the field recording"
+  ],
+  "spatial": {
+    "azimuth": 24.0,
+    "elevation": 16.0,
+    "distance": 6.0,
+    "binaural": true,
+    "trajectory": {
+      "start_azimuth": 45.0,
+      "end_azimuth": -25.0,
+      "start_elevation": 24.0,
+      "end_elevation": 12.0,
+      "start_distance": 8.0,
+      "end_distance": 5.0,
+      "doppler": false,
+      "note": "v06 gentle drift only (was 55->-35 in v02 synth): ~70deg over the stem, far under the imm.kinematics mover limit. Doppler OFF: radial pitch wobble on a sustained breath line reads electronic. STARTING VALUE design choice."
+    }
+  }
+}

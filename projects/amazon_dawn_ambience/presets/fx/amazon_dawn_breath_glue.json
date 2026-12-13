@@ -1,0 +1,12 @@
+{
+  "name": "amazon_dawn_breath_glue",
+  "character": "BREATH GLUE for v06 dawn_breath_flute (all sections): a slow leafy chorus (0.5Hz, depth 1.8ms, base 16ms, wet -18dB) to keep the modelled jet air moving like canopy air, under a soft medium tail (decay 1.9s, predelay 24ms, damp 3800Hz, wet -15dB) and a gentle dark tilt (-0.8dB @ 3kHz) so the breath line sits inside the dawn instead of in front of it. Retimed/retuned from the v02 room_dense idea for the invented flute; section variation comes from the shared room sends, this stem keeps one voice across the piece.",
+  "provenance": "Authored for v06 2026-12-13 (invented organic instruments, no SFZ). Base idea retuned from amazon_dawn_room_dense (chorus+tail+tilt), parameters restated for the breath flute's air band; effect ranges from references/data/presets/fx/effects.json. NOT a shipped chain verbatim.",
+  "chain": [
+    {"type": "chorus", "rate_hz": 0.5, "depth_ms": 1.8, "base_ms": 16.0, "wet_db": -18.0},
+    {"type": "reverb", "decay_s": 1.9, "predelay_ms": 24.0, "damp_hz": 3800.0, "wet_db": -15.0},
+    {"type": "tilt_eq", "tilt_db": -0.8, "pivot_hz": 3000.0}
+  ],
+  "relative": true,
+  "intent": ["keep the invented breath flute inside the canopy: moving air + soft tail + dark tilt, one stem voice all piece"]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "amazon_dawn_droplet_echo",
+  "character": "DROPLET ECHO for v06 dawn_pluck_drops (chorus_rises/full_dawn): one dark short echo (0.45s, fb 0.3, damp 2000Hz, wet -17dB) timed under the >=2s droplet spacing so each pluck answers itself once like a drip over water, over a short soft tail (decay 1.4s, predelay 14ms, damp 3200Hz, wet -16dB). Retimed/retuned from the v02 settle echo idea for sparse single events; never a slapback wash.",
+  "provenance": "Authored for v06 2026-12-13 (invented organic instruments, no SFZ). Retuned from amazon_dawn_room_settle's dark echo (0.5s) to the droplet figure spacing of the v06 score; effect ranges from references/data/presets/fx/effects.json. NOT a shipped chain verbatim.",
+  "chain": [
+    {"type": "delay", "time_s": 0.45, "feedback": 0.3, "damp_hz": 2000.0, "wet_db": -17.0},
+    {"type": "reverb", "decay_s": 1.4, "predelay_ms": 14.0, "damp_hz": 3200.0, "wet_db": -16.0}
+  ],
+  "relative": true,
+  "intent": ["each droplet pluck answered once, dark and quiet, like drips over the stream"]
+}

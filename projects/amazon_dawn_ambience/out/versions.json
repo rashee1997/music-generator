@@ -51,7 +51,20 @@
       "integrated_lufs": -16.92217241915455,
       "true_peak_dbtp": -2.5338141496918833,
       "crest_factor_db": 17.517319693535104
+    },
+    {
+      "version": 6,
+      "file": "amazon_dawn_ambience_v06.wav",
+      "master": "amazon_dawn_ambience.wav",
+      "timestamp": "2026-12-13T12:25:07+00:00",
+      "change": "cleared ambient_bed; balance",
+      "attempts": 25,
+      "title": "Amazon Dawn - v06 invented organic instruments, haunting hums, stereo only",
+      "piece_type": "amazon_dawn_ambience",
+      "integrated_lufs": -16.31556258409219,
+      "true_peak_dbtp": -1.6492654580665538,
+      "crest_factor_db": 17.683977295905613
     }
   ],
-  "latest": 4
+  "latest": 6
 }

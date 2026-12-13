@@ -1,0 +1,348 @@
+{
+  "title": "Amazon Dawn - v06 invented organic instruments, haunting hums, stereo only",
+  "bpm": 60,
+  "ts": [
+    4,
+    4
+  ],
+  "seed": 711,
+  "humanize": "tight",
+  "rubato": 0.0,
+  "wander": 0.0,
+  "ritard": 0.0,
+  "ritard_beats": 1,
+  "key": "D",
+  "mode": "dorian",
+  "space": "amazon_dawn_ambience_room",
+  "mix_preset": "amazon_dawn_ambience_mix",
+  "piece_type": "amazon_dawn_ambience",
+  "intent": {
+    "emotions": [
+      "calm",
+      "wonder"
+    ],
+    "registers": [
+      "natural"
+    ],
+    "scenes": [
+      "establish"
+    ],
+    "tensions": [],
+    "avoid": [
+      "tense"
+    ]
+  },
+  "plan": {
+    "sections": [
+      {
+        "name": "first_light",
+        "start_s": 0.0,
+        "end_s": 15.0
+      },
+      {
+        "name": "chorus_rises",
+        "start_s": 15.0,
+        "end_s": 35.0
+      },
+      {
+        "name": "full_dawn",
+        "start_s": 35.0,
+        "end_s": 50.0
+      },
+      {
+        "name": "morning_settles",
+        "start_s": 50.0,
+        "end_s": 60.0
+      }
+    ]
+  },
+  "master": {
+    "lufs": -16.0,
+    "true_peak": -1.5,
+    "tone": "warm",
+    "fade_out": 8.0
+  },
+  "tracks": [
+    {
+      "name": "amazon_dawn",
+      "instrument": "env:amazon_dawn",
+      "role": "environment",
+      "full_length": true,
+      "notes": [
+        {
+          "t": 0.0,
+          "d": 59.0,
+          "p": 60,
+          "v": 80
+        }
+      ]
+    },
+    {
+      "name": "dawn_hums",
+      "instrument": "dawn_hum_voices",
+      "role": "vocal",
+      "notes": [
+        {
+          "t": 8.0,
+          "d": 10.0,
+          "p": 57,
+          "v": 38,
+          "breath": 0.2,
+          "consonant": "m",
+          "vowel": "m"
+        },
+        {
+          "t": 19.5,
+          "d": 11.0,
+          "p": 54,
+          "v": 42,
+          "breath": 0.2,
+          "consonant": "m",
+          "vowel": "m"
+        },
+        {
+          "t": 32.0,
+          "d": 12.0,
+          "p": 59,
+          "v": 48,
+          "breath": 0.2,
+          "consonant": "m",
+          "vowel": "m"
+        },
+        {
+          "t": 45.5,
+          "d": 10.0,
+          "p": 57,
+          "v": 44,
+          "breath": 0.2,
+          "consonant": "m",
+          "vowel": "m"
+        },
+        {
+          "t": 57.0,
+          "d": 1.9,
+          "p": 54,
+          "v": 34,
+          "breath": 0.1,
+          "consonant": "m",
+          "vowel": "m"
+        }
+      ]
+    },
+    {
+      "name": "woody_piano",
+      "instrument": "synth:woody_felt_piano",
+      "role": "melody",
+      "notes": [
+        {
+          "t": 6.0,
+          "d": 3.4,
+          "p": 45,
+          "v": 34
+        },
+        {
+          "t": 18.0,
+          "d": 2.9,
+          "p": 50,
+          "v": 36
+        },
+        {
+          "t": 29.0,
+          "d": 2.9,
+          "p": 54,
+          "v": 38
+        },
+        {
+          "t": 41.0,
+          "d": 2.9,
+          "p": 57,
+          "v": 36
+        },
+        {
+          "t": 52.0,
+          "d": 1.9,
+          "p": 50,
+          "v": 34
+        }
+      ]
+    },
+    {
+      "name": "breath_flute_trk",
+      "instrument": "synth:dawn_breath_flute",
+      "role": "melody",
+      "notes": [
+        {
+          "t": 3.0,
+          "d": 7.0,
+          "p": 69,
+          "v": 36
+        },
+        {
+          "t": 12.0,
+          "d": 7.0,
+          "p": 66,
+          "v": 38
+        },
+        {
+          "t": 21.5,
+          "d": 7.0,
+          "p": 62,
+          "v": 40
+        },
+        {
+          "t": 31.0,
+          "d": 7.0,
+          "p": 64,
+          "v": 42
+        },
+        {
+          "t": 40.0,
+          "d": 7.0,
+          "p": 69,
+          "v": 42
+        },
+        {
+          "t": 49.0,
+          "d": 6.6,
+          "p": 66,
+          "v": 36
+        }
+      ],
+      "performance": {
+        "legato": {
+          "window_s": 0.3,
+          "articulations": [
+            "legato",
+            "slur"
+          ]
+        }
+      }
+    },
+    {
+      "name": "bow_thread_trk",
+      "instrument": "synth:dawn_bow_thread",
+      "role": "pad",
+      "notes": [
+        {
+          "t": 17.0,
+          "d": 11.0,
+          "p": 50,
+          "v": 34
+        },
+        {
+          "t": 29.0,
+          "d": 11.0,
+          "p": 45,
+          "v": 36
+        },
+        {
+          "t": 39.0,
+          "d": 10.0,
+          "p": 47,
+          "v": 38
+        },
+        {
+          "t": 53.0,
+          "d": 5.4,
+          "p": 43,
+          "v": 32
+        }
+      ]
+    },
+    {
+      "name": "pluck_drops_trk",
+      "instrument": "synth:dawn_pluck_drops",
+      "role": "texture",
+      "gain_db": 12.0,
+      "notes": [
+        {
+          "t": 16.5,
+          "d": 1.6,
+          "p": 66,
+          "v": 40
+        },
+        {
+          "t": 20.0,
+          "d": 1.6,
+          "p": 62,
+          "v": 38
+        },
+        {
+          "t": 24.5,
+          "d": 1.4,
+          "p": 57,
+          "v": 42
+        },
+        {
+          "t": 28.5,
+          "d": 1.4,
+          "p": 59,
+          "v": 40
+        },
+        {
+          "t": 33.0,
+          "d": 1.6,
+          "p": 66,
+          "v": 44
+        },
+        {
+          "t": 37.5,
+          "d": 1.4,
+          "p": 62,
+          "v": 42
+        },
+        {
+          "t": 42.0,
+          "d": 1.4,
+          "p": 57,
+          "v": 40
+        },
+        {
+          "t": 46.5,
+          "d": 1.6,
+          "p": 64,
+          "v": 38
+        },
+        {
+          "t": 51.5,
+          "d": 1.4,
+          "p": 59,
+          "v": 36
+        }
+      ]
+    }
+  ],
+  "dynamics": [
+    [
+      0,
+      0.62
+    ],
+    [
+      15,
+      0.72
+    ],
+    [
+      30,
+      0.86
+    ],
+    [
+      45,
+      0.94
+    ],
+    [
+      60,
+      0.82
+    ]
+  ],
+  "output_targets": [
+    "stereo"
+  ],
+  "character": "v06 (user 2026-12-13): rerender stereo-only with invented organic instruments, NO SFZ. synth:dawn_flute/synth:dawn_strings and the ethereal_choir o-pad removed; replaced by INVENTED modelled parts synth:dawn_breath_flute (breath-jet, slow attacks, in-buffer swell/release), synth:dawn_bow_thread (low bowed haze under chorus), synth:dawn_pluck_drops (sparse droplet plucks into the stream), dawn_hum_voices (closed-mouth hum model, intimate profile, per-note syl/breath). Piano: synth:woody_felt_piano retained unchanged (invented modelled piano, user approved). Env bed + soft water inherited unchanged from 859941dd. 60s/BPM60/seed711, master -16 LUFS/-1.5 dBTP, fade_out 8s. Nothing heard yet; gate numbers decide. Render fixes: hum notes carry consonant=m vowel=m (syl grammar rejected m-runs); bow release curve extended to 10.9s (dropout at joins); flute 1.4s stub removed (edge 120ms). Bow shape measured fix: notes 17+11/29+11/39+10/53+6 (humanizer shortens ~0.9x so curve points past ~9.9s are inert; final short note restored to attempt3-proven shape, note3 moved out of morning_settles).",
+  "gate": {
+    "tempo.audio": {
+      "mode": "skip",
+      "reason": "v06 measured attempt13: beatless ambient piece (60 BPM clock, no percussive part, no track with 6+ steady-interval onsets); onset autocorrelation locked to the 20-layer bird/drip event texture at 182.3 BPM (peak 6.3x median), beat tracker 184.6 \u2014 a subdivision of the texture, not the declared clock. Skip recorded per rca do_next; preflight.tempo accepts a measured skip."
+    }
+  },
+  "_author_note": " v06 attempt13 master fixes: tempo.audio measured skip (beatless texture subdivision), pluck_drops gain +16dB in mix stem (balance.layers -23dB -> ~-7), stream voices rebalanced -6dB rel (ambient_bed pump 5.2dB at 8.0s on the unprocessed bed stem). v06 attempt18 (user: fix and rerender; probe_pluck.py measured on the real chain): balance.layers pluck at -27.0dB (a17). Staging is capped at +12.0dB (max_boost_db and the peak-headroom guard; target_lufs and ref_lufs are dead levers here, ceiling +12.13 measured), and spec gain_db -13 is the texture role seed from default_spec applied post-chain -- the attempt13 +16dB sat in a mix-preset stem block, never in the spec, hence inert. Score now sets gain_db +12.0 on pluck_drops_trk (probe variant absolute spec +12.0: processed active -32.3 vs median layer -34.8, peak -11.2 dBFS; a first edit at -1.0 measured -45.3 and was corrected before rendering); dead ref_lufs removed. No threshold changed."
+}

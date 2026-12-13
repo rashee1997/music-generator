@@ -1,0 +1,11 @@
+{
+  "name": "amazon_dawn_bow_haze",
+  "character": "BOW HAZE for v06 dawn_bow_thread (chorus_rises onward): a long dark tail (decay 3.0s, predelay 38ms, damp 2600Hz, wet -16dB) so the low bowed thread reads as morning haze over the stream rather than a close instrument, plus tilt -1.0dB @ 2.6kHz keeping its bridge hill under the chorus band. Retimed to the thread's entries (from 15s in the mix table); the tail length matches its slow bowls so phrase joins melt instead of stepping.",
+  "provenance": "Authored for v06 2026-12-13 (invented organic instruments, no SFZ). Retuned from the v02 cliff tail idea (long dark decay) with wet level lowered for a background thread; effect ranges from references/data/presets/fx/effects.json. NOT a shipped chain verbatim.",
+  "chain": [
+    {"type": "reverb", "decay_s": 3.0, "predelay_ms": 38.0, "damp_hz": 2600.0, "wet_db": -16.0},
+    {"type": "tilt_eq", "tilt_db": -1.0, "pivot_hz": 2600.0}
+  ],
+  "relative": true,
+  "intent": ["low bow thread as haze under the dawn chorus: long dark tail, bridge hill kept below the bird band"]
+}

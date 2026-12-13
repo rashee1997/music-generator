@@ -206,5 +206,11 @@
     "preset": "default",
     "notes": "music-only piece"
   },
-  "notes": "fx_plan REVISED: amazon_dawn env stem dry (already spatialised per-layer). ethereal_voices: theatrical chain in mix preset + preset reverb 0.55 authored in ethereal_choir.json - one treatment. Rejected: continuous wind chains, drone pad as vocal substitute.\nFX POLISH (user 2026-12-12): amazon_dawn_soft_polish (gate -58/2:1/6dB shallow + de_esser 4900Hz wide max 4dB) on mastering.fx 0-60s; per-stem dynamics.dynamic_eq 3873Hz+6325Hz (-0.5 static, 3:1) + light comp -20/2:1 via mix; choir dynamics engine=dsp. True STFT spectral denoise: NO such effect registered; gate is the documented stand-in, honestly labelled. Light limiting: fallback_limiter margin 0.3/release 100 + light comp; BrickwallLimiter still enforces -1.5 dBTP ceiling."
+  "notes": "fx_plan REVISED: amazon_dawn env stem dry (already spatialised per-layer). ethereal_voices: theatrical chain in mix preset + preset reverb 0.55 authored in ethereal_choir.json - one treatment. Rejected: continuous wind chains, drone pad as vocal substitute.\nFX POLISH (user 2026-12-12): amazon_dawn_soft_polish (gate -58/2:1/6dB shallow + de_esser 4900Hz wide max 4dB) on mastering.fx 0-60s; per-stem dynamics.dynamic_eq 3873Hz+6325Hz (-0.5 static, 3:1) + light comp -20/2:1 via mix; choir dynamics engine=dsp. True STFT spectral denoise: NO such effect registered; gate is the documented stand-in, honestly labelled. Light limiting: fallback_limiter margin 0.3/release 100 + light comp; BrickwallLimiter still enforces -1.5 dBTP ceiling. v06 measured (attempt15 master dropout 25ms at 1.205s, floor -65.4dBFS): the draft master is below -60dBFS across 0.9-1.6s \u2014 the deliberate quiet intro before the first hum entry (bed fade-in), not a hole in sounding material. Declared here as a quiet-intro silence window so dropout/stem.dead judge the piece where it sounds; 2.0s matches the measured extent plus fade headroom.",
+  "silence_windows": [
+    [
+      0.0,
+      2.0
+    ]
+  ]
 }

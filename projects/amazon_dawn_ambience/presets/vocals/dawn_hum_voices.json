@@ -1,0 +1,116 @@
+{
+  "name": "dawn_hum_voices",
+  "category": "closed_mouth_hum",
+  "character": "Haunting closed-mouth hums for v06 (user: ethereal haunting humming vocals fixed): a small distant group humming with mouths closed, above the stream and under the flute \u00e2\u20ac\u201d slow attacks, late shallow vibrato, breath gaps between long phrases, never lyrics. Modelled by the vocal engine's hum formant synthesis (Fujimura nasal murmur poles + oral antiformant from defaults.json) \u00e2\u20ac\u201d a physics model of a hum, not a recording. Replaces the v02 'ethereal_choir' static-o pad (kept on disk for v01-v05 reproducibility). Per-note data the score may carry (code-verified consumed): syl ('m...' onset syllables) and breath (0..~0.2). Phrases are written long (8-12s) with >=1.5s gaps; defaults breathing.capacity_s (7s exhaust) is part of the sound \u00e2\u20ac\u201d phrases breathe out instead of being cut. Loud-moment presence dip (2.5dB from vel fraction 0.6) keeps the hum warm when the chorus peaks. Gain -8.0 and spatial are STARTING VALUE design choices for this piece, to be measured against the bed in the render (one lever at a time). Consonant softness -7.0dB is the shipped intimate value; never past the -10dB cap.",
+  "sources": [
+    "references/data/vocal-engine-data/defaults.json (humming block: register hum, nasal poles 270/1000/2200 Hz, antiformant 1000 Hz after Fujimura 1962 / Dang, Honda, Suzuki 1994; m vowel formants 250/1000/2100 Hz; breathing/phrasing blocks) \u00e2\u20ac\u201d copied, not retuned by guess",
+    "references/data/vocal-engine-data/expression/intimate.json (ONE named profile used: attack 200ms, release 300ms, scoop 12c, vibrato 8c delay 0.7s, breathiness 0.07, breath_level_coupling 0.9, breath_phrase_end 0.4, presence_dip 2.5dB from 0.6, wander 6.0ms, final_lengthen 0.12, consonants softness -7.0dB burst 0.55 aspiration 0.7 fricative 0.7/0.8) \u00e2\u20ac\u201d every value copied from this file, within defaults.json ranges",
+    "references/data/presets/vocals/vocal_nasal_hum.json (shipped hum precedent: brightness 0.45, airflow 0.03, attack 220/release 400ms) \u00e2\u20ac\u201d starting values",
+    "AGENTS.md soft vocal delivery: consonants never softened past -10dB (shipped intimate -7.0 respected); softness is preset data, per-note syl/breath survive humanization",
+    "User 2026-12-13: haunting humming vocals fix; run code checks: render_natural.py hum flag, vocal_engine/performance.py expand_syllable (syl) + per-note breath read \u00e2\u20ac\u201d both consumed by the renderer"
+  ],
+  "hum": true,
+  "vowel": "m",
+  "expression": "intimate",
+  "humming": {
+    "brightness": 0.45,
+    "airflow": 0.03
+  },
+  "source": {
+    "breathiness": 0.07,
+    "breath_level_coupling": 0.9,
+    "breath_phrase_end": 0.4
+  },
+  "vibrato": {
+    "depth_cents": 8.0,
+    "delay_s": 0.7
+  },
+  "articulation": {
+    "attack_ms": 200.0,
+    "release_ms": 300.0,
+    "onset_scoop_cents": 12.0
+  },
+  "dynamics": {
+    "presence_dip_db": 2.5,
+    "presence_dip_start": 0.6,
+    "engine": "dsp"
+  },
+  "breathing": {
+    "inhale_gain": 0.16,
+    "release_breath_gain": 0.06
+  },
+  "consonants": {
+    "softness_db": -7.0,
+    "burst_gain": 0.55,
+    "aspiration_gain": 0.7,
+    "fricative_gain": 0.7,
+    "fricative_dur": 0.8
+  },
+  "ensemble": {
+    "voices": 5,
+    "cohesion": 0.45,
+    "pitch_spread_cents": 10.0,
+    "timing_spread_ms": 30.0,
+    "pan_width": 0.6,
+    "layers": [
+      {
+        "name": "hum_core",
+        "voices": 3,
+        "select": "lowest",
+        "vowel": "m",
+        "vel": [
+          1,
+          127
+        ],
+        "level_db": 0.0,
+        "pan_width": 0.5,
+        "distance_m": 9.0,
+        "overrides": {
+          "source": {
+            "register": "hum",
+            "breathiness": 0.07
+          },
+          "vibrato": {
+            "depth_cents": 8.0,
+            "delay_s": 0.7,
+            "rate_hz": 4.8
+          }
+        }
+      },
+      {
+        "name": "hum_air",
+        "voices": 2,
+        "select": "highest",
+        "shift": 12,
+        "vowel": "m",
+        "vel": [
+          1,
+          80
+        ],
+        "level_db": -6.0,
+        "pan_width": 0.8,
+        "distance_m": 10.0,
+        "overrides": {
+          "source": {
+            "register": "head",
+            "breathiness": 0.1
+          },
+          "vibrato": {
+            "depth_cents": 7.0,
+            "delay_s": 0.9,
+            "rate_hz": 4.5
+          }
+        }
+      }
+    ]
+  },
+  "gain_db": -8.0,
+  "reverb": 0.5,
+  "spatial": {
+    "azimuth": 8.0,
+    "elevation": 22.0,
+    "distance": 9.0,
+    "kind": "spot",
+    "binaural": true
+  }
+}

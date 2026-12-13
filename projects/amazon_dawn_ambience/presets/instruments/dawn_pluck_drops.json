@@ -1,0 +1,62 @@
+{
+  "kind": "instrument",
+  "name": "dawn_pluck_drops",
+  "engine": "instrument/2",
+  "family": "plucked",
+  "summary": "INVENTED (v06, user: invented instruments, made organic, no SFZ): a sparse droplet-pluck voice — an impact-excited modal string with a soft fingertip contact (long tau), dark partials and a long quiet ring, so single notes decay into the room and the stream like drips. The engine has no pluck exciter kind (schema EXCITERS_V2 = impact/friction/burst/noise/periodic), so the pluck is voiced as the closest honest physics it offers: soft impact into a string-law mode bank with a slow aftersound. It is not a harp or guitar recording.",
+  "character": "Water-droplet plucks for the dawn: isolated single notes, seconds apart, descending dorian figures in chorus_rises/full_dawn, each allowed to ring out under the chorus. Never arpeggios, never a wash (lesson X02: beds mask 1-4 kHz). Fingernail/flesh contact kept soft (tau 0.01, brightness 0.25) so attacks read as onset-of-drip, not percussion. Glue: project settle-style chain retimed for this part in the mix fx table (keyed synth:dawn_pluck_drops) — dark short echo + tail timed to the droplet spacing, plus shared forest room.",
+  "range": [50, 69],
+  "sustain": false,
+  "velocity": {"level_exp": 1.3},
+  "voices": [
+    {
+      "name": "string",
+      "excite": {"kind": "impact", "tau": 0.01},
+      "resonators": [
+        {"kind": "modal", "f1": "note", "n": 6, "ratios": [1.0, 2.002, 3.005, 4.01, 5.018, 6.03], "t60": 3.4, "damp_exp": 0.9, "gain_exp": 0.8, "strike_spread": 0.08}
+      ],
+      "events": {"kind": "single"},
+      "velocity": {"brightness": 0.25, "tau_shorten": 0.3}
+    },
+    {
+      "name": "aftersound",
+      "gain_db": -18.0,
+      "excite": {"kind": "impact", "tau": 0.016},
+      "resonators": [
+        {"kind": "modal", "law": "string", "f1": "note", "n": 4, "t60": 6.0, "damp_exp": 0.7, "gain_exp": 1.1}
+      ],
+      "events": {"kind": "single"}
+    },
+    {
+      "name": "touch",
+      "gain_db": -38.0,
+      "excite": {"kind": "burst", "tau": 0.008, "color": "pink"},
+      "resonators": [{"kind": "bandpass", "band": [800, 6000], "order": 2}],
+      "events": {"kind": "single"},
+      "velocity": {"level_exp": 1.0}
+    }
+  ],
+  "notes": "INVENTED voicing; numbers are starting values. Mode ratios/t60 follow the shipped piano string bank (Fletcher & Rossing inharmonicity B~1e-3 mid register) and the piano aftersound double-decay idea at lower level (-18dB, t60 shortened 9->6s) so the ring melts into water instead of sustaining like a bell. Contact tau 0.01 (vs piano hammer 0.0015) is the flesh-pluck stand-in: fewer high partials, no nail click; the touch burst is band-limited 800-6000 Hz at -38 dB. Score writes short durations (1.2-1.8) — for single events the ring decays past the written gate by design (single-event voice); if stem.edge complains about a tail cut, lower the last droplet's velocity (one lever) rather than shortening t60. Note spacing >=2s average: droplets are events in the stream, not a figure.",
+  "sources": [
+    "references/data/presets/instruments/piano.json (shipped string physics: Fletcher & Rossing 1998 f_n = n f0 sqrt(1+B n^2), double decay via aftersound voice; impact tau semantics) — copied and retuned soft/long",
+    "references/data/presets/instruments/marimba.json (Rossing 2004 tuned-mode decays: a struck/plucked body rings mode-by-mode, fundamentals longest) — decay-shape reference for the ring",
+    "scripts/instrument_engine/schema.py EXCITERS_V2 (checked 2026-12-13: impact/friction/burst/noise/periodic — no pluck kind; impact+t60 is the honest available physics, disclosed)",
+    "User 2026-12-13: invented instruments made organic, no SFZ; natural elements that blend with nature (droplet decay into stream)"
+  ],
+  "spatial": {
+    "azimuth": -38.0,
+    "elevation": 2.0,
+    "distance": 5.0,
+    "binaural": true,
+    "trajectory": {
+      "start_azimuth": -45.0,
+      "end_azimuth": -30.0,
+      "start_elevation": 0.0,
+      "end_elevation": 6.0,
+      "start_distance": 6.0,
+      "end_distance": 4.0,
+      "doppler": false,
+      "note": "Nearly static: droplets fall from the left-bank leaves and stay there. Doppler off. STARTING VALUE design choice."
+    }
+  }
+}

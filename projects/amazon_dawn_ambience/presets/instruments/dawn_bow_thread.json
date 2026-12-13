@@ -1,0 +1,270 @@
+{
+  "kind": "instrument",
+  "name": "dawn_bow_thread",
+  "engine": "instrument/2",
+  "family": "bowed",
+  "summary": "INVENTED (v06, user: invented instruments, made organic, no SFZ): a low bowed-string thread copied from the shipped violin physics (Helmholtz stick-slip source into string modes into a body) and voiced an octave-plus down so it sits UNDER the dawn chorus as a slow swell, not a lead. It is a modelled bowed thread, not a cello or violin recording.",
+  "character": "Ethereal dawn bow thread: very long soft bows, one pitch per phrase, entering in chorus_rises and carrying full_dawn under the hum; never a section, never above the birds. Bow hair lowered (-36dB) so the thread stays woody-dark; vibrato slower/narrower (4.8Hz/12c). Glue: project room chains keyed synth:dawn_bow_thread in the mix fx table timed per section, plus the shared forest room send \u00e2\u20ac\u201d one treatment per section.",
+  "range": [
+    43,
+    62
+  ],
+  "sustain": true,
+  "articulation": "legato",
+  "velocity": {
+    "level_exp": 1.15
+  },
+  "voices": [
+    {
+      "name": "string",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 26,
+        "noise_mix": 0.02,
+        "attack": 0.06,
+        "jitter": 0.004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 16,
+          "t60": 0.2,
+          "damp_exp": 0.2,
+          "gain_exp": 0.0,
+          "strike_spread": 0.03
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              290,
+              300,
+              1.0
+            ],
+            [
+              900,
+              2500,
+              0.55
+            ],
+            [
+              3000,
+              2200,
+              0.95
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 4.8,
+        "cents": 12,
+        "delay_s": 0.5,
+        "ease_s": 0.55
+      },
+      "velocity": {
+        "brightness": 0.2
+      },
+      "control": {
+        "gain_db": [
+          {
+            "kind": "curve",
+            "points": [
+              [
+                0.0,
+                -60.0
+              ],
+              [
+                0.8,
+                -14.0
+              ],
+              [
+                1.8,
+                -2.0
+              ],
+              [
+                2.6,
+                0.0
+              ],
+              [
+                9.8,
+                0.0
+              ],
+              [
+                10.9,
+                -60.0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "bow",
+      "gain_db": -36.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          1800,
+          9000
+        ],
+        "attack": 0.06
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 10.0
+      },
+      "control": {
+        "gain_db": [
+          {
+            "kind": "curve",
+            "points": [
+              [
+                0.0,
+                -60.0
+              ],
+              [
+                0.8,
+                -14.0
+              ],
+              [
+                1.8,
+                -2.0
+              ],
+              [
+                2.6,
+                0.0
+              ],
+              [
+                9.8,
+                0.0
+              ],
+              [
+                10.9,
+                -60.0
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "notes": "INVENTED voicing; numbers are starting values. The bowed string is driven by stick-slip and its steady motion is a Helmholtz sawtooth: a periodic source with 1/h partials is that motion, and the body's series formants (A0 near 290 Hz, body floor, broad ~3 kHz bridge hill) give it identity across the register. Bow hair is its own pink-noise voice, louder at soft velocities (soft_gain_db 10) \u00e2\u20ac\u201d audible at pp, gone at ff. Organic rules: slow bow attack 0.06s with in-buffer swell/release (~2.6s in, ~1.6s out) so the engine gate cuts only near-silence, late shallow vibrato, brightness 0.2. Register lowered from the shipped violin (55-100) to 43-62: the score plays 43-57, a low thread under hum and piano, deliberately below the 1.4-6.8 kHz chorus band. Written durations ~10-11.5s; the control curve assumes that span \u00e2\u20ac\u201d shorter notes must keep the release inside the buffer (scale the curve, never truncate to the gate). v06 measured fix (render attempt3, stem.dropout 100ms holes -88.2dBFS at bow joins): release moved from 10.0s to 10.9s (hold to 9.8s) because the written 11s notes outlived the curve and died ~1s before the next onset; stem-local RMS showed joins at/below -75dB for 2.5s. Curve span now matches the 11s writing; the final 6s note (53+6) is written inside the piece fade and truncated by the engine gate under master fade_out. Measured fix 2 (attempt5 stem.edge 865ms + stem.dead 33.3dB in morning_settles): the score final note now ends at 59.0s where the decaying curve is already ~-35dB (60dB below stem peak) so edge/dead read it as missing; shape tapers quickly at the very end [10.3 hold, 10.85 -60] so 10.5s notes sound until written end. Shortfall was structural, not level. Measured fix 3 (attempts5-8): rendered bow stem spans 41.06s for a 17-59s written span \u2014 the humanizer shortens notes (~0.9x), so curve points beyond ~9.9s never sound; keep [9.8 hold,10.9 -60] (dropout PASS in attempt4) and write note lengths the curve can serve.",
+  "sources": [
+    "references/data/presets/instruments/violin.json (shipped bowed physics: Wolfe 'The bowed string' https://phys.unsw.edu.au/jw/Bows.html; Fletcher & Rossing 1998 ~6dB/oct fall, 1-2 kHz dip, ~3 kHz bridge peak; Serafin & Smith CCRMA; Potter/Applebaum/Rolland vibrato 5-7.5 Hz) \u00e2\u20ac\u201d copied and retuned low/organic",
+    "projects/amazon_dawn_ambience/presets/instruments/dawn_strings.json (v02 retune: bow -36dB, vibrato 4.8Hz/12c, brightness 0.2) \u00e2\u20ac\u201d starting values reused",
+    "User 2026-12-13: invented instruments made organic, no SFZ; smooth flowing ethereal blend"
+  ],
+  "spatial": {
+    "azimuth": -20.0,
+    "elevation": 6.0,
+    "distance": 8.0,
+    "binaural": true,
+    "trajectory": {
+      "start_azimuth": -35.0,
+      "end_azimuth": 20.0,
+      "start_elevation": 4.0,
+      "end_elevation": 14.0,
+      "start_distance": 9.0,
+      "end_distance": 6.0,
+      "doppler": false,
+      "note": "v06 gentle counter-drift against the flute (~55deg over the stem). Doppler OFF for sustained bowed pitch. STARTING VALUE design choice."
+    }
+  },
+  "registers": [
+    {
+      "from": 43,
+      "to": 45,
+      "why": "v06 measured (attempts 9-10, stem.edge trailing 150->110ms): the final-note register release must land before its written end; curve ends -60dB at 5.6s so a 5.8s written note is already silent-but-for-gate at its end line. Short-final-note shape for the low closing pitch only.",
+      "voices": {
+        "string": {
+          "control": {
+            "gain_db": [
+              {
+                "kind": "curve",
+                "points": [
+                  [
+                    0.0,
+                    -60.0
+                  ],
+                  [
+                    0.8,
+                    -14.0
+                  ],
+                  [
+                    1.8,
+                    -2.0
+                  ],
+                  [
+                    2.6,
+                    0.0
+                  ],
+                  [
+                    5.2,
+                    0.0
+                  ],
+                  [
+                    5.6,
+                    -60.0
+                  ]
+                ]
+              }
+            ]
+          }
+        },
+        "bow": {
+          "control": {
+            "gain_db": [
+              {
+                "kind": "curve",
+                "points": [
+                  [
+                    0.0,
+                    -60.0
+                  ],
+                  [
+                    0.8,
+                    -14.0
+                  ],
+                  [
+                    1.8,
+                    -2.0
+                  ],
+                  [
+                    2.6,
+                    0.0
+                  ],
+                  [
+                    5.2,
+                    0.0
+                  ],
+                  [
+                    5.6,
+                    -60.0
+                  ]
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

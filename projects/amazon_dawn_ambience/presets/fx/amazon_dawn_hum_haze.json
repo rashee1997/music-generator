@@ -1,0 +1,11 @@
+{
+  "name": "amazon_dawn_hum_haze",
+  "character": "HUM HAZE for v06 dawn_hum_voices (all sections the hum sings): a warm medium tail (decay 2.2s, predelay 30ms, damp 3000Hz, wet -14dB) + tilt -0.6dB @ 2.4kHz so the closed-mouth hums sit back in the clearing haze above the stream, one corrective law for the stem. Times follow the hum phrase plan (entries from ~8s); the vocal preset already carries its own reverb send 0.5 \u2014 this chain is the stem treatment, the preset send is the space.",
+  "provenance": "Authored for v06 2026-12-13. Effect ranges from references/data/presets/fx/effects.json; tail direction retuned from amazon_dawn_room_settle for a vocal stem. NOT a shipped chain verbatim.",
+  "chain": [
+    {"type": "reverb", "decay_s": 2.2, "predelay_ms": 30.0, "damp_hz": 3000.0, "wet_db": -14.0},
+    {"type": "tilt_eq", "tilt_db": -0.6, "pivot_hz": 2400.0}
+  ],
+  "relative": true,
+  "intent": ["hum stem seated in dawn haze: one warm tail, one gentle dark tilt"]
+}
