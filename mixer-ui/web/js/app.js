@@ -41,6 +41,7 @@ import { installCommands } from './wiring/commands.js';
 
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
+import { createPanels } from './panels.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
@@ -619,6 +620,7 @@ function openSpatialQuickEdit(t, at) {
 function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); updateFocus(); }
 function select(t) {
   st.selected = t ? t.name : null;
+  const sn = $('stripname'); if (sn) sn.textContent = t ? `· ${t.name}` : '· Master';
   stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
   if (stagefs) stagefs.sync();
   if (t && editor) { editor.setTrack(t, notesBeats(t)); $('edname').textContent = `· ${t.name}${t.audio ? ' (clips)' : ''}`; }
@@ -1020,8 +1022,10 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
+let panels = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
+  if (panels) panels.sync();
   $('filmbtn').classList.toggle('on', !!v.film);
 });
 const view = ws.view;
@@ -1040,6 +1044,7 @@ function showDock(tab) {
   if (fxPanel) { if (tab === 'fx' && st.S) fxPanel.show(); else fxPanel.hide(); }
   if (tab === 'picture' && lanes) requestAnimationFrame(() => lanes.draw());
   if (tab === 'spotting' && spotting) requestAnimationFrame(() => spotting.draw());
+  if (panels) panels.sync();
 }
 
 // ------------------------------------------------------------------------------------------------ a recorded part
@@ -1475,7 +1480,8 @@ async function main() {
     onSaved: (name) => openProjectQuiet(name),
   });
   document.querySelectorAll('.dock-tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => showDock(b.dataset.tab)));
-  layout(); showDock(view.tab || 'editor');
+  layout(); if (view.dock) showDock(view.tab || 'editor'); else ws.setTab(view.tab || 'editor');
+  panels = createPanels({ ws, showDock }); panels.sync(); fitBar();
   $('tbpmcell').addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') editBpm(); });
   $('tmetercell').addEventListener('click', () => openCurvesModal());
   $('tkeycell').addEventListener('click', editScoreKey);
@@ -1623,6 +1629,7 @@ async function main() {
     if (studio && studio.isOpen()) return;                   // the studio has its own keys (studio.js)
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (ws.key(e)) return;
+    if (panels && panels.key(e)) return;
     if (e.key === 'Escape' && shell.closeMenus()) return;
     if (e.key === 'Escape' && stagefs && stagefs.isOpen()) { stagefs.toggle(false); return; }
     const t = st.S && st.S.tracks.find((x) => x.name === st.selected);

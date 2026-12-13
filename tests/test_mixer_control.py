@@ -108,6 +108,14 @@ class Page(unittest.TestCase):
         self.assertEqual(r['bridge']['seek']['result']['beat'], 4)
         self.assertFalse(r['bridge']['refused']['ok'])
 
+    def test_panels_open_on_call(self):
+        r = self.boot('tests/js/checks_panels.mjs')['results']
+        self.assertEqual(len(r['toggles']), 6)
+        self.assertGreaterEqual(r['closes'], 4)
+        self.assertEqual(r['afterMixer'], dict(dock=True, tab='mixer'))
+        self.assertFalse(r['afterSameTab'])         # the open tab clicked again closes the bottom panel
+        self.assertFalse(r['afterClose'])
+
 
 if __name__ == '__main__':
     unittest.main()

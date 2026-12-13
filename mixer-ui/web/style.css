@@ -1092,3 +1092,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   .tl-tools button, .tl-tools select { height: 32px; }
   .splitter { display: none; }
 }
+
+/* view toggles and panel close buttons (panels.js) */
+.viewbtns button { font-size: var(--fs-sm); padding: 1px 9px; color: var(--sub); }
+.viewbtns button.on { color: var(--text); background: var(--sel); border-color: var(--line2); box-shadow: inset 0 -2px 0 var(--accent); }
+.ovf .viewbtns { flex-basis: 100%; }
+.pclose { flex: none; margin-left: 4px; min-height: 0; height: 20px; width: 22px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 15px; line-height: 18px; text-transform: none; }
+.pclose:hover:not(:disabled) { background: var(--panel3); color: var(--text); border: 0; }
+.dock-tabs .pclose { margin-left: 2px; align-self: center; }
+#strip > .panelhead { flex: none; }
+#stripname { text-transform: none; letter-spacing: 0; font-weight: 500; }
