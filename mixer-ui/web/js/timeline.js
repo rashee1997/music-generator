@@ -793,7 +793,7 @@ export function createTimeline(wrap, cb) {
     if (!name) return;
     markStore.add(Math.max(0, t), name); draw();
   }
-  function draw(fromScroll) { drawTop(); drawLanes(); drawBot(); drawMini(); if (!fromScroll) syncH(); updatePlayhead(); }
+  function draw(fromScroll) { drawTop(); drawLanes(); drawBot(); drawMini(); if (!fromScroll) syncH(); updatePlayhead(); cb.onView && cb.onView(view, gutW()); }
   function layout() { headLayout(); refreshRows(); draw(); }
 
   // ------------------------------------------------------------------ interaction
