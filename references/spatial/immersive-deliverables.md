@@ -122,15 +122,30 @@ Dolby Atmos Music delivery figures. The engine writes and measures an ADM file a
 `delivery.conform`; it does not encode Dolby Atmos, does not write a DAMF master and is not vendor-certified. The
 loudness row measures the engine's own stereo fold, and says so.
 
-**`iamf` target.** The engine writes its ADM BW64 file and calls the external AOMedia `iamf-tools` encoder
-(`IAMF_ENCODER`, or `iamf-tools-encoder` / `encoder_main` on PATH) to write the `.iamf` stream. Nothing is vendored: if
-the encoder is absent the render raises an error naming the tool and writes no file, rather than falling back silently.
-The delivered file is checked as an ISO-BMFF/IAMF container (`iamf.container`) and its render report is checked for the
-same loudness/conform figures; it is not decoded with libiamf and not profile-validated here. Both targets are listed in
-`render_targets` and can be named in `output_targets` like any other format.
+**`iamf` target.** The engine renders and masters the 7.1.4 bed the target names (`"bed": "immersive_7_1_4"`) and
+the external AOMedia `iamf-tools` encoder writes it as one stream with four scalable layers: stereo, 3.1.2, 7.1.2 and
+7.1.4 (`"layers"`). A player takes the largest layer its speakers can use, so the phone and the 7.1.4 room play the same
+file, and every lower layer is the encoder's own downmix of the one master (demixing mode 1), never a second mix. The
+engine writes the bed as a 24-bit WAV and a textproto (`scripts/spatial_engine/iamf.py`) and runs `encoder_main` on the
+pair. It does not hand the encoder its ADM file: the encoder's ADM input expects a RIFF header and refuses BW64.
+
+The encoder measures every layer (BS.1770-4 integrated loudness and true peak) and stores the figures in the stream.
+`probe_main` reads them back into the render report (`layers`); if any layer is over the -1.0 dBTP ceiling, usually the
+stereo layer, where the downmix sums the room, the bed is turned down by the overshoot and encoded again, once
+(`layer_trim_db`). `decoder_main` then decodes the stream twice: the 7.1.4 layer must give back the bed within 8 steps
+of 24 bits (LPCM; the demixed channels round), and the stereo layer must measure within 0.5 LU of its declared
+loudness. `iamf.layers` fails a layer over the ceiling or a failed decode. No anchored loudness is written: IAMF's
+anchors are unknown, dialogue and album, and a musical lead is none of them.
+
+Nothing is vendored. Build iamf-tools and set `IAMF_ENCODER` to its `encoder_main` (or have `iamf-tools-encoder` /
+`encoder_main` on PATH); `probe_main` and `decoder_main` are found next to it, or through `IAMF_PROBE` and
+`IAMF_DECODER`. Without the encoder the render raises an error naming the tool and writes no file; without the probe or
+the decoder the report says what was not checked and `iamf.layers` warns. The stream itself is checked by
+`iamf.container` (an IA sequence header, or an ISO-BMFF box); it is not profile-validated here. Both targets are listed
+in `render_targets` and can be named in `output_targets` like any other format.
 
 **Loudness range and the lead anchor.** The `loudnessMetadata` block also carries `loudnessRange` (EBU Tech 3342 on the
-same stereo fold), and the validator rejects a negative one. The ADM and IAMF render reports add the lead anchor: the
+same stereo fold), and the validator rejects a negative one. The ADM render report adds the lead anchor: the
 focus roles present (`anchor_roles`), the loudness of a fold of those objects alone (`anchor_lufs`) and its distance from
 the programme (`anchor_ratio_lu`), the figure the `loud.anchor_ratio` row checks on the stereo master. It stays in the
 report, not in `dialogueLoudness`, because a sung or played lead is not dialogue.

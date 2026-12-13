@@ -254,6 +254,7 @@
       "max_itd_us": 100.0
     },
     "iamf.container": {},
+    "iamf.layers": {},
     "imm.band": {
       "min_hf_frac": 0.003
     },

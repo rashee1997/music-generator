@@ -133,7 +133,8 @@ COVERAGE['emotion.arc_valence'] = (A, 'the rendered sections against the directi
 COVERAGE['expr.agogic_coupling'] = (A, 'the humanized events of the rendered figure lines')
 for _name in ('channel.bars', 'channel.virtual'):
     COVERAGE[_name] = (A, 'the delivered channels of the render, bar by bar or through a virtual speaker')
-for _name in ('delivery.conform', 'delivery.loudness_ceiling', 'delivery.standard', 'iamf.container'):
+for _name in ('delivery.conform', 'delivery.loudness_ceiling', 'delivery.standard', 'iamf.container',
+              'iamf.layers'):
     COVERAGE[_name] = (A, 'the delivered file measured against its format or standard')
 for _name in ('imm.decode_uniformity', 'masking.excess', 'master.micro_dynamics', 'master.mono_bands'):
     COVERAGE[_name] = (A, 'the rendered master and its decodes')

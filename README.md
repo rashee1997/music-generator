@@ -55,7 +55,7 @@ One ambisonic mix, judged once, delivered in every channel count. No format is a
 | `ambix` | 36 (order 5) | the field itself, ACN order, SN3D (Nachbar et al. 2011) | `delivery.true_peak` |
 | `adm_bw64` | one per object | Audio Definition Model in BW64 (ITU-R BS.2076-3, BS.2088-1) with `loudnessMetadata` | `adm.*` |
 | `atmos_music` | one per object | the same ADM file against the public music delivery figures: 48 kHz/24-bit, -18 LKFS ceiling, -1 dBTP, 50 ms conform | `delivery.loudness_ceiling`, `delivery.conform` |
-| `iamf` | one per object | the ADM file through the external AOMedia iamf-tools encoder; absent encoder is an error, never a fallback | `iamf.container` |
+| `iamf` | 12 in one stream | the 7.1.4 bed as one IAMF stream with stereo, 3.1.2, 7.1.2 and 7.1.4 layers, through the external AOMedia iamf-tools encoder and decoded back; absent encoder is an error, never a fallback | `iamf.container`, `iamf.layers` |
 
 List `stereo` first: the `fold.*` rows compare every other format with it. A format that fails its rows stays in `out/_draft_master_<format>.wav`. Every certified stereo master is kept as `out/master_vNN.wav`.
 

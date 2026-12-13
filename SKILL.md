@@ -216,7 +216,7 @@ A score names what it wants built; the engine builds only that, never every form
 | `stereo_48k` | 2 | the stereo master at 48 kHz (`"rate_hz"` works on any target) | -1.5 dBTP |
 | `stereo_mobile`, `stereo_night` | 2 | copies of the stereo master with the loudness range held to 9 LU (phone, plus harmonic bass) or 6 LU (night) | -1.5 dBTP |
 | `stereo_xtc` | 2 | the stereo master with crosstalk cancelled for one seat at a +-30 deg speaker pair; never a default | -1.5 dBTP |
-| `iamf` | from the ADM | the ADM objects encoded by the external AOMedia iamf-tools encoder (`IAMF_ENCODER`) | -1.0 dBTP |
+| `iamf` | 12, in four layers | the 7.1.4 bed as one stream with stereo, 3.1.2, 7.1.2 and 7.1.4 layers, each kept under the ceiling (external AOMedia iamf-tools, `IAMF_ENCODER`) | -1.0 dBTP |
 
 A part's object settings (`spatial.object`: importance, size, diffuse, divergence), the stereo height and size cues
 (mix preset `stereo_cues`) and the dip before a planned hit (mix preset `impact`) are off or empty until a preset sets
@@ -225,7 +225,7 @@ them; what each does and what measures it is in `references/spatial/immersive-sp
 
 Every number lives in `references/data/presets/outputs/` (format) and `references/data/presets/layouts/` (speaker
 positions, crossover, fold-down), loaded through `presets.py`, so a project can add its own format with two JSON files.
-Every shipped target names a renderer the engine has (`mix_master`, `spatial`, `binaural`, `hoa`, `adm`, `mono`). List `stereo` first: the `fold.mono` and `fold.timbre` rows compare each extra format with it (`references/spatial/immersive-deliverables.md`). A project's own target with
+Every shipped target names a renderer the engine has (`mix_master`, `spatial`, `binaural`, `hoa`, `adm`, `adm_speakers`, `iamf`, `mono`). List `stereo` first: the `fold.mono` and `fold.timbre` rows compare each extra format with it (`references/spatial/immersive-deliverables.md`). A project's own target with
 `"renderer": null` is described but cannot be built: naming it blocks the render (no silent downgrade), and `"all"`
 reports it as skipped. When neither the user nor the score names a format, the default is `["stereo", "immersive_7_1"]`: the certified two-channel master and an 8-channel deliverable. Render only what was asked: `--only stereo`, or `--only stereo,immersive_7_1_4` (`--targets` is the same flag); the CLI overrides the score. `all` builds every format and takes a long time (the order-5 AmbiX and the ADM objects are the slowest), so use it only when asked. A loudspeaker format asked for alone is certified on its own channels: `--only immersive_7_1_2` renders and judges the 10-channel file, with loudness read on the basis the master was levelled on, `master.dc` on the programme channels only (never the sub channel), and the peak of its two-channel fold reported INFO because `delivery.true_peak` certifies every channel against the format's own ceiling. A genuinely clipped channel still fails.
 

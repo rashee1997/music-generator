@@ -1,7 +1,7 @@
 {
   "name": "iamf",
-  "character": "An IAMF (AOMedia Immersive Audio Model and Formats) deliverable: the engine builds its ADM BW64 file and hands it to the external AOMedia iamf-tools encoder, which writes the .iamf stream. The encoder is not vendored: build iamf-tools and point IAMF_ENCODER at its encoder_main, or put it on PATH. Selecting this target without the encoder is an error that names that fix, never a silent fallback. The file is checked structurally here; it is not decoded with libiamf or profile-validated.",
-  "label": "IAMF (external iamf-tools encoder)",
+  "character": "An IAMF (AOMedia Immersive Audio Model and Formats) deliverable: the engine renders and masters the 7.1.4 bed named by `bed`, then the external AOMedia iamf-tools encoder writes it as one stream with four scalable layers (stereo, 3.1.2, 7.1.2, 7.1.4), so every player takes the largest layer its speakers can use. The encoder measures each layer's loudness and true peak and stores them in the stream; if a layer passes the ceiling the bed is turned down once and encoded again. The stream is then decoded: the 7.1.4 layer must give back the bed and the stereo layer must match its declared loudness. The encoder is not vendored: build iamf-tools and point IAMF_ENCODER at its encoder_main (probe_main and decoder_main are found next to it). Selecting this target without the encoder is an error that names that fix, never a silent fallback.",
+  "label": "IAMF scalable stream (external iamf-tools encoder)",
   "order": 10,
   "aliases": [
     "iamf_audio"
@@ -13,10 +13,17 @@
   "true_peak_dbtp": -1.0,
   "rate_hz": 48000,
   "layout": null,
+  "bed": "immersive_7_1_4",
+  "layers": [
+    "stereo",
+    "3.1.2",
+    "7.1.2",
+    "7.1.4"
+  ],
   "conform_max_ms": 50.0,
   "sources": [
-    "AOMedia, Immersive Audio Model and Formats (IAMF) v2.0.0, approved as an AOM Final Deliverable on 2026-08-24",
-    "AOMedia iamf-tools, encoder_main: the ADM BWF input path (--adm_filename), which the tool documents as experimental for some conversions; the WAV + textproto path is the controlled one",
-    "The engine writes the ADM file itself (BS.2076-3 / BS.2088-2), then calls the external encoder; the .iamf file is not decoded or profile-validated by this project"
+    "AOMedia, Immersive Audio Model and Formats (IAMF) v2.0.0, approved as an AOM Final Deliverable on 2026-08-24: scalable channel audio, demixing, per-layout loudness and true peak in the mix presentation",
+    "AOMedia iamf-tools, encoder_main with --user_metadata_filename and --input_wav_directory (the WAV + textproto path); probe_main for the stored per-layout loudness; decoder_main for the decode check",
+    "The ADM input path of encoder_main expects a RIFF header and refuses the BW64 file this engine writes, so the IAMF stream is made from the WAV bed, not from the ADM file"
   ]
 }

@@ -261,7 +261,8 @@ def delivery_sidecar_rows(wav_path, target_name, out):
 
 
 def iamf_rows(score, wav_path, out):
-    """An IAMF file exists and starts like an ISO-BMFF/IAMF stream. It was encoded outside this project."""
+    """An IAMF file exists and starts like an IAMF stream: a bare OBU stream (an IA sequence header, OBU type 31,
+    with the `iamf` code a few bytes in, which is what encoder_main writes) or one wrapped in ISO-BMFF (`ftyp`)."""
     import render_targets
     name = _selected_target(score, wav_path, 'iamf')
     try:
@@ -270,13 +271,46 @@ def iamf_rows(score, wav_path, out):
     except OSError as exc:
         _row(out, 'FAIL', 'iamf.container', f'{name}: cannot read the file ({exc})')
         return
-    ok = len(head) >= 12 and head[4:8] in (b'ftyp', b'iamf')
+    ok = len(head) >= 12 and (head[4:8] == b'ftyp' or (head[0] >> 3 == 31 and b'iamf' in head[1:8]))
     _row(out, 'FAIL' if not ok else 'PASS', 'iamf.container',
-         (f'{name}: the file does not start with an ISO-BMFF/IAMF box: it is not the encoded deliverable'
+         (f'{name}: the file does not start with an IAMF sequence header or an ISO-BMFF box: it is not the encoded deliverable'
           if not ok else
-          f'{name}: ISO-BMFF/IAMF container written by the external encoder; it was not decoded or '
-          f'profile-validated here'))
+          f'{name}: IAMF stream written by the external encoder; not profile-validated here'))
+    iamf_layer_rows(wav_path, name, render_targets.get(name) or {}, out)
     delivery_sidecar_rows(wav_path, name, out)
+
+
+def iamf_layer_rows(path, name, target, out):
+    """The scalable layers the render report read back from the stream: each under the true-peak ceiling (the
+    encoder's own BS.1770-4 figure), and the decode check passed. A report without layers is a warning: the probe
+    or the decoder was not found next to the encoder."""
+    import json
+    try:
+        with open(str(path) + '.iamf_report.json', encoding='utf-8') as fh:
+            report = json.load(fh)
+    except (OSError, ValueError):
+        report = {}
+    layers = report.get('layers')
+    if not layers:
+        _row(out, 'WARN', 'iamf.layers', f'{name}: no per-layer loudness was read back from the stream, so the '
+                                         f'layers were not checked')
+        return
+    ceiling = target.get('true_peak_dbtp')
+    peaks = {lay['layout']: (lay.get('true_peak_dbtp') if lay.get('true_peak_dbtp') is not None
+                             else lay.get('digital_peak_dbfs')) for lay in layers}
+    over = [f'{k} {v:+.1f} dBTP' for k, v in peaks.items() if ceiling is not None and v > float(ceiling) + 1e-6]
+    ok = report.get('iamf_validated')
+    figures = ', '.join(f'{lay["layout"]} {lay["integrated_lufs"]:.1f} LUFS' for lay in layers)
+    if over or ok is False:
+        _row(out, 'FAIL', 'iamf.layers', f'{name}: '
+             + '; '.join(([f'over the {float(ceiling):+.1f} dBTP ceiling: ' + ', '.join(over)] if over else [])
+                         + ([str(report.get('iamf_validation'))] if ok is False else [])))
+    elif ok is None:
+        _row(out, 'WARN', 'iamf.layers', f'{name}: {figures}; every layer under the ceiling, but the stream was not '
+                                         f'decoded ({report.get("iamf_validation")})')
+    else:
+        _row(out, 'PASS', 'iamf.layers', f'{name}: {figures}; every layer under the ceiling; '
+                                         f'{report.get("iamf_validation")}')
 
 
 def adm_rows(score, wav_path, out):
