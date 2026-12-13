@@ -348,7 +348,7 @@ export function createAmbienceDesigner(cb) {
     if (Rpx < 10) return;
     mapT = { cx, cy, Rpx };
     g.clearRect(0, 0, r.width, r.height);
-    g.strokeStyle = '#262c40'; g.fillStyle = '#5c6580'; g.font = '10px system-ui';
+    g.strokeStyle = '#2e3035'; g.fillStyle = '#5c6580'; g.font = '10px system-ui';
     for (const d of RINGS) { const rr = rad(d, Rpx); g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); g.fillText(`${d} m`, cx + 3, cy - rr - 2); }
     g.beginPath(); g.moveTo(cx, cy - Rpx); g.lineTo(cx, cy + Rpx); g.moveTo(cx - Rpx, cy); g.lineTo(cx + Rpx, cy); g.stroke();
     g.fillText('front', cx - 12, cy - Rpx - 5); g.fillText('L', cx - Rpx - 10, cy + 3); g.fillText('R', cx + Rpx + 4, cy + 3);
@@ -364,13 +364,13 @@ export function createAmbienceDesigner(cb) {
         const a = pl.az * Math.PI / 180, rr = rad(pl.d, Rpx), x = cx + Math.sin(a) * rr, y = cy - Math.cos(a) * rr;
         if (pl.field) { g.strokeStyle = col + '55'; g.lineWidth = 14; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); }
         dotAt(g, x, y, on ? 9 : 7, col, on);
-        g.fillStyle = '#e8ecf7'; g.fillText(`${n}${pl.el ? ` ↑${pl.el}°` : ''}`, x + 10, y + 3);
+        g.fillStyle = '#e4e6ea'; g.fillText(`${n}${pl.el ? ` ↑${pl.el}°` : ''}`, x + 10, y + 3);
       }
       g.globalAlpha = 1;
     });
-    g.fillStyle = '#e8ecf7'; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill();
+    g.fillStyle = '#e4e6ea'; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill();
   }
-  const dotAt = (g, x, y, r, c, ring) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = ring ? '#fff' : '#0b0d16'; g.lineWidth = 2; g.stroke(); };
+  const dotAt = (g, x, y, r, c, ring) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = ring ? '#fff' : '#141518'; g.lineWidth = 2; g.stroke(); };
   function bindMap() {
     mapCv.onpointerdown = (e) => {
       if (!mapT) return;

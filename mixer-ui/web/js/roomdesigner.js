@@ -335,7 +335,7 @@ export function createRoomDesigner(cb) {
     if (A && A.geometry) { g.strokeStyle = 'rgba(62,224,161,.5)'; g.setLineDash([3, 4]); g.lineWidth = 1; g.beginPath(); g.arc(X(p.lx), Y(p.ly), A.geometry.critical_m * s, 0, 7); g.stroke(); g.setLineDash([]); }
     g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(X(p.lx), Y(p.ly)); g.lineTo(X(p.sx), Y(p.sy)); g.stroke();
     dot(g, X(p.sx), Y(p.sy), 7, '#ff8a5b'); head(g, X(p.lx), Y(p.ly));
-    g.fillStyle = '#8790a8'; g.font = '11px system-ui';
+    g.fillStyle = '#969aa4'; g.font = '11px system-ui';
     g.fillText(`front (az 0°) · ${f1(W)} × ${f1(D)} m`, X(0), Y(D) - 8);
     g.fillText(`walls: ${m.walls || 'plaster'} · floor: ${m.floor || 'wood'}`, X(0), Y(0) + 16);
     handle(g, X(W), Y(D / 2)); handle(g, X(W / 2), Y(D));
@@ -362,18 +362,18 @@ export function createRoomDesigner(cb) {
     }
     g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(p.ly), Y(p.lz)); g.lineTo(X(p.sy), Y(p.sz)); g.stroke();
     dot(g, X(p.sy), Y(p.sz), 7, '#ff8a5b'); head(g, X(p.ly), Y(p.lz));
-    g.fillStyle = '#8790a8'; g.font = '11px system-ui';
+    g.fillStyle = '#969aa4'; g.font = '11px system-ui';
     g.fillText(`height ${f1(Hh)} m · ceiling: ${m.ceiling || 'plaster'} · ear at ${f1(p.lz, 2)} m`, X(0), Y(Hh) - 9);
     handle(g, X(D / 2), Y(Hh));
   }
   function noBox(cv) {
     const t = fit(cv, 1, 1, 0), g = t.g; g.clearRect(0, 0, t.W, t.H);
-    g.fillStyle = '#8790a8'; g.font = '12px system-ui'; g.textAlign = 'center';
+    g.fillStyle = '#969aa4'; g.font = '12px system-ui'; g.textAlign = 'center';
     g.fillText((P.room || {}).ir ? 'A measured room: its IR is the room (no box to draw)' : 'No geometry: give the room a box (right panel)', t.W / 2, t.H / 2); g.textAlign = 'start';
   }
-  const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#0b0d16'; g.lineWidth = 2; g.stroke(); };
-  const head = (g, x, y) => { dot(g, x, y, 8, '#e8ecf7'); g.fillStyle = '#0b0d16'; g.beginPath(); g.moveTo(x - 4, y - 5); g.lineTo(x + 4, y - 5); g.lineTo(x, y - 12); g.fill(); };
-  const handle = (g, x, y) => { g.fillStyle = '#6f7cff'; g.fillRect(x - 5, y - 5, 10, 10); };
+  const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#141518'; g.lineWidth = 2; g.stroke(); };
+  const head = (g, x, y) => { dot(g, x, y, 8, '#e4e6ea'); g.fillStyle = '#141518'; g.beginPath(); g.moveTo(x - 4, y - 5); g.lineTo(x + 4, y - 5); g.lineTo(x, y - 12); g.fill(); };
+  const handle = (g, x, y) => { g.fillStyle = '#4f8cff'; g.fillRect(x - 5, y - 5, 10, 10); };
   const hexA = (c, a) => (c.startsWith('#') && c.length === 7 ? `rgba(${parseInt(c.slice(1, 3), 16)},${parseInt(c.slice(3, 5), 16)},${parseInt(c.slice(5, 7), 16)},${a})` : 'rgba(0,0,0,0)');
 
   function bindDrag(cv, which) {
@@ -417,7 +417,7 @@ export function createRoomDesigner(cb) {
   // ---- charts
   function frame(cv) { const t = fit(cv, 1, 1, 0); t.g.clearRect(0, 0, t.W, t.H); return t; }
   function axes(g, L, T, R, B, yTicks, fmtY) {
-    g.strokeStyle = '#262c40'; g.fillStyle = '#8790a8'; g.font = '10px system-ui'; g.lineWidth = 1;
+    g.strokeStyle = '#2e3035'; g.fillStyle = '#969aa4'; g.font = '10px system-ui'; g.lineWidth = 1;
     for (const [v, y] of yTicks) { g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); g.fillText(fmtY(v), 2, y + 3); }
     g.beginPath(); g.moveTo(L, T); g.lineTo(L, B); g.lineTo(R, B); g.stroke();
   }
@@ -434,8 +434,8 @@ export function createRoomDesigner(cb) {
       axes(g, L, T, R, B, Array.from({ length: Math.floor(ymax / step) + 1 }, (_, i) => [i * step, Y(i * step)]), (v) => `${v}s`);
       bands.forEach((b, i) => {
         const x = L + i * bw;
-        if (g0) { g.fillStyle = 'rgba(111,124,255,.75)'; g.fillRect(x + bw * 0.2, Y(g0.eyring[i]), bw * 0.6, B - Y(g0.eyring[i])); }
-        g.fillStyle = '#8790a8'; g.fillText(b >= 1000 ? `${b / 1000}k` : String(b), x + bw / 2 - 8, t.H - 5);
+        if (g0) { g.fillStyle = 'rgba(79,140,255,.75)'; g.fillRect(x + bw * 0.2, Y(g0.eyring[i]), bw * 0.6, B - Y(g0.eyring[i])); }
+        g.fillStyle = '#969aa4'; g.fillText(b >= 1000 ? `${b / 1000}k` : String(b), x + bw / 2 - 8, t.H - 5);
         const m = ir && ir.t20_bands[i] && ir.t20_bands[i][1];
         if (m != null) dot(g, x + bw / 2, Y(m), 4, '#3ee0a1');
       });
@@ -447,7 +447,7 @@ export function createRoomDesigner(cb) {
       const pts = (ir && ir.edc) || [], tmax = Math.max(0.3, pts.length ? pts[pts.length - 1][0] : 1);
       const X = (s) => L + s / tmax * (R - L), Y = (d) => T + (-d / 70) * (B - T);
       axes(g, L, T, R, B, [0, -20, -40, -60].map((d) => [d, Y(d)]), (v) => `${v}`);
-      g.fillStyle = '#8790a8'; g.fillText(`${tmax.toFixed(1)} s`, R - 26, t.H - 3);
+      g.fillStyle = '#969aa4'; g.fillText(`${tmax.toFixed(1)} s`, R - 26, t.H - 3);
       g.strokeStyle = '#3ee0a1'; g.lineWidth = 2; g.beginPath(); pts.forEach(([s, d], i) => (i ? g.lineTo(X(s), Y(Math.max(-70, d))) : g.moveTo(X(s), Y(d)))); g.stroke();
       const d = (P.room || {}).rt60;
       if (d) { g.strokeStyle = '#ffb84d'; g.setLineDash([4, 4]); g.lineWidth = 1.5; const on = ir ? ir.onset_ms / 1000 : 0; g.beginPath(); g.moveTo(X(on), Y(0)); g.lineTo(X(Math.min(tmax, on + d * 70 / 60)), Y(Math.max(-70, -60 * Math.min(tmax - on, d * 70 / 60) / d))); g.stroke(); g.setLineDash([]); }
@@ -465,16 +465,16 @@ export function createRoomDesigner(cb) {
         g.strokeStyle = '#7aa2ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, B); g.lineTo(x, y); g.stroke();
       }
       if (g0) { g.strokeStyle = '#ffb84d'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(g0.mixing_ms), T); g.lineTo(X(g0.mixing_ms), B); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffb84d'; g.fillText('mixing time', X(g0.mixing_ms) + 3, T + 10); }
-      g.fillStyle = '#8790a8'; [0, 50, 100, 150, 200].forEach((ms) => g.fillText(`${ms}`, X(ms) - 6, t.H - 2));
+      g.fillStyle = '#969aa4'; [0, 50, 100, 150, 200].forEach((ms) => g.fillText(`${ms}`, X(ms) - 6, t.H - 2));
     }
     { // modes
       const t = frame(cModes), { g } = t, L = 10, R = t.W - 6, T = 8, B = t.H - 16;
       const ms = (g0 && g0.modes) || [], fmax = Math.max(40, Math.min(400, Math.max((g0 ? g0.schroeder_hz : 100) * 1.25, ...ms.map((m) => m.f + 5))));
       const X = (f) => L + f / fmax * (R - L);
-      g.strokeStyle = '#262c40'; g.beginPath(); g.moveTo(L, B); g.lineTo(R, B); g.stroke();
+      g.strokeStyle = '#2e3035'; g.beginPath(); g.moveTo(L, B); g.lineTo(R, B); g.stroke();
       for (const m of ms) { g.strokeStyle = MODE_COLOR[m.type]; g.lineWidth = m.type === 'axial' ? 2.5 : 1.5; const hh = m.type === 'axial' ? 1 : m.type === 'tangential' ? 0.7 : 0.45; g.beginPath(); g.moveTo(X(m.f), B); g.lineTo(X(m.f), B - hh * (B - T)); g.stroke(); }
       if (g0) { g.strokeStyle = '#ffb84d'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(g0.schroeder_hz), T); g.lineTo(X(g0.schroeder_hz), B); g.stroke(); g.setLineDash([]); }
-      g.fillStyle = '#8790a8'; g.font = '10px system-ui';
+      g.fillStyle = '#969aa4'; g.font = '10px system-ui';
       const step = fmax > 200 ? 50 : fmax > 80 ? 20 : 10; for (let f = 0; f <= fmax; f += step) g.fillText(`${f}`, X(f) - 6, t.H - 3);
       g.fillText(`${ms.filter((m) => m.type === 'axial').length} axial · ${ms.filter((m) => m.type === 'tangential').length} tangential · ${ms.filter((m) => m.type === 'oblique').length} oblique`, L + 4, T + 8);
     }
@@ -506,8 +506,8 @@ export function createRoomDesigner(cb) {
       bands.forEach((b, i) => {
         const x = L + i * bw;
         if (g0.traced[i] != null) { g.fillStyle = BAND_COL[i % BAND_COL.length]; g.globalAlpha = 0.8; g.fillRect(x + bw * 0.2, Y(g0.traced[i]), bw * 0.6, B - Y(g0.traced[i])); g.globalAlpha = 1; }
-        if (g0.eyring[i] != null) { g.strokeStyle = '#e8ecf7'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + bw * 0.12, Y(g0.eyring[i])); g.lineTo(x + bw * 0.88, Y(g0.eyring[i])); g.stroke(); }
-        g.fillStyle = '#8790a8'; g.font = '10px system-ui'; g.fillText(kHz(b), x + bw / 2 - 7, t.H - 5);
+        if (g0.eyring[i] != null) { g.strokeStyle = '#e4e6ea'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + bw * 0.12, Y(g0.eyring[i])); g.lineTo(x + bw * 0.88, Y(g0.eyring[i])); g.stroke(); }
+        g.fillStyle = '#969aa4'; g.font = '10px system-ui'; g.fillText(kHz(b), x + bw / 2 - 7, t.H - 5);
         const m = ir && (ir.t20_bands.find((q) => q[0] === b) || [])[1];
         if (m != null) dot(g, x + bw / 2, Y(m), 4, '#3ee0a1');
       });
@@ -520,7 +520,7 @@ export function createRoomDesigner(cb) {
       const tmax = Math.max(0.3, ...curves.map((c) => c.length * dt), irPts.length ? irPts[irPts.length - 1][0] : 0);
       const X = (s2) => L + s2 / tmax * (R - L), Y = (d) => T + (Math.min(70, -d) / 70) * (B - T);
       axes(g, L, T, R, B, [0, -20, -40, -60].map((d) => [d, Y(d)]), (v) => `${v}`);
-      g.fillStyle = '#8790a8'; g.fillText(`${tmax.toFixed(1)} s`, R - 26, t.H - 3);
+      g.fillStyle = '#969aa4'; g.fillText(`${tmax.toFixed(1)} s`, R - 26, t.H - 3);
       curves.forEach((c, b) => {
         g.strokeStyle = BAND_COL[b % BAND_COL.length]; g.lineWidth = 1.4; g.beginPath();
         c.forEach((d, i) => { if (d == null) return; const x = X(i * dt), y = Y(Math.max(-70, d)); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
@@ -538,7 +538,7 @@ export function createRoomDesigner(cb) {
       const on = ir ? ir.onset_ms : 0;
       for (const tp of Array.isArray(g0.taps) ? g0.taps : []) { const x = X(on + tp.delay_ms), y = mid2 + 4 + Math.min(1, -tp.level_db / 30) * (B - mid2 - 6); g.strokeStyle = '#7aa2ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, B); g.lineTo(x, y); g.stroke(); }
       g.strokeStyle = '#ffb84d'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(g0.mixing_ms), T); g.lineTo(X(g0.mixing_ms), B); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffb84d'; g.fillText('mixing time', X(g0.mixing_ms) + 3, T + 10);
-      g.fillStyle = '#8790a8'; [0, 50, 100, 150, 200].forEach((ms) => g.fillText(`${ms}`, X(ms) - 6, t.H - 2));
+      g.fillStyle = '#969aa4'; [0, 50, 100, 150, 200].forEach((ms) => g.fillText(`${ms}`, X(ms) - 6, t.H - 2));
     }
     const nm = (m) => (typeof m === 'string' ? m : m.name || (m.base ? `${m.base}*` : `custom ${m.kind}`));
     absBox.replaceChildren(h('table', { class: 'rd-tbl rr-ftbl' },
@@ -684,7 +684,7 @@ export function createRoomDesigner(cb) {
   function absorbSpark(coeffs) {
     if (!coeffs) return '';
     const c = h('canvas', { class: 'rd-spark', width: 56, height: 18, title: `absorption ${coeffs.join(', ')}` }), g = c.getContext('2d');
-    coeffs.forEach((v, i) => { g.fillStyle = '#6f7cff'; g.fillRect(i * 8, 18 - v * 18, 6, v * 18); });
+    coeffs.forEach((v, i) => { g.fillStyle = '#4f8cff'; g.fillRect(i * 8, 18 - v * 18, 6, v * 18); });
     return c;
   }
   function rawJson() {

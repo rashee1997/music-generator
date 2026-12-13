@@ -209,7 +209,7 @@ export function createPresetsView(cb) {
     if (cur.kind !== 'materials' || !Array.isArray(P.bands_hz) || !P.surfaces) return '';
     const W = 640, H = 170, c = h('canvas', { class: 'pz-chart', width: W, height: H });
     const g = c.getContext('2d'), bands = P.bands_hz, names = Object.keys(P.surfaces);
-    g.strokeStyle = '#2a3150'; g.fillStyle = '#8a93b8'; g.font = '10px sans-serif';
+    g.strokeStyle = '#2e3238'; g.fillStyle = '#969aa4'; g.font = '10px sans-serif';
     for (let i = 0; i <= 4; i++) { const y = 10 + (H - 30) * i / 4; g.beginPath(); g.moveTo(30, y); g.lineTo(W - 8, y); g.stroke(); g.fillText((1 - i / 4).toFixed(2), 2, y + 3); }
     bands.forEach((b, i) => g.fillText(b >= 1000 ? `${b / 1000}k` : b, 30 + i * (W - 50) / Math.max(1, bands.length - 1) - 6, H - 6));
     names.forEach((n, j) => {
@@ -268,14 +268,14 @@ export function createPresetsView(cb) {
   function wave() {
     const W = 300, H = 70, c = h('canvas', { class: 'pz-wave', width: W, height: H });
     const g = c.getContext('2d');
-    g.fillStyle = '#121729'; g.fillRect(0, 0, W, H);
-    if (!lastBuf) { g.fillStyle = '#5b6488'; g.font = '11px sans-serif'; g.fillText(busy ? 'rendering…' : 'not rendered yet', 10, H / 2 + 4); return c; }
+    g.fillStyle = '#141518'; g.fillRect(0, 0, W, H);
+    if (!lastBuf) { g.fillStyle = '#6b6f78'; g.font = '11px sans-serif'; g.fillText(busy ? 'rendering…' : 'not rendered yet', 10, H / 2 + 4); return c; }
     const d = lastBuf.getChannelData(0), step = Math.max(1, Math.floor(d.length / W)), env = new Float32Array(W);
     for (let x = 0; x < W; x++) { let mx = 0; for (let i = x * step; i < Math.min(d.length, (x + 1) * step); i++) mx = Math.max(mx, Math.abs(d[i])); env[x] = mx; }
     const peak = Math.max(1e-6, ...env);                      // drawn to its own peak; the peak is written in dBFS
     g.fillStyle = busy ? '#3d4670' : '#7aa2ff';
     env.forEach((mx, x) => { const y = Math.max(1, mx / peak * (H - 8)); g.fillRect(x, (H - y) / 2, 1, y); });
-    g.fillStyle = '#8a93b8'; g.font = '10px sans-serif';
+    g.fillStyle = '#969aa4'; g.font = '10px sans-serif';
     g.fillText(`${lastBuf.duration.toFixed(1)} s · peak ${(20 * Math.log10(peak)).toFixed(1)} dBFS`, 6, H - 4);
     return c;
   }

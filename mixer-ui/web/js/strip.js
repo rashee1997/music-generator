@@ -306,8 +306,8 @@ function toneSection(o) {
   function draw() {
     const k = window.devicePixelRatio || 1, W = cv.width = cv.clientWidth * k, H = cv.height = 140 * k, g = cv.getContext('2d');
     const Y = (db) => H / 2 - db / GMAX * (H / 2 - 6 * k);
-    g.fillStyle = '#0e1220'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#262c40'; g.fillStyle = '#5d6683'; g.font = `${9 * k}px system-ui`;
+    g.fillStyle = '#141518'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#2e3035'; g.fillStyle = '#5d6683'; g.font = `${9 * k}px system-ui`;
     for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) { const x = fx(f) * W; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.fillText(f >= 1000 ? `${f / 1000}k` : f, x + 2, H - 3); }
     for (const [name, lo, hi] of [['body', 80, 250], ['mud', 250, 500], ['voice', 1000, 2000], ['presence', 2000, 4000], ['air', 8000, 16000]]) g.fillText(name, fx(Math.sqrt(lo * hi)) * W - 10 * k, 10 * k);
     g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(W, Y(0)); g.stroke();

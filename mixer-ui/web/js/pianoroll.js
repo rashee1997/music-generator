@@ -375,7 +375,7 @@ export function createPianoRoll(el, cb) {
     if (!w || !hh) return;
     if (cv.width !== Math.round(w * k) || cv.height !== Math.round(hh * k)) { cv.width = Math.round(w * k); cv.height = Math.round(hh * k); }
     const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
-    g.fillStyle = '#0d1120'; g.fillRect(0, 0, w, hh);
+    g.fillStyle = '#141518'; g.fillRect(0, 0, w, hh);
     empty.hidden = !!t;
     info.textContent = '';
     if (!t) return;
@@ -384,23 +384,23 @@ export function createPianoRoll(el, cb) {
     if (!clip) {
       for (let p = view.top; p > view.top - gh / view.rowH - 1 && p >= 0; p--) {
         const y = Y(p), black = [1, 3, 6, 8, 10].includes(p % 12), inScale = scale && scale.has(p % 12);
-        g.fillStyle = inScale ? (black ? '#151b30' : '#1a2138') : (black ? '#0f1324' : '#131829');
+        g.fillStyle = inScale ? (black ? '#1a1b1e' : '#222327') : (black ? '#141518' : '#1a1b1e');
         g.fillRect(KEY_W, y, w - KEY_W, view.rowH);
-        if (p % 12 === 0) { g.fillStyle = '#2a3150'; g.fillRect(KEY_W, y + view.rowH - 1, w - KEY_W, 1); }
+        if (p % 12 === 0) { g.fillStyle = '#2e3238'; g.fillRect(KEY_W, y + view.rowH - 1, w - KEY_W, 1); }
         // the keyboard
-        g.fillStyle = p === hoverPitch ? '#6f7cff' : black ? '#20263a' : '#cfd5e6'; g.fillRect(0, y, KEY_W - (black ? 16 : 2), view.rowH - 1);
+        g.fillStyle = p === hoverPitch ? '#4f8cff' : black ? '#20263a' : '#cfd5e6'; g.fillRect(0, y, KEY_W - (black ? 16 : 2), view.rowH - 1);
         if (p % 12 === 0 || view.rowH >= 12) {
-          g.fillStyle = black ? '#9aa3bd' : '#1a1f30'; g.font = `${Math.min(10, view.rowH - 2)}px system-ui`; g.textBaseline = 'middle';
+          g.fillStyle = black ? '#969aa4' : '#222327'; g.font = `${Math.min(10, view.rowH - 2)}px system-ui`; g.textBaseline = 'middle';
           if (p % 12 === 0 || view.rowH >= 14) g.fillText(pitchName(p), 3, y + view.rowH / 2);
         }
       }
     } else {
-      g.fillStyle = '#141a2c'; g.fillRect(KEY_W, RULER_H, w - KEY_W, gh);
-      g.fillStyle = '#9aa3bd'; g.font = '11px system-ui'; g.fillText('clips', 6, RULER_H + 14);
+      g.fillStyle = '#1a1b1e'; g.fillRect(KEY_W, RULER_H, w - KEY_W, gh);
+      g.fillStyle = '#969aa4'; g.font = '11px system-ui'; g.fillText('clips', 6, RULER_H + 14);
     }
     // bars and beats
     const s = view.b1 - view.b0, px = (w - KEY_W) / s;
-    g.fillStyle = '#121729'; g.fillRect(KEY_W, 0, w - KEY_W, RULER_H);
+    g.fillStyle = '#141518'; g.fillRect(KEY_W, 0, w - KEY_W, RULER_H);
     const stepB = snap === 'bar' ? null : (snap || 0.25);
     if (stepB && stepB * px >= 6) {
       g.fillStyle = 'rgba(255,255,255,0.035)';
@@ -428,27 +428,27 @@ export function createPianoRoll(el, cb) {
       const on = sel.has(i), a = 0.35 + 0.65 * n.v / 127;
       g.globalAlpha = clip ? 0.35 : a; g.fillStyle = on ? '#ffffff' : col;
       g.fillRect(Math.max(KEY_W, x0), y0 + 1, Math.max(2, x1 - Math.max(KEY_W, x0) - 1), ht - 2);
-      g.globalAlpha = 1; g.strokeStyle = on ? '#6f7cff' : 'rgba(0,0,0,0.45)'; g.lineWidth = on ? 2 : 1;
+      g.globalAlpha = 1; g.strokeStyle = on ? '#4f8cff' : 'rgba(0,0,0,0.45)'; g.lineWidth = on ? 2 : 1;
       g.strokeRect(Math.max(KEY_W, x0) + 0.5, y0 + 1.5, Math.max(2, x1 - Math.max(KEY_W, x0) - 2), ht - 3);
-      if (clip) { g.fillStyle = '#e8ecf7'; g.font = '11px system-ui'; g.fillText(`${t.name}${n.off ? ` +${n.off.toFixed(2)} s` : ''}`, Math.max(KEY_W, x0) + 4, y0 + 12); }
+      if (clip) { g.fillStyle = '#e4e6ea'; g.font = '11px system-ui'; g.fillText(`${t.name}${n.off ? ` +${n.off.toFixed(2)} s` : ''}`, Math.max(KEY_W, x0) + 4, y0 + 12); }
       else {
         if (n.art) { g.fillStyle = '#ffd166'; g.fillRect(Math.max(KEY_W, x0), y0 + 1, Math.max(2, x1 - Math.max(KEY_W, x0) - 1), 2); }
         if (x1 - x0 > 26 && ht >= 10) {
-          g.fillStyle = on ? '#1a1f30' : 'rgba(10,12,20,0.8)'; g.font = `${Math.min(10, ht - 2)}px system-ui`;
+          g.fillStyle = on ? '#222327' : 'rgba(10,12,20,0.8)'; g.font = `${Math.min(10, ht - 2)}px system-ui`;
           g.fillText(n.art ? `${pitchName(n.p)}·${n.art.slice(0, 4)}` : pitchName(n.p), x0 + 3, y0 + ht / 2);
         }
       }
     });
     // the rubber band
     if (drag && drag.kind === 'box') {
-      g.strokeStyle = '#6f7cff'; g.fillStyle = 'rgba(111,124,255,0.12)';
+      g.strokeStyle = '#4f8cff'; g.fillStyle = 'rgba(79,140,255,0.12)';
       const x = Math.min(drag.x0, drag.x1), y = Math.min(drag.y0, drag.y1);
       g.fillRect(x, y, Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0)); g.strokeRect(x + 0.5, y + 0.5, Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0));
     }
     // velocity / CC11 / bend (or clip gain)
     const vy = RULER_H + gh;
-    g.fillStyle = '#10142a'; g.fillRect(0, vy, w, VEL_H); g.fillStyle = '#262c40'; g.fillRect(0, vy, w, 1);
-    g.fillStyle = '#8790a8'; g.font = '10px system-ui'; g.fillText(clip ? 'Gain' : laneMode === 'cc11' ? 'CC11' : laneMode === 'bend' ? 'Bend ct' : 'Velocity', 6, vy + 14);
+    g.fillStyle = '#141518'; g.fillRect(0, vy, w, VEL_H); g.fillStyle = '#2e3035'; g.fillRect(0, vy, w, 1);
+    g.fillStyle = '#969aa4'; g.font = '10px system-ui'; g.fillText(clip ? 'Gain' : laneMode === 'cc11' ? 'CC11' : laneMode === 'bend' ? 'Bend ct' : 'Velocity', 6, vy + 14);
     g.fillStyle = '#59617d'; g.fillText(laneMode === 'vel' ? '⇧ line' : 'drag', 6, vy + 28);
     notes.forEach((n, i) => {
       const x = X(n.t); if (x < KEY_W || x > w) return;

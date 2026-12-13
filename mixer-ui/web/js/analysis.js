@@ -78,11 +78,11 @@ export function stats(buf) {
 }
 
 // waveform (top third) and spectrogram (log frequency, below) of `buf` into canvas `cv`; `color` for the waveform
-export function drawAudition(cv, buf, color = '#8f9bff') {
+export function drawAudition(cv, buf, color = '#4f8cff') {
   const k = devicePixelRatio || 1, W = Math.max(10, cv.clientWidth), H = Math.max(10, cv.clientHeight);
   cv.width = Math.round(W * k); cv.height = Math.round(H * k);
   const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
-  g.fillStyle = '#0b0e1a'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#141518'; g.fillRect(0, 0, W, H);
   if (!buf) return;
   const x = mono(buf), sr = buf.sampleRate, wh = Math.round(H * 0.3);
   g.fillStyle = color;

@@ -27,13 +27,13 @@ export function drawMeter(cv, m, vertical = true) {
   if (cv.width !== Math.round(w * k) || cv.height !== Math.round(hh * k)) { cv.width = Math.round(w * k); cv.height = Math.round(hh * k); }
   const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
   const L = vertical ? hh : w, f = (db) => Math.max(0, Math.min(1, (db - METER.floor_db) / -METER.floor_db));
-  g.fillStyle = '#0b0e1a'; g.fillRect(0, 0, w, hh);
+  g.fillStyle = '#141518'; g.fillRect(0, 0, w, hh);
   const r = f(m.rms) * L, pk = f(m.held) * L;
   const grad = vertical ? g.createLinearGradient(0, hh, 0, 0) : g.createLinearGradient(0, 0, w, 0);
   grad.addColorStop(0, '#2fbf86'); grad.addColorStop(0.75, '#3ee0a1'); grad.addColorStop(0.9, '#ffd23f'); grad.addColorStop(1, '#ff6b6b');
   g.fillStyle = grad;
   if (vertical) g.fillRect(0, hh - r, w, r); else g.fillRect(0, 0, r, hh);
-  g.fillStyle = m.held > METER.hot_db ? '#ff6b6b' : '#e8ecf7';
+  g.fillStyle = m.held > METER.hot_db ? '#ff6b6b' : '#e4e6ea';
   if (vertical) g.fillRect(0, hh - pk - 1, w, 2); else g.fillRect(pk - 1, 0, 2, hh);
   if (vertical) {                                     // a tick every 6 dB
     g.fillStyle = 'rgba(255,255,255,0.18)';

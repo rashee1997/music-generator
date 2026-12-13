@@ -49,7 +49,7 @@ const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', count
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
 const colorOf = (t) => (t.role === 'environment' || t.component)
   ? stemColor(t.component || t.name)                                     // ambience: generated per stem, any stem count
-  : (ROLE_COLOR[t.role] || '#c9d1e6');
+  : (ROLE_COLOR[t.role] || '#c8cbd2');
 const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg', 'library_profile', 'input_dryness'];
 
 const st = {

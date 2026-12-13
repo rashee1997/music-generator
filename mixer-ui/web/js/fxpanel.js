@@ -332,7 +332,7 @@ export function createFxPanel(el, cb) {
     const k = devicePixelRatio || 1, W = Math.max(10, wave.clientWidth), H = Math.max(10, wave.clientHeight);
     if (wave.width !== Math.round(W * k) || wave.height !== Math.round(H * k)) { wave.width = Math.round(W * k); wave.height = Math.round(H * k); }
     const g = wave.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
-    g.fillStyle = '#0d1020'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#141518'; g.fillRect(0, 0, W, H);
     const env = (b, color, alpha) => {
       if (!b) return;
       const d0 = b.getChannelData(0), d1 = b.getChannelData(Math.min(1, b.numberOfChannels - 1)), step = Math.max(1, Math.floor(b.length / W));
@@ -345,7 +345,7 @@ export function createFxPanel(el, cb) {
       g.globalAlpha = 1;
     };
     env(state.dry, '#6b7290', 0.9);
-    env(state.wet, (tr() && cb.colorOf(tr())) || '#6f7cff', 0.7);
+    env(state.wet, (tr() && cb.colorOf(tr())) || '#4f8cff', 0.7);
     if (!state.dry) { g.fillStyle = '#7d869f'; g.font = '11px system-ui'; g.fillText(`${fmt(state.seg && state.seg.a)} – ${fmt(state.seg && state.seg.b)}: press Preview`, 8, H / 2 + 4); }
     if (state.src && state.dry) { const x = pos() / state.dry.duration * W; g.fillStyle = '#fff'; g.fillRect(x, 0, 1, H); }
   }

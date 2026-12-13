@@ -68,7 +68,7 @@ export function polarDirections(dirs) {
     kids.push(sv('circle', { cx: x, cy: y, r: 3 + 9 * d.share / mx, class: `rr-dir${d.elevation > 15 ? ' up' : d.elevation < -15 ? ' down' : ''}` },
       sv('title', {}, `${d.azimuth}° az, ${d.elevation}° el: ${Math.round(d.share * 100)} % of the late energy`)));
   }
-  kids.push(sv('circle', { cx: c, cy: c, r: 4, fill: '#e8ecf7' }));
+  kids.push(sv('circle', { cx: c, cy: c, r: 4, fill: '#e4e6ea' }));
   return sv('svg', { class: 'rr-polar', viewBox: `0 0 ${S} ${S}` }, ...kids);
 }
 
@@ -93,7 +93,7 @@ export function view3d(o) {
     cv.width = r.width * dpr; cv.height = r.height * dpr;
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, r.width, r.height);
-    if (!st || !st.faces) { g.fillStyle = '#8790a8'; g.font = '12px system-ui'; g.fillText('working out the room…', 12, 20); return; }
+    if (!st || !st.faces) { g.fillStyle = '#969aa4'; g.font = '12px system-ui'; g.fillText('working out the room…', 12, 20); return; }
     const [lo, hi] = st.bounds;
     // coupled rooms sit beside the main one (+x), a gap apart: their place is not physical, only their size is
     const extra = [];
@@ -143,9 +143,9 @@ export function view3d(o) {
     }
     const Sx = P(st.source);
     g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(Sx[0], Sx[1]); g.stroke();
-    dot(g, Sx[0], Sx[1], 6, '#ff8a5b'); dot(g, L[0], L[1], 7, '#e8ecf7');
+    dot(g, Sx[0], Sx[1], 6, '#ff8a5b'); dot(g, L[0], L[1], 7, '#e4e6ea');
     // ear-height shadows on the floor, so the eye can place the two points
-    for (const [p, c] of [[st.listener, '#e8ecf7'], [st.source, '#ff8a5b']]) {
+    for (const [p, c] of [[st.listener, '#e4e6ea'], [st.source, '#ff8a5b']]) {
       const a = P(p), b = P([p[0], p[1], 0]); g.strokeStyle = c; g.globalAlpha = 0.35; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
     }
     for (const e of extra) {
@@ -155,7 +155,7 @@ export function view3d(o) {
     }
     proj = polys.filter((p) => !p.ghost);
   }
-  const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#0b0d16'; g.lineWidth = 2; g.stroke(); };
+  const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#141518'; g.lineWidth = 2; g.stroke(); };
   const inside = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi || 1e-9) + xi) c = !c; } return c; };
   cv.addEventListener('pointerdown', (e) => {
     e.preventDefault(); cv.setPointerCapture(e.pointerId);

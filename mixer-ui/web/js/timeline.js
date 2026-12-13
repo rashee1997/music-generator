@@ -228,7 +228,7 @@ export function createTimeline(wrap, cb) {
   function drawTop() {
     headLayout();                           // an edit can add an effect row or a hit: the head follows
     const w = W(), g = size(off, w, TOP_H);
-    g.fillStyle = '#0f1320'; g.fillRect(0, 0, w, TOP_H);
+    g.fillStyle = '#141518'; g.fillRect(0, 0, w, TOP_H);
     if (S) drawHead(g, w);
     const k = dpr(), split = (c, y, hh) => { const gc = size(c, w, hh); gc.drawImage(off, 0, Math.round(y * k), off.width, Math.round(hh * k), 0, 0, w, hh); };
     split(ruler, 0, RULER_H); split(top, RULER_H, TOP_H - RULER_H);
@@ -241,10 +241,10 @@ export function createTimeline(wrap, cb) {
     for (const b of grid.bars) {
       if (b.t < view.t0 - 1 || b.t > view.t1) continue;
       const x = X(b.t);
-      if ((b.n - 1) % every === 0) { g.fillStyle = '#8f99b5'; g.fillRect(x, 0, 1, 16); g.fillStyle = '#e8ecf7'; g.fillText(String(b.n), x + 3, 11); }
+      if ((b.n - 1) % every === 0) { g.fillStyle = '#969aa4'; g.fillRect(x, 0, 1, 16); g.fillStyle = '#e4e6ea'; g.fillText(String(b.n), x + 3, 11); }
       else if (px > 6) { g.fillStyle = '#4a5370'; g.fillRect(x, 8, 1, 8); }
     }
-    if (px > 30) { g.fillStyle = '#3a4258'; for (const t of grid.beats) if (t >= view.t0 && t <= view.t1) g.fillRect(X(t), 12, 1, 4); }
+    if (px > 30) { g.fillStyle = '#3a3d44'; for (const t of grid.beats) if (t >= view.t0 && t <= view.t1) g.fillRect(X(t), 12, 1, 4); }
     // time row
     g.fillStyle = '#7d88a6'; g.font = '10px system-ui';
     const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => X(s) - X(0) >= 46) || 300;
@@ -286,13 +286,13 @@ export function createTimeline(wrap, cb) {
       }
     }
     // loop region
-    const L = loop(); if (L) { const a = X(L.a), b = X(L.b); g.fillStyle = loopOnVal() ? 'rgba(111,124,255,0.18)' : 'rgba(111,124,255,0.08)'; g.fillRect(a, 0, Math.max(1, b - a), TOP_H); }
+    const L = loop(); if (L) { const a = X(L.a), b = X(L.b); g.fillStyle = loopOnVal() ? 'rgba(79,140,255,0.18)' : 'rgba(79,140,255,0.08)'; g.fillRect(a, 0, Math.max(1, b - a), TOP_H); }
     // structure
     const y0 = STRUCT_Y, yh = STRUCT_H;
     for (const s of S.sections || []) {
       const x0 = X(s.start_s), x1 = X(s.end_s ?? S.duration_s), e = s.energy ?? 0.5;
-      g.fillStyle = `rgba(111,124,255,${0.12 + 0.5 * e})`; g.fillRect(x0, y0, Math.max(1, x1 - x0 - 1), yh);
-      g.fillStyle = '#e8ecf7'; g.font = '11px system-ui'; g.fillText(s.name, x0 + 6, y0 + 13, Math.max(0, x1 - x0 - 8));
+      g.fillStyle = `rgba(79,140,255,${0.12 + 0.5 * e})`; g.fillRect(x0, y0, Math.max(1, x1 - x0 - 1), yh);
+      g.fillStyle = '#e4e6ea'; g.font = '11px system-ui'; g.fillText(s.name, x0 + 6, y0 + 13, Math.max(0, x1 - x0 - 8));
     }
     if ((S.dynamics || []).length) {
       g.strokeStyle = '#ffd166'; g.beginPath();
@@ -308,7 +308,7 @@ export function createTimeline(wrap, cb) {
         const shade = 0.15 + 0.55 * Math.min(1, (x.rt60 || 0) / rtMax);
         g.fillStyle = hoa ? `rgba(143,155,255,${shade})` : `rgba(120,120,140,${shade * 0.5})`;
         g.beginPath(); g.moveTo(a, ROOM_Y + ROOM_H); g.lineTo(a + f, ROOM_Y); g.lineTo(b, ROOM_Y); g.lineTo(b, ROOM_Y + ROOM_H); g.closePath(); g.fill();
-        g.fillStyle = '#e8ecf7'; g.font = '10px system-ui';
+        g.fillStyle = '#e4e6ea'; g.font = '10px system-ui';
         g.fillText(`${i === 0 ? 'Room: ' : ''}${x.label} · ${x.rt60 ?? '?'} s${x.geometry ? ` · ${x.geometry.width_m}×${x.geometry.depth_m} m` : ''}`, a + Math.max(6, f + 4), ROOM_Y + 12, Math.max(0, b - a - f - 8));
       });
     }
@@ -357,9 +357,9 @@ export function createTimeline(wrap, cb) {
     if (want !== TOP_H) { TOP_H = want; head.style.height = `${TOP_H - RULER_H}px`; }
   }
   function drawSfxLane(g, w) {
-    g.fillStyle = '#121729'; g.fillRect(0, SFX_Y, w, SFX_H);
+    g.fillStyle = '#141518'; g.fillRect(0, SFX_Y, w, SFX_H);
     const hits = sfxHits();
-    if (!hits.length) { g.fillStyle = '#5b6488'; g.font = '10px system-ui'; g.fillText('No sound effects: double-click here or ＋ SFX to place one', X(view.t0) + 6, SFX_Y + 14); return; }
+    if (!hits.length) { g.fillStyle = '#6b6f78'; g.font = '10px system-ui'; g.fillText('No sound effects: double-click here or ＋ SFX to place one', X(view.t0) + 6, SFX_Y + 14); return; }
     for (const x of hits) {
       if (x.s1 < view.t0 || x.s0 > view.t1) continue;
       const a = X(x.s0), b = Math.max(a + 6, X(x.s1)), on = esel && esel.name === x.t.name && esel.idx.has(x.i);
@@ -367,14 +367,14 @@ export function createTimeline(wrap, cb) {
       g.fillStyle = colorOf(x.t); g.fillRect(a, SFX_Y + 2, b - a, SFX_H - 4);
       g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(a, SFX_Y + 2, 2, SFX_H - 4);
       if (on) { g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.strokeRect(a + 0.5, SFX_Y + 2.5, b - a - 1, SFX_H - 5); g.lineWidth = 1; }
-      g.fillStyle = '#0d1019'; g.font = 'bold 10px system-ui'; g.fillText(x.label, a + 5, SFX_Y + 15, Math.max(0, b - a - 7));
+      g.fillStyle = '#141518'; g.font = 'bold 10px system-ui'; g.fillText(x.label, a + 5, SFX_Y + 15, Math.max(0, b - a - 7));
       g.globalAlpha = 1;
     }
   }
   function drawFxLane(g, w) {
-    g.fillStyle = '#121729'; g.fillRect(0, FX_Y, w, FX_H);
+    g.fillStyle = '#141518'; g.fillRect(0, FX_Y, w, FX_H);
     const spans = fxSpans();
-    if (!spans.length) { g.fillStyle = '#5b6488'; g.font = '10px system-ui'; g.fillText('No timed effects: give an effect a start and an end in the FX tab and it shows here', X(view.t0) + 6, FX_Y + 11); return; }
+    if (!spans.length) { g.fillStyle = '#6b6f78'; g.font = '10px system-ui'; g.fillText('No timed effects: give an effect a start and an end in the FX tab and it shows here', X(view.t0) + 6, FX_Y + 11); return; }
     for (const x of spans) {
       let a = x.a, b = x.b;
       if (fxDrag && fxDrag.x === x) { a = fxDrag.a; b = fxDrag.b; }
@@ -382,8 +382,8 @@ export function createTimeline(wrap, cb) {
       const xa = X(a), xb = Math.max(xa + 4, X(b)), y = FX_Y + 2 + x.row * FX_ROW, col = colorOf(x.t);
       g.globalAlpha = x.fx._bypass || x.t._mute ? 0.3 : 0.85;
       g.fillStyle = col; g.fillRect(xa, y, xb - xa, FX_ROW - 2);
-      if (!x.own) { g.strokeStyle = '#0d1019'; g.setLineDash([3, 2]); g.strokeRect(xa + 0.5, y + 0.5, xb - xa - 1, FX_ROW - 3); g.setLineDash([]); }
-      g.globalAlpha = 1; g.fillStyle = '#0d1019'; g.font = '9px system-ui';
+      if (!x.own) { g.strokeStyle = '#141518'; g.setLineDash([3, 2]); g.strokeRect(xa + 0.5, y + 0.5, xb - xa - 1, FX_ROW - 3); g.setLineDash([]); }
+      g.globalAlpha = 1; g.fillStyle = '#141518'; g.font = '9px system-ui';
       g.fillText(`${x.t.name} · ${x.fx.type || x.fx.chain || 'fx'}`, xa + 4, y + 9, Math.max(0, xb - xa - 6));
     }
   }
@@ -442,11 +442,11 @@ export function createTimeline(wrap, cb) {
   function drawLanes() {
     if (!S) return;
     const w = W(), H = Math.max(1, S.tracks.length * rowH), g = size(lanes, w, H);
-    g.fillStyle = '#0d1019'; g.fillRect(0, 0, w, H);
+    g.fillStyle = '#141518'; g.fillRect(0, 0, w, H);
     S.tracks.forEach((t, i) => {
       const y0 = i * rowH;
-      g.fillStyle = t.name === selected ? 'rgba(111,124,255,0.12)' : (i % 2 ? '#10141f' : '#0d1019'); g.fillRect(0, y0, w, rowH);
-      g.fillStyle = '#1b2031'; g.fillRect(0, y0 + rowH - 1, w, 1);
+      g.fillStyle = t.name === selected ? 'rgba(79,140,255,0.12)' : (i % 2 ? '#10141f' : '#141518'); g.fillRect(0, y0, w, rowH);
+      g.fillStyle = '#2e3035'; g.fillRect(0, y0 + rowH - 1, w, 1);
     });
     gridLines(g, H, true);
     const f0 = Math.max(0, Math.floor(view.t0 / HOP)), f1 = F ? Math.min(F.n, Math.ceil(view.t1 / HOP)) : 0;
@@ -508,7 +508,7 @@ export function createTimeline(wrap, cb) {
         g.strokeStyle = 'rgba(255,255,255,0.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, ym); g.lineTo(w, ym); g.stroke(); g.setLineDash([]);
         for (const k of keys) {
           const x = X(k.t), r = Math.min(6, rowH / 3), edited = v.keys && v.keys[k.index];
-          g.fillStyle = edited ? '#ffd166' : '#ffffff'; g.strokeStyle = '#0d1019';
+          g.fillStyle = edited ? '#ffd166' : '#ffffff'; g.strokeStyle = '#141518';
           g.beginPath(); g.moveTo(x, ym - r); g.lineTo(x + r, ym); g.lineTo(x, ym + r); g.lineTo(x - r, ym); g.closePath(); g.fill(); g.stroke();
           if (rowH >= 26) { g.fillStyle = '#cfd6ea'; g.font = '9px system-ui'; g.fillText(`${Math.round(k.azimuth)}° ${k.distance.toFixed(1)}m`, x + r + 2, ym - 3); }
         }
@@ -532,7 +532,7 @@ export function createTimeline(wrap, cb) {
           }
           if (edrag && edrag.kind === 'auto' && edrag.t === t && pts[edrag.idx]) {
             const [pt, pv, sh] = pts[edrag.idx];
-            g.fillStyle = '#e8ecf7'; g.font = '10px system-ui';
+            g.fillStyle = '#e4e6ea'; g.font = '10px system-ui';
             g.fillText(`${autoLabel(autoParam, pv)}${sh && sh !== 'linear' ? ' · ' + sh : ''}`, X(pt) + 6, Math.max(y0 + 10, ay(pv) - 4));
           }
         }
@@ -541,7 +541,7 @@ export function createTimeline(wrap, cb) {
     });
     if (edrag && edrag.kind === 'range') {
       const y0 = edrag.row * rowH, a = Math.min(edrag.x0, edrag.x1), b = Math.max(edrag.x0, edrag.x1);
-      g.fillStyle = 'rgba(111,124,255,0.18)'; g.fillRect(a, y0, b - a, rowH); g.strokeStyle = '#6f7cff'; g.strokeRect(a + 0.5, y0 + 0.5, b - a, rowH - 1);
+      g.fillStyle = 'rgba(79,140,255,0.18)'; g.fillRect(a, y0, b - a, rowH); g.strokeStyle = '#4f8cff'; g.strokeRect(a + 0.5, y0 + 0.5, b - a, rowH - 1);
     }
     if (dropAt) { g.fillStyle = 'rgba(62,224,161,0.25)'; g.fillRect(X(dropAt.s), 0, 3, H); }
     // playhead overlay div
@@ -569,7 +569,7 @@ export function createTimeline(wrap, cb) {
     const fi = Math.max(0, Math.min((r.s1 - r.s0) * 0.48, fd.fade_in_s || 0));
     const fo = Math.max(0, Math.min((r.s1 - r.s0) * 0.48, fd.fade_out_s || 0));
     const fadeArea = (x0, x1, up) => {                    // the clip's fade in its shape (automation.clip_envelope)
-      g.fillStyle = 'rgba(111,124,255,0.22)'; g.beginPath(); g.moveTo(x0, y0 + 1);
+      g.fillStyle = 'rgba(79,140,255,0.22)'; g.beginPath(); g.moveTo(x0, y0 + 1);
       const n = Math.max(2, Math.ceil(Math.abs(x1 - x0) / 2));
       for (let k = 0; k <= n; k++) {
         const u = k / n, g = autoValueAt([[0, 0, fd.shape || 'linear'], [1, 1]], up ? 1 - u : u), v = 1 - g;   // shaded above the gain
@@ -579,10 +579,10 @@ export function createTimeline(wrap, cb) {
     };
     if (fi > 0) fadeArea(a, X(r.s0 + fi), false);
     if (fo > 0) fadeArea(X(r.s1 - fo), b, true);   // up: the fade-out, gain shape(1-u) as in automation.clip_envelope
-    g.fillStyle = '#6f7cff';
+    g.fillStyle = '#4f8cff';
     g.fillRect(X(r.s0 + fi) - 3, y0 + 2, 6, 6);
     g.fillRect(X(r.s1 - fo) - 3, y0 + 2, 6, 6);
-    g.fillStyle = '#e8ecf7'; g.font = '10px system-ui'; g.fillText(t.name, a + 4, y0 + 11);
+    g.fillStyle = '#e4e6ea'; g.font = '10px system-ui'; g.fillText(t.name, a + 4, y0 + 11);
     if (!buf || !n) return;
     const d0 = buf.getChannelData(0), sr = buf.sampleRate, mid = y0 + hh / 2 + 4, amp = hh / 2 - 6, off = n[4] || 0;
     g.fillStyle = 'rgba(220,228,255,0.6)';
@@ -768,7 +768,7 @@ export function createTimeline(wrap, cb) {
   function drawBot() {
     if (!botH) return;
     const w = W(), g = size(bot, w, botH);
-    g.fillStyle = '#0f1320'; g.fillRect(0, 0, w, botH);
+    g.fillStyle = '#141518'; g.fillRect(0, 0, w, botH);
     if (!S) return;
     gridLines(g, botH, false);
     let y = 0;
@@ -798,7 +798,7 @@ export function createTimeline(wrap, cb) {
     if (prefs.mess) {
       KIND.forEach(([key, , col], i) => {
         const y0 = y + i * MESS_GAP, hm = M && M.heat[key];
-        g.fillStyle = '#151a29'; g.fillRect(0, y0, w, MESS_H);
+        g.fillStyle = '#1a1b1e'; g.fillRect(0, y0, w, MESS_H);
         if (!hm) return;
         for (let f = Math.max(0, Math.floor(view.t0 / HOP)); f < Math.min(hm.length, Math.ceil(view.t1 / HOP)); f++) {
           if (hm[f] <= 0) continue;

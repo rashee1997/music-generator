@@ -581,7 +581,7 @@ export function createDesigner(el, cb) {
   const exprOf = new WeakMap();                     // a take -> GigaMIDI's detectors of it (expressive.js)
   function showAudition(buf) {
     lastBuf = buf;
-    drawAudition(view, buf, '#8f9bff');
+    drawAudition(view, buf, '#4f8cff');
     const a = audStats(buf), f = (v, d = 1) => (v == null ? '—' : v.toFixed(d));
     const R = refTake && refTake.buf !== buf ? refTake.stats : null;
     const d = (k, unit, dd = 1) => {
@@ -650,7 +650,7 @@ export function createDesigner(el, cb) {
     const a = h('a', { href: URL.createObjectURL(new Blob([wavBytes(t.buf)], { type: 'audio/wav' })), download: `${(P && P.name) || 'instrument'}_take${t.id}.wav` });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
-  new ResizeObserver(() => { if (lastBuf && view.isConnected) drawAudition(view, lastBuf, '#8f9bff'); }).observe(view);
+  new ResizeObserver(() => { if (lastBuf && view.isConnected) drawAudition(view, lastBuf, '#4f8cff'); }).observe(view);
   const pitch = h('input', { type: 'number', value: 60, min: 0, max: 127, class: 'ds-num' });
   pitch.addEventListener('keydown', (e) => e.stopPropagation());
   const info = h('span', { class: 'sub' });
