@@ -61,6 +61,13 @@ class Bridge(unittest.TestCase):
             b.command(dict(name='transport.play', args=[1]))
 
 
+class Preload(unittest.TestCase):
+    def test_modulepreload_current(self):
+        sys.path.insert(0, os.path.join(ROOT, 'mixer-ui'))
+        import modulepreload
+        self.assertEqual(modulepreload.main(['--check']), 0, 'run: python mixer-ui/modulepreload.py')
+
+
 def _free_port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
 

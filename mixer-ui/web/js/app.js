@@ -733,8 +733,6 @@ async function openProject(pid, score) {
     st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S); adoptLegacyLanes(S);
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
-    if (S.telemetry_available) { try { st.tel = await api.telemetry(pid); } catch { /* computed later */ } }
-    if (seq !== openSeq) return;
     localStorage.setItem('mixer.pid', pid);
     history.replaceState(null, '', `?${new URLSearchParams(Object.assign(Object.fromEntries(new URLSearchParams(location.search)), { project: pid }))}`);
     if (editor) { editor.setTrack(null, []); $('edname').textContent = ''; }
@@ -742,8 +740,11 @@ async function openProject(pid, score) {
     if (fxPanel) fxPanel.reset();
     await audio.load(S, lib, valuesOf);
     if (seq !== openSeq) return;
-    await audio.loadAll((i, n) => setBusy(`Loading stems ${i}/${n}…`));
-    if (seq !== openSeq) return;
+    // the page is usable now: the parts, the timeline and the stage draw at once, and the stems stream in behind them
+    // (play waits for them by itself, audio.play)
+    setBusy(null);
+    streamStems(seq);
+    if (S.telemetry_available) api.telemetry(pid).then((tel) => { if (seq === openSeq) { st.tel = tel; $('telemetry').hidden = true; computeMess(); } }).catch(() => {});
     pushOverrides();
     stage.setData(S.tracks, placeNow, colorOf, S.space);
     drawSpeakers(); stage.setFocus(null); st.hover = null;
@@ -764,11 +765,32 @@ async function openProject(pid, score) {
     const hasStems = S.tracks.some((t) => t.stem);
     $('telemetry').hidden = !hasStems || !!st.tel;
     renderTransport(); mixerView && mixerView.build();
-    $('mode').textContent = audio.mode === 'stems' ? 'Stems' : 'Sketch (notes)';
-    $('mode').title = audio.mode === 'stems' ? 'Playing the rendered stems through the preview chain' : 'No stems yet: a simple sketch of each part from its notes. Render to hear the real instruments.';
+    if (!audio.loading) showMode();
     requestAnimationFrame(fitBar);
   } catch (e) { toast(e.message, true); console.error(e); }
   if (seq === openSeq) setBusy(null);
+}
+
+function showMode() {
+  $('mode').textContent = audio.mode === 'stems' ? 'Stems' : 'Sketch (notes)';
+  $('mode').title = audio.mode === 'stems' ? 'Playing the rendered stems through the preview chain' : 'No stems yet: a simple sketch of each part from its notes. Render to hear the real instruments.';
+  $('mode').classList.remove('loading'); $('mode').style.removeProperty('--p');
+}
+// the stems of the project just opened, in the background: the bar's mode pill fills as they land, the timeline redraws
+// each part as its audio arrives, and a newer project stops the drawing (audio.js drops the superseded buffers)
+let stemDraw = 0;
+async function streamStems(seq) {
+  const pill = $('mode');
+  const progress = (i, n) => {
+    if (seq !== openSeq) return;
+    pill.classList.add('loading'); pill.textContent = `Loading audio ${i}/${n}`; pill.style.setProperty('--p', `${Math.round((i / Math.max(1, n)) * 100)}%`);
+    pill.title = 'The page works while the stems load; Play starts when they are in';
+    const now = performance.now();
+    if (now - stemDraw > 150) { stemDraw = now; timeline && timeline.draw(); }
+  };
+  try { await audio.loadAll(progress); } catch (e) { console.warn('stems', e); }
+  if (seq !== openSeq) return;
+  showMode(); timeline && timeline.draw(); mixerView && !$('dock-mixer').hidden && mixerView.build();
 }
 
 // ------------------------------------------------------------------------------------------------ save / render

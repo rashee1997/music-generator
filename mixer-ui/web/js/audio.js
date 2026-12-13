@@ -586,25 +586,28 @@ export class AudioEngine {
     }
   }
 
+  // Every stem at once over a pool of fetches (a slow one never holds the others back), in the score's order so the
+  // first parts arrive first. onProgress(done, total, name) after each, so the page can draw a part as it lands.
   async loadStems(onProgress) {
     const withStem = this.session.tracks.filter((t) => t.stem && !t.audio && !this.buffers.has(t.name));
-    let done = 0;
-    const BATCH = 4;
-    for (let i = 0; i < withStem.length; i += BATCH) {
-      await Promise.all(withStem.slice(i, i + BATCH).map(async (t) => {
-        const tok = {};                              // a newer load of this part (or a new project) supersedes this one
-        this._stemTok.set(t.name, tok);
-        try {
-          const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
-          const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
-          if (this._stemTok.get(t.name) !== tok) return;
-          this.buffers.set(t.name, buf);
-          this.stemDb.set(t.name, activeDb(buf));
-          this._pushWasmStem(t, buf);
-        } catch (e) { console.warn('stem', t.name, e); }
-        onProgress && onProgress(++done, withStem.length);
-      }));
-    }
+    let done = 0, next = 0;
+    const POOL = 6;
+    const one = async (t) => {
+      const tok = {};                              // a newer load of this part (or a new project) supersedes this one
+      this._stemTok.set(t.name, tok);
+      try {
+        const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+        if (this._stemTok.get(t.name) !== tok) return;
+        this.buffers.set(t.name, buf);
+        this.stemDb.set(t.name, activeDb(buf));
+        this._pushWasmStem(t, buf);
+      } catch (e) { console.warn('stem', t.name, e); }
+      onProgress && onProgress(++done, withStem.length, t.name);
+    };
+    const worker = async () => { while (next < withStem.length) await one(withStem[next++]); };
+    await Promise.all(Array.from({ length: Math.min(POOL, withStem.length) }, worker));
   }
 
   async reloadStems(names, onProgress) {

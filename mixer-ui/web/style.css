@@ -1102,3 +1102,5 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .dock-tabs .pclose { margin-left: 2px; align-self: center; }
 #strip > .panelhead { flex: none; }
 #stripname { text-transform: none; letter-spacing: 0; font-weight: 500; }
+/* the mode pill fills while the stems stream in (app.js streamStems) */
+#mode.loading { color: var(--text); background: linear-gradient(90deg, var(--sel) var(--p, 0%), var(--panel2) var(--p, 0%)); border-color: var(--line2); }
