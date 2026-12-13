@@ -1218,19 +1218,36 @@ def masking_rows(stems, score, sr=44100, out=None):
 
     congested = []
     compared = 0                      # lead/bed window pairs that exist; a stem shorter than one window has none
+    bank = []
     for fc in center_freqs:
         erb = float(auditory.erb_bandwidth(fc))
         flo = max(20.0, fc - erb / 2.0)
         fhi = min(sr / 2.0 - 50.0, fc + erb / 2.0)
-        sos = butter(2, [flo, fhi], btype='band', fs=sr, output='sos')
+        bank.append(butter(2, [flo, fhi], btype='band', fs=sr, output='sos'))
 
-        def band_db(x):
-            m = x.mean(axis=1) if x.ndim == 2 else x
-            y = sosfilt(sos, m)
+    def _mono(x):
+        return x.mean(axis=1) if x.ndim == 2 else x
+
+    # every band of a stem in one Rust call (bands in parallel, same arithmetic); None keeps the scipy path below
+    from spatial_hrtf import _rust_ops
+    banked = {}
+    for n in dict.fromkeys(leads + beds):
+        ms = _rust_ops.band_mean_square_f64(_mono(stems[n]), bank, win)
+        if ms is None:
+            break
+        banked[n] = 20 * np.log10(np.sqrt(ms) + 1e-12)
+
+    for k, fc in enumerate(center_freqs):
+        sos = bank[k]
+
+        def band_db(name):
+            if name in banked:
+                return banked[name][k]
+            y = sosfilt(sos, _mono(stems[name]))
             return 20 * np.log10(np.sqrt(np.mean(y.reshape(-1)[:len(y) // win * win].reshape(-1, win) ** 2, axis=1)) + 1e-12)
 
-        lead_db = {n: band_db(stems[n]) for n in leads}
-        bed_db = {n: band_db(stems[n]) for n in beds}
+        lead_db = {n: band_db(n) for n in leads}
+        bed_db = {n: band_db(n) for n in beds}
 
         for ln, ld in lead_db.items():
             l_pan = lead_pans.get(ln, 0.0)
@@ -1669,9 +1686,13 @@ def _band_frames(x, sr, lo=500.0, hi=4000.0, win_s=k_Z_FRAME_S()):
         out = None
     else:
         sos = butter(4, [lo, min(hi, sr * 0.45)], btype='band', fs=sr, output='sos')
-        y = sosfilt(sos, mono)
-        k = len(y) // n
-        out = np.sqrt((y[:k * n].reshape(k, n) ** 2).mean(axis=1) + 1e-20)
+        from spatial_hrtf import _rust_ops
+        ms = _rust_ops.band_mean_square_f64(mono, [sos], n)
+        if ms is None:
+            y = sosfilt(sos, mono)
+            k = len(y) // n
+            ms = [(y[:k * n].reshape(k, n) ** 2).mean(axis=1)]
+        out = np.sqrt(ms[0] + 1e-20)
     if len(_BAND_FRAME_CACHE) >= _BAND_FRAME_MAX:
         _BAND_FRAME_CACHE.clear()
     _BAND_FRAME_CACHE[key] = (x, out)

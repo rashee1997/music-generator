@@ -76,12 +76,23 @@ class BandMemo(unittest.TestCase):
             calls['n'] += 1
             return real(*a, **k)
 
+        # the band-pass runs in Rust when the extension is built and in scipy otherwise: count either
+        from spatial_hrtf import _rust_ops
+        real_rust = _rust_ops.band_mean_square_f64
+
+        def counting_rust(*a, **k):
+            got = real_rust(*a, **k)
+            calls['n'] += got is not None              # None: no extension, and scipy does the measurement
+            return got
+
         scipy_signal.sosfilt = counting
+        _rust_ops.band_mean_square_f64 = counting_rust
         try:
             a = qg._band_frames(x, SR)
             b = qg._band_frames(x, SR)
         finally:
             scipy_signal.sosfilt = real
+            _rust_ops.band_mean_square_f64 = real_rust
         self.assertEqual(calls['n'], 1)
         np.testing.assert_array_equal(a, b)
 

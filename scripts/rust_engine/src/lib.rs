@@ -6,6 +6,8 @@
 
 use pyo3::prelude::*;
 
+pub mod dynamics;
+pub mod ear;
 pub mod fast;
 pub mod hoa;
 pub mod humanize;
@@ -20,6 +22,7 @@ pub mod modal;
 pub mod room;
 pub mod svf;
 pub mod procedural;
+pub mod qa;
 
 pub const VERSION: &str = "0.1.0";
 
@@ -81,6 +84,10 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(room::room_raytrace_f64, m)?)?;
     m.add_function(wrap_pyfunction!(room::room_ism_f64, m)?)?;
     m.add_function(wrap_pyfunction!(svf::svf_mod_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(ear::ear_cascade_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(ear::ear_hair_cell_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(qa::band_mean_square_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(dynamics::follow_rows_f64, m)?)?;
     procedural::register(m)?;
     m.add_class::<stream::BinauralStream>()?;
     m.add_class::<stream::GainedBinauralStream>()?;

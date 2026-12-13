@@ -234,6 +234,10 @@ def _follow_rows(c, rate, attack_ms, release_ms):
     """Attack/release follower over a (blocks, channels) control array."""
     a = np.exp(-1.0 / max(1e-6, attack_ms / 1000.0 * rate))
     r = np.exp(-1.0 / max(1e-6, release_ms / 1000.0 * rate))
+    from spatial_hrtf import _rust_ops
+    got = _rust_ops.follow_rows_f64(c, a, r)       # same recursion in Rust; None keeps the loop below
+    if got is not None:
+        return got
     out = np.zeros_like(c, dtype=np.float64)
     prev = np.zeros(c.shape[1], dtype=np.float64)
     for i in range(c.shape[0]):
