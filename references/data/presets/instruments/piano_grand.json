@@ -1,0 +1,203 @@
+{
+  "kind": "instrument",
+  "name": "piano_grand",
+  "summary": "Grand Piano: Rich, wide-range, hammer-struck with bright attack and long decay.",
+  "engine": "instrument/2",
+  "range": [
+    21,
+    108
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.55
+  },
+  "voices": [
+    {
+      "name": "strings",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0015
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 8,
+          "ratios": [
+            1.0,
+            2.002,
+            3.005,
+            4.008,
+            5.013,
+            6.018,
+            7.025,
+            8.032
+          ],
+          "t60": 4.0,
+          "damp_exp": 0.7,
+          "gain_exp": 0.9,
+          "strike_spread": 0.06
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.5,
+        "tau_shorten": 0.5
+      }
+    },
+    {
+      "name": "aftersound",
+      "gain_db": -14.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 6,
+          "t60": 9.0,
+          "damp_exp": 0.5,
+          "gain_exp": 1.4
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    },
+    {
+      "name": "hammer",
+      "gain_db": -34.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.002,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1200,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "registers": [
+    {
+      "from": 21,
+      "to": 47,
+      "why": "Bass strings: B about 4e-4 and ten partials inside the band; the longest decay.",
+      "voices": {
+        "strings": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "f1": "note",
+              "n": 10,
+              "ratios": [
+                1.0,
+                2.001,
+                3.002,
+                4.003,
+                5.005,
+                6.007,
+                7.01,
+                8.013,
+                9.016,
+                10.02
+              ],
+              "t60": 6.0,
+              "damp_exp": 0.7,
+              "gain_exp": 0.9,
+              "strike_spread": 0.06
+            }
+          ]
+        }
+      }
+    },
+    {
+      "from": 48,
+      "to": 71,
+      "why": "Middle: B about 1e-3, eight partials, a 4 s fundamental.",
+      "voices": {
+        "strings": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "f1": "note",
+              "n": 8,
+              "ratios": [
+                1.0,
+                2.002,
+                3.005,
+                4.008,
+                5.013,
+                6.018,
+                7.025,
+                8.032
+              ],
+              "t60": 4.0,
+              "damp_exp": 0.7,
+              "gain_exp": 0.9,
+              "strike_spread": 0.06
+            }
+          ]
+        }
+      }
+    },
+    {
+      "from": 72,
+      "to": 108,
+      "why": "Treble: B about 4e-3 and short strings, so four stretched partials - the rest are above the band anyway.",
+      "voices": {
+        "strings": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "f1": "note",
+              "n": 4,
+              "ratios": [
+                1.0,
+                2.016,
+                3.054,
+                4.127
+              ],
+              "t60": 1.8,
+              "damp_exp": 0.7,
+              "gain_exp": 0.9,
+              "strike_spread": 0.06
+            }
+          ]
+        },
+        "aftersound": {
+          "resonators": [
+            {
+              "kind": "modal",
+              "law": "string",
+              "f1": "note",
+              "n": 4,
+              "t60": 9.0,
+              "damp_exp": 0.5,
+              "gain_exp": 1.4
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "notes": "A felt hammer strikes steel strings. Stiff steel strings coupled to a wooden soundboard. Uses the shipped piano model as an approximation: this instrument's own body, bore or ornaments are not modelled. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "knowledgebase/cultures/western.md (repository note, status unverified)"
+  ]
+}

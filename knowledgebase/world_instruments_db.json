@@ -555,7 +555,7 @@
      "engine": "instrument/2",
      "range": [
       40,
-      84
+      82
      ],
      "sustain": false,
      "velocity": {
@@ -625,10 +625,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 82,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 82: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -2669,7 +2669,7 @@
      "engine": "instrument/2",
      "range": [
       45,
-      88
+      81
      ],
      "sustain": false,
      "velocity": {
@@ -2741,10 +2741,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 81,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 81: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -3389,7 +3389,7 @@
      "engine": "instrument/2",
      "range": [
       40,
-      84
+      79
      ],
      "sustain": false,
      "velocity": {
@@ -3461,10 +3461,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 79,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 79: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -4118,7 +4118,7 @@
      "engine": "instrument/2",
      "range": [
       38,
-      86
+      83
      ],
      "sustain": false,
      "velocity": {
@@ -4188,10 +4188,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 83,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 83: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -4390,7 +4390,7 @@
      "engine": "instrument/2",
      "range": [
       45,
-      91
+      84
      ],
      "sustain": false,
      "velocity": {
@@ -4460,10 +4460,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 84,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -4970,7 +4970,7 @@
      "engine": "instrument/2",
      "range": [
       43,
-      91
+      82
      ],
      "sustain": false,
      "velocity": {
@@ -5040,10 +5040,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 82,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 82: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -5668,7 +5668,7 @@
      "engine": "instrument/2",
      "range": [
       40,
-      91
+      82
      ],
      "sustain": false,
      "velocity": {
@@ -5738,10 +5738,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 82,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 82: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -6789,7 +6789,7 @@
      "engine": "instrument/2",
      "range": [
       48,
-      88
+      84
      ],
      "sustain": false,
      "velocity": {
@@ -6859,10 +6859,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 84,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -7358,7 +7358,7 @@
      "engine": "instrument/2",
      "range": [
       43,
-      88
+      82
      ],
      "sustain": false,
      "velocity": {
@@ -7428,10 +7428,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 82,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 82: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -8894,7 +8894,7 @@
      "engine": "instrument/2",
      "range": [
       24,
-      103
+      84
      ],
      "sustain": false,
      "velocity": {
@@ -8964,10 +8964,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 84,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -9028,7 +9028,7 @@
      "engine": "instrument/2",
      "range": [
       43,
-      96
+      82
      ],
      "sustain": false,
      "velocity": {
@@ -9098,10 +9098,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 82,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 82: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -10823,7 +10823,7 @@
      "engine": "instrument/2",
      "range": [
       29,
-      89
+      80
      ],
      "sustain": false,
      "velocity": {
@@ -10895,10 +10895,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 80,
     "family_dsp_profile": "plucked",
     "mechanics_class": "keys",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 80: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -11342,7 +11342,7 @@
      "engine": "instrument/2",
      "range": [
       57,
-      91
+      84
      ],
      "sustain": false,
      "velocity": {
@@ -11414,10 +11414,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 84,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -11926,7 +11926,7 @@
      "engine": "instrument/2",
      "range": [
       50,
-      91
+      77
      ],
      "sustain": false,
      "velocity": {
@@ -11993,10 +11993,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 77,
     "family_dsp_profile": "struck_pitched",
     "mechanics_class": "keys",
-    "missing_physics_notes": "Nonlinear coupling between the note-field modes is not modelled; modes are fixed. Quadratic coupling between the note-field modes (Monteil, Thomas and Touze; Hampton) shifts energy between partials during the note; modes here are fixed."
+    "missing_physics_notes": "Nonlinear coupling between the note-field modes is not modelled; modes are fixed. Quadratic coupling between the note-field modes (Monteil, Thomas and Touze; Hampton) shifts energy between partials during the note; modes here are fixed. Range held to MIDI 77: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -12340,7 +12340,7 @@
      "engine": "instrument/2",
      "range": [
       52,
-      88
+      85
      ],
      "sustain": false,
      "velocity": {
@@ -12410,10 +12410,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 85,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 85: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -12475,7 +12475,7 @@
      "engine": "instrument/2",
      "range": [
       50,
-      88
+      83
      ],
      "sustain": false,
      "velocity": {
@@ -12545,10 +12545,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": null,
+    "recipe_range_limited_to_midi": 83,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": ""
+    "missing_physics_notes": "Range held to MIDI 83: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

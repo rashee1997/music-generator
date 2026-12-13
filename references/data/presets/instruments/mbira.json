@@ -1,0 +1,75 @@
+{
+  "kind": "instrument",
+  "name": "mbira",
+  "summary": "Mbira (Shona): Metallic, glassy, with a rattling buzz from bottle caps or shells.",
+  "engine": "instrument/2",
+  "range": [
+    48,
+    87
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "tine",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0006
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 3,
+          "ratios": [
+            1.0,
+            5.0,
+            14.0
+          ],
+          "t60": 1.1,
+          "t60_at_hz": 261.6,
+          "damp_exp": 1.0,
+          "gain_exp": 1.2,
+          "strike_spread": 0.1
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4,
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "rattle",
+      "gain_db": -26.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.08,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            3000,
+            8000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A thumb plucks a metal tine clamped at one end. A cantilever tine over a gourd or box resonator. Measured overtones of an mbira tine sit near 5x and 14x the fundamental (McNeil and Mitran, J. Acoust. Soc. Am. 2008), not the ideal clamped-free beam values 6.27x and 17.55x; a shell or bottle-cap buzz rides on top. The recipe covers MIDI 48-87 of the instrument's 48-88. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (McNeil and Mitran 2008: overtones near 5x and 14x; second-hand, from search summaries, not read in full)"
+  ]
+}

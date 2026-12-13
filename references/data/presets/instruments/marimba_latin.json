@@ -1,0 +1,105 @@
+{
+  "kind": "instrument",
+  "name": "marimba_latin",
+  "summary": "Marimba (Latin American): Warm, round, with a long, even decay and a tuned tube resonator under each bar.",
+  "engine": "instrument/2",
+  "range": [
+    45,
+    88
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.3
+  },
+  "voices": [
+    {
+      "name": "bar",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 3,
+          "ratios": [
+            1.0,
+            4.0,
+            10.0
+          ],
+          "t60": 1.0,
+          "damp_exp": 1.0,
+          "gain_exp": 1.15,
+          "strike_spread": 0.12,
+          "t60_at_hz": 261.6
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "tube",
+      "gain_db": -7.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 2,
+          "ratios": [
+            1.0,
+            3.0
+          ],
+          "t60": 0.1,
+          "damp_exp": 1.0,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "mallet",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A mallet strikes a wooden bar (contact time about 0.4 ms in the model so the spectrum reaches the upper modes). A tuned wooden bar with modes near 1 : 4 : 10 (a tuned marimba bar; Yoo, Rossing and Lakin measured about 4.0 for the second mode) over a quarter-wave tube resonator per bar. The recipe covers MIDI 45-88 of the instrument's 45-96. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Bork, I., Applied Acoustics 46 (1995)",
+    "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (marimba bar tuned near 1:4:10; second-hand, from search summaries, not read in full)"
+  ]
+}

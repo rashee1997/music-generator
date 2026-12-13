@@ -1,0 +1,105 @@
+{
+  "kind": "instrument",
+  "name": "gender",
+  "summary": "Gender (gamelan): Soft, shimmering, bell-like with a long sustain from the tuned tubes under each bar.",
+  "engine": "instrument/2",
+  "range": [
+    48,
+    79
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.3
+  },
+  "voices": [
+    {
+      "name": "bar",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0005
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 4,
+          "ratios": [
+            1.0,
+            2.757,
+            5.404,
+            8.933
+          ],
+          "t60": 3.16,
+          "damp_exp": 1.0,
+          "gain_exp": 1.15,
+          "strike_spread": 0.12,
+          "t60_at_hz": 261.6
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "brightness": 0.3,
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "tube",
+      "gain_db": -7.0,
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0004
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 2,
+          "ratios": [
+            1.0,
+            3.0
+          ],
+          "t60": 0.1,
+          "damp_exp": 1.0,
+          "gain_exp": 0.0
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4
+      }
+    },
+    {
+      "name": "mallet",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.003,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            9000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "notes": "A padded mallet strikes a bronze bar (contact time about 0.5 ms in the model). A free-free bar with modes 1 : 2.757 : 5.404 : 8.933 (uniform bar) over a tuned tube or open frame.  Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+    "Sethares, W. A., Tuning, Timbre, Spectrum, Scale, 2nd ed., Springer (2005)",
+    "knowledgebase/cultures/world-other.md (repository note, status unverified)"
+  ]
+}
