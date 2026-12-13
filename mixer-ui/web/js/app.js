@@ -254,6 +254,51 @@ function adoptLegacyLanes(S) {
   st.scoreMeta.automation = meta;
   toast('Automation drawn on an earlier page is loaded. Save to keep it in the score, where the render plays it');
 }
+// ------------------------------------------------------------------------------------------------ markers and loop
+// The score's own markers ({beat, name}) and loop region ({a, b}, beats), with the page's edit over them
+// (st.scoreMeta.markers: the whole list; st.scoreMeta.loop: {a, b} | null). Saved in the score like a tempo change.
+const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function markersBeats() { return 'markers' in st.scoreMeta && !st.ab ? st.scoreMeta.markers : ((st.S && st.S.score_markers) || []); }
+function markersSec() { return markersBeats().map((m) => ({ t: clock.sec(m.beat), name: m.name })); }
+function setMarkers(listSec) {
+  remember();
+  const list = listSec.map((m) => ({ beat: +clock.beat(Math.max(0, m.t)).toFixed(4), name: m.name })).sort((a, b) => a.beat - b.beat);
+  if (sameJSON(list, (st.S && st.S.score_markers) || [])) delete st.scoreMeta.markers; else st.scoreMeta.markers = list;
+  updateBar(); timeline.draw();
+}
+function loopBeats() { return 'loop' in st.scoreMeta && !st.ab ? st.scoreMeta.loop : ((st.S && st.S.loop) || null); }
+function loopSec() { const l = loopBeats(); return l ? { a: clock.sec(l.a), b: clock.sec(l.b) } : null; }
+function setLoopEdit(lSec) {
+  const l = lSec && lSec.b > lSec.a ? { a: +clock.beat(lSec.a).toFixed(4), b: +clock.beat(lSec.b).toFixed(4) } : null;
+  if (sameJSON(l, loopBeats())) return;
+  remember();
+  if (sameJSON(l, (st.S && st.S.loop) || null)) delete st.scoreMeta.loop; else st.scoreMeta.loop = l;
+  updateBar();
+}
+// a whole section deleted, copied or moved in every part (scripts/score_ops.py). It rewrites the score, so it goes on
+// its own: the page's other edits are saved or undone first, and the save shows the new form before it writes.
+async function sectionMenu(name) {
+  const secs = (st.S && st.S.section_bars) || [];
+  const s = secs.find((x) => x.name === name);
+  if (!s) return toast(`"${name}" is not placed by bars in the score's plan, so it cannot be moved here`, true);
+  if (changed()) return toast('Save or undo your other edits first: moving a section rewrites the whole score', true);
+  const r = await choose(`Section "${name}", bars ${s.start_bar}–${s.end_bar}`,
+    'Every part moves together: notes, automation, hits, markers, tempo and meter. The score is backed up before it is written, and the parts are rendered again.',
+    [{ label: 'Cancel', value: null }, { label: 'Copy after it', value: 'copy' }, { label: 'Copy to the end', value: 'copy_end' },
+      { label: 'Move…', value: 'move' }, { label: 'Delete', value: 'delete', danger: true }]);
+  if (!r) return;
+  let op = { op: r === 'copy_end' ? 'copy' : r, section: name };
+  if (r === 'copy_end') op.before = 'end';
+  if (r === 'move') {
+    const others = secs.filter((x) => x.name !== name);
+    const to = await choose(`Move "${name}" to`, 'It lands right before the section you pick.',
+      [{ label: 'Cancel', value: null }, ...others.map((x) => ({ label: `before ${x.name}`, value: x.name })), { label: 'the end', value: 'end' }]);
+    if (!to) return;
+    op.before = to;
+  }
+  st.scoreMeta.section_op = op;
+  try { await save(); } finally { delete st.scoreMeta.section_op; updateBar(); }
+}
 // a recorded clip's fades live on its note (kw.fade_in / kw.fade_out in beats, kw.fade_shape)
 let fadeDrag = null;                          // {name, idx, patch} while a fade handle is dragged
 function clipFadeSec(t, idx) {
@@ -1297,6 +1342,11 @@ async function main() {
     clipFadeOf: (t, clipIdx) => clipFadeSec(t, clipIdx),
     onClipFadeChange: (tname, clipIdx, patch, preview) => setClipFade(tname, clipIdx, patch, preview),
     onOpenCurves: () => openCurvesModal(),
+    markersOf: () => markersSec(),
+    onMarkersChange: (list) => setMarkers(list),
+    loopOf: () => loopSec(),
+    onLoopChange: (l) => setLoopEdit(l),
+    onSectionMenu: (name) => sectionMenu(name),
     // the FX lane: a span opens the part's fx; dragging the project's own span retimes it
     onOpenFx: (t) => { select(t); showDock('fx'); },
     onFxRetime: (t, j, a, b) => {

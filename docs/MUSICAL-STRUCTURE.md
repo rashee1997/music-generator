@@ -28,7 +28,7 @@ Data and references:
 
 - `references/data/presets/development/{transforms,plans}.json`
 - `references/data/presets/counterpoint/species.json`
-- `references/scoring/{thematic-development,counterpoint,harmonic-function,form-and-hook}.md`
+- `references/scoring/{thematic-development,counterpoint,harmonic-function,form-and-hook,form-edits}.md`
 - `references/workflow/{meter-and-tempo,notation-and-midi,delivery-adaptive}.md`
 - `references/mixing/reference-matching.md`
 

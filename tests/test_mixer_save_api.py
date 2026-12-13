@@ -244,6 +244,42 @@ class Save(unittest.TestCase):
         self.assertTrue(self._save(notes={'flute_melody': rows})['ok'])
         self.assertNotIn('kw', self._score()['tracks'][0]['notes'][0])
 
+    def test_markers_and_loop_are_saved_in_beats(self):
+        r = self._save(score_meta={'markers': [{'beat': 4, 'name': 'turn'}, {'beat': 1.5, 'name': ' '}], 'loop': {'a': 0, 'b': 4}})
+        self.assertTrue(r['ok'], r)
+        sc = self._score()
+        self.assertEqual(sc['markers'], [{'beat': 1.5, 'name': 'mark 2'}, {'beat': 4.0, 'name': 'turn'}])
+        self.assertEqual(sc['loop'], {'a': 0.0, 'b': 4.0})
+        self.assertFalse(self._save(score_meta={'loop': {'a': 4, 'b': 2}})['ok'])
+        self.assertFalse(self._save(score_meta={'markers': [{'name': 'nowhere'}]})['ok'])
+        r = self._save(score_meta={'markers': [], 'loop': None})            # empty: the keys go
+        self.assertTrue(r['ok'], r)
+        self.assertNotIn('markers', self._score())
+        self.assertNotIn('loop', self._score())
+
+    def test_a_section_is_deleted_in_every_part(self):
+        path = os.path.join(self.pdir, 'scores', SCORE)
+        sc = self._score()
+        sc['plan'] = {'sections': [{'name': 'A', 'start_bar': 1, 'end_bar': 1}, {'name': 'B', 'start_bar': 2, 'end_bar': 2}]}
+        with open(path, 'w') as fh:
+            json.dump(sc, fh)
+        late = {t['name']: [n for n in t['notes'] if n['t'] >= 4] for t in sc['tracks']}
+        r = self._save(score_meta={'section_op': {'op': 'delete', 'section': 'A'}}, dry_run=True)
+        self.assertTrue(r['ok'], r)
+        self.assertEqual(self._score(), sc)                                 # a dry run writes nothing
+        r = self._save(score_meta={'section_op': {'op': 'delete', 'section': 'A'}})
+        self.assertTrue(r['ok'], r)
+        after = self._score()
+        self.assertEqual([s['name'] for s in after['plan']['sections']], ['B'])
+        for t in after['tracks']:
+            self.assertEqual([n['t'] for n in t['notes']], [n['t'] - 4 for n in late[t['name']]])
+        # a section move goes on its own: with a note edit beside it, it is refused
+        rows = [[n['t'], n['d'], n['p'], n['v'], i] for i, n in enumerate(after['tracks'][0]['notes'])]
+        r = self._save(notes={after['tracks'][0]['name']: rows}, score_meta={'section_op': {'op': 'copy', 'section': 'B'}})
+        self.assertFalse(r['ok'])
+        self.assertFalse(self._save(score_meta={'section_op': {'op': 'delete', 'section': 'nope'}})['ok'])
+
+
 class Sidecar(unittest.TestCase):
     def setUp(self):
         import projects

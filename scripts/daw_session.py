@@ -238,7 +238,8 @@ def _bar_beat(plan, bar):
 
 
 def markers_for(score, plan):
-    """Section markers (name, beat) from `plan.sections` at their `start_bar`, and a marker per `hits_at`."""
+    """Section markers (name, beat) from `plan.sections` at their `start_bar`, a marker per `hits_at`, and the score's own
+    `markers` (marked user=True)."""
     marks = []
     for sec in (score.get('plan') or {}).get('sections') or []:
         bar = sec.get('start_bar')
@@ -252,6 +253,12 @@ def markers_for(score, plan):
             marks.append(dict(beat=float(beat), name=f'hit {i + 1}'))
         except (TypeError, ValueError):
             continue
+    try:                                     # the score's own cue points (score_ops: by beat or by bar)
+        import score_ops
+        for m in score_ops.markers(score):
+            marks.append(dict(beat=float(m['beat']), name=m['name'], user=True))
+    except (ImportError, TypeError, ValueError, KeyError):
+        pass
     return sorted(marks, key=lambda m: m['beat'])
 
 
