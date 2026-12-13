@@ -43,6 +43,7 @@ window.__apiBase = api.base;
 import { createShell } from './shell.js';
 import { createPanels } from './panels.js';
 import { createBrowser } from './browser.js';
+import { createInstrumentBrowser } from './instbrowser.js';
 import { createRenderView } from './renderview.js';
 import { createModView } from './modview.js';
 import { createPatternView } from './patternview.js';
@@ -1307,6 +1308,21 @@ function refreshBrowser() {
   browser.forget();
   if (view.dock && view.tab === 'browser') browser.load(); else browser.paint();
   if (renderView && view.dock && view.tab === 'render') renderView.show();
+  if (instBrowser) { instBrowser.forget(); if (view.dock && view.tab === 'instruments') instBrowser.load(); else instBrowser.paint(); }
+}
+
+// A part played by another instrument: the score is written by the server (backed up), so unsaved edits are saved first
+// and the project is read again. `sfz` is the {library, instrument} block of a library instrument, or null.
+async function assignInstrument(t, value, sfz) {
+  if (!st.pid || !t) return null;
+  if (t.audio) { toast(`${t.name} plays a recording; it has no instrument to change`, true); return null; }
+  if (changed()) { await save(); if (changed()) { toast('Save or undo the open edits first, then try again', true); return null; } }
+  try {
+    const r = await api.assignInstrument(st.pid, { track: t.name, instrument: value, score: st.S && st.S.score_file, ...(sfz ? { sfz } : {}) });
+    toast(`${t.name} now plays ${value}`);
+    await openProjectQuiet(t.name);
+    return r;
+  } catch (e) { toast(e.message, true); return null; }
 }
 
 async function render() {
@@ -1414,7 +1430,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null, renderView = null, modView = null, patternView = null, clipEditor = null;
+let panels = null, browser = null, instBrowser = null, renderView = null, modView = null, patternView = null, clipEditor = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1437,6 +1453,7 @@ function showDock(tab) {
   if (tab === 'picture' && lanes) requestAnimationFrame(() => lanes.draw());
   if (tab === 'spotting' && spotting) requestAnimationFrame(() => spotting.draw());
   if (tab === 'browser' && browser) browser.load();
+  if (tab === 'instruments' && instBrowser) instBrowser.load();
   if (tab === 'render' && renderView) renderView.show();
   if (tab === 'mods' && modView) modView.show();
   if (tab === 'pattern' && patternView) { patternView.show(); refreshKey(); }
@@ -1738,6 +1755,11 @@ async function main() {
     reload: (keep) => openProjectQuiet(keep),
     stopMain: () => { if (audio.playing) togglePlay(); },
   });
+  instBrowser = createInstrumentBrowser($('dock-instruments'), {
+    pid: () => st.pid,
+    selected: () => (st.S && st.S.tracks.find((t) => t.name === st.selected)) || null,
+    assign: (t, value, sfz) => assignInstrument(t, value, sfz),
+  });
   renderView = createRenderView($('dock-render'), {
     pid: () => st.pid, score: () => st.S && st.S.score_file, title: () => (st.S && (st.S.title || st.S.name)) || '',
     parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role, mute: !!t._mute })) : []),
@@ -1791,6 +1813,7 @@ async function main() {
     onLaneDelete: (t, idx) => setNotes(t, notesBeats(t).filter((_, i) => !idx.has(i)), `deleted ${idx.size}`),
     onDropFile: (f, at) => addRecording(f, at),
     onDropSound: (snd, at) => browser && browser.drop(snd, at),
+    onDropInstrument: (t, inst) => assignInstrument(t, inst.value, inst.sfz),
     onHover: (t) => { st.hover = t ? t.name : null; updateFocus(); },
     onSelect: (t) => t && select(t),
     onMute: toggleMute,
@@ -2123,7 +2146,7 @@ async function main() {
   createHistoryMenu($('histmenu'), { steps: historySteps, jump: (n) => jumpHistory(n), clear: forgetHistory });
   // every action above as a named command (control.js), for the page tests, the console and AI panels
   installCommands({
-    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView, renderView: () => renderView,
+    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, instruments: () => instBrowser, assignInstrument: (t, v, sfz) => assignInstrument(t, v, sfz), editor: () => editor, console: () => mixerView, renderView: () => renderView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
     togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec, busesNow, routingNow, setRouting, chordsNow, setChords, patternsNow, patternsOf, makePattern, removePattern, guessChords, refreshKey, keyInfo: () => keyInfo, barBeats,
     clipLayersOf, setClipLayers, splitClip, frozenNow, isFrozen, freezePart, unfreezePart, bouncePart, openClip: (t, idx) => clipEditor.open(t, idx),

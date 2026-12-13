@@ -48,6 +48,7 @@
 <link rel="modulepreload" href="js/shell.js">
 <link rel="modulepreload" href="js/panels.js">
 <link rel="modulepreload" href="js/browser.js">
+<link rel="modulepreload" href="js/instbrowser.js">
 <link rel="modulepreload" href="js/renderview.js">
 <link rel="modulepreload" href="js/modview.js">
 <link rel="modulepreload" href="js/patternview.js">
@@ -164,6 +165,7 @@
   <section id="dock">
     <div class="dock-tabs">
       <button data-tab="browser" title="Sounds and effects to put on the timeline: generated takes, recordings, renders, SFX presets">Browser</button>
+      <button data-tab="instruments" title="Instruments for a part: modelled and hybrid presets, sample libraries in the project, and free libraries to add">Instruments</button>
       <button data-tab="editor" class="on" title="Notes of the selected part (a recorded part: its clips)">Editor <span id="edname" class="sub"></span></button>
       <button data-tab="mixer" title="Channel strips with live meters">Mixer</button>
       <button data-tab="spectrum" title="Live spectrum of the master and the selected part">Spectrum</button>
@@ -177,6 +179,7 @@
       <span id="dockhint" class="sub"></span>
     </div>
     <div class="dock-body" data-tab="browser" id="dock-browser" hidden></div>
+    <div class="dock-body" data-tab="instruments" id="dock-instruments" hidden></div>
     <div class="dock-body" data-tab="editor" id="dock-editor"></div>
     <div class="dock-body" data-tab="mixer" id="dock-mixer" hidden></div>
     <div class="dock-body" data-tab="spectrum" id="dock-spectrum" hidden></div>

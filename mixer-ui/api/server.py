@@ -93,6 +93,8 @@ Routes
   GET  /api/project/<p>/sounds/audio?file= one of them, to hear it
   POST /api/project/<p>/sounds/place       {file, at_beats, name?, role?, source?, licence?}: a recorded part playing it
   POST /api/project/<p>/sounds/keep?filename=&source=&licence=   a take made on the page (raw body), at sounds/generated/
+  GET  /api/project/<p>/instruments        the Browser's Instruments: presets, installed SFZ patches, the free library catalog
+  POST /api/project/<p>/instruments/fetch  {id, parts?, licence_read}: download a free library into the project (instlib.py)
   GET  /api/project/<p>/presets            every preset kind, its presets and where each comes from (presetlib.py)
   GET  /api/project/<p>/preset?kind=&name= one preset merged, its origin and its check
   POST /api/project/<p>/preset/check       {kind, name, preset}: presets.preset_problems as the project would merge it
@@ -150,6 +152,7 @@ import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
 import presetlib  # noqa: E402
+import instlib  # noqa: E402
 import sfxdesign  # noqa: E402
 import sounds  # noqa: E402
 import projectdocs  # noqa: E402
@@ -545,6 +548,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._file(os.path.join(cd, parts[4]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'sounds':
                 return self._send(200, sounds.listing(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'instruments':
+                return self._send(200, instlib.catalog(parts[2]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sounds', 'audio']:
                 return self._send(200, sounds.audio(parts[2], (q.get('file') or [''])[0]), 'audio/wav')
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sfx', 'catalog']:
@@ -641,6 +646,8 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ['api', 'films', 'new']:
             res = transfer.new_film(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
+        if parts[:2] == ['api', 'project'] and parts[3:] == ['instruments', 'fetch']:
+            return self._send(200, instlib.fetch(parts[2], body))
         if parts[:2] == ['api', 'project'] and parts[3:] == ['sounds', 'place']:
             res = sounds.place(parts[2], body)
             return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))

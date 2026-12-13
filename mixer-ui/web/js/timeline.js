@@ -539,6 +539,7 @@ export function createTimeline(wrap, cb) {
       g.fillStyle = 'rgba(79,140,255,0.18)'; g.fillRect(a, y0, b - a, hh); g.strokeStyle = P.accent; g.strokeRect(a + 0.5, y0 + 0.5, b - a, hh - 1);
     }
     if (dropAt) { g.fillStyle = 'rgba(62,224,161,0.35)'; g.fillRect(X(dropAt.s), 0, 3, H); }
+    if (dropOn) { const rr = R.find((x) => x.t === dropOn); if (rr) { g.strokeStyle = 'rgba(62,224,161,0.8)'; g.lineWidth = 2; g.strokeRect(1, rr.y + 1, w - 2, rr.H - 2); } }
   }
   function drawRow(g, r, w, P, f0, f1) {
     const t = r.t, y0 = r.y, hh = r.h - 2, col = colorOf(t), s = F && F.stems.get(t.name);
@@ -869,17 +870,31 @@ export function createTimeline(wrap, cb) {
   });
 
   // ------------------------------------------------------------------ dropping a recorded part
-  let dropAt = null;
+  let dropAt = null, dropOn = null;
   root.addEventListener('dragover', (ev) => {
     const types = ev.dataTransfer ? [...ev.dataTransfer.types] : [];
+    const r = lanes.getBoundingClientRect();
+    if (types.includes('application/x-mixer-instrument')) {      // an instrument from the Browser: the part under the pointer
+      const rr = S && rowAtY(ev.clientY - r.top);
+      if (!rr || !rr.t || rr.t.audio) { if (dropOn) { dropOn = null; drawLanes(); } return; }
+      ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy';
+      if (dropOn !== rr.t) { dropOn = rr.t; drawLanes(); }
+      return;
+    }
     if (!types.includes('Files') && !types.includes('application/x-mixer-sound')) return;
     ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy';
-    const r = lanes.getBoundingClientRect();
     dropAt = { s: Math.max(0, snapS(T(ev.clientX - r.left))) }; drawLanes();
   });
-  root.addEventListener('dragleave', (ev) => { if (!root.contains(ev.relatedTarget)) { dropAt = null; drawLanes(); } });
+  root.addEventListener('dragleave', (ev) => { if (!root.contains(ev.relatedTarget)) { dropAt = null; dropOn = null; drawLanes(); } });
   root.addEventListener('drop', (ev) => {
     ev.preventDefault();
+    if (dropOn) {
+      const t = dropOn; dropOn = null; drawLanes();
+      let inst = null;
+      try { inst = JSON.parse((ev.dataTransfer && ev.dataTransfer.getData('application/x-mixer-instrument')) || 'null'); } catch { inst = null; }
+      if (inst && cb.onDropInstrument) cb.onDropInstrument(t, inst);
+      return;
+    }
     const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0], at = dropAt ? dropAt.s : now;
     dropAt = null; drawLanes();
     let sound = null;                                          // a row dragged from the Browser (browser.js)

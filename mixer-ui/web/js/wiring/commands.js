@@ -16,7 +16,7 @@ import { freshPattern, nextPatternId } from '../patternview.js';
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
 const TRACK = { track: { type: 'string', desc: 'part name; the selected part when left out' } };
-const DOCK_TABS = ['browser', 'editor', 'mixer', 'fx', 'pattern', 'mods', 'render', 'spectrum', 'picture', 'spotting'];
+const DOCK_TABS = ['browser', 'instruments', 'editor', 'mixer', 'fx', 'pattern', 'mods', 'render', 'spectrum', 'picture', 'spotting'];
 const STUDIO = ['presets', 'compose', 'room', 'ambience', 'instrument', 'vocal', 'sfx', 'project'];
 
 export function installCommands(x) {
@@ -423,6 +423,32 @@ export function installCommands(x) {
   } });
 
   // ---------------------------------------------------------------------------------------------- sound effects
+  // ---------------------------------------------------------------- the Instruments tab: what a part plays, free libraries
+  const ib = () => { const b = x.instruments && x.instruments(); if (!b) throw new Error('the Instruments tab is not ready'); return b; };
+  command('instruments.list', { title: 'Instruments a part can play (presets, or patches of libraries in the project), or the free library catalog', group: 'instruments',
+    args: { view: { type: 'string', desc: 'presets, installed or libraries' }, search: { type: 'string', desc: 'words to filter by' },
+      safe: { type: 'boolean', desc: 'libraries only: keep only licences that allow selling the music (default true)' } },
+    run: async (a) => {
+      need(); const b = ib(); await b.load();
+      if (a.view !== undefined) b.tab(a.view); if (a.safe !== undefined) b.safe(a.safe); if (a.search !== undefined) b.search(a.search);
+      return { view: b.tab(), items: b.list() };
+    } });
+  command('instruments.refresh', { title: 'Read the instruments and libraries again', group: 'instruments', run: async () => { need(); const b = ib(); b.forget(); await b.load(true); return { items: b.list().length }; } });
+  command('instruments.assign', { title: 'Play a part with an instrument (saves open edits first; the score is backed up)', group: 'instruments', danger: true,
+    args: { track: { type: 'string', required: true, desc: 'the part' }, instrument: { type: 'string', required: true, desc: 'a value from instruments.list' },
+      sfz: { type: 'object', desc: 'the {library, instrument} block a library row carries' } },
+    run: async (a) => {
+      need(); const t = st.S.tracks.find((y) => y.name === a.track); if (!t) throw new Error(`no part named ${a.track}`);
+      const r = await x.assignInstrument(t, a.instrument, a.sfz || null);
+      if (!r) throw new Error(`${a.track} was not changed`);
+      return { track: a.track, instrument: a.instrument };
+    } });
+  command('library.get', { title: 'Download a free sample library (or some of its parts) into the project, in the background', group: 'instruments', danger: true,
+    args: { id: { type: 'string', required: true, desc: 'a library id from instruments.list view=libraries' }, parts: { type: 'array', desc: 'part ids; all when left out' },
+      licence_read: { type: 'boolean', required: true, desc: 'true only when the person opened the licence and read it' } },
+    run: async (a) => { need(); const b = ib(); await b.load(); const j = await b.fetch(a.id, a.parts || [], a.licence_read); if (!j) throw new Error(`${a.id} did not start`); return { job: j.id, library: a.id }; } });
+  command('library.jobs', { title: 'Library downloads started from this page and where each stands', group: 'instruments', run: () => ({ jobs: ib().jobs() }) });
+
   // ---------------------------------------------------------------- the Browser: sounds to put on the timeline
   const br = () => { const b = x.browser && x.browser(); if (!b) throw new Error('the Browser is not ready'); return b; };
   command('browser.list', { title: 'The sounds and effects the Browser offers (after any search and group)', group: 'browser',

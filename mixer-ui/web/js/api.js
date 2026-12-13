@@ -137,6 +137,10 @@ export const api = {
   gate: (id) => call('GET', `/api/project/${id}/gate`),
   hollywoodSeating: (id) => call('GET', `/api/project/${id}/hollywood-seating`),
   soundbanks: (id) => call('GET', `/api/project/${id}/soundbanks`),
+  instruments: {                                   // the Browser's Instruments: presets, SFZ patches, free libraries (instlib.py)
+    list: (id) => call('GET', `/api/project/${id}/instruments`),
+    fetch: (id, body) => call('POST', `/api/project/${id}/instruments/fetch`, body),
+  },
   assignInstrument: (id, body) => call('POST', `/api/project/${id}/soundbanks/assign`, body),
   tagVersion: (id, body) => call('POST', `/api/project/${id}/versions/tag`, body),
   rollbackVersion: (id, body) => call('POST', `/api/project/${id}/versions/rollback`, body),

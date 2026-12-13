@@ -12,6 +12,7 @@ export const VIEWS = [
   ['stage', 'Stage', 'v', '3D stage'],
   ['issues', 'Problems', 'p', 'What clashes, crowds or bleeds'],
   ['dock:browser', 'Browser', 'B', 'Sounds and effects to put on the timeline'],
+  ['dock:instruments', 'Instruments', 'N', 'Instruments for a part and free libraries to add'],
   ['dock:editor', 'Editor', 'e', 'Note editor of the selected part'],
   ['dock:mixer', 'Mixer', 'x', 'Channel strips'],
   ['dock:fx', 'FX', 'F', 'Effects rack of the selected part'],
