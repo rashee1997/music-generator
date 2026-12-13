@@ -47,6 +47,7 @@ import { createRenderView } from './renderview.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
+import { createHistoryMenu, createHistoryStore } from './undolist.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
@@ -58,7 +59,7 @@ const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'k
 const st = {
   projects: [], pid: null, S: null, lib: null, tel: null,
   edits: {}, sceneEdits: {}, mixEdits: {}, masterChain: null, origMaster: [], selected: null, ab: false,
-  F: null, M: null, R: null, past: [], future: [],
+  F: null, M: null, R: null, past: [], future: [], pastMeta: [], futureMeta: [],
   layouts: [], c: 343, rigName: null, install: {},   // speaker tabs: the layout heard, the room as installed per layout
   fix: null, hover: null,                            // a fix being previewed; the part under the pointer
   noteEdits: {}, scoreMeta: {}, removeTracks: [],    // the score: edited notes (beats) per part, bpm/key, recorded parts taken out
@@ -121,7 +122,7 @@ function pushOverrides() {
   audio.setOverrides(notes, clips);
 }
 function setNotes(t, arr, label) {
-  remember(); commit();
+  remember(label ? `${t.name}: ${label}` : `${t.name}: notes`); commit();
   if (sameNotes(arr, origNotes(t))) delete st.noteEdits[t.name]; else st.noteEdits[t.name] = arr.map((n) => Object.assign({}, n));
   st.lanePreview = null;
   pushOverrides(); updateBar(); timeline.refreshRows();
@@ -209,8 +210,16 @@ function refreshMotion(force) {
 }
 function refresh() { pathCache.clear(); refreshMotion(true); scheduleMess(); renderPanel(); updateBar(); timeline && timeline.draw(); }
 
+// the words a part's edit shows in the undo history
+const EDIT_WORDS = { gain_db: 'level', pan: 'pan', send: 'room send', widen: 'width', spatial: 'position', mute: 'mute', solo: 'solo',
+  fx_mix: 'effects', instrument: 'instrument', motion: 'movement', eq: 'EQ', comp: 'compressor' };
 function snapshot() { return JSON.stringify({ e: st.edits, m: st.masterChain, s: st.sceneEdits, x: st.mixEdits, i: st.install, n: st.noteEdits, q: st.scoreMeta, r: st.removeTracks }); }
-function remember() { leaveB(); st.past.push(snapshot()); if (st.past.length > 200) st.past.shift(); st.future = []; endFix(); }
+function remember(label) {
+  leaveB(); st.past.push(snapshot()); st.pastMeta.push({ label: label || 'Edit', at: Date.now() });
+  if (st.past.length > 200) { st.past.shift(); st.pastMeta.shift(); }
+  st.future = []; st.futureMeta = []; endFix();
+}
+function clearHistory() { st.past = []; st.future = []; st.pastMeta = []; st.futureMeta = []; }
 // B plays the saved mix: an edit made while hearing B would change A unheard, so the first edit goes back to A
 function leaveB() {
   if (!st.ab) return;
@@ -223,8 +232,68 @@ function restore(s) {
   if (editor && editor.track()) editor.setNotesQuiet(notesBeats(editor.track()));
   audio.masterChain = st.masterChain || st.origMaster; audio.rigSpec = rigSpec(); audio.rebuildAll(); drawSpeakers(); refresh(); updateBar();
 }
-function undo() { if (!st.past.length) return; endFix(); st.future.push(snapshot()); restore(st.past.pop()); toast('Undone'); }
-function redo() { if (!st.future.length) return; endFix(); st.past.push(snapshot()); restore(st.future.pop()); toast('Redone'); }
+function undo(quiet) {
+  if (!st.past.length) return; endFix();
+  const m = st.pastMeta.pop() || { label: 'Edit' };
+  st.future.push(snapshot()); st.futureMeta.push(m); restore(st.past.pop());
+  if (!quiet) toast(`Undone: ${m.label}`);
+}
+function redo(quiet) {
+  if (!st.future.length) return; endFix();
+  const m = st.futureMeta.pop() || { label: 'Edit' };
+  st.past.push(snapshot()); st.pastMeta.push(m); restore(st.future.pop());
+  if (!quiet) toast(`Redone: ${m.label}`);
+}
+// n steps back (negative) or forward (positive) through the history, as one move
+function jumpHistory(n) {
+  const k = Math.trunc(n) || 0;
+  for (let i = 0; i < -k && st.past.length; i++) undo(true);
+  for (let i = 0; i < k && st.future.length; i++) redo(true);
+  return { can_undo: st.past.length, can_redo: st.future.length };
+}
+// the history as the History menu, the commands and the saved file see it
+function historySteps() {
+  return { past: st.pastMeta.map((m) => Object.assign({}, m)), future: st.futureMeta.map((m) => Object.assign({}, m)) };
+}
+// what is written to <project>/.ui_history/undo.json: the unsaved edits and every step, against the version they were made on
+function historyBody() {
+  if (!st.pid || !st.S) return null;
+  return { pid: st.pid, data: { base: String(st.S.version ?? ''), score: st.S.score_file || null, current: snapshot(),
+    past: st.past, future: st.future, past_meta: st.pastMeta, future_meta: st.futureMeta, dirty: !!changed() } };
+}
+const histStore = createHistoryStore({ api, body: historyBody });
+// drop every step and keep the edits as they stand: written at once, so the kept file follows
+async function forgetHistory() {
+  const n = st.past.length + st.future.length;
+  clearHistory(); updateBar(); await histStore.flush();
+  return { forgot: n, can_undo: 0, can_redo: 0 };
+}
+// the project just opened: put back the edits and steps kept for it, when they were made on this version of its files
+async function bringBackHistory(pid, seq) {
+  const H = await histStore.load(pid);
+  if (seq !== openSeq || st.pid !== pid) return;
+  if (!H || !H.found) { histStore.known(pid, null); histStore.resume(); return; }
+  const same = String(H.base || '') === String(st.S.version ?? '') && (H.score || null) === (st.S.score_file || null);
+  const past = Array.isArray(H.past) ? H.past : [], future = Array.isArray(H.future) ? H.future : [];
+  if (!same) {
+    // made on other files (a save elsewhere, the engine): they would land on the wrong notes. The next write removes them
+    histStore.known(pid, null); histStore.resume(); histStore.schedule();
+    if (past.length || future.length) toast('The undo history kept for this project was made on an older version of its files, so it was not put back');
+    return;
+  }
+  try {
+    st.past = past.slice(); st.future = future.slice();
+    st.pastMeta = (H.past_meta || []).slice(-past.length); st.futureMeta = (H.future_meta || []).slice(-future.length);
+    while (st.pastMeta.length < past.length) st.pastMeta.unshift({ label: 'Edit', at: null });
+    while (st.futureMeta.length < future.length) st.futureMeta.unshift({ label: 'Edit', at: null });
+    if (H.current) restore(H.current);
+    const n = changed();
+    if (n || past.length || future.length) toast(`Put back ${n ? `${n} unsaved change${n > 1 ? 's' : ''} and ` : ''}${past.length} undo step${past.length === 1 ? '' : 's'} from your last visit`);
+  } catch (e) {
+    console.warn('undo history', e); clearHistory();
+  }
+  const b = historyBody(); histStore.known(pid, b && b.data); histStore.resume(); updateBar();
+}
 
 // ------------------------------------------------------------------------------------------------ automation
 // The score's lanes (S.automation, in beats) with the page's edits over them (st.scoreMeta.automation: {track: {param:
@@ -243,7 +312,7 @@ function lanesSec(t) {
 }
 let autoMemo = false;
 function setLane(tname, param, ptsSec, preview) {
-  if (!autoMemo) { leaveB(); remember(); autoMemo = true; }
+  if (!autoMemo) { leaveB(); remember(`${tname}: ${param} automation`); autoMemo = true; }
   const meta = Object.assign({}, st.scoreMeta.automation || {});
   const lane = ptsSec && ptsSec.length ? auto.toBeats(ptsSec, clock) : null;
   const base = ((st.S.automation || {})[tname] || {})[param];
@@ -274,7 +343,7 @@ const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function markersBeats() { return 'markers' in st.scoreMeta && !st.ab ? st.scoreMeta.markers : ((st.S && st.S.score_markers) || []); }
 function markersSec() { return markersBeats().map((m) => ({ t: clock.sec(m.beat), name: m.name })); }
 function setMarkers(listSec) {
-  remember();
+  remember('Markers');
   const list = listSec.map((m) => ({ beat: +clock.beat(Math.max(0, m.t)).toFixed(4), name: m.name })).sort((a, b) => a.beat - b.beat);
   if (sameJSON(list, (st.S && st.S.score_markers) || [])) delete st.scoreMeta.markers; else st.scoreMeta.markers = list;
   updateBar(); timeline.draw();
@@ -284,7 +353,7 @@ function loopSec() { const l = loopBeats(); return l ? { a: clock.sec(l.a), b: c
 function setLoopEdit(lSec) {
   const l = lSec && lSec.b > lSec.a ? { a: +clock.beat(lSec.a).toFixed(4), b: +clock.beat(lSec.b).toFixed(4) } : null;
   if (sameJSON(l, loopBeats())) return;
-  remember();
+  remember('Loop');
   if (sameJSON(l, (st.S && st.S.loop) || null)) delete st.scoreMeta.loop; else st.scoreMeta.loop = l;
   updateBar();
 }
@@ -349,7 +418,7 @@ function setEdit(t, patch) {               // the edit itself, with no sound and
 }
 function edit(t, patch, opts = {}) {
   leaveB();
-  if (!pendingMemo) { remember(); pendingMemo = true; }
+  if (!pendingMemo) { remember(`${t.name}: ${Object.keys(patch).map((k) => EDIT_WORDS[k] || k.replace(/_/g, ' ')).join(', ')}`); pendingMemo = true; }
   setEdit(t, patch);
   if (opts.rebuild) audio.buildTrack(t); else audio.setLevel(t);
   if ('keys' in patch) { refreshMotion(); timeline && timeline.draw(); }
@@ -371,7 +440,7 @@ function editKey(t, index, patch, opts = {}) {
 let roomTimer = null;
 function editScene(key, patch) {
   leaveB();
-  if (!pendingMemo) { remember(); pendingMemo = true; }
+  if (!pendingMemo) { remember('Room'); pendingMemo = true; }
   const orig = ((st.S.space || {}).scenes || []).find((x) => (x.index == null ? 'base' : x.index) === key) || {};
   const was = { transition_s: orig.fade_s, level_db: orig.level_db, hf_decay: orig.hf_decay,
     width_m: (orig.geometry || {}).width_m, depth_m: (orig.geometry || {}).depth_m, height_m: (orig.geometry || {}).height_m };
@@ -418,7 +487,7 @@ function renderTabs() {
 }
 let rigTimer = null;
 function editInstall(fn, opts = {}) {
-  if (!pendingMemo) { remember(); pendingMemo = true; }
+  if (!pendingMemo) { remember('Speaker setup'); pendingMemo = true; }
   fn(rigInstall(rigLayout()));
   drawSpeakers();
   clearTimeout(rigTimer);
@@ -513,7 +582,7 @@ function renderIssues() {
 function applyFix(fx, issue, keep) {
   endFix();
   const before = snapshot();
-  remember();
+  remember(`Fix: ${(issue && (issue.title || issue.kind)) || 'problem'}`);
   for (const p of fx.patches) { const t = st.S.tracks.find((x) => x.name === p.name); if (t) setEdit(t, p.patch); }
   for (const k of fx.keys) {
     const t = st.S.tracks.find((x) => x.name === k.name);
@@ -647,7 +716,7 @@ function renderPanel() {
     renderMaster(el, { session: st.S, library: st.lib, masterChain: st.masterChain || st.origMaster, volume: audio.volume,
       mixEdits: st.mixEdits,
       onMixSetting: (grp, key, val) => {
-        remember();
+        remember(`Mix: ${key.replace(/_/g, ' ')}`);
         st.mixEdits[grp] = Object.assign({}, st.mixEdits[grp] || {}, { [key]: val });
         commit(); updateBar();
       },
@@ -673,7 +742,7 @@ function renderPanel() {
           toast('Playing 4 s spaudiopy StereoStageBus preview (Space or Esc stops it)');
         } catch (e) { toast(e.message, true); }
       },
-      onMasterChain: (c) => { remember(); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
+      onMasterChain: (c) => { remember('Master effects'); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
       onDawExport: () => dawExport(),
       onVersions: () => openVersionManager(st.pid) });
     if (rigLayout()) el.prepend(rigSection());
@@ -696,7 +765,7 @@ function renderPanel() {
     h('div', { class: 'row' }, h('button', { onclick: () => openEditor(t) }, t.audio ? 'Edit clips' : 'Edit notes'),
       isEdited(t) ? h('button', { title: 'Back to the score\'s notes', onclick: () => setNotes(t, origNotes(t), 'notes reset') }, 'Reset notes') : '',
       t.audio ? h('button', { class: st.removeTracks.includes(t.name) ? 'on' : '', title: 'Take this recorded part out of the score on Save (its file and preset stay)',
-        onclick: () => { remember(); commit(); st.removeTracks = st.removeTracks.includes(t.name) ? st.removeTracks.filter((x) => x !== t.name) : [...st.removeTracks, t.name]; updateBar(); renderPanel(); } },
+        onclick: () => { remember(`${t.name}: remove`); commit(); st.removeTracks = st.removeTracks.includes(t.name) ? st.removeTracks.filter((x) => x !== t.name) : [...st.removeTracks, t.name]; updateBar(); renderPanel(); } },
       st.removeTracks.includes(t.name) ? 'Will be removed on Save (undo)' : 'Remove from the score') : ''));
   el.insertBefore(tools, el.children[1] || null);
 }
@@ -733,13 +802,14 @@ async function openProject(pid, score) {
   const prevPid = st.pid;
   audio.stop();
   setBusy('Loading project…');
+  histStore.pause(60000);
   try {
     const [S, lib, lays] = await Promise.all([api.session(pid, score), st.lib ? st.lib : api.fxLibrary(), api.layouts(pid).catch(() => null)]);
     if (seq !== openSeq) return;
     st.layouts = lays ? lays.layouts : []; st.c = lays ? lays.c : 343; st.install = {}; st.fix = null; renderFixBar();
     const wantRig = localStorage.getItem('mixer.rig') || null;
     st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
-    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; pathCache.clear(); st.past = []; st.future = []; st.selected = null; st.ab = false;
+    st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; pathCache.clear(); clearHistory(); st.selected = null; st.ab = false;
     st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S); adoptLegacyLanes(S);
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
@@ -778,7 +848,8 @@ async function openProject(pid, score) {
     renderTransport(); mixerView && mixerView.build();
     if (!audio.loading) showMode();
     requestAnimationFrame(fitBar);
-  } catch (e) { toast(e.message, true); console.error(e); }
+    await bringBackHistory(pid, seq);
+  } catch (e) { toast(e.message, true); console.error(e); histStore.resume(); }
   if (seq === openSeq) setBusy(null);
 }
 
@@ -880,6 +951,9 @@ async function save(force = false) {
     const keep = st.selected;
     clearSent(sent);
     await openProjectQuiet(keep);
+    // the steps were made on the files before this save: undoing one now would write the old notes back over the new
+    // ones. A save starts a new history (the file goes when nothing is left to keep)
+    clearHistory(); updateBar();
     if (res.written.some((f) => f.startsWith('scores/'))) {
       // tempo, meter or key: every part moves. Automation alone changes no stem: the mix plays the lanes
       const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => k !== 'automation').length;
@@ -895,7 +969,7 @@ async function conflict(d) {
     h('p', {}, 'Reload shows what is on disk now and drops your unsaved changes. Save anyway writes your changes over it; a note edit may then land on a note that moved.')),
   [{ label: 'Cancel', value: null }, { label: 'Reload', value: 'reload' }, { label: 'Save anyway', value: 'force', danger: true }]);
   if (r === 'reload') {
-    st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.past = []; st.future = [];
+    st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; st.masterChain = null; st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; clearHistory();
     await openProjectQuiet(st.selected);
   } else if (r === 'force') { saving = false; await save(true); }
 }
@@ -1026,7 +1100,7 @@ function editBpm() {
   const inp = h('input', { type: 'number', value: was, min: 20, max: 400, step: 1, style: 'width:64px' });
   const done = (ok) => {
     if (ok && +inp.value !== +was) {
-      remember(); commit();
+      remember('Tempo'); commit();
       if (+inp.value === +st.S.bpm) delete st.scoreMeta.bpm; else st.scoreMeta.bpm = Math.max(20, Math.min(400, +inp.value));
       toast('Tempo is written to the score on Save; the stems keep the old tempo until a render');
     }
@@ -1049,7 +1123,7 @@ async function editScoreKey() {
     h('label', {}, tr, ' Move the pitched notes to the new key (nearest way; drums, recordings and effects stay)'),
     h('div', { class: 'note warn' }, 'A key change is a composition change: it is written to the score on Save and heard after a render.'));
   if (!await modal('Key and scale', body, 'Set')) return;
-  remember(); commit();
+  remember('Key and scale'); commit();
   const was = { key: st.S.key, mode: st.S.mode };
   const meta = Object.assign({}, st.scoreMeta);
   if (ks.value !== was.key) meta.key = ks.value; else delete meta.key;
@@ -1210,7 +1284,7 @@ async function openCurvesModal() {
   else for (let i = 1; i < plan.length && !bad; i++) if (!(plan[i][0] > plan[i - 1][0])) bad = 'every meter change must be later than the one before';
   for (const r of plan) if (!bad && ![2, 4, 8, 16].includes(r[2])) bad = 'a meter denominator must be 2, 4, 8 or 16';
   if (bad) { toast(bad, true); return; }
-  remember(); commit();
+  remember('Meter'); commit();
   st.scoreMeta.meter_plan = plan.map(([at_beat, num, den]) => ({ at_beat, num, den }));
   st.scoreMeta.tempo_points = tp.sort((a, b) => a[0] - b[0]);
   st.scoreMeta.dynamics = dyn.sort((a, b) => a[0] - b[0]);
@@ -1228,7 +1302,10 @@ function updateBar() {
   $('save').textContent = n ? `Save (${n})` : 'Save';
   $('save').disabled = !n;
   $('undo').disabled = !st.past.length; $('redo').disabled = !st.future.length;
+  $('undo').title = st.past.length ? `Undo ${st.pastMeta[st.pastMeta.length - 1].label} (Ctrl+Z)` : 'Undo (Ctrl+Z)';
+  $('redo').title = st.future.length ? `Redo ${st.futureMeta[st.futureMeta.length - 1].label} (Ctrl+Shift+Z)` : 'Redo (Ctrl+Shift+Z)';
   $('ab').classList.toggle('on', st.ab);
+  histStore.schedule();
 }
 
 function tick() {
@@ -1516,7 +1593,7 @@ async function main() {
     onClose: () => { layout(); },
     // a design saved here changed files the mix's own save checks: take the new disk version, so the next mixer save
     // is not refused as a conflict with the user's own design
-    onSaved: async () => { if (!st.pid) return; try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } },
+    onSaved: async () => { if (!st.pid) return; try { const v = await api.version(st.pid); if (st.S) { st.S.version = v.version; histStore.schedule(); } } catch { /* the next save asks */ } },
   });
   window.__mixer.studio = studio;          // the page tests open a full-screen view by name
   installScrollHints();
@@ -1633,7 +1710,7 @@ async function main() {
     try {
       const r = await api.hollywoodSeating(st.pid);
       if (!r.count) return toast('No orchestral instrument names matched hollywood_seating.seats', true);
-      remember();
+      remember('Orchestral seating');
       for (const [tname, seat] of Object.entries(r.seats)) {
         const t = st.S.tracks.find((x) => x.name === tname);
         if (t) edit(t, { spatial: Object.assign({}, valuesOf(t).spatial || {}, seat) }, { rebuild: true });
@@ -1727,14 +1804,15 @@ async function main() {
   window.addEventListener('mixer:project-written', (e) => {
     if (!st.pid || e.detail.pid !== st.pid) return;
     clearTimeout(verTimer);
-    verTimer = setTimeout(async () => { try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } }, 150);
+    verTimer = setTimeout(async () => { try { const v = await api.version(st.pid); if (st.S) { st.S.version = v.version; histStore.schedule(); } } catch { /* the next save asks */ } }, 150);
   });
-  window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { histStore.flush(); if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
+  createHistoryMenu($('histmenu'), { steps: historySteps, jump: (n) => jumpHistory(n), clear: forgetHistory });
   // every action above as a named command (control.js), for the page tests, the console and AI panels
   installCommands({
     st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView, renderView: () => renderView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
-    togglePlay, scrubTo, save, render, undo, redo, openProject, placeSfx, notesBeats, setNotes, lanesBeats,
+    togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
   });
   installControl({ base: api.base || '' });

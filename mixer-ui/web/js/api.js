@@ -4,7 +4,8 @@ const base = (new URLSearchParams(location.search).get('api') || window.MIXER_AP
 // POST actions that only read a project (mirrors server.READ_ACTIONS); every other POST under /api/project/<id>/
 // changes files, and the page is told so it can take the new disk version
 const READ_ACTIONS = new Set(['forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
-  'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save']);   // 'save' (the mixer's) reloads the session itself
+  'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save',   // 'save' (the mixer's) reloads the session itself
+  'history']);   // the undo history is the page's own memory: it changes no file a save or the version covers
 function announceWrite(method, path) {
   const m = method === 'POST' && /^\/api\/project\/([^/?]+)\/(.+?)(\?|$)/.exec(path);
   if (!m) return;
@@ -129,6 +130,10 @@ export const api = {
     return j;
   },
   versions: (id) => call('GET', `/api/project/${id}/versions`),
+  history: {                                       // the undo history kept with the project (mixer-ui/api/undohistory.py)
+    get: (id) => call('GET', `/api/project/${id}/history`),
+    put: (id, body) => call('POST', `/api/project/${id}/history`, body),
+  },
   gate: (id) => call('GET', `/api/project/${id}/gate`),
   hollywoodSeating: (id) => call('GET', `/api/project/${id}/hollywood-seating`),
   soundbanks: (id) => call('GET', `/api/project/${id}/soundbanks`),

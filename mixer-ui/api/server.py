@@ -68,6 +68,9 @@ Routes
   POST /api/project/<p>/midi/inspect?filename=   a MIDI file (raw body): its tracks, tempo, bar and GigaMIDI detectors
   POST /api/project/<p>/midi/apply         {file, tracks:[{index, name, instrument, role, replace?}], offset_beats?, set_tempo?}
   GET  /api/project/<p>/export/files       renders on disk (out/, midi/) and the stem count
+  GET  /api/project/<p>/history            the page's undo history and unsaved edits kept with the project (undohistory.py)
+  POST /api/project/<p>/history            {base, score, current, past, future, past_meta, future_meta, dirty}: written,
+                                           or removed when it holds nothing
   GET  /api/project/<p>/renders            the render queue and the finished renders in out/renders/ (renderq.py)
   POST /api/project/<p>/renders/add        {range, outputs, parts, pattern, bits, loudness, render?}: queued (202)
   POST /api/project/<p>/renders/names      the same request: the file names it would write
@@ -142,6 +145,7 @@ import program  # noqa: E402
 import spotting  # noqa: E402
 import fxpanel  # noqa: E402
 import gatepanel  # noqa: E402
+import undohistory  # noqa: E402
 import jobs  # noqa: E402
 import layouts  # noqa: E402
 import uploads  # noqa: E402
@@ -506,6 +510,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, gatepanel.hollywood_seating(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'soundbanks':
                 return self._send(200, gatepanel.soundbanks(parts[2]))
+            if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'history':
+                return self._send(200, undohistory.load(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] == 'renders':
                 return self._send(200, renderq.listing(parts[2]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['renders', 'file']:
@@ -680,6 +686,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, jobs.save_sidecar(pid, body.get('kind', ''), body.get('data', {}), body.get('seq')))
             if action == 'versions':
                 return self._send(200, jobs.list_versions(pid))
+            if action == 'history':
+                return self._send(200, undohistory.save(pid, body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'renders':
             pid, act = parts[2], parts[4]
             if act == 'add':

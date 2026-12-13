@@ -1249,3 +1249,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   .rv-field { grid-template-columns: 1fr; gap: 2px; }
   .rv-label { padding-top: 0; }
 }
+
+/* the History menu beside Undo and Redo (undolist.js) */
+#histmenu > summary { padding: 4px 6px; }
+.menubody.hm { min-width: 280px; max-width: 360px; }
+.hm-step .hm-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.hm-redo { opacity: .6; }
+.hm-now { margin: 4px 2px; padding: 3px 8px; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); color: var(--accent); font-size: 11px; }
+.hm-foot { color: var(--sub); font-size: 11px; padding: 6px 8px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
+@media (max-width: 820px) { .menubody.hm { min-width: 0; max-width: calc(100vw - 12px); } }

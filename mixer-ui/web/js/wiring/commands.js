@@ -90,6 +90,13 @@ export function installCommands(x) {
   command('project.render', { title: 'Render the project with the engine', danger: true, run: async () => { need(); await x.render(); return { started: true }; } });
   command('edit.undo', { title: 'Undo', keys: 'Ctrl+Z', run: () => { x.undo(); return { can_undo: st.past.length, can_redo: st.future.length }; } });
   command('edit.redo', { title: 'Redo', keys: 'Ctrl+Shift+Z', run: () => { x.redo(); return { can_undo: st.past.length, can_redo: st.future.length }; } });
+  command('edit.history', { title: 'The undo history: every step with its label and time (undo: newest first; redo: next first). Kept with the project until a save', run: () => {
+    const { past, future } = x.historySteps();
+    return { undo: past.reverse().map((m, i) => ({ steps: i + 1, label: m.label, at: m.at })), redo: future.reverse().map((m, i) => ({ steps: i + 1, label: m.label, at: m.at })), unsaved: x.changed() };
+  } });
+  command('edit.jump', { title: 'Move through the undo history in one go: steps < 0 undoes that many, steps > 0 redoes', args: { steps: { type: 'number', required: true } },
+    run: (a) => x.jumpHistory(a.steps) });
+  command('edit.clear_history', { title: 'Forget every undo and redo step; the unsaved edits stay as they are', run: () => x.forgetHistory() });
   command('mix.ab', { title: 'Hear the saved mix (B) or your changes (A)', args: { hear: { type: 'string', enum: ['A', 'B'], desc: 'leave out to toggle' } }, run: ({ hear }) => {
     need(); if (!hear || (hear === 'B') !== st.ab) x.click('ab'); return { hearing: st.ab ? 'B' : 'A' };
   } });
