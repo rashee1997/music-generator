@@ -146,7 +146,8 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       `immersive_5_1` / `_5_1_2` / `_5_1_4` and the 7.1 family (loudspeaker layouts), `ambix` (sound field), `adm_bw64`
       (objects), `stereo_48k` (or `"rate_hz": 48000` on a project's own target), `stereo_mobile` / `stereo_night` (device
       copies of the certified master, 9 LU and 6 LU range) and `stereo_xtc` (one seat between two speakers, never a
-      default). List `stereo` first: the `fold.mono` and
+      default), `iamf` (the 7.1.4 bed as one stream with stereo, 3.1.2, 7.1.2 and 7.1.4 layers; needs iamf-tools at
+      `IAMF_ENCODER`, checked by `iamf.container` and `iamf.layers`). List `stereo` first: the `fold.mono` and
       `fold.timbre` rows compare every extra format with that master, and only warn without it.
 - [ ] **8.5** A `fold.*` or `imm.loudness` row is fixed in the piece: narrow or re-pan the part the row's band names,
       move its `spatial` place, or lower the loudness target. Another layout is a JSON file in the project's

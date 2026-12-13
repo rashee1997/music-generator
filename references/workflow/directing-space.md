@@ -103,6 +103,8 @@ itself, re-renderable later) or `adm_bw64` (objects and their positions) when th
 - A scene has no loudness until something folds it, so `loudness_lufs` on the sheet is the two-channel master's number.
 - A phone or a quiet room gets its own copy, `stereo_mobile` (9 LU range, harmonic bass) or `stereo_night` (6 LU), made
   from the certified master; the main master keeps its full range. `stereo_xtc` is for one seat between two speakers.
+- `iamf` is one file for every room: the 7.1.4 bed with stereo, 3.1.2 and 7.1.2 layers inside it, so a phone and a
+  theatre play the same cue. It needs the 7.1.4 mix to work, because every smaller layer is a fold of it.
 - `ambix` holds the whole field in memory while it is written; a long piece at fifth order needs a lot of RAM.
 
 ## 7. What the director decides, where it runs, what judges it
