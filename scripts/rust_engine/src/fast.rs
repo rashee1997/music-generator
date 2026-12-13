@@ -369,53 +369,8 @@ pub fn bs1770_windows<'py>(
     Ok(PyArray1::from_vec_bound(py, res))
 }
 
-/// Real spherical harmonics, ACN order, N3D (orthonormal), as `spatial_hrtf.sph.sh_matrix(..., 'real')` builds
-/// them from SciPy's `sph_harm_y`: `Y_n0 = K P_n`, `Y_nm = sqrt2 K P_n^|m| cos(m azi)` (m > 0) and
-/// `sqrt2 K P_n^|m| sin(|m| azi)` (m < 0), Legendre functions without the Condon-Shortley phase (the
-/// `(-1)^m` of `sh_matrix` cancels SciPy's). One row per direction, rows in parallel; agrees to ~1e-14.
-pub fn sh_real_row(order: usize, azi: f64, zen: f64, row: &mut [f64]) {
-    let x = zen.cos();
-    let s = (1.0 - x * x).max(0.0).sqrt();
-    let n1 = order + 1;
-    // p[n][m] for 0 <= m <= n <= order, no Condon-Shortley phase
-    let mut p = vec![0.0f64; n1 * n1];
-    let mut pmm = 1.0f64;
-    for m in 0..=order {
-        if m > 0 {
-            pmm *= (2 * m - 1) as f64 * s;
-        }
-        p[m * n1 + m] = pmm;
-        if m + 1 <= order {
-            p[(m + 1) * n1 + m] = x * (2 * m + 1) as f64 * pmm;
-        }
-        for n in (m + 2)..=order {
-            p[n * n1 + m] = ((2 * n - 1) as f64 * x * p[(n - 1) * n1 + m] - (n + m - 1) as f64 * p[(n - 2) * n1 + m])
-                / (n - m) as f64;
-        }
-    }
-    let four_pi = 4.0 * core::f64::consts::PI;
-    let mut idx = 0;
-    for n in 0..=order {
-        for mm in -(n as i64)..=(n as i64) {
-            let m = mm.unsigned_abs() as usize;
-            // (n - m)! / (n + m)! as a running product, exact for the orders an HOA bus uses
-            let mut ratio = 1.0f64;
-            for f in (n - m + 1)..=(n + m) {
-                ratio /= f as f64;
-            }
-            let k = (((2 * n + 1) as f64) / four_pi * ratio).sqrt();
-            let v = k * p[n * n1 + m];
-            row[idx] = if mm == 0 {
-                v
-            } else if mm > 0 {
-                core::f64::consts::SQRT_2 * v * ((m as f64) * azi).cos()
-            } else {
-                core::f64::consts::SQRT_2 * v * ((m as f64) * azi).sin()
-            };
-            idx += 1;
-        }
-    }
-}
+/// The real SH row (ACN, N3D, no Condon-Shortley phase), shared with the browser preview.
+pub use spatial_core::sh::real_row as sh_real_row;
 
 #[pyfunction]
 pub fn sh_real_n3d<'py>(

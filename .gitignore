@@ -6,6 +6,7 @@ __pycache__/
 *.pyd
 scripts/rust_engine/target/
 scripts/rust_engine/wasm_preview/target/
+scripts/rust_engine/spatial_core/target/
 mixer-ui/web/wasm/*.wasm
 libs/
 .Python
