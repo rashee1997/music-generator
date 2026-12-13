@@ -12,8 +12,16 @@ load_when:
 
 ## Read the brief before you score it
 
-The brief is usually a phrase, not a preset name: "motivational", "adventure", "slow reverb mix", "calm but
-corporate". Read every word before choosing anything, in this order:
+**Refine first, score second.** The user's raw request is input, not the brief. Before any other work, distil it into a
+refined, meaningful production brief — plain complete sentences naming the place/scene, the listener's position, what must
+happen in time, what must never happen, the palette and the delivery — and write that into the direction sheet's `brief`,
+the emotion arc's `brief` and `composer_brief.json`'s idea. Never paste vague, fragmentary or typo-ridden chat wording
+verbatim into any sheet: a raw dump carries no checkable intent, hides the assumptions the agent made, and reads as a
+copied prompt rather than a decision. Keep the user's intent faithfully (every later correction and listening fix
+included), spell out words the raw text left vague, and state each assumption in the sheet or STATUS.md. If a raw word
+cannot be refined without guessing, ask the user (AGENTS.md section 1, rule 6) instead of inventing quietly.
+
+The brief is usually a phrase, not a preset name:
 
 1. **A mood word sets the emotion.** `compose.py` knows its presets, their aliases and Pixabay's mood words, and
    reads `emotion`, `scene`, `style` and `notes`. `motivational` -> `hopeful` (76-98 BPM), `adventure` ->

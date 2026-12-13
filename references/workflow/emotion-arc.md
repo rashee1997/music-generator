@@ -17,9 +17,7 @@ template (`templates/emotion_arc.json`); it is invalid until filled.
 
 ## Write it in this order
 
-1. **Quote the brief.** Put the user's own words in `brief`. If the brief says "happy upbeat", say so; do not paraphrase into
-   a mood you prefer. If the brief is silent on emotion, say what you assumed in STATUS.md and ask only if it changes the
-   outcome (CHECKLIST.md 1.1).
+1. **Write a refined, meaningful brief.** Distil the user's raw request into `brief` as checkable production intent: the place/scene, the listener's position, what must happen in time, what must never happen, the palette and the delivery, in plain complete sentences. Never paste vague, typo-ridden or fragmentary chat wording verbatim — refine it, and name every assumption you made from it in `provenance` or STATUS.md. If the brief says "happy upbeat", the refined brief carries that intent in fuller words; if the raw brief is silent on emotion, say what you assumed and ask only if it changes the outcome (CHECKLIST.md 1.1).
 2. **Research the words.** Run the research phase (CHECKLIST.md 3.2-3.5) for the emotion as well as the culture: which cues of
    mode, tempo, register, articulation and density carry it, with the source. The note must end with "Decisions taken from this
    research" and name the emotion words chosen per section. List every note the choice rests on under `research`

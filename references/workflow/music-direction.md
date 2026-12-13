@@ -87,7 +87,7 @@ The core targets. `listen.py` reads these directly, so fill them with words and 
 
 | Field | What to write | Example |
 |---|---|---|
-| `brief` | the client's words, verbatim | "make it feel like the valley is breathing" |
+| `brief` | a refined, meaningful production brief distilled from the user's raw request — never a verbatim copy of vague or typo-ridden chat wording | "60 s on a stream bank at first light: water as the constant floor, night layers cross-fading to the dawn chorus, wind only in soft low-band passes, three sparse modelled instruments underneath, stereo+binaural; losses: chopped notes, an abrupt ending, continuous wind" |
 | `purpose` | where it plays and what job it does | "45 s trailer opener; quiet start, hit at 24 s, reveal" |
 | `medium` | what it is for | `film`, `ad`, `game`, `album`, `social`, `installation` |
 | `audience` | who hears it, where, what they already know | "a festival audience, no narration, played loud" |

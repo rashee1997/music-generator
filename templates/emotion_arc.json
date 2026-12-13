@@ -1,7 +1,7 @@
 {
   "name": "emotion_arc",
   "character": "The emotion each section of this piece should carry, in the repository's emotion words, taken from the user's brief and checked against the research notes. Write this sentence for the piece.",
-  "provenance": "Where the words come from: the brief (quoted below), the direction sheet's sections and feel, and the research notes listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
+    "provenance": "Where the words come from: the refined brief below (distilled from the user's raw request, never a verbatim copy of vague chat wording), the direction sheet's sections and feel, and the research notes listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
   "brief": "",
   "research": [],
   "sections": [

@@ -3,7 +3,7 @@
   "project": "TODO: client, film, album or game this cue belongs to",
   "version": 1,
   "medium": "film",
-  "brief": "TODO: the words the client actually used, verbatim",
+    "brief": "TODO: a refined, meaningful production brief distilled from the user's raw request (never a verbatim copy of vague chat wording). State the place/scene, the listener's position, what must happen in time, what must never happen, the palette and the delivery in plain checkable sentences; name every assumption you made for the user.",
   "audience": "TODO: who hears it, where they hear it, and what they already know",
   "purpose": "a continuous 90-second slow orchestral adagio over the misty green valleys of the Western Ghats at dawn",
   "point_of_view": "narrator, not a character: the camera floats, it does not walk, so no pulse and no urgent register",

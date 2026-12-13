@@ -202,7 +202,7 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
         "project": "TODO: the client, film, album or game this cue belongs to",
         "version": 1,
         "medium": "TODO: film, ad, game, album, social or installation",
-        "brief": "TODO: the words the client actually used, verbatim",
+                "brief": "TODO: a refined, meaningful production brief distilled from the user's raw request (never a verbatim copy of vague chat wording). State the place/scene, the listener's position, what must happen in time, what must never happen, the palette and the delivery in plain checkable sentences; name every assumption you made for the user.",
         "audience": "TODO: who hears it, where, and what they already know",
         "purpose": "TODO: what this piece must do for the listener or the picture",
         "point_of_view": "TODO: whose ears we are in, and what that forbids (a character walks, a narrator floats)",

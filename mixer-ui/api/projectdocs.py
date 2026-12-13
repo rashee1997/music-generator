@@ -31,7 +31,7 @@ DOCS = {
                   hint='sections with their tension and device, every part as pitches (notes_plan.py)'),
     'emotion_arc': dict(label='Emotion arc', path='presets/gate/chem/emotion_arc.json',
                         template=os.path.join(TEMPLATES, 'emotion_arc.json'),
-                        hint='the brief quoted, the research, the emotion words of each section (step 4.10)'),
+                        hint='a refined meaningful brief distilled from the raw request (never verbatim chat wording), the research, the emotion words of each section (step 4.10)'),
     'performance': dict(label='Performance', path='presets/performance/*.json', many=True,
                         hint='round robin, key-off, legato and microphone sets the engines deliver'),
     'metadata': dict(label='Metadata', path='metadata.json', hint='title, composer, licence and tags of the deliverables'),
