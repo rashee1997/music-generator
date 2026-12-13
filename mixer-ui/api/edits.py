@@ -540,6 +540,70 @@ def _save(pid, payload):
                                         new=f'{len(new)} notes ({len(new) - kept} new, {max(0, len(old) - kept)} removed)'))
                     tr['notes'] = new
             meta = payload.get('score_meta') or {}
+            if 'section_op' in meta:
+                # a whole section deleted, copied or moved in every part (scripts/score_ops.py): on its own, so a note
+                # edit's index cannot land on a note the move shifted
+                try:
+                    import score_ops
+                    others = [k for k in meta if k != 'section_op']
+                    if others or payload.get('notes') or payload.get('remove_tracks'):
+                        raise ValueError('save or undo the other score edits first, then move the section')
+                    new_sd = score_ops.apply(sd, meta['section_op'] or {})
+                    bad = score_ops.problems(new_sd)
+                    try:
+                        import automation as auto
+                        bad += auto.problems(new_sd)
+                    except ImportError:
+                        pass
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    op = meta['section_op']
+                    changes.append(dict(file=sshow, key='sections', track=None,
+                                        old=', '.join(f"{x['name']} {x['start_bar']}-{x['end_bar']}" for x in score_ops.sections(sd)),
+                                        new=f"{op.get('op')} {op.get('section')}: " + ', '.join(
+                                            f"{x['name']} {x['start_bar']}-{x['end_bar']}" for x in score_ops.sections(new_sd))))
+                    for line in score_ops.report(sd, new_sd)[2:]:
+                        warnings.append(line)
+                    sd.clear()
+                    sd.update(new_sd)
+                    tby.clear()
+                    tby.update({str(t.get('name') or t.get('instrument')): t for t in sd.get('tracks') or [] if isinstance(t, dict)})
+                except (TypeError, ValueError, KeyError) as exc:
+                    problems.append(f'section move: {exc}')
+            if 'markers' in meta:
+                try:
+                    import score_ops
+                    rows = []
+                    for m in (meta['markers'] or []):
+                        name = str(m.get('name') or '').strip() or f'mark {len(rows) + 1}'
+                        rows.append(dict(beat=round(float(m['beat']), 4), name=name[:80]))
+                    rows.sort(key=lambda m: m['beat'])
+                    bad = score_ops.problems(dict(sd, markers=rows))
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    if rows != (sd.get('markers') or []):
+                        changes.append(dict(file=sshow, key='markers', track=None, old=f"{len(sd.get('markers') or [])} marker(s)",
+                                            new=f'{len(rows)} marker(s)'))
+                        if rows:
+                            sd['markers'] = rows
+                        else:
+                            sd.pop('markers', None)
+                except (TypeError, ValueError, KeyError) as exc:
+                    problems.append(f'markers: {exc}')
+            if 'loop' in meta:
+                try:
+                    lp = meta['loop']
+                    new_lp = None if not lp else dict(a=round(float(lp['a']), 4), b=round(float(lp['b']), 4))
+                    if new_lp and not (0 <= new_lp['a'] < new_lp['b']):
+                        raise ValueError(f'"a" ({new_lp["a"]:g}) must be 0 or later and before "b" ({new_lp["b"]:g})')
+                    if new_lp != sd.get('loop'):
+                        changes.append(dict(file=sshow, key='loop', track=None, old=sd.get('loop'), new=new_lp))
+                        if new_lp:
+                            sd['loop'] = new_lp
+                        else:
+                            sd.pop('loop', None)
+                except (TypeError, ValueError, KeyError) as exc:
+                    problems.append(f'loop: {exc}')
             if 'bpm' in meta:
                 try:
                     b = float(meta['bpm'])

@@ -42,6 +42,8 @@ or a loop may legitimately do none of these things, and the sheet is where that 
 3. Run `python scripts/features_report.py <score> --sheet <sheet>` before the render; fix what it names.
 4. After the render, `arc_report.py --emotion` says whether the *sound* has the pressure the form promised. The two
    checks disagree in useful ways: a form can return while the arrangement stays flat.
+5. When the fix is the form itself (the hook needs another return, a section is in the wrong place), move whole
+   sections and develop the copy: `form-edits.md`.
 
 ## Sources and limits
 

@@ -635,6 +635,28 @@ def automation_rows(score, lookup):
     return out
 
 
+def marker_rows(score):
+    """`preflight.markers`: the score's own `markers` and `loop` (score_ops.py) placed where the piece is. A marker by a bar
+    that is not there, a loop that ends before it starts: each would put a cue or a render range in the wrong place."""
+    if score.get('markers') is None and score.get('loop') is None:
+        return []
+    import score_ops
+    bad = score_ops.problems(score)
+    if bad:
+        return [('FAIL', 'preflight.markers', ' | '.join(bad))]
+    import meter
+    end = meter._score_end(score)
+    past = [m['name'] for m in score_ops.markers(score) if m['beat'] > end + 1e-6]
+    lp = score_ops.loop(score)
+    out = []
+    if past:
+        out.append(('WARN', 'preflight.markers', f'marker(s) after the last note: {", ".join(past)}'))
+    if lp and lp[0] >= end:
+        out.append(('WARN', 'preflight.markers', f'the loop starts at beat {lp[0]:g}, after the last note ({end:g})'))
+    out.append(('PASS', 'preflight.markers', f'{len(score.get("markers") or [])} marker(s){" and the loop" if lp else ""} placed'))
+    return out
+
+
 def full_checks(score, project_dir=None, **kw):
     """The rows the pipeline's stage 2 runs, in one call: the acoustic and cognitive laws, the score-against-presets rows, the focus and
     the intent rows. The pipeline and the command line both use it, so a score cannot pass here and fail the same rows at render time."""
@@ -799,6 +821,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += object_rows(score, lookup)
     rows += clock_rows(score)
     rows += automation_rows(score, lookup)
+    rows += marker_rows(score)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)
     rows += choir_layer_rows(score, lookup)

@@ -66,7 +66,8 @@ Change one lever at a time, render, listen. Each row starts with the most likely
 | `hits` missing onsets | put the hit on a beat (`hit_points` snap to half-beats) | add a sub layer under the hit (+3 dB on the impact) | `compose` hit points, `direct.add_line` |
 | `loudness` off | `master.lufs` in the score | a very dynamic piece may not reach a target; accept it | score `master` |
 | `true_peak` hot or `clipping` | lower the master input 2-3 dB | lower the loudest stem's `gain_db` | score `master`, `gain_db` |
-| `length` off | `duration_s` / bar count | a ring-out adds 2-5 s; trim the file or accept and say so | `compose --duration` |
+| `length` off | `duration_s` / bar count; in a finished score, delete or copy a whole section and rewrite the join (`references/scoring/form-edits.md`) | a ring-out adds 2-5 s; trim the file or accept and say so | `compose --duration`, `score_ops.py` |
+| The hook never returns, or the payoff comes late | copy the hook's section before the outro and develop the copy, or delete what delays the payoff | move the section, then rewrite both joins | `score_ops.py --copy-section`, `--delete-section` |
 | An SFZ part reads as a sample player (same attack every note, flat sustain) | patch per articulation + `art` on the notes (2.9) | a written `dynamics` arc, then move an exposed sustained solo to the GM path | `sfz` block, score `dynamics` |
 
 Gate rows, thresholds and levers: see `references/mixing/quality-gate.md`.

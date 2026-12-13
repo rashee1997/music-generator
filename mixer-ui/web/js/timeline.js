@@ -21,6 +21,9 @@
 // its effect in the SFX designer, double-click empty space places a hit there. FX lane: drag a span to move it, its
 // edges to retime it (the part's own mix chain; an effect that comes from a preset is drawn dashed and is changed in
 // the FX tab), double-click opens the part's rack. Both lanes can be hidden from the tool bar.
+// Markers and the loop are the score's (`markers`, `loop`, in beats; scripts/score_ops.py): double-click the head adds a
+// marker, right-click one renames or removes it, Alt+drag on the ruler sets the loop; Save writes them. Right-click a
+// section in Structure to copy, move or delete it in every part (it saves at once, after showing the new form).
 
 import { snapBeat } from './beats.js';
 import { stemRgba } from './colors.js';
@@ -48,6 +51,8 @@ export function createTimeline(wrap, cb) {
   let botH = 0;
   const markStore = createMarkerStore(), loopReg = createLoopRegion();
   const loop = () => loopReg.loop, loopOnVal = () => loopReg.on;
+  // the score's own markers come from the page (saved in the score, in beats); without it they live here only
+  const userMarks = () => (cb.markersOf ? cb.markersOf() : markStore.all());
   let mode = 'edit', tsnap = 'beat', esel = null, edrag = null;          // esel: {name, idx: Set} of the working notes
   let autoOn = false, autoParam = 'gain_db', autoShape = 'linear';
   const autoRange = () => AUTO_RANGES[autoParam] || [0, 1];
@@ -260,8 +265,8 @@ export function createTimeline(wrap, cb) {
     g.fillRect(0, 42, w, 1);
     g.fillRect(0, 56, w, 1);
     // section markers (flags), the user's markers and hits (diamonds)
-    const marks = [...(grid.markers || []).map((m) => ({ t: m.t, name: m.name, col: '#9aa6ff' })),
-      ...markStore.all().map((m) => ({ t: m.t, name: m.name, col: '#ffd166' })),
+    const marks = [...(grid.markers || []).filter((m) => !m.user).map((m) => ({ t: m.t, name: m.name, col: '#9aa6ff' })),
+      ...userMarks().map((m) => ({ t: m.t, name: m.name, col: '#ffd166' })),
       ...(S.hits || []).map((x) => ({ t: x.t, name: x.label || x.kind || 'hit', col: x.sync === 'hard' ? '#ff6b6b' : '#ffd166', hit: true }))]
       .sort((a, b) => a.t - b.t);
     let lastRight = -1e9;
@@ -816,11 +821,23 @@ export function createTimeline(wrap, cb) {
     else loopDiv.style.display = 'none';
     if (loopOnVal() && L && L.b > L.a && now >= L.b - 0.02 && cb.onSeek && window.__mixer && window.__mixer.audio && window.__mixer.audio.playing) cb.onSeek(L.a);
   }
-  function drawMini() { drawMinimapMod(mini, S, view, span0(), loop(), [...((S && S.grid && S.grid.markers) || []), ...markStore.all()]); }
+  function drawMini() { drawMinimapMod(mini, S, view, span0(), loop(), [...((S && S.grid && S.grid.markers) || []).filter((m) => !m.user), ...userMarks()]); }
   function addMark(t) {
-    const name = prompt('Marker name:', `mark ${markStore.length + 1}`);
+    const name = prompt('Marker name:', `mark ${userMarks().length + 1}`);
     if (!name) return;
-    markStore.add(Math.max(0, t), name); draw();
+    if (cb.onMarkersChange) cb.onMarkersChange([...userMarks(), { t: Math.max(0, t), name: name.trim() }]);
+    else { markStore.add(Math.max(0, t), name); draw(); }
+  }
+  // right-click on one of the score's markers: rename it, or empty the name to remove it
+  function editMarkAt(x) {
+    const list = userMarks(), i = list.findIndex((m) => Math.abs(X(m.t) - x) < 7);
+    if (i < 0) return false;
+    const name = prompt('Rename the marker (leave it empty to remove it):', list[i].name);
+    if (name === null) return true;
+    if (name.trim()) list[i] = Object.assign({}, list[i], { name: name.trim() }); else list.splice(i, 1);
+    if (cb.onMarkersChange) cb.onMarkersChange(list);
+    else { markStore.clear(); for (const m of list) markStore.add(m.t, m.name); draw(); }
+    return true;
   }
   function draw(fromScroll) { drawTop(); drawLanes(); drawBot(); drawMini(); if (!fromScroll) syncH(); updatePlayhead(); cb.onView && cb.onView(view, gutW()); }
   function layout() { headLayout(); refreshRows(); draw(); }
@@ -915,7 +932,19 @@ export function createTimeline(wrap, cb) {
       top.style.cursor = at.edge ? 'col-resize' : sp && sp.own ? 'grab' : 'default'; return;
     }
     top.style.cursor = 'ew-resize';
-    top.title = roomAt(top, ev) ? 'Double-click to edit this room in the Room designer' : '';
+    const yh = ev.clientY - top.getBoundingClientRect().top + RULER_H;
+    top.title = roomAt(top, ev) ? 'Double-click to edit this room in the Room designer'
+      : yh >= 40 && yh <= 56 ? 'Double-click adds a marker · right-click one of yours renames or removes it'
+        : yh >= STRUCT_Y && yh <= STRUCT_Y + STRUCT_H && cb.onSectionMenu ? 'Right-click a section to copy, move or delete it in every part' : '';
+  });
+  top.addEventListener('contextmenu', (ev) => {
+    if (!S) return;
+    const r = top.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top + RULER_H;
+    if (y >= 40 && y <= 56 && editMarkAt(x)) { ev.preventDefault(); return; }
+    if (y >= STRUCT_Y && y <= STRUCT_Y + STRUCT_H && cb.onSectionMenu) {
+      const t = T(x), sec = (S.sections || []).find((s0) => t >= s0.start_s && t < (s0.end_s ?? S.duration_s));
+      if (sec) { ev.preventDefault(); cb.onSectionMenu(sec.name); }
+    }
   });
   attach(ruler, null); attach(top, null); attach(bot, null);
   attach(lanes, (y) => (S ? S.tracks[Math.floor(y / rowH)] : null));
@@ -927,7 +956,10 @@ export function createTimeline(wrap, cb) {
     const r = ruler.getBoundingClientRect(), a = T(ev.clientX - r.left);
     loopReg.set(a, a); loopReg.setOn(true); loopBtn.classList.toggle('on', true);
     const mv = (e) => { loopReg.set(a, T(e.clientX - r.left)); draw(); };
-    const up = (e) => { loopReg.set(a, T(e.clientX - r.left)); draw(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+    const up = (e) => {
+      loopReg.set(a, T(e.clientX - r.left)); draw(); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+      if (cb.onLoopChange) cb.onLoopChange(loop());               // the loop is saved in the score, in beats
+    };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   }, true);
   ruler.style.cursor = 'ew-resize'; top.style.cursor = 'ew-resize';
@@ -945,6 +977,11 @@ export function createTimeline(wrap, cb) {
     setData(session, frames, mess, v, col) {
       const fresh = S !== session;
       S = session; F = frames; M = mess; valuesOf = v; colorOf = col;
+      if (cb.loopOf) {                       // the score's loop region (an undo or a reload can change it)
+        const l = cb.loopOf();
+        if (l) loopReg.set(l.a, l.b);
+        else if (loopReg.loop) { loopReg.clear(); loopBtn.classList.remove('on'); }
+      }
       headLayout();
       if (fresh) refreshRows();
       draw();
@@ -962,7 +999,7 @@ export function createTimeline(wrap, cb) {
       updatePlayhead();
     },
     getLoop() { const L = loop(); return L && L.b > L.a ? { a: Math.min(L.a, L.b), b: Math.max(L.a, L.b) } : null; },
-    setLoop(l) { if (l) { loopReg.set(l.a, l.b); loopReg.setOn(true); } else { loopReg.clear(); loopReg.setOn(false); } loopBtn.classList.toggle('on', !!l); draw(); },
+    setLoop(l) { if (l) { loopReg.set(l.a, l.b); loopReg.setOn(true); } else { loopReg.clear(); loopReg.setOn(false); } loopBtn.classList.toggle('on', !!l); draw(); if (cb.onLoopChange) cb.onLoopChange(l); },
     setSelected(n) {
       selected = n; refreshRows(); drawLanes();
       const i = S ? S.tracks.findIndex((t) => t.name === n) : -1;

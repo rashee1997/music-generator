@@ -72,6 +72,34 @@ def _automation(score, pdir, tm, warnings):
     return lanes, legacy, _load_json(os.path.join(pdir, 'clip_fades.json'), {}) or {}
 
 
+def _score_markers(score):
+    """The score's own markers [{beat, name}] (score_ops), which the page edits and saves."""
+    try:
+        import score_ops
+        return score_ops.markers(score)
+    except Exception:
+        return []
+
+
+def _loop(score):
+    """The score's loop region {a, b} in beats, or None."""
+    try:
+        import score_ops
+        lp = score_ops.loop(score)
+        return dict(a=lp[0], b=lp[1]) if lp else None
+    except Exception:
+        return None
+
+
+def _section_bars(score):
+    """[{name, start_bar, end_bar}] the page's section menu offers to delete, copy or move (score_ops)."""
+    try:
+        import score_ops
+        return [dict(name=s['name'], start_bar=s['start_bar'], end_bar=s['end_bar']) for s in score_ops.sections(score)]
+    except Exception:
+        return []
+
+
 def _sections(score, pdir, tm, plan):
     secs = []
     for s in ((score.get('plan') or {}).get('sections') or []):
@@ -174,7 +202,8 @@ def _grid(sess, tm, end_beat):
     bars:   [{n, t, num, den}] one per bar (1-based), from the meter plan;
     beats:  [t] every denominator beat that is not a downbeat (score beats are quarter notes: step = 4 / den);
     meters: [{t, num, den}] where the bar changes;  tempos: [{t, bpm}] the score's tempo points;
-    markers:[{t, name}] daw_session.markers_for (sections at their start_bar, hits_at).
+    markers:[{t, name, user?}] daw_session.markers_for (sections at their start_bar, hits_at, the score's own markers:
+            user=True, which the page edits from `score_markers`).
     Times come from the engine's TempoMap, so rubato and tempo points move the grid exactly as the render does."""
     sec = lambda b: round(float(tm.sec(float(b))), 4)
     plan = sess.get('meter_plan') or [dict(at_beat=0.0, num=4, den=4, beats_per_bar=4.0)]
@@ -206,7 +235,7 @@ def _grid(sess, tm, end_beat):
     markers = []
     for m in sess.get('markers') or []:
         try:
-            markers.append(dict(t=sec(m['beat']), name=str(m.get('name', ''))))
+            markers.append(dict(t=sec(m['beat']), name=str(m.get('name', '')), **({'user': True} if m.get('user') else {})))
         except Exception:
             continue
     return dict(bars=bars, beats=beats, meters=meters, tempos=tempos, markers=markers)
@@ -508,6 +537,7 @@ def _session(pid, pdir, score):
             output_targets=score.get('output_targets'),
             sections=sections, hits=hits, dynamics=dyn, dynamics_beats=dyn_beats, tempo_points=tempo_points,
             automation=automation, automation_legacy=automation_legacy, clip_fades=clip_fades, humanize_options=hum_opts,
+            score_markers=_score_markers(score), loop=_loop(score), section_bars=_section_bars(score),
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),
             master=dict(score.get('master') or {}),
