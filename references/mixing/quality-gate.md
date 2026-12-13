@@ -182,6 +182,7 @@ Read from the score and the presets before any audio is made; each was found by 
 | `preflight.unison` | WARN | two instruments of different families on one pitch above middle C for three beats or more |
 | `preflight.figure_level` | WARN | a melody, lead or vocal part that plays mostly the quiet sections: gain staging lifts every figure-family part to full level, so give it the role `counter` |
 | `preflight.placement` | WARN | a score-placed sound within 25 degrees in azimuth and 15 in elevation of a part that plays with it |
+| `preflight.object` | FAIL | a `spatial.object` block (track or preset) with an unknown key, a wrong type or a value out of range: the ADM export would stop on it (`scripts/spatial_engine/objects.py`) |
 
 More rows, from the score alone (`scripts/preflight_levels.py`; estimates, WARN only):
 

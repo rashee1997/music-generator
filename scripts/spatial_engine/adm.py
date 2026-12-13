@@ -52,6 +52,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 
+from . import objects as object_meta
 from . import trajectory
 
 STEREO_DEG = 30.0
@@ -141,6 +142,7 @@ class AdmBus:
     def __init__(self, sr=44100, imm=None, score=None):
         self.sr, self.imm, self.score = int(sr), imm or {}, score or {}
         self.objects, self.bed = [], None      # objects: (name, mono, az, el, dist, path|None, role)
+        self.meta = {}                          # object index -> declared spatial.object keys (objects.of)
 
     def add(self, name, y, spec):
         import mixer
@@ -163,6 +165,7 @@ class AdmBus:
                 for ch, az, tag in ((0, -STEREO_DEG, 'L'), (1, STEREO_DEG, 'R')):
                     self.objects.append((f'{name} {tag}', y[:, ch], az, el, dist, None, role))
             return
+        meta = object_meta.of(spec)
         az, el, dist = mixer.place_of(spec, self.imm)
         # mixer._place hands a placed track over to a places_tracks bus as (x / max(dist, 1.0)), with every
         # pan/width law bypassed. Undo that single division so the level is not applied twice (once here,
@@ -180,10 +183,14 @@ class AdmBus:
                 if q is not None:
                     q[:, 0] = q[:, 0] + off
                 self.objects.append((f'{name} {tag}', y[:, ch], az + off, el, dist, q, role))
+                if meta:
+                    self.meta[len(self.objects) - 1] = meta
         else:
             # A mono placed track (or dual-mono stereo): one object; the mean of dual-mono is the signal.
             mono = y[:, 0] if y.shape[1] == 1 else y.mean(axis=1)
             self.objects.append((name, mono, az, el, dist, p, role))
+            if meta:
+                self.meta[len(self.objects) - 1] = meta
 
     def add_reverb(self, ret):
         if ret is not None and len(ret):
@@ -296,6 +303,8 @@ class AdmBus:
             oid = f'AO_{0x1001 + i:04X}'
             obj = ET.SubElement(afx, 'audioObject', audioObjectID=oid, audioObjectName=str(o[0]),
                                 start=_time(0), duration=dur)
+            if 'importance' in self.meta.get(i, {}):
+                obj.set('importance', str(self.meta[i]['importance']))
             hexid = f'{0x00031001 + i:08X}'
             ET.SubElement(obj, 'audioPackFormatIDRef').text = 'AP_' + hexid
             ET.SubElement(obj, 'audioTrackUIDRef').text = chna[i][1]
@@ -314,6 +323,7 @@ class AdmBus:
                                     rtime=_time(rt), duration=_time(d))
                 for coord, val in (('azimuth', adm_az), ('elevation', adm_el), ('distance', adm_d)):
                     ET.SubElement(blk, 'position', coordinate=coord).text = f'{val:.3f}'
+                _object_elements(blk, self.meta.get(i))
         # stream + track formats
         for i, o in enumerate(self.objects):
             hexid = f'{0x00031001 + i:08X}'
@@ -444,6 +454,31 @@ class SpeakerBed:
             ET.SubElement(u, 'audioTrackFormatIDRef').text = track_format
             ET.SubElement(u, 'audioPackFormatIDRef').text = pack_format
         return b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding='utf-8')
+
+
+def _object_elements(blk, meta):
+    """The declared spatial.object keys as BS.2076-3 audioBlockFormat elements, in the standard's element
+    order (width, height, depth, objectDivergence, importance, diffuse). Nothing is written for a key the
+    block leaves out, so a project without the block keeps its file byte for byte."""
+    if not meta:
+        return
+    for key, tag in (('width_deg', 'width'), ('height_deg', 'height'), ('depth', 'depth')):
+        if key in meta:
+            ET.SubElement(blk, tag).text = f'{meta[key]:.3f}'
+    if 'divergence' in meta:
+        div = ET.SubElement(blk, 'objectDivergence')
+        if 'divergence_range_deg' in meta:
+            div.set('azimuthRange', f"{meta['divergence_range_deg']:.3f}")
+        div.text = f"{meta['divergence']:.3f}"
+    if 'importance' in meta:
+        ET.SubElement(blk, 'importance').text = str(meta['importance'])
+    if 'diffuse' in meta:
+        ET.SubElement(blk, 'diffuse').text = f"{meta['diffuse']:.3f}"
+
+
+# What validate_adm accepts for each object element (BS.2076-3 ranges), and parse_objects reads back.
+_OBJECT_RANGES = (('width', 0.0, 360.0), ('height', 0.0, 360.0), ('depth', 0.0, 1.0),
+                  ('objectDivergence', 0.0, 1.0), ('importance', 0.0, 10.0), ('diffuse', 0.0, 1.0))
 
 
 def _blocks(path, n, sr, name='object'):
@@ -868,7 +903,62 @@ def validate_adm(xml_bytes, chna, sr=None, channels=None):
                     v = float('nan')
                 if not np.isfinite(v) or v < 0:
                     problems.append(f'{cid} position distance={p.text!r} is invalid')
+            for tag, lo, hi in _OBJECT_RANGES:
+                el = b.find(f'e:{tag}', _NS)
+                if el is None:
+                    continue
+                try:
+                    v = float((el.text or '').strip())
+                except ValueError:
+                    v = float('nan')
+                if not np.isfinite(v) or not lo <= v <= hi or (tag == 'importance' and v != int(v)):
+                    problems.append(f'{cid} {tag}={el.text!r} is outside {lo:g}..{hi:g}')
+                if tag == 'objectDivergence' and el.get('azimuthRange') is not None:
+                    try:
+                        r = float(el.get('azimuthRange'))
+                    except ValueError:
+                        r = float('nan')
+                    if not np.isfinite(r) or not 0.0 <= r <= 180.0:
+                        problems.append(f"{cid} objectDivergence azimuthRange={el.get('azimuthRange')!r} "
+                                        'is outside 0..180')
+    for obj in root.findall('.//e:audioObject', _NS):
+        imp = obj.get('importance')
+        if imp is not None and (not imp.isdigit() or not 0 <= int(imp) <= 10):
+            problems.append(f"audioObject {obj.get('audioObjectID')} importance={imp!r} is not a whole number 0..10")
     return problems
+
+
+def parse_objects(xml_bytes):
+    """{audioObjectName: {importance, width_deg, height_deg, depth, diffuse, divergence, divergence_range_deg}}
+    read back from an axml chunk, first block of each object only, declared keys only (the inverse of what
+    ``AdmBus`` writes from ``spatial.object``). Objects with none of these keys are left out."""
+    root = ET.fromstring(xml_bytes)
+    chan_of_pack = {}
+    for pack in root.findall('.//e:audioPackFormat', _NS):
+        ref = pack.find('e:audioChannelFormatIDRef', _NS)
+        if ref is not None:
+            chan_of_pack[pack.get('audioPackFormatID')] = (ref.text or '').strip()
+    chans = {c.get('audioChannelFormatID'): c for c in root.findall('.//e:audioChannelFormat', _NS)}
+    names = {'width': 'width_deg', 'height': 'height_deg', 'depth': 'depth', 'objectDivergence': 'divergence',
+             'importance': 'importance', 'diffuse': 'diffuse'}
+    out = {}
+    for obj in root.findall('.//e:audioObject', _NS):
+        pref = obj.find('e:audioPackFormatIDRef', _NS)
+        chan = chans.get(chan_of_pack.get((pref.text or '').strip() if pref is not None else ''))
+        blk = chan.find('e:audioBlockFormat', _NS) if chan is not None else None
+        meta = {}
+        if blk is not None:
+            for tag, key in names.items():
+                el = blk.find(f'e:{tag}', _NS)
+                if el is not None:
+                    meta[key] = int(el.text) if tag == 'importance' else float(el.text)
+                    if tag == 'objectDivergence' and el.get('azimuthRange') is not None:
+                        meta['divergence_range_deg'] = float(el.get('azimuthRange'))
+        if obj.get('importance') is not None:
+            meta.setdefault('importance', int(obj.get('importance')))
+        if meta:
+            out[obj.get('audioObjectName')] = meta
+    return out
 
 
 def validate_file(path, expect_sr=None):

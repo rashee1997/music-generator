@@ -180,6 +180,22 @@ ADM routing and metadata (what the file actually contains):
 | reverb return, when the mix produced one | two extra channels | a `room return` stereo bed on the 0+2+0 common definition (AP_00010002, referenced, not redefined) |
 | no reverb return | no bed channels | no bed object |
 
+**Object size, spread and importance** (`spatial.object`, optional, on a track or its preset). Each key is written
+to every block of that track's objects (both objects of a stereo pair) only when the block declares it, so a project
+without the block makes the same file byte for byte. `scripts/spatial_engine/objects.py` checks it; a bad value
+stops the export before any audio is written, and the preflight row `preflight.object` names it before a render.
+
+| Key | ADM (BS.2076-3) | Range | Meaning |
+|---|---|---|---|
+| `importance` | block `importance` and the audioObject `importance` attribute | 0..10, whole | which objects a renderer keeps separate when it must merge some (10 = most) |
+| `width_deg` / `height_deg` | `width` / `height` | 0..360 deg | the sound's size around the listener |
+| `depth` | `depth` | 0..1 | size along the distance axis |
+| `diffuse` | `diffuse` | 0..1 | 0 a point, 1 no direction at all |
+| `divergence` / `divergence_range_deg` | `objectDivergence` and its `azimuthRange` | 0..1 / 0..180 deg | split into two virtual sources at +-the range |
+
+`adm.parse_objects(axml)` reads them back and `validate_adm` checks their ranges. This engine's own renders (binaural,
+ambisonic, speakers) do not act on them yet; a playback renderer that reads ADM does.
+
 A moving object (trajectory `line`/`keyframes`/`sway`, anchored the same way `hoa` anchors it) gets `audioBlockFormat`
 blocks whose stride adapts to the trajectory's fastest angular speed: at least every 0.1 s, at most 200 blocks per
 second, and no step above about 2 deg (the largest step is reported in the delivery report). Blocks are positioned
