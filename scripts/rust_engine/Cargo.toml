@@ -17,6 +17,8 @@ rayon = "1.10"
 num-complex = "0.4"
 # Stage 3 only: realfft (Rust FFT for the streaming decode; Stage 0-2 used SciPy pocketfft instead)
 realfft = "3"
+# Spatial DSP shared with the browser preview (wasm_preview); no dependencies of its own.
+spatial_core = { path = "spatial_core" }
 
 [profile.release]
 lto = true

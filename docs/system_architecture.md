@@ -117,6 +117,7 @@ Located at `scripts/rust_engine/` (`Cargo.toml`, `pyproject.toml`, `src/lib.rs`,
 - **Planned seam (`lib.rs` doc)**:
   - **Python owns**: All decisions, preset loading/merging, gate thresholds (`quality_gate.py`, `spatial_gate.py`), deterministic RNG seeds, filter coefficient design, MagLS decoder tables, `pyloudnorm`, and mastering orchestration.
   - **Rust owns**: Pure arithmetic DSP kernels (Stage 2: `ola.rs`, `iir.rs`, `hoa.rs`, `stats.rs`) and chunked streaming `hoa_bus` (Stage 3: `stream.rs` + `realfft = "3"`), maintaining bit-identical / deterministic accumulation order (matching `binaural_jit.py`'s `MUSICGEN_NO_JIT=1` parity pattern).
+- **Shared spatial core** (`scripts/rust_engine/spatial_core`, no dependencies): SH rotation, partitioned convolution, decorrelation, field dynamics, near-field DVF, HRTF interpolation and power-map analysis. `musicgen_dsp_rs` binds it in `src/spatial.rs`; the browser preview compiles the same crate to `wasm32`. See [SPATIAL-CORE.md](SPATIAL-CORE.md).
 
 ---
 

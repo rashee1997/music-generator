@@ -51,3 +51,14 @@ jobs:
             tests.test_spiral_series \
             tests.test_hard_cut \
             tests.test_fx_engine
+
+  spatial-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the wasm32 target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Spatial core tests
+        run: cargo test --release --manifest-path scripts/rust_engine/spatial_core/Cargo.toml
+      - name: Spatial core builds for the browser
+        run: cargo build --release --target wasm32-unknown-unknown --manifest-path scripts/rust_engine/spatial_core/Cargo.toml
