@@ -76,6 +76,18 @@ builds - two identical rooms crossfade to exactly the same room.
   anything coupled to another space.
 - Moving a source through a room also moves its reflections: the ceiling tap is what makes height read.
 
+## 5a. Objects, size, and the hits the room makes way for
+
+`objects` names the parts that are more than a point, in words: a section that should surround the listener, a choir
+that is wide and diffuse, a lead that must keep its own object when a format has only a few slots. The numbers go on the
+part's preset as `spatial.object` (`importance`, `width_deg`, `height_deg`, `diffuse`; `references/spatial/immersive-spatial.md`,
+Objects). Every format reads the same block, so the plain stereo master keeps the size and height too when the mix
+preset turns on `stereo_cues`.
+
+`make_way_for` names the hits the rest of the mix steps back for, by section or time. The mix preset's `impact` dips
+every part that does not carry the hit just before it, so the hit lands bigger at the same peak level; the
+`realism.hit_contrast` row measures it. A hit made louder instead costs headroom and sounds the same on a phone.
+
 ## 6. Deliver what the scene needs, in the right order
 
 `deliverables` names the formats the cue must exist in, and the score's `output_targets` must name the same set,
@@ -89,6 +101,8 @@ itself, re-renderable later) or `adm_bw64` (objects and their positions) when th
 - The `fold.mono` and `fold.timbre` rows compare each extra format with the stereo master, so the stereo master is
   listed first. With `binaural` first those rows only warn.
 - A scene has no loudness until something folds it, so `loudness_lufs` on the sheet is the two-channel master's number.
+- A phone or a quiet room gets its own copy, `stereo_mobile` (9 LU range, harmonic bass) or `stereo_night` (6 LU), made
+  from the certified master; the main master keeps its full range. `stereo_xtc` is for one seat between two speakers.
 - `ambix` holds the whole field in memory while it is written; a long piece at fifth order needs a lot of RAM.
 
 ## 7. What the director decides, where it runs, what judges it

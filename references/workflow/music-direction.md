@@ -129,7 +129,7 @@ The core targets. `listen.py` reads these directly, so fill them with words and 
 | `ending` | how it leaves: `hard_out`, `tail_out`, `combination` |
 | `mix_intent` | `hero`, `support`, `sits_under` (what must win), `must_hear` (audible by when), `leave_free_hz` |
 | `expression` | how it is played and heard: `sonic_picture`, `performer`, `producer_moves`, `anti_generic`, `cues`, `theme` (2.11) |
-| `immersive` | whether the field is doing a job, and how: `why`, `engine`, `anchors`, `movers`, `height`, `room_changes`, `deliverables` (2.10) |
+| `immersive` | whether the field is doing a job, and how: `why`, `engine`, `anchors`, `movers`, `height`, `room_changes`, `objects`, `make_way_for`, `deliverables` (2.10) |
 | `delivery` | `format`, `sample_rate`, `bit_depth`, `stage` (`web`, `broadcast`, `cinema`), `output_targets` (the score names the same set) |
 | `references` | the reference in words, never a track (2.5) |
 | `video` | the picture this cue was written against, when there is one (2.6) |

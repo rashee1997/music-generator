@@ -326,6 +326,17 @@
         "transition_s": 6.0
       }
     ],
+    "objects": [
+      {
+        "part": "strings",
+        "why": "the sun is a wall of sound around the listener: wide and diffuse, not a point",
+        "size": "wide and spread",
+        "priority": "keeps its own object when a format has few slots"
+      }
+    ],
+    "make_way_for": [
+      "the crest hit at 52 s: everything else steps back just before it"
+    ],
     "must_hear": [
       "the flute crossing the centre at 52 s",
       "the room opening as the first light lands"
@@ -333,9 +344,10 @@
     "deliverables": [
       "stereo",
       "mono",
-      "ambix"
+      "ambix",
+      "stereo_mobile"
     ],
-    "notes": "the sheet records intent; the mix, space and instrument presets execute it. The score's output_targets must name the same deliverables, two-channel first. Presets carry the keyframes, heights and room geometry, never this block."
+    "notes": "the sheet records intent; the mix, space and instrument presets execute it. The score's output_targets must name the same deliverables, two-channel first. Presets carry the keyframes, heights and room geometry, never this block. Objects, hits to make way for and device copies are words here; spatial.object, the mix preset's stereo_cues and impact, and the output targets carry the numbers."
   },
   "expression": {
     "sonic_picture": "Stand in the room: the first ten seconds are a held flute over string harmonics in a wide, damp hall; by the middle a low pulse has entered and never leaves; the last note hangs and is not resolved.",

@@ -264,6 +264,8 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                         "path": "TODO: enters where, crosses what, settles where, in words"}],
             "height": {"lead_flute": 4.0, "vocal_hum": 8.0},
             "room_changes": [],
+            "objects": [],
+            "make_way_for": [],
             "must_hear": ["TODO: what movement or room change has to be audible, and when"],
             "deliverables": ["stereo"],
             "notes": "the sheet records intent; the presets execute it. Section names above are the vocabulary a "

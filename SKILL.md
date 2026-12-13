@@ -214,6 +214,14 @@ A score names what it wants built; the engine builds only that, never every form
 | `immersive_5_1`, `immersive_5_1_2`, `immersive_5_1_4` | 6, 8, 10 | the 5.1 ring, alone or with two or four overhead speakers (ITU-R BS.2051 systems B, C, D) | -3.0 dBTP |
 | `mono` | 1 | rendered from the mix without pan, width or head filter (not a sum of the stereo file) | -1.5 dBTP |
 | `stereo_48k` | 2 | the stereo master at 48 kHz (`"rate_hz"` works on any target) | -1.5 dBTP |
+| `stereo_mobile`, `stereo_night` | 2 | copies of the stereo master with the loudness range held to 9 LU (phone, plus harmonic bass) or 6 LU (night) | -1.5 dBTP |
+| `stereo_xtc` | 2 | the stereo master with crosstalk cancelled for one seat at a +-30 deg speaker pair; never a default | -1.5 dBTP |
+| `iamf` | from the ADM | the ADM objects encoded by the external AOMedia iamf-tools encoder (`IAMF_ENCODER`) | -1.0 dBTP |
+
+A part's object settings (`spatial.object`: importance, size, diffuse, divergence), the stereo height and size cues
+(mix preset `stereo_cues`) and the dip before a planned hit (mix preset `impact`) are off or empty until a preset sets
+them; what each does and what measures it is in `references/spatial/immersive-spatial.md` (Objects) and
+`references/spatial/immersive-deliverables.md`.
 
 Every number lives in `references/data/presets/outputs/` (format) and `references/data/presets/layouts/` (speaker
 positions, crossover, fold-down), loaded through `presets.py`, so a project can add its own format with two JSON files.
