@@ -44,6 +44,7 @@ TARGETS = {
     'impact_attack': 'a struck part rises in 30 ms or less or carries a click above -18 dB (starting value)',
     'foreground': 'a voice the score declares in `foreground` is within 12 dB of the loudest part while it plays (starting value)',
     'harmonic_motion': 'a section over 20 s moves the bass or declares a `pedal` (starting value)',
+    'hit_contrast': 'a planned impact lands 6 dB or more over the 350 ms before it, K-weighted (starting value)',
 }
 
 SECTION_WORDS = ('string', 'violin', 'viola', 'cello', 'celli', 'bass', 'brass', 'horn', 'trumpet', 'trombone', 'tuba',
@@ -614,6 +615,7 @@ def analyse(master, sr, stems=None, score=None, project=None):
     out['16_impact_attack'] = rc.impact_attack(sd, sr, score)
     out['17_foreground'] = rc.foreground(sd, sr, score)
     out['18_harmonic_motion'] = rc.harmonic_motion(score)
+    out['19_hit_contrast'] = rc.hit_contrast(master, sr, score)
     return out
 
 
@@ -622,7 +624,8 @@ DIMENSION = {'1_timbre_loudness': 'timbre', '2_ensemble': 'ensemble', '3_transie
              '7_openness': 'openness', '8_phrasing': 'phrasing', '9_vibrato': 'vibrato', '10_repetition': 'repetition',
              '11_velocity_response': 'velocity_response', '12_coherence': 'coherence',
              '13_sub_weight': 'sub_weight', '14_air': 'air', '15_dynamic_scale': 'dynamic_scale',
-             '16_impact_attack': 'impact_attack', '17_foreground': 'foreground', '18_harmonic_motion': 'harmonic_motion'}
+             '16_impact_attack': 'impact_attack', '17_foreground': 'foreground', '18_harmonic_motion': 'harmonic_motion',
+             '19_hit_contrast': 'hit_contrast'}
 
 
 def format_report(r):

@@ -1,4 +1,4 @@
-"""realism_cinema.py - six realism dimensions for cinematic pieces (advisory, never a gate FAIL).
+"""realism_cinema.py - seven realism dimensions for cinematic pieces (advisory, never a gate FAIL).
 
 13 sub_weight        does the master keep the sub that the stems carry (20-60 Hz)?
 14 air               8-16 kHz share of the master, and the parts whose own samples hold nothing there
@@ -6,6 +6,7 @@
 16 impact_attack     rise time and click-to-body ratio of the struck parts' onsets
 17 foreground        voices the score declares must be heard are not buried in the stems
 18 harmonic_motion   the bass moves under a long section, or the key changes, or a pedal is declared
+19 hit_contrast      how far each planned impact lands above the 400 ms just before it
 
 Nothing here reads a part name: struck parts are the tracks whose role is `drum` or whose family is struck_*; foreground
 voices come from the score's own `foreground` list; harmonic_motion reads the notes. Every threshold is a STARTING VALUE
@@ -25,6 +26,7 @@ CLICK_MIN_DB = -18.0            # starting value: 2-8 kHz in the first 12 ms aga
 FOREGROUND_GAP_DB = 12.0        # starting value: a declared voice more than this below the loudest part while it plays is buried
 LONG_SECTION_S = 20.0           # starting value: a section longer than this needs the bass to move
 STRUCK_ROLES = ('drum',)
+HIT_CONTRAST_MIN_DB = 6.0       # starting value: K-weighted 400 ms after a planned impact over the 350 ms before it
 
 
 def _mono(x):
@@ -232,3 +234,28 @@ def harmonic_motion(score):
                 note=(f'section(s) longer than {LONG_SECTION_S:g} s sit on one bass note with no declared pedal: {", ".join(flat)}; '
                       'turn the harmony (a root move, a key change, a counter-hook) or declare `pedal` on the section') if flat
                 else f'{changes} pitch-class change(s) between sections; {moving} section(s) move the bass')
+
+
+def hit_contrast(master, sr, score=None):
+    """The median step, in dB, from the 350 ms before each planned impact (`plan.hits`, type impact) to the 400 ms
+    after it, K-weighted on the master. The mix preset's `impact` dip is what widens it."""
+    import loudness
+    from plan import hit_times
+    times = hit_times(score)
+    if not times:
+        return dict(value=None, verdict='N/A', note='the score plans no impact hits')
+    k = loudness.k_weight(_mono(master)[:, None], sr)[:, 0]
+    steps = []
+    for t in times:
+        i = int(round(t * sr))
+        a, b = k[max(0, i - int(0.4 * sr)):max(0, i - int(0.05 * sr))], k[i:i + int(0.4 * sr)]
+        if len(a) < int(0.2 * sr) or len(b) < int(0.2 * sr):
+            continue
+        steps.append(10 * np.log10((np.mean(b ** 2) + 1e-12) / (np.mean(a ** 2) + 1e-12)))
+    if not steps:
+        return dict(value=None, verdict='N/A', note='no planned impact has 400 ms of audio on both sides')
+    med = float(np.median(steps))
+    bad = med < HIT_CONTRAST_MIN_DB
+    return dict(value=round(med, 1), hits=len(steps), weakest=round(float(min(steps)), 1), verdict='WARN' if bad else 'PASS',
+                note=(f'the hits land only {med:.1f} dB over the moment before them: turn on the mix preset\'s `impact` dip or '
+                      'thin the bed before the hit') if bad else 'the hits stand clear of the moment before them')

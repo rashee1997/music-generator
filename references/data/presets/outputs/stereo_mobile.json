@@ -1,0 +1,21 @@
+{
+  "name": "stereo_mobile",
+  "character": "The stereo master for a phone or small speaker: the loudness range is brought within 9 LU so quiet passages stay above a noisy room and loud ones do not jump, and the bass a small speaker cannot play is carried by its harmonics. Same integrated loudness as the master; the cinema and home masters keep their full range.",
+  "label": "stereo for phones and small speakers",
+  "order": 2.6,
+  "aliases": ["mobile", "phone"],
+  "channels": 2,
+  "channel_order": ["L", "R"],
+  "file": "master_mobile.wav",
+  "renderer": "mix_master",
+  "true_peak_dbtp": -1.5,
+  "layout": null,
+  "dynamics": {"profile": "mobile", "lra_max_lu": 9.0, "max_boost_db": 9.0, "max_cut_db": 12.0, "max_ratio": 8.0,
+               "virtual_bass": {"cutoff_hz": 150.0, "harmonics": 4.0, "level_db": -3.0}},
+  "sources": [
+    "Loudness range per EBU Tech 3342 (10th to 95th percentile of the gated 3 s short-term loudness). 9 LU for a phone is a starting value, not a measured one; step 9 of the immersive plan calibrates it by listening",
+    "The curve is a slow compressor on the short-term loudness around the programme's integrated loudness, with the smallest ratio whose range fits, as device dynamics gain sequences do in MPEG-H 3D Audio (Neuendorf et al., NAB 2014)",
+    "Virtual bass: harmonics of the band below 150 Hz from a half-wave rectifier, band-passed to 150-600 Hz (Oo and Gan, nonlinear devices for virtual bass; Mu and Gan, hybrid virtual bass system). 150 Hz is a typical phone speaker's lower limit, a starting value",
+    "The -1.5 dBTP ceiling is the stereo master's; the file is turned down as a whole if the curve pushes it over"
+  ]
+}

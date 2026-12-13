@@ -697,6 +697,21 @@ def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, leng
             info = sf.info(path)
             write(path, to_rate(sf.read(path, always_2d=True, dtype='float32')[0], sr, rate, ceiling), rate,
                   subtype=info.subtype)
+        if target.get('dynamics'):             # one device: the master with that device's loudness range
+            import soundfile as sf
+            from mix_engine import device_dynamics
+            from . import master as _master
+            audio, file_rate = sf.read(path, always_2d=True, dtype='float32')
+            info = sf.info(path)
+            y, rep = device_dynamics.render(audio, file_rate, target['dynamics'])
+            over = max(_master.channel_peaks(y, file_rate)) - float(ceiling if ceiling is not None else -1.5)
+            if over > 0.0:
+                y = y * np.float32(10.0 ** (-(over + 0.05) / 20.0))
+            print(f"  [render] {target_name}: loudness range {rep['lra_in']} -> {rep['lra_out']} LU "
+                  f"(limit {rep['lra_target']}, ratio {rep['ratio']})"
+                  + (': still over, max_boost_db / max_cut_db / max_ratio stopped the curve'
+                     if rep['lra_out'] > rep['lra_target'] else ''))
+            write(path, y, file_rate, subtype=info.subtype)
         if target.get('xtc'):                  # one known speaker pair: the master with its crosstalk cancelled
             import soundfile as sf
             from mix_engine import stereo_cues

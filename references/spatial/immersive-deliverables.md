@@ -127,3 +127,19 @@ the encoder is absent the render raises an error naming the tool and writes no f
 The delivered file is checked as an ISO-BMFF/IAMF container (`iamf.container`) and its render report is checked for the
 same loudness/conform figures; it is not decoded with libiamf and not profile-validated here. Both targets are listed in
 `render_targets` and can be named in `output_targets` like any other format.
+
+## Device masters and the impact dip
+
+**`stereo_mobile` and `stereo_night`.** One mix, a copy of the certified stereo master for each device, never one
+master squeezed for all of them. The output preset's `dynamics` block names a loudness-range limit (`lra_max_lu`, EBU
+Tech 3342): 9 LU for a phone, 6 LU for night listening. `mix_engine/device_dynamics.py` designs a slow curve on the 3 s
+short-term loudness around the programme's integrated loudness and picks the smallest ratio whose range fits, then
+measures the result and aims lower by what it missed. It never lifts what the range gate leaves out (silence, a fade),
+and the file keeps the master's integrated loudness. The phone copy also adds `virtual_bass`: the even harmonics of the
+band below 150 Hz from a half-wave rectifier, so a speaker that cannot play the fundamental still carries the bass line.
+The plain `stereo`, `binaural` and layout files keep their full range. The render prints the range before and after.
+
+**The impact dip.** With the mix preset's `impact` section on, every track that does not carry a planned hit
+(`plan.hits`, type `impact`; the carrying roles are `hit_roles`) dips by `dip_db` over the `lead_ms` before the hit and
+comes back from the hit, so its reverb send dips with it. `realism.hit_contrast` measures the step from the 350 ms before
+each hit to the 400 ms after it on the master. All of these numbers are starting values until the listening calibration.

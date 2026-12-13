@@ -15,6 +15,7 @@ from .core import SR, STATE, _context_for, _mix, _space, _space_owned, _space_ow
 from .dsp_utils import _validate_export, _workers_that_fit, apply_mid_side, duck_gain, fades, finalize_pcm, fit, lufs, reverb_bus, reverb_send_level, trim_tail, true_peak_db, wrap_loop
 from .chains import _cache_get, _cache_put, _chain_key, process_chain
 from .placement import _place, default_spec, guess_role
+from . import impact
 from .theatrical import _hoa_bus, sympathetic_bed, theatrical_send_gain, theatrical_tone
 from .mastering import _master_cfg, master_chain
 from .carve import apply_lead_carve, carve_for_lead
@@ -261,6 +262,7 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         else:
             processed[name] *= d_gain[:, None]
 
+    impact.apply_dip(score, processed, specs, mx, sr)      # before the sends: a dipped track takes its reverb with it
     bed = sympathetic_bed(score, processed, specs, mx, sr)
     if bed is not None:
         bed = fit(bed, n)

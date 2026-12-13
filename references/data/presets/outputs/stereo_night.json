@@ -1,0 +1,19 @@
+{
+  "name": "stereo_night",
+  "character": "The stereo master for late-night listening: the loudness range is brought within 6 LU, so the quietest passages can be heard at low volume without the loudest waking the house. Same integrated loudness as the master; the cinema and home masters keep their full range.",
+  "label": "stereo for night listening",
+  "order": 2.7,
+  "aliases": ["night"],
+  "channels": 2,
+  "channel_order": ["L", "R"],
+  "file": "master_night.wav",
+  "renderer": "mix_master",
+  "true_peak_dbtp": -1.5,
+  "layout": null,
+  "dynamics": {"profile": "night", "lra_max_lu": 6.0, "max_boost_db": 12.0, "max_cut_db": 12.0, "max_ratio": 8.0},
+  "sources": [
+    "Loudness range per EBU Tech 3342. 6 LU for night listening is a starting value, not a measured one; step 9 of the immersive plan calibrates it by listening",
+    "The curve is a slow compressor on the short-term loudness around the programme's integrated loudness, with the smallest ratio whose range fits, as device dynamics gain sequences do in MPEG-H 3D Audio (Neuendorf et al., NAB 2014)",
+    "The -1.5 dBTP ceiling is the stereo master's; the file is turned down as a whole if the curve pushes it over"
+  ]
+}
