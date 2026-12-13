@@ -987,6 +987,8 @@ export function createTimeline(wrap, cb) {
       draw();
     },
     fit,
+    zoom(z) { zoomAt(null, z); },
+    range() { return { from_s: +view.t0.toFixed(3), to_s: +view.t1.toFixed(3) }; },
     focus(t0, t1) { const pad = Math.max(1, (t1 - t0) * 0.3); view.t0 = Math.max(0, t0 - pad); view.t1 = t1 + pad; draw(); },
     setTime(t) {
       now = t;

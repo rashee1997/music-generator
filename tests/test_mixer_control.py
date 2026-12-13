@@ -1,0 +1,113 @@
+"""The mixer page's control API (web/js/control.js, wiring/commands.js) and the server's UI bridge (api/uibridge.py).
+
+The bridge is tested on its own (a fake page answers commands). The page test boots the real page under a small
+DOM stand-in (tests/js/dom_shim.mjs) with Node, opens a project, runs every safe command and one round trip through
+the bridge; it is skipped where Node is not installed."""
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+import unittest
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+API = os.path.join(ROOT, 'mixer-ui', 'api')
+if API not in sys.path:
+    sys.path.insert(0, API)
+
+
+class Bridge(unittest.TestCase):
+    def setUp(self):
+        import uibridge
+        self.b = uibridge
+        with uibridge._lock:
+            uibridge._clients.clear(); uibridge._results.clear()
+
+    def test_round_trip(self):
+        b = self.b
+        b.hello(dict(client='page1', title='Mixer', commands=[dict(name='transport.seek'), dict(name='track.set')]))
+        self.assertEqual(b.clients()['clients'][0]['client'], 'page1')
+        self.assertEqual(len(b.commands()['commands']), 2)
+        with self.assertRaises(KeyError):
+            b.command(dict(name='nope.cmd'))
+
+        def page():
+            job = b.next_job('page1', 5)
+            b.done(dict(client='page1', id=job['id'], ok=True, result=dict(beat=job['args']['beat'])))
+        threading.Thread(target=page, daemon=True).start()
+        r = b.command(dict(name='transport.seek', args=dict(beat=4), wait=5))
+        self.assertTrue(r['ok']); self.assertEqual(r['result'], dict(beat=4))
+
+        q = b.command(dict(name='track.set', args=dict(track='x')))
+        self.assertTrue(q['queued'])
+        job = b.next_job('page1', 1)
+        b.done(dict(client='page1', id=job['id'], ok=False, error='no part "x"'))
+        self.assertEqual(b.result(q['id'], 0), dict(id=q['id'], ok=False, error='no part "x"'))
+        self.assertIsNone(b.next_job('page1', 0))
+
+    def test_refuses_bad_input(self):
+        b = self.b
+        for bad in ('', 'a b', 'x' * 80, '../x'):
+            with self.assertRaises(ValueError):
+                b.hello(dict(client=bad))
+        with self.assertRaises(KeyError):
+            b.command(dict(name='transport.play'))           # no page open
+        b.hello(dict(client='p'))
+        with self.assertRaises(ValueError):
+            b.command(dict(name='transport.play', args=[1]))
+
+
+def _free_port():
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node is not installed')
+class Page(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.port = _free_port()
+        cls.base = f'http://127.0.0.1:{cls.port}'
+        cls.proc = subprocess.Popen([sys.executable, os.path.join(API, 'server.py'), '--projects', os.path.join(ROOT, 'projects'),
+                                     '--port', str(cls.port), '--no-state'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(100):
+            try:
+                cls.projects = json.load(urllib.request.urlopen(cls.base + '/api/projects', timeout=2))
+                break
+            except OSError:
+                time.sleep(0.1)
+        else:
+            raise RuntimeError('the mixer server did not start')
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.proc.terminate(); cls.proc.wait(10)
+
+    def boot(self, checks=None):
+        pid = next((p['id'] for p in self.projects if os.path.basename(p.get('dir') or '') == 'redline_apex'), self.projects[0]['id'])
+        env = dict(os.environ, MIXER_SHIM_HTML=os.path.join(ROOT, 'mixer-ui', 'web', 'index.html'), MIXER_SHIM_BASE=self.base)
+        args = ['node', '--import', './tests/js/dom_shim.mjs', 'tests/js/boot_page.mjs', 'mixer-ui/web', pid] + ([checks] if checks else [])
+        out = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True, timeout=180).stdout
+        line = [x for x in out.splitlines() if x.startswith('@@REPORT@@')]
+        self.assertTrue(line, out[-2000:])
+        rep = json.loads(line[-1][len('@@REPORT@@'):])
+        self.assertTrue(rep['booted'] and rep['opened'], rep)
+        self.assertEqual(rep['errors'], [])
+        return rep
+
+    def test_commands_and_bridge(self):
+        r = self.boot('tests/js/checks_control.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertGreaterEqual(r['commands'], 40)
+        self.assertEqual(r['unsaved_after'], 0)                  # every probe edit was undone
+        self.assertEqual(r['notes']['undone'], r['notes']['before'])
+        self.assertTrue(r['bridge']['seek']['ok'], r['bridge'])
+        self.assertEqual(r['bridge']['seek']['result']['beat'], 4)
+        self.assertFalse(r['bridge']['refused']['ok'])
+
+
+if __name__ == '__main__':
+    unittest.main()

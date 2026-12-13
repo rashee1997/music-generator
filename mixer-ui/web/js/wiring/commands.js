@@ -1,0 +1,221 @@
+// wiring/commands.js - the mixer page's named commands (control.js), each calling the function its own button,
+// key or drag calls. app.js hands over its state and functions in `x`; nothing here keeps state of its own.
+//
+// Times: a command takes a position as seconds (time_s), beats (beat) or a bar number (bar), and answers in all
+// three. Levels are dB, pan is -1..1, sends are 0..2 as in the inspector. A command that writes files (save, render,
+// placing a new effects part, moving a section) is marked danger, so a panel that drives the page can ask its user
+// first; the page itself runs it like the button.
+
+import { command, provideState } from '../control.js';
+import { PANELS, PRESETS } from '../workspace.js';
+import { RANGES, SHAPES } from '../automation.js';
+
+const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
+  bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
+const TRACK = { track: { type: 'string', desc: 'part name; the selected part when left out' } };
+const DOCK_TABS = ['editor', 'mixer', 'fx', 'spectrum', 'picture', 'spotting'];
+const STUDIO = ['presets', 'compose', 'room', 'ambience', 'instrument', 'vocal', 'sfx', 'project'];
+
+export function installCommands(x) {
+  const { st, audio } = x;
+  const need = () => { if (!st.S) throw new Error('no project is open (project.open opens one)'); return st.S; };
+  const track = (name) => {
+    const S = need(), n = name || st.selected;
+    if (!n) throw new Error('name a part (track) or select one first');
+    const t = S.tracks.find((p) => p.name === n) || S.tracks.find((p) => p.name.toLowerCase() === String(n).toLowerCase());
+    if (!t) throw new Error(`no part "${n}" (track.list shows them)`);
+    return t;
+  };
+  const clock = () => x.clock();
+  const barBeat = (n) => {
+    const bars = clock().bars;
+    const hit = bars.find((b) => b.n === n);
+    if (hit) return hit.b;
+    if (!bars.length) return (n - 1) * 4;
+    const last = bars[bars.length - 1]; return last.b + (n - last.n) * last.len;
+  };
+  const secOf = (a, fallback) => {
+    if (a.time_s != null) return Math.max(0, a.time_s);
+    if (a.beat != null) return Math.max(0, clock().sec(a.beat));
+    if (a.bar != null) return Math.max(0, clock().sec(barBeat(a.bar)));
+    if (fallback !== undefined) return fallback;
+    throw new Error('give time_s, beat or bar');
+  };
+  const where = (s) => { const b = clock().beat(s); return { time_s: +s.toFixed(3), beat: +b.toFixed(3), bar: clock().barAt(b).n, label: clock().label(b) }; };
+  const partRow = (t) => {
+    const v = x.valuesOf(t);
+    return { name: t.name, role: t.role || null, instrument: t.instrument || null, audio: !!t.audio, mute: !!t._mute, solo: !!t._solo,
+      selected: st.selected === t.name, gain_db: v.gain_db, pan: v.pan ?? null, send: v.send, widen: v.widen,
+      distance: (v.spatial || {}).distance ?? null, azimuth: (v.spatial || {}).azimuth ?? null, edited: !!st.edits[t.name] || !!st.noteEdits[t.name] };
+  };
+
+  // ---------------------------------------------------------------------------------------------- state
+  provideState('project', () => st.S ? { id: st.pid, name: st.S.name, score: st.S.score_file, bpm: st.S.bpm, key: st.S.key, mode: st.S.mode,
+    duration_s: st.S.duration, parts: st.S.tracks.length, unsaved: x.changed(), can_undo: st.past.length, can_redo: st.future.length, hearing: st.ab ? 'B (saved)' : 'A (your changes)' } : null);
+  provideState('transport', () => Object.assign({ playing: !!audio.playing, loop: x.loopSec() }, st.S ? where(audio.position()) : {}));
+  provideState('selection', () => st.selected);
+  provideState('layout', () => { const v = x.view; return { name: v.name, custom: !!v.custom, changed: !!v.dirty, panels: Object.fromEntries(PANELS.map(([k]) => [k, !!v[k]])), dock_tab: v.tab, studio: x.studio() && x.studio().isOpen() }; });
+
+  // ---------------------------------------------------------------------------------------------- transport
+  command('transport.play', { title: 'Play from the playhead', args: AT, keys: 'Space', run: async (a) => {
+    need(); if (Object.keys(a).some((k) => a[k] != null)) x.scrubTo(secOf(a));
+    if (!audio.playing) await x.togglePlay(); return where(audio.position());
+  } });
+  command('transport.pause', { title: 'Pause', run: async () => { if (audio.playing) await x.togglePlay(); return st.S ? where(audio.position()) : null; } });
+  command('transport.toggle', { title: 'Play or pause', keys: 'Space', run: async () => { need(); await x.togglePlay(); return { playing: !!audio.playing }; } });
+  command('transport.stop', { title: 'Stop and go back to the start', run: () => { x.click('stop'); return { playing: false }; } });
+  command('transport.seek', { title: 'Move the playhead', args: AT, run: (a) => { need(); const s = secOf(a); x.scrubTo(s); return where(s); } });
+  command('transport.where', { title: 'Where the playhead is', run: () => { need(); return where(audio.position()); } });
+  command('transport.metronome', { title: 'Metronome click on or off', args: { on: { type: 'boolean', desc: 'leave out to toggle' } }, run: ({ on }) => {
+    const b = document.getElementById('metro'); if (!b) throw new Error('no metronome on this page');
+    if (on == null || on !== x.metro.on) b.click();
+    return { on: !!x.metro.on };
+  } });
+  command('loop.set', { title: 'Set the loop region', args: { from_s: { type: 'number' }, to_s: { type: 'number' }, from_bar: { type: 'number' }, to_bar: { type: 'number', desc: 'the loop ends where this bar starts' } }, run: (a) => {
+    need();
+    const A = a.from_s ?? (a.from_bar != null ? clock().sec(barBeat(a.from_bar)) : null), B = a.to_s ?? (a.to_bar != null ? clock().sec(barBeat(a.to_bar)) : null);
+    if (A == null || B == null || !(B > A)) throw new Error('give a start before an end, in seconds (from_s, to_s) or bars (from_bar, to_bar)');
+    x.timeline().setLoop({ a: A, b: B }); return x.loopSec();
+  } });
+  command('loop.clear', { title: 'Clear the loop region', run: () => { need(); x.timeline().setLoop(null); return null; } });
+
+  // ---------------------------------------------------------------------------------------------- project
+  command('project.list', { title: 'The projects the mixer knows', run: () => st.projects.map((p) => ({ id: p.id, title: p.title || p.name || p.id, open: p.id === st.pid })) });
+  command('project.open', { title: 'Open a project (and a score in it)', args: { id: { type: 'string', required: true }, score: { type: 'string' } }, run: async ({ id, score }) => {
+    if (!st.projects.some((p) => p.id === id)) throw new Error(`no project "${id}" (project.list shows them)`);
+    await x.openProject(id, score); return { id: st.pid, name: st.S && st.S.name };
+  } });
+  command('project.save', { title: 'Save the edits into the project', danger: true, keys: 'Ctrl+S', run: async () => { need(); await x.save(); return { unsaved: x.changed() }; } });
+  command('project.render', { title: 'Render the project with the engine', danger: true, run: async () => { need(); await x.render(); return { started: true }; } });
+  command('edit.undo', { title: 'Undo', keys: 'Ctrl+Z', run: () => { x.undo(); return { can_undo: st.past.length, can_redo: st.future.length }; } });
+  command('edit.redo', { title: 'Redo', keys: 'Ctrl+Shift+Z', run: () => { x.redo(); return { can_undo: st.past.length, can_redo: st.future.length }; } });
+  command('mix.ab', { title: 'Hear the saved mix (B) or your changes (A)', args: { hear: { type: 'string', enum: ['A', 'B'], desc: 'leave out to toggle' } }, run: ({ hear }) => {
+    need(); if (!hear || (hear === 'B') !== st.ab) x.click('ab'); return { hearing: st.ab ? 'B' : 'A' };
+  } });
+
+  // ---------------------------------------------------------------------------------------------- panels and layout
+  command('panel.list', { title: 'The panels and which are open', run: () => {
+    const v = x.view;
+    return { panels: PANELS.map(([id, label]) => ({ id, label, open: !!v[id] })), dock_tabs: DOCK_TABS.map((id) => ({ id, open: !!v.dock && v.tab === id })),
+      layouts: PRESETS.map((p) => ({ id: p.id, label: p.label, hint: p.hint, current: !v.custom && v.name === p.id })), studio_views: STUDIO };
+  } });
+  const panelArg = { panel: { type: 'string', required: true, enum: [...PANELS.map((p) => p[0]), ...DOCK_TABS], desc: 'a panel, or a bottom-panel tab' } };
+  const setPanel = (panel, on) => {
+    if (DOCK_TABS.includes(panel)) { if (on) x.showDock(panel); else if (x.view.tab === panel) x.ws.change({ dock: 0 }); }
+    else x.ws.change({ [panel]: on ? 1 : 0 });
+    return { panel, open: DOCK_TABS.includes(panel) ? !!x.view.dock && x.view.tab === panel : !!x.view[panel] };
+  };
+  command('panel.open', { title: 'Open a panel', args: panelArg, run: ({ panel }) => setPanel(panel, true) });
+  command('panel.close', { title: 'Close a panel', args: panelArg, run: ({ panel }) => setPanel(panel, false) });
+  command('panel.toggle', { title: 'Open or close a panel', args: panelArg, run: ({ panel }) => setPanel(panel, DOCK_TABS.includes(panel) ? !(x.view.dock && x.view.tab === panel) : !x.view[panel]) });
+  command('layout.apply', { title: 'Switch to a built-in layout', args: { name: { type: 'string', required: true, enum: PRESETS.map((p) => p.id) } }, keys: 'Alt+1..5', run: ({ name }) => { x.ws.apply(name, false); return { layout: name }; } });
+  command('layout.size', { title: 'Resize the panels (fractions of the window, widths in px)', args: { top: { type: 'number', desc: 'top row share 0.15..0.85' }, dock: { type: 'number', desc: 'bottom panel share 0.15..0.85' }, inspector_px: { type: 'number' }, problems_px: { type: 'number' } }, run: (a) => {
+    const clip = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), p = {};
+    if (a.top != null) p.topF = clip(a.top, 0.15, 0.85);
+    if (a.dock != null) p.dockF = clip(a.dock, 0.15, 0.85);
+    if (a.inspector_px != null) p.stripW = clip(a.inspector_px, 220, 720);
+    if (a.problems_px != null) p.issuesW = clip(a.problems_px, 180, 560);
+    if (!Object.keys(p).length) throw new Error('give top, dock, inspector_px or problems_px');
+    x.ws.change(p); return p;
+  } });
+  command('studio.open', { title: 'Open a full-screen designer', args: { view: { type: 'string', required: true, enum: STUDIO }, from: { type: 'string', desc: 'the preset or design to start from' } }, run: async ({ view, from }) => {
+    need(); await x.studio().open(view, from ? { from } : null); return { open: view };
+  } });
+  command('studio.close', { title: 'Close the full-screen designer', run: () => { const s = x.studio(); if (s && s.isOpen()) s.close(); return { open: false }; } });
+
+  // ---------------------------------------------------------------------------------------------- parts
+  command('track.list', { title: 'The parts with their levels and state', run: () => need().tracks.map(partRow) });
+  command('track.get', { title: 'One part in full', args: TRACK, run: ({ track: n }) => partRow(track(n)) });
+  command('track.select', { title: 'Select a part (or the master with none)', args: { track: { type: 'string' } }, run: ({ track: n }) => { need(); x.select(n ? track(n) : null); return { selected: st.selected }; } });
+  command('track.mute', { title: 'Mute or unmute a part', args: Object.assign({ on: { type: 'boolean', desc: 'leave out to toggle' } }, TRACK), run: ({ track: n, on }) => {
+    const t = track(n); if (on == null || !!t._mute !== on) x.toggleMute(t); return { track: t.name, mute: !!t._mute };
+  } });
+  command('track.solo', { title: 'Solo a part', args: Object.assign({ on: { type: 'boolean', desc: 'leave out to toggle' } }, TRACK), run: ({ track: n, on }) => {
+    const t = track(n); if (on == null || !!t._solo !== on) x.toggleSolo(t); return { track: t.name, solo: !!t._solo };
+  } });
+  command('track.set', { title: 'Set a part\'s level, pan, room send, width or distance', args: Object.assign({
+    gain_db: { type: 'number', desc: '-60..+12 dB' }, pan: { type: 'number', desc: '-1 (left)..1 (right)' }, send: { type: 'number', desc: 'room send 0..2' },
+    widen: { type: 'number', desc: '0..1' }, distance: { type: 'number', desc: 'metres from the listener' }, azimuth: { type: 'number', desc: 'degrees, 0 = front' } }, TRACK), run: (a) => {
+    const t = track(a.track), v = x.valuesOf(t), patch = {}; let rebuild = false;
+    const clip = (k, lo, hi) => { if (a[k] != null) patch[k] = Math.max(lo, Math.min(hi, a[k])); };
+    clip('gain_db', -60, 12); clip('pan', -1, 1); clip('send', 0, 2); clip('widen', 0, 1);
+    if (a.distance != null || a.azimuth != null) {
+      const sp = Object.assign({}, v.spatial || {});
+      if (a.distance != null) sp.distance = Math.max(0.3, Math.min(200, a.distance));
+      if (a.azimuth != null) sp.azimuth = ((a.azimuth + 180) % 360 + 360) % 360 - 180;
+      patch.spatial = sp; rebuild = true;
+    }
+    if (!Object.keys(patch).length) throw new Error('give gain_db, pan, send, widen, distance or azimuth');
+    x.edit(t, patch, { rebuild, rerender: true }); x.commit(); x.timeline().draw();
+    return partRow(t);
+  } });
+  command('track.edit_notes', { title: 'Open a part in the note editor', args: Object.assign({}, TRACK, AT), run: (a) => {
+    const t = track(a.track); x.openEditor(t, a.time_s != null || a.beat != null || a.bar != null ? secOf(a) : null); return { editing: t.name };
+  } });
+
+  // ---------------------------------------------------------------------------------------------- notes
+  command('notes.get', { title: 'A part\'s notes in beats ({t, d, p, v})', args: Object.assign({ from_beat: { type: 'number' }, to_beat: { type: 'number' } }, TRACK), run: (a) => {
+    const t = track(a.track); if (t.audio) throw new Error(`${t.name} is recorded audio, it has clips and no notes`);
+    return x.notesBeats(t).filter((n) => (a.from_beat == null || n.t + n.d > a.from_beat) && (a.to_beat == null || n.t < a.to_beat))
+      .map((n) => ({ t: n.t, d: n.d, p: n.p, v: n.v, art: n.art || null }));
+  } });
+  command('notes.set', { title: 'Replace a part\'s notes (one undo step); notes in beats {t, d, p (MIDI), v (1..127)}', args: Object.assign({ notes: { type: 'array', required: true }, why: { type: 'string', desc: 'shown in the editor\'s note line' } }, TRACK), run: (a) => {
+    const t = track(a.track); if (t.audio) throw new Error(`${t.name} is recorded audio, it has clips and no notes`);
+    const old = x.notesBeats(t);
+    const arr = a.notes.map((n, i) => {
+      const t0 = Number(n.t), d = Number(n.d), p = Math.round(Number(n.p)), v = Math.round(Number(n.v ?? 90));
+      if (![t0, d, p, v].every(Number.isFinite) || t0 < 0 || d <= 0 || p < 0 || p > 127 || v < 1 || v > 127) throw new Error(`note ${i + 1}: t >= 0, d > 0, p 0..127, v 1..127`);
+      const same = old.find((o) => Math.abs(o.t - t0) < 1e-6 && o.p === p);           // a note kept in place keeps its link to the score
+      return { t: t0, d, p, v, art: n.art || (same && same.art) || null, idx: same ? same.idx : null, off: same ? same.off || 0 : 0, kw: same ? same.kw || null : null };
+    }).sort((p, q) => p.t - q.t || p.p - q.p);
+    x.setNotes(t, arr, a.why || `${arr.length} notes set from a panel`);
+    return { track: t.name, notes: arr.length };
+  } });
+
+  // ---------------------------------------------------------------------------------------------- automation
+  command('automation.get', { title: 'A part\'s automation lanes in beats ([[beat, value, shape]])', args: TRACK, run: ({ track: n }) => x.lanesBeats(track(n).name) });
+  command('automation.set', { title: 'Draw an automation lane (one undo step); points [[beat, value, shape?]], an empty list removes the lane', args: Object.assign({
+    param: { type: 'string', required: true, enum: Object.keys(RANGES) }, points: { type: 'array', required: true } }, TRACK), run: (a) => {
+    const t = track(a.track), [lo, hi] = RANGES[a.param];
+    const pts = a.points.map((p, i) => {
+      const b = Number(p[0]), v = Number(p[1]), sh = p[2] || 'linear';
+      if (!Number.isFinite(b) || b < 0 || !Number.isFinite(v)) throw new Error(`point ${i + 1}: [beat >= 0, value]`);
+      if (!SHAPES.includes(sh)) throw new Error(`point ${i + 1}: shape must be one of ${SHAPES.join(', ')}`);
+      return [clock().sec(b), Math.max(lo, Math.min(hi, v)), sh];
+    }).sort((p, q) => p[0] - q[0]);
+    x.setLane(t.name, a.param, pts, false); x.timeline().draw();
+    return { track: t.name, param: a.param, points: pts.length };
+  } });
+
+  // ---------------------------------------------------------------------------------------------- markers
+  command('marker.list', { title: 'The score\'s markers', run: () => { need(); return x.markersSec().map((m) => Object.assign({ name: m.name }, where(m.t))); } });
+  command('marker.add', { title: 'Add a marker', args: Object.assign({ name: { type: 'string', required: true } }, AT), run: (a) => {
+    need(); const s = secOf(a, audio.position());
+    x.setMarkers([...x.markersSec(), { t: s, name: a.name }]); return Object.assign({ name: a.name }, where(s));
+  } });
+  command('marker.remove', { title: 'Remove a marker by name', args: { name: { type: 'string', required: true } }, run: ({ name }) => {
+    need(); const cur = x.markersSec(), keep = cur.filter((m) => m.name !== name);
+    if (keep.length === cur.length) throw new Error(`no marker "${name}"`);
+    x.setMarkers(keep); return { removed: name };
+  } });
+  command('marker.go', { title: 'Move the playhead to a marker', args: { name: { type: 'string', required: true } }, run: ({ name }) => {
+    need(); const m = x.markersSec().find((k) => k.name === name); if (!m) throw new Error(`no marker "${name}"`);
+    x.scrubTo(m.t); return where(m.t);
+  } });
+
+  // ---------------------------------------------------------------------------------------------- timeline view
+  command('timeline.zoom', { title: 'Zoom the timeline (above 1 zooms in)', args: { factor: { type: 'number', required: true } }, run: ({ factor }) => {
+    need(); if (!(factor > 0)) throw new Error('factor must be above 0'); x.timeline().zoom(1 / factor); return x.timeline().range();
+  } });
+  command('timeline.fit', { title: 'Show the whole piece', run: () => { need(); x.timeline().fit(); return x.timeline().range(); } });
+  command('timeline.show', { title: 'Show a stretch of time', args: { from_s: { type: 'number', required: true }, to_s: { type: 'number', required: true } }, run: ({ from_s, to_s }) => {
+    need(); if (!(to_s > from_s)) throw new Error('to_s must be after from_s'); x.timeline().focus(from_s, to_s); return x.timeline().range();
+  } });
+
+  // ---------------------------------------------------------------------------------------------- sound effects
+  command('sfx.place', { title: 'Place a sound effect on the timeline (into a part that plays it, or a new effects part)', danger: true,
+    args: Object.assign({ name: { type: 'string', required: true, desc: 'the effect\'s name in the SFX catalogue' }, length_s: { type: 'number' }, into: { type: 'string', desc: 'an effects part to add the hit to' } }, AT), run: async (a) => {
+      need(); const s = secOf(a, audio.position());
+      await x.placeSfx(a.name, s, a.length_s || 1, a.into || null); return Object.assign({ placed: a.name }, where(s));
+    } });
+}

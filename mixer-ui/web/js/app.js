@@ -36,6 +36,8 @@ import { createProgramStrip } from './programbus.js';
 import { createMetronome } from './metronome.js';
 import { createWorkspace } from './workspace.js';
 import * as auto from './automation.js';
+import { install as installControl } from './control.js';
+import { installCommands } from './wiring/commands.js';
 
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
@@ -1647,6 +1649,14 @@ async function main() {
     verTimer = setTimeout(async () => { try { const v = await api.version(st.pid); if (st.S) st.S.version = v.version; } catch { /* the next save asks */ } }, 150);
   });
   window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
+  // every action above as a named command (control.js), for the page tests, the console and AI panels
+  installCommands({
+    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio,
+    click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
+    togglePlay, scrubTo, save, render, undo, redo, openProject, placeSfx, notesBeats, setNotes, lanesBeats,
+    setLane, markersSec, setMarkers, loopSec,
+  });
+  installControl({ base: api.base || '' });
   requestAnimationFrame(tick);
   try {
     const startup = await api.startup().catch(() => ({}));
