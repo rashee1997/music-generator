@@ -144,7 +144,9 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
 - [ ] **8.4a** Output formats: if the user names none, use the default, stereo plus 8-channel `immersive_7_1` (`presets/outputs/_default.json`); never render `all` or every format unasked, because the order-5 AmbiX and the ADM objects take most of a long render. To render only some formats, pass `--only <list>` on the command line (stereo first), not a changed score. A 7.1.2 file as the sole target is certifiable: `master.dc` no longer reads the low-frequency channel (it carries the sub, not the programme), the loudness row reads the basis the master was levelled on (`loudness.method`), and a fold's true peak is INFO because `delivery.true_peak` certifies every delivered channel against the format's own ceiling. `fold.mono` / `fold.timbre` still compare a format with a stereo master, so a run that delivers both keeps `stereo` first.
 - [ ] **8.4** Extra deliverables are `output_targets` names, never a script: `immersive_3_2` / `adm_3_2` (a project layout, L C R + LFE1 LFE2, not a broadcast standard; say so in the delivery note), `mono` (rendered, not folded),
       `immersive_5_1` / `_5_1_2` / `_5_1_4` and the 7.1 family (loudspeaker layouts), `ambix` (sound field), `adm_bw64`
-      (objects), `stereo_48k` (or `"rate_hz": 48000` on a project's own target). List `stereo` first: the `fold.mono` and
+      (objects), `stereo_48k` (or `"rate_hz": 48000` on a project's own target), `stereo_mobile` / `stereo_night` (device
+      copies of the certified master, 9 LU and 6 LU range) and `stereo_xtc` (one seat between two speakers, never a
+      default). List `stereo` first: the `fold.mono` and
       `fold.timbre` rows compare every extra format with that master, and only warn without it.
 - [ ] **8.5** A `fold.*` or `imm.loudness` row is fixed in the piece: narrow or re-pan the part the row's band names,
       move its `spatial` place, or lower the loudness target. Another layout is a JSON file in the project's
