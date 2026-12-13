@@ -20,6 +20,9 @@
   "immersive.bass_head": "on by default (2026-12-10): 120 Hz is above the sub band and below the first octave a head shadows; measured through this engine at 60 deg a point source is already 0.97 coherent at 40 Hz and 0.84 at 100 Hz, so sharing the band between the ears changes neither level nor timbre, and it stops a headphone master from carrying a direction the head cannot hear. `gain_db` 0 adds nothing: a headphone render has no room gain. US10503461B2 states the same crossover as binaural metadata.",
   "immersive.hrtf.symmetrise": "off by default (2026-12-10): the bundled FABIAN set is a dummy head whose ears differ by 1.6 dB at 0 deg, so a centred source renders 1.1 dB off-axis. Symmetrising averages each direction with its mirrored one (and each midline direction with its own ear pair), which makes a centre exactly centred. Off keeps every render made before it bit-identical; a new piece should turn it on (scripts/headsets.py --measure reports the balance of a set).",
   "immersive.hrtf.fallback": "analytic (2026-12-10): which route the whole piece takes when the measured head data is absent. `analytic` warns once and renders every part with spatial.py; `refuse` stops the render and names `python -m spatial_hrtf.data`. Either way one piece never mixes both routes, which the per-track fallback used to do silently.",
+  "immersive.hrtf.covariance_constraint": "off by default (2026-12-13): a 2 x 2 per-frequency mixing of the two MagLS ear filters so the decoder's diffuse-field interaural coherence and ear powers equal the head set's (Zaunschirm, Schoerkhuber and Hoeldrich, JASA 143, 2018; the covariance-domain solution of Vilkamo, Baeckstroem and Kuntz, JAES 61, 2013). Measured on the shipped dummy set: RMS coherence error above 1 kHz 0.24 -> 0.02 at order 2, 0.064 -> 0.024 at order 5. Off so every cached decoder and every older render stays as it was; the disk tag changes only when it is on.",
+  "immersive.decoder_bands": "off by default (2026-12-13): a two-band loudspeaker decode, the basic decoder below `crossover_hz` and the max-rE one above, 4th-order Linkwitz-Riley (Gerzon's dual-band decoder: velocity vector at low frequencies, energy vector above, handover usually 400-700 Hz). Speaker delivery only.",
+  "immersive.field_dynamics": "off by default (2026-12-13): multiband dynamics on the AmbiX deliverable, band gains from W applied to every channel so no direction moves. Starting values for a gentle field compressor, not a measurement. AmbiX delivery only: binaural and loudspeaker deliveries never hold a field.",
   "immersive.rotation": "off by default (2026-12-10): a head-tracking or 360-video render rotates the field at playback; a delivered file is rotated here when the preset says so. Wigner-D rotation of the ambisonic coefficients (spatial_engine/rotate.py), applied to an AmbiX deliverable only - a binaural or loudspeaker file has already been decoded.",
   "stereo_room": "off by default (2026-12-04: the room preset is the one room of a piece; a second synthesised stereo room on top of it was two rooms). starting values (2026-12-02): the two-channel route's shared room. level_db -18 re the dry source is a starting value, not a measurement; itd_max_ms 0.24 and a 1 kHz crossover keep a mono sum within the fold.mono band limit (tests/test_acoustic_realism.py measures it); the 0.66 ms of a real head (Kuhn 1977) is not used on a speaker route, where it would comb in mono.",
   "sympathetic_resonance": "off unless a preset asks (2026-12-04: `auto` used to add a tuned resonator bed at -34 dB to every piece whose mix preset did not mention the block; it is not an instrument, it was not declared in the score, and a pitch-class-tuned bank at Q 300 can ring inharmonically). The block is kept for a cue that wants the effect and names it. Not a measurement of any instrument.",
@@ -677,6 +680,7 @@
    "f_trans_hz": 1500.0,
    "diffuse_eq": true,
    "symmetrise": false,
+   "covariance_constraint": false,
    "fallback": "analytic"
   },
   "bass_head": {
@@ -702,6 +706,19 @@
   "stereo_decode": "binaural",
   "stereo_layout": "stereo_bs775",
   "decoder": "allrad2",
+  "decoder_bands": {
+   "enabled": false,
+   "crossover_hz": 400.0
+  },
+  "field_dynamics": {
+   "enabled": false,
+   "crossovers_hz": [250.0, 2500.0],
+   "bands": [
+    {"threshold_db": -18.0, "ratio": 2.0, "knee_db": 6.0, "attack_ms": 20.0, "release_ms": 250.0, "makeup_db": 0.0},
+    {"threshold_db": -18.0, "ratio": 2.0, "knee_db": 6.0, "attack_ms": 10.0, "release_ms": 150.0, "makeup_db": 0.0},
+    {"threshold_db": -20.0, "ratio": 2.0, "knee_db": 6.0, "attack_ms": 5.0, "release_ms": 100.0, "makeup_db": 0.0}
+   ]
+  },
   "nfc": {
    "enabled": false,
    "max_m": 1.0,

@@ -203,7 +203,7 @@ export function createProjectView(cb) {
     const def = h('input', { type: 'checkbox', checked: useDefault });
     def.addEventListener('change', () => { data.targets = def.checked ? null : [...meta.default_targets]; changed(true); });
     const heads = ['', ...meta.headsets.filter((x) => x !== '')].map((x) => [x, x || '(engine default: the bundled set)']);
-    const handled = ['enabled', 'engine', 'order', 'stereo_decode', 'stereo_layout', 'decoder', 'hrtf', 'bass_head', 'rotation', 'nfc', 'height_by_role', 'max_elevation', 'min_height_tracks'];
+    const handled = ['enabled', 'engine', 'order', 'stereo_decode', 'stereo_layout', 'decoder', 'hrtf', 'bass_head', 'rotation', 'nfc', 'decoder_bands', 'height_by_role', 'max_elevation', 'min_height_tracks'];
     const rest = {}; Object.keys(I).filter((k) => !handled.includes(k)).forEach((k) => { rest[k] = I[k]; });
     const out = [
       h('div', { class: 'pv-head' }, h('b', {}, 'Delivery & space'), h('span', { class: 'sub grow' }, ` the score's output_targets and ${meta.mix_preset || '(no mix preset of its own)'} → immersive`)),
@@ -214,10 +214,12 @@ export function createProjectView(cb) {
       card('Placement engine', [
         C('Immersive placement (height, ambisonic bus)', 'enabled'),
         S('Engine', 'engine'), S('Stereo decode', 'stereo_decode'), S('Stereo layout', 'stereo_layout'), S('Speaker decoder', 'decoder'),
+        C('Two-band speaker decoder (basic below the split, max-rE above)', 'decoder_bands.enabled'), N('Decoder band split', 'decoder_bands.crossover_hz', { unit: 'Hz' }),
         N('Ambisonic order', 'order', { step: 1 }), N('Max elevation', 'max_elevation', { unit: '°' }), N('Lifted tracks at least', 'min_height_tracks', { step: 1 })]),
       card('Headphones (binaural)', [
         S('Head set (HRTF)', 'hrtf.dataset', heads), C('Symmetrise the head set (a centre stays centred)', 'hrtf.symmetrise'),
-        S('Without head data', 'hrtf.fallback'), C('Diffuse-field EQ', 'hrtf.diffuse_eq'), C('Keep the bass out of the head filter', 'bass_head.enabled'),
+        S('Without head data', 'hrtf.fallback'), C('Diffuse-field EQ', 'hrtf.diffuse_eq'),
+        C("Match the head set's interaural coherence", 'hrtf.covariance_constraint'), C('Keep the bass out of the head filter', 'bass_head.enabled'),
         N('HRTF transition', 'hrtf.f_trans_hz', { unit: 'Hz' }), N('Bass crossover', 'bass_head.crossover_hz', { unit: 'Hz' }), N('Bass gain', 'bass_head.gain_db', { unit: 'dB' })]),
       card('Ambisonic deliverable (AmbiX)', [
         C('Rotate the delivered field', 'rotation.enabled'), C('Near-field compensation', 'nfc.enabled'),

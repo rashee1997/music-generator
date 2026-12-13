@@ -32,13 +32,32 @@ The extension exports these functions (all checked in `tests/test_spatial_core.p
 | `sh_rotation(order, yaw, pitch, roll)` | `((N+1)^2, (N+1)^2)` rotation, equal to `spatial_hrtf.sph.sh_rotation_matrix(..., 'real')` (radians). |
 | `max_re_weights(order)` | `(order + 1,)` max-rE taper. |
 | `partitioned_convolve(signal, filters, block)` | `(n, outs)` for `filters` `(outs, ins, taps)`. |
-| `decorrelate(signal, sr, seed, sections=8, f_lo=200, f_hi=12000, amount=1, duck_ratio=2, ...)` | `(n, channels)`. |
+| `decorrelate(signal, sr, seed, sections=8, f_lo=200, f_hi=12000, amount=1, duck_ratio=4, ...)` | `(n, channels)`. |
 | `ambi_dynamics(field, sr, crossovers, bands, trace_hop)` | processed field and gain reduction `(frames, bands)` in dB; `bands` rows are (threshold dB, ratio, knee dB, attack s, release s, makeup dB). |
-| `dvf_shelf(distance_m, theta_deg, head_radius_m=0.0875)` | `(dc_db, hf_db, fc_hz)` for one ear; `theta` is the angle from that ear's axis. |
-| `dvf_magnitude_db(distance_m, theta_deg, freqs_hz)` | the exact DVF at each frequency. |
-| `dvf_filter(signal, sr, distance_m, theta_left_deg, theta_right_deg, hop)` | `(n, 2)` near-field shelving from per-hop tracks. |
+| `dvf_shelf(distance_m, theta_deg, head_radius_m=0.0875, reference_m=None)` | `(dc_db, hf_db, fc_hz)` for one ear; `theta` is the angle from that ear's axis. |
+| `dvf_magnitude_db(distance_m, theta_deg, freqs_hz, head_radius_m=0.0875, reference_m=None)` | the exact DVF at each frequency, relative to a source at `reference_m` (infinity when `None`; 0 dB at and beyond it). The engine's reference is `immersive.nfc.max_m`; against its own table the two agree to 0.03 dB. |
+| `dvf_filter(signal, sr, distance_m, theta_left_deg, theta_right_deg, hop, reference_m=None)` | `(n, 2)` near-field shelving from per-hop tracks. |
 | `hrtf_render(signal, hrir, delays, dirs, tri, inv, track, hop)` | `(n, 2)`; `hrir` `(Q, 2, L)` time-aligned, `delays` `(Q, 2)` samples, hull `tri` `(T, 3)` and inverse vertex matrices `inv` `(T, 3, 3)` from `scipy.spatial.ConvexHull`. Adds a fixed 2-sample latency to both ears. |
 | `field_power_map(field, sr, grid, edges_hz, win, hop)` | `maps (frames, bands, Q)` and `doa (frames, bands, 4)` = (azimuth rad, elevation rad, diffuseness, energy), SH convention (azimuth counter-clockwise from the front). |
+
+## Where the engine uses it
+
+Python reaches the extension only through `scripts/spatial_hrtf/_rust_ops.py`: each wrapper returns `None` when the
+kernel is not built (or `MUSICGEN_NO_RUST=1`), and the caller then runs the same arithmetic in numpy or numba.
+`tests/test_spatial_python.py` runs every feature both ways and compares them.
+
+| Engine feature | Kernel | Python module | Preset key (all off by default) |
+|---|---|---|---|
+| Rotation of an AmbiX master | `sh_rotation` | `spatial_engine/rotate.py` | `immersive.rotation` |
+| Cascade decorrelation of speaker feeds | `decorrelate` | `spatial_engine/decorrelate.py` | layout `decorrelation.method: "cascade"` |
+| Multiband dynamics on the whole field | `ambi_dynamics` | `spatial_engine/field_dynamics.py` | `immersive.field_dynamics` |
+| Coherence-matched headphone decoder | (numpy) | `spatial_hrtf/binaural.covariance_constraint` | `immersive.hrtf.covariance_constraint` |
+| Two-band speaker decoder | (numpy) | `spatial_engine/hoa.py` | `immersive.decoder_bands` |
+| Direct-path HRTF objects | `hrtf_render` | `spatial_hrtf/direct.py` | part `spatial.render: "direct"` |
+| Sound-field map and placed-versus-heard check | `field_power_map` | `scripts/spatial_map.py` | (a tool, not a render setting) |
+
+A render made before these keys existed comes out the same, because every one of them is off until a preset turns
+it on, and the MagLS cache tag only changes when the coherence constraint is on.
 
 ## Conventions
 

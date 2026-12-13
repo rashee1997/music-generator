@@ -111,6 +111,10 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       `immersive.bass_head` stays on unless a measurement says otherwise: below its crossover both ears carry one band,
       which is what stops a headphone master from putting a direction in the bottom octave. An AmbiX deliverable may set
       `immersive.rotation` (yaw/pitch/roll) and must then still pass `python -m spatial_engine.rotate --self-test`.
+      Optional, each off until the preset says so: `hrtf.covariance_constraint` for a binaural piece at order 3 or
+      below, `decoder_bands` for a speaker decode, `field_dynamics` for an AmbiX master, and `spatial.render: "direct"`
+      on a dry foreground part. After the render, `python scripts/spatial_map.py <ambix.wav> --expect=az,el,label`
+      for each placed lead; a heard peak more than one grid step from where it was placed is explained or fixed.
       `references/spatial/immersive-spatial.md` §2d; gate row `imm.head_bass`.
 - [ ] **5.5a** An animal or bird the piece needs is a `calls` preset, never a script: `presets.py scaffold calls <name>
       --project <dir>`, fill its elements from the researched recording (pitch contour, lengths, pulse rate), then

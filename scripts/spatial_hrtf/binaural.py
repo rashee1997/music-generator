@@ -156,27 +156,29 @@ def symmetrise(hrirs):
     return type(hrirs)(0.5 * (left + right[m]), 0.5 * (right + left[m]), hrirs.azi, hrirs.zen, hrirs.fs)
 
 
-def magls(order=ORDER, f_trans_hz=None, diffuse_eq=None):
+def magls(order=ORDER, f_trans_hz=None, diffuse_eq=None, covariance=None):
     """(2, (order+1)^2, 256) filters from harmonic signals to the left / right ear. Built once per head set (about 4 s),
     then kept on disk.
 
     `f_trans_hz` is where the linear solution hands over to MagLS (default: the preset, else min(N*600, 1500) Hz);
     `diffuse_eq` corrects plain MagLS's diffuse-field excess from the loaded set (default: the preset's
-    `immersive.hrtf.diffuse_eq`, true).
+    `immersive.hrtf.diffuse_eq`, true). `covariance` (default: `immersive.hrtf.covariance_constraint`, false)
+    then matches the decoder's diffuse-field ear covariance to the set's (`covariance_constraint`).
     """
     cfg = _hrtf_cfg()
     ft = float(f_trans_hz if f_trans_hz is not None else f_trans(order))
     deq = bool(cfg.get('diffuse_eq', True)) if diffuse_eq is None else bool(diffuse_eq)
     sym = bool(cfg.get('symmetrise', False))
+    cov = bool(cfg.get('covariance_constraint', False)) if covariance is None else bool(covariance)
     src = _dataset['path'] or os.path.join(data.HRIR_DIR, f'HRIRs_default_{SR}.mat')
     try:
         st = os.stat(src)
         key = (src, st.st_mtime_ns, st.st_size)      # a file replaced in place is a different set, in memory too
     except OSError:
         key = (src, None, None)
-    key = (order, ft, deq, sym) + key
+    key = (order, ft, deq, sym, cov) + key
     if key not in _cache:
-        tag = _magls_tag(src, order, ft, deq, sym)
+        tag = _magls_tag(src, order, ft, deq, sym, cov)
         path = os.path.join(os.path.dirname(data.HRIR_DIR), f'magls_o{order}_{SR}_{tag}.npy')
         if tag and os.path.exists(path):
             _cache[key] = np.load(path)
@@ -187,13 +189,15 @@ def magls(order=ORDER, f_trans_hz=None, diffuse_eq=None):
             dec = decoder.magls_bin(hrirs, order, f_trans=ft)
             if deq:
                 dec, _ = diffuse_field_eq(dec, hrirs, SR)
+            if cov:
+                dec, _ = covariance_constraint(dec, hrirs, SR)
             _cache[key] = dec
             if tag:
                 np.save(path, _cache[key].astype(np.float32))
     return _cache[key]
 
 
-def _magls_tag(src, order, f_trans_hz=None, diffuse_eq=False, symmetrise_set=False):
+def _magls_tag(src, order, f_trans_hz=None, diffuse_eq=False, symmetrise_set=False, covariance=False):
     """Disk-cache tag of a MagLS set: SHA-256 of the head file's bytes, of the decoder source that builds the set,
     and MAGLS_VERSION, so replacing the file in place or changing the decoder never reuses stale filters. '' when the
     file cannot be read (nothing is then cached on disk)."""
@@ -208,6 +212,8 @@ def _magls_tag(src, order, f_trans_hz=None, diffuse_eq=False, symmetrise_set=Fal
         return ''
     h.update(f'v{MAGLS_VERSION}|o{order}|sr{SR}|f{f_trans_hz}|d{int(bool(diffuse_eq))}'
              f'|s{int(bool(symmetrise_set))}'.encode('ascii'))
+    if covariance:                                   # appended only when on, so every existing cached set keeps its tag
+        h.update(b'|c1')
     return h.hexdigest()[:16]
 
 
@@ -254,6 +260,63 @@ def diffuse_field_eq(dec, hrirs, sr=SR, max_db=DIFFUSE_EQ_MAX_DB):
         metrics[f'ear{ear}_after_db'] = float(np.sqrt(np.mean((dev[band] + corr[band]) ** 2))) if band.any() else 0.0
         spec = np.fft.rfft(dec[ear], nfft, axis=-1) * (10.0 ** (corr / 20.0))[None, :]
         out[ear] = np.fft.irfft(spec, nfft, axis=-1)[..., :taps]
+    return out, metrics
+
+
+def _ear_covariance(spec):
+    """(F, 2, 2) diffuse-field covariance of ear spectra `spec (2, Q, F)` over the Q directions."""
+    s = np.transpose(spec, (2, 0, 1))                                          # (F, 2, Q)
+    return np.einsum('fiq,fjq->fij', s, np.conj(s)) / s.shape[-1]
+
+
+def _coherence(c):
+    return np.abs(c[:, 0, 1]) / np.sqrt(np.maximum(c[:, 0, 0].real * c[:, 1, 1].real, 1e-30))
+
+
+def covariance_constraint(dec, hrirs, sr=SR, regularise=1e-6):
+    """Make the decoder's diffuse-field 2 x 2 ear covariance equal the head set's, bin by bin.
+
+    A truncated-order decoder (MagLS included) gets each direction's magnitude right but not how the two ears
+    relate in a diffuse field: its interaural coherence above a few kHz is too high, which narrows the late room
+    and reverb. Zaunschirm, Schoerkhuber and Hoeldrich (JASA 143, 2018) fix this with a 2 x 2 mixing of the two
+    ear filters per frequency, the covariance-domain method of Vilkamo, Baeckstroem and Kuntz (JAES 61, 2013):
+
+        Cx = decoder covariance, Cy = target;  Kx Kx^H = Cx,  Ky Ky^H = Cy  (Cholesky)
+        M = Ky P Kx^-1 with P = V U^H from the SVD  Kx^H Ky = U S V^H
+
+    M Cx M^H = Cy exactly, and P is the unitary that keeps M closest to the identity, so below the crossover,
+    where the linear decoder already matches the set, M stays near one and the filters are left as they were.
+    Both covariances are means over the set's own directions, the same sampling `diffuse_field_eq` uses.
+
+    Returns (constrained dec, metrics) with the RMS coherence error above 1 kHz before and after.
+    """
+    dec = np.asarray(dec, dtype=float)
+    taps = dec.shape[-1]
+    nfft = max(1024, taps)
+    freqs = np.fft.rfftfreq(nfft, 1.0 / float(sr))
+    azi, zen = np.asarray(hrirs.azi, float), np.asarray(hrirs.zen, float)
+    y = sph.sh_matrix(int(np.sqrt(dec.shape[1]) - 1), azi, zen, 'real')       # (dirs, K)
+    target = np.stack([np.fft.rfft(np.asarray(h, float), nfft, axis=1) for h in (hrirs.left, hrirs.right)])
+    d_spec = np.fft.rfft(dec, nfft, axis=-1)                                     # (2, K, F)
+    got = np.einsum('qk,ekf->eqf', y, d_spec)                                     # (2, Q, F)
+    cx, cy = _ear_covariance(got), _ear_covariance(target)
+    eye = np.eye(2)[None]
+
+    def chol(c):
+        load = regularise * np.trace(c, axis1=1, axis2=2).real[:, None, None] + 1e-20
+        return np.linalg.cholesky(c + load * eye)
+
+    kx, ky = chol(cx), chol(cy)
+    u, _, vh = np.linalg.svd(np.conj(np.transpose(kx, (0, 2, 1))) @ ky)
+    p = np.conj(np.transpose(vh, (0, 2, 1))) @ np.conj(np.transpose(u, (0, 2, 1)))
+    m = ky @ p @ np.linalg.inv(kx)                                               # (F, 2, 2)
+    out_spec = np.einsum('fij,jkf->ikf', m, d_spec)
+    out = np.fft.irfft(out_spec, nfft, axis=-1)[..., :taps]
+    band = freqs >= 1000.0
+    after = _ear_covariance(np.einsum('qk,ekf->eqf', y, np.fft.rfft(out, nfft, axis=-1)))
+    want = _coherence(cy)
+    metrics = {'coherence_before': float(np.sqrt(np.mean((_coherence(cx) - want)[band] ** 2))),
+               'coherence_after': float(np.sqrt(np.mean((_coherence(after) - want)[band] ** 2)))}
     return out, metrics
 
 

@@ -365,6 +365,8 @@ def encode_moving_many(bus, signals, gains):
         _add(bus, a, got)
 
 
+DECODER_BANDS_HZ = 400.0   # where a two-band speaker decode hands the basic decoder over to max-rE (Gerzon: ~400-700 Hz)
+
 _ALLRAD = {}
 _ALLRAD2 = {}
 
@@ -377,16 +379,16 @@ def _sphere_points(points):
     return az, el
 
 
-def allrad_matrix(speakers, order, points=1200):
+def allrad_matrix(speakers, order, points=1200, max_re=True):
     """The decoder of _allrad, kept per layout: building it pans 1200 virtual loudspeakers, which took longer than
-    decoding a short piece."""
-    key = (json.dumps(speakers, sort_keys=True, default=str), int(order), int(points))
+    decoding a short piece. `max_re=False` is the basic (unweighted) decoder the low band of `decoder_bands` uses."""
+    key = (json.dumps(speakers, sort_keys=True, default=str), int(order), int(points), bool(max_re))
     if key not in _ALLRAD:
-        _ALLRAD[key] = _allrad(speakers, order, points)
+        _ALLRAD[key] = _allrad(speakers, order, points, max_re)
     return _ALLRAD[key]
 
 
-def allrad2_matrix(speakers, order, points=1200):
+def allrad2_matrix(speakers, order, points=1200, max_re=True):
     """AllRAD2 (Zotter & Frank, AES 2018), kept per layout.
 
     AllRAD's loudness error comes from the linear superposition of the sampled-Ambisonic panning function and
@@ -394,19 +396,19 @@ def allrad2_matrix(speakers, order, points=1200):
     square root, and decodes with the resulting panning function. The paper reports a loudness spread of 2.75 dB
     for AllRAD and 0.22 dB for AllRAD2 on the 4+5+0 layout (nine loudspeakers, order not stated in the abstract).
     """
-    key = (json.dumps(speakers, sort_keys=True, default=str), int(order), int(points))
+    key = (json.dumps(speakers, sort_keys=True, default=str), int(order), int(points), bool(max_re))
     if key not in _ALLRAD2:
-        _ALLRAD2[key] = _allrad2(speakers, order, points)
+        _ALLRAD2[key] = _allrad2(speakers, order, points, max_re)
     return _ALLRAD2[key]
 
 
-def _allrad2(speakers, order, points=1200):
+def _allrad2(speakers, order, points=1200, max_re=True):
     """(speakers, K) AllRAD2 decoder on a Fibonacci kernel, normalised to unit mean plane-wave power."""
     from spatial_hrtf import sph
     from . import pan
     az, el = _sphere_points(points)
     Y = _hrtf().gains(order, az, el)                                                # (J, K), the encoder's own convention: azimuth clockwise
-    a = sph.unity_gain(sph.max_rE_weights(order))
+    a = sph.unity_gain(sph.max_rE_weights(order)) if max_re else np.ones(order + 1)
     a = a / np.sqrt(np.sum((2.0 * np.arange(order + 1) + 1.0) / (4.0 * np.pi) * a ** 2))
     anm = sph.repeat_per_order(a)
     bld = Y @ (anm[:, None] * Y.T)                                                  # band-limited Dirac on the kernel
@@ -432,7 +434,7 @@ def probe_brir(imm, space, sr=44100, azimuth=0.0, distance=2.0, seconds=2.5, sco
     return bus.result()
 
 
-def _allrad(speakers, order, points=1200):
+def _allrad(speakers, order, points=1200, max_re=True):
     """(speakers, K) decoder: the field is sampled by many virtual loudspeakers on a sphere and each one is panned
     onto the real layout with the engine's VBAP (All-Round Ambisonic Decoding). max-rE weights per order keep the
     side lobes down; the matrix is scaled so a plane wave keeps unit power on average."""
@@ -446,7 +448,8 @@ def _allrad(speakers, order, points=1200):
     for j in range(points):
         for name, v in pan.gains(az[j], el[j], speakers).items():
             g[j, names.index(name)] = v
-    y = _hrtf().gains(order, az, el) * sph.repeat_per_order(sph.max_rE_weights(order))[None, :]
+    w = sph.max_rE_weights(order) if max_re else np.ones(order + 1)
+    y = _hrtf().gains(order, az, el) * sph.repeat_per_order(w)[None, :]
     d = 4.0 * np.pi / points * g.T @ y
     power = np.mean(np.sum((d @ _hrtf().gains(order, az, el).T) ** 2, axis=0))
     return d / np.sqrt(power)
@@ -533,7 +536,9 @@ class _FieldSink:
 
     def __init__(self, bus, n, out=None):
         self.bus, self.n, self.k, self.decode = bus, int(n), bus.k, bus.decode
-        self.out = np.zeros((self.n, bus.out_channels()), np.float32) if out is None else out
+        # Buses other than HoaBus (the AmbiX bus, test stubs) have one band, so they keep `out_channels()`.
+        width = bus.sink_channels() if hasattr(bus, 'sink_channels') else bus.out_channels()
+        self.out = np.zeros((self.n, width), np.float32) if out is None else out
         self._cursor = None
         self._stream = None
         self._gstream, self._gcursor, self._ggains = None, None, None
@@ -548,7 +553,8 @@ class _FieldSink:
                     and not os.environ.get('MUSICGEN_NO_GAINED')):
                 self._gstream = _rust_ops.gained_stream(bus.decoder_filters(), self.M)
         elif self.decode == 'speakers':
-            self._d = bus.speaker_matrix().astype(np.float32).T    # (K, speakers)
+            d = bus.field_decoder() if hasattr(bus, 'field_decoder') else bus.speaker_matrix()
+            self._d = d.astype(np.float32).T                   # (K, speakers), or (K, 2 x speakers) in two bands
         else:
             self._scale = ambix(np.ones((1, self.k), np.float32))[0]
 
@@ -662,13 +668,30 @@ class HoaBus:
         self.speaker_decoder = str((self.imm.get('decoder') or 'allrad2'))
         if self.speaker_decoder not in ('allrad', 'allrad2'):
             raise ValueError(f'immersive.decoder "{self.speaker_decoder}" is not one of allrad, allrad2')
+        bands = self.imm.get('decoder_bands') or {}
+        self.band_split_hz = (float(bands.get('crossover_hz', DECODER_BANDS_HZ))
+                              if decode == 'speakers' and bands.get('enabled') else None)
         self.sources, self.reverb = [], None
+        self.field_dynamics_trace = None
 
-    def speaker_matrix(self):
-        """The decode matrix this piece asked for: AllRAD2 by default, AllRAD when an older preset says so."""
+    def speaker_matrix(self, max_re=True):
+        """The decode matrix this piece asked for: AllRAD2 by default, AllRAD when an older preset says so.
+        `max_re=False` gives the same decoder without the max-rE order weights (the low band of a two-band decode)."""
         if self.speaker_decoder == 'allrad':
-            return allrad_matrix(self.speakers, self.order)
-        return allrad2_matrix(self.speakers, self.order)
+            return allrad_matrix(self.speakers, self.order, max_re=max_re)
+        return allrad2_matrix(self.speakers, self.order, max_re=max_re)
+
+    def field_decoder(self):
+        """(rows, K) matrix the sink applies to each block: the speaker decoder, or, with `decoder_bands` on, the
+        max-rE decoder stacked over the basic one, so both bands are decoded linearly in one pass and crossed over
+        once in `result()` (the field is never kept, so the split has to happen after the decode)."""
+        if self.band_split_hz is None:
+            return self.speaker_matrix()
+        return np.vstack([self.speaker_matrix(True), self.speaker_matrix(False)])
+
+    def sink_channels(self):
+        """Channels a sink decodes into: `out_channels()`, twice the speakers while the two bands are apart."""
+        return self.out_channels() * (2 if self.band_split_hz is not None else 1)
 
     # ------------------------------------------------------------------ what the mixer hands in
     def add(self, name, y, spec):
@@ -762,7 +785,7 @@ class HoaBus:
         less `HEADROOM_BYTES`, and never fewer than one."""
         import resources
         free = float(resources.available_gb()) * 1e9 if free_bytes is None else float(free_bytes)
-        per_worker = self.out_channels() * n * 4 + n * 2 * 4 + SIGNAL_BUDGET + 30 * n * 4
+        per_worker = self.sink_channels() * n * 4 + n * 2 * 4 + SIGNAL_BUDGET + 30 * n * 4
         return int(max(1, (free - HEADROOM_BYTES) // max(per_worker, 1)))
 
     def out_channels(self):
@@ -909,8 +932,17 @@ class HoaBus:
                         ears = H.apply_near_field(ears, az_s, el_s, d_s, near, sr)
                     stereo[:n] += ears
                 else:
+                    ears = None
+                    if self.decode == 'binaural' and sp.get('render') == 'direct':
+                        # a foreground object straight through the head set, not the order-N field
+                        from spatial_hrtf import direct as direct_hrtf
+                        ears = (direct_hrtf.render(direct, a0, el, sr) if p is None else
+                                direct_hrtf.render(direct, trajectory.at_samples(p, 0, 0, n),
+                                                   trajectory.at_samples(p, 1, 0, n), sr))
                     nfc_cfg = self.imm.get('nfc') or {}
-                    if (nfc_cfg.get('enabled') and p is None and dist < float(nfc_cfg.get('max_m', 1.0))
+                    if ears is not None:
+                        stereo[:n] += ears[:n]
+                    elif (nfc_cfg.get('enabled') and p is None and dist < float(nfc_cfg.get('max_m', 1.0))
                             and not self.room_only):
                         from . import nfc as nfc_mod
                         sigs = nfc_mod.apply(direct, self.order, dist, sr,
@@ -1068,6 +1100,16 @@ class HoaBus:
 
     def result(self):
         out, stereo, _ = self.field()
+        if self.band_split_hz is not None:
+            out = self._join_bands(out)
+        if (self.imm.get('field_dynamics') or {}).get('enabled'):
+            if self.decode == 'ambix':
+                from . import field_dynamics
+                out, self.field_dynamics_trace = field_dynamics.process(out, self.sr, self.imm['field_dynamics'])
+            else:                                      # no field exists on this delivery: say so rather than pretend
+                import warnings
+                warnings.warn(f'immersive.field_dynamics acts on an AmbiX delivery only; this one decodes to '
+                              f'{self.decode}, so it is ignored', RuntimeWarning, stacklevel=2)
         if self.decode == 'binaural':
             out += stereo                              # the tracks that bypass the field, and the shared reverb return
             # The bottom octave belongs to no direction: a head has no shadow at 60 Hz, so what the order-5
@@ -1076,3 +1118,13 @@ class HoaBus:
             from . import bass_head
             out = bass_head.apply(out, self.sr, (self.imm or {}).get('bass_head'))
         return out.astype(np.float32, copy=False)
+
+    def _join_bands(self, out):
+        """(n, speakers): the max-rE half high-passed plus the basic half low-passed, 4th-order Linkwitz-Riley.
+        The two halves of an LR4 pair sum to an all-pass, so a source the two decoders agree on keeps its level."""
+        from scipy.signal import butter, sosfilt
+        sp = self.out_channels()
+        hz = min(self.band_split_hz, 0.45 * self.sr)
+        lo, hi = butter(2, hz, 'low', fs=self.sr, output='sos'), butter(2, hz, 'high', fs=self.sr, output='sos')
+        y = sosfilt(np.vstack([hi, hi]), out[:, :sp], axis=0) + sosfilt(np.vstack([lo, lo]), out[:, sp:], axis=0)
+        return y.astype(np.float32)
