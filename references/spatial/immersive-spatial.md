@@ -24,9 +24,7 @@ load_when:
   "gate": {"max_late_iacc": 0.4}
 }
 ```
-`hrtf.dataset` is `""` for the bundled FABIAN set, or a listener's own set: put `<name>.sofa` or `<name>.mat` in
-`<project>/presets/hrtf/` and write it here. A listener's own set is the largest single step towards an externalised
-image, because the cues that do it are individual.
+`hrtf.dataset` is `""` for the bundled FABIAN set, or a listener's own set: put `<name>.sofa` or `<name>.mat` in `<project>/presets/hrtf/` and write it here. A listener's own set is the largest single step towards an externalised image, because the cues that do it are individual.
 `presets.py scaffold mix <name> --project <dir>` writes this block with `enabled: false`.
 
 **Height rules** (all in presets, never in code by track name):
@@ -150,14 +148,7 @@ declared for it too. All four are preset keys; none is a constant in the engine.
 | `immersive.field_dynamics.enabled` / `crossovers_hz` / `bands[]` | `false`, `[250, 2500]`, three bands (threshold -18/-18/-20 dB, ratio 2, knee 6, attack 20/10/5 ms, release 250/150/100 ms) | Multiband compression of the whole ambisonic field: the gain is computed from the omni channel and applied to every channel, so a source's direction never moves while it is compressed (a per-speaker compressor would pull it toward the loud speaker). AmbiX decode only, because the speaker and binaural sinks never hold a field; a render that asks for it on another decode prints a warning. The gain trace is kept on the bus as `field_dynamics_trace`. `spatial_engine/field_dynamics.py` |
 | part `spatial.render: "direct"` | unset | A binaural part renders straight through the measured HRIRs (time-aligned, VBAP-interpolated over the set's convex hull, per-ear fractional delay, a block crossfade for a moving source) instead of through the order-N field. A dry lead or a close object keeps the full head-set detail a truncated order loses. Rust only for a moving source; a static one has a Python fallback. `spatial_hrtf/direct.py` |
 
-The master stage follows from the same idea: `binaural_mix` runs `master.binaural`, which is the stereo chain with the
-mid/side width stage removed (width on an ear pair moves the image instead of widening it; the reason is printed) and
-the shared `theatrical` block applied before it, so the headphone master and the loudspeaker master of one piece are the
-same programme. The stage is still a linked brickwall limiter over the pair. The set a render used is
-`spatial_hrtf.binaural.dataset_name()` and is reported; `python scripts/headsets.py list|measure <name>` is how two
-sets are compared on numbers (centre balance in dB, ITD/ILD at 60 deg, diffuse tilt 8 kHz against 200-1000 Hz) before
-one is trusted. A listener's own set lives in `<project>/presets/hrtf/` (`setup_project.py` scaffolds it with a
-README) and is chosen by `immersive.hrtf.dataset`.
+The master stage follows from the same idea: `binaural_mix` runs `master.binaural`, which is the stereo chain with the mid/side width stage removed (width on an ear pair moves the image instead of widening it; the reason is printed) and the shared `theatrical` block applied before it, so the headphone master and the loudspeaker master of one piece are the same programme. The stage is still a linked brickwall limiter over the pair. The set a render used is `spatial_hrtf.binaural.dataset_name()` and is reported; `python scripts/headsets.py list|measure <name>` is how two sets are compared on numbers (centre balance in dB, ITD/ILD at 60 deg, diffuse tilt 8 kHz against 200-1000 Hz) before one is trusted. A listener's own set lives in `<project>/presets/hrtf/` (`setup_project.py` scaffolds it with a README) and is chosen by `immersive.hrtf.dataset`.
 
 ## 2d. Deliverables that carry the scene, not a speaker feed
 
