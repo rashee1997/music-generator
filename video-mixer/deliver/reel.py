@@ -52,7 +52,7 @@ def planned_placements(cuesheet, reel=None):
     """[{id, start_s, end_s, length_s, wav, purpose}] for one reel, or every cue when reel is None."""
     out = []
     for c in cuesheet.get('cues') or []:
-        if reel is not None and c.get('reel') not in (None, reel):
+        if reel is not None and c.get('reel') is not None and str(c.get('reel')) != str(reel):   # '1' on the CLI is reel 1
             continue
         start = float(c.get('in_s') or 0.0)
         end = c.get('out_s')

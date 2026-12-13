@@ -14,6 +14,8 @@
 //! - or (ABI 4, `set_room_external(1)`) hands the summed send bus to the host instead (`send_left_ptr` /
 //!   `send_right_ptr`), so the page convolves it with the room's own impulse response (the engine's `make_ir`), the
 //!   same room the Web Audio parts and the render use. The FDN is then idle.
+//! - ABI 5 adds the film cue's program bus (`program.rs`, its own `program_*` calls): the mixer's output ducked under
+//!   the dialogue by the render's own curves, the guide voice added, and a BS.1770 loudness meter on the result.
 //!
 //! Loading never blocks the audio thread for long: the worklet copies a stem in chunks through a fixed staging buffer
 //! (`stem_begin` / `stem_chunk_ptr` / `stem_append` / `stem_end`), a few chunks per render quantum. A stem plays only
@@ -21,8 +23,10 @@
 
 use core::f32::consts::{FRAC_PI_4, PI, SQRT_2};
 
-const BLOCK: usize = 128;
-const CHUNK_FRAMES: usize = 16384;
+pub mod program;
+
+pub(crate) const BLOCK: usize = 128;
+pub(crate) const CHUNK_FRAMES: usize = 16384;
 const DENORM_FLUSH: f32 = 1e-18;
 const SMOOTH_TAU_S: f32 = 0.015; // pose / gain glide time constant
 const MAX_STEMS: usize = 256;
@@ -149,7 +153,7 @@ impl StemChain {
 }
 
 #[inline(always)]
-fn flush(x: f32) -> f32 {
+pub(crate) fn flush(x: f32) -> f32 {
     // wasm keeps subnormals; adding and removing a tiny constant rounds them to zero on quiet tails
     (x + DENORM_FLUSH) - DENORM_FLUSH
 }
@@ -750,7 +754,7 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    4
+    5
 }
 
 #[no_mangle]

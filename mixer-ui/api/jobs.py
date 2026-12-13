@@ -88,6 +88,18 @@ def start_picture(pid, video=None, after=None):
     return JOBS[job_id]
 
 
+def start_reel(pid, film_dir, reel):
+    """video-mixer/deliver/reel.py on a film: its cues' certified masters placed on one reel."""
+    cmd = [sys.executable, os.path.join(ROOT, 'video-mixer', 'deliver', 'reel.py'), film_dir, '--reel', str(reel)]
+    job_id = uuid.uuid4().hex[:10]
+    JOBS[job_id] = dict(id=job_id, project=os.path.basename(film_dir), path=film_dir, cmd=cmd, kind='reel',
+                        state='running', returncode=None, log=[], started=time.time())
+    threading.Thread(target=_run_job, args=(job_id, cmd, ROOT, None,
+                                            (f'building reel {reel}', f'reel {reel} built', f'building reel {reel} failed')),
+                     daemon=True).start()
+    return JOBS[job_id]
+
+
 def compute_telemetry(pid):
     pdir = project_dir(pid)
     with ENGINE_LOCK:

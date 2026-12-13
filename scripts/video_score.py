@@ -189,6 +189,8 @@ def run(video, project, title=None, brief='', preset='default', profile=None, ou
     probe_path = os.path.join(reports, 'video_probe.json')
     with open(probe_path, 'w', encoding='utf-8') as fh:
         json.dump(probe_rep, fh, indent=2)
+    if window and window['hits'] is not None:       # spotted by hand in the cue sheet: those are the hits
+        probe_rep['spotted_hits'] = window['hits']
 
     reel_id = int(window['reel']) if window else 1
     dialogue_wav = (extract_dialogue(video, os.path.join(out_dir, 'dialogue.wav'))

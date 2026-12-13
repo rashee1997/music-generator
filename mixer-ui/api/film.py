@@ -176,26 +176,37 @@ def _latest_video_block(pdir):
     return rows, (rows.get('video') or {})
 
 
-def _hits(pdir, video_block):
-    """Hits as placed, each with its class window in picture seconds (relative to its picture moment)."""
-    classes = {}
+def hit_classes(pdir):
+    """{class: {after_s, window_s}} from the film's hits preset (project overrides included), {} without one."""
     try:
         import presets
         presets.add_project(pdir)
-        classes = (presets.get('film', 'hits') or {}).get('classes') or {}
+        return (presets.get('film', 'hits') or {}).get('classes') or {}
     except Exception:
-        pass
-    hits = video_block.get('hits')
-    if not hits:
-        sheet = _load_json(os.path.join(pdir, 'direction', 'direction_sheet.json'), {}) or {}
-        hits = sheet.get('hits') or []
+        return {}
+
+
+def _hits(pdir, video_block, w=None):
+    """Hits as placed, each with its class window in picture seconds (relative to its picture moment).
+    A cue whose hits were spotted by hand (the cue sheet) shows those, placed with their own offset or their class's."""
+    classes = hit_classes(pdir)
+    spotted = w.get('hits') if w else None
+    if spotted is not None:
+        hits = [dict(h, event_t=h['t'], t=h['t'] + float(h['offset_s'] if h.get('offset_s') is not None else
+                                                         (classes.get(h['class']) or {}).get('after_s', 0.0)),
+                     sync='hard' if h.get('kind') == 'cut' else 'soft', spotted=True) for h in spotted]
+    else:
+        hits = video_block.get('hits')
+        if not hits:
+            sheet = _load_json(os.path.join(pdir, 'direction', 'direction_sheet.json'), {}) or {}
+            hits = sheet.get('hits') or []
     out = []
     for h in hits:
         cls = h.get('class') or 'dead_on'
         event = float(h.get('event_t', h.get('t', 0.0)))
         win = (classes.get(cls) or {}).get('window_s')
         out.append(dict(t=round(float(h.get('t', event)), 4), event_t=round(event, 4), kind=h.get('kind'),
-                        sync=h.get('sync'), cls=cls, window_s=list(win) if win else None))
+                        sync=h.get('sync'), cls=cls, window_s=list(win) if win else None, spotted=bool(h.get('spotted'))))
     return out
 
 
@@ -275,7 +286,9 @@ def picture(pid):
         shots=ctx.get('shots') or [], scenes=ctx.get('scenes') or [], cut_phase=ctx.get('cut_phase') or {},
         speech=((ctx.get('speech') or {}).get('segments') or (vblock.get('mix') or {}).get('speech_segments') or []),
         silence_windows=ctx.get('silence_windows') or [],
-        hits=_hits(pdir, vblock),
+        hits=_hits(pdir, vblock, w), hits_spotted=bool(w and w.get('hits') is not None),
+        hit_classes={k: dict(after_s=float(v.get('after_s', 0.0)), window_s=v.get('window_s'))
+                     for k, v in hit_classes(pdir).items()},
         gate=[dict(level=r.get('level'), check=r.get('check'), detail=r.get('detail')) for r in rows.get('rows') or []],
         prepared=dict(proxy=os.path.isfile(os.path.join(pic, 'proxy.mp4')), filmstrip=strip, guide=guide),
         can=can, film=fblock, stale=stale,
@@ -369,10 +382,10 @@ def prepare(pid, body=None):
 
 
 def media_path(pid, name):
-    """A prepared file the page may fetch: the proxy, the filmstrip or the guide audio."""
+    """A prepared file the page may fetch: the proxy, the filmstrip, the guide audio or the program bus's voice."""
     pdir = project_dir(pid)
     pic = _pic_dir(pdir)
-    if name in ('proxy.mp4', 'filmstrip.jpg'):
+    if name in ('proxy.mp4', 'filmstrip.jpg', 'program_voice.wav'):
         return os.path.join(pic, name)
     if name == 'guide.wav':
         env = _load_json(os.path.join(pic, 'guide_env.json'), {}) or {}

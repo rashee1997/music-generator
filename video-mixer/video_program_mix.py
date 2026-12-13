@@ -46,7 +46,6 @@ for p in (HERE, os.path.join(SKILL, 'scripts')):
         sys.path.insert(0, p)
 
 import mixer as mx          # noqa: E402
-import pedalboard as pb     # noqa: E402
 
 SR = 44100                 # the engine's rate; the program is resampled to master.sample_rate at the end
 
@@ -60,6 +59,7 @@ def load(path, sr=SR):
 
 
 def voice_chain(v, cfg):
+    import pedalboard as pb     # here, not at import: the mixer reads the curves below without the plugin host
     board = pb.Pedalboard([
         pb.HighpassFilter(cfg['voice_hp_hz']), pb.PeakFilter(cfg['voice_mud_hz'], cfg['voice_mud_db'], 1.0),
         pb.PeakFilter(cfg['voice_presence_hz'], cfg['voice_presence_db'], 0.9),
@@ -68,6 +68,13 @@ def voice_chain(v, cfg):
                       attack_ms=cfg['voice_comp_attack_ms'], release_ms=cfg['voice_comp_release_ms']),
         pb.Gain(cfg['voice_makeup_db'])])
     return mx._run(board, v)
+
+
+def music_chain(m, cfg):
+    """The bed's carve (a peak cut where speech sits) and its high-pass, before it is levelled under the voice."""
+    import pedalboard as pb
+    return mx._run(pb.Pedalboard([pb.PeakFilter(cfg['music_carve_hz'], cfg['music_carve_db'], 0.8),
+                                  pb.HighpassFilter(cfg['music_hp_hz'])]), m)
 
 
 def moving_average_same(x, k):
@@ -180,8 +187,7 @@ def build(voice, music, sfx, cfg, sr=SR, hit_times=None, limit_s=None):
     v = mx.fit(voice, n)
     v = v * 10 ** ((cfg['voice_lufs'] - mx.lufs(v, sr)) / 20.0)          # voice to the reference loudness first
     m = fit_music(music, n, cfg, sr)
-    m = mx._run(pb.Pedalboard([pb.PeakFilter(cfg['music_carve_hz'], cfg['music_carve_db'], 0.8),
-                               pb.HighpassFilter(cfg['music_hp_hz'])]), m)
+    m = music_chain(m, cfg)
     m = m * 10 ** (((cfg['voice_lufs'] + cfg['bed_db']) - mx.lufs(m, sr)) / 20.0)
     mask = speech_mask(v, cfg, sr)
     m = spectral_duck(m, v, n, mask, cfg, sr)
