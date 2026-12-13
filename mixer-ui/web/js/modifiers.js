@@ -147,11 +147,13 @@ export function followerEnvelope(buf, attackMs, releaseMs, gainDb = 0, rate = 20
 }
 
 // The lanes of one part ({param: [[s, v, shape], ...]}) with its modifiers and the macros that reach it added.
-// o: { name, lanes, mods, macros, statics {param: value}, duration, beatOf(s), notes [[beat, pitch, vel]], env(mod) -> fn | null }
+// o: { name, lanes, mods, macros, statics {param: value}, duration, beatOf(s), notes [[beat, pitch, vel]], env(mod) -> fn | null,
+//      offsets {param: value} | null }
 export function effectiveLanes(o) {
   const mods = (o.mods || []).filter((m) => !problem(m)).map(withDefaults);   // one the render would refuse plays as if it were not there
   const offs = {};
   for (const mc of o.macros || []) for (const t of mc.targets || []) if (t.track === o.name && TARGETS[t.param]) offs[t.param] = (offs[t.param] || 0) + (+mc.value || 0) * (+t.amount || 0);
+  for (const [p, v] of Object.entries(o.offsets || {})) if (TARGETS[p] && v) offs[p] = (offs[p] || 0) + v;   // a fixed offset (routing.js: VCAs and groups)
   if (!mods.length && !Object.keys(offs).length) return o.lanes;
   const out = Object.assign({}, o.lanes), dur = Math.max(1, o.duration || 0), n = Math.floor(dur / HOP_S) + 1;
   const notes = (o.notes || []).slice().sort((a, b) => a[0] - b[0]), starts = notes.map((x) => x[0]);

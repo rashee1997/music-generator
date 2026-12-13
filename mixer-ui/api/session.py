@@ -45,6 +45,23 @@ def _modifiers(score, warnings):
     return dict(block) if isinstance(block, dict) else {}
 
 
+def _routing(score, warnings):
+    """The score's buses, routing and the rooms an aux bus can run (scripts/render_plan.py), with what is wrong as
+    warnings: the page shows the blocks it would save, and the render refuses a bad one."""
+    try:
+        import render_plan
+        for msg in render_plan.problems(score):
+            warnings.append(f'routing: {msg}')
+        rooms = list(render_plan.AUX_ROOMS)
+        limit = render_plan.MAX_BUSES
+    except ImportError:
+        rooms, limit = [], 8
+    buses = score.get('buses')
+    routing = score.get('routing')
+    return dict(buses=list(buses) if isinstance(buses, list) else [],
+                routing=dict(routing) if isinstance(routing, dict) else {}, aux_rooms=rooms, max_buses=limit)
+
+
 def _automation(score, pdir, tm, warnings):
     """The score's automation as the page edits it, and the page's older files.
 
@@ -551,6 +568,7 @@ def _session(pid, pdir, score):
             sections=sections, hits=hits, dynamics=dyn, dynamics_beats=dyn_beats, tempo_points=tempo_points,
             automation=automation, automation_legacy=automation_legacy, clip_fades=clip_fades, humanize_options=hum_opts,
             modifiers=_modifiers(score, warnings), macros=list(score.get('macros') or []),
+            **_routing(score, warnings),
             score_markers=_score_markers(score), loop=_loop(score), section_bars=_section_bars(score),
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),

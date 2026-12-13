@@ -50,6 +50,7 @@ import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
 import { createHistoryMenu, createHistoryStore } from './undolist.js';
 import * as modkit from './modifiers.js';
+import * as routekit from './routing.js';
 const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', counter: '#ffb36b', chord: '#7aa2ff', pad: '#8f7aff',
   arp: '#5bd1ff', ostinato: '#5bd1ff', bass: '#3ee0a1', sub: '#3ee0a1', drum: '#ffd23f', percussion: '#f5e663',
   drone: '#9aa7c7', texture: '#b49cff', fx: '#ff5ad1', environment: '#6fcf97', sfx: '#ff5ad1' };
@@ -233,7 +234,7 @@ function restore(s) {
   st.noteEdits = x.n || {}; st.scoreMeta = x.q || {}; st.removeTracks = x.r || []; pushOverrides(); renderTransport();
   if (editor && editor.track()) editor.setNotesQuiet(notesBeats(editor.track()));
   audio.masterChain = st.masterChain || st.origMaster; audio.rigSpec = rigSpec(); audio.rebuildAll(); drawSpeakers(); refresh(); updateBar();
-  paintMods();
+  paintMods(); mixerView && !$('dock-mixer').hidden && mixerView.build();
 }
 function undo(quiet) {
   if (!st.past.length) return; endFix();
@@ -336,16 +337,16 @@ function followerEnv(m, owner) {
   return fn;
 }
 function withModifiers(t, lanes) {
-  const mods = modsOf(t.name), macros = macrosNow();
-  if (!mods.length && !macros.some((mc) => (mc.targets || []).some((x) => x.track === t.name))) return lanes;
+  const mods = modsOf(t.name), macros = macrosNow(), fold = routekit.foldDb(busesNow(), routingNow(), t.name);
+  if (!mods.length && !fold && !macros.some((mc) => (mc.targets || []).some((x) => x.track === t.name))) return lanes;
   const statics = { pan: valuesOf(t).pan || 0 };
   const srcs = mods.filter((m) => m.type === 'follower').map((m) => { const b = audio.buffers.get(m.source || t.name); return b ? b.length : 0; });
-  const key = JSON.stringify([lanes, mods, macros, statics, srcs, st.S.duration_s, clock.sec(64), mods.some((m) => m.sync === 'note' || m.type === 'tracker') ? notesBeats(t).length : 0]);
+  const key = JSON.stringify([lanes, mods, macros, fold, statics, srcs, st.S.duration_s, clock.sec(64), mods.some((m) => m.sync === 'note' || m.type === 'tracker') ? notesBeats(t).length : 0]);
   const hit = lanesMemo.get(t.name);
   if (hit && hit.key === key) return hit.out;
   const nb = notesBeats(t);
   const out = modkit.effectiveLanes({ name: t.name, lanes, mods, macros, statics, duration: (st.S.duration_s || 0) + 2, beatOf: (s) => clock.beat(s),
-    notes: nb.map((n) => [n.t, n.p, Math.min(1, (+n.v || 0) / 127)]), env: (m) => followerEnv(m, t.name) });
+    notes: nb.map((n) => [n.t, n.p, Math.min(1, (+n.v || 0) / 127)]), env: (m) => followerEnv(m, t.name), offsets: fold ? { gain_db: fold } : null });
   lanesMemo.set(t.name, { key, out });
   return out;
 }
@@ -369,6 +370,34 @@ function setMacros(list, label) {
   for (const t of st.S.tracks) audio.automationChanged(t);
   updateBar(); paintMods();
   return macrosNow();
+}
+// ------------------------------------------------------------------------------------------------ buses and routing
+// The score's buses ([{name, kind, ...}]) and routing ({part: {out, vca, sends, duck}}) with the page's edits over them
+// (st.scoreMeta.buses: the whole list; st.scoreMeta.routing: {part: route | null}). The preview folds each part's VCA
+// and group levels into its lanes (routing.js); the render runs the whole plan (scripts/render_plan.py).
+function busesNow() { return 'buses' in st.scoreMeta && !st.ab ? (st.scoreMeta.buses || []) : ((st.S && st.S.buses) || []); }
+function routingNow() {
+  const base = Object.assign({}, (st.S && st.S.routing) || {}), ed = (!st.ab && st.scoreMeta.routing) || {};
+  for (const [k, v] of Object.entries(ed)) { if (v === null) delete base[k]; else base[k] = v; }
+  return base;
+}
+// buses and the whole routing as one undo step; throws with what is wrong, so a bad plan never reaches the preview
+function setRouting(next, label) {
+  const names = (st.S && st.S.tracks.map((t) => t.name)) || [];
+  const buses = (next.buses || []).map((b) => routekit.cleanBus(b)), routing = {};
+  for (const [p, r] of Object.entries(next.routing || {})) if (r && Object.keys(r).length) routing[p] = JSON.parse(JSON.stringify(r));
+  const bad = routekit.problems(buses, routing, names, (st.S && st.S.max_buses) || 8);
+  if (bad.length) throw new Error(bad.join('; '));
+  leaveB(); remember(label || 'Routing');
+  if (sameJSON(buses, (st.S && st.S.buses) || [])) delete st.scoreMeta.buses; else st.scoreMeta.buses = buses;
+  const saved = (st.S && st.S.routing) || {}, meta = {};
+  for (const p of new Set([...Object.keys(saved), ...Object.keys(routing)])) {
+    if (!sameJSON(routing[p] || null, saved[p] || null)) meta[p] = routing[p] || null;
+  }
+  if (Object.keys(meta).length) st.scoreMeta.routing = meta; else delete st.scoreMeta.routing;
+  for (const t of st.S.tracks) audio.automationChanged(t);
+  updateBar(); timeline && timeline.draw(); mixerView && !$('dock-mixer').hidden && mixerView.build();
+  return { buses: busesNow(), routing: routingNow() };
 }
 function paintMods() { if (modView && !$('dock-mods').hidden) modView.show(); }
 let autoMemo = false;
@@ -1017,8 +1046,8 @@ async function save(force = false) {
     // ones. A save starts a new history (the file goes when nothing is left to keep)
     clearHistory(); updateBar();
     if (res.written.some((f) => f.startsWith('scores/'))) {
-      // tempo, meter or key: every part moves. Automation alone changes no stem: the mix plays the lanes
-      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => !['automation', 'modifiers', 'macros'].includes(k)).length;
+      // tempo, meter or key: every part moves. Automation, modifiers and routing change no stem: the mix plays them
+      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => !['automation', 'modifiers', 'macros', 'buses', 'routing'].includes(k)).length;
       if (tempoOrKey || editedTracks.length) await refreshStems(tempoOrKey ? [] : editedTracks);
     }
   } catch (e) { toast(e.message, true); } finally { saving = false; }
@@ -1602,6 +1631,8 @@ async function main() {
     meter: (n) => audio.meter(n), masterMeter: () => { const m = audio.playing ? audio.masterDb() : null; return m && m.rms != null ? m : { rms: -100, peak: -100 }; },
     volume: () => audio.volume, setVolume: (v) => audio.setVolume(v),
     openFx: (t) => { select(t); showDock('fx'); },
+    buses: busesNow, routing: routingNow, setRouting, rooms: () => (st.S && st.S.aux_rooms) || [], maxBuses: () => (st.S && st.S.max_buses) || 8,
+    toast,
   });
   spectrum = createSpectrum($('dock-spectrum'), {
     selected: () => st.selected, playing: () => audio.playing, spectrum: (n) => audio.spectrum(n),
@@ -1884,7 +1915,7 @@ async function main() {
   installCommands({
     st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView, renderView: () => renderView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
-    togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec,
+    togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec, busesNow, routingNow, setRouting,
     savePlan: () => api.save(st.pid, payload(true)), openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
   });

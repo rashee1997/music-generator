@@ -657,6 +657,27 @@ def modifier_rows(score):
     return out
 
 
+def routing_rows(score):
+    """`preflight.routing`: the score's `buses` and `routing` (render_plan.py), compiled as the mix will compile them. An
+    aux bus that nothing sends to, or a submix nothing goes into, is a WARN: it costs nothing, but it was likely meant to
+    carry something."""
+    if not (score.get('buses') or score.get('routing')):
+        return []
+    import render_plan
+    bad = render_plan.problems(score)
+    if bad:
+        return [('FAIL', 'preflight.routing', ' | '.join(bad))]
+    names = [str(t.get('name') or t.get('instrument')) for t in score.get('tracks') or []]
+    plan = render_plan.compile_plan(score, names)
+    out = []
+    for line in plan.describe():
+        if line.endswith(': nothing routed'):
+            out.append(('WARN', 'preflight.routing', f'{line}: the bus is empty'))
+    out.append(('PASS', 'preflight.routing', f'{len(plan.buses)} bus(es) and {len(score.get("routing") or {})} routed part(s) '
+                'are valid'))
+    return out
+
+
 def marker_rows(score):
     """`preflight.markers`: the score's own `markers` and `loop` (score_ops.py) placed where the piece is. A marker by a bar
     that is not there, a loop that ends before it starts: each would put a cue or a render range in the wrong place."""
@@ -844,6 +865,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += clock_rows(score)
     rows += automation_rows(score, lookup)
     rows += modifier_rows(score)
+    rows += routing_rows(score)
     rows += marker_rows(score)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)

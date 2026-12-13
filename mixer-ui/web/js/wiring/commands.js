@@ -10,6 +10,7 @@ import { TRANSFORMS, transform as noteTransform } from '../notetools.js';
 import { command, provideState } from '../control.js';
 import { PANELS, PRESETS } from '../workspace.js';
 import { RANGES, SHAPES, valueAt } from '../automation.js';
+import * as routekit from '../routing.js';
 
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
@@ -321,6 +322,51 @@ export function installCommands(x) {
       return { macros: x.setMacros(list, `Macro ${list[i].name}`) }; } });
   command('macro.remove', { title: 'Delete a macro (one undo step)', args: { name: { type: 'string', required: true } },
     run: ({ name }) => { need(); const list = JSON.parse(JSON.stringify(x.macrosNow())), i = macroAt(list, name); list.splice(i, 1); return { macros: x.setMacros(list, `Macro ${name} removed`) }; } });
+
+  // ---------------------------------------------------------------------------------------------- buses and routing
+  // buses (aux returns, groups, VCAs), each part's group, VCA, sends and sidechain: one plan the render follows
+  // (scripts/render_plan.py); the preview plays the groups' and VCAs' levels. Every change is one undo step.
+  const rnow = () => ({ buses: JSON.parse(JSON.stringify(x.busesNow())), routing: JSON.parse(JSON.stringify(x.routingNow())) });
+  const busAt = (all, name) => { const b = all.find((v) => v.name === name); if (!b) throw new Error(`no bus "${name}" (bus.list shows them)`); return b; };
+  const BUS_ARGS = { gain_db: { type: 'number', desc: '-60..12' }, mute: { type: 'boolean' }, out: { type: 'string', desc: 'master or a group (aux, group)' },
+    room: { type: 'string', desc: 'a room for an aux (bus.list gives the names)' }, vca: { type: 'string', desc: 'a parent VCA (vca)' }, fx: { type: 'array', desc: 'effects, as a part\'s fx chain (aux, group; heard in a render)' } };
+  command('bus.list', { title: 'The buses, every part\'s routing, the rooms an aux can run and how many buses fit', run: () => {
+    const S = need(), r = rnow();
+    return Object.assign(r, { rooms: S.aux_rooms || [], max_buses: S.max_buses || 8,
+      fold_db: Object.fromEntries(S.tracks.map((t) => [t.name, +routekit.foldDb(r.buses, r.routing, t.name).toFixed(2)]).filter((e) => e[1])) });
+  } });
+  command('bus.add', { title: 'Add a bus (one undo step): kind aux, submix (a group) or vca', args: Object.assign({ kind: { type: 'string', required: true, enum: routekit.KINDS },
+    name: { type: 'string', desc: 'default: Aux 1, Group 1, VCA 1...' } }, BUS_ARGS), run: (a) => {
+    const S = need(), r = rnow();
+    const b = Object.assign({ name: a.name || routekit.freshName(a.kind, r.buses, S.tracks.map((t) => t.name)), kind: a.kind },
+      Object.fromEntries(Object.keys(BUS_ARGS).filter((k) => a[k] !== undefined).map((k) => [k, a[k]])));
+    return Object.assign({ added: b.name }, x.setRouting({ buses: [...r.buses, b], routing: r.routing }, `${b.name} added`));
+  } });
+  command('bus.set', { title: 'Change a bus or rename it (one undo step; every route follows a rename); null clears a field', args: Object.assign({ name: { type: 'string', required: true },
+    rename: { type: 'string' } }, BUS_ARGS), run: (a) => {
+    need(); let r = rnow(); const b = busAt(r.buses, a.name);
+    for (const k of Object.keys(BUS_ARGS)) if (k in a) { if (a[k] === null) delete b[k]; else b[k] = a[k]; }
+    if (a.rename && a.rename !== a.name) r = routekit.renameBus(r.buses, r.routing, a.name, a.rename);
+    return x.setRouting(r, `${a.rename || a.name} changed`);
+  } });
+  command('bus.remove', { title: 'Remove a bus (one undo step): its parts go back to the master, its sends go', args: { name: { type: 'string', required: true } }, danger: true, run: ({ name }) => {
+    need(); const r = rnow(); busAt(r.buses, name); return x.setRouting(routekit.removeBus(r.buses, r.routing, name), `${name} removed`);
+  } });
+  command('route.set', { title: 'Where a part goes (one undo step): its group (out), its VCA and its sidechain; null clears one', args: Object.assign({
+    out: { type: 'string', desc: 'master or a group' }, vca: { type: 'string' },
+    duck: { type: 'any', desc: '{by: part, db: -40..0} to be ducked by that part, false for never, null for automatic' } }, TRACK), run: (a) => {
+    need(); const t = track(a.track), r = rnow(), patch = {};
+    for (const k of ['out', 'vca', 'duck']) if (k in a) patch[k] = a[k];
+    if (patch.duck && typeof patch.duck === 'object') patch.duck = { by: track(patch.duck.by).name, db: Number(patch.duck.db ?? -6) };
+    r.routing[t.name] = routekit.withRoute(r.routing[t.name], patch);
+    return Object.assign({ track: t.name, route: r.routing[t.name] }, x.setRouting(r, `${t.name}: routing`));
+  } });
+  command('send.set', { title: 'Send a part to an aux bus (one undo step); level_db null removes the send', args: Object.assign({
+    bus: { type: 'string', required: true }, level_db: { type: 'number', desc: '-60..12; null removes' }, pre: { type: 'boolean', desc: 'before the part\'s fader' } }, TRACK), run: (a) => {
+    need(); const t = track(a.track), r = rnow(); busAt(r.buses, a.bus);
+    r.routing[t.name] = routekit.withSend(r.routing[t.name], a.bus, a.level_db === undefined ? 0 : a.level_db, a.pre);
+    return Object.assign({ track: t.name, route: r.routing[t.name] || {} }, x.setRouting(r, `${t.name}: send to ${a.bus}`));
+  } });
 
   // ---------------------------------------------------------------------------------------------- automation
   command('automation.get', { title: 'A part\'s automation lanes in beats ([[beat, value, shape]])', args: TRACK, run: ({ track: n }) => x.lanesBeats(track(n).name) });

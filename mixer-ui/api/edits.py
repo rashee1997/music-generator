@@ -735,6 +735,44 @@ def _save(pid, payload):
                             sd.pop('macros', None)
                 except (TypeError, ValueError, IndexError) as exc:
                     problems.append(f'modifiers: {exc}')
+            if 'buses' in meta or 'routing' in meta:
+                # buses as one list (null: none), routing part by part ({track: {out, vca, sends, duck} | null}); the whole
+                # score is checked as the mix will compile it (scripts/render_plan.py), and each bus's effects as a part's are
+                try:
+                    import render_plan
+                    buses = meta['buses'] if 'buses' in meta else sd.get('buses')
+                    block = copy.deepcopy(sd.get('routing') or {})
+                    for tname, r in (meta.get('routing') or {}).items():
+                        if r is None or r == {}:
+                            block.pop(tname, None)
+                        elif isinstance(r, dict):
+                            block[tname] = {k: v for k, v in r.items() if v is not None and v != []}
+                            if not block[tname]:
+                                block.pop(tname)
+                        else:
+                            raise ValueError(f'{tname}: an object {{out, vca, sends, duck}}')
+                    bad = render_plan.problems(dict(sd, buses=buses, routing=block))
+                    for b in buses or []:
+                        if isinstance(b, dict) and b.get('fx'):
+                            bad += [f'bus "{b.get("name")}" fx: {p}' for p in _fx_problems(b['fx'])]
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    if 'buses' in meta and (buses or []) != (sd.get('buses') or []):
+                        changes.append(dict(file=sshow, key='buses', track=None, old=f'{len(sd.get("buses") or [])} bus(es)',
+                                            new=f'{len(buses or [])} bus(es)'))
+                        if buses:
+                            sd['buses'] = buses
+                        else:
+                            sd.pop('buses', None)
+                    if block != (sd.get('routing') or {}):
+                        changes.append(dict(file=sshow, key='routing', track=None,
+                                            old=f'{len(sd.get("routing") or {})} routed part(s)', new=f'{len(block)} routed part(s)'))
+                        if block:
+                            sd['routing'] = block
+                        else:
+                            sd.pop('routing', None)
+                except (TypeError, ValueError, IndexError) as exc:
+                    problems.append(f'routing: {exc}')
             for tname, ed in (payload.get('tracks') or {}).items():
                 if not isinstance(ed, dict):
                     continue

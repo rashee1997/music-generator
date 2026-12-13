@@ -135,6 +135,14 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
     if sc_mode == 'off':
         for sp in specs.values():
             sp.pop('duck_by', None)
+    # buses, submix groups, VCAs and the page's sidechain choices: one plan, checked before any audio is touched
+    plan = None
+    if score.get('buses') or score.get('routing'):
+        import render_plan
+        plan = render_plan.compile_plan(score, list(specs))
+        plan.apply_ducks(specs)                         # an explicit choice on the page wins over the automatic bed duck
+        for line in plan.describe():
+            print(f'  [mix] bus {line}')
 
     carve_for_lead(specs, mx)                           # the mix rule: beds make room for the lead
     _attach_automation(score, specs, stems, sr)         # the score's lanes (and modifiers), in seconds, on each part's spec
@@ -316,6 +324,19 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         for y in processed.values():
             dry_ref[:min(len(y), n)] += y[:min(len(y), n)]
         detail_gain = theatrical_send_gain(dry_ref, sr, th)
+    routed = plan is not None and plan.active
+    pre_fader = {}
+    if routed:
+        # a VCA moves its members' faders: the part, its shared room send and its sends after the fader all follow it.
+        # A send before the fader takes the part as it was before its level (and the VCA): the static level is
+        # divided back out; the level lane is not, so a pre send still follows a written fade.
+        for name in list(processed):
+            if any(pre for _b, _l, pre in plan.tracks.get(name, {}).get('sends', ())):
+                lin = 10.0 ** (float(specs[name].get('gain_db', 0.0)) / 20.0)
+                pre_fader[name] = processed[name] * np.float32(1.0 / max(lin, 1e-4))
+            g = plan.vca_gain(name)
+            if g != 1.0:
+                processed[name] = processed[name] * np.float32(g)
     law = _space().get('distance', {}).get('pre_delay_law') if _space_owned_hook(_space()) else None
     STATE['sends'] = {}
     for name, y in processed.items():
@@ -324,9 +345,12 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
             if placed:                                      # an environment track written as a biome: its emitters, not its stereo fold
                 for ename, ey, espec in placed:
                     bus.add(ename, ey, espec)
+            elif routed:                                # an immersive bus places each part itself: the groups' levels fold in
+                g = plan.submix_gain(name)
+                bus.add(name, y * np.float32(g) if g != 1.0 else y, specs[name])
             else:
                 bus.add(name, y, specs[name])
-        else:
+        elif not routed:                                # routed parts reach the master through the plan below
             dry += y
         send_level = reverb_send_level(specs[name], mx, _space())
         STATE['sends'][name] = send_level
@@ -350,6 +374,31 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
             if k > 0:
                 ys = np.pad(ys, ((k, 0), (0, 0)))[:len(ys)]
         send += ys
+    if routed:
+        def _process_bus(b, x):
+            if b['kind'] == 'aux' and b.get('room'):
+                x = reverb_bus(x, b['room'], sr)[:len(x)]
+            if b.get('fx') and (bus is None or b['kind'] == 'aux'):
+                import fx_engine, zlib
+                x = fx_engine.apply(x, sr, b['fx'], seed=zlib.crc32(('bus:' + b['name']).encode('utf-8')))
+            return x
+        # stereo: every part through its submix and sends into the master. Immersive: the parts are already placed,
+        # so only the aux returns are added, as the shared room's return is, at the level of the groups after them;
+        # a submix's effects need its parts in one stereo signal, which an immersive bus never has, so they are skipped
+        _master, outs = render_plan.run(plan, processed, n, pre_of=pre_fader.get, process_bus=_process_bus,
+                                        master=dry if bus is None else None)
+        if bus is None:
+            dry = _master
+        else:
+            for bname, y in outs.items():
+                if plan.buses[bname]['kind'] == 'aux' and y.any():
+                    bus.add_reverb(y * np.float32(plan.bus_out_gain(bname)))
+            skipped = [b for b, v in plan.buses.items() if v['kind'] == 'submix' and v.get('fx')]
+            if skipped:
+                print(f'  [mix] the effects on {", ".join(skipped)} are left out of the immersive mix (a group effect needs a stereo group)')
+        STATE['buses'] = {b: round(float(np.sqrt(np.mean(np.square(y)))), 6) if y.size else 0.0 for b, y in outs.items()}
+        del outs
+        pre_fader.clear()
     room = _space() if _space().get('room') else score.get('room', 'hall')
     if space_name != 'none' and send.any():
         ret = reverb_bus(send, room, sr) * float(score.get('mix', {}).get('reverb_return', 1.0))

@@ -1199,6 +1199,29 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .mx-ms button.mute.on { background: rgba(232, 163, 61, .2); border-color: var(--mute); }
 .mx-none { align-self: center; padding: 0 12px; }
 @media (max-width: 760px) { .mx-strip.wide { width: 96px; } .mx-bar { flex-wrap: wrap; } }
+/* buses (routing.js): a strip per bus after the parts, and the routing panel of one part under the console */
+.mx-route-btn { width: 100%; font-size: var(--fs-xs); padding: 1px 4px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-route-btn.on { color: var(--text2); border-color: var(--line2); }
+.mx-route-btn.open { border-color: var(--accent); color: var(--accent-text); }
+.mx-strip.bus { background: var(--panel2, transparent); }
+.mx-strip.bus select { width: 100%; font-size: var(--fs-xs); }
+.mx-color.bus-aux { background: var(--accent); }
+.mx-color.bus-submix { background: var(--ok); }
+.mx-color.bus-vca { background: var(--warn); }
+.mx-bus-name { width: 100%; background: none; border-color: transparent; padding: 0 2px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-bus-name:hover { border-color: var(--line); }
+.mx-busfx { font-size: var(--fs-xs); text-align: center; }
+.mx-body.bus { flex: 1; min-height: 80px; }
+.mx-add button { padding: 0 8px; }
+.mx-routebox { flex: none; border-top: 1px solid var(--line); padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 6px; max-height: 45%; overflow: auto; }
+.mx-rhead { display: flex; align-items: center; gap: 8px; }
+.mx-rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 16px; }
+.mx-rrow { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto auto; align-items: center; gap: 6px; min-height: var(--h-sm); }
+.mx-rrow > span:first-child { color: var(--sub); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-rrow select { grid-column: 2 / span 3; font-size: var(--fs-xs); }
+.mx-rval { font-size: var(--fs-xs); min-width: 52px; text-align: right; }
+.mx-pre { display: flex; align-items: center; gap: 3px; font-size: var(--fs-xs); color: var(--sub); }
+@media (max-width: 760px) { .mx-rgrid { grid-template-columns: 1fr; } .mx-routebox { max-height: 60%; } }
 
 /* ---------------------------------------------------------------------------------------- render window (renderview.js) */
 #dock-render { display: flex; flex-direction: column; min-height: 0; }

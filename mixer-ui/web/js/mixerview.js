@@ -8,8 +8,13 @@
 //   strip   colour, name and kind; the part's tone and effects (opens the FX tab); L·R, Echo, Spread; the fader with
 //           its dB scale and meter; the level as a number (click to type one); M, S, and × to hide the strip
 //   keys    the fader takes arrows (0.5 dB) and double-click (back to 0 dB)
+//   buses   + Aux, + Group and + VCA add a bus strip after the parts (routing.js): its level, mute, where it goes, its
+//           room (an aux) and × to remove it. A part's Route button opens the routing panel under the console: its
+//           group, VCA, a send per aux and its sidechain. Groups and VCAs play in the preview; sends, bus effects and
+//           ducking are heard in a render.
 
 import { h } from './strip.js';
+import * as R from './routing.js';
 import { palette } from './theme.js';
 
 export const METER = { floor_db: -60, peak_hold_s: 1.5, peak_fall_db_s: 20, hot_db: -1 };
@@ -63,7 +68,16 @@ function drawScale(cv, labels) {
 }
 
 export function createMixerView(el, cb) {
-  let strips = [];
+  let strips = [], routeOpen = null;
+  const hasRouting = () => typeof cb.buses === 'function';
+  const buses = () => (hasRouting() ? cb.buses() : []), routing = () => (hasRouting() ? cb.routing() : {});
+  const ofKind = (k) => buses().filter((b) => b.kind === k);
+  function apply(next, label) {                       // one undo step; a refused change says why and changes nothing
+    try { cb.setRouting(next, label); return true; } catch (e) { (cb.toast || console.warn)(e.message, true); build(); return false; }
+  }
+  const setRoute = (name, r, label) => apply({ buses: buses(), routing: Object.assign({}, routing(), { [name]: r }) }, `${name}: ${label}`);
+  const pick = (title, value, options, onPick) => h('select', { title, onchange: (e) => onPick(e.target.value) },
+    ...options.map(([v, label]) => h('option', { value: v, selected: v === value }, label)));
   const prefs = Object.assign({ wide: false, hidden: [], role: 'all' }, (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch { return {}; } })());
   const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private mode */ } };
   const fmtDb = (x) => (x <= -99 ? '−∞' : x.toFixed(1));
@@ -102,12 +116,16 @@ export function createMixerView(el, cb) {
     const eqN = (v.eq_mix || []).length, fxN = (v.fx_mix || []).length;
     const inserts = h('button', { class: `mx-ins ${eqN || fxN ? 'on' : ''}`, title: 'Tone and effects of this part (opens the FX tab)', onclick: () => cb.openFx && cb.openFx(t) },
       wide ? `EQ ${eqN} · FX ${fxN}` : (eqN || fxN ? `FX ${eqN + fxN}` : 'FX'));
+    const sum = hasRouting() ? R.summary(routing()[t.name]) : '';
+    const route = hasRouting() ? h('button', { class: `mx-route-btn ${sum ? 'on' : ''} ${routeOpen === t.name ? 'open' : ''}`,
+      title: sum ? `Routing: ${sum} (open the routing panel)` : 'Group, VCA, sends and sidechain of this part',
+      onclick: () => { routeOpen = routeOpen === t.name ? null : t.name; build(); } }, wide && sum ? sum : 'Route') : '';
     const sel = cb.selected() === t.name;
     const root = h('div', { class: `mx-strip ${wide ? 'wide' : ''} ${sel ? 'sel' : ''} ${t._mute ? 'muted' : ''}`, 'data-part': t.name,
       onclick: (e) => { if (e.target === root || e.target.closest('.mx-head')) cb.select(t); } },
       h('div', { class: 'mx-color', style: `background:${cb.colorOf(t)}` }),
       h('div', { class: 'mx-head' }, h('div', { class: 'mx-name', title: `${t.name} · ${t.instrument || ''}` }, t.name), h('div', { class: 'sub mx-role' }, kindOf(t))),
-      inserts, pan, echo, spread,
+      inserts, route, pan, echo, spread,
       h('div', { class: 'mx-body' }, sc, fader, cv),
       val, num,
       h('div', { class: 'mx-ms' },
@@ -115,6 +133,102 @@ export function createMixerView(el, cb) {
         h('button', { class: t._solo ? 'on solo' : '', title: 'Solo', onclick: () => { cb.solo(t); build(); } }, 'S'),
         h('button', { class: 'mx-hide', title: 'Hide this strip (Show hidden brings it back)', onclick: () => hide(t.name, true) }, '×')));
     return { t, m, cv, sc, num, root };
+  }
+
+  function busStrip(b, S) {
+    const all = buses(), r = routing();
+    const members = b.kind === 'submix' ? S.tracks.filter((t) => (r[t.name] || {}).out === b.name).length
+      : b.kind === 'vca' ? S.tracks.filter((t) => (r[t.name] || {}).vca === b.name).length
+        : S.tracks.filter((t) => ((r[t.name] || {}).sends || []).some((x) => x.bus === b.name)).length;
+    const change = (patch, label) => apply({ buses: all.map((x) => (x.name === b.name ? Object.assign({}, x, patch) : x)), routing: r }, `${b.name}: ${label}`);
+    const val = h('div', { class: 'mx-val mono' }, `${(+b.gain_db || 0).toFixed(1)} dB`);
+    const fader = h('input', { type: 'range', class: 'mx-fader', min: FADER.min, max: FADER.max, step: 0.5, value: b.gain_db || 0,
+      title: `${b.name} level`, 'aria-label': `${b.name} level`,
+      oninput: (e) => { val.textContent = `${(+e.target.value).toFixed(1)} dB`; },
+      onchange: (e) => change({ gain_db: +e.target.value }, 'level'), ondblclick: () => change({ gain_db: 0 }, 'level') });
+    const groups = all.filter((x) => x.kind === 'submix' && x.name !== b.name);
+    const outSel = b.kind === 'vca' ? pick('Parent VCA: this VCA follows it', b.vca || '', [['', 'No parent'], ...all.filter((x) => x.kind === 'vca' && x.name !== b.name).map((x) => [x.name, x.name])],
+      (v) => change({ vca: v || undefined }, 'parent VCA'))
+      : pick('Where this bus goes', b.out || 'master', [['master', 'Master'], ...groups.map((x) => [x.name, x.name])], (v) => change({ out: v }, 'output'));
+    const roomSel = b.kind === 'aux' ? pick('The room this aux runs (heard in a render)', b.room || '', [['', 'No room'], ...(cb.rooms ? cb.rooms() : []).map((x) => [x, x.replace(/_/g, ' ')])],
+      (v) => change({ room: v || undefined }, 'room')) : '';
+    const fxN = (b.fx || []).length;
+    const rename = () => {
+      const inp = h('input', { class: 'mx-type', value: b.name, 'aria-label': 'Bus name' });
+      let over = false;
+      const done = (keep) => {
+        if (over) return; over = true;
+        const to = inp.value.trim();
+        if (keep && to && to !== b.name) apply(R.renameBus(all, r, b.name, to), `${b.name} renamed ${to}`); else build();
+      };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') done(true); else if (e.key === 'Escape') done(false); e.stopPropagation(); });
+      inp.addEventListener('blur', () => done(true));
+      nameEl.replaceWith(inp); inp.focus(); inp.select();
+    };
+    const nameEl = h('button', { class: 'mx-name mx-bus-name', title: 'Rename this bus', onclick: rename }, b.name);
+    const noun = b.kind === 'submix' ? 'part' : b.kind === 'vca' ? 'member' : 'send';
+    return h('div', { class: `mx-strip bus ${b.kind} ${prefs.wide ? 'wide' : ''} ${b.mute ? 'muted' : ''}`, 'data-bus': b.name },
+      h('div', { class: `mx-color bus-${b.kind}` }),
+      h('div', { class: 'mx-head' }, nameEl, h('div', { class: 'sub mx-role' }, `${R.KIND_LABEL[b.kind]} · ${members} ${noun}${members === 1 ? '' : 's'}`)),
+      outSel, roomSel,
+      b.kind !== 'vca' && fxN ? h('div', { class: 'sub mx-busfx', title: 'Effects on this bus are heard in a render' }, `FX ${fxN} · render`) : '',
+      h('div', { class: 'mx-body bus' }, fader),
+      val,
+      h('div', { class: 'mx-ms' },
+        h('button', { class: b.mute ? 'on mute' : '', title: b.kind === 'vca' ? 'Mute every member' : 'Mute this bus', onclick: () => change({ mute: !b.mute }, b.mute ? 'unmuted' : 'muted') }, 'M'),
+        h('button', { class: 'mx-hide', title: 'Remove this bus (its parts go back to the master)', onclick: () => apply(R.removeBus(all, r, b.name), `${b.name} removed`) }, '×')));
+  }
+
+  function routePanel(S) {
+    const t = S.tracks.find((x) => x.name === routeOpen);
+    if (!t) { routeOpen = null; return ''; }
+    const r = routing()[t.name] || {}, name = t.name;
+    const groups = ofKind('submix'), vcas = ofKind('vca'), auxes = ofKind('aux');
+    const rows = [
+      h('label', { class: 'mx-rrow' }, h('span', {}, 'Out'), pick('Where this part goes', r.out || 'master', [['master', 'Master'], ...groups.map((b) => [b.name, b.name])],
+        (v) => setRoute(name, R.withRoute(r, { out: v }), 'output'))),
+      h('label', { class: 'mx-rrow' }, h('span', {}, 'VCA'), pick('The VCA that scales this part', r.vca || '', [['', 'None'], ...vcas.map((b) => [b.name, b.name])],
+        (v) => setRoute(name, R.withRoute(r, { vca: v || null }), 'VCA'))),
+    ];
+    for (const b of auxes) {
+      const s = (r.sends || []).find((x) => x.bus === b.name);
+      const out = h('span', { class: 'mono mx-rval' }, s ? `${s.level_db.toFixed(1)} dB` : 'off');
+      rows.push(h('div', { class: 'mx-rrow' }, h('span', { title: `Send to ${b.name}` }, b.name),
+        h('input', { type: 'range', min: R.GAIN[0], max: R.GAIN[1], step: 0.5, value: s ? s.level_db : R.GAIN[0], 'aria-label': `Send to ${b.name}`,
+          oninput: (e) => { out.textContent = +e.target.value <= R.GAIN[0] ? 'off' : `${(+e.target.value).toFixed(1)} dB`; },
+          onchange: (e) => setRoute(name, R.withSend(r, b.name, +e.target.value <= R.GAIN[0] ? null : +e.target.value), `send to ${b.name}`) }),
+        out,
+        h('label', { class: 'mx-pre', title: 'Before the fader: the send ignores this part\'s level' },
+          h('input', { type: 'checkbox', checked: !!(s && s.pre), disabled: !s, onchange: (e) => setRoute(name, R.withSend(r, b.name, s.level_db, e.target.checked), `send to ${b.name}`) }), 'Pre')));
+    }
+    const duck = r.duck;
+    const duckVal = duck === false ? 'never' : duck ? duck.by : '';
+    rows.push(h('label', { class: 'mx-rrow' }, h('span', {}, 'Ducked by'),
+      pick('Which part turns this one down when it plays (sidechain)', duckVal,
+        [['', 'Automatic'], ['never', 'Never'], ...S.tracks.filter((x) => x.name !== name).map((x) => [x.name, x.name])],
+        (v) => setRoute(name, R.withRoute(r, { duck: v === '' ? null : v === 'never' ? false : { by: v, db: (duck && duck.db) ?? -6 } }), 'sidechain'))));
+    if (duck && duck !== false) {
+      const out = h('span', { class: 'mono mx-rval' }, `${(+duck.db).toFixed(1)} dB`);
+      rows.push(h('div', { class: 'mx-rrow' }, h('span', {}, 'Depth'),
+        h('input', { type: 'range', min: R.DUCK[0], max: R.DUCK[1], step: 0.5, value: duck.db ?? -6, 'aria-label': 'Duck depth',
+          oninput: (e) => { out.textContent = `${(+e.target.value).toFixed(1)} dB`; },
+          onchange: (e) => setRoute(name, R.withRoute(r, { duck: { by: duck.by, db: +e.target.value } }), 'duck depth') }), out));
+    }
+    return h('div', { class: 'mx-routebox', role: 'region', 'aria-label': `Routing of ${name}` },
+      h('div', { class: 'mx-rhead' }, h('strong', {}, `Routing · ${name}`), h('span', { class: 'grow' }),
+        h('button', { class: 'icon', title: 'Close', 'aria-label': 'Close the routing panel', onclick: () => { routeOpen = null; build(); } }, '×')),
+      h('div', { class: 'mx-rgrid' }, ...rows),
+      !auxes.length ? h('div', { class: 'sub' }, 'Add an Aux bus to send this part to it.') : '',
+      h('div', { class: 'sub' }, 'Groups and VCAs play here. Sends, bus effects and ducking are heard in a render.'));
+  }
+
+  function addBus(kind) {
+    const S = cb.session(), all = buses();
+    const name = R.freshName(kind, all, S.tracks.map((t) => t.name));
+    const b = { name, kind, gain_db: 0 };
+    if (kind === 'aux') b.room = (cb.rooms && cb.rooms().includes('plate')) ? 'plate' : undefined;
+    if (apply({ buses: [...all, b], routing: routing() }, `${name} added`)) return name;
+    return null;
   }
 
   function toolbar(S) {
@@ -128,6 +242,9 @@ export function createMixerView(el, cb) {
         h('button', { class: prefs.wide ? 'on' : '', title: 'Wide strips with the dB scale, effects and spread', onclick: () => setWide(true) }, 'Wide')),
       roleSel,
       hiddenHere.length ? h('button', { title: hiddenHere.join(', '), onclick: () => showAll() }, `Show ${hiddenHere.length} hidden`) : '',
+      hasRouting() ? h('span', { class: 'seg mx-add' }, ...['aux', 'submix', 'vca'].map((k) => h('button', {
+        title: { aux: 'An effect return that parts send to', submix: 'A group that parts play through', vca: 'A level that moves its members together' }[k],
+        disabled: buses().length >= (cb.maxBuses ? cb.maxBuses() : 8), onclick: () => addBus(k) }, `+ ${R.KIND_LABEL[k]}`))) : '',
       h('span', { class: 'grow' }),
       h('button', { title: 'Reset every held peak', onclick: () => resetPeaks() }, 'Reset peaks'));
   }
@@ -147,10 +264,13 @@ export function createMixerView(el, cb) {
       h('div', { class: 'mx-head' }, h('div', { class: 'mx-name' }, 'Master'), h('div', { class: 'sub mx-role' }, 'preview')),
       h('div', { class: 'mx-body' }, msc, vol, mcv), mval, mnum);
     strips.push({ t: null, m: mm, cv: mcv, sc: null, num: mnum, root: master });
+    const busEls = buses().map((b) => busStrip(b, S));
     el.replaceChildren(h('div', { class: 'mx-wrap' }, toolbar(S),
       h('div', { class: 'mx' }, ...strips.slice(0, -1).map((s) => s.root),
         shown.length ? '' : h('div', { class: 'note mx-none' }, 'No strips to show here. Pick All parts or Show hidden.'),
-        h('div', { class: 'mx-gap' }), master)));
+        busEls.length ? h('div', { class: 'mx-gap' }) : '', ...busEls,
+        h('div', { class: 'mx-gap' }), master),
+      routeOpen ? routePanel(S) : ''));
     requestAnimationFrame(() => { strips.forEach((s) => s.sc && drawScale(s.sc, prefs.wide)); drawScale(msc, false); });
   }
 
@@ -174,8 +294,9 @@ export function createMixerView(el, cb) {
   function resetPeaks() { for (const s of strips) { s.m.max = -100; s.m.held = -100; } }
 
   return {
-    build, update, setWide, setFilter, hide, showAll, resetPeaks,
-    state: () => ({ wide: prefs.wide, filter: prefs.role, hidden: prefs.hidden.slice(),
+    build, update, setWide, setFilter, hide, showAll, resetPeaks, addBus,
+    openRoute: (name) => { routeOpen = name || null; build(); return routeOpen; },
+    state: () => ({ wide: prefs.wide, filter: prefs.role, hidden: prefs.hidden.slice(), route_panel: routeOpen, buses: buses().map((b) => b.name),
       strips: strips.filter((s) => s.t).map((s) => ({ track: s.t.name, peak_db: s.m.max <= -99 ? null : +s.m.max.toFixed(1) })) }),
   };
 }
