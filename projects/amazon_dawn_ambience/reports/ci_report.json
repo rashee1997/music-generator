@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-13T12:25:08Z",
+  "timestamp": "2026-12-13T17:45:58Z",
   "status": "PASSED",
   "deliverables": {
-    "master_wav": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\out\\amazon_dawn_ambience.wav",
-    "midi": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\midi\\main_score_v06.mid",
+    "master_wav": "/home/user/music-generator/projects/amazon_dawn_ambience/out/amazon_dawn_ambience.wav",
+    "midi": "/home/user/music-generator/projects/amazon_dawn_ambience/midi/main_score_v06.mid",
     "duration_s": 61.69149659863945,
     "sample_rate": 44100,
     "outputs": [
@@ -23,11 +23,11 @@
     "certified": [
       "stereo"
     ],
-    "stems_dir": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\stems",
+    "stems_dir": "/home/user/music-generator/projects/amazon_dawn_ambience/stems",
     "stem_count": 6,
-    "metadata": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\out\\amazon_dawn_ambience.json",
-    "version": 6,
-    "versioned_master": "amazon_dawn_ambience_v06.wav",
+    "metadata": "/home/user/music-generator/projects/amazon_dawn_ambience/out/amazon_dawn_ambience.json",
+    "version": 7,
+    "versioned_master": "amazon_dawn_ambience_v07.wav",
     "metadata_tagged": [
       "title",
       "artist",
@@ -36,14 +36,14 @@
       "comment",
       "license"
     ],
-    "versioned_metadata": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\out\\amazon_dawn_ambience_v06.json"
+    "versioned_metadata": "/home/user/music-generator/projects/amazon_dawn_ambience/out/amazon_dawn_ambience_v07.json"
   },
   "measurements": {
-    "integrated_lufs": -16.31556258409219,
+    "integrated_lufs": -16.315567207882435,
     "true_peak_dbtp": -1.6492654580665538,
-    "crest_factor_db": 17.683977295905613,
-    "mono_loss_db": -1.792754715037609,
-    "mono_phone_loss_db": -2.0345875398308158,
+    "crest_factor_db": 17.68398329285691,
+    "mono_loss_db": -1.7927549579247835,
+    "mono_phone_loss_db": -2.0345875175248764,
     "clipped_samples": 0,
     "mean_roughness": 0.0332,
     "max_roughness": 0.1121,
@@ -78,11 +78,11 @@
     "3": {
       "name": "advisory",
       "blocks": "nothing",
-      "rows": 26,
+      "rows": 25,
       "pass": 2,
       "warn": 8,
       "fail": 0,
-      "info": 16
+      "info": 15
     },
     "unclassified": [
       "ambient_glue",
@@ -143,7 +143,7 @@
     {
       "level": "PASS",
       "check": "stem.dc",
-      "detail": "stem \"bow_thread_trk\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"bow_thread_trk\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -811,6 +811,11 @@
       "detail": "\"bow_thread_trk\" plays -14.8 dB from the median layer (limit 9)"
     },
     {
+      "level": "INFO",
+      "check": "loud.anchor_ratio",
+      "detail": "not measured: no track in this type's focus (none)"
+    },
+    {
       "level": "PASS",
       "check": "spatial.z_separation",
       "detail": "closest competing pair \"bow_thread_trk\"/\"woody_piano\": band envelope overlap 0.44 (limit 0.50), 3 deg apart (azimuth 2, elevation 2); every pair that shares the midrange in the climax is separated"
@@ -998,27 +1003,17 @@
     {
       "level": "WARN",
       "check": "mix:intelligibility",
-      "detail": "the lead sits -49.9 dB against the beds in 1-4 kHz: words and articulation will be covered. Carve the beds there or lift the lead"
+      "detail": "the lead sits -4.7 dB against the beds in 1-4 kHz: words and articulation will be covered. Carve the beds there or lift the lead"
     },
     {
       "level": "PASS",
       "check": "music21_tonality",
-      "detail": "D major (confidence 0.85) matches target D dorian"
-    },
-    {
-      "level": "INFO",
-      "check": "music21_registers",
-      "detail": "register note: 'int' object has no attribute 'lower'"
-    },
-    {
-      "level": "INFO",
-      "check": "music21_contour",
-      "detail": "contour note: 'int' object has no attribute 'lower'"
+      "detail": "strong tonal center in A minor (correlation 0.68)"
     },
     {
       "level": "PASS",
       "check": "music21_harmonic_rhythm",
-      "detail": "52 vertical harmonic slices analyzed across multi-track arrangement"
+      "detail": "31 vertical harmonic slices analyzed across multi-track arrangement"
     }
   ],
   "mode": "project",
@@ -1026,7 +1021,7 @@
     "mode": "full",
     "stopped": null,
     "cache": {
-      "dir": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\.cache\\mix",
+      "dir": "/home/user/music-generator/projects/amazon_dawn_ambience/.cache/mix",
       "hits": 0,
       "stems": 6
     },
@@ -1038,34 +1033,34 @@
         "warns": 0,
         "rows": 71,
         "profile": "amazon_dawn_ambience",
-        "total_ms": 12907.563499640673,
+        "total_ms": 4436.051735000092,
         "timings": {
-          "amazon_dawn": 11537.641299888492,
-          "bow_thread_trk": 0.0,
-          "breath_flute_trk": 0.0,
-          "dawn_hums": 0.0,
-          "pluck_drops_trk": 0.0,
-          "woody_piano": 0.0
+          "amazon_dawn": 3699.6905579999293,
+          "bow_thread_trk": 3790.840818000106,
+          "breath_flute_trk": 593.6087089999091,
+          "dawn_hums": 620.9711669998796,
+          "pluck_drops_trk": 2351.451607999934,
+          "woody_piano": 445.74563700007275
         },
-        "workers": 6,
+        "workers": 3,
         "metrics": [
           {
             "row": "stem.dc",
             "stage": "stem",
             "stem": "amazon_dawn",
             "level": "PASS",
-            "value": 6.776576241424527e-08,
+            "value": 6.776557674552694e-08,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009999322342375857,
+            "margin": -0.0009999322344232545,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"amazon_dawn\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              2.1973976705479514e-10,
-              1.929813878154857e-08
+              2.1990412040389959e-10,
+              1.9298243650419087e-08
             ],
-            "drift": 6.776576241424527e-08
+            "drift": 6.776557674552694e-08
           },
           {
             "row": "stem.clipping",
@@ -1149,10 +1144,10 @@
             "stage": "stem",
             "stem": "amazon_dawn",
             "level": "PASS",
-            "value": 0.31451443789200517,
+            "value": 0.31451447603710797,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": -0.035485562107994806,
+            "margin": -0.03548552396289201,
             "worst_times_s": [
               0.0348
             ],
@@ -1163,8 +1158,8 @@
             "events": 509,
             "cv": 0.4563482644362786,
             "grid_matched": 191,
-            "tempogram_ratio": 0.7242351204088683,
-            "plp_ratio": 0.9822159626671884,
+            "tempogram_ratio": 0.7242351273119013,
+            "plp_ratio": 0.982215749594514,
             "rise_db": 1.246,
             "rise_onsets": 509
           },
@@ -1211,18 +1206,18 @@
             "stage": "stem",
             "stem": "bow_thread_trk",
             "level": "PASS",
-            "value": 3.832819131124399e-08,
+            "value": 3.833060596946085e-08,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009999616718086887,
+            "margin": -0.0009999616693940306,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bow_thread_trk\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "detail": "stem \"bow_thread_trk\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -5.796224315874615e-13,
-              3.0038270748134435e-13
+              5.8133524204933245e-15,
+              7.165537630385506e-13
             ],
-            "drift": 3.832819131124399e-08
+            "drift": 3.833060596946085e-08
           },
           {
             "row": "stem.clipping",
@@ -1315,10 +1310,10 @@
             "stage": "stem",
             "stem": "bow_thread_trk",
             "level": "PASS",
-            "value": 0.9080706707256955,
+            "value": 0.9080706631927224,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": 0.5580706707256955,
+            "margin": 0.5580706631927225,
             "worst_times_s": [
               17.6704
             ],
@@ -1329,7 +1324,7 @@
             "events": 271,
             "cv": 2.6288639616547567,
             "grid_matched": 113,
-            "tempogram_ratio": 0.9976222438874289,
+            "tempogram_ratio": 0.9976222434112313,
             "plp_ratio": 0.9999999999988319,
             "rise_db": 0.276,
             "rise_onsets": 271
@@ -1391,18 +1386,18 @@
             "stage": "stem",
             "stem": "breath_flute_trk",
             "level": "PASS",
-            "value": 3.712134492315948e-07,
+            "value": 3.7121409594799666e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009996287865507683,
+            "margin": -0.000999628785904052,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"breath_flute_trk\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -2.307571931433134e-12,
-              1.954602235891937e-13
+              -2.058597974477592e-12,
+              1.2441072691578575e-13
             ],
-            "drift": 3.712134492315948e-07
+            "drift": 3.7121409594799666e-07
           },
           {
             "row": "stem.clipping",
@@ -1547,18 +1542,18 @@
             "stage": "stem",
             "stem": "dawn_hums",
             "level": "PASS",
-            "value": 1.3958493338989618e-07,
+            "value": 1.395850069100968e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009998604150666102,
+            "margin": -0.00099986041499309,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"dawn_hums\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              4.6060794804841275e-11,
-              -2.9253058163486015e-11
+              4.606576073806599e-11,
+              -2.9252621318358725e-11
             ],
-            "drift": 1.3958493338989618e-07
+            "drift": 1.395850069100968e-07
           },
           {
             "row": "stem.clipping",
@@ -1693,18 +1688,18 @@
             "stage": "stem",
             "stem": "pluck_drops_trk",
             "level": "PASS",
-            "value": 1.118377101914309e-05,
+            "value": 1.1183771082918929e-05,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009888162289808568,
+            "margin": -0.000988816228917081,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"pluck_drops_trk\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00001 (limit 0.001)",
             "channel_means": [
-              -6.933367001562642e-12,
-              -5.04121250179646e-12
+              -6.980152404623506e-12,
+              -5.04318929756163e-12
             ],
-            "drift": 1.118377101914309e-05
+            "drift": 1.1183771082918929e-05
           },
           {
             "row": "stem.clipping",
@@ -1788,10 +1783,10 @@
             "stage": "stem",
             "stem": "pluck_drops_trk",
             "level": "PASS",
-            "value": 0.046314143122310414,
+            "value": 0.04631415212662297,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": -0.30368585687768956,
+            "margin": -0.303685847873377,
             "worst_times_s": [
               16.521
             ],
@@ -1850,18 +1845,18 @@
             "stage": "stem",
             "stem": "woody_piano",
             "level": "PASS",
-            "value": 2.0252643012578287e-06,
+            "value": 2.025264481713461e-06,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009979747356987422,
+            "margin": -0.0009979747355182865,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"woody_piano\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -1.530312611177593e-11,
-              -1.1015960629837147e-11
+              -1.5327108351223484e-11,
+              -1.0948883374764306e-11
             ],
-            "drift": 2.0252643012578287e-06
+            "drift": 2.025264481713461e-06
           },
           {
             "row": "stem.clipping",
@@ -2020,8 +2015,8 @@
           }
         ],
         "duration_s": 61.604784580498865,
-        "cached_stems": 5,
-        "measured_stems": 1
+        "cached_stems": 0,
+        "measured_stems": 6
       },
       "mix": {
         "stage": "mix",
@@ -2046,10 +2041,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -16.31556258409219,
+            "value": -16.315567207882435,
             "unit": "LUFS",
             "threshold": -16.0,
-            "margin": -2.1844374159078086,
+            "margin": -2.1844327921175655,
             "worst_times_s": [],
             "calibrated": true,
             "detail": "-16.3 LUFS vs target -16.0 (tolerance 2.5 LU)"
@@ -2098,10 +2093,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 58.146597785766886,
+            "value": 58.14659941382227,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -46.146597785766886,
+            "margin": -46.14659941382227,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "end level -143.5 dBFS (limit -45), decay over final 300 ms 58.1 dB (limit 12); natural release"
@@ -2124,10 +2119,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 8.689198572840427e-07,
+            "value": 8.678246051390049e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000999131080142716,
+            "margin": -0.000999132175394861,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -2150,33 +2145,33 @@
                 "start_s": 0.0,
                 "end_s": 15.0,
                 "energy": 0.5,
-                "level_db": -29.11690519997839
+                "level_db": -29.116911728720783
               },
               {
                 "name": "chorus_rises",
                 "start_s": 15.0,
                 "end_s": 35.0,
                 "energy": 0.5,
-                "level_db": -21.619069425321193
+                "level_db": -21.619075794570467
               },
               {
                 "name": "full_dawn",
                 "start_s": 35.0,
                 "end_s": 50.0,
                 "energy": 0.5,
-                "level_db": -23.354878142389015
+                "level_db": -23.35488404833291
               },
               {
                 "name": "morning_settles",
                 "start_s": 50.0,
                 "end_s": 60.0,
                 "energy": 0.5,
-                "level_db": -24.904632548848475
+                "level_db": -24.904636924143766
               }
             ]
           }
         ],
-        "images": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\presets\\gate\\figures"
+        "images": "/home/user/music-generator/projects/amazon_dawn_ambience/presets/gate/figures"
       }
     }
   },
@@ -2390,6 +2385,12 @@
     {
       "attempt": 26,
       "time": "2026-12-13T12:25:08Z",
+      "fails": 0,
+      "failing": []
+    },
+    {
+      "attempt": 27,
+      "time": "2026-12-13T17:45:58Z",
       "fails": 0,
       "failing": []
     }
