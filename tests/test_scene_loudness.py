@@ -1,4 +1,4 @@
-"""Step 8 of the immersive plan, the loudness half: an object render (ADM, and the IAMF file made from it) states its
+"""Step 8 of the immersive plan, the loudness half: an object render (the ADM file) states its
 loudness range beside its integrated loudness and true peak, and reports how far the programme sits above its lead
 figure, measured on the same stereo fold."""
 import sys

@@ -34,6 +34,7 @@
         "end.abrupt",
         "front.fold_phantom",
         "iamf.container",
+        "iamf.layers",
         "imm.foldown",
         "imm.low_fold",
         "lfe.fold_loss",

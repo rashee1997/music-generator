@@ -216,7 +216,7 @@ A score names what it wants built; the engine builds only that, never every form
 | `stereo_48k` | 2 | the stereo master at 48 kHz (`"rate_hz"` works on any target) | -1.5 dBTP |
 | `stereo_mobile`, `stereo_night` | 2 | copies of the stereo master with the loudness range held to 9 LU (phone, plus harmonic bass) or 6 LU (night) | -1.5 dBTP |
 | `stereo_xtc` | 2 | the stereo master with crosstalk cancelled for one seat at a +-30 deg speaker pair; never a default | -1.5 dBTP |
-| `iamf` | from the ADM | the ADM objects encoded by the external AOMedia iamf-tools encoder (`IAMF_ENCODER`) | -1.0 dBTP |
+| `iamf` | 12, in four layers | the 7.1.4 bed as one stream with stereo, 3.1.2, 7.1.2 and 7.1.4 layers, each kept under the ceiling (external AOMedia iamf-tools, `IAMF_ENCODER`) | -1.0 dBTP |
 
 A part's object settings (`spatial.object`: importance, size, diffuse, divergence), the stereo height and size cues
 (mix preset `stereo_cues`) and the dip before a planned hit (mix preset `impact`) are off or empty until a preset sets

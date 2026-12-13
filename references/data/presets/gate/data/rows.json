@@ -1820,6 +1820,9 @@
   "iamf.container": {
    "meaning": "an IAMF deliverable was written by the external encoder"
   },
+  "iamf.layers": {
+   "meaning": "every scalable layer of the IAMF stream stays under the true-peak ceiling and the stream decodes back to the bed"
+  },
   "imm.decode_uniformity": {
    "meaning": "plane-wave power spread of the all-round decoder",
    "params": {

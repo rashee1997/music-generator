@@ -190,7 +190,7 @@ both name exactly one route for the whole piece.
 | F5 decoder options | **not shipped** | BiMagLS is defined for bilateral (1st-order) rendering; at order 5 with this measurement set a polarity-flipped variant could not be shown to improve on MagLS, and a knob that might degrade is worse than no knob. The `magls` decoder stays the only one, and section 1 is the number to beat before adding another |
 | F6 diffuse decode | **not shipped** | the vendored SAD/MAD/EPAD decoders need a diffuseness signal the engine does not produce (PARSA analysis), and the point-direction late field already passes `imm.iacc_early`. Recorded here so the next pass starts from the reason, not from the idea |
 | F7 rotation | **shipped** | `spatial_engine/rotate.py` (measured convention, exact inverse, self-test), `immersive.rotation`, applied to the AmbiX deliverable |
-| F8 IAMF | **partial** | `IAMF_VALIDATOR` hook: a libiamf-based decoder, when the user supplies it, now checks the stream and the report says what ran. Object-based elements (the v2 addition) are not written yet |
+| F8 IAMF | **partial** | The 7.1.4 bed is encoded as one scalable stream (stereo, 3.1.2, 7.1.2, 7.1.4) through the iamf-tools WAV + textproto path, every layer's stored loudness is read back and held under the ceiling, and `decoder_main` decodes the stream back to the bed (`iamf.layers`). Object-based elements (the v2 addition) are not written yet |
 | F9 one route per piece | **shipped** | `mix_engine/placement._binaural_route`, `immersive.hrtf.fallback` (`analytic` warns once, `refuse` stops) |
 
 Every one of the shipped items is a preset key plus a measurement, and every default that could change an existing

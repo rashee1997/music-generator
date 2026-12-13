@@ -561,56 +561,15 @@ def iamf_encoder():
             or shutil.which('encoder_main'))
 
 
-def iamf_validator():
-    """A decoder this run may check the encoded IAMF file with, from `IAMF_VALIDATOR`, or None.
-
-    The engine writes the ADM BW64 file and calls AOMedia iamf-tools; neither of them can tell you whether the
-    resulting .iamf stream decodes. libiamf is the AOMedia reference decoder and there is no single binary name
-    for it across builds, so the command is the user's: set IAMF_VALIDATOR to something that takes the .iamf path
-    as its only argument and exits non-zero on a bad stream (an `iamf_decode` build, or a two-line wrapper
-    around libiamf). Without it the report says the container was checked structurally and nothing decoded it -
-    which is what it always said, only now there is a way to change it.
-    """
-    import os
-    return (os.environ.get('IAMF_VALIDATOR') or '').strip() or None
-
-
-def _iamf_validate(path, exe=None):
-    """(ok, note) from running the validator over `path`. No validator is not a failure: it is recorded as absent."""
-    exe = exe or iamf_validator()
-    if not exe:
-        return None, 'no decoder ran: set IAMF_VALIDATOR to a libiamf-based decoder to check the stream'
-    import shlex
-    import subprocess
-    try:
-        proc = subprocess.run(shlex.split(exe) + [str(path)], capture_output=True, text=True, timeout=600)
-    except (OSError, subprocess.SubprocessError) as exc:
-        return None, f'the validator could not be run ({exc})'
-    tail = (proc.stderr or proc.stdout or '').strip()[-400:]
-    return proc.returncode == 0, (f'{exe} exited {proc.returncode}' + (f': {tail}' if tail else ''))
-
-
-def _iamf_encode(adm_path, out_path, work):
-    """Encode one ADM BW64 file to IAMF with the external encoder. Missing tool is an error naming the fix."""
-    import glob
-    import os
-    import shutil
-    import subprocess
+def _iamf_encode(bed, out_path, work, rate=48000, ceiling=None):
+    """Encode one 7.1.4 bed as the scalable IAMF stream (iamf.deliver). A missing encoder is an error naming the fix."""
+    from . import iamf
     exe = iamf_encoder()
     if not exe:
         raise ValueError('the "iamf" deliverable needs AOMedia iamf-tools (github.com/AOMediaCodec/iamf-tools): '
                          'build its encoder_main and set IAMF_ENCODER to that path. No IAMF encoder was found, so '
                          'no file was written')
-    proc = subprocess.run([exe, f'--adm_filename={adm_path}', f'--output_iamf_directory={work}'],
-                          capture_output=True, text=True)
-    if proc.returncode != 0:
-        raise ValueError(f'iamf-tools failed ({proc.returncode}): {(proc.stderr or proc.stdout).strip()[-800:]}')
-    made = sorted(glob.glob(os.path.join(work, '*.iamf')))
-    if not made:
-        raise ValueError('iamf-tools wrote no .iamf file: nothing was delivered')
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)) or '.', exist_ok=True)
-    shutil.move(made[0], out_path)
-    return out_path
+    return iamf.deliver(bed, rate, out_path, work, exe, ceiling)
 
 
 def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, length_s=None):
@@ -678,31 +637,39 @@ def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, leng
         return out_path
     elif renderer == 'iamf':
         import json
-        import os as _os
         import shutil
         import tempfile
-        from . import adm
-        audio, bus = adm_mix(score, stems, target, sr, ctx)
+        from . import iamf
+        from . import master as _master
+        bed_name = target.get('bed') or 'immersive_7_1_4'
+        bed_target = dict(config.target(bed_name) or {})
+        iamf.check_target(bed_target, target.get('layers'))
+        bed_target['true_peak_dbtp'] = ceiling if ceiling is not None else bed_target.get('true_peak_dbtp')
+        audio = _master.master(spatial_mix(score, stems, bed_name, sr, ctx), score, bed_target, sr,
+                               mix=(ctx.mix if ctx is not None else None))
         if length_s is not None:
             audio = conform_length(audio, round(float(length_s) * sr))
         audio = to_rate(audio, sr, rate, ceiling)
-        measured = _scene_loudness(bus, audio, rate, score)
         work = tempfile.mkdtemp(prefix='iamf_')
-        adm_path = _os.path.join(work, 'master_adm.wav')
-        adm.write(adm_path, audio, rate, bus.xml(len(audio), rate, measured), bus.chna())
-        out_path = _iamf_encode(adm_path, path, work)
-        report = bus.report(len(audio), rate)
-        ok, note = _iamf_validate(out_path)
-        report.update({'iamf_validated': ok, 'iamf_validation': note})
-        report.update({'format': 'IAMF', 'file': str(out_path), 'encoder': iamf_encoder(),
-                       **measured,
-                       'conform_ms': (None if length_s is None
-                                      else float((len(audio) / float(rate) - float(length_s)) * 1000.0)),
-                       'validation': ('encoded by AOMedia iamf-tools from this engine\'s ADM BW64; the container was '
-                                      'checked structurally here' + (f'; {note}' if ok is not None else f'; {note}'))})
+        try:
+            out_path, audio, fields = _iamf_encode(audio, path, work, rate, ceiling)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        report = {'format': 'IAMF', 'file': str(out_path), 'encoder': iamf_encoder(), 'bed': bed_name,
+                  'channel_order': list(iamf.ORDER), 'rate_hz': rate, 'true_peak_ceiling_dbtp': ceiling,
+                  'integrated_lufs': float(_master.programme_lufs(audio, bed_target.get('layout'), rate,
+                                                                  bed_target)[0]),
+                  'max_true_peak_dbtp': float(max(_master.channel_peaks(audio, rate))),
+                  'anchored_loudness': None,
+                  'anchored_loudness_note': 'not written: IAMF anchors are unknown, dialogue or album, and a '
+                                            'musical lead is none of them',
+                  'conform_ms': (None if length_s is None
+                                 else float((len(audio) / float(rate) - float(length_s)) * 1000.0)),
+                  **fields,
+                  'validation': ('the 7.1.4 bed encoded by AOMedia iamf-tools as one stream with the layers '
+                                 + ', '.join(iamf.LAYERS) + '; ' + str(fields.get('iamf_validation')))}
         with open(str(out_path) + '.iamf_report.json', 'w', encoding='utf-8') as fh:
             json.dump(report, fh, indent=2)
-        shutil.rmtree(work, ignore_errors=True)
         return out_path
     elif renderer == 'mix_master':
         import mixer
