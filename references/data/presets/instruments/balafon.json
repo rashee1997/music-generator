@@ -95,6 +95,7 @@
       }
     }
   ],
+  "family": "struck_pitched",
   "notes": "A mallet strikes a wooden bar (contact time about 0.4 ms in the model so the spectrum reaches the upper modes). A free-free bar (modes 1 : 2.757 : 5.404 for a uniform bar; tuned wooden bars carry ratios near 1 : 3.9 : 9.2) over a closed resonating tube or gourd. The membrane (mirliton) buzz is not in the bar model. The resonator under the bar is a gourd or cavity (a Helmholtz resonator, one resonance), not a quarter-wave tube (1 : 3); the recipe's tube voice is a stand-in. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

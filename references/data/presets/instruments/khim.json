@@ -101,6 +101,7 @@
       }
     }
   ],
+  "family": "plucked",
   "notes": "A light mallet strikes a course of strings near one eighth of their length; contact time about 1.5-3.5 ms (starting value), harder strikes shorter and brighter. A course of unison metal strings (waveguide loop: delay line, stiffness all-pass, one-pole loss) coupled to a hollow wooden soundboard.  Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

@@ -154,6 +154,8 @@ def as_preset(e):
              + (bp.get('missing_physics_notes') or '') + ' Values are starting values, not measurements of one instrument.')
     out = {'kind': 'instrument', 'name': name, 'summary': f'{e["name"]}: {e["acoustics_and_sound"]["timbre_summary"]}'}
     out.update(rec)
+    # the family picks the velocity law and the air the engine applies (tests/test_library_pipeline.py ModelLaws)
+    out.setdefault('family', bp['family_dsp_profile'])
     out['notes'] = notes.strip()
     out['sources'] = e['sources']
     return out

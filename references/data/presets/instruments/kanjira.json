@@ -91,6 +91,7 @@
       }
     }
   ],
+  "family": "struck_membrane",
   "notes": "A hand or beater strikes a frame drum head; some carry jingles. A circular membrane without a closed cavity: short, dry decay (starting value). The recipe covers MIDI 55-62 of the instrument's 55-79. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

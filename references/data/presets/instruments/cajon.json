@@ -91,6 +91,7 @@
       }
     }
   ],
+  "family": "struck_membrane",
   "notes": "A hand strikes a thin plywood front plate. A plate over a box cavity: a deep centre and a bright edge. The recipe covers MIDI 40-62 of the instrument's 40-64. A plywood front plate over a box cavity is a plate, not a stretched membrane; the Hornbostel-Sachs membranophone class is under review. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

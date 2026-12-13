@@ -94,6 +94,7 @@
       }
     }
   ],
+  "family": "struck_pitched",
   "notes": "A mallet strikes a wooden bar (contact time about 0.4 ms in the model so the spectrum reaches the upper modes). A tuned wooden bar with modes near 1 : 4 : 10 (a tuned marimba bar; Yoo, Rossing and Lakin measured about 4.0 for the second mode) over a quarter-wave tube resonator per bar. The recipe covers MIDI 45-88 of the instrument's 45-96. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

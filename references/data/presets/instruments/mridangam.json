@@ -67,6 +67,7 @@
       }
     }
   ],
+  "family": "struck_membrane",
   "notes": "A finger or the palm strikes a head loaded with a paste (syahi) that makes the overtones near harmonic. A loaded circular membrane: modes near 1 : 2 : 3 : 4 : 5 instead of Bessel ratios. Measured stroke ratios in the literature differ from the harmonic idealisation (dheem : chappu 0.534, nam : chappu 1.5); the recipe keeps the idealised harmonic head. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

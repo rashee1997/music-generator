@@ -91,6 +91,7 @@
       }
     }
   ],
+  "family": "struck_membrane",
   "notes": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap). A skinless clay pot with two apertures: a Helmholtz resonator whose pitch the open and covered holes change; there is no membrane. The recipe stands a timpani-style head in for the skinless pot; a Helmholtz-resonator recipe with two apertures is the right model. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

@@ -70,6 +70,7 @@
       }
     }
   ],
+  "family": "struck_pitched",
   "notes": "A clapper or hammer strikes cast bronze. A bell with the hum, prime, tierce and quint partials (strongly inharmonic). A real bell's tierce is about 1.183 and its quint about 1.506 of the prime; the shipped bell recipe uses its own partials. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

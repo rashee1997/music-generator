@@ -93,6 +93,7 @@
       }
     }
   ],
+  "family": "struck_pitched",
   "notes": "A bamboo frame is shaken so the tube strikes its frame; each angklung is two tuned bamboo tubes about an octave apart. Two tubes tuned about an octave apart (one C5 pair measured 528 and 1095 Hz separately, 546 and 1093 Hz coupled; Hamdan et al., BioResources 17(1), 2022); not a free-free bar. The recipe covers MIDI 60-88 of the instrument's 60-91. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

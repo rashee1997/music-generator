@@ -91,6 +91,7 @@
       }
     }
   ],
+  "family": "struck_membrane",
   "notes": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap). A circular membrane (Bessel-zero mode ratios 1, 1.594, 2.136, 2.296, 2.653, 2.918) over a Helmholtz cavity. The recipe covers MIDI 40-62 of the instrument's 40-72. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

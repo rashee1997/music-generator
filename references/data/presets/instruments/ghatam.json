@@ -91,6 +91,7 @@
       }
     }
   ],
+  "family": "struck_membrane",
   "notes": "The fingers and palm strike the clay shell and the mouth. A clay pot with no membrane: the shell rings when struck and the mouth gives a low Helmholtz resonance. The recipe borrows a membrane-based timpani voice; a clay shell plus Helmholtz resonance is the right model. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

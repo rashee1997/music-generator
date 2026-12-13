@@ -73,6 +73,7 @@
       }
     }
   ],
+  "family": "plucked",
   "notes": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length. A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body. The sawari is a unilateral-constraint contact (Taguti 2008) that strengthens and prolongs partials from about the 6th to the 20th (Taguti and Tohnai 2001); not in the linear loop. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

@@ -66,6 +66,7 @@
       }
     }
   ],
+  "family": "struck_pitched",
   "notes": "A thumb plucks a metal tine clamped at one end. A cantilever tine over a gourd or box resonator. Measured overtones of an mbira tine sit near 5x and 14x the fundamental (McNeil and Mitran, J. Acoust. Soc. Am. 2008), not the ideal clamped-free beam values 6.27x and 17.55x; a shell or bottle-cap buzz rides on top. The recipe covers MIDI 48-87 of the instrument's 48-88. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

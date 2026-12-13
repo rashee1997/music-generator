@@ -95,6 +95,7 @@
       }
     }
   ],
+  "family": "struck_pitched",
   "notes": "A padded mallet strikes a bronze bar (contact time about 0.5 ms in the model). A free-free bar with modes 1 : 2.757 : 5.404 : 8.933 (uniform bar) over a tuned tube or open frame.  Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
