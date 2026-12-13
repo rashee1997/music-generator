@@ -45,6 +45,7 @@ import { createPanels } from './panels.js';
 import { createBrowser } from './browser.js';
 import { createRenderView } from './renderview.js';
 import { createModView } from './modview.js';
+import { createPatternView } from './patternview.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
@@ -126,6 +127,10 @@ function pushOverrides() {
 }
 function setNotes(t, arr, label) {
   remember(label ? `${t.name}: ${label}` : `${t.name}: notes`); commit();
+  putNotes(t, arr, label);
+}
+// the notes of a part replaced, inside an undo step the caller opened
+function putNotes(t, arr, label) {
   if (sameNotes(arr, origNotes(t))) delete st.noteEdits[t.name]; else st.noteEdits[t.name] = arr.map((n) => Object.assign({}, n));
   st.lanePreview = null;
   pushOverrides(); updateBar(); timeline.refreshRows();
@@ -234,7 +239,8 @@ function restore(s) {
   st.noteEdits = x.n || {}; st.scoreMeta = x.q || {}; st.removeTracks = x.r || []; pushOverrides(); renderTransport();
   if (editor && editor.track()) editor.setNotesQuiet(notesBeats(editor.track()));
   audio.masterChain = st.masterChain || st.origMaster; audio.rigSpec = rigSpec(); audio.rebuildAll(); drawSpeakers(); refresh(); updateBar();
-  paintMods(); mixerView && !$('dock-mixer').hidden && mixerView.build();
+  paintMods(); paintPatterns(); if ('chords' in st.scoreMeta || keyInfo) refreshKey();
+  mixerView && !$('dock-mixer').hidden && mixerView.build();
 }
 function undo(quiet) {
   if (!st.past.length) return; endFix();
@@ -400,6 +406,99 @@ function setRouting(next, label) {
   return { buses: busesNow(), routing: routingNow() };
 }
 function paintMods() { if (modView && !$('dock-mods').hidden) modView.show(); }
+
+// ------------------------------------------------------------------------------------------------ patterns and chords
+// The chord lane (score `chords`: [{t beat, chord}]) and the pattern clips (score `patterns`: {part: [pattern]}) with
+// the page's edits over them (st.scoreMeta.chords / .patterns: the whole lane, the whole block). A pattern's notes are
+// ordinary note edits of its part, marked kw.pattern; the server makes them (scripts/patterns.py) and keeps hand edits.
+function chordsNow() { return 'chords' in st.scoreMeta && !st.ab ? (st.scoreMeta.chords || []) : ((st.S && st.S.chords) || []); }
+function patternsNow() { return 'patterns' in st.scoreMeta && !st.ab ? (st.scoreMeta.patterns || {}) : ((st.S && st.S.patterns) || {}); }
+function patternsOf(name) { return patternsNow()[name] || []; }
+function barBeats() { const ts = (st.S && st.S.ts) || [4, 4]; return Array.isArray(ts) && ts[1] ? ts[0] * 4 / ts[1] : 4; }
+let keyInfo = null, keyAsk = 0;
+// the lane read in the key (each chord's notes, whether it stays in the key) and the key's own chords, from the server
+async function refreshKey() {
+  if (!st.S) return null;
+  const k = keyNow(), n = ++keyAsk;
+  try {
+    const r = await api.compose.chords(st.pid, { score: st.S.score_file, key: k.key, mode: k.mode, chords: chordsNow() });
+    if (n !== keyAsk) return keyInfo;
+    keyInfo = r;
+  } catch { if (n === keyAsk) keyInfo = null; }
+  timeline && timeline.draw(); editor && editor.draw(); paintPatterns();
+  return keyInfo;
+}
+// the chord lane for drawing: [{t (beat), t_s, end (beat), chord, pcs, in_key}]
+function chordSpans() {
+  const res = new Map(((keyInfo && keyInfo.resolved) || []).map((r) => [`${r.t}|${r.chord}`, r]));
+  const list = chordsNow().slice().sort((a, b) => a.t - b.t), endBeat = clock ? clock.beat((st.S && st.S.duration_s) || 0) : 0;
+  return list.map((c, i) => {
+    const r = res.get(`${+c.t}|${c.chord}`) || {};
+    const end = i + 1 < list.length ? +list[i + 1].t : Math.max(+c.t + barBeats(), endBeat);
+    return { t: +c.t, t_s: clock.sec(+c.t), end, end_s: clock.sec(end), chord: c.chord, pcs: r.pcs || null, in_key: r.in_key !== false && !r.error };
+  });
+}
+function checkChords(list) {
+  if (!Array.isArray(list)) throw new Error('chords: a list of {t, chord}');
+  return list.map((c) => {
+    const t = +(c && c.t), chord = String((c && c.chord) || '').trim();
+    if (!(t >= 0)) throw new Error('a chord starts on a beat of 0 or more');
+    if (!chord) throw new Error('a chord needs a symbol (a roman numeral or a name)');
+    return { t: +t.toFixed(4), chord };
+  }).sort((a, b) => a.t - b.t);
+}
+function setChords(list, label) {
+  const next = checkChords(list);
+  leaveB(); remember(`Chords: ${label || 'lane'}`);
+  if (sameJSON(next, (st.S && st.S.chords) || [])) delete st.scoreMeta.chords; else st.scoreMeta.chords = next;
+  updateBar(); timeline && timeline.draw(); paintPatterns(); refreshKey();
+  return chordsNow();
+}
+const patternIdOf = (n) => (n.kw && n.kw.pattern) || null;
+function patternNotes(name, id) { const t = st.S && st.S.tracks.find((x) => x.name === name); return t ? notesBeats(t).filter((n) => patternIdOf(n) === id) : []; }
+// one undo step: the part's notes of pattern `id` replaced by `notes`, and the pattern itself (null: removed)
+function applyPattern(name, id, notes, pattern, label) {
+  const t = st.S && st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  if (t.audio) throw new Error(`${name} is a recorded part: patterns write notes, so they go on a part that plays notes`);
+  leaveB(); remember(`${name}: ${label || 'pattern'}`); commit();
+  const keep = notesBeats(t).filter((n) => patternIdOf(n) !== id);
+  const made = (notes || []).map((n) => ({ t: +n.t, d: +n.d, p: n.p | 0, v: n.v | 0, art: null, idx: null, off: 0, kw: Object.assign({}, n.kw || {}, { pattern: id }) }));
+  putNotes(t, keep.concat(made).sort((a, b) => a.t - b.t || a.p - b.p), label);
+  const block = JSON.parse(JSON.stringify(patternsNow())), list = (block[name] || []).filter((p) => p.id !== id);
+  const at = (patternsOf(name).findIndex((p) => p.id === id));
+  if (pattern) list.splice(at < 0 ? list.length : at, 0, pattern);
+  if (list.length) block[name] = list; else delete block[name];
+  if (sameJSON(block, (st.S && st.S.patterns) || {})) delete st.scoreMeta.patterns; else st.scoreMeta.patterns = block;
+  updateBar(); timeline && timeline.draw(); paintPatterns();
+  return patternsOf(name);
+}
+// make (or make again) one pattern of a part on the server, then apply it as one undo step
+async function makePattern(name, pattern, label) {
+  if (!st.S) throw new Error('no project open');
+  const t = st.S.tracks.find((x) => x.name === name);
+  if (!t) throw new Error(`no part "${name}"`);
+  if (t.audio) throw new Error(`${name} is a recorded part: patterns write notes, so they go on a part that plays notes`);
+  const p = JSON.parse(JSON.stringify(pattern || {}));
+  const fresh = !!p._fresh; delete p._fresh;
+  if (!p.id) throw new Error('a pattern needs an id');
+  const list = patternsOf(name), old = list.find((x) => x.id === p.id) || null;
+  if (!old && list.length >= ((st.S.pattern_meta && st.S.pattern_meta.max_patterns) || 16)) throw new Error(`${name} has the most patterns a part takes`);
+  const k = keyNow();
+  const r = await api.compose.pattern(st.pid, { score: st.S.score_file, key: k.key, mode: k.mode, ts: st.S.ts, chords: chordsNow(),
+    pattern: p, old: fresh ? null : old, current: fresh || !old ? [] : patternNotes(name, p.id) });
+  return applyPattern(name, p.id, r.notes, r.pattern, label || `${p.id} ${old ? 'changed' : 'added'}`);
+}
+function removePattern(name, id) {
+  if (!patternsOf(name).some((p) => p.id === id)) throw new Error(`${name} has no pattern "${id}"`);
+  return applyPattern(name, id, [], null, `${id} removed`);
+}
+async function guessChords() {
+  const k = keyNow();
+  const r = await api.compose.chords(st.pid, { score: st.S.score_file, key: k.key, mode: k.mode, chords: chordsNow(), guess: true });
+  return r.guess || [];
+}
+function paintPatterns() { if (patternView && !$('dock-pattern').hidden) patternView.show(); }
 let autoMemo = false;
 function setLane(tname, param, ptsSec, preview) {
   if (!autoMemo) { leaveB(); remember(`${tname}: ${param} automation`); autoMemo = true; }
@@ -902,6 +1001,7 @@ async function openProject(pid, score) {
     st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
     st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; pathCache.clear(); clearHistory(); st.selected = null; st.ab = false;
     st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S); adoptLegacyLanes(S);
+    keyInfo = null; keyAsk++; if ((S.chords || []).length) refreshKey();
     st.origMaster = S.mix.master_fx || []; st.masterChain = null; audio.masterChain = st.origMaster;
     st.tel = null;
     localStorage.setItem('mixer.pid', pid);
@@ -1047,7 +1147,7 @@ async function save(force = false) {
     clearHistory(); updateBar();
     if (res.written.some((f) => f.startsWith('scores/'))) {
       // tempo, meter or key: every part moves. Automation, modifiers and routing change no stem: the mix plays them
-      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => !['automation', 'modifiers', 'macros', 'buses', 'routing'].includes(k)).length;
+      const tempoOrKey = Object.keys(sent.scoreMeta || {}).filter((k) => !['automation', 'modifiers', 'macros', 'buses', 'routing', 'chords', 'patterns'].includes(k)).length;
       if (tempoOrKey || editedTracks.length) await refreshStems(tempoOrKey ? [] : editedTracks);
     }
   } catch (e) { toast(e.message, true); } finally { saving = false; }
@@ -1222,13 +1322,13 @@ async function editScoreKey() {
   const d = ((th.pcs[ks.value] - th.pcs[was.key || 'C']) % 12 + 12) % 12, semis = d > 6 ? d - 12 : d;
   if (tr.checked && semis) meta.transpose = semis; else delete meta.transpose;
   if (meta.transpose) { meta.key = ks.value; meta.mode = ms.value; }
-  st.scoreMeta = meta; updateBar(); renderTransport(); editor && editor.draw();
+  st.scoreMeta = meta; updateBar(); renderTransport(); editor && editor.draw(); refreshKey();
 }
 
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null, renderView = null, modView = null;
+let panels = null, browser = null, renderView = null, modView = null, patternView = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1253,6 +1353,7 @@ function showDock(tab) {
   if (tab === 'browser' && browser) browser.load();
   if (tab === 'render' && renderView) renderView.show();
   if (tab === 'mods' && modView) modView.show();
+  if (tab === 'pattern' && patternView) { patternView.show(); refreshKey(); }
   if (panels) panels.sync();
 }
 
@@ -1567,7 +1668,18 @@ async function main() {
     spb: () => Math.max(1e-3, clock.sec(1) - clock.sec(0)),
     notes: (name) => { const t = st.S && st.S.tracks.find((x) => x.name === name); return t ? notesBeats(t).map((n) => [n.t, n.p, Math.min(1, (+n.v || 0) / 127)]) : []; },
   });
+  patternView = createPatternView($('dock-pattern'), {
+    parts: () => (st.S ? st.S.tracks.filter((t) => !t.audio).map((t) => ({ name: t.name, role: t.role })) : []),
+    selected: () => st.selected,
+    select: (name) => { const t = st.S && st.S.tracks.find((x) => x.name === name); if (t) select(t); },
+    patternsOf, chords: chordsNow, setChords, keyInfo: () => keyInfo, refreshKey,
+    meta: () => (st.S && st.S.pattern_meta) || {},
+    make: makePattern, remove: removePattern, guess: guessChords, barBeats,
+    playheadBeat: () => (clock ? clock.beat(audio.position()) : 0),
+    noteCount: (name, id) => patternNotes(name, id).length, toast,
+  });
   timeline = createTimeline($('timeline'), {
+    chordsOf: () => chordSpans(),
     onSeek: (t, o) => scrubTo(t, o),
     onView: (v, gut) => lanes && lanes.onView(v, gut),
     clock: () => clock,
@@ -1617,7 +1729,7 @@ async function main() {
     setNotes: (arr, label) => { const t = editor.track(); if (t) setNotes(t, arr, label); },
     onAudition: (p, v) => { const t = editor.track(); if (t && !audio.playing) audio.audition(t, p, v); $('dockhint').textContent = `${pitchName(p)} · ${p}`; },
     onSeek: (x) => scrubTo(x, { scrub: true }),
-    scale: scalePcs, color: () => { const t = editor.track(); return t ? colorOf(t) : '#7aa2ff'; },
+    scale: scalePcs, chords: () => (st.S ? chordSpans() : []), color: () => { const t = editor.track(); return t ? colorOf(t) : '#7aa2ff'; },
     buffer: () => { const t = editor.track(); return t && audio.buffers.get(t.name); },
     clipLength: () => { const t = editor.track(), b = t && audio.buffers.get(t.name); return b ? b.duration : 1e9; },
     playing: () => !!audio.playing, loopOf: () => loopSec(),
@@ -1915,7 +2027,7 @@ async function main() {
   installCommands({
     st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView, renderView: () => renderView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
-    togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec, busesNow, routingNow, setRouting,
+    togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec, busesNow, routingNow, setRouting, chordsNow, setChords, patternsNow, patternsOf, makePattern, removePattern, guessChords, refreshKey, keyInfo: () => keyInfo, barBeats,
     savePlan: () => api.save(st.pid, payload(true)), openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
   });

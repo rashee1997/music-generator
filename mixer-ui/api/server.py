@@ -730,6 +730,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, compose_tools.generate(pid, body))
             if act == 'audition':
                 return self._send(200, compose_tools.audition(pid, body), 'audio/wav')
+            if act == 'pattern':
+                return self._send(200, compose_tools.pattern(pid, body))
+            if act == 'chords':
+                return self._send(200, compose_tools.chords(pid, body))
             if act == 'insert':
                 return self._send(200, compose_tools.insert_notes(pid, body))
             if act == 'notes-plan':

@@ -773,6 +773,30 @@ def _save(pid, payload):
                             sd.pop('routing', None)
                 except (TypeError, ValueError, IndexError) as exc:
                     problems.append(f'routing: {exc}')
+            if 'chords' in meta or 'patterns' in meta:
+                # the chord lane as one list and the pattern clips as one object {part: [pattern]} (null: none); checked as
+                # the score will hold them (scripts/patterns.py). The notes a pattern made come as ordinary note edits.
+                try:
+                    import patterns as pat_mod
+                    chords = meta['chords'] if 'chords' in meta else sd.get('chords')
+                    pats = meta['patterns'] if 'patterns' in meta else sd.get('patterns')
+                    if isinstance(pats, dict):
+                        pats = {k: v for k, v in pats.items() if v}
+                    bad = pat_mod.problems(dict(sd, chords=chords, patterns=pats))
+                    if bad:
+                        raise ValueError('; '.join(bad))
+                    for key, new, old, unit in (('chords', chords, sd.get('chords'), 'chord(s)'),
+                                                ('patterns', pats, sd.get('patterns'), 'pattern(s)')):
+                        if key not in meta or (new or None) == (old or None):
+                            continue
+                        size = (lambda v: len(v or []) if key == 'chords' else sum(len(x) for x in (v or {}).values()))
+                        changes.append(dict(file=sshow, key=key, track=None, old=f'{size(old)} {unit}', new=f'{size(new)} {unit}'))
+                        if new:
+                            sd[key] = new
+                        else:
+                            sd.pop(key, None)
+                except (TypeError, ValueError, IndexError, KeyError) as exc:
+                    problems.append(f'patterns: {exc}')
             for tname, ed in (payload.get('tracks') or {}).items():
                 if not isinstance(ed, dict):
                     continue

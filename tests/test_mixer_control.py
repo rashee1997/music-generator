@@ -129,7 +129,7 @@ class Page(unittest.TestCase):
 
     def test_panels_open_on_call(self):
         r = self.boot('tests/js/checks_panels.mjs')['results']
-        self.assertEqual(len(r['toggles']), 9)
+        self.assertEqual(len(r['toggles']), 10)
         self.assertGreaterEqual(r['closes'], 4)
         self.assertEqual(r['afterMixer'], dict(dock=True, tab='mixer'))
         self.assertFalse(r['afterSameTab'])         # the open tab clicked again closes the bottom panel

@@ -491,6 +491,19 @@ export function createPianoRoll(el, cb) {
           g.fillText(pitchName(p), 3, y + view.rowH / 2);
         }
       }
+      // the chord lane: each chord's notes tinted while it holds, its name at the top of the grid
+      const spans = cb.chords ? cb.chords() : [];
+      for (const sp of spans) {
+        if (sp.end <= view.b0 || sp.t >= view.b1) continue;
+        const xa = Math.max(KEY_W, X(sp.t)), xb = Math.min(w, X(sp.end));
+        if (sp.pcs) {
+          g.fillStyle = sp.in_key ? 'rgba(79,140,255,0.10)' : 'rgba(232,163,61,0.12)';
+          for (const p of shown) if (sp.pcs.includes(p % 12)) g.fillRect(xa, Y(p), xb - xa, view.rowH);
+        }
+        g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(X(sp.t), RULER_H, 1, gh);
+        g.font = `10px ${P.font}`; g.textBaseline = 'alphabetic'; g.fillStyle = sp.in_key ? P.text2 : '#e8a33d';
+        g.fillText(sp.chord, Math.max(KEY_W + 2, X(sp.t) + 3), RULER_H + 11, Math.max(0, xb - xa - 4));
+      }
     } else {
       g.fillStyle = P.panel; g.fillRect(KEY_W, RULER_H, w - KEY_W, gh);
       g.fillStyle = P.sub; g.font = `11px ${P.font}`; g.fillText('clips', 6, RULER_H + 14);

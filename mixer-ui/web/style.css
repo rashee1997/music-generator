@@ -1325,3 +1325,50 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .hm-now { margin: 4px 2px; padding: 3px 8px; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); color: var(--accent); font-size: 11px; }
 .hm-foot { color: var(--sub); font-size: 11px; padding: 6px 8px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
 @media (max-width: 820px) { .menubody.hm { min-width: 0; max-width: calc(100vw - 12px); } }
+
+/* the Pattern tab: chord lane and pattern clips */
+#dock-pattern { display: flex; flex-direction: column; min-height: 0; }
+#dock-pattern.busy { cursor: progress; }
+#dock-pattern.busy .pat-body { opacity: .7; pointer-events: none; }
+.pat-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.pat-part { height: var(--h-sm); max-width: 180px; }
+.pat-addmenu { display: flex; flex-wrap: wrap; gap: 4px; }
+.pat-addmenu button, .pat-lanehead button, .pat-small, .pat-row button { height: var(--h-sm); padding: 0 8px; font-size: var(--fs-xs); }
+.pat-body { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.pat-lane { padding: 8px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.pat-lanehead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pat-key { font-family: var(--mono); font-size: var(--fs-xs); color: var(--text2); }
+.pat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pat-chip { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.pat-chip.out { border-color: var(--warn); }
+.pat-chip select { height: var(--h-sm); padding: 0 4px; }
+.pat-typed { width: 72px; height: var(--h-sm); padding: 0 6px; font-family: var(--mono); font-size: var(--fs-xs); }
+.pat-num { width: 56px; height: var(--h-sm); padding: 0 4px; font-family: var(--mono); font-size: var(--fs-xs); }
+.pat-x { height: var(--h-sm); width: var(--h-sm); padding: 0; line-height: 1; color: var(--sub); background: transparent; border-color: transparent; }
+.pat-x:hover { color: var(--text); border-color: var(--line); }
+.pat-sub { color: var(--sub); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.pat-empty { color: var(--sub); font-size: var(--fs-sm); padding: 6px 0; }
+.pat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 8px; padding: 8px; align-items: start; }
+.pat-cards > .pat-empty { padding: 4px; }
+.pat-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-lg); min-width: 0; }
+.pat-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pat-type { font-size: var(--fs-sm); font-weight: 600; }
+.pat-id { font-family: var(--mono); font-size: var(--fs-xs); color: var(--sub); }
+.pat-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.pat-field { display: flex; flex-direction: column; gap: 2px; }
+.pat-field select { height: var(--h-sm); padding: 0 4px; }
+.pat-sl { display: flex; align-items: center; gap: 6px; }
+.pat-sl input[type=range] { width: 120px; padding: 0; }
+.pat-val { font-family: var(--mono); font-size: var(--fs-xs); color: var(--text2); width: 36px; }
+.pat-grid { display: flex; flex-direction: column; gap: 3px; overflow-x: auto; }
+.pat-grow { display: flex; align-items: center; gap: 6px; }
+.pat-pname { width: 30px; font-family: var(--mono); font-size: var(--fs-xs); color: var(--sub); }
+.pat-cells { display: grid; grid-template-columns: repeat(var(--n), minmax(14px, 1fr)); gap: 2px; flex: 1 1 auto; min-width: calc(var(--n) * 16px); }
+.pat-cell { height: 20px; padding: 0; border-radius: 3px; background: var(--well); border: 1px solid var(--line); }
+.pat-cell.beat { border-color: var(--line2); }
+.pat-cell.on { background: color-mix(in srgb, var(--accent) calc(var(--v) * 100%), var(--panel3)); border-color: var(--accent); }
+.pat-cell:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+@media (max-width: 760px) {
+  .pat-cards { grid-template-columns: minmax(0, 1fr); }
+  .pat-sl input[type=range] { width: 90px; }
+}

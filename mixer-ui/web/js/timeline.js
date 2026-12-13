@@ -352,6 +352,21 @@ export function createTimeline(wrap, cb) {
       g.fillStyle = `rgba(79,140,255,${0.12 + 0.5 * e})`; g.fillRect(x0, y0, Math.max(1, x1 - x0 - 1), yh);
       g.fillStyle = '#e4e6ea'; g.font = '11px system-ui'; g.fillText(s.name, x0 + 6, y0 + 13, Math.max(0, x1 - x0 - 8));
     }
+    // the chord lane: each chord's name along the foot of the structure row (amber when it leaves the key)
+    const chords = cb.chordsOf ? cb.chordsOf() : [];
+    if (chords.length) {
+      let right = -1e9;
+      g.font = '10px system-ui';
+      for (const ch of chords) {
+        if (ch.end_s < view.t0 || ch.t_s > view.t1) continue;
+        const x = X(ch.t_s), x1 = X(ch.end_s);
+        g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(x, y0 + yh - 11, 1, 11);
+        if (x + 3 < right + 4) continue;
+        g.fillStyle = ch.in_key ? '#c8cbd2' : '#e8a33d';
+        g.fillText(ch.chord, x + 3, y0 + yh - 2, Math.max(0, x1 - x - 5));
+        right = x + 3 + Math.min(g.measureText(ch.chord).width, Math.max(0, x1 - x - 5));
+      }
+    }
     if ((S.dynamics || []).length) {
       g.strokeStyle = '#ffd166'; g.beginPath();
       S.dynamics.forEach(([t, v], i) => { const x = X(t), y = y0 + yh - 2 - v * (yh - 6); i ? g.lineTo(x, y) : g.moveTo(x, y); });

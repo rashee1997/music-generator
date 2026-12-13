@@ -149,6 +149,8 @@ export const api = {
     generate: (id, body) => call('POST', `/api/project/${id}/compose/generate`, body),
     audition: (id, body) => wav(`/api/project/${id}/compose/audition`, body),
     insert: (id, body) => call('POST', `/api/project/${id}/compose/insert`, body),
+    pattern: (id, body) => call('POST', `/api/project/${id}/compose/pattern`, body),
+    chords: (id, body) => call('POST', `/api/project/${id}/compose/chords`, body),
     notesPlanGet: (id) => call('GET', `/api/project/${id}/compose/notes-plan`),
     notesPlanAction: (id, body) => call('POST', `/api/project/${id}/compose/notes-plan`, body),
   },

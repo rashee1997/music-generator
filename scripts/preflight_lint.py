@@ -678,6 +678,29 @@ def routing_rows(score):
     return out
 
 
+def pattern_rows(score):
+    """`preflight.patterns`: the score's chord lane and pattern clips (patterns.py). A pattern whose part holds none of
+    its notes any more is a WARN: the clip is kept but plays nothing until it is made again."""
+    if score.get('chords') is None and score.get('patterns') is None:
+        return []
+    import patterns
+    bad = patterns.problems(score)
+    if bad:
+        return [('FAIL', 'preflight.patterns', ' | '.join(bad))]
+    out = []
+    by = {str(t.get('name') or t.get('instrument')): t for t in score.get('tracks') or []}
+    count = 0
+    for tname, pats in (score.get('patterns') or {}).items():
+        ids = {str((n.get('kw') or {}).get('pattern')) for n in by[tname].get('notes') or [] if isinstance(n, dict)}
+        for pat in pats:
+            count += 1
+            if str(pat.get('id')) not in ids:
+                out.append(('WARN', 'preflight.patterns', f'{tname}: pattern "{pat.get("id")}" has no notes in the part'))
+    out.append(('PASS', 'preflight.patterns', f'{len(score.get("chords") or [])} chord(s) on the lane and {count} '
+                'pattern(s) are valid'))
+    return out
+
+
 def marker_rows(score):
     """`preflight.markers`: the score's own `markers` and `loop` (score_ops.py) placed where the piece is. A marker by a bar
     that is not there, a loop that ends before it starts: each would put a cue or a render range in the wrong place."""
@@ -866,6 +889,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += automation_rows(score, lookup)
     rows += modifier_rows(score)
     rows += routing_rows(score)
+    rows += pattern_rows(score)
     rows += marker_rows(score)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)

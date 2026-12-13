@@ -11,11 +11,12 @@ import { command, provideState } from '../control.js';
 import { PANELS, PRESETS } from '../workspace.js';
 import { RANGES, SHAPES, valueAt } from '../automation.js';
 import * as routekit from '../routing.js';
+import { freshPattern, nextPatternId } from '../patternview.js';
 
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
 const TRACK = { track: { type: 'string', desc: 'part name; the selected part when left out' } };
-const DOCK_TABS = ['browser', 'editor', 'mixer', 'fx', 'mods', 'render', 'spectrum', 'picture', 'spotting'];
+const DOCK_TABS = ['browser', 'editor', 'mixer', 'fx', 'pattern', 'mods', 'render', 'spectrum', 'picture', 'spotting'];
 const STUDIO = ['presets', 'compose', 'room', 'ambience', 'instrument', 'vocal', 'sfx', 'project'];
 
 export function installCommands(x) {
@@ -169,7 +170,7 @@ export function installCommands(x) {
   command('notes.get', { title: 'A part\'s notes in beats ({t, d, p, v})', args: Object.assign({ from_beat: { type: 'number' }, to_beat: { type: 'number' } }, TRACK), run: (a) => {
     const t = track(a.track); if (t.audio) throw new Error(`${t.name} is recorded audio, it has clips and no notes`);
     return x.notesBeats(t).filter((n) => (a.from_beat == null || n.t + n.d > a.from_beat) && (a.to_beat == null || n.t < a.to_beat))
-      .map((n) => ({ t: n.t, d: n.d, p: n.p, v: n.v, art: n.art || null }));
+      .map((n) => Object.assign({ t: n.t, d: n.d, p: n.p, v: n.v, art: n.art || null }, n.kw && n.kw.pattern ? { pattern: n.kw.pattern } : {}));
   } });
   command('notes.set', { title: 'Replace a part\'s notes (one undo step); notes in beats {t, d, p (MIDI), v (1..127)}', args: Object.assign({ notes: { type: 'array', required: true }, why: { type: 'string', desc: 'shown in the editor\'s note line' } }, TRACK), run: (a) => {
     const t = track(a.track); if (t.audio) throw new Error(`${t.name} is recorded audio, it has clips and no notes`);
@@ -446,4 +447,70 @@ export function installCommands(x) {
       need(); const s = secOf(a, audio.position());
       await x.placeSfx(a.name, s, a.length_s || 1, a.into || null); return Object.assign({ placed: a.name }, where(s));
     } });
+
+  // ---------------------------------------------------------------------------------------------- chords and patterns
+  // The chord lane is beats from the score's start; `bar` (1-based) is accepted wherever `t` is.
+  const bbOf = () => x.barBeats();
+  const beatArg = (a, fallback) => (a.bar != null ? (Math.round(a.bar) - 1) * bbOf() : a.t != null ? Number(a.t) : fallback);
+  const patArgs = {
+    style: { type: 'string', desc: 'per mode: arp up|down|updown|random|outside, chords block|stab|offbeat, bass root|root5|octave|walk, melody steps|leaps|sparse' },
+    rate: { type: 'number', desc: 'beats per step: 0.25 = 1/16, 0.5 = 1/8, 1 = 1/4' }, octave: { type: 'number' }, span: { type: 'number', desc: 'octaves an arpeggio climbs (1-4)' },
+    gate: { type: 'number', desc: 'note length as a share of a step (0.05-4)' }, velocity: { type: 'number', desc: '0..1' }, seed: { type: 'number' },
+    density: { type: 'number', desc: 'melody: share of steps with a note (0..1)' },
+    rows: { type: 'array', desc: 'steps: [{p: 0..127, cells: [0..1, ...]}]' },
+    from_bar: { type: 'number', desc: 'where it starts (1-based bar)' }, bars: { type: 'number', desc: 'how many bars it plays' },
+  };
+  const patSet = (p, a) => {
+    for (const k of ['style', 'rate', 'octave', 'span', 'gate', 'velocity', 'seed', 'density', 'rows']) if (a[k] !== undefined) { if (a[k] === null) delete p[k]; else p[k] = a[k]; }
+    const pl = (p.place && p.place[0]) || { at: 0, length: 4 * bbOf() };
+    if (a.from_bar != null || a.bars != null) p.place = [{ at: a.from_bar != null ? Math.max(0, (Math.round(a.from_bar) - 1) * bbOf()) : pl.at, length: a.bars != null ? Math.max(1, Math.round(a.bars)) * bbOf() : pl.length }];
+    return p;
+  };
+  const patOf = (name, id) => { const p = x.patternsOf(name).find((q) => q.id === id); if (!p) throw new Error(`${name} has no pattern "${id}" (pattern.list shows them)`); return JSON.parse(JSON.stringify(p)); };
+  provideState('patterns', () => (st.S ? { chords: x.chordsNow(), patterns: x.patternsNow() } : null));
+  command('chord.list', { title: 'The chord lane (beats and bars), each chord\'s notes, and the key\'s own chords', run: async () => {
+    need(); const info = await x.refreshKey(), bb = bbOf();
+    return { bar_beats: bb, chords: x.chordsNow().map((c) => Object.assign({ bar: +(c.t / bb + 1).toFixed(3) }, c)),
+      resolved: (info && info.resolved) || [], key: info && info.key, mode: info && info.mode, triads: (info && info.triads) || [], sevenths: (info && info.sevenths) || [] };
+  } });
+  command('chord.set', { title: 'Put a chord on the lane at a beat or bar (one undo step); one already there is replaced',
+    args: { chord: { type: 'string', required: true, desc: 'a roman numeral in the key (i, VI, V7/V) or a name (Bbmaj7)' }, t: { type: 'number' }, bar: { type: 'number' } }, run: (a) => {
+      need(); const t = beatArg(a, null);
+      if (t == null || !(t >= 0)) throw new Error('give t (beat) or bar');
+      const list = x.chordsNow().filter((c) => Math.abs(c.t - t) > 1e-6).concat([{ t, chord: a.chord }]);
+      return { chords: x.setChords(list, `${a.chord} at bar ${+(t / bbOf() + 1).toFixed(2)}`) };
+    } });
+  command('chord.remove', { title: 'Take the chord at a beat or bar off the lane (one undo step)', args: { t: { type: 'number' }, bar: { type: 'number' } }, run: (a) => {
+    need(); const t = beatArg(a, null), list = x.chordsNow();
+    if (!list.some((c) => Math.abs(c.t - t) < 1e-6)) throw new Error(`no chord at beat ${t}`);
+    return { chords: x.setChords(list.filter((c) => Math.abs(c.t - t) > 1e-6), 'remove chord') };
+  } });
+  command('chord.replace', { title: 'Replace the whole chord lane (one undo step); [] clears it', args: { chords: { type: 'array', required: true, desc: '[{t or bar, chord}]' } }, run: (a) => {
+    need(); return { chords: x.setChords(a.chords.map((c) => ({ t: beatArg(c, 0), chord: c.chord })), 'chord lane replaced') };
+  } });
+  command('chord.guess', { title: 'Propose a chord lane read from the parts that already play harmony (changes nothing; chord.replace applies it)', run: async () => {
+    need(); return { chords: await x.guessChords() };
+  } });
+  command('pattern.list', { title: 'Pattern clips of a part (or every part), with how many notes each holds now', args: { track: { type: 'string' } }, run: (a) => {
+    need(); const block = a.track ? { [track(a.track).name]: x.patternsOf(track(a.track).name) } : x.patternsNow();
+    return Object.fromEntries(Object.entries(block).map(([n, list]) => [n, list.map((p) => Object.assign({}, p))]));
+  } });
+  command('pattern.add', { title: 'Add a pattern clip to a part and make its notes (one undo step)',
+    args: Object.assign({ mode: { type: 'string', required: true, enum: ['arp', 'chords', 'bass', 'melody', 'steps'] }, id: { type: 'string' } }, patArgs, TRACK), run: async (a) => {
+      need(); const t = track(a.track), list = x.patternsOf(t.name);
+      if (a.id && list.some((p) => p.id === a.id)) throw new Error(`${t.name} already has a pattern "${a.id}"`);
+      const p = patSet(freshPattern(a.mode, a.id || nextPatternId(list, a.mode), 0, 4, bbOf()), a);
+      await x.makePattern(t.name, p, `${p.id} added`);
+      return { track: t.name, pattern: patOf(t.name, p.id) };
+    } });
+  command('pattern.set', { title: 'Change a pattern clip and make it again (one undo step); note edits made to it are kept; null clears a field',
+    args: Object.assign({ id: { type: 'string', required: true }, fresh: { type: 'boolean', desc: 'drop the hand edits' } }, patArgs, TRACK), run: async (a) => {
+      need(); const t = track(a.track), p = patSet(patOf(t.name, a.id), a);
+      if (a.fresh) { p.overrides = []; p._fresh = 1; }
+      await x.makePattern(t.name, p, `${a.id} changed`);
+      return { track: t.name, pattern: patOf(t.name, a.id) };
+    } });
+  command('pattern.remove', { title: 'Remove a pattern clip and its notes (one undo step)', args: Object.assign({ id: { type: 'string', required: true } }, TRACK), danger: true, run: (a) => {
+    need(); const t = track(a.track); patOf(t.name, a.id); x.removePattern(t.name, a.id); return { track: t.name, removed: a.id };
+  } });
 }

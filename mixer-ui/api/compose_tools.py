@@ -394,3 +394,59 @@ def notes_plan_action(pid, body):
             return dict(ok=not fails, problems=probs, written=written, backup=bdir)
         finally:
             presets.reset_projects()
+
+
+def pattern(pid, body):
+    """Make one pattern clip's notes (scripts/patterns.py) for the page.
+
+    body: {track, pattern, old?, current?, chords?, key?, mode?, ts?}. The key, time signature and chord lane are the
+    page's (it may hold unsaved edits), else the score's. With `old` and `current` (the part's notes of that pattern as
+    the page holds them now), the hand edits made against `old` are kept as the pattern's overrides. Answers
+    {notes: [{t, d, p, v 0..127, kw}], pattern} and changes no file: the page applies the notes as an undoable edit and
+    saves the pattern with the score."""
+    pdir = project_dir(pid)
+    import patterns as P
+    score_path, _ = pick_score(pdir, body.get('score'))
+    score = (_load_json(score_path, {}) or {}) if score_path else {}
+    head = dict(key=body.get('key') or score.get('key'), mode=body.get('mode') or score.get('mode'),
+                ts=body.get('ts') or score.get('ts'), chords=body['chords'] if 'chords' in body else score.get('chords'))
+    bad = P.problems(head, [])
+    if bad:
+        raise ValueError('; '.join(bad))
+    pat = body.get('pattern')
+    if not isinstance(pat, dict):
+        raise ValueError('pattern: an object {id, mode, place, ...}')
+    cur = [dict(t=float(n['t']), d=float(n['d']), p=int(n['p']), v=float(n.get('v', 80)) / 127.0, kw=n.get('kw'))
+           for n in body.get('current') or [] if isinstance(n, dict)]
+    old = body.get('old') if isinstance(body.get('old'), dict) else None
+    notes, kept = P.regenerate(old, pat, cur, head)
+    return dict(pattern=kept, notes=[dict(t=n['t'], d=n['d'], p=n['p'], v=max(1, min(127, int(round(float(n['v']) * 127)))),
+                                          kw=dict(n.get('kw') or {}, pattern=kept['id'])) for n in notes])
+
+
+def chords(pid, body):
+    """The chord lane read in a key, for the page to draw: each chord's notes (pitch classes) and whether it stays in
+    the key, the key's own chords to pick from, and with `guess` the lane read from the score's harmony parts.
+
+    body: {key?, mode?, chords?, guess?}; the key and lane are the page's (unsaved edits included), else the score's."""
+    pdir = project_dir(pid)
+    import patterns as P
+    score_path, _ = pick_score(pdir, body.get('score'))
+    score = (_load_json(score_path, {}) or {}) if score_path else {}
+    head = dict(score, key=body.get('key') or score.get('key'), mode=body.get('mode') or score.get('mode'))
+    key = P._key_of(head)
+    lane = body['chords'] if 'chords' in body else (score.get('chords') or [])
+    resolved = []
+    for c in lane if isinstance(lane, list) else []:
+        try:
+            ch = P.chord_info(c['chord'], key)
+            resolved.append(dict(t=float(c['t']), chord=str(c['chord']), root_pc=ch['root_pc'], pcs=sorted(ch['pcs']),
+                                 in_key=ch['pcs'] <= key.pcs()))
+        except (TypeError, KeyError, ValueError) as exc:
+            resolved.append(dict(t=float(c.get('t', 0)) if isinstance(c, dict) else 0.0, chord=str(c.get('chord') if isinstance(c, dict) else c),
+                                 error=str(exc)))
+    out = dict(resolved=resolved, triads=P.diatonic(key), sevenths=P.diatonic(key, True), key=key.tonic_name, mode=key.mode,
+               scale=sorted(key.pcs()))
+    if body.get('guess'):
+        out['guess'] = P.guess(head)
+    return out

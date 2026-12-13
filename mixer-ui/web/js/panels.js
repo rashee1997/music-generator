@@ -15,6 +15,7 @@ export const VIEWS = [
   ['dock:editor', 'Editor', 'e', 'Note editor of the selected part'],
   ['dock:mixer', 'Mixer', 'x', 'Channel strips'],
   ['dock:fx', 'FX', 'F', 'Effects rack of the selected part'],
+  ['dock:pattern', 'Pattern', 'P', 'Chord lane and pattern clips of the selected part'],
   ['dock:mods', 'Modifiers', 'M', 'LFOs, steps, followers and mix macros of the selected part'],
   ['dock:render', 'Render', 'R', 'Render window and queue'],
   ['strip', 'Inspector', 'i', 'Settings of the selected part'],

@@ -62,6 +62,31 @@ def _routing(score, warnings):
                 routing=dict(routing) if isinstance(routing, dict) else {}, aux_rooms=rooms, max_buses=limit)
 
 
+def _patterns(score, warnings):
+    """The chord lane and pattern clips (scripts/patterns.py), with the key's chords to pick from and the modes and
+    styles a pattern takes; what is wrong goes to warnings."""
+    try:
+        import patterns as P
+        import theory
+        for msg in P.problems(score):
+            warnings.append(f'patterns: {msg}')
+        try:
+            key = P._key_of(score)
+            keyc = dict(triads=P.diatonic(key), sevenths=P.diatonic(key, True), pcs=sorted(key.pcs()),
+                        tonic_pc=key.tpc, mode=key.mode)
+        except (KeyError, ValueError):
+            keyc = {}
+        meta = dict(modes=list(P.MODES), styles={m: list(s) for m, s in P.STYLES.items()}, rates=list(P.RATES),
+                    max_patterns=P.MAX_PATTERNS, key_chords=keyc)
+        del theory
+    except ImportError:
+        meta = {}
+    chords = score.get('chords')
+    pats = score.get('patterns')
+    return dict(chords=list(chords) if isinstance(chords, list) else [],
+                patterns=dict(pats) if isinstance(pats, dict) else {}, pattern_meta=meta)
+
+
 def _automation(score, pdir, tm, warnings):
     """The score's automation as the page edits it, and the page's older files.
 
@@ -569,6 +594,7 @@ def _session(pid, pdir, score):
             automation=automation, automation_legacy=automation_legacy, clip_fades=clip_fades, humanize_options=hum_opts,
             modifiers=_modifiers(score, warnings), macros=list(score.get('macros') or []),
             **_routing(score, warnings),
+            **_patterns(score, warnings),
             score_markers=_score_markers(score), loop=_loop(score), section_bars=_section_bars(score),
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),
