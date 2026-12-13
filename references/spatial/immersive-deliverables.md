@@ -101,6 +101,7 @@ gives a track above ear level a peak near 7.5 kHz scaled by sin(elevation), `hei
 decorrelates it. Output `stereo_xtc` (`master_xtc.wav`, never a default) is the stereo master with crosstalk cancelled
 for a pair at +-30 deg between 200 Hz and 6 kHz, each band's boost capped at `max_gain_db` (9). It is for the centre
 seat of that pair only: on headphones or off-axis it sounds worse than plain stereo. The head model is a starting value.
+The mixer's speaker preview plays the same height band (`set_height_cue`, `tests/test_immersive_preview.py`).
 
 ## Choosing what to render
 

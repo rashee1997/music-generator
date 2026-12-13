@@ -16,6 +16,9 @@
 //!   same room the Web Audio parts and the render use. The FDN is then idle.
 //! - ABI 5 adds the film cue's program bus (`program.rs`, its own `program_*` calls): the mixer's output ducked under
 //!   the dialogue by the render's own curves, the guide voice added, and a BS.1770 loudness meter on the result.
+//! - ABI 6 adds the stereo height cue (`set_height_cue`, mix preset `stereo_cues`): a part above ear level gets the
+//!   RBJ peak of mix_engine/stereo_cues.height_cue, height_db * sin(elevation) at height_hz, on its direct path only
+//!   (the room hears the part before placement, as placement.py's room does). height_db 0 turns it off.
 //!
 //! Loading never blocks the audio thread for long: the worklet copies a stem in chunks through a fixed staging buffer
 //! (`stem_begin` / `stem_chunk_ptr` / `stem_append` / `stem_end`), a few chunks per render quantum. A stem plays only
@@ -176,6 +179,9 @@ struct Stem {
     tgt_gs: f32,
     tgt_air: f32,
     chain: StemChain,
+    el_rad: f32,
+    height: Band,
+    height_on: bool,
 }
 
 impl Stem {
@@ -198,6 +204,9 @@ impl Stem {
             tgt_gs: 0.0,
             tgt_air: 1.0,
             chain: StemChain::new(),
+            el_rad: 0.0,
+            height: Band::IDENT,
+            height_on: false,
         }
     }
 
@@ -351,9 +360,48 @@ impl Default for DistanceLaw {
     }
 }
 
+/// The mix's stereo height cue (`mix.stereo_cues`): off while `db` is 0.
+#[derive(Clone, Copy)]
+struct HeightCue {
+    db: f32,
+    hz: f32,
+    q: f32,
+}
+
+impl HeightCue {
+    const OFF: HeightCue = HeightCue { db: 0.0, hz: 7500.0, q: 1.0 };
+
+    /// A stem's height filter at `el_rad`: stereo_cues.height_cue's gain law, or None at or below the ear.
+    fn band(&self, el_rad: f32, sr: f32) -> Option<Band> {
+        let el = el_rad.clamp(0.0, core::f32::consts::FRAC_PI_2) as f64;
+        let gain_db = self.db as f64 * el.sin();
+        if gain_db <= 1e-3 {
+            return None;
+        }
+        let f0 = (self.hz as f64).min(0.45 * sr as f64);
+        Some(Band::rbj(0, f0, gain_db, self.q as f64, sr as f64))
+    }
+}
+
+impl Stem {
+    /// Set (or drop) the height filter for the stem's current elevation; the filter state carries over a change, so a
+    /// moving part glides through the coefficients, and starts clean when the cue turns on.
+    fn update_height(&mut self, cue: &HeightCue, sr: f32) {
+        match cue.band(self.el_rad, sr) {
+            Some(b) => {
+                let z = if self.height_on { self.height.z } else { [[0.0; 2]; 2] };
+                self.height = Band { z, ..b };
+                self.height_on = true;
+            }
+            None => self.height_on = false,
+        }
+    }
+}
+
 pub struct PreviewEngine {
     sr: f32,
     law: DistanceLaw,
+    cue: HeightCue,
     smooth_a: f32,
     playhead: usize,
     stems: Vec<Stem>,
@@ -377,6 +425,7 @@ impl PreviewEngine {
         Some(Self {
             sr: srf,
             law: DistanceLaw::default(),
+            cue: HeightCue::OFF,
             smooth_a: 1.0 - (-1.0 / (SMOOTH_TAU_S * srf)).exp(),
             playhead: 0,
             stems: (0..n).map(|_| Stem::new()).collect(),
@@ -404,6 +453,7 @@ impl PreviewEngine {
         s.scale = if scale.is_finite() && scale > 0.0 { scale } else { 0.0 };
         s.air_zl = 0.0;
         s.air_zr = 0.0;
+        s.height.z = [[0.0; 2]; 2];
         let want = (frames as usize).saturating_mul(ch);
         if want > s.data.capacity() {
             s.data.shrink_to_fit();
@@ -462,7 +512,10 @@ impl PreviewEngine {
     ) {
         let sr = self.sr;
         let law = self.law;
+        let cue = self.cue;
         let Some(s) = self.stems.get_mut(stem_idx as usize) else { return };
+        s.el_rad = if el_rad.is_finite() { el_rad } else { 0.0 };
+        s.update_height(&cue, sr);
         if muted != 0 || !gain.is_finite() || gain <= 0.0 {
             s.tgt_gl = 0.0;
             s.tgt_gr = 0.0;
@@ -529,6 +582,17 @@ impl PreviewEngine {
         c.pre = if pre.is_finite() && pre > 0.0 { pre as f64 } else { 1.0 };
     }
 
+    /// The stereo height cue (ABI 6): `db` at full height (0 = off), the band's centre and Q; every stem's filter
+    /// follows at once from the elevation it was last placed at.
+    pub fn set_height_cue(&mut self, db: f32, hz: f32, q: f32) {
+        let ok = db.is_finite() && hz.is_finite() && q.is_finite() && hz > 0.0 && q > 0.0;
+        self.cue = if ok { HeightCue { db: db.clamp(0.0, 24.0), hz, q } } else { HeightCue::OFF };
+        let (cue, sr) = (self.cue, self.sr);
+        for s in &mut self.stems {
+            s.update_height(&cue, sr);
+        }
+    }
+
     pub fn set_distance_law(&mut self, falloff: f32, air_ref: f32, air_damp: f32, air_min_hz: f32) {
         let d = DistanceLaw::default();
         let ok = |v: f32, lo: f32, hi: f32, def: f32| if v.is_finite() { v.clamp(lo, hi) } else { def };
@@ -565,6 +629,7 @@ impl PreviewEngine {
             s.air_zl = 0.0;
             s.air_zr = 0.0;
             s.chain.reset();
+            s.height.z = [[0.0; 2]; 2];
         }
         self.stem_rms.fill(0.0);
         self.room.clear();
@@ -603,7 +668,8 @@ impl PreviewEngine {
             let mut sq = 0.0_f32;
 
             let chained = s.chain.active();
-            if s.settled() && s.cur_air >= 0.9999 && !chained {
+            let high = s.height_on;
+            if s.settled() && s.cur_air >= 0.9999 && !chained && !high {
                 // steady and unfiltered: a plain gain per channel
                 let (gl, gr, gs) = (s.cur_gl, s.cur_gr, s.cur_gs);
                 any_send |= gs > 0.0;
@@ -626,6 +692,7 @@ impl PreviewEngine {
                 let (tgl, tgr, tgs, taa) = (s.tgt_gl, s.tgt_gr, s.tgt_gs, s.tgt_air);
                 let (mut zl, mut zr) = (s.air_zl, s.air_zr);
                 let chain = &mut s.chain;
+                let hb = &mut s.height;
                 for i in i0..i1 {
                     gl += sa * (tgl - gl);
                     gr += sa * (tgr - gr);
@@ -635,8 +702,10 @@ impl PreviewEngine {
                     let xl = data[k] as f32 * scale;
                     let xr = if ch == 2 { data[k + 1] as f32 * scale } else { xl };
                     let (xl, xr) = if chained { chain.run(xl, xr) } else { (xl, xr) };
-                    zl = flush(zl + aa * (xl - zl));
-                    zr = flush(zr + aa * (xr - zr));
+                    // the height band on the direct path only: the send below takes the part before placement
+                    let (dl, dr) = if high { (hb.tick(0, xl as f64) as f32, hb.tick(1, xr as f64) as f32) } else { (xl, xr) };
+                    zl = flush(zl + aa * (dl - zl));
+                    zr = flush(zr + aa * (dr - zr));
                     let ol = zl * gl;
                     let or = zr * gr;
                     self.out_l[i] += ol;
@@ -754,7 +823,7 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    5
+    6
 }
 
 #[no_mangle]
@@ -798,6 +867,11 @@ pub extern "C" fn set_stem_pose(
     send: f32,
 ) {
     with_engine!((), |e| e.set_stem_pose(stem_idx, az_rad, el_rad, dist_m, gain, muted, send))
+}
+
+#[no_mangle]
+pub extern "C" fn set_height_cue(db: f32, hz: f32, q: f32) {
+    with_engine!((), |e| e.set_height_cue(db, hz, q))
 }
 
 #[no_mangle]
@@ -1151,6 +1225,50 @@ mod tests {
         // ratio 1 is off
         let off = chain_rms(440.0, 1.0, |e| e.set_stem_comp(0, -20.0, 1.0, 5.0, 200.0, 1.0));
         assert!((off - dry).abs() < 1e-4);
+    }
+
+    /// The settled RMS (dB) of one stem's left output for a sine at `hz`, placed at `el_rad`, after `setup`.
+    fn height_rms_db(hz: f32, el_rad: f32, setup: impl Fn(&mut PreviewEngine)) -> (f32, f32) {
+        let sr = 48000.0;
+        let mut eng = PreviewEngine::new(48000, 1, 0).unwrap();
+        load(&mut eng, 0, 0, &sine(48000, hz, sr, 0.5), 1);
+        setup(&mut eng);
+        eng.set_stem_pose(0, 0.0, el_rad, 1.0, 1.0, 0, 0.5);
+        eng.set_room_external(true);
+        for _ in 0..100 {
+            eng.render_128(1);
+        }
+        let (mut out, mut send) = (0.0_f32, 0.0_f32);
+        for _ in 0..50 {
+            eng.render_128(1);
+            out += energy(&eng.out_l);
+            send += energy(&eng.send_l);
+        }
+        (10.0 * out.log10(), 10.0 * send.log10())
+    }
+
+    #[test]
+    fn height_cue_raises_the_band_above_the_ear_only() {
+        let half = PI * 0.5;
+        let on = |e: &mut PreviewEngine| e.set_height_cue(3.0, 7500.0, 1.0);
+        // off by default: a part overhead is not filtered
+        let (base, base_send) = height_rms_db(7500.0, half, |_| {});
+        // on: +3 dB at the centre for a part straight overhead, + 3 sin(30 deg) = 1.5 dB at 30 deg
+        let (top, top_send) = height_rms_db(7500.0, half, on);
+        assert!((top - base - 3.0).abs() < 0.05, "overhead: {}", top - base);
+        let (mid, _) = height_rms_db(7500.0, PI / 6.0, on);
+        assert!((mid - base - 1.5).abs() < 0.05, "30 deg: {}", mid - base);
+        // at or below the ear, nothing; far from the band, nothing; the send is never filtered
+        let (ear, _) = height_rms_db(7500.0, 0.0, on);
+        let (below, _) = height_rms_db(7500.0, -0.3, on);
+        assert!((ear - base).abs() < 1e-3 && (below - base).abs() < 1e-3);
+        let (low_off, _) = height_rms_db(200.0, half, |_| {});
+        let (low_on, _) = height_rms_db(200.0, half, on);
+        assert!((low_on - low_off).abs() < 0.05);
+        assert!((top_send - base_send).abs() < 1e-3);
+        // a bad setting is off, not NaN
+        let (bad, _) = height_rms_db(7500.0, half, |e| e.set_height_cue(f32::NAN, 7500.0, 1.0));
+        assert!((bad - base).abs() < 1e-3);
     }
 
     #[test]

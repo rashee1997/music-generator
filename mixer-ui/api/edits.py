@@ -50,7 +50,21 @@ def _clean_spatial(sp):
             if not lo <= v <= hi:
                 raise ValueError(f'spatial.{k}: {v} is outside {lo:g}..{hi:g}')
             out[k] = round(v, 2)
+    if 'object' in sp:
+        out['object'] = _clean_object(sp['object'])
     return out
+
+
+def _clean_object(block):
+    """The page's `spatial.object` block (spatial_engine/objects.py), checked by the engine's own rules. An empty block
+    (or null) clears it: None here, and the save drops the key."""
+    from spatial_engine import objects
+    if not block:
+        return None
+    bad = objects.problems(block)
+    if bad:
+        raise ValueError('; '.join(bad))
+    return {k: int(v) if objects.KEYS[k][2] else round(float(v), 3) for k, v in block.items()}
 
 
 def _diff(file, key, track, old, new):
@@ -328,7 +342,7 @@ def _save(pid, payload):
                         if k == 'spatial':
                             sp = dict(d.get('spatial') or {})
                             sp.update(v)
-                            v = sp
+                            v = {sk: sv for sk, sv in sp.items() if sv is not None}   # a cleared object block goes
                         claim(_show(path, pdir), k, tname, v)
                         if d.get(k) != v:
                             changes += _diff(_show(path, pdir), k, tname, d.get(k), v)
