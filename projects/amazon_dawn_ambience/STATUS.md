@@ -63,3 +63,10 @@ MIX NOTES 2026-12-12 (user): birds seated deeper (dark FDN space on songbirds/da
 - Render `reports/render_v02z_2026-12-12.log`: stem gate 0 FAIL; scoreboard 102 PASS, 9 WARN, 0 FAIL; `PIPELINE COMPLETE -> CERTIFIED PASS` (444.5s) - stereo AND binaural both PASS delivery.true_peak (-1.5dBTP at ceiling, write guard 0.15 works). `imm_kinematics` PASS (3 movers).
 - Files: `out/amazon_dawn_ambience_v04.wav` = v05 copy (60.69s, -16.9 LUFS listen.py, -2.5 dBTP) + `out/amazon_dawn_ambience_binaural_v04.wav`. v01/v02 preserved untouched. `listen.py --no-ears` ran (measurements only; ears/earshot NOT run - nothing heard by agent).
 - Self-check: pipeline 0 FAIL yes; listen.py measurements yes / ears no (stated); emotion arc advisory WARNs unchanged; director second review still pending (user ears are the review for flute/vocal feel).
+
+## Direction sheet canonical state (2026-12-13)
+- Gate resolution: `cut_windows.read_sheet()` returns the first parseable `direction/*.json` (currently `composer_brief.json` alphabetically).
+- Human-canonical sheet: `direction/direction_sheet.json` (v1, ambience-only, untouched).
+- `direction/direction_sheet_v02.json` is separate documentation only, unpromoted; it sorts after v1 and is not gate-loaded. Promotion needs a human decision + canonical-only resolver check + gate re-run.
+- `direction/composer_brief.json` still has v01 wording ("No instruments at all") — stale vs v02 score/presets; refresh is a separate follow-up.
+- V02 sheet writer `scripts/write_direction_v02.py` is committed (5fbf99ff) and reproducible; sheet documents already-certified v04 audio, this note changes no audio.
