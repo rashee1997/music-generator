@@ -10,6 +10,13 @@ project is a cue of a film (cues/<id>/ under a folder made by `setup_project.py 
                         an all-intra low-res proxy (seeks on any frame), a filmstrip sprite, the guide audio's envelope
   frame(pid, n)         one exact frame as a JPEG, cut from the original (the proxy is for playback, not for checking)
   save_cuts(pid, body)  the cuts accepted in the review, into the spotting cut list, with provenance
+  add_video(pid, body)  a picture for the project ({path} of a file on this computer): a film cue records it as the
+                        film's picture (film.json); then analyse() runs
+  analyse(pid)          video_score.py --analyse-only as a job, then prepare() again, so the page shows the new picture
+
+A film cue sees only its own window of the film (scripts/film_layout.py): its probe, stills and lanes start at the
+cue's zero, its timecode at the film's start timecode plus the cue's first frame, and its accepted cuts are kept in
+the film's cut list in reel time.
 
 Only the original picture is ever muxed: the proxy and the stills are working copies.
 """
@@ -20,7 +27,8 @@ import os
 import shutil
 import subprocess
 
-from common import _load_json, _write_json
+import film_layout
+from common import _load_json, _write_json, project_lock
 from projects import project_dir
 
 PICTURE_DIR = ('analysis', 'picture')
@@ -83,12 +91,39 @@ def _pic_dir(pdir):
     return os.path.join(pdir, *PICTURE_DIR)
 
 
-def _film_dir(pdir):
-    """The film folder when this project is one of its cues (<film>/cues/<id>), else None."""
-    up = os.path.dirname(os.path.dirname(os.path.abspath(pdir)))
-    if os.path.basename(os.path.dirname(os.path.abspath(pdir))) == 'cues' and os.path.isfile(os.path.join(up, 'film.json')):
-        return up
-    return None
+_film_dir = film_layout.film_dir_of            # <film>/cues/<id> -> <film>, else None
+
+
+def _window(pdir, problems=None):
+    """The cue's window in its film (film_layout.cue_window), None for a plain project or a cue sheet that is wrong."""
+    try:
+        return film_layout.cue_window(pdir)
+    except ValueError as exc:
+        if problems is not None:
+            problems.append(f'cue sheet: {exc}')
+        return None
+
+
+def _film_block(w):
+    if not w:
+        return None
+    return dict(title=w['film'].get('title'), folder=os.path.basename(w['film_dir']), cue=w['cue'], reel=w['reel'],
+                in_s=round(w['in_s'], 4), out_s=None if w['out_s'] is None else round(w['out_s'], 4), whole=w['whole'],
+                video=os.path.basename(w['video']) if w['video'] else None, has_video=bool(w['video']))
+
+
+def _stale(pdir, w, probe):
+    """True when the cue sheet or the film's picture changed since this cue was analysed."""
+    if not w or not w['video'] or not probe.get('path'):
+        return False
+    if w['whole']:
+        return os.path.abspath(probe['path']) != w['video']
+    stamp = _load_json(os.path.join(pdir, 'analysis', 'window.json'), None)
+    if not stamp or os.path.abspath(probe['path']) != os.path.join(os.path.abspath(pdir), 'analysis', 'window.mov'):
+        return True
+    end = w['out_s'] if w['out_s'] is not None else float(w['film'].get('duration_s') or 0.0)
+    return (stamp.get('source') != w['video'] or int(stamp.get('in_frame', -1)) != w['in_frame'] or
+            int(stamp.get('frames', -1)) != max(1, int(round(end * w['fps'])) - w['in_frame']))
 
 
 def _film_json(pdir):
@@ -170,15 +205,26 @@ def picture(pid):
     probe = _load_json(os.path.join(pdir, 'reports', 'video_probe.json'), {}) or {}
     rows, vblock = _latest_video_block(pdir)
     problems = []
+    w = _window(pdir, problems)
+    fblock = _film_block(w)
+    is_cue = bool(_film_dir(pdir))
+    can = dict(add=has_ffmpeg(), analyse=has_ffmpeg() and (bool(w and w['video']) or (bool(src) and not is_cue)))
     if not has_ffmpeg():
         problems.append('ffmpeg is not installed: the picture cannot be read or played (install ffmpeg and reopen)')
     if not probe:
-        problems.append('no picture has been probed in this project yet: run scripts/video_score.py --video <file> '
-                        '--project <this project> first')
+        if w and w['video']:
+            problems.append(f'the film has a picture ({fblock["video"]}); this cue\'s part of it is not analysed yet')
+        elif is_cue:
+            problems.append('the film has no picture yet: add the video file')
+        else:
+            problems.append('this project has no picture yet: add a video file')
     elif not src:
         problems.append(f'the probed picture is gone from {probe.get("path")}')
+    stale = _stale(pdir, w, probe) if probe else False
+    if stale:
+        problems.append('the cue sheet or the film\'s picture changed since this cue was analysed: analyse it again')
     if not probe:
-        return dict(ok=False, problems=problems)
+        return dict(ok=False, problems=problems, can=can, film=fblock, stale=False)
 
     facts = probe.get('source') or {}
     fdir, film = _film_json(pdir)
@@ -191,6 +237,9 @@ def picture(pid):
     except ValueError as exc:
         problems.append(f'film.json timecode_start: {exc}; counting from 00:00:00:00')
         start, start_frame = '00:00:00:00', 0
+    if w and w['in_frame']:                 # a cue's first frame is the film's frame in_frame
+        start_frame += w['in_frame']
+        start = frames_to_tc(start_frame, fps, drop and is_drop_rate(fps))
     ctx = {}
     for name in sorted(os.listdir(os.path.join(pdir, 'analysis'))) if os.path.isdir(os.path.join(pdir, 'analysis')) else []:
         if name.startswith('reel_') and name.endswith('_context.json'):
@@ -203,6 +252,10 @@ def picture(pid):
     except Exception:
         scdet_t = None
     accepted = _load_json(_cutlist_path(pdir), None)
+    if w and isinstance(accepted, dict) and accepted.get('cuts'):      # reel time -> this cue's time, its window only
+        length = float(facts.get('duration_s') or 0.0)
+        accepted = dict(accepted, cuts=[round(float(c) - w['in_s'], 4) for c in accepted['cuts']
+                                        if w['in_s'] <= float(c) < w['in_s'] + length])
     pic = _pic_dir(pdir)
     strip = _load_json(os.path.join(pic, 'filmstrip.json'), None)
     guide = _load_json(os.path.join(pic, 'guide_env.json'), None)
@@ -225,6 +278,7 @@ def picture(pid):
         hits=_hits(pdir, vblock),
         gate=[dict(level=r.get('level'), check=r.get('check'), detail=r.get('detail')) for r in rows.get('rows') or []],
         prepared=dict(proxy=os.path.isfile(os.path.join(pic, 'proxy.mp4')), filmstrip=strip, guide=guide),
+        can=can, film=fblock, stale=stale,
     )
 
 
@@ -364,14 +418,68 @@ def save_cuts(pid, body):
     from common import load_json_strict
     data = load_json_strict(path, {}) or {}
     today = datetime.date.today().isoformat()
-    data.update(source=source_path(pdir), fps=float((probe.get('source') or {}).get('fps') or data.get('fps') or 25.0),
-                cuts=sorted(round(float(c), 4) for c in cuts))
+    w = _window(pdir)
+    cuts = sorted(round(float(c), 4) for c in cuts)
+    if w:       # the film's cut list is in reel time: this cue replaces the cuts inside its own window only
+        length = float((probe.get('source') or {}).get('duration_s') or 0.0)
+        lo, hi = w['in_s'], w['in_s'] + length
+        keep = [float(c) for c in data.get('cuts') or [] if not lo <= float(c) < hi]
+        cuts = sorted(round(c, 4) for c in keep + [lo + c for c in cuts if c < length])
+    data.update(source=(w['video'] if w else None) or source_path(pdir),
+                fps=float((probe.get('source') or {}).get('fps') or data.get('fps') or 25.0), cuts=cuts)
     if body.get('threshold') is not None:
         data['threshold'] = float(body['threshold'])
     prov = dict(data.get('provenance') or {})
-    prov['cuts'] = f'accepted in the mixer cut review on {today}, from the scdet candidates in reports/video_probe.json'
+    prov['cuts'] = (f'accepted in the mixer cut review on {today}, from the scdet candidates in reports/video_probe.json'
+                    + (f'; cue {w["cue"]} set the cuts from {w["in_s"]:.3f} s, in reel time' if w else ''))
     if body.get('threshold') is not None:
         prov['threshold'] = f'scdet score the review accepted from, set in the mixer on {today}'
     data['provenance'] = prov
     _write_json(path, data)
     return dict(ok=True, path=os.path.relpath(path, pdir), cuts=len(data['cuts']))
+
+
+# ------------------------------------------------------------------------------------------------ adding a picture
+def analyse(pid, video=None):
+    """Read the picture (video_score.py --analyse-only) as a job, then remake the proxy, strip and guide."""
+    import jobs
+    pdir = project_dir(pid)
+    if not has_ffmpeg():
+        raise ValueError('ffmpeg is not installed: the picture cannot be read')
+    w = _window(pdir)
+    if _film_dir(pdir):
+        if w is None:
+            film_layout.cue_window(pdir)          # raises the cue sheet's own message
+        if not w['video'] and not video:
+            raise ValueError('the film has no picture yet: add the video file first')
+    elif not video:
+        video = source_path(pdir)
+        if not video:
+            raise ValueError('this project has no picture yet: add a video file first')
+
+    def after():
+        with project_lock(pdir):
+            prepare(pid, dict(force=True))
+    return dict(jobs.start_picture(pid, video, after), log=[])
+
+
+def add_video(pid, body):
+    """A video file on this computer becomes the picture: the film's (film.json) for a cue, the project's otherwise."""
+    pdir = project_dir(pid)
+    path = str((body or {}).get('path') or '').strip().strip('"')
+    if not path:
+        raise ValueError('give the path of the video file')
+    src = os.path.abspath(os.path.expanduser(path))
+    if not os.path.isfile(src):
+        raise ValueError(f'no file at {src}')
+    if not has_ffmpeg():
+        raise ValueError('ffmpeg is not installed: the picture cannot be read')
+    fdir = _film_dir(pdir)
+    notes = []
+    if fdir:
+        _film, notes = film_layout.attach_video(fdir, src)
+        job = analyse(pid)
+    else:
+        film_layout.probe_facts(src)               # refuses a file with no picture before a job starts
+        job = analyse(pid, src)
+    return dict(job, notes=notes)

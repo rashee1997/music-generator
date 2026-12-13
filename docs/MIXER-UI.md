@@ -58,11 +58,15 @@ Main area:
 
 ## Film workspace
 
-For a cue scored against picture (`scripts/video_score.py --video <file> --project <cue>`). Choose **Film** in the Layout menu (Alt+5).
+For a cue scored against picture. Press **Film** in the top bar (or Film in the Layout menu, Alt+5; press Film again to go back to Mix).
+
+- **A film** — ⋯ → **New film…** makes a film folder next to your projects (`setup_project.py --new-film`: `film.json`, `spotting/` with the cut list, cue sheet and notes, `deliver/`, and one music project per cue under `cues/<id>/`) and opens its first cue. The project list shows a film's cues together under **Film: <title>**. Opening a film folder by path (⋯ → Open folder) opens its cues the same way.
+- **Adding the picture** — with no picture yet, the Picture panel asks for the video file's path on this computer: **Add video** records it once as the film's picture (`film.json` `video`, relative when it sits inside the film folder, with its length, its own frame rate and its start timecode tag), then runs the analysis as a job (`video_score.py --analyse-only`: probe, speech, context, hits; no score is written and nothing renders) and prepares the playback copy. In a project that is not a film, the file becomes that project's picture. **Video…** in the panel head changes it later.
+- **A cue's window** — each cue scores only its own part of the film, `[in_s, out_s)` in reel time from `spotting/cuesheet.json`: it is cut frame-exact into the cue's `analysis/window.mov`, so the cue's probe, hits, timecode and lanes start at the cue's own zero and `deliver/reel.py` places its master back at `in_s`. An `out_s` left empty means "to the end of the picture" (a fresh film scores the whole picture, as before). The cue's `reel` and its `no_music` windows (`[[a, b], ...]`, reel time) come from the same entry. When the cue sheet moves a cue, the panel says the analysis is out of date and **Analyse again** redoes it. The panel head shows the film, the cue, its reel and its window.
 
 - **Picture** (top) — the cue's picture, played from a low-res all-intra proxy that **Prepare picture** makes once with ffmpeg into `analysis/picture/`. The audio is the clock: the picture follows it (rate nudged up to 2% within a frame, seeked past a frame). Paused, the frame on screen is an exact still cut from the original. Timecode counts from `film.json` `timecode_start` (or the file's own timecode tag); 29.97 and 59.94 use drop-frame when the start timecode has `;`. **offset** moves the picture on the timeline in frames (kept per project in the browser). `,` and `.` step one frame. **Sync check** flashes every kept cut; **Streamers** draws a 2 s streamer and a punch for each hit. The video.* gate rows are listed under the picture.
 - **Picture tab** (bottom panel) — the film's lanes on the timeline's time axis: timecode ruler, filmstrip, cuts, scenes and no-music windows, motion, speech with the guide sound's level, hits with their class window (a hit drawn red sits outside its window).
-- **Cut review** (Picture tab toolbar) — the scdet candidates from the probe, a score slider for sensitivity, keep or drop, a one-frame nudge, a cut at the playhead, before and after stills of the selected cut, then **Save cut list**, which writes `spotting/cutlist.json` (the film's, for a cue under `cues/`) with provenance. The probe's own candidate list is not changed.
+- **Cut review** (Picture tab toolbar) — the scdet candidates from the probe, a score slider for sensitivity, keep or drop, a one-frame nudge, a cut at the playhead, before and after stills of the selected cut, then **Save cut list**, which writes `spotting/cutlist.json` (the film's, for a cue under `cues/`) with provenance. A cue's cuts are stored in reel time and replace only the cuts inside its own window. The probe's own candidate list is not changed.
 - Needs ffmpeg and ffprobe on the PATH.
 
 Menu (⋯):
@@ -101,7 +105,8 @@ Key endpoints:
 - `GET /api/fx-library` — effect library + shipped chain presets.
 - `POST /api/project/<id>/upload?name=&role=&start=&source=&licence=` — add a recorded part (raw audio body).
 - `GET /api/project/<p>/design/catalog` — what an instrument design can be made of.
-- `GET /api/project/<p>/picture` — the Film workspace's picture facts; `POST .../picture/prepare` makes the proxy, filmstrip and guide envelope; `GET .../picture/proxy.mp4` (Range requests served), `.../picture/filmstrip.jpg`, `.../picture/frame?n=` (an exact still); `POST .../picture/cuts {cuts, threshold?}` writes the reviewed cut list.
+- `GET /api/project/<p>/picture` — the Film workspace's picture facts; `POST .../picture/prepare` makes the proxy, filmstrip and guide envelope; `GET .../picture/proxy.mp4` (Range requests served), `.../picture/filmstrip.jpg`, `.../picture/frame?n=` (an exact still); `POST .../picture/cuts {cuts, threshold?}` writes the reviewed cut list; `POST .../picture/add {path}` makes a video file the picture and starts the analysis job, `POST .../picture/analyse` reruns it (both answer 202 with the job, followed at `GET /api/jobs/<id>`).
+- `POST /api/films/new {name, title, fps, cues}` — a new film (`setup_project.py --new-film`), opened as its cues.
 
 ## Notes
 

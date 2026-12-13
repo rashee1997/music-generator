@@ -7,10 +7,13 @@ in a URL:
   * opened folders: `--open <dir>` on the command line, or POST /api/open {path} from the page;
   * recent: every folder opened before, kept in the state file (~/.config/music-generator/mixer_ui.json, or
     $MIXER_UI_STATE), so a project outside the repository is listed again next time.
+A film (scripts/setup_project.py --new-film) is not a project itself: wherever a film folder is found, its cues
+(<film>/cues/<id>, each a project) are listed, and each entry says which film it belongs to.
 """
 import hashlib
 import os
 
+import film_layout
 from common import ROOT, _load_json, _write_json
 
 SCAN_ROOTS = []
@@ -54,7 +57,10 @@ def _candidates():
 
     def add(d, source):
         d = os.path.abspath(os.path.expanduser(d))
-        if d not in seen and is_project(d):
+        if film_layout.is_film(d):
+            for cue in film_layout.cue_dirs(d):
+                add(cue, source)
+        elif d not in seen and is_project(d):
             seen.add(d)
             out.append((d, source))
 
@@ -64,8 +70,9 @@ def _candidates():
         add(d, 'recent')
     for root in SCAN_ROOTS + st['roots']:
         root = os.path.abspath(os.path.expanduser(root))
-        if is_project(root):
+        if is_project(root) or film_layout.is_film(root):
             add(root, 'scan')
+            continue
         try:
             children = sorted(os.listdir(root))
         except OSError:
@@ -104,14 +111,22 @@ def _entry(d, source):
         has_stems = False
     pid = project_id(d)
     REGISTRY[pid] = d
+    fdir = film_layout.film_dir_of(d)
+    film = None
+    if fdir:
+        fj = film_layout.load_film(fdir)
+        film = dict(path=fdir, title=fj.get('title') or os.path.basename(fdir), cue=os.path.basename(d),
+                    has_video=bool(film_layout.film_video(fdir, fj)))
     return dict(id=pid, name=os.path.basename(d), path=d, source=source, title=title, tracks=tracks,
                 in_skill=d.startswith(ROOT + os.sep), has_stems=has_stems,
-                has_telemetry=os.path.exists(os.path.join(stems, 'telemetry.json')))
+                has_telemetry=os.path.exists(os.path.join(stems, 'telemetry.json')), film=film)
 
 
 def opened_id():
     for d in OPENED:
         d = os.path.abspath(os.path.expanduser(d))
+        if film_layout.is_film(d):
+            d = next((c for c in film_layout.cue_dirs(d) if is_project(c)), d)
         if is_project(d):
             return project_id(d)
     return None
@@ -129,6 +144,16 @@ def open_path(path):
     if not os.path.isdir(d):
         raise KeyError(f'{d}: no such folder')
     st = _load_state()
+    if film_layout.is_film(d):              # a film: remembered as one folder, listed as its cues
+        st['recent'] = [d] + [p for p in st['recent'] if os.path.abspath(p) != d][:29]
+        _save_state(st)
+        if d not in OPENED:
+            OPENED.insert(0, d)
+        cues = [_entry(c, 'opened') for c in film_layout.cue_dirs(d) if is_project(c)]
+        if not cues:
+            raise KeyError(f'{d}: a film with no cue projects under cues/')
+        return dict(kind='film', film=dict(path=d, title=film_layout.load_film(d).get('title')), projects=cues,
+                    project=cues[0])
     if is_project(d):
         st['recent'] = [d] + [p for p in st['recent'] if os.path.abspath(p) != d][:29]
         _save_state(st)
@@ -145,12 +170,15 @@ def open_path(path):
 
 
 def forget(pid):
+    """Drop a project from the recent list; for a film cue, the film (its cues are listed through it)."""
     d = project_dir(pid)
+    drop = {d, film_layout.film_dir_of(d)} - {None}
     st = _load_state()
-    st['recent'] = [p for p in st['recent'] if os.path.abspath(p) != d]
+    st['recent'] = [p for p in st['recent'] if os.path.abspath(p) not in drop]
     _save_state(st)
-    if d in OPENED:
-        OPENED.remove(d)
+    for x in drop:
+        if x in OPENED:
+            OPENED.remove(x)
     return dict(ok=True)
 
 

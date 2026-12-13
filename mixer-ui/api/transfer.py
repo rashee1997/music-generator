@@ -1,6 +1,7 @@
 """transfer.py - what goes in and out of a project: a new project, MIDI in, MIDI / stems / mixes out.
 
   new_project {name, title}          scripts/setup_project.py --new-project under the first scan root, then opened
+  new_film {name, title, fps, cues}  scripts/setup_project.py --new-film the same way; the film's cues are opened
   midi_inspect(raw .mid)             its tracks (name, GM program, drums, notes, range) with GigaMIDI's expressive
                                      detectors per track (scripts/expressive_metrics.py), its tempo and bar; the file is
                                      kept under <project>/midi/imported/ so apply can read it again
@@ -52,6 +53,41 @@ def new_project(body):
     if r.returncode != 0 or not is_project(pdir):
         raise ValueError('setup_project failed: ' + (r.stderr or r.stdout)[-600:])
     return dict(ok=True, path=pdir, name=name, title=title)
+
+
+FPS_CHOICES = (23.976, 24.0, 25.0, 29.97, 30.0, 48.0, 50.0, 59.94, 60.0)
+
+
+def new_film(body):
+    """A film folder (film.json, spotting/, analysis/, deliver/, cues/<id>/) next to the other projects."""
+    import subprocess
+    import sys
+    from common import ROOT, SCRIPTS
+    name = _clean_name(body.get('name'), 'film')
+    title = str(body.get('title') or name.replace('_', ' ').title()).strip()[:80]
+    try:
+        fps = float(body.get('fps') or 25.0)
+    except (TypeError, ValueError):
+        raise ValueError('fps must be a number') from None
+    if not any(abs(fps - f) < 1e-3 for f in FPS_CHOICES):
+        raise ValueError(f'fps {fps:g} is not a picture rate the timecode knows ({", ".join(f"{f:g}" for f in FPS_CHOICES)})')
+    raw = body.get('cues') or ''
+    cues = [c.strip() for c in (raw if isinstance(raw, list) else str(raw).split(',')) if str(c).strip()]
+    bad = [c for c in cues if not re.match(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$', c)]
+    if bad:
+        raise ValueError(f'cue ids are letters, digits, - and _ (got {", ".join(bad)})')
+    if len(set(cues)) != len(cues):
+        raise ValueError('a cue id is listed twice')
+    root = SCAN_ROOTS[0] if SCAN_ROOTS else os.path.join(ROOT, 'projects')
+    fdir = os.path.join(root, name)
+    if os.path.exists(fdir):
+        raise ValueError(f'a folder called {name} exists in {root}')
+    cmd = [sys.executable, os.path.join(SCRIPTS, 'setup_project.py'), '--new-film', fdir, '--title', title,
+           '--fps', f'{fps:g}'] + (['--cues', ','.join(cues)] if cues else [])
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=180, cwd=ROOT)
+    if r.returncode != 0 or not os.path.isfile(os.path.join(fdir, 'film.json')):
+        raise ValueError('setup_project failed: ' + (r.stderr or r.stdout)[-600:])
+    return dict(ok=True, path=fdir, name=name, title=title)
 
 
 # ------------------------------------------------------------------------------------------------ MIDI in

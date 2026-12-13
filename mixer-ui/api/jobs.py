@@ -12,7 +12,7 @@ from projects import pick_score, project_dir
 JOBS = {}
 
 
-def _run_job(job_id, cmd, cwd, after=None):
+def _run_job(job_id, cmd, cwd, after=None, label=('computing stem telemetry', 'telemetry written', 'telemetry failed')):
     job = JOBS[job_id]
     try:
         p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -23,12 +23,12 @@ def _run_job(job_id, cmd, cwd, after=None):
                 del job['log'][:1000]
         job['returncode'] = p.wait()
         if job['returncode'] == 0 and after:
-            job['log'].append('[ui] computing stem telemetry ...')
+            job['log'].append(f'[ui] {label[0]} ...')
             try:
                 after()
-                job['log'].append('[ui] telemetry written')
+                job['log'].append(f'[ui] {label[1]}')
             except Exception as exc:
-                job['log'].append(f'[ui] telemetry failed: {exc}')
+                job['log'].append(f'[ui] {label[2]}: {exc}')
         job['state'] = 'done' if job['returncode'] == 0 else 'failed'
     except Exception as exc:
         job['log'].append(f'[ui] could not start: {exc}')
@@ -69,6 +69,22 @@ def start_render(pid, payload):
             import stem_telemetry
             stem_telemetry.build(pdir)
     threading.Thread(target=_run_job, args=(job_id, cmd, ROOT, telemetry), daemon=True).start()
+    return JOBS[job_id]
+
+
+def start_picture(pid, video=None, after=None):
+    """scripts/video_score.py --analyse-only on the project: the picture, speech, context and hits, no render.
+    A film cue needs no `video` (the film's picture, its own window); any other project is given one."""
+    pdir = project_dir(pid)
+    cmd = [sys.executable, os.path.join(SCRIPTS, 'video_score.py'), '--project', pdir, '--analyse-only']
+    if video:
+        cmd += ['--video', video]
+    job_id = uuid.uuid4().hex[:10]
+    JOBS[job_id] = dict(id=job_id, project=os.path.basename(pdir), path=pdir, cmd=cmd, kind='picture',
+                        state='running', returncode=None, log=[], started=time.time())
+    threading.Thread(target=_run_job, args=(job_id, cmd, ROOT, after,
+                                            ('preparing the picture', 'picture ready', 'preparing the picture failed')),
+                     daemon=True).start()
     return JOBS[job_id]
 
 

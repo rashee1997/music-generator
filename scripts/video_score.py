@@ -9,7 +9,15 @@
 """video_score.py - score a picture end to end: probe, context, direct, render, program, certify, mux.
 
     python3 scripts/video_score.py --video clips/source.mp4 --project <project> --brief "calm documentary"
+    python3 scripts/video_score.py --project <film>/cues/<id>            # a film cue: the film's picture, its window
+    python3 scripts/video_score.py --project <film>/cues/<id> --analyse-only
     python3 scripts/video_score.py --selftest
+
+A film cue (scripts/setup_project.py --new-film) needs no --video: the picture is the film's (film.json `video`),
+and the cue scores only its own window of it, [in_s, out_s) from spotting/cuesheet.json, cut frame-exact by
+`scripts/film_layout.py`; its reel and its no-music windows come from the same entry. A --video given for a cue
+becomes the film's picture. `--analyse-only` stops after the direction sheet: the picture, the speech, the
+context and the hits, without writing a score or rendering, so the mixer's Film workspace can show them.
 
 The picture is read at three timescales (`video-mixer/context.py`), the direction comes from
 the film presets, and the music is rendered by the normal engine unchanged. The picture rows
@@ -45,6 +53,7 @@ import video_direction    # noqa: E402
 import video_program_mix  # noqa: E402
 import video_mux          # noqa: E402
 import context as context_mod        # noqa: E402
+import film_layout                   # noqa: E402
 from analysis import speech as speech_mod   # noqa: E402
 from gate import pass_rows as gate_pass_rows   # noqa: E402
 
@@ -116,9 +125,36 @@ def cue_config(preset='default', project=None):
     return film
 
 
-def run(video, project, title=None, brief='', preset='default', profile=None, out=None, verbose=True, silence=None):
-    """The whole job. Returns (report dict, exit code)."""
+def resolve_picture(project, video=None, verbose=True):
+    """(the picture file to score, the cue's window or None).
+
+    A project that is not a film cue scores the --video it is given. A film cue scores the film's picture, cut to
+    its window; a --video given for a cue is recorded as the film's picture first.
+    """
+    window = film_layout.cue_window(project)
+    if window is None:
+        if not video:
+            raise ValueError('--video is required for a project that is not a cue of a film')
+        return os.path.abspath(video), None
+    if video and os.path.abspath(video) != window['video']:
+        _film, notes = film_layout.attach_video(window['film_dir'], video)
+        for n in notes:
+            if verbose:
+                print(f'  film: {n}')
+        window = film_layout.cue_window(project)
+    if not window['video']:
+        raise ValueError(f'the film {window["film_dir"]} has no picture yet: pass --video <file> once '
+                         '(or add it in the mixer\'s Film workspace)')
+    return film_layout.window_clip(window, os.path.join(project, 'analysis'), verbose=verbose), window
+
+
+def run(video, project, title=None, brief='', preset='default', profile=None, out=None, verbose=True, silence=None,
+        analyse_only=False):
+    """The whole job, or with analyse_only everything up to the direction sheet. Returns a dict."""
     project = os.path.abspath(project)
+    video, window = resolve_picture(project, video, verbose)
+    if window:
+        silence = list(silence or []) + list(window['no_music'])
     cfg = cue_config(preset, project)
     analysis, mapping, hits_cfg = cfg['analysis'], cfg['mapping'], cfg['hits']
     dialogue_cfg, delivery = cfg['dialogue'], cfg['delivery']
@@ -127,7 +163,7 @@ def run(video, project, title=None, brief='', preset='default', profile=None, ou
     ensure_preset(project, 'spaces', one['staging']['space'])
     ensure_preset(project, 'mix', one['mix_preset'])
     presets.add_project(project)
-    name = title or os.path.splitext(os.path.basename(video))[0]
+    name = title or (window['cue'] if window else os.path.splitext(os.path.basename(video))[0])
     s = slug(name)
     reports = os.path.join(project, 'reports')
     out_dir = os.path.join(project, 'out')
@@ -138,6 +174,13 @@ def run(video, project, title=None, brief='', preset='default', profile=None, ou
     if verbose:
         print('=' * 78)
         print(f'  VIDEO SCORE: {name}')
+        if window:
+            end = f"{window['out_s']:.3f}" if window['out_s'] is not None else 'end'
+            print(f"  cue {window['cue']} of {window['film'].get('title') or 'the film'}, reel {window['reel']}, "
+                  f"{window['in_s']:.3f} - {end} s{' (the whole picture)' if window['whole'] else ''}")
+            if window['off_frame']:
+                print(f"  note: in_s {window['sheet_in_s']} in the cue sheet falls between frames; the cue starts on frame "
+                      f"{window['in_frame']} ({window['in_s']:.4f} s). Write that in the cue sheet so the reel places it there.")
         print('=' * 78)
 
     # the probe reads `probe` (analysis.json) and `direction_map.energy_curve_bins` (mapping.json); a film
@@ -147,7 +190,7 @@ def run(video, project, title=None, brief='', preset='default', profile=None, ou
     with open(probe_path, 'w', encoding='utf-8') as fh:
         json.dump(probe_rep, fh, indent=2)
 
-    reel_id = 1
+    reel_id = int(window['reel']) if window else 1
     dialogue_wav = (extract_dialogue(video, os.path.join(out_dir, 'dialogue.wav'))
                     if probe_rep['source']['has_audio'] else None)
 
@@ -173,8 +216,18 @@ def run(video, project, title=None, brief='', preset='default', profile=None, ou
         json.dump(ctx, fh, indent=2)
 
     sheet = video_direction.direction_sheet(probe_rep, one, brief, title=name, context=ctx, film=cfg)
+    if window:          # the cue's own zero is the film's in_s: say where it sits in reel time
+        length = float(probe_rep['source']['duration_s'])
+        sheet['video'].update(in_s=round(window['in_s'], 3), out_s=round(window['in_s'] + length, 3),
+                              film=dict(cue=window['cue'], reel=reel_id, picture=window['video'],
+                                        film_dir=window['film_dir']))
     sheet_path = os.path.join(project, 'direction', 'direction_sheet.json')
     video_direction.write_direction(sheet, sheet_path)
+    if analyse_only:
+        if verbose:
+            print(f"  analysed: {len(sheet['hits_at'])} hits -> {os.path.relpath(sheet_path, project)} (no score, no render)")
+        return dict(report=dict(status='ANALYSED'), video={}, rows=[], out=None, direction=sheet_path,
+                    probe=probe_path, window=window)
     score = video_direction.score_from_sheet(sheet, one, probe_rep, context=ctx, mapping=mapping, film=cfg)
     score['piece_type'] = score.get('piece_type') or 'video_dialogue'
     score_path = os.path.join(project, 'scores', f'{s}_score.json')
@@ -277,19 +330,27 @@ def main():
     ap.add_argument('--out', default=None)
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--silence', default=None, help='spotting no-music windows in seconds, e.g. 4.0-6.5,12-14')
+    ap.add_argument('--analyse-only', action='store_true',
+                    help='probe, speech, context and direction sheet only: no score is written and nothing renders')
     ap.add_argument('--quiet', action='store_true')
     a = ap.parse_args()
     if a.selftest:
         import video_selftest
         sys.exit(0 if video_selftest.run() else 1)
-    if not a.video or not a.project:
-        ap.error('--video and --project are required (or use --selftest)')
+    if not a.project:
+        ap.error('--project is required (or use --selftest)')
     import cli_util
-    cli_util.require_file(a.video, 'video file')
     cli_util.require_dir(a.project, 'project folder')
-    res = run(a.video, a.project, a.title, a.brief, a.preset, a.profile, a.out, verbose=not a.quiet,
-              silence=parse_silence(a.silence))
-    sys.exit(0 if res['report'].get('status') == 'PASSED' else 1)
+    if a.video:
+        cli_util.require_file(a.video, 'video file')
+    elif film_layout.film_dir_of(a.project) is None:
+        ap.error('--video is required for a project that is not a cue of a film')
+    try:
+        res = run(a.video, a.project, a.title, a.brief, a.preset, a.profile, a.out, verbose=not a.quiet,
+                  silence=parse_silence(a.silence), analyse_only=a.analyse_only)
+    except ValueError as exc:
+        sys.exit(f'video_score: {exc}')
+    sys.exit(0 if res['report'].get('status') in ('PASSED', 'ANALYSED') else 1)
 
 
 if __name__ == '__main__':

@@ -33,6 +33,7 @@
   </select>
   <span class="sep"></span>
   <details class="menu" id="layoutmenu"><summary>Mix ▾</summary><div class="menubody lm"></div></details>
+  <button id="filmbtn" title="Film workspace: the picture, its cuts and hits, synced to the mix (Alt+5). Add the video there.">Film</button>
   <details class="menu" id="designmenu"><summary title="Full-screen designers: a room, an ambience, an instrument">Design ▾</summary><div class="menubody lm"></div></details>
   <span class="grow"></span>
   <button id="undo" title="Undo (Ctrl+Z)">↶</button>
@@ -49,6 +50,7 @@
         <input id="openpath" placeholder="Open folder… e.g. ~/work/my_cue" spellcheck="false"><button>Open</button>
       </form>
       <button id="newproject" title="Scaffold a new project next to the others and open it">＋ New project…</button>
+      <button id="newfilm" title="Scaffold a film (film.json, spotting, one music project per cue) next to the others and open its first cue">＋ New film…</button>
       <button id="addaudio" title="Add a recorded part (WAV, FLAC, OGG, AIFF): or drop the file on the timeline">＋ Add a recorded part…</button>
       <input id="audiofile" type="file" accept="audio/*,.wav,.flac,.ogg,.aif,.aiff" hidden>
       <button id="importmidi" title="Bring the tracks of a MIDI file in as parts (or replace a part's notes): or drop the .mid on the timeline">＋ Import MIDI…</button>

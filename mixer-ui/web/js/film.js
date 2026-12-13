@@ -4,6 +4,8 @@
 // Paused, the frame on screen is replaced by an exact still cut from the original (the proxy is for playback only).
 // Picture time = timeline time - offset; the offset is per project, in frames, kept in localStorage.
 // The video element is always muted: the film's own sound is a guide, heard through the mixer, never through here.
+// With no picture yet (or a cue moved in the cue sheet) the panel offers the way in: a video file's path, then the
+// analysis job (video_score.py --analyse-only, then the proxy), followed here until it ends.
 import { h } from './strip.js';
 import { framesToTc, frameAt, tcAt } from './timecode.js';
 
@@ -31,13 +33,21 @@ export function createFilm(host, api, cb) {
   strBtn.classList.add('on');
   const gate = h('details', { class: 'film-gate' }, h('summary', {}, 'Picture checks'), h('div', {}));
   const msg = h('div', { class: 'note film-msg' }, 'Open a film cue to see its picture.');
+  const cueEl = h('span', { class: 'sub film-cue', title: 'This cue\'s window of the film, from the cue sheet (reel time)' });
+  const pathIn = h('input', { class: 'film-path', spellcheck: 'false', placeholder: 'Video file on this computer, e.g. D:\\film\\reel1.mov',
+    onkeydown: (e) => { if (e.key === 'Enter') addVideo(); } });
+  const addBtn = btn('Add video', 'Use this file as the picture (the film\'s, for a cue), then analyse it', addVideo);
+  const anaBtn = btn('Analyse picture', 'Read the picture: cuts, motion, speech, hits, then make the playback copy', analyse);
+  const addBar = h('div', { class: 'film-add' }, pathIn, addBtn, anaBtn);
+  const vidBtn = btn('Video…', 'Add or change the picture', () => { addBar.hidden = !addBar.hidden; if (!addBar.hidden) pathIn.focus(); });
+  let busy = false;
   host.replaceChildren(
-    h('div', { class: 'panelhead' }, 'Picture', tcEl, frEl,
+    h('div', { class: 'panelhead' }, 'Picture', cueEl, tcEl, frEl,
       btn('◀', 'Back one frame (,)', () => step(-1)), btn('▶', 'Forward one frame (.)', () => step(1)),
       h('label', { class: 'sub', title: offIn.title }, 'offset ', offIn, ' fr'),
-      flashBtn, strBtn, prepBtn, h('span', { class: 'grow' }),
+      flashBtn, strBtn, prepBtn, vidBtn, h('span', { class: 'grow' }),
       btn('⛶', 'Picture fullscreen', () => (document.fullscreenElement ? document.exitFullscreen() : screen.requestFullscreen?.()))),
-    msg, screen, gate);
+    msg, addBar, screen, gate);
 
   // the frame the video element is presenting, from requestVideoFrameCallback where the browser has it
   const onFrame = (_now, meta) => { media = { t: meta.mediaTime, at: performance.now() }; video.requestVideoFrameCallback(onFrame); };
@@ -54,13 +64,22 @@ export function createFilm(host, api, cb) {
     render(); cb.onPicture && cb.onPicture(pic);
   }
   function render() {
-    const has = !!(pic && pic.source);
+    const has = !!(pic && pic.source), can = (pic && pic.can) || {}, f = pic && pic.film;
     screen.hidden = !(has && pic.prepared && pic.prepared.proxy);
     prepBtn.hidden = !has || !pic.ok || (pic.prepared && pic.prepared.proxy);
-    msg.hidden = !!(has && pic.ok && pic.prepared && pic.prepared.proxy);
-    msg.textContent = !pic ? 'Open a film cue to see its picture.'
-      : (pic.problems || []).length ? pic.problems.join(' · ')
-        : 'This picture has not been prepared for playback yet: Prepare picture makes a seekable copy (once).';
+    if (!busy) {
+      msg.hidden = !!(has && pic.ok && pic.prepared && pic.prepared.proxy && !pic.stale);
+      msg.textContent = !pic ? 'Open a project to see its picture.'
+        : (pic.problems || []).length ? pic.problems.join(' · ')
+          : 'This picture has not been prepared for playback yet: Prepare picture makes a seekable copy (once).';
+    }
+    cueEl.textContent = f ? `${f.title || f.folder} · cue ${f.cue} · reel ${f.reel} · ${f.whole ? 'whole picture'
+      : `${f.in_s.toFixed(3)}–${f.out_s == null ? 'end' : f.out_s.toFixed(3)} s`}` : '';
+    vidBtn.hidden = !pid || !can.add;
+    anaBtn.hidden = !can.analyse;
+    anaBtn.textContent = pic && pic.stale ? 'Analyse again' : 'Analyse picture';
+    addBar.hidden = !pid || !(can.add || can.analyse) || (has && !pic.stale);
+    addBtn.disabled = anaBtn.disabled = pathIn.disabled = busy;
     const rows = (pic && pic.gate || []).filter((r) => String(r.check || '').startsWith('video'));
     gate.hidden = !rows.length;
     gate.querySelector('summary').textContent = `Picture checks (${rows.filter((r) => r.level !== 'PASS').length} to look at)`;
@@ -72,6 +91,36 @@ export function createFilm(host, api, cb) {
     try { await api.preparePicture(pid); await load(pid); } catch (e) { cb.toast && cb.toast(e.message, true); }
     prepBtn.disabled = false; prepBtn.textContent = 'Prepare picture';
   }
+  // the analysis runs as a job on the server; its last log line is the progress, its end reloads the picture
+  async function follow(start) {
+    if (busy) return;
+    busy = true; render();
+    msg.hidden = false; msg.textContent = 'Starting…';
+    const id = pid;
+    try {
+      let j = await start();
+      for (const n of j.notes || []) cb.toast && cb.toast(n);
+      while (j.state === 'running') {
+        await new Promise((r) => setTimeout(r, 1000));
+        try { j = await api.job(j.id); } catch { continue; }
+        const last = (j.log || []).filter((l) => l.trim()).slice(-1)[0];
+        if (last && pid === id) msg.textContent = last.trim();
+      }
+      if (j.state !== 'done') throw new Error(((j.log || []).filter((l) => l.trim()).slice(-3).join(' · ')) || 'the analysis failed');
+      busy = false;
+      if (pid === id) { await load(id); cb.onPictureChanged && cb.onPictureChanged(id); }
+    } catch (e) {
+      busy = false; render(); msg.hidden = false; msg.textContent = e.message;
+      cb.toast && cb.toast(e.message, true);
+    }
+    busy = false; render();
+  }
+  function addVideo() {
+    const path = pathIn.value.trim();
+    if (!path) { pathIn.focus(); return; }
+    follow(() => api.addVideo(pid, path));
+  }
+  function analyse() { follow(() => api.analysePicture(pid)); }
   function setOffset(frames) {
     off = frames / fps; offIn.value = frames;
     if (pid) localStorage.setItem(`film.off.${pid}`, String(frames));
