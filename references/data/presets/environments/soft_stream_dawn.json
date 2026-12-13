@@ -1,0 +1,76 @@
+{
+  "name": "soft_stream_dawn",
+  "description": "A soft, continuous dawn stream bed that blends into a rainforest atmosphere without reading as synthetic droplets: foam boils irregularly (fast turbulence), the wash surges with the rumble, the whole flow wanders slowly, bubbles are clustered, softened and pitch-rising, and the upper mids are dipped where a close wash turns hissy.",
+  "character": "Two water_flow beds (near 4 m, far 16 m) with fast_turbulence, foam_swell_couple and flow_variation so the water moves continuously at two time scales; bubbles at low level in bursts, never a uniform ping rain; upper_mid_db -3 dB near 2.8 kHz; foam_cutoff kept low (1.8-2.4 kHz) so there is no hiss wall above the birds. No impulse_cluster drips layer: at dawn a stream is heard as flow, not as drops. Starting values; tune gains to the piece.",
+  "sources": [
+    "forest_stream_atmosphere",
+    "stream_water_flow"
+  ],
+  "layers": [
+    {
+      "name": "stream_near",
+      "primitive": "water_flow",
+      "kind": "bed",
+      "swell_period_s": 7.0,
+      "low_cutoff_hz": 420.0,
+      "foam_cutoff_hz": 2400.0,
+      "hf_damp": 0.85,
+      "bubble_rate": 6.0,
+      "swell_turbulence": 0.8,
+      "foam_color": "pink",
+      "distance_m": 4.0,
+      "flow_variation": 0.6,
+      "fast_turbulence": 0.7,
+      "foam_swell_couple": 0.6,
+      "upper_mid_hz": 2800.0,
+      "upper_mid_db": -3.0,
+      "bubble_attack_ms": 3.0,
+      "bubble_rise": 0.8,
+      "bubble_level": 0.15,
+      "bubble_low_hz": 300.0,
+      "bubble_high_hz": 1200.0,
+      "bubble_cluster": 0.7,
+      "gain_db": -23.0,
+      "decorrelate": 0.6,
+      "spatial": {
+        "azimuth": 25,
+        "elevation": -5,
+        "distance": 4
+      }
+    },
+    {
+      "name": "stream_far",
+      "primitive": "water_flow",
+      "kind": "bed",
+      "swell_period_s": 11.0,
+      "low_cutoff_hz": 380.0,
+      "foam_cutoff_hz": 1800.0,
+      "hf_damp": 0.75,
+      "bubble_rate": 3.0,
+      "swell_turbulence": 0.85,
+      "foam_color": "pink",
+      "distance_m": 16.0,
+      "flow_variation": 0.5,
+      "fast_turbulence": 0.5,
+      "foam_swell_couple": 0.5,
+      "upper_mid_hz": 2800.0,
+      "upper_mid_db": -4.0,
+      "bubble_attack_ms": 3.0,
+      "bubble_rise": 0.8,
+      "bubble_level": 0.12,
+      "bubble_low_hz": 250.0,
+      "bubble_high_hz": 1000.0,
+      "bubble_cluster": 0.8,
+      "gain_db": -29.0,
+      "decorrelate": 0.7,
+      "spatial": {
+        "azimuth": -60,
+        "elevation": -5,
+        "distance": 16
+      }
+    }
+  ],
+  "blending": {
+    "high_pass_hz": 90
+  }
+}

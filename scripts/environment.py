@@ -323,13 +323,43 @@ def synth_stridulation_bed(sec, sr=SR, rng=None, low_hz=5200.0, high_hz=8500.0,
     return (band * pulse * macro_swell).astype(np.float32)
 
 
+def _peaking(x, fc_hz, db, q=0.9, sr=SR):
+    """One peaking biquad (RBJ cookbook) at fc_hz with gain `db` and quality q; db=0 is a no-op."""
+    if not db:
+        return x
+    a = 10.0 ** (float(db) / 40.0)
+    w0 = 2.0 * np.pi * float(fc_hz) / sr
+    alpha = np.sin(w0) / (2.0 * float(q))
+    b = np.array([1.0 + alpha * a, -2.0 * np.cos(w0), 1.0 - alpha * a])
+    aa = np.array([1.0 + alpha / a, -2.0 * np.cos(w0), 1.0 - alpha / a])
+    return signal.lfilter(b, aa, x).astype(np.float32)
+
+
 def synth_water_flow(sec, sr=SR, rng=None, swell_period_s=6.0, low_cutoff_hz=480.0, foam_cutoff_hz=3600.0,
-                     hf_damp=0.65, bubble_rate=10.0, swell_turbulence=0.7, foam_color='pink'):
+                     hf_damp=0.65, bubble_rate=10.0, swell_turbulence=0.7, foam_color='pink',
+                     distance_m=None, flow_variation=0.0, fast_turbulence=0.0, foam_swell_couple=0.0,
+                     swell_depth=0.3, upper_mid_hz=2800.0, upper_mid_db=0.0,
+                     bubble_attack_ms=0.0, bubble_rise=0.0, bubble_level=0.35,
+                     bubble_low_hz=350.0, bubble_high_hz=1600.0, bubble_cluster=0.0):
     """Surge rumble coupled with turbulent wash and Minnaert bubble resonances.
 
     Includes high-frequency damping (hf_damp) to eliminate white-noise hiss walls that mask
     hi-hats, shakers, and acoustic pick attacks. swell_turbulence: share of irregular gusts in the swell (0 = sine);
     foam_color 'pink' (-3 dB/oct, like real water wash) or 'white', at the same level either way.
+
+    Soft-flow shaping (all optional, 0/None keeps the plain behaviour):
+      fast_turbulence (0..1): irregular ~1.5 Hz-corner modulation of the foam only, so the wash boils
+        instead of holding a steady level; foam_swell_couple (0..1): share of the slow swell also
+        driving the foam, so rumble and wash surge together; flow_variation (0..1): slow wander of
+        the whole flow's level on a ~0.07 Hz tumour, so the stream never sits at one loudness.
+      upper_mid_db at upper_mid_hz: one peaking cut (typically -2..-5 dB near 2.5-3.5 kHz) where a
+        close synthetic wash reads as hissy/thin; distance_m: in-primitive distance darkening
+        (1-pole lowpass falling with metres), for a bed placed by ear rather than by the spatial layer.
+      bubbles: bubble_attack_ms softens the onset (raised-cosine rise instead of a sample step),
+        bubble_rise sweeps the pitch up as the bubble rings (a real Minnaert bubble rises a few
+        percent, exaggerated here only to kill the ping), bubble_level scales the layer,
+        bubble_low_hz/bubble_high_hz move its band, and bubble_cluster (0..1) gathers bubbles into
+        short bursts instead of a uniform Poisson rain, which is what reads as droplets.
     """
     rng = rng or np.random.default_rng(606)
     n = int(sec * sr)
@@ -347,25 +377,68 @@ def synth_water_flow(sec, sr=SR, rng=None, swell_period_s=6.0, low_cutoff_hz=480
         sos_damp = signal.butter(1, roll_hz, btype='lowpass', fs=sr, output='sos')
         foam = signal.sosfilt(sos_damp, foam).astype(np.float32)
         
-    swell = (0.7 + 0.3 * _slow_mod(n, sr, 1.0 / swell_period_s, swell_turbulence, rng)).astype(np.float32)
+    swell = ((1.0 - swell_depth) + swell_depth * _slow_mod(n, sr, 1.0 / swell_period_s, swell_turbulence, rng)).astype(np.float32)
+    if foam_swell_couple > 0:
+        # mean-normalised swell so coupling changes the motion, not the level
+        foam = (foam * ((1.0 - foam_swell_couple) + foam_swell_couple * swell / max(1e-9, float(swell.mean())))).astype(np.float32)
+    if fast_turbulence > 0:
+        z = np.clip(_turbulence(n, sr, rng, 1.5), -2.5, 2.5)
+        foam = (foam * np.clip(1.0 + float(fast_turbulence) * 0.35 * z, 0.25, 2.0)).astype(np.float32)
     base_flow = (rumble * swell * 0.65 + foam * 0.35).astype(np.float32)
+    if flow_variation > 0:
+        wander = _slow_mod(n, sr, 0.07, 0.85, rng)
+        base_flow = (base_flow * (1.0 - 0.5 * float(flow_variation) + float(flow_variation) * wander)).astype(np.float32)
+    if upper_mid_db:
+        base_flow = _peaking(base_flow, upper_mid_hz, upper_mid_db, sr=sr)
     
     # Fluid bubble resonant micro-transients (Minnaert resonant micro-bubbles)
-    if bubble_rate > 0:
+    if bubble_rate > 0 and bubble_level > 0:
         b_dur_ms = 22.0
         b_samps = max(20, int((b_dur_ms / 1000.0) * sr))
         n_bubbles = int(sec * bubble_rate) if n > b_samps + 1 else 0     # a < 22 ms spot has no room for a bubble
         bubble_layer = np.zeros(n, dtype=np.float32)
         dt = np.arange(b_samps) / sr
-        for _ in range(n_bubbles):
-            pos = int(rng.uniform(0, max(0, n - b_samps - 1)))
-            f_bub = float(rng.uniform(350.0, 1600.0))
+        att_n = int(float(bubble_attack_ms) / 1000.0 * sr)
+        if att_n > 0:
+            att_n = min(att_n, b_samps - 1)
+            rise = (0.5 - 0.5 * np.cos(np.pi * np.arange(att_n) / max(1, att_n))).astype(np.float32)
+        else:
+            rise = None
+        hi_pos = max(0, n - b_samps - 1)
+        if bubble_cluster > 0 and n_bubbles > 0:
+            # gather the same count into bursts: a uniform Poisson rain of pings is the synthetic tell
+            positions = []
+            n_clusters = max(1, int(round(n_bubbles * (1.0 - bubble_cluster) + n_bubbles * bubble_cluster / 3.0)))
+            per = max(1, n_bubbles // n_clusters)
+            for _ in range(n_clusters):
+                c = int(rng.uniform(0, hi_pos))
+                for _k in range(per):
+                    positions.append(int(np.clip(c + rng.uniform(0, 0.08) * sr, 0, hi_pos)))
+            while len(positions) < n_bubbles:
+                positions.append(int(rng.uniform(0, hi_pos)))
+        else:
+            positions = [int(rng.uniform(0, hi_pos)) for _ in range(n_bubbles)]
+        for pos in positions:
+            f_bub = float(rng.uniform(float(bubble_low_hz), float(bubble_high_hz)))
             decay_bub = float(rng.uniform(0.006, 0.018))
-            phase_bub = 2 * np.pi * f_bub * dt
+            if bubble_rise:
+                f_t = f_bub * (1.0 + float(bubble_rise) * 0.3 * (1.0 - np.exp(-dt / decay_bub)))
+                phase_bub = 2 * np.pi * np.cumsum(f_t) / sr
+            else:
+                phase_bub = 2 * np.pi * f_bub * dt
             click_bub = np.sin(phase_bub) * np.exp(-dt / decay_bub)
+            if rise is not None:
+                click_bub[:len(rise)] *= rise
             bubble_layer[pos:pos + b_samps] += click_bub * float(rng.uniform(0.05, 0.22))
-        base_flow += bubble_layer * 0.35
-        
+        base_flow += bubble_layer * float(bubble_level)
+
+    if distance_m is not None:
+        d = max(0.0, float(distance_m))
+        if d > 1.0:
+            fc = float(np.clip(16000.0 / (1.0 + 0.15 * d), 900.0, sr * 0.45))
+            sos_dist = signal.butter(1, fc, btype='lowpass', fs=sr, output='sos')
+            base_flow = signal.sosfilt(sos_dist, base_flow).astype(np.float32)
+    
     return base_flow.astype(np.float32)
 
 

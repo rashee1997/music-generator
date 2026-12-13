@@ -68,6 +68,51 @@ class TestEnvironmentEngine(unittest.TestCase):
         self.assertTrue(np.isfinite(surf).all())
         self.assertTrue(np.max(np.abs(surf)) > 0.01)
 
+    def test_water_soft_shaping_is_deterministic_and_level_kept(self):
+        kw = dict(swell_period_s=7.0, low_cutoff_hz=420.0, foam_cutoff_hz=2400.0, hf_damp=0.85,
+                  bubble_rate=6.0, flow_variation=0.6, fast_turbulence=0.7, foam_swell_couple=0.6,
+                  upper_mid_db=-3.0, bubble_attack_ms=3.0, bubble_rise=0.8, bubble_level=0.15,
+                  bubble_cluster=0.7, distance_m=4.0)
+        a = environment.synth_water_flow(6.0, self.sr, np.random.default_rng(7), **kw)
+        b = environment.synth_water_flow(6.0, self.sr, np.random.default_rng(7), **kw)
+        self.assertTrue(np.array_equal(a, b))
+        self.assertTrue(np.isfinite(a).all())
+        plain = environment.synth_water_flow(6.0, self.sr, np.random.default_rng(7), swell_period_s=7.0,
+                                             low_cutoff_hz=420.0, foam_cutoff_hz=2400.0, hf_damp=0.85, bubble_rate=6.0)
+        ra = 20 * np.log10(np.sqrt(np.mean(a ** 2)) / np.sqrt(np.mean(plain ** 2)))
+        self.assertLess(abs(ra), 6.0)                       # shaping moves colour/motion, not the level by a lot
+
+    def test_water_fast_turbulence_moves_short_window_levels(self):
+        def spread(x):
+            w = np.abs(x.reshape(-1, self.sr // 2)).max(axis=1)
+            return float(np.std(w) / max(1e-9, np.mean(w)))
+        base = dict(swell_period_s=7.0, foam_cutoff_hz=2400.0, bubble_rate=0.0)
+        still = environment.synth_water_flow(8.0, self.sr, np.random.default_rng(7), **base)
+        moving = environment.synth_water_flow(8.0, self.sr, np.random.default_rng(7), fast_turbulence=1.0, **base)
+        self.assertGreater(spread(moving), spread(still))
+
+    def test_water_bubble_attack_softens_the_onset(self):
+        def crest5ms(x):
+            w = int(0.005 * self.sr)
+            m = np.abs(x[:len(x) // w * w].reshape(-1, w)).max(axis=1)
+            return float(np.max(m) / (np.sqrt(np.mean(x ** 2)) + 1e-12))
+        base = dict(bubble_rate=30.0, bubble_level=1.0)
+        hard = environment.synth_water_flow(4.0, self.sr, np.random.default_rng(7), **base)
+        soft = environment.synth_water_flow(4.0, self.sr, np.random.default_rng(7), bubble_attack_ms=4.0, **base)
+        self.assertLess(crest5ms(soft), crest5ms(hard))
+
+    def test_water_upper_mid_cut_and_distance_darken(self):
+        def share_2_5k(x):
+            s = np.abs(np.fft.rfft(x)) ** 2
+            f = np.fft.rfftfreq(len(x), 1.0 / self.sr)
+            return float(s[(f >= 2000) & (f <= 5000)].sum() / s.sum())
+        base = dict(bubble_rate=0.0, foam_cutoff_hz=6000.0, foam_color='white')
+        plain = environment.synth_water_flow(6.0, self.sr, np.random.default_rng(7), **base)
+        cut = environment.synth_water_flow(6.0, self.sr, np.random.default_rng(7), upper_mid_db=-6.0, **base)
+        self.assertLess(share_2_5k(cut), share_2_5k(plain))
+        far = environment.synth_water_flow(6.0, self.sr, np.random.default_rng(7), distance_m=20.0, **base)
+        self.assertLess(self._centroid(far, self.sr), self._centroid(plain, self.sr))
+
     def test_render_environment_preset_dictionary(self):
         custom_preset = {
             'name': 'test_bazaar_env',

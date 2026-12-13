@@ -146,8 +146,34 @@ example places built from them.
 |---|---|---|---|
 | Forest / jungle | `noise_bed` 100-2600 Hz, `stridulation_bed` | `fm_chirp_cluster`, `bird_chorus`, `impulse_cluster` drips | 1.5-2.8 s, damped highs |
 | Open grass / desert | `noise_bed` 90-2200 Hz or `resonant_gust` | `cricket_chorus`, far `fm_chirp_cluster` | 0.4-0.6 s |
-| Water | `water_flow` | `impulse_cluster` | 0.8-1.5 s |
+| Water | `water_flow` (soft shaping below) | softened `impulse_cluster` only when sparse and low | 0.8-1.5 s |
 | Town / bazaar | `formant_babble` | `doppler_sweep`, `impulse_cluster` | 1.0-1.5 s |
 
 Rules from the research: avoid layering similar frequency content; vary a bed's level slowly (`mod_depth`, turbulence); beds carry
 the reverb and spots carry the foreground; distance changes level, direct-to-reverb ratio and brightness together.
+
+## Soft water: a stream that flows, not droplets
+
+A `water_flow` layer at its defaults reads as synthetic for three measured reasons: the foam band is statically
+unmodulated (one steady level, no boiling), the swell drives only the rumble so wash and rumble never surge together,
+and the bubbles are sharp decaying sines at a uniform Poisson rate, which the ear hears as pings/drips. The soft-shaping
+keys (all optional; omitting them keeps the old render) fix each cause at its source:
+
+| Key | What it does | Soft-stream starting value |
+|---|---|---|
+| `fast_turbulence` | irregular ~1.5 Hz-corner modulation of the foam only | 0.5-0.7 |
+| `foam_swell_couple` | share of the slow swell also driving the foam (mean-normalised, level unchanged) | 0.5-0.6 |
+| `flow_variation` | slow ~0.07 Hz wander of the whole flow's level | 0.5-0.6 |
+| `upper_mid_db` at `upper_mid_hz` | peaking cut where a close wash turns hissy/thin | -3 to -4 dB at 2.8 kHz |
+| `distance_m` | in-primitive darkening (1-pole lowpass falling with metres) | match the layer's `spatial.distance` |
+| `bubble_attack_ms` | raised-cosine onset instead of a sample step | 3 ms |
+| `bubble_rise` | pitch rises as the bubble rings | 0.8 |
+| `bubble_level` | scale of the bubble layer | 0.12-0.15 |
+| `bubble_cluster` | gather bubbles into bursts instead of a uniform rain | 0.7-0.8 |
+| `bubble_low_hz` / `bubble_high_hz` | bubble band | 250-1200 Hz |
+
+Keep `foam_cutoff_hz` low (1.8-2.4 kHz for a stream under birds) and `foam_color` pink; widen beds with `decorrelate`
+0.6-0.85 so the bed is not a mono wall. A separate `impulse_cluster` drips layer is the usual synthetic offender: if one
+is wanted at all, keep it sparse (~0.8/s), low (900-2400 Hz), long-decaying (~60 ms) and quiet, or drop it — a stream at
+dawn is heard as flow, not as drops. The shipped starting point is `references/data/presets/environments/soft_stream_dawn.json`; the tests in `tests/test_environment.py` (water_*) pin each behaviour. These are starting values tuned by measurement of the engine's
+own output, not by a reference recording: say so where the preset's research is written.
