@@ -1168,3 +1168,34 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   .pr-bar .pr-views, .pr-bar .pr-snap { order: 9; }
   .pr-velbody { min-width: min(360px, calc(100vw - 24px)); }
 }
+
+/* ---------------------------------------------------------------- the console (mixerview.js) */
+.mx-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.mx-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--line); flex: none; }
+.mx-bar .seg button.on { background: var(--sel); border-color: var(--accent); color: var(--accent-text); }
+.mx-bar select { font-size: var(--fs-sm); }
+.mx { flex: 1; min-height: 0; align-items: stretch; }
+.mx-gap { flex: 1 0 8px; }
+.mx-strip { width: 76px; gap: 4px; padding: 0 4px 6px; overflow: hidden; }
+.mx-strip.wide { width: 112px; }
+.mx-strip.master { position: sticky; right: 0; z-index: 2; box-shadow: -8px 0 12px -8px rgba(0, 0, 0, .6); }
+.mx-color { height: 4px; border-radius: 0 0 2px 2px; flex: none; }
+.mx-color.master { background: var(--text2); }
+.mx-head { width: 100%; text-align: center; cursor: pointer; }
+.mx-name { max-width: 100%; margin: 0 auto; }
+.mx-strip.wide .mx-name { font-size: var(--fs); }
+.mx-ins { width: 100%; font-size: var(--fs-xs); padding: 1px 4px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-ins.on { color: var(--text2); border-color: var(--line2); }
+.mx-small { flex-direction: row; align-items: center; gap: 4px; }
+.mx-small > span { flex: none; width: 26px; text-align: left; }
+.mx-strip.wide .mx-small > span { width: 38px; }
+.mx-body { width: 100%; justify-content: center; gap: 2px; }
+.mx-scale { width: 10px; flex: none; }
+.mx-strip.wide .mx-scale { width: 24px; }
+.mx-val { font-size: var(--fs-xs); padding: 0 4px; height: auto; background: none; border-color: transparent; color: var(--text2); }
+.mx-val:hover { border-color: var(--line); }
+.mx-type { width: 60px; font-size: var(--fs-xs); }
+.mx-ms .mx-hide { color: var(--muted); }
+.mx-ms button.mute.on { background: rgba(232, 163, 61, .2); border-color: var(--mute); }
+.mx-none { align-self: center; padding: 0 12px; }
+@media (max-width: 760px) { .mx-strip.wide { width: 96px; } .mx-bar { flex-wrap: wrap; } }

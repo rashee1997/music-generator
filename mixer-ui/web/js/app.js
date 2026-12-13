@@ -1442,6 +1442,7 @@ async function main() {
     edit: (t, patch, o) => edit(t, patch, o || {}), commit, mute: toggleMute, solo: toggleSolo,
     meter: (n) => audio.meter(n), masterMeter: () => { const m = audio.playing ? audio.masterDb() : null; return m && m.rms != null ? m : { rms: -100, peak: -100 }; },
     volume: () => audio.volume, setVolume: (v) => audio.setVolume(v),
+    openFx: (t) => { select(t); showDock('fx'); },
   });
   spectrum = createSpectrum($('dock-spectrum'), {
     selected: () => st.selected, playing: () => audio.playing, spectrum: (n) => audio.spectrum(n),
@@ -1721,7 +1722,7 @@ async function main() {
   window.addEventListener('beforeunload', (e) => { if (changed() || (studio && studio.dirty())) { e.preventDefault(); e.returnValue = ''; } });
   // every action above as a named command (control.js), for the page tests, the console and AI panels
   installCommands({
-    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor,
+    st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, editor: () => editor, console: () => mixerView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
     togglePlay, scrubTo, save, render, undo, redo, openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,

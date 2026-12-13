@@ -150,6 +150,15 @@ class Page(unittest.TestCase):
         self.assertGreaterEqual(r['transforms'], 10)
         self.assertEqual(r['unsaved'], 0)                    # every probe edit was undone
 
+    def test_console(self):
+        r = self.boot('tests/js/checks_console.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertEqual(r['strips'], r['parts'])
+        self.assertEqual(r['master'], 1)
+        self.assertTrue(r['showButton'])                     # a hidden strip offers the way back
+        self.assertEqual(r['level'], -4)
+        self.assertEqual(r['unsaved'], 0)
+
     def test_browser_lists_and_places(self):
         d = os.path.join(ROOT, 'projects', 'redline_apex', 'sounds')
         made = [os.path.join(d, 'generated', 'zz_test_take.wav'), os.path.join(d, 'sfx', 'zz_test', 'zz_boom.wav')]

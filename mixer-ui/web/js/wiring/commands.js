@@ -218,6 +218,18 @@ export function installCommands(x) {
     const r = edOpen().loopSelection(); if (!r) throw new Error('select some notes first (editor.select)'); return r;
   } });
 
+  // ---------------------------------------------------------------------------------------------- the console (Mixer tab)
+  const con = () => { const c = x.console && x.console(); if (!c) throw new Error('the mixer console is not ready'); return c; };
+  command('console.state', { title: 'The mixer console: strip width, filter, hidden strips, held peaks', run: () => { need(); return con().state(); } });
+  command('console.layout', { title: 'Narrow or wide strips, and which kind of part to show (all, or a role)', args: { wide: { type: 'boolean' }, filter: { type: 'string' } }, run: (a) => {
+    need(); const c = con(); if (a.wide != null) c.setWide(a.wide); if (a.filter != null) c.setFilter(a.filter); return c.state();
+  } });
+  command('console.hide', { title: 'Hide or show a part\'s strip on the console (a view setting, not saved in the project)', args: Object.assign({ hidden: { type: 'boolean', required: true } }, TRACK), run: (a) => {
+    const t = track(a.track); con().hide(t.name, a.hidden); return con().state();
+  } });
+  command('console.show_all', { title: 'Show every strip again', run: () => { need(); con().showAll(); return con().state(); } });
+  command('console.reset_peaks', { title: 'Reset every held peak on the console', run: () => { need(); con().resetPeaks(); return con().state(); } });
+
   // ---------------------------------------------------------------------------------------------- automation
   command('automation.get', { title: 'A part\'s automation lanes in beats ([[beat, value, shape]])', args: TRACK, run: ({ track: n }) => x.lanesBeats(track(n).name) });
   command('automation.set', { title: 'Draw an automation lane (one undo step); points [[beat, value, shape?]], an empty list removes the lane', args: Object.assign({
