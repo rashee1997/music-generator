@@ -1044,6 +1044,9 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         name = tr.get('name', p['name'])
         role = tr.get('role', 'melody')
         snotes = [dict(n) for n in tr.get('notes', [])]
+        if tr.get('note_fx'):
+            import note_fx
+            snotes = note_fx.apply(snotes, tr['note_fx'], seed=seed)
         _hcfg, _hsrc = _humanize_cfg_for(tr, p, cfg)
         ev = hz.humanize_track(snotes, tm, _hcfg, role=role,
                                seed=seed, ts=tuple(ts), swing=swing, swing_unit=_swing_unit(tr, snotes, swing),

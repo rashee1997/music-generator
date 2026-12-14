@@ -77,6 +77,17 @@ export function createDeviceChain(el, cb) {
     help: 'Add a signal-splitting container (multiband, mid_side, layer) to the track Device Chain',
     run: ({ type = 'multiband' } = {}) => { addContainer(type); return { ok: true }; },
   });
+  command('note_fx.add', {
+    help: 'Add a Note FX processor (arp, note_echo, scala_tuning, harmonize, chance) to the track',
+    run: ({ type = 'arp', params = {} } = {}) => {
+      if (!track) return { ok: false };
+      track.note_fx = track.note_fx || [];
+      track.note_fx.push({ type, ...params });
+      render();
+      if (cb && cb.onChange) cb.onChange(track);
+      return { ok: true };
+    },
+  });
 
   return {
     setTrack(t) { track = t; render(); },
