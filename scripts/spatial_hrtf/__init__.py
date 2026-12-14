@@ -2,7 +2,8 @@
 
 Vendored copy of spaudiopy (https://github.com/chris-hld/spaudiopy), MIT licence, (c) 2019 Chris Hold - see LICENSE and
 README.md in this folder. The modules decoder, grids, io, parsa, plot, process, sig, sph and utils are theirs; the changes
-we made are listed in README.md. binaural.py is ours: the thin layer the mixer calls.
+we made are listed in README.md. binaural.py is ours: the thin layer the mixer calls; head_sets.py (ours) says which
+measured head a preset name means.
 """
 from pathlib import Path
 
@@ -11,7 +12,7 @@ __version__ = "vendored from spaudiopy master a75c282 (2026-10-18)"   # upstream
 
 import importlib
 
-_SUBMODULES = ('binaural', 'data', 'decoder', 'grids', 'io', 'parsa', 'plot', 'process', 'room', 'sph', 'sig', 'utils')
+_SUBMODULES = ('binaural', 'data', 'decoder', 'grids', 'head_sets', 'io', 'parsa', 'plot', 'process', 'room', 'sph', 'sig', 'utils')
 __all__ = list(_SUBMODULES)
 
 

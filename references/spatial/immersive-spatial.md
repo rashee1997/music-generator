@@ -24,7 +24,7 @@ load_when:
   "gate": {"max_late_iacc": 0.4}
 }
 ```
-`hrtf.dataset` is `""` for the bundled FABIAN set, or a listener's own set: put `<name>.sofa` or `<name>.mat` in `<project>/presets/hrtf/` and write it here. A listener's own set is the largest single step towards an externalised image, because the cues that do it are individual.
+`hrtf.dataset` is `""` for the primary set, SADIE II subject H11 (`sadie_h11`: a measured human head, University of York, Apache License 2.0, fetched once with `python scripts/hrtf_libs.py get h11`; when it is not installed the render uses the bundled FABIAN dummy head and says so once, and the project gate warns). `"fabian"` pins FABIAN, which keeps a piece mixed before the switch sounding as it did. A listener's own set: put `<name>.sofa` or `<name>.mat` in `<project>/presets/hrtf/` and write it here. A named set that is missing is a project-gate problem, never a silent fallback. SADIE II ships each subject at 44.1, 48 and 96 kHz; the decoder is built from the 44.1 kHz file and the direct path reads the file measured at its own rate. A listener's own set is the largest single step towards an externalised image, because the cues that do it are individual.
 `presets.py scaffold mix <name> --project <dir>` writes this block with `enabled: false`.
 
 **Height rules** (all in presets, never in code by track name):
@@ -258,14 +258,14 @@ Loudness, true peak, clicks and silence are the existing rows.
 - Reverberation and spectral detail in the direct sound are the two essential cues for externalising headphone sources, even with non-individual data (Li, Schlieper, Peissig 2019, Applied Sciences 9(3):460). Hence directional reflections.
 - Envelopment needs surrounding sound events arriving densely from spread directions, and sound from above is its own attribute (arXiv 2301.10210). Hence beds as pairs and a ceiling reflection; a multi-direction late tail is not built yet.
 - IACC alone does not predict envelopment, so `imm_envelopment` is a WARN. Spectral manipulation helps elevation with non-individual HRTFs.
-- Methods already vendored: MagLS binaural decoding in `spatial_hrtf`, FABIAN head data.
+- Methods already vendored: MagLS binaural decoding in `spatial_hrtf`; head data fetched on demand (SADIE II H11, primary) or by setup (FABIAN, fallback).
 
 ## 5. Limits (state them in the reply)
 
-- Height with the FABIAN dummy head is weak and differs by listener; front/back can flip.
+- Height with a non-individual head is weak and differs by listener; front/back can flip. SADIE II H11 is a real human head and FABIAN a dummy head, but neither is the listener's own.
 - The late field is a statistical tail (`room.late_ir`), not a geometric ray-traced one: it has the room's RT60, damping and direction spread, not its actual wall pattern beyond `max_order`.
 - Surface diffusion is not modelled (a specular image cannot scatter); `geometry` keeps the strongest `max_taps` images and stops at `min_level_db`. Below the Schroeder frequency of a small room the modal behaviour is not modelled either.
-- A listener's own set must be a `.mat` with `hrir_l`/`hrir_r`/`azi`/`zen` or a SOFA file; a set at another rate is resampled, but nothing checks it was measured at the same distance convention as FABIAN.
+- A listener's own set must be a `.mat` with `hrir_l`/`hrir_r`/`azi`/`zen` or a SOFA file; a set at another rate is resampled, but nothing checks it was measured at the same distance convention as the primary set.
 - Everything is measured by probes and proxies. Nothing replaces listening on headphones (`listen.py`, then a person).
 - On the ambisonic bus: a reflection of a moving source takes one air filter for its mean path (the direct sound
   gets the exact one per frame); a near-field source is decoded on its own, because no sound field holds two ears at

@@ -9,29 +9,37 @@
     python scripts/hrtf_libs.py verify               # installed files still match lock.json checksums
     python scripts/hrtf_libs.py remove sadie_h11     # delete a local set
 
+SADIE II H11 is the engine's primary head set: a mix preset that names no set renders with sadie_h11 when it is
+installed (spatial_hrtf/head_sets.py), and setup_project.py fetches it once. `get h11` is the same step by hand.
+
 Why this exists: the bundled FABIAN set is one dummy head (its centre sits 1.6 dB off-axis, and dummy
 heads localise elevation poorly). A set measured on a real human head is the established upgrade for
 generic binaural rendering. SADIE II (University of York, Zenodo record 12092466) is the practical
 choice here: in-the-ear HRIRs of 18 human subjects (H3-H20) on a constant-radius full-sphere grid,
 in AES69 SOFA - exactly what spatial_hrtf.io.load_sofa_hrirs accepts. The BRIR archives (a room baked
 in) and the D1/D2 mannequin sets are intentionally not offered: this engine adds its own room, and a
-mannequin is what we are improving on. No published ranking names a single "best" subject, so this
-script downloads the subject you name and `scripts/headsets.py measure <name>` is how you choose
-between them (centre balance, ITD/ILD at 60 deg, diffuse tilt).
+mannequin is what we are improving on. No published ranking names a single "best" subject; H11 is the
+project's chosen default, and `scripts/headsets.py measure <name>` is how you compare it with another
+subject (centre balance, ITD/ILD at 60 deg, diffuse tilt) before naming that one in a preset.
 
 Storage: <skill>/libs/hrtf/ - skill-local, shared by every project, and gitignored (libs/), so no
 dataset binary is ever committed and nothing is written into any projects/*/presets/hrtf/ folder.
-Licence note: SADIE II is the University of York's work under the terms on its database page
-(https://www.york.ac.uk/sadie-project/database.html); downloading for local rendering is the intended
-use, redistributing the files is not - which is why they stay local and out of git.
+Licence: the SADIE II record (Zenodo 12092466) is published under the Apache License 2.0 by the
+University of York (LICENSE.txt in the record). Cite Armstrong, Thresh, Murphy and Kearney, Applied
+Sciences 8(11), 2018, doi 10.3390/app8112029. The files stay out of git anyway: they are fetched data
+(about 10 MB a subject), checksummed on arrival, not source.
+
+Sample rates: each subject's archive holds the set at 44.1, 48 and 96 kHz. The 44.1 kHz file becomes
+<name>.sofa (the engine's binaural rate); the others are kept as rates/<name>_48000.sofa and
+rates/<name>_96000.sofa, and the direct path reads the one measured at its render rate.
 
 Use in a piece: name the set in the mix preset, exactly like a project set:
 
     "immersive": { "hrtf": { "dataset": "sadie_h11" } }
 
-Resolution order (mix_engine.placement._head_set, scripts/headsets.py): a project's own
-presets/hrtf/<name>.sofa first, then this skill store, then the bundled FABIAN set when the dataset
-is empty/"fabian". Keep "symmetrise": true either way.
+Resolution order (spatial_hrtf.head_sets, used by the mixer, the gate and scripts/headsets.py): a
+project's own presets/hrtf/<name>.sofa first, then this skill store. An empty dataset means sadie_h11,
+and the bundled FABIAN set when sadie_h11 is not installed; "fabian" pins FABIAN.
 
 Downloads: https only, initial host must be zenodo.org (redirects must stay https), resumable,
 md5-checked against the Zenodo record when known, sha256 recorded in libs/hrtf/lock.json.
@@ -76,6 +84,33 @@ MD5 = {
     'H19': '49ebeb61f9cc8cfec30d87ef4880fd6f', 'H20': 'd838ecc8a8c97b2ad0157a5ca55c0e73',
 }
 SUBJECTS = [f'H{i}' for i in range(3, 21)]
+
+
+LICENCE = 'Apache-2.0 (SADIE II, University of York, Zenodo 12092466)'
+RATES_DIR = 'rates'
+_RATE_RE = re.compile(r'(?<![0-9])(44|48|96)(?:[._]?1)?\s*k(?:hz)?', re.IGNORECASE)
+_RATE_OF = {'44': 44100, '48': 48000, '96': 96000}
+
+
+def rate_of_filename(fname):
+    """44100 / 48000 / 96000 read from a SADIE II file name such as H11_48K_24bit_256tap_FIR_SOFA.sofa, else None."""
+    m = _RATE_RE.search(Path(fname).name)
+    return _RATE_OF[m.group(1)] if m else None
+
+
+def pick_rates(sofas):
+    """{rate: path} for the .sofa files of one archive whose names give a rate (first sorted file per rate)."""
+    out = {}
+    for f in sorted(sofas):
+        r = rate_of_filename(f)
+        if r and r not in out:
+            out[r] = f
+    return out
+
+
+def rate_path(name, rate):
+    """Where the copy of set `name` measured at `rate` is kept (spatial_hrtf.head_sets.rate_file reads it)."""
+    return DEST / RATES_DIR / f'{name}_{int(rate)}.sofa'
 
 
 def dataset_name(subject):
@@ -257,7 +292,7 @@ def cmd_list():
         inst = 'yes' if p.exists() else 'no'
         size = f'{p.stat().st_size / 1e6:.1f} MB' if p.exists() else '-'
         print(f'{s:8s} {name:12s} {inst:10s} {size:>8s}  {MD5.get(s, "?")}')
-    print('\nfetch one with: python scripts/hrtf_libs.py get h11')
+    print('\nsadie_h11 is the primary set (used when a preset names none). fetch it with: python scripts/hrtf_libs.py get h11')
     return 0
 
 
@@ -298,22 +333,34 @@ def cmd_get(args):
             arc.unlink()
             raise SystemExit(f'{zip_filename(subj)}: md5 {got_md5} does not match expected {want_md5}; file deleted')
         print(f'  md5 OK ({got_md5})' if want_md5 else f'  md5 {got_md5} (no expected value known)')
+        rates = {}
         with tempfile.TemporaryDirectory(prefix=f'{name}-', dir=arc_dir) as tmp:
             safe_extract(arc, tmp)
             sofas = sorted(Path(tmp).rglob('*.sofa'))
             if not sofas:
                 raise SystemExit(f'{zip_filename(subj)} contains no .sofa file; archive kept at {arc} for inspection')
-            src_sofa = sofas[0]
+            by_rate = pick_rates(sofas)
+            src_sofa = by_rate.get(44100) or sofas[0]
             if len(sofas) > 1:
-                print(f'  archive holds {len(sofas)} .sofa files; using the first sorted: {src_sofa.name}')
+                print(f'  archive holds {len(sofas)} .sofa files; {src_sofa.name} becomes {dest.name}')
             shutil.copy2(src_sofa, dest)
             source_file = src_sofa.name
+            for rate, f in sorted(by_rate.items()):
+                if f == src_sofa:
+                    continue
+                rdest = rate_path(name, rate)
+                rdest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, rdest)
+                rates[str(rate)] = {'file': f'{RATES_DIR}/{rdest.name}', 'source_file': f.name,
+                                    'sha256': sha256_file(rdest)}
+                print(f'  {f.name} kept as {RATES_DIR}/{rdest.name}')
         v = validate_sofa(dest)
         sha = sha256_file(dest)
         lock['sets'][name] = {
             'subject': subj, 'url': url, 'md5': got_md5, 'sha256': sha,
             'bytes': dest.stat().st_size, 'source_file': source_file,
             'fs': v[0] if v else None, 'directions': v[1] if v else None,
+            'rates': rates, 'licence': LICENCE,
             'when': time.strftime('%Y-%m-%d %H:%M:%S'),
         }
         write_lock(lock)
@@ -358,6 +405,14 @@ def cmd_verify():
             bad.append(f'{name}: checksum changed')
         else:
             print(f'{name}: OK')
+        for rate, r in sorted((rec.get('rates') or {}).items()):
+            rp = DEST / r.get('file', '')
+            if not rp.is_file():
+                bad.append(f'{name} at {rate} Hz: missing {rp}')
+            elif r.get('sha256') and sha256_file(rp) != r['sha256']:
+                bad.append(f'{name} at {rate} Hz: checksum changed')
+            else:
+                print(f'{name} at {rate} Hz: OK')
     for b in bad:
         print(b)
     return 1 if bad else 0
@@ -376,6 +431,10 @@ def cmd_remove(args):
             print(f'removed {p}')
         else:
             print(f'{name}: not installed')
+        for rp in sorted((DEST / RATES_DIR).glob(f'{name}_*.sofa')) if (DEST / RATES_DIR).is_dir() else []:
+            if rp.resolve().parent == (root / RATES_DIR) and re.fullmatch(rf'{re.escape(name)}_\d+\.sofa', rp.name):
+                rp.unlink()
+                print(f'removed {rp}')
         lock.get('sets', {}).pop(name, None)
     write_lock(lock)
     return 0

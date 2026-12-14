@@ -782,12 +782,7 @@ def immersive_problems(score, project):
         out.append(f'mix preset "{name}": immersive needs height_by_role {{role: degrees}} and max_elevation (scaffold: presets.py scaffold mix)')
     if _placeholder(mp.get('character', '')):
         out.append(f'mix preset "{name}": "character" is empty or still the placeholder; immersive pieces need the mix described')
-    try:
-        from spatial_hrtf import binaural
-        if not binaural.available():
-            out.append('immersive needs the measured head data: run `python -m spatial_hrtf.data` from scripts/ (setup_project.py does it)')
-    except Exception as e:
-        out.append(f'immersive: spatial_hrtf could not be loaded ({e})')
+    out += head_set_problems(cfg, name)
     staging = {_norm(k): v for k, v in staging_of(Path(project)).items() if isinstance(v, dict)}
     mx, lifted = float(cfg.get('max_elevation', 60.0)), 0
     for tname, (role, el, sp, inst) in effective_elevations(score, cfg, project).items():
@@ -804,6 +799,47 @@ def immersive_problems(score, project):
         out.append(f'immersive is on but only {lifted} track(s) are lifted (min_height_tracks {cfg.get("min_height_tracks", 1)}): '
                    'raise pads/environments in height_by_role or the staging, or turn immersive off')
     return out
+
+
+def head_set_problems(cfg, name=None):
+    """The head set this piece renders with must be on disk: the set `immersive.hrtf.dataset` names, or for an empty
+    name the primary SADIE II H11 set, or FABIAN when the primary set is not installed (head_sets.resolve). A named set
+    that is missing is a problem, because the render would quietly use another head."""
+    from spatial_hrtf import head_sets
+    want = str(((cfg or {}).get('hrtf') or {}).get('dataset') or '')
+    where = f'mix preset "{name}": ' if name else ''
+    try:
+        path, used = head_sets.resolve(want)
+    except FileNotFoundError as e:
+        return [f'{where}immersive.hrtf.dataset "{want}": {e}']
+    if path:
+        return [] if os.path.exists(path) else [f'{where}head set {used} is missing at {path}']
+    try:
+        from spatial_hrtf import data
+        if data.ready():
+            return []
+    except Exception as e:
+        return [f'immersive: spatial_hrtf could not be loaded ({e})']
+    return [f'immersive needs measured head data: run `{head_sets.FETCH_PRIMARY}` for the primary SADIE II '
+            f'{head_sets.PRIMARY_SUBJECT} set, or `python -m spatial_hrtf.data` from scripts/ for the FABIAN fallback '
+            '(setup_project.py does both)']
+
+
+def head_set_warnings(score, project):
+    """One line when an immersive piece that names no head set will render with FABIAN because the primary SADIE II
+    H11 set is not on this machine. Returns lines, never blocks."""
+    presets.add_project(str(project))
+    name = (score or {}).get('mix_preset')
+    mp = presets.exact('mix', name) if name else None
+    cfg = (mp or {}).get('immersive') or {}
+    if not cfg.get('enabled'):
+        return []
+    from spatial_hrtf import head_sets
+    try:
+        _path, _used, note = head_sets.explain(str((cfg.get('hrtf') or {}).get('dataset') or ''))
+    except FileNotFoundError:
+        return []                      # immersive_problems reports a named set that is missing
+    return [f'mix preset "{name}": {note}'] if note else []
 
 
 def space_acoustics_warnings(score, project):
@@ -854,6 +890,7 @@ def warnings(project, score=None):
     presets.add_project(str(project))
     if score:
         out += space_acoustics_warnings(score, project)
+        out += head_set_warnings(score, project)
     if score is not None:
         import sfz_libs
         out += sfz_libs.sfz_warnings(score, project)

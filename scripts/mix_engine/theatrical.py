@@ -223,15 +223,16 @@ def _hoa_bus(score, bus, sr):
                 bus.attach_room(hoa.HoaBus(decode='speakers', speakers=bus.speakers, room_only=True, **kw))
         return bus, bus
     if bus is None:
+        _use_head_set(imm)                # the piece's own set decides whether the head data is on disk
         if not _hrtf.available():
-            print('  [spatial] "engine": "hoa_bus" needs the head data: run `python -m spatial_hrtf.data` from '
-                  'scripts/. Using the per-stem engine.')
+            print('  [spatial] "engine": "hoa_bus" needs the head data: run `python scripts/hrtf_libs.py get h11` '
+                  '(the primary SADIE II H11 set) or `python -m spatial_hrtf.data` from scripts/ (FABIAN). '
+                  'Using the per-stem engine.')
             return None, None
         if str(imm.get('stereo_decode', 'binaural')) == 'speakers':
             from spatial_engine import config as _cfg
             made = hoa.HoaBus(decode='speakers', speakers=_cfg.speakers(imm.get('stereo_layout', 'stereo_bs775')), **kw)
             return made, made
-        _use_head_set(imm)
         made = hoa.HoaBus(decode='binaural', **kw)
         return made, made
     return None, bus
