@@ -37,6 +37,7 @@ use core::f32::consts::{FRAC_PI_4, PI, SQRT_2};
 
 pub mod binaural;
 pub mod program;
+pub mod synth_live;
 
 pub(crate) const BLOCK: usize = 128;
 pub(crate) const CHUNK_FRAMES: usize = 16384;
@@ -442,6 +443,7 @@ pub struct PreviewEngine {
     duck: Vec<f32>,
     duck_hz: f32,
     mono: [f32; BLOCK],
+    live: synth_live::LiveSynth,
 }
 
 impl PreviewEngine {
@@ -471,6 +473,7 @@ impl PreviewEngine {
             duck: Vec::new(),
             duck_hz: 0.0,
             mono: [0.0; BLOCK],
+            live: synth_live::LiveSynth::new(),
         })
     }
 
@@ -909,6 +912,8 @@ impl PreviewEngine {
             self.monitor.reset();
         }
 
+        self.live.render_add(&mut self.out_l, &mut self.out_r, self.sr);
+        self.live.push_scope(&self.out_l, &self.out_r);
         self.playhead = self.playhead.saturating_add(BLOCK).min(u32::MAX as usize);
         self.playhead as u32
     }
@@ -1048,6 +1053,36 @@ pub extern "C" fn set_stem_swell(idx: u32, tilt_db: f32, f0_hz: f32, expr_norm: 
 #[no_mangle]
 pub extern "C" fn set_stem_mod(idx: u32, rate_hz: f32, depth: f32) {
     with_engine!((), |e| e.set_stem_mod(idx, rate_hz, depth))
+}
+
+#[no_mangle]
+pub extern "C" fn live_note_on(midi: u32, vel: f32, harmonics: u32, cutoff_hz: f32) {
+    with_engine!((), |e| e.live.note_on(midi, vel, harmonics, cutoff_hz))
+}
+
+#[no_mangle]
+pub extern "C" fn live_note_off(midi: u32) {
+    with_engine!((), |e| e.live.note_off(midi))
+}
+
+#[no_mangle]
+pub extern "C" fn scope_l_ptr() -> *const f32 {
+    with_engine!(core::ptr::null(), |e| e.live.scope_l.as_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn scope_r_ptr() -> *const f32 {
+    with_engine!(core::ptr::null(), |e| e.live.scope_r.as_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn scope_len() -> u32 {
+    synth_live::SCOPE_LEN as u32
+}
+
+#[no_mangle]
+pub extern "C" fn scope_corr() -> f32 {
+    with_engine!(1.0, |e| e.live.last_corr)
 }
 
 /// The most stems one engine holds; the host maps no more parts than this.
