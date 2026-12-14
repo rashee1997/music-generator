@@ -223,14 +223,66 @@ def reel_verdict(cue_reports, rows):
                          'fail': own_fails})
 
 
-def write_reel(film_dir, reel_id, program, report, verdict, out_wav=None):
-    import soundfile as sf
+def assemble_stems(cuesheet, film_dir, duration_s, cfg=None, reel=None, cue_reports=None):
+    """Assemble un-ducked 48 kHz music stems across all placed cues on the reel."""
+    cfg = dict(DEFAULTS, **(cfg or {}))
+    sr = int(cfg['sample_rate'])
+    n_total = max(1, int(round(float(duration_s) * sr)))
+    fade_in = int(round(float(cfg['fade_in_s']) * sr))
+    fade_out = int(round(float(cfg['fade_out_s']) * sr))
+    gain = float(10.0 ** (float(cfg['cue_gain_db']) / 20.0))
+    stems_out = {}
+    for p in planned_placements(cuesheet, reel):
+        if p['silence']:
+            continue
+        if cue_reports is not None:
+            rep = cue_reports.get(p['id'])
+            if not (isinstance(rep, dict) and str(rep.get('status')) == 'PASSED'):
+                continue
+        stems_dir = os.path.join(film_dir, 'cues', p['id'], 'out', 'stems_bwf')
+        if not os.path.isdir(stems_dir):
+            continue
+        i0 = max(0, int(round(p['start_s'] * sr)))
+        n_cue = max(0, int(round(p['length_s'] * sr)))
+        for fn in sorted(os.listdir(stems_dir)):
+            if not fn.lower().endswith('.wav'):
+                continue
+            sname = os.path.splitext(fn)[0]
+            y = _load(os.path.join(stems_dir, fn), sr)
+            y = _fit(y, n_cue) * gain
+            if fade_in > 0 and len(y) > fade_in:
+                y[:fade_in] *= np.linspace(0.0, 1.0, fade_in, dtype=np.float32)[:, None]
+            if fade_out > 0 and len(y) > fade_out:
+                y[-fade_out:] *= np.linspace(1.0, 0.0, fade_out, dtype=np.float32)[:, None]
+            buf = stems_out.setdefault(sname, np.zeros((n_total, 2), np.float32))
+            take = min(len(y), max(0, n_total - i0))
+            if take > 0:
+                buf[i0:i0 + take] += y[:take]
+    return stems_out
+
+
+def write_reel(film_dir, reel_id, program, report, verdict, out_wav=None, film=None, stems=None):
+    import bwf
     out_dir = os.path.join(film_dir, 'deliver')
     os.makedirs(out_dir, exist_ok=True)
     wav = out_wav or os.path.join(out_dir, f'reel_{reel_id}_program.wav')
-    sf.write(wav, program, int(report['sample_rate']), subtype='PCM_24')
+    sr = int(report['sample_rate'])
+    tc = (film or {}).get('timecode_start') or '00:00:00:00'
+    fps = float((film or {}).get('fps') or 25.0)
+    time_ref = bwf.timecode_to_samples(tc, fps, sr)
+    bwf.write_bwf(wav, program, sr=sr, bit_depth=24, time_reference=time_ref,
+                  description=f'{(film or {}).get("title") or "film"}:reel_{reel_id}')
+    stem_files = {}
+    if stems:
+        stems_dir = os.path.join(out_dir, f'reel_{reel_id}_stems')
+        os.makedirs(stems_dir, exist_ok=True)
+        for sname, sy in stems.items():
+            spath = os.path.join(stems_dir, f'{sname}.wav')
+            bwf.write_bwf(spath, sy, sr=sr, bit_depth=24, time_reference=time_ref,
+                          description=f'reel_{reel_id}:stem:{sname}')
+            stem_files[sname] = os.path.relpath(spath, film_dir).replace('\\', '/')
     rep = dict(reel=reel_id, program=os.path.relpath(wav, film_dir).replace('\\', '/'),
-               placement=report, verdict=verdict)
+               stems=stem_files, placement=report, verdict=verdict)
     with open(os.path.join(out_dir, f'reel_{reel_id}_report.json'), 'w', encoding='utf-8') as fh:
         json.dump(rep, fh, indent=2)
     return wav, rep
@@ -256,11 +308,13 @@ def main():
     cue_reports = load_cue_reports(sheet, film_dir, a.reel)
     audio, report = assemble(sheet, film_dir, duration, film.get('delivery') or {}, reel=a.reel,
                              cue_reports=cue_reports)
+    stems = assemble_stems(sheet, film_dir, duration, film.get('delivery') or {}, reel=a.reel,
+                           cue_reports=cue_reports)
     rows = reel_rows(report)
     verdict = reel_verdict(
         [r if r is not None else dict(cue=cid, title=cid, status='MISSING') for cid, r in cue_reports.items()],
         rows)
-    wav, rep = write_reel(film_dir, a.reel, audio, report, verdict, a.out)
+    wav, rep = write_reel(film_dir, a.reel, audio, report, verdict, a.out, film=film, stems=stems)
     for lvl, name, detail in rows:
         print(f'[{lvl:4s}] {name:20s} {detail}')
     print(f'  {wav}')

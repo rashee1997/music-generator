@@ -20,6 +20,7 @@
     "voice": "none",
     "experiment": "balanced",
     "returns": "",
+    "delivery_spec": "",
     "output_license": ""
   },
   "approved": null,

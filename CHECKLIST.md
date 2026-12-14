@@ -677,7 +677,7 @@ words "starting value" in that preset's `provenance`.
 
 Rows: `video.duration_lock`, `video.cut_sync`, `video.motion_sync`, `video.hit_class`, `video.grid_phase`,
 `video.hit_density`, `video.cue_silence`, `video.dialogue_snr`, `video.dialogue_band`, `video.shot_scale`,
-`video.master_compliance`, `video.gating_mode`. Profiles: `video_basic`, `video_dialogue`, `video_underscore`,
+`video.master_compliance`, `video.gating_mode`, `delivery.stem_sum`, `delivery.speech_band`. Profiles: `video_basic`, `video_dialogue`, `video_underscore`,
 `video_montage`, `video_trailer` (and `video_cinematic` for the one-cue path).
 
 - `video.duration_lock`, `video.master_compliance` and `video.gating_mode` are **protected**: they cannot be relaxed,

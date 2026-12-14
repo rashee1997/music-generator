@@ -2083,6 +2083,65 @@ def _stinger_rows(score, sheet, out):
                if broken else ('PASS', 'direction.stinger', f'{len(hits)} hit(s) are followed by the silence they promise'))
 
 
+def film_stem_delivery_rows(score, wav_path, gp, out):
+    """Check `delivery.stem_sum` and `delivery.speech_band` for un-ducked 48 kHz film music stems."""
+    import mixer
+    from scipy.signal import butter, sosfilt
+    delivered = mixer.STATE.get('delivered_stems')
+    unducked_mix = mixer.STATE.get('unducked_mix')
+    sr = 48000
+    if wav_path and os.path.isfile(wav_path):
+        try:
+            sr = int(sf.info(wav_path).samplerate)
+        except Exception:
+            pass
+    if gp.on('delivery.stem_sum') and delivered and unducked_mix is not None:
+        max_res_db = float(gp.param('delivery.stem_sum', 'max_residual_db'))
+        n = len(unducked_mix)
+        stems_sum = np.zeros((n, 2), dtype=np.float64)
+        for sy in delivered.values():
+            arr = np.asarray(sy, dtype=np.float64)
+            if arr.ndim == 1:
+                arr = np.column_stack([arr, arr])
+            k = min(len(arr), n)
+            stems_sum[:k] += arr[:k, :2]
+        mix_f64 = np.asarray(unducked_mix, dtype=np.float64)
+        if mix_f64.ndim == 1:
+            mix_f64 = np.column_stack([mix_f64, mix_f64])
+        try:
+            import musicgen_dsp_rs as _rs
+            _err, _mrms, rel_db = _rs.stem_sum_residual_f64(
+                np.ascontiguousarray(stems_sum), np.ascontiguousarray(mix_f64[:, :2])
+            )
+        except Exception:
+            diff = stems_sum - mix_f64[:, :2]
+            err_rms = float(np.sqrt(np.mean(diff * diff)))
+            mix_rms = float(np.sqrt(np.mean(mix_f64[:, :2] * mix_f64[:, :2])))
+            rel_db = float(20.0 * np.log10((err_rms + 1e-12) / (mix_rms + 1e-12)))
+        if rel_db > max_res_db:
+            out.append(('FAIL', 'delivery.stem_sum',
+                        f'delivered stems sum differs from un-ducked music mix by {rel_db:.1f} dB (limit {max_res_db:.1f} dB)'))
+        else:
+            out.append(('PASS', 'delivery.stem_sum',
+                        f'delivered stems sum to un-ducked music mix within {rel_db:.1f} dB'))
+    if gp.on('delivery.speech_band') and unducked_mix is not None and len(unducked_mix) > 64:
+        max_rel_db = float(gp.param('delivery.speech_band', 'max_rel_db'))
+        arr = np.asarray(unducked_mix, dtype=np.float64)
+        mono = arr.mean(axis=1) if arr.ndim == 2 else arr
+        full_rms = float(np.sqrt(np.mean(mono * mono)))
+        if full_rms > 1e-9:
+            sos = butter(2, [1000.0, min(4000.0, sr * 0.45)], btype='band', fs=sr, output='sos')
+            band = sosfilt(sos, mono)
+            band_rms = float(np.sqrt(np.mean(band * band)))
+            rel_db = float(20.0 * np.log10((band_rms + 1e-12) / (full_rms + 1e-12)))
+            if rel_db > max_rel_db:
+                out.append(('FAIL', 'delivery.speech_band',
+                            f'1-4 kHz speech band in un-ducked music is {rel_db:.1f} dB rel full band (target <= {max_rel_db:.1f} dB)'))
+            else:
+                out.append(('PASS', 'delivery.speech_band',
+                            f'1-4 kHz speech band in un-ducked music is {rel_db:.1f} dB rel full band (<= {max_rel_db:.1f} dB)'))
+
+
 def direction_rows(score, out, project_dir=None, wav_path=None, mode='full'):
     """The direction sheet is a promise about the delivery, so the gate judges the delivered file against it.
 
@@ -2166,6 +2225,7 @@ def direction_rows(score, out, project_dir=None, wav_path=None, mode='full'):
                             f'render the promised length or correct the sheet'))
             else:
                 out.append(('PASS', 'delivery.duration', f'{got:.2f} s matches duration_s {want:g} s'))
+    film_stem_delivery_rows(score, wav_path, gp, out)
     if gp.on('tempo.bpm'):
         want_bpm = sheet.get('tempo_bpm', sheet.get('bpm'))          # flat-bpm-ok: the sheet's own promise, not a conversion
         bpm = score.get('bpm')          # flat-bpm-ok: the declared tempo against the sheet's range

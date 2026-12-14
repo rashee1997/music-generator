@@ -75,6 +75,33 @@ def _attach_automation(score, specs, stems=None, sr=SR):
     STATE['automation'] = {nm: sorted(l) for nm, l in lanes_s.items()}
 
 
+def _dialogue_safe_enabled(score, mx):
+    """True when film/video delivery or score.delivery asks for dialogue-safe (1-4 kHz controlled) un-ducked stems."""
+    deliv = (score or {}).get('delivery') or {}
+    if isinstance(deliv, dict) and 'dialogue_safe_stems' in deliv:
+        return bool(deliv['dialogue_safe_stems'])
+    ds = (mx or {}).get('dialogue_safe') or {}
+    if isinstance(ds, dict) and 'enabled' in ds:
+        return bool(ds['enabled'])
+    return bool(isinstance((score or {}).get('video'), dict) and (score or {})['video'].get('enabled'))
+
+
+def _apply_speech_band_control(y, sr, dip_db=-3.5, center_hz=2100.0, q=0.85):
+    """Gentle 1-4 kHz bell attenuation so music stays clear of dialogue consonants without ducking."""
+    if dip_db == 0.0 or y is None or len(y) == 0:
+        return y
+    import math
+    w0 = 2.0 * math.pi * min(float(center_hz), sr * 0.45) / float(sr)
+    a = 10.0 ** (float(dip_db) / 40.0)
+    al = math.sin(w0) / (2.0 * max(0.1, float(q)))
+    cw = math.cos(w0)
+    b0, b1, b2 = 1.0 + al * a, -2.0 * cw, 1.0 - al * a
+    a0, a1, a2 = 1.0 + al / a, -2.0 * cw, 1.0 - al / a
+    sos = np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
+    arr = np.asarray(y, dtype=np.float64)
+    return signal.sosfilt(sos, arr, axis=0).astype(np.float32)
+
+
 def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
     """Return the pre-master mix (float32).
 
@@ -229,6 +256,18 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
     resources.release_memory()                  # the stem chains ran on several threads: their freed 64-bit temporaries are still held by the heap
     STATE['cache'] = dict(dir=cache, hits=sum(1 for _n, _y, h in done if h), stems=len(done))
     apply_lead_carve(processed, specs, mx, sr, intent=score.get('mix_intent'))  # the dynamic half of the lead rule, keyed by the lead itself
+    ds_active = _dialogue_safe_enabled(score, mx)
+    if ds_active:
+        ds_cfg = (mx.get('dialogue_safe') or {}) if isinstance(mx.get('dialogue_safe'), dict) else {}
+        dip_db = float(ds_cfg.get('dip_db', -3.5))
+        center_hz = float(ds_cfg.get('center_hz', 2100.0))
+        q_val = float(ds_cfg.get('q', 0.85))
+        for _nm, _sp in specs.items():
+            if _nm in processed and _sp.get('role') != 'voice':
+                processed[_nm] = _apply_speech_band_control(processed[_nm], sr, dip_db=dip_db, center_hz=center_hz, q=q_val)
+    # Snapshot un-ducked stem contributions before any voice/dialogue ducking so delivered film stems stay un-ducked
+    # and sum cleanly back to the un-ducked music mix.
+    unducked_stems = {k: v.copy() for k, v in processed.items()} if ds_active else None
     STATE['processed'] = processed              # what the mix actually plays: the gate measures this
     STATE['specs'] = specs
 
@@ -420,6 +459,32 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         mix = out
     else:
         out = bus.result() if bus is not None else mix
+    if unducked_stems is not None and bus is None:
+        u_dry = np.zeros((n, 2), np.float32)
+        u_send = np.zeros((n, 2), np.float32)
+        delivered = {}
+        for _nm, _uy in unducked_stems.items():
+            _len = min(len(_uy), n)
+            _buf = np.zeros((n, 2), np.float32)
+            _buf[:_len] = _uy[:_len]
+            delivered[_nm] = _buf
+            u_dry += _buf
+            _sl = reverb_send_level(specs[_nm], mx, _space())
+            u_send += _buf * _sl
+        if space_name != 'none' and u_send.any():
+            u_ret = reverb_bus(u_send, room, sr) * float(score.get('mix', {}).get('reverb_return', 1.0))
+            _rlen = min(len(u_ret), n)
+            _rbuf = np.zeros((n, 2), np.float32)
+            _rbuf[:_rlen] = u_ret[:_rlen]
+            delivered['reverb_return'] = _rbuf
+            u_mix = u_dry + _rbuf
+        else:
+            u_mix = u_dry
+        STATE['delivered_stems'] = delivered
+        STATE['unducked_mix'] = u_mix
+    else:
+        STATE.pop('delivered_stems', None)
+        STATE.pop('unducked_mix', None)
     # a mix bus can collect a slow drift from summed low beds and reverbs; DC-block it once, below hearing
     if getattr(out, 'ndim', 1) == 2 and len(out):
         sos = signal.butter(2, 30.0, btype='high', fs=sr, output='sos')   # sub-38 Hz only wanders the block mean; nothing musical lives there
@@ -427,9 +492,16 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
     return out
 
 
-def mix_and_master(score, stems, out_path, master=True, sr=SR, report=True, ctx=None, diagnose=False):
+def mix_and_master(score, stems, out_path, master=True, sr=None, report=True, ctx=None, diagnose=False):
     if not stems:
         raise ValueError('mix_and_master needs at least one stem')
+    if sr is None:
+        try:
+            import render_natural as _rn
+            sr = _rn.resolve_sample_rate(score)
+        except Exception:
+            sr = SR
+    sr = int(sr)
     ctx = _context_for(score, ctx)
     release_stems()                 # a previous piece's stems must not accumulate in one process
     print(f'  [mix] phase 1/4: mix_stems ({len(stems)} stems)...', flush=True)
@@ -478,7 +550,18 @@ def mix_and_master(score, stems, out_path, master=True, sr=SR, report=True, ctx=
                       - float(mix_schema.section(_mix(), 'mastering')['true_peak_write_guard_db']))
     print(f'  [mix] phase 4/4: finalize_pcm + write ({out_path})...', flush=True)
     out, dtype_subtype = finalize_pcm(out, sr, mm_cfg, ceiling_db=ceiling_db)
-    sf.write(out_path, out, sr, subtype=dtype_subtype)
+    deliv_cfg = (score.get('delivery') or {}) if isinstance(score.get('delivery'), dict) else {}
+    use_bwf = bool(deliv_cfg.get('bwf_timecode') or (isinstance(score.get('video'), dict) and score['video'].get('enabled'))
+                   or (sr == 48000 and dtype_subtype == 'PCM_24'))
+    if use_bwf:
+        import bwf
+        time_ref = int(deliv_cfg.get('time_reference', 0) or 0)
+        if not time_ref and deliv_cfg.get('timecode'):
+            time_ref = bwf.timecode_to_samples(deliv_cfg['timecode'], float(deliv_cfg.get('fps', 25.0)), sr)
+        bwf.write_bwf(out_path, out, sr=sr, bit_depth=24 if dtype_subtype == 'PCM_24' else 16,
+                      time_reference=time_ref, description=str(score.get('title') or ''))
+    else:
+        sf.write(out_path, out, sr, subtype=dtype_subtype)
     mm = _mix().get('mastering') or {}
     if master and mm.get('validate_export', True):
         master_tp = (STATE.get('master') or {}).get('true_peak')

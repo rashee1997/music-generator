@@ -179,6 +179,39 @@ pub fn masked_attacks_f64(
     Ok(py.allow_threads(|| masked_attacks(l, b, a, win)))
 }
 
+/// Residual between `sum_of_stems` and `target_mix`: `(residual_rms, mix_rms, residual_db)`.
+pub fn stem_sum_residual(stems_sum: &[f64], mix: &[f64]) -> (f64, f64, f64) {
+    let n = stems_sum.len().min(mix.len());
+    if n == 0 {
+        return (0.0, 0.0, -120.0);
+    }
+    let mut err_sq = 0.0f64;
+    let mut mix_sq = 0.0f64;
+    for i in 0..n {
+        let d = stems_sum[i] - mix[i];
+        err_sq += d * d;
+        mix_sq += mix[i] * mix[i];
+    }
+    let err_rms = (err_sq / n as f64).sqrt();
+    let mix_rms = (mix_sq / n as f64).sqrt();
+    let rel_db = 20.0 * ((err_rms + 1e-12) / (mix_rms + 1e-12)).log10();
+    (err_rms, mix_rms, rel_db)
+}
+
+#[pyfunction]
+pub fn stem_sum_residual_f64(
+    py: Python<'_>,
+    stems_sum: PyReadonlyArray2<'_, f64>,
+    mix: PyReadonlyArray2<'_, f64>,
+) -> PyResult<(f64, f64, f64)> {
+    let s = stems_sum.as_slice()?;
+    let m = mix.as_slice()?;
+    if s.len() != m.len() {
+        return Err(pyo3::exceptions::PyValueError::new_err("stem_sum_residual_f64: shape mismatch"));
+    }
+    Ok(py.allow_threads(|| stem_sum_residual(s, m)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -2047,8 +2047,43 @@ def _apply_hard_cuts(name, stem, tr, tm, cuts):
     return out
 
 
-def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
-    """Humanize + render every track. Returns (stems dict name->(N,2) float32, meta, tempo map)."""
+def resolve_sample_rate(score, project_dir=None):
+    """Return the render sample rate (48000 for film/video cues or when delivery asks for it, else 44100)."""
+    if isinstance(score, dict):
+        deliv = score.get('delivery') or {}
+        if isinstance(deliv, dict) and deliv.get('sample_rate'):
+            return int(deliv['sample_rate'])
+        if score.get('sample_rate'):
+            return int(score['sample_rate'])
+        if isinstance(score.get('video'), dict) and score['video'].get('enabled'):
+            return 48000
+    if project_dir:
+        film_json = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(project_dir))), 'film.json')
+        for cand in (os.path.join(os.path.abspath(project_dir), 'film.json'), film_json):
+            if os.path.isfile(cand):
+                try:
+                    fj = json.loads(Path(cand).read_text(encoding='utf-8'))
+                    sr = ((fj.get('delivery') or {}).get('sample_rate')) or 48000
+                    return int(sr)
+                except Exception:
+                    return 48000
+    return 44100
+
+
+def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None, sr=None):
+    """Humanize + render every track. Returns (stems dict name->(N,2) float32, tempo map)."""
+    global SR
+    prev_sr = SR
+    target_sr = int(sr or resolve_sample_rate(score))
+    SR = target_sr
+    try:
+        return _build_stems_impl(score, sfpath=sfpath, seed=seed, verbose=verbose, tracks=tracks)
+    finally:
+        SR = prev_sr
+
+
+def _build_stems_impl(score, sfpath=None, seed=None, verbose=True, tracks=None):
+    """Internal implementation of build_stems at active SR."""
     _PIECE['score'] = score                            # an environment track's ecology reads the piece it sits in
     from biome import spatial as _biome_spatial
     _biome_spatial.clear()

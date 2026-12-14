@@ -67,3 +67,7 @@ measurement and leaves the judgement to the piece and to listening.
   not meaningful (EBU Tech 3342).
 - PSR is defined on 3 s short-term loudness. The engine reports it; it does not judge it.
 - Apple Music's Sound Check raises or lowers playback volume with no published target, so no figure is claimed.
+
+## 5. Film 48 kHz / 24-bit BWF and dialogue-safe stems
+
+Film cues (`video.enabled: true` or `delivery.sample_rate: 48000`) render natively at **48 kHz** and write **24-bit BWF** (`PCM_24` with an EBU Tech 3285 `bext` chunk carrying `TimeReference` at 48 kHz). Delivered music stems (`stems_bwf/`) stay **un-ducked** and control the 1-4 kHz consonant band in the music itself (`dialogue_safe`), summing back to the un-ducked music mix (`delivery.stem_sum`, `delivery.speech_band`).
