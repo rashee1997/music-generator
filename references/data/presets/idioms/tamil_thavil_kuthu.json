@@ -1,0 +1,47 @@
+{
+  "name": "tamil_thavil_kuthu",
+  "family": "struck_membrane",
+  "roles": [
+    "drum"
+  ],
+  "what": "Thavil-style low strokes for a kuthu: the tisra 12-step accents of the KB grid, for a pitched low drum or a tuned tom patch.",
+  "register": [
+    36,
+    50
+  ],
+  "art": "sustain",
+  "cell_beats": 3,
+  "steps": [
+    [
+      0,
+      "r",
+      0.25,
+      1.0
+    ],
+    [
+      0.75,
+      "r",
+      0.25,
+      0.75
+    ],
+    [
+      1.5,
+      "r",
+      0.25,
+      0.85
+    ],
+    [
+      2.0,
+      "r",
+      0.25,
+      0.4
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "fill",
+    "thin"
+  ],
+  "cadence": "fill",
+  "source": "common Tamil film and folk practice, written from the 6/8 kuthu grid in knowledgebase/cultures/tamil.md section 4.3. Starting values, not a transcription; needs a Tamil musician's check"
+}

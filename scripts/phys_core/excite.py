@@ -21,7 +21,7 @@ sliding contact is a fractal surface read at the contact speed; stick-slip is a 
 wave; a gust is a -5/3 turbulence series, not a sine; a granular medium is a cascade of many small contacts with a size
 distribution, not one crunch. They are not one noise source with different filters.
 
-Formulas and where they come from (full table: knowledgebase/PHYSICS.md when Stage 1 lands; the two that matter here):
+Formulas and where they come from (a full table is not in the repo yet; the two that matter here):
   impact      force F(t) = (t/tau) exp(1 - t/tau), tau = contact time    (van den Doel, Kry, Pai, SIGGRAPH 2001, 4.1,
               shape changed from their 1 - cos: that pulse has spectral nulls at every multiple of 1/tau)
   friction    surface profile with power spectrum ~ omega^beta, read at the contact speed (same paper, scraping)

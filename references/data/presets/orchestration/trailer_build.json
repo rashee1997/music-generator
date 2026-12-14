@@ -1,7 +1,7 @@
 {
   "name": "trailer_build",
   "what": "Trailer build: quiet start, steady pulse, rising ostinato, low brass hits, braam stab, final reveal fanfare, silence before the reveal.",
-  "source": "Trailer/hybrid scoring practice (docs/REALISM-ENHANCEMENT-PLAN.md section 3). Starting values.",
+  "source": "Trailer/hybrid scoring practice (docs/REALISM-ENHANCEMENT-PLAN.md (not in the repo) section 3). Starting values.",
   "pulse_bpm": [96, 112],
   "meter": [4, 4],
   "lanes": {"carrier": "hybrid pulse", "pulse": "taiko/percussion", "bed": "low strings + low brass pedal", "answer": "brass fanfare (reveal only)", "colour": "riser + impact layers"},

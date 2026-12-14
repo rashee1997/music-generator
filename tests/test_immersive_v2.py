@@ -145,7 +145,7 @@ class RoomPhysics(unittest.TestCase):
 
 
 class ReflectionTaps(unittest.TestCase):
-    """The tap renderer against the per-tap loop it replaced (`docs/mix_profile_palace.md`).
+    """The tap renderer against the per-tap loop it replaced (`docs/mix_profile_palace.md` (not in the repo)).
 
     The old loop built a delayed copy of the source, ran the room's absorption FIR over it and then the air
     absorption, once per tap; the new one takes one transform of the source and applies each tap as a response.

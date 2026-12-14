@@ -1,0 +1,72 @@
+{
+  "name": "mohanam",
+  "review": "needs a Carnatic musician's check: the notes of the scale follow the melakarta tables; the phrases, resting notes and ornaments are starting points from common practice, not checked by a musician",
+  "what": "Five notes (no fourth, no seventh); bright, open, village and flute music.",
+  "melakarta": "janya of harikambhoji (28)",
+  "mode": "raga_mohanam",
+  "arohanam": [
+    "S",
+    "R2",
+    "G3",
+    "P",
+    "D2",
+    "S'"
+  ],
+  "avarohanam": [
+    "S'",
+    "D2",
+    "P",
+    "G3",
+    "R2",
+    "S"
+  ],
+  "nyasa": [
+    "S",
+    "G3",
+    "P",
+    "D2"
+  ],
+  "plain": [
+    "S",
+    "P"
+  ],
+  "gamaka": {
+    "G3": "kampita",
+    "D2": "slide",
+    "R2": "slide"
+  },
+  "phrases": [
+    [
+      "S",
+      "R2",
+      "G3",
+      "P",
+      "D2"
+    ],
+    [
+      "G3",
+      "P",
+      "D2",
+      "S'"
+    ],
+    [
+      "S'",
+      "D2",
+      "P",
+      "G3",
+      "R2",
+      "S"
+    ],
+    [
+      "P",
+      "D2",
+      "P",
+      "G3",
+      "R2",
+      "G3"
+    ]
+  ],
+  "mood": "bright, open, joyful, rural",
+  "tamil_film_use": "village folk, flute tunes, happy songs",
+  "source": "the 72-melakarta scheme (P. Sambamoorthy, South Indian Music, vol. 4) for the notes; phrases and gamaka from common practice, not sourced"
+}

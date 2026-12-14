@@ -1,0 +1,61 @@
+{
+  "name": "tamil_nadaswaram_fill",
+  "family": "blown_reed",
+  "roles": [
+    "counter",
+    "lead"
+  ],
+  "what": "Nadaswaram fill between sung lines: a quick climb by scale steps into the chord's fifth, held, the way a festival nadaswaram answers the singer.",
+  "register": [
+    60,
+    84
+  ],
+  "art": "legato",
+  "cell_beats": 3,
+  "steps": [
+    [
+      0,
+      "r",
+      0.25,
+      0.6
+    ],
+    [
+      0.25,
+      "s",
+      0.25,
+      0.65
+    ],
+    [
+      0.5,
+      "s",
+      0.25,
+      0.7
+    ],
+    [
+      0.75,
+      "s",
+      0.25,
+      0.75
+    ],
+    [
+      1.0,
+      "5",
+      1.5,
+      1.0
+    ],
+    [
+      2.5,
+      "-",
+      0.5,
+      0.0
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "neighbour",
+    "octave_lift",
+    "invert_contour"
+  ],
+  "cadence": "thin",
+  "source": "common Tamil film and folk practice, written from the 6/8 kuthu grid in knowledgebase/cultures/tamil.md section 4.3. Starting values, not a transcription; needs a Tamil musician's check"
+}

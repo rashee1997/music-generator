@@ -20,7 +20,7 @@
     python3 scripts/gate_tiers.py row feel.witek        # which tier a row is in, and why
     python3 scripts/gate_tiers.py check                 # every row classified exactly once
 
-The map is data (`references/data/presets/gate/tiers.json`), keyed exactly like `scripts/lint_coverage.py::COVERAGE`:
+The map is data (`references/data/presets/gate/data/tiers.json`), keyed exactly like `scripts/lint_coverage.py::COVERAGE`:
 one entry per `gate_profiles.ROWS` id, plus a `reported` block for ids a module emits without a profile row
 (`delivery.true_peak`, `expression.preset`, the `audio` and `vocal` umbrella rows, `mix:*`, `music21_*`).
 

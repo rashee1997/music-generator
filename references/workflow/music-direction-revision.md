@@ -68,6 +68,11 @@ Change one lever at a time, render, listen. Each row starts with the most likely
 | `true_peak` hot or `clipping` | lower the master input 2-3 dB | lower the loudest stem's `gain_db` | score `master`, `gain_db` |
 | `length` off | `duration_s` / bar count; in a finished score, delete or copy a whole section and rewrite the join (`references/scoring/form-edits.md`) | a ring-out adds 2-5 s; trim the file or accept and say so | `compose --duration`, `score_ops.py` |
 | The hook never returns, or the payoff comes late | copy the hook's section before the outro and develop the copy, or delete what delays the payoff | move the section, then rewrite both joins | `score_ops.py --copy-section`, `--delete-section` |
+| The person says it is boring, generic or "nothing happens" | **the tune**: one short idea, said twice, then changed (`references/scoring/melody-writing.md`); check `music_critique.py` `critique.hook` | **contrast**: make each section change register, who has the tune, or density (`critique.sections`) | `phrase.py`, `motivic.py`, `score_ops.py` |
+| No moment stands out | **one peak**: move the tune's highest note and the biggest arrangement to one place past the middle (`critique.peak`) | silence or a thinner bar just before it | `direct.set_arc`, the notes plan |
+| It feels stuck in one place | **the bass**: let it move against the tune, change the bass note under a repeated chord (`critique.bass`) | **the harmony**: plan a furthest point and a way home (`references/scoring/harmonic-function.md`), or one borrowed chord | `notes_plan.py`, the sheet's `harmony_plan` |
+| It stops instead of ending | **the ending**: land at home on a long note, or end on the tune's idea (`critique.ending`) | a ritardando or a last held chord with a written decay | the notes plan, `tempo` |
+| A phrase sounds unfinished where it should rest | **cadences**: end the phrase on scale degree 1, 3 or 5 over a chord that contains it (`critique.cadence`) | lengthen the last note and leave a gap after it | `phrase.py` |
 | An SFZ part reads as a sample player (same attack every note, flat sustain) | patch per articulation + `art` on the notes (2.9) | a written `dynamics` arc, then move an exposed sustained solo to the GM path | `sfz` block, score `dynamics` |
 
 Gate rows, thresholds and levers: see `references/mixing/quality-gate.md`.

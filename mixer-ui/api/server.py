@@ -97,6 +97,8 @@ Routes
   GET  /api/project/<p>/docs               the direction documents, performance presets and metadata of the project
   GET  /api/project/<p>/doc?kind=&file=    one document and its engine check
   POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
+  POST /api/project/<p>/plan               {approve: words} | {skip: words} | {sketch: {verdict, words}}: the person's own act on
+                                           direction/plan.json, from a button they pressed (plan_gate.py)
   GET  /api/project/<p>/sfx/catalog        the sfx presets and what a hit can be made of (sfxdesign.py)
   POST /api/project/<p>/sfx/render         {preset, seed?, seconds?}: one hit as a WAV (header X-Sfx: the hit check, levels)
   POST /api/project/<p>/sfx/place          {sfx, at_beats, d_beats?, v?, name?}: a new effects part with that hit
@@ -726,6 +728,8 @@ class Handler(BaseHTTPRequestHandler):
             data, meta = projectdocs.headphone_filters(parts[2], body)
             return self._send(200, data, 'application/octet-stream',
                               {'X-Filters': json.dumps(meta, separators=(',', ':'))})
+        if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'plan':
+            return self._send(200, projectdocs.plan_act(parts[2], body))
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] in ('spatial', 'doc'):
             res = (projectdocs.spatial_save if parts[3] == 'spatial' else projectdocs.doc_save)(parts[2], body)
             return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))

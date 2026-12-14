@@ -6,7 +6,7 @@
 # (at your option) any later version.
 """The processed-stem cache: a repeat render reuses the chain, a changed stem does not.
 
-`docs/agent_prompt_mix_speed_and_channels.md` step 6 asks for the processed-stem cache and for a second output
+`docs/agent_prompt_mix_speed_and_channels.md` (not in the repo) step 6 asks for the processed-stem cache and for a second output
 format to reuse the first one's per-stem processing. Both come from one split in mixer.py: `process_chain` (gain
 staging, EQ, dynamics, level, automation - the same for every deliverable) is cached, `_place` (width, pan, the
 head filter, the bus hand-over - different per bus) is not.

@@ -1184,7 +1184,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
     # preflight, so the gate asks a bank's layout about the programme the render will use
     bank, preset, is_drum = sb.resolve_track(tr, inst_cfg)
     # what the bank offers beyond one sample per key: its round-robin variants, its key-off set, its legato transitions
-    # and its microphone sets. Every number is a preset (references/data/presets/banks/performance.json, overridden per
+    # and its microphone sets. Every number is a preset (references/data/presets/performance/performance.json, overridden per
     # project); what the bank actually holds is read from the .features.json written beside it.
     if perf is None:
         perf = bank_performance.for_track(tr, inst_cfg, sfpath, preset)

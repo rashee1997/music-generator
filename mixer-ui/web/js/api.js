@@ -156,6 +156,7 @@ export const api = {
   docs: (id) => call('GET', `/api/project/${id}/docs`),
   doc: (id, kind, file) => call('GET', `/api/project/${id}/doc?kind=${encodeURIComponent(kind)}${file ? `&file=${encodeURIComponent(file)}` : ''}`),
   docSave: (id, body) => call('POST', `/api/project/${id}/doc`, body),
+  planAct: (id, body) => call('POST', `/api/project/${id}/plan`, body),
   midiApply: (id, body) => call('POST', `/api/project/${id}/midi/apply`, body),
   async midiInspect(id, file) {                    // a MIDI file as the raw body (transfer.py)
     const res = await fetch(base + `/api/project/${id}/midi/inspect?filename=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': 'audio/midi' }, body: file });

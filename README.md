@@ -12,7 +12,7 @@ An AI agent skill, Python/Rust DSP audio pipeline, and browser studio UI that co
 
 ## What it does
 
-Composes from a one-page brief (an idea, a hook, three bold choices), writes motifs and orchestral figures as phrases that develop instead of repeating, performs them with humanization, and plays each part through the General MIDI SoundFont or a modelled instrument of its own. Every part sits in a **measured concert hall**, and modelled instruments can be rebuilt from recordings by spectral modelling. It mixes from JSON presets only, delivers one mix in every channel count, and gates every render with about 390 rows. A failing row is a fact: the piece or the preset changes, the threshold does not. It also scores to picture, assembling only certified cues.
+Composes from a one-page brief (an idea, a hook, one to three bold choices), writes motifs and orchestral figures as phrases that develop instead of repeating, performs them with humanization, and plays each part through the General MIDI SoundFont or a modelled instrument of its own. Every part sits in a **measured concert hall**, and modelled instruments can be rebuilt from recordings by spectral modelling. It mixes from JSON presets only, delivers one mix in every channel count, and gates every render with about 390 rows. A failing row is a fact: the piece or the preset changes, the threshold does not. It also scores to picture, assembling only certified cues.
 
 ## Orchestral realism on the CPU
 

@@ -1,0 +1,77 @@
+{
+  "name": "mayamalavagowla",
+  "review": "needs a Carnatic musician's check: the notes of the scale follow the melakarta tables; the phrases, resting notes and ornaments are starting points from common practice, not checked by a musician",
+  "what": "The first raga taught to Carnatic students; even, devotional, morning.",
+  "melakarta": "15 (melakarta)",
+  "mode": "raga_mayamalavagowla",
+  "arohanam": [
+    "S",
+    "R1",
+    "G3",
+    "M1",
+    "P",
+    "D1",
+    "N3",
+    "S'"
+  ],
+  "avarohanam": [
+    "S'",
+    "N3",
+    "D1",
+    "P",
+    "M1",
+    "G3",
+    "R1",
+    "S"
+  ],
+  "nyasa": [
+    "S",
+    "G3",
+    "P"
+  ],
+  "plain": [
+    "S",
+    "P"
+  ],
+  "gamaka": {
+    "R1": "slide",
+    "D1": "slide",
+    "G3": "kampita",
+    "N3": "kampita"
+  },
+  "phrases": [
+    [
+      "S",
+      "R1",
+      "G3",
+      "M1",
+      "P"
+    ],
+    [
+      "P",
+      "D1",
+      "N3",
+      "S'"
+    ],
+    [
+      "S'",
+      "N3",
+      "D1",
+      "P",
+      "M1",
+      "G3"
+    ],
+    [
+      "G3",
+      "M1",
+      "P",
+      "M1",
+      "G3",
+      "R1",
+      "S"
+    ]
+  ],
+  "mood": "devotional, steady, temple morning",
+  "tamil_film_use": "temple and devotional scenes; with a kuthu beat, a mass-hero folk colour",
+  "source": "the 72-melakarta scheme (P. Sambamoorthy, South Indian Music, vol. 4) for the notes; phrases and gamaka from common practice, not sourced"
+}

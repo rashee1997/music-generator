@@ -2,7 +2,7 @@
   "name": "cinematic_suspense",
   "character": "a suspense cue scored to picture: the sheet's own scenes decide where tension, roughness and silence belong, so the climax is judged as a climax and the rest as the rest",
   "extends": "video_cinematic",
-  "_source": "docs/DYNAMIC-GATE-PLAN.md P2; the role keys and their ranges are references/data/presets/gate/data/scene_roles.json",
+  "_source": "docs/DYNAMIC-GATE-PLAN.md (not in the repo) P2; the role keys and their ranges are references/data/presets/gate/data/scene_roles.json",
   "scene": {
     "timeline": {"tolerance_s": 0.5},
     "roles": {

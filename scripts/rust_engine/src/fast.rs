@@ -1,4 +1,4 @@
-//! Kernels added by the Dec 2026 performance pass (see `docs/rust_performance_2026-12.md`).
+//! Kernels added by the Dec 2026 performance pass (see `docs/rust_performance_2026-12.md`, not in the repo).
 //!
 //! - `encode_moving_many_block`: several moving signals into the field in one pass (one decode per group
 //!   of image sources instead of one per image).

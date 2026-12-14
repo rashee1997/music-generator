@@ -1,0 +1,59 @@
+{
+  "name": "tamil_violin_section_answer",
+  "family": "bowed",
+  "roles": [
+    "counter"
+  ],
+  "what": "The Tamil film violin section's answer: a short run of scale steps falling onto the chord's third, then a held note, in the gap after the tune's phrase.",
+  "register": [
+    67,
+    91
+  ],
+  "art": "legato",
+  "cell_beats": 4,
+  "steps": [
+    [
+      0,
+      "-",
+      2.0,
+      0.0
+    ],
+    [
+      2.0,
+      "8",
+      0.25,
+      0.7
+    ],
+    [
+      2.25,
+      "s",
+      0.25,
+      0.65
+    ],
+    [
+      2.5,
+      "s",
+      0.25,
+      0.7
+    ],
+    [
+      2.75,
+      "s",
+      0.25,
+      0.75
+    ],
+    [
+      3.0,
+      "3",
+      1.0,
+      0.9
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "neighbour",
+    "octave_lift"
+  ],
+  "cadence": "thin",
+  "source": "common Tamil film and folk practice, written from the 6/8 kuthu grid in knowledgebase/cultures/tamil.md section 4.3. Starting values, not a transcription; needs a Tamil musician's check"
+}

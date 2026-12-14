@@ -6,7 +6,7 @@
     python3 scripts/helpers/bench_mix.py --space cathedral --order 3
 
 This measures `HoaBus.field()`, the mix a piece on `immersive.engine: "hoa_bus"` runs: every source encoded
-into one ambisonic bus, its reflections, and the late field. `docs/mix_profile_palace.md` found this to be
+into one ambisonic bus, its reflections, and the late field. `docs/mix_profile_palace.md` (not in the repo) found this to be
 64 % of a real 180 s render, with `_reflections` at 715 s of the 907 s; a change to it is measured here before
 and after, per part, not believed.
 

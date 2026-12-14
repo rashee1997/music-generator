@@ -440,7 +440,7 @@ def have(name):
     return bool(HAVE_RUST and hasattr(_ext, name))
 
 
-# --- Dec 2026 performance pass (docs/rust_performance_2026-12.md) -------------------------------------------
+# --- Dec 2026 performance pass (docs/rust_performance_2026-12.md (not in the repo)) -------------------------------------------
 
 _WARNED = set()
 
