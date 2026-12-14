@@ -534,9 +534,11 @@ def build(score, path, sheet, summary, cfg, step_s=None):
         k = max(1, int(round(float(cfg['valence']['window_s']) / step)))
         cs = np.cumsum(np.vstack([np.zeros((1, 12)), sf['chroma']]), axis=0)
         valence_t = np.zeros(n)
+        profiles = affect._profiles()          # one read of the intent presets for every window, not one per window
         for i in range(n):
             c = cs[min(n, i + 1)] - cs[max(0, i + 1 - k)]
-            valence_t[i] = affect.mode_score(c) - affect.CLASH_WEIGHT * affect.clash(c) if c.sum() > 1e-9 else 0.0
+            valence_t[i] = (affect.mode_score(c, profiles) - affect.CLASH_WEIGHT * affect.clash(c)
+                            if c.sum() > 1e-9 else 0.0)
     except Exception:
         valence_t = None
 

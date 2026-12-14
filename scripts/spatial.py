@@ -463,34 +463,41 @@ def proximity_gain(x, distance_m, ref_m=1.5, max_db=0.0, hz=200.0, sr=SR):
 def synthesize_early_reflections(x, azimuth_deg, distance_m, space_cfg, elevation_deg=0.0, sr=SR):
     """Synthesizes physical 6-surface early reflections (ground, ceiling, lateral walls, rear wall)
     using the Image Source Model (ISM) for authentic room geometry and natural externalization.
+
+    The four paths do not depend on each other, so they are computed on up to four threads (the filters and the air
+    absorption's transforms release the interpreter lock) and added in the fixed order ground, lateral, ceiling, rear:
+    the same samples as one path after another. `MUSICGEN_REFLECTION_THREADS=1` runs them one after another.
     """
     dist = max(0.5, float(distance_m))
     n = len(x)
     ref_l = np.zeros(n, dtype=np.float32)
     ref_r = np.zeros(n, dtype=np.float32)
     az = float(azimuth_deg)
-    
-    # 1. Ground Reflection (floor bounce: arrives slightly from below)
-    g_delay_samps = int((space_cfg.get('ground_delay_ms', 8.5) / 1000.0) * sr * (1.0 + 0.1 * dist))
-    if 0 < g_delay_samps < n:          # a zero delay is no reflection (x[:-0] is empty)
+
+    def _ground():
+        # 1. Ground Reflection (floor bounce: arrives slightly from below)
+        g_delay_samps = int((space_cfg.get('ground_delay_ms', 8.5) / 1000.0) * sr * (1.0 + 0.1 * dist))
+        if not 0 < g_delay_samps < n:          # a zero delay is no reflection (x[:-0] is empty)
+            return None
         g_sig = np.zeros(n, dtype=np.float32)
         g_sig[g_delay_samps:] = x[:-g_delay_samps] * space_cfg.get('ground_gain', 0.35)
         sos_g = signal.butter(2, min(sr * 0.45, space_cfg.get('ground_cutoff_hz', 3200)), btype='lowpass', fs=sr, output='sos')
         g_filtered = signal.sosfilt(sos_g, g_sig)
         g_filtered = _path_attenuate(g_filtered, dist, g_delay_samps, space_cfg, sr)
         gl, gr = _arrive(g_filtered, az, -25.0, sr)         # from the floor, on the source's side
-        ref_l += gl * 0.8
-        ref_r += gr * 0.8
-        
-    # 2. Contralateral Lateral Reflection (opposite wall / tree canopy bounce)
-    lat_delay_samps = int((space_cfg.get('lateral_delay_ms', 22.0) / 1000.0) * sr * (1.0 + 0.15 * dist))
-    if 0 < lat_delay_samps < n:          # a zero delay is no reflection (x[:-0] is empty)
+        return gl * 0.8, gr * 0.8
+
+    def _lateral():
+        # 2. Contralateral Lateral Reflection (opposite wall / tree canopy bounce)
+        lat_delay_samps = int((space_cfg.get('lateral_delay_ms', 22.0) / 1000.0) * sr * (1.0 + 0.15 * dist))
+        if not 0 < lat_delay_samps < n:          # a zero delay is no reflection (x[:-0] is empty)
+            return None
         lat_sig = np.zeros(n, dtype=np.float32)
         lat_sig[lat_delay_samps:] = x[:-lat_delay_samps] * space_cfg.get('lateral_gain', 0.25)
         sos_lat = signal.butter(2, min(sr * 0.45, space_cfg.get('lateral_cutoff_hz', 2400)), btype='lowpass', fs=sr, output='sos')
         lat_filtered = signal.sosfilt(sos_lat, lat_sig)
         lat_filtered = _path_attenuate(lat_filtered, dist, lat_delay_samps, space_cfg, sr)
-        
+
         opp_azimuth = -az * 0.8
         lat_l, lat_r = brown_duda_head_shadow(lat_filtered, opp_azimuth, elevation_deg=elevation_deg, sr=sr)
         _, _, _, opp_itd = kuhn_itd(opp_azimuth, sr=sr)
@@ -498,36 +505,60 @@ def synthesize_early_reflections(x, azimuth_deg, distance_m, space_cfg, elevatio
             lat_l = apply_fractional_delay(lat_l, opp_itd)
         elif opp_itd < 0:
             lat_r = apply_fractional_delay(lat_r, abs(opp_itd))
-        ref_l += lat_l
-        ref_r += lat_r
-        
-    # 3. Ceiling Reflection (overhead bounce)
-    ceil_delay = space_cfg.get('ceiling_delay_ms', 30.0)
-    ceil_delay_samps = int((ceil_delay / 1000.0) * sr * (1.0 + 0.12 * dist))
-    if 0 < ceil_delay_samps < n:          # a zero delay is no reflection (x[:-0] is empty)
+        return lat_l, lat_r
+
+    def _ceiling():
+        # 3. Ceiling Reflection (overhead bounce)
+        ceil_delay = space_cfg.get('ceiling_delay_ms', 30.0)
+        ceil_delay_samps = int((ceil_delay / 1000.0) * sr * (1.0 + 0.12 * dist))
+        if not 0 < ceil_delay_samps < n:          # a zero delay is no reflection (x[:-0] is empty)
+            return None
         ceil_sig = np.zeros(n, dtype=np.float32)
         ceil_sig[ceil_delay_samps:] = x[:-ceil_delay_samps] * space_cfg.get('ceiling_gain', 0.15)
         sos_c = signal.butter(2, min(sr * 0.45, 2800.0), btype='lowpass', fs=sr, output='sos')
         ceil_filtered = signal.sosfilt(sos_c, ceil_sig)
         ceil_filtered = _path_attenuate(ceil_filtered, dist, ceil_delay_samps, space_cfg, sr)
         cl, cr = _arrive(ceil_filtered, az, 60.0, sr)       # from above: the height cue
-        ref_l += cl * 0.65
-        ref_r += cr * 0.65
-        
-    # 4. Rear Reflection (back wall bounce)
-    rear_delay = space_cfg.get('rear_delay_ms', 28.0)
-    rear_delay_samps = int((rear_delay / 1000.0) * sr * (1.0 + 0.18 * dist))
-    if 0 < rear_delay_samps < n:          # a zero delay is no reflection (x[:-0] is empty)
+        return cl * 0.65, cr * 0.65
+
+    def _rear():
+        # 4. Rear Reflection (back wall bounce)
+        rear_delay = space_cfg.get('rear_delay_ms', 28.0)
+        rear_delay_samps = int((rear_delay / 1000.0) * sr * (1.0 + 0.18 * dist))
+        if not 0 < rear_delay_samps < n:          # a zero delay is no reflection (x[:-0] is empty)
+            return None
         rear_sig = np.zeros(n, dtype=np.float32)
         rear_sig[rear_delay_samps:] = x[:-rear_delay_samps] * space_cfg.get('rear_gain', 0.18)
         sos_r = signal.butter(2, min(sr * 0.45, 2000.0), btype='lowpass', fs=sr, output='sos')
         rear_filtered = signal.sosfilt(sos_r, rear_sig)
         rear_filtered = _path_attenuate(rear_filtered, dist, rear_delay_samps, space_cfg, sr)
         rl, rr = _arrive(rear_filtered, (1.0 if az >= 0 else -1.0) * (180.0 - abs(az)), 0.0, sr)   # from behind
-        ref_l += rl * 0.55
-        ref_r += rr * 0.55
-        
+        return rl * 0.55, rr * 0.55
+
+    paths = (_ground, _lateral, _ceiling, _rear)
+    workers = _reflection_threads()
+    if workers > 1 and n >= sr:                 # under a second the threads cost more than they save
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=min(workers, len(paths))) as pool:
+            parts = list(pool.map(lambda f: f(), paths))
+    else:
+        parts = [f() for f in paths]
+    for part in parts:                          # summed in the order the paths are listed, as before
+        if part is not None:
+            ref_l += part[0]
+            ref_r += part[1]
     return ref_l, ref_r
+
+
+def _reflection_threads():
+    """Threads for the four reflection paths: MUSICGEN_REFLECTION_THREADS, else up to the machine's cores."""
+    try:
+        got = int(os.environ.get('MUSICGEN_REFLECTION_THREADS') or 0)
+    except ValueError:
+        got = 0
+    if got > 0:
+        return got
+    return max(1, min(4, os.cpu_count() or 1))
 
 
 # ---------------------------------------------------------------------------------------------

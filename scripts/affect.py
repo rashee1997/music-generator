@@ -38,12 +38,15 @@ def _profiles():
     return np.asarray(p.get('major'), dtype=float), np.asarray(p.get('minor'), dtype=float)
 
 
-def mode_score(chroma):
-    """Major-minor template correlation difference of a 12-value pitch-class profile, -1..+1 (0 for a flat profile)."""
+def mode_score(chroma, profiles=None):
+    """Major-minor template correlation difference of a 12-value pitch-class profile, -1..+1 (0 for a flat profile).
+
+    `profiles` is `_profiles()` read once by a caller that scores many windows (chem's sliding valence asks ~700
+    times a render, and each read re-parses every intent preset); omitted, the presets are read here as before."""
     c = np.asarray(chroma, dtype=float)
     if c.sum() <= 0.0 or np.std(c) < 1e-9:
         return 0.0
-    maj, mnr = _profiles()
+    maj, mnr = profiles if profiles is not None else _profiles()
     best_maj = max(np.corrcoef(c, np.roll(maj, k))[0, 1] for k in range(12))
     best_min = max(np.corrcoef(c, np.roll(mnr, k))[0, 1] for k in range(12))
     return float(np.clip(best_maj - best_min, -1.0, 1.0))
