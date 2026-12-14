@@ -204,10 +204,49 @@ export function createSfxDesigner(cb) {
         h('div', { class: 'note' }, 'A recipe takes no parameters: its colour comes from Length, the filters and the fx chain. For a sound of its own, start a Scene or a Model.'));
     }
     if (way === 'recorded') return recordedEditor(P.recorded);
+    if (way === 'trailer') return trailerEditor(P.trailer);
     if (way === 'scene') return sceneEditor(P.scene);
     if (way === 'spec') return layersEditor(P.spec, 'layers', cat.spec_layers);
     if (way === 'model') return layersEditor(P.model, 'voices', null);
     return h('div', { class: 'note' }, 'This preset names no way of making its sound (scene, model, spec or generator): add one in the whole preset below.');
+  }
+
+  function trailerEditor(T) {
+    const cats = cat.trailer_categories || ['braam', 'riser', 'whoosh', 'hit'];
+    const roles = cat.trailer_roles || ['sub', 'body', 'transient', 'tail'];
+    T.layers = T.layers || {};
+    const head = h('div', { class: 'sx-level' },
+      h('label', {}, 'Category ', sel(cats, T.category || 'hit', (v) => { T.category = v; changed(false); }, 'Trailer SFX archetype')),
+      h('label', {}, 'Impact s ', num(T.impact_s ?? 0.05, 0, 19, 0.01, (v) => { if (v == null) delete T.impact_s; else T.impact_s = v; changed(false); }, 'Transient anchor in seconds')));
+    const layerRows = roles.map((role) => {
+      const ly = T.layers[role];
+      const on = h('input', { type: 'checkbox', checked: !!ly });
+      on.addEventListener('change', () => {
+        if (on.checked) T.layers[role] = { gain_db: 0, offset_ms: 0 };
+        else delete T.layers[role];
+        changed(true);
+      });
+      if (!ly) return h('div', { class: 'sx-row' }, h('label', {}, on, ' ', h('b', {}, role)));
+      const sid = h('input', { value: ly.source_id || ly.file || '', placeholder: 'source_id or file', spellcheck: 'false', class: 'sx-wide' });
+      sid.addEventListener('keydown', (e) => e.stopPropagation());
+      sid.addEventListener('change', () => {
+        const val = sid.value.trim();
+        if (!val) { delete ly.source_id; delete ly.file; }
+        else if (val.includes('/') || val.endsWith('.wav')) { delete ly.source_id; ly.file = val; }
+        else { delete ly.file; ly.source_id = val; }
+        changed(false);
+      });
+      return h('div', { class: 'sx-box' },
+        h('div', { class: 'sx-row' }, h('label', {}, on, ' ', h('b', {}, role)), sid),
+        h('div', { class: 'sx-level' },
+          h('label', {}, 'Gain dB ', num(ly.gain_db ?? 0, -48, 18, 0.5, (v) => { ly.gain_db = v ?? 0; changed(false); })),
+          h('label', {}, 'Offset ms ', num(ly.offset_ms ?? 0, -5000, 5000, 5, (v) => { ly.offset_ms = v ?? 0; changed(false); })),
+          h('label', {}, 'HP Hz ', num(ly.hp_hz ?? 0, 0, 16000, 10, (v) => { if (!v) delete ly.hp_hz; else ly.hp_hz = v; changed(false); })),
+          h('label', {}, 'LP Hz ', num(ly.lp_hz ?? 0, 0, 22000, 50, (v) => { if (!v) delete ly.lp_hz; else ly.lp_hz = v; changed(false); })),
+          h('label', {}, 'Attack ms ', num(ly.attack_ms ?? 2, 0, 10000, 1, (v) => { ly.attack_ms = v ?? 2; changed(false); })),
+          h('label', {}, 'Decay s ', num(ly.decay_s ?? 2, 0.05, 20, 0.05, (v) => { ly.decay_s = v ?? 2; changed(false); }))));
+    });
+    return h('div', { class: 'sx-box' }, h('div', { class: 'rd-vt' }, 'Trailer Sound Kit (4-layer CC0/CC-BY)'), head, ...layerRows);
   }
 
   // a recorded effect: where the files come from, then the files (each one a take) and a drop zone to bring more in
