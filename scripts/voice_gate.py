@@ -93,4 +93,20 @@ def rows(score, stems, project_dir=None, sr=44100, gp=None):
             out.append((status, c['id'], f'voice "{name}" ({vp.get("name")}): {c["label"].lower()} {c["value"]}{unit}, '
                                          f'limit {c["limit"]}{at}{why}'))
         out.append(('INFO', 'voice.report', f'voice "{name}": ' + ' '.join(rep['words_out'])))
+        # pitch correction check: is the sung pitch now near the scale?
+        pitch_cfg = vp.get('pitch') if isinstance(vp, dict) else None
+        if pitch_cfg and on('voice.pitch_accuracy'):
+            try:
+                import librosa
+                from fx_engine.pitchfx import _nearest_cents, SCALES
+                mono = np.mean(st, axis=1).astype(np.float32) if st.ndim == 2 else st.astype(np.float32)
+                f0 = librosa.yin(mono, fmin=50.0, fmax=1000.0, sr=sr, frame_length=2048, hop_length=512)
+                root = int(pitch_cfg.get('root') or 0) % 12
+                scale = SCALES.get(str(pitch_cfg.get('scale') or 'major'), SCALES['major'])
+                errs = [abs(_nearest_cents(69.0 + 12.0 * np.log2(max(float(f), 1.0) / 440.0), root, scale)) for f in f0]
+                med = float(np.median(errs)) if errs else 0.0
+                status = 'PASS' if med <= 50.0 else 'WARN'
+                out.append((status, 'voice.pitch_accuracy', f'voice "{name}": median pitch error {med:.0f} cents after correction (target <= 50)'))
+            except Exception as exc:
+                out.append(('INFO', 'voice.pitch_accuracy', f'voice "{name}": pitch not measured: {exc}'))
     return out

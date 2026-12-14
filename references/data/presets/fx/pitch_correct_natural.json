@@ -1,0 +1,8 @@
+{
+ "name": "pitch_correct_natural",
+ "character": "Gentle pitch fix for a recorded sung voice: strength 60, smooth pull, formants kept.",
+ "provenance": "starting values. Modeled on Fender Studio Pro Vocal Tune natural correction (key/scale, strength, formant shift).",
+ "chain": [
+  {"type": "pitch_correct", "strength": 60.0, "root": 0, "scale": "major", "mode": "natural", "formant_shift_cents": 0.0, "speed_ms": 30.0}
+ ]
+}
