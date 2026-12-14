@@ -309,6 +309,9 @@ export function createDesigner(el, cb) {
       field('Range low', P.range || (P.range = [36, 84]), 0, { small: true, title: 'Lowest MIDI note' }),
       field('Range high', P.range, 1, { small: true, title: 'Highest MIDI note' }),
       field('Sustains', P, 'sustain', { type: 'bool', title: 'A held note keeps sounding (bowed, blown) rather than decaying (struck, plucked)' }),
+      kind === 'hybrid' ? field('Phase align', P, 'phase_align', { type: 'bool', title: 'Phase-align periodic cycles across hybrid/SFZ dynamic layers during swells' })
+        : field('Expr bloom', P, 'expression_bloom', { type: 'bool', title: 'Drive harmonic tilt continuously from the expression curve (zero phasing)' }),
+      kind === 'model' ? field('Bloom dB', P, 'expression_bloom_db', { small: true, title: 'Peak high-shelf brightness span (0..24 dB) across expression' }) : '',
       kind === 'hybrid' ? field('Invented', P, 'invention', { type: 'bool', title: 'This instrument does not exist (AGENTS.md: an invented instrument is declared)' })
         : inventedBox(),
       field('Character', P, 'character', { type: 'area', wide: true, ph: 'One sentence: what it is and how it sounds (the project gate requires it)' }));

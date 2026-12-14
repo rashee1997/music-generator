@@ -371,6 +371,13 @@ export class AudioEngine {
     this.wasm.node.port.postMessage({ type: 'chain', stemIdx: idx, bands, comp: c });
   }
 
+  setStemSwell(name, tiltDb = 6.0, f0Hz = 220.0, expr = 0.5) {
+    if (!this.wasm) return;
+    const idx = this.wasm.idxByName.get(name);
+    if (idx == null) return;
+    this.wasm.node.port.postMessage({ type: 'stemSwell', stemIdx: idx, tiltDb, f0Hz, expr });
+  }
+
   _gateChain(t, forceOpen = false) {
     const c = this.chains.get(t.name);
     if (!c || !c.pre) return;
