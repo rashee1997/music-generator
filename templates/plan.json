@@ -17,7 +17,8 @@
     "sound_like": "",
     "avoid": "",
     "singing": "none",
-    "experiment": "balanced"
+    "experiment": "balanced",
+    "output_license": ""
   },
   "approved": null,
   "skip_plan": null,

@@ -1,0 +1,11 @@
+{
+  "_about": "Third-party data the engine renders with whose licence asks for credit. output_license.credits() adds the line of each one a render used to the delivered audio's sidecar and tags. Each licence was read at its url on the date given.",
+  "hrtf": {
+    "fabian": {"name": "FABIAN HRTF database", "licence": "CC BY 4.0", "licence_class": "cc_by", "url": "https://doi.org/10.14279/depositonce-5718.5",
+               "credit": "Binaural rendering uses the FABIAN HRTF database (Brinkmann et al., TU Berlin), CC BY 4.0, doi:10.14279/depositonce-5718.5",
+               "read": "scripts/spatial_hrtf/data.py header"},
+    "sadie": {"name": "SADIE II HRTF database", "licence": "Apache-2.0", "licence_class": "mit", "url": "https://www.york.ac.uk/sadie-project/database.html",
+              "credit": "Binaural rendering uses the SADIE II database, Copyright 2018 University of York, Apache License 2.0 (doi:10.3390/app8112029)",
+              "read": "2026-12-14: the database page says it is licensed under the Apache License 2.0 and must be referenced when used"}
+  }
+}

@@ -15,10 +15,19 @@
 
 """Metadata engine.
 
-The standard tags live in `presets/metadata/metadata.json`; a project may add
-`<project>/metadata.json` with an `overrides` map, and the score supplies the
-title, genre and a factual comment. `ingest()` writes the merged result beside
-the audio as `<name>.json`, which the MP3 compressor and the report read.
+The standard tags live in `presets/metadata/metadata.json`; a project's own
+values live in its manifest (`project.mgproj.json`, block `metadata`), and the
+score supplies the title, genre and a factual comment. An older project's
+`<project>/metadata.json` (`overrides`) is still read until it is adopted.
+
+The licence and copyright tags come from the output licence the person chose
+in the plan step (manifest `output.license`, scripts/output_license.py), the
+rights holder and the year. With no licence chosen nothing is written to the
+licence tag: the skill's own code licence (AGPL) never goes on the music.
+The credit lines of the sounds the render used (a CC BY SoundFont, the FABIAN
+or SADIE II head data, ...) go into `credits`. `ingest()` writes the merged
+result beside the audio as `<name>.json`, which the MP3 compressor and the
+report read.
 
 Usage:
   python scripts/helpers/ingest_metadata.py out/master.wav --project <project>
@@ -43,11 +52,31 @@ INFO_TAGS = {
     'genre': 'IGNR',
     'tracknumber': 'ITRK',
     'description': 'IDES',
+    'credits': 'ISRC',          # RIFF INFO "source": who supplied the material the file is made from (not the ISRC code)
 }
 _ID_TO_KEY = {v: k for k, v in INFO_TAGS.items()}
 
 SKILL = Path(__file__).resolve().parents[2]
 DEFAULTS_PATH = SKILL / 'presets' / 'metadata' / 'metadata.json'
+_SCRIPTS = str(SKILL / 'scripts')
+
+
+def _scripts():
+    import sys
+    if _SCRIPTS not in sys.path:
+        sys.path.insert(0, _SCRIPTS)
+
+
+def manifest_of(project_dir):
+    """The project's manifest, or {} (none, or not readable)."""
+    if not project_dir:
+        return {}
+    _scripts()
+    try:
+        import project_manifest
+        return project_manifest.read(project_dir) or {}
+    except (ValueError, OSError):
+        return {}
 
 
 def load_standard(project_dir=None):
@@ -66,8 +95,18 @@ def load_standard(project_dir=None):
         project = Path(project_dir)
         if project.name in overrides:
             standard.update(overrides[project.name] or {})
+        man = manifest_of(project)
+        if man:
+            for k, v in (man.get('metadata') or {}).items():
+                if k != 'derive_from_score' and v not in (None, ''):
+                    standard[k] = v
+            if isinstance((man.get('metadata') or {}).get('derive_from_score'), dict):
+                derive.update(man['metadata']['derive_from_score'])
+            holder = str(((man.get('output') or {}).get('rights_holder')) or '').strip()
+            if holder:
+                standard['rights_holder'] = holder
         own = project / 'metadata.json'
-        if own.is_file():
+        if own.is_file() and not man:          # an older project, before adoption
             try:
                 local = json.loads(own.read_text(encoding='utf-8'))
                 standard.update(local.get('overrides') or {})
@@ -143,10 +182,40 @@ def build(score=None, project_dir=None, overrides=None, direction=None):
     if desc:
         tags['description'] = desc
 
+    tags.update(licence_tags(score, project_dir, tags))
+
     for key, value in (overrides or {}).items():
         if value not in (None, ''):
             tags[key] = value
+    tags.pop('rights_holder', None)
     return {k: v for k, v in tags.items() if v not in (None, '')}
+
+
+def licence_tags(score, project_dir, tags):
+    """{copyright, license, license_url, credits} from the manifest's output licence (none chosen: a plain copyright
+    line and no licence tag), the rights holder and the year, plus the credit lines of the sounds the render used."""
+    _scripts()
+    import output_license
+    man = manifest_of(project_dir)
+    out_block = man.get('output') or {}
+    holder = str(tags.get('rights_holder') or '').strip()
+    year = str(tags.get('year') or datetime.now(timezone.utc).year)
+    lic = output_license.tags(out_block.get('license'), holder, year)
+    result = {}
+    if not str(tags.get('copyright') or '').strip():
+        result['copyright'] = lic['copyright']
+    result['license'] = lic['license']
+    result['license_url'] = lic['license_url']
+    lines = [str(c).strip() for c in out_block.get('credits') or [] if str(c).strip()]
+    if score:
+        try:
+            for line in output_license.credits(output_license.sources(project_dir, score)):
+                if line not in lines:
+                    lines.append(line)
+        except Exception:              # the credit list is advisory; the gate's license.output row reports a failure
+            pass
+    result['credits'] = '; '.join(lines)
+    return result
 
 
 def read_wav_tags(audio_path):
@@ -255,7 +324,7 @@ def main():
     import argparse
     ap = argparse.ArgumentParser(description='Write standard metadata beside an audio file')
     ap.add_argument('audio', nargs='+', help='audio file(s) to tag')
-    ap.add_argument('--project', help='project folder (reads <project>/metadata.json overrides)')
+    ap.add_argument('--project', help='project folder (reads its project.mgproj.json metadata and output licence)')
     ap.add_argument('--score', help='score JSON to derive title, genre and comment from')
     for field in ('title', 'artist', 'album', 'album_artist', 'genre', 'year',
                   'composer', 'copyright', 'comment', 'publisher', 'isrc'):

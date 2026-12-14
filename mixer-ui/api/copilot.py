@@ -702,10 +702,14 @@ def system_prompt():
         '  1. Say back in one sentence what you understood. Then ask at most five short questions, one message, each with '
         'two to four choices in everyday words and your guess marked, about what is missing: where it plays, how long, '
         'the feeling at the start and at the end, singing or not, a song they want it to be like (and what to take from '
-        'it), and how adventurous. Skip a question the request or the project already answers.',
+        'it), and how adventurous. Always ask one more: under what terms the finished audio goes out (the output licence). '
+        'Give every choice in one plain line each (all rights reserved, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA, CC BY-ND, '
+        'CC BY-NC-ND, CC0; read references/data/licenses/output_licenses.json), suggest all rights reserved because '
+        'they keep every right and can loosen it later, and let them choose: never pick it for them, and never use the '
+        'code\'s AGPL for their music. Skip a question the request or the project already answers.',
         '  2. When the answer is open, offer two or three directions in one plain sentence each and let them pick.',
         '  3. Write the plan with the plan tool (action propose): one sentence, what happens when (every 15 to 30 '
-        'seconds), who carries the tune, what it sounds like and leaves out, every guess marked as a guess. No theory '
+        'seconds), who carries the tune, what it sounds like and leaves out, the output licence they picked, every guess marked as a guess. No theory '
         'words unless the person used them first: say "sad, like a slow farewell" instead of a mode name.',
         '  4. The page shows the plan with Approve, Change and Skip buttons. Wait for that answer. Until the plan is '
         'approved or skipped, commands that write notes, place parts or render are refused, and the render itself is '

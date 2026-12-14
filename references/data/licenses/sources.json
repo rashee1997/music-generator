@@ -1,0 +1,47 @@
+{
+  "_about": "How the licence of each sample source the engine can render with sits against the output licence the person chooses. The licence text itself stays where it was recorded (assets/soundfonts/MANIFEST.json for SoundFont banks, references/data/presets/sfzlib/<id>.json for SFZ libraries); this file only sorts that text into a class, by hand, because the keyword sort in library_catalog.py reads 'free for any use, commercial music included' as commercial and 'Mixed Creative Commons' as CC0. A source missing from here counts as unread. Not legal advice.",
+  "classes": {
+    "free": "No condition on music made with it (CC0, public domain, or a licence that only asks for credit as a courtesy).",
+    "credit": "Music made with it may be used for anything, the source must be credited. The credit line goes into the delivered audio's sidecar and tags.",
+    "sampling_plus": "CC Sampling Plus 1.0: music made with it may be sold, but not used to advertise or promote anything, and the source should be credited.",
+    "share_alike": "Part of it is under a share-alike licence (CC BY-SA): music built on it may have to go out under the same licence.",
+    "noncommercial": "Music made with it may not be sold or used commercially.",
+    "unread": "Its licence was not read (or is different for each part): nobody has confirmed what music made with it may be used for."
+  },
+  "soundfont": {
+    "generaluser_gs":           {"class": "free", "why": "GeneralUser GS License v2.0: free for any use, commercial music included; credit appreciated, not required"},
+    "timgm6mb":                 {"class": "unread", "why": "GNU GPL v2, a software licence: what it asks of audio rendered with the bank was not settled"},
+    "muse_general":             {"class": "credit", "why": "MIT: keep the notice"},
+    "fluid_r3_gm":              {"class": "credit", "why": "MIT: keep the notice"},
+    "sonatina_sf2":             {"class": "sampling_plus", "why": "CC Sampling Plus 1.0"},
+    "cinematic_default":        {"class": "credit", "why": "built from sources whose licence was read, each listed in assets/soundfonts/LICENSES.md"},
+    "cc0_orchestra":            {"class": "free", "why": "CC0 1.0 per its page"},
+    "neo_orchestra_hq":         {"class": "free", "why": "CC0 1.0 per the repository page"},
+    "freepats_upright_kw":      {"class": "free", "why": "CC0 1.0"},
+    "spanish_classical_guitar": {"class": "free", "why": "CC0 1.0"}
+  },
+  "sfz": {
+    "sso":                       {"class": "sampling_plus", "why": "CC Sampling Plus 1.0"},
+    "vcsl_keys":                 {"class": "free", "why": "CC0 1.0"},
+    "vcsl":                      {"class": "unread", "why": "CC0 is stated for the VCSL Keys derivative; the full library's own licence was not checked"},
+    "vsco2_ce":                  {"class": "free", "why": "CC0 1.0"},
+    "salamander":                {"class": "credit", "why": "CC BY 3.0 (a public domain relicence is claimed on a forum post, unverified, so the credit is kept)"},
+    "accurate_salamander":       {"class": "credit", "why": "Creative Commons Attribution per the author's page"},
+    "vpo":                       {"class": "share_alike", "why": "mixed: CC Sampling Plus 1.0 and CC BY-SA 3.0/4.0 parts"},
+    "sfizz":                     {"class": "free", "why": "BSD-2-Clause, the player, not samples"},
+    "karoryfer_string_cyborgs":  {"class": "unread", "why": "the repository LICENSE was not read"},
+    "karoryfer_big_rusty_drums": {"class": "unread", "why": "the repository licence file was not read"},
+    "smolken_double_bass":       {"class": "unread", "why": "CC0 only per a secondary list, unverified"},
+    "jrhodes3c":                 {"class": "unread", "why": "CC0 only per a secondary list, unverified"},
+    "greg_sullivan_epiano":      {"class": "unread", "why": "Creative Commons 3.0 per a secondary list, variant unknown"},
+    "freepats":                  {"class": "unread", "why": "different for every set: read the set's page"},
+    "pianobook":                 {"class": "unread", "why": "different for every instrument: read its page"},
+    "amethyst_imperial_grand":   {"class": "unread", "why": "the repository LICENSE was not read"},
+    "open_source_drumkit":       {"class": "unread", "why": "the kit's page was not read"}
+  },
+  "library_class": {
+    "_about": "libs/FETCHED.json and recorded audio carry library_catalog.py's class; this maps it to the classes above.",
+    "cc0": "free", "pd": "free", "cc_by": "credit", "mit": "credit", "cc_by_sa": "share_alike", "gpl": "unread",
+    "sampling_plus": "sampling_plus", "commercial": "noncommercial", "unread": "unread"
+  }
+}

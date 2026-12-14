@@ -1,0 +1,40 @@
+{
+  "$schema": "https://github.com/rashee1997/music-generator/references/schemas/project.mgproj.schema.json",
+  "format": "music-generator.project",
+  "format_version": 1,
+  "id": "7c2b75c9-641d-4d5d-be82-ada49a480ad9",
+  "kind": "piece",
+  "title": "Corsair's Wake",
+  "description": "",
+  "created_at": "2026-12-14T06:49:26+00:00",
+  "updated_at": "2026-12-14T06:49:26+00:00",
+  "engine": {
+    "name": "music-generator",
+    "version": "1.0+a5aa77f"
+  },
+  "adopted": {
+    "at": "2026-12-14T06:49:26+00:00",
+    "from": "scores folder without a manifest",
+    "moved": [
+      "metadata.json"
+    ]
+  },
+  "metadata": {
+    "artist": "Rasheed H",
+    "album": "Corsair's Wake",
+    "publisher": "Independent",
+    "comment": "Original epic hybrid-orchestral pirate adventure theme in 6/8, D dorian, modelled instruments and hybrids",
+    "derive_from_score": {
+      "title": true,
+      "genre": true,
+      "comment": true,
+      "year": true
+    }
+  },
+  "output": {
+    "license": null,
+    "chosen": null,
+    "rights_holder": "",
+    "credits": []
+  }
+}

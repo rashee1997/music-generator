@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "_about": "The skill-wide delivery tags. A project's own values live in its manifest (project.mgproj.json metadata and output). There is no licence here on purpose: the output licence is the person's choice in the plan step (references/data/licenses/output_licenses.json), the copyright line is built from it, the rights holder and the year, and the skill's own code licence (AGPL) says nothing about the music.",
   "standard": {
     "title": "",
     "artist": "Music Generator",
@@ -9,12 +10,12 @@
     "year": "",
     "track_number": "",
     "composer": "",
-    "copyright": "Copyright (C) 2026 rasheedh",
+    "copyright": "",
+    "rights_holder": "rasheedh",
     "comment": "",
     "publisher": "",
     "isrc": "",
-    "language": "zxx",
-    "license": "AGPL-3.0-or-later"
+    "language": "zxx"
   },
   "derive_from_score": {
     "title": true,

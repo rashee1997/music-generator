@@ -90,7 +90,7 @@ class TestFilmScaffold(unittest.TestCase):
                     'cues/M01_open/direction', 'cues/M01_open/presets', 'cues/M01_open/scores',
                     'cues/M01_open/reports', 'cues/M01_open/out'):
             self.assertTrue((self.film / rel).is_dir(), rel)
-        for rel in ('film.json', 'metadata.json', 'STATUS.md',
+        for rel in ('film.json', 'project.mgproj.json', 'STATUS.md',
                     'spotting/cutlist.json', 'spotting/cuesheet.json', 'spotting/notes.md'):
             self.assertTrue((self.film / rel).is_file(), rel)
 

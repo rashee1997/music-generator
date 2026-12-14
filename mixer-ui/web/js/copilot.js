@@ -58,7 +58,7 @@ const TOOLS = [
       questions: { type: 'array', description: 'propose: [{q, answer, from: "user" | "assumed"}]; assumed marks your guesses', items: { type: 'object' } },
       references: { type: 'array', description: 'propose: [{track, borrow, not_copy}] for a song they named', items: { type: 'object' } },
       directions_offered: { type: 'array', description: 'propose: [{name, in_plain_words}] when you offered choices', items: { type: 'object' } },
-      plan: { type: 'object', description: 'propose: {in_one_sentence, where_it_plays, length_s, feel_start, feel_end, what_happens: [{at, what}], tune_carried_by, sound_like, avoid, singing: none | vowels | lyrics for a real singer, experiment: safe | balanced | bold}, every sentence in everyday words' },
+      plan: { type: 'object', description: 'propose: {in_one_sentence, where_it_plays, length_s, feel_start, feel_end, what_happens: [{at, what}], tune_carried_by, sound_like, avoid, singing: none | vowels | lyrics for a real singer, experiment: safe | balanced | bold, output_license: the person\'s pick of under what terms the finished audio goes out (all_rights_reserved | cc_by_4 | cc_by_sa_4 | cc_by_nc_4 | cc_by_nc_sa_4 | cc_by_nd_4 | cc_by_nc_nd_4 | cc0_1)}, every sentence in everyday words' },
     }, required: ['action'] } },
   { name: 'wait', description: 'Wait some seconds (at most 60), for a render or a background job, then look again.',
     parameters: { type: 'object', properties: { seconds: { type: 'number' } }, required: ['seconds'] } },
