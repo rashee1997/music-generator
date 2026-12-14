@@ -7,6 +7,7 @@
     "reason": "an effects piece has no line by definition; the focus row is skipped below"
   },
   "rows": {
+    "variation.repeats": {"mode": "skip", "reason": "effects only: there is no tune to return"},
     "pattern.drums_few": {"mode": "skip", "reason": "no notes in the piece"},
     "pattern.loop_short": {"mode": "skip", "reason": "no notes in the piece"},
     "pattern.melody_notes": {"mode": "skip", "reason": "an effects piece has no melodic line for this row to count"},

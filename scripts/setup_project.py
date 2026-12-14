@@ -313,6 +313,10 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     plan_tmpl = SKILL / 'templates' / 'plan.json'
     if plan_tmpl.exists() and not (direction_dir / 'plan.json').exists():
         shutil.copy(plan_tmpl, direction_dir / 'plan.json')
+    # 1b'. direction/variation.json: how the tune comes back (scripts/variation.py). Empty level = follow the plan.
+    var_tmpl = SKILL / 'templates' / 'variation.json'
+    if var_tmpl.exists() and not (direction_dir / 'variation.json').exists():
+        shutil.copy(var_tmpl, direction_dir / 'variation.json')
     # ... and its sheet, direction/plan_sheet.md: the same plan as a page the person reads (pipeline.py refuses to render
     # the project until that plan is approved or skipped in the person's words)
     try:

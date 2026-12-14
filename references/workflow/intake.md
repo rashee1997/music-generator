@@ -105,6 +105,7 @@ Keep the directions in `directions_offered`. The one they pick goes into the pla
 | `avoid` | what it leaves out | "no drums, nothing sudden" |
 | `singing` | none, vowels, or lyrics for a real singer | none |
 | `experiment` | safe, balanced or bold | balanced |
+| `returns` | when the tune comes back: the same each time, a little different each time, or changes a lot each time (optional; empty follows `experiment`; `scripts/variation.py`) | a little different each time |
 | `output_license` | the licence the person chose (section 2b) | all_rights_reserved |
 
 Every question goes into `questions` with its answer and `from: user` or `from: assumed`. The person reads the plan

@@ -38,6 +38,11 @@
       "balanced",
       "bold"
     ],
+    "returns": [
+      "the same each time",
+      "a little different each time",
+      "changes a lot each time"
+    ],
     "jargon": [
       "dorian",
       "phrygian",
@@ -85,7 +90,7 @@
       "sus2",
       "sus4"
     ],
-    "provenance": "Starting values. Five questions is the most a person answers before the answers get careless. The jargon list holds music-theory words a person without training cannot check; the plan they approve says what the music does in everyday words (a raga name is fine in the plan only when the person used it first)."
+    "provenance": "Starting values. Five questions is the most a person answers before the answers get careless. `returns` is the answer to \"when the tune comes back\" in everyday words; scripts/variation.py turns it into how many returns are varied (references/scoring/theme-variation.md). The jargon list holds music-theory words a person without training cannot check; the plan they approve says what the music does in everyday words (a raga name is fine in the plan only when the person used it first)."
   },
   "sketch": {
     "keep_families": [

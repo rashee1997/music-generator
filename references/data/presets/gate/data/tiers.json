@@ -175,7 +175,8 @@
         "vocal.spatial",
         "vocal.vibrato",
         "plan.length",
-        "plan.singing"
+        "plan.singing",
+        "variation.repeats"
       ]
     },
     "3": {

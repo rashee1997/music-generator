@@ -36,6 +36,10 @@ DOCS = {
                         hint='a refined meaningful brief distilled from the raw request (never verbatim chat wording), the research, the emotion words of each section (step 4.10)'),
     'performance': dict(label='Performance', path='presets/performance/*.json', many=True,
                         hint='round robin, key-off, legato and microphone sets the engines deliver'),
+    'variation': dict(label='When the tune comes back', path='direction/variation.json',
+                      template=os.path.join(TEMPLATES, 'variation.json'), schema='variation',
+                      hint='how much the returns of the tune and the parts change, the parts that repeat on purpose '
+                           '(scripts/variation.py, references/scoring/theme-variation.md)'),
     'manifest': dict(label='Project manifest', path='project.mgproj.json', schema='project.mgproj',
                      hint='what marks the folder as a project: title, kind and the tags and output licence of the '
                           'deliverables (references/schemas/project.mgproj.schema.json)'),
@@ -333,6 +337,10 @@ def check(pdir, kind, data):
         elif kind == 'emotion_arc':
             import emotion_trace
             emotion_trace.load_arc(pdir)
+        elif kind == 'variation':
+            import variation
+            for level, p in variation.doc_problems(data):
+                add(level, f'variation.{p}')
         elif kind == 'manifest':
             import output_license
             import schema_check

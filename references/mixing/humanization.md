@@ -237,7 +237,7 @@ The renderer expands each written note into `players` copies before humanisation
 offset for the whole piece (intonation, timing, level) and a small per-note jitter, so the section is stable and
 not a chorus. Measured scatter in real small sections is 2-13 cents and 20-50 ms (ISMA 2019; Rasch), so these
 are at the tight end on purpose: copies of one sample correlate more than independent players. Pitched section
-parts only; a drum, effect or environment part raises, and a solo declares nothing. 2-8 players; above that the
+parts only; a drum, effect or environment part raises, and a solo declares nothing; with no block on the track, `scripts/section_feel.py` takes the preset's, else the section default. 2-8 players; above that the
 answer is a multisampled section, not eight copies.
 
 ## 3e. Macro phrase breathing (`elastic`)

@@ -558,9 +558,12 @@ REGISTER_KEYS = ('split_pitch', 'ref_pitch', 'pivot_hz', 'db_per_oct', 'max_db')
 VARIETY_KEYS = ('gain_db', 'tilt_db', 'width_ms')
 
 
-def _ensemble_block(tr, name):
-    """A track's `ensemble` block (None = one player). Unknown keys and a one-player section are errors."""
-    blk = tr.get('ensemble')
+def _ensemble_block(tr, name, inst_cfg=None):
+    """A track's `ensemble` block (None = one player), resolved by section_feel.block: the track's own block (false
+    turns it off), else the instrument preset's, else the section default for a section part on a one-player sample.
+    Unknown keys and a one-player section are errors."""
+    import section_feel
+    blk, _why = section_feel.block(tr, inst_cfg)
     if not blk:
         return None
     if not isinstance(blk, dict):
@@ -578,13 +581,15 @@ def _ensemble_block(tr, name):
     return blk
 
 
-def _expand_ensemble(tr, notes, tm, role, seed):
+def _expand_ensemble(tr, notes, tm, role, seed, inst_cfg=None):
     """Expand a section track into its players before humanisation (see humanize.ensemble_expand)."""
     name = tr.get('name', tr.get('instrument', 'track'))
-    blk = _ensemble_block(tr, name)
+    blk = _ensemble_block(tr, name, inst_cfg)
     if not blk:
         return notes
     if role in ('drum', 'environment', 'fx'):
+        if not tr.get('ensemble'):          # a preset's or a default block never fails a drum part: it just stays one
+            return notes
         raise ValueError(f'track "{name}": ensemble is for pitched section parts; a {role} part has no section')
     bpm = float(np.atleast_1d(getattr(tm, 'base_bpm', 96.0)).ravel()[0])
     out = hz.ensemble_expand(notes, players=int(blk['players']),
@@ -735,7 +740,7 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
     name = tr.get('name', raw_inst)
     role = tr.get('role', (inst_cfg or {}).get('role', 'melody'))
     notes = [dict(n, p=cli_util.midi_int(n['p'], f"track {name}: ")) for n in tr.get('notes', [])]
-    notes = _expand_ensemble(tr, notes, tm, role, seed)
+    notes = _expand_ensemble(tr, notes, tm, role, seed, inst_cfg)
     # The preset's articulation is passed here exactly as the GM path passes it: without it every held note took
     # the role's default gate (0.90 for bass, 0.95 for chord), so an SFZ string note was cut 5-10% short and the
     # piece's last note died 0.5-1.7 s before its written end (stem.edge, stem.dropout on all four string parts).
@@ -1210,7 +1215,7 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         n = dict(n)
         n['p'] = _drum_key(n['p']) if is_drum else cli_util.midi_int(n['p'], f"track {tr.get('name')}: ")
         notes.append(n)
-    notes = _expand_ensemble(tr, notes, tm, role, seed)
+    notes = _expand_ensemble(tr, notes, tm, role, seed, inst_cfg)
     swing_u = _swing_unit(tr, notes, swing)
     _hcfg, _hsrc = _humanize_cfg_for(tr, inst_cfg, cfg)
     ev = hz.humanize_track(notes, tm, _hcfg, role=role, seed=seed, ts=tuple(ts), swing=swing, swing_unit=swing_u,
