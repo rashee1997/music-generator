@@ -18,7 +18,7 @@ Status of a folder (inspect)
     valid          a manifest in the current format that passes the schema
     needs_upgrade  a manifest in an older format version: upgrade() migrates it (the mixer and pipeline do it on open)
     not_adopted    an older project: scores/*.json (or a film's film.json and cues/) but no manifest. Nothing opens it
-                   until it is adopted; adoption writes the manifest and folds metadata.json into it
+                   until it is adopted; adoption writes the manifest and folds metadata.json into it (the old file moves to .mgproj_backups/)
     broken         a manifest that is not JSON, is not this format, is from a newer engine, or fails the schema
     (none)         a plain folder
 
@@ -345,7 +345,10 @@ def _legacy_metadata(d):
     if not isinstance(old, dict):
         return None, 'metadata.json is not an object; it was left in place'
     meta = {}
-    over = old.get('overrides') if isinstance(old.get('overrides'), dict) else {}
+    if isinstance(old.get('overrides'), dict):
+        over = old['overrides']
+    else:                                   # a flat file: the tags at the top level
+        over = {k: v for k, v in old.items() if k != 'derive_from_score' and not k.startswith('_')}
     for k, v in over.items():
         if k in META_KEYS and v not in (None, ''):
             meta[k] = str(v)
@@ -411,8 +414,11 @@ def adopt(d, film_id=None, keep_legacy=False):
     doc['adopted'] = {'at': doc['created_at'], 'from': 'scores folder without a manifest' if not film
                       else 'film folder without a manifest', 'moved': moved}
     write(d, doc, stamp=False)
-    if legacy and not keep_legacy:
-        os.remove(os.path.join(d, 'metadata.json'))
+    if legacy and not keep_legacy:            # kept beside the manifest's own backups, never deleted outright
+        bdir = os.path.join(d, BACKUPS)
+        os.makedirs(bdir, exist_ok=True)
+        stamp = _dt.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+        shutil.move(os.path.join(d, 'metadata.json'), os.path.join(bdir, f'metadata.{stamp}.json'))
     return dict(path=d, status='valid', doc=doc, moved=moved, notes=notes, adopted=True)
 
 

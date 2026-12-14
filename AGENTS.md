@@ -30,6 +30,13 @@ So, out of the box:
    holds for Claude Code, Codex and the mixer's co-pilot alike: there is one render path. Two prompts are not a plan. A person who does not know music theory
    can still say "slower", "sadder", "more like this reference": the plan is how they find out what you understood
    before the render, not after it. A small edit (a level, a note, a swap) is yours to decide and state.
+   The plan also asks which **output licence** the audio goes out under (all eight choices in plain words,
+   `python scripts/project_manifest.py licenses`; suggest all rights reserved). It is their choice, never yours, and
+   the audio is never AGPL by default: until they choose, the pipeline stops before rendering.
+00. **A project is a folder with a valid `project.mgproj.json`** (`references/schemas/project.mgproj.schema.json`,
+   checked by `python scripts/project_manifest.py check <dir>`). A folder with scores but no manifest is an older
+   project: adopt it (`project_manifest.py adopt <dir>`) before you work in it, and do not treat `scores/*.json` alone
+   as a project. Never edit the manifest's engine-written fields (`format`, `format_version`, `id`, the times) by hand.
 1. **Have an idea.** One sentence about what happens, to whom, and one musical decision you would defend to a
    producer. If you cannot say what a listener should notice in the first ten seconds, you are not ready to write
    a note (`references/workflow/compose-first.md`, `composer_brief.json`). **Refine the raw request first:** distil the
@@ -72,6 +79,7 @@ These are not negotiable.
 | Constraint | Rule | What enforces it |
 |---|---|---|
 | **The plan comes first** | A new piece starts with `direction/plan.json` written from the person's answers and approved in their words (`plan_gate.py approve --words "<their yes>"`), or skipped because they asked (`plan_gate.py skip --words "<their words>"`). An approval is invalidated by any later edit to the plan. Never approve a plan for the person, and never write notes, place parts or render a new piece while the plan is a draft. | pipeline stage 1c (no render without an approved or skipped plan), `plan.approved` (protected), `plan.length`, `plan.singing`, `preflight.plan`, `direction/plan_sheet.md`, the co-pilot's plan gate |
+| **The project manifest and the output licence** | A project is a folder with a valid `project.mgproj.json`; an older folder is adopted first (`project_manifest.py adopt`). The output licence is the person's choice, asked in the plan step and recorded in their words; never pick one and never default to AGPL. | pipeline stage 1a (manifest) and the licence hold after stage 1c, `project.manifest` (protected), `license.output`, `scripts/schema_check.py` |
 | Sound design stays in presets | Sound and space belong in `presets/`, notes in `scores/`, intent in `direction/`. Do not write synthesis, EQ, mixing logic or sound generation in a Python script. | the gate rejects it |
 | Acoustic values are cited or measured | Do not guess formants, tuning, ranges or reverb times. Cite the knowledge base, a research note, or a measurement. | the gate rejects it |
 | A failing gate row is a fact | Find its root cause (`scripts/rca.py`), then fix the score or the presets. Do not loosen a threshold, skip a row or suppress a failure. **The row's tier decides who may relax it** (`scripts/gate_tiers.py`): a tier-1 invariant cannot be relaxed by any profile or score, and the 17 tier-1 rows `rows.json` marks `"relax": "ask"` (the ones a bank, the engine or a codec can break) may be waived only by the user, recorded as `"waiver": true` by `gate_profiles.py relax --user-approved`. A tier-2 row may be relaxed or skipped with measured evidence, a written reason, and a root-cause verdict of `mismatch`. **If the fix would cost something very important to the piece** (the pressure the brief asked for, the declared figure, a deliberate dissonance), do not decide alone: ask the user (CHECKLIST.md §7 rule 20) before relaxing or waiving anything. | the tier map, `gate_profiles.relax_authority`, hard limits in code |
@@ -166,7 +174,7 @@ from this file. Keep `<project>/STATUS.md` ticked as you go. The shape is:
 |---|---|---|
 | 0 Preparation | what kind of request this is | `references/workflow/brief-reading.md` |
 | 1 Understand & plan | the person's plan in everyday words, approved by them | `python scripts/plan_gate.py check <dir>` |
-| 2 Setup | the project's own gate profile, mix preset and metadata | `python scripts/setup_project.py --new-project <dir> --title "<Title>"` |
+| 2 Setup | the project manifest, its own gate profile and mix preset | `python scripts/setup_project.py --new-project <dir> --title "<Title>"` |
 | 3 Research | idiom, bank limits, performance, space, emotion words | `python scripts/lessons.py find "<brief>"`, then `research_kb.py` |
 | 4 Direction sheet | the direction, craft pass, harmony, development, meter, palette, emotion arc | `composer_brief.py check`, `emotion_trace.load_arc(<dir>)` |
 | 5 Presets | instruments, family, bank, space, mix, performance | `python scripts/presets.py validate --project <dir>` |

@@ -111,6 +111,12 @@ python scripts/helpers/compress_mp3.py my-project/out/master_v01.wav -o my-track
 
 Name the formats in the score: `"output_targets": ["stereo", "mono", "immersive_5_1", "immersive_7_1_4", "ambix", "adm_bw64"]`. With none named, a piece is delivered as stereo plus 8-channel 7.1. To render only some formats, add `--only stereo,immersive_7_1_4` to `pipeline.py`; every format added makes the render longer. `MUSICGEN_SFZ_WORKERS=2` lowers memory use on a long render. Film scoring is in [`AGENTS.md`](AGENTS.md) section 9.
 
+### Projects and the output licence
+
+A project is a folder with a valid `project.mgproj.json` (format, version, unique id, kind, title, times, engine version, delivery tags and output licence; schema in [`references/schemas/project.mgproj.schema.json`](references/schemas/project.mgproj.schema.json)). It can live anywhere on the drive: the mixer's **Browse folders** lists any folder with each project's status (valid, needs upgrade, older project not adopted, broken), and opens it. An older folder (scores but no manifest) asks *Old project, adopt it?* first; from the command line, `python scripts/project_manifest.py adopt <dir>` (or `adopt --all projects/`). The project manifest editor in the mixer's Project view is built from the schema and checked by the same validator as `python scripts/project_manifest.py check <dir>` and the gate.
+
+The engine's code is AGPL, but the music it makes is not: the audio goes out under the licence the person chooses in the plan step, from all rights reserved, CC BY 4.0, CC BY-SA 4.0, CC BY-NC 4.0, CC BY-NC-SA 4.0, CC BY-ND 4.0, CC BY-NC-ND 4.0 and CC0 (`python scripts/project_manifest.py licenses` explains each one). Nothing renders until a licence is chosen. The tags carry the licence and the credit lines the sources ask for (FABIAN CC BY 4.0, SADIE II Apache 2.0), and the gate warns when a soundfont or sample library's own licence does not sit with the choice.
+
 ## Pipeline
 
 ```text
@@ -151,5 +157,7 @@ Citations are as the code and its docs state them; page numbers were not re-chec
 * **Concert hall:** the [Detmold SRIR database](https://zenodo.org/records/4116247) (Detmold University of Music, CC BY 4.0), Konzerthaus seat 163, decoded to stereo as described in `projects/antigravity_theme_after/presets/spaces/ir/README.md`.
 
 ## License
+
+The engine's code is under the AGPL; the audio it renders is not, and goes out under the licence each project chose (see *Projects and the output licence*).
 
 [GNU AGPLv3](LICENSE) — Copyright (C) 2026 rasheedh

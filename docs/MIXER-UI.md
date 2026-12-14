@@ -26,15 +26,20 @@ The page is served from `mixer-ui/web/` by default. Three.js is loaded from unpk
 ## Requirements
 
 - Python 3 with the engine's dependencies (numpy, etc.). Engine modules under `scripts/` are imported lazily, so the API still answers notes/presets on a machine missing numpy/pedalboard.
-- A project: any folder containing `scores/*.json`. The server scans `projects/` and the current directory by default.
+- A project: any folder with a valid `project.mgproj.json` (the project manifest, `references/schemas/project.mgproj.schema.json`). A folder with `scores/*.json` but no manifest is an older project: it is listed apart and asks *Old project, adopt it?* before it opens. The server scans `projects/` and the current directory by default.
 
 ## Projects
 
-A project is addressed by an opaque 12-char id (hash of its absolute path), never by path in a URL. Projects arrive three ways:
+A project is addressed by an opaque 12-char id (hash of its absolute path), never by path in a URL. Projects arrive four ways:
 
 1. **Scan roots** — folders whose child folders are projects (`--projects`, `$MIXER_UI_PROJECTS`).
 2. **Opened folders** — `--open <dir>` or `POST /api/open {path}` from the page's "Open folder…" menu. A project folder is opened and remembered; a folder of projects becomes a scan root.
-3. **Recent** — previously opened folders, kept in `~/.config/music-generator/mixer_ui.json` (or `$MIXER_UI_STATE`).
+3. **Browse folders** — ⋯ → **Browse folders…** lists any folder's child folders (`GET /api/browse?path=`), each marked as a project, needing an upgrade (opening it upgrades the manifest, keeping the old file in `.mgproj_backups/`), an older project not yet adopted, or a broken manifest with its errors. A project made offline (by Claude Code, Codex or by hand) opens the same way.
+4. **Recent** — previously opened folders, kept in `~/.config/music-generator/mixer_ui.json` (or `$MIXER_UI_STATE`).
+
+Opening an older project never happens silently: the page asks *Old project, adopt it?*, and only the person's yes writes the manifest (`POST /api/adopt`), folding the old `metadata.json` into it and leaving the output licence unchosen. A broken manifest shows its errors and does not open.
+
+The Project view's **Project manifest** page is a form built from the manifest's JSON Schema (`GET /api/schema/project.mgproj`); every change is checked by the server's validator (`POST /api/validate`, `scripts/schema_check.py`, the same one the command line and the gate use), and the engine-written fields are read only. The output licence is set only through its chooser (`GET /api/licenses`, `POST /api/project/<p>/license`), which shows every choice in plain words with the suggestion marked; the page never picks one.
 
 State survives restarts. "Forget" removes a project from the recent list without touching disk.
 
@@ -116,7 +121,11 @@ Standard-library HTTP server on `127.0.0.1:8765`. All routes under `/api`. See `
 Key endpoints:
 
 - `GET /api/projects` — list projects.
-- `POST /api/open {path}` — open a folder.
+- `POST /api/open {path, adopt?}` — open a folder (an older project answers `{kind: "old", question}` until `adopt: true`).
+- `POST /api/adopt {path}` — adopt an older project or film and open it.
+- `GET /api/browse?path=&hidden=` — a folder's child folders with their project status.
+- `GET /api/schema/<name>`, `POST /api/validate {schema, data}` — a schema and the shared validator.
+- `GET /api/licenses`, `POST /api/project/<p>/license {license, words?}` — the output licence choices and the person's choice.
 - `GET /api/project/<p>[?score=<file>]` — session (the thing the page edits).
 - `GET /api/project/<p>/stem/<track>.wav` — a stage-4 stem (pre mix bus).
 - `GET /api/project/<p>/telemetry` / `POST .../telemetry` — read or compute stem telemetry.

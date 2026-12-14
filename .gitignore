@@ -149,3 +149,4 @@ tests/_tmp_mixproj/
 plugins/*/*.wasm
 plugins/*/target/
 plugins/*/Cargo.lock
+.mgproj_backups/
