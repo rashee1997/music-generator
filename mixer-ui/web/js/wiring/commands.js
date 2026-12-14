@@ -8,10 +8,12 @@
 
 import { TRANSFORMS, transform as noteTransform } from '../notetools.js';
 import { command, provideState } from '../control.js';
+import { api } from '../api.js';
 import { PANELS, PRESETS } from '../workspace.js';
 import { RANGES, SHAPES, valueAt } from '../automation.js';
 import * as routekit from '../routing.js';
 import { freshPattern, nextPatternId } from '../patternview.js';
+import { registerPluginCommands } from '../plugins.js';
 
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
@@ -30,6 +32,7 @@ export function installCommands(x) {
     return t;
   };
   const clock = () => x.clock();
+  registerPluginCommands(() => st.pid);
   const barBeat = (n) => {
     const bars = clock().bars;
     const hit = bars.find((b) => b.n === n);
@@ -94,6 +97,13 @@ export function installCommands(x) {
     const r = await x.savePlan(); return { ok: r.ok, changes: r.changes, problems: r.problems, warnings: r.warnings || [] }; } });
   command('project.save', { title: 'Save the edits into the project', danger: true, keys: 'Ctrl+S', run: async () => { need(); await x.save(); return { unsaved: x.changed() }; } });
   command('project.render', { title: 'Render the project with the engine', danger: true, run: async () => { need(); await x.render(); return { started: true }; } });
+  command('spatial.map', { title: 'Where a rendered AmbiX file puts its sound, per band, and each placed part against the nearest heard peak (the newest ambisonic file in out/ by default)',
+    args: { file: { type: 'string', desc: 'an ambisonic WAV in out/' } }, run: async (a) => {
+      const S = need();
+      const expect = S.tracks.map((t) => [t, x.valuesOf(t).spatial || {}]).filter(([, sp]) => sp.azimuth != null).map(([t, sp]) => [+sp.azimuth, +(sp.elevation || 0), t.name]);
+      const doc = await api.spatialMap(st.pid, { file: a.file, expect });
+      return { file: doc.file, files: doc.files.map((f) => f.file), order: doc.order, bands: doc.bands, placed_vs_heard: doc.placed_vs_heard };
+    } });
   command('edit.undo', { title: 'Undo', keys: 'Ctrl+Z', run: () => { x.undo(); return { can_undo: st.past.length, can_redo: st.future.length }; } });
   command('edit.redo', { title: 'Redo', keys: 'Ctrl+Shift+Z', run: () => { x.redo(); return { can_undo: st.past.length, can_redo: st.future.length }; } });
   command('edit.history', { title: 'The undo history: every step with its label and time (undo: newest first; redo: next first). Kept with the project until a save', run: () => {

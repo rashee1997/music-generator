@@ -5,7 +5,8 @@ Sets up everything inside the skill folder (gitignored, zero symlinks):
   1. `.venv/` + `requirements.txt` (and optional `requirements-ears.txt`)
   2. Rust toolchain (`rustup` auto-installed if missing) + `wasm32-unknown-unknown`
   3. `musicgen_dsp_rs` PyO3 extension installed into `.venv/` (`maturin develop --release`)
-  4. `preview_dsp.wasm` (`wasm_preview`) built and copied to `mixer-ui/web/wasm/preview_dsp.wasm`
+  4. `preview_dsp.wasm` (`wasm_preview`) built and copied to `mixer-ui/web/wasm/preview_dsp.wasm`, and every plugin's
+     Rust source in `plugins/` built to its `.wasm` (`scripts/plugin_host.py build`, docs/PLUGINS.md)
   5. `sfizz_render` engine -> `<skill>/libs/engine/` and SFZ library -> `<skill>/libs/sfz/`
 
 Usage:
@@ -149,6 +150,8 @@ def build_rust_engines():
     WASM_OUT.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(built, WASM_OUT)
     print(f'  Wrote {WASM_OUT} ({WASM_OUT.stat().st_size} bytes)', flush=True)
+    print('  Building the plugins\' WebAssembly (plugins/*/Cargo.toml) ...', flush=True)
+    run([venv_python(), str(SKILL_ROOT / 'scripts' / 'plugin_host.py'), 'build'], cwd=SKILL_ROOT, env=env)
 
 
 def ensure_sfz(sfz_libs_arg):

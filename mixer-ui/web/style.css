@@ -1409,3 +1409,28 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .clip-pts { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px 6px; align-items: center; max-width: 320px; }
 .clip-pts input { width: 100%; }
 @media (max-width: 560px) { .clip-field input { width: 78px; } .clip-ed { min-width: 0; } }
+
+/* headmonitor.js: the Head menu */
+#headmenu .menubody { min-width: 290px; }
+.hm-row { display: flex; align-items: center; gap: 6px; }
+.hm-row input[type=range] { flex: 1; min-width: 120px; }
+.hm-l { width: 38px; }
+.hm-flip { display: flex; align-items: center; gap: 2px; font-size: 11px; color: var(--sub); }
+
+/* soundfield.js: the AmbiX map in Project, Delivery & space */
+.sf-head, .sf-bands { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.sf-bands .on { outline: 1px solid var(--text2); }
+.sf-map { width: 100%; max-width: 540px; aspect-ratio: 2 / 1; image-rendering: pixelated; border-radius: 4px; }
+.sf-pvh { border-collapse: collapse; font-size: 12px; }
+.sf-pvh th, .sf-pvh td { padding: 2px 8px; text-align: left; }
+.sf-pvh tr.warn td { color: var(--warn); }
+/* plugins (plugins.js) */
+.pl-head { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.pl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.pl-row.warn { color: var(--warn); }
+.pl-report { border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+.pl-report td { padding: 2px 8px; text-align: left; }
+.pl-report td:first-child { color: var(--sub); }
+.pl-dialog { width: min(900px, 92vw); height: min(640px, 86vh); padding: 0; border: 1px solid var(--line); border-radius: 8px; }
+.pl-dialog .pl-head { padding: 6px 10px; justify-content: space-between; }
+.pl-frame { width: 100%; height: calc(100% - 40px); border: 0; }

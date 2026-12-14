@@ -19,6 +19,7 @@ pub mod stats;
 pub mod stream;
 pub mod waveguide;
 pub mod sfz;
+pub mod spatial;
 pub mod modal;
 pub mod room;
 pub mod svf;
@@ -91,6 +92,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(qa::band_mean_square_f64, m)?)?;
     m.add_function(wrap_pyfunction!(dynamics::follow_rows_f64, m)?)?;
     procedural::register(m)?;
+    spatial::register(m)?;
     m.add_class::<stream::BinauralStream>()?;
     m.add_class::<stream::GainedBinauralStream>()?;
     Ok(())

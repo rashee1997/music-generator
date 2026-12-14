@@ -527,7 +527,7 @@ Object.assign(window, {
   MutationObserver: class { observe() {} disconnect() {} takeRecords() { return []; } },
   IntersectionObserver: class { observe() {} unobserve() {} disconnect() {} },
   AudioContext: AudioContextStub, webkitAudioContext: AudioContextStub, OfflineAudioContext: OfflineAudioContextStub,
-  AudioWorkletNode: class extends Target { constructor() { super(); this.port = { postMessage() {}, onmessage: null }; this.parameters = new Map(); } connect() {} disconnect() {} },
+  AudioWorkletNode: class extends Target { constructor() { super(); this.port = { postMessage() {}, onmessage: null }; this.parameters = { get: (k) => anything(`param ${k}`), has: () => true, forEach() {} }; } connect() {} disconnect() {} },   // parameters: an AudioParamMap
   AudioBuffer: AudioBufferStub,
   Event, CustomEvent, KeyboardEvent, MouseEvent, PointerEvent, WheelEvent, FocusEvent: Event, InputEvent: Event, DragEvent: MouseEvent,
   Node, Element, HTMLElement: Element, HTMLCanvasElement: Element, HTMLInputElement: Element, HTMLSelectElement: Element, Text, DocumentFragment: Fragment,

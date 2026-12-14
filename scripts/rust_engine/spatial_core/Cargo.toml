@@ -1,0 +1,14 @@
+[package]
+name = "spatial_core"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free spatial-audio DSP shared by the native engine (musicgen_dsp_rs) and the browser preview (wasm_preview)."
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "spatial_core"
+crate-type = ["rlib"]
+
+# No dependencies on purpose: the same code compiles to the pyo3 extension and to wasm32-unknown-unknown,
+# so a render and its browser preview run the same arithmetic.
+[dependencies]

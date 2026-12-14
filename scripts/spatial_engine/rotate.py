@@ -46,14 +46,20 @@ def order_of(field):
 
 
 def matrix(order, yaw_deg=0.0, pitch_deg=0.0, roll_deg=0.0):
-    """The real-SH rotation matrix for (order, yaw, pitch, roll), kept per angle set."""
-    from spatial_hrtf import sph
+    """The real-SH rotation matrix for (order, yaw, pitch, roll), kept per angle set.
+
+    The shared Rust core builds the same matrix (the same recursion, equal to 1e-10, `tests/test_spatial_core.py`)
+    in microseconds, which matters to a head tracker that asks for a new one every block; the vendored Python
+    recursion stays the fallback."""
+    from spatial_hrtf import _rust_ops, sph
     key = (int(order), round(float(yaw_deg), 9), round(float(pitch_deg), 9), round(float(roll_deg), 9))
     got = _MATRICES.get(key)
     if got is None:
-        got = np.asarray(sph.sh_rotation_matrix(int(order), np.radians(float(yaw_deg)),
-                                                np.radians(float(pitch_deg)), np.radians(float(roll_deg)),
-                                                'real'), dtype=np.float64)
+        angles = (np.radians(float(yaw_deg)), np.radians(float(pitch_deg)), np.radians(float(roll_deg)))
+        got = _rust_ops.sh_rotation(int(order), *angles) if int(order) <= 15 else None
+        if got is None:
+            got = sph.sh_rotation_matrix(int(order), *angles, 'real')
+        got = np.asarray(got, dtype=np.float64)
         _MATRICES[key] = got
     return got
 

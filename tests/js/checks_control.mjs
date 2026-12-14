@@ -21,6 +21,8 @@ export default async function ({ window, wait, until }) {
     ['timeline.zoom', { factor: 2 }], ['timeline.fit', {}], ['timeline.show', { from_s: 2, to_s: 6 }],
     ['mix.ab', { hear: 'B' }], ['mix.ab', { hear: 'A' }], ['transport.metronome', { on: true }], ['transport.metronome', { on: false }],
     ['track.edit_notes', { track: t0 }],
+    ['monitor.rotate', { yaw: 30, pitch: -10 }], ['monitor.flip', { yaw: true }], ['monitor.flip', { yaw: false }], ['monitor.rotate', { yaw: 0, pitch: 0 }],
+    ['monitor.route', { route: 'headphones' }], ['monitor.route', { route: 'speakers' }],
     ['ui.click', { key: '#master' }], ['ui.read', { key: '#project' }],
   ];
   const noteTrack = tracks.find((t) => !t.audio);
@@ -43,6 +45,11 @@ export default async function ({ window, wait, until }) {
   for (const [n, a] of [['track.set', { track: 'nope', gain_db: 1 }], ['track.set', { track: t0 }], ['nope.cmd', {}], ['loop.set', { from_s: 5, to_s: 2 }], ['track.set', { track: t0, gain: 1 }]]) {
     try { await m.run(n, a); out.failed[`${n} should refuse`] = 'it ran'; } catch { out.ran[`refused ${n}`] = 1; }
   }
+  // the installed plugins: listed by name, and a processor's effect reaches the chain library
+  try {
+    const plugs = await m.run('plugin.list');
+    out.plugins = plugs.map((p) => `${p.id}:${p.kind}:${p.problems.length}`).sort();
+  } catch (e) { out.failed['plugin.list'] = String(e.message || e); }
   const state = m.state();
   out.state_keys = Object.keys(state);
   out.unsaved_after = state.project.unsaved;

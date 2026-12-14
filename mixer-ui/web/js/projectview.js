@@ -3,14 +3,19 @@
 // rotation, heights), the performance declaration (presets/performance/*.json) and the direction documents (direction
 // sheet, composer brief, notes plan, emotion arc, metadata). Every value is the engine's (projectdocs.py sends the
 // defaults, ranges and enums); a save writes the file (the old one is backed up) and shows the engine's own check.
+// Delivery & space also maps a rendered AmbiX file (soundfield.js): where each band is heard against where each part
+// was placed.
 import { api } from './api.js';
 import { h } from './strip.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 import { num, sel, check, card } from './formkit.js';
 import { knob } from './synthkit.js';
+import { soundFieldPanel } from './soundfield.js';
+import { pluginsPanel } from './plugins.js';
 
 const SPATIAL = '__spatial__';
+const PLUGINS = '__plugins__';                 // the installed plugins (plugins.js): nothing to save
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 export function createProjectView(cb) {
@@ -22,7 +27,7 @@ export function createProjectView(cb) {
 
   const view = {
     el, label: 'Project', noun: 'Project setting', hint: 'Deliverables, spatial delivery, performance and the direction documents',
-    title: () => (cur ? (cur.kind === SPATIAL ? 'delivery & space' : cur.file || cur.label) : ''),
+    title: () => (cur ? ({ [SPATIAL]: 'delivery & space', [PLUGINS]: 'plugins' }[cur.kind] || cur.file || cur.label) : ''),
     dirty: () => data != null && JSON.stringify(data) !== saved,
     isNew: () => false,
     status: () => ({ problems: problems.filter((p) => p.level !== 'WARN').length, warnings: problems.filter((p) => p.level === 'WARN').length }),
@@ -30,7 +35,7 @@ export function createProjectView(cb) {
       await ensure();
       if (arg && arg.kind && (!cur || cur.kind !== arg.kind || (arg.file && arg.file !== cur.file))) {
         const k = list.kinds.find((x) => x.kind === arg.kind);
-        if (arg.kind !== SPATIAL && k && !k.files.length) { cur = { kind: arg.kind, file: null }; data = null; saved = null; draw(); return; }
+        if (arg.kind !== SPATIAL && arg.kind !== PLUGINS && k && !k.files.length) { cur = { kind: arg.kind, file: null }; data = null; saved = null; draw(); return; }
         await pick(arg);
       } else if (!cur) await pick({ kind: SPATIAL });
       else draw();
@@ -56,7 +61,9 @@ export function createProjectView(cb) {
     }
     cur = target; raw = false; problems = []; meta = null;
     try {
-      if (target.kind === SPATIAL) {
+      if (target.kind === PLUGINS) {
+        data = null;
+      } else if (target.kind === SPATIAL) {
         meta = await api.spatial(pid);
         data = { targets: meta.requested == null ? null : [].concat(meta.requested), immersive: clone(meta.immersive) };
         problems = meta.problems.map((t) => ({ level: 'FAIL', text: t }));
@@ -118,7 +125,8 @@ export function createProjectView(cb) {
     const item = (label, sub, on, fn, star) => h('button', { class: `rd-item${on ? ' on' : ''}`, onclick: fn }, h('b', {}, label, star ? h('span', { class: 'rd-star' }, ' ●') : ''), h('span', { class: 'sub' }, sub));
     const dirtyHere = (k, f) => view.dirty() && cur && cur.kind === k && (!f || cur.file === f);
     const kids = [h('div', { class: 'lm-head' }, 'Render'),
-      item('Delivery & space', 'deliverables, binaural / ambisonic / speakers, head set, heights', cur && cur.kind === SPATIAL, () => pick({ kind: SPATIAL }), dirtyHere(SPATIAL))];
+      item('Delivery & space', 'deliverables, binaural / ambisonic / speakers, head set, heights', cur && cur.kind === SPATIAL, () => pick({ kind: SPATIAL }), dirtyHere(SPATIAL)),
+      item('Plugins', 'installed effects, analyzers and panels', cur && cur.kind === PLUGINS, () => pick({ kind: PLUGINS }))];
     for (const k of (list ? list.kinds : [])) {
       if (k.kind === 'direction_sheet') kids.push(h('div', { class: 'lm-head' }, 'Direction'));
       if (k.kind === 'performance') kids.push(h('div', { class: 'lm-head' }, 'Performance & metadata'));
@@ -140,13 +148,16 @@ export function createProjectView(cb) {
       h('div', { class: 'panelhead' }, 'Engine check'),
       !cur ? '' : problems.length ? h('ul', { class: 'pv-checks' }, ...fail.map(li), ...warn.map(li))
         : h('div', { class: 'note ok' }, saved == null ? '' : '✓ No problems from the engine\'s check of this file.'),
-      h('div', { class: 'note' }, cur && cur.kind === SPATIAL
+      h('div', { class: 'note' }, cur && cur.kind === PLUGINS
+        ? 'Each manifest is checked by scripts/plugin_host.py (python scripts/plugin_host.py check); a plugin with problems is listed but not loaded.'
+        : cur && cur.kind === SPATIAL
         ? 'Checked by render_targets (what the score asks for), mix_schema (every immersive key, range and enum) and, after the save, project_gate.immersive_problems (heights, head data, lifted tracks).'
         : 'Checked after the save by the same function the pipeline calls. A draft with problems is still written: the pipeline will refuse it until they are answered.'));
   }
 
   function drawMid() {
     if (!cur) { mid.replaceChildren(h('div', { class: 'note' }, 'Choose a setting on the left.')); return; }
+    if (cur.kind === PLUGINS) { mid.replaceChildren(pluginsPanel(pid)); return; }
     if (data == null) {
       mid.replaceChildren(h('div', { class: 'note' }, meta && meta.text != null ? 'This file is not valid JSON; fix it as text below and save.' : 'Nothing to edit.'),
         meta && meta.text != null ? rawEditor(meta.text) : '');
@@ -203,7 +214,7 @@ export function createProjectView(cb) {
     const def = h('input', { type: 'checkbox', checked: useDefault });
     def.addEventListener('change', () => { data.targets = def.checked ? null : [...meta.default_targets]; changed(true); });
     const heads = ['', ...meta.headsets.filter((x) => x !== '')].map((x) => [x, x || '(engine default: the bundled set)']);
-    const handled = ['enabled', 'engine', 'order', 'stereo_decode', 'stereo_layout', 'decoder', 'hrtf', 'bass_head', 'rotation', 'nfc', 'height_by_role', 'max_elevation', 'min_height_tracks'];
+    const handled = ['enabled', 'engine', 'order', 'stereo_decode', 'stereo_layout', 'decoder', 'hrtf', 'bass_head', 'rotation', 'nfc', 'decoder_bands', 'height_by_role', 'max_elevation', 'min_height_tracks'];
     const rest = {}; Object.keys(I).filter((k) => !handled.includes(k)).forEach((k) => { rest[k] = I[k]; });
     const out = [
       h('div', { class: 'pv-head' }, h('b', {}, 'Delivery & space'), h('span', { class: 'sub grow' }, ` the score's output_targets and ${meta.mix_preset || '(no mix preset of its own)'} → immersive`)),
@@ -214,15 +225,18 @@ export function createProjectView(cb) {
       card('Placement engine', [
         C('Immersive placement (height, ambisonic bus)', 'enabled'),
         S('Engine', 'engine'), S('Stereo decode', 'stereo_decode'), S('Stereo layout', 'stereo_layout'), S('Speaker decoder', 'decoder'),
+        C('Two-band speaker decoder (basic below the split, max-rE above)', 'decoder_bands.enabled'), N('Decoder band split', 'decoder_bands.crossover_hz', { unit: 'Hz' }),
         N('Ambisonic order', 'order', { step: 1 }), N('Max elevation', 'max_elevation', { unit: '°' }), N('Lifted tracks at least', 'min_height_tracks', { step: 1 })]),
       card('Headphones (binaural)', [
         S('Head set (HRTF)', 'hrtf.dataset', heads), C('Symmetrise the head set (a centre stays centred)', 'hrtf.symmetrise'),
-        S('Without head data', 'hrtf.fallback'), C('Diffuse-field EQ', 'hrtf.diffuse_eq'), C('Keep the bass out of the head filter', 'bass_head.enabled'),
+        S('Without head data', 'hrtf.fallback'), C('Diffuse-field EQ', 'hrtf.diffuse_eq'),
+        C("Match the head set's interaural coherence", 'hrtf.covariance_constraint'), C('Keep the bass out of the head filter', 'bass_head.enabled'),
         N('HRTF transition', 'hrtf.f_trans_hz', { unit: 'Hz' }), N('Bass crossover', 'bass_head.crossover_hz', { unit: 'Hz' }), N('Bass gain', 'bass_head.gain_db', { unit: 'dB' })]),
       card('Ambisonic deliverable (AmbiX)', [
         C('Rotate the delivered field', 'rotation.enabled'), C('Near-field compensation', 'nfc.enabled'),
         N('Yaw', 'rotation.yaw_deg', { unit: '°', min: -180, max: 180 }), N('Pitch', 'rotation.pitch_deg', { unit: '°', min: -90, max: 90 }), N('Roll', 'rotation.roll_deg', { unit: '°', min: -180, max: 180 }),
         N('NFC reference', 'nfc.ref_m', { unit: 'm' }), N('NFC max distance', 'nfc.max_m', { unit: 'm' }), N('NFC max gain', 'nfc.max_gain_db', { unit: 'dB' })], { closed: !I.enabled }),
+      card('Where the sound is (an AmbiX deliverable, mapped)', [soundFieldPanel(pid, () => (cb.placements ? cb.placements() : []))], { closed: true }),
       card('Height by role (degrees)', [treeForm(I.height_by_role || (I.height_by_role = {}), { onChange: () => changed(false), noAdd: false })], { closed: true }),
       card('Everything else in the block', [treeForm(rest, { onChange: () => { Object.assign(I, rest); changed(false); }, doc: (p) => doc(p), openDepth: 0, noAdd: true, knobs: true })], { closed: true }),
     ];

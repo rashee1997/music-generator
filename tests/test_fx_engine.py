@@ -70,7 +70,8 @@ def drop_root(root):
 class Library(unittest.TestCase):
     def test_the_library_is_consistent_and_every_effect_has_a_function(self):
         self.assertEqual(fx_engine.library_problems(), [])
-        self.assertEqual(sorted(fx_engine.EFFECTS), fx_engine.effect_names())
+        builtin = [n for n in fx_engine.effect_names() if not n.startswith('plugin:')]     # plugins: test_plugin_host
+        self.assertEqual(sorted(fx_engine.EFFECTS), builtin)
 
     def test_a_broken_library_is_reported(self):
         lib = copy.deepcopy(spec.library())

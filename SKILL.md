@@ -278,7 +278,7 @@ exists so the agent can decide values, not so it can be quoted.
 | Vocals/choirs/hums | [`references/instruments-and-vocals/vocals-and-choirs.md`](references/instruments-and-vocals/vocals-and-choirs.md), [`references/instruments-and-vocals/vocal-engine.md`](references/instruments-and-vocals/vocal-engine.md) |
 | Cultural styles/fusion | [`knowledgebase/README.md`](knowledgebase/README.md), [`references/scoring/cultural-soul.md`](references/scoring/cultural-soul.md), [`references/scoring/genre-fusion.md`](references/scoring/genre-fusion.md) |
 | A place by its physics (biome) | [`references/spatial/biomes.md`](references/spatial/biomes.md) |
-| Effects on a part (riser, downlifter, tape stop, reverse swell, freeze, pass-by, Pedalboard plugins, a VST3) — **mandatory creative decision for every stem/section, always as a project-authored chain in `presets/fx/`, never a shipped default verbatim** | [`references/sound-design/fx-engine.md`](references/sound-design/fx-engine.md), `scripts/fx_engine/` |
+| Effects on a part (riser, downlifter, tape stop, reverse swell, freeze, pass-by, Pedalboard plugins, a VST3) — **mandatory creative decision for every stem/section, always as a project-authored chain in `presets/fx/`, never a shipped default verbatim** | [`references/sound-design/fx-engine.md`](references/sound-design/fx-engine.md), `scripts/fx_engine/`; an installed plugin's effect is `plugin:<id>` ([`docs/PLUGINS.md`](docs/PLUGINS.md)) |
 | A part that moves with the form (swell, ride under the lead, send throw, build, drop, clip fade) | [`references/mixing/automation.md`](references/mixing/automation.md), `scripts/automation.py` |
 | Cut, repeat or reorder sections; markers and the loop | [`references/scoring/form-edits.md`](references/scoring/form-edits.md), `scripts/score_ops.py` |
 | SFX/ambience/foley | [`references/sound-design/sound-effects.md`](references/sound-design/sound-effects.md), [`references/spatial/physical-scene.md`](references/spatial/physical-scene.md), [`references/spatial/environments-as-presets.md`](references/spatial/environments-as-presets.md) |
@@ -322,7 +322,11 @@ Next: <one suggested change>.
   chain runs without its mid/side width and with the shared `theatrical` block, and one route (`hrtf` or `analytic`)
   serves every part - `immersive.hrtf.fallback` chooses what happens when the measured head data is missing, and no
   piece mixes both. The set is chosen with `python scripts/headsets.py measure <name>` (centre balance, ITD/ILD at
-  60 deg, diffuse tilt) and reported; `immersive.hrtf.symmetrise` removes a dummy head's 1.6 dB centre offset.
+  60 deg, diffuse tilt) and reported; `immersive.hrtf.symmetrise` removes a dummy head's 1.6 dB centre offset,
+  `immersive.hrtf.covariance_constraint` restores its interaural coherence at a low order, and a part with
+  `spatial.render: "direct"` goes straight through the head set. Field dynamics (`immersive.field_dynamics`) need an
+  AmbiX decode; `python scripts/spatial_map.py` checks where each source is heard (the mixer page draws the same map
+  under Project, Delivery & space, and its Head menu turns the headphone preview).
   `references/spatial/spatial-quality-audit.md` holds the measurements behind each of those defaults.
 - Mix diagnostics report but don't block gates (blocking gates are in quality gate).
 - Each part is mixed for the sample it is: `sf2_dry` (family laws, `dynamic_tilt`, full room send - unchanged) or `recorded_wet` (a recorded hall/chamber library: send and stereo-room taps x `1 - input_dryness`, a 300 Hz-6 kHz reflection band, the baked tail gated, the synthetic one-layer laws skipped, stereo kept as a pair). Detection is per track (`scripts/part_profile.py`), the numbers are the `recorded_wet` section of `references/data/mix_defaults.json`, and the render logs `[mix] project mode sf2|vsco|hybrid`. Override a part with `library_profile` / `input_dryness` only on evidence.

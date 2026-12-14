@@ -105,6 +105,116 @@ def spatial(pid):
                 docs=docs, about=about, headsets=heads, mix_preset=_show(mix_path, pdir))
 
 
+PREVIEW_ORDER = 3           # the WASM headphone monitor's order (wasm_preview/src/binaural.rs ORDER)
+
+
+def headphone_filters(pid, body):
+    """{sr?, order?} -> (float32 bytes, meta): the piece's own MagLS decoder for the page's headphone monitor.
+
+    The filters are `spatial_hrtf.binaural.magls(order)` built with the project's merged `immersive.hrtf` block (head
+    set, symmetrise, f_trans_hz, diffuse_eq, covariance_constraint), so the preview hears the decoder the render uses,
+    at the preview's order. The engine builds them at 44.1 kHz; another rate is resampled (polyphase). The body is
+    `[2][(order+1)^2][taps]` little-endian float32; meta gives the shape and the head set."""
+    import numpy as np
+    import mix_context
+    import mix_schema as ms
+    from designer import _with_project
+    pdir = project_dir(pid)
+    sr = int(body.get('sr') or 48000)
+    if sr not in (44100, 48000):
+        raise ValueError('sr: 44100 or 48000')
+    order = int(body.get('order') or PREVIEW_ORDER)
+    if not 1 <= order <= PREVIEW_ORDER:
+        raise ValueError(f'order: 1 to {PREVIEW_ORDER}')
+
+    def run():
+        from mix_engine import placement
+        from spatial_hrtf import binaural
+        _sp, _score, mix_path = _mix_path(pdir)
+        own = ((_load_json(mix_path, {}) or {}).get('immersive') or {}) if mix_path else {}
+        imm = _merge(ms.DEFAULTS['immersive'], own)
+        prev_ctx = mix_context.make_current(mix_context.MixContext({'immersive': imm}))
+        prev_set = dict(binaural._dataset)
+        try:
+            placement._use_head_set(imm)
+            head = binaural._dataset['name']
+            try:
+                dec = np.asarray(binaural.magls(order), dtype=np.float64)
+            except (OSError, FileNotFoundError) as exc:
+                raise ValueError(f'the head data for "{head}" is not on disk ({exc}); run python -m spatial_hrtf.data '
+                                 'from scripts/') from exc
+        finally:
+            binaural._dataset.update(prev_set)
+            mix_context.make_current(prev_ctx)
+        return dec, head
+
+    dec, head = _with_project(pdir, run)
+    if sr != binaural_sr():
+        from scipy.signal import resample_poly
+        from math import gcd
+        g = gcd(sr, binaural_sr())
+        dec = resample_poly(dec, sr // g, binaural_sr() // g, axis=-1)
+    dec = np.ascontiguousarray(dec, dtype='<f4')
+    meta = dict(order=order, channels=int(dec.shape[1]), taps=int(dec.shape[2]), sr=sr, head_set=head)
+    return dec.tobytes(), meta
+
+
+def binaural_sr():
+    from spatial_hrtf import binaural
+    return int(binaural.SR)
+
+
+def _fields(pdir):
+    """The ambisonic files a render delivered (out/*.wav with (order + 1)^2 channels, order 1 or more), newest first."""
+    import soundfile as sf
+    found = []
+    for path in glob.glob(os.path.join(pdir, 'out', '*.wav')):
+        try:
+            info = sf.info(path)
+        except RuntimeError:
+            continue
+        n = int(info.channels)
+        if n >= 4 and int(round(n ** 0.5)) ** 2 == n:
+            found.append((os.path.getmtime(path), os.path.basename(path), n, float(info.duration)))
+    return [dict(file=f, channels=n, seconds=round(d, 2)) for _t, f, n, d in sorted(found, reverse=True)]
+
+
+def spatial_map(pid, body):
+    """{file?, expect?: [[az, el, label], ...]} -> where a delivered AmbiX field puts its sound (scripts/spatial_map.py).
+
+    `file` is one of the project's ambisonic deliverables in out/ (the newest when left out). The analysis is cached in
+    analysis/spatial/ by the file's size and time, so asking again is instant; `expect` (the page sends each part's
+    placed direction) is compared with the heard peaks on every call."""
+    import spatial_map as sm
+    pdir = project_dir(pid)
+    files = _fields(pdir)
+    if not files:
+        raise ValueError('no ambisonic file in out/: render with the "ambix" deliverable first (Project, Delivery & space)')
+    name = body.get('file') or files[0]['file']
+    if name not in {f['file'] for f in files}:
+        raise ValueError(f'"{name}" is not an ambisonic file in out/')
+    path = os.path.join(pdir, 'out', name)
+    st = os.stat(path)
+    tag = f'{st.st_size}:{int(st.st_mtime)}:{sm.MAX_ORDER}:{sm.GRID_STEP_DEG:g}'
+    cache = os.path.join(pdir, 'analysis', 'spatial', os.path.splitext(name)[0] + '.map.json')
+    doc = _load_json(cache, None) if os.path.isfile(cache) else None
+    if not doc or doc.get('tag') != tag:
+        import soundfile as sf
+        data, sr = sf.read(path, always_2d=True, dtype='float32')
+        doc = sm.to_json(sm.analyse(sm.from_ambix(data), sr))
+        doc['tag'] = tag
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        _write_json(cache, doc)
+    expects = []
+    for row in body.get('expect') or []:
+        if not isinstance(row, (list, tuple)) or len(row) < 2:
+            raise ValueError('expect: a list of [azimuth, elevation, label]')
+        expects.append((float(row[0]), float(row[1]), str(row[2]) if len(row) > 2 else f'{row[0]},{row[1]}'))
+    out = {k: v for k, v in doc.items() if k != 'tag'}
+    out.update(file=name, files=files, placed_vs_heard=sm.compare(doc, expects) if expects else [])
+    return out
+
+
 def spatial_save(pid, body):
     """body: {targets: [names] | null (the default list), immersive: the whole block as the page shows it}."""
     import mix_schema as ms

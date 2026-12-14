@@ -19,8 +19,10 @@
 //
 // The WASM engine (preview_dsp.wasm, preview-worklet.js) plays a rendered stem instead of its Web Audio chain when it
 // can do the whole chain: stage gain, EQ bands and compressor (the engine's RBJ / feed-forward math), level, air,
-// direct gain, balance pan and the room send. A part with an active effect, and every part on headphones or on a
-// speaker layout, stays on its Web Audio chain (_wasmCan).
+// direct gain, balance pan and the room send. A part with an active effect, and every part on a speaker layout,
+// stays on its Web Audio chain (_wasmCan). On headphones (ABI 7) the engine encodes its parts into an order-3 field
+// and decodes it with the piece's own MagLS filters (projectdocs.headphone_filters: the head set and decoder settings
+// the render uses), turned by setRotation; until those filters arrive, headphone parts stay on the PannerNode HRTF.
 //
 // One room for every part: the shared room's convolver plays the space's own impulse response, the one the render's
 // stereo bus builds (rooms.py impulse -> mix_engine.dsp_utils.make_ir: image taps, a ray-traced or Eyring tail, any
@@ -29,6 +31,7 @@
 // Audio parts are heard in one room. `?wasmroom=fdn` keeps the engine's own 8-line FDN instead.
 
 import { buildEffect, dbToGain, makeIR } from './fx.js';
+import { loadPlugins } from './plugins.js';
 import { sceneWeights } from './motion.js';
 import { mains, vbap } from './layouts.js';
 import { buildRig, lr4 } from './rig.js';
@@ -150,6 +153,9 @@ export class AudioEngine {
     this.ctx = null; this.session = null; this.library = null;
     this.chains = new Map(); this.buffers = new Map(); this.stemDb = new Map(); this.sources = [];
     this.playing = false; this.pos0 = 0; this.t0 = 0; this.mode = 'stems'; this.route = 'speakers';
+    // the WASM headphone monitor: {key, ok} once the piece's decoder is loaded; the listener's turn in degrees
+    this.wasmBinaural = null; this.rotation = { yaw: 0, pitch: 0, roll: 0 };
+    this.onHeadphones = null;          // called when headphoneState() changes (the Head menu redraws its status)
     // A project whose session takes seconds to build (a big band of parts, a long piece) leaves the page interactive
     // before its graph exists: `st.S` is set first, so Play used to start a transport against a half-built or absent
     // graph and the UI moved in silence. `ready` resolves only when the graph and the stems are in place.
@@ -226,6 +232,20 @@ export class AudioEngine {
             clearTimeout(timer);
             if (!d.ok) this._notice(`Fast preview engine off, using the slower browser mixer: ${d.error || 'init failed'}`);
             resolve(!!d.ok);
+          } else if (d.type === 'binaural-ready') {
+            if (!this.wasm || this.wasm.node !== node) return;
+            const ok = !!d.ok && this.wasmBinaural && this.wasmBinaural.key === d.key;
+            if (!ok) {
+              if (!d.ok && this.wasmBinaural && this.wasmBinaural.key === d.key) {
+                this.wasmBinaural.error = `the engine refused the decoder filters (code ${d.code})`;
+                this._notice('Headphone preview uses the browser HRTF: the decoder filters were refused');
+                this._headChanged();
+              }
+              return;
+            }
+            this.wasmBinaural.ok = true;
+            this._headChanged();
+            if (this.route === 'headphones') this.rebuildAll();
           } else if (d.type === 'stem-error') {
             // the engine could not take this stem (memory): hand the part back to its Web Audio chain
             const name = this.wasm && this.wasm.nameByIdx[d.stemIdx];
@@ -264,6 +284,9 @@ export class AudioEngine {
         nameByIdx: owned.map((t) => t.name),
         maxSamples,
       };
+      this.wasmBinaural = null;
+      node.port.postMessage({ type: 'rotation', ...this.rotation });
+      this._wasmMonitor();
     } catch (e) {
       console.warn('wasm preview unavailable, using Web Audio fallback', e);
       this.wasm = null;
@@ -308,11 +331,12 @@ export class AudioEngine {
       && this._wasmCan(t));
   }
 
-  // What the engine can play as the final mix would: a stereo placement with the part's EQ and compressor. A part
-  // with an active effect (reverb, delay, chorus...), and every part on headphones (HRTF) or on a speaker layout,
-  // plays through its Web Audio chain instead, so the preview never drops a step the render will take.
+  // What the engine can play as the final mix would: a stereo placement, or on headphones the piece's own binaural
+  // decode, with the part's EQ and compressor. A part with an active effect (reverb, delay, chorus...), and every part
+  // on a speaker layout, plays through its Web Audio chain instead, so the preview never drops a step the render takes.
   _wasmCan(t) {
-    if (this.rig || this.route === 'headphones') return false;
+    if (this.rig) return false;
+    if (this.route === 'headphones' && !(this.wasmBinaural && this.wasmBinaural.ok)) return false;
     const v = this.valuesOf(t), shared = (t.fx_shared || []).flatMap((s) => s.chain || []);
     return ![...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])].some((fx) => fx && !fx._bypass);
   }
@@ -592,6 +616,7 @@ export class AudioEngine {
         this.worklet = true;
       } catch (e) { console.warn('one-pole worklet unavailable: a moving part uses a biquad low-pass', e); this.worklet = false; }
     }
+    await loadPlugins(ctx);                     // installed plugins' effects (live when they have a WebAssembly build)
     this.buildMaster();
     for (const t of session.tracks) this.buildTrack(t);
     this.mode = session.tracks.some((t) => t.stem) ? 'stems' : 'notes';
@@ -900,7 +925,52 @@ export class AudioEngine {
     if (this.ctx && this.ctx.monitor) this.ctx.monitor.gain.setTargetAtTime(v, this.ctx.currentTime, 0.01);
   }
 
-  setRoute(route) { this.route = route; this.rebuildAll(); }
+  setRoute(route) { this.route = route; this._wasmMonitor(); this.rebuildAll(); this._headChanged(); }
+
+  // The listener's turn of the headphone field in degrees (immersive.rotation's convention: yaw +30 moves a source at
+  // 30 deg to 60 deg). A head tracker passes the negative of the head's own turn, so the scene stays put.
+  setRotation(yaw = 0, pitch = 0, roll = 0) {
+    const f = (v) => (Number.isFinite(+v) ? +v : 0);
+    this.rotation = { yaw: f(yaw), pitch: f(pitch), roll: f(roll) };
+    if (this.wasm) this.wasm.node.port.postMessage({ type: 'rotation', ...this.rotation });
+  }
+
+  // Tell the engine which monitor plays, and on headphones fetch the piece's decoder once per session version.
+  async _wasmMonitor() {
+    const w = this.wasm, s = this.session, ctx = this.ctx;
+    if (!w || !s || !ctx) return;
+    const phones = this.route === 'headphones';
+    w.node.port.postMessage({ type: 'monitor', mode: phones ? 'headphones' : 'speakers' });
+    const key = `${s.id}@${s.version}@${ctx.sampleRate}`;
+    if (!phones || !s.id || (this.wasmBinaural && this.wasmBinaural.key === key)) return;
+    this.wasmBinaural = { key, ok: false };
+    const base = (typeof window !== 'undefined' && window.__apiBase) || '';
+    try {
+      const res = await fetch(`${base}/api/project/${s.id}/spatial/headphone-filters`, { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sr: ctx.sampleRate === 44100 ? 44100 : 48000 }) });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+      const meta = JSON.parse(res.headers.get('X-Filters') || '{}');
+      const data = new Float32Array(await res.arrayBuffer());
+      if (this.wasm !== w || !this.wasmBinaural || this.wasmBinaural.key !== key) return;
+      this.wasmBinaural.head = meta.head_set || null;
+      w.node.port.postMessage({ type: 'binaural-filters', key, taps: meta.taps | 0, channels: meta.channels | 0, data }, [data.buffer]);
+    } catch (e) {
+      console.warn('headphone decoder unavailable, keeping the browser HRTF', e);
+      if (this.wasmBinaural && this.wasmBinaural.key === key) this.wasmBinaural = { key, ok: false, error: String(e.message || e) };
+      this._headChanged();
+    }
+  }
+
+  // What the headphone preview plays through: the piece's own decoder ('piece'), the browser panner while the
+  // decoder loads ('loading'), or the browser panner because it could not be had ('browser', with the reason).
+  _headChanged() { if (this.onHeadphones) { try { this.onHeadphones(this.headphoneState()); } catch (e) { console.warn(e); } } }
+
+  headphoneState() {
+    const b = this.wasmBinaural;
+    const decoder = !this.wasm ? 'browser' : b && b.ok ? 'piece' : b && !b.error ? 'loading' : 'browser';
+    return { route: this.route, decoder, head_set: (b && b.head) || null,
+      reason: !this.wasm ? 'the fast preview engine is off' : (b && b.error) || null, rotation: { ...this.rotation } };
+  }
 
   rebuilding = false;
   rebuildAll() {

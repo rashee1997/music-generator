@@ -53,6 +53,57 @@ class ProjectDocs(unittest.TestCase):
         self.assertFalse(P.spatial_save(self.pid, dict(immersive=imm))['ok'])
         self.assertEqual(open(os.path.join(self.pdir, s['mix_preset'])).read(), before)
 
+    def test_headphone_filters_are_the_pieces_own_decoder(self):
+        from unittest import mock
+        import numpy as np
+        import projectdocs as P
+        from spatial_hrtf import binaural, io
+        with mock.patch.object(binaural, '_load_hrirs', lambda sr=44100: io.load_hrirs(sr, 'dummy')):
+            data, meta = P.headphone_filters(self.pid, dict(sr=48000))
+            self.assertEqual((meta['order'], meta['channels'], meta['sr']), (3, 16, 48000))
+            dec = np.frombuffer(data, '<f4').reshape(2, 16, meta['taps'])
+            self.assertTrue(np.isfinite(dec).all() and np.abs(dec).max() > 0)
+            # at 44.1 kHz the filters are the engine's own, untouched
+            data44, meta44 = P.headphone_filters(self.pid, dict(sr=44100))
+            np.testing.assert_allclose(np.frombuffer(data44, '<f4').reshape(2, 16, -1),
+                                       np.asarray(binaural.magls(3), np.float32), atol=1e-6)
+        self.assertEqual(binaural._dataset['name'], 'fabian')     # the request leaves the engine's head set alone
+        with self.assertRaises(ValueError):
+            P.headphone_filters(self.pid, dict(sr=96000))
+        with self.assertRaises(ValueError):
+            P.headphone_filters(self.pid, dict(order=5))
+
+    def test_sound_field_map_of_a_delivered_ambix(self):
+        import numpy as np
+        import soundfile as sf
+        import projectdocs as P
+        from spatial_hrtf import binaural
+        with self.assertRaises(ValueError):                      # nothing rendered yet
+            P.spatial_map(self.pid, {})
+        sr, az, el = 44100, -40.0, 20.0                          # engine azimuth: -40 is left of centre
+        rng = np.random.default_rng(3)
+        sig = rng.standard_normal(sr * 2).astype(np.float64)
+        y = binaural.gains(3, np.array([az]), np.array([el]))[0]         # orthonormal SH row (16,)
+        scale = np.concatenate([[np.sqrt(4 * np.pi / (2 * n + 1))] * (2 * n + 1) for n in range(4)])
+        field = (sig[:, None] * (y * scale)[None, :] * 0.05).astype(np.float32)   # to AmbiX SN3D
+        os.makedirs(os.path.join(self.pdir, 'out'))
+        sf.write(os.path.join(self.pdir, 'out', 'piece_ambix.wav'), field, sr, subtype='FLOAT')
+        sf.write(os.path.join(self.pdir, 'out', 'piece.wav'), field[:, :2], sr)       # stereo: not a field
+        doc = P.spatial_map(self.pid, dict(expect=[[az, el, 'lead']]))
+        self.assertEqual(doc['file'], 'piece_ambix.wav')
+        self.assertEqual([f['file'] for f in doc['files']], ['piece_ambix.wav'])
+        self.assertEqual(len(doc['maps_db']), len(doc['bands']))
+        row = doc['placed_vs_heard'][0]
+        self.assertEqual(row['label'], 'lead')
+        self.assertLessEqual(row['error_deg'], 10.0)
+        cache = os.path.join(self.pdir, 'analysis', 'spatial', 'piece_ambix.map.json')
+        self.assertTrue(os.path.isfile(cache))
+        again = P.spatial_map(self.pid, {})                     # served from the cache, without the comparison
+        self.assertEqual(again['bands'], doc['bands'])
+        self.assertEqual(again['placed_vs_heard'], [])
+        with self.assertRaises(ValueError):
+            P.spatial_map(self.pid, dict(file='../scores/x.wav'))
+
     def test_documents(self):
         import projectdocs as P
         kinds = {k['kind']: k for k in P.docs(self.pid)['kinds']}

@@ -1,0 +1,18 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "meter",
+  "name": "Meter",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "analyzer",
+  "description": "An example analyzer: peak, RMS, crest factor and DC per channel, and how alike the first two channels are. Its panel runs it on the newest render through the mixer's control API.",
+  "channels": "any",
+  "params": [
+    {"id": "silence_db", "name": "Silence below", "type": "float", "default": -70.0, "min": -120.0, "max": -20.0, "unit": "dBFS",
+     "text": "100 ms windows quieter than this are left out of the RMS"}
+  ],
+  "python": "plugin.py",
+  "panel": "panel.html"
+}
