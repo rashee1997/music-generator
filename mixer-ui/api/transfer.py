@@ -106,8 +106,11 @@ def _read(path):
     bpm, ts, out = None, None, []
     for i, tr in enumerate(mf.tracks):
         t, name, prog, ons, chans = 0, tr.name or '', {}, {}, {}
+        mpe_setup = False                     # master-channel RPN bend-range setup: the MPE marker
         for msg in tr:
             t += msg.time
+            if msg.type == 'control_change' and msg.channel == 0 and msg.control in (100, 101) and msg.value == 0:
+                mpe_setup = True
             if msg.type == 'set_tempo' and bpm is None:
                 bpm = round(60e6 / msg.tempo, 3)
             elif msg.type == 'time_signature' and ts is None:
@@ -124,6 +127,41 @@ def _read(path):
         for (ch, p), q in ons.items():          # a note never let go: a beat long
             for t0, v in q:
                 chans.setdefault(ch, []).append((t0, mf.ticks_per_beat, p, v))
+        # MPE: a take that puts each note on its own channel (3+ non-drum channels).
+        # Read it as one part, with each note's own bend/pressure/timbre kept.
+        melodic = [c for c in chans if c != 9]
+        if len(melodic) >= 3 or (mpe_setup and len(melodic) >= 2):
+            curves = {}                                  # (tick, pitch) -> {'bend': [[beat_offset, cents]], ...}
+            open_at = {}
+            t2, cur_ch = 0, None
+            for msg in tr:
+                t2 += msg.time
+                if msg.type == 'note_on' and msg.velocity > 0 and msg.channel in melodic:
+                    open_at[(msg.channel, msg.note)] = t2
+                    curves.setdefault((t2, msg.note), {})
+                elif msg.type == 'pitchwheel' and msg.channel in melodic:
+                    for (ch, p), t0 in open_at.items():
+                        if ch == msg.channel:
+                            cents = msg.pitch / 8191.0 * 48 * 100.0
+                            if abs(cents) > 1.0:
+                                curves.setdefault((t0, p), {}).setdefault('bend', []).append(
+                                    [round((t2 - t0) / mf.ticks_per_beat, 4), round(cents, 1)])
+                elif msg.type == 'aftertouch' and msg.channel in melodic:
+                    for (ch, p), t0 in open_at.items():
+                        if ch == msg.channel:
+                            curves.setdefault((t0, p), {}).setdefault('pressure', []).append(
+                                [round((t2 - t0) / mf.ticks_per_beat, 4), round(msg.pressure / 127.0, 4)])
+                elif msg.type == 'control_change' and msg.control == 74 and msg.channel in melodic:
+                    for (ch, p), t0 in open_at.items():
+                        if ch == msg.channel:
+                            curves.setdefault((t0, p), {}).setdefault('timbre', []).append(
+                                [round((t2 - t0) / mf.ticks_per_beat, 4), round(msg.value / 127.0, 4)])
+                elif msg.type in ('note_off', 'note_on'):
+                    open_at.pop((msg.channel, msg.note), None)
+            merged = [n for c in melodic for n in chans[c]]
+            out.append(dict(index=len(out), name=name or f'track{i}', channel=0, program=prog.get(0, 0), drum=False,
+                            notes=sorted(merged), mpe={f'{t0}:{p}': c for (t0, p), c in curves.items() if c}))
+            continue
         for ch, notes in sorted(chans.items()):
             label = name or f'track{i}'
             if len(chans) > 1:
@@ -203,8 +241,14 @@ def midi_apply(pid, body):
             if not src:
                 problems.append(f'no track {want.get("index")} in the file')
                 continue
-            notes = [dict(t=round(off + a / tpq, 4), d=round(max(1, d) / tpq, 4), p=int(p), v=int(v))
-                     for a, d, p, v in src['notes']]
+            curves = src.get('mpe') or {}
+            notes = []
+            for a, d, p, v in src['notes']:
+                nt = dict(t=round(off + a / tpq, 4), d=round(max(1, d) / tpq, 4), p=int(p), v=int(v))
+                curve = curves.get(f'{a}:{p}')
+                if curve:
+                    nt['mpe'] = curve
+                notes.append(nt)
             target = want.get('replace')
             if target:
                 tr = next((t for t in parts if isinstance(t, dict) and t.get('name') == target), None)

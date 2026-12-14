@@ -433,6 +433,7 @@ def main(argv=None):
     ap.add_argument('--musicxml', default=None)
     ap.add_argument('--midi', default=None)
     ap.add_argument('--plain-midi', action='store_true', help='notes only, no CC11 or pitch bends')
+    ap.add_argument('--mpe', action='store_true', help='write MPE (per-note bend/pressure/timbre) instead of the default expressive MIDI; see scripts/mpe.py')
     ap.add_argument('--split', default=None, help='also write one MIDI per part into this folder')
     a = ap.parse_args(argv)
     score = json.load(open(a.score, encoding='utf-8'))
@@ -442,6 +443,10 @@ def main(argv=None):
     if a.musicxml:
         print(f'{write_musicxml(score, a.musicxml)} part(s) -> {a.musicxml}')
     if a.midi:
+        if a.mpe:
+            import mpe as _mpe
+            print(f'{_mpe.write_mpe(score, a.midi)} track(s) MPE -> {a.midi}')
+            return 0
         n = write_midi(score, a.midi, expressive=not a.plain_midi, split_dir=a.split)
         print(f'{n} instrument(s) -> {a.midi}' + (f' (+ one file per part in {a.split})' if a.split else ''))
     return 0
