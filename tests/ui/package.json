@@ -1,0 +1,9 @@
+{
+  "name": "mgp-ui-tests",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests of the mixer page with Playwright. Run: npm install --prefix tests/ui, then node tests/ui/pitch_mpe_demo.mjs",
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}
