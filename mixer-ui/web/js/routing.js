@@ -153,3 +153,91 @@ export function summary(r) {
   else if (r.duck) bits.push(`duck ${r.duck.by}`);
   return bits.join(' · ');
 }
+
+// ---------------------------------------------------------------------------------------------- bus effects
+// An aux or a group runs its own effect chain (`fx`), in the same form as a part's chain: [{type, mix, start_s, end_s,
+// <param>: value, automate}] with the types and ranges of the fx library (references/data/presets/fx/effects.json).
+// The render runs it on the summed bus (scripts/mix_engine/bus.py, fx_engine.apply); a VCA carries no sound, so no fx.
+export const FX_KINDS = ['aux', 'submix'];
+const COMMON_FX_KEYS = ['mix', 'start_s', 'end_s'];
+
+export function busFx(buses, name) { const b = buses.find((x) => x.name === name); return b ? (b.fx || []) : null; }
+// the buses with one bus's chain replaced (an empty chain removes the key)
+export function withBusFx(buses, name, chain) {
+  return buses.map((b) => {
+    if (b.name !== name) return b;
+    const c = Object.assign({}, b);
+    if (chain && chain.length) c.fx = chain; else delete c.fx;
+    return c;
+  });
+}
+// one effect, checked against the library: what is wrong with it, in a few words each
+export function fxStepProblems(step, lib) {
+  if (!step || typeof step !== 'object' || !step.type) return ['an effect needs a type'];
+  const meta = lib && lib.effects && lib.effects[step.type];
+  if (lib && lib.effects && !meta) return [`"${step.type}" is not an effect of the library`];
+  const out = [], specs = Object.assign({}, (lib && lib.common) || {}, (meta && meta.params) || {});
+  for (const [k, v] of Object.entries(step)) {
+    const m = specs[k];
+    if (!m || typeof v !== 'number' || m.min == null || m.max == null) continue;
+    if (v < m.min || v > m.max) out.push(`${step.type}: ${k} ${v} is outside ${m.min}..${m.max}`);
+  }
+  if (typeof step.start_s === 'number' && typeof step.end_s === 'number' && step.end_s <= step.start_s) out.push(`${step.type}: end_s must be after start_s`);
+  return out;
+}
+// an effect with some values changed: null (or undefined) removes a value, so the engine's default plays
+export function fxPatch(step, patch) {
+  const c = Object.assign({}, step);
+  for (const [k, v] of Object.entries(patch || {})) {
+    if (k === 'type') continue;
+    if (v === null || v === undefined) delete c[k]; else c[k] = v;
+  }
+  return c;
+}
+export function fxMove(chain, from, to) {
+  const c = chain.slice(), n = c.length;
+  if (from < 0 || from >= n) throw new Error(`no effect ${from + 1} (there are ${n})`);
+  const [x] = c.splice(from, 1); c.splice(Math.max(0, Math.min(n - 1, to)), 0, x);
+  return c;
+}
+// a step's own values (not the type, the time range, the mix or the automation): what fx.list shows as `params`
+export function fxParams(step) {
+  return Object.fromEntries(Object.entries(step).filter(([k]) => k !== 'type' && k !== 'automate' && !COMMON_FX_KEYS.includes(k) && !k.startsWith('_')));
+}
+
+// ---------------------------------------------------------------------------------------------- groups on the timeline
+// The timeline shows each group (a submix with parts in it, directly or through a group inside it) as a header with
+// its parts under it, so a group folds. Parts in no group stay where they are; a group sits where its first part was.
+// Returns rows in order: {kind: 'group', name, depth, parts: [every part inside]} | {kind: 'part', name, depth, group}.
+export function groupLayout(buses, routing, partNames) {
+  const G = Object.fromEntries((buses || []).filter((b) => (b.kind || 'submix') === 'submix').map((b) => [b.name, b]));
+  const parentOfGroup = (g) => { const o = (G[g] || {}).out; return o && o !== 'master' && G[o] && o !== g ? o : null; };
+  const chainOf = (p) => {                                // the groups a part plays through, innermost first
+    const out = [], seen = new Set();
+    let g = ((routing || {})[p] || {}).out;
+    while (g && G[g] && !seen.has(g) && out.length < 8) { out.push(g); seen.add(g); g = parentOfGroup(g); }
+    return out;
+  };
+  const order = new Map(partNames.map((n, i) => [n, i]));
+  const kids = new Map([[null, []]]), parts = new Map(), first = new Map();
+  const node = (key) => { if (!kids.has(key)) kids.set(key, []); return kids.get(key); };
+  for (const p of partNames) {
+    const ch = chainOf(p), i = order.get(p);
+    node(ch[0] || null).push({ kind: 'part', name: p, i });
+    for (let k = 0; k < ch.length; k++) {
+      const g = ch[k];
+      if (!parts.has(g)) { parts.set(g, []); first.set(g, i); const up = ch[k + 1] || null; node(up).push({ kind: 'group', name: g, i }); }
+      parts.get(g).push(p);
+    }
+  }
+  const out = [];
+  const walk = (key, depth) => {
+    const list = (kids.get(key) || []).slice().sort((a, b) => a.i - b.i);
+    for (const it of list) {
+      if (it.kind === 'part') out.push({ kind: 'part', name: it.name, depth, group: key });
+      else { out.push({ kind: 'group', name: it.name, depth, parts: parts.get(it.name).slice() }); walk(it.name, depth + 1); }
+    }
+  };
+  walk(null, 0);
+  return out;
+}

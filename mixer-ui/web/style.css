@@ -193,6 +193,15 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .tl-nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .tl-ms { flex: none; padding: 0 5px; font-size: 10px; line-height: 16px; }
 .tl-ms.on { background: #4a3a1a; border-color: var(--warn); } .tl-ms.on.solo { background: #1a3a4a; border-color: #4dd2ff; }
+/* group headers (a group bus with parts in it): fold the group to this row; its parts are indented under it */
+.tl-name.ingroup { padding-left: calc(6px + var(--d, 0px) + 8px); }
+.tl-name.ingroup::before { content: ''; position: absolute; left: calc(var(--d, 0px) + 6px); top: 0; bottom: 0; width: 2px; background: var(--ok); opacity: .5; }
+.tl-group { display: flex; align-items: center; gap: 5px; padding: 0 4px 0 calc(2px + var(--d, 0px)); border-bottom: 1px solid var(--line); background: var(--panel2); cursor: pointer; overflow: hidden; min-width: 0; font-size: 12px; }
+.tl-group:hover { background: var(--hover); }
+.tl-group.muted .tl-gname { color: var(--muted); text-decoration: line-through; }
+.tl-fold { flex: none; padding: 0 4px; font-size: 10px; line-height: 16px; background: none; border-color: transparent; }
+.tl-gname { font-weight: 600; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-gcount { flex: 1 1 auto; color: var(--sub); font-size: 10px; white-space: nowrap; }
 
 .keyrow { border-top: 1px solid var(--line); padding: 6px 0 2px; }
 .keyrow.here { background: rgba(79, 140, 255,0.10); }
@@ -1242,6 +1251,14 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .mx-rval { font-size: var(--fs-xs); min-width: 52px; text-align: right; }
 .mx-pre { display: flex; align-items: center; gap: 3px; font-size: var(--fs-xs); color: var(--sub); }
 @media (max-width: 760px) { .mx-rgrid { grid-template-columns: 1fr; } .mx-routebox { max-height: 60%; } }
+.mx-busfx.open { border-color: var(--accent); color: var(--accent-text); }
+/* the effect rack of an aux or group bus (busfx.js), in place of the routing panel */
+.bfx .mx-rhead .sub { font-size: var(--fs-xs); }
+.bfx-add { font-size: var(--fs-xs); max-width: 220px; }
+.bfx-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.bfx-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bfx-card .fxp-knobs { flex-wrap: wrap; }
+.bfx-card .warn { font-size: var(--fs-xs); color: var(--warn); }
 
 /* ---------------------------------------------------------------------------------------- render window (renderview.js) */
 #dock-render { display: flex; flex-direction: column; min-height: 0; }
