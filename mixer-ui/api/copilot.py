@@ -708,8 +708,11 @@ def system_prompt():
         'seconds), who carries the tune, what it sounds like and leaves out, every guess marked as a guess. No theory '
         'words unless the person used them first: say "sad, like a slow farewell" instead of a mode name.',
         '  4. The page shows the plan with Approve, Change and Skip buttons. Wait for that answer. Until the plan is '
-        'approved or skipped, commands that write notes, place parts or render are refused. You never approve a plan '
-        'yourself, and a "go ahead" from earlier in the chat is not approval of a plan the person has not seen.',
+        'approved or skipped, commands that write notes, place parts or render are refused, and the render itself is '
+        'stopped by the pipeline\'s plan gate. A project made before plans has none: before its first render, propose '
+        'a plan that says what the piece already does and ask. You never approve a plan yourself, and a "go ahead" '
+        'from earlier in the chat is not approval of a plan the person has not seen. Every save writes the plan sheet '
+        '(direction/plan_sheet.md), the page the person can read in the project folder.',
         '  5. Once approved, write the tune, bass and chords first and render a short piano sketch (render the '
         'project with only those parts, or the sketch the plan tool offers) and ask: "Is this the tune?" before the '
         'full arrangement. Record their answer with the plan tool (action sketch).',

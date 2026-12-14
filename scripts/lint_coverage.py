@@ -139,6 +139,11 @@ for _name in ('delivery.conform', 'delivery.loudness_ceiling', 'delivery.standar
 for _name in ('imm.decode_uniformity', 'masking.excess', 'master.micro_dynamics', 'master.mono_bands'):
     COVERAGE[_name] = (A, 'the rendered master and its decodes')
 COVERAGE['imm.kinematics'] = ('score', 'the trajectories are in the presets and the score; checked by the immersive config')
+COVERAGE['plan.approved'] = ('score', 'the person\'s record in direction/plan.json; pipeline stage 1c and preflight.plan '
+                             'stop a render without it before any audio')
+COVERAGE['plan.singing'] = ('score', 'the plan\'s singing against the score\'s voices; pipeline stage 1c stops a render '
+                            'that sings in a piece planned with none')
+COVERAGE['plan.length'] = (A, 'the length of the rendered master against the approved plan')
 
 PREFLIGHT_ROWS = (
     'preflight.range', 'preflight.sfx_length', 'preflight.fx', 'preflight.section_edge', 'preflight.unison', 'preflight.figure_level', 'preflight.placement',

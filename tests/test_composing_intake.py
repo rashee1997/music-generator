@@ -44,8 +44,9 @@ class TestPlanGate(unittest.TestCase):
     def rows(self):
         return [r[0] for r in plan_gate.preflight_rows(self.d)]
 
-    def test_missing_plan_is_a_warning(self):
-        self.assertEqual(self.rows(), ['WARN'])
+    def test_missing_plan_is_a_failure(self):
+        # nothing is composed or rendered without a plan the person agreed to
+        self.assertEqual(self.rows(), ['FAIL'])
 
     def test_draft_fails_and_cannot_be_approved_while_incomplete(self):
         plan_gate.new(self.d, 'make me something sad')

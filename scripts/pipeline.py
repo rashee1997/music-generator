@@ -26,7 +26,8 @@ A single orchestrator that unifies the entire music generation lifecycle:
   Stage 7: Certified Release Packaging (master WAV, MIDI, stems/, ci_report.json)
 
 Stage 0 (project_gate.py) runs first in project mode: scaffold, research note, direction sheet and exact presets
-for every non-built-in instrument must exist, or nothing renders.
+for every non-built-in instrument must exist, or nothing renders. Stage 1c (plan_gate.py) then holds the render until
+the person has approved the plan (direction/plan.json, shown to them as direction/plan_sheet.md) or asked to skip it.
 
 Usage:
   python3 scripts/pipeline.py <project>/scores/<title>_score.json [--project <project>]
@@ -69,6 +70,7 @@ import humanize as hz
 import mixer
 import naturalness_check as nc
 import pattern_audit
+import plan_gate
 import preflight_lint
 import resources
 import presets
@@ -409,6 +411,8 @@ class MusicPipeline:
         ci_rows, _ = qg.run_gate(None, wav_path=out_wav, refresh=False, stems=stems, score=score,
                                  mode=mode, metrics=mix_metrics, analysis=self.master_analysis)
         self.mix_metrics = mix_metrics
+        if project_dir:      # the render against the plan the person approved (plan.approved, plan.length, plan.singing)
+            qg.plan_rows(score, ci_rows, project_dir=project_dir, wav_path=out_wav)
         if stem_rows:
             ci_rows = list(stem_rows) + ci_rows          # stem rows first: the earlier stage owns the first verdict
 
@@ -864,6 +868,18 @@ class MusicPipeline:
                     print(f"  [BLOCKED] {pr}")
                 raise SystemExit(f"Project gate blocked the render: {len(probs)} problem(s) above. Fix them and re-run.")
             print("  [PASS] project is complete")
+            # Stage 1c: the plan the person agreed to (plan_gate.py). The same check for a CLI agent and for the mixer's
+            # co-pilot (it renders through this file): no approved plan, no audio. A missing plan is written as a draft,
+            # with direction/plan_sheet.md, for the agent to fill and show; only the person's words approve it.
+            self.log("1c", "Plan Gate (the plan the person approved: direction/plan.json, plan_sheet.md)")
+            plan_probs = plan_gate.render_problems(project_dir, score)
+            if plan_probs:
+                for pr in plan_probs:
+                    print(f"  [BLOCKED] {pr}")
+                raise SystemExit(f"Plan gate blocked the render: {len(plan_probs)} problem(s) above. "
+                                 "Show the plan sheet to the person and render after their yes.")
+            print(f"  [PASS] plan {plan_gate.status(plan_gate.load(project_dir))} "
+                  f"(sheet: {os.path.join(project_dir, plan_gate.SHEET)})")
             stem_title = Path(input_spec).stem if is_file_input else score.get('title', 'piece').replace(' ', '_')
             out_midi = out_midi or os.path.join(project_dir, 'midi', f"{stem_title}.mid")
             stems_dir = stems_dir or (None if no_stems else os.path.join(project_dir, 'stems'))

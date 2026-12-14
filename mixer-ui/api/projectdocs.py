@@ -341,7 +341,11 @@ def doc_get(pid, kind, rel=None):
     pdir = project_dir(pid)
     rel, path = _resolve(pdir, kind, rel)
     if not os.path.exists(path):
-        return dict(kind=kind, file=rel, exists=False, data=None, problems=[])
+        out = dict(kind=kind, file=rel, exists=False, data=None, problems=[])
+        if kind == 'plan':          # no plan is a hold too: the pipeline's plan gate refuses the render the same way
+            import plan_gate
+            out.update(status='missing', hold=plan_gate.hold(None), sheet=plan_gate.SHEET.replace(os.sep, '/'))
+        return out
     with open(path, encoding='utf-8') as fh:
         text = fh.read()
     try:
@@ -353,7 +357,8 @@ def doc_get(pid, kind, rel=None):
     out = dict(kind=kind, file=rel, exists=True, data=data, problems=probs)
     if kind == 'plan':
         import plan_gate
-        out.update(status=plan_gate.status(data), readable=plan_gate.readable(data))
+        out.update(status=plan_gate.status(data), readable=plan_gate.readable(data), hold=plan_gate.hold(data),
+                   sheet=plan_gate.SHEET.replace(os.sep, '/'))
     return out
 
 
@@ -428,6 +433,9 @@ def doc_save(pid, body):
                 data = dict(data, approved=None, skip_plan=None)
         saved = backup(pdir, [path])
         _write_json(path, data)
+        if kind == 'plan':          # the person's page beside it (direction/plan_sheet.md) always shows this plan
+            import plan_gate
+            plan_gate.write_sheet(pdir, data)
         import presets
         presets.reset_projects()
         presets.add_project(pdir)

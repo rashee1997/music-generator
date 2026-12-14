@@ -44,6 +44,7 @@
         "meta.version",
         "mix.band_fold",
         "natural.aliasing",
+        "plan.approved",
         "render.finite",
         "silence",
         "stem.clicks",
@@ -171,7 +172,9 @@
         "vocal.perturbation",
         "vocal.ring",
         "vocal.spatial",
-        "vocal.vibrato"
+        "vocal.vibrato",
+        "plan.length",
+        "plan.singing"
       ]
     },
     "3": {

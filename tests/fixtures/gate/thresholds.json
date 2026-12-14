@@ -11,6 +11,7 @@
     "channels",
     "clicks",
     "clipping",
+    "plan.approved",
     "render.finite",
     "silence",
     "stem.clipping",
@@ -412,6 +413,12 @@
       "sd_frac": 0.15
     },
     "percussion_flam": {},
+    "plan.approved": {},
+    "plan.length": {
+      "min_s": 8.0,
+      "tolerance_share": 0.15
+    },
+    "plan.singing": {},
     "render.finite": {},
     "roughness": {
       "calib_spl_db": 70.0,

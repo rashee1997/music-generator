@@ -92,6 +92,7 @@ class StemsOnlyAndWasmMimeTests(unittest.TestCase):
 
         with mock.patch('pipeline.project_gate.warnings', return_value=[]), \
              mock.patch('pipeline.project_gate.problems', return_value=[]), \
+             mock.patch('pipeline.plan_gate.render_problems', return_value=[]), \
              mock.patch.object(pipe, 'adopt_presets', side_effect=lambda s, **kw: s), \
              mock.patch.object(pipe, 'with_cut_windows', side_effect=lambda s, *a: s), \
              mock.patch.object(pipe, 'stage2_preflight_lint'), \

@@ -18,7 +18,10 @@ can check, and the tune is played to them as a short piano sketch before the ful
 
 The order is: say back, ask, offer directions when the answer is open, write the plan, get the person's yes, write
 the tune, bass and chords, play the sketch, get their verdict, then arrange. `direction/plan.json` keeps all of it
-(`scripts/plan_gate.py`), and `preflight.plan` FAILs a render whose plan nobody approved.
+(`scripts/plan_gate.py`), and `direction/plan_sheet.md` beside it is the same plan as a page the person can read.
+The render is gated on it: `pipeline.py` stops at stage 1c when the plan is missing (it writes a draft plan and sheet
+to fill), still a draft, or changed after the yes; `preflight.plan` and the gate row `plan.approved` FAIL the same
+plan. This is one path for every agent: Claude Code, Codex and the mixer's co-pilot all render through `pipeline.py`.
 
 ## 1. Say back what you understood
 
@@ -88,7 +91,7 @@ The theory goes into the composer brief and the direction sheet, which the perso
 
 ## 5. Show it and wait for the person's yes
 
-Show the plan's text (`plan_gate.py show`) and ask: "Is this the piece you want? Say yes, or tell me what to change."
+Show the plan sheet (`direction/plan_sheet.md`, or `plan_gate.py show` for the same text) and ask: "Is this the piece you want? Say yes, or tell me what to change."
 Compose nothing until they answer. Then:
 
 - **Yes:** `python scripts/plan_gate.py approve <project> --words "<their words, quoted>"`. The plan's digest is
@@ -117,6 +120,18 @@ to change." Record their answer:
 A changed tune costs minutes at this stage and a whole arrangement after it. Arrange (CHECKLIST Phase 4) only after a
 `go`. If the person cannot listen now, say so in the delivery message and go on: `preflight.plan` stays a WARN, not a
 FAIL.
+
+## 6b. What the render checks against the plan
+
+After an approved plan, the quality gate compares the master with it and writes the result at the bottom of the plan
+sheet ("The last render, checked against this plan"). A changed plan drops those results, since they were for the old
+one.
+
+- `plan.approved` (protected): the plan was approved or skipped in the person's words. FAIL otherwise.
+- `plan.length`: the master's length is within the larger of 15% of `length_s` and 8 s. FAIL outside it: change the
+  score, or show the person the new length and ask again.
+- `plan.singing`: a plan with no singing has no part that sings, and a plan with vowels has one. This is also checked
+  before the render, so a mismatch stops at stage 1c. Lyrics for a real singer are not checked.
 
 ## 7. After delivery
 
