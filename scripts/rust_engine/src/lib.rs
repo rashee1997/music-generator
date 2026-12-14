@@ -9,6 +9,7 @@ use pyo3::prelude::*;
 pub mod dynamics;
 pub mod ear;
 pub mod fast;
+pub mod grid;
 pub mod hoa;
 pub mod humanize;
 pub mod iir;
@@ -94,6 +95,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(svf::svf_mod_f64, m)?)?;
     m.add_function(wrap_pyfunction!(stretch::time_stretch_f32, m)?)?;
     m.add_function(wrap_pyfunction!(stretch::spectral_split_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(grid::grid_eval_f64, m)?)?;
     m.add_function(wrap_pyfunction!(swell::phase_align_blend_f32, m)?)?;
     m.add_function(wrap_pyfunction!(swell::spectral_bloom_f64, m)?)?;
     m.add_function(wrap_pyfunction!(ear::ear_cascade_f64, m)?)?;
