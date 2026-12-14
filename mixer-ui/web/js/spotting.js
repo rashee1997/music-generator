@@ -1,21 +1,27 @@
 // spotting.js - the Spotting tab: the film's cue sheet and its reels (mixer-ui/api/spotting.py).
 // The reel strip shows every cue in reel time, coloured by what it has (certified, a master, nothing yet), with its
-// gaps and overlaps; a click opens that cue. The table edits each cue's in and out (timecode, or seconds), its
-// no-music windows and its title; the open cue takes its in or out from the playhead. Times are reel time, on frames.
+// gaps and overlaps; a click opens that cue, and dragging a cue's edge moves its in or out (its body moves both),
+// on whole frames. The table edits each cue's reel, in and out (timecode, or seconds), no-music windows, title, what
+// the music is for and what it is, and whether the cue is a planned silence; the open cue takes its in or out from the
+// playhead. A cue can be taken off the sheet (its folder stays, and is offered back) and the film's own title and
+// start timecode edited. Nothing is written until Save. Times are reel time, on frames.
 import { h } from './strip.js';
 import { framesToTc, tcToFrames, isDropRate } from './timecode.js';
 
 const STATE_COLOR = { certified: '#4caf7a', master: '#d9a441', spotted: '#5b7fa6', todo: '#555b66' };
 
 export function createSpotting(host, api, cb) {
-  let pid = null, data = null, edits = new Map(), busy = false;
+  let pid = null, data = null, edits = new Map(), filmEdit = {}, busy = false, drag = null;
   const head = h('div', { class: 'panelhead' }, 'Spotting');
   const strip = h('canvas', { class: 'spot-reel', title: 'The reel: each cue where it sits; click one to open it' });
   const table = h('div', { class: 'spot-table' });
   const note = h('div', { class: 'note' }, 'Open a cue of a film to see its cue sheet.');
   const addRow = h('div', { class: 'spot-add' });
   host.replaceChildren(head, note, strip, table, addRow);
-  strip.addEventListener('click', onStripClick);
+  strip.addEventListener('pointerdown', onStripDown);
+  strip.addEventListener('pointermove', onStripMove);
+  strip.addEventListener('pointerup', onStripUp);
+  strip.addEventListener('pointercancel', () => { drag = null; drawStrip(); });
   new ResizeObserver(() => drawStrip()).observe(strip);
 
   const fps = () => (data ? data.film.fps : 25);
@@ -33,7 +39,7 @@ export function createSpotting(host, api, cb) {
   const btn = (txt, title, fn, cls = 'pill') => h('button', { class: cls, title, onclick: fn }, txt);
 
   async function load(id) {
-    pid = id; edits = new Map();
+    pid = id; edits = new Map(); filmEdit = {};
     if (!id) { data = null; return render(); }
     try { data = await api.spotting(id); } catch (e) { data = null; note.textContent = e.message; }
     render();
@@ -45,6 +51,8 @@ export function createSpotting(host, api, cb) {
     edits.set(id, Object.assign({}, edits.get(id) || {}, patch));
     render();
   }
+  function setFilm(patch) { filmEdit = Object.assign({}, filmEdit, patch); render(); }
+  const changes = () => edits.size + (Object.keys(filmEdit).length ? 1 : 0);
   function stateOf(c) {
     return c.status === 'PASSED' ? 'certified' : c.master ? 'master' : c.spotted ? 'spotted' : 'todo';
   }
@@ -53,10 +61,18 @@ export function createSpotting(host, api, cb) {
     note.hidden = !!data;
     strip.hidden = table.hidden = addRow.hidden = !data;
     if (!data) { head.replaceChildren('Spotting'); return; }
-    const f = data.film;
-    const saveBtn = btn(edits.size ? `Save ${edits.size} change${edits.size > 1 ? 's' : ''}` : 'Saved', 'Write the windows into spotting/cuesheet.json', save);
-    saveBtn.disabled = !edits.size || busy;
-    head.replaceChildren('Spotting', h('span', { class: 'sub' }, ` ${f.title || f.folder} · ${f.fps} fps · ${f.duration_s ? `${f.duration_s.toFixed(1)} s` : 'length not known yet'} · starts ${f.timecode_start}`),
+    const f = Object.assign({}, data.film, filmEdit), n = changes();
+    const saveBtn = btn(n ? `Save ${n} change${n > 1 ? 's' : ''}` : 'Saved', 'Write the cue sheet (spotting/cuesheet.json) and the film\'s title and start timecode (film.json)', save);
+    saveBtn.disabled = !n || busy;
+    const filmTitle = h('input', { class: 'spot-film-title', value: f.title || '', placeholder: f.folder, title: 'The film\'s title (film.json)',
+      onchange: (e) => setFilm({ title: e.target.value.trim() }) });
+    const filmTc = h('input', { class: 'mono spot-tc', value: f.timecode_start, spellcheck: 'false', title: 'The timecode of the picture\'s first frame (film.json): every in and out shows from it',
+      onchange: (e) => {
+        const v = e.target.value.trim();
+        try { tcToFrames(v, fps(), v.includes(';') ? true : null); setFilm({ timecode_start: v }); } catch (err) { cb.toast && cb.toast(err.message, true); render(); }
+      } });
+    head.replaceChildren('Spotting', filmTitle,
+      h('span', { class: 'sub' }, ` ${f.fps} fps · ${f.duration_s ? `${f.duration_s.toFixed(1)} s` : 'length not known yet'} · starts `), filmTc,
       h('span', { class: 'grow' }),
       ...data.reels.map((r) => btn(`Build reel ${r.reel}`, `Place the certified masters of reel ${r.reel} (deliver/reel.py)${r.built ? ` · last build: ${r.status || 'built'}` : ''}`, () => buildReel(r.reel))),
       saveBtn);
@@ -78,30 +94,46 @@ export function createSpotting(host, api, cb) {
         btn('+ no music', 'A no-music window from the playhead, 2 s long (edit it in the field)', () => {
           const a = +(c0.in_s + cb.time()).toFixed(3);
           setEdit(c.id, { no_music: [...(c.no_music || []), [a, +(a + 2).toFixed(3)]] });
-        })] : [btn('Open', 'Open this cue', () => c.pid && cb.openCue(c.pid))];
+        })] : [btn('Open', 'Open this cue', () => c.pid && cb.openCue(c.pid)),
+        btn('Remove', 'Take this cue off the cue sheet: its folder and music stay, and it can be put back', () => removeCue(c.id))];
       const st = stateOf(c0);
       return h('div', { class: `spot-row${c.open ? ' open' : ''}${dirty ? ' dirty' : ''}` },
         h('b', { class: 'mono' }, c.id),
         h('input', { class: 'spot-title', value: c.title || '', onchange: (e) => setEdit(c.id, { title: e.target.value }) }),
-        h('span', { class: 'sub' }, `R${c.reel}`), timeIn('in_s'), timeIn('out_s'),
+        h('input', { class: 'mono spot-reelin', value: c.reel, spellcheck: 'false', title: 'The reel this cue is in',
+          onchange: (e) => { const v = e.target.value.trim(); if (v) setEdit(c.id, { reel: v }); else render(); } }),
+        timeIn('in_s'), timeIn('out_s'),
         h('span', { class: 'mono sub' }, c.out_s != null ? `${(c.out_s - c.in_s).toFixed(2)} s` : ''),
         nm,
         h('span', { class: 'pill spot-state', style: `background:${STATE_COLOR[st]}`, title: c0.hits != null ? `${c0.hits} hits spotted by hand` : 'hits from the picture' }, st),
-        h('span', { class: 'spot-acts' }, ...here));
+        h('span', { class: 'spot-acts' }, ...here),
+        h('div', { class: 'spot-more' },
+          h('input', { class: 'spot-purpose', value: c.purpose || '', placeholder: 'what the music does here (e.g. carries her across the station)', maxlength: 400,
+            title: 'What this cue is for: the scene\'s need, from the spotting session', onchange: (e) => setEdit(c.id, { purpose: e.target.value.trim() }) }),
+          h('input', { class: 'spot-music', value: c.music || '', placeholder: 'what the music is (e.g. solo cello, rising)', maxlength: 400,
+            title: 'What the music should be', onchange: (e) => setEdit(c.id, { music: e.target.value.trim() }) }),
+          h('label', { class: 'sub', title: 'A planned silence: the window is spotted, and no music plays in it' },
+            h('input', { type: 'checkbox', checked: !!c.silence, onchange: (e) => setEdit(c.id, { silence: e.target.checked }) }), ' silence')));
     });
     table.replaceChildren(h('div', { class: 'spot-row spot-headrow sub' }, 'cue', 'title', 'reel', 'in', 'out', 'length', 'no music', 'state', ''), ...rows);
+    const loose = data.loose || [];
     const idIn = h('input', { class: 'mono', placeholder: '1m4', size: 6 });
     const tIn = h('input', { placeholder: 'title' });
     const inIn = h('input', { class: 'mono spot-tc', placeholder: 'in' }), outIn = h('input', { class: 'mono spot-tc', placeholder: 'out' });
+    const putBack = loose.length ? [h('span', { class: 'sub' }, ' · not on the sheet: '),
+      ...loose.map((id) => btn(id, `Put cue ${id} back: its folder is kept. Set its in and out here, then Add cue`, () => {
+        idIn.value = id; inIn.focus();
+      }))] : [];
     addRow.replaceChildren(h('span', { class: 'sub' }, 'New cue '), idIn, tIn, inIn, outIn,
       btn('Add cue', 'Make the cue folder (its own music project) and add it to the cue sheet', async () => {
         try {
           busy = true;
           const r = await api.addCue(pid, { id: idIn.value.trim(), title: tIn.value.trim(), in_s: parseTime(inIn.value || '0'), out_s: parseTime(outIn.value) });
-          data = r; cb.toast && cb.toast(`Cue ${r.added.id} added`); cb.onCuesChanged && cb.onCuesChanged();
+          data = r; cb.toast && cb.toast(r.added.existing ? `Cue ${r.added.id} is back on the sheet` : `Cue ${r.added.id} added`);
+          cb.onCuesChanged && cb.onCuesChanged();
         } catch (e) { cb.toast && cb.toast(e.message, true); }
         busy = false; render();
-      }));
+      }), ...putBack);
     drawStrip();
   }
 
@@ -146,21 +178,75 @@ export function createSpotting(host, api, cb) {
     }
   }
 
-  function onStripClick(e) {
-    if (!data) return;
+  // the cue under the pointer, and which part: its in edge, its out edge (5 px either side) or its body
+  function hitTest(e) {
     const L = layout(), r = strip.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     const reel = L.reels[Math.floor((y - 4) / L.rowH)];
-    const s = (x - 40) / (L.w - 48) * L.end;
-    const c = data.cues.find((q) => String(q.reel) === reel && q.out_s != null && s >= edited(q).in_s && s < edited(q).out_s);
-    if (c && c.pid && !c.open) cb.openCue(c.pid);
+    const sec = (px) => (px - 40) / (L.w - 48) * L.end;
+    for (const q of data.cues) {
+      const c = edited(q);
+      if (String(c.reel) !== reel || c.out_s == null) continue;
+      const x0 = L.x(c.in_s), x1 = L.x(c.out_s);
+      if (Math.abs(x - x0) <= 5) return { c, part: 'in', sec, L };
+      if (Math.abs(x - x1) <= 5) return { c, part: 'out', sec, L };
+      if (x > x0 && x < x1) return { c, part: 'body', sec, L };
+    }
+    return { c: null, sec, L };
+  }
+  const onFrame = (s) => Math.max(0, Math.round(s * fps()) / fps());
+  function onStripDown(e) {
+    if (!data || busy || e.button !== 0) return;
+    const hit = hitTest(e);
+    if (!hit.c) return;
+    const r = strip.getBoundingClientRect();
+    drag = { id: hit.c.id, part: hit.part, x0: e.clientX - r.left, in0: hit.c.in_s, out0: hit.c.out_s, moved: false, sec: hit.sec, open: hit.c.open, pid: hit.c.pid };
+    strip.setPointerCapture(e.pointerId);
+  }
+  function onStripMove(e) {
+    if (!data) return;
+    const r = strip.getBoundingClientRect(), x = e.clientX - r.left;
+    if (!drag) {
+      const hit = hitTest(e);
+      strip.style.cursor = hit.c ? (hit.part === 'body' ? 'grab' : 'ew-resize') : 'default';
+      return;
+    }
+    if (!drag.moved && Math.abs(x - drag.x0) < 3) return;
+    drag.moved = true;
+    const d = drag.sec(x) - drag.sec(drag.x0), len = drag.out0 - drag.in0, minLen = 1 / fps();
+    let patch;
+    if (drag.part === 'in') patch = { in_s: Math.min(onFrame(drag.in0 + d), drag.out0 - minLen) };
+    else if (drag.part === 'out') patch = { out_s: Math.max(onFrame(drag.out0 + d), drag.in0 + minLen) };
+    else { const a = onFrame(Math.max(0, drag.in0 + d)); patch = { in_s: a, out_s: +(a + len).toFixed(6) }; }
+    edits.set(drag.id, Object.assign({}, edits.get(drag.id) || {}, patch));
+    drawStrip();
+  }
+  function onStripUp() {
+    const d = drag;
+    drag = null;
+    if (!d) return;
+    if (d.moved) return render();            // the table shows the new in and out; Save writes them
+    if (d.pid && !d.open) cb.openCue(d.pid);
+  }
+
+  async function removeCue(id) {
+    if (!confirm(`Take cue ${id} off the cue sheet?\n\nIts folder and its music stay on disk, and the Spotting tab offers to put it back.`)) return;
+    busy = true; render();
+    try {
+      data = await api.removeCue(pid, id);
+      edits.delete(id);
+      cb.toast && cb.toast(`Cue ${id} is off the cue sheet: its folder is kept`);
+      cb.onCuesChanged && cb.onCuesChanged();
+    } catch (e) { cb.toast && cb.toast(e.message, true); }
+    busy = false; render();
   }
 
   async function save() {
-    if (!edits.size) return;
+    if (!changes()) return;
     busy = true; render();
     try {
-      data = await api.saveSpotting(pid, [...edits.entries()].map(([id, e]) => Object.assign({ id }, e)));
-      edits = new Map();
+      data = await api.saveSpotting(pid, [...edits.entries()].map(([id, e]) => Object.assign({ id }, e)),
+        Object.keys(filmEdit).length ? filmEdit : null);
+      edits = new Map(); filmEdit = {};
       cb.toast && cb.toast('Cue sheet saved: analyse a moved cue again to see its new window');
       cb.onSaved && cb.onSaved();
     } catch (e) { cb.toast && cb.toast(e.message, true); }
@@ -178,5 +264,28 @@ export function createSpotting(host, api, cb) {
     } catch (e) { cb.toast && cb.toast(e.message, true); }
   }
 
-  return { load, draw: drawStrip, get data() { return data; } };
+  // for the control API: the same edits the table makes, staged until save()
+  const setCue = (id, patch) => {
+    if (!data || !cueOf(id)) throw new Error(`no cue ${id} on the cue sheet`);
+    const p = {};
+    for (const k of ['title', 'reel', 'purpose', 'music']) if (patch[k] !== undefined) p[k] = String(patch[k]);
+    for (const k of ['in_s', 'out_s']) if (patch[k] !== undefined) p[k] = typeof patch[k] === 'number' ? patch[k] : parseTime(patch[k]);
+    if (patch.no_music !== undefined) p.no_music = patch.no_music;
+    if (patch.silence !== undefined) p.silence = !!patch.silence;
+    setEdit(id, p);
+    return edited(cueOf(id));
+  };
+  const addCue = async (body) => {
+    const b = Object.assign({}, body);
+    for (const k of ['in_s', 'out_s']) if (typeof b[k] === 'string') b[k] = parseTime(b[k]);
+    data = await api.addCue(pid, b); render(); cb.onCuesChanged && cb.onCuesChanged();
+    return data.added;
+  };
+  const removeNow = async (id) => { data = await api.removeCue(pid, id); edits.delete(id); render(); cb.onCuesChanged && cb.onCuesChanged(); return data.removed; };
+
+  return {
+    load, draw: drawStrip, save, setCue, addCue, removeCue: removeNow,
+    setFilm: (patch) => setFilm(patch),
+    get data() { return data; }, get pending() { return changes(); },
+  };
 }

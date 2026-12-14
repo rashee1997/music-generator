@@ -4,14 +4,18 @@
 // Paused, the frame on screen is replaced by an exact still cut from the original (the proxy is for playback only).
 // Picture time = timeline time - offset; the offset is per project, in frames, kept in localStorage.
 // The video element is always muted: the film's own sound is a guide, heard through the mixer, never through here.
-// With no picture yet (or a cue moved in the cue sheet) the panel offers the way in: a video file's path, then the
-// analysis job (video_score.py --analyse-only, then the proxy), followed here until it ends.
+// With no picture yet (or a cue moved in the cue sheet) the panel offers the way in: a video file sent from the browser
+// (Upload video…, or dropped on the panel; it is kept in the film's picture/ folder) or a path on the server's own
+// disk, then the analysis job (video_score.py --analyse-only, then the proxy), followed here until it ends.
 import { h } from './strip.js';
 import { framesToTc, frameAt, tcAt } from './timecode.js';
 
 const STREAMER_S = 2.0;                 // a streamer crosses the frame in the 2 s before its hit (the scoring stage habit)
 const STILL_WAIT_MS = 120;              // a paused frame waits this long before its exact still is fetched (scrubbing)
 const CLASS_COLOR = { dead_on: '#ffd34d', reaction: '#6fd3ff' };
+// the video files the server takes (film.VIDEO_EXTS): anything else is refused before a byte is sent
+export const VIDEO_EXTS = ['.mov', '.mp4', '.m4v', '.mxf', '.mkv', '.avi', '.webm', '.mpg', '.mpeg', '.mts', '.m2ts', '.ts'];
+const sizeText = (n) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} GB` : `${Math.max(0.1, n / 1e6).toFixed(1)} MB`);
 
 export function createFilm(host, api, cb) {
   let pid = null, pic = null, fps = 25, off = 0, flash = false, streamers = true;
@@ -36,10 +40,16 @@ export function createFilm(host, api, cb) {
   const cueEl = h('span', { class: 'sub film-cue', title: 'This cue\'s window of the film, from the cue sheet (reel time)' });
   const pathIn = h('input', { class: 'film-path', spellcheck: 'false', placeholder: 'Video file on this computer, e.g. D:\\film\\reel1.mov',
     onkeydown: (e) => { if (e.key === 'Enter') addVideo(); } });
-  const addBtn = btn('Add video', 'Use this file as the picture (the film\'s, for a cue), then analyse it', addVideo);
+  const addBtn = btn('Add video', 'Use this file, already on the server\'s disk, as the picture (the film\'s, for a cue), then analyse it', addVideo);
   const anaBtn = btn('Analyse picture', 'Read the picture: cuts, motion, speech, hits, then make the playback copy', analyse);
-  const addBar = h('div', { class: 'film-add' }, pathIn, addBtn, anaBtn);
-  const vidBtn = btn('Video…', 'Add or change the picture', () => { addBar.hidden = !addBar.hidden; if (!addBar.hidden) pathIn.focus(); });
+  const fileIn = h('input', { type: 'file', accept: ['video/*', ...VIDEO_EXTS].join(','), hidden: true,
+    onchange: () => { const f = fileIn.files && fileIn.files[0]; fileIn.value = ''; if (f) uploadVideo(f); } });
+  const upBtn = btn('Upload video…', 'Send a video file from this computer: it is kept in the film\'s picture folder and analysed (or drop the file on this panel)', () => fileIn.click());
+  upBtn.classList.add('primary');
+  const stopBtn = btn('Cancel upload', 'Stop sending the video: nothing is kept', () => api.cancelUpload(pid));
+  stopBtn.hidden = true;
+  const addBar = h('div', { class: 'film-add' }, upBtn, fileIn, h('span', { class: 'sub' }, 'or a path on the server:'), pathIn, addBtn, anaBtn);
+  const vidBtn = btn('Video…', 'Add or change the picture', () => { addBar.hidden = !addBar.hidden; if (!addBar.hidden) upBtn.focus(); });
   let busy = false;
   host.replaceChildren(
     h('div', { class: 'panelhead' }, 'Picture', cueEl, tcEl, frEl,
@@ -47,7 +57,19 @@ export function createFilm(host, api, cb) {
       h('label', { class: 'sub', title: offIn.title }, 'offset ', offIn, ' fr'),
       flashBtn, strBtn, prepBtn, vidBtn, h('span', { class: 'grow' }),
       btn('⛶', 'Picture fullscreen', () => (document.fullscreenElement ? document.exitFullscreen() : screen.requestFullscreen?.()))),
-    msg, addBar, screen, gate);
+    msg, stopBtn, addBar, screen, gate);
+  // a video file dropped anywhere on the panel is uploaded, as Upload video… does
+  host.addEventListener('dragover', (e) => {
+    if (!canUpload() || !e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; host.classList.add('film-drop');
+  });
+  host.addEventListener('dragleave', (e) => { if (!host.contains(e.relatedTarget)) host.classList.remove('film-drop'); });
+  host.addEventListener('drop', (e) => {
+    host.classList.remove('film-drop');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f || !canUpload()) return;
+    e.preventDefault(); uploadVideo(f);
+  });
 
   // the frame the video element is presenting, from requestVideoFrameCallback where the browser has it
   const onFrame = (_now, meta) => { media = { t: meta.mediaTime, at: performance.now() }; video.requestVideoFrameCallback(onFrame); };
@@ -79,7 +101,8 @@ export function createFilm(host, api, cb) {
     anaBtn.hidden = !can.analyse;
     anaBtn.textContent = pic && pic.stale ? 'Analyse again' : 'Analyse picture';
     addBar.hidden = !pid || !(can.add || can.analyse) || (has && !pic.stale);
-    addBtn.disabled = anaBtn.disabled = pathIn.disabled = busy;
+    addBtn.disabled = anaBtn.disabled = pathIn.disabled = upBtn.disabled = busy;
+    upBtn.hidden = !can.add;
     const rows = (pic && pic.gate || []).filter((r) => String(r.check || '').startsWith('video'));
     gate.hidden = !rows.length;
     gate.querySelector('summary').textContent = `Picture checks (${rows.filter((r) => r.level !== 'PASS').length} to look at)`;
@@ -119,6 +142,29 @@ export function createFilm(host, api, cb) {
     const path = pathIn.value.trim();
     if (!path) { pathIn.focus(); return; }
     follow(() => api.addVideo(pid, path));
+  }
+  const canUpload = () => !!(pid && !busy && pic && pic.can && pic.can.add);
+  // the file goes up as the request body, with its progress on the panel; the server keeps it in the film's picture/
+  // folder (an identical file already there is reused) and starts the same analysis Add video starts
+  function uploadVideo(file) {
+    if (!canUpload()) return null;
+    const dot = file.name.lastIndexOf('.'), ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : '';
+    if (!VIDEO_EXTS.includes(ext)) {
+      cb.toast && cb.toast(`"${file.name}" is not a video file this page takes (${VIDEO_EXTS.join(' ')})`, true);
+      return null;
+    }
+    const id = pid;
+    return follow(async () => {
+      stopBtn.hidden = false;
+      try {
+        return await api.uploadVideo(id, file, (sent, total) => {
+          if (pid !== id) return;
+          const pct = total ? Math.floor(sent / total * 100) : 0;
+          msg.textContent = sent >= total ? `Sent ${file.name}: the server is checking it…`
+            : `Uploading ${file.name}: ${sizeText(sent)} of ${sizeText(total)} (${pct}%)`;
+        });
+      } finally { stopBtn.hidden = true; }
+    });
   }
   function analyse() { follow(() => api.analysePicture(pid)); }
   function setOffset(frames) {
@@ -184,7 +230,8 @@ export function createFilm(host, api, cb) {
   const cuts = () => (cb.cuts ? cb.cuts() : (pic && pic.accepted ? pic.accepted.cuts : (pic?.cuts || []).map((c) => c.t)));
 
   return {
-    load, sync, step,
+    load, sync, step, uploadVideo, chooseFile: () => { if (!canUpload()) throw new Error('this project cannot take a video now'); fileIn.click(); }, addVideo: (path) => { pathIn.value = path; addVideo(); }, analyse,
+    get busy() { return busy; },
     get picture() { return pic; }, get offset() { return off; }, get fps() { return fps; },
     tc: (pt) => (pic ? framesToTc(frameAt(pt, fps) + (pic.timecode?.start_frame || 0), fps, !!pic.timecode?.drop_frame) : ''),
   };
