@@ -290,15 +290,30 @@ def treat(y, ly, sr):
     return y
 
 
-def mix(parts, polarity_align=True):
-    """Sum stems of different lengths, optionally flipping polarity on layers that cancel low-mids."""
+def mix(parts, polarity_align=True, phase_align=False, f0_hz=220.0, sr=44100):
+    """Sum stems of different lengths, optionally phase-aligning periodic cycles or flipping polarity."""
     if not parts:
         return np.zeros((0, 2), np.float32)
     n = max(len(p) for p in parts)
+    if len(parts) == 1:
+        out = np.zeros((n, 2), np.float32)
+        out[:len(parts[0])] += parts[0]
+        return out
+    if phase_align:
+        try:
+            import musicgen_dsp_rs as _rs
+            if hasattr(_rs, 'phase_align_blend_f32'):
+                padded = []
+                for p in parts:
+                    buf = np.zeros((n, 2), dtype=np.float32)
+                    buf[:len(p)] = p
+                    padded.append(np.ascontiguousarray(buf))
+                w = np.full((len(padded), n), 1.0 / len(padded), dtype=np.float64)
+                return _rs.phase_align_blend_f32(padded, w, float(f0_hz), float(sr), True, True)
+        except Exception:
+            pass
     out = np.zeros((n, 2), np.float32)
     out[:len(parts[0])] += parts[0]
-    if len(parts) == 1:
-        return out
     from scipy import signal
     sos = signal.butter(2, 400.0 / 22050.0, 'low', output='sos') if polarity_align else None
     for p in parts[1:]:

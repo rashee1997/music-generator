@@ -1267,6 +1267,18 @@
     }
    }
   },
+  "swell.phasing": {
+   "meaning": "crescendo and swell passages blend dynamic layers without comb-filtering or mid-crossfade cancellation",
+   "why": "crossfading out-of-phase pp/mf/ff layers creates hollow spectral notches mid-crescendo; phase-aligned blending prevents cancellation",
+   "params": {
+    "max_dip_db": {
+     "default": 6.0,
+     "low": 2.0,
+     "high": 15.0,
+     "source": "starting value: maximum allowed mid-crescendo RMS dip relative to endpoint interpolation"
+    }
+   }
+  },
   "tempo.bpm": {
    "meaning": "score tempo inside the range the direction sheet promises"
   },

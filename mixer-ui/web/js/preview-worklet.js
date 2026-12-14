@@ -165,6 +165,12 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         else this.wasm.set_stem_comp(idx, 0, 1, 1, 1, 1);
         break;
       }
+      case 'stemSwell': {
+        if (typeof this.wasm.set_stem_swell === 'function') {
+          this.wasm.set_stem_swell(msg.stemIdx | 0, +msg.tiltDb || 0, +msg.f0Hz || 220, +msg.expr ?? 0.5);
+        }
+        break;
+      }
       case 'duck': {
         // one gain curve (linear, msg.hz per second) and the stems it ducks; an empty curve turns ducking off
         const g = msg.gain || [];

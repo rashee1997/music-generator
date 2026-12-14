@@ -37,6 +37,7 @@ REQUIRED_V2 = ('name', 'engine', 'range', 'voices', 'sources')
 # every key a preset or a voice may carry; anything else is an error
 TOP_V2 = {'kind', 'name', 'engine', 'summary', 'range', 'sustain', 'voices', 'registers', 'velocity',
           'notes', 'sources', 'articulation', 'family', 'spatial', 'expression', 'gm',
+          'expression_bloom', 'expression_bloom_db',
           # a project's own preset says what it is (`character`, which the project gate requires), how it is played (`humanize`) and what it
           # needs of the performance engine (`performance`: a mic setup, takes, damping), checked where each is read
           'character', 'humanize', 'performance',

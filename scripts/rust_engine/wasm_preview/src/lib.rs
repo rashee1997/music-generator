@@ -194,6 +194,8 @@ struct Stem {
     height_on: bool,
     sh: binaural::Encoder,
     ducked: bool,
+    swell_band: Band,
+    swell_on: bool,
 }
 
 impl Stem {
@@ -221,6 +223,8 @@ impl Stem {
             ducked: false,
             height_on: false,
             sh: binaural::Encoder::SILENT,
+            swell_band: Band::IDENT,
+            swell_on: false,
         }
     }
 
@@ -610,6 +614,23 @@ impl PreviewEngine {
         c.pre = if pre.is_finite() && pre > 0.0 { pre as f64 } else { 1.0 };
     }
 
+    /// Smooth dynamic swell preview: expression-driven high-shelf bloom above 2.5 * f0_hz.
+    pub fn set_stem_swell(&mut self, idx: u32, tilt_db: f32, f0_hz: f32, expr_norm: f32) {
+        let sr = self.sr as f64;
+        let Some(s) = self.stems.get_mut(idx as usize) else { return };
+        if !tilt_db.is_finite() || !f0_hz.is_finite() || !expr_norm.is_finite() || tilt_db.abs() < 1e-3 {
+            s.swell_on = false;
+            return;
+        }
+        let u = (expr_norm as f64).clamp(0.0, 1.0);
+        let gain_db = (u - 0.5) * (tilt_db as f64);
+        let fc = ((f0_hz as f64).max(80.0) * 2.5).clamp(250.0, sr * 0.42);
+        let b = Band::rbj(4, fc, gain_db, 0.707, sr);
+        let z = if s.swell_on { s.swell_band.z } else { [[0.0; 2]; 2] };
+        s.swell_band = Band { z, ..b };
+        s.swell_on = true;
+    }
+
     /// The stereo height cue (ABI 6): `db` at full height (0 = off), the band's centre and Q; every stem's filter
     /// follows at once from the elevation it was last placed at.
     pub fn set_height_cue(&mut self, db: f32, hz: f32, q: f32) {
@@ -761,7 +782,8 @@ impl PreviewEngine {
 
             let chained = s.chain.active();
             let high = s.height_on && !bin;
-            if s.settled() && s.cur_air >= 0.9999 && !chained && !high {
+            let swell_on = s.swell_on;
+            if s.settled() && s.cur_air >= 0.9999 && !chained && !high && !swell_on {
                 // steady and unfiltered: a plain gain per channel
                 let (gl, gr, gs) = (s.cur_gl, s.cur_gr, s.cur_gs);
                 any_send |= gs > 0.0;
@@ -790,6 +812,7 @@ impl PreviewEngine {
                 let (mut zl, mut zr) = (s.air_zl, s.air_zr);
                 let chain = &mut s.chain;
                 let hb = &mut s.height;
+                let sb = &mut s.swell_band;
                 for i in i0..i1 {
                     gl += sa * (tgl - gl);
                     gr += sa * (tgr - gr);
@@ -800,6 +823,7 @@ impl PreviewEngine {
                     let xl = data[k] as f32 * sc;
                     let xr = if ch == 2 { data[k + 1] as f32 * sc } else { xl };
                     let (xl, xr) = if chained { chain.run(xl, xr) } else { (xl, xr) };
+                    let (xl, xr) = if swell_on { (sb.tick(0, xl as f64) as f32, sb.tick(1, xr as f64) as f32) } else { (xl, xr) };
                     // the height band on the direct path only: the send below takes the part before placement
                     let (dl, dr) = if high { (hb.tick(0, xl as f64) as f32, hb.tick(1, xr as f64) as f32) } else { (xl, xr) };
                     zl = flush(zl + aa * (dl - zl));
@@ -1001,6 +1025,11 @@ pub extern "C" fn stem_eq_band(idx: u32, kind: u32, f0: f32, gain_db: f32, q: f3
 #[no_mangle]
 pub extern "C" fn set_stem_comp(idx: u32, thr_db: f32, ratio: f32, attack_ms: f32, release_ms: f32, pre: f32) {
     with_engine!((), |e| e.set_stem_comp(idx, thr_db, ratio, attack_ms, release_ms, pre))
+}
+
+#[no_mangle]
+pub extern "C" fn set_stem_swell(idx: u32, tilt_db: f32, f0_hz: f32, expr_norm: f32) {
+    with_engine!((), |e| e.set_stem_swell(idx, tilt_db, f0_hz, expr_norm))
 }
 
 /// The most stems one engine holds; the host maps no more parts than this.

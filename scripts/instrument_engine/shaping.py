@@ -51,11 +51,12 @@ LFO = {
     'fade_s': (0.0, 0.0, 10.0, 's', 'Fade in', 'Time the depth takes to arrive after the delay'),
     'phase': (None, 0.0, 1.0, 'cycle', 'Phase', 'Start phase per note (0..1); empty = a different phase every note'),
 }
-MOD_SOURCES = ('lfo1', 'lfo2', 'amp_env', 'filter_env', 'velocity', 'key', 'random')
+MOD_SOURCES = ('lfo1', 'lfo2', 'amp_env', 'filter_env', 'velocity', 'key', 'random', 'expression')
 MOD_SOURCE_HELP = {
     'lfo1': 'LFO 1, bipolar -1..1', 'lfo2': 'LFO 2, bipolar -1..1', 'amp_env': 'the amp envelope, 0..1',
     'filter_env': 'the filter envelope, 0..1', 'velocity': 'how hard the note is played, 0..1',
-    'key': 'the note, -1 (C-1) .. 0 (C4) .. +1', 'random': 'a new value per note, -1..1'}
+    'key': 'the note, -1 (C-1) .. 0 (C4) .. +1', 'random': 'a new value per note, -1..1',
+    'expression': 'the track expression / dynamics curve, 0..1'}
 MOD_TARGETS = {          # target: (low, high, unit, label)
     'pitch': (-2400.0, 2400.0, 'cents', 'Pitch'),
     'cutoff': (-8.0, 8.0, 'oct', 'Filter cutoff'),
