@@ -34,7 +34,7 @@ deterministic: the same chain, stem and seed give the same samples.
 """
 import numpy as np
 
-from . import core, genericfx, host, mixfx, modfx, spacefx, spec, timefx
+from . import core, genericfx, host, mixfx, modfx, pitchfx, spacefx, spec, timefx
 from . import spec as spec_mod
 
 # type -> (function, mode, window). mode "ranged": blended in inside the window from `window(p, n, sr)` (default: start_s..end_s);
@@ -43,6 +43,7 @@ from . import spec as spec_mod
 EFFECTS = {
     'tape_stop': (timefx.tape_stop, 'timed', None),
     'pitch_glide': (timefx.pitch_glide, 'ranged', None),
+    'pitch_correct': (pitchfx.pitch_correct, 'ranged', None),
     'doppler': (timefx.doppler, 'ranged', None),
     'tape_wobble': (timefx.tape_wobble, 'ranged', None),
     'stutter': (timefx.stutter, 'ranged', None),
