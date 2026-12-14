@@ -171,6 +171,18 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         }
         break;
       }
+      case 'liveNoteOn': {
+        if (typeof this.wasm.live_note_on === 'function') {
+          this.wasm.live_note_on(msg.midi | 0, +msg.vel || 0.8, (msg.harmonics || 6) | 0, +msg.cutoffHz || 4000);
+        }
+        break;
+      }
+      case 'liveNoteOff': {
+        if (typeof this.wasm.live_note_off === 'function') {
+          this.wasm.live_note_off(msg.midi | 0);
+        }
+        break;
+      }
       case 'duck': {
         // one gain curve (linear, msg.hz per second) and the stems it ducks; an empty curve turns ducking off
         const g = msg.gain || [];

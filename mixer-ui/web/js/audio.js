@@ -378,6 +378,16 @@ export class AudioEngine {
     this.wasm.node.port.postMessage({ type: 'stemSwell', stemIdx: idx, tiltDb, f0Hz, expr });
   }
 
+  liveNoteOn(midi, vel = 0.8, harmonics = 6, cutoffHz = 4000) {
+    if (!this.wasm) return;
+    this.wasm.node.port.postMessage({ type: 'liveNoteOn', midi, vel, harmonics, cutoffHz });
+  }
+
+  liveNoteOff(midi) {
+    if (!this.wasm) return;
+    this.wasm.node.port.postMessage({ type: 'liveNoteOff', midi });
+  }
+
   _gateChain(t, forceOpen = false) {
     const c = this.chains.get(t.name);
     if (!c || !c.pre) return;
