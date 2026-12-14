@@ -1,11 +1,12 @@
 ---
 title: DAW session export (.dawproject)
-summary: Hand a whole session to a DAW - tracks, clips, levels, pan, sends, EQ, markers, tempo and meter - and say exactly which parts of the engine the format cannot carry.
+summary: Hand a whole session to a DAW - tracks, clips, levels, pan, sends, EQ, automation, markers, tempo and meter, with parts that use the engine's own effects bounced - and say exactly which parts of the engine the format cannot carry.
 tags: [dawproject, daw, export, handoff, session, stems, mixing]
 load_when:
   - a person has to open the piece in a DAW, re-mix it, or edit a part
   - the delivery asks for a session file, not stems and a MIDI
   - a project's ambience or biome parts have to be editable
+  - a piece with automation lanes, modifiers or effect chains has to open elsewhere with its moves
 ---
 
 # DAW session export
@@ -31,14 +32,60 @@ and the 3D, which have nowhere to go in the format).
 | Tracks, groups, mixer roles, colours | any room, IR, reverb-device definition |
 | Clips with fades and their exact start time | any spatial/3D/binaural concept (no azimuth, height or distance) |
 | Channel volume (dB), pan, mute, solo | stereo width, bass-mono |
+| Automation of volume, pan and send level (`linear`/`hold` points) | an effect parameter as a device lane (printed instead) |
 | Sends (pre/post) to a return track | saturation, ducking, the lead carve |
-| Generic EQ, compressor, gate, limiter | our biquads' exact filter shape |
+| Generic EQ, compressor, gate, limiter | our biquads' exact filter shape, our `fx` chain (bounced instead) |
 | Markers, tempo map, meter map | the renderer's per-note expression |
 | Notes lanes, VST2/VST3/CLAP/AU state blobs | (blobs need the plugin installed at the other end) |
 
 So the 3D and the room are **already in the audio** and stay there: they were rendered into the stems and the master.
 The export documents them, it does not transfer them. Writing a plugin reference instead would open an empty slot in
 any DAW that does not own that plugin, which is worse than a comment that tells the truth.
+
+## Automation
+
+The score's moving settings (`references/mixing/automation.md`) go across as automation on the channel
+(`scripts/daw_automation.py`):
+
+| Lane | Becomes | Value |
+|---|---|---|
+| `gain_db` | the channel's Volume | the channel level (dB) plus the lane |
+| `pan` | the channel's Pan | `(balance + 1) / 2`, 0..1 |
+| `send` | the room send's Volume | the part's send times the lane's factor, 0..1 |
+| `fx.<i>.<p>` | printed into the part's bounce | (below) |
+
+- **Times are seconds on the render's clock** (`humanize.tempo_map_for`, the one the mix uses), so a move lands on
+  the audio it moved, rubato and tempo points included. Without the humanize engine the lanes fall back to beats on
+  the session's tempo map, and the report's `automation.time_unit` says `beats`.
+- **Shapes:** the format has `linear` and `hold` only. `step` is a `hold` point; `exp`, `log` and `s` are sampled
+  into straight pieces that stay within 0.1 dB (0.005 for pan and send) of the curve.
+- **Modifiers and macros** (`modifiers.py`) are added to the lanes as the render adds them, followers included, and
+  their 50-a-second curve is thinned to the same tolerance.
+- **Not written, and said so** in `automation.tracks.<part>.skipped`: a pan lane on a part placed by its `spatial`
+  block (the render does not play it either), a send lane on a part with no send, a lane on a part with no audio.
+- A track with lanes gets its own `Lanes` (track=it) holding its clips and its `Points`, the layout the DAWproject
+  reference writes.
+
+## Bounces: parts with the engine's own effects
+
+The format has no device for the `fx` chain or saturation, and a plugin reference would open an empty slot. So a part
+that uses them (or has `fx.<i>.<p>` lanes) is **bounced**: its stem is put back on the piece's clock and run through
+`mix_engine.chains.process_chain`, the render's own chain, up to the fader: gain staging, EQ, dynamics, saturation,
+the `fx` chain with its lanes, low-end hygiene. The fader is at 0 dB and fades are off, because the channel carries
+the level, the pan, the send and their automation, live. A tail (`tail_s`, 6 s) lets a delay or a shimmer ring out;
+the part of it that stays silent is trimmed.
+
+The printed files go beside the export in `<name>.bounced/<part>.wav` (or into the archive with `--embed`), the
+track's comment says what was printed, and the part has no EQ device (its EQ is in the audio). The report lists them
+under `bounced`. An ambience or biome part and an effects part's hits are never bounced: the render levels them on
+their own path.
+
+## The channel level
+
+The render brings every stem to its level before anything else (`chains.staged_gain`: the gain staging), then adds
+the part's mix level. The stems in `stems/` are pre-mix, so the session's channel level is both: the mix level plus
+the staging gain, read from the same function the render calls. The report lists the staging per part in
+`staging_db`. A bounced part has its staging printed, so its channel is the mix level alone.
 
 ## The map, as data
 
@@ -51,8 +98,8 @@ new DAW quirk is an edit there, not in the engine.
 
 The session reads the **same resolver the render used** (`mix_engine.placement.default_spec` under this piece's
 `mix_context`), then adds the mix preset's `inst_eq` entry, which the render applies as a separate stage. That is why
-`-5.0 dB`, `pan 0.375`, `send 0.12` and the two EQ bands in the session are the render's numbers and not a second
-opinion about them.
+`-5.0 dB` (plus the staging gain), `pan 0.375`, `send 0.12` and the two EQ bands in the session are the render's
+numbers and not a second opinion about them.
 
 - **Clip placement** comes from `stems/<name>.wav` + `stems.json`: `start_s` and `length_s` are written as the
   clip's `time` and `duration`, so a stem that starts at 3.707 s lands at 3.707 s. A DAW that ignores an offset is the
@@ -119,3 +166,5 @@ repository's copy (`references/data/presets/daw/schema/`) instead of patching th
 - Do not invent a pan or a level when the mix did not resolve one: write unity and say so.
 - Do not put the master clip on the master channel, and do not leave it unmuted: it is a reference, not a second mix.
 - Do not present the spatial sidecar as importable state.
+- Do not write an effect parameter as a plugin lane, and do not print the fader into a bounce: the level, pan and send
+  stay live so their automation still moves them.

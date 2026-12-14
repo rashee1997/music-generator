@@ -381,6 +381,75 @@ export function installCommands(x) {
     return Object.assign({ track: t.name, route: r.routing[t.name] || {} }, x.setRouting(r, `${t.name}: send to ${a.bus}`));
   } });
 
+  // the effect chain of an aux or a group (heard in a render): the same form as a part's chain, from the fx library.
+  // `index` counts from 1. Each change is one undo step; a step the render could not run is refused and changes nothing.
+  const fxBus = (all, name) => {
+    const b = busAt(all, name);
+    if (!routekit.FX_KINDS.includes(b.kind)) throw new Error(`${name} is a VCA: it carries no sound, so it takes no effects`);
+    return b;
+  };
+  const fxAt = (b, n) => {
+    const i = Math.round(Number(n)) - 1, chain = b.fx || [];
+    if (!(i >= 0 && i < chain.length)) throw new Error(`${b.name} has no effect ${n} (it has ${chain.length}; bus.fx.list shows them)`);
+    return i;
+  };
+  const fxRow = (step, i) => ({ index: i + 1, type: step.type, params: routekit.fxParams(step), mix: step.mix ?? null,
+    start_s: step.start_s ?? null, end_s: step.end_s ?? null, automate: step.automate || null,
+    character: ((st.lib && st.lib.effects && st.lib.effects[step.type]) || {}).character || null });
+  const setFx = (r, b, chain, label) => {
+    x.setRouting({ buses: routekit.withBusFx(r.buses, b.name, chain), routing: r.routing }, `${b.name}: ${label}`);
+    return { bus: b.name, fx: chain.map(fxRow) };
+  };
+  const FX_VALUES = { params: { type: 'object', desc: 'the effect\'s own values by name (bus.fx.types gives them); null removes one' },
+    mix: { type: 'number', desc: 'dry/wet 0..1; null: the default' }, start_s: { type: 'number', desc: 'where it starts, seconds; null: the start' },
+    end_s: { type: 'number', desc: 'where it ends, seconds; null: the end' }, automate: { type: 'object', desc: '{param: {from, to, curve}}; null removes' } };
+  const fxValues = (a) => {
+    const patch = Object.assign({}, a.params || {});
+    for (const k of ['mix', 'start_s', 'end_s', 'automate']) if (k in a) patch[k] = a[k];
+    if ('type' in patch) throw new Error('the type of an effect does not change: remove it and add another');
+    return patch;
+  };
+  command('bus.fx.types', { title: 'The effects a bus can run (the fx library), with their values and ranges; give type for one', args: { type: { type: 'string' } }, run: ({ type }) => {
+    const lib = st.lib; if (!lib) throw new Error('the fx library has not loaded yet');
+    const one = (n) => ({ type: n, character: lib.effects[n].character || '', params: lib.effects[n].params || {} });
+    if (type) { if (!lib.effects[type]) throw new Error(`"${type}" is not an effect of the library`); return one(type); }
+    return Object.keys(lib.effects).filter((n) => n !== 'external' && n !== 'custom').sort().map((n) => ({ type: n, character: lib.effects[n].character || '' }));
+  } });
+  command('bus.fx.list', { title: 'The effects on an aux or group bus, in order (all such buses when name is left out)', args: { name: { type: 'string' } }, run: ({ name }) => {
+    need(); const r = rnow();
+    if (name) { const b = fxBus(r.buses, name); return { bus: b.name, kind: b.kind, fx: (b.fx || []).map(fxRow) }; }
+    return r.buses.filter((b) => routekit.FX_KINDS.includes(b.kind)).map((b) => ({ bus: b.name, kind: b.kind, fx: (b.fx || []).map(fxRow) }));
+  } });
+  command('bus.fx.add', { title: 'Add an effect to an aux or group bus (one undo step); at the end unless index says where', args: Object.assign({
+    name: { type: 'string', required: true, desc: 'the bus' }, type: { type: 'string', required: true, desc: 'an effect of the library (bus.fx.types)' },
+    index: { type: 'number', desc: 'its place, 1 = first; default: last' } }, FX_VALUES), run: (a) => {
+    need(); const r = rnow(), b = fxBus(r.buses, a.name), chain = (b.fx || []).slice();
+    const step = routekit.fxPatch({ type: a.type }, fxValues(a));
+    const at = a.index == null ? chain.length : Math.max(0, Math.min(chain.length, Math.round(a.index) - 1));
+    chain.splice(at, 0, step);
+    return Object.assign({ added: at + 1 }, setFx(r, b, chain, `${a.type.replace(/_/g, ' ')} added`));
+  } });
+  command('bus.fx.set', { title: 'Change an effect on a bus (one undo step): its values, mix, time range or automation; null goes back to the default', args: Object.assign({
+    name: { type: 'string', required: true }, index: { type: 'number', required: true, desc: '1 = the first effect' } }, FX_VALUES), run: (a) => {
+    need(); const r = rnow(), b = fxBus(r.buses, a.name), i = fxAt(b, a.index), chain = b.fx.slice();
+    chain[i] = routekit.fxPatch(chain[i], fxValues(a));
+    return setFx(r, b, chain, `${chain[i].type.replace(/_/g, ' ')} changed`);
+  } });
+  command('bus.fx.remove', { title: 'Remove an effect from a bus (one undo step)', args: { name: { type: 'string', required: true }, index: { type: 'number', required: true } }, run: (a) => {
+    need(); const r = rnow(), b = fxBus(r.buses, a.name), i = fxAt(b, a.index), chain = b.fx.slice(), [gone] = chain.splice(i, 1);
+    return Object.assign({ removed: gone.type }, setFx(r, b, chain, `${gone.type.replace(/_/g, ' ')} removed`));
+  } });
+  command('bus.fx.move', { title: 'Move an effect to another place in its bus\'s chain (one undo step)', args: {
+    name: { type: 'string', required: true }, index: { type: 'number', required: true }, to: { type: 'number', required: true, desc: 'its new place, 1 = first' } }, run: (a) => {
+    need(); const r = rnow(), b = fxBus(r.buses, a.name), i = fxAt(b, a.index), chain = routekit.fxMove(b.fx, i, Math.round(a.to) - 1);
+    return setFx(r, b, chain, `${b.fx[i].type.replace(/_/g, ' ')} moved`);
+  } });
+  command('bus.fx.open', { title: 'Open the effect rack of an aux or group bus under the mixer console (leave name out to close it)', args: { name: { type: 'string' } }, run: ({ name }) => {
+    need(); if (name) { fxBus(rnow().buses, name); x.showDock('mixer'); }
+    const c = x.console && x.console(); if (!c) throw new Error('the mixer console is not ready');
+    return { fx_panel: c.openFx(name || null) };
+  } });
+
   // ---------------------------------------------------------------------------------------------- automation
   command('automation.get', { title: 'A part\'s automation lanes in beats ([[beat, value, shape]])', args: TRACK, run: ({ track: n }) => x.lanesBeats(track(n).name) });
   command('automation.set', { title: 'Draw an automation lane (one undo step); points [[beat, value, shape?]], an empty list removes the lane', args: Object.assign({
@@ -424,6 +493,14 @@ export function installCommands(x) {
   command('timeline.view', { title: 'What clips show: auto, wave or notes', args: { view: { type: 'string', enum: ['auto', 'wave', 'notes'] } }, run: ({ view }) => {
     need(); if (view) x.timeline().setView(view); return { view: x.timeline().view() };
   } });
+  command('timeline.groups', { title: 'The groups on the timeline: each group bus with parts in it, the parts inside and whether it is folded', run: () => { need(); return x.timeline().groups(); } });
+  command('timeline.fold', { title: 'Fold or open a group on the timeline (a view setting kept for this project, not an edit); leave folded out to toggle; group "all" for every group',
+    args: { group: { type: 'string', required: true }, folded: { type: 'boolean' } }, run: ({ group, folded }) => {
+      need(); const tl = x.timeline(), gs = tl.groups();
+      if (group === 'all') { for (const g of gs) tl.setFold(g.group, folded ?? !gs.every((k) => k.folded)); return tl.groups(); }
+      if (!gs.some((g) => g.group === group)) throw new Error(`no group "${group}" with parts on the timeline (timeline.groups shows them)`);
+      tl.setFold(group, folded); return tl.groups().find((g) => g.group === group);
+    } });
   command('lane.height', { title: 'Set a part\'s row height in pixels (leave px out to reset)', args: { track: { type: 'string' }, px: { type: 'number' } }, run: ({ track: n, px }) => {
     const t = track(n); x.timeline().setLaneHeight(t.name, px == null ? null : px);
     return x.timeline().lanes().find((r) => r.track === t.name);

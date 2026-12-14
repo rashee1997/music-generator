@@ -69,8 +69,12 @@
       "reason": "No width or bass-mono element exists. Written as a track comment."
     },
     {
-      "engine": "saturation, fx chain, ducking, lead carve",
-      "reason": "Only the four generic devices (EQ, compressor, gate, limiter) exist; anything else would be a plugin reference the receiving DAW may not own."
+      "engine": "saturation, fx chain and its fx.<i>.<p> lanes (as devices)",
+      "reason": "Only the four generic devices (EQ, compressor, gate, limiter) exist; anything else would be a plugin reference the receiving DAW may not own. A part that uses them is bounced instead: its stem is printed through the render chain up to the fader, effects and effect lanes included, and the fader, pan and send stay live."
+    },
+    {
+      "engine": "ducking, lead carve",
+      "reason": "Mix-bus decisions between parts, with no device in the format. Already in the master; not in the stems or the bounces."
     },
     {
       "engine": "recorded_wet library profile, treatment laws",

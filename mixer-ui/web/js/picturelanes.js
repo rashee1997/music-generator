@@ -44,12 +44,13 @@ export function createPictureLanes(host, api, cb) {
   });
   const hdropBtn = btn('Drop hit', 'Take the selected hit out', () => { if (hits[hsel]) { hits.splice(hsel, 1); hsel = -1; hdirty = true; htools(); draw(); } });
   const hsaveBtn = btn('Save hits', 'Write these hits into the cue sheet: the next analysis places exactly these', saveHits);
+  const fitBtn = btn('Fit bar', 'Move the nearest bar line onto the selected hit: the tempo from the bar before the previous hit changes to land it (staged; Save writes it)', fitBar);
   const hresetBtn = btn('Picture\'s hits', 'Forget the spotted hits: the analysis places them from the cuts and the motion again', resetHits);
   const hbar = h('div', { class: 'pl-tools' }, h('b', {}, 'Hits'), hcount,
     btn('＋ Hit here', 'A dead-on hit at the playhead', () => {
       const t = frameAt(cb.time() - off(), fps) / fps; if (t < 0) return;
       hits.push({ event_t: t, offset: 0, cls: 'dead_on', kind: 'cut' }); hsel = hits.length - 1; hdirty = true; htools(); draw();
-    }), clsBtn, hdropBtn, hsaveBtn, hresetBtn);
+    }), clsBtn, hdropBtn, fitBtn, hsaveBtn, hresetBtn);
   const empty = h('div', { class: 'note' }, 'Open a film cue that has been scored against its picture.');
   const ph = h('div', { class: 'pl-ph' });
   const body = h('div', { class: 'pl-body' }, gutEl, cv, ph);
@@ -97,8 +98,18 @@ export function createPictureLanes(host, api, cb) {
   function htools() {
     hcount.textContent = `${hits.length}${pic && pic.hits_spotted ? ' spotted' : ' from the picture'}${hdirty ? ' · not saved' : ''}`;
     const x = hits[hsel];
-    clsBtn.disabled = hdropBtn.disabled = !x; clsBtn.textContent = x && x.cls === 'reaction' ? 'Dead on' : 'Reaction';
+    clsBtn.disabled = hdropBtn.disabled = !x;
+    fitBtn.disabled = !x || !cb.fitBar; fitBtn.hidden = !cb.fitBar; clsBtn.textContent = x && x.cls === 'reaction' ? 'Dead on' : 'Reaction';
     hsaveBtn.disabled = !hdirty; hresetBtn.hidden = !(pic && pic.hits_spotted);
+  }
+  // a bar line onto the selected hit, where it is placed (the moment plus its class's offset), in timeline time;
+  // the previous hit's bar stays put, so hits fitted left to right keep their bars
+  async function fitBar() {
+    const x = hits[hsel];
+    if (!x || !cb.fitBar) return null;
+    const at = x.event_t + x.offset, prev = hits.map((q) => q.event_t + q.offset).filter((p) => p < at - 1e-3).sort((a, b) => a - b).pop();
+    fitBtn.disabled = true;
+    try { return await cb.fitBar(at + off(), prev != null ? prev + off() : null); } catch (e) { cb.toast && cb.toast(e.message, true); return null; } finally { htools(); }
   }
   async function saveHits() {
     try {
@@ -256,5 +267,11 @@ export function createPictureLanes(host, api, cb) {
   const laneAt = (yy) => { let y = 0; for (const [id, , rh] of ROWS) { if (yy < y + rh) return id; y += rh; } return null; };
   window.addEventListener('resize', () => draw());
 
-  return { setPicture, onView, draw, setTime, cuts: () => kept() };
+  return {
+    setPicture, onView, draw, setTime, cuts: () => kept(),
+    // for the control API: the hits as placed (picture seconds), and a hit picked by its number
+    hits: () => hits.map((x, i) => ({ n: i + 1, t: +(x.event_t + x.offset).toFixed(4), event_t: +x.event_t.toFixed(4), class: x.cls, kind: x.kind })),
+    selectHit: (n) => { if (!hits[n - 1]) throw new Error(`no hit ${n}: there are ${hits.length}`); hsel = n - 1; htools(); draw(); return hits[hsel]; },
+    fitBar,
+  };
 }

@@ -6,7 +6,8 @@ const base = (new URLSearchParams(location.search).get('api') || window.MIXER_AP
 const READ_ACTIONS = new Set(['forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
   'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save',   // 'save' (the mixer's) reloads the session itself
   'history',   // the undo history is the page's own memory: it changes no file a save or the version covers
-  'map']);     // spatial/map only caches its analysis under analysis/spatial/
+  'map',       // spatial/map only caches its analysis under analysis/spatial/
+  'fit']);     // picture/fit answers tempo points; the page stages them and the ordinary save writes them
 function announceWrite(method, path) {
   const m = method === 'POST' && /^\/api\/project\/([^/?]+)\/(.+?)(\?|$)/.exec(path);
   if (!m) return;
@@ -38,6 +39,8 @@ async function wav(path, body) {
   return res.arrayBuffer();
 }
 
+const uploads = new Map();      // project id -> the XMLHttpRequest sending its video
+
 export const api = {
   base,
   url: (path) => base + path,
@@ -53,7 +56,30 @@ export const api = {
   analysePicture: (id) => call('POST', `/api/project/${id}/picture/analyse`, {}),
   savePictureHits: (id, hits) => call('POST', `/api/project/${id}/picture/hits`, { hits }),
   spotting: (id) => call('GET', `/api/project/${id}/spotting`),
-  saveSpotting: (id, cues) => call('POST', `/api/project/${id}/spotting`, { cues }),
+  saveSpotting: (id, cues, film) => call('POST', `/api/project/${id}/spotting`, film ? { cues, film } : { cues }),
+  removeCue: (id, cue) => call('POST', `/api/project/${id}/spotting/remove`, { id: cue }),
+  fitBar: (id, body) => call('POST', `/api/project/${id}/picture/fit`, body),
+  // a video file from the browser, streamed as the request body (no form encoding: a film is gigabytes);
+  // onProgress(sent, total) while it goes; resolves with the analysis job the server started on it
+  uploadVideo: (id, file, onProgress) => new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', base + `/api/project/${id}/picture/upload?${new URLSearchParams({ filename: file.name })}`);
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.upload.onprogress = (e) => { if (onProgress) onProgress(e.loaded, e.lengthComputable ? e.total : file.size); };
+    xhr.onerror = () => reject(new Error('the upload was cut off: nothing was kept, send the file again'));
+    xhr.onabort = () => reject(Object.assign(new Error('upload cancelled'), { cancelled: true }));
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch { /* */ }
+      if (xhr.status >= 400) return reject(Object.assign(new Error(data.error || `${xhr.status} ${xhr.statusText}`), { status: xhr.status, data }));
+      window.dispatchEvent(new CustomEvent('mixer:project-written', { detail: { pid: id, action: 'picture/upload' } }));
+      resolve(data);
+    };
+    xhr.send(file);
+    if (onProgress) onProgress(0, file.size);
+    uploads.set(id, xhr);
+  }),
+  cancelUpload: (id) => { const x = uploads.get(id); if (x) x.abort(); uploads.delete(id); },
   addCue: (id, body) => call('POST', `/api/project/${id}/spotting/add`, body),
   buildReel: (id, reel) => call('POST', `/api/project/${id}/spotting/reel`, { reel }),
   program: (id, sr) => call('GET', `/api/project/${id}/program?sr=${sr}`),

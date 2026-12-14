@@ -12,9 +12,12 @@
 //           room (an aux) and × to remove it. A part's Route button opens the routing panel under the console: its
 //           group, VCA, a send per aux and its sidechain. Groups and VCAs play in the preview; sends, bus effects and
 //           ducking are heard in a render.
+//   bus fx  an aux or a group's FX button opens its effect rack under the console (busfx.js): add, reorder, remove and
+//           set each effect from the fx library; one undo step each, heard in a render
 
 import { h } from './strip.js';
 import * as R from './routing.js';
+import { busFxPanel } from './busfx.js';
 import { palette } from './theme.js';
 
 export const METER = { floor_db: -60, peak_hold_s: 1.5, peak_fall_db_s: 20, hot_db: -1 };
@@ -68,7 +71,7 @@ function drawScale(cv, labels) {
 }
 
 export function createMixerView(el, cb) {
-  let strips = [], routeOpen = null;
+  let strips = [], routeOpen = null, fxOpen = null;         // the part whose routing panel, the bus whose effects are open
   const hasRouting = () => typeof cb.buses === 'function';
   const buses = () => (hasRouting() ? cb.buses() : []), routing = () => (hasRouting() ? cb.routing() : {});
   const ofKind = (k) => buses().filter((b) => b.kind === k);
@@ -119,7 +122,7 @@ export function createMixerView(el, cb) {
     const sum = hasRouting() ? R.summary(routing()[t.name]) : '';
     const route = hasRouting() ? h('button', { class: `mx-route-btn ${sum ? 'on' : ''} ${routeOpen === t.name ? 'open' : ''}`,
       title: sum ? `Routing: ${sum} (open the routing panel)` : 'Group, VCA, sends and sidechain of this part',
-      onclick: () => { routeOpen = routeOpen === t.name ? null : t.name; build(); } }, wide && sum ? sum : 'Route') : '';
+      onclick: () => { routeOpen = routeOpen === t.name ? null : t.name; fxOpen = null; build(); } }, wide && sum ? sum : 'Route') : '';
     const sel = cb.selected() === t.name;
     const root = h('div', { class: `mx-strip ${wide ? 'wide' : ''} ${sel ? 'sel' : ''} ${t._mute ? 'muted' : ''}`, 'data-part': t.name,
       onclick: (e) => { if (e.target === root || e.target.closest('.mx-head')) cb.select(t); } },
@@ -159,7 +162,7 @@ export function createMixerView(el, cb) {
       const done = (keep) => {
         if (over) return; over = true;
         const to = inp.value.trim();
-        if (keep && to && to !== b.name) apply(R.renameBus(all, r, b.name, to), `${b.name} renamed ${to}`); else build();
+        if (keep && to && to !== b.name) { const was = fxOpen; if (fxOpen === b.name) fxOpen = to; if (!apply(R.renameBus(all, r, b.name, to), `${b.name} renamed ${to}`)) fxOpen = was; } else build();
       };
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') done(true); else if (e.key === 'Escape') done(false); e.stopPropagation(); });
       inp.addEventListener('blur', () => done(true));
@@ -171,7 +174,9 @@ export function createMixerView(el, cb) {
       h('div', { class: `mx-color bus-${b.kind}` }),
       h('div', { class: 'mx-head' }, nameEl, h('div', { class: 'sub mx-role' }, `${R.KIND_LABEL[b.kind]} · ${members} ${noun}${members === 1 ? '' : 's'}`)),
       outSel, roomSel,
-      b.kind !== 'vca' && fxN ? h('div', { class: 'sub mx-busfx', title: 'Effects on this bus are heard in a render' }, `FX ${fxN} · render`) : '',
+      R.FX_KINDS.includes(b.kind) ? h('button', { class: `mx-ins mx-busfx ${fxN ? 'on' : ''} ${fxOpen === b.name ? 'open' : ''}`,
+        title: fxN ? `${fxN} effect${fxN === 1 ? '' : 's'} on this bus, heard in a render (open the rack)` : 'Add effects to this bus (heard in a render)',
+        'aria-label': `Effects of ${b.name}`, onclick: () => openFx(fxOpen === b.name ? null : b.name) }, fxN ? `FX ${fxN}` : 'FX') : '',
       h('div', { class: 'mx-body bus' }, fader),
       val,
       h('div', { class: 'mx-ms' },
@@ -222,6 +227,19 @@ export function createMixerView(el, cb) {
       h('div', { class: 'sub' }, 'Groups and VCAs play here. Sends, bus effects and ducking are heard in a render.'));
   }
 
+  function fxPanel() {
+    const b = buses().find((x) => x.name === fxOpen);
+    if (!b || !R.FX_KINDS.includes(b.kind)) { fxOpen = null; return ''; }
+    const S = cb.session();
+    return busFxPanel({ bus: b, lib: cb.library ? cb.library() : null, sections: (S && S.sections) || [],
+      onChange: (chain, label) => apply({ buses: R.withBusFx(buses(), b.name, chain), routing: routing() }, label),
+      onClose: () => openFx(null) });
+  }
+  function openFx(name) {
+    if (name && !buses().some((x) => x.name === name && R.FX_KINDS.includes(x.kind))) throw new Error(`no aux or group bus "${name}"`);
+    fxOpen = name || null; if (fxOpen) routeOpen = null; build(); return fxOpen;
+  }
+
   function addBus(kind) {
     const S = cb.session(), all = buses();
     const name = R.freshName(kind, all, S.tracks.map((t) => t.name));
@@ -270,7 +288,7 @@ export function createMixerView(el, cb) {
         shown.length ? '' : h('div', { class: 'note mx-none' }, 'No strips to show here. Pick All parts or Show hidden.'),
         busEls.length ? h('div', { class: 'mx-gap' }) : '', ...busEls,
         h('div', { class: 'mx-gap' }), master),
-      routeOpen ? routePanel(S) : ''));
+      routeOpen ? routePanel(S) : fxOpen ? fxPanel() : ''));
     requestAnimationFrame(() => { strips.forEach((s) => s.sc && drawScale(s.sc, prefs.wide)); drawScale(msc, false); });
   }
 
@@ -295,8 +313,9 @@ export function createMixerView(el, cb) {
 
   return {
     build, update, setWide, setFilter, hide, showAll, resetPeaks, addBus,
-    openRoute: (name) => { routeOpen = name || null; build(); return routeOpen; },
-    state: () => ({ wide: prefs.wide, filter: prefs.role, hidden: prefs.hidden.slice(), route_panel: routeOpen, buses: buses().map((b) => b.name),
+    openRoute: (name) => { routeOpen = name || null; if (routeOpen) fxOpen = null; build(); return routeOpen; },
+    openFx,
+    state: () => ({ wide: prefs.wide, filter: prefs.role, hidden: prefs.hidden.slice(), route_panel: routeOpen, fx_panel: fxOpen, buses: buses().map((b) => b.name),
       strips: strips.filter((s) => s.t).map((s) => ({ track: s.t.name, peak_db: s.m.max <= -99 ? null : +s.m.max.toFixed(1) })) }),
   };
 }

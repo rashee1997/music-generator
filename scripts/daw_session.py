@@ -328,7 +328,8 @@ def build(project_dir, score=None):
                   fx=list(spec.get('fx') or []),
                   library_profile=spec.get('library_profile'),
                   spatial=dict(spatial or spec.get('spatial') or {}),
-                  audio=[audio_ref] if audio_ref else [], notes=list(notes or []), comment=comment, role_source='score' if spec else 'default')
+                  audio=[audio_ref] if audio_ref else [], notes=list(notes or []), comment=comment, role_source='score' if spec else 'default',
+                  spec=dict(spec))           # the resolved mix spec as the render reads it: staging and bounces run on it
         tracks.append(tr)
         by_name[key] = tr
         return tr
