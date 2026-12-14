@@ -212,3 +212,7 @@ Facts, laws and limits: `knowledgebase/sound-design/waveguide-strings.md`. A wav
 - Wolfe (UNSW) pages for clarinet, brass, flute and the bowed string; Moore (2018), *The Acoustics of Brass Musical Instruments*.
 - Full research note: `reports/research_instrument-physics.md`. Facts: `knowledgebase/sound-design/instrument-acoustics.md`,
   `knowledgebase/sound-design/unconventional-instruments.md`, `knowledgebase/sound-design/modal-synthesis-limits.md`.
+
+## Modular DSP Grid (`grid/1`)
+
+Arbitrary node-and-cable DSP graphs (`osc_sin`, `osc_saw`, `svf_lp`, `add`, `mul`, `mix`, `tanh`, `z1_read`/`z1_write`) validate against `references/schemas/grid.schema.json`, compile via `scripts/grid_engine.py`, execute in Rust (`grid_eval_f64`), and are checked by `grid.stability`.

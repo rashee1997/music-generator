@@ -146,3 +146,7 @@ from 0, shape `log`), so the room and the last part close the piece. The master 
   piece asks for.
 
 Nothing here is heard unless `listen.py` ran; a lane that measures right can still sound like a hand on a fader.
+
+## 5. Note FX, Scala tuning, MPE, and time-stretch
+
+Tracks may declare a `note_fx` chain (`arp`, `note_echo`, `scala_tuning`, `harmonize`, `chance`, schema `references/schemas/note_fx.schema.json`, `scripts/note_fx.py`) and per-note `mpe` curves (`pitch_cents`, `pressure`, `timbre`). Audio clips support `"stretch"` layers (`ratio`, `pitch_st`, `scripts/clip_layers.py`) and take-lane comping (`scripts/comping.py`, `comp.seam`).

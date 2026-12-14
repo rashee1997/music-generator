@@ -377,6 +377,12 @@ def readable(doc):
         lines.append(f'Dynamic swells: {sw_plain}')
     if plan.get('trailer_sfx'):
         lines.append(f'Trailer SFX kit: {plan["trailer_sfx"]}')
+    if plan.get('modular_grid'):
+        lines.append(f'Modular Grid: {plan["modular_grid"]}')
+    if plan.get('launcher_mode'):
+        lines.append(f'Arrangement mode: {plan["launcher_mode"]}')
+    if plan.get('note_fx'):
+        lines.append(f'Note FX: {plan["note_fx"]}')
     guesses = [q for q in (doc or {}).get('questions') or [] if isinstance(q, dict) and q.get('from') == 'assumed']
     if guesses:
         lines += ['', 'I guessed these (say if any is wrong):'] + [f'  - {q.get("q")}: {q.get("answer")}' for q in guesses]

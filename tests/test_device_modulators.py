@@ -1,4 +1,4 @@
-"""Tests for PR 1 (Bitwig parity): device-chain modulators, containers, WASM set_stem_mod, and UI."""
+"""Tests for device-chain modulators, containers, WASM set_stem_mod, and UI."""
 import os
 import subprocess
 import sys
