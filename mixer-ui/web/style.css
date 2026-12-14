@@ -949,6 +949,8 @@ button.primary.playing { background: #3a2230; border-color: var(--bad); color: #
 .film-add { display: flex; gap: 6px; padding: 0 10px 10px; flex-wrap: wrap; }
 .film-add[hidden] { display: none; }
 .film-path { flex: 1 1 240px; min-width: 0; }
+.film-add .sub { align-self: center; }
+.film-drop { outline: 2px dashed var(--accent, #6fd3ff); outline-offset: -4px; }
 #filmbtn.on { outline: 1px solid var(--accent); }
 .film-screen { position: relative; flex: 1; min-height: 0; background: #000; display: flex; align-items: center; justify-content: center; }
 .film-screen video, .film-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -981,7 +983,7 @@ button.primary.playing { background: #3a2230; border-color: var(--bad); color: #
 .prog-diff:empty { display: none; }
 #dock-spotting { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 #dock-spotting[hidden] { display: none; }
-.spot-reel { display: block; width: 100%; height: 64px; flex: none; cursor: pointer; border-bottom: 1px solid var(--line); }
+.spot-reel { display: block; width: 100%; height: 64px; flex: none; cursor: default; touch-action: none; border-bottom: 1px solid var(--line); }
 .spot-table { font-size: 12px; overflow: auto; }
 .spot-row { display: grid; grid-template-columns: 6ch minmax(10ch, 1fr) 4ch 12ch 12ch 8ch minmax(14ch, 1fr) 10ch auto; gap: 6px; align-items: center; padding: 3px 8px; border-bottom: 1px solid var(--line); min-width: 760px; }
 .spot-row.open { background: rgba(111, 211, 255, 0.06); }
@@ -989,6 +991,10 @@ button.primary.playing { background: #3a2230; border-color: var(--bad); color: #
 .spot-row input { min-width: 0; width: 100%; box-sizing: border-box; }
 .spot-state { color: #fff; text-align: center; }
 .spot-acts { display: flex; gap: 4px; }
+.spot-more { grid-column: 2 / -1; display: flex; gap: 6px; align-items: center; }
+.spot-more input:not([type=checkbox]) { flex: 1 1 20ch; }
+.spot-more input[type=checkbox] { width: auto; }
+.spot-film-title { width: 22ch; margin: 0 6px; }
 .spot-add { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; align-items: center; }
 @media (max-width: 1024px) { .prog-graph { height: 40px; } }
 

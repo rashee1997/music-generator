@@ -118,13 +118,20 @@ Routes
   POST /api/project/<p>/picture/cuts       {cuts: [s], threshold?}: the reviewed cuts into the spotting cut list
   POST /api/project/<p>/picture/add        {path}: a video file becomes the picture (the film's, for a cue), then the
                                            analysis job runs (video_score.py --analyse-only) and the picture is prepared
+  POST /api/project/<p>/picture/upload?filename=   a video file as the raw body (streamed to disk, never held whole):
+                                           kept in the film's picture/ folder, then the same as picture/add
   POST /api/project/<p>/picture/analyse    the same job on the picture the project already has (a moved cue, a new cut)
   POST /api/project/<p>/picture/hits       {hits: [{t, class, offset_s?, kind?}] | null}: this cue's hand-spotted hits
                                            into the cue sheet (null: the picture analysis places them again)
   GET  /api/project/<p>/spotting           the film's cue sheet (spotting.py): each cue's window, no-music windows,
                                            what it has (analysed, master, certified) and each reel's gaps and overlaps
-  POST /api/project/<p>/spotting           {cues: [{id, title?, reel?, in_s, out_s, no_music?}]}: the windows, on frames
-  POST /api/project/<p>/spotting/add       {id, title?, in_s, out_s}: a new cue (its own music project) and its entry
+  POST /api/project/<p>/spotting           {cues: [{id, title?, reel?, in_s, out_s, no_music?, purpose?, music?, silence?}],
+                                           film?: {title?, timecode_start?}}: the windows (on frames) and the notes
+  POST /api/project/<p>/spotting/add       {id, title?, in_s, out_s}: a new cue (its own music project) and its entry; a
+                                           cue folder taken out of the sheet before is put back
+  POST /api/project/<p>/spotting/remove    {id}: the cue's entry leaves the cue sheet (its folder is kept)
+  POST /api/project/<p>/picture/fit        {t, bar?, anchor_bar?, tempo_points?, keep?}: tempo points that put a bar line
+                                           on the timeline time t (barfit.py); nothing is written, the page saves them
   POST /api/project/<p>/spotting/reel      {reel}: deliver/reel.py as a job, the certified masters placed on the reel
   GET  /api/project/<p>/program?sr=        the dialogue program's gain curves for live listening (program.py): duck,
                                            band split, swell, bed and guide gains at control rate, the loudness target
@@ -151,6 +158,7 @@ import compose_tools  # noqa: E402
 import designer  # noqa: E402
 import edits  # noqa: E402
 import film  # noqa: E402
+import barfit  # noqa: E402
 import program  # noqa: E402
 import spotting  # noqa: E402
 import fxpanel  # noqa: E402
@@ -178,7 +186,7 @@ HOSTS = {'127.0.0.1', 'localhost', '[::1]', '::1'}
 # POST actions on /api/project/<p>/... that only read the project (auditions, checks, previews): every other one changes
 # files and runs under the project's write lock (common.project_lock), so two of them never interleave.
 READ_ACTIONS = {'forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
-                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject'}
+                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'fit'}
 
 
 
@@ -414,6 +422,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._locked(parts[2], self._sfx_upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['ambience', 'upload']:
             return self._guard(lambda: self._locked(parts[2], self._amb_upload))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['picture', 'upload']:
+            return self._guard(lambda: self._video_upload(parts[2]))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sounds', 'keep']:
             return self._guard(lambda: self._locked(parts[2], self._keep_take))
         if parts[:2] == ['api', 'ui']:
@@ -452,6 +462,13 @@ class Handler(BaseHTTPRequestHandler):
         data = self.rfile.read(n) if n else b''
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, ambience.upload(pid, data, q))
+
+    def _video_upload(self, pid):
+        """A video file as the raw request body, streamed to disk (film.receive_video); its name in ?filename=. The
+        project lock is taken only for the rename and the start of the analysis, not while gigabytes arrive."""
+        n = self._length(film.UPLOAD_MAX_BYTES)
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        return self._send(202, film.receive_video(pid, self.rfile, n, q.get('filename', '')))
 
     def _keep_take(self, pid):
         """A take made on the page (raw WAV body) kept at sounds/generated/ (sounds.keep)."""
@@ -741,6 +758,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(202, film.analyse(parts[2]))
             if parts[4] == 'hits':
                 return self._send(200, spotting.save_hits(parts[2], body))
+            if parts[4] == 'fit':
+                return self._send(200, barfit.fit(parts[2], body))
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'spotting':
             return self._send(200, spotting.save_spotting(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'spotting':
@@ -748,6 +767,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, spotting.add_cue(parts[2], body))
             if parts[4] == 'reel':
                 return self._send(202, spotting.build_reel(parts[2], body))
+            if parts[4] == 'remove':
+                return self._send(200, spotting.remove_cue(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['soundbanks', 'assign']:
             return self._send(200, gatepanel.assign_instrument(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'compose':

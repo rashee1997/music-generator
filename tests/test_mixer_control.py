@@ -129,6 +129,21 @@ class Page(unittest.TestCase):
         self.assertIn('meter:analyzer:0', r['plugins'])           # the shipped example plugins, read by the page
         self.assertIn('tilt:processor:0', r['plugins'])
 
+    def test_film_workspace(self):
+        r = self.boot('tests/js/checks_film.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertEqual(r['buttons'], dict(upload=True, fit=True, file=True))
+        for n in ('film.picture', 'film.add_video', 'film.upload', 'film.cancel_upload', 'film.analyse', 'film.hits', 'film.fit_bar',
+                  'spotting.list', 'spotting.set_cue', 'spotting.set_film', 'spotting.save', 'spotting.add_cue', 'spotting.remove_cue'):
+            self.assertIn(n, r['commands'])
+        self.assertIn('not a cue of a film', r['spottingRefused'])
+        self.assertEqual(r['fit']['bar'], 3)
+        self.assertAlmostEqual(r['fit']['at'], r['fit']['want'], places=2)
+        self.assertLess(abs(r['fit']['error_ms']), 2)
+        self.assertTrue(r['fit']['staged'])
+        self.assertGreater(r['fit']['unsaved'], 0)
+        self.assertEqual(r['unsaved_after'], 0)                  # the fit was one undo step
+
     def test_panels_open_on_call(self):
         r = self.boot('tests/js/checks_panels.mjs')['results']
         self.assertEqual(len(r['toggles']), 11)

@@ -12,6 +12,9 @@ project is a cue of a film (cues/<id>/ under a folder made by `setup_project.py 
   save_cuts(pid, body)  the cuts accepted in the review, into the spotting cut list, with provenance
   add_video(pid, body)  a picture for the project ({path} of a file on this computer): a film cue records it as the
                         film's picture (film.json); then analyse() runs
+  receive_video(pid, stream, n, filename)
+                        a video file sent from the browser (the raw request body, streamed to disk in pieces): kept
+                        in the film's picture/ folder (the project's, outside a film), then add_video() takes it
   analyse(pid)          video_score.py --analyse-only as a job, then prepare() again, so the page shows the new picture
 
 A film cue sees only its own window of the film (scripts/film_layout.py): its probe, stills and lanes start at the
@@ -21,11 +24,14 @@ the film's cut list in reel time.
 Only the original picture is ever muxed: the proxy and the stills are working copies.
 """
 import datetime
+import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
+import time
 
 import film_layout
 from common import _load_json, _write_json, project_lock
@@ -37,6 +43,11 @@ STRIP_TILES_MAX = 240          # one sprite row; 240 tiles x 120 px stays well i
 STRIP_TILE_W = 120
 GUIDE_HOP_S = 0.05             # one envelope point per 50 ms: finer than a frame at 24 fps, coarse enough to send whole
 FFMPEG_TIMEOUT_S = 6 * 3600    # hang guard (the same as video_probe's), not a limit
+UPLOAD_DIR = 'picture'         # <film>/picture/ (or <project>/picture/): where a video sent from the browser is kept
+UPLOAD_MAX_BYTES = 64 * 2 ** 30                 # a feature reel in ProRes is tens of GB; the disk check is the real limit
+UPLOAD_SPARE_BYTES = 512 * 2 ** 20              # left free on the disk after an upload, for the proxy and the analysis
+UPLOAD_CHUNK = 4 * 2 ** 20
+VIDEO_EXTS = ('.mov', '.mp4', '.m4v', '.mxf', '.mkv', '.avi', '.webm', '.mpg', '.mpeg', '.mts', '.m2ts', '.ts')
 
 
 # ------------------------------------------------------------------------------------------------ timecode
@@ -496,3 +507,91 @@ def add_video(pid, body):
         film_layout.probe_facts(src)               # refuses a file with no picture before a job starts
         job = analyse(pid, src)
     return dict(job, notes=notes)
+
+
+# ------------------------------------------------------------------------------------------------ a video from the browser
+def upload_name(filename):
+    """A safe file name for a video sent from the page: its own name, kept to letters, digits, space, . _ - ( )."""
+    base = os.path.basename(str(filename or '').replace('\\', '/')).strip()
+    stem, ext = os.path.splitext(base)
+    if ext.lower() not in VIDEO_EXTS:
+        raise ValueError(f'"{base or filename}" is not a video file this page takes ({", ".join(VIDEO_EXTS)})')
+    stem = re.sub(r'[^A-Za-z0-9 ._()-]+', '_', stem).strip(' ._') or 'picture'
+    return stem[:100] + ext.lower()
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for block in iter(lambda: fh.read(UPLOAD_CHUNK), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _upload_home(pdir):
+    return os.path.join(_film_dir(pdir) or pdir, UPLOAD_DIR)
+
+
+def receive_video(pid, stream, n, filename):
+    """Write `n` bytes of `stream` (the request body) into the film's picture/ folder, then make it the picture.
+
+    The body is copied in UPLOAD_CHUNK pieces, never held whole: a reel is gigabytes. It goes to a hidden .part file
+    first and is renamed only once every byte has arrived, so a dropped connection leaves nothing behind that looks
+    like a picture. A file of the same name is kept: an identical one is reused, a different one gets -2, -3...
+    Returns add_video()'s answer (the analysis job) with the file's name and whether it was reused.
+    """
+    pdir = project_dir(pid)
+    name = upload_name(filename)
+    n = int(n)
+    if n <= 0:
+        raise ValueError('the video file is empty')
+    if n > UPLOAD_MAX_BYTES:
+        raise ValueError(f'the video is larger than {UPLOAD_MAX_BYTES // 2 ** 30} GB: give its path instead')
+    if not has_ffmpeg():
+        raise ValueError('ffmpeg is not installed: the picture cannot be read')
+    home = _upload_home(pdir)
+    os.makedirs(home, exist_ok=True)
+    free = shutil.disk_usage(home).free
+    if free < n + UPLOAD_SPARE_BYTES:
+        raise ValueError(f'not enough free disk for this video: it needs {(n + UPLOAD_SPARE_BYTES) / 2 ** 30:.1f} GB '
+                         f'and {free / 2 ** 30:.1f} GB is free where the film is kept')
+    part = os.path.join(home, f'.upload-{os.getpid()}-{time.time_ns()}.part')
+    digest = hashlib.sha256()
+    try:
+        left = n
+        with open(part, 'wb') as out:
+            while left > 0:
+                block = stream.read(min(UPLOAD_CHUNK, left))
+                if not block:
+                    raise ValueError(f'the upload stopped after {(n - left) / 2 ** 20:.1f} of {n / 2 ** 20:.1f} MB: '
+                                     'nothing was kept, send the file again')
+                out.write(block)
+                digest.update(block)
+                left -= len(block)
+        sha = digest.hexdigest()
+        with project_lock(pdir):
+            stem, ext = os.path.splitext(name)
+            dest, k, reused = os.path.join(home, name), 1, False
+            while os.path.exists(dest):
+                if os.path.getsize(dest) == n and _sha256(dest) == sha:
+                    reused = True
+                    break
+                k += 1
+                dest = os.path.join(home, f'{stem}-{k}{ext}')
+            if reused:
+                os.remove(part)
+            else:
+                os.replace(part, dest)
+            try:
+                res = add_video(pid, dict(path=dest))
+            except Exception:
+                if not reused and os.path.exists(dest):       # a file that is not a picture is not kept
+                    os.remove(dest)
+                raise
+    finally:
+        if os.path.exists(part):
+            os.remove(part)
+    notes = list(res.get('notes') or [])
+    notes.insert(0, (f'{os.path.basename(dest)} is already in the film\'s picture folder: that copy is used'
+                     if reused else f'kept as {os.path.relpath(dest, _film_dir(pdir) or pdir)}'))
+    return dict(res, notes=notes, file=os.path.basename(dest), reused=reused)

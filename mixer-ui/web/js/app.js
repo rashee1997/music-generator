@@ -39,6 +39,7 @@ import { createWorkspace } from './workspace.js';
 import * as auto from './automation.js';
 import { install as installControl } from './control.js';
 import { installCommands } from './wiring/commands.js';
+import { installFilmCommands } from './wiring/filmcommands.js';
 
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
@@ -1594,6 +1595,33 @@ async function openCurvesModal() {
   updateBar(); renderTransport(); if (timeline) timeline.draw();
   toast('Tempo, meter plan & dynamics staged (click Save to write to score)');
 }
+// Fit a bar line to a picture hit (mixer-ui/api/barfit.py): the server answers the tempo points that put a bar's
+// downbeat on timeline second t (the bar before the previous hit, or bar 1, stays put); they are staged as the
+// curves modal stages its points, and the picture's own sounds (role sfx: the hit stingers) are staged at the beats
+// that keep them on their frames. Save writes both; the bars move on the timeline then, and Render plays it.
+const pictureLocked = (t) => t.role === 'sfx' || /^hit_\d+$/.test(t.name);
+async function fitBarAt(t, opt = {}) {
+  if (!st.S || !st.pid) throw new Error('open a cue first');
+  const locked = st.S.tracks.filter(pictureLocked);
+  const keep = {};
+  for (const tr of locked) keep[tr.name] = notesBeats(tr).flatMap((n) => [n.t, n.t + n.d]);
+  const body = { t, keep, score: st.S.score_file || undefined };
+  if (st.scoreMeta.tempo_points) body.tempo_points = st.scoreMeta.tempo_points;
+  for (const k of ['bar', 'anchor_bar', 'after_t']) if (opt[k] != null) body[k] = opt[k];
+  const r = await api.fitBar(st.pid, body);
+  remember(`Fit bar ${r.bar} to the picture`); commit();
+  st.scoreMeta.tempo_points = r.tempo_points;
+  for (const tr of locked) {
+    const b = r.keep[tr.name];
+    if (!b) continue;
+    putNotes(tr, notesBeats(tr).map((n, i) => Object.assign({}, n, { t: b[2 * i], d: Math.max(1e-3, +(b[2 * i + 1] - b[2 * i]).toFixed(4)) })), 'kept on the picture');
+  }
+  updateBar(); renderTransport(); if (timeline) timeline.draw();
+  const moved = `${r.moved_s >= 0 ? '+' : ''}${(r.moved_s * 1000).toFixed(0)} ms`;
+  toast(`Bar ${r.bar} fitted to ${r.t.toFixed(3)} s (${moved}): ${r.bpm} bpm from bar ${r.anchor_bar}. Save to move the bars, Render to hear it`);
+  for (const n of r.notes || []) toast(n);
+  return r;
+}
 const addRecording = (file, atSec) => (isMidi(file) ? importMidi(file, { ...txCb, beat: () => clock.beat(atSec ?? audio.position()) }) : addRecordingTo(file, atSec, {
   session: () => st.S, pid: () => st.pid, clock: () => clock, openProjectQuiet,
   openEditor: (name) => openEditor(st.S.tracks.find((t) => t.name === name)),
@@ -1738,7 +1766,9 @@ async function main() {
   // the Film workspace (film.js, picturelanes.js): the picture is slaved to the heard time; the lanes share the
   // timeline's axis (onView) and seek through it
   const filmCb = { time: () => viewPos(), seek: (t) => scrubTo(t), toast, offset: () => (film ? film.offset : 0) };
-  lanes = createPictureLanes($('dock-picture'), api, filmCb);
+  lanes = createPictureLanes($('dock-picture'), api, Object.assign({}, filmCb, {
+    fitBar: (t, afterT) => fitBarAt(t, { after_t: afterT }),
+  }));
   film = createFilm($('filmwrap'), api, Object.assign({}, filmCb, {
     cuts: () => lanes.cuts(),
     onPicture: (p) => { lanes.setPicture(p, st.pid); program.load(p && p.source ? st.pid : null); },
@@ -2169,6 +2199,7 @@ async function main() {
     savePlan: () => api.save(st.pid, payload(true)), openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
   });
+  installFilmCommands({ st, film: () => film, lanes: () => lanes, spotting: () => spotting, fitBarAt, changed });
   installControl({ base: api.base || '' });
   requestAnimationFrame(tick);
   try {
