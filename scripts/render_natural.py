@@ -2100,9 +2100,14 @@ def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
 
     def _finish_one(name, stem):
         tr = tr_by_name.get(name) or {}
-        out = dsp.trim_digital_lead(dsp.repair_clicks(
-            _dc_block(_align_onset(name, stem, tr, tm, score.get('bpm')),
-                      cutoff_hz=(hp_by_name.get(name) or 5.0), order=(4 if hp_by_name.get(name) else 2))))
+        # The onset alignment measures the same bytes the gate will measure: a core that leaves a faint
+        # noise floor at sample 0 (a sampled patch whose loop tail is rendered from t=0) otherwise reads as
+        # "audio at 0.0 s" here and is never aligned, while the gate - after the DC block and the digital-lead
+        # trim - correctly hears the first note late. Process first, then align.
+        clean = dsp.trim_digital_lead(dsp.repair_clicks(
+            _dc_block(stem, cutoff_hz=(hp_by_name.get(name) or 5.0),
+                      order=(4 if hp_by_name.get(name) else 2))))
+        out = _align_onset(name, clean, tr, tm, score.get('bpm'))
         return _apply_hard_cuts(name, out, tr, tm, hard_cuts)
 
     def _other(job, path=None):
