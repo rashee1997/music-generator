@@ -29,6 +29,8 @@ sketch.py) and the person's verdict on it is kept here too.
               "tune_carried_by": "...", "sound_like": "...", "avoid": "...",
               "singing": "none" | "vowels" | "lyrics for a real singer",
               "experiment": "safe" | "balanced" | "bold",
+              "returns": "" | "the same each time" | "a little different each time" | "changes a lot each time"
+                         (optional: when the tune comes back; scripts/variation.py reads it),
               "output_license": "all_rights_reserved" | "cc_by_4" | ... (references/data/licenses/output_licenses.json)},
      "approved": {"by_user": true, "at": "ISO time", "words": "...", "sha256": "the plan's digest"} | null,
      "skip_plan": {"by_user": true, "at": "...", "words": "..."} | null,
@@ -208,6 +210,8 @@ def problems(doc, cfg=None):
         out.append(('FAIL', f'plan.singing: one of {cfg.get("singing")}'))
     if plan.get('experiment') not in cfg.get('experiment', []):
         out.append(('FAIL', f'plan.experiment: one of {cfg.get("experiment")}'))
+    if plan.get('returns') and plan['returns'] not in cfg.get('returns', []):
+        out.append(('FAIL', f'plan.returns: one of {cfg.get("returns")} (or empty, and the experiment answer decides)'))
     lic = plan.get('output_license')
     try:
         import output_license
@@ -337,7 +341,8 @@ def readable(doc):
         if isinstance(step, dict):
             lines.append(f'  {step.get("at")}: {step.get("what")}')
     for label, k in (('The tune is carried by', 'tune_carried_by'), ('Sounds like', 'sound_like'), ('Leaves out', 'avoid'),
-                     ('Singing', 'singing'), ('How adventurous', 'experiment')):
+                     ('Singing', 'singing'), ('How adventurous', 'experiment'),
+                     ('When the tune comes back', 'returns')):
         if plan.get(k):
             lines.append(f'{label}: {plan[k]}')
     if plan.get('output_license'):

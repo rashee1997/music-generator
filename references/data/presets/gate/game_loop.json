@@ -12,6 +12,7 @@
   },
   "why": "a shipped starting point for `gate_profiles.py new <name> --from game_loop`: the figures are starting values chosen for the genre structure, not measurements of a piece; measure with scripts/rca.py and state the real figures in the project profile",
   "rows": {
+    "variation.repeats": {"mode": "relax", "figure_fail_share": 0.7, "part_warn_share": 1.0, "reason": "a game loop repeats by design; Berndt, Dachselt and Groh 2012 still ask for variance in the line a player hears again and again"},
     "pattern.flags_max": {
       "mode": "relax",
       "max": 8,

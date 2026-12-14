@@ -637,6 +637,12 @@
     "vocal.vibrato": {
       "min_corr": 0.5,
       "min_db": 0.2
+    },
+    "variation.repeats": {
+      "figure_fail_share": 0.5,
+      "figure_warn_share": 0.35,
+      "min_bars": 8,
+      "part_warn_share": 0.6
     }
   }
 }

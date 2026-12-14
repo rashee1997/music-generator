@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rashee1997/music-generator/references/schemas/variation.schema.json",
+  "title": "How the tune comes back",
+  "description": "direction/variation.json in a project folder: how much scripts/variation.py varies the bars that repeat an earlier bar exactly. Optional: without it, the level comes from the plan (plan.returns, else plan.experiment). Checked by scripts/schema_check.py (the one validator the mixer, the CLI and the gate share).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string", "readOnly": true},
+    "_what": {"type": "string", "readOnly": true},
+    "level": {"type": "string", "enum": ["the same each time", "a little different each time", "changes a lot each time"],
+              "title": "When the tune comes back", "description": "The person's answer, in their words' terms. It wins over the plan."},
+    "keep_exact": {"type": "array", "items": {"type": "string", "minLength": 1}, "title": "Parts that repeat on purpose",
+                   "description": "Track names that stay exactly as written: a hook, a riff, an ostinato the piece is built on."},
+    "parts": {"type": "object", "title": "Per part",
+              "description": "Track name -> its own level, the techniques it may use, or off.",
+              "additionalProperties": {
+                "type": "object", "additionalProperties": false,
+                "properties": {
+                  "level": {"type": "string", "enum": ["the same each time", "a little different each time", "changes a lot each time"]},
+                  "techniques": {"type": "array", "minItems": 1,
+                                 "items": {"type": "string", "enum": ["passing", "neighbor", "rhythm", "interval", "cadence", "revoice", "thin", "reorder", "octave", "approach", "fill", "ghost", "accent"]}},
+                  "off": {"type": "boolean"}
+                }
+              }},
+    "protect_bars": {"type": "array", "items": {"type": "integer", "minimum": 1}, "title": "Bars to leave alone",
+                     "description": "1-based bar numbers that stay exactly as written (a quote, a sync point)."},
+    "seed": {"type": "integer", "minimum": 0, "title": "Seed", "description": "Another seed gives other variations of the same bars."},
+    "why": {"type": "string", "maxLength": 2000, "title": "Why", "description": "What the person said, in their words."}
+  }
+}

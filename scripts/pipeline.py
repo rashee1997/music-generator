@@ -418,6 +418,7 @@ class MusicPipeline:
         if project_dir:      # the render against the plan the person approved (plan.approved, plan.length, plan.singing)
             qg.plan_rows(score, ci_rows, project_dir=project_dir, wav_path=out_wav)
             qg.project_rows(score, ci_rows, project_dir=project_dir)
+            qg.variation_rows(score, ci_rows, project_dir=project_dir)
         if stem_rows:
             ci_rows = list(stem_rows) + ci_rows          # stem rows first: the earlier stage owns the first verdict
 

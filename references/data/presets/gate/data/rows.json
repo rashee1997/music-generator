@@ -2704,6 +2704,37 @@
   "license.output": {
    "meaning": "the output licence the person chose in the plan step, and whether the licences of the sounds the render used sit with it (a non-commercial or unread source under a licence that lets the music be sold, a share-alike source under another licence)",
    "hint": "ask the person for the output licence (output_license.py list) and record their pick; for a conflict, replace the source or choose a licence it allows (output_license.py check <dir>)"
+  },
+  "variation.repeats": {
+   "meaning": "how much of the tune repeats an earlier bar exactly (same onsets, pitches and lengths), against what the person's plan asked for when the tune comes back; other parts that copy most of their bars are named",
+   "hint": "vary the returns (python scripts/variation.py vary <score> --project <dir>), or ask the person whether the tune should come back the same each time and record it as plan.returns",
+   "params": {
+    "figure_fail_share": {
+     "default": 0.5,
+     "low": 0.2,
+     "high": 1.0,
+     "source": "measured December 2026 on the 30 full-length scores in projects/: tunes copy a median 24% of their bars (IQR 9.5-43.5%); above half is a loop, not a return. A starting value."
+    },
+    "figure_warn_share": {
+     "default": 0.35,
+     "low": 0.1,
+     "high": 1.0,
+     "source": "measured December 2026: about the upper quartile of the shipped tunes (43.5%) less a margin; a starting value"
+    },
+    "part_warn_share": {
+     "default": 0.6,
+     "low": 0.2,
+     "high": 1.0,
+     "source": "measured December 2026: all parts copy a median 52% of their bars, driven by ostinatos and beds; above 60% is named. A starting value."
+    },
+    "min_bars": {
+     "default": 8,
+     "low": 2,
+     "high": 64,
+     "unit": "bars",
+     "source": "starting value: a sting or a loop shorter than two phrases has nothing to return to"
+    }
+   }
   }
  }
 }

@@ -226,6 +226,14 @@ the mix preset; a preset picks its class with `mechanics_class`.
 
 ## 3d. A section is several players (`ensemble`)
 
+Where the block comes from, first match wins (`scripts/section_feel.py`): the track's own `ensemble` (`false` keeps
+one player), the instrument preset's `ensemble`, then the family default in
+`references/data/presets/sections/sections.json` (strings 4 players, brass 3, winds 2, double basses 3) for a part
+named for a section on a one-player sample. A sample that is already a section (`section: true` in
+`references/data/presets/orchestra/ranges.json`) stays one track. Until December 2026 the renderer read the track
+only, so the 34 instrument presets that set a block and all 168 shipped orchestral section tracks rendered as one
+player. `python scripts/section_feel.py <score>` lists each part and why.
+
 One track is one player. A sampled string or brass section is therefore one very good player multiplied, not a
 room of them. A track can declare players:
 

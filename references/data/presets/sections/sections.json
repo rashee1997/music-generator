@@ -1,0 +1,17 @@
+{
+  "name": "sections",
+  "character": "How many players a section part is heard as, and how far apart they play, when neither the track nor its instrument preset says. A part named for a section (violins, horns, celli) on a one-player sample is split into this many players, each with its own tuning, timing, length and level offset (humanize.ensemble_expand).",
+  "families": {
+    "strings": {"players": 4, "spread_cents": 7.0, "spread_ms": 12.0, "vel_spread": 3.0},
+    "brass":   {"players": 3, "spread_cents": 4.0, "spread_ms": 9.0,  "vel_spread": 3.0},
+    "winds":   {"players": 2, "spread_cents": 5.0, "spread_ms": 8.0,  "vel_spread": 2.5},
+    "bass":    {"players": 3, "spread_cents": 6.0, "spread_ms": 10.0, "vel_spread": 2.5}
+  },
+  "provenance": {
+    "spread_cents": "ISMA 2019: measured pitch standard deviations of 2-13 cents in small violin sections; Ternstrom 1993: 14 cents is the tolerated F0 scatter in a choir. Brass and winds sit lower because a section tunes to a fixed-pitch partial. Starting values inside those ranges.",
+    "spread_ms": "Rasch 1979 and Tahvanainen et al. 2015: 20-50 ms between ensemble onsets, about +/-30 ms inside a string section. spread_ms is the peak per-player offset (ensemble_expand), so 12 ms gives a 24 ms span plus per-note jitter: the inside of the measured range. Starting values.",
+    "players": "Starting values kept small for render time: 4 desks read as a section (the 34 shipped instrument presets that set a block use 2-6). Above 8 is a multisampled section library, not this.",
+    "vel_spread": "Starting values: no two players use the same bow pressure or breath; 2.5-3 MIDI units per player keeps the written dynamic.",
+    "why": "Measured December 2026: the `ensemble` block of the 34 shipped instrument presets that set one never reached the renderer (render_natural read the track only), and none of the 168 orchestral section tracks set one on the track, so every section rendered as one player."
+  }
+}

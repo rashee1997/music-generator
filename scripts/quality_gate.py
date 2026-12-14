@@ -2330,6 +2330,14 @@ def project_rows(score, out, project_dir=None):
         out.extend(output_license.gate_rows(project_dir, score))
 
 
+def variation_rows(score, out, project_dir=None):
+    """variation.repeats: the tune's exact bar copies against what the plan asked for when it comes back
+    (scripts/variation.py)."""
+    import gate_profiles
+    import variation
+    out.extend(variation.gate_rows(project_dir, score, gp=gate_profiles.resolve(score)))
+
+
 def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mode='full', metrics=None,
              timings=None, analysis=None):
     """refresh=False: the caller has just rendered this score in this process, so the renderer's counters are already
@@ -2435,6 +2443,7 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
     if project_dir:          # pipeline.py passes no score path and adds these rows itself, with its project folder
         _timed('plan', lambda: plan_rows(score, out, project_dir=project_dir, wav_path=rendered))
         _timed('project', lambda: project_rows(score, out, project_dir=project_dir))
+        _timed('variation', lambda: variation_rows(score, out, project_dir=project_dir))
     if timings is not None:
         timings.update(timers)
     return out, rendered

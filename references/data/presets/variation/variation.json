@@ -1,0 +1,200 @@
+{
+ "_what": "The variation engine's numbers (scripts/variation.py): how much of a piece's repeated material is rewritten as a variation, which techniques each kind of part may use, and what is never touched. A project overrides any key in presets/variation/variation.json, and its direction/variation.json (references/schemas/variation.schema.json) chooses the level and the parts that repeat by design. Research: references/scoring/theme-variation.md.",
+ "levels": {
+  "the same each time": {
+   "target_copy_share": {
+    "line": 1.0,
+    "other": 1.0
+   },
+   "keep_first_return": true,
+   "max_changes_per_bar": 0,
+   "plain": "the tune and its accompaniment come back as they were",
+   "provenance": "The person's choice: exact repetition is what makes a tune easy to sing along with (Margulis, On Repeat, 2014: listeners tapped and sang along more with exact than with varied repetition)."
+  },
+  "a little different each time": {
+   "target_copy_share": {
+    "line": 0.25,
+    "other": 0.5
+   },
+   "keep_first_return": true,
+   "max_changes_per_bar": 1,
+   "plain": "the tune comes back recognisably, with one small change each time after its first repeat",
+   "provenance": "Starting value. The classical sentence states a basic idea and repeats it once, often varied, before it develops (Caplin; Open Music Theory, 'Sentence'), so the first return stays exact and later ones change one detail; 25% is the middle of the measured melody lines of the shipped projects (median 24% of bars an exact copy of an earlier bar, 29 scores, December 2026). Accompaniment keeps more of its repeats (50%): an ostinato or a groove is heard as one by repeating, and a change in it reads as an event (Hoffmann, Structuring Ostinatos)."
+  },
+  "changes a lot each time": {
+   "target_copy_share": {
+    "line": 0.1,
+    "other": 0.3
+   },
+   "keep_first_return": false,
+   "max_changes_per_bar": 2,
+   "plain": "every return of the tune is reworked: new rhythm, new decoration, a new route to its last note",
+   "provenance": "Starting value. Developing variation (Schoenberg): a basic unit keeps changing as it returns, so almost no bar comes back exactly; 10% leaves room for a part a technique cannot change. Accompaniment keeps 30%, so the bed still holds the piece together under a line that keeps changing."
+  }
+ },
+ "from_experiment": {
+  "safe": "a little different each time",
+  "balanced": "a little different each time",
+  "bold": "changes a lot each time",
+  "provenance": "When the plan does not say how the tune comes back, its 'how adventurous' answer decides. 'Safe' still varies a little: exact copies past the first return are the loop the measured scores fall into (a median 52% of all bars, 30 scores)."
+ },
+ "groups": {
+  "line": [
+   "melody",
+   "lead",
+   "vocal",
+   "counter"
+  ],
+  "chord": [
+   "chord",
+   "pad"
+  ],
+  "arp": [
+   "arp",
+   "ostinato"
+  ],
+  "bass": [
+   "bass"
+  ],
+  "drum": [
+   "drum"
+  ],
+  "untouched": [
+   "drone",
+   "texture",
+   "fx",
+   "environment"
+  ],
+  "provenance": "Grouped from scripts/roles.py: a technique is chosen by what the part does, never by its name. Colour parts (drones, textures, effects, ambience) hold by design and are never rewritten."
+ },
+ "techniques": {
+  "line": [
+   "passing",
+   "neighbor",
+   "rhythm",
+   "interval",
+   "cadence"
+  ],
+  "chord": [
+   "revoice",
+   "thin"
+  ],
+  "arp": [
+   "reorder",
+   "octave"
+  ],
+  "bass": [
+   "approach",
+   "passing",
+   "rhythm",
+   "octave"
+  ],
+  "drum": [
+   "fill",
+   "ghost",
+   "thin"
+  ],
+  "provenance": "The order is the order of preference: the first technique that applies to a bar is used, and the next return of the same bar starts one step further on, so consecutive returns change in different ways. Sources per technique are in `defs`."
+ },
+ "phrase_end": {
+  "line": "cadence",
+  "bass": "approach",
+  "drum": "fill",
+  "every_bars": 4,
+  "provenance": "A phrase's last bar is where a change is heard as a destination: a new cadence note, a bass walk into the next bar, a drum fill. Four bars is the common phrase length of the sentence and the period (Caplin; Open Music Theory), used where the score declares no sections."
+ },
+ "defs": {
+  "passing": {
+   "keeps": "every note on its beat",
+   "changes": "a step between two notes a third or more apart",
+   "plain": "a quick step fills a jump in the tune",
+   "source": "ornamentation with passing tones: Hutchinson, Music Theory for the 21st-Century Classroom, 11.2 Melodic Alteration"
+  },
+  "neighbor": {
+   "keeps": "the note and where it falls",
+   "changes": "a long note turns to the note above or below and back",
+   "plain": "a long note gets a small turn",
+   "source": "ornamentation with neighbour tones: Hutchinson 11.2"
+  },
+  "rhythm": {
+   "keeps": "the pitches in order",
+   "changes": "two even notes become long-short, or a note comes half a beat early",
+   "plain": "the same notes with a different rhythm",
+   "source": "rhythmic change: Hutchinson 11.2; Schoenberg, Fundamentals of Musical Composition (motive variation by rhythm)"
+  },
+  "interval": {
+   "keeps": "the rhythm and the first and last note",
+   "changes": "one inner note moves a step in the key",
+   "plain": "one note of the tune moves",
+   "source": "intervallic change: Hutchinson 11.2"
+  },
+  "cadence": {
+   "keeps": "the bar's rhythm until its last note",
+   "changes": "the last note lands on another steady note of the key, held longer",
+   "plain": "the phrase ends on a different note",
+   "source": "change of cadence in a varied return: University of Minnesota, Composing a Theme and Variations (harmonic alteration of the cadence)"
+  },
+  "accent": {
+   "keeps": "every note and its timing",
+   "changes": "the strongest note moves to another beat",
+   "plain": "the stress moves to another beat",
+   "source": "altering one detail of an ostinato lengthens its heard cycle: Robin Hoffmann, Structuring Ostinatos; performative variance: Berndt, Dachselt and Groh, Audio Mostly 2012"
+  },
+  "revoice": {
+   "keeps": "the notes of the chord",
+   "changes": "the lowest note goes up an octave (another inversion)",
+   "plain": "the chord is spread differently",
+   "source": "texture change and change of harmonisation in a varied repetition: Open Music Theory, 'Sentence'; University of Minnesota, Composing a Theme and Variations"
+  },
+  "thin": {
+   "keeps": "the notes on the main beats",
+   "changes": "one note off the main beats is left out",
+   "plain": "one note is left out",
+   "source": "polyphonic variance (parts and notes leave and return): Berndt, Dachselt and Groh 2012"
+  },
+  "reorder": {
+   "keeps": "the notes of the pattern and its rhythm",
+   "changes": "the pattern runs the other way",
+   "plain": "the pattern runs backwards",
+   "source": "retrograde: Hutchinson 11.2"
+  },
+  "octave": {
+   "keeps": "the rhythm and the note names",
+   "changes": "the bar moves an octave, inside the part's own range",
+   "plain": "the part moves up or down an octave",
+   "source": "register change and melodic displacement: University of Minnesota, Composing a Theme and Variations"
+  },
+  "approach": {
+   "keeps": "the bar's first notes",
+   "changes": "the last note steps into the next bar's first note",
+   "plain": "the bass walks into the next bar",
+   "source": "chromatic and diatonic approach notes into a new chord: Felts, Reharmonization Techniques (Berklee Press)"
+  },
+  "fill": {
+   "keeps": "the bar until its last beat",
+   "changes": "the last beat gets a short run of hits that grows louder",
+   "plain": "a drum fill leads into the next phrase",
+   "source": "the fill marks a phrase end in a groove: references/data/presets/gate/groove.json ('the variation lives in the fill and the mix')"
+  },
+  "ghost": {
+   "keeps": "every hit",
+   "changes": "a quiet extra hit between two others",
+   "plain": "a quiet extra hit",
+   "source": "performative and generative variance: Berndt, Dachselt and Groh 2012"
+  }
+ },
+ "limits": {
+  "ghost_velocity_share": 0.35,
+  "fill_velocity_rise": 0.25,
+  "accent_boost": 0.15,
+  "accent_cut": 0.12,
+  "cadence_hold_beats": 0.5,
+  "min_passing_leap": 3,
+  "min_neighbor_beats": 1.0,
+  "provenance": "Starting values. A ghost note sits about a third of the main hit's level; an accent is heard at roughly a 15% velocity difference in a part whose notes are otherwise even; a fill rises by a quarter of the bar's level into the next downbeat. A leap of three semitones or more is a third, the smallest gap a passing note fills."
+ },
+ "provenance": "Starting values throughout. The engine rewrites only bars that are exact copies of an earlier bar of the same part, keeps the first statement of everything, and leaves parts that repeat by design alone (the composer brief's copy_ok and direction/variation.json keep_exact).",
+ "extra": [
+  "accent"
+ ]
+}
