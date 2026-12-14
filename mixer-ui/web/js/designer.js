@@ -792,6 +792,8 @@ export function createDesigner(el, cb) {
     dirty: () => !!P && clean != null && JSON.stringify(P) !== clean,
     isNew: () => !!P && fresh,
     status: () => ({ problems: P ? status.problems.length + status.rules.length : 0 }),
+    // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
+    design: { get: () => P, set(d) { P = d; cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
     save: () => doSave(false),
     revert() { if (clean) { P = JSON.parse(clean); cache.clear(); drawMid(); drawRight(); recheck(true); resetHistory(); } },
     onKey,

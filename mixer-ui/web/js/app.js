@@ -39,6 +39,8 @@ import { createWorkspace } from './workspace.js';
 import * as auto from './automation.js';
 import { install as installControl } from './control.js';
 import { installCommands } from './wiring/commands.js';
+import { installStudioCommands } from './wiring/studiocmds.js';
+import { createCopilot } from './copilot.js';
 
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
@@ -2159,6 +2161,8 @@ async function main() {
     setLane, markersSec, setMarkers, loopSec,
   });
   installControl({ base: api.base || '' });
+  installStudioCommands(() => studio);   // the designers' designs as JSON, for the co-pilot and the control API
+  createCopilot({ studio: () => studio });   // the AI co-pilot panel (Alt+I): drives the page through the commands above
   requestAnimationFrame(tick);
   try {
     const startup = await api.startup().catch(() => ({}));

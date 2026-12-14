@@ -129,6 +129,12 @@ Routes
   GET  /api/project/<p>/program?sr=        the dialogue program's gain curves for live listening (program.py): duck,
                                            band split, swell, bed and guide gains at control rate, the loudness target
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
+  GET  /api/copilot/settings               the AI co-pilot's model service, model and which keys are set (never a key)
+  POST /api/copilot/settings               {provider?, base_url?, model?, tool_mode?, max_tokens?, api_key?, clear_key?}: kept
+                                              in the user's own config folder, never in the repository (copilot.py)
+  POST /api/copilot/models                 {provider?, base_url?}: the models the service lists
+  POST /api/copilot/chat                   {messages, tools, system?}: the model's next turn (OpenAI-style, Anthropic or Gemini)
+  GET  /api/copilot/rules[?file=&heading=&search=&offset=]   AGENTS.md, SKILL.md, CHECKLIST.md and references/, read-only
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
 import argparse
@@ -146,6 +152,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402  (puts scripts/ on sys.path)
 import fastio  # noqa: E402
 import uibridge  # noqa: E402
+import copilot  # noqa: E402
 import ambience  # noqa: E402
 import compose_tools  # noqa: E402
 import designer  # noqa: E402
@@ -418,6 +425,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._locked(parts[2], self._keep_take))
         if parts[:2] == ['api', 'ui']:
             return self._guard(lambda: self._send(200, uibridge.post(parts[2:], self._body())))
+        if parts[:2] == ['api', 'copilot']:              # the co-pilot's model calls (copilot.py): never touch a project
+            return self._guard(lambda: self._send(200, copilot.post(parts[2:], self._body())))
         self._guard(lambda: self._post_locked(parts))
 
     def _post_locked(self, parts):
@@ -475,6 +484,8 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query)
             if parts[1:2] == ['ui']:                     # the UI bridge (uibridge.py): never touches a project
                 return self._send(200, uibridge.get(parts[2:], q))
+            if parts[1:2] == ['copilot']:
+                return self._send(200, copilot.get(parts[2:], q))
             if parts[1:] == ['projects']:
                 return self._send(200, projects.list_projects())
             if parts[1:] == ['startup']:

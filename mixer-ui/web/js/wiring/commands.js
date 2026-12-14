@@ -142,8 +142,9 @@ export function installCommands(x) {
     if (!Object.keys(p).length) throw new Error('give top, dock, inspector_px or problems_px');
     x.ws.change(p); return p;
   } });
-  command('studio.open', { title: 'Open a full-screen designer', args: { view: { type: 'string', required: true, enum: STUDIO }, from: { type: 'string', desc: 'the preset or design to start from' } }, run: async ({ view, from }) => {
-    need(); await x.studio().open(view, from ? { from } : null); return { open: view };
+  command('studio.open', { title: 'Open a full-screen designer', args: { view: { type: 'string', required: true, enum: STUDIO }, from: { type: 'string', desc: 'the preset or design to start from' },
+    with: { type: 'object', desc: 'what else the designer opens on: presets {kind, name}, compose {tool: suggest|generate|notesplan}, project {kind, file}, sfx {way}' } }, run: async ({ view, from, with: more }) => {
+    need(); const arg = Object.assign({}, more || {}, from ? { from } : {}); await x.studio().open(view, Object.keys(arg).length ? arg : null); return { open: view };
   } });
   command('studio.close', { title: 'Close the full-screen designer', run: () => { const s = x.studio(); if (s && s.isOpen()) s.close(); return { open: false }; } });
 

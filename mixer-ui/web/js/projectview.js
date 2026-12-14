@@ -31,6 +31,8 @@ export function createProjectView(cb) {
     dirty: () => data != null && JSON.stringify(data) !== saved,
     isNew: () => false,
     status: () => ({ problems: problems.filter((p) => p.level !== 'WARN').length, warnings: problems.filter((p) => p.level === 'WARN').length }),
+    // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
+    design: { get: () => data, set(d) { data = d; changed(true); }, problems: () => problems },
     async show(arg) {
       await ensure();
       if (arg && arg.kind && (!cur || cur.kind !== arg.kind || (arg.file && arg.file !== cur.file))) {
