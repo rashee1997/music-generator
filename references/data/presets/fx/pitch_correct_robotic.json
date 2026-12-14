@@ -1,0 +1,8 @@
+{
+ "name": "pitch_correct_robotic",
+ "character": "Hard pitch fix for a recorded sung voice or plain audio stem: strength 100, fast pull, formants move.",
+ "provenance": "starting values. Modeled on Fender Studio Pro Vocal Tune hard correction.",
+ "chain": [
+  {"type": "pitch_correct", "strength": 100.0, "root": 0, "scale": "major", "mode": "robotic", "formant_shift_cents": 0.0, "speed_ms": 0.0}
+ ]
+}

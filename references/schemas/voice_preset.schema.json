@@ -146,6 +146,18 @@
         }
       }
     },
+    "pitch": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Pitch correction for a sung voice preset: strength is how strong the pull is (0-100).",
+      "properties": {
+        "strength": {"type": "number", "minimum": 0, "maximum": 100},
+        "root": {"type": "integer", "minimum": 0, "maximum": 11},
+        "scale": {"type": "string", "enum": ["major", "minor", "chromatic", "major_pent", "minor_pent"]},
+        "mode": {"type": "string", "enum": ["natural", "robotic"]},
+        "formant_shift_cents": {"type": "number", "minimum": -1200, "maximum": 1200}
+      }
+    },
     "mix": {
       "type": "object"
     },

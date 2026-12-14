@@ -10,7 +10,7 @@ export const SUPPORT = {
   resonator_bank: 'approx',
   // no faithful browser equivalent: passed dry in preview
   transient: 'approx', gate: 'approx', de_esser: 'approx', upward_comp: 'offline', shimmer: 'offline',
-  freeze: 'offline', grain_cloud: 'offline', tape_stop: 'offline', pitch_glide: 'offline', doppler: 'offline',
+  freeze: 'offline', grain_cloud: 'offline', tape_stop: 'offline', pitch_glide: 'offline', pitch_correct: 'offline', doppler: 'offline',
   stutter: 'offline', reverse_swell: 'offline', freq_shift: 'offline', pedalboard: 'offline', external: 'offline',
   custom: 'offline',
 };

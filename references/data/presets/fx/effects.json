@@ -97,6 +97,58 @@
         }
       }
     },
+    "pitch_correct": {
+      "character": "Pitch correction for a recorded sung voice or plain audio stem: pulls each frame toward the nearest scale note by `strength`. `natural` smooths and keeps formants; `robotic` pulls fast and lets formants move.",
+      "automatable": true,
+      "params": {
+        "strength": {
+          "default": 50.0,
+          "min": 0.0,
+          "max": 100.0,
+          "unit": "%",
+          "text": "how strong the pull is; 0 is off, 100 snaps to the scale"
+        },
+        "root": {
+          "default": 0,
+          "min": 0,
+          "max": 11,
+          "text": "root pitch class, 0=C"
+        },
+        "scale": {
+          "default": "major",
+          "choices": [
+            "major",
+            "minor",
+            "chromatic",
+            "major_pent",
+            "minor_pent"
+          ],
+          "text": "the scale notes pull toward"
+        },
+        "mode": {
+          "default": "natural",
+          "choices": [
+            "natural",
+            "robotic"
+          ],
+          "text": "natural: smooth, formants kept. robotic: fast, formants move, hard stepped sound"
+        },
+        "formant_shift_cents": {
+          "default": 0.0,
+          "min": -1200.0,
+          "max": 1200.0,
+          "unit": "cents",
+          "text": "extra formant move in cents; 0 keeps the voice"
+        },
+        "speed_ms": {
+          "default": 30.0,
+          "min": 0.0,
+          "max": 500.0,
+          "unit": "ms",
+          "text": "how fast the pull moves; robotic uses near 0"
+        }
+      }
+    },
     "doppler": {
       "character": "A pass-by: the source travels past the listener at speed_m_s, with the delay, pitch change and level the path length gives.",
       "params": {
