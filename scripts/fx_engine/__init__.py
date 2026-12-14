@@ -160,8 +160,16 @@ def apply(x, sr, chain, seed=0):
     y = core.stereo(x)
     if not chain or len(y) == 0:
         return y
-    for i, entry in enumerate(spec.resolve(chain)):
-        kind, p = entry['type'], entry['params']
+    from . import containers, modulators
+    for i, raw_step in enumerate(chain):
+        if isinstance(raw_step, dict) and str(raw_step.get('type') or '').lower() in ('multiband', 'mid_side', 'layer'):
+            out = containers.apply_container(raw_step, y, sr, apply, seed=seed + i * 97)
+            y = np.ascontiguousarray(out, dtype=np.float32)
+            continue
+        resolved = spec.resolve([raw_step])[0]
+        kind, p = resolved['type'], resolved['params']
+        if isinstance(raw_step, dict) and raw_step.get('modulators'):
+            p = modulators.apply_modulators(dict(p, modulators=raw_step['modulators']), y, sr, seed=seed + i * 53)
         fn, mode, window = EFFECTS[kind] if kind in EFFECTS else _plugin_effect(kind)
         rng = np.random.default_rng(_seed(seed, i, p.get('seed')))
         if p.get('automate'):
