@@ -207,7 +207,7 @@ def normalise(chain):
     for i, item in enumerate(items):
         kind = item.get('type')
         label = f'fx[{i}] {kind!r}'
-        if isinstance(kind, str) and kind.lower() in ('multiband', 'mid_side', 'layer'):
+        if isinstance(kind, str) and kind.lower() in ('multiband', 'mid_side', 'layer', 'spectral_split'):
             continue
         entry = lib['effects'].get(kind) if isinstance(kind, str) else None
         if entry is None:

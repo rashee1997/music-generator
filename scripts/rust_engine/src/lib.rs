@@ -17,6 +17,7 @@ pub mod mix_fx;
 pub mod ola;
 pub mod stats;
 pub mod stream;
+pub mod stretch;
 pub mod waveguide;
 pub mod voice;
 pub mod sfz;
@@ -91,6 +92,8 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(room::room_raytrace_f64, m)?)?;
     m.add_function(wrap_pyfunction!(room::room_ism_f64, m)?)?;
     m.add_function(wrap_pyfunction!(svf::svf_mod_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(stretch::time_stretch_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(stretch::spectral_split_f32, m)?)?;
     m.add_function(wrap_pyfunction!(swell::phase_align_blend_f32, m)?)?;
     m.add_function(wrap_pyfunction!(swell::spectral_bloom_f64, m)?)?;
     m.add_function(wrap_pyfunction!(ear::ear_cascade_f64, m)?)?;
