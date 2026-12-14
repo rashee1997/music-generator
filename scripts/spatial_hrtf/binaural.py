@@ -200,7 +200,13 @@ def magls(order=ORDER, f_trans_hz=None, diffuse_eq=None, covariance=None):
                 dec, _ = covariance_constraint(dec, hrirs, SR)
             _cache[key] = dec
             if tag:
-                np.save(path, _cache[key].astype(np.float32))
+                # the cache folder is spatial_hrtf/data, which only exists once the FABIAN set was fetched: a machine
+                # with only the primary SADIE II set must still render, so make the folder and treat the cache as optional
+                try:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    np.save(path, _cache[key].astype(np.float32))
+                except OSError as exc:
+                    print(f'  [spatial] the decoder for {_dataset["name"]} is not cached on disk ({exc})')
     return _cache[key]
 
 

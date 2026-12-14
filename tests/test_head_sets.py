@@ -142,5 +142,63 @@ class GateHeadSet(unittest.TestCase):
         self.assertFalse(any('immersive.hrtf.dataset' in line for line in out))
 
 
+def _synthetic_sofa(path, fs=44100, n=256, taps=128):
+    """A spherical-head stand-in (time and level difference only), written in the SOFA fields the reader needs."""
+    import h5py
+    import numpy as np
+    i = np.arange(n) + 0.5
+    el = np.degrees(np.arcsin(1 - 2 * i / n))
+    az = np.degrees(np.pi * (1 + 5 ** 0.5) * i) % 360
+    a = np.radians(az)
+    lat = np.sin(a) * np.cos(np.radians(el))
+    t = np.arange(taps)
+    ir = np.zeros((n, 2, taps))
+    for k in range(n):
+        for ear, sgn in ((0, 1), (1, -1)):
+            d = 16 + max(0.0, -sgn * lat[k]) * 0.0875 / 343.0 * fs
+            ir[k, ear] = 10 ** (sgn * 6.0 * lat[k] / 20) * np.sinc(t - d) * np.hanning(taps)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with h5py.File(path, 'w') as f:
+        f['Data.IR'] = ir
+        f['Data.SamplingRate'] = np.array([float(fs)])
+        f['SourcePosition'] = np.stack([az, el, np.full(n, 1.2)], 1)
+    return path
+
+
+class PrimarySetWithoutFabian(unittest.TestCase):
+    """A machine with only the primary set (no FABIAN download, so no spatial_hrtf/data folder) must still render."""
+
+    def setUp(self):
+        try:
+            import h5py  # noqa: F401
+            from spatial_hrtf import binaural
+        except Exception as exc:
+            self.skipTest(f'the binaural route needs the full requirements ({exc})')
+        self.b = binaural
+        self.tmp = tempfile.TemporaryDirectory()
+        self.prev = dict(binaural._dataset)
+
+    def tearDown(self):
+        self.b._dataset.update(self.prev)
+        self.tmp.cleanup()
+
+    def test_decoder_is_built_and_cached_where_no_data_folder_exists(self):
+        from unittest import mock
+        import numpy as np
+        store = os.path.join(self.tmp.name, 'libs', 'hrtf')
+        main = _synthetic_sofa(os.path.join(store, 'sadie_h11.sofa'))
+        _synthetic_sofa(os.path.join(store, 'rates', 'sadie_h11_48000.sofa'), fs=48000)
+        path, used = head_sets.resolve('', project_roots=[], store=store)
+        self.assertEqual((path, used), (main, 'sadie_h11'))
+        self.b.set_dataset(path, used)
+        self.assertEqual(int(self.b._load_hrirs(48000).fs), 48000)        # the 48 kHz measurement, not a resample
+        missing = os.path.join(self.tmp.name, 'no_fabian', 'HRIRs')
+        with mock.patch.object(self.b.data, 'HRIR_DIR', missing):
+            dec = np.asarray(self.b.magls(1))
+        self.assertEqual(dec.shape[:2], (2, 4))
+        self.assertTrue(np.isfinite(dec).all())
+        self.assertTrue(os.path.isdir(os.path.dirname(missing)))           # the cache folder was made
+
+
 if __name__ == '__main__':
     unittest.main()
