@@ -162,7 +162,7 @@ def apply(x, sr, chain, seed=0):
         return y
     from . import containers, modulators
     for i, raw_step in enumerate(chain):
-        if isinstance(raw_step, dict) and str(raw_step.get('type') or '').lower() in ('multiband', 'mid_side', 'layer'):
+        if isinstance(raw_step, dict) and str(raw_step.get('type') or '').lower() in ('multiband', 'mid_side', 'layer', 'spectral_split'):
             out = containers.apply_container(raw_step, y, sr, apply, seed=seed + i * 97)
             y = np.ascontiguousarray(out, dtype=np.float32)
             continue

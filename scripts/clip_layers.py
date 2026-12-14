@@ -22,7 +22,7 @@ import json
 
 import numpy as np
 
-TYPES = ('gain', 'reverse', 'normalise', 'varispeed', 'invert')
+TYPES = ('gain', 'reverse', 'normalise', 'varispeed', 'invert', 'stretch')
 MAX_LAYERS = 16
 MAX_POINTS = 64
 _CACHE = {}
@@ -154,6 +154,21 @@ def render(x, off, n, layers, key=None):
                 y *= np.float32(10.0 ** (float(ly.get('peak_db', -1.0)) / 20.0) / pk)
         elif kind == 'invert':
             y = -y
+        elif kind == 'stretch':
+            ratio = float(ly.get('ratio', 1.0))
+            pitch_st = float(ly.get('pitch_st', 0.0))
+            sr = float(ly.get('sr', 44100.0))
+            if abs(ratio - 1.0) > 1e-4 or abs(pitch_st) > 1e-4:
+                try:
+                    import musicgen_dsp_rs as _rs
+                    if hasattr(_rs, 'time_stretch_f32'):
+                        y = np.asarray(_rs.time_stretch_f32(np.ascontiguousarray(y, dtype=np.float32), ratio, pitch_st, sr), dtype=np.float32)
+                        continue
+                except Exception:
+                    pass
+                m = max(1, int(round(len(y) * ratio)))
+                idx = np.linspace(0, max(0, len(y) - 1), m)
+                y = np.column_stack([np.interp(idx, np.arange(len(y)), y[:, c]) for c in range(y.shape[1])]).astype(np.float32)
     y = y.astype(np.float32, copy=False)
     if ck is not None:
         size = sum(v.nbytes for v in _CACHE.values())

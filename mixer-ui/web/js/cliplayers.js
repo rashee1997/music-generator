@@ -1,7 +1,7 @@
 // cliplayers.js - a recorded clip's layers as the page reads them: the same list the render applies in order
 // (scripts/clip_layers.py), and the cut that splits a clip in two without moving its sound.
-export const TYPES = ['gain', 'reverse', 'normalise', 'varispeed', 'invert'];
-export const LABELS = { gain: 'Gain envelope', reverse: 'Reverse', normalise: 'Normalise', varispeed: 'Varispeed', invert: 'Invert polarity' };
+export const TYPES = ['gain', 'reverse', 'normalise', 'varispeed', 'invert', 'stretch'];
+export const LABELS = { gain: 'Gain envelope', reverse: 'Reverse', normalise: 'Normalise', varispeed: 'Varispeed', invert: 'Invert polarity', stretch: 'Time-stretch & pitch' };
 export const MAX_LAYERS = 16;
 
 // a new layer of a kind, with the values a user would start from
@@ -9,6 +9,7 @@ export function freshLayer(type) {
   if (type === 'gain') return { type, points: [[0, 0], [1, 0]] };
   if (type === 'normalise') return { type, peak_db: -1 };
   if (type === 'varispeed') return { type, semitones: 0 };
+  if (type === 'stretch') return { type, ratio: 1.0, pitch_st: 0 };
   return { type };
 }
 
@@ -18,12 +19,13 @@ export function describe(ly) {
   if (ly.type === 'gain') return `${LABELS.gain} · ${(ly.points || []).length} point(s)`;
   if (ly.type === 'normalise') return `${LABELS.normalise} to ${ly.peak_db ?? -1} dB`;
   if (ly.type === 'varispeed') return `${LABELS.varispeed} ${(ly.semitones > 0 ? '+' : '') + (ly.semitones || 0)} st`;
+  if (ly.type === 'stretch') return `${LABELS.stretch} ×${(ly.ratio ?? 1).toFixed(2)} ${(ly.pitch_st > 0 ? '+' : '') + (ly.pitch_st || 0)} st`;
   return LABELS[ly.type] || ly.type;
 }
 
 // the short mark a clip shows on the timeline for its layers
 export function badge(layers) {
-  const m = { gain: 'G', reverse: 'R', normalise: 'N', varispeed: 'V', invert: 'Ø' };
+  const m = { gain: 'G', reverse: 'R', normalise: 'N', varispeed: 'V', invert: 'Ø', stretch: 'S' };
   return (layers || []).map((ly) => m[ly.type] || '?').join('');
 }
 

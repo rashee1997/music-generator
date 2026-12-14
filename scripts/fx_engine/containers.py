@@ -64,4 +64,34 @@ def apply_container(step, x, sr, apply_fn, seed=0):
             out += apply_fn(arr.copy(), sr, ch, seed=seed + li * 31)
         return out if stereo else out.mean(axis=1)
 
+    if kind == 'spectral_split':
+        fast_ms = float(step.get('fast_ms', 3.0))
+        slow_ms = float(step.get('slow_ms', 60.0))
+        try:
+            import musicgen_dsp_rs as _rs
+            if hasattr(_rs, 'spectral_split_f32'):
+                tr, tn = _rs.spectral_split_f32(np.ascontiguousarray(arr, dtype=np.float32), fast_ms, slow_ms, float(sr))
+                tr = np.asarray(tr, dtype=np.float32)
+                tn = np.asarray(tn, dtype=np.float32)
+            else:
+                raise RuntimeError('no spectral_split_f32')
+        except Exception:
+            import math
+            fa = math.exp(-1.0 / (max(0.5, fast_ms) * 1e-3 * sr))
+            sa = math.exp(-1.0 / (max(5.0, slow_ms) * 1e-3 * sr))
+            ef, es = 0.0, 0.0
+            w = np.zeros(len(arr), dtype=np.float32)
+            for idx, v in enumerate(np.abs(arr).mean(axis=1)):
+                ef = fa * ef + (1.0 - fa) * float(v)
+                es = sa * es + (1.0 - sa) * float(v)
+                w[idx] = min(1.0, max(0.0, (ef - es) / ef)) if ef > es * 1.15 and ef > 1e-9 else 0.0
+            tr = arr * w[:, None]
+            tn = arr * (1.0 - w[:, None])
+        tr_ch = step.get('transient') or []
+        tn_ch = step.get('tonal') or []
+        tr_p = apply_fn(tr, sr, tr_ch, seed=seed + 11) if tr_ch else tr
+        tn_p = apply_fn(tn, sr, tn_ch, seed=seed + 23) if tn_ch else tn
+        out = (tr_p + tn_p).astype(np.float32)
+        return out if stereo else out.mean(axis=1)
+
     raise ValueError(f'unknown container type: {kind!r}')
