@@ -2142,6 +2142,53 @@ def film_stem_delivery_rows(score, wav_path, gp, out):
                             f'1-4 kHz speech band in un-ducked music is {rel_db:.1f} dB rel full band (<= {max_rel_db:.1f} dB)'))
 
 
+def swell_phasing_rows(score, stems, gp, out, sr=44100):
+    """Check `swell.phasing`: detect mid-crescendo comb-filtering / amplitude cancellation dips in sustained stems."""
+    if not gp.on('swell.phasing') or not stems:
+        return
+    max_dip_db = float(gp.param('swell.phasing', 'max_dip_db'))
+    dyn = score.get('dynamics')
+    tracks_by_name = {t.get('name'): t for t in (score.get('tracks') or []) if isinstance(t, dict)}
+    worst_dip = 0.0
+    worst_name = None
+    checked = 0
+    for name, audio in stems.items():
+        tr = tracks_by_name.get(name) or {}
+        has_curve = bool(tr.get('dynamics') or dyn)
+        if not has_curve or audio is None or len(audio) < int(0.5 * sr):
+            continue
+        arr = np.asarray(audio, dtype=np.float64)
+        mono = arr.mean(axis=1) if arr.ndim == 2 else arr
+        hop = max(1, int(0.05 * sr))
+        n_frames = len(mono) // hop
+        if n_frames < 6:
+            continue
+        rms = np.array([float(np.sqrt(np.mean(mono[i * hop:(i + 1) * hop] ** 2))) for i in range(n_frames)])
+        db = 20.0 * np.log10(rms + 1e-12)
+        checked += 1
+        # Scan monotonic-ish crescendo windows of 6+ frames where end > start + 6 dB
+        for i in range(n_frames - 5):
+            if db[i] < -55.0:
+                continue
+            for j in range(i + 5, min(n_frames, i + 24)):
+                if db[j] - db[i] < 6.0:
+                    continue
+                expected = np.linspace(db[i], db[j], j - i + 1)
+                dip = float(np.max(expected - db[i:j + 1]))
+                if dip > worst_dip:
+                    worst_dip = dip
+                    worst_name = name
+    if not checked:
+        return
+    if worst_dip > max_dip_db:
+        out.append(('FAIL', 'swell.phasing',
+                    f'track "{worst_name}" drops {worst_dip:.1f} dB mid-crescendo (limit {max_dip_db:.1f} dB): '
+                    f'enable phase_align on layered swells to prevent comb-filtering'))
+    else:
+        out.append(('PASS', 'swell.phasing',
+                    f'checked {checked} dynamic stem(s): max mid-crescendo dip {worst_dip:.1f} dB (limit {max_dip_db:.1f} dB)'))
+
+
 def direction_rows(score, out, project_dir=None, wav_path=None, mode='full'):
     """The direction sheet is a promise about the delivery, so the gate judges the delivered file against it.
 
@@ -2505,6 +2552,7 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
         timers['tier2'] = round((time.perf_counter() - t_tier) * 1000.0, 1)
     _timed('metadata', lambda: metadata_rows(score, out, project_dir=project_dir, wav_path=rendered))
     _timed('direction', lambda: direction_rows(score, out, project_dir=project_dir, wav_path=rendered, mode=mode))
+    _timed('swell', lambda: swell_phasing_rows(score, stems, gp, out, sr=int((analysis or {}).get('sr') or 44100)))
     if project_dir:          # pipeline.py passes no score path and adds these rows itself, with its project folder
         _timed('plan', lambda: plan_rows(score, out, project_dir=project_dir, wav_path=rendered))
         _timed('project', lambda: project_rows(score, out, project_dir=project_dir))

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rashee1997/music-generator/references/schemas/swell.schema.json",
+  "title": "Smooth dynamic swell configuration",
+  "description": "Configuration for phase-aligned dynamic layer crossfading (SFZ, SoundFont, hybrid) and continuous expression-driven harmonic bloom (procedural instrument/2).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "phase_align": {
+      "type": "boolean",
+      "default": true,
+      "title": "Phase-align dynamic layers",
+      "description": "Align note onsets and local periodic cycles between pp/mf/ff layers during crossfades."
+    },
+    "corr_aware": {
+      "type": "boolean",
+      "default": true,
+      "title": "Correlation-aware crossfade",
+      "description": "Blend between linear gain (correlated) and equal-power (uncorrelated) based on local layer correlation."
+    },
+    "expression_bloom": {
+      "type": "boolean",
+      "default": true,
+      "title": "Continuous expression bloom",
+      "description": "Drive harmonic tilt/brightness continuously from the expression curve on procedural instruments."
+    },
+    "expression_bloom_db": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 24.0,
+      "default": 6.0,
+      "title": "Expression bloom tilt (dB)",
+      "description": "Peak high-shelf brightness span from minimum to maximum expression."
+    }
+  }
+}

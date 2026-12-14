@@ -104,6 +104,7 @@ COVERAGE = {
     'delivery.duration': (A, 'the delivered file'),
     'delivery.stem_sum': (A, 'the delivered un-ducked music stems against the un-ducked mix'),
     'delivery.speech_band': (A, 'the 1-4 kHz speech band in the un-ducked music mix'),
+    'swell.phasing': (A, 'sustained crescendo stems for mid-crossfade comb-filtering or cancellation'),
     'tempo.bpm': ('score', 'quality_gate.direction_rows compares the score with the sheet'),
     'key.mode': ('score', 'quality_gate.direction_rows compares the score with the sheet'),
     'meta.version': (A, 'written when a render is certified'),

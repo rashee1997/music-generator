@@ -488,9 +488,11 @@ def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, poly
         blk = sfz_libs.effective_block(blk, project)          # the library it asks for, or the first of its `alternatives` that is installed
     except LookupError as ex:
         raise SfzUnavailable(str(ex))
-    if not sfz_libs.find_engine(project):
-        allow_py = (str(blk.get('engine') or '').lower() == 'sfz_py'
-                    or os.environ.get('SFZ_ALLOW_PYTHON_FALLBACK') == '1')
+    use_py = (str(blk.get('engine') or '').lower() == 'sfz_py'
+              or bool(blk.get('phase_align'))
+              or bool(blk.get('swell_blend')))
+    if use_py or not sfz_libs.find_engine(project):
+        allow_py = (use_py or os.environ.get('SFZ_ALLOW_PYTHON_FALLBACK') == '1')
         if not allow_py:
             raise SfzUnavailable(
                 'sfizz_render is the default SFZ engine and is not installed. '

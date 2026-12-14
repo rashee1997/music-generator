@@ -1053,7 +1053,14 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
         # the same declaration the bank path reads, resolved for a model: takes of the strike and joined notes, and
         # what this model cannot do at all (a recorded key-off, microphone positions) said rather than faked
         perf = bank_performance.for_model(tr, p)
-        return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)), performance=perf)
+        _g_pts, _t_pts = curve_arrays(global_dyn), curve_arrays(tr.get('dynamics'))
+
+        def _synth_dyn(t_sec):
+            b = tm.beat(t_sec)
+            b = float(b) if np.ndim(b) == 0 else b
+            return curve_at(_g_pts, b) * (curve_at(_t_pts, b) if _t_pts is not None else 1.0)
+
+        return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)), performance=perf, dyn_level=_synth_dyn)
     if raw_inst.startswith('clone:'):                      # user-cloned instrument (clone_instrument.py)
         import clone_instrument as ci
         path = raw_inst.split(':', 1)[1]

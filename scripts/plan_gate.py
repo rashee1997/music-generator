@@ -368,6 +368,13 @@ def readable(doc):
             '44k_16bit': '44.1 kHz / 16-bit stereo WAV',
         }.get(ds, ds)
         lines.append(f'Delivery format: {ds_plain}')
+    if plan.get('swell_style'):
+        sw = str(plan['swell_style'])
+        sw_plain = {
+            'phase_aligned': 'Phase-aligned dynamic swells (correlation-aware layer blending and continuous spectral bloom)',
+            'standard': 'Standard velocity-layer playback',
+        }.get(sw, sw)
+        lines.append(f'Dynamic swells: {sw_plain}')
     guesses = [q for q in (doc or {}).get('questions') or [] if isinstance(q, dict) and q.get('from') == 'assumed']
     if guesses:
         lines += ['', 'I guessed these (say if any is wrong):'] + [f'  - {q.get("q")}: {q.get("answer")}' for q in guesses]

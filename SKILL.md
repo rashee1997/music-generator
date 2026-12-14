@@ -332,7 +332,8 @@ exists so the agent can decide values, not so it can be quoted.
 Done: out/master.wav (Xs, -X.X LUFS, -X.X dBTP), midi/<title>_score.mid + midi/stems/ (N per-part files), stems/ (N) and stems/components/ (N ambience/biome parts, N sfx hits), out/<project>.dawproject (N tracks, schema valid), reports/ci_report.json.
 What it is: <feel, key, BPM, instruments, presets>.
 Gates: <N pass, 0 fail after K attempts>; listen: <readings>.
-Not checked: taste, real-instrument realism, fit in final video.
+- Sustained swells use `phase_align` (Rust `phase_align_blend_f32` for SFZ/hybrid layers, `spectral_bloom_f64` for procedural `synth:` expression curves) and are checked by `swell.phasing`.
+- Not checked: taste, real-instrument realism, fit in final video.
 Next: <one suggested change>.
 ```
 

@@ -240,7 +240,37 @@ def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, 
     return legacy.render_note(p, midi, dur, vel, sr, seed, pan)   # the older engine has one take and one attack
 
 
-def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, performance=None):
+def _apply_expression_bloom(y, t0, sr, dyn_level, f0_hz, tilt_db=6.0):
+    """Drive continuous harmonic tilt from an expression curve (`dyn_level`), zero multi-sample phasing."""
+    if dyn_level is None or len(y) < 16 or not tilt_db:
+        return y
+    t_ax = float(t0) + np.arange(len(y), dtype=np.float64) / float(sr)
+    try:
+        expr = np.clip(np.asarray(dyn_level(t_ax), dtype=np.float64), 0.0, 1.0)
+    except Exception:
+        expr = np.array([float(dyn_level(float(t))) for t in t_ax], dtype=np.float64)
+        expr = np.clip(expr, 0.0, 1.0)
+    if float(expr.max() - expr.min()) < 0.02:
+        return y
+    try:
+        import musicgen_dsp_rs as _rs
+        if hasattr(_rs, 'spectral_bloom_f64'):
+            if y.ndim == 2:
+                cols = [np.asarray(_rs.spectral_bloom_f64(
+                    np.ascontiguousarray(y[:, c], dtype=np.float64),
+                    np.ascontiguousarray(expr, dtype=np.float64),
+                    float(f0_hz), float(tilt_db), float(sr)), dtype=np.float32) for c in range(y.shape[1])]
+                return np.column_stack(cols)
+            return np.asarray(_rs.spectral_bloom_f64(
+                np.ascontiguousarray(y, dtype=np.float64),
+                np.ascontiguousarray(expr, dtype=np.float64),
+                float(f0_hz), float(tilt_db), float(sr)), dtype=np.float32)
+    except Exception:
+        pass
+    return y
+
+
+def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, performance=None, dyn_level=None):
     """A track stem from humanize.py events ({t, dur, p, v} in seconds/MIDI velocity).
 
     `performance` is the piece's declaration for this part (bank_performance.for_model): `round_robin.takes` variants
@@ -277,6 +307,9 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
                         pan=float(e.get('pan', pan)), take=take, variation=variation, attack=not joined,
                         glide_cents=float(e.get('gl', 0.0) or 0.0), glide_s=float(e.get('gs', GLIDE_S)),
                         damp_t60=float(dmp['release_t60_s']) if dmp and str(e.get('art', '')) in damp_arts else None)
+        if dyn_level is not None and sustain and p.get('expression_bloom', True):
+            bloom_db = float(p.get('expression_bloom_db', 6.0))
+            y = _apply_expression_bloom(y, float(e['t']), sr, dyn_level, preset.note_hz(frac), tilt_db=bloom_db)
         i0 = max(0, int(round(float(e['t']) * sr)))
         take = min(len(y), len(buf) - i0)
         if take > 0:

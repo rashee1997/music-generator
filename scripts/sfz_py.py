@@ -1165,6 +1165,59 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 if v.get('p') == p and v['reg']['trigger'] == 'attack' and v['at'] < on:
                     if choke(v, on, float(opts['same_key_release_s'])):
                         _count('same_key_released')
+        phase_align_on = (
+            bool(blk.get('phase_align', True))
+            and len(chosen) > 1
+            and (cc_driven or any(r['xfin_hivel'] > 0 or r['xfout_lovel'] < 127 for r in chosen))
+            and _RS is not None and hasattr(_RS, 'phase_align_blend_f32')
+        )
+        if phase_align_on:
+            rendered = []
+            for r in chosen:
+                y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
+                                      glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0,
+                                      bend_cents=bend_c)
+                t_axis = on + np.arange(len(y), dtype=np.float64) / sr
+                g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis))
+                g_arr = np.asarray(g, dtype=np.float64) if np.ndim(g) else np.full(len(y), float(g), dtype=np.float64)
+                if np.any(g_arr > 0):
+                    rendered.append((r, y, g_arr, at))
+            if len(rendered) > 1:
+                max_len = max(len(item[1]) for item in rendered)
+                layer_bufs = []
+                weight_rows = []
+                for _r, ry, rg, _at in rendered:
+                    if len(ry) < max_len:
+                        ry = np.pad(ry, ((0, max_len - len(ry)), (0, 0)))
+                        rg = np.pad(rg, (0, max_len - len(rg)))
+                    layer_bufs.append(np.ascontiguousarray(ry, dtype=np.float32))
+                    weight_rows.append(rg[:max_len])
+                w_mat = np.ascontiguousarray(np.vstack(weight_rows), dtype=np.float64)
+                f0_hz = 440.0 * (2.0 ** ((float(p) + bend_c / 100.0 - 69.0) / 12.0))
+                blended = _RS.phase_align_blend_f32(layer_bufs, w_mat, f0_hz, float(sr), True, True)
+                blended = _arch_gain(blended, sr, arch)
+                r0 = rendered[0][0]
+                if r0['group']:
+                    for v in list(active):
+                        if v['reg']['off_group'] == r0['group'] and v['end'] > on:
+                            cut = int(max(0, (on - v['at']) * sr))
+                            if cut < len(v['y']):
+                                k = min(len(v['y']) - cut, max(2, int(0.006 * sr)))
+                                v['y'] = v['y'][:cut + k].copy()
+                                v['y'][cut:] *= np.linspace(1.0, 0.0, k, dtype=np.float32)[:, None]
+                                v['end'] = on
+                                place(v)
+                            active.remove(v)
+                active.append({'y': blended, 'at': rendered[0][3], 'reg': r0, 'end': off + tail, 'p': p})
+                chosen = []
+            elif len(rendered) == 1:
+                r0, y0, g0, at0 = rendered[0]
+                y0 = y0 * g0.astype(np.float32)[:, None]
+                y0 = _arch_gain(y0, sr, arch)
+                active.append({'y': y0, 'at': at0, 'reg': r0, 'end': off + tail, 'p': p})
+                chosen = []
+            else:
+                chosen = []
         for r in chosen:
             y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
                                   glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0, bend_cents=bend_c)

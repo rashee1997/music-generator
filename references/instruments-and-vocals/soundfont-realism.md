@@ -99,6 +99,10 @@ stays clean. A stem with no dynamic range is returned unchanged. Do not put it o
 Facts: `knowledgebase/sound-design/theatrical-realism.md` section 1. It cannot add the missing fortissimo sample;
 say so in the report.
 
+For layered SFZ and hybrid swells, enable `phase_align` so `sfz_py` and Rust `phase_align_blend_f32` align note
+onsets and periodic cycles with correlation-aware crossfades (checked by `swell.phasing`). Procedural `synth:`
+instruments drive harmonic tilt continuously from the expression curve (`expression_bloom`) with zero phasing.
+
 ## 3. Layering and articulation
 
 - A sustained part gets a short attack under it: `timpani` or `pizzicato` under `strings`, a staccato `horn` under a
