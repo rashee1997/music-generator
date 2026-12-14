@@ -12,7 +12,8 @@ The headphone route is only as personal as its head data. The engine could alrea
 the machine or described what each one does to a mix, so "use my own HRTFs" meant knowing the file name and
 trusting it.
 
-    python scripts/headsets.py list                          # the bundled set and every project's presets/hrtf/
+    python scripts/headsets.py list                          # the default, FABIAN and every project / skill set
+    python scripts/headsets.py measure                       # the default set: SADIE II H11 when installed
     python scripts/headsets.py measure fabian                # centre balance, ITD/ILD, diffuse tilt
     python scripts/headsets.py measure my_ears --json        # the same as data
 
@@ -42,7 +43,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-BUNDLED = ('fabian', 'default', 'bundled')
+BUNDLED = ('fabian', 'bundled')          # always the FABIAN dummy head
+DEFAULT = 'default'                      # what a preset that names no set gets: sadie_h11, else FABIAN
 
 
 def _project_sets():
@@ -68,10 +70,13 @@ def _skill_sets():
 
 
 def sets():
-    """{name: path or None} with the bundled set under its own names, each project's sets, then the skill store's."""
+    """{name: path or None} with the bundled set under its own names, the default (the primary SADIE II H11 set when it
+    is installed, else the bundled one), each project's sets, then the skill store's."""
+    from spatial_hrtf import head_sets
     out = {name: None for name in BUNDLED}
     out.update(_skill_sets())
     out.update(_project_sets())
+    out[DEFAULT] = out.get(head_sets.PRIMARY)
     return out
 
 
@@ -123,7 +128,7 @@ def _at(hrirs, azimuth_deg, elevation_deg=0.0, tol=6.0):
     return i
 
 
-def measure(name='fabian', with_decoder=False):
+def measure(name=DEFAULT, with_decoder=False):
     """The numbers `list` and `measure` print for one set. `with_decoder` also builds the order-5 decoder."""
     from spatial_hrtf import binaural, io
     path = resolve(name)
@@ -165,11 +170,15 @@ def measure(name='fabian', with_decoder=False):
         out['symmetrised_centre_db'] = None
         out['symmetrise_error'] = str(exc)
     if with_decoder:
+        prev = dict(binaural._dataset)
         try:
+            binaural.set_dataset(path, name)          # the decoder of this set, not of whichever set was last chosen
             dec = binaural.magls(5)
             out['decoder_order5'] = list(np.shape(dec))
         except Exception as exc:
             out['decoder_order5'] = f'not built ({exc})'
+        finally:
+            binaural._dataset.update(prev)
     return out
 
 
@@ -178,16 +187,22 @@ def main(argv=None):
     sub = ap.add_subparsers(dest='cmd')
     sub.add_parser('list', help='every head set on this machine')
     m = sub.add_parser('measure', help='describe one set')
-    m.add_argument('name', nargs='?', default='fabian')
+    m.add_argument('name', nargs='?', default=DEFAULT)
     m.add_argument('--json', action='store_true', help='print the measurements as JSON')
     m.add_argument('--decoder', action='store_true', help='also build (or load) the order-5 decoder and report it')
     args = ap.parse_args(argv)
     if args.cmd in (None, 'list'):
+        from spatial_hrtf import head_sets
         known = sets()
         for name in sorted(known):
-            path = known[name] or '(bundled, scripts/spatial_hrtf/data/HRIRs)'
+            path = known[name] or '(bundled FABIAN, scripts/spatial_hrtf/data/HRIRs)'
             print(f'{name:24s} {path}')
-        print('\npick one with "immersive.hrtf.dataset": "<name>" in the piece\'s mix preset '
+        if known.get(head_sets.PRIMARY):
+            print(f'\nthe default is {head_sets.PRIMARY} (SADIE II {head_sets.PRIMARY_SUBJECT}), the primary set.')
+        else:
+            print(f'\nthe primary set {head_sets.PRIMARY} (SADIE II {head_sets.PRIMARY_SUBJECT}) is not installed, so the '
+                  f'default is FABIAN; fetch it with `{head_sets.FETCH_PRIMARY}`.')
+        print('pick another with "immersive.hrtf.dataset": "<name>" in the piece\'s mix preset '
               '(a bare name resolves to <project>/presets/hrtf/<name>.sofa|.mat, then <skill>/libs/hrtf/; '
               'fetch a measured-human set with `python scripts/hrtf_libs.py get <subject>`).')
         return 0

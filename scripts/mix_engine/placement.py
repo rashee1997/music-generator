@@ -55,56 +55,57 @@ def _binaural_route(want, imm):
     (stop and name the fetch command). A track may still ask for `"binaural": "analytic"` explicitly; that is a
     choice the author wrote, not a fallback.
     """
-    from spatial_hrtf import binaural as _hrtf
+    from spatial_hrtf import binaural as _hrtf, head_sets
     if str(want).lower() == 'analytic':
         return 'analytic'
     hf = (imm or {}).get('hrtf') or {}
     fallback = str(hf.get('fallback') or 'analytic')
-    key = (bool(_hrtf.available()), fallback, str(hf.get('dataset') or ''))
+    _use_head_set(imm)                    # the set this piece renders with decides whether its data is on disk
+    key = (bool(_hrtf.available()), fallback, str(hf.get('dataset') or ''), _hrtf._dataset['path'])
     route = _ROUTE_CACHE.get(key)
     if route is None:
         route = 'hrtf' if key[0] else ('refuse' if fallback == 'refuse' else 'analytic')
         if route == 'analytic':
             print('  [spatial] the measured head data is missing: this piece renders every part with spatial.py. '
-                  'Run `python -m spatial_hrtf.data` from scripts/ for the measured set, or set '
-                  'immersive.hrtf.fallback to "refuse" so the render stops instead.')
+                  f'Run `{head_sets.FETCH_PRIMARY}` for the primary SADIE II H11 set (or `python -m spatial_hrtf.data` '
+                  'from scripts/ for the FABIAN fallback), or set immersive.hrtf.fallback to "refuse" so the render '
+                  'stops instead.')
         _ROUTE_CACHE[key] = route
     return route
 
 
+_HEAD_NOTES = set()
+
+
 def _use_head_set(imm):
-    """The head set is a preset value: a listener's own set when the piece names one, the bundled one otherwise."""
-    from spatial_hrtf import binaural as _hrtf
+    """The head set is a preset value: the set the piece names, else the primary SADIE II H11 set, else FABIAN.
+
+    A named set that cannot be loaded falls back to the primary set (then FABIAN) with a printed line; a piece that
+    names no set and finds no primary set on the machine says so once and renders with FABIAN.
+    """
+    from spatial_hrtf import binaural as _hrtf, head_sets
     want_set = str(((imm or {}).get('hrtf') or {}).get('dataset') or '')
     try:
-        _hrtf.set_dataset(_head_set(want_set))
+        path, name, note = head_sets.explain(want_set)
     except Exception as e:
-        print(f'  [spatial] head set "{want_set}" could not be used ({e}); using the bundled set')
-        _hrtf.set_dataset(None)
+        print(f'  [spatial] head set "{want_set}" could not be used ({e}); using the default set')
+        path, name, note = head_sets.explain('')
+    if note and note not in _HEAD_NOTES:
+        _HEAD_NOTES.add(note)
+        print(f'  [spatial] {note}')
+    _hrtf.set_dataset(path, name)
 
 
 def _head_set(name):
-    """Resolve a mix preset's `immersive.hrtf.dataset` to a file path (None = the bundled set). A bare name looks in
-    every project's presets/hrtf/ for <name>.sofa or <name>.mat, then in the skill's shared store
-    <skill>/libs/hrtf/ (scripts/hrtf_libs.py downloads measured-human sets there on demand; the folder is
-    gitignored, so no dataset binary is committed and no project folder is needed); a path is used as given."""
-    if not name or name.lower() in ('fabian', 'default', 'bundled'):
-        return None
-    if os.path.exists(name):
-        return name
-    for root in presets.PROJECT_ROOTS:
-        for ext in ('.sofa', '.mat'):
-            p = os.path.join(os.path.dirname(root), 'presets', 'hrtf', name + ext)
-            if os.path.exists(p):
-                return p
-    skill_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    for ext in ('.sofa', '.mat'):
-        p = os.path.join(skill_root, 'libs', 'hrtf', name + ext)
-        if os.path.exists(p):
-            return p
-    raise FileNotFoundError(f'no presets/hrtf/{name}.sofa or .mat in any project and no libs/hrtf/{name}.sofa '
-                            f'in the skill; put the listener\'s set in a project presets/hrtf/, fetch one with '
-                            f'`python scripts/hrtf_libs.py get <subject>`, or give a path')
+    """Resolve a mix preset's `immersive.hrtf.dataset` to a file path (None = the bundled FABIAN set).
+
+    Empty or "default" is the primary set, SADIE II subject H11 (`sadie_h11`), when it is on the machine, and FABIAN
+    when it is not; "fabian" / "bundled" pins FABIAN. A bare name looks in every project's presets/hrtf/ for
+    <name>.sofa or <name>.mat, then in the skill's shared store <skill>/libs/hrtf/ (scripts/hrtf_libs.py downloads
+    measured-human sets there on demand; the folder is gitignored, so no dataset binary is committed); a path is used
+    as given. The rules live in spatial_hrtf.head_sets so the gate, headsets.py and this agree."""
+    from spatial_hrtf import head_sets
+    return head_sets.resolve(name)[0]
 
 
 def default_spec(tr):
@@ -260,8 +261,9 @@ def _place(name, x, spec, mx, sr):
         route = _binaural_route(route if route not in (None, True) else 'hrtf', imm)
         if route == 'refuse':
             raise ValueError('binaural: the measured head data is missing and immersive.hrtf.fallback is "refuse". '
-                             'Run `python -m spatial_hrtf.data` from scripts/ (about 150 MB once), or set the '
-                             'fallback to "analytic" to render every part with spatial.py instead.')
+                             'Run `python scripts/hrtf_libs.py get h11` (the primary SADIE II H11 set, about 10 MB) or '
+                             '`python -m spatial_hrtf.data` from scripts/ (the FABIAN fallback, about 150 MB once), or '
+                             'set the fallback to "analytic" to render every part with spatial.py instead.')
         hrtf_ok = route == 'hrtf'
     if hrtf_ok:
         _use_head_set(imm)

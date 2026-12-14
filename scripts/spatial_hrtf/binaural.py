@@ -11,7 +11,8 @@ anticlockwise and the angle from straight up, hence the sign flip in gains().
 
 Six things this layer owns, each switched by a preset key (nothing is decided here):
 
-  * the head data (`set_dataset`): the bundled FABIAN set, or a listener's own .mat / .sofa set.
+  * the head data (`set_dataset`): the primary SADIE II H11 set, a listener's own .mat / .sofa set, or the bundled
+    FABIAN set (head_sets.py says which a preset name means; the mixer chooses through placement._use_head_set).
   * the near field (`near_field`): below one metre the ears are different distances from the source, so the level
     difference grows. A 1/r per ear about the same reference, plus a low-frequency emphasis, which is the part of the
     proximal cue that carries distance.
@@ -75,15 +76,17 @@ _dataset = {'path': None, 'name': 'fabian'}
 
 
 def available():
-    """True when the head data is on disk (python -m spatial_hrtf.data fetches the bundled set)."""
+    """True when the selected head data is on disk (hrtf_libs.py get h11 fetches the primary set, python -m
+    spatial_hrtf.data the bundled FABIAN one)."""
     if _dataset['path']:
         return os.path.exists(_dataset['path'])
     return data.ready(SR)
 
 
 def set_dataset(path=None, name=None):
-    """Choose the measured head set. `path` is a listener's own .mat (hrir_l/hrir_r/azi/zen) or .sofa file, resolved
-    against the project or the skill; None goes back to the bundled FABIAN set. Returns the name in use.
+    """Choose the measured head set. `path` is a .mat (hrir_l/hrir_r/azi/zen) or .sofa file - the primary SADIE II
+    H11 set or a listener's own, resolved by head_sets.resolve; None goes back to the bundled FABIAN set. Returns the
+    name in use. A mix never relies on this module's own starting value: placement._use_head_set picks the set.
 
     A listener's own set is the single largest step towards externalisation: the cues that make a headphone mix sit
     outside the head are individual, and a general set fits nobody exactly. This function only selects the data; the
@@ -99,10 +102,14 @@ def dataset_name():
 
 
 def _load_hrirs(sr=SR):
-    """The measured set at the render rate. A file at another rate is resampled, not rejected."""
+    """The measured set at the render rate. A set kept at several rates (SADIE II: 44.1, 48 and 96 kHz, stored by
+    hrtf_libs.py as <name>.sofa and rates/<name>_<rate>.sofa) is read at the rate asked for; a file at another rate
+    is resampled, not rejected."""
+    from . import head_sets
     p = _dataset['path']
     if not p:
         return io.load_hrirs(sr)
+    p = head_sets.rate_file(p, sr) or p
     h = io.load_sofa_hrirs(p) if p.lower().endswith('.sofa') else io.load_hrirs(sr, p)
     if int(h.fs) == sr:
         return h

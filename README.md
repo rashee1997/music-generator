@@ -145,7 +145,8 @@ Citations are as the code and its docs state them; page numbers were not re-chec
 ## Credits & Attributions
 
 * **Spatial audio:** `scripts/spatial_hrtf/` includes a modified copy of [spaudiopy](https://github.com/chris-hld/spaudiopy) by Chris Hold (MIT License).
-* **HRTF data:** the **FABIAN HRTF Database** from TU Berlin ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [DOI: 10.14279/depositonce-5718.5](https://doi.org/10.14279/depositonce-5718.5)), fetched via `setup_project.py`.
+* **HRTF data (primary):** subject H11 of the **SADIE II Database**, University of York ([Apache License 2.0](https://zenodo.org/records/12092466), Armstrong, Thresh, Murphy and Kearney, [DOI: 10.3390/app8112029](https://doi.org/10.3390/app8112029)), fetched on demand into the gitignored `libs/hrtf/` by `scripts/hrtf_libs.py get h11` (`setup_project.py` runs it).
+* **HRTF data (fallback):** the **FABIAN HRTF Database** from TU Berlin ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [DOI: 10.14279/depositonce-5718.5](https://doi.org/10.14279/depositonce-5718.5)), fetched via `setup_project.py` and used when the SADIE II H11 set is not installed or a piece names `"fabian"`.
 * **Synthesis:** [tinysoundfont](https://github.com/schellingb/tinysoundfont) by Bernhard Schelling (MIT License) with the [GeneralUser GS SoundFont](https://schristiancollins.com/generaluser.php) by S. Christian Collins.
 * **Concert hall:** the [Detmold SRIR database](https://zenodo.org/records/4116247) (Detmold University of Music, CC BY 4.0), Konzerthaus seat 163, decoded to stereo as described in `projects/antigravity_theme_after/presets/spaces/ir/README.md`.
 

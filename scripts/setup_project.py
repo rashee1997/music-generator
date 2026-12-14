@@ -25,7 +25,8 @@ What it does, in order:
   3. installs tinysoundfont with --no-deps (see requirements.txt for why)
   4. with --ears: installs torch (CPU build), then requirements-ears.txt, then downloads earshot's models
   5. runs the SoundFont download and a render smoke test inside the environment
-  6. downloads the measured head data for "binaural": "hrtf" (scripts/spatial_hrtf, about 150 MB once; failure is not fatal)
+  6. downloads the measured head data for "binaural": "hrtf": the FABIAN fallback (scripts/spatial_hrtf, about 150 MB once)
+     and the primary SADIE II H11 set (libs/hrtf, about 10 MB); failure is not fatal
 
 Only the standard library is used, so this runs before anything else is installed. Needs Python 3.10 or newer.
 Install uv for faster installs: pip install uv   (or see https://docs.astral.sh/uv/)
@@ -127,8 +128,10 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
             'Measure a set before trusting it: `python scripts/headsets.py measure <name>` reports its centre\n'
             'balance, the ITD/ILD at 60 deg and its diffuse tilt, and `python scripts/headsets.py list` shows what\n'
             'is on this machine. The set a render used is recorded in the delivery report.\n'
-            'Without a set of your own the bundled FABIAN set is used (a dummy head: its centre sits 1.6 dB\n'
-            'off-axis, which is why `immersive.hrtf.symmetrise` exists).\n', encoding='utf-8')
+            'Without a set of your own the primary set is used: SADIE II subject H11, a measured human head\n'
+            '(University of York, Apache License 2.0), fetched once with `python scripts/hrtf_libs.py get h11`.\n'
+            'When it is not installed, the bundled FABIAN dummy head is used (its centre sits 1.6 dB off-axis,\n'
+            'which is why `immersive.hrtf.symmetrise` exists); `"dataset": "fabian"` pins FABIAN.\n', encoding='utf-8')
 
     # The fx plan is mandatory (CHECKLIST.md 4.9g, AGENTS.md section 1). The presets/fx/ folder holds the project-authored
     # chains the plan names; a shipped chain in references/data/presets/fx/ is a starting point to copy, rename, retime and
@@ -845,6 +848,13 @@ def main():
     r = subprocess.run([str(venv_python(venv)), '-m', 'spatial_hrtf.data'], cwd=SKILL / 'scripts')
     if r.returncode != 0:
         print('  head data not downloaded (offline?). Run later:  python -m spatial_hrtf.data   (from scripts/). Until then "hrtf" falls back to spatial.py.')
+    # the primary head set: SADIE II subject H11, a measured human head (about 10 MB once, kept in <skill>/libs/hrtf,
+    # gitignored). Not fatal: without it a piece that names no set renders with the FABIAN set above.
+    print('\n[+] primary head set for binaural rendering (SADIE II H11, University of York, Apache License 2.0)', flush=True)
+    r = subprocess.run([str(venv_python(venv)), str(SKILL / 'scripts' / 'hrtf_libs.py'), 'get', 'h11'], cwd=SKILL)
+    if r.returncode != 0:
+        print('  SADIE II H11 not downloaded (offline?). Run later:  python scripts/hrtf_libs.py get h11. '
+              'Until then binaural renders use the FABIAN set.')
 
     activate = (r'.venv\Scripts\activate' if os.name == 'nt' else 'source .venv/bin/activate')
     print('\nSetup finished.')
