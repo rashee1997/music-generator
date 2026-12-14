@@ -299,13 +299,14 @@ class MusicPipeline:
     # -----------------------------------------------------------------------------------------
     # Stage 4: Multi-Engine Stem Rendering
     # -----------------------------------------------------------------------------------------
-    def stage4_render_stems(self, score, stems_dir=None, stems_full=False, tracks=None):
+    def stage4_render_stems(self, score, stems_dir=None, stems_full=False, tracks=None, sr=None):
         """Stage 4: Render stems using SoundFont, vocals, and environment engines."""
         self.log(4, "Multi-Engine Stem Rendering")
         sb.ensure_soundfont()
-        stems, tm = rn.build_stems(score, verbose=self.verbose, tracks=tracks)
+        sr = int(sr or rn.resolve_sample_rate(score, project_dir=getattr(self, '_project_dir', None)))
+        stems, tm = rn.build_stems(score, verbose=self.verbose, tracks=tracks, sr=sr)
         if stems_dir:
-            man = write_stems(stems, stems_dir, full=stems_full, merge=(tracks is not None))
+            man = write_stems(stems, stems_dir, full=stems_full, sr=sr, merge=(tracks is not None))
             import env_parts
             comp = env_parts.write_components(stems_dir, full=stems_full)
             if self.verbose:
@@ -340,7 +341,23 @@ class MusicPipeline:
             except Exception as exc:
                 print(f"  [WARN] mixing diagnostics did not run for {name} ({exc})")
         else:
-            mixer.mix_and_master(score, stems, out_wav, diagnose=True)
+            sr = rn.resolve_sample_rate(score, project_dir=getattr(self, '_project_dir', None))
+            mixer.mix_and_master(score, stems, out_wav, sr=sr, diagnose=True)
+            delivered = mixer.STATE.get('delivered_stems')
+            if delivered:
+                import bwf
+                deliv_dir = os.path.join(os.path.dirname(os.path.abspath(out_wav)), 'stems_bwf')
+                os.makedirs(deliv_dir, exist_ok=True)
+                deliv_cfg = (score.get('delivery') or {}) if isinstance(score.get('delivery'), dict) else {}
+                time_ref = int(deliv_cfg.get('time_reference', 0) or 0)
+                if not time_ref and deliv_cfg.get('timecode'):
+                    time_ref = bwf.timecode_to_samples(deliv_cfg['timecode'], float(deliv_cfg.get('fps', 25.0)), sr)
+                for sname, sy in delivered.items():
+                    bwf.write_bwf(os.path.join(deliv_dir, f'{sname}.wav'), sy, sr=sr, bit_depth=24,
+                                  time_reference=time_ref, description=f'{score.get("title") or "cue"}:{sname}')
+                mixer.STATE['delivered_stems_dir'] = deliv_dir
+                if self.verbose:
+                    print(f"  Exported {len(delivered)} un-ducked 48k/24-bit BWF music stem(s) to: {deliv_dir}/")
         try:                           # the music's dip under a recorded voice, for the mixer's live preview
             from voice_engine import mixing as voice_mixing
             voice_mixing.write_preview(mixer.STATE, os.path.dirname(os.path.abspath(out_wav)))

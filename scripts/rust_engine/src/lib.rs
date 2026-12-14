@@ -97,6 +97,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(mixcheck::block_peak_f64, m)?)?;
     m.add_function(wrap_pyfunction!(mixcheck::interp_centres_f64, m)?)?;
     m.add_function(wrap_pyfunction!(mixcheck::masked_attacks_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(mixcheck::stem_sum_residual_f64, m)?)?;
     m.add_function(wrap_pyfunction!(voice::voice_subtract_gain_f64, m)?)?;
     m.add_function(wrap_pyfunction!(voice::voice_late_gain_f64, m)?)?;
     procedural::register(m)?;

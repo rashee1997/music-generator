@@ -111,7 +111,9 @@ python video-mixer/deliver/reel.py films/glaciers --reel 1 --mux
 ```
 
 Read [`references/scoring/video-scoring.md`](references/scoring/video-scoring.md) before the first cue: it holds
-the three timescales, the five `film/*` presets, the hit classes and the twelve `video.*` gate rows. Picture rows
+the three timescales, the five `film/*` presets, the hit classes and the twelve `video.*` gate rows. Film cues
+default to 48 kHz / 24-bit BWF (with `bext` timecode) and export un-ducked dialogue-safe music stems (`stems_bwf/`,
+checked by `delivery.stem_sum` and `delivery.speech_band` in the 1-4 kHz range). Picture rows
 are certified inside the same `pipeline.py` run as the music rows, so one cue gets one verdict. Never attach rows
 to a report that has already been certified.
 

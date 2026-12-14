@@ -87,6 +87,16 @@
         "credits": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 500}, "maxItems": 50, "title": "Extra credit lines",
                     "description": "Your own credit lines. Lines for the head data and sample libraries a render used are added by the engine."}
       }
+    },
+    "delivery": {
+      "type": "object", "title": "Delivery format", "additionalProperties": false,
+      "description": "Audio delivery format and stem options (film cues default to 48 kHz / 24-bit BWF with un-ducked dialogue-safe stems).",
+      "properties": {
+        "sample_rate": {"type": "integer", "enum": [44100, 48000], "title": "Sample rate (Hz)"},
+        "bit_depth": {"type": "integer", "enum": [16, 24, 32], "title": "Bit depth"},
+        "bwf_timecode": {"type": "boolean", "title": "Embed BWF timecode (bext chunk)"},
+        "dialogue_safe_stems": {"type": "boolean", "title": "Deliver un-ducked 1-4 kHz dialogue-safe music stems"}
+      }
     }
   }
 }

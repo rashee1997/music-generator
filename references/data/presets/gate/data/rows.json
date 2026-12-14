@@ -1243,6 +1243,30 @@
     }
    }
   },
+  "delivery.stem_sum": {
+   "meaning": "delivered un-ducked music stems sum back to the un-ducked music mix",
+   "why": "film stem delivery requires that summing the un-ducked stems reproduces the un-ducked music mix without missing buses or level drift",
+   "params": {
+    "max_residual_db": {
+     "default": -60.0,
+     "low": -100.0,
+     "high": -30.0,
+     "source": "starting value: 24-bit PCM quantization and float32 sum tolerance"
+    }
+   }
+  },
+  "delivery.speech_band": {
+   "meaning": "1-4 kHz speech-band energy in the un-ducked music mix stays under its dialogue-safe target",
+   "why": "dialogue-safe music stems control the 1-4 kHz consonant band in the music itself rather than relying on broadband ducking",
+   "params": {
+    "max_rel_db": {
+     "default": -4.0,
+     "low": -18.0,
+     "high": 0.0,
+     "source": "starting value: 1-4 kHz band energy relative to full-band RMS in un-ducked music"
+    }
+   }
+  },
   "tempo.bpm": {
    "meaning": "score tempo inside the range the direction sheet promises"
   },

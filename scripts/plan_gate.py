@@ -361,6 +361,13 @@ def readable(doc):
         except Exception:
             lic = None
         lines.append(f'Output licence: {lic["short"]}: {lic["plain"]}' if lic else f'Output licence: {plan["output_license"]}')
+    if plan.get('delivery_spec'):
+        ds = str(plan['delivery_spec'])
+        ds_plain = {
+            '48k_24bit_bwf': '48 kHz / 24-bit BWF with timecode and un-ducked dialogue-safe music stems',
+            '44k_16bit': '44.1 kHz / 16-bit stereo WAV',
+        }.get(ds, ds)
+        lines.append(f'Delivery format: {ds_plain}')
     guesses = [q for q in (doc or {}).get('questions') or [] if isinstance(q, dict) and q.get('from') == 'assumed']
     if guesses:
         lines += ['', 'I guessed these (say if any is wrong):'] + [f'  - {q.get("q")}: {q.get("answer")}' for q in guesses]
