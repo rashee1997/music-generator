@@ -5,7 +5,7 @@
   "engine": "instrument/2",
   "range": [
     29,
-    81
+    89
   ],
   "sustain": false,
   "velocity": {
@@ -71,12 +71,12 @@
         "kind": "single"
       },
       "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
       }
     }
   ],
   "family": "plucked",
-  "notes": "A quill or plastic plectrum on a jack plucks the string as the key is depressed; very short contact (starting value 0.6 ms). Two or three unison strings per note on a long thin soundboard. Range held to MIDI 81: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13). Values are starting values, not measurements of one instrument.",
+  "notes": "A quill or plastic plectrum on a jack plucks the string as the key is depressed; very short contact (starting value 0.6 ms). Two or three unison strings per note on a long thin soundboard.  Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",

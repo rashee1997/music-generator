@@ -222,7 +222,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "waveguide_required",
     "recommended_backend": "synth:sitar",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -256,7 +256,10 @@
          "stiffness": -0.12,
          "pitch_droop_cents": 0.0,
          "roll_min_ms": 0.25,
-         "roll_max_ms": 0.85
+         "roll_max_ms": 0.85,
+         "contact": 0.12,
+         "contact_offset": 0.1,
+         "contact_at_hz": 440.0
         }
        ],
        "events": {
@@ -294,7 +297,7 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       },
       {
@@ -325,12 +328,11 @@
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "The jawari bridge makes the string graze a curved bridge, a nonlinear unilateral contact that adds a spectral buzz and lengthens the note; a linear waveguide has no contact nonlinearity.",
-    "missing_primitive": "jawari"
+    "missing_physics_notes": "The jawari is a unilateral bridge contact in the string loop: while the string presses into the curved bridge it is a shorter string, so every period is a little different and energy moves into the upper partials (the displacement-dependent length of Siddiq 2012). Contact depth and threshold are starting values, not a measured bridge."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -555,7 +557,7 @@
      "engine": "instrument/2",
      "range": [
       40,
-      83
+      84
      ],
      "sustain": false,
      "velocity": {
@@ -619,16 +621,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 83,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 83: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -1125,7 +1127,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "waveguide_required",
     "recommended_backend": "synth:tanpura",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -1157,7 +1159,10 @@
          "strike_ratio": 0.1,
          "strike_jitter": 0.06,
          "stiffness": -0.05,
-         "pitch_droop_cents": 0.0
+         "pitch_droop_cents": 0.0,
+         "contact": 0.12,
+         "contact_offset": 0.1,
+         "contact_at_hz": 440.0
         }
        ],
        "events": {
@@ -1195,17 +1200,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "The jivari bridge thread changes the bridge contact over each cycle and makes the partials bloom; that nonlinear bridge contact is not in the waveguide loop.",
-    "missing_primitive": "jawari"
+    "missing_physics_notes": "The jivari thread sets where the string grazes the bridge: modelled as a unilateral contact that shortens the loop while the string presses into the bridge, moving energy into the upper partials as the note rings (Siddiq 2012). Contact depth and threshold are starting values, not a measured bridge."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -1400,13 +1404,13 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:shehnai",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
       58,
-      89
+      91
      ],
      "sustain": true,
      "velocity": {
@@ -1416,25 +1420,27 @@
       {
        "name": "reed",
        "excite": {
-        "kind": "periodic",
-        "f0": "note",
-        "harmonics": 20,
+        "kind": "blow",
+        "pressure": 0.64,
+        "attack": 0.03,
         "noise_mix": 0.04,
-        "attack": 0.02
+        "vel_pressure": 0.05
        },
        "resonators": [
         {
-         "kind": "modal",
-         "law": "tube_closed",
+         "kind": "reed_bore",
          "f1": "note",
-         "n": 8,
-         "t60": 0.15,
-         "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "bore": "conical",
+         "position": 0.1
         },
         {
          "kind": "formant",
          "formants": [
+          [
+           600,
+           900,
+           0.9
+          ],
           [
            1500,
            400,
@@ -1456,9 +1462,6 @@
         "cents": 6,
         "delay_s": 0.35,
         "ease_s": 0.4
-       },
-       "velocity": {
-        "brightness": 0.5
        }
       },
       {
@@ -1487,17 +1490,16 @@
         "kind": "continuous"
        },
        "velocity": {
-        "soft_gain_db": 10.0
+        "soft_gain_db": 4.0
        }
       }
      ]
     },
-    "approximation": true,
-    "recipe_range_limited_to_midi": 89,
+    "approximation": false,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "wind",
-    "missing_physics_notes": "A double reed couples reed flow and bore pressure (Helmholtz-like nonlinear oscillation); the periodic exciter plus formants only approximates it. The recipe covers MIDI 58-89 of the instrument's 58-91.",
-    "missing_primitive": "double_reed"
+    "missing_physics_notes": "The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -1546,7 +1548,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:nadaswaram",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -1562,25 +1564,27 @@
       {
        "name": "reed",
        "excite": {
-        "kind": "periodic",
-        "f0": "note",
-        "harmonics": 20,
+        "kind": "blow",
+        "pressure": 0.64,
+        "attack": 0.03,
         "noise_mix": 0.04,
-        "attack": 0.02
+        "vel_pressure": 0.05
        },
        "resonators": [
         {
-         "kind": "modal",
-         "law": "tube_closed",
+         "kind": "reed_bore",
          "f1": "note",
-         "n": 8,
-         "t60": 0.15,
-         "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "bore": "conical",
+         "position": 0.1
         },
         {
          "kind": "formant",
          "formants": [
+          [
+           600,
+           900,
+           0.9
+          ],
           [
            1500,
            400,
@@ -1602,9 +1606,6 @@
         "cents": 6,
         "delay_s": 0.35,
         "ease_s": 0.4
-       },
-       "velocity": {
-        "brightness": 0.5
        }
       },
       {
@@ -1633,17 +1634,16 @@
         "kind": "continuous"
        },
        "velocity": {
-        "soft_gain_db": 10.0
+        "soft_gain_db": 4.0
        }
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "wind",
-    "missing_physics_notes": "Double-reed pressure-flow bore coupling is approximated, not simulated.",
-    "missing_primitive": "double_reed"
+    "missing_physics_notes": "The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -2669,7 +2669,7 @@
      "engine": "instrument/2",
      "range": [
       45,
-      83
+      88
      ],
      "sustain": false,
      "velocity": {
@@ -2735,16 +2735,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 83,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 83: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -3096,12 +3096,12 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:duduk",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
-      50,
+      48,
       79
      ],
      "sustain": true,
@@ -3112,25 +3112,26 @@
       {
        "name": "reed",
        "excite": {
-        "kind": "periodic",
-        "f0": "note",
-        "harmonics": 20,
+        "kind": "blow",
+        "pressure": 0.68,
+        "attack": 0.03,
         "noise_mix": 0.04,
-        "attack": 0.02
+        "vel_pressure": 0.05
        },
        "resonators": [
         {
-         "kind": "modal",
-         "law": "tube_closed",
+         "kind": "reed_bore",
          "f1": "note",
-         "n": 8,
-         "t60": 0.15,
-         "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "bore": "cylindrical"
         },
         {
          "kind": "formant",
          "formants": [
+          [
+           600,
+           900,
+           0.9
+          ],
           [
            1500,
            400,
@@ -3152,9 +3153,6 @@
         "cents": 6,
         "delay_s": 0.35,
         "ease_s": 0.4
-       },
-       "velocity": {
-        "brightness": 0.5
        }
       },
       {
@@ -3183,17 +3181,16 @@
         "kind": "continuous"
        },
        "velocity": {
-        "soft_gain_db": 10.0
+        "soft_gain_db": 4.0
        }
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "wind",
-    "missing_physics_notes": "Reed-bore coupling is approximated with a periodic exciter and formants. The recipe covers MIDI 50-79 of the instrument's 48-79.",
-    "missing_primitive": "double_reed"
+    "missing_physics_notes": "The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a cylindrical bore (odd harmonics strongest), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -3389,7 +3386,7 @@
      "engine": "instrument/2",
      "range": [
       40,
-      81
+      84
      ],
      "sustain": false,
      "velocity": {
@@ -3455,16 +3452,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 81,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 81: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -4118,7 +4115,7 @@
      "engine": "instrument/2",
      "range": [
       38,
-      83
+      86
      ],
      "sustain": false,
      "velocity": {
@@ -4182,16 +4179,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 83,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 83: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -4390,7 +4387,7 @@
      "engine": "instrument/2",
      "range": [
       45,
-      84
+      91
      ],
      "sustain": false,
      "velocity": {
@@ -4454,16 +4451,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 84,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -4811,7 +4808,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:suona",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -4827,25 +4824,27 @@
       {
        "name": "reed",
        "excite": {
-        "kind": "periodic",
-        "f0": "note",
-        "harmonics": 20,
+        "kind": "blow",
+        "pressure": 0.64,
+        "attack": 0.03,
         "noise_mix": 0.04,
-        "attack": 0.02
+        "vel_pressure": 0.05
        },
        "resonators": [
         {
-         "kind": "modal",
-         "law": "tube_closed",
+         "kind": "reed_bore",
          "f1": "note",
-         "n": 8,
-         "t60": 0.15,
-         "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "bore": "conical",
+         "position": 0.1
         },
         {
          "kind": "formant",
          "formants": [
+          [
+           600,
+           900,
+           0.9
+          ],
           [
            1500,
            400,
@@ -4867,9 +4866,6 @@
         "cents": 6,
         "delay_s": 0.35,
         "ease_s": 0.4
-       },
-       "velocity": {
-        "brightness": 0.5
        }
       },
       {
@@ -4898,17 +4894,16 @@
         "kind": "continuous"
        },
        "velocity": {
-        "soft_gain_db": 10.0
+        "soft_gain_db": 4.0
        }
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "wind",
-    "missing_physics_notes": "The double-reed bore coupling is approximated, not simulated.",
-    "missing_primitive": "double_reed"
+    "missing_physics_notes": "The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -4970,7 +4965,7 @@
      "engine": "instrument/2",
      "range": [
       43,
-      84
+      91
      ],
      "sustain": false,
      "velocity": {
@@ -5034,16 +5029,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 84,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -5099,7 +5094,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "waveguide_required",
     "recommended_backend": "synth:shamisen",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -5131,7 +5126,10 @@
          "strike_ratio": 0.1,
          "strike_jitter": 0.06,
          "stiffness": -0.12,
-         "pitch_droop_cents": 0.0
+         "pitch_droop_cents": 0.0,
+         "contact": 0.1,
+         "contact_offset": 0.1,
+         "contact_at_hz": 440.0
         }
        ],
        "events": {
@@ -5169,17 +5167,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "The sawari lowers the first nut so the string buzzes against the neck: a unilateral contact, not in the linear waveguide loop. The sawari is a unilateral-constraint contact (Taguti 2008) that strengthens and prolongs partials from about the 6th to the 20th (Taguti and Tohnai 2001); not in the linear loop.",
-    "missing_primitive": "jawari"
+    "missing_physics_notes": "The sawari is a unilateral contact against the neck (Taguti 2008) that strengthens partials from about the 6th to the 20th (Taguti and Tohnai 2001): modelled as a contact that shortens the string loop while the string presses into it. Contact depth and threshold are starting values, not a measured bridge."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -5668,7 +5665,7 @@
      "engine": "instrument/2",
      "range": [
       40,
-      84
+      91
      ],
      "sustain": false,
      "velocity": {
@@ -5732,16 +5729,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 84,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -6789,7 +6786,7 @@
      "engine": "instrument/2",
      "range": [
       48,
-      84
+      88
      ],
      "sustain": false,
      "velocity": {
@@ -6853,16 +6850,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 84,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -7358,7 +7355,7 @@
      "engine": "instrument/2",
      "range": [
       43,
-      84
+      88
      ],
      "sustain": false,
      "velocity": {
@@ -7422,16 +7419,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 84,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -8041,7 +8038,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:talking_drum",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -8076,7 +8073,10 @@
          "t60": 0.3,
          "damp_exp": 0.8,
          "gain_exp": 1.0,
-         "strike_spread": 0.15
+         "strike_spread": 0.15,
+         "pitch_droop_cents": 40.0,
+         "droop_tau": 0.15,
+         "droop_vel_floor": 0.2
         }
        ],
        "events": {
@@ -8111,12 +8111,11 @@
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_membrane",
     "mechanics_class": "drum",
-    "missing_physics_notes": "The head's tension changes during the note; a modal bank has fixed modes. A written glide (`gl`, `gs`) is delivered as a pitch curve over the whole note (all modes move together); the head's own tension change is not modelled separately.",
-    "missing_primitive": "timevarying"
+    "missing_physics_notes": "A hard stroke stretches the head and the modes start sharp, then fall back as it rings (modes that follow a decaying pitch curve; Rossing, The Science of Percussion Instruments). The squeeze on the cords is the written glide (`gl`, `gs`). The 40-cent droop is a starting value, not a measurement. No paste loading is sourced, so the ideal membrane ratios are used."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -8894,7 +8893,7 @@
      "engine": "instrument/2",
      "range": [
       24,
-      84
+      103
      ],
      "sustain": false,
      "velocity": {
@@ -8958,16 +8957,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 84,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -9028,7 +9027,7 @@
      "engine": "instrument/2",
      "range": [
       43,
-      83
+      96
      ],
      "sustain": false,
      "velocity": {
@@ -9092,16 +9091,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 83,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 83: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -9630,7 +9629,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:hurdy_gurdy",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -9699,6 +9698,67 @@
        }
       },
       {
+       "name": "trompette",
+       "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 26,
+        "noise_mix": 0.02,
+        "attack": 0.02,
+        "jitter": 0.004
+       },
+       "resonators": [
+        {
+         "kind": "modal",
+         "law": "string",
+         "f1": "note",
+         "n": 16,
+         "t60": 0.2,
+         "damp_exp": 0.2,
+         "gain_exp": 0.0,
+         "strike_spread": 0.03
+        },
+        {
+         "kind": "contact",
+         "threshold": 0.35,
+         "restitution": 0.7,
+         "env_s": 0.05,
+         "mix": 1.0
+        },
+        {
+         "kind": "formant",
+         "formants": [
+          [
+           290,
+           300,
+           1.0
+          ],
+          [
+           900,
+           2500,
+           0.55
+          ],
+          [
+           3000,
+           2200,
+           0.95
+          ]
+         ]
+        }
+       ],
+       "events": {
+        "kind": "continuous"
+       },
+       "velocity": {
+        "brightness": 0.3
+       },
+       "gain_db": -6.0,
+       "keys": [
+        55,
+        67
+       ]
+      },
+      {
        "name": "bow",
        "gain_db": -30.0,
        "excite": {
@@ -9729,12 +9789,11 @@
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "bowed",
     "mechanics_class": "bowed",
-    "missing_physics_notes": "The trompette (a loose bridge buzz triggered by wheel speed) is a nonlinear contact; not simulated.",
-    "missing_primitive": "jawari"
+    "missing_physics_notes": "The trompette is a drone string whose loose bridge (the chien) hammers the soundboard: modelled as a unilateral barrier on that string in the drone register (MIDI 55-67), so write the trompette as its own part there; the melody strings above stay clean. The chien's rhythmic strokes from the wheel (the coup de poignet) are not modelled: write them as notes. Barrier height and bounce are starting values."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -9783,7 +9842,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:bagpipe_highland",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -9799,25 +9858,27 @@
       {
        "name": "reed",
        "excite": {
-        "kind": "periodic",
-        "f0": "note",
-        "harmonics": 20,
+        "kind": "blow",
+        "pressure": 0.64,
+        "attack": 0.03,
         "noise_mix": 0.04,
-        "attack": 0.02
+        "vel_pressure": 0.0
        },
        "resonators": [
         {
-         "kind": "modal",
-         "law": "tube_closed",
+         "kind": "reed_bore",
          "f1": "note",
-         "n": 8,
-         "t60": 0.15,
-         "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "bore": "conical",
+         "position": 0.1
         },
         {
          "kind": "formant",
          "formants": [
+          [
+           600,
+           900,
+           0.9
+          ],
           [
            1500,
            400,
@@ -9839,9 +9900,6 @@
         "cents": 6,
         "delay_s": 0.35,
         "ease_s": 0.4
-       },
-       "velocity": {
-        "brightness": 0.5
        }
       },
       {
@@ -9870,17 +9928,16 @@
         "kind": "continuous"
        },
        "velocity": {
-        "soft_gain_db": 10.0
+        "soft_gain_db": 4.0
        }
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "wind",
-    "missing_physics_notes": "Double-reed chanter and single-reed drones couple to the bag pressure; a periodic exciter with formants only approximates the drone beating.",
-    "missing_primitive": "double_reed"
+    "missing_physics_notes": "The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed. This is the chanter: the drones are a separate part (a held note an octave or two under the key). The bag keeps the pressure constant, so velocity changes the level only."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -9930,7 +9987,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:uilleann_pipes",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -9946,25 +10003,27 @@
       {
        "name": "reed",
        "excite": {
-        "kind": "periodic",
-        "f0": "note",
-        "harmonics": 20,
+        "kind": "blow",
+        "pressure": 0.64,
+        "attack": 0.03,
         "noise_mix": 0.04,
-        "attack": 0.02
+        "vel_pressure": 0.0
        },
        "resonators": [
         {
-         "kind": "modal",
-         "law": "tube_closed",
+         "kind": "reed_bore",
          "f1": "note",
-         "n": 8,
-         "t60": 0.15,
-         "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "bore": "conical",
+         "position": 0.1
         },
         {
          "kind": "formant",
          "formants": [
+          [
+           600,
+           900,
+           0.9
+          ],
           [
            1500,
            400,
@@ -9986,9 +10045,6 @@
         "cents": 6,
         "delay_s": 0.35,
         "ease_s": 0.4
-       },
-       "velocity": {
-        "brightness": 0.5
        }
       },
       {
@@ -10017,17 +10073,16 @@
         "kind": "continuous"
        },
        "velocity": {
-        "soft_gain_db": 10.0
+        "soft_gain_db": 4.0
        }
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_reed",
     "mechanics_class": "wind",
-    "missing_physics_notes": "Reed coupling is approximated, not simulated.",
-    "missing_primitive": "double_reed"
+    "missing_physics_notes": "The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed. This is the chanter: the drones are a separate part (a held note an octave or two under the key). The bag keeps the pressure constant, so velocity changes the level only."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -10823,7 +10878,7 @@
      "engine": "instrument/2",
      "range": [
       29,
-      81
+      89
      ],
      "sustain": false,
      "velocity": {
@@ -10889,16 +10944,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 81,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "keys",
-    "missing_physics_notes": "Range held to MIDI 81: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -11342,7 +11397,7 @@
      "engine": "instrument/2",
      "range": [
       57,
-      86
+      91
      ],
      "sustain": false,
      "velocity": {
@@ -11353,7 +11408,8 @@
        "name": "strings",
        "excite": {
         "kind": "impact",
-        "tau": 0.0008
+        "tau": 0.0008,
+        "tau_at_hz": 880.0
        },
        "resonators": [
         {
@@ -11408,16 +11464,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 86,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 86: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -11926,7 +11982,7 @@
      "engine": "instrument/2",
      "range": [
       50,
-      77
+      91
      ],
      "sustain": false,
      "velocity": {
@@ -11937,7 +11993,8 @@
        "name": "note_field",
        "excite": {
         "kind": "impact",
-        "tau": 0.006
+        "tau": 0.006,
+        "tau_at_hz": 147.0
        },
        "resonators": [
         {
@@ -11993,10 +12050,10 @@
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 77,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "struck_pitched",
     "mechanics_class": "keys",
-    "missing_physics_notes": "Nonlinear coupling between the note-field modes is not modelled; modes are fixed. Quadratic coupling between the note-field modes (Monteil, Thomas and Touze; Hampton) shifts energy between partials during the note; modes here are fixed. Range held to MIDI 77: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": "Nonlinear coupling between the note-field modes is not modelled; modes are fixed. Quadratic coupling between the note-field modes (Monteil, Thomas and Touze; Hampton) shifts energy between partials during the note; modes here are fixed."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -12051,7 +12108,7 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "waveguide_required",
     "recommended_backend": "synth:berimbau",
     "instrument_2_recipe": {
      "engine": "instrument/2",
@@ -12083,7 +12140,49 @@
          "strike_ratio": 0.2,
          "strike_jitter": 0.06,
          "stiffness": -0.05,
-         "pitch_droop_cents": 0.0
+         "pitch_droop_cents": 0.0,
+         "contact": 0.05,
+         "contact_offset": 0.3
+        },
+        {
+         "kind": "formant",
+         "formants": [
+          [
+           350,
+           250,
+           1.0
+          ],
+          [
+           1100,
+           1200,
+           0.7
+          ],
+          [
+           3000,
+           3000,
+           0.5
+          ]
+         ],
+         "move": {
+          "points": [
+           [
+            0.0,
+            0.8
+           ],
+           [
+            0.12,
+            1.3
+           ],
+           [
+            0.35,
+            0.9
+           ],
+           [
+            0.7,
+            1.2
+           ]
+          ]
+         }
         }
        ],
        "events": {
@@ -12121,17 +12220,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "The gourd's opening and closing sweeps a resonance across the note (a time-varying body), and a coin on the string adds a contact nonlinearity.",
-    "missing_primitive": "timevarying"
+    "missing_physics_notes": "The coin pressed on the wire is a light unilateral contact in the string loop; the gourd opened and closed against the player's belly is a resonance whose centre moves over the note (a \"wah\"). The gourd curve and the contact are starting values, not a measurement; a written glide still bends the pitch."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -12340,7 +12438,7 @@
      "engine": "instrument/2",
      "range": [
       52,
-      85
+      88
      ],
      "sustain": false,
      "velocity": {
@@ -12404,16 +12502,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 85,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 85: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -12475,7 +12573,7 @@
      "engine": "instrument/2",
      "range": [
       50,
-      85
+      88
      ],
      "sustain": false,
      "velocity": {
@@ -12539,16 +12637,16 @@
         "kind": "single"
        },
        "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
        }
       }
      ]
     },
     "approximation": false,
-    "recipe_range_limited_to_midi": 85,
+    "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "plucked",
     "mechanics_class": "plucked",
-    "missing_physics_notes": "Range held to MIDI 85: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13)."
+    "missing_physics_notes": ""
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
@@ -12732,12 +12830,12 @@
     "values_status": "starting values from the mechanism, not measurements of one instrument"
    },
    "engine_synthesis_blueprint": {
-    "feasibility": "closed_loop_future",
+    "feasibility": "native_instrument_2",
     "recommended_backend": "synth:didgeridoo",
     "instrument_2_recipe": {
      "engine": "instrument/2",
      "range": [
-      45,
+      30,
       55
      ],
      "sustain": true,
@@ -12782,7 +12880,11 @@
            1200,
            0.3
           ]
-         ]
+         ],
+         "move": {
+          "lfo_hz": 1.8,
+          "lfo_cents": 600
+         }
         }
        ],
        "events": {
@@ -12829,12 +12931,11 @@
       }
      ]
     },
-    "approximation": true,
+    "approximation": false,
     "recipe_range_limited_to_midi": null,
     "family_dsp_profile": "blown_brass",
     "mechanics_class": "wind",
-    "missing_physics_notes": "The tongue and throat modulate the bore's resonances while the lips buzz; a time-varying vocal-tract filter on the pipe is not modelled. The recipe covers MIDI 45-55 of the instrument's 30-55.",
-    "missing_primitive": "timevarying"
+    "missing_physics_notes": "The tongue and throat move the formants while the lips buzz: a formant stage whose centres swing over the note. The lip-bore coupling itself is still a periodic source, not a self-sustained lip model. Swing rate and depth are starting values."
    },
    "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",

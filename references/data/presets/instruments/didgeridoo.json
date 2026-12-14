@@ -1,0 +1,110 @@
+{
+  "kind": "instrument",
+  "name": "didgeridoo",
+  "summary": "Didgeridoo: A deep, buzzing drone with a changing timbre from the tongue and a vocal overlay.",
+  "engine": "instrument/2",
+  "range": [
+    30,
+    55
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.35
+  },
+  "voices": [
+    {
+      "name": "lip",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 24,
+        "noise_mix": 0.02,
+        "attack": 0.025
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 12,
+          "t60": 0.12,
+          "damp_exp": 0.15,
+          "gain_exp": 0.1
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              1200,
+              300,
+              1.0
+            ],
+            [
+              2400,
+              600,
+              0.55
+            ],
+            [
+              4800,
+              1200,
+              0.3
+            ]
+          ],
+          "move": {
+            "lfo_hz": 1.8,
+            "lfo_cents": 600
+          }
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 4.7,
+        "cents": 15,
+        "delay_s": 0.4,
+        "ease_s": 0.3
+      },
+      "velocity": {
+        "brightness": 0.55
+      }
+    },
+    {
+      "name": "air",
+      "gain_db": -34.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          1200,
+          8000
+        ],
+        "attack": 0.01
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1500,
+            8000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 6.0
+      }
+    }
+  ],
+  "family": "blown_brass",
+  "notes": "The player's lips buzz against a mouthpiece, in coupling with the bore; modelled as a periodic exciter with a brass brightness law. A long, nearly cylindrical or flaring natural pipe. The tongue and throat move the formants while the lips buzz: a formant stage whose centres swing over the note. The lip-bore coupling itself is still a periodic source, not a self-sustained lip model. Swing rate and depth are starting values. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Wolfe, J., UNSW Music Acoustics, brass pages",
+    "knowledgebase/cultures/world-other.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (didgeridoo drone 55-80 Hz, quasi-harmonic bore; second-hand, from search summaries, not read in full)"
+  ]
+}

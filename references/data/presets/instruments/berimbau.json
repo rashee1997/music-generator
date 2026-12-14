@@ -1,0 +1,127 @@
+{
+  "kind": "instrument",
+  "name": "berimbau",
+  "summary": "Berimbau: Twangy, with a pitch change by pressing a coin and an open or closed wah from the gourd.",
+  "engine": "instrument/2",
+  "range": [
+    50,
+    79
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "strings",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.001
+      },
+      "resonators": [
+        {
+          "kind": "waveguide",
+          "f1": "note",
+          "t60": 1.41,
+          "t60_at_hz": 440.0,
+          "decay_scale": 1.0,
+          "strings": 1,
+          "detune_cents": 0.0,
+          "detune_drift_cents": 0.0,
+          "strike_ratio": 0.2,
+          "strike_jitter": 0.06,
+          "stiffness": -0.05,
+          "pitch_droop_cents": 0.0,
+          "contact": 0.05,
+          "contact_offset": 0.3
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              350,
+              250,
+              1.0
+            ],
+            [
+              1100,
+              1200,
+              0.7
+            ],
+            [
+              3000,
+              3000,
+              0.5
+            ]
+          ],
+          "move": {
+            "points": [
+              [
+                0.0,
+                0.8
+              ],
+              [
+                0.12,
+                1.3
+              ],
+              [
+                0.35,
+                0.9
+              ],
+              [
+                0.7,
+                1.2
+              ]
+            ]
+          }
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.5,
+        "level_exp": 1.2
+      }
+    },
+    {
+      "name": "body",
+      "gain_db": -15.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.002,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": 293.7,
+          "n": 3,
+          "ratios": [
+            1.0,
+            2.2,
+            6.3
+          ],
+          "t60": 0.2,
+          "damp_exp": 0.5,
+          "gain_exp": 0.35
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "level_exp": 1.2
+      }
+    }
+  ],
+  "family": "plucked",
+  "notes": "A stick (baqueta) strikes the wire string; a coin or stone pressed on it raises the pitch by about one semitone to one tone. A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body. The coin pressed on the wire is a light unilateral contact in the string loop; the gourd opened and closed against the player's belly is a resonance whose centre moves over the note (a \"wah\"). The gourd curve and the contact are starting values, not a measurement; a written glide still bends the pitch. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",
+    "Jaffe, D. A. and Smith, J. O., Computer Music Journal 7(2) (1983)",
+    "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (coin raises pitch 1 semitone to 1 tone; second-hand, from search summaries, not read in full)"
+  ]
+}

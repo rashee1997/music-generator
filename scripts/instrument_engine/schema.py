@@ -23,8 +23,11 @@ ENGINES = (ENGINE_LEGACY, ENGINE, ENGINE_SPECTRAL)
 # `modal/1` allowed these four; `instrument/2` adds the periodic source (a reed, a lip, an air jet, a string
 # under a bow, an electronic oscillator), which is what a sustained instrument needs.
 EXCITERS = ('impact', 'friction', 'burst', 'noise')
-EXCITERS_V2 = EXCITERS + ('periodic',)
-RESONATORS_V2 = ('modal', 'waveguide', 'formant', 'bandpass', 'body', 'none')
+# `blow` is a breath (or a bag) pressure with no pitch of its own: a `reed_bore` stage turns it into a note.
+EXCITERS_V2 = EXCITERS + ('periodic', 'blow')
+# `reed_bore` (a reed sustained by its bore) and `contact` (a unilateral barrier: a buzzing bridge) are the stages whose
+# output changes the system that makes it (phys_core/coupled.py)
+RESONATORS_V2 = ('modal', 'waveguide', 'formant', 'bandpass', 'body', 'reed_bore', 'contact', 'none')
 LAWS = ('string', 'tube_closed', 'bar', 'membrane', 'power', 'free', 'custom')
 EVENTS_V2 = ('continuous', 'single')
 
@@ -46,20 +49,27 @@ VOICE_V2 = {'name', 'gain_db', 'excite', 'resonator', 'resonators', 'events', 'c
             # the playable layer (shaping.py): zones, tuning, pan, amp envelope, filter, LFOs and the mod matrix
             'keys', 'key_fade', 'vels', 'vel_fade', 'pan', 'tune_cents', 'amp', 'filter', 'lfos', 'mods'}
 EXCITE_PARAMS = {
-    'impact': {'tau'},
+    'impact': {'tau', 'tau_at_hz'},
     'friction': {'beta', 'speed', 'speed_curve', 'amp_exp', 'slip_hz', 'slip_depth'},
     'burst': {'color', 'tau'},
     'noise': {'color', 'band', 'attack', 'tau', 'hold'},
     'periodic': {'f0', 'harmonics', 'glide', 'jitter', 'attack', 'tau', 'hold', 'am_hz', 'am_depth',
                  'noise_mix', 'rolloff'},
+    'blow': {'pressure', 'attack', 'tau', 'hold', 'noise_mix', 'vel_pressure'},
 }
 RESONATOR_PARAMS = {
-    'modal': {'law', 'f1', 'ratios', 'n', 't60', 't60_at_hz', 'damp_exp', 'gain_exp', 'strike_spread'},
+    'modal': {'law', 'f1', 'ratios', 'n', 't60', 't60_at_hz', 'damp_exp', 'gain_exp', 'strike_spread',
+              # a membrane whose tension falls back as it rings (a talking drum, a tabla stroke): coupled.sweep_modes
+              'pitch_droop_cents', 'droop_tau', 'droop_vel_floor'},
     # a course of struck strings: unison strings, strike position, stiffness, hard-strike pitch droop (sound_model.waveguide_course)
     'waveguide': {'f1', 't60', 't60_at_hz', 'decay_scale', 'strings', 'detune_cents', 'detune_drift_cents',
                   'strike_ratio', 'strike_jitter', 'stiffness', 'pitch_droop_cents', 'droop_tau', 'droop_vel_floor',
-                  'roll_min_ms', 'roll_max_ms', 'bright_floor', 'bright_span', 'bright_exp'},
-    'formant': {'formants'},
+                  'roll_min_ms', 'roll_max_ms', 'bright_floor', 'bright_span', 'bright_exp',
+                  # a curved bridge or a pressed coin the string grazes (coupled.contact_string)
+                  'contact', 'contact_offset', 'contact_env_s', 'contact_at_hz'},
+    'formant': {'formants', 'move'},
+    'reed_bore': {'f1', 'bore', 'reed_offset', 'reed_slope', 'loss', 'bright', 'bright_harmonics', 'position', 'tune_cents'},
+    'contact': {'threshold', 'restitution', 'env_s', 'mix'},
     'bandpass': {'band', 'order'},
     'body': {'file', 'source', 'licence', 'modes_per_khz', 'band', 'q', 'tilt_db_per_oct', 'seed', 'mix'},
     'none': set(),
@@ -306,12 +316,17 @@ def voice_problems(v, rng, where):
             continue
         _unknown(rw, {k: x for k, x in rs.items() if k != 'kind'}, RESONATOR_PARAMS[rs['kind']], out)
         out += _resonator_problems(rs, rng, rw)
+    kinds = [rs.get('kind') for rs in stages if isinstance(rs, dict)]
+    if isinstance(ex, dict) and ex.get('kind') == 'blow' and 'reed_bore' not in kinds:
+        out.append(f'{where}: a blow excitation is a pressure, not a sound; it needs a "reed_bore" stage to turn it into a note')
+    if 'reed_bore' in kinds and isinstance(ex, dict) and ex.get('kind') != 'blow':
+        out.append(f'{where}: a reed_bore stage is driven by a mouth pressure; use excite.kind "blow"')
     ev = v.get('events')
     if not isinstance(ev, dict) or ev.get('kind') not in EVENTS_V2:
         out.append(f'{where}.events: needs "kind" one of {", ".join(EVENTS_V2)}')
     elif ev['kind'] == 'continuous' and isinstance(ex, dict) and ex.get('kind') in ('impact', 'burst'):
         out.append(f'{where}: an {ex["kind"]} excitation is an event; use events.kind "single"')
-    elif ev['kind'] == 'single' and isinstance(ex, dict) and ex.get('kind') in ('friction', 'periodic'):
+    elif ev['kind'] == 'single' and isinstance(ex, dict) and ex.get('kind') in ('friction', 'periodic', 'blow'):
         out.append(f'{where}: a {ex["kind"]} excitation runs for the held note; use events.kind "continuous"')
     vib = v.get('vibrato')
     if vib is not None:
@@ -329,8 +344,8 @@ def voice_problems(v, rng, where):
             for k, lo, hi in (('rate_jitter', 0.0, 0.5), ('depth_jitter', 0.0, 1.0), ('jitter_s', 0.05, 5.0), ('am_db', 0.0, 12.0)):
                 if k in vib and not _in(vib[k], lo, hi):
                     out.append(f'{where}.vibrato.{k} must be from {lo:g} to {hi:g}')
-            if isinstance(ex, dict) and ex.get('kind') not in ('periodic', 'friction'):
-                out.append(f'{where}.vibrato: a pitch vibrato needs a periodic or friction excitation')
+            if isinstance(ex, dict) and ex.get('kind') not in ('periodic', 'friction', 'blow'):
+                out.append(f'{where}.vibrato: a pitch vibrato needs a periodic, friction or blow excitation')
     vel = v.get('velocity')
     if vel is not None:
         if not isinstance(vel, dict):
@@ -362,6 +377,8 @@ def _excite_problems(ex, where):
     kind, w = ex['kind'], f'{where}.excite'
     if kind == 'impact' and not (_in(ex.get('tau'), 0.0, 0.5) and ex.get('tau')):
         out.append(f'{w}.tau: an impact needs a contact time in (0, 0.5] s')
+    if kind == 'impact' and 'tau_at_hz' in ex and not _in(ex['tau_at_hz'], 20.0, 12000.0):
+        out.append(f'{w}.tau_at_hz: the frequency above which the contact time follows the period (tau ~ 1/f), 20-12000 Hz')
     if kind == 'friction' and not _num(ex.get('beta')):
         out.append(f'{w}.beta: a surface exponent for the friction profile (0 = white, 1 = pink)')
     if kind == 'friction' and 'slip_hz' in ex and not (ex['slip_hz'] == 'note' or _in(ex['slip_hz'], 0.0, 12000.0)):
@@ -380,6 +397,8 @@ def _excite_problems(ex, where):
         if 'glide' in ex and not (isinstance(ex['glide'], list) and len(ex['glide']) == 2
                                   and all(_in(g, 1.0, 24000.0) for g in ex['glide'])):
             out.append(f'{w}.glide: [start_hz, end_hz] (a siren)')
+    if kind == 'blow':
+        out += _table_problems(ex, 'blow', w, excite=True)
     if kind in ('burst', 'noise') and 'band' in ex:
         b = ex['band']
         if not (isinstance(b, list) and len(b) == 2 and all(_num(x) for x in b) and 0 < b[0] < b[1]):
@@ -421,9 +440,34 @@ def _resonator_problems(rs, rng, where):
                     if f_hi * top_ratio >= SR / 2 - 200:
                         out.append(f'{where}: the top mode of the highest note reaches the Nyquist frequency; lower "range" '
                                    f'or drop "n" (top note {f_hi:.0f} Hz x {top_ratio:g} = {f_hi * top_ratio:.0f} Hz)')
+        if rs.get('pitch_droop_cents'):
+            out += _table_problems({k: rs[k] for k in ('pitch_droop_cents', 'droop_tau', 'droop_vel_floor') if k in rs},
+                                   'modal', where)
     elif kind == 'waveguide':
         out += _waveguide_problems(rs, rng, where)
+    elif kind == 'reed_bore':
+        out += _table_problems(rs, 'reed_bore', where)
+        _note_or_number(rs.get('f1', 'note'), 20.0, 4000.0, f'{where}.f1', out)
+        if 'bore' in rs and rs['bore'] not in ('conical', 'cylindrical'):
+            out.append(f'{where}.bore: "conical" (all harmonics: an oboe, a shawm) or "cylindrical" (odd: a clarinet)')
+        if rng and rs.get('f1', 'note') == 'note':
+            f_hi = 440.0 * 2 ** ((rng[1] - 69) / 12.0)
+            if f_hi > SR / 12.0:
+                out.append(f'{where}: the highest note ({f_hi:.0f} Hz) leaves the bore too short at {SR} Hz; lower "range"')
+    elif kind == 'contact':
+        out += _table_problems(rs, 'contact', where)
     elif kind == 'formant':
+        mv = rs.get('move')
+        if mv is not None:
+            pts = mv.get('points') if isinstance(mv, dict) else None
+            ok = isinstance(mv, dict) and set(mv) <= {'points', 'lfo_hz', 'lfo_cents', 'lfo_phase'} and (
+                pts is None or (isinstance(pts, list) and pts and all(
+                    isinstance(q, list) and len(q) == 2 and _in(q[0], 0.0, 60.0) and _in(q[1], 0.1, 8.0) for q in pts)))
+            ok = ok and _in(mv.get('lfo_hz', 1.0), 0.0, 40.0) and _in(mv.get('lfo_cents', 0.0), 0.0, 2400.0) \
+                and _in(mv.get('lfo_phase', 0.0), -7.0, 7.0)
+            if not ok:
+                out.append(f'{where}.move: {{"points": [[seconds, ratio 0.1-8], ...], "lfo_hz": 0-40, "lfo_cents": 0-2400, '
+                           f'"lfo_phase": radians}}: how the formants move over the note')
         fm = rs.get('formants')
         if not (isinstance(fm, list) and fm and all(
                 isinstance(f, (list, tuple)) and len(f) in (2, 3) and _num(f[0]) and _num(f[1])
@@ -447,6 +491,20 @@ def _resonator_problems(rs, rng, where):
     return out
 
 
+def _table_problems(d, kind, where, excite=False):
+    """Every number in `d` within the bounds sound_model's table gives it (the kernel would clamp it silently otherwise)."""
+    import sound_model
+    spec = (sound_model.EXCITE if excite else sound_model.RESONATOR)[kind]
+    out = []
+    for k, v in d.items():
+        sp = spec.get(k)
+        if k in ('kind', 'f1') or not (isinstance(sp, tuple) and len(sp) == 3 and _num(sp[1])):
+            continue
+        if not _num(v) or not sp[1] <= v <= sp[2]:
+            out.append(f'{where}.{k}={v!r}: needs a number from {sp[1]} to {sp[2]}')
+    return out
+
+
 def _waveguide_problems(rs, rng, where):
     """A waveguide course's numbers: each one is bounded by the table the renderer reads, so a preset cannot carry one
     the kernel would clamp silently, and the highest note must leave the loop a usable delay line."""
@@ -465,6 +523,8 @@ def _waveguide_problems(rs, rng, where):
     _note_or_number(f1, 20.0, 4000.0, f'{where}.f1', out)
     if 't60_at_hz' in rs and not _in(rs['t60_at_hz'], 10.0, 12000.0):
         out.append(f'{where}.t60_at_hz: the frequency at which "t60" holds, in Hz (the decay follows 1/f)')
+    if rs.get('contact_at_hz') is not None and not _in(rs['contact_at_hz'], 20.0, 4000.0):
+        out.append(f'{where}.contact_at_hz: the frequency above which the bridge contact falls as 1/f, 20-4000 Hz')
     if rs.get('roll_min_ms', 0.0) > rs.get('roll_max_ms', 1.0) and _num(rs.get('roll_min_ms')) and _num(rs.get('roll_max_ms')):
         out.append(f'{where}: roll_min_ms must not exceed roll_max_ms')
     if rng and f1 == 'note':
@@ -500,6 +560,8 @@ def work_estimate(p, dur):
             modes = sum(int(rs.get('n') or len(rs.get('ratios') or [1])) for rs in stages if rs.get('kind') == 'modal')
             modes += 2 * sum(1 for rs in stages if rs.get('kind') == 'formant')
             modes += sum(3 * int(rs.get('strings', 3)) for rs in stages if rs.get('kind') == 'waveguide')
+            modes += sum(4 for rs in stages if rs.get('kind') in ('reed_bore', 'contact'))
+            modes += sum(int(rs.get('n') or 8) for rs in stages if rs.get('kind') == 'modal' and rs.get('pitch_droop_cents'))
             total += max(1, modes) * dur * SR * 4
     else:
         modes = len(((p.get('modes') or {}).get('ratios')) or [1])

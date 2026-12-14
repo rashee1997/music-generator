@@ -35,6 +35,11 @@ def build_stage(stage, f_note):
             rs['t60'] = float(rs.get('t60', 2.4)) * (float(ref) / max(rs['f1'], 1e-6))
         rs['t60'] = min(rs['t60'], sound_model.MAX_RING_S)
         return rs
+    if rs['kind'] == 'reed_bore':
+        # the bore is as long as the written note needs; nothing else in the chain moves with the fingering
+        f1 = rs.get('f1', 'note')
+        rs['f1'] = float(f_note) if f1 == 'note' or f1 is None else float(f1)
+        return rs
     if rs['kind'] == 'modal':
         f1 = rs.get('f1', 'note')
         rs['f1'] = float(f_note) if f1 == 'note' else float(f1)
@@ -70,6 +75,9 @@ def ring_s(chain, voice=None):
             ring = max(ring, float(rs.get('t60', 0.3)) * 1.6)
         elif rs.get('kind') == 'waveguide':
             ring = max(ring, float(rs.get('t60', 2.4)) * float(rs.get('decay_scale', 1.0)) * 1.6)
+        elif rs.get('kind') == 'reed_bore':
+            # a bore stops within a few dozen round trips once the breath does
+            ring = max(ring, 0.15)
     if voice and voice.get('ring_s') is not None:
         ring = max(ring, float(voice['ring_s']))
     return min(max(ring, 0.15), 12.0)
