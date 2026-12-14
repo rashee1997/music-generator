@@ -1,0 +1,23 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "qc",
+  "name": "QC",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "analyzer",
+  "description": "A one-click check of a render: it runs the loudness and true peak report, the phase and mono check, the spectral balance check and, for a loop, the loop seam check, and lists every check as passed, failed or advisory with where it happens. Its panel picks the render, plays the place a check points at, and can run the masking check on the stems. An analyzer that is turned off is left out and said so. It is a check, not the quality gate: the gate still decides the render.",
+  "channels": "any",
+  "params": [
+    {"id": "standard", "name": "Judge loudness against", "type": "choice",
+     "choices": ["master_default", "aes_td1008", "ebu_r128", "atsc_a85", "spotify"], "default": "master_default",
+     "text": "passed to the loudness and true peak report"},
+    {"id": "loop", "name": "It is a loop", "type": "bool", "default": false,
+     "text": "also run the loop seam check (does the end run into the start without a click or a jump)"},
+    {"id": "spectral", "name": "Spectral balance", "type": "bool", "default": true,
+     "text": "compare the octave balance with the reference slope (its checks are advisory)"}
+  ],
+  "python": "plugin.py",
+  "panel": "panel.html"
+}

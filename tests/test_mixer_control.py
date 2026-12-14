@@ -9,6 +9,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -87,8 +88,10 @@ class Page(unittest.TestCase):
     def setUpClass(cls):
         cls.port = _free_port()
         cls.base = f'http://127.0.0.1:{cls.port}'
+        cls.tmp = tempfile.mkdtemp(prefix='mgp_page_')
+        cls.env = dict(os.environ, MUSICGEN_PLUGIN_STATE=os.path.join(cls.tmp, 'plugins.json'))   # the manager's switches stay here
         cls.proc = subprocess.Popen([sys.executable, os.path.join(API, 'server.py'), '--projects', os.path.join(ROOT, 'projects'),
-                                     '--port', str(cls.port), '--no-state'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                     '--port', str(cls.port), '--no-state'], cwd=ROOT, env=cls.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
             try:
                 cls.projects = json.load(urllib.request.urlopen(cls.base + '/api/projects', timeout=2))
@@ -101,13 +104,14 @@ class Page(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.proc.terminate(); cls.proc.wait(10)
+        shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def pid(self):
         return next((p['id'] for p in self.projects if os.path.basename(p.get('path') or p.get('dir') or '') == 'redline_apex'), self.projects[0]['id'])
 
-    def boot(self, checks=None):
+    def boot(self, checks=None, **extra):
         pid = self.pid()
-        env = dict(os.environ, MIXER_SHIM_HTML=os.path.join(ROOT, 'mixer-ui', 'web', 'index.html'), MIXER_SHIM_BASE=self.base)
+        env = dict(os.environ, **extra, MIXER_SHIM_HTML=os.path.join(ROOT, 'mixer-ui', 'web', 'index.html'), MIXER_SHIM_BASE=self.base)
         args = ['node', '--import', './tests/js/dom_shim.mjs', 'tests/js/boot_page.mjs', 'mixer-ui/web', pid] + ([checks] if checks else [])
         out = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True, timeout=180).stdout
         line = [x for x in out.splitlines() if x.startswith('@@REPORT@@')]
@@ -128,6 +132,31 @@ class Page(unittest.TestCase):
         self.assertFalse(r['bridge']['refused']['ok'])
         self.assertIn('meter:analyzer:0', r['plugins'])           # the shipped example plugins, read by the page
         self.assertIn('tilt:processor:0', r['plugins'])
+
+    def test_plugin_manager(self):
+        probe = os.path.join(self.tmp, 'more', 'probe_added')      # a plugin in a folder the person adds
+        os.makedirs(probe)
+        with open(os.path.join(probe, 'plugin.json'), 'w', encoding='utf-8') as fh:
+            json.dump(dict(format='mgp', format_version=1, id='probe_added', name='Probe', version='0.1.0', kind='panel',
+                           description='a test panel', params=[], panel='panel.html'), fh)
+        with open(os.path.join(probe, 'panel.html'), 'w', encoding='utf-8') as fh:
+            fh.write('<!doctype html><title>probe</title>')
+        r = self.boot('tests/js/checks_plugins.mjs', MGP_TEST_FOLDER=os.path.dirname(probe))['results']
+        self.assertEqual(r['failed'], {})
+        self.assertTrue(r['open'])
+        self.assertGreaterEqual(r['rows'], 15)                    # every shipped plugin has a row
+        self.assertTrue(r['tiltOnBefore'])
+        self.assertTrue(r['tiltOffAfterClick'])
+        self.assertTrue(r['switchShowsOff'])
+        self.assertTrue(r['tiltOnByCommand'])
+        self.assertIn('Parameters', r['settingsText'])
+        self.assertEqual(r['added'][0]['plugins'], ['probe_added'])
+        self.assertFalse(r['addedEnabled'])                       # a plugin from an added folder starts off
+        self.assertEqual(r['addedSource'], 'added')
+        self.assertFalse(r['offPanelOpened'])                     # a switched-off plugin opens no panel
+        self.assertEqual(r['afterRemove'], 0)
+        self.assertTrue(r['goneAfterRemove'])
+        self.assertTrue(r['filesProject'] and r['filesIsList'])
 
     def test_film_workspace(self):
         r = self.boot('tests/js/checks_film.mjs')['results']

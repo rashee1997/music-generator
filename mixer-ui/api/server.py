@@ -34,7 +34,12 @@ Routes
                                            shipped chain presets
   GET  /api/plugins                        the installed MGP plugins (scripts/plugin_host.py, docs/PLUGINS.md)
   GET  /api/plugins/<id>/file/<name>       a plugin's .wasm, panel or panel asset (only files inside its folder)
-  POST /api/project/<p>/plugins/<id>/analyze  {file?, params?}: an analyzer plugin's report on a WAV in out/
+  POST /api/project/<p>/plugins/<id>/analyze  {file?, params?}: an analyzer plugin's report on a WAV under out/ (or on
+                                           the stems, for an analyzer that reads them)
+  GET  /api/project/<p>/plugins/files      the WAVs an analyzer can read (out/ and out/renders/), and the stems
+  POST /api/plugins/<id>/enable            {on}: the plugin manager turns a plugin on or off (its state file only)
+  POST /api/plugins/folders                {add | remove}: a folder on the plugin search path (nothing is copied)
+  POST /api/plugins/rescan                 read the plugin folders again
   POST /api/project/<id>/upload?name=&role=&start=&source=&licence=   a recorded part (raw audio body)
   GET  /api/project/<id>/custom/<file>      a recorded part as dropped
   GET  /api/project/<p>/design/catalog     what an instrument design can be made of (designer.py)
@@ -437,6 +442,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._send(200, uibridge.post(parts[2:], self._body())))
         if parts[:2] == ['api', 'copilot']:              # the co-pilot's model calls (copilot.py): never touch a project
             return self._guard(lambda: self._send(200, copilot.post(parts[2:], self._body())))
+        if parts[:2] == ['api', 'plugins']:              # the plugin manager (plugins.py): its state file, never a project
+            return self._guard(lambda: self._send(200, plugins.post(parts[2:], self._body())))
         self._guard(lambda: self._post_locked(parts))
 
     def _post_locked(self, parts):
@@ -513,6 +520,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, plugins.listing())
             if len(parts) == 5 and parts[1] == 'plugins' and parts[3] == 'file':
                 return self._file(plugins.file_path(parts[2], parts[4]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['plugins', 'files']:
+                return self._send(200, plugins.files(parts[2]))
             if parts[1:] == ['layouts']:
                 return self._send(200, layouts.list_layouts((q.get('project') or [None])[0]))
             if len(parts) == 3 and parts[1] == 'project':

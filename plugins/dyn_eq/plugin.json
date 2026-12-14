@@ -1,0 +1,33 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "dyn_eq",
+  "name": "Dynamic EQ",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "One band that cuts only when it gets loud: a resonance that shows up on loud notes is pulled down while the quiet notes keep their colour. The band is listened to through a band-pass (both channels linked) and cut by a peaking move of the same shape, as a compressor on that band alone. Use it where a static EQ cut would thin the quiet playing.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {"id": "freq_hz", "name": "Frequency", "type": "float", "default": 3000.0, "min": 40.0, "max": 16000.0, "unit": "Hz",
+     "text": "the centre of the band that is listened to and cut"},
+    {"id": "q", "name": "Q", "type": "float", "default": 2.0, "min": 0.3, "max": 12.0,
+     "text": "how narrow the band is (higher is narrower)"},
+    {"id": "threshold_db", "name": "Threshold", "type": "float", "default": -30.0, "min": -70.0, "max": 0.0, "unit": "dBFS",
+     "text": "the band's RMS level above which it is cut"},
+    {"id": "ratio", "name": "Ratio", "type": "float", "default": 4.0, "min": 1.0, "max": 20.0,
+     "text": "how hard the band is held above the threshold (4 lets 1 dB through for every 4 dB over)"},
+    {"id": "max_cut_db", "name": "Most cut", "type": "float", "default": 9.0, "min": 0.0, "max": 24.0, "unit": "dB",
+     "text": "the deepest the band is ever cut"},
+    {"id": "attack_ms", "name": "Attack", "type": "float", "default": 5.0, "min": 0.5, "max": 100.0, "unit": "ms",
+     "text": "how fast the cut arrives when the band gets loud"},
+    {"id": "release_ms", "name": "Release", "type": "float", "default": 120.0, "min": 5.0, "max": 2000.0, "unit": "ms",
+     "text": "how fast the cut lets go"},
+    {"id": "listen", "name": "Listen to the band", "type": "bool", "default": false,
+     "text": "play only the band (after its cut), to find the frequency; never leave it on in a chain"}
+  ],
+  "python": "plugin.py",
+  "wasm": "plugin.wasm"
+}

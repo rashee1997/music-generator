@@ -40,13 +40,19 @@ class PluginHost(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.env = os.environ.get('MUSICGEN_PLUGIN_PATH')
+        self.state = os.environ.get('MUSICGEN_PLUGIN_STATE')
         os.environ['MUSICGEN_PLUGIN_PATH'] = self.tmp
+        os.environ['MUSICGEN_PLUGIN_STATE'] = os.path.join(self.tmp, 'state.json')    # never the person's switches
 
     def tearDown(self):
         if self.env is None:
             os.environ.pop('MUSICGEN_PLUGIN_PATH', None)
         else:
             os.environ['MUSICGEN_PLUGIN_PATH'] = self.env
+        if self.state is None:
+            os.environ.pop('MUSICGEN_PLUGIN_STATE', None)
+        else:
+            os.environ['MUSICGEN_PLUGIN_STATE'] = self.state
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def _plugin(self, manifest, files=None, folder=None):

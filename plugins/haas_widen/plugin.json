@@ -1,0 +1,25 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "haas_widen",
+  "name": "Haas widener",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Widens a part by delaying one side a few milliseconds (the precedence or Haas effect: the ear places the sound toward the earlier side and hears it wider). Unlike the built-in stereo_width, which scales the side signal, it makes width from time, so it widens a mono part too. The lows stay in both sides at once below a crossover, so the bass does not smear. Check the mono fold with the phase_mono analyzer: a delay combs in mono.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {"id": "delay_ms", "name": "Delay", "type": "float", "default": 12.0, "min": 0.0, "max": 30.0, "unit": "ms",
+     "text": "how late the delayed side is; past about 30 ms it is heard as an echo"},
+    {"id": "side", "name": "Delayed side", "type": "choice", "choices": ["right", "left"], "default": "right",
+     "text": "which side comes late (the part leans toward the other)"},
+    {"id": "amount", "name": "Amount", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0,
+     "text": "how much of the delayed side replaces the direct one (0 leaves the part as it was)"},
+    {"id": "low_hz", "name": "Keep lows together below", "type": "float", "default": 150.0, "min": 20.0, "max": 1000.0, "unit": "Hz",
+     "text": "below this the delayed side is not delayed (a one-pole split)"}
+  ],
+  "python": "plugin.py",
+  "wasm": "plugin.wasm"
+}

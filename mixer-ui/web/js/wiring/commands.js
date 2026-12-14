@@ -18,7 +18,7 @@ import { registerPluginCommands } from '../plugins.js';
 const AT = { time_s: { type: 'number', desc: 'seconds from the start' }, beat: { type: 'number', desc: 'quarter-note beats from the start' },
   bar: { type: 'number', desc: 'bar number (1 = the first bar)' } };
 const TRACK = { track: { type: 'string', desc: 'part name; the selected part when left out' } };
-const DOCK_TABS = ['browser', 'instruments', 'editor', 'mixer', 'fx', 'pattern', 'mods', 'render', 'spectrum', 'picture', 'spotting'];
+const DOCK_TABS = ['browser', 'instruments', 'editor', 'mixer', 'fx', 'pattern', 'mods', 'render', 'spectrum', 'picture', 'spotting', 'plugins'];
 const STUDIO = ['presets', 'compose', 'room', 'ambience', 'instrument', 'vocal', 'sfx', 'project'];
 
 export function installCommands(x) {
@@ -32,7 +32,7 @@ export function installCommands(x) {
     return t;
   };
   const clock = () => x.clock();
-  registerPluginCommands(() => st.pid);
+  registerPluginCommands(() => st.pid, () => x.showDock('plugins'));
   const barBeat = (n) => {
     const bars = clock().bars;
     const hit = bars.find((b) => b.n === n);

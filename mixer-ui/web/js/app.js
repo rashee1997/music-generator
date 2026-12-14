@@ -49,6 +49,7 @@ import { createPanels } from './panels.js';
 import { createBrowser } from './browser.js';
 import { createInstrumentBrowser } from './instbrowser.js';
 import { createRenderView } from './renderview.js';
+import { createPluginManager } from './pluginmgr.js';
 import { createModView } from './modview.js';
 import { createPatternView } from './patternview.js';
 import { createClipEditor } from './clipview.js';
@@ -1440,7 +1441,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null, instBrowser = null, renderView = null, modView = null, patternView = null, clipEditor = null;
+let panels = null, browser = null, instBrowser = null, renderView = null, pluginMgr = null, modView = null, patternView = null, clipEditor = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1465,6 +1466,7 @@ function showDock(tab) {
   if (tab === 'browser' && browser) browser.load();
   if (tab === 'instruments' && instBrowser) instBrowser.load();
   if (tab === 'render' && renderView) renderView.show();
+  if (tab === 'plugins' && pluginMgr) pluginMgr.show();
   if (tab === 'mods' && modView) modView.show();
   if (tab === 'pattern' && patternView) { patternView.show(); refreshKey(); }
   if (panels) panels.sync();
@@ -1799,6 +1801,7 @@ async function main() {
     selected: () => (st.S && st.S.tracks.find((t) => t.name === st.selected)) || null,
     assign: (t, value, sfz) => assignInstrument(t, value, sfz),
   });
+  pluginMgr = createPluginManager($('dock-plugins'), { pid: () => st.pid });
   renderView = createRenderView($('dock-render'), {
     pid: () => st.pid, score: () => st.S && st.S.score_file, title: () => (st.S && (st.S.title || st.S.name)) || '',
     parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role, mute: !!t._mute })) : []),

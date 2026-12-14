@@ -1,0 +1,18 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "loudness_report",
+  "name": "Loudness and true peak",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "analyzer",
+  "description": "A quick standalone loudness check of a render: integrated loudness and loudness range on the engine's own BS.1770 meter, the loudest 3 s and where it is, and the true peak (the larger of the 4x and 8x estimates, as the quality gate judges it) with where it falls. It judges the file against the master default or a delivery standard the same way the gate does, but it is a check, not the gate: the gate still decides the render.",
+  "channels": "any",
+  "params": [
+    {"id": "standard", "name": "Judge against", "type": "choice",
+     "choices": ["master_default", "aes_td1008", "ebu_r128", "atsc_a85", "spotify"], "default": "master_default",
+     "text": "the master default (references/data/master_targets.json, with the gate's 2.5 LU tolerance) or a delivery standard (scripts/mix_engine/standards.py)"}
+  ],
+  "python": "plugin.py"
+}

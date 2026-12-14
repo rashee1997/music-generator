@@ -1,0 +1,27 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "spectral",
+  "name": "Spectral gate and freeze",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Works on the part's spectrum, 1024-point frames every 256 samples. Gate turns down each frequency bin that sits under the threshold, so hiss and room between the notes drop while the notes stay (a per-bin gate, not a whole-signal one). Freeze holds the last spectrum that was above the threshold and lets it ring on under what follows, falling 60 dB over the hold time, with fresh random phases each frame so it sustains rather than buzzes. It delays the part by 1024 samples; the render lines it up again, and the page plays it that much late. The WebAssembly build carries its own FFT, since a plugin imports nothing.",
+  "channels": "any",
+  "latency_samples": 1024,
+  "params": [
+    {"id": "mode", "name": "Mode", "type": "choice", "choices": ["gate", "freeze"], "default": "gate",
+     "text": "gate turns down quiet bins; freeze holds the last loud spectrum under what follows"},
+    {"id": "threshold_db", "name": "Threshold", "type": "float", "default": -60.0, "min": -120.0, "max": 0.0, "unit": "dBFS",
+     "text": "gate: a bin under this level is turned down; freeze: a frame over this level is the one held"},
+    {"id": "reduction_db", "name": "Reduction", "type": "float", "default": 30.0, "min": 0.0, "max": 80.0, "unit": "dB",
+     "text": "gate: how far a closed bin is turned down (a 6 dB knee over the threshold)"},
+    {"id": "release_ms", "name": "Release", "type": "float", "default": 80.0, "min": 5.0, "max": 2000.0, "unit": "ms",
+     "text": "gate: how long a bin takes to close all the way; it opens at once"},
+    {"id": "hold_s", "name": "Hold", "type": "float", "default": 4.0, "min": 0.1, "max": 60.0, "unit": "s",
+     "text": "freeze: how long the held spectrum takes to fall 60 dB"}
+  ],
+  "python": "plugin.py",
+  "wasm": "plugin.wasm"
+}
