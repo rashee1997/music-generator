@@ -34,6 +34,7 @@ class StemsOnlyAndWasmMimeTests(unittest.TestCase):
                 {'name': 'pad', 'role': 'pad', 'instrument': 'synth:sine', 'notes': [{'t': 0.0, 'd': 0.5, 'midi': 48, 'v': 70}]},
             ]}, fh)
         self.pid = projects.project_id(self.pdir)
+        projects.project_manifest.create(self.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = self.pdir
 
     def tearDown(self):

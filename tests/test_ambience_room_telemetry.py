@@ -55,6 +55,7 @@ class AmbienceRoomTelemetryTests(unittest.TestCase):
         )
 
         self.pid = projects.project_id(str(self.pdir))
+        projects.project_manifest.create(str(self.pdir), 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = str(self.pdir)
 
     def tearDown(self):

@@ -19,7 +19,19 @@ Routes
   GET  /api/projects                       [{id, name, path, source, title, tracks, has_stems, has_telemetry}]
   GET  /api/startup                        {opened_id, engine: {ok, messages}}: an out-of-date Rust or WASM build
                                               (scripts/engine_build_check.py), so the page can say renders run slower
-  POST /api/open                           {path}: open a project folder or a film, or add a folder of projects as a scan root
+  POST /api/open                           {path, adopt?}: open a project folder or a film, or add a folder of projects as a
+                                              scan root. An older folder (scores, no project.mgproj.json) is not opened:
+                                              the answer is {kind: 'old', question: 'Old project, adopt it?'}, and the
+                                              page asks; {adopt: true} (the person's yes) adopts it, then opens it.
+                                              A broken manifest answers {kind: 'broken', problems}
+  POST /api/adopt                          {path}: adopt an older project folder (or a film's cues) and open it
+  GET  /api/browse?path=&hidden=           the folder browser: a folder's child folders, each with its status (valid,
+                                              needs_upgrade, not_adopted, broken + problems), its parent and the roots
+  GET  /api/schema/<name>                  a JSON Schema the page builds a form from (references/schemas/<name>.schema.json)
+  POST /api/validate                       {schema, data}: [{path, message}] by scripts/schema_check.py, the one validator the
+                                              CLI, the gate and the pipeline use (the editor checks as you type)
+  GET  /api/licenses                       the output licence choices in plain words, and the recommendation
+  POST /api/project/<p>/license            {license, words?}: the person's choice of output licence, written to the manifest
   POST /api/project/<p>/forget             drop a project from the recent list (nothing on disk is touched)
   GET  /api/project/<p>[?score=<file>]     the session the page edits (session.session); scores[] lists the choices
   GET  /api/project/<p>/stem/<track>.wav   a stage-4 stem (pre mix bus: no staging, EQ, fx, placement or room)
@@ -516,6 +528,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, projects.list_projects())
             if parts[1:] == ['startup']:
                 return self._send(200, dict(opened_id=projects.opened_id(), engine=_engine_status()))
+            if parts[1:] == ['browse']:
+                return self._send(200, projects.browse((q.get('path') or [None])[0],
+                                                       (q.get('hidden') or [''])[0] in ('1', 'true')))
+            if len(parts) == 3 and parts[1] == 'schema':
+                import schema_check
+                if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z0-9_]+)?', parts[2]):
+                    raise KeyError(f'no schema {parts[2]!r}')
+                try:
+                    return self._send(200, schema_check.load(parts[2]))
+                except FileNotFoundError as exc:
+                    raise KeyError(str(exc)) from exc
+            if parts[1:] == ['licenses']:
+                return self._send(200, projectdocs.license_choices())
             if parts[1:] == ['fx-library']:
                 return self._send(200, session._fx_library())
             if parts[1:] == ['plugins']:
@@ -691,7 +716,20 @@ class Handler(BaseHTTPRequestHandler):
                 res = (fxpanel.save_chain if act == 'save' else fxpanel.save_mics)(pid, body)
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if parts == ['api', 'open']:
-            return self._send(200, projects.open_path(body.get('path')))
+            return self._send(200, projects.open_path(body.get('path'), adopt=body.get('adopt') is True))
+        if parts == ['api', 'validate']:
+            import schema_check
+            name = str(body.get('schema') or '')
+            if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z0-9_]+)?', name):
+                raise ValueError('schema: a schema name, e.g. project.mgproj')
+            try:
+                schema = schema_check.load(name)
+            except FileNotFoundError as exc:
+                raise KeyError(str(exc)) from exc
+            return self._send(200, dict(problems=[dict(path=p, message=m) for p, m in
+                                                  schema_check.validate(body.get('data'), schema)]))
+        if parts == ['api', 'adopt']:
+            return self._send(200, projects.adopt(body.get('path')))
         if parts == ['api', 'projects', 'new']:
             res = transfer.new_project(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
@@ -728,6 +766,8 @@ class Handler(BaseHTTPRequestHandler):
             data, meta = projectdocs.headphone_filters(parts[2], body)
             return self._send(200, data, 'application/octet-stream',
                               {'X-Filters': json.dumps(meta, separators=(',', ':'))})
+        if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'license':
+            return self._send(200, projectdocs.license_set(parts[2], body))
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'plan':
             return self._send(200, projectdocs.plan_act(parts[2], body))
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] in ('spatial', 'doc'):
