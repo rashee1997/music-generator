@@ -1,0 +1,82 @@
+{
+  "kind": "instrument",
+  "name": "talking_drum",
+  "summary": "Talking Drum (Tama / Dundun): Speech-like, with a pitch glide of up to an octave from squeezing the tension cords.",
+  "engine": "instrument/2",
+  "range": [
+    50,
+    79
+  ],
+  "sustain": false,
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "head",
+      "excite": {
+        "kind": "impact",
+        "tau": 0.0012
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "f1": "note",
+          "n": 6,
+          "ratios": [
+            1.0,
+            1.594,
+            2.136,
+            2.296,
+            2.653,
+            2.918
+          ],
+          "t60": 0.3,
+          "damp_exp": 0.8,
+          "gain_exp": 1.0,
+          "strike_spread": 0.15,
+          "pitch_droop_cents": 40.0,
+          "droop_tau": 0.15,
+          "droop_vel_floor": 0.2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      },
+      "velocity": {
+        "tau_shorten": 0.4,
+        "brightness": 0.3
+      }
+    },
+    {
+      "name": "slap",
+      "gain_db": -28.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.004,
+        "color": "pink"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            6000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
+    }
+  ],
+  "family": "struck_membrane",
+  "notes": "A finger or the palm strikes a head loaded with a paste (syahi) that makes the overtones near harmonic. A skin head with an hourglass body and tension cords: squeezing the cords raises the pitch during the note (about three levels of pitch behaviour in the literature). No paste loading is sourced, so the ideal membrane ratios are used. A hard stroke stretches the head and the modes start sharp, then fall back as it rings (modes that follow a decaying pitch curve; Rossing, The Science of Percussion Instruments). The squeeze on the cords is the written glide (`gl`, `gs`). The 40-cent droop is a starting value, not a measurement. No paste loading is sourced, so the ideal membrane ratios are used. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Raman, C. V., The Indian Musical Drums, Proc. Indian Acad. Sci. A1 (1934)",
+    "knowledgebase/cultures/african.md (repository note, status unverified)",
+    "reports/research_world_instruments_africa_americas_oceania.md (talking drum pitch behaviour; no syahi loading sourced; second-hand, from search summaries, not read in full)"
+  ]
+}

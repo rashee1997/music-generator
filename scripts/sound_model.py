@@ -43,6 +43,7 @@ from scipy.signal import lfilter, sosfilt, butter
 
 from phys_core import excite as _excite
 from phys_core import resonate as _resonate
+from phys_core import coupled as _coupled
 from jit_compat import njit
 
 try:            # every mode of a modal bank or formant set in one Rust call, GIL released, bit-identical to the lfilter loop
@@ -71,6 +72,7 @@ MAX_RING_S = 8.0
 # kind -> {parameter: (default, low, high)}; a string default means "one of" listed in CHOICES
 CHOICES = {
     'law': ('string', 'tube_closed', 'bar', 'membrane', 'power', 'free'),
+    'bore': ('conical', 'cylindrical'),
     'color': ('white', 'pink', 'brown'),
     'size_dist': ('none', 'lognormal', 'exp', 'marshall_palmer'),
     'control_kind': ('curve', 'lfo', 'ou', 'env'),
@@ -82,13 +84,23 @@ EXCITE = {
     'periodic': dict(f0=(100.0, 5.0, 12000.0), glide=None, jitter=(0.0, 0.0, 0.5), harmonics=(12, 1, 64),
                      attack=0.0, tau=None, hold=0.0, am_hz=(0.0, 0.0, 400.0), am_depth=(1.0, 0.0, 1.0), noise_mix=(0.0, 0.0, 1.0)),
     'burst': dict(tau=(0.01, 1e-4, 4.0), color='white'),
+    # the mouth pressure behind a reed (phys_core.coupled.reed_bore): a held level with an attack, a little turbulence, and
+    # how far a soft note's pressure falls (`vel_pressure`: 0 = every velocity blows the same, 1 = silence at velocity 0).
+    # The defaults sit in the window where this reed holds its first register from 44 to 96 at every velocity: much below
+    # 0.6 the low notes squeak up to a high harmonic, above 0.7 the middle overblows to the octave (measured by
+    # validate_world_instruments.py --scan; a player's embouchure does the same job)
+    'blow': dict(pressure=(0.64, 0.05, 1.5), attack=(0.03, 0.0, 2.0), tau=None, hold=0.0, noise_mix=(0.03, 0.0, 0.5),
+                 vel_pressure=(0.05, 0.0, 1.0)),
 }
 RESONATOR = {
     'modal': dict(law='string', f1=(440.0, 10.0, 12000.0), n=(8, 1, MAX_MODES), t60=(0.5, 0.005, MAX_RING_S),
                   damp_exp=(0.5, -2.0, 4.0), gain_exp=(1.0, -2.0, 4.0), exponent=(1.0, 0.5, 4.0), ratios=None,
-                  strike_spread=(0.0, 0.0, 2.0)),
+                  strike_spread=(0.0, 0.0, 2.0),
+                  # a membrane struck hard is stretched tighter for a moment and falls back as it rings (phys_core.coupled.sweep_modes)
+                  pitch_droop_cents=(0.0, 0.0, 1200.0), droop_tau=(0.08, 0.005, 2.0), droop_vel_floor=(0.0, 0.0, 0.95)),
     'bandpass': dict(band=(300.0, 3000.0), order=(2, 1, 8)),
-    'formant': dict(formants=None),
+    # `move`: the formants' centre over the note, {"points": [[s, ratio], ...]} and/or {"lfo_hz", "lfo_cents"} (a gourd, a mouth)
+    'formant': dict(formants=None, move=None),
     'bubble': dict(radius_mm=None, f_hz=None, t60=(0.03, 0.002, 2.0), rise=(0.1, 0.0, 2.0)),
     # a course of struck strings (waveguide_course): every number below is a default the preset may override
     'waveguide': dict(f1=(440.0, 20.0, 4000.0), t60=(2.4, 0.05, MAX_RING_S), decay_scale=(1.0, 0.1, 4.0),
@@ -97,7 +109,19 @@ RESONATOR = {
                       stiffness=(-0.16, -0.25, 0.0), pitch_droop_cents=(7.5, 0.0, 50.0), droop_tau=(0.045, 0.005, 0.5),
                       droop_vel_floor=(0.55, 0.0, 0.95),
                       roll_min_ms=(0.25, 0.0, 5.0), roll_max_ms=(0.85, 0.0, 5.0),
-                      bright_floor=(0.14, 0.02, 0.9), bright_span=(0.34, 0.0, 0.9), bright_exp=(1.2, 0.2, 4.0)),
+                      bright_floor=(0.14, 0.02, 0.9), bright_span=(0.34, 0.0, 0.9), bright_exp=(1.2, 0.2, 4.0),
+                      # a unilateral bridge or neck contact (phys_core.coupled.contact_string): how much shorter the string
+                      # is at full contact, the share of the running peak where contact starts, and how fast that peak falls
+                      contact=(0.0, 0.0, 0.3), contact_offset=(0.0, -1.0, 0.99), contact_env_s=(0.02, 0.001, 1.0),
+                      # above `contact_at_hz` the contact falls as 1/f: a shorter (stopped) string swings less for the same
+                      # pluck, so it spends less of each period on the bridge; None keeps it the same on every note
+                      contact_at_hz=None),
+    # a reed valve driving a bore (phys_core.coupled.reed_bore); the exciter must be `blow` (the mouth pressure)
+    'reed_bore': dict(f1=(440.0, 20.0, 4000.0), bore='conical', reed_offset=(0.7, -1.0, 1.0), reed_slope=(-0.3, -1.0, 1.0),
+                      loss=(0.9, 0.5, 0.999), bright=(0.35, 0.05, 1.0), position=(0.2, 0.02, 0.5), tune_cents=(0.0, -200.0, 200.0),
+                      bright_harmonics=(None, 1.0, 40.0)),
+    # a unilateral barrier on the signal so far (phys_core.coupled.barrier): a rattling bridge, a buzzing contact
+    'contact': dict(threshold=(0.5, 0.0, 1.0), restitution=(0.6, 0.0, 1.0), env_s=(0.02, 0.001, 1.0), mix=(1.0, 0.0, 1.0)),
     # an instrument body: a measured body IR (`file`, with `source` and `licence`) or a statistical one, many resonances whose
     # count per kHz is constant, so they crowd together towards the top the way a violin or guitar body's modes do
     'body': dict(file=None, source=None, licence=None, modes_per_khz=(30.0, 1.0, 400.0), band=None, q=(25.0, 2.0, 400.0),
@@ -417,6 +441,12 @@ def excitation(ex, dur, sr, rng, pitch=1.0, speed_scale=1.0):
             saw = (t * ex['slip_hz']) % 1.0
             x *= 1 - ex['slip_depth'] * saw
         return x
+    if k == 'blow':
+        env = _envelope(n, sr, ex['attack'], ex['tau'], ex['hold'])
+        x = np.full(n, float(ex['pressure']))
+        if ex['noise_mix'] > 0:                                   # turbulence at the lips: a share of the pressure, not added hiss
+            x = x * (1.0 + ex['noise_mix'] * _band(rng.standard_normal(n), [200.0, 6000.0], sr))
+        return x * env
     raise ValueError(f'unknown excitation {k}')
 
 
@@ -443,7 +473,7 @@ def mode_ratios(rs):
     raise ValueError(f'unknown mode law {law}')
 
 
-def modal_bank(x, rs, sr, rng, pitch=1.0):
+def modal_bank(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
     """Drive a bank of damped resonators with x. An impulse in gives sum a_n exp(-d_n t) sin(2 pi f_n t)  (FoleyAutomatic eq. 1)."""
     ratios = mode_ratios(rs)
     f = rs['f1'] * pitch * ratios
@@ -457,6 +487,18 @@ def modal_bank(x, rs, sr, rng, pitch=1.0):
     if rs['strike_spread'] > 0:
         gains = gains * np.exp(rng.standard_normal(len(f)) * rs['strike_spread'])
     gains = gains / (gains.max() + 1e-12)
+    droop = float(rs.get('pitch_droop_cents') or 0.0)
+    if droop:
+        # the head's tension falls back as it rings: every mode starts `droop` cents sharp (scaled by how hard it was struck,
+        # the waveguide's law) and settles with `droop_tau`. A fixed bank cannot move, so this is its own recursion.
+        floor = float(rs.get('droop_vel_floor', 0.0))
+        v = float(np.clip(vel_norm, 0.0, 1.0))
+        cents = droop * (max(v - floor, 0.0) / max(1.0 - floor, 1e-6)) ** 2
+        t = np.arange(len(x)) / float(sr)
+        mult = 2.0 ** (cents * np.exp(-t / float(rs.get('droop_tau', 0.08))) / 1200.0)
+        return _coupled.sweep_modes(np.ascontiguousarray(x, dtype=np.float64), float(rs['f1'] * pitch),
+                                    np.ascontiguousarray(ratios, dtype=np.float64), np.ascontiguousarray(d, dtype=np.float64),
+                                    np.ascontiguousarray(gains, dtype=np.float64), mult, float(sr))
     if _RS_RES is not None and getattr(x, 'dtype', None) == np.float64 and np.ndim(x) == 1:
         co = []
         for fn, dn, an in zip(f, d, gains):
@@ -540,7 +582,40 @@ def _loop_budget(f0, sr, stiffness, brightness, t60):
     z = np.exp(-1j * w0)
     lp_mag = abs(brightness / (1.0 - (1.0 - brightness) * z))
     want = 10.0 ** (-3.0 / (max(t60, 1e-3) * f0))           # -60 dB over t60, one trip round the loop per period
-    return comp, float(min(want / max(lp_mag, 1e-6), 0.99995))
+    return comp, float(min(want / max(lp_mag, 1e-6), _LOOP_GAIN_MAX))
+
+
+def _open_loss(f0, sr, brightness, t60):
+    """The loop's low-pass coefficient for this note: `brightness`, unless that filter alone would take more from the
+    fundamental per period than the declared T60 allows.
+
+    A one-pole loss filter with a fixed coefficient is a fixed corner in Hz, so the higher the note, the closer its own
+    fundamental sits to the corner: at 1.2 kHz a coefficient of 0.3 already takes 10 % per trip round the loop, the gain
+    that would restore the T60 is above 1 and is capped, and the string dies in a few dozen periods while the body voice
+    rings on with the wrong pitch (the render check of 2026-12-13). A short string loses its upper partials fast, but not
+    its fundamental, so the filter opens until the fundamental can keep the declared T60; a note whose budget fits is
+    rendered with exactly the declared brightness."""
+    want = 10.0 ** (-3.0 / (max(t60, 1e-3) * f0))
+    w0 = 2.0 * math.pi * f0 / sr
+    c = math.cos(w0)
+    b = float(brightness)
+
+    def mag(bb):
+        a = 1.0 - bb
+        return bb / math.sqrt(max(1.0 - 2.0 * a * c + a * a, 1e-18))
+    if want / max(mag(b), 1e-6) <= _LOOP_GAIN_MAX:
+        return b
+    lo, hi = b, 0.999
+    for _ in range(40):                                       # |H(w0)| rises monotonically with the coefficient
+        mid = 0.5 * (lo + hi)
+        if want / mag(mid) <= _LOOP_GAIN_MAX:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+_LOOP_GAIN_MAX = 0.99995
 
 
 def waveguide_course(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
@@ -574,18 +649,35 @@ def waveguide_course(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
     lo, hi = sorted((float(rs['roll_min_ms']), float(rs['roll_max_ms'])))
     gaps = rng.uniform(lo, hi, max(ns - 1, 0)) * 1e-3
     start = np.concatenate([[0.0], np.cumsum(gaps)])
+    # A roll that spreads the course over more than a quarter of the period strikes the last string against the first:
+    # at 1.1 kHz a 0.5 ms gap is half a cycle and the two fundamentals cancel for as long as their detuning takes to beat
+    # back (about a second for 1.5 cents). The hand cannot be faster, but the strings are coupled at the bridge and pull
+    # towards the in-phase motion (Weinreich 1977), so above that frequency the course is struck within a quarter period.
+    # Below it (the roll shorter than T/4) nothing changes.
+    span, quarter = float(start[-1]), 0.25 / f1
+    if span > quarter:
+        start = start * (quarter / span)
     y = np.zeros(n)
     for k in range(ns):
         cents = offs[k] * float(rs['detune_cents']) + float(rs['detune_drift_cents']) * rng.standard_normal()
         fk = f1 * 2.0 ** (cents / 1200.0)
-        comp, lg = _loop_budget(fk, sr, stiff, bright, t60)
+        bk = _open_loss(fk, sr, bright, t60)
+        comp, lg = _loop_budget(fk, sr, stiff, bk, t60)
         lag = int(round(start[k] * sr))
         xk = np.concatenate([np.zeros(lag), xc])[:n] if lag else xc
-        from spatial_hrtf import _rust_ops
         xk_c = np.ascontiguousarray(xk, dtype=np.float64)
-        got = _rust_ops.wg_string_f64(xk_c, fk, float(sr), comp, stiff, bright, lg,
+        if float(rs.get('contact', 0.0)) > 0.0:
+            depth = float(rs['contact'])
+            if rs.get('contact_at_hz'):
+                depth *= min(1.0, float(rs['contact_at_hz']) / fk)
+            y += _coupled.contact_string(xk_c, fk, float(sr), comp, stiff, bk, lg, droop, float(rs['droop_tau']),
+                                         depth, float(rs.get('contact_offset', 0.0)),
+                                         float(rs.get('contact_env_s', 0.02)), n)
+            continue
+        from spatial_hrtf import _rust_ops
+        got = _rust_ops.wg_string_f64(xk_c, fk, float(sr), comp, stiff, bk, lg,
                                       droop, float(rs['droop_tau']), n)
-        y += (got if got is not None else _waveguide_string_jit(xk_c, fk, float(sr), comp, stiff, bright, lg,
+        y += (got if got is not None else _waveguide_string_jit(xk_c, fk, float(sr), comp, stiff, bk, lg,
                                                                  droop, float(rs['droop_tau']), n))
     return y / ns
 
@@ -640,6 +732,38 @@ def body_ir(rs, sr):
     return ir
 
 
+def reed_bore_comp(bright, f0, sr, conical):
+    """Samples the loop's own filter and the write-then-read order add to the bore, at f0: the delay to take off the length."""
+    w0 = 2.0 * math.pi * f0 / sr
+    lp = _phase_delay([bright, 0.0], [1.0, -(1.0 - bright)], w0)
+    # each line is read before it is written and read by linear interpolation; the rest is measured: the residual that
+    # leaves every note of a 44-96 scan within 10 cents (validate_world_instruments.py --scan) is 1.5 samples a period
+    return (0.5 * lp + 1.5) if not conical else (lp + 1.5)
+
+
+def reed_bore(x, rs, sr, pitch=1.0):
+    """A reed and its bore driven by the mouth pressure `x`; `pitch` (a number or a per-sample array) moves the bore length,
+    which is how a vibrato or a glide reaches a reed instrument."""
+    n = len(x)
+    if n == 0:
+        return np.zeros(0)
+    conical = 1 if rs.get('bore', 'conical') == 'conical' else 0
+    f0 = float(rs['f1']) * 2.0 ** (float(rs.get('tune_cents', 0.0)) / 1200.0)
+    pa = np.asarray(pitch, dtype=np.float64)
+    f = np.full(n, f0) * (np.resize(pa, n) if pa.ndim else float(pa))
+    bright = float(rs['bright'])
+    k = rs.get('bright_harmonics')
+    if k:
+        # the bore's loss as a cutoff `k` harmonics above the note: a longer bore loses more of its top on every round trip
+        # (wall losses grow with length), and the second register then needs more gain than the first, which is what
+        # keeps a reed on its written note at every pressure instead of jumping to the octave
+        bright = 1.0 - math.exp(-2.0 * math.pi * float(k) * f0 / sr)
+    comp = reed_bore_comp(bright, f0, sr, conical)
+    return _coupled.reed_bore(np.ascontiguousarray(x, dtype=np.float64), np.ascontiguousarray(f), float(sr), conical,
+                              float(rs['reed_offset']), float(rs['reed_slope']), float(rs['loss']), bright,
+                              float(rs['position']), float(comp))
+
+
 def resonate(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
     """One resonator stage. `vel_norm` (0..1) is the note's velocity: only a stage whose physics depends on how hard it is
     struck (a waveguide string) reads it."""
@@ -647,9 +771,28 @@ def resonate(x, rs, sr, rng, pitch=1.0, vel_norm=0.7):
     if k == 'none':
         return x
     if k == 'modal':
-        return modal_bank(x, rs, sr, rng, pitch)
+        return modal_bank(x, rs, sr, rng, pitch, vel_norm)
     if k == 'waveguide':
         return waveguide_course(x, rs, sr, rng, pitch, vel_norm)
+    if k == 'reed_bore':
+        return reed_bore(x, rs, sr, pitch)
+    if k == 'contact':
+        mix = float(rs.get('mix', 1.0))
+        y = _coupled.barrier(np.ascontiguousarray(x, dtype=np.float64), float(rs['threshold']), float(rs['restitution']),
+                             float(rs['env_s']), float(sr))
+        return (1.0 - mix) * x + mix * y
+    if k == 'formant' and rs.get('move'):
+        mv = rs['move']
+        n = len(x)
+        mult = _coupled.curve(mv.get('points'), n, sr) if mv.get('points') else np.ones(n)
+        if mv.get('lfo_hz'):
+            mult = mult * _coupled.lfo(mv['lfo_hz'], mv.get('lfo_cents', 0.0), n, sr, float(mv.get('lfo_phase', 0.0)))
+        xc = np.ascontiguousarray(x, dtype=np.float64)
+        y = np.zeros(n)
+        for fm in rs['formants']:
+            y += _coupled.sweep_formant(xc, float(fm[0]) * float(np.mean(pitch)), float(fm[1]),
+                                        float(fm[2]) if len(fm) > 2 else 1.0, mult, float(sr))
+        return y
     if k == 'body':
         mix = float(rs.get('mix', 1.0))
         if mix <= 0.0:

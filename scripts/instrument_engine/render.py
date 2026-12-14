@@ -130,12 +130,14 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0
     vib = voice.get('vibrato')
     pitch = float(pitch_scale)
     vib_seed = [int(seed) & 0xFFFFFFFF, index, 29, int(take)]          # its own stream: a wandering vibrato moves nothing else
-    if ex['kind'] == 'periodic' and vib:
+    if ex['kind'] in ('periodic', 'blow') and vib:
         pitch = pitch_scale * excite.pitch_array(vib, sec, sr, n, rng=np.random.default_rng(np.random.SeedSequence(vib_seed)))
+    # a blown reed has no pitch of its own: its bore sets it, so the pitch path (a vibrato, a tuning offset) goes to the bore
+    bore_pitch = pitch if ex['kind'] == 'blow' else 1.0
     x = sound_model.excitation(ex, sec, sr, rng, pitch=pitch)
     y = x
     for rs in chain:
-        y = sound_model.resonate(y, rs, sr, rng, pitch=1.0, vel_norm=v)
+        y = sound_model.resonate(y, rs, sr, rng, pitch=bore_pitch if rs.get('kind') == 'reed_bore' else 1.0, vel_norm=v)
     if not len(y):
         return np.zeros(n)
     if events == 'continuous':

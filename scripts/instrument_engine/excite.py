@@ -61,9 +61,21 @@ def build_exciter(ex, vel_spec, f_note, vel):
             # brighter rather than just louder. `rolloff` multiplies the 1/n default; 1.0 is the unchanged source.
             ex['rolloff'] = float(ex.get('rolloff', 1.0)) * (1.0 + 2.0 * b * (1.0 - v))
     if kind == 'impact':
+        # `tau_at_hz`: above this frequency the contact time follows the period (tau ~ 1/f). A finger, a plectrum or a
+        # stick is a fixed width, but the string or note area under it gets shorter as the pitch rises, so the release
+        # (or the Hertzian contact on a smaller, stiffer note) gets shorter with it. With a fixed tau the pulse's own
+        # roll-off (-12 dB/octave above 1/(2 pi tau)) leaves the top notes' fundamentals 30-40 dB under their attack
+        # thump, and a fixed body voice then carries the pitch instead of the string. Below `tau_at_hz` nothing changes.
+        ref = ex.pop('tau_at_hz', None)
+        if ref:
+            ex['tau'] = float(ex['tau']) * min(1.0, float(ref) / max(float(f_note), 1e-6))
         s = float((vel_spec or {}).get('tau_shorten', 0.0))
         if s:
             ex['tau'] = float(ex['tau']) * (1.0 - s * v)
+    if kind == 'blow':
+        # a softer note is a lower mouth (or bag) pressure. The reed answers that by itself: less pressure, a smaller
+        # share of each cycle with the reed beating shut, fewer upper partials. So velocity moves the pressure, not a filter.
+        ex['pressure'] = float(ex['pressure']) * (1.0 - float(ex.get('vel_pressure', 0.35)) * (1.0 - v))
     if kind == 'friction' and ex.get('slip_hz') == 'note':
         # stick-slip: the contact grabs and releases once per cycle of the thing it rubs, which is what a bow or a
         # wet finger on a rim actually does. White-noise friction fills a high-Q mode only as slowly as the mode
