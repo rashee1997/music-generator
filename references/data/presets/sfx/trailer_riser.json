@@ -1,0 +1,17 @@
+{
+  "name": "trailer_riser",
+  "kind": "sfx",
+  "character": "4-layer trailer riser swelling into a climax transient from CC0 recordings",
+  "seconds": 4.0,
+  "trailer": {
+    "category": "riser",
+    "seconds": 4.0,
+    "impact_s": 3.6,
+    "layers": {
+      "sub": {"source_id": "sub_subdrop_cc0", "gain_db": -3.0, "offset_ms": -1200.0, "lp_hz": 110.0, "attack_ms": 1100.0, "decay_s": 1.0},
+      "body": {"source_id": "riser_bowed_metal_cc0", "gain_db": -1.0, "offset_ms": -3400.0, "hp_hz": 160.0, "attack_ms": 2800.0, "decay_s": 1.2},
+      "transient": {"source_id": "transient_anvil_crack_cc0", "gain_db": -2.0, "offset_ms": 0.0, "hp_hz": 1000.0, "attack_ms": 1.0, "decay_s": 0.2},
+      "tail": {"source_id": "tail_cavern_bloom_cc0", "gain_db": -7.0, "offset_ms": 10.0, "hp_hz": 180.0, "attack_ms": 15.0, "decay_s": 0.6}
+    }
+  }
+}

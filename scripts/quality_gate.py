@@ -2142,6 +2142,45 @@ def film_stem_delivery_rows(score, wav_path, gp, out):
                             f'1-4 kHz speech band in un-ducked music is {rel_db:.1f} dB rel full band (<= {max_rel_db:.1f} dB)'))
 
 
+def trailer_kit_rows(score, stems, gp, out, sr=44100):
+    """Check `sfx.trailer_weight`: verify trailer kit hits/braams have expected transient crest and low-end weight."""
+    if not gp.on('sfx.trailer_weight') or not stems:
+        return
+    from sfx_engine import trailer_kit
+    import presets as _presets
+    min_crest = float(gp.param('sfx.trailer_weight', 'min_crest_db'))
+    min_low = float(gp.param('sfx.trailer_weight', 'min_low_ratio'))
+    checked = 0
+    bad = []
+    for tr in (score.get('tracks') or []):
+        inst = str(tr.get('instrument') or '')
+        if not inst.startswith('sfx:'):
+            continue
+        sfx_name = inst[4:]
+        cfg = _presets.find_sfx(sfx_name) or {}
+        t_blk = cfg.get('trailer')
+        if not isinstance(t_blk, dict):
+            continue
+        cat = str(t_blk.get('category') or '')
+        if cat not in ('hit', 'braam'):
+            continue
+        audio = stems.get(tr.get('name'))
+        if audio is None or len(audio) < 64:
+            continue
+        checked += 1
+        m = trailer_kit.measure_trailer_weight(audio, sr=sr)
+        if m['crest_db'] < min_crest or m['low_ratio'] < min_low:
+            bad.append(f'{tr.get("name")} ({sfx_name}): crest={m["crest_db"]:.1f} dB (need >= {min_crest:.1f}), '
+                       f'low_ratio={m["low_ratio"]:.2f} (need >= {min_low:.2f})')
+    if not checked:
+        return
+    if bad:
+        out.append(('FAIL', 'sfx.trailer_weight', '; '.join(bad)))
+    else:
+        out.append(('PASS', 'sfx.trailer_weight',
+                    f'checked {checked} trailer hit/braam stem(s): transient crest >= {min_crest:.1f} dB and 20-120 Hz weight >= {min_low:.2f}'))
+
+
 def swell_phasing_rows(score, stems, gp, out, sr=44100):
     """Check `swell.phasing`: detect mid-crescendo comb-filtering / amplitude cancellation dips in sustained stems."""
     if not gp.on('swell.phasing') or not stems:
@@ -2553,6 +2592,7 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
     _timed('metadata', lambda: metadata_rows(score, out, project_dir=project_dir, wav_path=rendered))
     _timed('direction', lambda: direction_rows(score, out, project_dir=project_dir, wav_path=rendered, mode=mode))
     _timed('swell', lambda: swell_phasing_rows(score, stems, gp, out, sr=int((analysis or {}).get('sr') or 44100)))
+    _timed('trailer', lambda: trailer_kit_rows(score, stems, gp, out, sr=int((analysis or {}).get('sr') or 44100)))
     if project_dir:          # pipeline.py passes no score path and adds these rows itself, with its project folder
         _timed('plan', lambda: plan_rows(score, out, project_dir=project_dir, wav_path=rendered))
         _timed('project', lambda: project_rows(score, out, project_dir=project_dir))

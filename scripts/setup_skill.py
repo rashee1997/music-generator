@@ -246,6 +246,7 @@ def main():
     ap.add_argument('--skip-rust', action='store_true', help='Skip Rust/WASM build')
     ap.add_argument('--skip-sfz', action='store_true', help='Skip sfizz_render and SFZ library downloads')
     ap.add_argument('--sfz', default='vsco2_ce', help='Comma-separated SFZ libraries to install into <skill>/libs/sfz (or "none")')
+    ap.add_argument('--trailer-kit', action='store_true', help='Fetch CC0/CC-BY trailer sound kit sources into libs/sfx/trailer/')
     a = ap.parse_args()
 
     if a.check:

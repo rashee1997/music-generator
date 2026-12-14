@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rashee1997/music-generator/references/schemas/trailer_kit.schema.json",
+  "title": "Trailer Sound Kit Preset",
+  "description": "4-layer (sub, body, transient, tail) recorded trailer SFX recipe for braams, risers, whooshes, and big hits.",
+  "type": "object",
+  "required": ["category", "layers"],
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": ["braam", "riser", "whoosh", "hit"],
+      "title": "Category",
+      "description": "Trailer SFX archetype."
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 20.0,
+      "default": 3.0,
+      "title": "Duration (s)"
+    },
+    "impact_s": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 19.0,
+      "default": 0.05,
+      "title": "Transient anchor (s)",
+      "description": "Time of the main transient/climax inside the clip (near 0 for hits/braams, near end for risers, mid for whooshes)."
+    },
+    "layers": {
+      "type": "object",
+      "title": "Layers",
+      "additionalProperties": false,
+      "properties": {
+        "sub": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "source_id": {"type": "string"}, "file": {"type": "string"},
+            "gain_db": {"type": "number", "minimum": -48.0, "maximum": 18.0},
+            "offset_ms": {"type": "number", "minimum": -5000.0, "maximum": 5000.0},
+            "hp_hz": {"type": "number", "minimum": 0.0, "maximum": 16000.0},
+            "lp_hz": {"type": "number", "minimum": 0.0, "maximum": 22000.0},
+            "attack_ms": {"type": "number", "minimum": 0.0, "maximum": 10000.0},
+            "decay_s": {"type": "number", "minimum": 0.05, "maximum": 20.0},
+            "pitch_semitones": {"type": "number", "minimum": -24.0, "maximum": 24.0},
+            "reverse": {"type": "boolean"}
+          }
+        },
+        "body": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "source_id": {"type": "string"}, "file": {"type": "string"},
+            "gain_db": {"type": "number", "minimum": -48.0, "maximum": 18.0},
+            "offset_ms": {"type": "number", "minimum": -5000.0, "maximum": 5000.0},
+            "hp_hz": {"type": "number", "minimum": 0.0, "maximum": 16000.0},
+            "lp_hz": {"type": "number", "minimum": 0.0, "maximum": 22000.0},
+            "attack_ms": {"type": "number", "minimum": 0.0, "maximum": 10000.0},
+            "decay_s": {"type": "number", "minimum": 0.05, "maximum": 20.0},
+            "pitch_semitones": {"type": "number", "minimum": -24.0, "maximum": 24.0},
+            "reverse": {"type": "boolean"}
+          }
+        },
+        "transient": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "source_id": {"type": "string"}, "file": {"type": "string"},
+            "gain_db": {"type": "number", "minimum": -48.0, "maximum": 18.0},
+            "offset_ms": {"type": "number", "minimum": -5000.0, "maximum": 5000.0},
+            "hp_hz": {"type": "number", "minimum": 0.0, "maximum": 16000.0},
+            "lp_hz": {"type": "number", "minimum": 0.0, "maximum": 22000.0},
+            "attack_ms": {"type": "number", "minimum": 0.0, "maximum": 10000.0},
+            "decay_s": {"type": "number", "minimum": 0.05, "maximum": 20.0},
+            "pitch_semitones": {"type": "number", "minimum": -24.0, "maximum": 24.0},
+            "reverse": {"type": "boolean"}
+          }
+        },
+        "tail": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "source_id": {"type": "string"}, "file": {"type": "string"},
+            "gain_db": {"type": "number", "minimum": -48.0, "maximum": 18.0},
+            "offset_ms": {"type": "number", "minimum": -5000.0, "maximum": 5000.0},
+            "hp_hz": {"type": "number", "minimum": 0.0, "maximum": 16000.0},
+            "lp_hz": {"type": "number", "minimum": 0.0, "maximum": 22000.0},
+            "attack_ms": {"type": "number", "minimum": 0.0, "maximum": 10000.0},
+            "decay_s": {"type": "number", "minimum": 0.05, "maximum": 20.0},
+            "pitch_semitones": {"type": "number", "minimum": -24.0, "maximum": 24.0},
+            "reverse": {"type": "boolean"}
+          }
+        }
+      }
+    }
+  }
+}

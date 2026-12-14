@@ -1279,6 +1279,24 @@
     }
    }
   },
+  "sfx.trailer_weight": {
+   "meaning": "trailer kit hits and braams have expected transient sharpness and 20-120 Hz low-end weight",
+   "why": "4-layer trailer SFX (sub, body, transient, tail) require both an impact transient and sub-bass foundation",
+   "params": {
+    "min_crest_db": {
+     "default": 8.0,
+     "low": 4.0,
+     "high": 18.0,
+     "source": "starting value: minimum crest factor in dB for trailer hit/braam transients"
+    },
+    "min_low_ratio": {
+     "default": 0.12,
+     "low": 0.03,
+     "high": 0.5,
+     "source": "starting value: minimum 20-120 Hz energy share for trailer hit/braam low-end weight"
+    }
+   }
+  },
   "tempo.bpm": {
    "meaning": "score tempo inside the range the direction sheet promises"
   },

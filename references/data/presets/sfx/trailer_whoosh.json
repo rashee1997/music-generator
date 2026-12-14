@@ -1,0 +1,16 @@
+{
+  "name": "trailer_whoosh",
+  "kind": "sfx",
+  "character": "4-layer trailer whoosh transition (sub sweep, air pass body, soft transient, tail) from CC0 recordings",
+  "seconds": 2.0,
+  "trailer": {
+    "category": "whoosh",
+    "seconds": 2.0,
+    "impact_s": 0.85,
+    "layers": {
+      "sub": {"source_id": "sub_subdrop_cc0", "gain_db": -4.0, "offset_ms": -200.0, "lp_hz": 110.0, "attack_ms": 180.0, "decay_s": 0.6},
+      "body": {"source_id": "whoosh_air_pass_cc0", "gain_db": 0.0, "offset_ms": -650.0, "hp_hz": 120.0, "lp_hz": 8000.0, "attack_ms": 450.0, "decay_s": 0.8},
+      "tail": {"source_id": "tail_cavern_bloom_cc0", "gain_db": -8.0, "offset_ms": 20.0, "hp_hz": 180.0, "attack_ms": 40.0, "decay_s": 0.9}
+    }
+  }
+}

@@ -375,6 +375,8 @@ def readable(doc):
             'standard': 'Standard velocity-layer playback',
         }.get(sw, sw)
         lines.append(f'Dynamic swells: {sw_plain}')
+    if plan.get('trailer_sfx'):
+        lines.append(f'Trailer SFX kit: {plan["trailer_sfx"]}')
     guesses = [q for q in (doc or {}).get('questions') or [] if isinstance(q, dict) and q.get('from') == 'assumed']
     if guesses:
         lines += ['', 'I guessed these (say if any is wrong):'] + [f'  - {q.get("q")}: {q.get("answer")}' for q in guesses]

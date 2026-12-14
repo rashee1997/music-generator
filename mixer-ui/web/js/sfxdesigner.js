@@ -17,6 +17,7 @@ import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
 
 const WAYS = [['recorded', 'Recorded', 'WAV files from a sound library or your own recording: each file is a take'],
+  ['trailer', 'Trailer Kit', '4-layer (sub, body, transient, tail) braams, risers, whooshes and hits from CC0/CC-BY recordings'],
   ['scene', 'Scene', 'objects of real materials and what happens to them (phys_core)'],
   ['model', 'Model', 'excitations into resonators, voice by voice (sound_model)'],
   ['spec', 'Spec', 'layers of noise, glides, tones and clicks'],
@@ -56,7 +57,7 @@ export function createSfxDesigner(cb) {
     if (cat && pid === cb.pid()) return;
     pid = cb.pid(); cat = await api.sfx.catalog(pid);
   }
-  const wayOf = (p) => ['recorded', 'scene', 'model', 'spec', 'generator'].find((k) => p && p[k] != null) || null;
+  const wayOf = (p) => ['recorded', 'trailer', 'scene', 'model', 'spec', 'generator'].find((k) => p && p[k] != null) || null;
   const recFiles = () => (P && P.recorded && Array.isArray(P.recorded.files) ? P.recorded.files : null);
   const audible = () => !recFiles() || recFiles().length > 0;      // a recorded effect with no file yet has nothing to play
   const nTakes = () => (recFiles() ? Math.min(12, Math.max(1, recFiles().length)) : 4);
