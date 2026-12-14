@@ -226,14 +226,6 @@ the mix preset; a preset picks its class with `mechanics_class`.
 
 ## 3d. A section is several players (`ensemble`)
 
-Where the block comes from, first match wins (`scripts/section_feel.py`): the track's own `ensemble` (`false` keeps
-one player), the instrument preset's `ensemble`, then the family default in
-`references/data/presets/sections/sections.json` (strings 4 players, brass 3, winds 2, double basses 3) for a part
-named for a section on a one-player sample. A sample that is already a section (`section: true` in
-`references/data/presets/orchestra/ranges.json`) stays one track. Until December 2026 the renderer read the track
-only, so the 34 instrument presets that set a block and all 168 shipped orchestral section tracks rendered as one
-player. `python scripts/section_feel.py <score>` lists each part and why.
-
 One track is one player. A sampled string or brass section is therefore one very good player multiplied, not a
 room of them. A track can declare players:
 
@@ -245,7 +237,7 @@ The renderer expands each written note into `players` copies before humanisation
 offset for the whole piece (intonation, timing, level) and a small per-note jitter, so the section is stable and
 not a chorus. Measured scatter in real small sections is 2-13 cents and 20-50 ms (ISMA 2019; Rasch), so these
 are at the tight end on purpose: copies of one sample correlate more than independent players. Pitched section
-parts only; a drum, effect or environment part raises, and a solo declares nothing. 2-8 players; above that the
+parts only; a drum, effect or environment part raises, and a solo declares nothing; with no block on the track, `scripts/section_feel.py` takes the preset's, else the section default. 2-8 players; above that the
 answer is a multisampled section, not eight copies.
 
 ## 3e. Macro phrase breathing (`elastic`)

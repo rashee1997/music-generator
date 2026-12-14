@@ -1,3 +1,13 @@
+---
+title: Theme variation
+summary: How the returns of a tune and its parts are varied instead of copied - the measured copy share of the shipped scores, the techniques composers use, the plan answer that sets how much, and the variation.repeats gate row.
+tags: [theme, variation, repetition, returns, ostinato, composition]
+load_when:
+  - a tune or a part repeats earlier bars exactly
+  - variation.repeats or feature.theme flags a loop
+  - the person asks for the tune to come back the same or different
+---
+
 # Theme variation: a return is not a copy
 
 `scripts/variation.py` rewrites the bars that repeat an earlier bar exactly, part by part, so a tune that comes back
@@ -72,7 +82,7 @@ python scripts/variation.py vary <score> --project <dir> -o <dir>/scores/<title>
 python scripts/variation.py check <dir>                          # direction/variation.json against its schema
 ```
 
-`vary` writes `reports/variation.json`: every changed bar, which bar it copied and what changed, in everyday words.
+`vary` writes `reports/variation.json`: every changed bar, which bar it copied and the change, in everyday words.
 
 ## Gate row
 
