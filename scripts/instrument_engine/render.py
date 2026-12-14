@@ -310,6 +310,9 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
         if dyn_level is not None and sustain and p.get('expression_bloom', True):
             bloom_db = float(p.get('expression_bloom_db', 6.0))
             y = _apply_expression_bloom(y, float(e['t']), sr, dyn_level, preset.note_hz(frac), tilt_db=bloom_db)
+        if isinstance(e.get('mpe'), dict):
+            import note_fx
+            y = note_fx.apply_mpe_note(y, e['mpe'], sr, f0_hz=preset.note_hz(frac))
         i0 = max(0, int(round(float(e['t']) * sr)))
         take = min(len(y), len(buf) - i0)
         if take > 0:

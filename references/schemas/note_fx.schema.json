@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rashee1997/music-generator/references/schemas/note_fx.schema.json",
+  "title": "Note FX Chain",
+  "description": "Declarative MIDI/Note FX processors (arp, note_echo, scala_tuning, harmonize, chance).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["type"],
+    "properties": {
+      "type": {"type": "string", "enum": ["arp", "note_echo", "scala_tuning", "harmonize", "chance"]},
+      "rate_beats": {"type": "number", "minimum": 0.05, "maximum": 8.0},
+      "mode": {"type": "string", "enum": ["up", "down", "updown", "chord"]},
+      "octaves": {"type": "integer", "minimum": 1, "maximum": 4},
+      "delay_beats": {"type": "number", "minimum": 0.05, "maximum": 8.0},
+      "repeats": {"type": "integer", "minimum": 0, "maximum": 16},
+      "vel_decay": {"type": "number", "minimum": 0.1, "maximum": 1.0},
+      "intervals": {"type": "array", "items": {"type": "integer", "minimum": -36, "maximum": 36}},
+      "vel_scale": {"type": "number", "minimum": 0.1, "maximum": 1.5},
+      "prob": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+      "root_midi": {"type": "integer", "minimum": 0, "maximum": 127},
+      "cents": {"type": "array", "items": {"type": "number"}}
+    }
+  }
+}
