@@ -25,6 +25,9 @@
 // Markers and the loop are the score's (`markers`, `loop`, in beats; scripts/score_ops.py): double-click the head adds a
 // marker, right-click one renames or removes it, Alt+drag on the ruler sets the loop; Save writes them. Right-click a
 // section in Structure to copy, move or delete it in every part (it saves at once, after showing the new form).
+// Groups: a group bus (routing.js) with parts in it gets a header row, its parts indented under it. ▾/▸ on the header
+// (or a click on its name) folds the group to the header alone, whose lane then shows where its parts play; M mutes
+// the group bus, FX opens its effects in the mixer. Which groups are folded is a view setting kept per project.
 
 import { snapBeat } from './beats.js';
 import { stemRgba } from './colors.js';
@@ -38,32 +41,58 @@ import { peaksOf, drawWave } from './peaks.js';
 import { palette } from './theme.js';
 import { RANGES as AUTO_RANGES, SHAPES, SHAPE_LABEL, label as autoLabel, nextShape, valueAt as autoValueAt } from './automation.js';
 import { badge as layerBadge, gainAt } from './cliplayers.js';
+import { groupLayout } from './routing.js';
 
 const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'], ['bleed', 'Echo bleed', '#b38cff'], ['clutter', 'Too busy', '#4dd2ff']];
 // Head rows (px from the top of the head drawing): bars+beats 0-16, time 18-28 (the sticky ruler, RULER_H), then
 // meter/tempo 32-41, markers/hits 44-53, structure 58-88 and the room strip when the space has scenes. Below the lanes
 // the optional foot: loudness, then one thin row per mess kind - both off until the user adds them.
 const RULER_H = 30, STRUCT_Y = 58, STRUCT_H = 30, ROOM_Y = 94, ROOM_H = 18, SFX_H = 22, FX_ROW = 13, FX_MAX_ROWS = 5;
-const LOUD_H = 44, MESS_H = 11, MESS_GAP = 13;
+const LOUD_H = 44, MESS_H = 11, MESS_GAP = 13, GROUP_H = 24, INDENT = 10;
 const PREFS_KEY = 'mixer.timeline';
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createTimeline(wrap, cb) {
   let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 90;
-  const prefs = Object.assign({ loud: false, mess: false, sfx: true, fx: true, view: 'auto', heights: {}, autoLanes: {} }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+  const prefs = Object.assign({ loud: false, mess: false, sfx: true, fx: true, view: 'auto', heights: {}, autoLanes: {}, folded: {} }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
   const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   // Each part's row: its clip lane (its own height, dragged at the header's bottom edge) and, when opened from the
   // header's ∿, an automation lane of one parameter under it. R is worked out before every draw and hit test.
   const AUTO_H = 52, AUTO_PARAMS = [['gain_db', 'Level (dB)'], ['pan', 'Pan'], ['send', 'Room send']];
-  let R = [], lanesH = 1;
+  // Group headers (GR) sit between them, from the group buses; a folded group's parts have no row.
+  let R = [], GR = [], lanesH = 1, rowSig = '', namesSig = null;
+  const foldKey = () => (cb.projectKey ? cb.projectKey() : '') || '_';
+  const foldedSet = () => new Set(prefs.folded[foldKey()] || []);
   function layoutRows() {
-    let y = 0;
-    R = (S ? S.tracks : []).map((t, i) => {
+    let y = 0, i = 0, hideBelow = Infinity;
+    const tracks = S ? S.tracks : [], byName = new Map(tracks.map((t) => [t.name, t]));
+    const items = cb.buses && S ? groupLayout(cb.buses(), cb.routing(), tracks.map((t) => t.name)) : tracks.map((t) => ({ kind: 'part', name: t.name, depth: 0, group: null }));
+    const folded = foldedSet();
+    R = []; GR = [];
+    for (const it of items) {
+      if (it.depth > hideBelow) continue;                                  // inside a folded group
+      hideBelow = Infinity;
+      if (it.kind === 'group') {
+        const fold = folded.has(it.name);
+        GR.push({ group: it.name, depth: it.depth, parts: it.parts, folded: fold, y, h: GROUP_H, H: GROUP_H });
+        y += GROUP_H; if (fold) hideBelow = it.depth;
+        continue;
+      }
+      const t = byName.get(it.name); if (!t) continue;
       const hh = Math.max(18, Math.min(240, prefs.heights[t.name] || rowH)), param = prefs.autoLanes[t.name] || null, ah = param ? AUTO_H : 0;
-      const r = { t, i, y, h: hh, ah, param, H: hh + ah }; y += r.H; return r;
-    });
+      R.push({ t, i: i++, y, h: hh, ah, param, H: hh + ah, depth: it.depth, group: it.group }); y += hh + ah;
+    }
     lanesH = Math.max(1, y);
+    rowSig = JSON.stringify([GR.map((g) => [g.group, g.depth, g.folded, g.parts.length]), R.map((r) => [r.t.name, r.depth])]);
   }
+  function setFold(name, folded) {
+    const k = foldKey(), set = foldedSet(), on = folded ?? !set.has(name);
+    if (on) set.add(name); else set.delete(name);
+    if (set.size) prefs.folded[k] = [...set]; else delete prefs.folded[k];
+    savePrefs(); layout();
+    return on;
+  }
+  function groupRows() { layoutRows(); return GR.map((g) => ({ group: g.group, parts: g.parts.slice(), folded: g.folded, depth: g.depth, top: g.y, height: g.h })); }
   const rowAtY = (y) => { for (const r of R) if (y >= r.y && y < r.y + r.H) return r; return null; };
   const rowOf = (t) => R.find((r) => r.t === t || r.t.name === (t && t.name)) || null;
   let SFX_Y = 0, FX_Y = 0, FX_H = 0, fxDrag = null;                      // where the SFX and FX lanes sit in the head (0 = hidden)
@@ -207,11 +236,24 @@ export function createTimeline(wrap, cb) {
   };
 
   // ------------------------------------------------------------------ rows (sidebar)
+  function groupHead(g) {
+    const bus = (cb.buses ? cb.buses() : []).find((b) => b.name === g.group) || {};
+    const label = `${g.parts.length} part${g.parts.length === 1 ? '' : 's'}`;
+    const toggle = (e) => { e.stopPropagation(); setFold(g.group); };
+    return h('div', { class: `tl-group ${g.folded ? 'folded' : ''} ${bus.mute ? 'muted' : ''}`, style: `height:${g.H}px;--d:${g.depth * INDENT}px`, 'data-group': g.group,
+      title: `Group ${g.group}: ${g.parts.join(', ')}\nClick to ${g.folded ? 'open' : 'fold'} it`, onclick: toggle },
+    h('button', { class: 'tl-fold', 'aria-expanded': String(!g.folded), 'aria-label': `${g.folded ? 'Open' : 'Fold'} the group ${g.group}`, onclick: toggle }, g.folded ? '▸' : '▾'),
+    h('span', { class: 'tl-gname' }, g.group), h('span', { class: 'tl-gcount' }, label),
+    h('span', { class: 'tl-btns' },
+      cb.onGroupOpen ? h('button', { class: `tl-ms ${(bus.fx || []).length ? 'on' : ''}`, title: 'Effects on this group (opens the mixer)', onclick: (e) => { e.stopPropagation(); cb.onGroupOpen(g.group); } }, 'FX') : '',
+      cb.onGroupMute ? h('button', { class: `tl-ms ${bus.mute ? 'on' : ''}`, title: 'Mute the group (its bus, one undo step)', 'aria-pressed': String(!!bus.mute), onclick: (e) => { e.stopPropagation(); cb.onGroupMute(g.group); } }, 'M') : ''));
+  }
   function refreshRows() {
     if (!S) return;
     layoutRows();
+    namesSig = rowSig;
     meters.clear();
-    names.replaceChildren(...R.map((r) => {
+    const partEls = R.map((r) => {
       const t = r.t;
       const cv = h('canvas', { class: 'tl-meter' });
       meters.set(t.name, { cv, m: { rms: -100, held: -100, heldAt: 0, max: -100 } });
@@ -242,13 +284,15 @@ export function createTimeline(wrap, cb) {
         onpointerdown: (e) => startResize(e, t.name), onclick: (e) => e.stopPropagation(),
         ondblclick: (e) => { e.stopPropagation(); delete prefs.heights[t.name]; savePrefs(); layout(); } }));
       return h('div', {
-        class: `tl-name ${t.name === selected ? 'sel' : ''} ${t._mute ? 'muted' : ''}`, style: `height:${r.H}px;--c:${colorOf(t)}`,
+        class: `tl-name ${t.name === selected ? 'sel' : ''} ${t._mute ? 'muted' : ''} ${r.group ? 'ingroup' : ''}`, style: `height:${r.H}px;--c:${colorOf(t)};--d:${r.depth * INDENT}px`,
         title: `${t.name}\n${t.instrument} · ${t.role || '?'}${t.audio ? ' · recorded file' : t.stem ? '' : ' · no stem'}${edited ? '\nnotes edited: heard as a sketch until the next render' : ''}\nDouble-click lane: Editor (Shift+double-click or 3D pill: Spatial Quick-Edit)`,
         onclick: () => cb.onSelect && cb.onSelect(t),
         ondblclick: (e) => (e.shiftKey || /^(env|sfx):/.test(t.instrument || '')) ? (cb.onQuickSpatial && cb.onQuickSpatial(t, now)) : (cb.onOpenEditor && cb.onOpenEditor(t)),
         onmouseenter: () => hover(t), onmouseleave: () => hover(null),
       }, ...kids);
-    }));
+    });
+    const all = [...GR.map((g) => ({ y: g.y, el: groupHead(g) })), ...R.map((r, k) => ({ y: r.y, el: partEls[k] }))].sort((a, b) => a.y - b.y);
+    names.replaceChildren(...all.map((x) => x.el));
   }
   function toggleAutoLane(name, param) {
     if (param === 'off' || (prefs.autoLanes[name] && !param)) delete prefs.autoLanes[name];
@@ -524,8 +568,10 @@ export function createTimeline(wrap, cb) {
   function drawLanes() {
     if (!S) return;
     layoutRows();
+    if (rowSig !== namesSig) refreshRows();                                 // the groups changed (an edit, an undo)
     const w = W(), H = lanesH, g = size(lanes, w, H), P = pal();
     g.fillStyle = P.well; g.fillRect(0, 0, w, H);
+    for (const gr of GR) drawGroupRow(g, gr, w, P);
     for (const r of R) {
       g.fillStyle = r.t.name === selected ? 'rgba(79,140,255,0.10)' : (r.i % 2 ? P.alt : P.well); g.fillRect(0, r.y, w, r.h);
       if (r.ah) { g.fillStyle = P.panel; g.fillRect(0, r.y + r.h, w, r.ah); g.fillStyle = P.line; g.fillRect(0, r.y + r.h, w, 1); }
@@ -540,6 +586,23 @@ export function createTimeline(wrap, cb) {
     }
     if (dropAt) { g.fillStyle = 'rgba(62,224,161,0.35)'; g.fillRect(X(dropAt.s), 0, 3, H); }
     if (dropOn) { const rr = R.find((x) => x.t === dropOn); if (rr) { g.strokeStyle = 'rgba(62,224,161,0.8)'; g.lineWidth = 2; g.strokeRect(1, rr.y + 1, w - 2, rr.H - 2); } }
+  }
+  // a group's header lane: where its parts play, as one strip (a folded group shows nothing else)
+  function drawGroupRow(g, gr, w, P) {
+    g.fillStyle = P.panel; g.fillRect(0, gr.y, w, gr.h);
+    g.fillStyle = P.line; g.fillRect(0, gr.y + gr.h - 1, w, 1);
+    const spans = [];
+    for (const n of gr.parts) {
+      const t = S.tracks.find((x) => x.name === n); if (!t || t._mute) continue;
+      for (const x of regions(t, notesSec(t))) if (x.s1 >= view.t0 && x.s0 <= view.t1) spans.push([x.s0, x.s1, t]);
+    }
+    const y0 = gr.y + 4, hh = gr.h - 9, lane = Math.max(2, hh / Math.max(1, gr.parts.length));
+    gr.parts.forEach((n, k) => {
+      const t = S.tracks.find((x) => x.name === n); if (!t) return;
+      g.fillStyle = colorOf(t); g.globalAlpha = gr.folded ? 0.55 : 0.3;
+      for (const [a, b, tt] of spans) if (tt === t) g.fillRect(X(a), y0 + k * lane, Math.max(1, X(b) - X(a)), Math.max(1, lane - 1));
+    });
+    g.globalAlpha = 1;
   }
   function drawRow(g, r, w, P, f0, f1) {
     const t = r.t, y0 = r.y, hh = r.h - 2, col = colorOf(t), s = F && F.stems.get(t.name);
@@ -1157,8 +1220,9 @@ export function createTimeline(wrap, cb) {
     },
     clearSelection() { esel = null; drawLanes(); },
     // each part's lane as the page lays it out, and the controls on it (the control API's timeline.lanes / lane.*)
-    lanes: () => { layoutRows(); return R.map((r) => ({ track: r.t.name, height: r.h, automation: r.param, top: r.y })); },
+    lanes: () => { layoutRows(); return R.map((r) => ({ track: r.t.name, height: r.h, automation: r.param, top: r.y, group: r.group || null })); },
     setLaneHeight, toggleAutoLane,
+    groups: groupRows, setFold,
     setView(v) { if (!['auto', 'wave', 'notes'].includes(v)) throw new Error('a lane view is auto, wave or notes'); prefs.view = v; savePrefs(); const sel = root.querySelector('.tl-tools select[title^="What a part"]'); if (sel) sel.value = v; drawLanes(); return v; },
     view: () => prefs.view,
     draw,

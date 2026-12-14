@@ -398,6 +398,12 @@ function setRouting(next, label) {
   const buses = (next.buses || []).map((b) => routekit.cleanBus(b)), routing = {};
   for (const [p, r] of Object.entries(next.routing || {})) if (r && Object.keys(r).length) routing[p] = JSON.parse(JSON.stringify(r));
   const bad = routekit.problems(buses, routing, names, (st.S && st.S.max_buses) || 8);
+  const before = new Set(busesNow().map((b) => JSON.stringify(b.fx || [])));   // a chain already there (a rename too) is not checked again
+  for (const b of buses) {                     // a changed bus chain must be one the render can run (render_plan, fx_engine)
+    if (!b.fx || before.has(JSON.stringify(b.fx))) continue;
+    if (b.kind === 'vca') { bad.push(`${b.name}: a VCA carries no sound, so it takes no effects`); continue; }
+    for (const step of b.fx) bad.push(...routekit.fxStepProblems(step, st.lib).map((p) => `${b.name}: ${p}`));
+  }
   if (bad.length) throw new Error(bad.join('; '));
   leaveB(); remember(label || 'Routing');
   if (sameJSON(buses, (st.S && st.S.buses) || [])) delete st.scoreMeta.buses; else st.scoreMeta.buses = buses;
@@ -407,7 +413,7 @@ function setRouting(next, label) {
   }
   if (Object.keys(meta).length) st.scoreMeta.routing = meta; else delete st.scoreMeta.routing;
   for (const t of st.S.tracks) audio.automationChanged(t);
-  updateBar(); timeline && timeline.draw(); mixerView && !$('dock-mixer').hidden && mixerView.build();
+  updateBar(); timeline && (timeline.refreshRows(), timeline.draw()); mixerView && !$('dock-mixer').hidden && mixerView.build();
   return { buses: busesNow(), routing: routingNow() };
 }
 function paintMods() { if (modView && !$('dock-mods').hidden) modView.show(); }
@@ -1797,6 +1803,10 @@ async function main() {
     clock: () => clock, frozen: (name) => isFrozen(name),
   });
   timeline = createTimeline($('timeline'), {
+    // groups (submix buses) as headers that fold over their parts; the fold is a view setting kept per project
+    buses: busesNow, routing: routingNow, projectKey: () => st.pid || '',
+    onGroupMute: (name) => { const b = busesNow().find((x) => x.name === name); if (b) setRouting({ buses: busesNow().map((x) => (x.name === name ? Object.assign({}, x, { mute: !x.mute }) : x)), routing: routingNow() }, `${name}: ${b.mute ? 'unmuted' : 'muted'}`); },
+    onGroupOpen: (name) => { showDock('mixer'); mixerView && mixerView.openFx(name); },
     chordsOf: () => chordSpans(),
     clipLayersOf: (t, idx) => clipLayersOf(t, idx),
     frozenOf: (name) => isFrozen(name),
@@ -1866,6 +1876,7 @@ async function main() {
     volume: () => audio.volume, setVolume: (v) => audio.setVolume(v),
     openFx: (t) => { select(t); showDock('fx'); },
     buses: busesNow, routing: routingNow, setRouting, rooms: () => (st.S && st.S.aux_rooms) || [], maxBuses: () => (st.S && st.S.max_buses) || 8,
+    library: () => st.lib,
     toast,
   });
   spectrum = createSpectrum($('dock-spectrum'), {
