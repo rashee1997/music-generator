@@ -205,7 +205,26 @@ def _hrtf_sources(score):
         dataset = str(((imm.get('hrtf') or {}).get('dataset')) or '')
     except Exception:
         dataset = ''
-    key = 'sadie' if dataset.lower().startswith('sadie') else 'fabian'
+    # the same resolver the render uses (spatial_hrtf/head_sets.py): no name means SADIE II H11 when it is installed,
+    # else FABIAN; "fabian" pins FABIAN; a SADIE II subject by name is SADIE II; any other set is the listener's own
+    try:
+        from spatial_hrtf import head_sets
+        if head_sets.is_fallback(dataset):
+            used = head_sets.FALLBACK
+        elif head_sets.is_default(dataset):
+            used = head_sets.PRIMARY if head_sets.primary_path() else head_sets.FALLBACK
+        else:
+            used = dataset
+    except Exception:
+        used = dataset or 'fabian'
+    low = os.path.basename(str(used)).lower()
+    if low.startswith('sadie'):
+        key = 'sadie'
+    elif low in ('fabian', 'bundled', ''):
+        key = 'fabian'
+    else:
+        return [dict(kind='hrtf', id=low, name=f'head set "{used}"', licence='', url='', cls='unread',
+                     why='a listener\'s own head set: its licence is not recorded here', credit='')]
     c = _load(CREDITS)['hrtf'][key]
     return [dict(kind='hrtf', id=key, name=c['name'], licence=c['licence'], url=c['url'], cls=_library_class(c['licence_class']),
                  why=f'{c["licence"]}: credit required', credit=c['credit'])]
