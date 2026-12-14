@@ -140,7 +140,7 @@ def _track_sources(tr):
         cfg = presets.find_instrument(raw) or {}
     except Exception:
         cfg = {}
-    if low.startswith('audio:'):
+    if low.startswith(('audio:', 'voice:')):
         a = cfg.get('audio') or {}
         try:
             import library_catalog
@@ -323,6 +323,32 @@ def credits(srcs):
     return out
 
 
+def voice_releases(project_dir, score):
+    """[(status, text)]: every recorded voice the score plays needs the speaker's or singer's agreement, written as the
+    voice's `release` in direction/script.json (voice_script.RELEASES). A WARN, never a block: the person may hold a
+    release this file does not know about."""
+    tracks = [t for t in (score or {}).get('tracks') or []
+              if isinstance(t, dict) and str(t.get('instrument', '')).lower().startswith('voice:')]
+    if not tracks:
+        return []
+    try:
+        import voice_script
+        doc = voice_script.load(project_dir) or {}
+    except Exception:
+        voice_script, doc = None, {}
+    by_track = {str(v.get('track')): (n, v) for n, v in (doc.get('voices') or {}).items() if isinstance(v, dict)}
+    out = []
+    for t in tracks:
+        name, v = by_track.get(str(t.get('name')), (None, {}))
+        if voice_script and voice_script.release_ok(v.get('release')):
+            out.append(('INFO', f'{t["name"]} (voice): {v.get("talent") or name} - {v.get("release")}'))
+        else:
+            out.append(('WARN', f'{t["name"]} (voice): no release on file for whoever speaks or sings it; write it as the '
+                                'voice\'s release in direction/script.json (own voice, signed release, synthetic voice, '
+                                'public domain recording or licensed recording)'))
+    return out
+
+
 def gate_rows(project_dir, score):
     """license.output: whether a licence is chosen and how the sources sit with it (WARN at worst, never FAIL)."""
     if not project_dir:
@@ -340,7 +366,7 @@ def gate_rows(project_dir, score):
         found = sources(project_dir, score)
     except Exception as exc:
         return [('WARN', ROW, f'{lic["short"]}; could not list the sounds this render uses ({exc})')]
-    rows = [(st, ROW, text) for st, text in conflicts(lid, found)]
+    rows = [(st, ROW, text) for st, text in conflicts(lid, found) + voice_releases(project_dir, score)]
     if not any(st == 'WARN' for st, _ in rows):
         rows.insert(0, ('PASS', ROW, f'{lic["short"]}; {len(found)} sound source(s), none in conflict'))
     return rows

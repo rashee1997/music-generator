@@ -25,7 +25,7 @@ NAME = re.compile(r'^[a-z][a-z0-9_]{0,47}$')
 READ_ONLY = {'gate': 'A gate row is a fact: relax it with `python scripts/gate_profiles.py relax` (evidence, a reason, '
                      'a root-cause verdict of mismatch), never by editing the profile here.',
              'chem': 'The inferred-chemistry model is shipped data; the project\'s emotion arc is edited in Project → Emotion arc.'}
-GROUPS = [('Sound', ['instruments', 'hybrids', 'vocals', 'sfx', 'calls', 'humanize', 'performance', 'mics']),
+GROUPS = [('Sound', ['instruments', 'hybrids', 'vocals', 'voice', 'sfx', 'calls', 'humanize', 'performance', 'mics']),
           ('Space', ['spaces', 'materials', 'environments']),
           ('Mix & delivery', ['mix', 'fx', 'outputs', 'layouts']),
           ('Composition', ['cultures', 'soul', 'styles', 'intent']),

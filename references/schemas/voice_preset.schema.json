@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rashee1997/music-generator/references/schemas/voice_preset.schema.json",
+  "title": "Voice preset",
+  "description": "references/data/presets/voice/<name>.json (or a project's presets/voice/): a repair and tone chain for a recorded voice, its loudness target with the delivery spec it comes from, how far it ducks the music, and the limits the gate measures it against (voice_engine/preset.py, scripts/voice_gate.py).",
+  "type": "object",
+  "required": [
+    "name",
+    "character",
+    "use",
+    "chain",
+    "target"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "character": {
+      "type": "string",
+      "minLength": 1
+    },
+    "use": {
+      "type": "string",
+      "enum": [
+        "speech",
+        "sung"
+      ]
+    },
+    "chain": {
+      "type": "array",
+      "description": "fx_engine chain entries in order: built-in effects or plugin:<id> (docs/PLUGINS.md).",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "lufs",
+        "true_peak_db",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lufs": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": -5
+        },
+        "gate": {
+          "type": "string",
+          "enum": [
+            "speech",
+            "integrated"
+          ]
+        },
+        "tolerance_lu": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "true_peak_db": {
+          "type": "number",
+          "minimum": -12,
+          "maximum": 0
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The delivery spec the target comes from."
+        }
+      }
+    },
+    "duck": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "target_lu": {
+          "type": "number"
+        },
+        "max_depth_db": {
+          "type": "number"
+        },
+        "band_hz": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "band_extra_db": {
+          "type": "number"
+        },
+        "attack_ms": {
+          "type": "number"
+        },
+        "release_ms": {
+          "type": "number"
+        },
+        "lookahead_ms": {
+          "type": "number"
+        },
+        "hold_s": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "advisory": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "mix": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "where"
+        ],
+        "properties": {
+          "what": {
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

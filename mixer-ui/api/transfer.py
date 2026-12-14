@@ -285,7 +285,7 @@ def midi_export(pid, kind='written', score_name=None):
         if not isinstance(tr, dict):
             continue
         inst, role, name = str(tr.get('instrument') or ''), str(tr.get('role') or ''), str(tr.get('name') or f'track{i}')
-        if inst.startswith(('env:', 'sfx:', 'audio:', 'clone:')) or role in ('environment', 'fx'):
+        if inst.startswith(('env:', 'sfx:', 'audio:', 'voice:', 'clone:')) or role in ('environment', 'fx'):
             continue
         try:
             _b, prog, drum = sb.resolve_track(tr, presets.find_instrument(inst) if inst else None)

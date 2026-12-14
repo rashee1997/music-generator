@@ -478,7 +478,7 @@ def _save(pid, payload):
                 old = list(tr.get('notes') or [])
                 gain_scale = bool(old) and all(float(n.get('v', 80)) <= 1.0 for n in old if isinstance(n, dict))
                 if not old:
-                    gain_scale = str(tr.get('instrument', '')).startswith(('audio:', 'sfx:'))
+                    gain_scale = str(tr.get('instrument', '')).startswith(('audio:', 'voice:', 'sfx:'))
                 new = []
                 try:
                     for n in notes:
@@ -911,7 +911,7 @@ def _save(pid, payload):
                         moved = 0
                         for t in sd.get('tracks') or []:
                             raw = str(t.get('instrument', ''))
-                            if raw.startswith(('audio:', 'sfx:', 'env:')) or roles.canonical(t.get('role'), default='') in ('drum', 'percussion', 'environment', 'fx'):
+                            if raw.startswith(('audio:', 'voice:', 'sfx:', 'env:')) or roles.canonical(t.get('role'), default='') in ('drum', 'percussion', 'environment', 'fx'):
                                 continue
                             for n in t.get('notes') or []:
                                 if isinstance(n, dict) and isinstance(n.get('p'), (int, float)):
@@ -925,7 +925,7 @@ def _save(pid, payload):
                 tr = tby.get(tname)
                 if tr is None:
                     problems.append(f'{tname}: not a track of the score')
-                elif not str(tr.get('instrument', '')).startswith('audio:'):
+                elif not str(tr.get('instrument', '')).startswith(('audio:', 'voice:')):
                     problems.append(f'{tname}: only a recorded part added here can be removed from the page; '
                                     'a composed part is the composer\'s to remove')
                 else:

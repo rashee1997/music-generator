@@ -33,6 +33,13 @@
       "vowels",
       "lyrics for a real singer"
     ],
+    "voice": [
+      "none",
+      "spoken words",
+      "sung lyrics",
+      "spoken and sung",
+      "recorded vocals"
+    ],
     "experiment": [
       "safe",
       "balanced",

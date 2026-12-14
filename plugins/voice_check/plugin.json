@@ -1,0 +1,42 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "voice_check",
+  "name": "Voice check",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "analyzer",
+  "description": "Reads a recorded voice the way a listener would hear its faults, in words: loudness over the speech against the chosen voice preset's target, true peak, clipped runs, the noise floor between words, harsh sibilance, plosive pops, how loud the breaths are, mouth clicks and, when the script's word count is given, the speaking rate. Every limit comes from the voice preset (references/data/presets/voice/) with its source. The music checks (the voice over the music, intelligibility) need the music stems and run in the quality gate.",
+  "channels": "any",
+  "params": [
+    {
+      "id": "preset",
+      "name": "Voice preset",
+      "type": "choice",
+      "choices": [
+        "podcast_host",
+        "radio_ad",
+        "trailer_narrator",
+        "audiobook",
+        "dialogue",
+        "lead_vocal",
+        "backing_vocal",
+        "telephone",
+        "megaphone"
+      ],
+      "default": "podcast_host",
+      "text": "whose target and limits to judge the voice against"
+    },
+    {
+      "id": "words",
+      "name": "Words in the script",
+      "type": "int",
+      "default": 0,
+      "min": 0,
+      "max": 200000,
+      "text": "the number of words read, for the speaking rate (0 = not checked)"
+    }
+  ],
+  "python": "plugin.py"
+}

@@ -306,6 +306,9 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         else:
             processed[name] *= d_gain[:, None]
 
+    from voice_engine import mixing as voice_mixing       # music under a recorded voice (voice presets' `duck`)
+    STATE.pop('voice_duck', None)
+    voice_mixing.duck(score, processed, sr, STATE)
     impact.apply_dip(score, processed, specs, mx, sr)      # before the sends: a dipped track takes its reverb with it
     bed = sympathetic_bed(score, processed, specs, mx, sr)
     if bed is not None:

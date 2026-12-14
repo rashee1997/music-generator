@@ -208,6 +208,20 @@ to `direction/plan_sheet.md`.
 | `variation.repeats` | the tune's share of bars that repeat an earlier bar exactly, against `plan.returns` (`scripts/variation.py`, `references/scoring/theme-variation.md`); other parts above `part_warn_share` are named; PASS when the person asked for the same each time (tier 2) | FAIL above `figure_fail_share`, WARN above `figure_warn_share` | `figure_fail_share` (0.5), `figure_warn_share` (0.35), `part_warn_share` (0.6), `min_bars` (8), measured on the shipped scores |
 | `project.manifest` | the project folder holds a valid `project.mgproj.json` (`scripts/project_manifest.py`, schema `references/schemas/project.mgproj.schema.json`); no manifest or a broken one fails, an older format version warns (protected, tier 1; the pipeline already stops at stage 1a) | FAIL / WARN | none |
 | `license.output` | the output licence the person chose, against the licences of the sources the render used (soundfonts, SFZ libraries, fetched libraries, head data): a non-commercial source under a licence that lets the music be sold, a share-alike source, or a source whose licence was never read warns; no licence chosen warns (the pipeline already holds the render) | WARN | none |
+| `plan.voice` | a recorded voice in the score when the approved plan says it has one: no voice part in a piece planned with none, a voice part placed when the plan names spoken words, sung lyrics or recorded vocals | FAIL / WARN | none |
+| `voice.script` | every placed voice line comes from the approved script or lyric sheet in direction/script.json, and every scripted line is placed | FAIL | none |
+| `voice.loudness` | the voice's loudness over its speech against its voice preset's target (for example about -16 LUFS for a podcast, from the delivery spec the preset cites) | FAIL | the voice preset's target and checks |
+| `voice.true_peak` | the voice stem's true peak against its preset's ceiling (at most -1 dBTP for podcast and streaming delivery) | FAIL | the voice preset's target and checks |
+| `voice.clipping` | no clipped runs in the voice stem: clipping in a take cannot be repaired by the mix | FAIL | the voice preset's target and checks |
+| `voice.noise_floor` | the noise between the words against the preset's limit (ACX asks for -60 dB RMS or lower for audiobooks) | FAIL | the voice preset's target and checks |
+| `voice.music_difference` | the voice stands over the music while it speaks: at least 7 LU by default (AES e-Library 20711), more for a preset that asks for it | FAIL | the voice preset's target and checks |
+| `voice.sibilance` | sibilant frames against the body of the voice: harsh s and sh sounds | WARN | the voice preset's target and checks |
+| `voice.plosives` | low-frequency pops on p and b sounds per minute | WARN | the voice preset's target and checks |
+| `voice.breath` | the level of breaths against the speech | WARN | the voice preset's target and checks |
+| `voice.clicks` | mouth clicks per minute | WARN | the voice preset's target and checks |
+| `voice.rate` | words per minute of speech, from the approved script's words | WARN | the voice preset's target and checks |
+| `voice.intelligibility` | how much of the speech is audible over the music, as a Speech Intelligibility Index style band audibility (ANSI S3.5-1997) | WARN | the voice preset's target and checks |
+| `voice.report` | the whole voice in words for an agent that cannot hear it: loudness, true peak, noise floor, breaths, pops, clicks and how it sits over the music | INFO | none |
 
 ## 6. The extraction gate borrows this gate
 

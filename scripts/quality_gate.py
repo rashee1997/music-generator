@@ -2412,6 +2412,11 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
         spatial_separation_rows(score, stems, out=out)
         equal_loudness_rows(score, stems, out=out)
         vocal_rows(score, stems, out=out)
+        try:                               # recorded voice parts against their voice presets (voice_gate.py)
+            import voice_gate
+            out.extend(voice_gate.rows(score, stems, project_dir=project_dir))
+        except Exception as exc:
+            out.append(('WARN', 'voice.report', f'the voice rows could not run: {exc}'))
         chroma_concordance_rows(score, rendered, stems, out=out)
         kick_grid_rows(score, stems, out=out)
         soul_rows(score, out)

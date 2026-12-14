@@ -1,0 +1,100 @@
+{
+  "name": "podcast_host",
+  "character": "A close, clear talking voice for a podcast or a video: low rumble and steady noise taken out, breaths kept quiet, gently levelled.",
+  "use": "speech",
+  "chain": [
+    {
+      "type": "plugin:voice_denoise",
+      "reduction_db": 10,
+      "sensitivity": 1.5,
+      "smooth": 0.6
+    },
+    {
+      "type": "plugin:voice_eq",
+      "hpf_hz": 80,
+      "mud_hz": 300,
+      "mud_db": -2,
+      "presence_hz": 4000,
+      "presence_db": 2,
+      "air_db": 1
+    },
+    {
+      "type": "plugin:voice_de_plosive",
+      "cutoff_hz": 120
+    },
+    {
+      "type": "plugin:voice_de_breath",
+      "depth_db": 8
+    },
+    {
+      "type": "de_esser",
+      "freq_hz": 6500,
+      "q": 2.0,
+      "threshold_db": -30,
+      "ratio": 4,
+      "release_ms": 40,
+      "max_cut_db": 8
+    },
+    {
+      "type": "compressor",
+      "threshold_db": -24,
+      "ratio": 3,
+      "attack_ms": 10,
+      "release_ms": 120,
+      "makeup_db": 0
+    }
+  ],
+  "target": {
+    "lufs": -16,
+    "gate": "speech",
+    "tolerance_lu": 1.0,
+    "true_peak_db": -1.0,
+    "source": "Apple Podcasts audio requirements (podcasters.apple.com/support/audio-requirements): about -16 LKFS +-1 dB, true peak at most -1 dBFS, measured to ITU-R BS.1770"
+  },
+  "duck": {
+    "enabled": true,
+    "target_lu": 12,
+    "max_depth_db": 15,
+    "band_hz": [
+      250,
+      3800
+    ],
+    "band_extra_db": 3,
+    "attack_ms": 25,
+    "release_ms": 300,
+    "lookahead_ms": 60,
+    "hold_s": 0.35,
+    "source": "AES e-Library 20711: speech over music at least 7 LU above it, typically 16-23 LU in broadcast; 12 LU is a starting value inside that range for music under a talking voice; references/mixing/mix-rules.md and the film dialogue preset: duck attack about 25 ms, release 250-350 ms"
+  },
+  "checks": {
+    "noise_floor": {
+      "max": -55,
+      "why": "starting value: a podcast is heard over earbuds in noise, so -55 dB RMS is enough; ACX asks -60 for audiobooks"
+    },
+    "rate": {
+      "min": 120,
+      "max": 180,
+      "advisory": true,
+      "why": "podcasts and radio run about 150-160 words a minute (virtualspeech.com, NCVS); outside 120-180 reads rushed or slow"
+    }
+  },
+  "mix": {
+    "reverb": 0.0,
+    "pan": 0.0
+  },
+  "sources": [
+    {
+      "what": "loudness and true peak",
+      "where": "Apple Podcasts audio requirements (podcasters.apple.com/support/audio-requirements): about -16 LKFS +-1 dB, true peak at most -1 dBFS, measured to ITU-R BS.1770"
+    },
+    {
+      "what": "speech alternative",
+      "where": "AES TD1008 (2021): -18 LUFS for speech programmes on streaming and podcast, true peak -1 dBTP"
+    },
+    {
+      "what": "ducking",
+      "where": "AES e-Library 20711: speech over music at least 7 LU above it, typically 16-23 LU in broadcast"
+    }
+  ],
+  "provenance": "Loudness, true peak and the ducking range are from the sources; the chain settings and the 12 LU duck target are starting values."
+}

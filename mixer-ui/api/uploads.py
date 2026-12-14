@@ -37,7 +37,13 @@ def _beat_at(tm, sec, hi):
 
 
 def add_recording(pid, data, q):
-    """q: name, role, start (beats), source, licence, filename, score. Returns {ok, track, file, problems}."""
+    """q: name, role, start (beats), source, licence, filename, score, lane?. Returns {ok, track, file, problems}.
+
+    `lane` (voice | music | sfx | ambience | auto) says where the part goes. "auto" classifies the file
+    (voice_engine/classify.py: its sound, its name, a sidecar beside it); when the guess is unsure the answer is
+    {ok: false, needs: ["lane"], guess} and nothing is written, so the page asks the person "Voice, music or SFX?".
+    The lane is saved on the part (`lane`, and `lane_by`: person | sidecar | analysis), and a voice lands as a voice
+    part (voice:<name>) with the speech or singing preset. No lane keeps the old behaviour (the role decides)."""
     pdir = project_dir(pid)
     name = (q.get('name') or '').strip().lower().replace(' ', '_').replace('-', '_')
     role = (q.get('role') or 'melody').strip()
@@ -82,6 +88,20 @@ def add_recording(pid, data, q):
                 os.remove(tmp_in)
     if problems:
         return dict(ok=False, problems=problems)
+    lane_q = str(q.get('lane') or '').strip().lower()
+    lane = None
+    if lane_q:
+        from voice_engine import classify
+        if lane_q != 'auto' and lane_q not in classify.LANES:
+            return dict(ok=False, problems=[f'lane: one of {", ".join(classify.LANES)} or auto'])
+        lane = classify.classify(x, fs, name=q.get('filename') or name, tags=str(q.get('tags') or '').split(','),
+                                 lane=None if lane_q == 'auto' else lane_q)
+        if lane['confidence'] < classify.ASK_BELOW:
+            return dict(ok=False, needs=['lane'], guess=lane['lane'], confidence=lane['confidence'], why=lane['why'],
+                        problems=[f'not sure whether this is a voice, music or an effect (best guess {lane["lane"]}, '
+                                  f'{int(round(100 * lane["confidence"]))}% sure): say which'])
+        if classify.ROLE.get(lane['lane']):
+            role = classify.ROLE[lane['lane']]
     with ENGINE_LOCK:
         import presets
         presets.reset_projects()
@@ -119,8 +139,14 @@ def add_recording(pid, data, q):
     os.makedirs(os.path.join(bdir, os.path.dirname(os.path.relpath(score_path, pdir))), exist_ok=True)
     shutil.copy2(score_path, os.path.join(bdir, os.path.relpath(score_path, pdir)))
     _write_json(pre_path, preset)
-    score.setdefault('tracks', []).append(dict(name=name, instrument=f'audio:{name}', role=role,
-                                               notes=[dict(t=round(start, 4), d=round(d, 4), p=60, v=1.0)]))
+    part = dict(name=name, instrument=f'audio:{name}', role=role, notes=[dict(t=round(start, 4), d=round(d, 4), p=60, v=1.0)])
+    if lane:
+        part.update(lane=lane['lane'], lane_by=lane['by'])
+        if lane['lane'] == 'voice':
+            from voice_engine import classify
+            part.update(instrument=f'voice:{name}', voice=classify.default_voice_preset(lane.get('sung')))
+    score.setdefault('tracks', []).append(part)
     _write_json(score_path, score)
-    return dict(ok=True, problems=[], track=name, written=[_show(wav, pdir), _show(pre_path, pdir), _show(score_path, pdir)],
+    return dict(ok=True, problems=[], track=name, lane=(lane or {}).get('lane'), lane_why=(lane or {}).get('why'),
+                voice=part.get('voice'), written=[_show(wav, pdir), _show(pre_path, pdir), _show(score_path, pdir)],
                 seconds=round(length_s, 3), beats=round(d, 3))

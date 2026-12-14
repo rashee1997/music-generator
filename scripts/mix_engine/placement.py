@@ -179,6 +179,12 @@ def default_spec(tr):
     # `default`, so an older piece mixes as it always has, and a preset that lists a role gets that role's send.
     if 'reverb' not in (inst_cfg if isinstance(inst_cfg, dict) else {}) and role in sends:
         d['reverb'] = float(sends[role])
+    if inst.startswith('voice:'):                        # a recorded voice: already at its preset's level (voice_engine)
+        from voice_engine import mixing as voice_mixing
+        d.update({k: v for k, v in voice_mixing.spec_defaults(tr).items()
+                  if not (isinstance(inst_cfg, dict) and inst_cfg.get(k) is not None)})
+        if not tr.get('role'):
+            d['role'] = 'vocal'
     d.update({k: tr[k] for k in ('role',) + passthrough if k in tr and tr[k] is not None})
     if d.get('fx'):
         # the chain, written out with every parameter: a named chain preset or a library default that changes then changes the

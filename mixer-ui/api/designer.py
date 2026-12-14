@@ -487,7 +487,7 @@ def save(pid, body):
             t = next((t for t in tracks if t.get('name') == assign), None)
             if not t:
                 return dict(ok=False, problems=[f'no part "{assign}" in the score'])
-            if str(t.get('instrument', '')).startswith(('audio:', 'sfx:', 'env:')) or t.get('role') in ('drum', 'environment'):
+            if str(t.get('instrument', '')).startswith(('audio:', 'voice:', 'sfx:', 'env:')) or t.get('role') in ('drum', 'environment'):
                 return dict(ok=False, problems=[f'"{assign}" is a {t.get("instrument")} part: a pitched instrument cannot replace it'])
         if add:
             tn = str(add.get('name') or '')

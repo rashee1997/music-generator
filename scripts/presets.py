@@ -57,6 +57,7 @@ KINDS = {
     'mix': dict(required=['carve_db', 'max_boost_db']),
     'instruments': dict(required=[]),
     'vocals': dict(required=[]),
+    'voice': dict(required=['character', 'use', 'chain', 'target']),   # how a recorded voice is treated and judged (scripts/voice_engine)
     'environments': dict(required=[]),
     'spaces': dict(required=['room', 'distance']),
     'materials': dict(required=['bands_hz', 'surfaces']),   # surface absorption library a space's geometry names
@@ -180,9 +181,14 @@ def find_instrument(name):
     s = str(name)
     if s.lower().startswith('hybrid:'):               # a hybrid is its own preset kind, but readers ask for it as an instrument
         return exact('hybrids', s.split(':', 1)[1])
-    if s.lower().startswith(('synth:', 'audio:')):     # audio:<preset> is a recorded file declared by its preset (audio_clip.py)
+    if s.lower().startswith(('synth:', 'audio:', 'voice:')):     # audio:<preset> is a recorded file declared by its preset (audio_clip.py)
         s = s.split(':', 1)[1]
     return _find('instruments', s)
+
+
+def find_voice(name):
+    """The voice preset called exactly `name` (scripts/voice_engine/preset.py), or None."""
+    return exact('voice', name)
 
 
 def find_vocal(name):
@@ -214,6 +220,9 @@ def preset_problems(kind, name, p):
     if kind == 'vocals':                      # numbers out of range, unknown style / register / expression / vowel
         from vocal_engine import config as vcfg
         out += [f'vocals/{name}: {w} ({p.get("_source")})' for w in vcfg.validate(p)]
+    if kind == 'voice':                       # chain, loudness target, ducking and check limits, each with a source
+        from voice_engine import preset as voice_preset
+        out += [f'voice/{name}: {w} ({p.get("_source")})' for w in voice_preset.problems(p)]
     if kind == 'mics':                        # a named mic array: positions, capsules, the room level
         from instrument_engine import mic_array
         out += [f'mics/{name}: {w} ({p.get("_source")})' for w in mic_array.problems(p)]

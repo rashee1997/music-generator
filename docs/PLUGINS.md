@@ -238,6 +238,13 @@ python scripts/plugin_host.py folders [--add DIR | --remove DIR]
 | `texture_noise` | processor | yes | tape hiss, vinyl crackle or both on a part, following the part's level; only when a brief or the user asks for that texture, never a bed |
 | `spectral` | processor | yes, 1024 samples late | an FFT gate (bins under a threshold are turned down) or a freeze (holds the spectrum of the last loud frame); the module has its own FFT, since it imports nothing |
 | `formant_shift` | processor | no (render only) | moves the vowels (the spectral envelope) up or down without moving the pitch, for the vocal engine |
+| `voice_denoise` | processor | no (render only) | takes steady noise out of a recorded voice by spectral subtraction against the quietest frames (Boll 1979, Martin 2001); the per-frame gain runs in Rust when the extension is built |
+| `voice_eq` | processor | no (render only) | a voice EQ: high-pass, a mud cut, presence and air, and an optional band-pass for a telephone or megaphone voice |
+| `voice_de_breath` | processor | no (render only) | turns breaths between phrases down by a set depth (Ruinskiy and Lavner 2007) |
+| `voice_de_plosive` | processor | no (render only) | softens p and b pops by cutting the low band only while a pop lasts |
+| `voice_de_click` | processor | no (render only) | repairs short mouth clicks by interpolating across them |
+| `voice_de_reverb` | processor | no (render only) | takes some room out of a voice by subtracting the late reverb tail (Lebart 2001); Rust when built |
+| `voice_check` | analyzer | – | a voice in words: loudness against its preset, true peak, clipping, noise floor, sibilance, pops, breaths, clicks, speaking rate, and with the music how far it stands over it and its intelligibility index (references/instruments-and-vocals/voice-tracks.md) |
 | `loudness_report` | analyzer | – | integrated loudness, loudness range, the loudest 3 s, true peak and where it falls, judged against the master default or a delivery standard the way the gate does |
 | `spectral_balance` | analyzer | – | the octave balance against a reference slope; advisory |
 | `phase_mono` | analyzer | – | stereo correlation over time and in the low end, side to mid, what folding to mono loses per band, a flipped polarity |

@@ -643,6 +643,20 @@
       "figure_warn_share": 0.35,
       "min_bars": 8,
       "part_warn_share": 0.6
-    }
+    },
+    "plan.voice": {},
+    "voice.breath": {},
+    "voice.clicks": {},
+    "voice.clipping": {},
+    "voice.intelligibility": {},
+    "voice.loudness": {},
+    "voice.music_difference": {},
+    "voice.noise_floor": {},
+    "voice.plosives": {},
+    "voice.rate": {},
+    "voice.report": {},
+    "voice.script": {},
+    "voice.sibilance": {},
+    "voice.true_peak": {}
   }
 }

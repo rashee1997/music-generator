@@ -21,8 +21,9 @@ if API not in sys.path:
 import plugin_host  # noqa: E402
 
 SR = 48000
-PROCESSORS = ('dyn_eq', 'haas_widen', 'harmonic_enhancer', 'slew_clip', 'texture_noise', 'spectral', 'formant_shift')
-ANALYZERS = ('loudness_report', 'spectral_balance', 'phase_mono', 'masking', 'loop_seam', 'qc')
+PROCESSORS = ('dyn_eq', 'haas_widen', 'harmonic_enhancer', 'slew_clip', 'texture_noise', 'spectral', 'formant_shift',
+              'voice_denoise', 'voice_eq', 'voice_de_breath', 'voice_de_plosive', 'voice_de_click', 'voice_de_reverb')
+ANALYZERS = ('loudness_report', 'spectral_balance', 'phase_mono', 'masking', 'loop_seam', 'qc', 'voice_check')
 
 
 def tone(f, sec=1.0, amp=0.3, sr=SR, phase=0.0):

@@ -1,0 +1,86 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "voice_eq",
+  "name": "Voice EQ",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "The tone moves a voice usually needs, as five plain controls: a high-pass that takes rumble and handling noise away, a low-pass (for a telephone or radio band), a cut for boominess around 300 Hz, a presence bell for clarity around 4 kHz and an air shelf on top. Every band at 0 dB (and the filters at 0 Hz) leaves the voice untouched.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {
+      "id": "hpf_hz",
+      "name": "High-pass",
+      "type": "float",
+      "default": 80.0,
+      "min": 0.0,
+      "max": 1000.0,
+      "unit": "Hz",
+      "text": "rumble below this is taken out (0 = off); speech keeps nothing useful below about 80 Hz"
+    },
+    {
+      "id": "lpf_hz",
+      "name": "Low-pass",
+      "type": "float",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 20000.0,
+      "unit": "Hz",
+      "text": "everything above this is taken out (0 = off); 3400 Hz with a 300 Hz high-pass is the telephone band (ITU-T G.712)"
+    },
+    {
+      "id": "mud_hz",
+      "name": "Boom frequency",
+      "type": "float",
+      "default": 300.0,
+      "min": 100.0,
+      "max": 800.0,
+      "unit": "Hz",
+      "text": "where a close or roomy voice gets boomy"
+    },
+    {
+      "id": "mud_db",
+      "name": "Boom cut",
+      "type": "float",
+      "default": 0.0,
+      "min": -12.0,
+      "max": 6.0,
+      "unit": "dB",
+      "text": "negative turns the boom down"
+    },
+    {
+      "id": "presence_hz",
+      "name": "Presence frequency",
+      "type": "float",
+      "default": 4000.0,
+      "min": 1500.0,
+      "max": 8000.0,
+      "unit": "Hz",
+      "text": "where consonants and clarity sit"
+    },
+    {
+      "id": "presence_db",
+      "name": "Presence",
+      "type": "float",
+      "default": 0.0,
+      "min": -12.0,
+      "max": 12.0,
+      "unit": "dB",
+      "text": "positive brings the words forward"
+    },
+    {
+      "id": "air_db",
+      "name": "Air",
+      "type": "float",
+      "default": 0.0,
+      "min": -12.0,
+      "max": 12.0,
+      "unit": "dB",
+      "text": "a shelf from 10 kHz up: positive opens the top, negative darkens it"
+    }
+  ],
+  "python": "plugin.py"
+}

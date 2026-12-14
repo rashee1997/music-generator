@@ -319,6 +319,7 @@ export class AudioEngine {
     this._pushWasmChain(t);
     this._gateChain(t);
     this._pushWasmMotion(t);
+    this._pushWasmDuck();
     this._pushWasmPoses(this.pos0);
     this._pushWasmRoom(this.pos0);
   }
@@ -339,6 +340,19 @@ export class AudioEngine {
     if (this.route === 'headphones' && !(this.wasmBinaural && this.wasmBinaural.ok)) return false;
     const v = this.valuesOf(t), shared = (t.fx_shared || []).flatMap((s) => s.chain || []);
     return ![...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])].some((fx) => fx && !fx._bypass);
+  }
+
+  // The music's dip under a recorded voice (out/voice_duck.json from the last render): one curve the engine reads on
+  // every stem it names, so the preview ducks the way the render did. Sent again as stems arrive (indices fill in).
+  _pushWasmDuck() {
+    if (!this.wasm || !this.session) return;
+    const d = this.session.voice_duck;
+    const stems = d && Array.isArray(d.music)
+      ? d.music.map((n) => this.wasm.idxByName.get(n)).filter((i) => i != null) : [];
+    const key = JSON.stringify([d ? d.gain.length : 0, d ? d.hz : 0, stems]);
+    if (this.wasm.duckKey === key) return;
+    this.wasm.duckKey = key;
+    this.wasm.node.port.postMessage({ type: 'duck', hz: d ? d.hz : 0, gain: d ? d.gain : [], stems });
   }
 
   // The part's own chain in the engine: its EQ bands, then its compressor, which hears the stem at its stage gain.

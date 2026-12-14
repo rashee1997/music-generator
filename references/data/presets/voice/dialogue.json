@@ -1,0 +1,72 @@
+{
+  "name": "dialogue",
+  "character": "A recorded line of dialogue for a film or a scene: cleaned, levelled to the dialogue anchor, the room left in.",
+  "use": "speech",
+  "chain": [
+    {
+      "type": "plugin:voice_denoise",
+      "reduction_db": 8,
+      "sensitivity": 1.3,
+      "smooth": 0.6
+    },
+    {
+      "type": "plugin:voice_eq",
+      "hpf_hz": 80,
+      "mud_hz": 300,
+      "mud_db": -1,
+      "presence_hz": 3500,
+      "presence_db": 1
+    },
+    {
+      "type": "plugin:voice_de_plosive",
+      "cutoff_hz": 100
+    },
+    {
+      "type": "de_esser",
+      "freq_hz": 6500,
+      "q": 2.0,
+      "threshold_db": -30,
+      "ratio": 4,
+      "release_ms": 40,
+      "max_cut_db": 6
+    }
+  ],
+  "target": {
+    "lufs": -24,
+    "gate": "speech",
+    "tolerance_lu": 2.0,
+    "true_peak_db": -2.0,
+    "source": "ATSC A/85: -24 LKFS (dialogue-anchored), true peak -2 dBTP; the film dialogue preset (references/data/presets/film/dialogue.json) holds the score under it"
+  },
+  "duck": {
+    "enabled": true,
+    "target_lu": 12,
+    "max_depth_db": 12,
+    "band_hz": [
+      250,
+      3800
+    ],
+    "band_extra_db": 3,
+    "attack_ms": 25,
+    "release_ms": 300,
+    "lookahead_ms": 60,
+    "hold_s": 0.35,
+    "source": "AES e-Library 20711: speech over music at least 7 LU above it, typically 16-23 LU in broadcast; the film dialogue preset ducks music 9 dB under dialogue with a 7 LU minimum difference, 12-18 typical; references/mixing/mix-rules.md and the film dialogue preset: duck attack about 25 ms, release 250-350 ms"
+  },
+  "checks": {},
+  "mix": {
+    "reverb": 0.08,
+    "pan": 0.0
+  },
+  "sources": [
+    {
+      "what": "dialogue level",
+      "where": "ATSC A/85: -24 LKFS (dialogue-anchored), true peak -2 dBTP"
+    },
+    {
+      "what": "ducking",
+      "where": "AES e-Library 20711: speech over music at least 7 LU above it, typically 16-23 LU in broadcast"
+    }
+  ],
+  "provenance": "Level and peak are ATSC A/85; the chain is a starting value. A film stem delivery follows the film delivery preset, not this one."
+}
