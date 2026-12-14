@@ -25,7 +25,8 @@ What it does, in order:
   3. installs tinysoundfont with --no-deps (see requirements.txt for why)
   4. with --ears: installs torch (CPU build), then requirements-ears.txt, then downloads earshot's models
   5. runs the SoundFont download and a render smoke test inside the environment
-  6. downloads the measured head data for "binaural": "hrtf" (scripts/spatial_hrtf, about 150 MB once; failure is not fatal)
+  6. downloads the measured head data for "binaural": "hrtf": the FABIAN fallback (scripts/spatial_hrtf, about 150 MB once)
+     and the primary SADIE II H11 set (libs/hrtf, about 10 MB); failure is not fatal
 
 Only the standard library is used, so this runs before anything else is installed. Needs Python 3.10 or newer.
 Install uv for faster installs: pip install uv   (or see https://docs.astral.sh/uv/)
@@ -127,8 +128,10 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
             'Measure a set before trusting it: `python scripts/headsets.py measure <name>` reports its centre\n'
             'balance, the ITD/ILD at 60 deg and its diffuse tilt, and `python scripts/headsets.py list` shows what\n'
             'is on this machine. The set a render used is recorded in the delivery report.\n'
-            'Without a set of your own the bundled FABIAN set is used (a dummy head: its centre sits 1.6 dB\n'
-            'off-axis, which is why `immersive.hrtf.symmetrise` exists).\n', encoding='utf-8')
+            'Without a set of your own the primary set is used: SADIE II subject H11, a measured human head\n'
+            '(University of York, Apache License 2.0), fetched once with `python scripts/hrtf_libs.py get h11`.\n'
+            'When it is not installed, the bundled FABIAN dummy head is used (its centre sits 1.6 dB off-axis,\n'
+            'which is why `immersive.hrtf.symmetrise` exists); `"dataset": "fabian"` pins FABIAN.\n', encoding='utf-8')
 
     # The fx plan is mandatory (CHECKLIST.md 4.9g, AGENTS.md section 1). The presets/fx/ folder holds the project-authored
     # chains the plan names; a shipped chain in references/data/presets/fx/ is a starting point to copy, rename, retime and
@@ -180,15 +183,18 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                             '`' + (genre or 'melodic') + '` (fill before the first render; the project gate blocks a placeholder)')
         prof_path.write_text(json.dumps(body, indent=1), encoding='utf-8')
 
-    # Delivery metadata: the standard tags live in the skill (presets/metadata/metadata.json); this file only
-    # overrides them for this piece. scripts/helpers/ingest_metadata.py reads both at certification.
-    meta_file = proj_dir / 'metadata.json'
-    if not meta_file.exists():
-        meta_file.write_text(json.dumps({
-            'overrides': {},
-            'derive_from_score': {'title': True, 'genre': True, 'comment': True, 'year': True},
-        }, indent=2) + '\n', encoding='utf-8')
-    
+    # The project manifest (project.mgproj.json): what makes this folder a project of the DAW, its own delivery
+    # metadata and, once the person chooses it in the plan step, the output licence (null until then). The standard
+    # tags live in the skill (presets/metadata/metadata.json); scripts/helpers/ingest_metadata.py reads both.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import project_manifest
+    film_dir = project_manifest.film_of(proj_dir)
+    if film_dir:
+        film_id = (project_manifest.read(film_dir) or {}).get('id') if project_manifest.has_manifest(film_dir) else None
+        project_manifest.create(proj_dir, title, kind='cue', film=dict(id=film_id, cue=proj_dir.name))
+    else:
+        project_manifest.create(proj_dir, title, kind='game' if media == 'game' else 'piece')
+
     skill_scripts = (SKILL / 'scripts').resolve()
     skill_scripts_str = str(skill_scripts).replace('\\', '/')
     
@@ -301,6 +307,20 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                                       "TODO: anything in the brief that has no field of its own")
     with open(direction_dir / "direction_sheet.json", "w", encoding="utf-8") as f:
         json.dump(direction_content, f, indent=2)
+
+    # 1b. direction/plan.json: the plan the person approves before any note (scripts/plan_gate.py; preflight.plan
+    # FAILs a draft, so composing waits for their yes or their words asking to skip it).
+    plan_tmpl = SKILL / 'templates' / 'plan.json'
+    if plan_tmpl.exists() and not (direction_dir / 'plan.json').exists():
+        shutil.copy(plan_tmpl, direction_dir / 'plan.json')
+    # ... and its sheet, direction/plan_sheet.md: the same plan as a page the person reads (pipeline.py refuses to render
+    # the project until that plan is approved or skipped in the person's words)
+    try:
+        sys.path.insert(0, str(SKILL / 'scripts'))
+        import plan_gate
+        plan_gate.write_sheet(str(proj_dir))
+    except (ImportError, OSError, ValueError) as exc:
+        print(f"  [WARN] direction/plan_sheet.md was not written ({exc}); `python scripts/plan_gate.py sheet <dir>` writes it")
 
     # 2. Generate presets/
     flute_preset = {
@@ -602,6 +622,8 @@ The pipeline will not render until a note cites the knowledge base and lists at 
 
 ## Flow (SKILL.md): tick each step, note decisions below
 - [x] 1. Project scaffolded (direction/ presets/ scores/ midi/ stems/ reports/ scripts/ out/)
+- [ ] 1b. Plan approved by the person (direction/plan.json, references/workflow/intake.md): their words, or their words
+      asking to skip it (`plan_gate.py approve | skip`); then the piano sketch and their verdict (`sketch.py`, step 4.9a)
 - [ ] 2. Research: `research_kb.py` note citing the knowledge base + web sources (reports/research_<topic>.md);
       for every ambience or effect the score uses: `--sounds a,b` and fill each "Real-world references" section (2 sources, licence)
 - [ ] 3. Direction sheet filled (direction/direction_sheet.json)
@@ -643,6 +665,8 @@ or `dry` with a `why`. A shipped chain is a starting point to copy, rename, reti
     print("    requirements.txt       (Project dependencies for uv pip install)")
     print("    direction/             (Direction sheets & 3D spatial staging)")
     print("      direction_sheet.json")
+    print("      plan.json            (the plan the person approves before any note: plan_gate.py)")
+    print("      plan_sheet.md        (the same plan as a page to show them; no render until they approve it)")
     print("    presets/               (Modular sound design & spatial definitions)")
     print("      instruments/         (lead_flute.json, warm_piano.json, acoustic_bass.json)")
     print("      vocals/              (vocal_hum.json)")
@@ -664,7 +688,7 @@ or `dry` with a `why`. A shipped chain is a starting point to copy, rename, reti
     print("    reports/               (Research preflight & CI/CD quality reports)")
     print("      research_brief.md")
     print("      ci_report.json")
-    print("    metadata.json           (standard delivery tags: overrides only; the defaults live in the skill)")
+    print("    project.mgproj.json    (the project manifest: format, id, delivery metadata, output licence; references/schemas/)")
     print("    out/                   (Master WAV and exported MIDI)")
     print("      <project>.wav        (the certified stereo master: a copy of the newest version, named after the folder)")
     print("      <project>_vNN.wav    (every certified version; earlier ones are never overwritten; other formats are <project>_<format>.wav)")
@@ -688,6 +712,13 @@ def scaffold_film_project(proj_path, title='Untitled Film', fps=25.0, cues=None,
     cue_ids = list(cues or FILM_CUES)
     for d in ('spotting', 'analysis', 'deliver', 'cues'):
         (film_dir / d).mkdir(parents=True, exist_ok=True)
+    # the film's own manifest first, so each cue records the film's id
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import project_manifest
+    film_doc = project_manifest.blank(title, kind='film')
+    film_doc['metadata']['derive_from_score'] = {'title': False, 'genre': False, 'comment': False, 'year': True}
+    if not project_manifest.has_manifest(film_dir):
+        project_manifest.write(film_dir, film_doc, stamp=False)
     for cid in cue_ids:
         scaffold_project(film_dir / 'cues' / cid, title=f'{title} {cid}', ambience=ambience)
 
@@ -729,13 +760,6 @@ def scaffold_film_project(proj_path, title='Untitled Film', fps=25.0, cues=None,
         'which moments the director called out. Write here, then fill the sheets.\n',
         encoding='utf-8')
 
-    meta_file = film_dir / 'metadata.json'
-    if not meta_file.exists():
-        meta_file.write_text(json.dumps({
-            'overrides': {},
-            'derive_from_score': {'title': False, 'genre': False, 'comment': False, 'year': True},
-        }, indent=2) + '\n', encoding='utf-8')
-
     (film_dir / 'STATUS.md').write_text(
         f'# {title} - film status\n\n'
         '## Per cue\n' + ''.join(f'- [ ] {cid}: research, direction, presets, score, render, video gate\n' for cid in cue_ids) +
@@ -743,6 +767,7 @@ def scaffold_film_project(proj_path, title='Untitled Film', fps=25.0, cues=None,
         encoding='utf-8')
 
     print(f'\nFilm project: {film_dir}')
+    print('  project.mgproj.json    the film manifest (each cue has its own, naming the film)')
     print('  film.json              reel facts (fps, video, duration, delivery)')
     print('  spotting/              cutlist.json, cuesheet.json, notes.md')
     print('  analysis/              reel_<id>_probe.json, reel_<id>_context.json')
@@ -836,6 +861,13 @@ def main():
     r = subprocess.run([str(venv_python(venv)), '-m', 'spatial_hrtf.data'], cwd=SKILL / 'scripts')
     if r.returncode != 0:
         print('  head data not downloaded (offline?). Run later:  python -m spatial_hrtf.data   (from scripts/). Until then "hrtf" falls back to spatial.py.')
+    # the primary head set: SADIE II subject H11, a measured human head (about 10 MB once, kept in <skill>/libs/hrtf,
+    # gitignored). Not fatal: without it a piece that names no set renders with the FABIAN set above.
+    print('\n[+] primary head set for binaural rendering (SADIE II H11, University of York, Apache License 2.0)', flush=True)
+    r = subprocess.run([str(venv_python(venv)), str(SKILL / 'scripts' / 'hrtf_libs.py'), 'get', 'h11'], cwd=SKILL)
+    if r.returncode != 0:
+        print('  SADIE II H11 not downloaded (offline?). Run later:  python scripts/hrtf_libs.py get h11. '
+              'Until then binaural renders use the FABIAN set.')
 
     activate = (r'.venv\Scripts\activate' if os.name == 'nt' else 'source .venv/bin/activate')
     print('\nSetup finished.')

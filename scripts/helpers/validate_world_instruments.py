@@ -5,6 +5,7 @@
     python scripts/helpers/validate_world_instruments.py --scaffold <id>   # write references/data/presets/instruments/<id>.json and check it
     python scripts/helpers/validate_world_instruments.py --write-md        # regenerate knowledgebase/world_instruments_db.md from the JSON
     python scripts/helpers/validate_world_instruments.py --list            # id, feasibility, backend
+    python scripts/helpers/validate_world_instruments.py --scan [id ...]   # render every note of each recipe at 4 velocities; list notes off pitch
 
 The database lists how each instrument makes sound and the `instrument/2` recipe that models it. A recipe is checked with the engine's own
 schema (`instrument_engine.schema.problems`), so a recipe that the engine would refuse is a validation error here, not a surprise at render.
@@ -216,6 +217,81 @@ def scaffold(doc, iid, force=False, project=None, name=None, approximate=False):
     return 1 if bad else 0
 
 
+# ---- the full-range render check -------------------------------------------------------------------------------------
+SCAN_VELOCITIES = (35, 70, 110, 127)
+SCAN_WINDOW_S = (0.04, 0.29)          # after the attack, before a short note has gone: where a listener hears the pitch
+SCAN_TOLERANCE_CENTS = 50.0           # a quarter tone: more is another note (or another octave)
+SCAN_MIN_CLARITY = 0.5                # the normalised autocorrelation at the pitch: below it the note has no clear pitch
+
+
+def pitch_of(y, sr, fmin=25.0, fmax=6000.0):
+    """(Hz, clarity) of a mono window by the McLeod pitch method (McLeod and Wyvill 2005, 'A smarter way to find pitch'):
+    the normalised square difference function, its first peak within 85 % of the highest, refined by a parabola. 0 Hz when
+    no lag in range has a peak."""
+    import numpy as np
+    x = np.asarray(y, dtype=np.float64)
+    x = x - x.mean()
+    n = len(x)
+    if n < 8:
+        return 0.0, 0.0
+    size = 1 << (2 * n - 1).bit_length()
+    spec = np.fft.rfft(x, size)
+    r = np.fft.irfft(spec * np.conj(spec), size)[:n]
+    pre = np.concatenate([[0.0], np.cumsum(x * x)])
+    lag = np.arange(n)
+    nsdf = 2.0 * r / (pre[n - lag] + (pre[n] - pre[lag]) + 1e-12)
+    lo, hi = max(2, int(sr / fmax)), min(int(sr / fmin), n - 2)
+    if hi <= lo + 2:
+        return 0.0, 0.0
+    seg = nsdf[lo:hi]
+    best = float(seg.max())
+    for i in range(1, len(seg) - 1):
+        if seg[i] >= 0.85 * best and seg[i] >= seg[i - 1] and seg[i] >= seg[i + 1]:
+            k = i + lo
+            a, b, c = nsdf[k - 1], nsdf[k], nsdf[k + 1]
+            d = 0.5 * (a - c) / (a - 2.0 * b + c + 1e-12)
+            return float(sr / (k + d)), float(seg[i])
+    return 0.0, best
+
+
+def scan_preset(p, velocities=SCAN_VELOCITIES, step=1):
+    """Every note of the preset's range rendered at each velocity: [(midi, velocity, cents off, clarity)] for the notes whose
+    pitch a listener would not hear as the written one. Empty means the whole range speaks."""
+    import math
+    from instrument_engine import render, schema
+    sr = schema.SR
+    lo, hi = p['range']
+    a, b = int(SCAN_WINDOW_S[0] * sr), int(SCAN_WINDOW_S[1] * sr)
+    bad = []
+    for midi in range(int(lo), int(hi) + 1, step):
+        f0 = 440.0 * 2 ** ((midi - 69) / 12.0)
+        for vel in velocities:
+            y = render.render_note(p, midi, dur=1.0, vel=vel, seed=3).mean(axis=1)
+            f, clarity = pitch_of(y[a:b], sr)
+            cents = 1200.0 * math.log2(f / f0) if f > 0 else float('inf')
+            if abs(cents) > SCAN_TOLERANCE_CENTS or clarity < SCAN_MIN_CLARITY:
+                bad.append((midi, vel, round(cents) if math.isfinite(cents) else None, round(clarity, 2)))
+    return bad
+
+
+# A scan with no ids covers the families whose written note is the pitch a listener hears. Drums are struck for a stroke,
+# not a note (daf, cajon, taiko), and gongs and bells are named by a strike note with a hum an octave under it (the 0.5
+# ratio of a bonang or a church bell), so a pitch tracker reads them an octave low by design. Name one to scan it anyway.
+SCAN_FAMILIES = ('plucked', 'bowed', 'blown_reed', 'blown_brass', 'keys')
+
+
+def scan(doc, ids=None, velocities=SCAN_VELOCITIES):
+    """{id: bad notes} for the entries named (when none: every entry of SCAN_FAMILIES), each rendered from its recipe."""
+    out = {}
+    for e in doc['instruments']:
+        if ids and e['id'] not in ids:
+            continue
+        if not ids and e['engine_synthesis_blueprint'].get('family_dsp_profile') not in SCAN_FAMILIES:
+            continue
+        out[e['id']] = scan_preset(as_preset(e), velocities)
+    return out
+
+
 # ---- the markdown reference ------------------------------------------------------------------------------------------
 MATRIX = [
     ('Struck bar (wood or metal)', 'impact, tau 0.4-0.6 ms', 'modal, law bar (1 : 2.757 : 5.404 : 8.933) or tuned wooden ratios; closed tube voice (tube_closed, odd 1:3)', 'marimba.json'),
@@ -223,12 +299,16 @@ MATRIX = [
     ('Stretched membrane (struck)', 'impact', 'modal, law membrane (Bessel 1, 1.594, 2.136, 2.296, 2.653, 2.918) plus a body voice', 'timpani.json'),
     ('Loaded membrane (tabla, mridangam)', 'impact', 'modal, harmonic ratios 1:2:3:4:5 (Raman 1934)', 'generated recipes (drum_tuned)'),
     ('Helmholtz cavity (pot, goblet, handpan gu)', 'burst, pink', 'modal, ratios [1, 1.72] near the cavity frequency', 'handpan.json'),
-    ('Plucked or struck string course', 'impact, tau 0.5-2.4 ms', 'waveguide (strings, detune, strike_ratio, stiffness, pitch_droop) + a body modal voice', 'santoor.json'),
+    ('Plucked or struck string course', 'impact, tau 0.5-2.4 ms (tau_at_hz: follows the period at the top)', 'waveguide (strings, detune, strike_ratio, stiffness, pitch_droop) + a body modal voice', 'santoor.json'),
+    ('Buzzing bridge (jawari, sawari, a coin on the wire)', 'impact', 'waveguide with contact, contact_offset (a unilateral contact that shortens the loop; Siddiq 2012)', 'sitar.json, tanpura.json, shamisen.json'),
     ('Bowed string', 'periodic (Helmholtz sawtooth) with bow noise', 'modal law string + formant body', 'violin.json'),
     ('Air-jet flute (edge, fipple, panpipe)', 'periodic + noise_mix (jet)', 'modal tube law (open: all harmonics; closed-end: odd) + breath noise', 'flute.json'),
     ('Single reed', 'periodic, reed noise', 'modal tube_closed (odd harmonics) + bell formants', 'clarinet.json'),
     ('Lip-reed brass', 'periodic, brightness law', 'modal string law + bell formants', 'trumpet.json'),
-    ('Double reed, bagpipe, free reed', 'periodic (approximation: no reed-bore coupling)', 'clarinet.json as the stand-in', 'closed_loop_future (see the roadmap)'),
+    ('Double reed, bagpipe chanter', 'blow (mouth or bag pressure)', 'reed_bore, conical or cylindrical (McIntyre, Schumacher and Woodhouse 1983; STK) + bell formants', 'shehnai.json, duduk.json'),
+    ('Rattling bridge (hurdy-gurdy trompette)', 'periodic', 'modal string + contact (a unilateral barrier) + formant body', 'hurdy_gurdy.json'),
+    ('Moving tension or body (talking drum, gourd, vocal tract)', 'impact or periodic', 'modal with pitch_droop_cents; formant with move (points or an LFO)', 'talking_drum.json, berimbau.json, didgeridoo.json'),
+    ('Free reed', 'periodic (approximation: no reed-air coupling)', 'modal + formants', 'harmonium (generated recipe)'),
     ('Cantilever tine (mbira, kalimba)', 'impact', 'modal, ratios 1 : 6.267 : 17.55 + a rattle burst', 'generated recipes (lamellophone)'),
 ]
 
@@ -240,7 +320,7 @@ def write_md(doc, path=MD):
          'domain: sound-design', 'status: partly-sourced',
          'sources: [fletcher_rossing_physics_of_musical_instruments, rossing_percussion_update_2004, raman_indian_musical_drums_1934, sethares_tuning_timbre_spectrum_scale_2005, smith_physical_audio_signal_processing]',
          'used_by: [scripts/helpers/validate_world_instruments.py, scripts/instrument_synth.py, references/workflow/music-direction.md, AGENTS.md]',
-         'updated: 2026-12-02', '---', '',
+         'updated: 2026-12-14', '---', '',
          '> **Partly sourced; not verified by listening.** Generated from `knowledgebase/world_instruments_db.json` by',
          '> `python scripts/helpers/validate_world_instruments.py --write-md`; edit the JSON, not this file. Mode ratios of bars, membranes and tubes are the',
          '> textbook laws; every other number (t60, contact time, body mode, detune) is a **starting value taken from the mechanism, not a measurement of one',
@@ -280,9 +360,12 @@ def write_md(doc, path=MD):
           '| Rank | Primitive | Unlocks | Instruments |', '|---|---|---|---|']
     for rank, (k, v) in enumerate(sorted(prim.items(), key=lambda kv: -len(kv[1])), 1):
         L.append(f'| {rank} | {names.get(k, k)} | {len(v)} | {", ".join(v)} |')
-    L += ['', 'Approximated today (not in the count above): reeds, bagpipes and free reeds ride the `clarinet` model, bowed strings the `violin` model, and flutes the `flute` model;',
-          'each entry says so in `missing_physics_notes`. A bowed string with a real stick-slip loop (Helmholtz motion with bow force and speed) and a sympathetic-string',
-          'coupling between courses are the next two primitives after the three above, but are not counted until an entry depends on them.', '']
+    if not prim:
+        L.append('| - | none: the bridge contact, the reed-and-bore oscillator and the moving body are all in the engine '
+                 '(`phys_core/coupled.py`) | 0 | - |')
+    L += ['', 'Approximated today (not in the count above): free reeds ride a periodic source, bowed strings the `violin` model, and flutes the `flute` model;',
+          'each entry says so in `missing_physics_notes`. A bowed string with a real stick-slip loop (Helmholtz motion with bow force and speed), a free reed',
+          'coupled to its air, and a sympathetic-string coupling between courses are the next primitives, but are not counted until an entry depends on them.', '']
     with open(path, 'w', encoding='utf-8') as fh:
         fh.write('\n'.join(L))
     print(f'wrote {os.path.relpath(path, ROOT)} ({len(ins)} instruments)')
@@ -298,6 +381,7 @@ def main(argv=None):
     ap.add_argument('--name', help='with --scaffold: the preset name (default: the entry\'s backend name)')
     ap.add_argument('--write-md', action='store_true')
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--scan', nargs='*', metavar='ID', help='render every note of these recipes (all when none named) at 4 velocities')
     a = ap.parse_args(argv)
     doc = load(a.db)
     problems = validate(doc)
@@ -311,6 +395,16 @@ def main(argv=None):
         for e in doc['instruments']:
             print(f'{e["id"]:<22} {e["engine_synthesis_blueprint"]["feasibility"]:<20} {e["engine_synthesis_blueprint"]["recommended_backend"]}')
         return 0
+    if a.scan is not None:
+        unknown = sorted(set(a.scan) - {e['id'] for e in doc['instruments']})
+        if unknown:
+            raise SystemExit('not in the database: ' + ', '.join(unknown))
+        failed = 0
+        for iid, bad in scan(doc, set(a.scan)).items():
+            print(f'{iid:<22} ' + ('every note speaks' if not bad else
+                                   f'{len(bad)} off: ' + ', '.join(f'{m}@v{v} {c if c is not None else "?"}c/{cl}' for m, v, c, cl in bad)))
+            failed += bool(bad)
+        return 1 if failed else 0
     if a.write_md:
         write_md(doc)
     if a.scaffold:

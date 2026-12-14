@@ -13,6 +13,7 @@
 //   save()        Promise<boolean>: write the design (the view asks for anything it needs first)
 //   revert()      back to the last saved (or opened) state
 //   reset()       a new project was opened: forget everything
+//   design        optional {get(), set(doc), problems()}: the design open now as JSON, for the control API
 // Leaving a view that holds unsaved changes (Back, another tab, the browser's Back, another project, closing the
 // window) asks first: Save, Discard or Stay. Nothing is ever written without the Save button or that question.
 import { h } from './strip.js';
@@ -115,6 +116,17 @@ export function createStudio(views, opts = {}) {
 
   return {
     open: go, close: () => close(false), isOpen: () => open, update, guard,
+    // for the control API (wiring/studiocmds.js): the view shown now, its header facts and its design hooks
+    current: () => (open ? cur : null),
+    views: () => Object.keys(views),
+    view: (id) => views[id || cur] || null,
+    describe(id) {
+      const k = id || cur, v = views[k];
+      if (!v) return null;
+      return { view: k, open: open && cur === k, noun: v.noun, editing: v.title() || null, dirty: v.dirty(), new: !!(v.isNew && v.isNew()), status: v.status ? v.status() : {} };
+    },
+    save: () => doSave(),
+    revert() { if (cur) { views[cur].revert(); update(); } },
     dirty: () => Object.values(views).some((v) => v.dirty()),
     // a new project: unsaved designs of the old one are asked about first (false: stay on the old project)
     async beforeProject() {

@@ -16,5 +16,7 @@ head measured +1.63 dB), ITD at 60 deg 612 us, ILD at 60 deg +15.9 dB, diffuse t
 Measure a set before trusting it: `python scripts/headsets.py measure <name>` reports its centre
 balance, the ITD/ILD at 60 deg and its diffuse tilt, and `python scripts/headsets.py list` shows what
 is on this machine. The set a render used is recorded in the delivery report.
-Without a set of your own the bundled FABIAN set is used (a dummy head: its centre sits 1.6 dB
-off-axis, which is why `immersive.hrtf.symmetrise` exists).
+Without a set of your own the primary set is used: SADIE II subject H11, a measured human head
+(University of York, Apache License 2.0), fetched once with `python scripts/hrtf_libs.py get h11`.
+When it is not installed, the bundled FABIAN dummy head is used (its centre sits 1.6 dB off-axis,
+which is why `immersive.hrtf.symmetrise` exists); `"dataset": "fabian"` pins FABIAN.

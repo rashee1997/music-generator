@@ -1,0 +1,23 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "phase_mono",
+  "name": "Phase and mono compatibility",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "analyzer",
+  "description": "What happens to a stereo render when it is folded to mono (a phone speaker, a club's mono sub, a smart speaker). It reports the left-right correlation over time and where it is worst, the correlation and the fold loss of each octave (the per-band figures mix_engine.meters gives the delivery report), the side-to-mid level and a likely flipped polarity. The marks it judges against are starting values: no validated pass mark exists for these numbers, so its checks are advisory.",
+  "channels": "any",
+  "params": [
+    {"id": "window_ms", "name": "Window", "type": "float", "default": 400.0, "min": 50.0, "max": 3000.0, "unit": "ms",
+     "text": "the length of each correlation reading over time"},
+    {"id": "min_correlation", "name": "Lowest correlation", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0,
+     "text": "a window under this reads as out of phase"},
+    {"id": "max_fold_loss_db", "name": "Fold loss", "type": "float", "default": 6.0, "min": 1.0, "max": 24.0, "unit": "dB",
+     "text": "a band that loses more than this when folded to mono is named"},
+    {"id": "low_hz", "name": "Low end", "type": "float", "default": 150.0, "min": 40.0, "max": 400.0, "unit": "Hz",
+     "text": "under this the two sides should agree (a mono sub, a cut lacquer)"}
+  ],
+  "python": "plugin.py"
+}

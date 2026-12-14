@@ -44,6 +44,8 @@
         "meta.version",
         "mix.band_fold",
         "natural.aliasing",
+        "plan.approved",
+        "project.manifest",
         "render.finite",
         "silence",
         "stem.clicks",
@@ -171,7 +173,9 @@
         "vocal.perturbation",
         "vocal.ring",
         "vocal.spatial",
-        "vocal.vibrato"
+        "vocal.vibrato",
+        "plan.length",
+        "plan.singing"
       ]
     },
     "3": {
@@ -204,6 +208,7 @@
         "imm.head_bass",
         "lfe.modal_spread",
         "lfe.sum_coherence",
+        "license.output",
         "loud.anchor_ratio",
         "masking.excess",
         "master.micro_dynamics",

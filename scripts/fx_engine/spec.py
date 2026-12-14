@@ -181,6 +181,23 @@ def automation_points(spec_):
         return None
 
 
+def _why_unknown(kind):
+    """Why a chain entry is no effect: a plugin that is installed but switched off, or has problems, says so."""
+    if isinstance(kind, str) and kind.startswith('plugin:'):
+        try:
+            import plugin_host
+            plug = plugin_host.discover().get(kind[len('plugin:'):])
+        except Exception:                                                  # noqa: BLE001 - the plain message will do
+            plug = None
+        if plug is not None and not plug.enabled:
+            return f'effect {kind!r} is a plugin that is turned off in the plugin manager; turn it on, or take it out of the chain'
+        if plug is not None and plug.kind != 'processor':
+            return f'effect {kind!r} is a plugin of kind {plug.kind}, not a processor'
+        if plug is not None and plug.problems():
+            return f'effect {kind!r} is a plugin with problems: {"; ".join(plug.problems())}'
+    return f'unknown effect {kind!r}. Known: {effect_names()}'
+
+
 def normalise(chain):
     """([ {'type', 'params': {every parameter with its value}} ], [problems]). A chain with problems still returns what could
     be read, so a caller can show every error at once; `resolve` is the strict form."""
@@ -192,7 +209,7 @@ def normalise(chain):
         label = f'fx[{i}] {kind!r}'
         entry = lib['effects'].get(kind) if isinstance(kind, str) else None
         if entry is None:
-            problems.append(f'fx[{i}]: unknown effect {kind!r}. Known: {effect_names()}')
+            problems.append(f'fx[{i}]: {_why_unknown(kind)}')
             continue
         metas = dict(lib.get('common') or {})
         metas.update(entry.get('params') or {})

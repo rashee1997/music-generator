@@ -19,7 +19,19 @@ Routes
   GET  /api/projects                       [{id, name, path, source, title, tracks, has_stems, has_telemetry}]
   GET  /api/startup                        {opened_id, engine: {ok, messages}}: an out-of-date Rust or WASM build
                                               (scripts/engine_build_check.py), so the page can say renders run slower
-  POST /api/open                           {path}: open a project folder or a film, or add a folder of projects as a scan root
+  POST /api/open                           {path, adopt?}: open a project folder or a film, or add a folder of projects as a
+                                              scan root. An older folder (scores, no project.mgproj.json) is not opened:
+                                              the answer is {kind: 'old', question: 'Old project, adopt it?'}, and the
+                                              page asks; {adopt: true} (the person's yes) adopts it, then opens it.
+                                              A broken manifest answers {kind: 'broken', problems}
+  POST /api/adopt                          {path}: adopt an older project folder (or a film's cues) and open it
+  GET  /api/browse?path=&hidden=           the folder browser: a folder's child folders, each with its status (valid,
+                                              needs_upgrade, not_adopted, broken + problems), its parent and the roots
+  GET  /api/schema/<name>                  a JSON Schema the page builds a form from (references/schemas/<name>.schema.json)
+  POST /api/validate                       {schema, data}: [{path, message}] by scripts/schema_check.py, the one validator the
+                                              CLI, the gate and the pipeline use (the editor checks as you type)
+  GET  /api/licenses                       the output licence choices in plain words, and the recommendation
+  POST /api/project/<p>/license            {license, words?}: the person's choice of output licence, written to the manifest
   POST /api/project/<p>/forget             drop a project from the recent list (nothing on disk is touched)
   GET  /api/project/<p>[?score=<file>]     the session the page edits (session.session); scores[] lists the choices
   GET  /api/project/<p>/stem/<track>.wav   a stage-4 stem (pre mix bus: no staging, EQ, fx, placement or room)
@@ -34,7 +46,12 @@ Routes
                                            shipped chain presets
   GET  /api/plugins                        the installed MGP plugins (scripts/plugin_host.py, docs/PLUGINS.md)
   GET  /api/plugins/<id>/file/<name>       a plugin's .wasm, panel or panel asset (only files inside its folder)
-  POST /api/project/<p>/plugins/<id>/analyze  {file?, params?}: an analyzer plugin's report on a WAV in out/
+  POST /api/project/<p>/plugins/<id>/analyze  {file?, params?}: an analyzer plugin's report on a WAV under out/ (or on
+                                           the stems, for an analyzer that reads them)
+  GET  /api/project/<p>/plugins/files      the WAVs an analyzer can read (out/ and out/renders/), and the stems
+  POST /api/plugins/<id>/enable            {on}: the plugin manager turns a plugin on or off (its state file only)
+  POST /api/plugins/folders                {add | remove}: a folder on the plugin search path (nothing is copied)
+  POST /api/plugins/rescan                 read the plugin folders again
   POST /api/project/<id>/upload?name=&role=&start=&source=&licence=   a recorded part (raw audio body)
   GET  /api/project/<id>/custom/<file>      a recorded part as dropped
   GET  /api/project/<p>/design/catalog     what an instrument design can be made of (designer.py)
@@ -92,6 +109,8 @@ Routes
   GET  /api/project/<p>/docs               the direction documents, performance presets and metadata of the project
   GET  /api/project/<p>/doc?kind=&file=    one document and its engine check
   POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
+  POST /api/project/<p>/plan               {approve: words} | {skip: words} | {sketch: {verdict, words}}: the person's own act on
+                                           direction/plan.json, from a button they pressed (plan_gate.py)
   GET  /api/project/<p>/sfx/catalog        the sfx presets and what a hit can be made of (sfxdesign.py)
   POST /api/project/<p>/sfx/render         {preset, seed?, seconds?}: one hit as a WAV (header X-Sfx: the hit check, levels)
   POST /api/project/<p>/sfx/place          {sfx, at_beats, d_beats?, v?, name?}: a new effects part with that hit
@@ -118,17 +137,30 @@ Routes
   POST /api/project/<p>/picture/cuts       {cuts: [s], threshold?}: the reviewed cuts into the spotting cut list
   POST /api/project/<p>/picture/add        {path}: a video file becomes the picture (the film's, for a cue), then the
                                            analysis job runs (video_score.py --analyse-only) and the picture is prepared
+  POST /api/project/<p>/picture/upload?filename=   a video file as the raw body (streamed to disk, never held whole):
+                                           kept in the film's picture/ folder, then the same as picture/add
   POST /api/project/<p>/picture/analyse    the same job on the picture the project already has (a moved cue, a new cut)
   POST /api/project/<p>/picture/hits       {hits: [{t, class, offset_s?, kind?}] | null}: this cue's hand-spotted hits
                                            into the cue sheet (null: the picture analysis places them again)
   GET  /api/project/<p>/spotting           the film's cue sheet (spotting.py): each cue's window, no-music windows,
                                            what it has (analysed, master, certified) and each reel's gaps and overlaps
-  POST /api/project/<p>/spotting           {cues: [{id, title?, reel?, in_s, out_s, no_music?}]}: the windows, on frames
-  POST /api/project/<p>/spotting/add       {id, title?, in_s, out_s}: a new cue (its own music project) and its entry
+  POST /api/project/<p>/spotting           {cues: [{id, title?, reel?, in_s, out_s, no_music?, purpose?, music?, silence?}],
+                                           film?: {title?, timecode_start?}}: the windows (on frames) and the notes
+  POST /api/project/<p>/spotting/add       {id, title?, in_s, out_s}: a new cue (its own music project) and its entry; a
+                                           cue folder taken out of the sheet before is put back
+  POST /api/project/<p>/spotting/remove    {id}: the cue's entry leaves the cue sheet (its folder is kept)
+  POST /api/project/<p>/picture/fit        {t, bar?, anchor_bar?, tempo_points?, keep?}: tempo points that put a bar line
+                                           on the timeline time t (barfit.py); nothing is written, the page saves them
   POST /api/project/<p>/spotting/reel      {reel}: deliver/reel.py as a job, the certified masters placed on the reel
   GET  /api/project/<p>/program?sr=        the dialogue program's gain curves for live listening (program.py): duck,
                                            band split, swell, bed and guide gains at control rate, the loudness target
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
+  GET  /api/copilot/settings               the AI co-pilot's model service, model and which keys are set (never a key)
+  POST /api/copilot/settings               {provider?, base_url?, model?, tool_mode?, max_tokens?, api_key?, clear_key?}: kept
+                                              in the user's own config folder, never in the repository (copilot.py)
+  POST /api/copilot/models                 {provider?, base_url?}: the models the service lists
+  POST /api/copilot/chat                   {messages, tools, system?}: the model's next turn (OpenAI-style, Anthropic or Gemini)
+  GET  /api/copilot/rules[?file=&heading=&search=&offset=]   AGENTS.md, SKILL.md, CHECKLIST.md and references/, read-only
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
 import argparse
@@ -146,11 +178,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402  (puts scripts/ on sys.path)
 import fastio  # noqa: E402
 import uibridge  # noqa: E402
+import copilot  # noqa: E402
 import ambience  # noqa: E402
 import compose_tools  # noqa: E402
 import designer  # noqa: E402
 import edits  # noqa: E402
 import film  # noqa: E402
+import barfit  # noqa: E402
 import program  # noqa: E402
 import spotting  # noqa: E402
 import fxpanel  # noqa: E402
@@ -178,7 +212,7 @@ HOSTS = {'127.0.0.1', 'localhost', '[::1]', '::1'}
 # POST actions on /api/project/<p>/... that only read the project (auditions, checks, previews): every other one changes
 # files and runs under the project's write lock (common.project_lock), so two of them never interleave.
 READ_ACTIONS = {'forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
-                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject'}
+                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'fit'}
 
 
 
@@ -414,10 +448,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._locked(parts[2], self._sfx_upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['ambience', 'upload']:
             return self._guard(lambda: self._locked(parts[2], self._amb_upload))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['picture', 'upload']:
+            return self._guard(lambda: self._video_upload(parts[2]))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sounds', 'keep']:
             return self._guard(lambda: self._locked(parts[2], self._keep_take))
         if parts[:2] == ['api', 'ui']:
             return self._guard(lambda: self._send(200, uibridge.post(parts[2:], self._body())))
+        if parts[:2] == ['api', 'copilot']:              # the co-pilot's model calls (copilot.py): never touch a project
+            return self._guard(lambda: self._send(200, copilot.post(parts[2:], self._body())))
+        if parts[:2] == ['api', 'plugins']:              # the plugin manager (plugins.py): its state file, never a project
+            return self._guard(lambda: self._send(200, plugins.post(parts[2:], self._body())))
         self._guard(lambda: self._post_locked(parts))
 
     def _post_locked(self, parts):
@@ -453,6 +493,13 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, ambience.upload(pid, data, q))
 
+    def _video_upload(self, pid):
+        """A video file as the raw request body, streamed to disk (film.receive_video); its name in ?filename=. The
+        project lock is taken only for the rename and the start of the analysis, not while gigabytes arrive."""
+        n = self._length(film.UPLOAD_MAX_BYTES)
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        return self._send(202, film.receive_video(pid, self.rfile, n, q.get('filename', '')))
+
     def _keep_take(self, pid):
         """A take made on the page (raw WAV body) kept at sounds/generated/ (sounds.keep)."""
         n = self._length(sfxdesign.MAX_UPLOAD)
@@ -475,16 +522,33 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query)
             if parts[1:2] == ['ui']:                     # the UI bridge (uibridge.py): never touches a project
                 return self._send(200, uibridge.get(parts[2:], q))
+            if parts[1:2] == ['copilot']:
+                return self._send(200, copilot.get(parts[2:], q))
             if parts[1:] == ['projects']:
                 return self._send(200, projects.list_projects())
             if parts[1:] == ['startup']:
                 return self._send(200, dict(opened_id=projects.opened_id(), engine=_engine_status()))
+            if parts[1:] == ['browse']:
+                return self._send(200, projects.browse((q.get('path') or [None])[0],
+                                                       (q.get('hidden') or [''])[0] in ('1', 'true')))
+            if len(parts) == 3 and parts[1] == 'schema':
+                import schema_check
+                if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z0-9_]+)?', parts[2]):
+                    raise KeyError(f'no schema {parts[2]!r}')
+                try:
+                    return self._send(200, schema_check.load(parts[2]))
+                except FileNotFoundError as exc:
+                    raise KeyError(str(exc)) from exc
+            if parts[1:] == ['licenses']:
+                return self._send(200, projectdocs.license_choices())
             if parts[1:] == ['fx-library']:
                 return self._send(200, session._fx_library())
             if parts[1:] == ['plugins']:
                 return self._send(200, plugins.listing())
             if len(parts) == 5 and parts[1] == 'plugins' and parts[3] == 'file':
                 return self._file(plugins.file_path(parts[2], parts[4]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['plugins', 'files']:
+                return self._send(200, plugins.files(parts[2]))
             if parts[1:] == ['layouts']:
                 return self._send(200, layouts.list_layouts((q.get('project') or [None])[0]))
             if len(parts) == 3 and parts[1] == 'project':
@@ -652,7 +716,20 @@ class Handler(BaseHTTPRequestHandler):
                 res = (fxpanel.save_chain if act == 'save' else fxpanel.save_mics)(pid, body)
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if parts == ['api', 'open']:
-            return self._send(200, projects.open_path(body.get('path')))
+            return self._send(200, projects.open_path(body.get('path'), adopt=body.get('adopt') is True))
+        if parts == ['api', 'validate']:
+            import schema_check
+            name = str(body.get('schema') or '')
+            if not re.fullmatch(r'[a-z][a-z0-9_]*(\.[a-z0-9_]+)?', name):
+                raise ValueError('schema: a schema name, e.g. project.mgproj')
+            try:
+                schema = schema_check.load(name)
+            except FileNotFoundError as exc:
+                raise KeyError(str(exc)) from exc
+            return self._send(200, dict(problems=[dict(path=p, message=m) for p, m in
+                                                  schema_check.validate(body.get('data'), schema)]))
+        if parts == ['api', 'adopt']:
+            return self._send(200, projects.adopt(body.get('path')))
         if parts == ['api', 'projects', 'new']:
             res = transfer.new_project(body)
             return self._send(200, dict(res, opened=projects.open_path(res['path'])))
@@ -689,6 +766,10 @@ class Handler(BaseHTTPRequestHandler):
             data, meta = projectdocs.headphone_filters(parts[2], body)
             return self._send(200, data, 'application/octet-stream',
                               {'X-Filters': json.dumps(meta, separators=(',', ':'))})
+        if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'license':
+            return self._send(200, projectdocs.license_set(parts[2], body))
+        if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'plan':
+            return self._send(200, projectdocs.plan_act(parts[2], body))
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] in ('spatial', 'doc'):
             res = (projectdocs.spatial_save if parts[3] == 'spatial' else projectdocs.doc_save)(parts[2], body)
             return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
@@ -741,6 +822,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(202, film.analyse(parts[2]))
             if parts[4] == 'hits':
                 return self._send(200, spotting.save_hits(parts[2], body))
+            if parts[4] == 'fit':
+                return self._send(200, barfit.fit(parts[2], body))
         if len(parts) == 4 and parts[:2] == ['api', 'project'] and parts[3] == 'spotting':
             return self._send(200, spotting.save_spotting(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'spotting':
@@ -748,6 +831,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, spotting.add_cue(parts[2], body))
             if parts[4] == 'reel':
                 return self._send(202, spotting.build_reel(parts[2], body))
+            if parts[4] == 'remove':
+                return self._send(200, spotting.remove_cue(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['soundbanks', 'assign']:
             return self._send(200, gatepanel.assign_instrument(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'compose':

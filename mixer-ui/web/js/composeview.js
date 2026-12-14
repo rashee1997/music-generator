@@ -56,6 +56,9 @@ export function createComposeView(cb) {
     title: () => (tool === 'suggest' ? 'palette & meter' : tool === 'generate' ? 'motif & idiom generator' : 'notes plan'),
     dirty: () => tool === 'notesplan' && npData != null && JSON.stringify(npData) !== npSaved,
     isNew: () => false,
+    // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
+    // (the notes plan: the other two tools write nothing until their own Save)
+    design: { get: () => (tool === 'notesplan' ? npData : null), set(d) { npData = d; npRawText = JSON.stringify(d, null, 2); draw(); cb.update(); }, problems: () => npProblems },
     status: () => ({
       problems: npProblems.filter((p) => p.level === 'FAIL').length,
       warnings: npProblems.filter((p) => p.level === 'WARN').length,

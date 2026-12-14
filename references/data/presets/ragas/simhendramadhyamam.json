@@ -1,0 +1,68 @@
+{
+  "name": "simhendramadhyamam",
+  "review": "needs a Carnatic musician's check: the notes of the scale follow the melakarta tables; the phrases, resting notes and ornaments are starting points from common practice, not checked by a musician",
+  "what": "A minor colour with a raised fourth; dark, grand, heroic in film use.",
+  "melakarta": "57 (melakarta)",
+  "arohanam": [
+    "S",
+    "R2",
+    "G2",
+    "M2",
+    "P",
+    "D1",
+    "N3",
+    "S'"
+  ],
+  "avarohanam": [
+    "S'",
+    "N3",
+    "D1",
+    "P",
+    "M2",
+    "G2",
+    "R2",
+    "S"
+  ],
+  "nyasa": [
+    "S",
+    "G2",
+    "P"
+  ],
+  "plain": [
+    "S",
+    "P"
+  ],
+  "gamaka": {
+    "G2": "kampita",
+    "D1": "slide",
+    "M2": "slide"
+  },
+  "phrases": [
+    [
+      "S",
+      "R2",
+      "G2",
+      "M2",
+      "P"
+    ],
+    [
+      "P",
+      "D1",
+      "N3",
+      "S'"
+    ],
+    [
+      "S'",
+      "N3",
+      "D1",
+      "P",
+      "M2",
+      "G2",
+      "R2",
+      "S"
+    ]
+  ],
+  "mood": "dark, grand, longing",
+  "tamil_film_use": "dark heroic or tragic scenes",
+  "source": "the 72-melakarta scheme (P. Sambamoorthy, South Indian Music, vol. 4) for the notes; phrases and gamaka from common practice, not sourced"
+}

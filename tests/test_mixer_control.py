@@ -9,6 +9,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -87,8 +88,10 @@ class Page(unittest.TestCase):
     def setUpClass(cls):
         cls.port = _free_port()
         cls.base = f'http://127.0.0.1:{cls.port}'
+        cls.tmp = tempfile.mkdtemp(prefix='mgp_page_')
+        cls.env = dict(os.environ, MUSICGEN_PLUGIN_STATE=os.path.join(cls.tmp, 'plugins.json'))   # the manager's switches stay here
         cls.proc = subprocess.Popen([sys.executable, os.path.join(API, 'server.py'), '--projects', os.path.join(ROOT, 'projects'),
-                                     '--port', str(cls.port), '--no-state'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                     '--port', str(cls.port), '--no-state'], cwd=ROOT, env=cls.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
             try:
                 cls.projects = json.load(urllib.request.urlopen(cls.base + '/api/projects', timeout=2))
@@ -101,13 +104,14 @@ class Page(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.proc.terminate(); cls.proc.wait(10)
+        shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def pid(self):
         return next((p['id'] for p in self.projects if os.path.basename(p.get('path') or p.get('dir') or '') == 'redline_apex'), self.projects[0]['id'])
 
-    def boot(self, checks=None):
+    def boot(self, checks=None, **extra):
         pid = self.pid()
-        env = dict(os.environ, MIXER_SHIM_HTML=os.path.join(ROOT, 'mixer-ui', 'web', 'index.html'), MIXER_SHIM_BASE=self.base)
+        env = dict(os.environ, **extra, MIXER_SHIM_HTML=os.path.join(ROOT, 'mixer-ui', 'web', 'index.html'), MIXER_SHIM_BASE=self.base)
         args = ['node', '--import', './tests/js/dom_shim.mjs', 'tests/js/boot_page.mjs', 'mixer-ui/web', pid] + ([checks] if checks else [])
         out = subprocess.run(args, cwd=ROOT, env=env, capture_output=True, text=True, timeout=180).stdout
         line = [x for x in out.splitlines() if x.startswith('@@REPORT@@')]
@@ -128,6 +132,46 @@ class Page(unittest.TestCase):
         self.assertFalse(r['bridge']['refused']['ok'])
         self.assertIn('meter:analyzer:0', r['plugins'])           # the shipped example plugins, read by the page
         self.assertIn('tilt:processor:0', r['plugins'])
+
+    def test_plugin_manager(self):
+        probe = os.path.join(self.tmp, 'more', 'probe_added')      # a plugin in a folder the person adds
+        os.makedirs(probe)
+        with open(os.path.join(probe, 'plugin.json'), 'w', encoding='utf-8') as fh:
+            json.dump(dict(format='mgp', format_version=1, id='probe_added', name='Probe', version='0.1.0', kind='panel',
+                           description='a test panel', params=[], panel='panel.html'), fh)
+        with open(os.path.join(probe, 'panel.html'), 'w', encoding='utf-8') as fh:
+            fh.write('<!doctype html><title>probe</title>')
+        r = self.boot('tests/js/checks_plugins.mjs', MGP_TEST_FOLDER=os.path.dirname(probe))['results']
+        self.assertEqual(r['failed'], {})
+        self.assertTrue(r['open'])
+        self.assertGreaterEqual(r['rows'], 15)                    # every shipped plugin has a row
+        self.assertTrue(r['tiltOnBefore'])
+        self.assertTrue(r['tiltOffAfterClick'])
+        self.assertTrue(r['switchShowsOff'])
+        self.assertTrue(r['tiltOnByCommand'])
+        self.assertIn('Parameters', r['settingsText'])
+        self.assertEqual(r['added'][0]['plugins'], ['probe_added'])
+        self.assertFalse(r['addedEnabled'])                       # a plugin from an added folder starts off
+        self.assertEqual(r['addedSource'], 'added')
+        self.assertFalse(r['offPanelOpened'])                     # a switched-off plugin opens no panel
+        self.assertEqual(r['afterRemove'], 0)
+        self.assertTrue(r['goneAfterRemove'])
+        self.assertTrue(r['filesProject'] and r['filesIsList'])
+
+    def test_film_workspace(self):
+        r = self.boot('tests/js/checks_film.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertEqual(r['buttons'], dict(upload=True, fit=True, file=True))
+        for n in ('film.picture', 'film.add_video', 'film.upload', 'film.cancel_upload', 'film.analyse', 'film.hits', 'film.fit_bar',
+                  'spotting.list', 'spotting.set_cue', 'spotting.set_film', 'spotting.save', 'spotting.add_cue', 'spotting.remove_cue'):
+            self.assertIn(n, r['commands'])
+        self.assertIn('not a cue of a film', r['spottingRefused'])
+        self.assertEqual(r['fit']['bar'], 3)
+        self.assertAlmostEqual(r['fit']['at'], r['fit']['want'], places=2)
+        self.assertLess(abs(r['fit']['error_ms']), 2)
+        self.assertTrue(r['fit']['staged'])
+        self.assertGreater(r['fit']['unsaved'], 0)
+        self.assertEqual(r['unsaved_after'], 0)                  # the fit was one undo step
 
     def test_panels_open_on_call(self):
         r = self.boot('tests/js/checks_panels.mjs')['results']
@@ -158,6 +202,19 @@ class Page(unittest.TestCase):
         self.assertEqual(r['rows'], r['parts'])
         self.assertEqual(r['headers'], r['parts'])          # one header per part
         self.assertEqual(r['autoHead'], 1)                  # the opened automation lane has its own header
+
+    def test_bus_effects_and_group_folding(self):
+        r = self.boot('tests/js/checks_busfx.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertEqual(r['fxButtons'], 2)                 # the group and the aux have a rack; the VCA has none
+        self.assertEqual(r['afterAdd'], 3)                  # an effect added from the rack's list
+        self.assertEqual(r['headers'], 1)                   # one header for the group on the timeline
+        self.assertEqual(r['left']['unsaved'], 0)           # every probe edit was undone
+
+    def test_buses_and_routing(self):
+        r = self.boot('tests/js/checks_buses.mjs')['results']
+        self.assertEqual(r['failed'], {})
+        self.assertEqual(r['busStrips'], 3)
 
     def test_note_editor(self):
         r = self.boot('tests/js/checks_editor.mjs')['results']

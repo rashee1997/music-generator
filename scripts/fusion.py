@@ -19,7 +19,7 @@
     brief = {"fusion": ["indian", "west_african"], "duration_s": 60, "emotion": "joyful"}
     compose.py --brief brief.json          # compose() calls plan() and apply() when "fusion" is set
 
-How it chooses (the rules the skill follows, see references/cultures-fusion.md):
+How it chooses (the rules the skill follows, see references/scoring/genre-fusion.md):
   1. SCALE: a scale every selected culture uses (same pitch classes). If none, the scale that most cultures share.
      Any scale a selected culture avoids is rejected. A heptatonic scale with an augmented second (3 semitones
      between adjacent degrees, e.g. Hijaz, Bhairav) is rejected unless "arabic" is one of the cultures.
@@ -42,7 +42,7 @@ import theory  # noqa: E402  (its MODES include the world scales)
 import roles as rolelib  # noqa: E402  (the one role vocabulary: lead and vocal are the figure, like melody)
 import soul    # noqa: E402  (what each culture needs to feel alive; see references/scoring/cultural-soul.md)
 
-# Sources for the rhythm and scale facts are listed in references/cultures-fusion.md.
+# Sources for the rhythm and scale facts are listed in references/scoring/genre-fusion.md.
 import presets  # noqa: E402  (every tunable value comes from the presets: references/data/presets, and each project's presets/)
 
 

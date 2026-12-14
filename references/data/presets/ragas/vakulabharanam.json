@@ -1,0 +1,69 @@
+{
+  "name": "vakulabharanam",
+  "review": "needs a Carnatic musician's check: the notes of the scale follow the melakarta tables; the phrases, resting notes and ornaments are starting points from common practice, not checked by a musician",
+  "what": "Close to the Arabic Hijaz colour with a flat seventh; Tamil-Arabic fusion songs lean on it.",
+  "melakarta": "14 (melakarta)",
+  "arohanam": [
+    "S",
+    "R1",
+    "G3",
+    "M1",
+    "P",
+    "D1",
+    "N2",
+    "S'"
+  ],
+  "avarohanam": [
+    "S'",
+    "N2",
+    "D1",
+    "P",
+    "M1",
+    "G3",
+    "R1",
+    "S"
+  ],
+  "nyasa": [
+    "S",
+    "G3",
+    "P"
+  ],
+  "plain": [
+    "S",
+    "P"
+  ],
+  "gamaka": {
+    "R1": "slide",
+    "D1": "slide",
+    "N2": "kampita"
+  },
+  "phrases": [
+    [
+      "S",
+      "R1",
+      "G3",
+      "M1",
+      "P"
+    ],
+    [
+      "M1",
+      "P",
+      "D1",
+      "N2",
+      "S'"
+    ],
+    [
+      "S'",
+      "N2",
+      "D1",
+      "P",
+      "M1",
+      "G3",
+      "R1",
+      "S"
+    ]
+  ],
+  "mood": "exotic, desert, dramatic",
+  "tamil_film_use": "Arabic-Tamil kuthu and fusion numbers",
+  "source": "the 72-melakarta scheme (P. Sambamoorthy, South Indian Music, vol. 4) for the notes; phrases and gamaka from common practice, not sourced"
+}

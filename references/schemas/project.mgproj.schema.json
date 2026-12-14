@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rashee1997/music-generator/references/schemas/project.mgproj.schema.json",
+  "title": "Music generator project",
+  "description": "project.mgproj.json at the root of a project folder: what makes the folder a project of this DAW, which format version it is written in, and the project's own metadata and output licence. Checked by scripts/schema_check.py (the one validator the mixer, the CLI and the gate share).",
+  "type": "object",
+  "required": ["format", "format_version", "id", "kind", "title", "created_at", "updated_at", "engine", "metadata", "output"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string", "readOnly": true},
+    "format": {"const": "music-generator.project", "title": "Format", "description": "The fixed name that marks this folder as a music generator project.", "readOnly": true},
+    "format_version": {"type": "integer", "minimum": 1, "maximum": 1, "title": "Format version", "description": "The manifest's format version. An older version is upgraded when the project is opened; a newer one needs a newer engine.", "readOnly": true},
+    "id": {"type": "string", "format": "uuid", "title": "Project id", "description": "A unique id, written once when the project is created or adopted. It stays the same when the folder moves.", "readOnly": true},
+    "kind": {"type": "string", "enum": ["piece", "song", "cue", "film", "game"], "title": "Kind",
+             "description": "piece: standalone music (adopted projects start here). song: a song with a voice or for release. cue: one cue of a film. film: a film folder that holds cues. game: music or sound for a game."},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200, "title": "Title", "description": "The project's name. The delivered audio takes the score's title unless the metadata says otherwise."},
+    "description": {"type": "string", "maxLength": 2000, "title": "Description", "description": "What the project is for, in a sentence or two."},
+    "created_at": {"type": "string", "format": "date-time", "title": "Created", "readOnly": true},
+    "updated_at": {"type": "string", "format": "date-time", "title": "Last saved", "readOnly": true},
+    "engine": {
+      "type": "object", "title": "Engine", "readOnly": true, "additionalProperties": false, "required": ["name", "version"],
+      "description": "The engine that last saved this manifest.",
+      "properties": {
+        "name": {"const": "music-generator", "title": "Engine name"},
+        "version": {"type": "string", "minLength": 1, "maxLength": 64, "title": "Engine version"}
+      }
+    },
+    "film": {
+      "type": ["object", "null"], "title": "Film", "readOnly": true, "additionalProperties": false, "required": ["cue"],
+      "description": "For a cue: the film it belongs to.",
+      "properties": {
+        "id": {"type": ["string", "null"], "title": "Film project id"},
+        "cue": {"type": "string", "minLength": 1, "title": "Cue id"}
+      }
+    },
+    "adopted": {
+      "type": ["object", "null"], "title": "Adopted", "readOnly": true, "additionalProperties": false, "required": ["at", "from"],
+      "description": "Set when an older project (a folder with scores but no manifest) was adopted.",
+      "properties": {
+        "at": {"type": "string", "format": "date-time", "title": "Adopted at"},
+        "from": {"type": "string", "title": "What it was before"},
+        "moved": {"type": "array", "items": {"type": "string"}, "title": "Files folded into the manifest"}
+      }
+    },
+    "metadata": {
+      "type": "object", "title": "Delivery metadata", "additionalProperties": false,
+      "description": "Tags written into the delivered audio and its sidecar. An empty field uses the skill default (presets/metadata/metadata.json) or the score.",
+      "properties": {
+        "artist": {"type": "string", "maxLength": 200, "title": "Artist"},
+        "album": {"type": "string", "maxLength": 200, "title": "Album"},
+        "album_artist": {"type": "string", "maxLength": 200, "title": "Album artist"},
+        "composer": {"type": "string", "maxLength": 200, "title": "Composer"},
+        "genre": {"type": "string", "maxLength": 100, "title": "Genre"},
+        "year": {"type": "string", "pattern": "^([0-9]{4})?$", "title": "Year"},
+        "track_number": {"type": "string", "pattern": "^([0-9]{1,3}(/[0-9]{1,3})?)?$", "title": "Track number", "description": "3 or 3/12"},
+        "comment": {"type": "string", "maxLength": 1000, "title": "Comment"},
+        "publisher": {"type": "string", "maxLength": 200, "title": "Publisher"},
+        "isrc": {"type": "string", "pattern": "^([A-Z]{2}-?[A-Z0-9]{3}-?[0-9]{2}-?[0-9]{5})?$", "title": "ISRC", "description": "e.g. QA-ABC-26-00001"},
+        "language": {"type": "string", "pattern": "^([a-z]{3})?$", "title": "Language", "description": "ISO 639-2 code; zxx when there are no words"},
+        "derive_from_score": {
+          "type": "object", "title": "Take from the score", "additionalProperties": false,
+          "description": "Which tags the score supplies when the field above is empty.",
+          "properties": {
+            "title": {"type": "boolean", "title": "Title", "default": true},
+            "genre": {"type": "boolean", "title": "Genre", "default": true},
+            "comment": {"type": "boolean", "title": "Comment", "default": true},
+            "year": {"type": "boolean", "title": "Year", "default": true}
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object", "title": "Output licence", "additionalProperties": false, "required": ["license"],
+      "description": "Under what terms the delivered audio goes out. Chosen by the person in the plan step; null until they choose, and a render waits until they do.",
+      "properties": {
+        "license": {"type": ["string", "null"], "enum": [null, "all_rights_reserved", "cc_by_4", "cc_by_sa_4", "cc_by_nc_4", "cc_by_nc_sa_4", "cc_by_nd_4", "cc_by_nc_nd_4", "cc0_1"],
+                    "title": "Licence", "description": "references/data/licenses/output_licenses.json"},
+        "chosen": {
+          "type": ["object", "null"], "title": "Chosen by", "readOnly": true, "additionalProperties": false, "required": ["at", "via"],
+          "properties": {
+            "at": {"type": "string", "format": "date-time", "title": "When"},
+            "via": {"type": "string", "enum": ["plan", "mixer", "cli"], "title": "Where"},
+            "words": {"type": "string", "title": "The person's words"}
+          }
+        },
+        "rights_holder": {"type": "string", "maxLength": 200, "title": "Rights holder", "description": "The name in the copyright line. Empty uses the skill default."},
+        "credits": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 500}, "maxItems": 50, "title": "Extra credit lines",
+                    "description": "Your own credit lines. Lines for the head data and sample libraries a render used are added by the engine."}
+      }
+    }
+  }
+}

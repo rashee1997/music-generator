@@ -1,7 +1,9 @@
 // projectview.js - the Project view of the studio: what the timeline does not show. Delivery & space (the score's
 // deliverables and the mix preset's immersive block: route, ambisonic order, decoder, head set, headphone bass,
 // rotation, heights), the performance declaration (presets/performance/*.json) and the direction documents (direction
-// sheet, composer brief, notes plan, emotion arc, metadata). Every value is the engine's (projectdocs.py sends the
+// sheet, composer brief, notes plan, emotion arc) and the project manifest (project.mgproj.json: a form built from its
+// JSON Schema by schemaform.js, checked as you type by the server's validator, with the output licence chooser).
+// Every value is the engine's (projectdocs.py sends the
 // defaults, ranges and enums); a save writes the file (the old one is backed up) and shows the engine's own check.
 // Delivery & space also maps a rendered AmbiX file (soundfield.js): where each band is heard against where each part
 // was placed.
@@ -13,10 +15,13 @@ import { num, sel, check, card } from './formkit.js';
 import { knob } from './synthkit.js';
 import { soundFieldPanel } from './soundfield.js';
 import { pluginsPanel } from './plugins.js';
+import { schemaForm } from './schemaform.js';
+import { chooseLicense, licenses, licenseName } from './licensechooser.js';
 
 const SPATIAL = '__spatial__';
 const PLUGINS = '__plugins__';                 // the installed plugins (plugins.js): nothing to save
 const clone = (x) => JSON.parse(JSON.stringify(x));
+const schemas = {};                            // schema name -> the JSON Schema a form is built from
 
 export function createProjectView(cb) {
   const el = h('div', { class: 'rd pv' });
@@ -30,7 +35,9 @@ export function createProjectView(cb) {
     title: () => (cur ? ({ [SPATIAL]: 'delivery & space', [PLUGINS]: 'plugins' }[cur.kind] || cur.file || cur.label) : ''),
     dirty: () => data != null && JSON.stringify(data) !== saved,
     isNew: () => false,
-    status: () => ({ problems: problems.filter((p) => p.level !== 'WARN').length, warnings: problems.filter((p) => p.level === 'WARN').length }),
+    status: () => ({ problems: problems.filter((p) => p.level !== 'WARN' && p.level !== 'INFO').length, warnings: problems.filter((p) => p.level === 'WARN').length }),
+    // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
+    design: { get: () => data, set(d) { data = d; changed(true); }, problems: () => problems },
     async show(arg) {
       await ensure();
       if (arg && arg.kind && (!cur || cur.kind !== arg.kind || (arg.file && arg.file !== cur.file))) {
@@ -69,6 +76,9 @@ export function createProjectView(cb) {
         problems = meta.problems.map((t) => ({ level: 'FAIL', text: t }));
       } else {
         const r = await api.doc(pid, target.kind, target.file);
+        const k = list.kinds.find((x) => x.kind === target.kind) || {};
+        if (k.schema && !schemas[k.schema]) schemas[k.schema] = await api.schema(k.schema);
+        if (target.kind === 'manifest') await licenses();
         cur.file = r.file; meta = r;
         data = r.data; problems = r.problems || [];
       }
@@ -90,6 +100,7 @@ export function createProjectView(cb) {
         toast(`Saved: ${r.written.join(', ')}${r.backup ? ` (old files in ${r.backup})` : ''}`);
       } else {
         const r = await api.docSave(pid, { kind: cur.kind, file: cur.file, data });
+        if (cur.kind === 'manifest' && r.data) data = r.data;
         problems = r.problems; toast(`Saved ${r.file}${r.backup ? ` (old file in ${r.backup})` : ''}`);
       }
       saved = JSON.stringify(data); draw(); cb.update();
@@ -129,7 +140,7 @@ export function createProjectView(cb) {
       item('Plugins', 'installed effects, analyzers and panels', cur && cur.kind === PLUGINS, () => pick({ kind: PLUGINS }))];
     for (const k of (list ? list.kinds : [])) {
       if (k.kind === 'direction_sheet') kids.push(h('div', { class: 'lm-head' }, 'Direction'));
-      if (k.kind === 'performance') kids.push(h('div', { class: 'lm-head' }, 'Performance & metadata'));
+      if (k.kind === 'performance') kids.push(h('div', { class: 'lm-head' }, 'Performance & project'));
       if (!k.files.length) {
         kids.push(h('div', { class: 'rd-item pv-missing', title: k.hint }, h('b', {}, k.label), h('span', { class: 'sub' }, `no ${k.path}`),
           k.can_create ? h('button', { class: 'ds-x', onclick: () => create(k) }, '+ create') : ''));
@@ -142,11 +153,12 @@ export function createProjectView(cb) {
   }
 
   function drawRight() {
-    const fail = problems.filter((p) => p.level !== 'WARN'), warn = problems.filter((p) => p.level === 'WARN');
-    const li = (p) => h('li', { class: p.level === 'WARN' ? 'warn' : 'bad' }, p.text);
+    const fail = problems.filter((p) => p.level !== 'WARN' && p.level !== 'INFO'), warn = problems.filter((p) => p.level === 'WARN'),
+      info = problems.filter((p) => p.level === 'INFO');
+    const li = (p) => h('li', { class: { WARN: 'warn', INFO: 'info' }[p.level] || 'bad' }, p.text);
     right.replaceChildren(
       h('div', { class: 'panelhead' }, 'Engine check'),
-      !cur ? '' : problems.length ? h('ul', { class: 'pv-checks' }, ...fail.map(li), ...warn.map(li))
+      !cur ? '' : problems.length ? h('ul', { class: 'pv-checks' }, ...fail.map(li), ...warn.map(li), ...info.map(li))
         : h('div', { class: 'note ok' }, saved == null ? '' : '✓ No problems from the engine\'s check of this file.'),
       h('div', { class: 'note' }, cur && cur.kind === PLUGINS
         ? 'Each manifest is checked by scripts/plugin_host.py (python scripts/plugin_host.py check); a plugin with problems is listed but not loaded.'
@@ -166,8 +178,29 @@ export function createProjectView(cb) {
     if (cur.kind === SPATIAL) { mid.replaceChildren(...spatialForm()); return; }
     const k = list.kinds.find((x) => x.kind === cur.kind) || {};
     const toggle = h('button', { class: 'ds-x', onclick: () => { raw = !raw; drawMid(); } }, raw ? 'Form' : 'JSON');
-    mid.replaceChildren(h('div', { class: 'pv-head' }, h('b', {}, k.label), h('span', { class: 'sub grow' }, ` ${cur.file} — ${k.hint || ''}`), toggle),
-      raw ? rawEditor(JSON.stringify(data, null, 2)) : treeForm(data, { onChange: changed, openDepth: 1 }));
+    const form = raw ? rawEditor(JSON.stringify(data, null, 2))
+      : k.schema && schemas[k.schema] ? schemaForm(schemas[k.schema], data, { onChange: () => changed(false), schemaName: k.schema,
+        custom: cur.kind === 'manifest' ? { 'output.license': licenseField } : {} })
+        : treeForm(data, { onChange: changed, openDepth: 1 });
+    mid.replaceChildren(h('div', { class: 'pv-head' }, h('b', {}, k.label), h('span', { class: 'sub grow' }, ` ${cur.file} — ${k.hint || ''}`), toggle), form);
+  }
+
+  // the output licence is the person's own choice: shown here, changed only by the chooser (never by a form save)
+  function licenseField(out) {
+    const lic = out.license;
+    const chosen = out.chosen ? ` · chosen ${out.chosen.via === 'plan' ? 'when the plan was approved' : out.chosen.via === 'cli' ? 'on the command line' : 'in the mixer'}${out.chosen.words ? `: "${out.chosen.words}"` : ''}` : '';
+    return h('div', { class: 'fk fk-wide sf-f', title: 'Under what terms the delivered audio goes out (references/data/licenses/output_licenses.json)' },
+      h('span', { class: 'fk-l' }, 'Licence'),
+      h('span', { class: 'fk-c' }, h('b', { class: lic ? '' : 'warn' }, lic ? licenseName(lic) : 'Not chosen yet: the plan step asks before the next render'),
+        h('span', { class: 'sub' }, chosen), ' ',
+        h('button', { onclick: async () => {
+          if (view.dirty() && !(await save())) return;
+          const res = await chooseLicense(pid, lic);
+          if (!res) return;
+          data = res.data; saved = JSON.stringify(data);
+          problems = (res.problems || []).concat((res.credits || []).map((t) => ({ level: 'INFO', text: `credit: ${t}` })));
+          draw(); cb.update();
+        } }, lic ? 'Change…' : 'Choose…')));
   }
 
   function rawEditor(text) {

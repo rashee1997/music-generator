@@ -1,6 +1,6 @@
 """Stage 2 parity/edge-case tests: Rust kernels vs the Python/numba path.
 
-Every kernel class is checked at tolerance from docs/rust_spatial_migration_plan.md §4:
+Every kernel class is checked at tolerance from docs/rust_spatial_migration_plan.md (not in the repo) §4:
 OLA accumulation bit-identical (atol=rtol=0), everything else <= 1e-6 (FFT-free) or
 <= 1e-5 (FFT convolution). Runs with and without the Rust extension.
 

@@ -6,7 +6,8 @@ const base = (new URLSearchParams(location.search).get('api') || window.MIXER_AP
 const READ_ACTIONS = new Set(['forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
   'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save',   // 'save' (the mixer's) reloads the session itself
   'history',   // the undo history is the page's own memory: it changes no file a save or the version covers
-  'map']);     // spatial/map only caches its analysis under analysis/spatial/
+  'map',       // spatial/map only caches its analysis under analysis/spatial/
+  'fit']);     // picture/fit answers tempo points; the page stages them and the ordinary save writes them
 function announceWrite(method, path) {
   const m = method === 'POST' && /^\/api\/project\/([^/?]+)\/(.+?)(\?|$)/.exec(path);
   if (!m) return;
@@ -38,12 +39,20 @@ async function wav(path, body) {
   return res.arrayBuffer();
 }
 
+const uploads = new Map();      // project id -> the XMLHttpRequest sending its video
+
 export const api = {
   base,
   url: (path) => base + path,
   projects: () => call('GET', '/api/projects'),
   startup: () => call('GET', '/api/startup'),
-  open: (path) => call('POST', '/api/open', { path }),
+  open: (path, adopt) => call('POST', '/api/open', adopt ? { path, adopt: true } : { path }),
+  adopt: (path) => call('POST', '/api/adopt', { path }),
+  browse: (path, hidden) => call('GET', `/api/browse?${new URLSearchParams(Object.assign(path ? { path } : {}, hidden ? { hidden: '1' } : {}))}`),
+  schema: (name) => call('GET', `/api/schema/${encodeURIComponent(name)}`),
+  validate: (schema, data) => call('POST', '/api/validate', { schema, data }),
+  licenses: () => call('GET', '/api/licenses'),
+  setLicense: (id, license, words) => call('POST', `/api/project/${id}/license`, { license, words }),
   forget: (id) => call('POST', `/api/project/${id}/forget`, {}),
   session: (id, score) => call('GET', `/api/project/${id}${score ? `?score=${encodeURIComponent(score)}` : ''}`),
   picture: (id) => call('GET', `/api/project/${id}/picture`),
@@ -53,7 +62,30 @@ export const api = {
   analysePicture: (id) => call('POST', `/api/project/${id}/picture/analyse`, {}),
   savePictureHits: (id, hits) => call('POST', `/api/project/${id}/picture/hits`, { hits }),
   spotting: (id) => call('GET', `/api/project/${id}/spotting`),
-  saveSpotting: (id, cues) => call('POST', `/api/project/${id}/spotting`, { cues }),
+  saveSpotting: (id, cues, film) => call('POST', `/api/project/${id}/spotting`, film ? { cues, film } : { cues }),
+  removeCue: (id, cue) => call('POST', `/api/project/${id}/spotting/remove`, { id: cue }),
+  fitBar: (id, body) => call('POST', `/api/project/${id}/picture/fit`, body),
+  // a video file from the browser, streamed as the request body (no form encoding: a film is gigabytes);
+  // onProgress(sent, total) while it goes; resolves with the analysis job the server started on it
+  uploadVideo: (id, file, onProgress) => new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', base + `/api/project/${id}/picture/upload?${new URLSearchParams({ filename: file.name })}`);
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.upload.onprogress = (e) => { if (onProgress) onProgress(e.loaded, e.lengthComputable ? e.total : file.size); };
+    xhr.onerror = () => reject(new Error('the upload was cut off: nothing was kept, send the file again'));
+    xhr.onabort = () => reject(Object.assign(new Error('upload cancelled'), { cancelled: true }));
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch { /* */ }
+      if (xhr.status >= 400) return reject(Object.assign(new Error(data.error || `${xhr.status} ${xhr.statusText}`), { status: xhr.status, data }));
+      window.dispatchEvent(new CustomEvent('mixer:project-written', { detail: { pid: id, action: 'picture/upload' } }));
+      resolve(data);
+    };
+    xhr.send(file);
+    if (onProgress) onProgress(0, file.size);
+    uploads.set(id, xhr);
+  }),
+  cancelUpload: (id) => { const x = uploads.get(id); if (x) x.abort(); uploads.delete(id); },
   addCue: (id, body) => call('POST', `/api/project/${id}/spotting/add`, body),
   buildReel: (id, reel) => call('POST', `/api/project/${id}/spotting/reel`, { reel }),
   program: (id, sr) => call('GET', `/api/project/${id}/program?sr=${sr}`),
@@ -61,6 +93,10 @@ export const api = {
   fxLibrary: () => call('GET', '/api/fx-library'),
   plugins: () => call('GET', '/api/plugins'),                                       // installed MGP plugins (plugins.js)
   pluginAnalyze: (id, plugin, body) => call('POST', `/api/project/${id}/plugins/${encodeURIComponent(plugin)}/analyze`, body || {}),
+  pluginFiles: (id) => call('GET', `/api/project/${id}/plugins/files`),               // WAVs an analyzer can read, and the stems
+  pluginEnable: (plugin, on) => call('POST', `/api/plugins/${encodeURIComponent(plugin)}/enable`, { on }),  // the manager
+  pluginFolders: (body) => call('POST', '/api/plugins/folders', body),                // {add | remove}: a search folder
+  pluginRescan: () => call('POST', '/api/plugins/rescan', {}),
   telemetry: (id) => call('GET', `/api/project/${id}/telemetry`),
   computeTelemetry: (id) => call('POST', `/api/project/${id}/telemetry`, {}),
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),
@@ -126,6 +162,7 @@ export const api = {
   docs: (id) => call('GET', `/api/project/${id}/docs`),
   doc: (id, kind, file) => call('GET', `/api/project/${id}/doc?kind=${encodeURIComponent(kind)}${file ? `&file=${encodeURIComponent(file)}` : ''}`),
   docSave: (id, body) => call('POST', `/api/project/${id}/doc`, body),
+  planAct: (id, body) => call('POST', `/api/project/${id}/plan`, body),
   midiApply: (id, body) => call('POST', `/api/project/${id}/midi/apply`, body),
   async midiInspect(id, file) {                    // a MIDI file as the raw body (transfer.py)
     const res = await fetch(base + `/api/project/${id}/midi/inspect?filename=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': 'audio/midi' }, body: file });
@@ -139,6 +176,13 @@ export const api = {
     put: (id, body) => call('POST', `/api/project/${id}/history`, body),
   },
   gate: (id) => call('GET', `/api/project/${id}/gate`),
+  copilot: {                                       // the AI co-pilot's model side (mixer-ui/api/copilot.py); keys never come back
+    settings: () => call('GET', '/api/copilot/settings'),
+    saveSettings: (body) => call('POST', '/api/copilot/settings', body),
+    models: (body) => call('POST', '/api/copilot/models', body),
+    rules: (query) => call('GET', `/api/copilot/rules${query ? `?${query}` : ''}`),
+    chatPath: '/api/copilot/chat',                 // copilot.js posts it itself, to be able to stop a long call
+  },
   hollywoodSeating: (id) => call('GET', `/api/project/${id}/hollywood-seating`),
   soundbanks: (id) => call('GET', `/api/project/${id}/soundbanks`),
   instruments: {                                   // the Browser's Instruments: presets, SFZ patches, free libraries (instlib.py)

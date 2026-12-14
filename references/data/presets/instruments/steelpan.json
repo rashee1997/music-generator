@@ -5,7 +5,7 @@
   "engine": "instrument/2",
   "range": [
     50,
-    77
+    91
   ],
   "sustain": false,
   "velocity": {
@@ -16,7 +16,8 @@
       "name": "note_field",
       "excite": {
         "kind": "impact",
-        "tau": 0.006
+        "tau": 0.006,
+        "tau_at_hz": 147.0
       },
       "resonators": [
         {
@@ -71,7 +72,7 @@
     }
   ],
   "family": "struck_pitched",
-  "notes": "A hand or mallet strikes a tuned note-field of the steel shell. Note-field modes tuned about 1:2:3:4 over a Helmholtz body. The untuned modes at 4.78 and 6.31 used by the shipped handpan preset are not confirmed for a steelpan. Nonlinear coupling between the note-field modes is not modelled; modes are fixed. Quadratic coupling between the note-field modes (Monteil, Thomas and Touze; Hampton) shifts energy between partials during the note; modes here are fixed. Range held to MIDI 77: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13). Values are starting values, not measurements of one instrument.",
+  "notes": "A hand or mallet strikes a tuned note-field of the steel shell. Note-field modes tuned about 1:2:3:4 over a Helmholtz body. The untuned modes at 4.78 and 6.31 used by the shipped handpan preset are not confirmed for a steelpan. Nonlinear coupling between the note-field modes is not modelled; modes are fixed. Quadratic coupling between the note-field modes (Monteil, Thomas and Touze; Hampton) shifts energy between partials during the note; modes here are fixed. Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., The HANG: A Hand Played Steel Drum, ASA 142nd Meeting (2001)",

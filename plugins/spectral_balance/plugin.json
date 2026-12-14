@@ -1,0 +1,21 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "spectral_balance",
+  "name": "Spectral balance",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "analyzer",
+  "description": "How far each octave of a render sits from a reference curve, band by band, from 31.5 Hz to 16 kHz. The reference is pink (equal energy per octave) tilted by a slope you choose; only the shape counts, so the report removes the overall level before it compares. A band outside the tolerance is named with how many dB and which way. It measures; reference_match.py and the mix presets are where a correction is decided.",
+  "channels": "any",
+  "params": [
+    {"id": "slope_db_per_oct", "name": "Reference slope", "type": "float", "default": -1.5, "min": -6.0, "max": 3.0, "unit": "dB/oct",
+     "text": "0 is pink (flat per octave); a negative slope expects less top, as most finished mixes have"},
+    {"id": "tolerance_db", "name": "Tolerance", "type": "float", "default": 4.0, "min": 0.5, "max": 12.0, "unit": "dB",
+     "text": "a band within this of the reference passes"},
+    {"id": "skip_silent_db", "name": "Quiet band", "type": "float", "default": -45.0, "min": -90.0, "max": -10.0, "unit": "dB",
+     "text": "a band this far under the loudest band is reported but not judged (a piece may simply have no sub)"}
+  ],
+  "python": "plugin.py"
+}

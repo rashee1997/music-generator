@@ -25,8 +25,11 @@ A single orchestrator that unifies the entire music generation lifecycle:
   Stage 6: Automated CI Quality Suite (quality_gate.py: loudness, true peak, masking, chroma, mobile mono, kick grid, vocal rows)
   Stage 7: Certified Release Packaging (master WAV, MIDI, stems/, ci_report.json)
 
-Stage 0 (project_gate.py) runs first in project mode: scaffold, research note, direction sheet and exact presets
-for every non-built-in instrument must exist, or nothing renders.
+Stage 1a (project_manifest.py) runs first in project mode: the folder needs a valid project.mgproj.json (an older
+format is upgraded; an older project with none is held until it is adopted). Stage 0 (project_gate.py) then checks the
+scaffold, research note, direction sheet and exact presets for every non-built-in instrument, or nothing renders. Stage 1c
+(plan_gate.py) holds the render until the person has approved the plan (direction/plan.json, shown to them as
+direction/plan_sheet.md) or asked to skip it, and until they chose the output licence (manifest output.license).
 
 Usage:
   python3 scripts/pipeline.py <project>/scores/<title>_score.json [--project <project>]
@@ -69,6 +72,9 @@ import humanize as hz
 import mixer
 import naturalness_check as nc
 import pattern_audit
+import plan_gate
+import project_manifest
+import output_license
 import preflight_lint
 import resources
 import presets
@@ -409,6 +415,9 @@ class MusicPipeline:
         ci_rows, _ = qg.run_gate(None, wav_path=out_wav, refresh=False, stems=stems, score=score,
                                  mode=mode, metrics=mix_metrics, analysis=self.master_analysis)
         self.mix_metrics = mix_metrics
+        if project_dir:      # the render against the plan the person approved (plan.approved, plan.length, plan.singing)
+            qg.plan_rows(score, ci_rows, project_dir=project_dir, wav_path=out_wav)
+            qg.project_rows(score, ci_rows, project_dir=project_dir)
         if stem_rows:
             ci_rows = list(stem_rows) + ci_rows          # stem rows first: the earlier stage owns the first verdict
 
@@ -855,6 +864,16 @@ class MusicPipeline:
 
         # Stage 0: project gate (needs the score to check its tracks), before any audio is made
         if project_dir:
+            # The project manifest (project_manifest.py): the folder must be a project of this DAW. An older format
+            # version is upgraded here (the old file kept in .mgproj_backups/); an older project with no manifest is
+            # held until it is adopted, and a broken manifest until it is fixed.
+            self.log("1a", "Project Manifest (project.mgproj.json)")
+            man_probs = project_manifest.render_problems(project_dir)
+            if man_probs:
+                for pr in man_probs:
+                    print(f"  [BLOCKED] {pr}")
+                raise SystemExit(f"Project manifest blocked the render: {len(man_probs)} problem(s) above.")
+            print(f"  [PASS] {project_manifest.FILE} format {project_manifest.VERSION}")
             self.log("1b", "Project Gate (scaffold, research, direction, exact presets)")
             for w in project_gate.warnings(Path(project_dir), score):
                 print(f"  [WARN] {w}")
@@ -864,6 +883,29 @@ class MusicPipeline:
                     print(f"  [BLOCKED] {pr}")
                 raise SystemExit(f"Project gate blocked the render: {len(probs)} problem(s) above. Fix them and re-run.")
             print("  [PASS] project is complete")
+            # Stage 1c: the plan the person agreed to (plan_gate.py). The same check for a CLI agent and for the mixer's
+            # co-pilot (it renders through this file): no approved plan, no audio. A missing plan is written as a draft,
+            # with direction/plan_sheet.md, for the agent to fill and show; only the person's words approve it.
+            self.log("1c", "Plan Gate (the plan the person approved: direction/plan.json, plan_sheet.md)")
+            plan_probs = plan_gate.render_problems(project_dir, score)
+            if plan_probs:
+                for pr in plan_probs:
+                    print(f"  [BLOCKED] {pr}")
+                raise SystemExit(f"Plan gate blocked the render: {len(plan_probs)} problem(s) above. "
+                                 "Show the plan sheet to the person and render after their yes.")
+            print(f"  [PASS] plan {plan_gate.status(plan_gate.load(project_dir))} "
+                  f"(sheet: {os.path.join(project_dir, plan_gate.SHEET)})")
+            # The output licence: the person's choice from the plan step (copied to the manifest when they approved
+            # the plan). Nothing renders under a licence nobody chose; the sources' licences are a warning only.
+            plan_gate.sync_license(project_dir)
+            lic_probs = project_manifest.license_problems(project_dir)
+            if lic_probs:
+                for pr in lic_probs:
+                    print(f"  [BLOCKED] {pr}")
+                raise SystemExit("The output licence is not chosen: ask the person, then render.")
+            for st, msg in output_license.conflicts(project_manifest.license_of(project_dir),
+                                                    output_license.sources(project_dir, score)):
+                print(f"  [{st}] licence: {msg}")
             stem_title = Path(input_spec).stem if is_file_input else score.get('title', 'piece').replace(' ', '_')
             out_midi = out_midi or os.path.join(project_dir, 'midi', f"{stem_title}.mid")
             stems_dir = stems_dir or (None if no_stems else os.path.join(project_dir, 'stems'))

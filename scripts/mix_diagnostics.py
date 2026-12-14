@@ -216,11 +216,14 @@ def _transients(stems, roles, sr, mix=None):
     if len(attacks) < 4:
         return []
     win = int(0.02 * sr)
-    masked = 0
-    for a in attacks:
-        lo, hi = max(0, a - win), min(len(e_bed), a + win)
-        if hi > lo and e_bed[lo:hi].max() > e_lead[a] * 1.4:
-            masked += 1
+    from spatial_hrtf import _rust_ops
+    masked = _rust_ops.masked_attacks(e_lead, e_bed, attacks, win)     # the same count from Rust, or None
+    if masked is None:
+        masked = 0
+        for a in attacks:
+            lo, hi = max(0, a - win), min(len(e_bed), a + win)
+            if hi > lo and e_bed[lo:hi].max() > e_lead[a] * 1.4:
+                masked += 1
     frac = masked / len(attacks)
     if frac > 0.5:
         return [('WARN', 'transient masking',

@@ -42,6 +42,8 @@ export function createAmbienceDesigner(cb) {
     dirty: () => !!P && JSON.stringify(P) !== saved,
     isNew: () => !!P && isNew,
     status: () => ({ problems: chk ? chk.problems.length + chk.rules.length : 0, warnings: chk ? chk.hints.length : 0 }),
+    // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
+    design: { get: () => P, set(d) { P = d; sel_ = 0; changed({ redraw: true }); }, problems: () => chk },
     async show(arg) { await ensure(); if (arg && arg.from && arg.from !== openedAs) await begin({ from: arg.from }, true); drawAll(); },
     hide() { stopAudio(); },
     revert() { if (saved) { P = JSON.parse(saved); sel_ = Math.min(sel_, items().length - 1); changed({ redraw: true }); } },

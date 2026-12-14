@@ -1,0 +1,22 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "formant_shift",
+  "name": "Formant shifter",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Moves a voice's vowels (its formants) up or down without moving its pitch: up sounds smaller and brighter, down larger and darker. Made for the vocal engine's parts; it works on any part with a spectral envelope worth moving. Each frame's smooth spectral envelope (a liftered cepstrum) is stretched by the shift and the frame is reshaped toward it, so the harmonics stay where they are. Render only: the preview plays the part dry and badges it offline.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {"id": "shift_st", "name": "Shift", "type": "float", "default": 2.0, "min": -12.0, "max": 12.0, "unit": "st",
+     "text": "how far the vowels move, in semitones; the pitch stays"},
+    {"id": "lifter_ms", "name": "Envelope detail", "type": "float", "default": 1.5, "min": 0.5, "max": 5.0, "unit": "ms",
+     "text": "the envelope keeps cepstrum under this quefrency; keep it under one pitch period (1.5 ms is fine up to about 600 Hz)"},
+    {"id": "max_gain_db", "name": "Gain limit", "type": "float", "default": 18.0, "min": 0.0, "max": 36.0, "unit": "dB",
+     "text": "the most any bin is raised or cut, so a gap in the envelope never becomes a whistle"}
+  ],
+  "python": "plugin.py"
+}

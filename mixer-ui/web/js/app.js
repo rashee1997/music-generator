@@ -39,6 +39,9 @@ import { createWorkspace } from './workspace.js';
 import * as auto from './automation.js';
 import { install as installControl } from './control.js';
 import { installCommands } from './wiring/commands.js';
+import { installFilmCommands } from './wiring/filmcommands.js';
+import { installStudioCommands } from './wiring/studiocmds.js';
+import { createCopilot } from './copilot.js';
 
 window.__apiBase = api.base;
 import { createShell } from './shell.js';
@@ -46,6 +49,7 @@ import { createPanels } from './panels.js';
 import { createBrowser } from './browser.js';
 import { createInstrumentBrowser } from './instbrowser.js';
 import { createRenderView } from './renderview.js';
+import { createPluginManager } from './pluginmgr.js';
 import { createModView } from './modview.js';
 import { createPatternView } from './patternview.js';
 import { createClipEditor } from './clipview.js';
@@ -53,6 +57,7 @@ import { problems as layerProblems, split as splitClipNote } from './cliplayers.
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
+import { browseFolders } from './folderbrowser.js';
 import { createHistoryMenu, createHistoryStore } from './undolist.js';
 import * as modkit from './modifiers.js';
 import * as routekit from './routing.js';
@@ -398,6 +403,12 @@ function setRouting(next, label) {
   const buses = (next.buses || []).map((b) => routekit.cleanBus(b)), routing = {};
   for (const [p, r] of Object.entries(next.routing || {})) if (r && Object.keys(r).length) routing[p] = JSON.parse(JSON.stringify(r));
   const bad = routekit.problems(buses, routing, names, (st.S && st.S.max_buses) || 8);
+  const before = new Set(busesNow().map((b) => JSON.stringify(b.fx || [])));   // a chain already there (a rename too) is not checked again
+  for (const b of buses) {                     // a changed bus chain must be one the render can run (render_plan, fx_engine)
+    if (!b.fx || before.has(JSON.stringify(b.fx))) continue;
+    if (b.kind === 'vca') { bad.push(`${b.name}: a VCA carries no sound, so it takes no effects`); continue; }
+    for (const step of b.fx) bad.push(...routekit.fxStepProblems(step, st.lib).map((p) => `${b.name}: ${p}`));
+  }
   if (bad.length) throw new Error(bad.join('; '));
   leaveB(); remember(label || 'Routing');
   if (sameJSON(buses, (st.S && st.S.buses) || [])) delete st.scoreMeta.buses; else st.scoreMeta.buses = buses;
@@ -407,7 +418,7 @@ function setRouting(next, label) {
   }
   if (Object.keys(meta).length) st.scoreMeta.routing = meta; else delete st.scoreMeta.routing;
   for (const t of st.S.tracks) audio.automationChanged(t);
-  updateBar(); timeline && timeline.draw(); mixerView && !$('dock-mixer').hidden && mixerView.build();
+  updateBar(); timeline && (timeline.refreshRows(), timeline.draw()); mixerView && !$('dock-mixer').hidden && mixerView.build();
   return { buses: busesNow(), routing: routingNow() };
 }
 function paintMods() { if (modView && !$('dock-mods').hidden) modView.show(); }
@@ -1060,19 +1071,63 @@ async function loadProjects(selectId) {
   const films = new Map();
   for (const p of st.projects) if (p.film && !films.has(p.film.path)) films.set(p.film.path, { title: p.film.title, cues: [] });
   for (const p of st.projects) if (p.film) films.get(p.film.path).cues.push(p);
+  // older folders (scores, no manifest) and broken manifests are listed apart: choosing one asks before anything opens
+  const shut = st.projects.filter((p) => !p.openable);
+  const optShut = (p) => h('option', { value: p.id, title: [p.path, ...(p.problems || [])].join('\n') },
+    `${p.title}${p.title !== p.name ? ` (${p.name})` : ''} · ${p.status === 'not_adopted' ? 'old, adopt to open' : 'broken manifest'}`);
   sel.replaceChildren(h('option', { value: '' }, st.projects.length ? 'Choose a project…' : 'No projects found: open a folder'),
-    ...[...films.values()].map((f) => h('optgroup', { label: `Film: ${f.title}` }, ...f.cues.map(opt))),
+    ...[...films.values()].map((f) => h('optgroup', { label: `Film: ${f.title}` }, ...f.cues.filter((p) => p.openable).map(opt))),
     ...Object.entries(groups).map(([k, label]) => {
-      const ps = st.projects.filter((p) => p.source === k && !p.film);
+      const ps = st.projects.filter((p) => p.source === k && !p.film && p.openable);
       return ps.length ? h('optgroup', { label }, ...ps.map(opt)) : null;
-    }));
+    }),
+    shut.filter((p) => p.status === 'not_adopted').length ? h('optgroup', { label: 'Older projects (adopt to open)' }, ...shut.filter((p) => p.status === 'not_adopted').map(optShut)) : null,
+    shut.filter((p) => p.status !== 'not_adopted').length ? h('optgroup', { label: 'Broken manifests' }, ...shut.filter((p) => p.status !== 'not_adopted').map(optShut)) : null);
   if (selectId) sel.value = selectId;
   requestAnimationFrame(fitBar);
 }
 
 let openSeq = 0;
+// Open a folder from the page (the box, the folder browser, an older entry in the list). An older project is never
+// opened silently: the server answers "Old project, adopt it?" and the person decides. A broken manifest is shown
+// with its errors. Returns the id that opened, or null.
+async function openFolder(path) {
+  let r = await api.open(path);
+  if (r.kind === 'old') {
+    const f = r.folder || {};
+    const yes = await choose(r.question || 'Old project, adopt it?', h('div', {},
+      h('p', {}, `"${f.title || f.name || path}" has scores but no project manifest (project.mgproj.json), so this DAW does not treat it as a project yet.`),
+      h('p', {}, 'Adopting writes the manifest: a new id, the title and kind, and the tags from its metadata.json (that file is folded in and removed; a copy stays in .mgproj_backups/). Nothing else in the folder changes.'),
+      h('p', { class: 'sub' }, 'The output licence is left unchosen: the plan step asks you before the next render.'),
+      h('p', { class: 'sub' }, f.path || path)),
+    [{ label: 'Not now', value: null }, { label: 'Adopt it', value: 'yes', primary: true }]);
+    if (yes !== 'yes') return null;
+    r = await api.adopt(path);
+    toast(`Adopted ${(r.adopted || []).length || 1} project(s)`);
+  }
+  if (r.kind === 'broken') {
+    await choose('This project\'s manifest is broken', h('div', {},
+      h('p', {}, 'project.mgproj.json does not match its schema, so the project does not open. Fix these, then open it again:'),
+      h('ul', { class: 'pv-checks' }, ...(r.problems || []).map((t) => h('li', { class: 'bad' }, t))),
+      h('p', { class: 'sub' }, `python scripts/project_manifest.py check "${(r.folder || {}).path || path}"`)), [{ label: 'Close', value: null }]);
+    return null;
+  }
+  const id = r.kind === 'root' ? (r.projects.find((p) => p.openable) || {}).id : r.project.id;
+  toast(r.kind === 'project' ? `Opened ${r.project.title}` : r.kind === 'film' ? `Opened the film ${r.film.title || ''}: ${r.projects.length} cue(s)`
+    : `Added ${r.projects.length} project(s) from that folder`);
+  await loadProjects(id);
+  if (r.kind !== 'root' && id) openProject(id);
+  return id || null;
+}
+
 async function openProject(pid, score) {
   if (!pid) return;
+  const entry = (st.projects || []).find((p) => p.id === pid);
+  if (entry && !entry.openable) {                    // older or broken: ask, never open silently
+    $('project').value = st.pid || '';
+    try { await openFolder(entry.path); } catch (err) { toast(err.message, true); }
+    return;
+  }
   const back = () => { $('project').value = st.pid; if (st.S) $('score').value = st.S.score_file; };
   if (changed() && !confirm('Leave this project? Unsaved changes are dropped.')) { back(); return; }
   if (studio && pid !== st.pid && !(await studio.beforeProject())) { back(); return; }
@@ -1431,7 +1486,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null, instBrowser = null, renderView = null, modView = null, patternView = null, clipEditor = null;
+let panels = null, browser = null, instBrowser = null, renderView = null, pluginMgr = null, modView = null, patternView = null, clipEditor = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1456,6 +1511,7 @@ function showDock(tab) {
   if (tab === 'browser' && browser) browser.load();
   if (tab === 'instruments' && instBrowser) instBrowser.load();
   if (tab === 'render' && renderView) renderView.show();
+  if (tab === 'plugins' && pluginMgr) pluginMgr.show();
   if (tab === 'mods' && modView) modView.show();
   if (tab === 'pattern' && patternView) { patternView.show(); refreshKey(); }
   if (panels) panels.sync();
@@ -1587,6 +1643,33 @@ async function openCurvesModal() {
   st.scoreMeta.dynamics = dyn.sort((a, b) => a[0] - b[0]);
   updateBar(); renderTransport(); if (timeline) timeline.draw();
   toast('Tempo, meter plan & dynamics staged (click Save to write to score)');
+}
+// Fit a bar line to a picture hit (mixer-ui/api/barfit.py): the server answers the tempo points that put a bar's
+// downbeat on timeline second t (the bar before the previous hit, or bar 1, stays put); they are staged as the
+// curves modal stages its points, and the picture's own sounds (role sfx: the hit stingers) are staged at the beats
+// that keep them on their frames. Save writes both; the bars move on the timeline then, and Render plays it.
+const pictureLocked = (t) => t.role === 'sfx' || /^hit_\d+$/.test(t.name);
+async function fitBarAt(t, opt = {}) {
+  if (!st.S || !st.pid) throw new Error('open a cue first');
+  const locked = st.S.tracks.filter(pictureLocked);
+  const keep = {};
+  for (const tr of locked) keep[tr.name] = notesBeats(tr).flatMap((n) => [n.t, n.t + n.d]);
+  const body = { t, keep, score: st.S.score_file || undefined };
+  if (st.scoreMeta.tempo_points) body.tempo_points = st.scoreMeta.tempo_points;
+  for (const k of ['bar', 'anchor_bar', 'after_t']) if (opt[k] != null) body[k] = opt[k];
+  const r = await api.fitBar(st.pid, body);
+  remember(`Fit bar ${r.bar} to the picture`); commit();
+  st.scoreMeta.tempo_points = r.tempo_points;
+  for (const tr of locked) {
+    const b = r.keep[tr.name];
+    if (!b) continue;
+    putNotes(tr, notesBeats(tr).map((n, i) => Object.assign({}, n, { t: b[2 * i], d: Math.max(1e-3, +(b[2 * i + 1] - b[2 * i]).toFixed(4)) })), 'kept on the picture');
+  }
+  updateBar(); renderTransport(); if (timeline) timeline.draw();
+  const moved = `${r.moved_s >= 0 ? '+' : ''}${(r.moved_s * 1000).toFixed(0)} ms`;
+  toast(`Bar ${r.bar} fitted to ${r.t.toFixed(3)} s (${moved}): ${r.bpm} bpm from bar ${r.anchor_bar}. Save to move the bars, Render to hear it`);
+  for (const n of r.notes || []) toast(n);
+  return r;
 }
 const addRecording = (file, atSec) => (isMidi(file) ? importMidi(file, { ...txCb, beat: () => clock.beat(atSec ?? audio.position()) }) : addRecordingTo(file, atSec, {
   session: () => st.S, pid: () => st.pid, clock: () => clock, openProjectQuiet,
@@ -1732,7 +1815,9 @@ async function main() {
   // the Film workspace (film.js, picturelanes.js): the picture is slaved to the heard time; the lanes share the
   // timeline's axis (onView) and seek through it
   const filmCb = { time: () => viewPos(), seek: (t) => scrubTo(t), toast, offset: () => (film ? film.offset : 0) };
-  lanes = createPictureLanes($('dock-picture'), api, filmCb);
+  lanes = createPictureLanes($('dock-picture'), api, Object.assign({}, filmCb, {
+    fitBar: (t, afterT) => fitBarAt(t, { after_t: afterT }),
+  }));
   film = createFilm($('filmwrap'), api, Object.assign({}, filmCb, {
     cuts: () => lanes.cuts(),
     onPicture: (p) => { lanes.setPicture(p, st.pid); program.load(p && p.source ? st.pid : null); },
@@ -1761,6 +1846,7 @@ async function main() {
     selected: () => (st.S && st.S.tracks.find((t) => t.name === st.selected)) || null,
     assign: (t, value, sfz) => assignInstrument(t, value, sfz),
   });
+  pluginMgr = createPluginManager($('dock-plugins'), { pid: () => st.pid });
   renderView = createRenderView($('dock-render'), {
     pid: () => st.pid, score: () => st.S && st.S.score_file, title: () => (st.S && (st.S.title || st.S.name)) || '',
     parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role, mute: !!t._mute })) : []),
@@ -1797,6 +1883,10 @@ async function main() {
     clock: () => clock, frozen: (name) => isFrozen(name),
   });
   timeline = createTimeline($('timeline'), {
+    // groups (submix buses) as headers that fold over their parts; the fold is a view setting kept per project
+    buses: busesNow, routing: routingNow, projectKey: () => st.pid || '',
+    onGroupMute: (name) => { const b = busesNow().find((x) => x.name === name); if (b) setRouting({ buses: busesNow().map((x) => (x.name === name ? Object.assign({}, x, { mute: !x.mute }) : x)), routing: routingNow() }, `${name}: ${b.mute ? 'unmuted' : 'muted'}`); },
+    onGroupOpen: (name) => { showDock('mixer'); mixerView && mixerView.openFx(name); },
     chordsOf: () => chordSpans(),
     clipLayersOf: (t, idx) => clipLayersOf(t, idx),
     frozenOf: (name) => isFrozen(name),
@@ -1866,6 +1956,7 @@ async function main() {
     volume: () => audio.volume, setVolume: (v) => audio.setVolume(v),
     openFx: (t) => { select(t); showDock('fx'); },
     buses: busesNow, routing: routingNow, setRouting, rooms: () => (st.S && st.S.aux_rooms) || [], maxBuses: () => (st.S && st.S.max_buses) || 8,
+    library: () => st.lib,
     toast,
   });
   spectrum = createSpectrum($('dock-spectrum'), {
@@ -1996,14 +2087,12 @@ async function main() {
     e.preventDefault();
     const path = $('openpath').value.trim();
     if (!path) return;
-    try {
-      const r = await api.open(path);
-      const id = r.kind === 'root' ? (r.projects[0] || {}).id : r.project.id;
-      toast(r.kind === 'project' ? `Opened ${r.project.title}` : r.kind === 'film' ? `Opened the film ${r.film.title || ''}: ${r.projects.length} cue(s)`
-        : `Added ${r.projects.length} project(s) from that folder`);
-      await loadProjects(id);
-      if (r.kind !== 'root') openProject(id);
-    } catch (err) { toast(err.message, true); }
+    try { await openFolder(path); } catch (err) { toast(err.message, true); }
+  });
+  $('browsefolders').addEventListener('click', async () => {
+    $('filemenu').open = false;
+    const path = await browseFolders();
+    if (path) { try { await openFolder(path); } catch (err) { toast(err.message, true); } }
   });
   $('forget').addEventListener('click', async () => {
     if (!st.pid) return;
@@ -2158,7 +2247,10 @@ async function main() {
     savePlan: () => api.save(st.pid, payload(true)), openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
   });
+  installFilmCommands({ st, film: () => film, lanes: () => lanes, spotting: () => spotting, fitBarAt, changed });
   installControl({ base: api.base || '' });
+  installStudioCommands(() => studio);   // the designers' designs as JSON, for the co-pilot and the control API
+  createCopilot({ studio: () => studio });   // the AI co-pilot panel (Alt+I): drives the page through the commands above
   requestAnimationFrame(tick);
   try {
     const startup = await api.startup().catch(() => ({}));

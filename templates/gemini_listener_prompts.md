@@ -331,4 +331,4 @@ Put them in `<extraction project>/music_db/` (`song.json`, `instruments.json`, `
 1. validate every file against these shapes (unknown ids, times outside the song and ranges that are not note names are reported, not guessed);
 2. use them as hints: how many voices to look for, their pitch ranges and when they play, which drum pieces exist, where the effects are;
 3. measure the real values by signal processing and write them back next to your estimates (`measured`), so a wrong ear estimate is corrected, not trusted. For space it measures, per voice and over time: azimuth from the level and time difference between the channels, width from the side/mid balance and inter-channel correlation, the room decay from the tails left when the music drops out, a distance cue from the direct-to-reverb balance, and mono compatibility;
-4. add new instruments to the shared database (`knowledgebase/instrument_signatures.json`), which is the fallback when no `music_db/` exists.
+4. add new instruments to the shared database (`knowledgebase/data/instrument_signatures.json`), which is the fallback when no `music_db/` exists.

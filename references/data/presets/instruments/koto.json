@@ -5,7 +5,7 @@
   "engine": "instrument/2",
   "range": [
     43,
-    84
+    91
   ],
   "sustain": false,
   "velocity": {
@@ -69,12 +69,12 @@
         "kind": "single"
       },
       "velocity": {
-        "level_exp": 0.8
+        "level_exp": 1.2
       }
     }
   ],
   "family": "plucked",
-  "notes": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length. A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body. Range held to MIDI 84: above it the model's body resonance is louder than the string, so the top notes lose their pitch (render check, 2026-12-13). Values are starting values, not measurements of one instrument.",
+  "notes": "A finger, nail or plectrum plucks the string; contact time about 0.5-2 ms (starting value) and a pluck position near one eighth to one fifth of the length. A string modelled as a waveguide loop (delay line, stiffness all-pass, frequency-dependent loss) radiating through a wooden or skin-covered body.  Values are starting values, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Smith, J. O., Physical Audio Signal Processing (CCRMA online book)",

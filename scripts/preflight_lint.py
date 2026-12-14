@@ -19,6 +19,8 @@ audio row, what here catches it or why only audio can.
 
 Rows
     preflight.range         FAIL  a note is above or below the sampled range of its SFZ patch (it plays silent or stretched)
+    preflight.plan          FAIL  no direction/plan.json, or a plan the person has not approved (or that changed after
+                                  they did); WARN approved with no piano sketch heard yet; PASS skipped at their word (plan_gate.py)
     preflight.composer_brief WARN no direction/composer_brief.json; FAIL an incomplete brief or a hook not played where it
                                   says; WARN a part that repeats more than max_copy_share of its bars exactly
     preflight.notes_plan    INFO no direction/notes.json; FAIL a plan error (range, schema) or a section declared tense
@@ -205,7 +207,8 @@ def range_rows(score, lookup, patch_range, project_dir):
 
 def fx_rows(score, lookup):
     """An `fx` chain (on the track or in its preset) with an unknown effect, a key it does not have or a number out of range, found
-    before the render that would otherwise raise it at the mix, after every stem was drawn."""
+    before the render that would otherwise raise it at the mix, after every stem was drawn; and a plugin whose corrective law
+    the part already has (treatment.law_conflicts: one brightness law, one saturator, one attack law per part)."""
     import fx_engine
     out = []
     for t in score.get('tracks') or []:
@@ -216,6 +219,9 @@ def fx_rows(score, lookup):
             continue
         found = fx_engine.problems(chain)
         label = t.get('name', name)
+        if not found:
+            import treatment
+            found = treatment.law_conflicts(preset, t)  # one corrective law per part, a plugin's included
         if found:
             out.append(('FAIL', 'preflight.fx', f'"{label}": ' + ' | '.join(found)))
         else:
@@ -920,6 +926,8 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += master_highpass_rows(score)
     rows += choir_layer_rows(score, lookup)
     rows += performance_rows(score, lookup)
+    import plan_gate
+    rows += plan_gate.preflight_rows(project_dir)
     rows += brief_rows(score, project_dir)
     import notes_plan
     rows += notes_plan.preflight_rows(score, project_dir)

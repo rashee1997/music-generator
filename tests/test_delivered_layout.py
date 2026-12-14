@@ -7,7 +7,7 @@
 """The gate on the channels that were delivered, not on an assumed stereo master.
 
 Every row here is a positive and a negative control: the same 7.1.2 file, clean once and broken in one place
-at a time. `docs/agent_prompt_mix_speed_and_channels.md` Part A item 6 asks for exactly this, because a row
+at a time. `docs/agent_prompt_mix_speed_and_channels.md` (not in the repo) Part A item 6 asks for exactly this, because a row
 that cannot fail is not a row, and a row that fails a clean delivery is a measurement on the wrong basis.
 
 No threshold is relaxed anywhere: the controls assert which row answers, not that the answer got softer.

@@ -1,0 +1,19 @@
+[package]
+name = "mgp_haas_widen"
+version = "1.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true
+
+# Its own workspace: a plugin builds alone (python scripts/plugin_host.py build haas_widen).
+[workspace]

@@ -88,6 +88,7 @@ class Save(unittest.TestCase):
         for d in ('scores', 'presets'):
             shutil.copytree(os.path.join(SRC, d), os.path.join(self.pdir, d))
         self.pid = projects.project_id(self.pdir)
+        projects.project_manifest.create(self.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = self.pdir
 
     def tearDown(self):
@@ -289,6 +290,7 @@ class Sidecar(unittest.TestCase):
         with open(os.path.join(self.pdir, 'scores', 's.json'), 'w') as fh:
             json.dump(dict(bpm=96, tracks=[]), fh)
         self.pid = projects.project_id(self.pdir)
+        projects.project_manifest.create(self.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = self.pdir
 
     def tearDown(self):

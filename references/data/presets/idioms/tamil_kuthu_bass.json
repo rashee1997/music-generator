@@ -1,0 +1,54 @@
+{
+  "name": "tamil_kuthu_bass",
+  "family": "plucked",
+  "roles": [
+    "bass"
+  ],
+  "what": "Kuthu bass in 6/8 (tisra): the root on the first beat, a push just before the half-bar, the fifth on the half-bar and an octave pickup, following the thavil's low strokes.",
+  "register": [
+    33,
+    55
+  ],
+  "art": "staccato",
+  "cell_beats": 3,
+  "steps": [
+    [
+      0,
+      "r",
+      0.5,
+      1.0
+    ],
+    [
+      0.75,
+      "r",
+      0.25,
+      0.7
+    ],
+    [
+      1.5,
+      "5",
+      0.5,
+      0.85
+    ],
+    [
+      2.0,
+      "8",
+      0.25,
+      0.45
+    ],
+    [
+      2.5,
+      "r",
+      0.25,
+      0.55
+    ]
+  ],
+  "vary": [
+    "accent_shift",
+    "neighbour",
+    "octave_lift",
+    "thin"
+  ],
+  "cadence": "thin",
+  "source": "common Tamil film and folk practice, written from the 6/8 kuthu grid in knowledgebase/cultures/tamil.md section 4.3. Starting values, not a transcription; needs a Tamil musician's check"
+}

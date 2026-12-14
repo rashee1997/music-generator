@@ -50,6 +50,8 @@ FFMPEG_KEYS = {
     'publisher': 'publisher',
     'isrc': 'ISRC',
     'language': 'language',
+    'license': 'LICENSE',
+    'credits': 'CREDITS',
 }
 
 

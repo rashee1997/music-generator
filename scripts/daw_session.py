@@ -23,7 +23,7 @@ What it reads, and what it does when it is missing:
     stems/*.wav + stems.json          audio clips at their real start_s/length_s
     stems/components/*.wav + stems/components.json   one part per ambience or biome layer, one clip per effects hit
     out/<project>.wav      the certified master, as a muted reference clip
-    metadata.json          title and artist
+    project.mgproj.json    title and artist (an older project's metadata.json until it is adopted)
 
 Every number that is reported as exact comes from the same resolver the render used (`placement.default_spec`),
 not from a second reading of the preset. Anything that had to fall back is listed in `session['warnings']`.
@@ -272,7 +272,9 @@ def build(project_dir, score=None):
     data = data or {}
     if score_path:
         sources['score'] = score_path
-    meta = _load_json(os.path.join(project_dir, 'metadata.json')) or {}
+    man = _load_json(os.path.join(project_dir, 'project.mgproj.json')) or {}
+    meta = dict(man.get('metadata') or {}, title=man.get('title')) if man else (
+        _load_json(os.path.join(project_dir, 'metadata.json')) or {})
     title = str(meta.get('title') or data.get('title') or os.path.basename(project_dir))
     artist = str(meta.get('artist') or meta.get('composer') or '')
     bpm = float(data.get('bpm') or 90.0)
@@ -328,7 +330,8 @@ def build(project_dir, score=None):
                   fx=list(spec.get('fx') or []),
                   library_profile=spec.get('library_profile'),
                   spatial=dict(spatial or spec.get('spatial') or {}),
-                  audio=[audio_ref] if audio_ref else [], notes=list(notes or []), comment=comment, role_source='score' if spec else 'default')
+                  audio=[audio_ref] if audio_ref else [], notes=list(notes or []), comment=comment, role_source='score' if spec else 'default',
+                  spec=dict(spec))           # the resolved mix spec as the render reads it: staging and bounces run on it
         tracks.append(tr)
         by_name[key] = tr
         return tr

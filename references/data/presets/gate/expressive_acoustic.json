@@ -2,7 +2,7 @@
   "name": "expressive_acoustic",
   "character": "a solo or small acoustic performance where rubato, portamento and an unresolved appoggiatura are the expression: the contour and resolution rows still measure, and their verdict is a warning rather than a failed certification",
   "extends": "melodic",
-  "_source": "docs/DYNAMIC-GATE-PLAN.md P2; the role keys and their ranges are references/data/presets/gate/data/scene_roles.json",
+  "_source": "docs/DYNAMIC-GATE-PLAN.md (not in the repo) P2; the role keys and their ranges are references/data/presets/gate/data/scene_roles.json",
   "scene": {
     "timeline": {"tolerance_s": 0.5},
     "roles": {

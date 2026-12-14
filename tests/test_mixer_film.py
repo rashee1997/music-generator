@@ -110,6 +110,7 @@ class PictureProjectTests(unittest.TestCase):
             json.dump(dict(rows=[dict(level='WARN', check='video.sync', detail='a hit is 2 frames late', extra=1)],
                            video=dict(hits=[dict(t=1.2, event_t=1.2, kind='accent', sync='cut', **{'class': 'dead_on'})])), fh)
         cls.pid = projects.project_id(cls.pdir)
+        projects.project_manifest.create(cls.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[cls.pid] = cls.pdir
         cls.srv = ThreadingHTTPServer(('127.0.0.1', 0), server.Handler)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()

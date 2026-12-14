@@ -139,6 +139,15 @@ for _name in ('delivery.conform', 'delivery.loudness_ceiling', 'delivery.standar
 for _name in ('imm.decode_uniformity', 'masking.excess', 'master.micro_dynamics', 'master.mono_bands'):
     COVERAGE[_name] = (A, 'the rendered master and its decodes')
 COVERAGE['imm.kinematics'] = ('score', 'the trajectories are in the presets and the score; checked by the immersive config')
+COVERAGE['plan.approved'] = ('score', 'the person\'s record in direction/plan.json; pipeline stage 1c and preflight.plan '
+                             'stop a render without it before any audio')
+COVERAGE['plan.singing'] = ('score', 'the plan\'s singing against the score\'s voices; pipeline stage 1c stops a render '
+                            'that sings in a piece planned with none')
+COVERAGE['plan.length'] = (A, 'the length of the rendered master against the approved plan')
+COVERAGE['project.manifest'] = ('score', 'the project folder\'s project.mgproj.json, checked by the same schema the '
+                                'mixer\'s editor uses; pipeline stage 1a stops a render without a valid one')
+COVERAGE['license.output'] = ('score', 'the output licence in the manifest and the licences of the sources the score '
+                              'plays (output_license.sources); pipeline stage 1c holds a render with none chosen')
 
 PREFLIGHT_ROWS = (
     'preflight.range', 'preflight.sfx_length', 'preflight.fx', 'preflight.section_edge', 'preflight.unison', 'preflight.figure_level', 'preflight.placement',
@@ -156,7 +165,7 @@ def missing(rows):
 
 def tier_problems():
     """Rows with no tier, or a row listed in two: the tier map is data (scripts/gate_tiers.py reads
-    references/data/presets/gate/tiers.json). Checked with the coverage, so a new row needs both an entry here and a
+    references/data/presets/gate/data/tiers.json). Checked with the coverage, so a new row needs both an entry here and a
     tier there before it can ship."""
     import gate_tiers
     return gate_tiers.problems()

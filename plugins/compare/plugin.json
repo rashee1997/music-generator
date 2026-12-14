@@ -1,0 +1,14 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "compare",
+  "name": "Compare renders",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "panel",
+  "description": "Two renders side by side, by default the newest mix and the one before it: loudness, loudness range, true peak, stereo correlation, mono fold and the octave balance of each, with what changed, and a player for each so you can switch between them by ear. It reads through the loudness and true peak, phase and mono, and spectral balance analyzers, so it needs those turned on.",
+  "channels": "any",
+  "params": [],
+  "panel": "panel.html"
+}

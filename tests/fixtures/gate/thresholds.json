@@ -11,6 +11,8 @@
     "channels",
     "clicks",
     "clipping",
+    "plan.approved",
+    "project.manifest",
     "render.finite",
     "silence",
     "stem.clipping",
@@ -327,6 +329,7 @@
     "lfe.sum_coherence": {
       "min_rho": 0.9
     },
+    "license.output": {},
     "loud.anchor_ratio": {
       "warn_lu": 5.0
     },
@@ -412,6 +415,13 @@
       "sd_frac": 0.15
     },
     "percussion_flam": {},
+    "plan.approved": {},
+    "plan.length": {
+      "min_s": 8.0,
+      "tolerance_share": 0.15
+    },
+    "plan.singing": {},
+    "project.manifest": {},
     "render.finite": {},
     "roughness": {
       "calib_spl_db": 70.0,

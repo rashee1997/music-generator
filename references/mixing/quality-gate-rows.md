@@ -194,6 +194,20 @@ Two groups sit on top of the gate rows:
   true-peak, clipping and silence rows own the blocking verdicts. Fix what they name rather than ignoring them.
 - **`music21_hook`** — the `analyze_music21.py` in a project's own `scripts/` folder, if present.
 
+### The plan rows (`plan.*`, a project render)
+
+The person's plan (`direction/plan.json`, `scripts/plan_gate.py`, `references/workflow/intake.md`) checked against the
+render. The rows run when the gate knows the project folder; `pipeline.py` adds them at stage 6. Each run writes them
+to `direction/plan_sheet.md`.
+
+| Row | What it checks | Level | Parameters |
+|---|---|---|---|
+| `plan.approved` | the plan was approved in the person's words, or they asked to skip it; a missing, draft or changed plan fails (protected, tier 1; the pipeline already stops at stage 1c) | FAIL | none |
+| `plan.length` | the master's length against `plan.length_s` | FAIL outside max(`min_s`, `tolerance_share` x planned); WARN when the master cannot be read | `tolerance_share` (0.15), `min_s` (8 s), starting values |
+| `plan.singing` | `singing: none` with a part that sings, or `singing: vowels` with none, read with the stem gate's vocal reading | FAIL | none |
+| `project.manifest` | the project folder holds a valid `project.mgproj.json` (`scripts/project_manifest.py`, schema `references/schemas/project.mgproj.schema.json`); no manifest or a broken one fails, an older format version warns (protected, tier 1; the pipeline already stops at stage 1a) | FAIL / WARN | none |
+| `license.output` | the output licence the person chose, against the licences of the sources the render used (soundfonts, SFZ libraries, fetched libraries, head data): a non-commercial source under a licence that lets the music be sold, a share-alike source, or a source whose licence was never read warns; no licence chosen warns (the pipeline already holds the render) | WARN | none |
+
 ## 6. The extraction gate borrows this gate
 
 `scripts/extraction/gate.py` (stage `gate` of `extract_pipeline.py`) judges a song rebuilt from MIDI against the original.

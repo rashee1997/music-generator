@@ -1,0 +1,99 @@
+{
+  "kind": "instrument",
+  "name": "bagpipe_highland",
+  "summary": "Great Highland Bagpipe: Loud, nasal and bright, with continuous drones and sharp ornamented grace notes.",
+  "engine": "instrument/2",
+  "range": [
+    68,
+    82
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "reed",
+      "excite": {
+        "kind": "blow",
+        "pressure": 0.64,
+        "attack": 0.03,
+        "noise_mix": 0.04,
+        "vel_pressure": 0.0
+      },
+      "resonators": [
+        {
+          "kind": "reed_bore",
+          "f1": "note",
+          "bore": "conical",
+          "position": 0.1
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              600,
+              900,
+              0.9
+            ],
+            [
+              1500,
+              400,
+              1.0
+            ],
+            [
+              3000,
+              900,
+              0.4
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.0,
+        "cents": 6,
+        "delay_s": 0.35,
+        "ease_s": 0.4
+      }
+    },
+    {
+      "name": "air",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          600,
+          7000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            800,
+            7000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 4.0
+      }
+    }
+  ],
+  "family": "blown_reed",
+  "notes": "Double-reed chanter and single-reed drones driven by a constant bag pressure; modelled as a periodic exciter. A conical chanter and cylindrical drones with a continuous tone. The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed. This is the chanter: the drones are a separate part (a held note an octave or two under the key). The bag keeps the pressure constant, so velocity changes the level only. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "knowledgebase/cultures/western.md (repository note, status unverified)",
+    "reports/research_world_instruments_europe_reeds.md (chanter pitch; range computed from low A 470-480 Hz; second-hand, from search summaries, not read in full)"
+  ]
+}

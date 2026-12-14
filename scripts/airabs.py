@@ -212,7 +212,7 @@ def apply_fir(x, ir, centre=None, fast=False):
     import compute                    # lazy: this module is imported by the environment code, which does not need it
     g = (len(h) - 1) // 2 if centre is None else int(centre)
     if fast and not compute.on_gpu() and h.ndim == 1 and not os.environ.get('MUSICGEN_NO_RUST_FIR'):
-        # Rust, when the caller asks: overlap-save in parallel blocks, float32 (docs/rust_performance_2026-12.md).
+        # Rust, when the caller asks: overlap-save in parallel blocks, float32 (docs/rust_performance_2026-12.md (not in the repo)).
         # SciPy's float64 whole-signal transform agrees to ~1e-7 relative; the result is float32 either way.
         from spatial_hrtf import _rust_ops
         got = _rust_ops.fir_centered_f32(x if x.ndim == 2 else x[:, None], h, g)

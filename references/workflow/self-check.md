@@ -1,10 +1,11 @@
 ---
 title: Self-check
 summary: The boxes to answer before delivering, and what to do when one is a no.
-tags: [check, delivery, verify, before, report]
+tags: [check, delivery, verify, before, report, listening, ask, taste, music]
 load_when:
   - before replying with a finished piece
   - deciding what was not checked
+  - asking the person how the piece landed
 ---
 
 # Self-check before you reply
@@ -12,7 +13,8 @@ load_when:
 Answer every box with yes/no in `<project>/STATUS.md`, then list in your reply what was **not** checked.
 If any box is "no", do not deliver: fix it, or state plainly which step was skipped and why.
 
-- [ ] I read `AGENTS.md` and `SKILL.md`, and every file in my READ TABLE rows.
+- [ ] I read `AGENTS.md` §0 and §1, the `SKILL.md` workflow table and `references/workflow/composer-page.md`, and the sections `find_references.py` returned for this brief.
+- [ ] The plan was approved in the person's own words, or skipped because they asked (`plan_gate.py check` passes), and the sketch was played to them before the arrangement.
 - [ ] `reports/research_*.md` cites KB `id`s AND has web sources with URLs (or says why the web was not needed).
 - [ ] Every ambience (`env:`) and tuned effect (`sfx:`) in the score has a "Real-world references: <slug>" section (two sources, licence, measured or ESTIMATE with a reason) and lists the slug in its preset's `sources`. No ambience runs through `sfx:`.
 - [ ] If any track plays an SFZ library: it is installed in the project (`sfz_libs.py list`), the credit line is in the project credits, the space has reverb, the render finished inside its timeout (CHECKLIST.md section 3b.1), and I said the sound is a free sample set and was not auditioned.
@@ -40,3 +42,38 @@ If any box is "no", do not deliver: fix it, or state plainly which step was skip
 - [ ] A new or changed ambience/effect is a `scene` (or a `model`) in its preset, not a new Python generator; its materials, interactions and calibration are in the preset and `physical.py check` reports no problem. A byte change to an existing sound is intended and explained, or `physical.py verify` still says identical.
 - [ ] If the score has a `scene` or `scene_layers` ambience: `physical.py check` passes on every scene, the place has a bed (`scene_layers`, or a continuous mechanism — a one-shot scene alone does not satisfy the gate), and the ambience renders above the mix floor in the `ambient_bed` row.
 - [ ] My reply uses the template and lists what was NOT checked.
+
+## The music
+
+The gate says the render is not faulty. These boxes are about whether the piece is worth hearing; answer them from
+the score and `python scripts/music_critique.py <score>`, and say which ones you could not judge.
+
+- [ ] A listener can name what they notice in the first ten seconds, and it is what the plan said.
+- [ ] The tune (or the figure that carries the piece) comes back, and every return is changed.
+- [ ] There is one peak, past the middle, and the arrangement is biggest there.
+- [ ] Phrases breathe and land; at least the last phrase of each section ends on a stable note.
+- [ ] The bass moves against the tune instead of doubling it or holding one note by habit.
+- [ ] Each section changes something a listener can hear (register, who has the tune, density, rhythm, chords).
+- [ ] The ending was decided, not reached.
+- [ ] For a raga or another tradition: the notes, the way up and down and the ornaments follow it (`raga.py check`),
+      and I said what still needs a musician's check.
+
+## Ask the person
+
+You cannot hear the piece; they can. After they have listened, ask in everyday words, one or two at a time, never as
+a form to fill in:
+
+1. What did you notice first? Was that what you wanted to notice?
+2. Is there a moment you would play to a friend? Is there one you would skip?
+3. Did it feel like what we planned (read their `in_one_sentence` back)?
+4. Too busy, too empty, or about right? Too long, too short?
+5. Does the ending feel finished?
+6. Would you hum any of it afterwards?
+
+Write their answers in `STATUS.md` in their words. What they liked or disliked goes into their taste file
+(`python scripts/taste.py add --like "<their words>"` or `--dislike`), never your summary of their taste. A change
+they ask for goes back to the plan or the sketch before it goes to the gate.
+
+A listening model (for example the prompts in `templates/gemini_listener_prompts.md`, written for extraction) can
+describe what is in a mix; it is not the person, and its description never answers these questions for them.
+

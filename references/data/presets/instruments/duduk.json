@@ -1,0 +1,99 @@
+{
+  "kind": "instrument",
+  "name": "duduk",
+  "summary": "Duduk: Warm, mournful, buzzing and breathy: a wide double reed in a cylindrical bore.",
+  "engine": "instrument/2",
+  "range": [
+    48,
+    79
+  ],
+  "sustain": true,
+  "velocity": {
+    "level_exp": 1.2
+  },
+  "voices": [
+    {
+      "name": "reed",
+      "excite": {
+        "kind": "blow",
+        "pressure": 0.68,
+        "attack": 0.03,
+        "noise_mix": 0.04,
+        "vel_pressure": 0.05
+      },
+      "resonators": [
+        {
+          "kind": "reed_bore",
+          "f1": "note",
+          "bore": "cylindrical"
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              600,
+              900,
+              0.9
+            ],
+            [
+              1500,
+              400,
+              1.0
+            ],
+            [
+              3000,
+              900,
+              0.4
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.0,
+        "cents": 6,
+        "delay_s": 0.35,
+        "ease_s": 0.4
+      }
+    },
+    {
+      "name": "air",
+      "gain_db": -32.0,
+      "excite": {
+        "kind": "noise",
+        "color": "pink",
+        "band": [
+          600,
+          7000
+        ],
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            800,
+            7000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 4.0
+      }
+    }
+  ],
+  "family": "blown_reed",
+  "notes": "Two cane blades beat together; the reed flow and the bore pressure are coupled (not simulated: a periodic exciter stands in). A cylindrical bore with a large double reed (about 10.5 cm) whose own low resonance shapes the tone; on low notes the fundamental dominates and the second harmonic is weak (Maugeais and Dalmont, Acta Acustica 2024). The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a cylindrical bore (odd harmonics strongest), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed. Values are starting values, not measurements of one instrument.",
+  "sources": [
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+    "Wolfe, J., UNSW Music Acoustics, oboe and reed pages",
+    "knowledgebase/cultures/arabic.md (repository note, status unverified)",
+    "reports/research_world_instruments_south_asia_middle_east.md (Maugeais and Dalmont 2024: cylindrical bore, weak 2nd harmonic; second-hand, from search summaries, not read in full)"
+  ]
+}

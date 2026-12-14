@@ -138,6 +138,9 @@ from 0, shape `log`), so the room and the last part close the piece. The master 
   and saves them back in beats, and the preview plays them; fx lanes are written in the score and left as they are. Click adds a point, drag moves it, right-click deletes it, Alt+click changes
   its shape; on an audio clip, drag the fade handles at its corners and Alt+click one to change the fade's curve.
   A project that still has the old `automation.json` file next to its stems is converted on open.
+- **A DAW session:** `scripts/daw_export.py` writes the `gain_db`, `pan` and `send` lanes (and the modifiers) as
+  channel automation in the `.dawproject`, in seconds on the render's clock, and prints fx lanes into a bounce of the
+  part (`references/workflow/daw-project-export.md`).
 - **Not the same thing:** the mix preset's own `automation` section (`curve`, `phrase_boundaries`) shapes the
   fades the engine draws by itself (`references/mixing/mix-defaults-explained.md`). The score's block is what the
   piece asks for.

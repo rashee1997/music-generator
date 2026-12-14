@@ -9,14 +9,14 @@
      "hook": {"track": "horn_theme", "at_bar": 5, "shape": "the motif in words: rises a fifth, falls to the third"},
      "form": ["what each section does to the hook", ...],
      "orchestration": ["who carries what, at which dynamic", ...],
-     "bold_choices": [{"choice": "...", "why": "...", "evidence": "where in the score"}, x3],
+     "bold_choices": [{"choice": "...", "why": "...", "evidence": "where in the score"}, 1 to 3],
      "generic_version": "the piece an inattentive composer would write for this brief, which this one is not"}
 
-Three bold choices, no more and no fewer: a brief that takes no risk produces the generic version, and a brief that takes
-ten has no point of view. The realisation check reads the score: the hook is played by its track at its bar, and no
-track repeats more than `max_copy_share` of its bars exactly (default in references/data/presets/composition/composition.json;
-an ostinato that must repeat
-says so in the brief's orchestration and is listed in `copy_ok`).
+One to three bold choices: a brief that takes no risk produces the generic version, and a brief that takes
+ten has no point of view. Three is a good number; one is enough if it is the right one. The realisation check reads
+the score: the hook is played by its track at its bar, and no track repeats more than `max_copy_share` of its bars
+exactly (default in references/data/presets/composition/composition.json; an ostinato that must repeat says so
+in the brief's orchestration and is listed in `copy_ok`).
 """
 import argparse
 import json
@@ -60,8 +60,8 @@ def problems(b):
             for i, x in enumerate(v):
                 _text(x, f'{k}[{i}]', out, words)
     bc = b.get('bold_choices')
-    if not isinstance(bc, list) or len(bc) != 3:
-        out.append('bold_choices: exactly three, each {choice, why, evidence}')
+    if not isinstance(bc, list) or not 1 <= len(bc) <= 3:
+        out.append('bold_choices: one to three, each {choice, why, evidence}')
     else:
         seen = set()
         for i, c in enumerate(bc):

@@ -1,0 +1,26 @@
+{
+  "_what": "The plan the person agrees to before any note is written (scripts/plan_gate.py, references/workflow/intake.md). Every sentence in `plan` is in everyday words: the person cannot check a mode name or a chord chart. Questions the person did not answer are marked from: assumed, with the guess, so they can see and correct it. approved and skip_plan are written only by plan_gate.py approve | skip, with the person's own words.",
+  "plan_version": 1,
+  "request": "",
+  "questions": [],
+  "references": [],
+  "taste_read": "",
+  "directions_offered": [],
+  "plan": {
+    "in_one_sentence": "",
+    "where_it_plays": "",
+    "length_s": null,
+    "feel_start": "",
+    "feel_end": "",
+    "what_happens": [],
+    "tune_carried_by": "",
+    "sound_like": "",
+    "avoid": "",
+    "singing": "none",
+    "experiment": "balanced",
+    "output_license": ""
+  },
+  "approved": null,
+  "skip_plan": null,
+  "sketch": []
+}

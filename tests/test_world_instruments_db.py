@@ -23,7 +23,9 @@ class Database(unittest.TestCase):
         s = v.summary(self.doc)
         self.assertGreaterEqual(s['total'], 80)
         self.assertEqual(set(s['by_region']), set(v.REGIONS))
-        self.assertEqual(set(s['by_feasibility']), set(v.FEASIBILITY))
+        # every instrument now has a recipe, so closed_loop_future may be empty
+        self.assertLessEqual(set(s['by_feasibility']), set(v.FEASIBILITY))
+        self.assertIn('native_instrument_2', s['by_feasibility'])
         for cat in ('Idiophone', 'Membranophone', 'Chordophone', 'Aerophone'):
             self.assertGreater(s['by_category'][cat], 0, cat)
 
@@ -59,8 +61,11 @@ class Database(unittest.TestCase):
             self.assertTrue(np.isfinite(y).all() and float(np.abs(y).max()) > 1e-4, e['id'])
 
     def test_scaffold_refuses_a_future_entry_and_an_existing_preset(self):
+        future = copy.deepcopy(self.doc)            # no shipped entry is closed_loop_future any more: make one
+        e = next(x for x in future['instruments'] if x['id'] == 'oud')
+        e['engine_synthesis_blueprint'].update(feasibility='closed_loop_future', missing_physics_notes='a test entry')
         with self.assertRaises(SystemExit):
-            v.scaffold(self.doc, 'sitar')
+            v.scaffold(future, 'oud')
         with self.assertRaises(SystemExit):
             v.scaffold(self.doc, 'kashmiri_santoor')            # synth:santoor already ships: never overwritten
         old = v.PRESETS

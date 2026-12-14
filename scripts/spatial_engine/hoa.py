@@ -224,7 +224,7 @@ def tap_signals(raw, taps, sr, temp_c, rh, physics=True, budget=SIGNAL_BUDGET):
     A tap is a delay, a direction, a distance and a material. Rendered one at a time that is a 129-tap
     `lfilter` for the absorption, a 1025-tap FFT convolution for the air and its own 36-column pass over the
     field: about 365 000 forward transforms and 300 write passes in a 180 s piece, which was 715 s of a 907 s
-    mix (`docs/mix_profile_palace.md`).
+    mix (`docs/mix_profile_palace.md` (not in the repo)).
 
     The source's spectrum is taken once. Each tap is then one multiply by its own response - the absorption
     filter (the room's own `absorption_fir`, exactly), the air absorption at that tap's path (ISO 9613-1
@@ -523,7 +523,7 @@ class _FieldSink:
 
     It is also where the binaural decode stops being 72 passes over the whole piece: one transform of a block serves
     both ears and all harmonics, and the decoder is a 36 x 2 matrix product in the frequency domain (P5 of
-    `docs/mix_memory_profile.md`).
+    `docs/mix_memory_profile.md` (not in the repo)).
 
     A binaural block is a filter convolution, so it runs overlap-save: the last `len(filter) - 1` rows are carried
     into the next block. A block that does not continue the previous one resets that history to zero, which is
