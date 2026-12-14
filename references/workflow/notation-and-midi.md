@@ -55,6 +55,16 @@ line, and it still lines up on its own.
 What MIDI still cannot carry is the renderer's per-note vibrato and articulation synthesis; those are controller
 streams the engine generates, not score data. Say so when delivering the file.
 
+## MPE (per-note expression)
+
+`python scripts/notation_export.py score.json --midi out/score_mpe.mid --mpe` writes MIDI
+Polyphonic Expression: one channel per note, so one note bends while another stays
+flat. A note carries its curves as `mpe` (`bend` in cents, `pressure`, `timbre`, each a
+list of `[beat_offset, value]`). Bend range is 48 semitones (the MPE spec default) on the
+master channel. The mixer's MIDI import reads such a take back as one part with its
+curves. An `sfz:` track cannot play per-note bends and `mpe.problems` says so. The
+default export is unchanged; `--mpe` is opt-in. Details: `references/workflow/midi-mpe.md`.
+
 ## What the file does not carry
 
 - The renderer's per-note vibrato, articulation and attack shaping: those are controller streams the engine
