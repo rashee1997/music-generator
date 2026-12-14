@@ -310,6 +310,14 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     plan_tmpl = SKILL / 'templates' / 'plan.json'
     if plan_tmpl.exists() and not (direction_dir / 'plan.json').exists():
         shutil.copy(plan_tmpl, direction_dir / 'plan.json')
+    # ... and its sheet, direction/plan_sheet.md: the same plan as a page the person reads (pipeline.py refuses to render
+    # the project until that plan is approved or skipped in the person's words)
+    try:
+        sys.path.insert(0, str(SKILL / 'scripts'))
+        import plan_gate
+        plan_gate.write_sheet(str(proj_dir))
+    except (ImportError, OSError, ValueError) as exc:
+        print(f"  [WARN] direction/plan_sheet.md was not written ({exc}); `python scripts/plan_gate.py sheet <dir>` writes it")
 
     # 2. Generate presets/
     flute_preset = {
@@ -655,6 +663,7 @@ or `dry` with a `why`. A shipped chain is a starting point to copy, rename, reti
     print("    direction/             (Direction sheets & 3D spatial staging)")
     print("      direction_sheet.json")
     print("      plan.json            (the plan the person approves before any note: plan_gate.py)")
+    print("      plan_sheet.md        (the same plan as a page to show them; no render until they approve it)")
     print("    presets/               (Modular sound design & spatial definitions)")
     print("      instruments/         (lead_flute.json, warm_piano.json, acoustic_bass.json)")
     print("      vocals/              (vocal_hum.json)")

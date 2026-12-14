@@ -252,8 +252,13 @@ class Cli(unittest.TestCase):
                 cfg = json.loads(mixpath.read_text(encoding='utf-8'))
                 cfg.setdefault('mastering', {})['crest_floor_db'] = 9.0
                 mixpath.write_text(json.dumps(cfg), encoding='utf-8')
+            # the plan gate holds a project render until the person approves the plan or asks to skip it; a test
+            # project has no person, so the fixture records a skip in the plan's own words field
+            import plan_gate
+            plan_gate.skip(str(proj), 'test fixture: no person to plan with', request='a test render')
             r = self.run_cli(str(proj / 'scores' / 'main_score.json'), '--project', str(proj))
             self.assertIn(r.returncode, (0, 1), r.stdout[-800:] + r.stderr[-800:])
+            self.assertTrue((proj / 'direction' / 'plan_sheet.md').is_file())
             self.assertTrue((proj / 'out' / 'p.wav').is_file(), r.stdout[-800:])      # the stereo master is named after the project folder
             self.assertTrue((proj / 'midi' / 'main_score.mid').is_file())
             self.assertGreaterEqual(len(list((proj / 'stems').glob('*.wav'))), 5)

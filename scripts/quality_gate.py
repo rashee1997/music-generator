@@ -2291,6 +2291,32 @@ def metadata_rows(score, out, project_dir=None, wav_path=None):
                      if entry and not problems else 'version: ' + '; '.join(problems))))
 
 
+def _duration_s(wav_path):
+    """Seconds of audio in a WAV, or None when it cannot be read."""
+    if not wav_path or not os.path.isfile(wav_path):
+        return None
+    try:
+        import soundfile as sf
+        info = sf.info(wav_path)
+        return float(info.frames) / float(info.samplerate)
+    except Exception:
+        try:
+            import wave
+            with wave.open(wav_path, 'rb') as w:
+                return w.getnframes() / float(w.getframerate())
+        except Exception:
+            return None
+
+
+def plan_rows(score, out, project_dir=None, wav_path=None):
+    """The render against the plan the person agreed to (plan_gate.py): plan.approved, plan.length, plan.singing.
+    They also refresh direction/plan_sheet.md, so the person's page shows what the last render did with their plan."""
+    import gate_profiles
+    import plan_gate
+    gp = gate_profiles.resolve(score)
+    out.extend(plan_gate.gate_rows(project_dir, score, duration_s=_duration_s(wav_path), gp=gp))
+
+
 def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mode='full', metrics=None,
              timings=None, analysis=None):
     """refresh=False: the caller has just rendered this score in this process, so the renderer's counters are already
@@ -2393,6 +2419,8 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
         timers['tier2'] = round((time.perf_counter() - t_tier) * 1000.0, 1)
     _timed('metadata', lambda: metadata_rows(score, out, project_dir=project_dir, wav_path=rendered))
     _timed('direction', lambda: direction_rows(score, out, project_dir=project_dir, wav_path=rendered, mode=mode))
+    if project_dir:          # pipeline.py passes no score path and adds these rows itself, with its project folder
+        _timed('plan', lambda: plan_rows(score, out, project_dir=project_dir, wav_path=rendered))
     if timings is not None:
         timings.update(timers)
     return out, rendered

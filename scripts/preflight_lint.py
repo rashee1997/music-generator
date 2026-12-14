@@ -19,7 +19,7 @@ audio row, what here catches it or why only audio can.
 
 Rows
     preflight.range         FAIL  a note is above or below the sampled range of its SFZ patch (it plays silent or stretched)
-    preflight.plan          WARN  no direction/plan.json; FAIL a plan the person has not approved (or that changed after
+    preflight.plan          FAIL  no direction/plan.json, or a plan the person has not approved (or that changed after
                                   they did); WARN approved with no piano sketch heard yet; PASS skipped at their word (plan_gate.py)
     preflight.composer_brief WARN no direction/composer_brief.json; FAIL an incomplete brief or a hook not played where it
                                   says; WARN a part that repeats more than max_copy_share of its bars exactly

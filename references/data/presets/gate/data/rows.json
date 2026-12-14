@@ -2667,6 +2667,34 @@
      "source": "EBU R 128 s4 (2023): a programme-to-dialogue loudness ratio above about 5 LU makes the anchor hard to follow"
     }
    }
+  },
+  "plan.approved": {
+   "meaning": "the piece was rendered from a plan the person approved in their own words (or their words asking to skip planning), unchanged since",
+   "hint": "show direction/plan_sheet.md to the person and record their yes: plan_gate.py approve --words \"their words\"",
+   "protected": true
+  },
+  "plan.length": {
+   "meaning": "the rendered master's length against the length in the approved plan",
+   "hint": "change the score to the planned length, or show the person the new length in the plan and ask again",
+   "params": {
+    "tolerance_share": {
+     "default": 0.15,
+     "low": 0.05,
+     "high": 0.5,
+     "source": "starting value: a plan names a length in round words (about a minute and a half), so 15% is read as the same length; no published measurement"
+    },
+    "min_s": {
+     "default": 8.0,
+     "low": 2.0,
+     "high": 30.0,
+     "unit": "s",
+     "source": "starting value: a short sting or ringtone keeps a few seconds of slack for its tail; no published measurement"
+    }
+   }
+  },
+  "plan.singing": {
+   "meaning": "the score sings when the approved plan says it does: no voice in a piece planned with no singing, a voice in a piece planned with vowels",
+   "hint": "take the voice out or add it, or show the person a plan that says what the piece now does"
   }
  }
 }

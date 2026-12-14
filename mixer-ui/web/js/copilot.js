@@ -13,8 +13,10 @@
 //                sketch), wait
 //   the plan     a new piece is planned with the person first (references/workflow/intake.md): the co-pilot proposes
 //                a plan in everyday words, the page shows it with Approve / Change / Skip, and only the person's press
-//                writes the approval (POST /api/project/<p>/plan, plan_gate.py). While the project's plan is a draft
-//                or changed after approval, commands that write notes, place parts or render are refused
+//                writes the approval (POST /api/project/<p>/plan, plan_gate.py). While the project has no plan, or
+//                its plan is a draft or changed after approval, commands that write notes, place parts or render are
+//                refused (the server's plan_gate.hold, the same check pipeline.py's plan gate makes before a render),
+//                and every save of the plan rewrites direction/plan_sheet.md, the page the person reads
 //   on screen    a command opens the tab or designer it belongs to before it runs, so the person sees the change
 //   safety       every edit is an undo step ("Undo this reply" steps back over all of a reply's edits); a command
 //                marked danger (save, render, placing a new part, a designer's save) asks first unless the person
@@ -345,7 +347,10 @@ export function createCopilot({ studio } = {}) {
   async function planHold() {
     let doc;
     try { ({ doc } = await planDoc()); } catch { return null; }
-    if (!doc || !doc.exists) return null;                 // a project made before plans: the prompt asks for one
+    if (!doc) return null;
+    // the server's reason (plan_gate.hold): the same check the pipeline's plan gate makes before it renders
+    if ('hold' in doc) return doc.hold || null;
+    if (!doc.exists) return 'This project has no plan yet, so notes, new parts and renders are held. Propose the plan (plan action propose) and wait for the person\'s answer.';
     if (doc.status === 'draft') return 'The project\'s plan is waiting for the person\'s approval, so notes, new parts and renders are held. Propose the plan (plan action propose) and wait for their answer.';
     if (doc.status === 'changed') return 'The plan changed after the person approved it, so notes, new parts and renders are held. Show it again (plan action propose) and wait for their answer.';
     return null;
@@ -358,7 +363,7 @@ export function createCopilot({ studio } = {}) {
   }
   async function planTool(a) {
     const { p, doc } = await planDoc();
-    if (a.action === 'show') return { exists: doc.exists, status: doc.status || 'missing', text: doc.readable, problems: doc.problems, plan: doc.data };
+    if (a.action === 'show') return { exists: doc.exists, status: doc.status || 'missing', held: doc.hold || null, sheet: doc.sheet, text: doc.readable, problems: doc.problems, plan: doc.data };
     if (a.action === 'propose') {
       const base = (doc.exists && doc.data) || {};
       const data = Object.assign({}, base, { plan_version: 1 });

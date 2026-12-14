@@ -24,7 +24,10 @@ So, out of the box:
 0. **Plan it with the person first.** A new piece, section or part, or a change of what the music is, starts with
    their words: say the request back, ask at most five questions in everyday words (with choices), offer two or three
    directions, write `direction/plan.json` and wait for their yes (`references/workflow/intake.md`,
-   `python scripts/plan_gate.py check <dir>`). Two prompts are not a plan. A person who does not know music theory
+   `python scripts/plan_gate.py check <dir>`). Every save writes `direction/plan_sheet.md`: that sheet is what you show
+   them, and it is required. `pipeline.py` refuses to render a project whose plan is missing, a draft, or changed after
+   the yes, and the gate checks the master against the plan (`plan.approved`, `plan.length`, `plan.singing`). This
+   holds for Claude Code, Codex and the mixer's co-pilot alike: there is one render path. Two prompts are not a plan. A person who does not know music theory
    can still say "slower", "sadder", "more like this reference": the plan is how they find out what you understood
    before the render, not after it. A small edit (a level, a note, a swap) is yours to decide and state.
 1. **Have an idea.** One sentence about what happens, to whom, and one musical decision you would defend to a
@@ -68,7 +71,7 @@ These are not negotiable.
 
 | Constraint | Rule | What enforces it |
 |---|---|---|
-| **The plan comes first** | A new piece starts with `direction/plan.json` written from the person's answers and approved in their words (`plan_gate.py approve --words "<their yes>"`), or skipped because they asked (`plan_gate.py skip --words "<their words>"`). An approval is invalidated by any later edit to the plan. Never approve a plan for the person, and never write notes, place parts or render a new piece while the plan is a draft. | `preflight.plan` (FAIL on a draft or changed plan), the co-pilot's plan gate |
+| **The plan comes first** | A new piece starts with `direction/plan.json` written from the person's answers and approved in their words (`plan_gate.py approve --words "<their yes>"`), or skipped because they asked (`plan_gate.py skip --words "<their words>"`). An approval is invalidated by any later edit to the plan. Never approve a plan for the person, and never write notes, place parts or render a new piece while the plan is a draft. | pipeline stage 1c (no render without an approved or skipped plan), `plan.approved` (protected), `plan.length`, `plan.singing`, `preflight.plan`, `direction/plan_sheet.md`, the co-pilot's plan gate |
 | Sound design stays in presets | Sound and space belong in `presets/`, notes in `scores/`, intent in `direction/`. Do not write synthesis, EQ, mixing logic or sound generation in a Python script. | the gate rejects it |
 | Acoustic values are cited or measured | Do not guess formants, tuning, ranges or reverb times. Cite the knowledge base, a research note, or a measurement. | the gate rejects it |
 | A failing gate row is a fact | Find its root cause (`scripts/rca.py`), then fix the score or the presets. Do not loosen a threshold, skip a row or suppress a failure. **The row's tier decides who may relax it** (`scripts/gate_tiers.py`): a tier-1 invariant cannot be relaxed by any profile or score, and the 17 tier-1 rows `rows.json` marks `"relax": "ask"` (the ones a bank, the engine or a codec can break) may be waived only by the user, recorded as `"waiver": true` by `gate_profiles.py relax --user-approved`. A tier-2 row may be relaxed or skipped with measured evidence, a written reason, and a root-cause verdict of `mismatch`. **If the fix would cost something very important to the piece** (the pressure the brief asked for, the declared figure, a deliberate dissonance), do not decide alone: ask the user (CHECKLIST.md §7 rule 20) before relaxing or waiving anything. | the tier map, `gate_profiles.relax_authority`, hard limits in code |
@@ -241,7 +244,8 @@ was not checked.
 - [ ] `presets/gate/chem/emotion_arc.json` is filled from the brief and the research, and every `section_emotion`
       FLAG is reported with what was done about it
 - [ ] The director's second review is written: what a producer would change first, and what was not measured
-- [ ] The plan was approved (or skipped) in the person's own words, and the sketch was played to them
+- [ ] The plan was approved (or skipped) in the person's own words, `direction/plan_sheet.md` shows it, and the sketch
+      was played to them
 - [ ] `python scripts/music_critique.py <score>` was read: the hook comes back changed, one peak past the middle,
       phrases land, the bass moves, each section changes something, the ending lands
 - [ ] The listening questions were put to the person, and what they liked went into `scripts/taste.py`
