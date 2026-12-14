@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rashee1997/music-generator/references/schemas/session_comp.schema.json",
+  "title": "Session Clip Launcher and Take-Lane Comping",
+  "description": "Declarative scenes with follow actions (session_launcher.py) and take-lane swipe comping regions (comping.py).",
+  "type": "object",
+  "properties": {
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "beats", "clips"],
+        "properties": {
+          "name": {"type": "string"},
+          "beats": {"type": "number", "minimum": 0.25},
+          "follow_action": {"type": "string", "enum": ["next", "stop", "loop", "random"]},
+          "clips": {"type": "object"}
+        }
+      }
+    },
+    "comp_regions": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3
+      }
+    }
+  }
+}

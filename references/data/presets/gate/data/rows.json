@@ -1297,6 +1297,42 @@
     }
    }
   },
+  "fx.container_balance": {
+   "meaning": "multiband, mid-side, layer and spectral-split FX containers remain finite and level-coherent",
+   "why": "signal-splitting containers must not introduce NaN, Inf or extreme gain spikes",
+   "params": {
+    "max_gain_jump_db": {
+     "default": 12.0,
+     "low": 3.0,
+     "high": 24.0,
+     "source": "starting value: maximum allowed RMS jump across a container stage"
+    }
+   }
+  },
+  "grid.stability": {
+   "meaning": "modular DSP Grid outputs stay finite and free of DC runaway",
+   "why": "feedback loops through z1_write/z1_read must stay bounded without NaN or DC saturation",
+   "params": {
+    "max_dc": {
+     "default": 0.05,
+     "low": 0.005,
+     "high": 0.25,
+     "source": "starting value: maximum allowed absolute DC mean on a Grid stem"
+    }
+   }
+  },
+  "comp.seam": {
+   "meaning": "take-lane comping transitions have no hard click or step discontinuity at region boundaries",
+   "why": "switching takes mid-phrase must remain click-free across comp_regions boundaries",
+   "params": {
+    "max_step": {
+     "default": 0.25,
+     "low": 0.05,
+     "high": 0.8,
+     "source": "starting value: maximum allowed sample-to-sample jump at comp boundaries"
+    }
+   }
+  },
   "tempo.bpm": {
    "meaning": "score tempo inside the range the direction sheet promises"
   },

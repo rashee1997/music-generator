@@ -334,6 +334,7 @@ What it is: <feel, key, BPM, instruments, presets>.
 Gates: <N pass, 0 fail after K attempts>; listen: <readings>.
 - Sustained swells use `phase_align` (Rust `phase_align_blend_f32` for SFZ/hybrid layers, `spectral_bloom_f64` for procedural `synth:` expression curves) and are checked by `swell.phasing`.
 - Trailer SFX (`trailer_hit`, `trailer_braam`, `trailer_riser`, `trailer_whoosh`) use 4-layer CC0/CC-BY recordings fetched via `scripts/trailer_fetch.py` and are checked by `sfx.trailer_weight`.
+- Device chains support per-device modulators (`lfo`, `follower`, `step`, `random_sh`, `curve`, `math`), signal-splitting containers (`multiband`, `mid_side`, `layer`, `spectral_split` checked by `fx.container_balance`), `clip_layers` `stretch`, declarative `note_fx` + per-note MPE curves, `grid_engine` (`grid.stability`), and `session_launcher` / `comping` (`comp.seam`).
 - Not checked: taste, real-instrument realism, fit in final video.
 Next: <one suggested change>.
 ```

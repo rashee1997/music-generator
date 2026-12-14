@@ -2142,6 +2142,87 @@ def film_stem_delivery_rows(score, wav_path, gp, out):
                             f'1-4 kHz speech band in un-ducked music is {rel_db:.1f} dB rel full band (<= {max_rel_db:.1f} dB)'))
 
 
+def modular_and_comp_rows(score, stems, gp, out, sr=44100):
+    """Check `fx.container_balance`, `grid.stability`, and `comp.seam` on rendered stems."""
+    if not stems:
+        return
+    tracks = {t.get('name'): t for t in (score.get('tracks') or []) if isinstance(t, dict)}
+    if gp.on('fx.container_balance'):
+        max_jump = float(gp.param('fx.container_balance', 'max_gain_jump_db'))
+        bad = []
+        checked = 0
+        win = max(1, int(1.0 * sr))
+        floor = 1e-3
+        for name, audio in stems.items():
+            tr = tracks.get(name) or {}
+            fx_list = tr.get('fx') if isinstance(tr.get('fx'), list) else []
+            has_c = any(isinstance(s, dict) and str(s.get('type') or '').lower() in ('multiband', 'mid_side', 'layer', 'spectral_split') for s in fx_list)
+            if not has_c or audio is None or len(audio) == 0:
+                continue
+            checked += 1
+            arr = np.asarray(audio, dtype=np.float64)
+            if not np.isfinite(arr).all() or float(np.max(np.abs(arr))) > 10.0:
+                bad.append(f'{name}: non-finite or clipped container output')
+                continue
+            mono = arr.mean(axis=1) if arr.ndim == 2 else arr
+            n = len(mono) // win
+            if n < 2:
+                continue
+            rms = np.sqrt(np.mean(np.square(mono[:n * win].reshape(n, win)), axis=1))
+            rms = rms[rms > floor]
+            if len(rms) < 2:
+                continue
+            db = 20.0 * np.log10(rms)
+            jump = float(np.max(np.abs(np.diff(db))))
+            if jump > max_jump:
+                bad.append(f'{name}: rms jump {jump:.1f} dB (limit {max_jump:.1f} dB)')
+        if checked:
+            out.append(('FAIL', 'fx.container_balance', '; '.join(bad)) if bad else
+                       ('PASS', 'fx.container_balance', f'checked {checked} container-processed stem(s): finite, bounded, jumps <= {max_jump:.1f} dB'))
+
+    if gp.on('grid.stability'):
+        max_dc = float(gp.param('grid.stability', 'max_dc'))
+        bad = []
+        checked = 0
+        for name, audio in stems.items():
+            tr = tracks.get(name) or {}
+            if not (str(tr.get('instrument') or '').startswith('grid:') or tr.get('grid')):
+                continue
+            if audio is None or len(audio) == 0:
+                continue
+            checked += 1
+            arr = np.asarray(audio, dtype=np.float64)
+            dc = float(np.abs(np.mean(arr)))
+            if not np.isfinite(arr).all() or dc > max_dc:
+                bad.append(f'{name}: dc={dc:.4f} (limit {max_dc:.4f})')
+        if checked:
+            out.append(('FAIL', 'grid.stability', '; '.join(bad)) if bad else
+                       ('PASS', 'grid.stability', f'checked {checked} Grid stem(s): finite and DC <= {max_dc:.4f}'))
+
+    if gp.on('comp.seam'):
+        max_step = float(gp.param('comp.seam', 'max_step'))
+        bad = []
+        checked = 0
+        bpm = float(score.get('bpm', 120.0))
+        for name, audio in stems.items():
+            tr = tracks.get(name) or {}
+            regs = tr.get('comp_regions')
+            if not regs or audio is None or len(audio) < 4:
+                continue
+            checked += 1
+            arr = np.asarray(audio, dtype=np.float64)
+            mono = arr.mean(axis=1) if arr.ndim == 2 else arr
+            for reg in regs[1:]:
+                i_b = int(round(float(reg[0]) * 60.0 / bpm * sr))
+                if 1 <= i_b < len(mono):
+                    jump = float(np.max(np.abs(np.diff(mono[max(0, i_b - 2):min(len(mono), i_b + 3)]))))
+                    if jump > max_step:
+                        bad.append(f'{name} beat {reg[0]}: jump {jump:.3f} > {max_step:.3f}')
+        if checked:
+            out.append(('FAIL', 'comp.seam', '; '.join(bad)) if bad else
+                       ('PASS', 'comp.seam', f'checked {checked} comped stem(s): boundary steps <= {max_step:.3f}'))
+
+
 def trailer_kit_rows(score, stems, gp, out, sr=44100):
     """Check `sfx.trailer_weight`: verify trailer kit hits/braams have expected transient crest and low-end weight."""
     if not gp.on('sfx.trailer_weight') or not stems:
@@ -2589,10 +2670,13 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
                                          'equal loudness, flutter, ambience_reference, sfx) did not run'))
     if timings is not None:
         timers['tier2'] = round((time.perf_counter() - t_tier) * 1000.0, 1)
+    import gate_profiles
+    gp = gate_profiles.resolve(score)
     _timed('metadata', lambda: metadata_rows(score, out, project_dir=project_dir, wav_path=rendered))
     _timed('direction', lambda: direction_rows(score, out, project_dir=project_dir, wav_path=rendered, mode=mode))
     _timed('swell', lambda: swell_phasing_rows(score, stems, gp, out, sr=int((analysis or {}).get('sr') or 44100)))
     _timed('trailer', lambda: trailer_kit_rows(score, stems, gp, out, sr=int((analysis or {}).get('sr') or 44100)))
+    _timed('modular_comp', lambda: modular_and_comp_rows(score, stems, gp, out, sr=int((analysis or {}).get('sr') or 44100)))
     if project_dir:          # pipeline.py passes no score path and adds these rows itself, with its project folder
         _timed('plan', lambda: plan_rows(score, out, project_dir=project_dir, wav_path=rendered))
         _timed('project', lambda: project_rows(score, out, project_dir=project_dir))

@@ -227,3 +227,7 @@ put a chain in the mix preset itself (`fx`, `mastering.fx`): `references/mixing/
 each one does are `knowledgebase/sound-design/mixing-techniques.md`. `resonator_bank` takes a list (`pitches`, MIDI numbers), the one list-valued parameter
 in the library.
 
+## Device modulators and signal-splitting containers
+
+Any chain step may carry `"modulators"` (`lfo`, `follower`, `step`, `random_sh`, `curve`, `math`, schema `references/schemas/fx_chain.schema.json`) driving its numeric parameters, and chains may include `"multiband"`, `"mid_side"`, `"layer"`, or `"spectral_split"` containers (`scripts/fx_engine/modulators.py`, `scripts/fx_engine/containers.py`, checked by `fx.container_balance`).
+
