@@ -82,6 +82,8 @@ export function createRoomDesigner(cb) {
     dirty: () => !!P && JSON.stringify(P) !== saved,
     isNew: () => !!P && isNew,
     status: () => ({ problems: A ? A.problems.length : 0, warnings: A ? A.warnings.length : 0 }),
+    // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
+    design: { get: () => P, set(d) { P = d; changed(true); }, problems: () => (A ? { problems: A.problems, warnings: A.warnings } : null) },
     async show(arg) {
       await ensure();
       if (arg && arg.from && (!P || (arg.from !== openedAs && arg.from !== P.name))) await begin({ from: arg.from }, true);

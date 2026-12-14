@@ -165,6 +165,13 @@ export const api = {
     put: (id, body) => call('POST', `/api/project/${id}/history`, body),
   },
   gate: (id) => call('GET', `/api/project/${id}/gate`),
+  copilot: {                                       // the AI co-pilot's model side (mixer-ui/api/copilot.py); keys never come back
+    settings: () => call('GET', '/api/copilot/settings'),
+    saveSettings: (body) => call('POST', '/api/copilot/settings', body),
+    models: (body) => call('POST', '/api/copilot/models', body),
+    rules: (query) => call('GET', `/api/copilot/rules${query ? `?${query}` : ''}`),
+    chatPath: '/api/copilot/chat',                 // copilot.js posts it itself, to be able to stop a long call
+  },
   hollywoodSeating: (id) => call('GET', `/api/project/${id}/hollywood-seating`),
   soundbanks: (id) => call('GET', `/api/project/${id}/soundbanks`),
   instruments: {                                   // the Browser's Instruments: presets, SFZ patches, free libraries (instlib.py)

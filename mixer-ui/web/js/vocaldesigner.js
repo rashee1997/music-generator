@@ -50,6 +50,8 @@ export function createVocalDesigner(cb) {
     dirty: () => !!P && JSON.stringify(P) !== saved,
     isNew: () => !!P && isNew,
     status: () => ({ problems: chk ? chk.problems.length + chk.rules.length : 0 }),
+    // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
+    design: { get: () => P, set(d) { P = d; changed(true); }, problems: () => chk },
     async show(arg) { await ensure(); if (arg && arg.from && arg.from !== openedAs) await begin({ from: arg.from }, true); drawAll(); },
     hide() { stop(); if (learn.macro != null) setLearn(null); },
     revert() { if (saved) { P = JSON.parse(saved); cache.clear(); drawAll(); recheck(); } },

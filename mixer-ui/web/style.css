@@ -1457,3 +1457,40 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .pl-dialog { width: min(900px, 92vw); height: min(640px, 86vh); padding: 0; border: 1px solid var(--line); border-radius: 8px; }
 .pl-dialog .pl-head { padding: 6px 10px; justify-content: space-between; }
 .pl-frame { width: 100%; height: calc(100% - 40px); border: 0; }
+
+/* ================================================================ AI co-pilot (js/copilot.js)
+   A drawer on the right, above the designers, below dialogs; the page makes room for it while it is open. */
+:root { --copilot-w: 380px; }
+body.copilot-open { padding-right: var(--copilot-w); }
+body.copilot-open #studio, body.copilot-open #stagewrap.fs { right: var(--copilot-w); }
+#copilotbtn.on { background: var(--sel); border-color: var(--accent); color: var(--accent-text); }
+#copilot { position: fixed; top: 0; right: 0; bottom: 0; width: var(--copilot-w); z-index: 50; display: flex; flex-direction: column;
+  background: var(--panel); border-left: 1px solid var(--line); box-shadow: var(--shadow); }
+#copilot .cp-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; min-height: var(--header-h); border-bottom: 1px solid var(--line); }
+#copilot .cp-head .grow, #copilot .cp-actions .grow { flex: 1; }
+#copilot .cp-who { font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#copilot .cp-x { width: var(--h); padding: 0; font-size: 16px; }
+#copilot .cp-settings { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line); background: var(--panel2); overflow: auto; max-height: 60vh; }
+#copilot .cp-row { display: flex; gap: 6px; align-items: center; }
+#copilot .cp-row > span { flex: 0 0 96px; color: var(--sub); font-size: var(--fs-sm); }
+#copilot .cp-row > select, #copilot .cp-row > input { flex: 1; min-width: 0; }
+#copilot .cp-check { font-size: var(--fs-sm); color: var(--text2); }
+#copilot .cp-keynote { font-size: var(--fs-xs); margin: 2px 0; overflow-wrap: anywhere; }
+#copilot .cp-log { flex: 1; min-height: 0; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+#copilot .cp-empty { margin: auto 8px; text-align: center; line-height: 1.5; }
+#copilot .cp-msg { white-space: pre-wrap; overflow-wrap: anywhere; padding: 7px 10px; border-radius: var(--radius-lg); line-height: 1.45; }
+#copilot .cp-user { align-self: flex-end; max-width: 88%; background: var(--sel); border: 1px solid var(--accent); }
+#copilot .cp-bot { align-self: flex-start; max-width: 100%; background: var(--panel2); border: 1px solid var(--line); }
+#copilot .cp-step { font-size: var(--fs-xs); color: var(--sub); font-family: var(--mono); }
+#copilot .cp-step summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#copilot .cp-step .cp-mark { color: var(--ok); }
+#copilot .cp-step.bad .cp-mark { color: var(--bad); }
+#copilot .cp-step pre { margin: 4px 0 2px; padding: 6px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--well); border-radius: var(--radius); }
+#copilot .cp-note { font-size: var(--fs-sm); color: var(--sub); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#copilot .cp-note.bad { color: var(--bad); }
+#copilot .cp-working { color: var(--accent-text); }
+#copilot .cp-input { border-top: 1px solid var(--line); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+#copilot .cp-input textarea { width: 100%; resize: vertical; min-height: 54px; max-height: 40vh; font: inherit; }
+#copilot .cp-actions { display: flex; gap: 6px; align-items: center; }
+.cp-args { max-height: 240px; overflow: auto; background: var(--well); padding: 6px; border-radius: var(--radius); font-size: var(--fs-xs); }
+@media (max-width: 900px) { :root { --copilot-w: 100vw; } body.copilot-open { padding-right: 0; } }

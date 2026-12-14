@@ -37,6 +37,8 @@ export function createSfxDesigner(cb) {
     dirty: () => P != null && !fresh && (JSON.stringify(P) !== saved || name !== cur),
     isNew: () => fresh,
     status: () => ({ problems: problems.length }),
+    // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
+    design: { get: () => P, set(d) { P = d; changed(true); }, problems: () => problems },
     async show(arg) {
       await ensure();
       if (arg && arg.from && arg.from !== cur) await pick(arg.from);
