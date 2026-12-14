@@ -16,16 +16,25 @@ A plugin extends the engine without editing it. docs/PLUGINS.md is the specifica
     {"type": "plugin:<id>", <its params>, "mix", "start_s", ...} and fx_engine runs it in the render; the mixer page
     plays its WebAssembly build live in the preview.
   * analyzer: audio in, a JSON report out (Python), run on a deliverable from the page or the command line.
+  * analyzer with "input": "stems": the project's stems in, one report out (a masking check needs every part).
   * panel: any plugin may ship a page that the mixer opens in a frame; it drives the mixer through the control API.
+    A plugin of kind "panel" is only that page, with no code of its own.
 
-Plugins are found in plugins/ of this repository, in plugins/ of every open project (the latest wins) and in the
-folders of MUSICGEN_PLUGIN_PATH. A plugin is code that runs with your permissions: install only plugins you trust.
-Nothing here downloads or installs one.
+Plugins are found in plugins/ of this repository, in plugins/ of every open project (the latest wins), in the
+folders of MUSICGEN_PLUGIN_PATH and in the folders added in the plugin manager. A plugin is code that runs with your
+permissions: install only plugins you trust. Nothing here downloads, copies or installs one.
+
+The plugin manager keeps two things in a small state file (MUSICGEN_PLUGIN_STATE, by default
+~/.config/music-generator/plugins.json): which plugins are turned on or off, and the folders added by hand. A plugin
+in an added folder starts turned off; turning it on is the user's decision. A plugin that is off is listed, but it is
+not an effect, it does not run and its panel does not open.
 
     python scripts/plugin_host.py list
     python scripts/plugin_host.py check [id]
     python scripts/plugin_host.py build [id]      compile a plugin's Rust source (Cargo.toml) to its .wasm
     python scripts/plugin_host.py run <id> in.wav out.wav [--param name=value ...]
+    python scripts/plugin_host.py on|off <id>      turn a plugin on or off (the plugin manager's switch)
+    python scripts/plugin_host.py folders [--add DIR | --remove DIR]
 """
 import importlib.util
 import json
@@ -41,7 +50,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FORMAT, FORMAT_VERSION, WASM_ABI = 'mgp', 1, 1
-KINDS = ('processor', 'analyzer')
+KINDS = ('processor', 'analyzer', 'panel')
+INPUTS = ('mix', 'stems')                                               # what an analyzer reads
+LAWS = ('brightness', 'saturation', 'attack')                          # treatment.py's corrective stages
 PARAM_TYPES = ('float', 'int', 'bool', 'choice')
 ID_RE = re.compile(r'^[a-z][a-z0-9_-]{1,47}$')
 RESERVED = ('mix', 'start_s', 'end_s', 'edge_ms', 'seed', 'automate', 'steps', 'type')    # fx_engine's common keys
@@ -51,13 +62,60 @@ SERVED = ('.wasm', '.html', '.js', '.css', '.json', '.svg', '.png')     # what t
 _cache = {}                       # manifest path -> (mtime, Plugin)
 
 
+# ------------------------------------------------------------------------------------------ the manager's state
+def state_path():
+    return os.environ.get('MUSICGEN_PLUGIN_STATE') or os.path.join(os.path.expanduser('~'), '.config', 'music-generator',
+                                                                   'plugins.json')
+
+
+def load_state():
+    """{"switches": {id: true|false}, "folders": [absolute paths]}; a missing or unreadable file is the empty state."""
+    try:
+        with open(state_path(), encoding='utf-8') as fh:
+            st = json.load(fh)
+    except (OSError, ValueError):
+        st = {}
+    sw = st.get('switches') if isinstance(st, dict) else None
+    folders = st.get('folders') if isinstance(st, dict) else None
+    return dict(switches={k: bool(v) for k, v in (sw or {}).items() if isinstance(k, str)},
+                folders=[f for f in (folders or []) if isinstance(f, str)])
+
+
+def _save_state(st):
+    path = state_path()
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        json.dump(dict(switches=st['switches'], folders=st['folders']), fh, indent=1)
+    os.replace(tmp, path)
+
+
+def _norm(path):
+    return os.path.normcase(os.path.realpath(os.path.expanduser(str(path))))
+
+
 def search_path():
-    """The folders that hold plugin folders, highest priority first."""
+    """[(folder that holds plugin folders, source)], highest priority first. `source` is env, added, project or repo.
+    An added folder may also be one plugin's own folder; plugin_folders() tells the two apart."""
     import presets
-    dirs = [p for p in os.environ.get('MUSICGEN_PLUGIN_PATH', '').split(os.pathsep) if p]
-    dirs += [os.path.join(r, 'plugins') for r in reversed(presets.PROJECT_ROOTS)]
-    dirs.append(os.path.join(ROOT, 'plugins'))
-    return [d for d in dirs if os.path.isdir(d)]
+    dirs = [(p, 'env') for p in os.environ.get('MUSICGEN_PLUGIN_PATH', '').split(os.pathsep) if p]
+    dirs += [(p, 'added') for p in load_state()['folders']]
+    dirs += [(os.path.join(r, 'plugins'), 'project') for r in reversed(presets.PROJECT_ROOTS)]
+    dirs.append((os.path.join(ROOT, 'plugins'), 'repo'))
+    return [(d, src) for d, src in dirs if os.path.isdir(d)]
+
+
+def plugin_folders():
+    """[(plugin folder, source)] in search order: every child with a plugin.json, or the folder itself when it has one."""
+    out = []
+    for base, src in search_path():
+        if os.path.isfile(os.path.join(base, 'plugin.json')):
+            out.append((os.path.normpath(base), src))
+            continue
+        for name in sorted(os.listdir(base)):
+            if os.path.isfile(os.path.join(base, name, 'plugin.json')):
+                out.append((os.path.join(base, name), src))
+    return out
 
 
 def _manifest_problems(m, folder):
@@ -77,10 +135,24 @@ def _manifest_problems(m, folder):
     if m.get('kind') not in KINDS:
         out.append(f'kind: one of {list(KINDS)}')
     code = [k for k in ('python', 'wasm') if m.get(k)]
-    if not code:
+    if m.get('kind') == 'panel':
+        if code:
+            out.append('a panel plugin is its page only: no "python" or "wasm"')
+        if not m.get('panel'):
+            out.append('a panel plugin needs "panel" (its page)')
+        if m.get('params'):
+            out.append('a panel plugin has no "params" (its page holds its own settings)')
+    elif not code:
         out.append('a plugin needs "python", "wasm" or both')
     if m.get('kind') == 'analyzer' and not m.get('python'):
         out.append('an analyzer needs "python" (it returns a report)')
+    if m.get('input') is not None and (m.get('kind') != 'analyzer' or m.get('input') not in INPUTS):
+        out.append(f'input: only an analyzer has one, and it is one of {list(INPUTS)}')
+    if m.get('corrective_law') is not None and (m.get('kind') != 'processor' or m.get('corrective_law') not in LAWS):
+        out.append(f'corrective_law: only a processor declares one, and it is one of {list(LAWS)} (treatment.py)')
+    lat = m.get('latency_samples')
+    if lat is not None and (isinstance(lat, bool) or not isinstance(lat, int) or lat < 0):
+        out.append('latency_samples: a whole number of samples, 0 or more')
     for k in ('python', 'wasm', 'panel'):
         f = m.get(k)
         if f is None:
@@ -124,12 +196,22 @@ def _manifest_problems(m, folder):
 class Plugin:
     """One installed plugin: its manifest, its folder, and the code that runs it."""
 
-    def __init__(self, manifest, folder):
-        self.m, self.dir = manifest, folder
+    def __init__(self, manifest, folder, source='repo'):
+        self.m, self.dir, self.source = manifest, folder, source
         self.id = manifest.get('id')
         self.kind = manifest.get('kind')
         self.params = list(manifest.get('params') or [])
         self._py = None
+
+    @property
+    def enabled(self):
+        """The manager's switch; with none, a plugin from an added folder starts off and every other one starts on."""
+        sw = load_state()['switches'].get(self.id)
+        return (self.source != 'added') if sw is None else sw
+
+    def require_on(self):
+        if not self.enabled:
+            raise ValueError(f'plugin {self.id} is turned off in the plugin manager (python scripts/plugin_host.py on {self.id})')
 
     # -------------------------------------------------------------------------- description
     def problems(self):
@@ -147,7 +229,9 @@ class Plugin:
         return dict(id=self.id, name=self.m.get('name'), version=self.m.get('version'), vendor=self.m.get('vendor'),
                     licence=self.m.get('licence'), kind=self.kind, description=self.m.get('description'),
                     params=self.params, python=bool(self.m.get('python')), wasm=bool(w and os.path.isfile(w)), wasm_file=self.m.get('wasm'),
-                    panel=self.m.get('panel'), problems=self.problems())
+                    panel=self.m.get('panel'), problems=self.problems(), enabled=self.enabled, source=self.source,
+                    folder=self.dir, input=self.m.get('input', 'mix') if self.kind == 'analyzer' else None,
+                    corrective_law=self.m.get('corrective_law'), latency_samples=int(self.m.get('latency_samples') or 0))
 
     def effect_entry(self):
         """The plugin as an entry of fx_engine's effect library (spec.library), so a chain checks and edits it like a
@@ -196,12 +280,17 @@ class Plugin:
         WebAssembly build through wasmtime (an optional dependency)."""
         if self.kind != 'processor':
             raise ValueError(f'plugin {self.id} is an {self.kind}, not a processor')
+        self.require_on()
         x = np.ascontiguousarray(x, dtype=np.float32)
         vals = self.values(values)
         if self.m.get('python'):
             y = self._module().process(x.copy(), int(sr), dict(vals))
         else:
-            y = _wasm_process(self, x, sr, self.numeric(vals))
+            # the WebAssembly build streams, so it is late by its latency: run it over the tail too and drop the
+            # first `lat` samples, so the render gets the signal where it was (a Python twin returns it aligned)
+            lat = int(self.m.get('latency_samples') or 0)
+            xp = np.concatenate([x, np.zeros((lat, x.shape[1]), np.float32)]) if lat else x
+            y = _wasm_process(self, xp, sr, self.numeric(vals))[lat:]
         y = np.asarray(y, dtype=np.float32)
         if y.shape != x.shape:
             raise ValueError(f'plugin {self.id} returned shape {y.shape} for input {x.shape}')
@@ -210,9 +299,17 @@ class Plugin:
         return y
 
     def analyze(self, x, sr, values=None):
+        """A report on `x`: (n, ch) audio, or for an analyzer with "input": "stems" a {stem name: (n, ch)} dict."""
         if self.kind != 'analyzer':
             raise ValueError(f'plugin {self.id} is a {self.kind}, not an analyzer')
-        rep = self._module().analyze(np.ascontiguousarray(x, dtype=np.float32), int(sr), dict(self.values(values)))
+        self.require_on()
+        if self.m.get('input') == 'stems':
+            if not isinstance(x, dict) or not x:
+                raise ValueError(f'plugin {self.id} reads the stems: give it {{name: audio}}')
+            x = {str(k): np.ascontiguousarray(v, dtype=np.float32).reshape(len(v), -1) for k, v in x.items()}
+        else:
+            x = np.ascontiguousarray(x, dtype=np.float32)
+        rep = self._module().analyze(x, int(sr), dict(self.values(values)))
         json.dumps(rep)                                                     # a report is plain JSON
         return rep
 
@@ -256,22 +353,22 @@ def _wasm_process(plugin, x, sr, params):
 def discover():
     """{id: Plugin} of every plugin on the search path (the first folder that has an id wins)."""
     found = {}
-    for base in search_path():
-        for name in sorted(os.listdir(base)):
-            mpath = os.path.join(base, name, 'plugin.json')
-            if name in found or not os.path.isfile(mpath):
-                continue
-            mt = os.path.getmtime(mpath)
-            hit = _cache.get(mpath)
-            if not hit or hit[0] != mt:
-                try:
-                    with open(mpath, encoding='utf-8') as fh:
-                        m = json.load(fh)
-                except (OSError, ValueError) as exc:
-                    m = dict(id=name, _error=str(exc))
-                hit = (mt, Plugin(m, os.path.dirname(mpath)))
-                _cache[mpath] = hit
-            found[name] = hit[1]
+    for folder, src in plugin_folders():
+        name = os.path.basename(folder)
+        mpath = os.path.join(folder, 'plugin.json')
+        if name in found:
+            continue
+        mt = os.path.getmtime(mpath)
+        hit = _cache.get(mpath)
+        if not hit or hit[0] != mt or hit[1].source != src:
+            try:
+                with open(mpath, encoding='utf-8') as fh:
+                    m = json.load(fh)
+            except (OSError, ValueError) as exc:
+                m = dict(id=name, _error=str(exc))
+            hit = (mt, Plugin(m, folder, src))
+            _cache[mpath] = hit
+        found[name] = hit[1]
     return found
 
 
@@ -285,7 +382,77 @@ def get(pid):
 def effect_entries():
     """{'plugin:<id>': library entry} for every processor plugin with no manifest problem (fx_engine.spec.library)."""
     return {f'plugin:{p.id}': p.effect_entry() for p in discover().values()
-            if p.kind == 'processor' and not _manifest_problems(p.m, p.dir)}
+            if p.kind == 'processor' and p.enabled and not _manifest_problems(p.m, p.dir)}
+
+
+def chain_laws(chain):
+    """{law: [plugin ids]} for the plugins in an fx chain that declare a `corrective_law` (one law per part, treatment.py).
+    An unknown or broken plugin declares nothing here; fx_engine's own check reports it."""
+    out = {}
+    found = discover()
+    for e in chain or []:
+        kind = e.get('type') if isinstance(e, dict) else None
+        if not isinstance(kind, str) or not kind.startswith('plugin:'):
+            continue
+        plug = found.get(kind.split(':', 1)[1])
+        law = plug.m.get('corrective_law') if plug else None
+        if law in LAWS:
+            out.setdefault(law, []).append(plug.id)
+    return out
+
+
+# ------------------------------------------------------------------------------------------ the manager's actions
+def set_enabled(pid, on):
+    """Turn a plugin on or off. Returns its summary."""
+    plug = get(pid)
+    st = load_state()
+    st['switches'][plug.id] = bool(on)
+    _save_state(st)
+    return plug.summary()
+
+
+def folders():
+    """The folders added in the manager, each with whether it is there and the plugins it holds."""
+    out = []
+    found = discover()
+    for f in load_state()['folders']:
+        ids = [p.id for p in found.values() if p.source == 'added' and (_norm(p.dir) == _norm(f) or _norm(os.path.dirname(p.dir)) == _norm(f))]
+        out.append(dict(path=f, exists=os.path.isdir(f), plugins=ids))
+    return out
+
+
+def add_folder(path):
+    """Add a folder to the search path: one plugin's folder (it has a plugin.json) or a folder of plugin folders.
+    Nothing is copied. Its plugins start turned off. Returns {path, plugins}."""
+    if not isinstance(path, str) or not path.strip():
+        raise ValueError('a folder path')
+    full = os.path.realpath(os.path.expanduser(path.strip()))
+    if not os.path.isabs(os.path.expanduser(path.strip())):
+        raise ValueError('an absolute folder path')
+    if not os.path.isdir(full):
+        raise ValueError(f'{full} is not a folder')
+    single = os.path.isfile(os.path.join(full, 'plugin.json'))
+    kids = [] if single else [n for n in sorted(os.listdir(full)) if os.path.isfile(os.path.join(full, n, 'plugin.json'))]
+    if not single and not kids:
+        raise ValueError(f'{full} holds no plugin: it needs a plugin.json, or folders that have one')
+    st = load_state()
+    if _norm(full) not in [_norm(f) for f in st['folders']]:
+        st['folders'].append(full)
+    for pid in ([os.path.basename(full)] if single else kids):
+        st['switches'].setdefault(pid, False)
+    _save_state(st)
+    return dict(path=full, plugins=[os.path.basename(full)] if single else kids)
+
+
+def remove_folder(path):
+    """Take an added folder off the search path (nothing on disk changes). Returns the remaining folders."""
+    st = load_state()
+    keep = [f for f in st['folders'] if _norm(f) != _norm(path)]
+    if len(keep) == len(st['folders']):
+        raise ValueError(f'{path} is not an added folder')
+    st['folders'] = keep
+    _save_state(st)
+    return folders()
 
 
 def fx(y, sr, p, rng, kind):
@@ -340,6 +507,10 @@ def main(argv=None):
     sub.add_parser('list')
     sub.add_parser('check').add_argument('id', nargs='?')
     sub.add_parser('build').add_argument('id', nargs='?')
+    sub.add_parser('on').add_argument('id')
+    sub.add_parser('off').add_argument('id')
+    fo = sub.add_parser('folders')
+    fo.add_argument('--add'); fo.add_argument('--remove')
     r = sub.add_parser('run')
     r.add_argument('id'); r.add_argument('input'); r.add_argument('output', nargs='?')
     r.add_argument('--param', action='append', default=[], help='name=value (JSON value, or text)')
@@ -347,8 +518,22 @@ def main(argv=None):
     if a.cmd == 'list':
         for p in discover().values():
             s = p.summary()
-            print(f"{s['id']:<24} {s['kind'] or '?':<10} {s['version'] or '?':<8} python={s['python']} wasm={s['wasm']}"
-                  f"{'  PROBLEMS' if s['problems'] else ''}  {s['name'] or ''}")
+            print(f"{s['id']:<24} {s['kind'] or '?':<10} {s['version'] or '?':<8} {'on ' if s['enabled'] else 'off'} {s['source']:<8}"
+                  f" python={s['python']} wasm={s['wasm']}{'  PROBLEMS' if s['problems'] else ''}  {s['name'] or ''}")
+        return 0
+    if a.cmd in ('on', 'off'):
+        s = set_enabled(a.id, a.cmd == 'on')
+        print(f"{s['id']} is {'on' if s['enabled'] else 'off'} ({state_path()})")
+        return 0
+    if a.cmd == 'folders':
+        if a.add:
+            r = add_folder(a.add)
+            print(f"added {r['path']}: {', '.join(r['plugins'])} (turned off until you turn each on)")
+        if a.remove:
+            remove_folder(a.remove)
+            print(f'removed {a.remove}')
+        for f in folders():
+            print(f"{f['path']}{'' if f['exists'] else '  (missing)'}: {', '.join(f['plugins']) or 'no plugins'}")
         return 0
     if a.cmd == 'check':
         bad = 0

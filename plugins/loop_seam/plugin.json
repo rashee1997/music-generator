@@ -1,0 +1,25 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "loop_seam",
+  "name": "Loop seam check",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "analyzer",
+  "description": "Whether a render loops cleanly: it plays the end straight into the start and measures the seam. It reports the step in the wave at the wrap (a click), the level and the spectrum of the last moments against the first, whether the end is still ringing when it is cut, and the point near the end where the wave would join the start most smoothly. For a loop or a game cue; a piece with a real ending fails it by design.",
+  "channels": "any",
+  "params": [
+    {"id": "window_ms", "name": "Window", "type": "float", "default": 100.0, "min": 10.0, "max": 1000.0, "unit": "ms",
+     "text": "how much of the end and of the start are compared"},
+    {"id": "max_step", "name": "Click", "type": "float", "default": 0.02, "min": 0.001, "max": 0.5, "unit": "FS",
+     "text": "a jump at the wrap bigger than this (beyond what the wave's own slope explains) is a click"},
+    {"id": "max_level_db", "name": "Level jump", "type": "float", "default": 3.0, "min": 0.5, "max": 20.0, "unit": "dB",
+     "text": "the end and the start may differ in level by this much"},
+    {"id": "max_spectrum_db", "name": "Tone jump", "type": "float", "default": 6.0, "min": 1.0, "max": 30.0, "unit": "dB",
+     "text": "the mean band-by-band difference the end and the start may have"},
+    {"id": "search_ms", "name": "Search", "type": "float", "default": 500.0, "min": 0.0, "max": 5000.0, "unit": "ms",
+     "text": "how far back from the end to look for a smoother end point"}
+  ],
+  "python": "plugin.py"
+}

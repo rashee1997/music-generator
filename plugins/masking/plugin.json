@@ -1,0 +1,28 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "masking",
+  "name": "Masking check",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "analyzer",
+  "input": "stems",
+  "description": "Where two stems fight for the same band. It reads the project's stems, not the mix: in every third-octave band and every short frame, two stems both near the top of that band and within a few dB of each other are counted as a clash. It lists the pairs that clash longest, in which bands and when, so a carve or a move can be decided; it changes nothing itself (the mix engine's auto-carve stays off unless a preset turns it on, AGENTS.md).",
+  "channels": "any",
+  "params": [
+    {"id": "frame_ms", "name": "Frame", "type": "float", "default": 200.0, "min": 50.0, "max": 1000.0, "unit": "ms",
+     "text": "the length of each reading"},
+    {"id": "close_db", "name": "Close", "type": "float", "default": 6.0, "min": 1.0, "max": 20.0, "unit": "dB",
+     "text": "two stems within this of each other in a band are fighting for it"},
+    {"id": "top_db", "name": "Near the top", "type": "float", "default": 10.0, "min": 1.0, "max": 30.0, "unit": "dB",
+     "text": "only stems within this of the band's loudest stem count; a quiet stem under a loud one is not a clash"},
+    {"id": "floor_db", "name": "Floor", "type": "float", "default": -60.0, "min": -100.0, "max": -20.0, "unit": "dBFS",
+     "text": "a band quieter than this in a stem is silence"},
+    {"id": "min_share", "name": "Worth naming", "type": "float", "default": 0.1, "min": 0.0, "max": 1.0,
+     "text": "a pair is named when it clashes in at least this share of the frames where both play"},
+    {"id": "max_pairs", "name": "Pairs listed", "type": "int", "default": 8, "min": 1, "max": 40,
+     "text": "how many of the worst pairs the report lists"}
+  ],
+  "python": "plugin.py"
+}

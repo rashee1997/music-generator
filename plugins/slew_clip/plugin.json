@@ -1,0 +1,25 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "slew_clip",
+  "name": "Slew limiter and soft clipper",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Tames clicks and spikes on a part. The slew limiter caps how far the wave may move in one millisecond, which rounds off a click or a hard edge without touching slower content; the soft clipper rounds peaks above a ceiling with a tanh curve. Neither is a limiter for the master: the master chain's own limiter and the loudness gate still decide the master peak. The second WebAssembly example after tilt, with a Python twin for the render.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {"id": "mode", "name": "Mode", "type": "choice", "choices": ["clip", "slew", "both"], "default": "clip",
+     "text": "soft clip only, slew limit only, or slew limit then soft clip"},
+    {"id": "drive_db", "name": "Drive", "type": "float", "default": 0.0, "min": 0.0, "max": 24.0, "unit": "dB",
+     "text": "gain into the clipper, taken back out after it so the level below the ceiling stays the same"},
+    {"id": "ceiling_db", "name": "Ceiling", "type": "float", "default": -1.0, "min": -24.0, "max": 0.0, "unit": "dBFS",
+     "text": "the level the clipper's curve bends toward and never passes"},
+    {"id": "slew_per_ms", "name": "Slew limit", "type": "float", "default": 0.5, "min": 0.005, "max": 4.0, "unit": "FS/ms",
+     "text": "the most the wave may move in one millisecond, in full-scale units; lower rounds more"}
+  ],
+  "python": "plugin.py",
+  "wasm": "plugin.wasm"
+}

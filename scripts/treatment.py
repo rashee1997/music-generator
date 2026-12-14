@@ -38,6 +38,9 @@ The rules, in one place:
   3. a stage a family already provides does not also run stem-wide.
   4. a recorded library runs none of them.
   5. percussion keeps an attack shaper even without a family, because a sampled hit's front is the part.
+  6. a plugin in the part's fx chain that declares a `corrective_law` (docs/PLUGINS.md) is that law for the part: the
+     stem-wide stand-in for the same law stays out, and a family law of the same kind (or a velocity_timbre block, for
+     brightness) is a conflict that `law_conflicts()` names and `preflight.fx` refuses.
 
 The policy is data (`references/data/presets/treatment/treatment.json`): profiles, the roles that keep a snap,
 and the starting numbers of the two stem-wide fallbacks. `plan()` returns the ordered decision and `describe()`
@@ -87,6 +90,44 @@ def _family_saturates(beh):
     return float((beh.get('velocity_brightness') or {}).get('drive_k', 0.0) or 0.0) > 0.0
 
 
+def plugin_laws(inst_cfg=None, tr=None):
+    """{law: [plugin ids]} for the plugins in the part's fx chain (the track's, else its preset's) that declare a
+    corrective law. Empty when the chain names none, or names a plugin that is missing or switched off."""
+    chain = (tr or {}).get('fx') or (inst_cfg or {}).get('fx')
+    if not isinstance(chain, list):
+        return {}
+    import plugin_host
+    return plugin_host.chain_laws(chain)
+
+
+def law_conflicts(inst_cfg=None, tr=None):
+    """Sentences, one per rule-1 to rule-3 break a plugin would make on this part (empty = none): two plugins with the
+    same law, or a plugin law the part's family (or velocity_timbre block) already provides."""
+    laws = plugin_laws(inst_cfg, tr)
+    if not laws:
+        return []
+    beh = families.effective(inst_cfg, tr) or {}
+    legacy_bands = bool((tr or {}).get('velocity_timbre') or (inst_cfg or {}).get('velocity_timbre'))
+    out = []
+    for law, ids in sorted(laws.items()):
+        names = ', '.join(f'plugin:{i}' for i in ids)
+        is_ = 'are' if len(ids) > 1 else 'is'
+        if len(ids) > 1:
+            out.append(f'{names} are all {law} laws: one {law} law per part')
+        if law == 'brightness':
+            if legacy_bands:
+                out.append(f'{names} {is_} a brightness law and the part declares a velocity_timbre block: one brightness law per part')
+            if beh.get('velocity_brightness'):
+                out.append(f'{names} {is_} a brightness law and the family declares velocity_brightness: one brightness law per part')
+            if beh.get('air'):
+                out.append(f'{names} make{"" if len(ids) > 1 else "s"} the top band and the family declares air synthesis for it: one per part')
+        elif law == 'saturation' and _family_saturates(beh):
+            out.append(f'{names} {is_} a saturator and the family already saturates (flare / drive_k): one saturator per part')
+        elif law == 'attack' and beh.get('velocity_attack'):
+            out.append(f'{names} {is_} an attack law and the family declares velocity_attack: one attack law per part')
+    return out
+
+
 def plan(role, inst_cfg=None, tr=None, layers='one'):
     """(stages, why): what each stage will be and why, for one part.
 
@@ -99,6 +140,8 @@ def plan(role, inst_cfg=None, tr=None, layers='one'):
     # the older opt-in `velocity_timbre` block (note bands and zones, render_natural) is a different implementation of
     # the same idea: where a part declares it, it wins and the family brightness law stays out, so the two never stack
     legacy_bands = bool((tr or {}).get('velocity_timbre') or (inst_cfg or {}).get('velocity_timbre'))
+    # a plugin law in the part's fx chain stands in for the stem-wide fallback of the same law (rule 6)
+    by_plugin = plugin_laws(inst_cfg, tr)
     stages, why = {}, []
 
     for stage in ORDER:
@@ -112,12 +155,18 @@ def plan(role, inst_cfg=None, tr=None, layers='one'):
                 why.append('a declared velocity_timbre block wins, so no second brightness law')
             elif beh.get('velocity_brightness'):
                 stages[stage], why = 'family', why + ['family velocity_brightness law']
+            elif by_plugin.get('brightness'):
+                stages[stage] = 'off'
+                why.append(f'plugin:{by_plugin["brightness"][0]} in the fx chain is the brightness law, so no stem-wide tilt')
             else:
                 stages[stage] = 'stem'
                 why.append('stem-wide dynamic tilt (no family brightness law declared)')
         elif stage == 'saturation':
             if _family_saturates(beh):
                 stages[stage], why = 'family', why + ['family saturation (flare / drive_k)']
+            elif by_plugin.get('saturation'):
+                stages[stage] = 'off'
+                why.append(f'plugin:{by_plugin["saturation"][0]} in the fx chain is the saturator, so no stem-wide one')
             else:
                 stages[stage] = 'stem'
                 why.append('stem-wide envelope saturator (no family saturation declared)')

@@ -205,7 +205,8 @@ def range_rows(score, lookup, patch_range, project_dir):
 
 def fx_rows(score, lookup):
     """An `fx` chain (on the track or in its preset) with an unknown effect, a key it does not have or a number out of range, found
-    before the render that would otherwise raise it at the mix, after every stem was drawn."""
+    before the render that would otherwise raise it at the mix, after every stem was drawn; and a plugin whose corrective law
+    the part already has (treatment.law_conflicts: one brightness law, one saturator, one attack law per part)."""
     import fx_engine
     out = []
     for t in score.get('tracks') or []:
@@ -216,6 +217,9 @@ def fx_rows(score, lookup):
             continue
         found = fx_engine.problems(chain)
         label = t.get('name', name)
+        if not found:
+            import treatment
+            found = treatment.law_conflicts(preset, t)  # one corrective law per part, a plugin's included
         if found:
             out.append(('FAIL', 'preflight.fx', f'"{label}": ' + ' | '.join(found)))
         else:
