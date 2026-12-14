@@ -1,0 +1,43 @@
+{
+  "name": "amazon_dawn_breath_glue_dyn",
+  "character": "BREATH GLUE for v06 dawn_breath_flute (all sections): a slow leafy chorus (0.5Hz, depth 1.8ms, base 16ms, wet -18dB) to keep the modelled jet air moving like canopy air, under a soft medium tail (decay 1.9s, predelay 24ms, damp 3800Hz, wet -15dB) and a gentle dark tilt (-0.8dB @ 3kHz) so the breath line sits inside the dawn instead of in front of it. Retimed/retuned from the v02 room_dense idea for the invented flute; section variation comes from the shared room sends, this stem keeps one voice across the piece. v07 ADDITION: plugin:dyn_eq (MGP Dynamic EQ) ahead of the chain, one band at 1 kHz (Q 1.2, threshold -42 dBFS, ratio 2.5, at most 3 dB, attack 20 ms, release 250 ms) so only the loudest phrases lose a little body and the soft breath keeps its colour. Rejected: a static EQ cut (thins the quiet playing), a band at 2.5-4 kHz (that band is 9+ dB below the 1 kHz band and the mix's own dynamic_eq already dips 3.9k/6.3k), a deeper cut (the flute is the hero).",
+  "provenance": "Authored for v06 2026-12-13 (invented organic instruments, no SFZ). Base idea retuned from amazon_dawn_room_dense (chorus+tail+tilt), parameters restated for the breath flute's air band; effect ranges from references/data/presets/fx/effects.json. NOT a shipped chain verbatim. v07 2026-12-14: dyn_eq values from a measurement of stems/breath_flute_trk.wav (1/3-octave band RMS over active frames, 50 ms): 1 kHz band p95 -37.4 vs median -46.1 dBFS (8.7 dB of level movement); 1.6k -43.6/-49.4; 2.5k -46.1/-52.3; 4k -55.0/-58.0. Starting values, not heard.",
+  "chain": [
+    {
+      "type": "plugin:dyn_eq",
+      "freq_hz": 1000.0,
+      "q": 1.2,
+      "threshold_db": -42.0,
+      "ratio": 2.5,
+      "max_cut_db": 3.0,
+      "attack_ms": 20.0,
+      "release_ms": 250.0,
+      "listen": false,
+      "mix": 1.0
+    },
+    {
+      "type": "chorus",
+      "rate_hz": 0.5,
+      "depth_ms": 1.8,
+      "base_ms": 16.0,
+      "wet_db": -18.0
+    },
+    {
+      "type": "reverb",
+      "decay_s": 1.9,
+      "predelay_ms": 24.0,
+      "damp_hz": 3800.0,
+      "wet_db": -15.0
+    },
+    {
+      "type": "tilt_eq",
+      "tilt_db": -0.8,
+      "pivot_hz": 3000.0
+    }
+  ],
+  "relative": true,
+  "intent": [
+    "keep the invented breath flute inside the canopy: moving air + soft tail + dark tilt, one stem voice all piece",
+    "a level-dependent 1 kHz dip so loud flute phrases do not crowd the choir; quiet breath untouched"
+  ]
+}

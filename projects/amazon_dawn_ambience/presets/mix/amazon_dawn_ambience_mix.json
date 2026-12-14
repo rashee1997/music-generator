@@ -176,7 +176,7 @@
     ],
     "synth:dawn_breath_flute": [
       {
-        "chain": "amazon_dawn_breath_glue",
+        "chain": "amazon_dawn_breath_glue_dyn",
         "start_s": 0.0,
         "end_s": 60.0
       }
